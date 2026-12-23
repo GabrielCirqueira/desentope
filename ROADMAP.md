@@ -53,7 +53,7 @@
 - [x] **27. Camadas 7 e 8: metal e concreto**
 - [x] **28. Gancho**
 - [x] **29. Mangueira e sucção industrial**
-- [ ] **30. Objetos raros**
+- [x] **30. Objetos raros**
 - [ ] **31. Coleção e prateleira**
 - [ ] **32. Ritmo da partida inteira**
 - [ ] **33. Clima que muda com o progresso**

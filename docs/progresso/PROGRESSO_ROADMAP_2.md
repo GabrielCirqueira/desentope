@@ -66,8 +66,15 @@
 - **Arquivos**: `src/render/tools/hose.ts`, `suction.ts`, `tool-behavior.ts`, `render/effects/`, `tool-view.ts`, `pull-effects.ts`, `scene.ts`, `src/config/tool-feel.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `src/app/session.ts`, `art/sounds.py`, `public/audio/`
 - **Commits**: 4cb6466
 
-### ⏳ Tópico 30 — Objetos raros
-- **Status**: Pendente
+### ✅ Tópico 30 — Objetos raros
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: 24 raros, 3 por camada, um sorteado em cada terço. Surgem perto da mira, giram com um disco de brilho (sem luz de verdade); a puxada seguinte coleta e paga 1% da camada no preço atual, sem ocupar a mochila. A camada só acaba com os 3 coletados. Arquivo salvo na versão 2, com conversão da versão 1.
+- **Verificação**: `tests/sim/rares.test.ts` (1.000 partidas, mesma semente, partida inteira com os 24, camada presa pelo raro, mochila cheia, salvar com raro esperando) e conversão da versão 1; `make check` com 152 testes. No Chrome sem janela: raros das folhas e do metal capturados esperando e sendo coletados, dinheiro subindo, 60 quadros por segundo, sem erros.
+- **Pendente**: **partida real para confirmar que os 24 são achados sem esforço**; ver o voo e o giro em movimento; contorno opcional nos raros (opção de acessibilidade do `tecnico.md`) não foi feito.
+- **Diferente do plano**: os pontos de revelação não são guardados no estado, saem da semente; só os coletados são salvos. Os 24 modelos são carregados junto do jogo. Partida salva terminada numa camada pede os raros dela antes de seguir. A mira fica normal com a mochila cheia se houver raro esperando.
+- **Arquivos**: `src/config/rares.ts`, `src/sim/random.ts`, `rares.ts`, `clog.ts`, `state.ts`, `events.ts`, `snapshot.ts`, `aim.ts`, `src/platform/`, `src/app/storage.ts`, `main.ts`, `src/render/rare-view.ts`, `scene.ts`, `pull-effects.ts`, `layer-assets.ts`, `tests/`
+- **Commits**: de0c55a
 
 ### ⏳ Tópico 31 — Coleção e prateleira
 - **Status**: Pendente
