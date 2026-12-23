@@ -46,7 +46,7 @@
 | 34 | Final: tampão e redemoinho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 35 | Resultado e praça livre | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 36 | Conquistas dentro do jogo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 37 | Todos os sons | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 37 | Todos os sons | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 38 | Todas as músicas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Interface final e ícones | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Teste do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

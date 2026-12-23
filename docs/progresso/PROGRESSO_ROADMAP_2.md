@@ -136,8 +136,15 @@
 - **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/app/achievements.ts`, `src/ui/hud/achievement-toast.ts`, `screens/achievements.ts`, `styles/achievements.css`, `src/platform/`, `src/app/`, `src/locales/pt-BR.ts`, `tests/`
 - **Commits**: 215d241
 
-### ⏳ Tópico 37 — Todos os sons
-- **Status**: Pendente
+### ✅ Tópico 37 — Todos os sons
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: 78 efeitos sintetizados (puxar, soltar, ferramentas, água, passos, ambiente, caçamba, interface e prêmios), uma pasta por grupo; volume igualado na geração; prioridade entre os 24 canais; abafado com loja ou coleção abertas; ambiente que cresce com o progresso; `make audio` confere falta, duração, silêncio no começo e tamanho.
+- **Verificação**: `make audio` sem apontamentos (2,4 MB de 25 MB); `tests/audio/voices.test.ts`; `make check` com 201 testes. No Chrome sem janela: 19 sons disparados numa puxada curta com uma compra, sem erros.
+- **Pendente**: ninguém ouviu. Falta ouvir 20 minutos de cada material, com fone e alto-falante. São sons sintetizados e provisórios: a escolha entre ferramenta paga ou biblioteca livre é sua.
+- **Diferente do plano**: sem perguntar a origem dos sons, foram gerados pelo próprio projeto (sem custo nem licença de terceiros); `package.json`, `Makefile`, `tsconfig.node.json`, `config/materials.ts`, `app/` e `art/` também mudaram.
+- **Arquivos**: `public/audio/`, `src/audio/`, `src/config/sounds.ts`, `materials.ts`, `src/app/audio.ts`, `session.ts`, `scripts/check-audio.ts`, `art/sounds.py`, `sounds_more.py`, `synth.py`, `CLAUDE.md`, `tests/audio/`
+- **Commits**: cfc0c90
 
 ### ⏳ Tópico 38 — Todas as músicas
 - **Status**: Pendente

@@ -60,7 +60,7 @@
 - [x] **34. Final: tampão e redemoinho**
 - [x] **35. Resultado e praça livre**
 - [x] **36. Conquistas dentro do jogo**
-- [ ] **37. Todos os sons**
+- [x] **37. Todos os sons**
 - [ ] **38. Todas as músicas**
 - [ ] **39. Interface final e ícones**
 - [ ] **40. Teste do jogo inteiro**
