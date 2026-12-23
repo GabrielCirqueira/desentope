@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(35 38 43 / 55%);
+  background: var(--ui-veil);
   color: var(--ui-text);
 }
 
@@ -14,11 +14,11 @@
 }
 
 .shop-panel {
-  width: min(960px, 94vw);
+  width: min(150vh, 94vw);
   max-height: 94vh;
   overflow: auto;
-  padding: 24px;
-  border-radius: 16px;
+  padding: var(--space-large);
+  border-radius: var(--radius-large);
   background: var(--ui-panel);
   text-align: center;
 }
@@ -26,28 +26,30 @@
 .shop-title {
   margin: 0;
   color: var(--ui-yellow);
+  font-family: var(--font-title);
+  font-size: var(--text-title);
 }
 
 .shop-money {
-  font-size: 28px;
+  font-size: var(--text-large);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .shop-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(24vh, 1fr));
+  gap: var(--space);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 12px;
+  gap: var(--space-small);
+  padding: var(--space);
+  border-radius: var(--radius);
   background: var(--ui-dark);
-  border: 3px solid transparent;
+  border: var(--line) solid transparent;
 }
 
 .card[data-status="available"] {
@@ -60,45 +62,51 @@
 }
 
 .card-name {
-  font-size: 20px;
+  font-size: var(--text-body);
 }
 
 .card-level {
   opacity: 0.7;
+  font-size: var(--text-small);
 }
 
 .card-effect {
   flex: 1;
-  font-size: 18px;
+  font-size: var(--text-small);
 }
 
 .shop button {
-  padding: 10px;
+  padding: var(--space);
   border: 0;
-  border-radius: 8px;
-  background: var(--ui-orange);
-  color: var(--ui-text);
+  border-radius: var(--radius);
+  background: var(--ui-yellow);
+  color: var(--ui-dark);
   font: inherit;
+  font-size: var(--text-small);
   font-weight: 800;
   cursor: pointer;
 }
 
 .shop button:disabled {
-  background: #5b616b;
+  background: var(--ui-disabled);
+  color: var(--ui-text);
   cursor: default;
 }
 
 .card-bought {
-  animation: card-bought 0.45s ease-out;
+  animation: card-bought var(--fade) ease-out;
 }
 
 @keyframes card-bought {
   30% {
     transform: translateY(-10px) scale(1.04);
-    box-shadow: 0 0 24px 6px var(--ui-yellow);
   }
 }
 
 .shop-close {
-  min-width: 160px;
+  min-width: 24vh;
+}
+
+.shop-tool {
+  font-size: var(--text-small);
 }

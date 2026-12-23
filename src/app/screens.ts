@@ -7,11 +7,12 @@ export type Screen =
   | 'shop'
   | 'collection'
   | 'achievements'
+  | 'credits'
   | 'result';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
-  menu: ['playing', 'options', 'confirm', 'achievements'],
+  menu: ['playing', 'options', 'confirm', 'achievements', 'credits'],
   playing: ['paused', 'shop', 'collection', 'result'],
   paused: ['playing', 'options', 'menu', 'achievements'],
   options: ['menu', 'paused'],
@@ -19,13 +20,14 @@ export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
   shop: ['playing'],
   achievements: ['menu', 'paused'],
   collection: ['playing'],
+  credits: ['menu'],
   result: ['playing', 'menu', 'confirm'],
 };
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function backTarget(current: Screen, previous: Screen): Screen | null {
   if (current === 'paused' || current === 'shop' || current === 'collection') return 'playing';
-  const overlay = current === 'options' || current === 'confirm' || current === 'achievements';
+  const overlay = ['options', 'confirm', 'achievements', 'credits'].includes(current);
   return overlay ? previous : null;
 }
 
@@ -37,7 +39,7 @@ export function createScreens(onChange: (screen: Screen, from: Screen) => void) 
   const go = (next: Screen): boolean => {
     if (!TRANSITIONS[current].includes(next)) return false;
     const from = current;
-    if (next === 'options' || next === 'confirm' || next === 'achievements') opener = from;
+    if (['options', 'confirm', 'achievements', 'credits'].includes(next)) opener = from;
     current = next;
     onChange(next, from);
     return true;
@@ -48,7 +50,7 @@ export function createScreens(onChange: (screen: Screen, from: Screen) => void) 
     /** A praça está de fundo do menu, e não da partida. */
     overMenu: () =>
       current === 'menu' ||
-      (['options', 'confirm', 'achievements'].includes(current) && opener === 'menu'),
+      (['options', 'confirm', 'achievements', 'credits'].includes(current) && opener === 'menu'),
     go,
     back(): boolean {
       const target = backTarget(current, opener);

@@ -8,6 +8,7 @@ import { restoreState } from '../sim/snapshot';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud } from '../ui/hud/hud';
+import { createLayerCleared } from '../ui/screens/layer-cleared';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
 import { createFrameSounds, listenButtons, startAudio } from './audio';
@@ -68,6 +69,16 @@ function trackBestTime(game: Game, platform: Platform, saved: number | null) {
   return () => record;
 }
 
+/** Avisa cada camada que acaba, com o tempo que ela levou. */
+function announceLayers(game: Game, notice: ReturnType<typeof createLayerCleared>): void {
+  game.bus.subscribe((event) => {
+    if (event.type !== 'layerCleared') return;
+    const ends = game.state.stats.layerEndSeconds;
+    const seconds = game.state.playSeconds - (ends.at(-2) ?? 0);
+    notice.show({ layerIndex: event.layerIndex, seconds });
+  });
+}
+
 /** Depois de cada passo: o que faz a tela mudar. */
 function createStepWatcher(game: Game, screens: Screens): () => void {
   let resultShown = false;
@@ -113,6 +124,7 @@ export function startSession(options: SessionOptions): Game {
   };
   const getRecord = trackBestTime(game, platform, stored.bestSeconds);
   const toast = createAchievementToast(ui);
+  announceLayers(game, createLayerCleared(ui));
   listenButtons(ui, audio);
   const achievements = keepAchievements(game, platform, stored.achievements, (code) => {
     toast.push(code);

@@ -5,9 +5,9 @@
   pointer-events: none;
   color: var(--ui-text);
   font-weight: 800;
-  font-size: clamp(16px, 1.4vw, 24px);
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 4px rgb(0 0 0 / 70%);
+  text-shadow: var(--ui-shadow);
 }
 
 .hud[hidden],
@@ -17,32 +17,33 @@
 
 .hud-top {
   position: absolute;
-  top: 12px;
+  top: var(--space);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-small);
   white-space: nowrap;
 }
 
 .hud-counter {
-  font-size: clamp(34px, 3.6vw, 64px);
+  font-family: var(--font-title);
+  font-size: var(--text-counter);
 }
 
 .hud-layer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-small);
 }
 
 .hud-track {
-  width: min(420px, 40vw);
-  height: 10px;
-  border-radius: 5px;
-  background: rgb(35 38 43 / 75%);
+  width: min(56vh, 40vw);
+  height: var(--space);
+  border-radius: var(--radius);
+  background: var(--ui-shade);
   overflow: hidden;
 }
 
@@ -51,7 +52,7 @@
   background: var(--ui-yellow);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.2s;
+  transition: transform var(--fade);
 }
 
 .hud-money,
@@ -60,14 +61,14 @@
 .hud-next,
 .hud-hint {
   position: absolute;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: rgb(35 38 43 / 60%);
+  padding: var(--space-small) var(--space-large);
+  border-radius: var(--radius);
+  background: var(--ui-panel-soft);
 }
 
 .hud-money {
-  top: 16px;
-  right: 16px;
+  top: var(--space-large);
+  right: var(--space-large);
   color: var(--ui-yellow);
   font-size: 1.4em;
 }
@@ -75,7 +76,7 @@
 /* Sobe um pouco para não cobrir o medidor de desenvolvimento. */
 .hud-backpack {
   bottom: 36px;
-  left: 16px;
+  left: var(--space-large);
 }
 
 .hud-backpack-full {
@@ -83,13 +84,13 @@
 }
 
 .hud-tool {
-  right: 16px;
-  bottom: 16px;
+  right: var(--space-large);
+  bottom: var(--space-large);
 }
 
 .hud-next {
   top: 50%;
-  right: 16px;
+  right: var(--space-large);
   max-width: 14em;
   text-align: right;
 }

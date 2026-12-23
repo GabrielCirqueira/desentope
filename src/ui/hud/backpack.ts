@@ -17,6 +17,7 @@ export function createBackpack(parent: HTMLElement) {
       if (state.levels.strength !== strength) {
         strength = state.levels.strength;
         const name = t(`tool.${getTool(strength)}`);
+        tool.element.dataset.tool = getTool(strength);
         tool.set(t('hud.tool', { tool: name, level: strength }));
       }
       const bagLevel = state.levels.backpack;

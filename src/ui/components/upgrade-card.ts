@@ -11,6 +11,7 @@ function child(parent: HTMLElement, tag: string, className: string): HTMLElement
 
 export function createUpgradeCard(parent: HTMLElement, id: UpgradeId, onBuy: () => void) {
   const card = child(parent, 'div', 'card');
+  card.dataset.upgrade = id;
   child(card, 'h2', 'card-name').textContent = t(`upgrade.${id}.name`);
   const level = child(card, 'p', 'card-level');
   const effect = child(card, 'p', 'card-effect');

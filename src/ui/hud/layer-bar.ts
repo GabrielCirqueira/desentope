@@ -18,6 +18,7 @@ export function createLayerBar(parent: HTMLElement) {
       const key = `${layer.id}|${percent}`;
       if (key === last) return;
       last = key;
+      label.element.dataset.layer = layer.id;
       const name = t(`layer.${layer.id as LayerId}`);
       label.set(t('hud.layer', { name, percent }));
       // Só transform: não força o navegador a recalcular a página.

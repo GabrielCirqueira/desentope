@@ -1,0 +1,38 @@
+.layer-cleared {
+  position: fixed;
+  top: 24%;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: var(--space-large) calc(var(--space-large) * 2);
+  border-radius: var(--radius-large);
+  background: var(--ui-panel);
+  color: var(--ui-text);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: layer-cleared var(--fade) ease-out;
+}
+
+.layer-cleared[hidden] {
+  display: none;
+}
+
+.layer-cleared h2 {
+  margin: 0 0 var(--space-small);
+  color: var(--ui-yellow);
+  font-family: var(--font-title);
+  font-size: var(--text-title);
+}
+
+.layer-cleared p {
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+@keyframes layer-cleared {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 2vh);
+  }
+}

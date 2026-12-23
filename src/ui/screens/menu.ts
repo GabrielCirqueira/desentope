@@ -6,6 +6,7 @@ export interface MenuHandlers {
   onNewGame(): void;
   onOptions(): void;
   onAchievements(): void;
+  onCredits(): void;
 }
 
 export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
@@ -15,6 +16,7 @@ export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
   panel.addButton(t('menu.newGame'), handlers.onNewGame);
   panel.addButton(t('menu.options'), handlers.onOptions);
   panel.addButton(t('achievements.title'), handlers.onAchievements);
+  panel.addButton(t('credits.title'), handlers.onCredits);
   return {
     hide: panel.hide,
     show(canContinue: boolean, brokenSave: boolean): void {

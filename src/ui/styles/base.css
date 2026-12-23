@@ -1,12 +1,5 @@
-:root {
-  --ui-panel: rgb(58 63 71 / 92%);
-  --ui-yellow: #f5b52e;
-  --ui-orange: #f2652b;
-  --ui-red: #d8413a;
-  --ui-text: #fff;
-  --ui-dark: #23262b;
-  font-family: Nunito, system-ui, sans-serif;
-}
+@import "./tokens.css";
+@import "./icons.css";
 
 html,
 body,
@@ -15,7 +8,7 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #3a3f47;
+  background: var(--ui-backdrop);
 }
 
 #app canvas {
@@ -29,11 +22,11 @@ body,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 24px;
+  gap: var(--space-large);
+  padding: var(--space-large);
   color: var(--ui-text);
-  background: #3a3f47;
-  font-size: 24px;
+  background: var(--ui-backdrop);
+  font-size: var(--text-large);
   text-align: center;
   z-index: 10;
 }
@@ -42,7 +35,7 @@ body,
   width: min(420px, 80vw);
   height: 16px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--ui-dark);
 }
 
@@ -63,18 +56,18 @@ body,
   justify-content: center;
   gap: 8px;
   color: var(--ui-text);
-  background: rgb(35 38 43 / 45%);
+  background: var(--ui-veil);
   cursor: pointer;
   border: 0;
   width: 100%;
   font: inherit;
-  font-size: 32px;
+  font-size: var(--text-title);
   font-weight: 700;
   z-index: 5;
 }
 
 .click-to-play small {
-  font-size: 18px;
+  font-size: var(--text-body);
   font-weight: 400;
 }
 

@@ -1,27 +1,27 @@
 .screen-collection .screen-panel {
-  width: min(760px, 94vw);
+  width: min(110vh, 94vw);
 }
 
 .collection {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  gap: var(--space-small);
 }
 
 .collection figure {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-small);
   line-height: 1.15;
 }
 
 /* A folha tem 6 × 4 células: cada quadro mostra a sua. */
 .collection .thumb {
   /* Pela altura da janela também, para as quatro fileiras caberem sem rolar. */
-  height: min(92px, 11vh);
+  height: 10vh;
   aspect-ratio: 1;
   margin: 0 auto;
-  border-radius: 8px;
-  background-color: rgb(255 255 255 / 8%);
+  border-radius: var(--radius);
+  background-color: var(--ui-inset);
   overflow: hidden;
 }
 

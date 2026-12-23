@@ -1,0 +1,114 @@
+/* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
+.hud-money::before,
+.hud-backpack::before,
+.hud-tool::before,
+.hud-layer-name::before,
+.card-name::before,
+.achievements li::before {
+  content: "";
+  display: inline-block;
+  width: var(--icon);
+  height: var(--icon);
+  margin-right: var(--space-small);
+  vertical-align: -0.3em;
+  background: var(--icon-url) center / contain no-repeat;
+}
+
+.card-name::before {
+  display: block;
+  width: var(--icon-large);
+  height: var(--icon-large);
+  margin: 0 auto;
+}
+
+.achievements li::before {
+  width: var(--icon-large);
+  height: var(--icon-large);
+  vertical-align: middle;
+}
+
+/* A mesma imagem, em cinza enquanto falta. */
+.achievements .missing::before {
+  filter: grayscale(1);
+}
+
+.hud-money {
+  --icon-url: url("/icons/ui-money.svg");
+}
+.hud-backpack {
+  --icon-url: url("/icons/ui-backpack.svg");
+}
+
+[data-tool="hand"] {
+  --icon-url: url("/icons/tool-hand.svg");
+}
+[data-tool="shovel"] {
+  --icon-url: url("/icons/tool-shovel.svg");
+}
+[data-tool="hook"] {
+  --icon-url: url("/icons/tool-hook.svg");
+}
+[data-tool="hose"] {
+  --icon-url: url("/icons/tool-hose.svg");
+}
+[data-tool="suction"] {
+  --icon-url: url("/icons/tool-suction.svg");
+}
+
+.card-name::before {
+  background-image: var(--icon-url);
+}
+
+[data-upgrade="strength"] {
+  --icon-url: url("/icons/upgrade-strength.svg");
+}
+[data-upgrade="speed"] {
+  --icon-url: url("/icons/upgrade-speed.svg");
+}
+[data-upgrade="backpack"] {
+  --icon-url: url("/icons/upgrade-backpack.svg");
+}
+[data-upgrade="price"] {
+  --icon-url: url("/icons/upgrade-price.svg");
+}
+[data-upgrade="boots"] {
+  --icon-url: url("/icons/upgrade-boots.svg");
+}
+
+[data-layer="leaves"] {
+  --icon-url: url("/icons/layer-leaves.svg");
+}
+[data-layer="bags"] {
+  --icon-url: url("/icons/layer-bags.svg");
+}
+[data-layer="bottles"] {
+  --icon-url: url("/icons/layer-bottles.svg");
+}
+[data-layer="mud"] {
+  --icon-url: url("/icons/layer-mud.svg");
+}
+[data-layer="wood"] {
+  --icon-url: url("/icons/layer-wood.svg");
+}
+[data-layer="tires"] {
+  --icon-url: url("/icons/layer-tires.svg");
+}
+[data-layer="metal"] {
+  --icon-url: url("/icons/layer-metal.svg");
+}
+[data-layer="concrete"] {
+  --icon-url: url("/icons/layer-concrete.svg");
+}
+
+[data-icon="trash"] {
+  --icon-url: url("/icons/trash.svg");
+}
+[data-icon="star"] {
+  --icon-url: url("/icons/star.svg");
+}
+[data-icon="upgrade"] {
+  --icon-url: url("/icons/upgrade.svg");
+}
+[data-icon="clock"] {
+  --icon-url: url("/icons/clock.svg");
+}

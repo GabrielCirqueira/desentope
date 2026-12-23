@@ -1,12 +1,13 @@
 .achievement-toast {
   position: fixed;
-  top: 16px;
-  left: 16px;
+  top: var(--space-large);
+  left: var(--space-large);
   z-index: 8;
-  padding: 10px 16px;
-  border-radius: 10px;
+  padding: var(--space) var(--space-large);
+  border-radius: var(--radius);
   background: var(--ui-panel);
   color: var(--ui-yellow);
+  font-size: var(--text-body);
   font-weight: 800;
 }
 
@@ -15,17 +16,17 @@
 }
 
 .screen-achievements .screen-panel {
-  width: min(620px, 94vw);
+  width: min(96vh, 94vw);
 }
 
 .achievements {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 16px;
+  gap: var(--space-small) var(--space-large);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-small);
   text-align: left;
 }
 

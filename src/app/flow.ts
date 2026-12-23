@@ -7,6 +7,7 @@ import type { Hud } from '../ui/hud/hud';
 import { createAchievements } from '../ui/screens/achievements';
 import { createCollection } from '../ui/screens/collection';
 import { createConfirm } from '../ui/screens/confirm';
+import { createCredits } from '../ui/screens/credits';
 import { createMenu } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
@@ -68,6 +69,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
       onNewGame: newGame,
       onOptions: toOptions,
       onAchievements,
+      onCredits: () => screens.go('credits'),
     }),
     paused: createPauseScreen(ui, {
       onResume: resume,
@@ -94,6 +96,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
     }),
     collection: createCollection(ui, resume),
     achievements: createAchievements(ui, () => screens.back()),
+    credits: createCredits(ui, () => screens.back()),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
       onClose: resume,
@@ -116,6 +119,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   if (screen === 'confirm') views.confirm.show();
   if (screen === 'achievements') views.achievements.show(deps.getAchievements());
   if (screen === 'options') views.options.show();
+  if (screen === 'credits') views.credits.show();
 }
 
 /** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
