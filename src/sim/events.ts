@@ -5,6 +5,11 @@ import type { UpgradeId } from '../config/upgrades';
 export type GameEvent =
   | { type: 'pieceRemoved'; layerIndex: number; count: number }
   | { type: 'pieceHit'; layerIndex: number }
+  | { type: 'targetHit'; target: number }
+  | { type: 'pieceTaken'; target: number; area: number; count: number }
+  | { type: 'targetCleared'; target: number }
+  | { type: 'areaCleared'; area: number }
+  | { type: 'tooWeak'; area: number }
   | { type: 'layerCleared'; layerIndex: number }
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }

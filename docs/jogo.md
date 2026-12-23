@@ -69,6 +69,35 @@ Todo o jogo acontece em uma praça pequena, com o bueiro gigante no centro. O en
 
 O jogador anda por passarelas e pela borda da praça, que ficam sempre secas. A água é um plano que desce, sem simulação física.
 
+## Áreas da praça (lote 3)
+
+> Esta seção vale para o jogo novo da praça aberta (lote 3). As camadas acima descrevem o jogo de um ponto só, guardado na tag `praca-unica`, e saem à medida que o lote avança.
+
+A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no centro de cada uma (o bueiro grande fica no meio da praça). A ordem de jogo é livre. Cada área tem 5 tipos de alvo:
+
+| Tipo | O que é | Como sai | Onde o dinheiro entra |
+|---|---|---|---|
+| Solto | lixo no chão | um clique, sem Força | mochila, paga na caçamba |
+| Monte | pilha do material | dano por puxada, uma peça por resistência | mochila, paga na caçamba |
+| Grande | geladeira, sofá, pneu de trator | segurar até arrancar | paga na hora |
+| Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
+| Ralo | entupimento da área | desentupir | paga na hora |
+
+Os números por área. A Força mínima é o dano por puxada, abaixo do qual monte, grande e ralo não se mexem; solto e sujeira ignoram. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
+
+| # | Área | Força mín. | Resistência | Valor | Montes | Soltos | Grandes | Sujeiras | Ralo | Peças | Alvos |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Folhas | 0 | 8 | 1 | 5 (120) | 7 | 1 × 9 | 2 × 6 | 2 | 150 | 16 |
+| 2 | Sacolas | 0 | 14 | 2 | 6 (280) | 16 | 1 × 21 | 3 × 9 | 6 | 350 | 27 |
+| 3 | Garrafas | 4 | 26 | 5 | 6 (560) | 31 | 2 × 21 | 4 × 14 | 11 | 700 | 44 |
+| 4 | Lama | 8 | 47 | 11 | 7 (880) | 46 | 2 × 33 | 5 × 18 | 18 | 1.100 | 61 |
+| 5 | Madeira | 14 | 84 | 23 | 8 (1.200) | 66 | 3 × 30 | 6 × 20 | 24 | 1.500 | 84 |
+| 6 | Pneus | 25 | 151 | 52 | 8 (1.520) | 82 | 3 × 38 | 7 × 22 | 30 | 1.900 | 101 |
+| 7 | Metal | 45 | 272 | 113 | 9 (1.680) | 92 | 3 × 42 | 8 × 21 | 34 | 2.100 | 113 |
+| 8 | Concreto | 80 | 490 | 249 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 | 117 |
+
+Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; "1 × 9" é um alvo de 9 peças. São 59 montes (8 de cada 10 lixos), 563 alvos e 10.000 peças. A sobra de dano de um alvo nunca passa para outro. As Forças mínimas são um ponto de partida: o tópico 57 as ajusta com o jogador automático.
+
 ## Ferramentas e melhorias
 
 São 5 melhorias e 60 níveis no total. Todas ficam disponíveis desde o início, e o jogador escolhe a ordem.

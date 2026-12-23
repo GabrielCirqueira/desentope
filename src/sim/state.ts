@@ -3,9 +3,11 @@ import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
+import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
 import { createPlayerPose, type PlayerPose } from './player';
 import type { RunStats } from './run-summary';
+import { createTargets, type Target } from './targets';
 
 export interface GameState {
   seed: number;
@@ -31,6 +33,11 @@ export interface GameState {
   done: { pull: boolean; sell: boolean; buy: boolean; collection: boolean };
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
+  /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
+  areas: AreaState[];
+  targets: Target[];
+  /** Para o aviso de "fraco demais" não repetir a cada puxada. */
+  lastTooWeakSeconds: number;
   player: PlayerPose;
   /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
   running: boolean;
@@ -39,6 +46,7 @@ export interface GameState {
 }
 
 export function createInitialState(seed: number, layerCount: number = ACTIVE_LAYERS): GameState {
+  const targets = createTargets();
   return {
     seed,
     layerCount,
@@ -56,6 +64,9 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     playSeconds: 0,
     done: { pull: false, sell: false, buy: false, collection: false },
     waterMeters: WORLD.initialWaterMeters,
+    areas: createAreas(targets),
+    targets,
+    lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),
     running: false,
     previousPlayer: createPlayerPose(),

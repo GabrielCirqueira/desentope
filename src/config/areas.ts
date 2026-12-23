@@ -1,0 +1,140 @@
+// As 8 áreas da praça: uma por material, na ordem em que o jogo as apresenta (a ordem de jogo é
+// livre). As peças somam 10.000; só a posição de cada alvo é sorteada. Ver docs/jogo.md.
+import type { LayerId } from './layers';
+
+export interface AreaRules {
+  id: LayerId;
+  /** Dano por puxada abaixo do qual um monte, um objeto grande ou um ralo não se mexe. */
+  minStrength: number;
+  /** Dano para soltar uma peça de monte. */
+  resistance: number;
+  moneyPerPiece: number;
+  /** Quantas peças há em montes, divididas em partes iguais entre eles. */
+  pilePieces: number;
+  piles: number;
+  /** Cada solto vale uma peça. */
+  looseCount: number;
+  bigCount: number;
+  piecesPerBig: number;
+  dirtCount: number;
+  piecesPerDirt: number;
+  /** O ralo da área, no centro dela. */
+  piecesPerDrain: number;
+}
+
+export const AREAS = [
+  {
+    id: 'leaves',
+    minStrength: 0,
+    resistance: 8,
+    moneyPerPiece: 1,
+    pilePieces: 120,
+    piles: 5,
+    looseCount: 7,
+    bigCount: 1,
+    piecesPerBig: 9,
+    dirtCount: 2,
+    piecesPerDirt: 6,
+    piecesPerDrain: 2,
+  },
+  {
+    id: 'bags',
+    minStrength: 0,
+    resistance: 14,
+    moneyPerPiece: 2,
+    pilePieces: 280,
+    piles: 6,
+    looseCount: 16,
+    bigCount: 1,
+    piecesPerBig: 21,
+    dirtCount: 3,
+    piecesPerDirt: 9,
+    piecesPerDrain: 6,
+  },
+  {
+    id: 'bottles',
+    minStrength: 4,
+    resistance: 26,
+    moneyPerPiece: 5,
+    pilePieces: 560,
+    piles: 6,
+    looseCount: 31,
+    bigCount: 2,
+    piecesPerBig: 21,
+    dirtCount: 4,
+    piecesPerDirt: 14,
+    piecesPerDrain: 11,
+  },
+  {
+    id: 'mud',
+    minStrength: 8,
+    resistance: 47,
+    moneyPerPiece: 11,
+    pilePieces: 880,
+    piles: 7,
+    looseCount: 46,
+    bigCount: 2,
+    piecesPerBig: 33,
+    dirtCount: 5,
+    piecesPerDirt: 18,
+    piecesPerDrain: 18,
+  },
+  {
+    id: 'wood',
+    minStrength: 14,
+    resistance: 84,
+    moneyPerPiece: 23,
+    pilePieces: 1200,
+    piles: 8,
+    looseCount: 66,
+    bigCount: 3,
+    piecesPerBig: 30,
+    dirtCount: 6,
+    piecesPerDirt: 20,
+    piecesPerDrain: 24,
+  },
+  {
+    id: 'tires',
+    minStrength: 25,
+    resistance: 151,
+    moneyPerPiece: 52,
+    pilePieces: 1520,
+    piles: 8,
+    looseCount: 82,
+    bigCount: 3,
+    piecesPerBig: 38,
+    dirtCount: 7,
+    piecesPerDirt: 22,
+    piecesPerDrain: 30,
+  },
+  {
+    id: 'metal',
+    minStrength: 45,
+    resistance: 272,
+    moneyPerPiece: 113,
+    pilePieces: 1680,
+    piles: 9,
+    looseCount: 92,
+    bigCount: 3,
+    piecesPerBig: 42,
+    dirtCount: 8,
+    piecesPerDirt: 21,
+    piecesPerDrain: 34,
+  },
+  {
+    id: 'concrete',
+    minStrength: 80,
+    resistance: 490,
+    moneyPerPiece: 249,
+    pilePieces: 1760,
+    piles: 10,
+    looseCount: 93,
+    bigCount: 4,
+    piecesPerBig: 33,
+    dirtCount: 9,
+    piecesPerDirt: 20,
+    piecesPerDrain: 35,
+  },
+] as const satisfies readonly AreaRules[];
+
+export const TOTAL_PIECES = 10_000;
