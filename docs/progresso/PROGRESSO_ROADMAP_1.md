@@ -55,8 +55,15 @@
 - **Arquivos**: `src/app/loop.ts`, `game.ts`, `event-bus.ts`, `main.ts`, `tests/app/loop.test.ts`
 - **Commits**: 497c2cc
 
-### ⏳ Tópico 7 — Carregador de modelos e paleta única
-- **Status**: Pendente
+### ✅ Tópico 7 — Carregador de modelos e paleta única
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `MODELS` registra os 84 modelos em `lote1` e `lote2`, com o tipo `ModelName`. `createModelStore` carrega o grupo, troca os materiais pela paleta única (`createPalette`, filtro `Nearest`, sem mipmap) e libera as cópias. `getSlots` lê os nós vazios. Tela de carregamento com os textos em `locales/`; falha mostra o nome do arquivo.
+- **Verificação**: `tests/config/models.test.ts` confere caminhos, nomes e que os 84 arquivos estão registrados. `make check` com 54 testes. No Chrome, com todos os modelos do lote 1 desenhados uma vez por código temporário: 3 texturas de paleta nos materiais (`renderer.info.memory.textures` = 4, a quarta é a tabela `dfgLUT` do Three.js), 35 geometrias.
+- **Pendente**: a mensagem de falha de carregamento não foi provocada no navegador.
+- **Diferente do plano**: `src/locales/` e `src/ui/styles/base.css` foram criados já aqui, para não deixar texto nem estilo soltos no código.
+- **Arquivos**: `src/config/models.ts`, `src/render/renderer.ts`, `model-loader.ts`, `palette.ts`, `slots.ts`, `src/ui/screens/loading.ts`, `src/ui/styles/base.css`, `src/locales/pt-BR.ts`, `index.ts`, `src/app/main.ts`, `tests/config/models.test.ts`
+- **Commits**: 6b848e1
 
 ### ⏳ Tópico 8 — Praça montada, com luz e céu
 - **Status**: Pendente
