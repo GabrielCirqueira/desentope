@@ -52,7 +52,7 @@
 - [x] **26. Camadas 5 e 6: madeira e pneus**
 - [x] **27. Camadas 7 e 8: metal e concreto**
 - [x] **28. Gancho**
-- [ ] **29. Mangueira e sucção industrial**
+- [x] **29. Mangueira e sucção industrial**
 - [ ] **30. Objetos raros**
 - [ ] **31. Coleção e prateleira**
 - [ ] **32. Ritmo da partida inteira**

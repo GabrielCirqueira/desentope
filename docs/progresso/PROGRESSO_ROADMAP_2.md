@@ -56,8 +56,15 @@
 - **Arquivos**: `src/render/tools/`, `tool-view.ts`, `layer-assets.ts`, `pull-effects.ts`, `src/config/tool-feel.ts`, `feel.ts`, `src/app/main.ts`, `tests/render/tool-view.test.ts`
 - **Commits**: 742040b
 
-### ⏳ Tópico 29 — Mangueira e sucção industrial
-- **Status**: Pendente
+### ✅ Tópico 29 — Mangueira e sucção industrial
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: mangueira com jato em um tubo de material animado e respingos na ponta; sucção com 20 pedaços em espiral até o bocal e as peças voando para ele. Os dois seguem o botão segurado; o som liga, repete e desliga com passagem de 100 ms. Na sucção só o `nozzle` aparece.
+- **Verificação**: `make check` com 145 testes. No Chrome sem janela: as duas capturadas paradas e ligadas, viradas para a pilha, com o jato e a espiral visíveis, 58 a 60 quadros por segundo, sem erros.
+- **Pendente**: ouvir os sons contínuos; ver jato e sucção em movimento; 5 minutos com cada uma ligada medindo memória e partículas; julgar se a sucção parece bem mais forte que o gancho.
+- **Diferente do plano**: a espiral e o jato são ligados por `render/effects/continuous.ts`; as peças tiradas continuam com o voo comum, só que terminando no bocal.
+- **Arquivos**: `src/render/tools/hose.ts`, `suction.ts`, `tool-behavior.ts`, `render/effects/`, `tool-view.ts`, `pull-effects.ts`, `scene.ts`, `src/config/tool-feel.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `src/app/session.ts`, `art/sounds.py`, `public/audio/`
+- **Commits**: 4cb6466
 
 ### ⏳ Tópico 30 — Objetos raros
 - **Status**: Pendente
