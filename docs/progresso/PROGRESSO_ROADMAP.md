@@ -27,5 +27,5 @@
 | 16 | Loja de melhorias | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 17 | Informações na tela e dicas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 18 | Menu, pausa, opções e resultado | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 19 | Salvamento automático | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 19 | Salvamento automático | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 20 | Desempenho e teste com pessoas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |

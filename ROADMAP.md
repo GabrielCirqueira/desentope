@@ -63,7 +63,7 @@
 - [ ] **16. Loja de melhorias**
 - [x] **17. Informações na tela e dicas**
 - [x] **18. Menu, pausa, opções e resultado**
-- [ ] **19. Salvamento automático**
+- [x] **19. Salvamento automático**
 - [ ] **20. Desempenho e teste com pessoas**
 
 ## Detalhamento

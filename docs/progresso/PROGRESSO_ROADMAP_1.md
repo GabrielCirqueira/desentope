@@ -175,8 +175,15 @@
 - **Arquivos**: `src/app/screens.ts`, `flow.ts`, `session.ts`, `settings-store.ts`, `look.ts`, `main.ts`, `controls.ts`, `game.ts`, `src/ui/screens/`, `ui/styles/screens.css`, `ui/format.ts`, `src/config/settings.ts`, `camera.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `music.ts`, `src/render/camera-rig.ts`, `camera-shake.ts`, `pull-effects.ts`, `scene.ts`, `tool-view.ts`, `src/sim/state.ts`, `step.ts`, `src/locales/pt-BR.ts`, `art/sounds.py`, `public/audio/`, `tests/app/screens.test.ts`, `tests/ui/format.test.ts`
 - **Commits**: f914bdc
 
-### ⏳ Tópico 19 — Salvamento automático
-- **Status**: Pendente
+### ✅ Tópico 19 — Salvamento automático
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `Snapshot` guarda só o necessário; `platform/` lê, valida campo a campo, converte versões e grava primeiro numa segunda chave. Salva após venda, compra e camada, ao perder o foco e ao fechar, no máximo uma vez por segundo. Arquivo quebrado vira cópia, com aviso no menu. Opções guardadas à parte.
+- **Verificação**: `tests/platform/save.test.ts`: ida e volta, arquivo da versão 1, cortado, tipo errado, nível acima do máximo, versão futura, gravação interrompida, conversão em passos e posição inválida; `make check` com 128 testes e `make build`. No Chrome: comprei, recarreguei e voltei na mesma camada, peças, dinheiro e nível, com "Continuar"; com o arquivo estragado, apareceu o aviso.
+- **Pendente**: fechar a aba no meio de uma partida de verdade. Não existe versão antiga real ainda; a conversão foi testada com passos de exemplo.
+- **Diferente do plano**: `sim/snapshot.ts`, `platform/save-game.ts`, `app/storage.ts`, `throttle.ts` e `config/save.ts`; os limites da validação vêm do `app/`, porque `platform/` não pode importar `config/`.
+- **Arquivos**: `src/platform/`, `src/sim/snapshot.ts`, `src/app/autosave.ts`, `storage.ts`, `throttle.ts`, `session.ts`, `flow.ts`, `main.ts`, `src/ui/screens/menu.ts`, `ui/styles/screens.css`, `src/config/save.ts`, `src/locales/pt-BR.ts`, `tests/platform/`
+- **Commits**: d40da09
 
 ### ⏳ Tópico 20 — Desempenho e teste com pessoas
 - **Status**: Pendente
