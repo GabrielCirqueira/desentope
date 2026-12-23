@@ -106,8 +106,15 @@
 - **Arquivos**: `src/config/weather.ts`, `src/render/weather.ts`, `lights.ts`, `water-view.ts`, `scene.ts`, `src/sim/progress.ts`, `tests/render/weather.test.ts`
 - **Commits**: f760249
 
-### ⏳ Tópico 34 — Final: tampão e redemoinho
-- **Status**: Pendente
+### ✅ Tópico 34 — Final: tampão e redemoinho
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: depois da última peça sobram 25 cm de água e o tampão. Segurar 5 s arranca; soltar faz o progresso voltar devagar. Três estágios de rachadura, pedaços saltando por curva, redemoinho no material da água, câmera subindo por 15 s e praça seca. Dá para pular depois de 3 s (E). A etapa é salva (arquivo na versão 3).
+- **Verificação**: `tests/sim/finale.test.ts` (soltar no meio, completar, pular, fechar em cada etapa) e `make check` com 169 testes. No Chrome sem janela: a cena jogada segurando o botão, capturada no tampão, no redemoinho e no fim; 60 quadros por segundo, 24 a 32 chamadas de desenho, sem erros.
+- **Pendente**: ver em movimento; sons próprios do final entram no tópico 37; opção de brilhos reduzidos não existe ainda; pular só pela tecla, sem botão na tela.
+- **Diferente do plano**: o tempo de escoamento é 15 s, como no `tecnico.md`, o que dá uns 20 s de cena; só a última camada baixa menos água; partidas salvas já terminadas ganham a cena.
+- **Arquivos**: `src/sim/finale.ts`, `water.ts`, `clog.ts`, `state.ts`, `step.ts`, `snapshot.ts`, `aim.ts`, `hints.ts`, `events.ts`, `actions.ts`, `src/config/finale.ts`, `src/render/finale-view.ts`, `effects/whirlpool.ts`, `water-view.ts`, `camera-rig.ts`, `scene.ts`, `src/platform/`, `src/app/`, `tests/`
+- **Commits**: 202a924
 
 ### ⏳ Tópico 35 — Resultado e praça livre
 - **Status**: Pendente
