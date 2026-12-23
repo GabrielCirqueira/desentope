@@ -1,3 +1,4 @@
+import type { RareId } from '../config/rares';
 import type { ToolId } from '../config/tools';
 import type { UpgradeId } from '../config/upgrades';
 
@@ -6,6 +7,8 @@ export type GameEvent =
   | { type: 'pieceHit'; layerIndex: number }
   | { type: 'layerCleared'; layerIndex: number }
   | { type: 'backpackFull' }
+  | { type: 'rareRevealed'; id: RareId }
+  | { type: 'rareCollected'; id: RareId; money: number }
   | { type: 'sold'; money: number; pieces: number }
   | { type: 'upgradeBought'; upgrade: UpgradeId; level: number }
   | { type: 'toolChanged'; tool: ToolId };

@@ -4,6 +4,7 @@ import { migrate } from '../../src/platform/migrations';
 import { type Platform, writeSafely } from '../../src/platform/platform';
 import { loadGame, saveGame } from '../../src/platform/save-game';
 import type { SaveLimits } from '../../src/platform/save-schema';
+import { applyPull } from '../../src/sim/clog';
 import { restoreState, takeSnapshot } from '../../src/sim/snapshot';
 import { createInitialState } from '../../src/sim/state';
 
@@ -11,6 +12,7 @@ const LIMITS: SaveLimits = {
   layerPieces: [150, 350],
   maxLevels: { strength: 20, speed: 10, backpack: 15, price: 10, boots: 5 },
   backpackLayers: 8,
+  rareIds: ['clover', 'nest', 'kite'],
 };
 
 const fixture = (name: string) =>
@@ -36,6 +38,7 @@ describe('salvamento', () => {
     Object.assign(state, { layerIndex: 1, piecesLeft: 100, money: 55, playSeconds: 90 });
     state.waterMeters = 4 - 0.5 * (1 + 250 / 350);
     state.levels.strength = 3;
+    state.raresFound = ['clover', 'nest', 'kite'];
     state.backpack[1] = 9;
     const platform = memory();
     await saveGame(platform, takeSnapshot(state));
@@ -49,6 +52,12 @@ describe('salvamento', () => {
   it('abre um arquivo da versão 1', async () => {
     const loaded = await loadGame(memory({ save: fixture('save-v1.json') }), LIMITS);
     expect(loaded).toMatchObject({ status: 'ok', snapshot: { money: 310, layerIndex: 1 } });
+  });
+
+  it('a versão 1 ganha os raros das camadas já passadas', async () => {
+    const loaded = await loadGame(memory({ save: fixture('save-v1.json') }), LIMITS);
+    if (loaded.status !== 'ok') throw new Error(loaded.status);
+    expect(restoreState(loaded.snapshot).raresFound).toEqual(['clover', 'nest', 'kite']);
   });
 
   it('sem arquivo, começa vazio', async () => {
@@ -107,10 +116,10 @@ describe('camadas novas', () => {
   it('quem terminou com menos camadas continua na próxima', () => {
     const snapshot = takeSnapshot(createInitialState(1));
     Object.assign(snapshot, { layerIndex: 1, piecesLeft: 0 });
-    expect(restoreState(snapshot)).toMatchObject({
-      layerIndex: 2,
-      piecesLeft: 700,
-      finished: false,
-    });
+    const restored = restoreState(snapshot);
+    // Primeiro os raros da camada que terminou; a puxada que os pega passa de camada.
+    expect(restored.finished).toBe(false);
+    applyPull(restored, { strength: 1, capacity: 30 }, []);
+    expect(restored).toMatchObject({ layerIndex: 2, piecesLeft: 700 });
   });
 });

@@ -2,6 +2,7 @@ import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import { getMaterial } from '../config/materials';
+import { RARE_VIEW } from '../config/rares';
 import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
@@ -52,6 +53,10 @@ export function createPullEffects(
       camera.localToWorld(backpack.set(x, y, z));
       flying.launch(event.layerIndex, event.count, point, backpack);
       shake.kick();
+    },
+    /** Faíscas douradas, quando um raro é pego. */
+    burst(at: Vector3): void {
+      sparks.emit(at, RARE_VIEW.sparks, RARE_VIEW.spark);
     },
     /** A cada quadro, para o jato e a sucção seguirem a mira. */
     follow(state: GameState): void {

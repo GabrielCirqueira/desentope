@@ -1,7 +1,8 @@
-import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
 import { LIGHTING } from '../config/lighting';
+import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
@@ -14,6 +15,7 @@ import { createPileBlocks } from './pile-blocks';
 import { createPlatformView } from './platform-view';
 import { addPlaza } from './plaza';
 import { createPullEffects } from './pull-effects';
+import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
 import { addSky } from './sky';
 import { createToolView } from './tool-view';
@@ -70,6 +72,9 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   const dumpster = createDumpsterView(scene, models, dumpsterModel, ACTIVE_LAYERS);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
+  const rares = createRareView(scene, camera, models);
+  const aim = new Vector3();
+
   window.addEventListener('resize', () => {
     const parent = renderer.domElement.parentElement;
     if (!parent) return;
@@ -98,6 +103,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       pieces.update(state, frameSeconds);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
+      rares.update(state, frameSeconds, aimAtPile(state, aim) ? aim : null);
       effects.follow(state);
       effects.update(frameSeconds);
       dumpster.update(frameSeconds);
@@ -109,6 +115,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       }
     },
     react(event, state) {
+      rares.react(event, effects.burst);
       effects.react(event, state);
       dumpster.react(event, state);
     },

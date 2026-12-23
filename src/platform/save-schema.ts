@@ -6,6 +6,7 @@ export interface SaveLimits {
   layerPieces: readonly number[];
   maxLevels: Readonly<Record<string, number>>;
   backpackLayers: number;
+  rareIds: readonly string[];
 }
 
 type Fields = Record<string, unknown>;
@@ -33,6 +34,11 @@ function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
   );
 }
 
+function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
+  if (!Array.isArray(raresFound)) return false;
+  return raresFound.every((id) => limits.rareIds.includes(id as string));
+}
+
 function hasValidPlayer({ player, done }: Fields): boolean {
   if (!isObject(player) || !isObject(done)) return false;
   return (
@@ -52,6 +58,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     playSeconds >= 0 &&
     hasValidClog(data, limits) &&
     hasValidInventory(data, limits) &&
+    hasValidRares(data, limits) &&
     hasValidPlayer(data)
   );
 }

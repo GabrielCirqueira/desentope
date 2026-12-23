@@ -1,5 +1,6 @@
 import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
+import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -18,6 +19,8 @@ export interface GameState {
   /** Peças na mochila, por camada. */
   backpack: number[];
   finished: boolean;
+  /** Raros já coletados. Os que esperam coleta saem da semente e das peças tiradas. */
+  raresFound: RareId[];
   /** Tempo jogado, parado quando a partida acaba. */
   playSeconds: number;
   /** O que já foi feito pela primeira vez. */
@@ -41,6 +44,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0 },
     backpack: LAYERS.map(() => 0),
     finished: false,
+    raresFound: [],
     playSeconds: 0,
     done: { pull: false, sell: false, buy: false },
     waterMeters: WORLD.initialWaterMeters,

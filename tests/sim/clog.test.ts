@@ -38,7 +38,10 @@ describe('puxar', () => {
 
   it('a sobra atravessa a camada com a resistência da próxima', () => {
     const extra = bags.resistance * 2 + 3;
-    const { state, events } = pull(leaves.resistance * leaves.pieces + extra);
+    // Sem os raros desta camada, ela não segura a passagem.
+    const setup = createInitialState(1);
+    setup.raresFound = ['clover', 'nest', 'kite'];
+    const { state, events } = pull(leaves.resistance * leaves.pieces + extra, 1_000, setup);
     expect(state.layerIndex).toBe(1);
     expect(state.piecesLeft).toBe(bags.pieces - 2);
     expect(state.damage).toBe(3);

@@ -1,6 +1,7 @@
 import { CAMERA } from '../config/camera';
 import { PILE } from '../config/pile';
 import { getFreeSpace } from './backpack';
+import { getPendingRares } from './rares';
 import type { GameState } from './state';
 import { getStats } from './stats';
 
@@ -66,5 +67,7 @@ export function aimAtPile(state: GameState, out: Point = scratch): boolean {
 
 export function getCrosshair(state: GameState): Crosshair {
   if (!aimAtPile(state)) return 'none';
+  // Raro não ocupa mochila: mesmo cheia, dá para pegá-lo.
+  if (getPendingRares(state).length > 0) return 'pull';
   return getFreeSpace(state, getStats(state.levels).capacity) === 0 ? 'full' : 'pull';
 }

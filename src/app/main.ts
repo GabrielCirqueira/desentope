@@ -2,7 +2,7 @@ import { ACTIVE_LAYERS } from '../config/build';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
-import { getLayerModels, getToolModels } from '../render/layer-assets';
+import { getLayerModels, getRareModels, getToolModels } from '../render/layer-assets';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
 import { createRenderer } from '../render/renderer';
@@ -28,7 +28,7 @@ async function main(root: HTMLElement): Promise<void> {
   const models = createModelStore();
   const renderer = createRenderer(root);
   try {
-    const extra = [...getLayerModels(ACTIVE_LAYERS), ...getToolModels()];
+    const extra = [...getLayerModels(ACTIVE_LAYERS), ...getToolModels(), ...getRareModels()];
     await models.load('lote1', loading.setProgress, extra);
   } catch (error) {
     console.error(error);

@@ -3,11 +3,14 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
-// Ainda não existe versão antiga. Ao mudar o formato: suba SAVE_VERSION, escreva a
-// conversão aqui e um teste com um arquivo da versão anterior.
-export const MIGRATIONS: Migrations = {};
+// Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui e um teste com um
+// arquivo da versão anterior.
+export const MIGRATIONS: Migrations = {
+  // Os raros das camadas já passadas são devolvidos ao abrir a partida (sim/snapshot).
+  1: (data) => ({ ...data, raresFound: [] }),
+};
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */
 export function migrate(

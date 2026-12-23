@@ -1,6 +1,7 @@
 import { LAYERS } from '../config/layers';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
+import { collectRares, getPendingRares } from './rares';
 import type { GameState } from './state';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
@@ -40,15 +41,36 @@ function removePieces(
   return Math.max(0, damage - count * layer.resistance);
 }
 
-export function applyPull(state: GameState, power: PullPower, events: GameEvent[]): void {
-  if (state.finished || getFreeSpace(state, power.capacity) === 0) return;
-  let damage = state.damage + power.strength;
-  // Uma volta por camada atravessada, nunca uma por peça.
+const isCleared = (state: GameState): boolean =>
+  state.piecesLeft === 0 && getPendingRares(state).length === 0;
+
+/** Tira o que der, passando de camada em camada. Uma volta por camada, nunca uma por peça. */
+function tearThrough(
+  state: GameState,
+  damage: number,
+  capacity: number,
+  events: GameEvent[],
+): number {
+  let left = damage;
   while (!state.finished) {
-    damage = removePieces(state, damage, power.capacity, events);
+    left = removePieces(state, left, capacity, events);
     if (state.piecesLeft > 0) break;
+    // Raro esperando segura a camada: a próxima puxada o coleta.
+    if (getPendingRares(state).length > 0) return 0;
     advanceLayer(state, events);
   }
+  return left;
+}
+
+export function applyPull(state: GameState, power: PullPower, events: GameEvent[]): void {
+  if (state.finished) return;
+  const collected = collectRares(state, events);
+  if (getFreeSpace(state, power.capacity) === 0) {
+    if (collected > 0 && isCleared(state)) advanceLayer(state, events);
+    return;
+  }
+  let damage = tearThrough(state, state.damage + power.strength, power.capacity, events);
+  for (const id of getPendingRares(state)) events.push({ type: 'rareRevealed', id });
   if (getFreeSpace(state, power.capacity) === 0) {
     events.push({ type: 'backpackFull' });
     damage = 0;

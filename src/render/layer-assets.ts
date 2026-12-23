@@ -1,5 +1,6 @@
 import { LAYERS } from '../config/layers';
 import type { ModelName } from '../config/models';
+import { RARES } from '../config/rares';
 import { TOOL_FEEL } from '../config/tool-feel';
 
 /** Modelos das camadas em jogo. Todos carregam na abertura, para a troca não engasgar. */
@@ -9,4 +10,8 @@ export function getLayerModels(layerCount: number): ModelName[] {
 
 export function getToolModels(): ModelName[] {
   return Object.values(TOOL_FEEL).map((feel) => feel.model);
+}
+
+export function getRareModels(): ModelName[] {
+  return RARES.map((rare) => rare.id);
 }

@@ -1,5 +1,6 @@
 import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
+import { RARES } from '../config/rares';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
 import { type LoadedSave, loadGame } from '../platform/save-game';
@@ -8,6 +9,7 @@ import type { SaveLimits } from '../platform/save-schema';
 const SETTINGS_KEY = 'settings';
 
 const LIMITS: SaveLimits = {
+  rareIds: RARES.map((rare) => rare.id),
   layerPieces: LAYERS.slice(0, ACTIVE_LAYERS).map((layer) => layer.pieces),
   maxLevels: Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxLevel])),
   backpackLayers: LAYERS.length,
