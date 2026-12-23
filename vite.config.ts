@@ -10,7 +10,5 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
-    // Sai no tópico 1, quando existir o primeiro teste.
-    passWithNoTests: true,
   },
 });

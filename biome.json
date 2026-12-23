@@ -72,13 +72,21 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/sim",
                       "**/sim/**",
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "config/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
@@ -102,7 +110,10 @@
                   "requestAnimationFrame": "config/ não acessa o navegador.",
                   "setTimeout": "config/ não acessa o navegador.",
                   "setInterval": "config/ não acessa o navegador.",
-                  "fetch": "config/ não acessa o navegador."
+                  "fetch": "config/ não acessa o navegador.",
+                  "Date": "config/ não lê o relógio. Receba o tempo por parâmetro.",
+                  "crypto": "config/ não sorteia. Receba a semente por parâmetro.",
+                  "globalThis": "config/ não acessa o ambiente."
                 }
               }
             }
@@ -122,12 +133,19 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "sim/ só pode importar: config. Veja a tabela no CLAUDE.md."
@@ -151,7 +169,10 @@
                   "requestAnimationFrame": "sim/ não acessa o navegador.",
                   "setTimeout": "sim/ não acessa o navegador.",
                   "setInterval": "sim/ não acessa o navegador.",
-                  "fetch": "sim/ não acessa o navegador."
+                  "fetch": "sim/ não acessa o navegador.",
+                  "Date": "sim/ não lê o relógio. Receba o tempo por parâmetro.",
+                  "crypto": "sim/ não sorteia. Receba a semente por parâmetro.",
+                  "globalThis": "sim/ não acessa o ambiente."
                 }
               }
             }
@@ -171,11 +192,17 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "render/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
@@ -198,10 +225,15 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/render",
                       "**/render/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "ui/ só pode importar: sim, config, locales. Veja a tabela no CLAUDE.md."
@@ -228,11 +260,17 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "audio/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
@@ -259,12 +297,19 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/config",
                       "**/config/**",
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "input/ só pode importar: sim. Veja a tabela no CLAUDE.md."
@@ -291,12 +336,19 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/config",
                       "**/config/**",
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/locales",
                       "**/locales/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "platform/ só pode importar: sim. Veja a tabela no CLAUDE.md."
@@ -323,13 +375,21 @@
                 "patterns": [
                   {
                     "group": [
+                      "**/sim",
                       "**/sim/**",
+                      "**/config",
                       "**/config/**",
+                      "**/render",
                       "**/render/**",
+                      "**/ui",
                       "**/ui/**",
+                      "**/input",
                       "**/input/**",
+                      "**/audio",
                       "**/audio/**",
+                      "**/platform",
                       "**/platform/**",
+                      "**/app",
                       "**/app/**"
                     ],
                     "message": "locales/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."

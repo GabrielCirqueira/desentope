@@ -79,6 +79,7 @@ docs/         os dois documentos do jogo
 | Pasta                   | Pode usar                    |
 | ----------------------- | ---------------------------- |
 | `config`                | nada                         |
+| `locales`               | nada                         |
 | `sim`                   | `config`                     |
 | `render`, `ui`, `audio` | `sim` (só leitura), `config` |
 | `ui`                    | também `locales`             |
