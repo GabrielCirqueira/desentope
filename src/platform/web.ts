@@ -10,6 +10,7 @@ export function createWebPlatform(): Platform {
     async write(key, value) {
       localStorage.setItem(PREFIX + key, value);
     },
+    async unlockAchievement() {},
     async remove(key) {
       localStorage.removeItem(PREFIX + key);
     },

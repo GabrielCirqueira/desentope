@@ -7,6 +7,7 @@ import { createPanel } from './panel';
 export interface PauseHandlers {
   onResume(): void;
   onOptions(): void;
+  onAchievements(): void;
   onMenu(): void;
 }
 
@@ -15,6 +16,7 @@ export function createPauseScreen(parent: HTMLElement, handlers: PauseHandlers) 
   const info = panel.addText('screen-info');
   panel.addButton(t('menu.continue'), handlers.onResume);
   panel.addButton(t('menu.options'), handlers.onOptions);
+  panel.addButton(t('achievements.title'), handlers.onAchievements);
   panel.addButton(t('menu.back'), handlers.onMenu);
   return {
     hide: panel.hide,

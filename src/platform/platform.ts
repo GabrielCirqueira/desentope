@@ -3,6 +3,8 @@ export interface Platform {
   read(key: string): Promise<string | null>;
   write(key: string, value: string): Promise<void>;
   remove(key: string): Promise<void>;
+  /** Avisa a loja (Steam); no navegador não há para quem avisar. */
+  unlockAchievement(code: string): Promise<void>;
 }
 
 const pending = (key: string) => `${key}.next`;

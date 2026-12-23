@@ -29,6 +29,7 @@ function memory(initial: Record<string, string> = {}): Platform & { data: Map<st
     read: async (key) => data.get(key) ?? null,
     write: async (key, value) => void data.set(key, value),
     remove: async (key) => void data.delete(key),
+    unlockAchievement: async () => {},
   };
 }
 

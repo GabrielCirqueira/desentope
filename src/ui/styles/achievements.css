@@ -1,0 +1,38 @@
+.achievement-toast {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 8;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ui-panel);
+  color: var(--ui-yellow);
+  font-weight: 800;
+}
+
+.achievement-toast[hidden] {
+  display: none;
+}
+
+.screen-achievements .screen-panel {
+  width: min(620px, 94vw);
+}
+
+.achievements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  text-align: left;
+}
+
+.achievements .done {
+  color: var(--ui-yellow);
+}
+
+.achievements .missing {
+  opacity: 0.6;
+}

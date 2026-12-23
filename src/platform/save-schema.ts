@@ -44,6 +44,17 @@ function hasValidStats({ stats }: Fields): boolean {
   return isCount(stats.sales) && stats.layerEndSeconds.every(isNumber);
 }
 
+/** Os códigos guardados; o que não for texto é ignorado. */
+export function parseAchievements(text: string | null): string[] {
+  try {
+    const raw: unknown = JSON.parse(text ?? '[]');
+    return Array.isArray(raw) ? raw.filter((code) => typeof code === 'string') : [];
+  } catch (error) {
+    console.warn('Conquistas ilegíveis', error);
+    return [];
+  }
+}
+
 /** O melhor tempo fica separado da partida: novo jogo não apaga. */
 export function parseBestSeconds(text: string | null): number | null {
   const value = Number(text ?? Number.NaN);

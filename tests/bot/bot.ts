@@ -13,6 +13,7 @@ export interface Run {
   /** Momento em que cada camada acabou. */
   layerEndSeconds: number[];
   purchaseSeconds: number[];
+  state: GameState;
 }
 
 const PULL: readonly Action[] = [{ type: 'pull' }];
@@ -52,13 +53,14 @@ function visitStations({ state, run, events }: Session, choose: Strategy): void 
 export function playGame(choose: Strategy, layerCount: number = LAYERS.length, seed = 1): Run {
   const session: Session = {
     state: standAtPile(createInitialState(seed, layerCount)),
-    run: { totalSeconds: 0, layerEndSeconds: [], purchaseSeconds: [] },
+    run: { totalSeconds: 0, layerEndSeconds: [], purchaseSeconds: [] } as unknown as Run,
     events: [],
   };
   while (!session.state.finished) {
     fillBackpack(session);
     if (!session.state.finished) visitStations(session, choose);
   }
+  session.run.state = session.state;
   return session.run;
 }
 

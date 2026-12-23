@@ -16,6 +16,7 @@ const at = (target: Screen) => {
     options: ['options'],
     confirm: ['confirm'],
     collection: ['playing', 'collection'],
+    achievements: ['achievements'],
     shop: ['playing', 'shop'],
     result: ['playing', 'result'],
   };

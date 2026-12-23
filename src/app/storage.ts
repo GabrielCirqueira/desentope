@@ -4,7 +4,8 @@ import { RARES } from '../config/rares';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
 import { type LoadedSave, loadGame } from '../platform/save-game';
-import { parseBestSeconds, type SaveLimits } from '../platform/save-schema';
+import { parseAchievements, parseBestSeconds, type SaveLimits } from '../platform/save-schema';
+import { ACHIEVEMENTS_KEY } from './achievements';
 
 const SETTINGS_KEY = 'settings';
 const BEST_KEY = 'best';
@@ -21,6 +22,7 @@ export interface Stored {
   /** Ainda sem validar: quem valida é o guardador de opções. */
   settings: unknown;
   bestSeconds: number | null;
+  achievements: string[];
 }
 
 async function readSettings(platform: Platform): Promise<unknown> {
@@ -48,10 +50,11 @@ export async function readStored(platform: Platform): Promise<Stored> {
   try {
     const save = await loadGame(platform, LIMITS);
     const bestSeconds = parseBestSeconds(await readSafely(platform, BEST_KEY));
-    return { save, settings: await readSettings(platform), bestSeconds };
+    const achievements = parseAchievements(await readSafely(platform, ACHIEVEMENTS_KEY));
+    return { save, settings: await readSettings(platform), bestSeconds, achievements };
   } catch (error) {
     // Navegador sem armazenamento: joga sem salvar, mas avisa no console.
     console.warn(error);
-    return { save: { status: 'empty' }, settings: null, bestSeconds: null };
+    return { save: { status: 'empty' }, settings: null, bestSeconds: null, achievements: [] };
   }
 }

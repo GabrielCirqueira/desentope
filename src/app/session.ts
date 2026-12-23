@@ -10,9 +10,11 @@ import { getNearbyInteraction } from '../sim/interactions';
 import { restoreState } from '../sim/snapshot';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
+import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
+import { keepAchievements } from './achievements';
 import { createAutosave } from './autosave';
 import { type Controls, createControls } from './controls';
 import { createFlow } from './flow';
@@ -135,8 +137,11 @@ export function startSession(options: SessionOptions): Game {
     return controls;
   };
   const getRecord = trackBestTime(game, platform, stored.bestSeconds);
+  const toast = createAchievementToast(ui);
+  const achievements = keepAchievements(game, platform, stored.achievements, toast.push);
   const flow = createFlow({
     getRecord,
+    getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
     saveWasBroken: stored.save.status === 'broken',

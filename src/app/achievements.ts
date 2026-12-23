@@ -1,0 +1,37 @@
+import { ACHIEVEMENTS, type AchievementCode } from '../config/achievements';
+import { type Platform, writeSafely } from '../platform/platform';
+import { findAchievements } from '../sim/achievements';
+import type { Game } from './game';
+
+export const ACHIEVEMENTS_KEY = 'achievements';
+
+/** Guarda as conquistas fora da partida e avisa quando sai uma nova. */
+export function keepAchievements(
+  game: Game,
+  platform: Platform,
+  saved: readonly string[],
+  announce: (code: AchievementCode) => void,
+) {
+  const unlocked = new Set<string>(saved);
+
+  const unlock = (codes: AchievementCode[]): void => {
+    if (codes.length === 0) return;
+    for (const code of codes) {
+      unlocked.add(code);
+      announce(code);
+      platform.unlockAchievement(code).catch((error: unknown) => console.warn(error));
+    }
+    writeSafely(platform, ACHIEVEMENTS_KEY, JSON.stringify([...unlocked])).catch((error: unknown) =>
+      console.warn(error),
+    );
+  };
+
+  // O que uma partida antiga já cumpriu, antes de haver conquistas.
+  unlock(findAchievements(game.state, unlocked));
+  game.bus.subscribe((event) => unlock(findAchievements(game.state, unlocked, [event])));
+  return {
+    list: () => ACHIEVEMENTS.map(({ code, icon }) => ({ code, icon, done: unlocked.has(code) })),
+  };
+}
+
+export type AchievementList = ReturnType<ReturnType<typeof keepAchievements>['list']>;

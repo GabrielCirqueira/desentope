@@ -4,6 +4,7 @@ import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
+import { createAchievements } from '../ui/screens/achievements';
 import { createCollection } from '../ui/screens/collection';
 import { createConfirm } from '../ui/screens/confirm';
 import { createMenu } from '../ui/screens/menu';
@@ -12,6 +13,7 @@ import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
 import { createResult } from '../ui/screens/result';
 import { createShop } from '../ui/screens/shop';
+import type { AchievementList } from './achievements';
 import type { Controls } from './controls';
 import type { Game } from './game';
 import type { Pause } from './pause';
@@ -30,6 +32,7 @@ export interface FlowDeps {
   setFullscreen(on: boolean): void;
   newSeed(): number;
   getRecord(): { bestSeconds: number | null; isNew: boolean };
+  getAchievements(): AchievementList;
   /** O arquivo da partida estava quebrado. */
   saveWasBroken: boolean;
   /** Guarda já a partida que começa, por cima da anterior. */
@@ -58,9 +61,20 @@ function createViews(deps: FlowDeps, screens: Screens) {
   const toMenu = () => screens.go('menu');
   const toOptions = () => screens.go('options');
   const resume = () => screens.go('playing');
+  const onAchievements = () => screens.go('achievements');
   return {
-    menu: createMenu(ui, { onContinue: resume, onNewGame: newGame, onOptions: toOptions }),
-    paused: createPauseScreen(ui, { onResume: resume, onOptions: toOptions, onMenu: toMenu }),
+    menu: createMenu(ui, {
+      onContinue: resume,
+      onNewGame: newGame,
+      onOptions: toOptions,
+      onAchievements,
+    }),
+    paused: createPauseScreen(ui, {
+      onResume: resume,
+      onOptions: toOptions,
+      onMenu: toMenu,
+      onAchievements,
+    }),
     result: createResult(ui, { onWalk: resume, onNewGame: newGame, onMenu: toMenu }),
     confirm: createConfirm(
       ui,
@@ -79,6 +93,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
       onBack: () => screens.back(),
     }),
     collection: createCollection(ui, resume),
+    achievements: createAchievements(ui, () => screens.back()),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
       onClose: resume,
@@ -99,6 +114,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
     views.collection.show(state, deps.view.getRareSheet());
   }
   if (screen === 'confirm') views.confirm.show();
+  if (screen === 'achievements') views.achievements.show(deps.getAchievements());
   if (screen === 'options') views.options.show();
 }
 
