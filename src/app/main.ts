@@ -1,3 +1,4 @@
+import { createWebPlatform } from '../platform/web';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
@@ -5,6 +6,7 @@ import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
 import { startSession } from './session';
+import { readStored } from './storage';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
 function readDevParams() {
@@ -29,12 +31,15 @@ async function main(root: HTMLElement): Promise<void> {
     return;
   }
   const view = createSceneView(renderer, models);
+  const platform = createWebPlatform();
+  const stored = await readStored(platform);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   loading.remove();
   startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
+    ...{ platform, stored },
     water: dev.water,
     skipMenu: dev.skipMenu,
     onFrame: (frameSeconds) => overlay?.update(frameSeconds),

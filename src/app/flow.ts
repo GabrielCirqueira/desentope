@@ -28,6 +28,10 @@ export interface FlowDeps {
   controls(): Controls;
   setFullscreen(on: boolean): void;
   newSeed(): number;
+  /** O arquivo da partida estava quebrado. */
+  saveWasBroken: boolean;
+  /** Guarda já a partida que começa, por cima da anterior. */
+  onNewGame(): void;
 }
 
 export interface Flow {
@@ -36,6 +40,7 @@ export interface Flow {
 
 function startNewGame(deps: FlowDeps, screens: Screens): void {
   deps.game.load(createInitialState(deps.newSeed()));
+  deps.onNewGame();
   screens.go('playing');
 }
 
@@ -82,7 +87,7 @@ type Views = ReturnType<typeof createViews>;
 
 function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
-  if (screen === 'menu') views.menu.show(hasRun(deps));
+  if (screen === 'menu') views.menu.show(hasRun(deps), deps.saveWasBroken && !hasRun(deps));
   if (screen === 'paused') views.paused.show(state);
   if (screen === 'result') views.result.show(state);
   if (screen === 'shop') views.shop.open(state);

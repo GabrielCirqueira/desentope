@@ -1,0 +1,48 @@
+import { ACTIVE_LAYERS } from '../config/build';
+import { LAYERS } from '../config/layers';
+import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
+import { type Platform, readSafely, writeSafely } from '../platform/platform';
+import { type LoadedSave, loadGame } from '../platform/save-game';
+import type { SaveLimits } from '../platform/save-schema';
+
+const SETTINGS_KEY = 'settings';
+
+const LIMITS: SaveLimits = {
+  layerPieces: LAYERS.slice(0, ACTIVE_LAYERS).map((layer) => layer.pieces),
+  maxLevels: Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxLevel])),
+  backpackLayers: LAYERS.length,
+};
+
+export interface Stored {
+  save: LoadedSave;
+  /** Ainda sem validar: quem valida é o guardador de opções. */
+  settings: unknown;
+}
+
+async function readSettings(platform: Platform): Promise<unknown> {
+  const text = await readSafely(platform, SETTINGS_KEY);
+  try {
+    return text === null ? null : JSON.parse(text);
+  } catch (error) {
+    console.warn('Opções ilegíveis, voltando ao padrão', error);
+    return null;
+  }
+}
+
+/** As opções ficam separadas da partida. */
+export function writeSettings(platform: Platform, settings: object): void {
+  writeSafely(platform, SETTINGS_KEY, JSON.stringify(settings)).catch((error: unknown) =>
+    console.warn(error),
+  );
+}
+
+export async function readStored(platform: Platform): Promise<Stored> {
+  try {
+    const save = await loadGame(platform, LIMITS);
+    return { save, settings: await readSettings(platform) };
+  } catch (error) {
+    // Navegador sem armazenamento: joga sem salvar, mas avisa no console.
+    console.warn(error);
+    return { save: { status: 'empty' }, settings: null };
+  }
+}

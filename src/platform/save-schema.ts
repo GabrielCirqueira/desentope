@@ -1,0 +1,76 @@
+import type { Snapshot } from '../sim/snapshot';
+import { migrate, SAVE_VERSION } from './migrations';
+
+/** Limites que vêm dos números do jogo; quem chama é que os conhece. */
+export interface SaveLimits {
+  layerPieces: readonly number[];
+  maxLevels: Readonly<Record<string, number>>;
+  backpackLayers: number;
+}
+
+type Fields = Record<string, unknown>;
+
+const isObject = (value: unknown): value is Fields =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+const isCount = (value: unknown, max = Number.MAX_SAFE_INTEGER): value is number =>
+  isNumber(value) && Number.isInteger(value) && value >= 0 && value <= max;
+
+function hasValidClog(data: Fields, limits: SaveLimits): boolean {
+  const { layerIndex, piecesLeft } = data;
+  if (!isCount(layerIndex, limits.layerPieces.length - 1)) return false;
+  return isCount(piecesLeft, limits.layerPieces[layerIndex]);
+}
+
+function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
+  const { levels, backpack } = data;
+  if (!isObject(levels) || !Array.isArray(backpack)) return false;
+  return (
+    Object.entries(limits.maxLevels).every(([id, max]) => isCount(levels[id], max)) &&
+    backpack.length === limits.backpackLayers &&
+    backpack.every((count) => isCount(count))
+  );
+}
+
+function hasValidPlayer({ player, done }: Fields): boolean {
+  if (!isObject(player) || !isObject(done)) return false;
+  return (
+    ['x', 'y', 'z', 'yaw', 'pitch'].every((key) => isNumber(player[key])) &&
+    ['pull', 'sell', 'buy'].every((key) => typeof done[key] === 'boolean')
+  );
+}
+
+function isSnapshot(data: Fields, limits: SaveLimits): boolean {
+  const { seed, money, damage, playSeconds } = data;
+  return (
+    isCount(seed) &&
+    isCount(money) &&
+    isNumber(damage) &&
+    damage >= 0 &&
+    isNumber(playSeconds) &&
+    playSeconds >= 0 &&
+    hasValidClog(data, limits) &&
+    hasValidInventory(data, limits) &&
+    hasValidPlayer(data)
+  );
+}
+
+export function serializeSave(snapshot: Snapshot): string {
+  return JSON.stringify({ version: SAVE_VERSION, ...snapshot });
+}
+
+/** O conteúdo é `unknown` até passar campo a campo. Devolve null se não servir. */
+export function parseSave(text: string, limits: SaveLimits): Snapshot | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    console.warn('Arquivo de partida ilegível', error);
+    return null;
+  }
+  const data = isObject(raw) ? migrate(raw) : null;
+  if (!data || !isSnapshot(data, limits)) return null;
+  const { version: _version, ...snapshot } = data;
+  return snapshot as unknown as Snapshot;
+}

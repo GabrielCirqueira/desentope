@@ -83,4 +83,5 @@ export const ptBR = {
   'options.shakePercent': 'Tremor da tela',
   'options.reset': 'Restaurar padrão',
   'options.back': 'Voltar',
+  'save.broken': 'Não deu para abrir a partida salva. Guardamos uma cópia; comece um jogo novo.',
 } as const;

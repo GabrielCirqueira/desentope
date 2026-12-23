@@ -1,13 +1,17 @@
 import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
 import { startMusic } from '../audio/music';
 import { createSoundReactions } from '../audio/sound-reactions';
+import type { Platform } from '../platform/platform';
+import { deleteGame } from '../platform/save-game';
 import { applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
+import { restoreState } from '../sim/snapshot';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
+import { createAutosave } from './autosave';
 import { type Controls, createControls } from './controls';
 import { createFlow } from './flow';
 import { createGame, type Game } from './game';
@@ -16,6 +20,7 @@ import { createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
 import type { Screens } from './screens';
 import { createSettingsStore } from './settings-store';
+import { type Stored, writeSettings } from './storage';
 
 export interface SessionOptions {
   root: HTMLElement;
@@ -28,6 +33,8 @@ export interface SessionOptions {
   /** Pula o menu, só em desenvolvimento. */
   skipMenu: boolean;
   onFrame(frameSeconds: number): void;
+  platform: Platform;
+  stored: Stored;
 }
 
 // O sorteio nasce aqui: sim/ só recebe a semente.
@@ -51,9 +58,12 @@ function startAudio(game: Game): AudioEngine {
   return audio;
 }
 
-function watchFocus(pause: Pause): void {
+function watchFocus(pause: Pause, save: () => void): void {
   document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
-  window.addEventListener('blur', () => pause.set('blur', true));
+  window.addEventListener('blur', () => {
+    pause.set('blur', true);
+    save();
+  });
   window.addEventListener('focus', () => pause.set('blur', false));
 }
 
@@ -77,14 +87,16 @@ function runLoop(loop: Loop): void {
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
 export function startSession(options: SessionOptions): Game {
-  const { root, canvas, view } = options;
-  const settings = createSettingsStore();
+  const { root, canvas, view, platform, stored } = options;
+  const settings = createSettingsStore(stored.settings);
   let controls: Controls | null = null;
   const game = createGame(newSeed(), (out) => {
     controls?.input.read(out);
     applyLookSettings(out, settings.get());
   });
+  if (stored.save.status === 'ok') game.load(restoreState(stored.save.snapshot));
   game.bus.subscribe((event) => view.react(event, game.state));
+  const autosave = createAutosave(game, platform);
   const audio = startAudio(game);
   const ui = createUiRoot(root);
   const hud = createHud(ui);
@@ -99,7 +111,12 @@ export function startSession(options: SessionOptions): Game {
   const flow = createFlow({
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
+    saveWasBroken: stored.save.status === 'broken',
+    onNewGame() {
+      deleteGame(platform).catch((error: unknown) => console.warn(error));
+    },
   });
+  settings.subscribe((current) => writeSettings(platform, current));
   const afterStep = createStepWatcher(game, flow.screens);
   loop = createLoop({
     step(dtSeconds) {
@@ -120,7 +137,7 @@ export function startSession(options: SessionOptions): Game {
     },
   });
   loop.setPaused(pause.isPaused());
-  watchFocus(pause);
+  watchFocus(pause, autosave.now);
   if (options.skipMenu) flow.screens.go('playing');
   runLoop(loop);
   return game;

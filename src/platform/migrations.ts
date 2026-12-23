@@ -1,0 +1,28 @@
+/** Cada entrada converte os dados da versão `n` para a `n + 1`. */
+export type Migrations = Readonly<
+  Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
+>;
+
+export const SAVE_VERSION = 1;
+
+// Ainda não existe versão antiga. Ao mudar o formato: suba SAVE_VERSION, escreva a
+// conversão aqui e um teste com um arquivo da versão anterior.
+export const MIGRATIONS: Migrations = {};
+
+/** Leva os dados até a versão atual, ou null se não houver caminho. */
+export function migrate(
+  data: Record<string, unknown>,
+  target: number = SAVE_VERSION,
+  migrations: Migrations = MIGRATIONS,
+): Record<string, unknown> | null {
+  let version = data.version;
+  let current = data;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version > target) return null;
+  while (typeof version === 'number' && version < target) {
+    const step = migrations[version];
+    if (!step) return null;
+    current = step(current);
+    version += 1;
+  }
+  return { ...current, version: target };
+}
