@@ -5,6 +5,7 @@ import { WORLD } from '../config/world';
 import { type FinaleStage, startFinale } from './finale';
 import { createPlayerPose, type PlayerPose } from './player';
 import { getLayerRares, getPendingRares } from './rares';
+import type { RunStats } from './run-summary';
 import { createInitialState, type GameState } from './state';
 import { groundHeightAt } from './walkable';
 import { getWaterLevel } from './water';
@@ -21,6 +22,7 @@ export interface Snapshot {
   raresFound: RareId[];
   /** Só a etapa: fechar no meio volta ao começo dela. */
   finaleStage: FinaleStage;
+  stats: RunStats;
   player: PlayerPose;
   playSeconds: number;
   done: GameState['done'];
@@ -37,6 +39,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     backpack: [...state.backpack],
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,
+    stats: structuredClone(state.stats),
     player: { ...state.player },
     playSeconds: state.playSeconds,
     done: { ...state.done },
@@ -68,7 +71,8 @@ export function restoreState(snapshot: Snapshot): GameState {
   state.waterMeters = getWaterLevel(state);
   const platform = Math.max(state.waterMeters, WORLD.platformMinHeightMeters);
   // Uma posição onde não dá para ficar volta ao ponto de partida.
-  if (groundHeightAt(state.player.x, state.player.z, platform) === null) {
+  const dry = state.finale.stage === 'done';
+  if (groundHeightAt(state.player.x, state.player.z, platform, dry) === null) {
     state.player = createPlayerPose();
   }
   state.previousPlayer = { ...state.player };

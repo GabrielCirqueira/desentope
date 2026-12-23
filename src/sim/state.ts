@@ -5,6 +5,7 @@ import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import type { Finale } from './finale';
 import { createPlayerPose, type PlayerPose } from './player';
+import type { RunStats } from './run-summary';
 
 export interface GameState {
   seed: number;
@@ -21,6 +22,7 @@ export interface GameState {
   backpack: number[];
   finished: boolean;
   finale: Finale;
+  stats: RunStats;
   /** Raros já coletados. Os que esperam coleta saem da semente e das peças tiradas. */
   raresFound: RareId[];
   /** Tempo jogado, parado quando a partida acaba. */
@@ -48,6 +50,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     finished: false,
     raresFound: [],
     finale: { stage: 'none', seconds: 0 },
+    stats: { sales: 0, layerEndSeconds: [] },
     playSeconds: 0,
     done: { pull: false, sell: false, buy: false, collection: false },
     waterMeters: WORLD.initialWaterMeters,

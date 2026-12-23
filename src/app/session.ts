@@ -22,7 +22,7 @@ import { createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
 import type { Screens } from './screens';
 import { createSettingsStore } from './settings-store';
-import { type Stored, writeSettings } from './storage';
+import { type Stored, writeBest, writeSettings } from './storage';
 
 export interface SessionOptions {
   root: HTMLElement;
@@ -77,6 +77,20 @@ function holdSounds(audio: AudioEngine, state: GameState, held: boolean): void {
   audio.sustain('suction', on && tool === 'suction');
 }
 
+/** Guarda o menor tempo de uma partida completa, à parte do arquivo da partida. */
+function trackBestTime(game: Game, platform: Platform, saved: number | null) {
+  const record = { bestSeconds: saved, isNew: false };
+  game.bus.subscribe((event) => {
+    if (event.type !== 'finaleEnded') return;
+    const seconds = game.state.playSeconds;
+    record.isNew = record.bestSeconds === null || seconds < record.bestSeconds;
+    if (!record.isNew) return;
+    record.bestSeconds = seconds;
+    writeBest(platform, seconds);
+  });
+  return () => record;
+}
+
 /** Depois de cada passo: o que faz a tela mudar. */
 function createStepWatcher(game: Game, screens: Screens): () => void {
   let resultShown = false;
@@ -120,7 +134,9 @@ export function startSession(options: SessionOptions): Game {
     controls ??= createControls(root, canvas, () => flow.screens.go('paused'));
     return controls;
   };
+  const getRecord = trackBestTime(game, platform, stored.bestSeconds);
   const flow = createFlow({
+    getRecord,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
     saveWasBroken: stored.save.status === 'broken',

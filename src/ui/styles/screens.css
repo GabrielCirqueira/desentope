@@ -81,3 +81,13 @@
 .screen-info[hidden] {
   display: none;
 }
+
+.result-game {
+  font-weight: 800;
+}
+
+.screen-note {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.7;
+}

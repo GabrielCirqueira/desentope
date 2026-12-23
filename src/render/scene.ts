@@ -9,6 +9,7 @@ import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
 import { addRepeatedProps } from './buildings';
 import { createDumpsterView } from './dumpster-view';
+import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
 import { createFinaleView } from './finale-view';
 import { addLights } from './lights';
@@ -112,6 +113,21 @@ function followWindowSize(
   });
 }
 
+/** O tampão no cano e o confete de quando tudo acaba. */
+function createEnding(scene: Scene, models: ModelStore) {
+  const plug = createFinaleView(scene, models);
+  const confetti = createConfetti(scene);
+  return {
+    update(state: GameState, dtSeconds: number): void {
+      plug.update(state, dtSeconds);
+      confetti.update(dtSeconds);
+    },
+    react(event: GameEvent): void {
+      if (event.type === 'finaleEnded') confetti.burst();
+    },
+  };
+}
+
 export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
   const scene = new Scene();
   const { clientWidth, clientHeight } = renderer.domElement;
@@ -144,7 +160,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
   const rares = createRares(scene, camera, renderer, models);
-  const finale = createFinaleView(scene, models);
+  const finale = createEnding(scene, models);
 
   followWindowSize(renderer, camera, tool);
 
@@ -184,6 +200,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       rares.react(event, effects.burst);
       effects.react(event, state);
       dumpster.react(event, state);
+      finale.react(event);
     },
     shake: effects.shake,
     setShakeScale: effects.setShakeScale,

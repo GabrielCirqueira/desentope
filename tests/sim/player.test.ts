@@ -9,6 +9,7 @@ import { groundHeightAt } from '../../src/sim/walkable';
 import { readNodes } from '../helpers/glb';
 
 const PLATFORM = 4;
+const GROUND = { platform: PLATFORM, dry: false };
 const speed = getStats(createInitialState(1).levels).walkMetersPerSecond;
 const stepMeters = speed * TIMING.stepSeconds;
 
@@ -16,7 +17,7 @@ const stepMeters = speed * TIMING.stepSeconds;
 function walkTo(pose: ReturnType<typeof createPlayerPose>, x: number, z: number): number {
   for (let steps = 1; steps < 3_000; steps++) {
     pose.yaw = Math.atan2(pose.x - x, pose.z - z);
-    walkPlayer(pose, 0, 1, stepMeters, PLATFORM);
+    walkPlayer(pose, 0, 1, stepMeters, GROUND);
     if (Math.hypot(pose.x - x, pose.z - z) < 0.15) return steps * TIMING.stepSeconds;
   }
   throw new Error(`Não chegou a ${x}, ${z}; parou em ${pose.x}, ${pose.z}`);
@@ -72,7 +73,7 @@ describe('andar', () => {
     const pose = createPlayerPose();
     pose.x = 2.9;
     pose.z = 18.6;
-    for (let i = 0; i < 300; i++) walkPlayer(pose, 0, -1, stepMeters, PLATFORM);
+    for (let i = 0; i < 300; i++) walkPlayer(pose, 0, -1, stepMeters, GROUND);
     expect(pose.z).toBeLessThan(19.57);
   });
 
@@ -82,7 +83,7 @@ describe('andar', () => {
     for (let i = 0; i < 10_000; i++) {
       seed = (seed * 48_271) % 2_147_483_647;
       pose.yaw = (seed % 628) / 100;
-      walkPlayer(pose, 0, 1, 0.4, PLATFORM);
+      walkPlayer(pose, 0, 1, 0.4, GROUND);
       expect(groundHeightAt(pose.x, pose.z, PLATFORM)).not.toBeNull();
     }
   });

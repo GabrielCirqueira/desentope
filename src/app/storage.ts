@@ -4,9 +4,10 @@ import { RARES } from '../config/rares';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
 import { type LoadedSave, loadGame } from '../platform/save-game';
-import type { SaveLimits } from '../platform/save-schema';
+import { parseBestSeconds, type SaveLimits } from '../platform/save-schema';
 
 const SETTINGS_KEY = 'settings';
+const BEST_KEY = 'best';
 
 const LIMITS: SaveLimits = {
   rareIds: RARES.map((rare) => rare.id),
@@ -19,6 +20,7 @@ export interface Stored {
   save: LoadedSave;
   /** Ainda sem validar: quem valida é o guardador de opções. */
   settings: unknown;
+  bestSeconds: number | null;
 }
 
 async function readSettings(platform: Platform): Promise<unknown> {
@@ -31,6 +33,10 @@ async function readSettings(platform: Platform): Promise<unknown> {
   }
 }
 
+export function writeBest(platform: Platform, seconds: number): void {
+  writeSafely(platform, BEST_KEY, String(seconds)).catch((error: unknown) => console.warn(error));
+}
+
 /** As opções ficam separadas da partida. */
 export function writeSettings(platform: Platform, settings: object): void {
   writeSafely(platform, SETTINGS_KEY, JSON.stringify(settings)).catch((error: unknown) =>
@@ -41,10 +47,11 @@ export function writeSettings(platform: Platform, settings: object): void {
 export async function readStored(platform: Platform): Promise<Stored> {
   try {
     const save = await loadGame(platform, LIMITS);
-    return { save, settings: await readSettings(platform) };
+    const bestSeconds = parseBestSeconds(await readSafely(platform, BEST_KEY));
+    return { save, settings: await readSettings(platform), bestSeconds };
   } catch (error) {
     // Navegador sem armazenamento: joga sem salvar, mas avisa no console.
     console.warn(error);
-    return { save: { status: 'empty' }, settings: null };
+    return { save: { status: 'empty' }, settings: null, bestSeconds: null };
   }
 }

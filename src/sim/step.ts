@@ -8,6 +8,7 @@ import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { getPlatformHeight, settleWater } from './platform-height';
 import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
+import { recordRun } from './run-summary';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
@@ -29,15 +30,15 @@ function updatePull(state: GameState, held: boolean, dt: number, events: GameEve
 
 function updatePlayer(state: GameState, actions: readonly Action[], dt: number): void {
   copyPose(state.player, state.previousPlayer);
-  const platform = getPlatformHeight(state);
+  const ground = { platform: getPlatformHeight(state), dry: state.finale.stage === 'done' };
   for (const action of actions) {
     if (action.type === 'look') turnPlayer(state.player, action.x, action.y);
     if (action.type === 'move') {
       const meters = getStats(state.levels).walkMetersPerSecond * dt;
-      walkPlayer(state.player, action.x, action.y, meters, platform);
+      walkPlayer(state.player, action.x, action.y, meters, ground);
     }
   }
-  settlePlayer(state.player, platform);
+  settlePlayer(state.player, ground);
 }
 
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
@@ -65,5 +66,6 @@ export function step(
     if (action.type === 'skipFinale') skipFinale(state, events);
   }
   rememberActions(state, events);
+  recordRun(state, events);
   return events;
 }

@@ -28,3 +28,13 @@ export const FINALE_VIEW = {
   },
   whirlpool: { radiusMeters: 9, depthMeters: 0.2, fadeSeconds: 2, segments: 72 },
 } as const;
+
+export const CONFETTI = {
+  count: 260,
+  sizeMeters: 0.22,
+  radiusMeters: 11,
+  heightMeters: 7,
+  fallMetersPerSecond: 1.3,
+  seconds: 10,
+  colors: [0xffd45c, 0xf2662b, 0x4fb8a8, 0x3d7dd8, 0xe8556d, 0xffffff],
+} as const;

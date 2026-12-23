@@ -39,6 +39,17 @@ function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
   return raresFound.every((id) => limits.rareIds.includes(id as string));
 }
 
+function hasValidStats({ stats }: Fields): boolean {
+  if (!isObject(stats) || !Array.isArray(stats.layerEndSeconds)) return false;
+  return isCount(stats.sales) && stats.layerEndSeconds.every(isNumber);
+}
+
+/** O melhor tempo fica separado da partida: novo jogo não apaga. */
+export function parseBestSeconds(text: string | null): number | null {
+  const value = Number(text ?? Number.NaN);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 function hasValidPlayer({ player, done }: Fields): boolean {
   if (!isObject(player) || !isObject(done)) return false;
   return (
@@ -60,6 +71,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     hasValidInventory(data, limits) &&
     hasValidRares(data, limits) &&
     ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
+    hasValidStats(data) &&
     hasValidPlayer(data)
   );
 }

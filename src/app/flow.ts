@@ -29,6 +29,7 @@ export interface FlowDeps {
   controls(): Controls;
   setFullscreen(on: boolean): void;
   newSeed(): number;
+  getRecord(): { bestSeconds: number | null; isNew: boolean };
   /** O arquivo da partida estava quebrado. */
   saveWasBroken: boolean;
   /** Guarda já a partida que começa, por cima da anterior. */
@@ -91,7 +92,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
   if (screen === 'menu') views.menu.show(hasRun(deps), deps.saveWasBroken && !hasRun(deps));
   if (screen === 'paused') views.paused.show(state);
-  if (screen === 'result') views.result.show(state);
+  if (screen === 'result') views.result.show(state, deps.getRecord());
   if (screen === 'shop') views.shop.open(state);
   if (screen === 'collection') {
     deps.game.perform({ type: 'openCollection' });
