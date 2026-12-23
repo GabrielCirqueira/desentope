@@ -62,7 +62,7 @@
 - [x] **15. Coleta e venda**
 - [ ] **16. Loja de melhorias**
 - [x] **17. Informações na tela e dicas**
-- [ ] **18. Menu, pausa, opções e resultado**
+- [x] **18. Menu, pausa, opções e resultado**
 - [ ] **19. Salvamento automático**
 - [ ] **20. Desempenho e teste com pessoas**
 

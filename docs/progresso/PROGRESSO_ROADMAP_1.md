@@ -165,8 +165,15 @@
 - **Arquivos**: `src/ui/hud/hud.ts`, `counter.ts`, `layer-bar.ts`, `money.ts`, `backpack.ts`, `next-upgrade.ts`, `hints.ts`, `dom.ts`, `src/sim/hints.ts`, `progress.ts`, `state.ts`, `step.ts`, `src/ui/format.ts`, `styles/hud.css`, `src/locales/pt-BR.ts`, `src/app/main.ts`, `tests/sim/hints.test.ts`
 - **Commits**: b8ff18d
 
-### ⏳ Tópico 18 — Menu, pausa, opções e resultado
-- **Status**: Pendente
+### ✅ Tópico 18 — Menu, pausa, opções e resultado
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `app/screens.ts` é a lista de telas e passagens permitidas; `flow.ts` liga cada tela à pausa e ao mouse. Menu com a praça girando, pausa (por Esc ou ao perder o mouse), confirmação, resultado e opções que valem na hora: campo de visão, tela cheia, 4 volumes, sensibilidade, inverter eixo e tremor. Setas passam entre os controles. Música e som de ambiente sintetizados. `main.ts` foi dividido em `session.ts` e `flow.ts`.
+- **Verificação**: `tests/app/screens.test.ts` (passagens proibidas, Esc, opção inválida, sensibilidade); `make check` com 117 testes. No Chrome: menu, opções por teclado, novo jogo, pausa com o tempo parado, menu com "Continuar", confirmação e resultado, sem erro no console.
+- **Pendente**: fazer o caminho todo só com o teclado e um mouse de verdade; conferir a pausa pelo Esc com o mouse preso; ouvir a música e os volumes.
+- **Diferente do plano**: o menu não tem "Créditos" (fora deste lote) nem "Sair" (não faz sentido no navegador); opções em uma lista com seções, sem abas; tela cheia começa desligada; `app/look.ts`, `flow.ts`, `session.ts`, `ui/screens/panel.ts` e `audio/variation.ts` à parte.
+- **Arquivos**: `src/app/screens.ts`, `flow.ts`, `session.ts`, `settings-store.ts`, `look.ts`, `main.ts`, `controls.ts`, `game.ts`, `src/ui/screens/`, `ui/styles/screens.css`, `ui/format.ts`, `src/config/settings.ts`, `camera.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `music.ts`, `src/render/camera-rig.ts`, `camera-shake.ts`, `pull-effects.ts`, `scene.ts`, `tool-view.ts`, `src/sim/state.ts`, `step.ts`, `src/locales/pt-BR.ts`, `art/sounds.py`, `public/audio/`, `tests/app/screens.test.ts`, `tests/ui/format.test.ts`
+- **Commits**: f914bdc
 
 ### ⏳ Tópico 19 — Salvamento automático
 - **Status**: Pendente
