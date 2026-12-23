@@ -4,8 +4,14 @@
 
 ---
 
-### ⏳ Tópico 1 — Base do projeto e checagens
-- **Status**: Pendente
+### ✅ Tópico 1 — Base do projeto e checagens
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `tests/architecture.test.ts` lê os `.ts` de `src/` e compara cada `import` com a tabela do `CLAUDE.md` (`checkSource` confere um texto, por isso dá para testar sem arquivo). Pasta fora da tabela e Three.js fora de `render/` e `app/` reprovam. No Biome, a importação da própria pasta (`'../app'`) escapava e passou a ser barrada; em `sim/` e `config/` entraram `Date`, `crypto` e `globalThis`.
+- **Verificação**: `make check` com 19 testes passando; `make build` sem erro. Com arquivos errados temporários em `sim/`, `make lint` apontou 4 violações e `make test` falhou em 1 teste. Jogo aberto no Chrome pelo servidor do Vite: mostra "Projeto funcionando".
+- **Diferente do plano**: além do previsto, mudaram `biome.json` (furos acima) e `CLAUDE.md` (linha `locales` na tabela), com aprovação. O `package-lock.json` só acompanhou o `engines` do `package.json`.
+- **Arquivos**: `tests/architecture.test.ts`, `vite.config.ts`, `biome.json`, `CLAUDE.md`, `package-lock.json`
+- **Commits**: 63cbe1b
 
 ### ⏳ Tópico 2 — Números do jogo em um lugar só
 - **Status**: Pendente
