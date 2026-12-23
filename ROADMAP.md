@@ -59,7 +59,7 @@
 - [x] **33. Clima que muda com o progresso**
 - [x] **34. Final: tampão e redemoinho**
 - [x] **35. Resultado e praça livre**
-- [ ] **36. Conquistas dentro do jogo**
+- [x] **36. Conquistas dentro do jogo**
 - [ ] **37. Todos os sons**
 - [ ] **38. Todas as músicas**
 - [ ] **39. Interface final e ícones**

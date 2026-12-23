@@ -126,8 +126,15 @@
 - **Arquivos**: `src/sim/run-summary.ts`, `walkable-dry.ts`, `collision.ts`, `walkable.ts`, `player.ts`, `step.ts`, `state.ts`, `snapshot.ts`, `src/render/effects/confetti.ts`, `scene.ts`, `src/ui/`, `src/app/`, `src/config/`, `src/platform/`, `tests/`
 - **Commits**: d139163
 
-### ⏳ Tópico 36 — Conquistas dentro do jogo
-- **Status**: Pendente
+### ✅ Tópico 36 — Conquistas dentro do jogo
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: lista com código fixo em `config/achievements.ts`; `sim/achievements.ts` confere só o que o acontecimento pode ter mudado; guardadas fora da partida; aviso em fila de 3 s; tela própria no menu e na pausa; `unlockAchievement` na plataforma, sem efeito no navegador.
+- **Verificação**: `tests/sim/achievements.test.ts` (cada uma das 19 na condição e uma vez só; a partida do robô cumpre todas); `make check` com 198 testes. No Chrome sem janela: compra da pá com o aviso aparecendo e a tela com 1 de 19, sem erros.
+- **Pendente**: ícones colorido e cinza de cada uma ficam para o tópico 39 (por enquanto, estrela); conferir os nomes em português com você.
+- **Diferente do plano**: o aviso é ligado pelo `app/achievements.ts` e `session.ts`, não pelo `main.ts`; "ferramenta" conta as 4 novas, como no `tecnico.md` (o `jogo.md` diz "cada ferramenta").
+- **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/app/achievements.ts`, `src/ui/hud/achievement-toast.ts`, `screens/achievements.ts`, `styles/achievements.css`, `src/platform/`, `src/app/`, `src/locales/pt-BR.ts`, `tests/`
+- **Commits**: 215d241
 
 ### ⏳ Tópico 37 — Todos os sons
 - **Status**: Pendente
