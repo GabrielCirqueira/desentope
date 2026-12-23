@@ -13,8 +13,13 @@
 - **Arquivos**: `tests/architecture.test.ts`, `vite.config.ts`, `biome.json`, `CLAUDE.md`, `package-lock.json`
 - **Commits**: 63cbe1b
 
-### ⏳ Tópico 2 — Números do jogo em um lugar só
-- **Status**: Pendente
+### ✅ Tópico 2 — Números do jogo em um lugar só
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `LAYERS`, `UPGRADES`, `TOOLS`, `TIMING`, `WORLD` e `ACTIVE_LAYERS`, declarados com `as const satisfies`. As camadas usam ids (`leaves`, `bags`…); o nome visível virá de `locales/`. O efeito das melhorias é composto a cada nível, o único modo que reproduz o ritmo do `jogo.md`.
+- **Verificação**: `tests/config/config.test.ts` confere 10.000 peças, 500 nas duas primeiras camadas, 60 níveis e resistência e valor crescentes. `make check` com 24 testes passando. Sem mudança visível no jogo.
+- **Arquivos**: `src/config/layers.ts`, `upgrades.ts`, `tools.ts`, `timing.ts`, `world.ts`, `build.ts`, `tests/config/config.test.ts`
+- **Commits**: d1f2494
 
 ### ⏳ Tópico 3 — Regras de puxar e das camadas
 - **Status**: Pendente

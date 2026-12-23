@@ -46,7 +46,7 @@
 ## Checklist
 
 - [x] **1. Base do projeto e checagens**
-- [ ] **2. Números do jogo em um lugar só**
+- [x] **2. Números do jogo em um lugar só**
 - [ ] **3. Regras de puxar e das camadas**
 - [ ] **4. Regras de mochila, venda e melhorias**
 - [ ] **5. Jogador automático**
