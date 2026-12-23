@@ -146,8 +146,15 @@
 - **Arquivos**: `public/audio/`, `src/audio/`, `src/config/sounds.ts`, `materials.ts`, `src/app/audio.ts`, `session.ts`, `scripts/check-audio.ts`, `art/sounds.py`, `sounds_more.py`, `synth.py`, `CLAUDE.md`, `tests/audio/`
 - **Commits**: cfc0c90
 
-### ⏳ Tópico 38 — Todas as músicas
-- **Status**: Pendente
+### ✅ Tópico 38 — Todas as músicas
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: menu, três faixas do jogo (mesmo tempo e duração, 32 s) e final; troca no começo do compasso pelo relógio do áudio; a faixa nova entra no mesmo ponto da melodia; descanso de 45 s a cada 4 minutos; volume abaixa em raro e fim de camada.
+- **Verificação**: `tests/audio/music-director.test.ts`; `make check` com 206 testes; `make audio` (9,5 MB de 25 MB). No Chrome sem janela: ao começar e ao mudar de camada a faixa trocou no compasso, sem erros.
+- **Pendente**: ninguém ouviu: estilo, emenda, ponto da troca e repetição dependem de você. São faixas sintetizadas e provisórias. O descanso, o abaixar do volume e a faixa do final não foram conferidos tocando.
+- **Diferente do plano**: faixas em WAV, sem compressão (sem emenda, mas maiores); `art/music.py` e `src/audio/decode.ts` a mais; `app/`, `config/sounds.ts` e `scripts/check-audio.ts` mudaram.
+- **Arquivos**: `public/audio/music/`, `src/audio/music.ts`, `music-director.ts`, `decode.ts`, `audio-engine.ts`, `src/config/music.ts`, `art/music.py`, `tests/audio/music-director.test.ts`
+- **Commits**: 45c0f2e
 
 ### ⏳ Tópico 39 — Interface final e ícones
 - **Status**: Pendente
