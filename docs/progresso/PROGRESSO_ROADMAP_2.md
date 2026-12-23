@@ -46,8 +46,15 @@
 - **Arquivos**: `src/config/materials.ts`, `build.ts`, `pile.ts`, `sounds.ts`, `src/render/particles.ts`, `pull-effects.ts`, `loose-pieces.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/session.ts`, `art/sounds.py`, `public/audio/`, `tests/config/`
 - **Commits**: 9f40d8f
 
-### ⏳ Tópico 28 — Gancho
-- **Status**: Pendente
+### ✅ Tópico 28 — Gancho
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `render/tools/tool-behavior.ts` tem o que toda ferramenta faz (parada e movimento da puxada, encurtado quando a Velocidade é alta); mão, pá e gancho são só curvas. `tool-view.ts` escolhe a ativa e faz a troca em 0,8 s: a antiga desce, a nova sobe com luz extra. Números em `config/tool-feel.ts`.
+- **Verificação**: `tests/render/tool-view.test.ts` (curvas começam e terminam paradas, gancho vai e volta, puxada rápida, troca durante a puxada e com a ferramenta escondida); `make check` com 145 testes. No Chrome sem janela: pá e gancho capturados parados e puxando, sem erros.
+- **Pendente**: ver os movimentos e a troca ao vivo e julgar se cada ferramenta é reconhecível só pelo movimento.
+- **Diferente do plano**: o gancho não arrasta as peças presas na garra; elas voam para a mochila como nas outras. `config/tool-view.ts` virou `tool-feel.ts`.
+- **Arquivos**: `src/render/tools/`, `tool-view.ts`, `layer-assets.ts`, `pull-effects.ts`, `src/config/tool-feel.ts`, `feel.ts`, `src/app/main.ts`, `tests/render/tool-view.test.ts`
+- **Commits**: 742040b
 
 ### ⏳ Tópico 29 — Mangueira e sucção industrial
 - **Status**: Pendente

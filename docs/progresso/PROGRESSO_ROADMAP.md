@@ -37,7 +37,7 @@
 | 25 | Camadas 3 e 4: garrafas e lama | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 26 | Camadas 5 e 6: madeira e pneus | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 27 | Camadas 7 e 8: metal e concreto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 28 | Gancho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 28 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 29 | Mangueira e sucção industrial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 30 | Objetos raros | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 31 | Coleção e prateleira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

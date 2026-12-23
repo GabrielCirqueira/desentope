@@ -51,7 +51,7 @@
 - [x] **25. Camadas 3 e 4: garrafas e lama**
 - [x] **26. Camadas 5 e 6: madeira e pneus**
 - [x] **27. Camadas 7 e 8: metal e concreto**
-- [ ] **28. Gancho**
+- [x] **28. Gancho**
 - [ ] **29. Mangueira e sucção industrial**
 - [ ] **30. Objetos raros**
 - [ ] **31. Coleção e prateleira**
