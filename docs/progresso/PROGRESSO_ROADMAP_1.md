@@ -105,8 +105,15 @@
 - **Arquivos**: `src/sim/player.ts`, `walkable.ts`, `step.ts`, `state.ts`, `stats.ts`, `actions.ts`, `src/config/player.ts`, `colliders.ts`, `src/render/camera-rig.ts`, `src/app/game.ts`, `main.ts`, `tests/sim/player.test.ts`
 - **Commits**: ee4289b
 
-### ⏳ Tópico 12 — Mira e puxar
-- **Status**: Pendente
+### ✅ Tópico 12 — Mira e puxar
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `aimAtPile` cruza o olhar com um cilindro de 4 m (alcance de 6 m); `step` só aceita `pull` com a mira nele. Blocos das camadas achatam conforme são limpos e o próximo sobe quando vira o atual; peças soltas com `InstancedMesh` por modelo, a mirada treme conforme o dano; mão e pá desenhadas por cima; mira em 3 formas. Em desenvolvimento, V vende de qualquer lugar.
+- **Verificação**: `tests/sim/aim.test.ts`; `make check` com 83 testes; `make balance` igual (1h53m19s comprando bem). No Chrome (`?nolock`, segurando o botão por script), as 2 camadas foram até o fim, com troca de bloco, mochila misturada e mira voltando ao ponto; até 296 mil triângulos.
+- **Pendente**: jogar as 2 camadas com mouse de verdade. A mira de mochila vermelha foi testada só nas regras, não vista na tela.
+- **Diferente do plano**: 150 peças soltas nas folhas e 110 nas sacolas, para ficar abaixo de 350 mil triângulos; a pilha aparece com cerca de 1,5 m acima da água, não 4 m (o resto fica submerso); o próximo bloco não aparece por cima aos 15%, porque furava a camada atual: fica escondido e sobe em 0,8 s; `sim/pile.ts`, `render/pile-blocks.ts` e `loose-slots.ts` separados; o jogador automático e testes antigos agora começam na plataforma.
+- **Arquivos**: `src/sim/aim.ts`, `pile.ts`, `step.ts`, `src/render/pile-blocks.ts`, `loose-pieces.ts`, `loose-slots.ts`, `tool-view.ts`, `scene.ts`, `src/ui/hud/crosshair.ts`, `src/ui/styles/crosshair.css`, `src/config/pile.ts`, `tool-view.ts`, `layers.ts`, `src/app/main.ts`, `tests/sim/aim.test.ts`, `tests/helpers/stand.ts`
+- **Commits**: d5939aa
 
 ### ⏳ Tópico 13 — Sensação de puxar
 - **Status**: Pendente
