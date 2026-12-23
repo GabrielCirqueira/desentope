@@ -3,6 +3,7 @@ import type { Action } from './actions';
 import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { getPlatformHeight, settleWater } from './platform-height';
 import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
@@ -58,5 +59,6 @@ export function step(
     }
     if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
   }
+  rememberActions(state, events);
   return events;
 }

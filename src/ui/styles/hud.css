@@ -1,0 +1,102 @@
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--ui-text);
+  font-weight: 800;
+  font-size: clamp(16px, 1.4vw, 24px);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 70%);
+}
+
+.hud[hidden],
+.hud [hidden] {
+  display: none;
+}
+
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hud-counter {
+  font-size: clamp(34px, 3.6vw, 64px);
+}
+
+.hud-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-track {
+  width: min(420px, 40vw);
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(35 38 43 / 75%);
+  overflow: hidden;
+}
+
+.hud-fill {
+  height: 100%;
+  background: var(--ui-yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+
+.hud-money,
+.hud-backpack,
+.hud-tool,
+.hud-next,
+.hud-hint {
+  position: absolute;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgb(35 38 43 / 60%);
+}
+
+.hud-money {
+  top: 16px;
+  right: 16px;
+  color: var(--ui-yellow);
+  font-size: 1.4em;
+}
+
+/* Sobe um pouco para não cobrir o medidor de desenvolvimento. */
+.hud-backpack {
+  bottom: 36px;
+  left: 16px;
+}
+
+.hud-backpack-full {
+  background: var(--ui-red);
+}
+
+.hud-tool {
+  right: 16px;
+  bottom: 16px;
+}
+
+.hud-next {
+  top: 50%;
+  right: 16px;
+  max-width: 14em;
+  text-align: right;
+}
+
+.hud-hint {
+  bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}

@@ -8,6 +8,7 @@ import { createSceneView, type SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
 import { type CrosshairView, createCrosshair } from '../ui/hud/crosshair';
+import { createHud } from '../ui/hud/hud';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { createShop } from '../ui/screens/shop';
 import { createUiRoot } from '../ui/ui-root';
@@ -77,12 +78,14 @@ function startLoop(
       }
       view.render();
       crosshair.set(getCrosshair(game.state));
+      hud.update(game.state);
       onFrame(frameSeconds);
     },
   });
 
   const pause = createPause((paused) => loop.setPaused(paused));
   const openShop = setupShop(game, controls, pause, ui);
+  const hud = createHud(ui);
   document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
   window.addEventListener('blur', () => pause.set('blur', true));
   window.addEventListener('focus', () => pause.set('blur', false));

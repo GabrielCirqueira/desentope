@@ -19,3 +19,8 @@ export function formatMoney(value: number): string {
   if (!unit) return String(Math.floor(value));
   return t(unit.key, { value: formatDecimal(value / unit.size) });
 }
+
+/** Contagem com ponto de milhar: 10.000. */
+export function formatCount(value: number): string {
+  return String(Math.floor(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
