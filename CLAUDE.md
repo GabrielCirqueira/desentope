@@ -16,6 +16,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 |---|---|
 | `make dev` | abre o jogo no navegador |
 | `make check` | tipos + Biome + testes |
+| `make balance` | tabela de ritmo da partida inteira |
 | `make fix` | formata e corrige o que o Biome consegue |
 | `make build` | gera a versão final |
 | `make models` | confere limites e paleta dos modelos 3D |
@@ -23,7 +24,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make progresso-check` | aponta o que foi concluído sem registro |
 | `make melhoria T="título"` | abre o registro da próxima melhoria |
 
-Sem `make`, use `npm run dev`, `check`, `fix`, `build`, `models:check`, `progresso` e `progresso:check`.
+Sem `make`, use `npm run dev`, `check`, `fix`, `build`, `models:check`, `balance`, `progresso` e `progresso:check`.
 
 O Biome cuida de lint e formatação. Não instale ESLint nem Prettier. Não desligue regra do `biome.json` para passar: conserte o código ou peça aprovação.
 

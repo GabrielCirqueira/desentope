@@ -1,8 +1,11 @@
+import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
 import type { UpgradeLevels } from '../config/upgrades';
 
 export interface GameState {
   seed: number;
+  /** Quantas camadas esta partida tem. */
+  layerCount: number;
   layerIndex: number;
   piecesLeft: number;
   /** Dano já feito na peça da vez. */
@@ -15,9 +18,10 @@ export interface GameState {
   finished: boolean;
 }
 
-export function createInitialState(seed: number): GameState {
+export function createInitialState(seed: number, layerCount: number = ACTIVE_LAYERS): GameState {
   return {
     seed,
+    layerCount,
     layerIndex: 0,
     piecesLeft: LAYERS[0].pieces,
     damage: 0,

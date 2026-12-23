@@ -1,4 +1,3 @@
-import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
@@ -15,7 +14,7 @@ export interface PullPower {
 function advanceLayer(state: GameState, events: GameEvent[]): void {
   events.push({ type: 'layerCleared', layerIndex: state.layerIndex });
   const next = LAYERS[state.layerIndex + 1];
-  if (!next || state.layerIndex + 1 >= ACTIVE_LAYERS) {
+  if (!next || state.layerIndex + 1 >= state.layerCount) {
     state.finished = true;
     return;
   }

@@ -10,7 +10,7 @@ ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: help setup doctor dev dev-rede build preview check types lint fix format test test-watch \
-	models size outdated clean clean-all progresso progresso-check melhoria proximo \
+	models balance size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-preview
 
 ##@ Começar
@@ -70,6 +70,9 @@ models: ## Confere triângulos, paleta e quantidade de modelos
 
 size: build ## Mostra o tamanho da versão final
 	@du -sh dist && du -h --max-depth=2 dist | sort -rh | head -12
+
+balance: ## Joga a partida inteira no robô e mostra o ritmo
+	npm run balance
 
 ##@ Registro
 
