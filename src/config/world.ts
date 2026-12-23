@@ -11,4 +11,8 @@ export const WORLD = {
   /** Altura do tabuado sobre a base da plataforma. */
   platformDeckMeters: 0.24,
   platformMinHeightMeters: 0.36,
+  /** O desenho persegue a altura das regras sem passar desta velocidade. */
+  waterMaxDropMetersPerSecond: 0.25,
+  waterColor: 0x3c5a50,
+  waterOpacity: 0.92,
 } as const;

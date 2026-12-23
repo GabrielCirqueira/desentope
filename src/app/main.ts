@@ -7,12 +7,20 @@ import { applyDebugView } from './debug-view';
 import { createGame } from './game';
 import { createLoop } from './loop';
 
+/** `?water=1.5` mostra a praça com a água nessa altura. Só em desenvolvimento. */
+function readWaterOverride(params: URLSearchParams): number | undefined {
+  const value = import.meta.env.DEV ? params.get('water') : null;
+  return value === null ? undefined : Number(value);
+}
+
 function startLoop(view: SceneView, onFrame: (frameSeconds: number) => void): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
   const game = createGame(Math.floor(Math.random() * 2_147_483_646) + 1);
+  const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
     step: (dtSeconds) => game.step(dtSeconds),
     render(_alpha, frameSeconds) {
+      view.update(game.state, frameSeconds, water);
       view.render();
       onFrame(frameSeconds);
     },

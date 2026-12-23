@@ -1,17 +1,22 @@
 import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
 import { WORLD } from '../config/world';
+import type { GameState } from '../sim/state';
+import { getWaterLevel } from '../sim/water';
 import { addRepeatedProps } from './buildings';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { addPlaza } from './plaza';
 import { addSky } from './sky';
 import { castShadows } from './static-object';
+import { createWaterView } from './water-view';
 
 export interface SceneView {
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
   render(): void;
+  /** Lê o estado e acerta o que se move. `waterOverride` é o atalho de desenvolvimento. */
+  update(state: GameState, frameSeconds: number, waterOverride?: number): void;
   /** A sombra só é refeita quando algo grande muda. */
   invalidateShadows(): void;
 }
@@ -41,6 +46,8 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   addPlaza(scene, models);
   addRepeatedProps(scene, models);
   addPlatform(scene, models);
+  const water = createWaterView();
+  scene.add(water.mesh);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
@@ -56,6 +63,9 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     scene,
     camera,
     render: () => renderer.render(scene, camera),
+    update(state, frameSeconds, waterOverride) {
+      water.update(waterOverride ?? getWaterLevel(state), frameSeconds);
+    },
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;
     },
