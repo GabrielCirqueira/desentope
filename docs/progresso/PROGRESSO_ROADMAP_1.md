@@ -115,8 +115,8 @@
 - **Arquivos**: `src/sim/aim.ts`, `pile.ts`, `step.ts`, `src/render/pile-blocks.ts`, `loose-pieces.ts`, `loose-slots.ts`, `tool-view.ts`, `scene.ts`, `src/ui/hud/crosshair.ts`, `src/ui/styles/crosshair.css`, `src/config/pile.ts`, `tool-view.ts`, `layers.ts`, `src/app/main.ts`, `tests/sim/aim.test.ts`, `tests/helpers/stand.ts`
 - **Commits**: d5939aa
 
-### ⏳ Tópico 13 — Sensação de puxar
-- **Status**: Pendente
+### 🔄 Tópico 13 — Sensação de puxar
+- **Status**: Em andamento
 - **Data**: 23/12/2026
 - **Implementação**: cada puxada avança a mão, solta partículas, lança até 6 peças em curva até a mochila e treme a tela; reservas fixas de partículas e de peças. Motor de Web Audio com até 24 vozes, 4 variações por material sem repetir a última e tom de 0,94 a 1,06, liberado no primeiro clique. Sons provisórios sintetizados por `art/sounds.py`. Valores em `config/feel.ts`, com atualização na hora em desenvolvimento.
 - **Verificação**: `tests/render/particles.test.ts` (5 minutos sem crescer) e `tests/audio/sounds.test.ts`; `make check` com 86 testes e `make build`. No Chrome, partículas e peças voando vistas com a duração esticada de propósito; os 9 arquivos de som carregaram sem erro no console.
@@ -145,8 +145,8 @@
 - **Arquivos**: `src/sim/interactions.ts`, `step.ts`, `src/render/dumpster-view.ts`, `falling-pieces.ts`, `sale-display.ts`, `scene.ts`, `plaza.ts`, `src/config/interactions.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/game.ts`, `main.ts`, `art/sounds.py`, `public/audio/`, `tests/sim/interactions.test.ts`, `clog.test.ts`, `water.test.ts`, `economy.test.ts`, `tests/bot/bot.ts`, `tests/helpers/stand.ts`
 - **Commits**: d2520c5
 
-### ⏳ Tópico 16 — Loja de melhorias
-- **Status**: Pendente
+### 🔄 Tópico 16 — Loja de melhorias
+- **Status**: Em andamento
 - **Data**: 23/12/2026
 - **Implementação**: E diante da barraca abre a tela, solta o mouse e pausa as regras. Cinco cartões com nível, efeito agora e depois e preço, em três estados; compra imediata com som, brilho e pulo do cartão; dinheiro curto e próxima ferramenta. Fecha pelo botão ou por Esc. Os motivos de pausa ficam juntos em `app/pause.ts`.
 - **Verificação**: `tests/ui/format.test.ts`: formatação e o cartão nos três estados; `make check` com 107 testes. No Chrome, abri a loja com E, comprei Força, o dinheiro foi de 60 para 44 e Botas passou a mostrar quanto falta.
