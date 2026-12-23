@@ -145,8 +145,15 @@
 - **Arquivos**: `src/sim/interactions.ts`, `step.ts`, `src/render/dumpster-view.ts`, `falling-pieces.ts`, `sale-display.ts`, `scene.ts`, `plaza.ts`, `src/config/interactions.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/game.ts`, `main.ts`, `art/sounds.py`, `public/audio/`, `tests/sim/interactions.test.ts`, `clog.test.ts`, `water.test.ts`, `economy.test.ts`, `tests/bot/bot.ts`, `tests/helpers/stand.ts`
 - **Commits**: d2520c5
 
-### ⏳ Tópico 16 — Loja de melhorias
-- **Status**: Pendente
+### 🔄 Tópico 16 — Loja de melhorias
+- **Status**: Em andamento
+- **Data**: 23/12/2026
+- **Implementação**: E diante da barraca abre a tela, solta o mouse e pausa as regras. Cinco cartões com nível, efeito agora e depois e preço, em três estados; compra imediata com som, brilho e pulo do cartão; dinheiro curto e próxima ferramenta. Fecha pelo botão ou por Esc. Os motivos de pausa ficam juntos em `app/pause.ts`.
+- **Verificação**: `tests/ui/format.test.ts`: formatação e o cartão nos três estados; `make check` com 107 testes. No Chrome, abri a loja com E, comprei Força, o dinheiro foi de 60 para 44 e Botas passou a mostrar quanto falta.
+- **Pendente**: **o critério do tópico**: alguém que nunca viu a loja comprar sem ajuda. Depois de fechar com Esc o navegador não deixa prender o mouse sozinho e aparece o "clique para jogar".
+- **Diferente do plano**: `upgrade-card-model.ts` (a parte sem HTML, testada) e `app/pause.ts`; a troca de mão para pá já vinha do tópico 12.
+- **Arquivos**: `src/ui/ui-root.ts`, `screens/shop.ts`, `components/upgrade-card.ts`, `upgrade-card-model.ts`, `format.ts`, `styles/shop.css`, `src/locales/pt-BR.ts`, `src/app/pause.ts`, `controls.ts`, `game.ts`, `main.ts`, `src/audio/sound-reactions.ts`, `src/config/sounds.ts`, `art/sounds.py`, `public/audio/`, `tests/ui/format.test.ts`
+- **Commits**: fc4a6bd
 
 ### ⏳ Tópico 17 — Informações na tela e dicas
 - **Status**: Pendente
