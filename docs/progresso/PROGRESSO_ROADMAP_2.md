@@ -10,12 +10,15 @@
 
 ### ⏳ Tópico 22 — Programa de PC de teste
 - **Status**: Pendente
+- **Pendente**: não iniciado. Precisa instalar `electron`, `electron-builder` e `steamworks.js`; o tópico manda aprovar cada um, com o tamanho, antes.
 
 ### ⏳ Tópico 23 — APK de teste
 - **Status**: Pendente
+- **Pendente**: não iniciado. Precisa dos pacotes do Capacitor (aprovação) e de 2 aparelhos Android para medir.
 
 ### ⏳ Tópico 24 — Nome do jogo e página "em breve"
 - **Status**: Pendente
+- **Pendente**: não iniciado. Nome, conta na Steam, taxa e publicação dependem de você.
 
 ### ✅ Tópico 25 — Camadas 3 e 4: garrafas e lama
 - **Status**: Concluído
@@ -166,5 +169,12 @@
 - **Arquivos**: `src/ui/`, `public/icons/`, `art/icons.py`, `src/app/`, `src/config/timing.ts`, `src/locales/pt-BR.ts`, `tests/app/screens.test.ts`, `docs/progresso/relatorios/telas/`
 - **Commits**: 03e5e04
 
-### ⏳ Tópico 40 — Teste do jogo inteiro
-- **Status**: Pendente
+### 🔄 Tópico 40 — Teste do jogo inteiro
+- **Status**: Em andamento (pausado em 23/12/2026)
+- **Data**: 23/12/2026
+- **Implementação**: `tests/soak/` abre o jogo num Chrome sem janela e põe o robô do tópico 5 para jogar o jogo desenhado, anotando memória, quadros, geometrias, texturas e erros. `npm run soak`, com `SOAK_MINUTES`, `SOAK_SPEED` e `SOAK_SAMPLE_MINUTES`. O jogo só expõe o estado em desenvolvimento, com `?soak` no endereço.
+- **Verificação**: `make check` com 206 testes (tipos e formatação incluídos). **A partida automática não foi rodada até o fim**: a primeira tentativa foi interrompida na pausa, sem nenhuma amostra.
+- **Pendente**: (1) rodar a partida automática e conferir que o robô avança pelas camadas e chega ao resultado; (2) escrever `docs/progresso/relatorios/desempenho-lote-2.md` com os números; (3) escrever o roteiro `relatorios/teste-lote-2.md`; (4) teste com 5 a 10 pessoas, que depende de você; (5) as 3 horas sem erro nem memória crescendo. Você pediu testes longos de 5 a 10 minutos: usar tempo acelerado.
+- **Diferente do plano**: `driver.ts` e `cdp.ts` além de `soak.ts`; `src/app/main.ts` e `package.json` mudaram.
+- **Arquivos**: `tests/soak/`, `src/app/main.ts`, `package.json`
+- **Commits**: e10cd89

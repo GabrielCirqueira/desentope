@@ -9,6 +9,49 @@
 
 **Meta do lote:** os 10.000 lixos jogáveis do começo ao fim, em cerca de 2 horas, com final, raros e conquistas.
 
+## Onde paramos (23/12/2026)
+
+Leia isto antes de continuar, principalmente em outro computador.
+
+**Branch:** `lote-1`. Todo o trabalho dos lotes 1 e 2 está nela; a `main` não foi alterada.
+
+**Para rodar:**
+
+```sh
+git clone https://github.com/GabrielCirqueira/desentope.git
+cd desentope
+git switch lote-1
+npm ci            # precisa de Node 22.18 ou mais novo
+make dev          # abre em http://localhost:5280 (a porta 5173 é de outro sistema)
+make check        # tipos, Biome e 206 testes
+```
+
+**Feito:** lote 1 (1 a 20) e, no lote 2, os tópicos 25 a 39. O jogo vai do começo ao fim, com raros, coleção, conquistas, final, sons, músicas e interface nova.
+
+**Parado em:** tópico 40. O código da partida automática está pronto, mas nunca rodou até o fim. Próximo passo, com o `make dev` aberto:
+
+```sh
+SOAK_MINUTES=10 SOAK_SPEED=16 SOAK_SAMPLE_MINUTES=1 npm run soak
+```
+
+A variável `CHROME` indica o navegador, se não for `google-chrome`. Depois: relatórios `desempenho-lote-2.md` e `teste-lote-2.md`.
+
+**Falta no lote 2:**
+
+| Tópico | O que falta |
+|---|---|
+| 21 | Depende do teste com pessoas do tópico 20 |
+| 22 | Aprovar e instalar Electron, electron-builder e steamworks.js |
+| 23 | Aprovar o Capacitor e medir em 2 aparelhos Android |
+| 24 | Nome do jogo, conta e página na Steam (depende de você) |
+| 40 | Rodar a partida automática, relatórios e teste com pessoas |
+
+**Depende de você:** jogar de verdade com mouse e teclado (inclusive Esc e prender o mouse); ouvir sons e músicas (ninguém ouviu ainda); dizer se puxar é gostoso; testar com 5 a 10 pessoas; aprovar o download das fontes Baloo 2 e Nunito (do repositório `google/fonts`, licença OFL).
+
+**Lote 1 ainda aberto:** 13, 16 e 20 seguem em andamento, à espera de teste com pessoas. A meta de 60 quadros melhorou (cerca de 59 em 1920×1080 no PC do trabalho), mas os piores quadros ainda engasgam.
+
+**Depois:** lote 3, em [docs/roadmaps/lote-3.md](docs/roadmaps/lote-3.md). Ele só começa com o tópico 40 aprovado.
+
 ## Como trabalhar em cada tópico
 
 1. Um tópico por vez, na ordem. Confira o "Depende de".
