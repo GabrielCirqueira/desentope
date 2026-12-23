@@ -1,6 +1,7 @@
 import { createWebPlatform } from '../platform/web';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
+import { createPerfRecorder } from '../render/perf-recorder';
 import { createRenderer } from '../render/renderer';
 import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
@@ -36,13 +37,18 @@ async function main(root: HTMLElement): Promise<void> {
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
+  const perf = import.meta.env.DEV ? createPerfRecorder(renderer) : null;
+  if (perf) Object.assign(window, { __perf: perf });
   loading.remove();
   startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
     water: dev.water,
     skipMenu: dev.skipMenu,
-    onFrame: (frameSeconds) => overlay?.update(frameSeconds),
+    onFrame(frameSeconds) {
+      overlay?.update(frameSeconds);
+      perf?.add(frameSeconds);
+    },
   });
 }
 

@@ -1,13 +1,25 @@
 import { PCFShadowMap, WebGLRenderer } from 'three';
+import { QUALITY } from '../config/quality';
 
-const MAX_PIXEL_RATIO = 2;
+/** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
+export function getPixelRatio(width: number, height: number, deviceRatio: number): number {
+  const ratio = Math.min(deviceRatio, QUALITY.maxPixelRatio);
+  const pixels = width * height * ratio * ratio;
+  if (pixels <= QUALITY.maxRenderPixels) return ratio;
+  return ratio * Math.sqrt(QUALITY.maxRenderPixels / pixels);
+}
+
+export function fitRenderer(renderer: WebGLRenderer, parent: HTMLElement): void {
+  const { clientWidth, clientHeight } = parent;
+  renderer.setPixelRatio(getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio));
+  renderer.setSize(clientWidth, clientHeight);
+}
 
 export function createRenderer(parent: HTMLElement): WebGLRenderer {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  renderer.setSize(parent.clientWidth, parent.clientHeight);
+  fitRenderer(renderer, parent);
   parent.append(renderer.domElement);
   return renderer;
 }

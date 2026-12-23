@@ -14,6 +14,7 @@ import { createPileBlocks } from './pile-blocks';
 import { createPlatformView } from './platform-view';
 import { addPlaza } from './plaza';
 import { createPullEffects } from './pull-effects';
+import { fitRenderer } from './renderer';
 import { addSky } from './sky';
 import { createToolView } from './tool-view';
 import { createWaterView } from './water-view';
@@ -72,7 +73,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     camera.aspect = parent.clientWidth / parent.clientHeight;
     camera.updateProjectionMatrix();
     tool.setAspect(camera.aspect);
-    renderer.setSize(parent.clientWidth, parent.clientHeight);
+    fitRenderer(renderer, parent);
   });
 
   return {
