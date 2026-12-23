@@ -29,8 +29,14 @@
 - **Arquivos**: `src/sim/state.ts`, `actions.ts`, `events.ts`, `clog.ts`, `step.ts`, `tests/sim/clog.test.ts`
 - **Commits**: 4efa126
 
-### ⏳ Tópico 4 — Regras de mochila, venda e melhorias
-- **Status**: Pendente
+### ✅ Tópico 4 — Regras de mochila, venda e melhorias
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `getStats`/`getUpgradeValue`/`getTool`, mochila por camada (`addToBackpack`, `getFreeSpace`), `sellAll` com um arredondamento por venda e `buyUpgrade` com `toolChanged`. `step` trata `sell` e `buyUpgrade`.
+- **Verificação**: `tests/sim/economy.test.ts`: preços, efeitos, ferramenta, compra sem dinheiro e no máximo, venda mista, 1.000 ações sorteadas e as melhorias mudando o resultado de `step`. `make check` passando. Sem mudança visível no jogo.
+- **Diferente do plano**: `src/sim/clog.ts` passou a usar a mochila por camada, e `docs/jogo.md` agora diz que o efeito das melhorias é composto.
+- **Arquivos**: `src/sim/stats.ts`, `backpack.ts`, `selling.ts`, `upgrades.ts`, `state.ts`, `events.ts`, `step.ts`, `clog.ts`, `tests/sim/economy.test.ts`, `tests/sim/clog.test.ts`, `docs/jogo.md`
+- **Commits**: 2a8bac5
 
 ### ⏳ Tópico 5 — Jogador automático
 - **Status**: Pendente
