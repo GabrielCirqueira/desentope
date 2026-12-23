@@ -1,6 +1,13 @@
 import { LAYERS } from '../config/layers';
 import { getLayoutModels, PLAZA_BASE } from '../config/layout';
 import type { ModelName } from '../config/models';
+import {
+  BIG_MODELS,
+  DIRT_MODELS,
+  DRAIN_MODEL,
+  LOOSE_MODELS,
+  PILE_MODELS,
+} from '../config/placement';
 import { RARES } from '../config/rares';
 import { TOOL_FEEL } from '../config/tool-feel';
 
@@ -21,4 +28,16 @@ export function getRareModels(): ModelName[] {
 /** Tudo o que o mapa da praça pede: o kit, os enfeites e os pontos de uso. */
 export function getPlazaModels(): ModelName[] {
   return getLayoutModels(PLAZA_BASE);
+}
+
+/** Todo modelo que um alvo pode usar, para carregar na abertura. */
+export function getTargetModels(): ModelName[] {
+  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS, DIRT_MODELS];
+  return [...new Set([...lists.flatMap((list) => list.flat()), DRAIN_MODEL, 'mixed' as const])];
+}
+
+/** Os que têm versão leve e normal: soltos, montes e objetos grandes. */
+export function getDetailedTargetModels(): ModelName[] {
+  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS];
+  return [...new Set([...lists.flatMap((list) => list.flat()), 'mixed' as const])];
 }

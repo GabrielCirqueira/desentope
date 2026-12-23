@@ -1,0 +1,281 @@
+import {
+  Frustum,
+  type Material,
+  Matrix4,
+  Mesh,
+  type Object3D,
+  type PerspectiveCamera,
+  Quaternion,
+  type Scene,
+  Sphere,
+  Vector3,
+} from 'three';
+import { AREAS } from '../config/areas';
+import { DRAW } from '../config/draw-distance';
+import type { ModelName } from '../config/models';
+import {
+  BIG_MODELS,
+  DIRT_MODELS,
+  DRAIN_MODEL,
+  LOOSE_MODELS,
+  PILE_MODELS,
+  TARGET_RADIUS_METERS,
+} from '../config/placement';
+import type { QualityPreset } from '../config/quality';
+import type { TargetKind } from '../config/targets';
+import type { Target } from '../sim/targets';
+import { createInstancePool, type InstancePool } from './instance-pool';
+import type { ModelStore } from './model-loader';
+
+/** Os tipos que têm versão normal e leve. Sujeira e ralo ficam sempre na versão do nível. */
+const LOD_KINDS: readonly TargetKind[] = ['loose', 'pile', 'big'];
+const HIDDEN = 0;
+const FAR = 1;
+const NEAR = 2;
+
+interface Pools {
+  far: InstancePool;
+  /** Só onde há versão normal e o nível pede. */
+  near: InstancePool | null;
+}
+
+export interface TargetsView {
+  /** `waterMeters`: a altura da água sobre o piso, para as boias e o corte do fundo. */
+  update(targets: readonly Target[], camera: PerspectiveCamera, waterMeters: number): void;
+  dispose(): void;
+}
+
+const frustum = new Frustum();
+const viewMatrix = new Matrix4();
+const matrix = new Matrix4();
+const position = new Vector3();
+const scale = new Vector3();
+const rotation = new Quaternion();
+const standUp = new Quaternion();
+const sphere = new Sphere();
+const UP = new Vector3(0, 1, 0);
+const RIGHT = new Vector3(1, 0, 0);
+
+/** Quantos alvos de cada tipo há na partida: o teto de qualquer modelo daquele tipo. */
+const KIND_TOTALS: Record<TargetKind, number> = {
+  loose: AREAS.reduce((sum, area) => sum + area.looseCount, 0),
+  pile: AREAS.reduce((sum, area) => sum + area.piles, 0),
+  big: AREAS.reduce((sum, area) => sum + area.bigCount, 0),
+  dirt: AREAS.reduce((sum, area) => sum + area.dirtCount, 0),
+  drain: AREAS.length,
+};
+
+/** Cada modelo que algum alvo pode usar, com o tipo dele. */
+function modelsByKind(): Array<[TargetKind, ModelName]> {
+  const lists: Array<[TargetKind, readonly (readonly ModelName[])[]]> = [
+    ['loose', LOOSE_MODELS],
+    ['pile', PILE_MODELS],
+    ['big', BIG_MODELS],
+    ['dirt', DIRT_MODELS],
+  ];
+  const found: Array<[TargetKind, ModelName]> = [];
+  for (const [kind, perArea] of lists) {
+    for (const name of new Set(perArea.flat())) found.push([kind, name]);
+  }
+  // O monte misto entra a mais, uma vez por área, mesmo onde não é o do material.
+  found.push(['pile', 'mixed'], ['drain', DRAIN_MODEL]);
+  return found;
+}
+
+/** Sujeira cola no piso: o material próprio a puxa para a frente, sem pisca. */
+function dirtMaterial(source: Object3D): Material | undefined {
+  let material: Material | undefined;
+  source.traverse((child) => {
+    if (material || !(child instanceof Mesh)) return;
+    const first = Array.isArray(child.material) ? child.material[0] : child.material;
+    material = first?.clone();
+  });
+  if (material) {
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = DRAW.dirtPolygonOffsetFactor;
+    material.polygonOffsetUnits = DRAW.dirtPolygonOffsetUnits;
+  }
+  return material;
+}
+
+function createPools(
+  scene: Scene,
+  models: ModelStore,
+  preset: QualityPreset,
+  owners: number,
+): Map<string, Pools> {
+  const pools = new Map<string, Pools>();
+  for (const [kind, name] of modelsByKind()) {
+    const capacity = KIND_TOTALS[kind];
+    const lod = LOD_KINDS.includes(kind);
+    const source = lod ? models.getLightModel(name) : models.getModel(name);
+    const castShadow = preset.shadows && (kind === 'pile' || kind === 'big');
+    const material = kind === 'dirt' ? dirtMaterial(source) : undefined;
+    const far = createInstancePool(scene, source, capacity, owners, { castShadow, material });
+    const near =
+      lod && preset.normalDrawMeters > 0
+        ? createInstancePool(scene, models.getModel(name), capacity, owners, { castShadow })
+        : null;
+    pools.set(`${kind}:${name}`, { far, near });
+  }
+  return pools;
+}
+
+/** O que se sabe de cada alvo desde o último quadro. */
+interface Tracking {
+  targets: readonly Target[];
+  /** Peças que o alvo tinha ao começar, para o monte murchar. */
+  total: Int32Array;
+  mode: Uint8Array;
+  wantNear: Uint8Array;
+  lastPieces: Int32Array;
+  lastWater: Float32Array;
+  cursor: number;
+}
+
+function track(targets: readonly Target[]): Tracking {
+  return {
+    targets,
+    total: Int32Array.from(targets, (t) => t.piecesLeft),
+    mode: new Uint8Array(targets.length),
+    wantNear: new Uint8Array(targets.length),
+    lastPieces: new Int32Array(targets.length).fill(-1),
+    lastWater: new Float32Array(targets.length).fill(Number.NaN),
+    cursor: 0,
+  };
+}
+
+const pick = (pair: Pools, mode: number): InstancePool | null =>
+  mode === NEAR ? pair.near : mode === FAR ? pair.far : null;
+
+/** Dentro da distância o modelo normal; a folga evita piscar na borda. */
+function wantsNear(preset: QualityPreset, was: boolean, distance: number): boolean {
+  const normal = preset.normalDrawMeters;
+  if (normal <= 0) return false;
+  return distance < (was ? normal + DRAW.hysteresisMeters : normal);
+}
+
+function place(track: Tracking, index: number, pool: InstancePool, water: number): void {
+  const target = track.targets[index];
+  if (!target) return;
+  const initial = track.total[index] ?? 1;
+  const f = initial > 0 ? target.piecesLeft / initial : 0;
+  const shrinks = target.kind === 'pile';
+  const width = shrinks ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : 1;
+  const height = shrinks ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : 1;
+  position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
+  rotation.setFromAxisAngle(UP, target.rotationY);
+  // A sujeira em pé é o decalque deitado, erguido de frente para onde ela aponta.
+  if (target.upright) rotation.multiply(standUp);
+  scale.set(width, height, width);
+  pool.put(index, matrix.compose(position, rotation, scale));
+}
+
+/** Não aparece: já foi limpo, está longe demais, no fundo da água ou fora da vista. */
+function isHidden(
+  target: Target,
+  camera: PerspectiveCamera,
+  preset: QualityPreset,
+  water: number,
+): boolean {
+  if (target.piecesLeft === 0) return true;
+  const cy = target.y + DRAW.sphereCenterMeters;
+  const distance = Math.hypot(
+    target.x - camera.position.x,
+    cy - camera.position.y,
+    target.z - camera.position.z,
+  );
+  const cull = preset.looseCullMeters;
+  if (target.kind === 'loose' && cull !== null && distance > cull) return true;
+  if (water > target.y + DRAW.waterStepMeters && distance > DRAW.underwaterCullMeters) return true;
+  sphere.center.set(target.x, cy, target.z);
+  sphere.radius = TARGET_RADIUS_METERS[target.kind] + DRAW.frustumMarginMeters;
+  return !frustum.intersectsSphere(sphere);
+}
+
+function distanceTo(target: Target, camera: PerspectiveCamera): number {
+  return Math.hypot(
+    target.x - camera.position.x,
+    target.y - camera.position.y,
+    target.z - camera.position.z,
+  );
+}
+
+/** A posição precisa ser escrita de novo: perdeu peças, a boia subiu ou ainda não foi escrita. */
+function needsRefresh(state: Tracking, index: number, target: Target, water: number): boolean {
+  const written = state.lastWater[index] ?? Number.NaN;
+  if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
+  return target.floats && Math.abs(water - written) > DRAW.waterStepMeters;
+}
+
+function updateTarget(
+  state: Tracking,
+  index: number,
+  pair: Pools,
+  frame: { camera: PerspectiveCamera; preset: QualityPreset; water: number; inSlice: boolean },
+): void {
+  const target = state.targets[index];
+  if (!target) return;
+  const { camera, preset, water, inSlice } = frame;
+  // Só uma fatia por quadro decide entre o modelo normal e o leve.
+  if (inSlice) {
+    const near = wantsNear(preset, state.wantNear[index] === 1, distanceTo(target, camera));
+    state.wantNear[index] = near ? 1 : 0;
+  }
+  const hidden = isHidden(target, camera, preset, water);
+  const next = hidden ? HIDDEN : state.wantNear[index] === 1 && pair.near ? NEAR : FAR;
+  const was = state.mode[index] ?? HIDDEN;
+  if (next !== was) {
+    pick(pair, was)?.remove(index);
+    state.mode[index] = next;
+  }
+  const pool = pick(pair, next);
+  if (!pool) return;
+  if (next === was && !needsRefresh(state, index, target, water)) return;
+  state.lastPieces[index] = target.piecesLeft;
+  state.lastWater[index] = water;
+  place(state, index, pool, water);
+}
+
+export function createTargetsView(
+  scene: Scene,
+  models: ModelStore,
+  preset: QualityPreset,
+  owners: number,
+): TargetsView {
+  const pools = createPools(scene, models, preset, owners);
+  let state: Tracking | null = null;
+  standUp.setFromAxisAngle(RIGHT, Math.PI / 2);
+
+  /** Partida nova ou carregada: tudo volta a ser decidido do zero. */
+  function bind(targets: readonly Target[]): Tracking {
+    for (const pair of pools.values()) {
+      pair.far.clear();
+      pair.near?.clear();
+    }
+    return track(targets);
+  }
+
+  return {
+    update(targets, camera, water) {
+      if (state?.targets !== targets) state = bind(targets);
+      viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(viewMatrix);
+      const end = state.cursor + DRAW.sliceTargets;
+      for (const [index, target] of targets.entries()) {
+        const pair = pools.get(`${target.kind}:${target.model ?? ''}`);
+        if (!pair) continue;
+        const inSlice = index >= state.cursor && index < end;
+        updateTarget(state, index, pair, { camera, preset, water, inSlice });
+      }
+      state.cursor = end >= targets.length ? 0 : end;
+    },
+    dispose() {
+      for (const pair of pools.values()) {
+        pair.far.dispose();
+        pair.near?.dispose();
+      }
+      pools.clear();
+    },
+  };
+}

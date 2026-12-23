@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
+import { TARGET_COUNT } from '../config/areas';
 import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
@@ -22,6 +23,7 @@ import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
 import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
+import { createTargetsView } from './targets-view';
 import { createToolView, type ToolView } from './tool-view';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
@@ -145,6 +147,7 @@ export function createSceneView(
     renderer.shadowMap.needsUpdate = true;
   });
   addLayout(scene, models, PLAZA_BASE);
+  const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
@@ -180,6 +183,7 @@ export function createSceneView(
       sky.update(state, frameSeconds, waterOverride);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
+      targets.update(state.targets, camera, waterOverride ?? PLAZA_BASE.waterMeters);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';

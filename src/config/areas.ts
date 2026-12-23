@@ -138,3 +138,9 @@ export const AREAS = [
 ] as const satisfies readonly AreaRules[];
 
 export const TOTAL_PIECES = 10_000;
+
+/** Quantos alvos há na partida: o ralo, os grandes, os montes, as sujeiras e os soltos de cada área. */
+export const TARGET_COUNT = AREAS.reduce(
+  (sum, area) => sum + 1 + area.bigCount + area.piles + area.dirtCount + area.looseCount,
+  0,
+);

@@ -10,6 +10,8 @@ export function modelUrl(modelsDir: ModelsDir, path: string): string {
   return `${modelsDir}/${path}`;
 }
 
+const LIGHT_DIR: ModelsDir = 'models-light';
+
 export class ModelLoadError extends Error {
   constructor(
     readonly file: string,
@@ -28,6 +30,13 @@ export interface ModelStore {
   /** O original. Quem precisa de cópia usa `clone()`, que divide a geometria. */
   getModel(name: ModelName): Object3D;
   getSlots(name: ModelName): Map<string, Slot>;
+  /**
+   * Carrega também a versão leve de alguns modelos, para os níveis médio e alto usarem o leve
+   * de longe. Nos níveis leves a pasta já é a leve e nada se carrega.
+   */
+  loadLight(names: readonly ModelName[], onProgress: (ratio: number) => void): Promise<void>;
+  /** A versão leve; se não foi carregada, a do nível. */
+  getLightModel(name: ModelName): Object3D;
   dispose(): void;
 }
 
@@ -36,6 +45,7 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
   const loader = new GLTFLoader();
   const palette = createPalette();
   const models = new Map<ModelName, Object3D>();
+  const lights = new Map<ModelName, Object3D>();
 
   const getModel = (name: ModelName): Object3D => {
     const model = models.get(name);
@@ -46,6 +56,24 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
   return {
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
+    getLightModel: (name) => lights.get(name) ?? getModel(name),
+    async loadLight(names, onProgress) {
+      if (modelsDir === LIGHT_DIR) return;
+      const entries = MODELS.filter((entry) => names.includes(entry.name));
+      let done = 0;
+      await Promise.all(
+        entries.map(async ({ name, path }) => {
+          const url = modelUrl(LIGHT_DIR, path);
+          const gltf = await loader.loadAsync(url).catch((error: unknown) => {
+            throw new ModelLoadError(url, error);
+          });
+          palette.apply(gltf.scene);
+          lights.set(name, gltf.scene);
+          done += 1;
+          onProgress(done / entries.length);
+        }),
+      );
+    },
     async load(group, onProgress, extra = []) {
       const entries = MODELS.filter((entry) => entry.group === group || extra.includes(entry.name));
       let done = 0;
@@ -63,12 +91,13 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
       );
     },
     dispose() {
-      for (const model of models.values()) {
+      for (const model of [...models.values(), ...lights.values()]) {
         model.traverse((object) => {
           if (object instanceof Mesh) object.geometry.dispose();
         });
       }
       models.clear();
+      lights.clear();
       palette.dispose();
     },
   };

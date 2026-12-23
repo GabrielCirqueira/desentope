@@ -10,6 +10,10 @@ export interface QualityPreset {
   modelsDir: ModelsDir;
   /** No máximo, quantas peças soltas aparecem na pilha. */
   loosePieces: number;
+  /** Até onde o alvo usa o modelo normal; mais longe, o leve. Zero: sempre o leve. */
+  normalDrawMeters: number;
+  /** Soltos mais longe que isto não são desenhados. Nulo: todos. */
+  looseCullMeters: number | null;
   /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
   maxRenderPixels: number;
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
@@ -23,6 +27,8 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   minimum: {
     modelsDir: 'models-light',
     loosePieces: 60,
+    normalDrawMeters: 0,
+    looseCullMeters: 30,
     maxRenderPixels: 921_600,
     antialias: false,
     shadows: false,
@@ -31,6 +37,8 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   low: {
     modelsDir: 'models-light',
     loosePieces: 60,
+    normalDrawMeters: 0,
+    looseCullMeters: 30,
     maxRenderPixels: 921_600,
     antialias: false,
     shadows: false,
@@ -39,6 +47,8 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   medium: {
     modelsDir: 'models',
     loosePieces: 110,
+    normalDrawMeters: 10,
+    looseCullMeters: null,
     maxRenderPixels: 2_073_600,
     antialias: true,
     shadows: true,
@@ -47,6 +57,8 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   high: {
     modelsDir: 'models',
     loosePieces: 150,
+    normalDrawMeters: 16,
+    looseCullMeters: null,
     maxRenderPixels: 8_294_400,
     antialias: true,
     shadows: true,
