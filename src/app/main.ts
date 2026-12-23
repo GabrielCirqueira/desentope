@@ -1,30 +1,43 @@
+import { createModelStore, ModelLoadError } from '../render/model-loader';
+import { createRenderer } from '../render/renderer';
+import { createLoadingScreen } from '../ui/screens/loading';
 import { createGame } from './game';
 import { createLoop } from './loop';
 
-// O sorteio nasce aqui: sim/ só recebe a semente.
-const game = createGame(Math.floor(Math.random() * 2_147_483_646) + 1);
-let steps = 0;
+function startLoop(): void {
+  // O sorteio nasce aqui: sim/ só recebe a semente.
+  const game = createGame(Math.floor(Math.random() * 2_147_483_646) + 1);
+  const loop = createLoop({
+    step: (dtSeconds) => game.step(dtSeconds),
+    render() {},
+  });
 
-const loop = createLoop({
-  step(dtSeconds) {
-    game.step(dtSeconds);
-    steps += 1;
-    if (import.meta.env.DEV && steps % 300 === 0) console.warn(`[dev] passo ${steps}`);
-  },
-  render() {},
-});
+  document.addEventListener('visibilitychange', () => loop.setPaused(document.hidden));
+  window.addEventListener('blur', () => loop.setPaused(true));
+  window.addEventListener('focus', () => loop.setPaused(false));
 
-function setPaused(paused: boolean): void {
-  loop.setPaused(paused);
-  if (import.meta.env.DEV) console.warn(paused ? '[dev] pausado' : '[dev] rodando');
-}
-
-document.addEventListener('visibilitychange', () => setPaused(document.hidden));
-window.addEventListener('blur', () => setPaused(true));
-window.addEventListener('focus', () => setPaused(false));
-
-function tick(timeMs: number): void {
-  loop.frame(timeMs / 1000);
+  const tick = (timeMs: number) => {
+    loop.frame(timeMs / 1000);
+    requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+
+async function main(root: HTMLElement): Promise<void> {
+  const loading = createLoadingScreen(root);
+  const models = createModelStore();
+  createRenderer(root);
+  try {
+    await models.load('lote1', loading.setProgress);
+  } catch (error) {
+    console.error(error);
+    loading.fail(error instanceof ModelLoadError ? error.file : String(error));
+    return;
+  }
+  loading.remove();
+  startLoop();
+}
+
+const root = document.querySelector<HTMLElement>('#app');
+if (!root) throw new Error('Elemento #app não encontrado no index.html');
+void main(root);
