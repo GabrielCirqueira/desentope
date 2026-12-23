@@ -75,8 +75,15 @@
 - **Arquivos**: `src/render/scene.ts`, `plaza.ts`, `buildings.ts`, `lights.ts`, `sky.ts`, `debug-overlay.ts`, `static-object.ts`, `src/config/plaza-layout.ts`, `lighting.ts`, `camera.ts`, `world.ts`, `src/app/main.ts`, `debug-view.ts`, `tests/config/plaza-layout.test.ts`, `tests/helpers/glb.ts`, `docs/tecnico.md`
 - **Commits**: b165010
 
-### ⏳ Tópico 9 — Água que desce
-- **Status**: Pendente
+### ✅ Tópico 9 — Água que desce
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `getWaterLevel` calcula a altura pelo que já foi limpo. `createWaterView` é um plano de 36 × 36 m com ondas feitas no shader, sem mover vértices, `depthWrite` desligado e desenhado depois do cenário; o desenho persegue a altura a no máximo 0,25 m/s. Atalho de desenvolvimento: `?water=2.5`.
+- **Verificação**: `tests/sim/water.test.ts`: início, meio e fim das 8 camadas, e a água nunca sobe numa partida. `make check` com 64 testes. No Chrome, com a água em 2,5 m surgem poste, árvore, teto da banca e teto do carro.
+- **Pendente**: o custo de até 2 ms por quadro não foi medido num PC de referência (ver tópico 8).
+- **Diferente do plano**: opacidade de 92% em vez de cerca de 80%: com 80% o piso aparecia no começo e tirava a surpresa.
+- **Arquivos**: `src/sim/water.ts`, `src/render/water-view.ts`, `scene.ts`, `src/config/world.ts`, `src/app/main.ts`, `tests/sim/water.test.ts`
+- **Commits**: 06cda10
 
 ### ⏳ Tópico 10 — Entrada por ações
 - **Status**: Pendente

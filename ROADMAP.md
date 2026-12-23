@@ -53,7 +53,7 @@
 - [x] **6. Ciclo principal com tempo fixo**
 - [x] **7. Carregador de modelos e paleta única**
 - [x] **8. Praça montada, com luz e céu**
-- [ ] **9. Água que desce**
+- [x] **9. Água que desce**
 - [ ] **10. Entrada por ações**
 - [ ] **11. Andar, olhar e não atravessar**
 - [ ] **12. Mira e puxar**
