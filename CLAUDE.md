@@ -18,7 +18,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 |---|---|
 | `make dev` | abre o jogo numa janela própria (Electron), atualizando a cada mudança |
 | `make dev-navegador` | abre o jogo no navegador |
-| `make check` | tipos + Biome + testes |
+| `make check` | tipos + Biome |
 | `make balance` | tabela de ritmo da partida inteira |
 | `make fix` | formata e corrige o que o Biome consegue |
 | `make build` | gera a versão final |
@@ -47,7 +47,7 @@ src/
   platform/   salvamento, conquistas e o que muda entre web, Steam e Android
   locales/    textos em pt-BR, en e es
   app/        início, ciclo principal, liga as partes
-tests/        testes de sim/, config/ e salvamento
+tests/        só o jogador automático (`bot/`), a partida longa (`soak/`) e o auxiliar deles
 public/       o que o jogo carrega pronto
   models/     modelos 3D em .glb
     clog/     bueiro, blocos de camada e tampão
@@ -99,7 +99,7 @@ Cada modelo existe em duas versões: o original (`public/models/`, níveis médi
 - Só `render/model-loader.ts` junta a pasta com o caminho. A pasta de cada nível vem de `modelsDir` em `config/quality.ts`.
 - Só uma pasta fica carregada por vez. A troca de nível vale ao reiniciar o jogo.
 - Nunca edite um modelo leve à mão. Mude o original e rode `make art-light G=car` (sem `G`, gera todos).
-- Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `config/models.ts` e rode `make check` (o teste `tests/models/light-parity.test.ts` compara as duas pastas).
+- Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `config/models.ts` e rode `make models`, que compara as duas pastas.
 
 ## Quem pode importar quem
 
@@ -170,18 +170,14 @@ Medidor de quadros disponível em modo de desenvolvimento.
 ## Salvamento
 
 - O arquivo tem número de versão.
-- Mudou o formato, escreva a conversão da versão antiga e um teste para ela.
+- Mudou o formato, escreva a conversão da versão antiga.
 - Arquivo quebrado nunca derruba o jogo: guarde uma cópia, avise e comece novo.
 
 ## Testes
 
-- Toda regra de `sim/` tem teste.
-- Todo erro corrigido ganha um teste que falhava antes.
-- Existe um teste de partida completa: um jogador automático vai até o fim e confere:
-  - tempo entre 1h40 e 2h30
-  - primeira compra em até 2 minutos
-  - nenhuma espera entre compras maior que 8 minutos
-- `render` e `ui` são conferidos olhando o jogo, não com teste automático.
+- Não há testes unitários: o dono do projeto confere jogando (decisão de 23/12/2026, tópico 43). Não crie testes novos sem pedido.
+- Ficam o jogador automático (`make balance`: tempo entre 1h40 e 2h30, primeira compra em até 2 minutos, nenhuma espera entre compras maior que 8 minutos) e a partida longa em `tests/soak/`.
+- A tarefa está pronta quando `make check` passa e o jogo foi aberto e olhado.
 
 ## Registro
 
@@ -201,7 +197,7 @@ Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/READM
 ## Jeito de trabalhar
 
 - O trabalho segue o `ROADMAP.md`, um tópico por vez.
-- Mexa só nos arquivos listados no tópico, mais os testes e o registro dele. Precisou de outro, pare, explique e peça aprovação.
+- Mexa só nos arquivos listados no tópico, mais o registro dele. Precisou de outro, pare, explique e peça aprovação.
 - O que está em "Não entra aqui" não é feito, nem que pareça rápido.
 - Uma mudança por vez, pequena e funcionando.
 - Antes de criar algo, procure se já existe.

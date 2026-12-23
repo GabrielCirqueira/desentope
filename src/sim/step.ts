@@ -1,18 +1,20 @@
+import { PLAYER } from '../config/player';
 import { TIMING } from '../config/timing';
 import type { Action } from './actions';
 import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
 import { skipFinale, updateFinale } from './finale';
+import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
-import { getPlatformHeight, settleWater } from './platform-height';
-import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
+import { copyPose, turnPlayer, walkPlayer } from './player';
 import { recordRun } from './run-summary';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { buyUpgrade } from './upgrades';
+import { getPlazaWaterMeters, settleWater } from './water';
 
 function updatePull(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
@@ -28,17 +30,26 @@ function updatePull(state: GameState, held: boolean, dt: number, events: GameEve
   state.pullCooldownSeconds = 1 / pullsPerSecond + carry;
 }
 
+/** Com a água acima de 20 cm sobre o chão, a pessoa anda 20% mais devagar. */
+function waterFactor(state: GameState): number {
+  const ground = GROUND.heightAt(state.player.x, state.player.z) ?? 0;
+  return getPlazaWaterMeters(state) - ground > PLAYER.slowWaterDepthMeters
+    ? PLAYER.waterSpeedFactor
+    : 1;
+}
+
 function updatePlayer(state: GameState, actions: readonly Action[], dt: number): void {
   copyPose(state.player, state.previousPlayer);
-  const ground = { platform: getPlatformHeight(state), dry: state.finale.stage === 'done' };
+  state.running = false;
   for (const action of actions) {
     if (action.type === 'look') turnPlayer(state.player, action.x, action.y);
     if (action.type === 'move') {
-      const meters = getStats(state.levels).walkMetersPerSecond * dt;
-      walkPlayer(state.player, action.x, action.y, meters, ground);
+      const stats = getStats(state.levels);
+      const speed = action.run ? stats.runMetersPerSecond : stats.walkMetersPerSecond;
+      walkPlayer(state.player, action.x, action.y, speed * waterFactor(state) * dt);
+      state.running ||= action.run === true;
     }
   }
-  settlePlayer(state.player, ground);
 }
 
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */

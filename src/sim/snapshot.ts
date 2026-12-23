@@ -1,13 +1,11 @@
 import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
-import { WORLD } from '../config/world';
 import { type FinaleStage, startFinale } from './finale';
-import { createPlayerPose, type PlayerPose } from './player';
+import { canStandAt, createPlayerPose, type PlayerPose } from './player';
 import { getLayerRares, getPendingRares } from './rares';
 import type { RunStats } from './run-summary';
 import { createInitialState, type GameState } from './state';
-import { groundHeightAt } from './walkable';
 import { getWaterLevel } from './water';
 
 /** Só o necessário para retomar a partida. O que é calculado não entra. */
@@ -69,12 +67,8 @@ export function restoreState(snapshot: Snapshot): GameState {
   }
   resumeFinale(state, state.piecesLeft === 0 && !waiting);
   state.waterMeters = getWaterLevel(state);
-  const platform = Math.max(state.waterMeters, WORLD.platformMinHeightMeters);
   // Uma posição onde não dá para ficar volta ao ponto de partida.
-  const dry = state.finale.stage === 'done';
-  if (groundHeightAt(state.player.x, state.player.z, platform, dry) === null) {
-    state.player = createPlayerPose();
-  }
+  if (!canStandAt(state.player.x, state.player.z)) state.player = createPlayerPose();
   state.previousPlayer = { ...state.player };
   return state;
 }

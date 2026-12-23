@@ -20,9 +20,11 @@ export interface Game {
   step(dtSeconds: number): void;
 }
 
-function pushInput({ move, look, pull }: InputState, actions: Action[]): void {
+function pushInput({ move, look, pull, run }: InputState, actions: Action[]): void {
   if (look.x !== 0 || look.y !== 0) actions.push({ type: 'look', x: look.x, y: look.y });
-  if (move.x !== 0 || move.y !== 0) actions.push({ type: 'move', x: move.x, y: move.y });
+  if (move.x !== 0 || move.y !== 0) {
+    actions.push({ type: 'move', x: move.x, y: move.y, run });
+  }
   if (pull) actions.push({ type: 'pull' });
 }
 

@@ -32,6 +32,8 @@ export interface GameState {
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
   player: PlayerPose;
+  /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
+  running: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
   previousPlayer: PlayerPose;
 }
@@ -55,6 +57,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     done: { pull: false, sell: false, buy: false, collection: false },
     waterMeters: WORLD.initialWaterMeters,
     player: createPlayerPose(),
+    running: false,
     previousPlayer: createPlayerPose(),
   };
 }

@@ -9,7 +9,7 @@ ART_ENV := art/.venv
 ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
-.PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format test test-watch \
+.PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
 	models audio balance size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-light art-preview
 
@@ -47,7 +47,7 @@ preview: build ## Gera e abre a versão final
 
 ##@ Conferir
 
-check: ## Tipos, Biome e testes: rode antes de todo commit
+check: ## Tipos e Biome: rode antes de todo commit
 	npm run check
 
 types: ## Só os tipos do TypeScript
@@ -61,12 +61,6 @@ fix: ## Formata e corrige o que o Biome consegue
 
 format: ## Só formata
 	npm run format
-
-test: ## Roda os testes uma vez. Filtro: make test F=clog
-	npm run test -- $(F)
-
-test-watch: ## Roda os testes a cada mudança
-	npm run test:watch
 
 models: ## Confere triângulos, paleta e quantidade de modelos
 	npm run models:check

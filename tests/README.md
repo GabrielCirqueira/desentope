@@ -1,7 +1,7 @@
 # tests/
 
-Testes de `sim/`, `config/` e salvamento, com a mesma estrutura de `src/`: `tests/sim/clog.test.ts` testa `src/sim/clog.ts`.
+Sem testes unitários: o jogo é conferido jogando (decisão do dono do projeto, tópico 43).
 
-- Rodar tudo: `make test`. Só um: `make test F=clog`. A cada mudança: `make test-watch`.
-- Todo erro corrigido ganha um teste que falhava antes.
-- `render/` e `ui/` são conferidos olhando o jogo.
+- `bot/`: o jogador automático e a tabela de ritmo da partida (`make balance`).
+- `soak/`: a partida longa no navegador, que mede memória e erros (`npm run soak`).
+- `helpers/stand.ts`: põe a pessoa num ponto, para o bot e o soak.

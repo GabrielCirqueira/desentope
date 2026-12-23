@@ -206,13 +206,14 @@ O jogo inteiro usa poucos botões e funciona com teclado e mouse ou com controle
 | Andar | W A S D | Analógico esquerdo |
 | Olhar | Mouse | Analógico direito |
 | Puxar lixo | Segurar botão esquerdo | Segurar gatilho direito |
+| Correr (segurar) | Shift | Gatilho esquerdo |
 | Interagir: vender, loja, coleção | E | A |
 | Pausar | Esc | Start |
 | Navegar nos menus | Mouse ou setas | Direcional |
 | Confirmar | Clique ou Enter | A |
 | Voltar | Esc | B |
 
-Não há pulo, corrida nem agachar. As Botas já aumentam a velocidade.
+Não há pulo nem agachar. Anda a 3,4 m/s e corre a 5,4 m/s, sem gastar nada; com a água acima de 20 cm sobre o chão, 20% mais devagar. As Botas multiplicam as duas velocidades. Ao correr, o campo de visão abre 4° (desligado quando o tremor da tela está em zero). Escada e rampa levam à calçada; a parede da borda não se sobe.
 
 Segurar o botão puxa no ritmo da melhoria de Velocidade. Clicar rápido não passa desse ritmo, para não cansar a mão nem estragar o equilíbrio.
 

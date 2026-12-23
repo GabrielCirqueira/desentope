@@ -1,9 +1,9 @@
-// Onde a pessoa precisa estar para usar cada ponto. São os nós `stand` dos modelos,
-// já com o giro da praça; um teste confere.
+// Onde a pessoa precisa estar para usar cada ponto. É o nó `stand` de cada modelo, já com a
+// posição e o giro dele no mapa da praça; um teste confere. Ficam de frente para a praça baixa.
 export const INTERACTIONS = {
-  dumpster: { x: 2.9, z: 19.3, radiusMeters: 1.8 },
-  shop: { x: -5.6, z: 19.6, radiusMeters: 1.8 },
-  shelf: { x: 8.6, z: 20.7, radiusMeters: 1.8 },
+  dumpster: { x: 0, z: 13.7, radiusMeters: 1.8 },
+  shop: { x: -10, z: 14, radiusMeters: 1.8 },
+  shelf: { x: 10, z: 14.5, radiusMeters: 1.8 },
 } as const;
 
 /** A prateleira dos raros e as miniaturas da tela de coleção. */

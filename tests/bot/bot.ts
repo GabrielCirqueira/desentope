@@ -29,6 +29,7 @@ function fillBackpack({ state, run, events }: Session): void {
   const { capacity } = getStats(state.levels);
   while (!state.finished && getBackpackCount(state) < capacity) {
     // Avança direto até a próxima puxada, em vez de 60 passos por segundo.
+    standAtPile(state);
     const wait = Math.max(state.pullCooldownSeconds, 0);
     run.totalSeconds += wait;
     for (const event of step(state, PULL, wait, events)) {

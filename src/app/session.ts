@@ -1,6 +1,7 @@
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
+import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
@@ -142,6 +143,7 @@ export function startSession(options: SessionOptions): Game {
   });
   settings.subscribe((current) => writeSettings(platform, current));
   const sounds = createFrameSounds(audio, game);
+  const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);
   loop = createLoop({
     step(dtSeconds) {
@@ -157,6 +159,14 @@ export function startSession(options: SessionOptions): Game {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
         else {
           applyPlayerCamera(view.camera, game.state, alpha);
+          const { fovDegrees, shakePercent } = settings.get();
+          feel.update(
+            view.camera,
+            game.state.running,
+            fovDegrees,
+            shakePercent === 0,
+            frameSeconds,
+          );
           applyFinaleCamera(view.camera, game.state);
         }
         view.shake(frameSeconds);

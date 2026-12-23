@@ -63,7 +63,7 @@
 
 - [x] **41. Guardar o jogo antigo e importar o kit**
 - [x] **42. Praça montada pelo mapa**
-- [ ] **43. Andar, correr e não atravessar**
+- [x] **43. Andar, correr e não atravessar**
 - [ ] **44. Áreas e alvos nas regras**
 - [ ] **45. Sorteio de onde fica cada lixo**
 - [ ] **46. Desenhar o lixo sem pesar**

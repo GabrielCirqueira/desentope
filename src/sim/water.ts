@@ -1,5 +1,6 @@
 import { FINALE } from '../config/finale';
 import { LAYERS } from '../config/layers';
+import { PLAZA_BASE } from '../config/layout';
 import { WORLD } from '../config/world';
 import type { GameState } from './state';
 
@@ -24,4 +25,20 @@ export function getWaterLevel(state: GameState): number {
   if (stage === 'done' && state.layerCount === LAYERS.length) return 0;
   const pieces = LAYERS[state.layerIndex]?.pieces ?? 1;
   return levelAfter(state.layerIndex + 1 - state.piecesLeft / pieces);
+}
+
+/** Aproxima a altura usada no jogo da altura calculada, sem passar da velocidade máxima. */
+export function settleWater(state: GameState, dtSeconds: number): void {
+  const maxMove = WORLD.waterMaxDropMetersPerSecond * dtSeconds;
+  const delta = getWaterLevel(state) - state.waterMeters;
+  state.waterMeters += Math.max(-maxMove, Math.min(maxMove, delta));
+}
+
+/**
+ * A água da praça nova, em metros sobre o piso baixo: a da regra antiga, que vai de cheia a seca,
+ * encolhida para a altura do joelho.
+ * TODO(tópico 52): a água passa a baixar por ralo e este atalho sai.
+ */
+export function getPlazaWaterMeters(state: GameState): number {
+  return PLAZA_BASE.waterMeters * (state.waterMeters / WORLD.initialWaterMeters);
 }
