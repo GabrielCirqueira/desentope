@@ -42,7 +42,7 @@
 | 30 | Objetos raros | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 31 | Coleção e prateleira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 32 | Ritmo da partida inteira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 33 | Clima que muda com o progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 33 | Clima que muda com o progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 34 | Final: tampão e redemoinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 35 | Resultado e praça livre | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 36 | Conquistas dentro do jogo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

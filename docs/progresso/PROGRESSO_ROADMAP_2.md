@@ -96,8 +96,15 @@
 - **Arquivos**: `src/config/upgrades.ts`, `balance-goals.ts`, `tests/bot/`, `tests/sim/economy.test.ts`, `tests/ui/format.test.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo.md`
 - **Commits**: 1f0c010
 
-### ⏳ Tópico 33 — Clima que muda com o progresso
-- **Status**: Pendente
+### ✅ Tópico 33 — Clima que muda com o progresso
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: 4 momentos em `config/weather.ts` (nublado, nuvens abrindo, azul, pôr do sol) misturados pelo total de peças, em cor linear, 4 vezes por segundo; o sol muda de ângulo e a sombra só é refeita a cada meio grau.
+- **Verificação**: `tests/render/weather.test.ts`; `make check` com 162 testes. No Chrome sem janela: capturas no começo, na lama, no metal e no fim, com céu, sol e água diferentes, 60 quadros por segundo, sem erros.
+- **Pendente**: ver a passagem em movimento; custo do clima não foi medido isolado.
+- **Diferente do plano**: a ferramenta na mão e as miniaturas ficam com a luz fixa; `sim/progress.ts` ganhou o total de peças.
+- **Arquivos**: `src/config/weather.ts`, `src/render/weather.ts`, `lights.ts`, `water-view.ts`, `scene.ts`, `src/sim/progress.ts`, `tests/render/weather.test.ts`
+- **Commits**: f760249
 
 ### ⏳ Tópico 34 — Final: tampão e redemoinho
 - **Status**: Pendente

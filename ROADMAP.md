@@ -56,7 +56,7 @@
 - [x] **30. Objetos raros**
 - [x] **31. Coleção e prateleira**
 - [x] **32. Ritmo da partida inteira**
-- [ ] **33. Clima que muda com o progresso**
+- [x] **33. Clima que muda com o progresso**
 - [ ] **34. Final: tampão e redemoinho**
 - [ ] **35. Resultado e praça livre**
 - [ ] **36. Conquistas dentro do jogo**
