@@ -27,8 +27,14 @@
 - **Arquivos**: `src/config/materials.ts`, `build.ts`, `feel.ts`, `sounds.ts`, `pile.ts`, `src/render/layer-assets.ts`, `model-loader.ts`, `particles.ts`, `pull-effects.ts`, `flying-pieces.ts`, `src/audio/sound-reactions.ts`, `src/sim/snapshot.ts`, `src/app/main.ts`, `art/sounds.py`, `public/audio/`, `tests/`
 - **Commits**: 0464bac
 
-### ⏳ Tópico 26 — Camadas 5 e 6: madeira e pneus
-- **Status**: Pendente
+### ✅ Tópico 26 — Camadas 5 e 6: madeira e pneus
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: dois materiais novos em `config/materials.ts`. O voo ganhou `hold` (puxa e volta antes de sair) e `hops` (quiques), e o grão ganhou giro: madeira solta lascas compridas girando; o pneu estica, volta e sai quicando. `ACTIVE_LAYERS = 6`. `render/warm-up.ts` envia todos os modelos à placa durante o carregamento, para a troca de camada engasgar menos.
+- **Verificação**: `make check` com 138 testes; o teste de partida completa roda as 8 camadas. No Chrome sem janela, 1280×720: camadas 5 e 6 capturadas e olhadas; 49 a 60 quadros por segundo; 26 a 58 chamadas de desenho; sem erros; carro e banca aparecem com a água baixa.
+- **Pendente**: **troca de camada entre 17 e 83 ms**, sem garantir os 33 ms; pico de 578 mil triângulos; ver o quique e as lascas em movimento; ouvir os sons; conferir buracos na pilha em 8 pontos da plataforma; bancos, rodas e bicicleta na camada certa.
+- **Arquivos**: `src/config/materials.ts`, `build.ts`, `pile.ts`, `sounds.ts`, `src/render/flying-pieces.ts`, `particles.ts`, `scene.ts`, `warm-up.ts`, `art/sounds.py`, `public/audio/`, `tests/config/config.test.ts`
+- **Commits**: d8162cc
 
 ### ⏳ Tópico 27 — Camadas 7 e 8: metal e concreto
 - **Status**: Pendente
