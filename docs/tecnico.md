@@ -182,7 +182,7 @@ A qualidade tem 4 níveis, em **Opções > Vídeo > Qualidade**: automática, m�
 | Média | 1920×1080 | Sim | Sim | 80% |
 | Alta | 4K | Sim | Sim | 80% |
 
-No automático, o jogo lê o nome da placa de vídeo: "Basic Render", "SwiftShader", "llvmpipe" ou "software" começa na mínima e mostra um aviso fechável explicando como ligar a aceleração gráfica; qualquer outra começa na alta. Se o jogo ficar lento (menos de 40 quadros por segundo: 5 s no automático, 10 s seguidos com nível escolhido), aparece uma sugestão de baixar o nível. Ele nunca troca de nível sozinho. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
+No automático, o jogo lê o nome da placa de vídeo: "Basic Render", "SwiftShader", "llvmpipe" ou "software" começa na mínima e mostra um aviso fechável explicando como ligar a aceleração gráfica; qualquer outra começa na alta. Se o jogo ficar lento (menos de 40 quadros por segundo: 5 s no automático, 10 s seguidos com nível escolhido), aparece uma sugestão de baixar o nível. Ele nunca troca de nível sozinho. Cada nível também define a pasta dos modelos (`models` ou `models-light`) e o máximo de peças soltas na pilha: 60 na mínima e na baixa, 110 na média, 150 na alta. A prateleira só desenha os raros quando o jogador está a menos de 12 m dela. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
 
 ### Acessibilidade
 
@@ -475,7 +475,7 @@ O jogo sai em português, inglês e espanhol. Os textos são curtos: menus, 4 di
 | Tamanho do jogo | Até 1 GB |
 | Tempo para abrir | Até 10 segundos |
 
-Medido em 23/12/2026 (ver `docs/progresso/relatorios/desempenho-lote-2.md`): com placa, 60 quadros em todos os níveis; sem placa, só a mínima e a baixa passam de 30 na média. Os modelos leves (tópico 45) ainda não existem.
+Medido em 23/12/2026 (ver `docs/progresso/relatorios/desempenho-lote-2.md`): com placa, 60 quadros em todos os níveis; sem placa, só a mínima e a baixa passam de 30 na média. Os modelos leves já existem em `public/models-light/` (mínima e baixa), com 171 mil triângulos no total contra 574 mil dos originais.
 
 ## Total de assets e ordem de produção
 

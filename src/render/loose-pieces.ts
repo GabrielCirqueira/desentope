@@ -22,8 +22,14 @@ const euler = new Euler();
 const size = new Vector3();
 const aim: Point = { x: 0, y: 0, z: 0 };
 
-function createLayerPieces(scene: Scene, models: ModelStore, layer: Layer): LayerPieces {
-  const { count, scale } = LOOSE_BY_LAYER[layer.id as LayerId] ?? LOOSE_DEFAULT;
+function createLayerPieces(
+  scene: Scene,
+  models: ModelStore,
+  layer: Layer,
+  maxPieces: number,
+): LayerPieces {
+  const { count: layerCount, scale } = LOOSE_BY_LAYER[layer.id as LayerId] ?? LOOSE_DEFAULT;
+  const count = Math.min(layerCount, maxPieces);
   const meshes: InstancedMesh[] = [];
   const perModel = Math.ceil(count / layer.trashModels.length);
   for (const name of layer.trashModels) {
@@ -93,9 +99,14 @@ function writeMatrices(pieces: LayerPieces, state: GameState, target: Target): v
   for (const mesh of pieces.meshes) mesh.instanceMatrix.needsUpdate = true;
 }
 
-export function createLoosePieces(scene: Scene, models: ModelStore, layerCount: number) {
+export function createLoosePieces(
+  scene: Scene,
+  models: ModelStore,
+  layerCount: number,
+  maxPieces: number,
+) {
   const layers = LAYERS.slice(0, layerCount).map((layer) =>
-    createLayerPieces(scene, models, layer),
+    createLayerPieces(scene, models, layer, maxPieces),
   );
   let shownLayer = -1;
   let piecesLeft = 0;

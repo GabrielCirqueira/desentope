@@ -65,7 +65,7 @@ docs/         os dois documentos do jogo
 
 ## Modelos 3D
 
-- O jogo só carrega `.glb` de `public/models/`. Nada de `art/` vai para a versão final.
+- O jogo só carrega `.glb` de `public/models/` e `public/models-light/`. Nada de `art/` vai para a versão final.
 - Para mudar um modelo, mude o original em `art/` e exporte de novo. Nunca edite o `.glb` à mão.
 - Nome em inglês, minúsculo, com hífen: `trash-bag-black.glb`.
 - Medidas em metros, origem na base, frente para o mesmo lado.
@@ -76,6 +76,16 @@ docs/         os dois documentos do jogo
 - Pontos de encaixe vêm dentro dos modelos, como nós vazios: `slot-newsstand`, `slot-01`, `stand`, `drop-point`. Leia a posição deles, não escreva coordenada no código.
 - Só o bloco da camada atual é desenhado. Os de baixo ficam ocultos até chegar a vez deles.
 - Modelo de fora só entra com a licença anotada em `art/LICENSES.md`.
+
+### Modelos leves
+
+Cada modelo existe em duas versões: o original (`public/models/`, níveis média e alta) e o leve (`public/models-light/`, níveis mínima e baixa). Os arquivos têm os mesmos nomes, partes e encaixes.
+
+- O código pede o modelo pelo nome (`car`) e não sabe qual versão veio. Nada de `if (leve)` nem de nome como `car-light`.
+- Só `render/model-loader.ts` junta a pasta com o caminho. A pasta de cada nível vem de `modelsDir` em `config/quality.ts`.
+- Só uma pasta fica carregada por vez. A troca de nível vale ao reiniciar o jogo.
+- Nunca edite um modelo leve à mão. Mude o original e rode `make art-light G=car` (sem `G`, gera todos).
+- Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `config/models.ts` e rode `make check` (o teste `tests/models/light-parity.test.ts` compara as duas pastas).
 
 ## Quem pode importar quem
 

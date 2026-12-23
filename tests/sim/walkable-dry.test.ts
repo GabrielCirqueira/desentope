@@ -54,9 +54,12 @@ describe('praça seca', () => {
   });
 
   it('nunca se sai do mapa', () => {
+    // Uma conta só: um `expect` por ponto levava vários segundos e estourava o limite do teste.
+    let farthest = 0;
     for (const place of places.keys()) {
       const [i = 0, j = 0] = place.split(',').map(Number);
-      expect(Math.max(Math.abs(i), Math.abs(j)) * STEP).toBeLessThan(WALK_AREA.sidewalkOuterMeters);
+      farthest = Math.max(farthest, Math.abs(i), Math.abs(j));
     }
+    expect(farthest * STEP).toBeLessThan(WALK_AREA.sidewalkOuterMeters);
   });
 });

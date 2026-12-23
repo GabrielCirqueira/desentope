@@ -30,7 +30,6 @@ function readDevParams() {
 
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
-  const models = createModelStore();
   const platform = createWebPlatform();
   // O antialias só vale na criação do desenho: o nível sai antes dele.
   const choice = sanitizeSettings(await readSettings(platform)).quality;
@@ -39,6 +38,7 @@ async function main(root: HTMLElement): Promise<void> {
   const level = resolveLevel(choice, softwareRenderer);
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
+  const models = createModelStore(preset.modelsDir);
   try {
     const extra = [...getLayerModels(ACTIVE_LAYERS), ...getToolModels(), ...getRareModels()];
     await models.load('lote1', loading.setProgress, extra);
@@ -47,7 +47,7 @@ async function main(root: HTMLElement): Promise<void> {
     loading.fail(error instanceof ModelLoadError ? error.file : String(error));
     return;
   }
-  const view = createSceneView(renderer, models, preset.maxRenderPixels);
+  const view = createSceneView(renderer, models, preset);
   const stored = await readStored(platform);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);

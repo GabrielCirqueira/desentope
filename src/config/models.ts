@@ -105,7 +105,8 @@ function listGroup(group: LoadGroup): ModelEntry[] {
   return Object.entries(FOLDERS[group]).flatMap(([folder, names]) =>
     (names as readonly ModelName[]).map((name) => ({
       name,
-      path: `models/${folder}/${name}.glb`,
+      /** Sem a pasta base: quem carrega junta com a pasta do nível de qualidade. */
+      path: `${folder}/${name}.glb`,
       group,
     })),
   );

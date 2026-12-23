@@ -1,8 +1,9 @@
-// Confere os modelos de public/models: limite de triângulos, paleta única e quantidade.
+// Confere os modelos de public/models e public/models-light: limite de triângulos, paleta única
+// (a mesma nas duas pastas) e quantidade.
 // Uso: npm run models:check
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 interface Gltf {
   accessors: { count: number }[];
@@ -11,7 +12,8 @@ interface Gltf {
   meshes?: { primitives: { indices?: number; attributes: Record<string, number> }[] }[];
 }
 
-const ROOT = join(import.meta.dirname, '..', 'public', 'models');
+const PUBLIC = join(import.meta.dirname, '..', 'public');
+const FOLDERS = ['models', 'models-light'];
 const EXPECTED_MODELS = 84;
 const FOLDER_LIMITS: Record<string, number> = {
   trash: 900,
@@ -61,35 +63,47 @@ function paletteHash({ gltf, bin }: { gltf: Gltf; bin: Buffer }): string {
   return hash.digest('hex');
 }
 
-const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' }).filter((f) =>
-  f.endsWith('.glb'),
-);
 const problems: string[] = [];
 const palettes = new Map<string, string>();
-let triangles = 0;
+const trianglesByFolder: Record<string, number> = {};
 
-for (const file of files.sort()) {
-  const folder = basename(dirname(file));
-  const name = basename(file, '.glb');
-  try {
-    const glb = readGlb(join(ROOT, file));
-    const count = countTriangles(glb.gltf);
-    triangles += count;
-    const limit = HIGHLIGHTS.has(name) ? HIGHLIGHT_LIMIT : FOLDER_LIMITS[folder];
-    if (limit === undefined) problems.push(`${file}: pasta sem limite definido`);
-    else if (count > limit) problems.push(`${file}: ${count} triângulos, limite ${limit}`);
-    palettes.set(paletteHash(glb), file);
-  } catch (error) {
-    problems.push(`${relative(ROOT, join(ROOT, file))}: ${String(error)}`);
+for (const folderName of FOLDERS) {
+  const root = join(PUBLIC, folderName);
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) =>
+    f.endsWith('.glb'),
+  );
+  let triangles = 0;
+  for (const file of files.sort()) {
+    const folder = basename(dirname(file));
+    const name = basename(file, '.glb');
+    const label = `${folderName}/${file}`;
+    try {
+      const glb = readGlb(join(root, file));
+      const count = countTriangles(glb.gltf);
+      triangles += count;
+      const limit = HIGHLIGHTS.has(name) ? HIGHLIGHT_LIMIT : FOLDER_LIMITS[folder];
+      if (limit === undefined) problems.push(`${label}: pasta sem limite definido`);
+      else if (count > limit) problems.push(`${label}: ${count} triângulos, limite ${limit}`);
+      palettes.set(paletteHash(glb), label);
+    } catch (error) {
+      problems.push(`${label}: ${String(error)}`);
+    }
+  }
+  trianglesByFolder[folderName] = triangles;
+  if (files.length !== EXPECTED_MODELS) {
+    problems.push(
+      `${folderName}: ${files.length} modelos encontrados, esperados ${EXPECTED_MODELS}`,
+    );
   }
 }
 
-if (files.length !== EXPECTED_MODELS) {
-  problems.push(`${files.length} modelos encontrados, esperados ${EXPECTED_MODELS}`);
-}
 if (palettes.size > 1) problems.push(`paletas diferentes: ${[...palettes.values()].join(', ')}`);
 
-console.log(`${files.length} modelos, ${triangles.toLocaleString('pt-BR')} triângulos no total.`);
+for (const [folderName, triangles] of Object.entries(trianglesByFolder)) {
+  console.log(
+    `${folderName}: ${EXPECTED_MODELS} modelos, ${triangles.toLocaleString('pt-BR')} triângulos.`,
+  );
+}
 if (problems.length > 0) {
   console.error(`Problemas (${problems.length}):\n  - ${problems.join('\n  - ')}`);
   process.exitCode = 1;

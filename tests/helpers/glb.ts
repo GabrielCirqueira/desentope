@@ -12,7 +12,7 @@ interface GltfNode {
 export function readNodes(name: ModelName): GltfNode[] {
   const entry = MODELS.find((model) => model.name === name);
   if (!entry) throw new Error(`Modelo sem registro: ${name}`);
-  const file = readFileSync(join('public', entry.path));
+  const file = readFileSync(join('public/models', entry.path));
   const json = file.toString('utf8', 20, 20 + file.readUInt32LE(12));
   return (JSON.parse(json) as { nodes: GltfNode[] }).nodes;
 }

@@ -69,3 +69,16 @@
 - **Commits**: ver `git log` ("feat: janela de desenvolvimento em Electron")
 
 ---
+
+### ✅ Melhoria 6 — Modelos leves por nível de qualidade
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: sem placa de vídeo, a mínima e a baixa ainda desenhavam 280 mil triângulos.
+- **Solução**: os 84 modelos leves (`public/models-light/`, 171 mil triângulos contra 574 mil; mesmos nomes, partes e encaixes) entram nas mínima e baixa. O registro (`config/models.ts`) guarda o caminho sem a pasta, `config/quality.ts` diz a pasta e as peças soltas de cada nível, e só `render/model-loader.ts` (`modelUrl`) junta os dois: o resto do jogo pede pelo nome. Só uma pasta fica na memória, e a troca de nível vale ao reiniciar. Peças soltas: no máximo 60 (mínima e baixa), 110 (média), 150 (alta). A prateleira só desenha os raros a menos de 12 m. Testes: `tests/models/light-parity.test.ts` (84 arquivos, partes, encaixes e triângulos), `tests/render/model-loader.test.ts` (pasta por nível e 20 ciclos de carregar e liberar sem geometria presa). `make models` confere as duas pastas. `make art-light G=car` gera os leves (não rodado aqui, o Blender não está instalado). Medição: cena de 99 mil triângulos; sem placa, mínima de 44 para 58 quadros e baixa de 39 para 51 (relatório `modelos-leves.md`).
+- **Corrigido junto**: `tests/sim/walkable-dry.test.ts` fazia um `expect` por ponto (centenas de milhares) e estourava os 5 s com a máquina carregada; agora é uma conta e uma verificação.
+- **Diferente do pedido**: a troca de nível não recarrega os modelos na hora: reinicia o jogo, o que já carrega só a pasta certa; por isso as miniaturas da coleção não precisaram ser refeitas. O teste de "20 trocas" ficou como 20 ciclos de carregar e liberar, com o carregamento de arquivos simulado. Parte do tópico 45 do lote 3 (modelos leves, sem `loose-pieces` por qualidade do celular).
+- **Arquivos**: `src/config/models.ts`, `quality.ts`, `interactions.ts`, `src/render/model-loader.ts`, `scene.ts`, `loose-pieces.ts`, `shelf-view.ts`, `src/app/main.ts`, `scripts/check-models.ts`, `Makefile`, `CLAUDE.md`, `art/make_light.py`, `art/compare_light.py`, `public/models-light/`, `tests/`, `docs/tecnico.md`
+- **Commits**: ver `git log` ("feat: modelos leves por nível de qualidade")
+
+---

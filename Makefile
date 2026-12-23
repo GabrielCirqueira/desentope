@@ -11,7 +11,7 @@ ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format test test-watch \
 	models audio balance size outdated clean clean-all progresso progresso-check melhoria proximo \
-	art-setup art art-one art-preview
+	art-setup art art-one art-light art-preview
 
 ##@ Começar
 
@@ -108,6 +108,9 @@ art: ## Gera de novo todos os modelos de public/models
 art-one: ## Gera um grupo e a imagem dele: make art-one G=trash
 	@test -n "$(G)" || { echo "Escolha o grupo: make art-one G=trash  ($(ART_GROUPS))"; exit 1; }
 	$(ART_PY) art/$(G).py preview
+
+art-light: ## Gera os modelos leves (public/models-light) dos originais: make art-light G=car
+	$(ART_PY) art/make_light.py $(G)
 
 art-preview: ## Desenha a praça montada: make art-preview M=mid (mid, fp, end ou shelf)
 	$(ART_PY) art/compose.py $(or $(M),mid)

@@ -1,8 +1,14 @@
 import { Mesh, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type LoadGroup, MODELS, type ModelName } from '../config/models';
+import type { ModelsDir } from '../config/quality';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';
+
+/** O único lugar que junta a pasta do nível de qualidade com o caminho do modelo. */
+export function modelUrl(modelsDir: ModelsDir, path: string): string {
+  return `${modelsDir}/${path}`;
+}
 
 export class ModelLoadError extends Error {
   constructor(
@@ -25,7 +31,8 @@ export interface ModelStore {
   dispose(): void;
 }
 
-export function createModelStore(): ModelStore {
+/** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
+export function createModelStore(modelsDir: ModelsDir): ModelStore {
   const loader = new GLTFLoader();
   const palette = createPalette();
   const models = new Map<ModelName, Object3D>();
@@ -44,8 +51,9 @@ export function createModelStore(): ModelStore {
       let done = 0;
       await Promise.all(
         entries.map(async ({ name, path }) => {
-          const gltf = await loader.loadAsync(path).catch((error: unknown) => {
-            throw new ModelLoadError(path, error);
+          const url = modelUrl(modelsDir, path);
+          const gltf = await loader.loadAsync(url).catch((error: unknown) => {
+            throw new ModelLoadError(url, error);
           });
           palette.apply(gltf.scene);
           models.set(name, gltf.scene);

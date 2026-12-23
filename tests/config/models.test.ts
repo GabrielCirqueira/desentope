@@ -8,7 +8,7 @@ const names = MODELS.map((entry) => entry.name);
 
 describe('registro de modelos', () => {
   it('todo caminho registrado existe em public/', () => {
-    expect(MODELS.filter((entry) => !existsSync(join('public', entry.path)))).toEqual([]);
+    expect(MODELS.filter((entry) => !existsSync(join('public/models', entry.path)))).toEqual([]);
   });
 
   it('não repete nomes e registra todos os arquivos', () => {

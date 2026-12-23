@@ -2,6 +2,7 @@ import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
 import { LIGHTING } from '../config/lighting';
+import type { QualityPreset } from '../config/quality';
 import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
@@ -132,7 +133,7 @@ function createEnding(scene: Scene, models: ModelStore) {
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
-  maxRenderPixels: number,
+  preset: QualityPreset,
 ): SceneView {
   const scene = new Scene();
   const { clientWidth, clientHeight } = renderer.domElement;
@@ -151,7 +152,7 @@ export function createSceneView(
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const blocks = createPileBlocks(scene, models, ACTIVE_LAYERS);
-  const pieces = createLoosePieces(scene, models, ACTIVE_LAYERS);
+  const pieces = createLoosePieces(scene, models, ACTIVE_LAYERS, preset.loosePieces);
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
   // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
@@ -167,7 +168,7 @@ export function createSceneView(
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
 
-  followWindowSize(renderer, camera, tool, maxRenderPixels);
+  followWindowSize(renderer, camera, tool, preset.maxRenderPixels);
 
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;

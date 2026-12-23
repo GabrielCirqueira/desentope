@@ -35,17 +35,31 @@ function createNiche(
 export function createShelfView(shelf: Object3D, models: ModelStore) {
   const slots = models.getSlots('shelf');
   const silhouette = new MeshLambertMaterial({ color: SHELF.silhouetteColor });
+  const objects: Object3D[] = [];
   const niches = RARES.map(({ id }, index) => {
     const slot = slots.get(`slot-${String(index + 1).padStart(2, '0')}`);
     if (!slot) throw new Error(`A prateleira não tem o nicho do raro ${id}`);
     const { object, niche } = createNiche(models, id, slot.position);
     shelf.add(object);
+    objects.push(object);
     return niche;
   });
   let shown = -1;
+  // A prateleira não se mexe: a posição no mundo é lida uma vez.
+  const center = new Vector3();
+  shelf.getWorldPosition(center);
+  const nearSquared = SHELF.drawDistanceMeters ** 2;
+  let near = true;
 
   return {
-    update({ raresFound }: GameState): void {
+    update({ raresFound, player }: GameState): void {
+      const dx = player.x - center.x;
+      const dz = player.z - center.z;
+      const isNear = dx * dx + dz * dz <= nearSquared;
+      if (isNear !== near) {
+        near = isNear;
+        for (const object of objects) object.visible = isNear;
+      }
       if (raresFound.length === shown) return;
       shown = raresFound.length;
       for (const { id, meshes, originals } of niches) {

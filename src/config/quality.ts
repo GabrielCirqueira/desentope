@@ -3,7 +3,13 @@
 export const QUALITY_LEVELS = ['minimum', 'low', 'medium', 'high'] as const;
 export type QualityLevel = (typeof QUALITY_LEVELS)[number];
 
+/** Os modelos leves têm os mesmos nomes, partes e encaixes: só a pasta muda. */
+export type ModelsDir = 'models' | 'models-light';
+
 export interface QualityPreset {
+  modelsDir: ModelsDir;
+  /** No máximo, quantas peças soltas aparecem na pilha. */
+  loosePieces: number;
   /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
   maxRenderPixels: number;
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
@@ -14,10 +20,38 @@ export interface QualityPreset {
 }
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
-  minimum: { maxRenderPixels: 921_600, antialias: false, shadows: false, minScale: 0.6 },
-  low: { maxRenderPixels: 921_600, antialias: false, shadows: false, minScale: 0.75 },
-  medium: { maxRenderPixels: 2_073_600, antialias: true, shadows: true, minScale: 0.8 },
-  high: { maxRenderPixels: 8_294_400, antialias: true, shadows: true, minScale: 0.8 },
+  minimum: {
+    modelsDir: 'models-light',
+    loosePieces: 60,
+    maxRenderPixels: 921_600,
+    antialias: false,
+    shadows: false,
+    minScale: 0.6,
+  },
+  low: {
+    modelsDir: 'models-light',
+    loosePieces: 60,
+    maxRenderPixels: 921_600,
+    antialias: false,
+    shadows: false,
+    minScale: 0.75,
+  },
+  medium: {
+    modelsDir: 'models',
+    loosePieces: 110,
+    maxRenderPixels: 2_073_600,
+    antialias: true,
+    shadows: true,
+    minScale: 0.8,
+  },
+  high: {
+    modelsDir: 'models',
+    loosePieces: 150,
+    maxRenderPixels: 8_294_400,
+    antialias: true,
+    shadows: true,
+    minScale: 0.8,
+  },
 };
 
 export const QUALITY = {
