@@ -17,6 +17,7 @@ import { createPullEffects } from './pull-effects';
 import { fitRenderer } from './renderer';
 import { addSky } from './sky';
 import { createToolView } from './tool-view';
+import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
 
 export interface SceneView {
@@ -76,8 +77,8 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     fitRenderer(renderer, parent);
   });
 
-  // Prepara os materiais já no carregamento: senão há um tranco na primeira vez que aparecem.
-  renderer.compile(scene, camera);
+  warmUp(renderer, scene, camera);
+  renderer.shadowMap.needsUpdate = true;
 
   return {
     scene,

@@ -32,5 +32,7 @@ export const LOOSE_BY_LAYER: Partial<Record<LayerId, { count: number; scale: num
   bags: { count: 110, scale: 1.1 },
   bottles: { count: 120, scale: 1.3 },
   mud: { count: 100, scale: 1 },
+  wood: { count: 90, scale: 1 },
+  tires: { count: 80, scale: 1 },
 };
 export const LOOSE_DEFAULT = { count: 120, scale: 1 } as const;

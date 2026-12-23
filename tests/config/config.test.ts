@@ -15,7 +15,7 @@ describe('camadas', () => {
   });
 
   it('as camadas desta versão somam 500 peças', () => {
-    expect(sum(LAYERS.slice(0, ACTIVE_LAYERS).map((layer) => layer.pieces))).toBe(2_300);
+    expect(sum(LAYERS.slice(0, ACTIVE_LAYERS).map((layer) => layer.pieces))).toBe(5_700);
   });
 
   it('ficam mais duras e mais valiosas', () => {

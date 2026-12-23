@@ -10,6 +10,8 @@ export const SOUNDS = {
   pullBags: { files: variations('pull-bags'), volume: 0.8 },
   pullBottles: { files: variations('pull-bottles'), volume: 0.7 },
   pullMud: { files: variations('pull-mud'), volume: 0.9 },
+  pullWood: { files: variations('pull-wood'), volume: 0.8 },
+  pullTires: { files: variations('pull-tires'), volume: 0.8 },
   drop: { files: variations('drop'), volume: 0.6 },
   coin: { files: ['audio/coin.wav'], volume: 0.6 },
   buy: { files: ['audio/buy.wav'], volume: 0.6 },

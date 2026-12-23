@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   Color,
+  Euler,
   InstancedMesh,
   Matrix4,
   MeshLambertMaterial,
@@ -16,6 +17,8 @@ interface Particle {
   position: Vector3;
   velocity: Vector3;
   kind: Material['particle'] | null;
+  /** Ângulo de partida do grão, para não saírem todos iguais. */
+  angle: number;
 }
 
 export interface Particles {
@@ -26,6 +29,7 @@ export interface Particles {
 const matrix = new Matrix4();
 const size = new Vector3();
 const rotation = new Quaternion();
+const euler = new Euler();
 const tint = new Color();
 
 const around = () => Math.random() * 2 - 1;
@@ -40,6 +44,7 @@ export function createParticles(scene: Scene): Particles {
     position: new Vector3(),
     velocity: new Vector3(),
     kind: null,
+    angle: 0,
   }));
   for (let i = 0; i < count; i++) {
     mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
@@ -58,6 +63,7 @@ export function createParticles(scene: Scene): Particles {
           particle.position.set(at.x, at.y, at.z);
           particle.velocity.set(around() * speed, Math.random() * speed, around() * speed);
           particle.kind = kind;
+          particle.angle = kind.tumbleRadiansPerSecond ? Math.random() * Math.PI * 2 : 0;
           mesh.setColorAt(cursor, tint.set(kind.color));
         }
         cursor = (cursor + 1) % count;
@@ -74,6 +80,8 @@ export function createParticles(scene: Scene): Particles {
         const left = Math.max(0, particle.life / FEEL.particles.lifeSeconds);
         const [x, y, z] = particle.kind.shape;
         size.set(x, y, z).multiplyScalar(FEEL.particles.sizeMeters * left);
+        particle.angle += particle.kind.tumbleRadiansPerSecond * dtSeconds;
+        rotation.setFromEuler(euler.set(particle.angle, particle.angle / 2, 0));
         mesh.setMatrixAt(index, matrix.compose(particle.position, rotation, size));
       }
       mesh.instanceMatrix.needsUpdate = true;

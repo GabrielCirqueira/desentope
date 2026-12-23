@@ -22,6 +22,8 @@ interface Carrier {
   next: number;
 }
 
+/** Quanto a peça sobe enquanto estica, antes de sair. */
+const HELD_LIFT_METERS = 0.3;
 const matrix = new Matrix4();
 const position = new Vector3();
 const rotation = new Quaternion();
@@ -61,11 +63,15 @@ function createCarrier(
 /** Curva do ponto puxado até a mochila, esticada no começo e encolhendo no fim. */
 function place(flight: Flight, style: Material['flight']): Matrix4 {
   const t = flight.t;
-  position.lerpVectors(flight.from, flight.to, t * t);
-  position.y += Math.sin(Math.PI * t) * style.arcMeters;
+  // Primeiro puxa e volta no lugar; só depois sai.
+  const held = t < style.hold ? Math.sin((Math.PI * t) / style.hold) : 0;
+  const travel = Math.max(0, t - style.hold) / (1 - style.hold);
+  position.lerpVectors(flight.from, flight.to, travel * travel);
+  const hop = Math.abs(Math.sin(Math.PI * style.hops * travel));
+  position.y += hop * style.arcMeters * (1 - travel / 2) + held * HELD_LIFT_METERS;
   const { startScale, endScale } = FEEL.flying;
   const shrink = flight.scale * (startScale + (endScale - startScale) * t);
-  const stretch = 1 + style.stretch * Math.max(0, 1 - t * 4);
+  const stretch = 1 + style.stretch * (style.hold > 0 ? held : Math.max(0, 1 - t * 4));
   size.set(shrink, shrink * stretch, shrink);
   if (t >= 1) size.setScalar(0);
   rotation.setFromEuler(euler.set(t * flight.spin, t * flight.spin * 2, 0));

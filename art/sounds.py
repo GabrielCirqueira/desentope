@@ -79,6 +79,25 @@ def mud():
     return buf
 
 
+def wood():
+    buf = silence(0.3)
+    for start in (0, random.uniform(0.04, 0.09)):
+        noise_grain(buf, start, 0.03, 1.0, 0.25, 0.95)
+        tone(buf, start, 0.06, 0.5, random.uniform(380, 520), 240)
+    for _ in range(8):
+        noise_grain(buf, random.uniform(0.05, 0.2), 0.01, random.uniform(0.2, 0.5), 0.3, 0.9)
+    return buf
+
+
+def tires():
+    buf = silence(0.55)
+    tone(buf, 0, 0.18, 0.3, random.uniform(280, 340), 620)
+    noise_grain(buf, 0.02, 0.14, 0.25, 0.1, 0.4)
+    for start, gain in ((0.22, 0.9), (0.4, 0.5)):
+        tone(buf, start, 0.14, gain, random.uniform(95, 120), 50)
+    return buf
+
+
 def full():
     buf = silence(0.3)
     tone(buf, 0, 0.11, 0.5, 220, 220)
@@ -167,6 +186,9 @@ def main():
     for i in range(1, 5):
         save(f"pull-bottles-{i}", bottles())
         save(f"pull-mud-{i}", mud())
+    for i in range(1, 5):
+        save(f"pull-wood-{i}", wood())
+        save(f"pull-tires-{i}", tires())
 
 
 if __name__ == "__main__":
