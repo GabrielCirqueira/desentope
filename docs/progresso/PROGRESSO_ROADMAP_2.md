@@ -86,8 +86,15 @@
 - **Arquivos**: `src/render/shelf-view.ts`, `model-thumbnails.ts`, `scene.ts`, `layer-assets.ts`, `src/ui/screens/collection.ts`, `styles/collection.css`, `src/app/`, `src/sim/`, `src/config/interactions.ts`, `plaza-layout.ts`, `src/platform/`, `src/locales/pt-BR.ts`, `tests/`
 - **Commits**: 9925e58
 
-### ⏳ Tópico 32 — Ritmo da partida inteira
-- **Status**: Pendente
+### ✅ Tópico 32 — Ritmo da partida inteira
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: preços das melhorias ajustados (primeiro nível mais caro, aumento menor por nível) para a reta final não ficar vazia; `tests/bot/tune.ts` testa combinações; meta nova de pelo menos 9 compras na última meia hora entra no teste; tabelas do `jogo.md` atualizadas.
+- **Verificação**: `make check` com 156 testes e `make balance`: compra bem 1h41 com 55 compras, ao acaso 1h56, primeira compra em 1m17, maior espera 6m01. Detalhes em `relatorios/ritmo.md`.
+- **Pendente**: **medir partidas de pessoas** e o fator de lentidão em relação ao robô; sorteios azarados chegam a só 6 compras na última meia hora.
+- **Diferente do plano**: o robô não ganhou tempo humano perdido, porque não há medição para dar o número; mudou só o grupo dos preços.
+- **Arquivos**: `src/config/upgrades.ts`, `balance-goals.ts`, `tests/bot/`, `tests/sim/economy.test.ts`, `tests/ui/format.test.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo.md`
+- **Commits**: 1f0c010
 
 ### ⏳ Tópico 33 — Clima que muda com o progresso
 - **Status**: Pendente
