@@ -21,8 +21,13 @@
 - **Arquivos**: `src/config/layers.ts`, `upgrades.ts`, `tools.ts`, `timing.ts`, `world.ts`, `build.ts`, `tests/config/config.test.ts`
 - **Commits**: d1f2494
 
-### ⏳ Tópico 3 — Regras de puxar e das camadas
-- **Status**: Pendente
+### ✅ Tópico 3 — Regras de puxar e das camadas
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `createInitialState`, `applyPull` e `step`. As peças saem por divisão, com uma volta por camada atravessada; a sobra passa para a próxima; mochila cheia descarta a sobra e emite `backpackFull` uma vez. O ritmo guarda o atraso de até um passo, para 60 passos por segundo não reduzirem a Velocidade. `step` recebe a lista de eventos para reaproveitá-la.
+- **Verificação**: `tests/sim/clog.test.ts`: dano exato, várias peças, travessia de camada, mochila cheia, 17 puxadas em 10 s (uma imediata) e as 2 camadas limpas só com `step`. `make check` com 31 testes passando.
+- **Arquivos**: `src/sim/state.ts`, `actions.ts`, `events.ts`, `clog.ts`, `step.ts`, `tests/sim/clog.test.ts`
+- **Commits**: 4efa126
 
 ### ⏳ Tópico 4 — Regras de mochila, venda e melhorias
 - **Status**: Pendente

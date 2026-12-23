@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | Base do projeto e checagens | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 2 | Números do jogo em um lugar só | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 3 | Regras de puxar e das camadas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 3 | Regras de puxar e das camadas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 4 | Regras de mochila, venda e melhorias | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 5 | Jogador automático | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 6 | Ciclo principal com tempo fixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
