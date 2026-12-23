@@ -6,6 +6,7 @@
 
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
 > - **Tópicos 1–20** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
+> - **Tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -29,3 +30,23 @@
 | 18 | Menu, pausa, opções e resultado | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 19 | Salvamento automático | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 20 | Desempenho e teste com pessoas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 21 | Ajustes que saíram do teste | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 22 | Programa de PC de teste | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 23 | APK de teste | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 24 | Nome do jogo e página "em breve" | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 25 | Camadas 3 e 4: garrafas e lama | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 26 | Camadas 5 e 6: madeira e pneus | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 27 | Camadas 7 e 8: metal e concreto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 28 | Gancho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 29 | Mangueira e sucção industrial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 30 | Objetos raros | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 31 | Coleção e prateleira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 32 | Ritmo da partida inteira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 33 | Clima que muda com o progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 34 | Final: tampão e redemoinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 35 | Resultado e praça livre | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 36 | Conquistas dentro do jogo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 37 | Todos os sons | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 38 | Todas as músicas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 39 | Interface final e ícones | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 40 | Teste do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
