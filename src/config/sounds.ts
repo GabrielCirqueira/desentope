@@ -14,6 +14,8 @@ export const SOUNDS = {
   pullTires: { files: variations('pull-tires'), volume: 0.8 },
   pullMetal: { files: variations('pull-metal'), volume: 0.6 },
   pullConcrete: { files: variations('pull-concrete'), volume: 0.9 },
+  hose: { files: ['audio/hose.wav'], volume: 0.35 },
+  suction: { files: ['audio/suction.wav'], volume: 0.4 },
   drop: { files: variations('drop'), volume: 0.6 },
   coin: { files: ['audio/coin.wav'], volume: 0.6 },
   buy: { files: ['audio/buy.wav'], volume: 0.6 },
@@ -32,6 +34,8 @@ export const AUDIO = {
   hitVolume: 0.35,
   /** Quanto o som fica mais grave a cada estágio de rachadura. */
   crackPitchStep: 0.12,
+  /** Entrada e saída dos sons contínuos, para não estalar. */
+  sustainFadeSeconds: 0.1,
   /** Quanto o volume cresce por peça a mais numa mesma puxada, e o teto. */
   volumePerExtraPiece: 0.04,
   maxVolumeScale: 1.8,

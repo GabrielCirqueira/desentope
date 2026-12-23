@@ -1,20 +1,22 @@
 import { DirectionalLight, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
-import { TOOL_FEEL, TOOL_VIEW } from '../config/tool-feel';
+import { TOOL_FEEL, TOOL_VIEW, type ToolFeel } from '../config/tool-feel';
 import type { ToolId } from '../config/tools';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
+import { hoseCurve } from './tools/hose';
 import { shovelCurve } from './tools/shovel';
+import { suctionCurve } from './tools/suction';
 import { type Curve, createTool, type ToolBehavior } from './tools/tool-behavior';
 
 const CURVES: Record<ToolId, Curve> = {
   hand: handCurve,
   shovel: shovelCurve,
   hook: hookCurve,
-  hose: hookCurve,
-  suction: hookCurve,
+  hose: hoseCurve,
+  suction: suctionCurve,
 };
 
 export interface ToolView {
@@ -25,6 +27,9 @@ export interface ToolView {
   /** A ferramenta se mexe a cada puxada. */
   kick(pullsPerSecond: number): void;
   update(dtSeconds: number): void;
+  setPulling(held: boolean): void;
+  /** O efeito contínuo ligado agora, se houver. */
+  getContinuous(): NonNullable<ToolFeel['continuous']> | null;
   /** Desenha por cima do mundo, para a ferramenta nunca entrar numa parede. */
   render(renderer: WebGLRenderer): void;
 }
@@ -47,10 +52,16 @@ export function createToolView(models: ModelStore): ToolView {
   let previous: ToolBehavior | null = null;
   let current: ToolBehavior | null = null;
   let swapLeft = 0;
+  let held = false;
 
   const build = (id: ToolId): ToolBehavior => {
     const feel = TOOL_FEEL[id];
-    const tool = tools.get(id) ?? createTool(models.getModel(feel.model), feel, CURVES[id]);
+    let tool = tools.get(id);
+    if (!tool) {
+      const model = models.getModel(feel.model);
+      const part = feel.part ? model.getObjectByName(feel.part) : undefined;
+      tool = createTool(part ?? model, feel, CURVES[id]);
+    }
     tools.set(id, tool);
     scene.add(tool.object);
     return tool;
@@ -95,7 +106,14 @@ export function createToolView(models: ModelStore): ToolView {
     },
     update(dtSeconds) {
       if (swapLeft > 0) animateSwap(dtSeconds);
-      else current?.update(dtSeconds, 0);
+      else current?.update(dtSeconds, 0, held);
+    },
+    setPulling(value) {
+      held = value;
+    },
+    getContinuous() {
+      const ready = held && scene.visible && swapLeft === 0 && shown !== null;
+      return ready && shown ? (TOOL_FEEL[shown].continuous ?? null) : null;
     },
     render(renderer) {
       renderer.clearDepth();

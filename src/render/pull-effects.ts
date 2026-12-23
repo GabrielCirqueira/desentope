@@ -7,6 +7,7 @@ import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getStats } from '../sim/stats';
 import { createCameraShake } from './camera-shake';
+import { createContinuousEffects } from './effects/continuous';
 import { createFlyingPieces } from './flying-pieces';
 import type { ModelStore } from './model-loader';
 import { createParticles } from './particles';
@@ -27,6 +28,8 @@ export function createPullEffects(
   const sparks = createParticles(scene, true);
   const flying = createFlyingPieces(scene, models, layerCount);
   const shake = createCameraShake();
+  const continuous = createContinuousEffects(scene, camera, tool, particles);
+  let aimed: GameState | null = null;
 
   return {
     react(event: GameEvent, state: GameState): void {
@@ -42,12 +45,22 @@ export function createPullEffects(
       }
       pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
       camera.updateMatrixWorld();
-      const [x = 0, y = 0, z = 0] = FEEL.flying.backpackOffset;
+      // Com a sucção ligada, as peças vão para o bocal, não para a mochila.
+      const suction = tool.getContinuous();
+      const offset = suction?.kind === 'air' ? suction.mouth : FEEL.flying.backpackOffset;
+      const [x = 0, y = 0, z = 0] = offset;
       camera.localToWorld(backpack.set(x, y, z));
       flying.launch(event.layerIndex, event.count, point, backpack);
       shake.kick();
     },
+    /** A cada quadro, para o jato e a sucção seguirem a mira. */
+    follow(state: GameState): void {
+      aimed = state;
+    },
     update(dtSeconds: number): void {
+      const target = aimed && !aimed.finished && aimAtPile(aimed, point) ? point : null;
+      const color = getMaterial(LAYERS[aimed?.layerIndex ?? 0]?.id).particle.color;
+      continuous.update(dtSeconds, target, color);
       particles.update(dtSeconds);
       sparks.update(dtSeconds);
       flying.update(dtSeconds);

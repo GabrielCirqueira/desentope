@@ -9,6 +9,15 @@ export interface ToolFeel {
   rotation: readonly [number, number, number];
   scale: number;
   pull: { seconds: number; reachMeters: number; dipMeters: number; tiltRadians: number };
+  /** Só esta parte do modelo aparece em primeira pessoa. */
+  part?: string;
+  /** Efeito que dura enquanto o botão está segurado. */
+  continuous?: {
+    kind: 'water' | 'air';
+    /** Onde o bocal aparece, em relação aos olhos. */
+    mouth: readonly [number, number, number];
+    vibrationMeters: number;
+  };
 }
 
 const HAND: ToolFeel = {
@@ -36,14 +45,52 @@ const HOOK: ToolFeel = {
   pull: { seconds: 0.45, reachMeters: 0.32, dipMeters: 0.08, tiltRadians: 0.22 },
 };
 
-// Mangueira e sucção ganham o movimento delas no tópico 29.
+const HOSE: ToolFeel = {
+  model: 'hose',
+  // A origem é o bico: ele vai longe e a mangueira vem na direção da pessoa.
+  position: [0.24, -0.3, -1.05],
+  rotation: [1.35, 0.22, 0],
+  scale: 0.8,
+  pull: { seconds: 0.2, reachMeters: 0.05, dipMeters: 0, tiltRadians: -0.08 },
+  continuous: { kind: 'water', mouth: [0.34, -0.42, -1.05], vibrationMeters: 0.006 },
+};
+const SUCTION: ToolFeel = {
+  model: 'suction',
+  // O motor fica nas costas: na tela só aparece o bocal.
+  part: 'nozzle',
+  position: [0.34, -0.4, -1.15],
+  rotation: [1.3, 0.22, 0],
+  scale: 0.62,
+  pull: { seconds: 0.25, reachMeters: 0.09, dipMeters: 0.02, tiltRadians: 0.1 },
+  continuous: { kind: 'air', mouth: [0.42, -0.5, -1.15], vibrationMeters: 0.01 },
+};
+
 export const TOOL_FEEL: Record<ToolId, ToolFeel> = {
   hand: HAND,
   shovel: SHOVEL,
   hook: HOOK,
-  hose: HOOK,
-  suction: HOOK,
+  hose: HOSE,
+  suction: SUCTION,
 };
+
+export const JET = {
+  radiusMeters: 0.07,
+  spraySeconds: 0.08,
+  spray: {
+    color: 0xcdeaf5,
+    shape: [0.6, 0.9, 0.6],
+    gravityScale: 1.2,
+    tumbleRadiansPerSecond: 0,
+  },
+} as const;
+
+export const STREAM = {
+  pieces: 20,
+  seconds: 0.45,
+  turns: 2,
+  radiusMeters: 0.45,
+  pieceMeters: 0.11,
+} as const;
 
 export const TOOL_VIEW = {
   fovDegrees: 55,

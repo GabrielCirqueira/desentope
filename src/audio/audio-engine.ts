@@ -17,6 +17,8 @@ export interface AudioEngine {
   /** Toca sem parar no canal de mesmo nome. */
   loop(channel: 'music' | 'ambience'): void;
   setVolumes(volumes: Volumes): void;
+  /** Liga ou desliga um som que se repete enquanto durar. */
+  sustain(name: SoundName, on: boolean): void;
 }
 
 async function decode(context: AudioContext, file: string): Promise<AudioBuffer> {
@@ -34,6 +36,35 @@ function createBuses(context: AudioContext) {
     return gain;
   };
   return { master, music: bus(), effects: bus(), ambience: bus() };
+}
+
+type Buffers = ReadonlyMap<SoundName, AudioBuffer[]>;
+
+/** Sons que ligam, repetem e desligam, com passagem suave nas pontas. */
+function createSustain(context: AudioContext, output: AudioNode, buffers: Buffers) {
+  const playing = new Map<SoundName, { source: AudioBufferSourceNode; gain: GainNode }>();
+  return (name: SoundName, on: boolean): void => {
+    const current = playing.get(name);
+    if (on === (current !== undefined)) return;
+    const end = context.currentTime + AUDIO.sustainFadeSeconds;
+    if (current) {
+      current.gain.gain.linearRampToValueAtTime(0, end);
+      current.source.stop(end);
+      playing.delete(name);
+      return;
+    }
+    const buffer = buffers.get(name)?.[0];
+    if (!buffer || context.state !== 'running') return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(SOUNDS[name].volume, end);
+    source.connect(gain).connect(output);
+    source.start();
+    playing.set(name, { source, gain });
+  };
 }
 
 export function createAudioEngine(): AudioEngine {
@@ -95,6 +126,7 @@ export function createAudioEngine(): AudioEngine {
       source.loop = true;
       source.start();
     },
+    sustain: createSustain(context, buses.effects, buffers),
     setVolumes(volumes) {
       for (const [name, value] of Object.entries(volumes)) {
         buses[name as keyof Volumes].gain.value = value;

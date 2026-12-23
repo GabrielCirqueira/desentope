@@ -8,6 +8,8 @@ import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
 import { restoreState } from '../sim/snapshot';
+import type { GameState } from '../sim/state';
+import { getTool } from '../sim/stats';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
@@ -67,6 +69,14 @@ function watchFocus(pause: Pause, save: () => void): void {
   window.addEventListener('focus', () => pause.set('blur', false));
 }
 
+/** Mangueira e sucção soam enquanto o botão está segurado. */
+function holdSounds(audio: AudioEngine, state: GameState, held: boolean): void {
+  const tool = getTool(state.levels.strength);
+  const on = held && !state.finished;
+  audio.sustain('hose', on && tool === 'hose');
+  audio.sustain('suction', on && tool === 'suction');
+}
+
 /** Depois de cada passo: o que faz a tela mudar. */
 function createStepWatcher(game: Game, screens: Screens): () => void {
   let resultShown = false;
@@ -124,6 +134,9 @@ export function startSession(options: SessionOptions): Game {
       afterStep();
     },
     render(alpha, frameSeconds) {
+      const held = flow.screens.current() === 'playing' && game.input.pull;
+      view.setPulling(held);
+      holdSounds(audio, game.state, held);
       view.update(game.state, frameSeconds, options.water);
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);

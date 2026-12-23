@@ -32,6 +32,8 @@ export interface SceneView {
   shake(frameSeconds: number): void;
   setShakeScale(scale: number): void;
   setToolVisible(visible: boolean): void;
+  /** O botão de puxar está segurado. */
+  setPulling(held: boolean): void;
   /** A sombra só é refeita quando algo grande muda. */
   invalidateShadows(): void;
 }
@@ -96,6 +98,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       pieces.update(state, frameSeconds);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
+      effects.follow(state);
       effects.update(frameSeconds);
       dumpster.update(frameSeconds);
       const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
@@ -112,6 +115,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     shake: effects.shake,
     setShakeScale: effects.setShakeScale,
     setToolVisible: tool.setVisible,
+    setPulling: tool.setPulling,
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;
     },

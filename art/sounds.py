@@ -116,6 +116,23 @@ def concrete():
     return buf
 
 
+def stream(low, high, hum):
+    """Ruído contínuo de 1 s; o começo é misturado com o fim para repetir sem emenda."""
+    total = RATE
+    fade = RATE // 10
+    slow = fast = 0.0
+    raw = []
+    for i in range(total + fade):
+        x = random.uniform(-1, 1)
+        fast += high * (x - fast)
+        slow += low * (x - slow)
+        raw.append(fast - slow + math.sin(2 * math.pi * hum * i / RATE) * 0.25)
+    for i in range(fade):
+        mix = i / fade
+        raw[i] = raw[i] * mix + raw[total + i] * (1 - mix)
+    return raw[:total]
+
+
 def full():
     buf = silence(0.3)
     tone(buf, 0, 0.11, 0.5, 220, 220)
@@ -210,6 +227,8 @@ def main():
     for i in range(1, 5):
         save(f"pull-metal-{i}", metal())
         save(f"pull-concrete-{i}", concrete())
+    save("hose", stream(0.08, 0.8, 0))
+    save("suction", stream(0.01, 0.3, 90))
 
 
 if __name__ == "__main__":
