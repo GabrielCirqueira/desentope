@@ -29,3 +29,16 @@
 - **Commits**: 0473baa
 
 ---
+
+### ✅ Melhoria 3 — Sons de soltar peça fora do repositório
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: num clone limpo, `make check` falhava e o jogo tentava carregar 24 sons que não existiam.
+- **Como reproduzir**: clonar a branch `lote-1`, rodar `npm ci` e `make check`: `tests/audio/sounds.test.ts` acusa `audio/sfx/release/*.wav`.
+- **Causa**: o `.gitignore` tinha `release/` (pensado para a pasta de build do Android), que também pegava `public/audio/sfx/release/`. Os sons do tópico 37 nunca foram commitados.
+- **Solução**: `.gitignore` passa a ignorar só `/release/` na raiz; os 24 arquivos foram gerados de novo por `art/sounds.py` (semente fixa: os outros sons saíram idênticos aos do git) e commitados. Conferido: `make check` com 206 testes, `make audio` sem apontamentos (9,5 MB de 25 MB). Não foram ouvidos.
+- **Arquivos**: `.gitignore`, `public/audio/sfx/release/`
+- **Commits**: ver `git log` (mensagem "fix: sons de soltar peça")
+
+---

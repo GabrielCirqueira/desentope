@@ -169,8 +169,8 @@
 - **Arquivos**: `src/ui/`, `public/icons/`, `art/icons.py`, `src/app/`, `src/config/timing.ts`, `src/locales/pt-BR.ts`, `tests/app/screens.test.ts`, `docs/progresso/relatorios/telas/`
 - **Commits**: 03e5e04
 
-### 🔄 Tópico 40 — Teste do jogo inteiro
-- **Status**: Em andamento (pausado em 23/12/2026)
+### ⏳ Tópico 40 — Teste do jogo inteiro
+- **Status**: Pendente (pausado em 23/12/2026)
 - **Data**: 23/12/2026
 - **Implementação**: `tests/soak/` abre o jogo num Chrome sem janela e põe o robô do tópico 5 para jogar o jogo desenhado, anotando memória, quadros, geometrias, texturas e erros. `npm run soak`, com `SOAK_MINUTES`, `SOAK_SPEED` e `SOAK_SAMPLE_MINUTES`. O jogo só expõe o estado em desenvolvimento, com `?soak` no endereço.
 - **Verificação**: `make check` com 206 testes (tipos e formatação incluídos). **A partida automática não foi rodada até o fim**: a primeira tentativa foi interrompida na pausa, sem nenhuma amostra.
