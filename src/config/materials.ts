@@ -24,6 +24,8 @@ export interface Material {
     hops: number;
   };
   sound: SoundName;
+  /** Som da peça soltando. */
+  release: SoundName;
   /** Grão com brilho próprio (faísca). Não é uma luz de verdade. */
   glows?: boolean;
   /** Parte dos grãos usada: poeira grande pesa em placa fraca. */
@@ -37,11 +39,13 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     particle: { color: 0x9a8a2f, shape: [1, 0.3, 1], gravityScale: 1, tumbleRadiansPerSecond: 0 },
     flight: { seconds: 0.35, arcMeters: 0.9, stretch: 0.5, spinRadians: 4, hold: 0, hops: 1 },
     sound: 'pullLeaves',
+    release: 'releaseLeaves',
   },
   bags: {
     particle: { color: 0x5b83b5, shape: [1, 0.3, 1], gravityScale: 1, tumbleRadiansPerSecond: 0 },
     flight: { seconds: 0.35, arcMeters: 0.9, stretch: 0.5, spinRadians: 4, hold: 0, hops: 1 },
     sound: 'pullBags',
+    release: 'releaseBags',
   },
   bottles: {
     // Solta rápido, salta alto e gira.
@@ -53,6 +57,7 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     },
     flight: { seconds: 0.3, arcMeters: 1.3, stretch: 0.2, spinRadians: 12, hold: 0, hops: 1 },
     sound: 'pullBottles',
+    release: 'releaseBottles',
   },
   mud: {
     // Estica mais, sai devagar e pinga.
@@ -64,6 +69,7 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     },
     flight: { seconds: 0.55, arcMeters: 0.5, stretch: 1.4, spinRadians: 1, hold: 0, hops: 1 },
     sound: 'pullMud',
+    release: 'releaseMud',
   },
   wood: {
     // Racha seco e solta lascas compridas que giram.
@@ -75,12 +81,14 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     },
     flight: { seconds: 0.35, arcMeters: 1, stretch: 0.1, spinRadians: 8, hold: 0, hops: 1 },
     sound: 'pullWood',
+    release: 'releaseWood',
   },
   tires: {
     // Estica, volta uma vez e só então sai, quicando.
     particle: { color: 0x2b2b2e, shape: [1, 1, 1], gravityScale: 1.4, tumbleRadiansPerSecond: 6 },
     flight: { seconds: 0.6, arcMeters: 0.8, stretch: 0.6, spinRadians: 5, hold: 0.35, hops: 2 },
     sound: 'pullTires',
+    release: 'releaseTires',
   },
   metal: {
     // Faísca rápida e brilhante.
@@ -92,6 +100,7 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     },
     flight: { seconds: 0.3, arcMeters: 1.1, stretch: 0, spinRadians: 9, hold: 0, hops: 1 },
     sound: 'pullMetal',
+    release: 'releaseMetal',
     glows: true,
   },
   concrete: {
@@ -104,6 +113,7 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     },
     flight: { seconds: 0.5, arcMeters: 0.5, stretch: 0, spinRadians: 2, hold: 0.25, hops: 1 },
     sound: 'pullConcrete',
+    release: 'releaseConcrete',
     particleShare: 0.6,
     crackStages: 3,
   },

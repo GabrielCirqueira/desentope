@@ -20,11 +20,12 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make fix` | formata e corrige o que o Biome consegue |
 | `make build` | gera a versão final |
 | `make models` | confere limites e paleta dos modelos 3D |
+| `make audio` | confere se os sons existem, duram pouco e cabem no tamanho (`scripts/check-audio.ts`) |
 | `make progresso` | sincroniza `docs/progresso/` com o checklist do `ROADMAP.md` |
 | `make progresso-check` | aponta o que foi concluído sem registro |
 | `make melhoria T="título"` | abre o registro da próxima melhoria |
 
-Sem `make`, use `npm run dev`, `check`, `fix`, `build`, `models:check`, `balance`, `progresso` e `progresso:check`.
+Sem `make`, use `npm run dev`, `check`, `fix`, `build`, `models:check`, `audio:check`, `balance`, `progresso` e `progresso:check`.
 
 O Biome cuida de lint e formatação. Não instale ESLint nem Prettier. Não desligue regra do `biome.json` para passar: conserte o código ou peça aprovação.
 

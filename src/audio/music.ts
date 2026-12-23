@@ -1,7 +1,6 @@
 import type { AudioEngine } from './audio-engine';
 
-/** Uma música e o som da praça, em repetição. */
+/** Uma música em repetição. O som da praça fica em `ambience.ts`. */
 export function startMusic(audio: AudioEngine): void {
   audio.loop('music');
-  audio.loop('ambience');
 }

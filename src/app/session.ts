@@ -1,6 +1,3 @@
-import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
-import { startMusic } from '../audio/music';
-import { createSoundReactions } from '../audio/sound-reactions';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
@@ -8,13 +5,12 @@ import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
 import { restoreState } from '../sim/snapshot';
-import type { GameState } from '../sim/state';
-import { getTool } from '../sim/stats';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
+import { createFrameSounds, listenButtons, startAudio } from './audio';
 import { createAutosave } from './autosave';
 import { type Controls, createControls } from './controls';
 import { createFlow } from './flow';
@@ -49,19 +45,6 @@ function setFullscreen(on: boolean): void {
   Promise.resolve(change).catch((error: unknown) => console.warn(error));
 }
 
-function startAudio(game: Game): AudioEngine {
-  const audio = createAudioEngine();
-  audio
-    .load()
-    .then(() => startMusic(audio))
-    .catch((error: unknown) => console.warn(error));
-  for (const type of ['mousedown', 'keydown']) {
-    window.addEventListener(type, () => audio.unlock());
-  }
-  game.bus.subscribe(createSoundReactions(audio, () => game.state.damage));
-  return audio;
-}
-
 function watchFocus(pause: Pause, save: () => void): void {
   document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
   window.addEventListener('blur', () => {
@@ -69,14 +52,6 @@ function watchFocus(pause: Pause, save: () => void): void {
     save();
   });
   window.addEventListener('focus', () => pause.set('blur', false));
-}
-
-/** Mangueira e sucção soam enquanto o botão está segurado. */
-function holdSounds(audio: AudioEngine, state: GameState, held: boolean): void {
-  const tool = getTool(state.levels.strength);
-  const on = held && !state.finished;
-  audio.sustain('hose', on && tool === 'hose');
-  audio.sustain('suction', on && tool === 'suction');
 }
 
 /** Guarda o menor tempo de uma partida completa, à parte do arquivo da partida. */
@@ -138,7 +113,11 @@ export function startSession(options: SessionOptions): Game {
   };
   const getRecord = trackBestTime(game, platform, stored.bestSeconds);
   const toast = createAchievementToast(ui);
-  const achievements = keepAchievements(game, platform, stored.achievements, toast.push);
+  listenButtons(ui, audio);
+  const achievements = keepAchievements(game, platform, stored.achievements, (code) => {
+    toast.push(code);
+    audio.play('prizeAchievement');
+  });
   const flow = createFlow({
     getRecord,
     getAchievements: achievements.list,
@@ -150,6 +129,7 @@ export function startSession(options: SessionOptions): Game {
     },
   });
   settings.subscribe((current) => writeSettings(platform, current));
+  const sounds = createFrameSounds(audio, game);
   const afterStep = createStepWatcher(game, flow.screens);
   loop = createLoop({
     step(dtSeconds) {
@@ -159,7 +139,7 @@ export function startSession(options: SessionOptions): Game {
     render(alpha, frameSeconds) {
       const held = flow.screens.current() === 'playing' && game.input.pull;
       view.setPulling(held);
-      holdSounds(audio, game.state, held);
+      sounds(held, flow.screens.current());
       view.update(game.state, frameSeconds, options.water);
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);

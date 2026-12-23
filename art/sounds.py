@@ -8,36 +8,10 @@ import struct
 import wave
 from pathlib import Path
 
-RATE = 22050
+import sounds_more as more
+from synth import RATE, noise_grain, silence, stream, tone
+
 OUT = Path(__file__).resolve().parent.parent / "public" / "audio"
-
-
-def silence(seconds):
-    return [0.0] * int(RATE * seconds)
-
-
-def noise_grain(buf, start, length, gain, low, high):
-    """Ruído filtrado com ataque rápido e queda exponencial."""
-    slow = fast = 0.0
-    for i in range(int(RATE * length)):
-        at = int(RATE * start) + i
-        if at >= len(buf):
-            break
-        x = random.uniform(-1, 1)
-        fast += high * (x - fast)
-        slow += low * (x - slow)
-        buf[at] += (fast - slow) * gain * math.exp(-5 * i / (RATE * length)) * min(1, i / 40)
-
-
-def tone(buf, start, length, gain, freq, freq_end):
-    phase = 0.0
-    total = int(RATE * length)
-    for i in range(total):
-        at = int(RATE * start) + i
-        if at >= len(buf):
-            break
-        phase += 2 * math.pi * (freq + (freq_end - freq) * i / total) / RATE
-        buf[at] += math.sin(phase) * gain * math.exp(-4 * i / total) * min(1, i / 60)
 
 
 def leaves():
@@ -116,23 +90,6 @@ def concrete():
     return buf
 
 
-def stream(low, high, hum):
-    """Ruído contínuo de 1 s; o começo é misturado com o fim para repetir sem emenda."""
-    total = RATE
-    fade = RATE // 10
-    slow = fast = 0.0
-    raw = []
-    for i in range(total + fade):
-        x = random.uniform(-1, 1)
-        fast += high * (x - fast)
-        slow += low * (x - slow)
-        raw.append(fast - slow + math.sin(2 * math.pi * hum * i / RATE) * 0.25)
-    for i in range(fade):
-        mix = i / fade
-        raw[i] = raw[i] * mix + raw[total + i] * (1 - mix)
-    return raw[:total]
-
-
 def full():
     buf = silence(0.3)
     tone(buf, 0, 0.11, 0.5, 220, 220)
@@ -195,8 +152,12 @@ def ambience():
 
 
 def save(name, buf):
+    """Iguala o volume percebido: pela energia média, sem deixar o pico estourar."""
     peak = max(abs(v) for v in buf) or 1
-    data = b"".join(struct.pack("<h", int(v / peak * 0.8 * 32767)) for v in buf)
+    loud = [v for v in buf if abs(v) > peak * 0.05]
+    rms = math.sqrt(sum(v * v for v in loud) / max(len(loud), 1)) or 1
+    gain = min(0.85 / peak, 0.17 / rms)
+    data = b"".join(struct.pack("<h", int(v * gain * 32767)) for v in buf)
     with wave.open(str(OUT / f"{name}.wav"), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)
@@ -204,31 +165,42 @@ def save(name, buf):
         out.writeframes(data)
 
 
+MATERIALS = {
+    "leaves": leaves, "bags": bags, "bottles": bottles, "mud": mud,
+    "wood": wood, "tires": tires, "metal": metal, "concrete": concrete,
+}
+
+
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+    for folder in ("pull", "release", "tools", "water", "steps", "ambience", "bin", "ui", "prizes"):
+        (OUT / "sfx" / folder).mkdir(parents=True, exist_ok=True)
     random.seed(7)
+    for material, pull in MATERIALS.items():
+        for i in range(1, 5):
+            save(f"sfx/pull/pull-{material}-{i}", pull())
+        for i in range(1, 4):
+            save(f"sfx/release/release-{material}-{i}", more.release(material))
     for i in range(1, 5):
-        save(f"pull-leaves-{i}", leaves())
-        save(f"pull-bags-{i}", bags())
-    save("backpack-full", full())
-    for i in range(1, 5):
-        save(f"drop-{i}", drop())
-    save("coin", coin())
-    save("buy", buy())
-    save("music", music())
-    save("ambience", ambience())
-    # Sons novos entram no fim: antes, mudariam o sorteio dos que já existem.
-    for i in range(1, 5):
-        save(f"pull-bottles-{i}", bottles())
-        save(f"pull-mud-{i}", mud())
-    for i in range(1, 5):
-        save(f"pull-wood-{i}", wood())
-        save(f"pull-tires-{i}", tires())
-    for i in range(1, 5):
-        save(f"pull-metal-{i}", metal())
-        save(f"pull-concrete-{i}", concrete())
-    save("hose", stream(0.08, 0.8, 0))
-    save("suction", stream(0.01, 0.3, 90))
+        save(f"sfx/bin/drop-{i}", drop())
+    for name, make in (("hand", more.hand), ("shovel", more.shovel), ("hook", more.hook)):
+        save(f"sfx/tools/{name}", make())
+    save("sfx/tools/hose", stream(0.08, 0.8, 0))
+    save("sfx/tools/suction", stream(0.01, 0.3, 90))
+    save("sfx/water/still", more.water_still())
+    save("sfx/water/draining", more.water_draining())
+    save("sfx/water/whirl", more.water_whirl())
+    save("sfx/steps/stone", more.step_stone())
+    save("sfx/steps/wood", more.step_wood())
+    save("sfx/ambience/ambience", ambience())
+    save("sfx/ui/button", more.button())
+    save("sfx/ui/buy", buy())
+    save("sfx/ui/no-money", more.no_money())
+    save("sfx/ui/coin", coin())
+    save("sfx/ui/backpack-full", full())
+    for name, buf in more.prizes().items():
+        save(f"sfx/prizes/{name}", buf)
+    (OUT / "music").mkdir(parents=True, exist_ok=True)
+    save("music/music", music())
 
 
 if __name__ == "__main__":

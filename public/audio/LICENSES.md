@@ -5,6 +5,7 @@ Todos os sons desta pasta são provisórios e foram sintetizados para este jogo 
 
 | Arquivos | Origem | Autor | Licença | Data |
 |---|---|---|---|---|
-| `pull-leaves-*.wav`, `pull-bags-*.wav`, `pull-bottles-*.wav`, `pull-mud-*.wav`, `pull-wood-*.wav`, `pull-tires-*.wav`, `pull-metal-*.wav`, `pull-concrete-*.wav`, `hose.wav`, `suction.wav`, `backpack-full.wav`, `drop-*.wav`, `coin.wav`, `buy.wav`, `music.wav`, `ambience.wav` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
+| `sfx/pull/`, `sfx/release/`, `sfx/tools/`, `sfx/water/`, `sfx/steps/`, `sfx/ambience/`, `sfx/bin/`, `sfx/ui/`, `sfx/prizes/` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
+| `music/music.wav` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
 
 Som de fora só entra com uma linha aqui.

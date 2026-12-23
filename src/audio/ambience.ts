@@ -1,0 +1,42 @@
+import { AUDIO } from '../config/sounds';
+import { getRemainingPieces, getTotalPieces } from '../sim/progress';
+import type { GameState } from '../sim/state';
+import type { AudioEngine } from './audio-engine';
+
+/** O som do lugar: cidade, água e passos. Só escuta o estado. */
+export function createAmbience(audio: AudioEngine) {
+  let lastWater = 0;
+  let lastX = 0;
+  let lastZ = 0;
+  let walked = 0;
+
+  const water = ({ waterMeters, finale }: GameState): void => {
+    const whirling = finale.stage === 'draining';
+    const dropping = waterMeters < lastWater;
+    lastWater = waterMeters;
+    audio.sustain('waterWhirl', whirling);
+    audio.sustain('waterDraining', dropping && !whirling);
+    audio.sustain('waterStill', waterMeters > 0 && !whirling);
+  };
+
+  const steps = ({ player, finale }: GameState): void => {
+    const moved = Math.hypot(player.x - lastX, player.z - lastZ);
+    lastX = player.x;
+    lastZ = player.z;
+    // Um salto grande é partida trocada, não passo.
+    walked += moved < 1 ? moved : 0;
+    if (walked < AUDIO.stepMeters) return;
+    walked = 0;
+    const sidewalk = Math.max(Math.abs(player.x), Math.abs(player.z)) > 18;
+    audio.play(sidewalk || finale.stage === 'done' ? 'stepStone' : 'stepWood');
+  };
+
+  return (state: GameState): void => {
+    const total = getTotalPieces(state.layerCount);
+    const alive = 1 - getRemainingPieces(state) / total;
+    const level = AUDIO.ambienceAtStart + (1 - AUDIO.ambienceAtStart) * alive;
+    audio.sustain('ambience', true, level);
+    water(state);
+    steps(state);
+  };
+}

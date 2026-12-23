@@ -1,27 +1,77 @@
 export interface Sound {
   files: readonly string[];
   volume: number;
+  /** Com os canais lotados, o menor cede o lugar: prêmio, venda, puxada, ambiente. */
+  priority: 0 | 1 | 2 | 3;
 }
 
-const variations = (name: string) => [1, 2, 3, 4].map((i) => `audio/${name}-${i}.wav`);
+const PRIZE = 3;
+const SALE = 2;
+const PULL = 1;
+const AMBIENT = 0;
 
+const sfx = (path: string) => `audio/sfx/${path}.wav`;
+const variations = (path: string, count: number) =>
+  Array.from({ length: count }, (_, i) => sfx(`${path}-${i + 1}`));
+const one = (path: string, volume: number, priority: Sound['priority']): Sound => ({
+  files: [sfx(path)],
+  volume,
+  priority,
+});
+/** 4 variações para puxar um material. */
+const pull = (material: string, volume: number): Sound => ({
+  files: variations(`pull/pull-${material}`, 4),
+  volume,
+  priority: PULL,
+});
+/** 3 variações para a peça soltando. */
+const release = (material: string): Sound => ({
+  files: variations(`release/release-${material}`, 3),
+  volume: 0.45,
+  priority: PULL,
+});
+
+// Os 78 efeitos do docs/tecnico.md, e a música. `npm run audio:check` aponta o que falta.
 export const SOUNDS = {
-  pullLeaves: { files: variations('pull-leaves'), volume: 0.7 },
-  pullBags: { files: variations('pull-bags'), volume: 0.8 },
-  pullBottles: { files: variations('pull-bottles'), volume: 0.7 },
-  pullMud: { files: variations('pull-mud'), volume: 0.9 },
-  pullWood: { files: variations('pull-wood'), volume: 0.8 },
-  pullTires: { files: variations('pull-tires'), volume: 0.8 },
-  pullMetal: { files: variations('pull-metal'), volume: 0.6 },
-  pullConcrete: { files: variations('pull-concrete'), volume: 0.9 },
-  hose: { files: ['audio/hose.wav'], volume: 0.35 },
-  suction: { files: ['audio/suction.wav'], volume: 0.4 },
-  drop: { files: variations('drop'), volume: 0.6 },
-  coin: { files: ['audio/coin.wav'], volume: 0.6 },
-  buy: { files: ['audio/buy.wav'], volume: 0.6 },
-  music: { files: ['audio/music.wav'], volume: 0.5 },
-  ambience: { files: ['audio/ambience.wav'], volume: 0.4 },
-  backpackFull: { files: ['audio/backpack-full.wav'], volume: 0.5 },
+  pullLeaves: pull('leaves', 0.7),
+  pullBags: pull('bags', 0.8),
+  pullBottles: pull('bottles', 0.7),
+  pullMud: pull('mud', 0.9),
+  pullWood: pull('wood', 0.8),
+  pullTires: pull('tires', 0.8),
+  pullMetal: pull('metal', 0.6),
+  pullConcrete: pull('concrete', 0.9),
+  releaseLeaves: release('leaves'),
+  releaseBags: release('bags'),
+  releaseBottles: release('bottles'),
+  releaseMud: release('mud'),
+  releaseWood: release('wood'),
+  releaseTires: release('tires'),
+  releaseMetal: release('metal'),
+  releaseConcrete: release('concrete'),
+  hand: one('tools/hand', 0.3, PULL),
+  shovel: one('tools/shovel', 0.35, PULL),
+  hook: one('tools/hook', 0.3, PULL),
+  hose: one('tools/hose', 0.35, PULL),
+  suction: one('tools/suction', 0.4, PULL),
+  waterStill: one('water/still', 0.25, AMBIENT),
+  waterDraining: one('water/draining', 0.3, AMBIENT),
+  waterWhirl: one('water/whirl', 0.6, AMBIENT),
+  stepStone: one('steps/stone', 0.3, AMBIENT),
+  stepWood: one('steps/wood', 0.35, AMBIENT),
+  ambience: one('ambience/ambience', 0.4, AMBIENT),
+  drop: { files: variations('bin/drop', 4), volume: 0.6, priority: SALE },
+  button: one('ui/button', 0.35, SALE),
+  buy: one('ui/buy', 0.6, SALE),
+  noMoney: one('ui/no-money', 0.5, SALE),
+  coin: one('ui/coin', 0.6, SALE),
+  backpackFull: one('ui/backpack-full', 0.5, SALE),
+  prizeRare: one('prizes/rare', 0.7, PRIZE),
+  prizeLayer: one('prizes/layer', 0.8, PRIZE),
+  prizeTool: one('prizes/tool', 0.7, PRIZE),
+  prizeAchievement: one('prizes/achievement', 0.6, PRIZE),
+  prizeCount: one('prizes/count', 0.8, PRIZE),
+  music: { files: ['audio/music/music.wav'], volume: 0.5, priority: PRIZE },
 } as const satisfies Record<string, Sound>;
 
 export type SoundName = keyof typeof SOUNDS;
@@ -44,4 +94,10 @@ export const AUDIO = {
   /** Quantas quedas soam numa venda e o intervalo entre elas. */
   saleDrops: 6,
   saleDropGapSeconds: 0.33,
+  /** Com a loja ou a coleção abertas, o mundo soa abafado. */
+  muffleHertz: 900,
+  openHertz: 20_000,
+  stepMeters: 0.9,
+  /** Os pássaros e a cidade crescem conforme a praça volta à vida. */
+  ambienceAtStart: 0.5,
 } as const;
