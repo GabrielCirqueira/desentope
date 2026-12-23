@@ -53,3 +53,31 @@ body,
   transform: scaleX(0);
   transform-origin: left;
 }
+
+.click-to-play {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ui-text);
+  background: rgb(35 38 43 / 45%);
+  cursor: pointer;
+  border: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 32px;
+  font-weight: 700;
+  z-index: 5;
+}
+
+.click-to-play small {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.click-to-play[hidden] {
+  display: none;
+}

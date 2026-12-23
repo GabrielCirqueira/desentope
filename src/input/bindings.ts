@@ -1,0 +1,12 @@
+export type Binding = 'forward' | 'back' | 'left' | 'right' | 'pull' | 'interact' | 'pause';
+
+// Usa `event.code`, a posição da tecla, para funcionar em qualquer teclado.
+export const DEFAULT_BINDINGS: Readonly<Record<string, Binding>> = {
+  KeyW: 'forward',
+  KeyS: 'back',
+  KeyA: 'left',
+  KeyD: 'right',
+  KeyE: 'interact',
+  Escape: 'pause',
+  Mouse0: 'pull',
+};

@@ -1,8 +1,10 @@
+import type { InputState } from '../input/input-state';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
 import { createSceneView, type SceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
+import { type Controls, createControls } from './controls';
 import { applyDebugView } from './debug-view';
 import { createGame } from './game';
 import { createLoop } from './loop';
@@ -13,12 +15,28 @@ function readWaterOverride(params: URLSearchParams): number | undefined {
   return value === null ? undefined : Number(value);
 }
 
-function startLoop(view: SceneView, onFrame: (frameSeconds: number) => void): void {
+let lastInputLog = '';
+
+function logInput({ move, pull, interact, pause }: InputState): void {
+  const line = `andar ${move.x},${move.y} puxar ${pull} interagir ${interact} pausar ${pause}`;
+  if (line !== lastInputLog) console.warn(`[dev] ${line}`);
+  lastInputLog = line;
+}
+
+function startLoop(
+  view: SceneView,
+  controls: Controls,
+  onFrame: (frameSeconds: number) => void,
+): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
-  const game = createGame(Math.floor(Math.random() * 2_147_483_646) + 1);
+  const seed = Math.floor(Math.random() * 2_147_483_646) + 1;
+  const game = createGame(seed, (out) => controls.input.read(out));
   const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
-    step: (dtSeconds) => game.step(dtSeconds),
+    step(dtSeconds) {
+      game.step(dtSeconds);
+      if (import.meta.env.DEV) logInput(game.input);
+    },
     render(_alpha, frameSeconds) {
       view.update(game.state, frameSeconds, water);
       view.render();
@@ -53,7 +71,8 @@ async function main(root: HTMLElement): Promise<void> {
   applyDebugView(view.camera, (import.meta.env.DEV && params.get('camera')) || 'start');
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   loading.remove();
-  startLoop(view, (frameSeconds) => overlay?.update(frameSeconds));
+  const controls = createControls(root, renderer.domElement);
+  startLoop(view, controls, (frameSeconds) => overlay?.update(frameSeconds));
 }
 
 const root = document.querySelector<HTMLElement>('#app');
