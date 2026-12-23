@@ -65,7 +65,7 @@
 - [x] **42. Praça montada pelo mapa**
 - [x] **43. Andar, correr e não atravessar**
 - [x] **44. Áreas e alvos nas regras**
-- [ ] **45. Sorteio de onde fica cada lixo**
+- [x] **45. Sorteio de onde fica cada lixo**
 - [ ] **46. Desenhar o lixo sem pesar**
 - [ ] **47. Mira em qualquer alvo**
 - [ ] **48. Catar e varrer**

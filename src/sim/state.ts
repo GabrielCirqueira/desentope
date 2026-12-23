@@ -5,6 +5,7 @@ import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
+import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
 import type { RunStats } from './run-summary';
 import { createTargets, type Target } from './targets';
@@ -47,6 +48,7 @@ export interface GameState {
 
 export function createInitialState(seed: number, layerCount: number = ACTIVE_LAYERS): GameState {
   const targets = createTargets();
+  placeTargets(targets, seed);
   return {
     seed,
     layerCount,

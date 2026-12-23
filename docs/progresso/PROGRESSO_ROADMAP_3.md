@@ -44,8 +44,15 @@
 - **Arquivos**: `src/config/areas.ts`, `src/config/targets.ts`, `src/sim/targets.ts`, `src/sim/areas.ts`, `src/sim/state.ts`, `src/sim/events.ts`, `src/audio/reaction-map.ts`, `docs/jogo.md`
 - **Commits**: ver `git log` ("feat: áreas e alvos nas regras")
 
-### ⏳ Tópico 45 — Sorteio de onde fica cada lixo
-- **Status**: Pendente
+### ✅ Tópico 45 — Sorteio de onde fica cada lixo
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `placeTargets(targets, seed)` (`sim/placement.ts`) dá posição, giro e modelo aos 563 alvos, e `createInitialState` o chama. A mesma semente dá a mesma praça (sorteio por `randomAt`, sem estado). Cada área é um quadrado de 12 m (`AREA_CENTERS`, dando a volta pela praça a partir da caçamba) com o ralo no centro. Ordem: ralo, objetos grandes, montes, sujeiras e soltos. Montes e grandes ficam a pelo menos 2,6 m uns dos outros e 1,6 m do ralo; se em 200 tentativas não cabe, as distâncias encolhem 10% e tenta de novo. Nenhum alvo fica a menos de 0,8 m da linha entre a escada ou rampa mais próxima e o ralo. Cada alvo precisa estar fora de qualquer obstáculo e ter, a menos de 1,8 m, um ponto onde se chega andando (varredura em casas de 25 cm feita uma vez, a partir do ponto de partida). Um quinto dos soltos vai para lugares de propósito junto dos enfeites do mapa (embaixo do banco, atrás do carro, ao lado do vaso, da banca e da bicicleta) e a sujeira ocupa antes os pontos em pé (lado do carro, da banca, encosto do banco), guardando a direção em `rotationY` (`upright`). Soltos leves ganham `floats` (a altura segue a água). `config/placement.ts` guarda raios, margens, distâncias, os modelos por material e a lista de lugares de propósito. O monte `mixed` entra uma vez por área a partir da terceira.
+- **Verificação**: `make check` passa. Script descartável fora do projeto, com 500 sementes: 0 alvos fora do quadrado da área, 0 sem modelo, 0 dentro de cenário, nenhum monte ou objeto grande a menos de 1,5 m de outro (o menor deu 1,72 m, abaixo dos 2,6 m pedidos nas áreas mais cheias, onde as distâncias encolheram), mesma semente igual e semente diferente muda, pior sorteio 9 ms (o limite era 20), e a primeira partida do navegador gasta 133 ms a mais, uma vez, na varredura de alcance. Vista de cima em texto: as 8 áreas aparecem cheias em volta do bueiro, sem buracos. Na partida de teste, 4 sujeiras em pé e 90 soltos que boiam. Não abri o jogo olhando os alvos: nada os desenha ainda (tópico 46).
+- **Diferente do plano**: (1) o kit não tem monte de lama, de pneus nem de metal (só folhas, sacolas, garrafas, madeira, entulho e `mixed`): as áreas 4, 6 e 7 usam `mixed` (`TODO(tópico 46)`: pedir ou aproveitar outro modelo). (2) Não escrevi `tests/sim/placement.test.ts`; as conferências acima foram feitas com o script (ver tópico 43). (3) Mexi em `sim/targets.ts` (campos `floats` e `upright`), que não estava na lista. (4) "Atrás do carro", "embaixo do banco" e as sujeiras em pé usam posições que estimei pela caixa de cada modelo; não vi o resultado na tela.
+- **Pendente**: olhar no jogo, quando o 46 desenhar, se os lugares de propósito e a sujeira em pé ficam bem colocados. Montes e grandes ficam mais juntos que 2,6 m nas áreas 7 e 8. A água ainda é um plano fixo a 45 cm, então os soltos que boiam só passam a flutuar no tópico 52.
+- **Arquivos**: `src/config/placement.ts`, `src/sim/placement.ts`, `src/sim/state.ts`, `src/sim/targets.ts`
+- **Commits**: ver `git log` ("feat: sorteio da posição dos alvos")
 
 ### ⏳ Tópico 46 — Desenhar o lixo sem pesar
 - **Status**: Pendente

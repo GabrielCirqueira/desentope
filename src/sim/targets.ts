@@ -19,6 +19,10 @@ export interface Target {
   y: number;
   z: number;
   rotationY: number;
+  /** Boia: a altura segue a água enquanto ela estiver mais alta que o chão. */
+  floats: boolean;
+  /** Sujeira em pé, colada num enfeite; `rotationY` é para onde ela aponta. */
+  upright: boolean;
   piecesLeft: number;
   /** Dano já feito na peça da vez. A sobra nunca passa para outro alvo. */
   damage: number;
@@ -39,6 +43,8 @@ const emptyTarget = (index: number, kind: TargetKind, area: number, pieces: numb
   y: 0,
   z: 0,
   rotationY: 0,
+  floats: false,
+  upright: false,
   piecesLeft: pieces,
   damage: 0,
 });

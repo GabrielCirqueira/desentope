@@ -55,7 +55,7 @@
 | 42 | Praça montada pelo mapa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 43 | Andar, correr e não atravessar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 44 | Áreas e alvos nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 45 | Sorteio de onde fica cada lixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 45 | Sorteio de onde fica cada lixo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 46 | Desenhar o lixo sem pesar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 47 | Mira em qualquer alvo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 48 | Catar e varrer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
