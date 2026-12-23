@@ -38,8 +38,14 @@
 - **Arquivos**: `src/sim/stats.ts`, `backpack.ts`, `selling.ts`, `upgrades.ts`, `state.ts`, `events.ts`, `step.ts`, `clog.ts`, `tests/sim/economy.test.ts`, `tests/sim/clog.test.ts`, `docs/jogo.md`
 - **Commits**: 2a8bac5
 
-### ⏳ Tópico 5 — Jogador automático
-- **Status**: Pendente
+### ✅ Tópico 5 — Jogador automático
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `playGame` joga só com `Action`, saltando de puxada em puxada. Três perfis: `buyWell` (maior ganho de ritmo por dinheiro, junta até pagar), `buyAtRandom` (sorteia entre o que pode pagar) e `buyNothing`. Metas em `BALANCE_GOALS`; `createInitialState` recebe o número de camadas. `make balance` imprime a tabela.
+- **Verificação**: `make balance`: compra bem termina em 1h53m19s, primeira compra em 1m17s, maior espera 6m24s, 54 compras; ao acaso, 2h13m35s, maior espera 8m52s; sem comprar, 189h. O teste roda em menos de 1 s e faz parte do `make check`, com 48 testes passando.
+- **Diferente do plano**: a espera máxima de 8 minutos só é exigida de quem compra bem; quem sorteia chega a 8m52s. `src/sim/clog.ts` passou a ler o número de camadas do estado, e o `Makefile` ganhou o alvo `balance`.
+- **Arquivos**: `src/config/balance-goals.ts`, `tests/bot/bot.ts`, `strategies.ts`, `report.ts`, `balance.test.ts`, `src/sim/state.ts`, `clog.ts`, `package.json`, `CLAUDE.md`, `Makefile`
+- **Commits**: dc188b4
 
 ### ⏳ Tópico 6 — Ciclo principal com tempo fixo
 - **Status**: Pendente
