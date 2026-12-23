@@ -2,7 +2,7 @@
 
 Uma praça alagada, um bueiro gigante entupido e 10.000 lixos para arrancar. Jogo casual 3D em TypeScript e Three.js, para navegador, Steam e Android.
 
-**Situação:** base pronta, sem código do jogo. O próximo passo é o tópico 1 do [ROADMAP.md](ROADMAP.md).
+**Situação:** o jogo vai do começo ao fim no PC, com 4 níveis de qualidade. O tópico 40 do [ROADMAP.md](ROADMAP.md) está em andamento. Veja "Onde paramos" nele.
 
 ## Começar
 
@@ -10,7 +10,7 @@ Precisa do [Node.js](https://nodejs.org) 22.18 ou mais novo. O registro de progr
 
 ```bash
 make setup     # instala as dependências
-make dev       # abre no navegador: deve aparecer "Projeto funcionando"
+make dev       # abre o jogo numa janela própria (Electron); make dev-navegador abre no navegador
 make check     # tipos, Biome e testes
 ```
 
@@ -27,7 +27,7 @@ git init -b main && git add . && git commit -m "chore: base do projeto"
 | Caminho | O quê |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Regras do projeto, lidas pelo Claude Code em toda sessão |
-| [ROADMAP.md](ROADMAP.md) | O que fazer agora (tópicos 1–20) |
+| [ROADMAP.md](ROADMAP.md) | O que fazer agora (tópicos 21–40) |
 | [docs/roadmaps/](docs/roadmaps/) | Próximos lotes (21–40 e 41–60) |
 | [docs/jogo.md](docs/jogo.md) | Regras, números e objetivo do jogo |
 | [docs/tecnico.md](docs/tecnico.md) | Telas, assets, controles e estilo |

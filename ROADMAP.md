@@ -13,14 +13,13 @@
 
 Leia isto antes de continuar, principalmente em outro computador.
 
-**Branch:** `lote-1`. Todo o trabalho dos lotes 1 e 2 está nela; a `main` não foi alterada.
+**Branch:** `main`. O trabalho dos lotes 1 e 2 foi trazido da `lote-1` para a `main` em 23/12/2026, e daqui em diante se trabalha só nela. A `main` do GitHub só passa a ter isso depois de um `git push`.
 
 **Para rodar:**
 
 ```sh
 git clone https://github.com/GabrielCirqueira/desentope.git
 cd desentope
-git switch lote-1
 npm ci            # precisa de Node 22.18 ou mais novo
 make dev          # abre em http://localhost:5280 (a porta 5173 é de outro sistema)
 make check        # tipos, Biome e 206 testes
