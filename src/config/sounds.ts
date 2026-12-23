@@ -10,6 +10,8 @@ const variations = (name: string) => [1, 2, 3, 4].map((i) => `audio/${name}-${i}
 export const SOUNDS = {
   pullLeaves: { files: variations('pull-leaves'), volume: 0.7 },
   pullBags: { files: variations('pull-bags'), volume: 0.8 },
+  drop: { files: variations('drop'), volume: 0.6 },
+  coin: { files: ['audio/coin.wav'], volume: 0.6 },
   backpackFull: { files: ['audio/backpack-full.wav'], volume: 0.5 },
 } as const satisfies Record<string, Sound>;
 
@@ -31,4 +33,7 @@ export const AUDIO = {
   maxVolumeScale: 1.8,
   /** Depois de soltar uma peça, o som de "só machucou" do mesmo golpe é pulado. */
   hitMuteSeconds: 0.05,
+  /** Quantas quedas soam numa venda e o intervalo entre elas. */
+  saleDrops: 6,
+  saleDropGapSeconds: 0.33,
 } as const;

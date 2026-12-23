@@ -5,6 +5,6 @@ Todos os sons desta pasta são provisórios e foram sintetizados para este jogo 
 
 | Arquivos | Origem | Autor | Licença | Data |
 |---|---|---|---|---|
-| `pull-leaves-*.wav`, `pull-bags-*.wav`, `backpack-full.wav` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
+| `pull-leaves-*.wav`, `pull-bags-*.wav`, `backpack-full.wav`, `drop-*.wav`, `coin.wav` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
 
 Som de fora só entra com uma linha aqui.

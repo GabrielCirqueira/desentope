@@ -5,7 +5,7 @@ export interface AudioEngine {
   load(): Promise<void>;
   /** O navegador só libera o som depois de um clique. */
   unlock(): void;
-  play(name: SoundName, volumeScale?: number): void;
+  play(name: SoundName, volumeScale?: number, delaySeconds?: number): void;
 }
 
 async function decode(context: AudioContext, file: string): Promise<AudioBuffer> {
@@ -20,7 +20,7 @@ export function createAudioEngine(): AudioEngine {
   const last = new Map<SoundName, number>();
   const voices: AudioBufferSourceNode[] = [];
 
-  const start = (buffer: AudioBuffer, volume: number): void => {
+  const start = (buffer: AudioBuffer, volume: number, delaySeconds: number): void => {
     // Passou do limite, a voz mais antiga cede o lugar.
     if (voices.length >= AUDIO.maxVoices) voices.shift()?.stop();
     const source = context.createBufferSource();
@@ -34,7 +34,7 @@ export function createAudioEngine(): AudioEngine {
       if (index >= 0) voices.splice(index, 1);
     };
     voices.push(source);
-    source.start();
+    source.start(context.currentTime + delaySeconds);
   };
 
   return {
@@ -51,13 +51,13 @@ export function createAudioEngine(): AudioEngine {
       if (context.state !== 'suspended') return;
       context.resume().catch((error: unknown) => console.warn(error));
     },
-    play(name, volumeScale = 1) {
+    play(name, volumeScale = 1, delaySeconds = 0) {
       const variations = buffers.get(name);
       if (!variations || context.state !== 'running') return;
       const index = pickVariation(variations.length, last.get(name) ?? -1, Math.random());
       last.set(name, index);
       const buffer = variations[index];
-      if (buffer) start(buffer, SOUNDS[name].volume * volumeScale);
+      if (buffer) start(buffer, SOUNDS[name].volume * volumeScale, delaySeconds);
     },
   };
 }

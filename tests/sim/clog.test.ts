@@ -6,7 +6,7 @@ import { applyPull } from '../../src/sim/clog';
 import type { GameEvent } from '../../src/sim/events';
 import { createInitialState } from '../../src/sim/state';
 import { step } from '../../src/sim/step';
-import { standAtPile } from '../helpers/stand';
+import { sellAndReturn, standAtPile } from '../helpers/stand';
 
 const [leaves, bags] = LAYERS;
 
@@ -67,7 +67,7 @@ describe('puxar', () => {
     const state = standAtPile(createInitialState(1));
     for (let i = 0; i < 1_000_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], TIMING.stepSeconds);
-      if (getBackpackCount(state) >= 10) step(state, [{ type: 'sell' }], 0);
+      if (getBackpackCount(state) >= 10) sellAndReturn(state);
     }
     expect(state.finished).toBe(true);
     expect(state.layerIndex).toBe(1);

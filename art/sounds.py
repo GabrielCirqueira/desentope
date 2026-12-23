@@ -65,6 +65,21 @@ def full():
     return buf
 
 
+def drop():
+    buf = silence(0.2)
+    noise_grain(buf, 0, 0.08, 0.7, 0.04, 0.35)
+    tone(buf, 0, 0.16, 0.8, random.uniform(90, 120), 45)
+    return buf
+
+
+def coin():
+    buf = silence(0.45)
+    for start, freq in ((0, 1318), (0.09, 1760)):
+        tone(buf, start, 0.34, 0.45, freq, freq)
+        tone(buf, start, 0.2, 0.2, freq * 2.7, freq * 2.7)
+    return buf
+
+
 def save(name, buf):
     peak = max(abs(v) for v in buf) or 1
     data = b"".join(struct.pack("<h", int(v / peak * 0.8 * 32767)) for v in buf)
@@ -82,6 +97,9 @@ def main():
         save(f"pull-leaves-{i}", leaves())
         save(f"pull-bags-{i}", bags())
     save("backpack-full", full())
+    for i in range(1, 5):
+        save(f"drop-{i}", drop())
+    save("coin", coin())
 
 
 if __name__ == "__main__":

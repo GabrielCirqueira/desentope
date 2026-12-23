@@ -40,6 +40,7 @@ export function addPlaza(scene: Scene, models: ModelStore): void {
     const slot = models.getSlots(prop.from).get(prop.slot);
     if (!slot) throw new Error(`Encaixe ${prop.slot} não existe em ${prop.from}`);
     const object = models.getModel(prop.model).clone();
+    object.name = prop.model;
     object.position.copy(slot.position);
     object.position.y += prop.liftMeters;
     object.rotation.y = prop.rotationY;

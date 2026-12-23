@@ -4,7 +4,7 @@ import { getBackpackCount } from '../../src/sim/backpack';
 import { createInitialState } from '../../src/sim/state';
 import { step } from '../../src/sim/step';
 import { getWaterLevel } from '../../src/sim/water';
-import { standAtPile } from '../helpers/stand';
+import { sellAndReturn, standAtPile } from '../helpers/stand';
 
 const at = (layerIndex: number, left: number) =>
   getWaterLevel({
@@ -29,7 +29,7 @@ describe('altura da água', () => {
     let previous = getWaterLevel(state);
     for (let i = 0; i < 100_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], 1);
-      if (getBackpackCount(state) >= 10) step(state, [{ type: 'sell' }], 0);
+      if (getBackpackCount(state) >= 10) sellAndReturn(state);
       expect(getWaterLevel(state)).toBeLessThanOrEqual(previous);
       previous = getWaterLevel(state);
     }

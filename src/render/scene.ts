@@ -6,6 +6,7 @@ import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
 import { addRepeatedProps } from './buildings';
+import { createDumpsterView } from './dumpster-view';
 import { addLights } from './lights';
 import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
@@ -58,6 +59,9 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   renderer.info.autoReset = false;
   let shadowLayer = -1;
   let shadowWater = 0;
+  const dumpsterModel = scene.getObjectByName('dumpster');
+  if (!dumpsterModel) throw new Error('A praça não tem a coleta');
+  const dumpster = createDumpsterView(scene, models, dumpsterModel, ACTIVE_LAYERS);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
   window.addEventListener('resize', () => {
@@ -86,6 +90,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
       effects.update(frameSeconds);
+      dumpster.update(frameSeconds);
       const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
       if (sank || shadowLayer !== state.layerIndex) {
         shadowWater = state.waterMeters;
@@ -93,7 +98,10 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
         renderer.shadowMap.needsUpdate = true;
       }
     },
-    react: effects.react,
+    react(event, state) {
+      effects.react(event, state);
+      dumpster.react(event, state);
+    },
     shake: effects.shake,
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;

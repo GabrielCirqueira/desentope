@@ -5,7 +5,7 @@ import type { GameEvent } from '../../src/sim/events';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
-import { standAtPile } from '../helpers/stand';
+import { standAtDumpster, standAtPile } from '../helpers/stand';
 import type { Strategy } from './strategies';
 
 export interface Run {
@@ -40,7 +40,9 @@ function visitStations({ state, run, events }: Session, choose: Strategy): void 
   const { tripSeconds } = getStats(state.levels);
   run.totalSeconds += tripSeconds;
   step(state, [], tripSeconds, events);
+  standAtDumpster(state);
   step(state, SELL, 0, events);
+  standAtPile(state);
   for (let upgrade = choose(state); upgrade; upgrade = choose(state)) {
     step(state, [{ type: 'buyUpgrade', upgrade }], 0, events);
     run.purchaseSeconds.push(run.totalSeconds);

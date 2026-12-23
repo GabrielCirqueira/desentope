@@ -3,6 +3,7 @@ import type { Action } from './actions';
 import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { getNearbyInteraction } from './interactions';
 import { getPlatformHeight, settleWater } from './platform-height';
 import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
 import { sellAll } from './selling';
@@ -51,7 +52,10 @@ export function step(
   const pulling = actions.some((action) => action.type === 'pull') && aimAtPile(state);
   updatePull(state, pulling, dtSeconds, events);
   for (const action of actions) {
-    if (action.type === 'sell') sellAll(state, events);
+    // Vender só vale diante da coleta.
+    if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {
+      sellAll(state, events);
+    }
     if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
   }
   return events;

@@ -1,6 +1,7 @@
 import { createInputState, type InputState } from '../input/input-state';
 import type { Action } from '../sim/actions';
 import type { GameEvent } from '../sim/events';
+import { getNearbyInteraction } from '../sim/interactions';
 import { createInitialState, type GameState } from '../sim/state';
 import { step } from '../sim/step';
 import { createEventBus, type EventBus } from './event-bus';
@@ -38,6 +39,9 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
     step(dtSeconds) {
       readInput?.(input);
       pushInput(input, actions);
+      if (input.interact && getNearbyInteraction(state) === 'dumpster') {
+        actions.push({ type: 'sell' });
+      }
       step(state, actions, dtSeconds, events);
       actions.length = 0;
       bus.publish(events);

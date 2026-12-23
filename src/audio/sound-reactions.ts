@@ -7,6 +7,11 @@ function pullSound(layerIndex: number): SoundName {
   return PULL_SOUND_BY_LAYER[LAYERS[layerIndex]?.id as LayerId] ?? 'pullLeaves';
 }
 
+function playSale(audio: AudioEngine): void {
+  for (let i = 0; i < AUDIO.saleDrops; i++) audio.play('drop', 1, i * AUDIO.saleDropGapSeconds);
+  audio.play('coin');
+}
+
 /** Liga cada evento das regras ao som dele. */
 export function createSoundReactions(audio: AudioEngine): (event: GameEvent) => void {
   let lastRemovalMs = 0;
@@ -21,5 +26,6 @@ export function createSoundReactions(audio: AudioEngine): (event: GameEvent) => 
       audio.play(pullSound(event.layerIndex), AUDIO.hitVolume);
     }
     if (event.type === 'backpackFull') audio.play('backpackFull');
+    if (event.type === 'sold') playSale(audio);
   };
 }

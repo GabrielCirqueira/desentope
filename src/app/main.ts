@@ -19,13 +19,6 @@ function readWaterOverride(params: URLSearchParams): number | undefined {
   return value === null ? undefined : Number(value);
 }
 
-/** V vende de qualquer lugar. Só em desenvolvimento, até a coleta existir. */
-function listenDevShortcuts(game: Game): void {
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyV') game.dispatch({ type: 'sell' });
-  });
-}
-
 function startAudio(game: Game): void {
   const audio = createAudioEngine();
   audio.load().catch((error: unknown) => console.warn(error));
@@ -43,7 +36,6 @@ function startLoop(
   // O sorteio nasce aqui: sim/ só recebe a semente.
   const seed = Math.floor(Math.random() * 2_147_483_646) + 1;
   const game = createGame(seed, (out) => controls.input.read(out));
-  if (import.meta.env.DEV) listenDevShortcuts(game);
   game.bus.subscribe((event) => view.react(event, game.state));
   startAudio(game);
   const water = readWaterOverride(new URLSearchParams(window.location.search));

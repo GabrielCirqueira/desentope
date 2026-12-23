@@ -8,7 +8,7 @@ import { createInitialState } from '../../src/sim/state';
 import { getStats, getTool } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import { getUpgradeCost } from '../../src/sim/upgrades';
-import { standAtPile } from '../helpers/stand';
+import { standAtDumpster, standAtPile } from '../helpers/stand';
 
 const rich = () => ({ ...createInitialState(1), money: 1_000_000_000 });
 
@@ -70,7 +70,7 @@ describe('compras', () => {
 
 describe('venda', () => {
   it('soma camadas diferentes e arredonda uma vez', () => {
-    const state = standAtPile(createInitialState(1));
+    const state = standAtDumpster(createInitialState(1));
     state.backpack[0] = 3;
     state.backpack[1] = 2;
     state.levels.price = 1;
