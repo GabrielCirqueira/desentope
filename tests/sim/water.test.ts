@@ -19,8 +19,10 @@ describe('altura da água', () => {
     (_id, index) => {
       const start = 4 - 0.5 * index;
       expect(at(index, 1)).toBeCloseTo(start);
-      expect(at(index, 0.5)).toBeCloseTo(start - 0.25);
-      expect(at(index, 0)).toBeCloseTo(start - 0.5);
+      // A última camada deixa 25 cm para a cena do fim.
+      const drop = index === LAYERS.length - 1 ? 0.25 : 0.5;
+      expect(at(index, 0.5)).toBeCloseTo(start - drop / 2);
+      expect(at(index, 0)).toBeCloseTo(start - drop);
     },
   );
 

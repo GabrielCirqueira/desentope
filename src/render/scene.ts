@@ -9,6 +9,8 @@ import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
 import { addRepeatedProps } from './buildings';
 import { createDumpsterView } from './dumpster-view';
+import { getSwirl } from './effects/whirlpool';
+import { createFinaleView } from './finale-view';
 import { addLights } from './lights';
 import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
@@ -21,7 +23,7 @@ import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
 import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
-import { createToolView } from './tool-view';
+import { createToolView, type ToolView } from './tool-view';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
 import { createWeatherView } from './weather';
@@ -82,10 +84,32 @@ function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
   return {
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
       water.update(waterOverride ?? state.waterMeters, dtSeconds);
+      water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces(state.layerCount);
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
     },
   };
+}
+
+function createDumpster(scene: Scene, models: ModelStore) {
+  const model = scene.getObjectByName('dumpster');
+  if (!model) throw new Error('A praça não tem a coleta');
+  return createDumpsterView(scene, models, model, ACTIVE_LAYERS);
+}
+
+function followWindowSize(
+  renderer: WebGLRenderer,
+  camera: PerspectiveCamera,
+  tool: ToolView,
+): void {
+  window.addEventListener('resize', () => {
+    const parent = renderer.domElement.parentElement;
+    if (!parent) return;
+    camera.aspect = parent.clientWidth / parent.clientHeight;
+    camera.updateProjectionMatrix();
+    tool.setAspect(camera.aspect);
+    fitRenderer(renderer, parent);
+  });
 }
 
 export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
@@ -113,22 +137,16 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   renderer.autoClear = false;
   renderer.info.autoReset = false;
   let shadowLayer = -1;
+  // Com a câmera no alto, a ferramenta na mão sobraria na tela.
+  let overview = false;
   let shadowWater = 0;
-  const dumpsterModel = scene.getObjectByName('dumpster');
-  if (!dumpsterModel) throw new Error('A praça não tem a coleta');
-  const dumpster = createDumpsterView(scene, models, dumpsterModel, ACTIVE_LAYERS);
+  const dumpster = createDumpster(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
   const rares = createRares(scene, camera, renderer, models);
+  const finale = createFinaleView(scene, models);
 
-  window.addEventListener('resize', () => {
-    const parent = renderer.domElement.parentElement;
-    if (!parent) return;
-    camera.aspect = parent.clientWidth / parent.clientHeight;
-    camera.updateProjectionMatrix();
-    tool.setAspect(camera.aspect);
-    fitRenderer(renderer, parent);
-  });
+  followWindowSize(renderer, camera, tool);
 
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;
@@ -140,7 +158,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       renderer.info.reset();
       renderer.clear();
       renderer.render(scene, camera);
-      tool.render(renderer);
+      if (!overview) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
       sky.update(state, frameSeconds, waterOverride);
@@ -150,6 +168,8 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
       rares.update(state, frameSeconds);
+      finale.update(state, frameSeconds);
+      overview = state.finale.stage === 'draining';
       effects.follow(state);
       effects.update(frameSeconds);
       dumpster.update(frameSeconds);

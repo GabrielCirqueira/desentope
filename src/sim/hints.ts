@@ -1,13 +1,14 @@
 import { UPGRADE_IDS, UPGRADES, type UpgradeId } from '../config/upgrades';
 import { getBackpackCount, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
+import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { canBuy, getUpgradeCost } from './upgrades';
 
 export type Hint = 'pull' | 'sell' | 'buy' | 'collection';
-export type Prompt = 'sell' | 'shop' | 'collection';
+export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** Marca o que já foi feito pela primeira vez, para a dica não voltar. */
 export function rememberActions(state: GameState, events: readonly GameEvent[]): void {
@@ -31,6 +32,8 @@ export function getActiveHint(state: GameState): Hint | null {
 
 /** O que a tecla de interagir faria agora. */
 export function getPrompt(state: GameState): Prompt | null {
+  if (state.finale.stage === 'plug') return 'plug';
+  if (canSkipFinale(state)) return 'skip';
   const nearby = getNearbyInteraction(state);
   if (nearby === 'dumpster') return getBackpackCount(state) > 0 ? 'sell' : null;
   if (nearby === 'shelf') return 'collection';

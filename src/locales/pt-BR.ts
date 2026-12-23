@@ -10,6 +10,8 @@ export const ptBR = {
   'collection.count': '{found} de {total} raros',
   'collection.unknown': '???',
   'hint.collection': 'Veja os raros na prateleira',
+  'prompt.plug': 'Segure para arrancar o tampão',
+  'prompt.skip': 'E: pular a cena',
   'prompt.collection': 'E: ver a coleção',
   'rare.clover': 'Trevo de quatro folhas',
   'rare.nest': 'Ninho',

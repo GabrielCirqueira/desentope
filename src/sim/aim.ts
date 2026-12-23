@@ -66,7 +66,8 @@ export function aimAtPile(state: GameState, out: Point = scratch): boolean {
 }
 
 export function getCrosshair(state: GameState): Crosshair {
-  if (!aimAtPile(state)) return 'none';
+  if (state.finale.stage === 'draining' || !aimAtPile(state)) return 'none';
+  if (state.finale.stage === 'plug') return 'pull';
   // Raro não ocupa mochila: mesmo cheia, dá para pegá-lo.
   if (getPendingRares(state).length > 0) return 'pull';
   return getFreeSpace(state, getStats(state.levels).capacity) === 0 ? 'full' : 'pull';

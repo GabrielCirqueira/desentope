@@ -3,6 +3,7 @@ import type { Action } from './actions';
 import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { skipFinale, updateFinale } from './finale';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { getPlatformHeight, settleWater } from './platform-height';
@@ -53,6 +54,7 @@ export function step(
   // Segurar o botão olhando para outro lado não puxa nada.
   const pulling = actions.some((action) => action.type === 'pull') && aimAtPile(state);
   updatePull(state, pulling, dtSeconds, events);
+  updateFinale(state, pulling, dtSeconds, events);
   for (const action of actions) {
     // Vender só vale diante da coleta.
     if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {
@@ -60,6 +62,7 @@ export function step(
     }
     if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
     if (action.type === 'openCollection') state.done.collection = true;
+    if (action.type === 'skipFinale') skipFinale(state, events);
   }
   rememberActions(state, events);
   return events;

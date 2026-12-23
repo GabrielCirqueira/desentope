@@ -54,6 +54,7 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       if (input.interact && getNearbyInteraction(state) === 'dumpster') {
         actions.push({ type: 'sell' });
       }
+      if (input.interact && state.finale.stage === 'draining') actions.push({ type: 'skipFinale' });
       step(state, actions, dtSeconds, events);
       actions.length = 0;
       bus.publish(events);

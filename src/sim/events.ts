@@ -7,6 +7,8 @@ export type GameEvent =
   | { type: 'pieceHit'; layerIndex: number }
   | { type: 'layerCleared'; layerIndex: number }
   | { type: 'backpackFull' }
+  | { type: 'plugPulled' }
+  | { type: 'finaleEnded' }
   | { type: 'rareRevealed'; id: RareId }
   | { type: 'rareCollected'; id: RareId; money: number }
   | { type: 'sold'; money: number; pieces: number }

@@ -55,7 +55,8 @@ export function createPileBlocks(scene: Scene, models: ModelStore, layerCount: n
       const nextShows = getLayerFraction(state) <= PILE.nextBlockFraction;
       if (state.layerIndex !== shownLayer) startRise(state.layerIndex);
       for (const [index, block] of blocks.entries()) {
-        const current = index === state.layerIndex && !state.finished;
+        // No final o bloco já saiu: sobra o tampão.
+        const current = index === state.layerIndex && state.finale.stage === 'none';
         const next = index === state.layerIndex + 1 && nextShows;
         block.object.visible = current || next;
         if (current) placeCurrent(block, state, frameSeconds);

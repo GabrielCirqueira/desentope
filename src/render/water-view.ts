@@ -1,12 +1,16 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
+import { FINALE_VIEW } from '../config/finale';
 import { WORLD } from '../config/world';
+import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
 
 // Ondas feitas só no material: nenhum vértice se mexe e nada é refletido de verdade.
 const VERTEX = /* glsl */ `
 #include <fog_pars_vertex>
 varying vec3 vWorld;
+${WHIRL_VERTEX}
 void main() {
   vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+  vWorld.y -= whirlDip(vWorld.xz);
   vec4 mvPosition = viewMatrix * vec4(vWorld, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -18,6 +22,7 @@ uniform vec3 uColor;
 uniform float uOpacity;
 uniform float uTime;
 varying vec3 vWorld;
+${WHIRL_FRAGMENT}
 void main() {
   vec2 p = vWorld.xz;
   float wave = sin(p.x * 1.7 + uTime * 0.9) * sin(p.y * 1.3 - uTime * 0.7)
@@ -27,6 +32,7 @@ void main() {
   float sheen = pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0);
   vec3 color = uColor * (1.0 + wave * 0.07) + sheen * 0.14;
   color += smoothstep(1.3, 1.5, wave) * 0.04;
+  color += whirlStripes(p, uTime);
   gl_FragColor = vec4(color, uOpacity);
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -37,10 +43,13 @@ export interface WaterView {
   /** Cor da água, para o clima mudar. */
   readonly color: Color;
   update(heightMeters: number, frameSeconds: number): void;
+  /** Força do redemoinho, de 0 a 1. */
+  setSwirl(strength: number): void;
 }
 
 export function createWaterView(): WaterView {
   const time = { value: 0 };
+  const swirl = { value: 0 };
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -49,13 +58,18 @@ export function createWaterView(): WaterView {
       uColor: { value: new Color(WORLD.waterColor) },
       uOpacity: { value: WORLD.waterOpacity },
       uTime: time,
+      uSwirl: swirl,
     },
     transparent: true,
     depthWrite: false,
     fog: true,
   });
   const size = WORLD.plazaSizeMeters;
-  const mesh = new Mesh(new PlaneGeometry(size, size).rotateX(-Math.PI / 2), material);
+  const { segments } = FINALE_VIEW.whirlpool;
+  const mesh = new Mesh(
+    new PlaneGeometry(size, size, segments, segments).rotateX(-Math.PI / 2),
+    material,
+  );
   mesh.renderOrder = 1;
 
   return {
@@ -63,7 +77,12 @@ export function createWaterView(): WaterView {
     color: (material.uniforms.uColor as { value: Color }).value,
     update(heightMeters, frameSeconds) {
       mesh.position.y = heightMeters;
+      // Praça seca: sem a folha d'água piscando rente ao piso.
+      mesh.visible = heightMeters > 0.02;
       time.value += frameSeconds;
+    },
+    setSwirl(strength) {
+      swirl.value = strength;
     },
   };
 }

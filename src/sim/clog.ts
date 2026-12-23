@@ -1,6 +1,7 @@
 import { LAYERS } from '../config/layers';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
+import { startFinale } from './finale';
 import { collectRares, getPendingRares } from './rares';
 import type { GameState } from './state';
 
@@ -16,7 +17,7 @@ function advanceLayer(state: GameState, events: GameEvent[]): void {
   events.push({ type: 'layerCleared', layerIndex: state.layerIndex });
   const next = LAYERS[state.layerIndex + 1];
   if (!next || state.layerIndex + 1 >= state.layerCount) {
-    state.finished = true;
+    startFinale(state);
     return;
   }
   state.layerIndex += 1;
@@ -52,7 +53,7 @@ function tearThrough(
   events: GameEvent[],
 ): number {
   let left = damage;
-  while (!state.finished) {
+  while (!state.finished && state.finale.stage === 'none') {
     left = removePieces(state, left, capacity, events);
     if (state.piecesLeft > 0) break;
     // Raro esperando segura a camada: a próxima puxada o coleta.
@@ -63,7 +64,8 @@ function tearThrough(
 }
 
 export function applyPull(state: GameState, power: PullPower, events: GameEvent[]): void {
-  if (state.finished) return;
+  // No final não sobra lixo: segurar o botão puxa o tampão (sim/finale).
+  if (state.finished || state.finale.stage !== 'none') return;
   const collected = collectRares(state, events);
   if (getFreeSpace(state, power.capacity) === 0) {
     if (collected > 0 && isCleared(state)) advanceLayer(state, events);

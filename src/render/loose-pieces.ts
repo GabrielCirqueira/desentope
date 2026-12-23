@@ -105,7 +105,8 @@ export function createLoosePieces(scene: Scene, models: ModelStore, layerCount: 
     shownLayer = state.layerIndex;
     piecesLeft = state.piecesLeft;
     for (const [index, layer] of layers.entries()) {
-      for (const mesh of layer.meshes) mesh.visible = index === shownLayer && !state.finished;
+      for (const mesh of layer.meshes)
+        mesh.visible = index === shownLayer && state.finale.stage === 'none';
     }
     const current = layers[shownLayer];
     if (current) resetSlots(current, state);

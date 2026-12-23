@@ -59,6 +59,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     hasValidClog(data, limits) &&
     hasValidInventory(data, limits) &&
     hasValidRares(data, limits) &&
+    ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
     hasValidPlayer(data)
   );
 }

@@ -10,4 +10,5 @@ export type Action =
   | { type: 'sell' }
   /** A tela de coleção foi aberta. */
   | { type: 'openCollection' }
+  | { type: 'skipFinale' }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

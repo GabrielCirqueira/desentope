@@ -36,7 +36,8 @@ describe('raros', () => {
   it('a partida inteira coleta os 24, sem repetir', () => {
     const state = createInitialState(5, LAYERS.length);
     const events = pullUntilDone(state);
-    expect(state.finished).toBe(true);
+    // Depois dos 24 só falta o tampão.
+    expect(state.finale.stage).toBe('plug');
     expect(new Set(state.raresFound).size).toBe(RARES.length);
     expect(events.filter((event) => event.type === 'rareRevealed')).toHaveLength(RARES.length);
   });

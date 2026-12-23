@@ -1,5 +1,6 @@
-import type { PerspectiveCamera } from 'three';
+import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { CAMERA, MENU_ORBIT } from '../config/camera';
+import { FINALE, FINALE_VIEW } from '../config/finale';
 import type { GameState } from '../sim/state';
 
 const mix = (from: number, to: number, alpha: number) => from + (to - from) * alpha;
@@ -32,6 +33,29 @@ export function applyMenuCamera(camera: PerspectiveCamera, seconds: number): voi
     Math.cos(angle) * MENU_ORBIT.radiusMeters,
   );
   camera.lookAt(0, MENU_ORBIT.targetHeightMeters, 0);
+}
+
+const overview = new Vector3();
+const lookTarget = new Vector3();
+const turn = new Matrix4();
+const facing = new Quaternion();
+
+const smooth = (t: number) => {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+};
+
+/** No fim, a câmera sobe para mostrar a praça e depois devolve o controle. */
+export function applyFinaleCamera(camera: PerspectiveCamera, { finale }: GameState): void {
+  if (finale.stage !== 'draining') return;
+  const { position, target, riseSeconds, returnSeconds } = FINALE_VIEW.camera;
+  const weight =
+    smooth(finale.seconds / riseSeconds) *
+    smooth((FINALE.drainSeconds - finale.seconds) / returnSeconds);
+  overview.set(...position);
+  turn.lookAt(overview, lookTarget.set(...target), camera.up);
+  camera.quaternion.slerp(facing.setFromRotationMatrix(turn), weight);
+  camera.position.lerp(overview, weight);
 }
 
 export function setFieldOfView(camera: PerspectiveCamera, fovDegrees: number): void {

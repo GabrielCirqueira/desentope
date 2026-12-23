@@ -3,7 +3,7 @@ import { startMusic } from '../audio/music';
 import { createSoundReactions } from '../audio/sound-reactions';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
-import { applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
+import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
 import { getNearbyInteraction } from '../sim/interactions';
@@ -142,7 +142,10 @@ export function startSession(options: SessionOptions): Game {
       view.update(game.state, frameSeconds, options.water);
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
-        else applyPlayerCamera(view.camera, game.state, alpha);
+        else {
+          applyPlayerCamera(view.camera, game.state, alpha);
+          applyFinaleCamera(view.camera, game.state);
+        }
         view.shake(frameSeconds);
       }
       view.render();

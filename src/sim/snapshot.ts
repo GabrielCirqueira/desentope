@@ -2,6 +2,7 @@ import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
+import { type FinaleStage, startFinale } from './finale';
 import { createPlayerPose, type PlayerPose } from './player';
 import { getLayerRares, getPendingRares } from './rares';
 import { createInitialState, type GameState } from './state';
@@ -18,6 +19,8 @@ export interface Snapshot {
   levels: UpgradeLevels;
   backpack: number[];
   raresFound: RareId[];
+  /** Só a etapa: fechar no meio volta ao começo dela. */
+  finaleStage: FinaleStage;
   player: PlayerPose;
   playSeconds: number;
   done: GameState['done'];
@@ -33,15 +36,24 @@ export function takeSnapshot(state: GameState): Snapshot {
     levels: { ...state.levels },
     backpack: [...state.backpack],
     raresFound: [...state.raresFound],
+    finaleStage: state.finale.stage,
     player: { ...state.player },
     playSeconds: state.playSeconds,
     done: { ...state.done },
   };
 }
 
+/** Tudo limpo e sem etapa: partida de antes de haver final, que ganha a cena. */
+function resumeFinale(state: GameState, cleared: boolean): void {
+  if (cleared && state.finale.stage === 'none') startFinale(state);
+  state.finished = state.finale.stage === 'done';
+}
+
 export function restoreState(snapshot: Snapshot): GameState {
   const state = createInitialState(snapshot.seed);
-  Object.assign(state, structuredClone(snapshot));
+  const { finaleStage, ...saved } = structuredClone(snapshot);
+  Object.assign(state, saved);
+  state.finale = { stage: finaleStage, seconds: 0 };
   // Camada passada só passa com os raros dela coletados (vale para partidas antigas).
   const passed = LAYERS.slice(0, state.layerIndex).flatMap((_, index) => getLayerRares(index));
   state.raresFound = [...new Set([...passed, ...state.raresFound])];
@@ -52,7 +64,7 @@ export function restoreState(snapshot: Snapshot): GameState {
     state.layerIndex += 1;
     state.piecesLeft = next.pieces;
   }
-  state.finished = state.piecesLeft === 0 && !waiting;
+  resumeFinale(state, state.piecesLeft === 0 && !waiting);
   state.waterMeters = getWaterLevel(state);
   const platform = Math.max(state.waterMeters, WORLD.platformMinHeightMeters);
   // Uma posição onde não dá para ficar volta ao ponto de partida.

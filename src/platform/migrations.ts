@@ -3,7 +3,7 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 // Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui e um teste com um
 // arquivo da versão anterior.
@@ -14,6 +14,7 @@ export const MIGRATIONS: Migrations = {
     raresFound: [],
     done: { ...(data.done as object), collection: false },
   }),
+  2: (data) => ({ ...data, finaleStage: 'none' }),
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */
