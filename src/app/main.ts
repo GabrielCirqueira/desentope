@@ -1,15 +1,21 @@
+import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
+import { createSceneView, type SceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
+import { applyDebugView } from './debug-view';
 import { createGame } from './game';
 import { createLoop } from './loop';
 
-function startLoop(): void {
+function startLoop(view: SceneView, onFrame: (frameSeconds: number) => void): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
   const game = createGame(Math.floor(Math.random() * 2_147_483_646) + 1);
   const loop = createLoop({
     step: (dtSeconds) => game.step(dtSeconds),
-    render() {},
+    render(_alpha, frameSeconds) {
+      view.render();
+      onFrame(frameSeconds);
+    },
   });
 
   document.addEventListener('visibilitychange', () => loop.setPaused(document.hidden));
@@ -26,7 +32,7 @@ function startLoop(): void {
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   const models = createModelStore();
-  createRenderer(root);
+  const renderer = createRenderer(root);
   try {
     await models.load('lote1', loading.setProgress);
   } catch (error) {
@@ -34,8 +40,12 @@ async function main(root: HTMLElement): Promise<void> {
     loading.fail(error instanceof ModelLoadError ? error.file : String(error));
     return;
   }
+  const view = createSceneView(renderer, models);
+  const params = new URLSearchParams(window.location.search);
+  applyDebugView(view.camera, (import.meta.env.DEV && params.get('camera')) || 'start');
+  const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   loading.remove();
-  startLoop();
+  startLoop(view, (frameSeconds) => overlay?.update(frameSeconds));
 }
 
 const root = document.querySelector<HTMLElement>('#app');

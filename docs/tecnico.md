@@ -468,11 +468,11 @@ Essas metas ainda não foram testadas.
 
 ## Total de assets e ordem de produção
 
-A primeira versão precisa de 19 dos 84 modelos. O resto só começa se o teste der certo.
+A primeira versão precisa de 30 dos 84 modelos: a praça é montada inteira desde o começo. O resto só começa se o teste der certo.
 
 | Tipo | Jogo completo | Primeira versão |
 |---|---|---|
-| Modelos 3D | 84 | 19 |
+| Modelos 3D | 84 | 30 |
 | Animações | 20 | 7 |
 | Efeitos visuais | 14 | 6 |
 | Ícones | 52 | 19 |
@@ -484,7 +484,7 @@ A primeira versão precisa de 19 dos 84 modelos. O resto só começa se o teste 
 
 - [ ] **Entupimento:** bueiro gigante, 3 folhas, 3 sacolas e 2 blocos de camada
 - [ ] **Ferramentas:** mão e pá
-- [ ] **Cenário:** piso, calçada, plataforma com rampa, poste, árvore e banca
+- [ ] **Cenário:** os 16 modelos da praça, com prédios, carro, bancos e caminhão
 - [ ] **Pontos de uso:** coleta e loja
 - [ ] **Animações:** 3 da mão, 3 da pá e a caçamba
 - [ ] **Efeitos:** respingo, folhas, moedas, onda, estouro de luz e redemoinho
