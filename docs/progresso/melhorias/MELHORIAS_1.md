@@ -16,3 +16,16 @@
 - **Commits**: 64c453e
 
 ---
+
+### 🔄 Melhoria 2 — Jogo travando: desenho mais leve e resolução automática
+
+- **Status**: Em andamento
+- **Data**: 23 de dezembro de 2026
+- **Problema**:
+- **Como reproduzir**:
+- **Causa**:
+- **Solução**:
+- **Arquivos**:
+- **Commits**:
+
+---

@@ -8,3 +8,4 @@
 | ID | Melhoria / Tarefa | Status | Data | Detalhes |
 |---|---|---|---|---|
 | M1 | Porta do servidor de desenvolvimento | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
+| M2 | Jogo travando: desenho mais leve e resolução automática | 🔄 Em andamento | 23/12/2026 | [ver](MELHORIAS_1.md) |
