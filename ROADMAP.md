@@ -58,7 +58,7 @@
 - [x] **11. Andar, olhar e não atravessar**
 - [x] **12. Mira e puxar**
 - [ ] **13. Sensação de puxar**
-- [ ] **14. Plataforma e rampa seguem a água**
+- [x] **14. Plataforma e rampa seguem a água**
 - [ ] **15. Coleta e venda**
 - [ ] **16. Loja de melhorias**
 - [ ] **17. Informações na tela e dicas**

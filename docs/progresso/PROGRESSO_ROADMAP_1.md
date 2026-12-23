@@ -115,8 +115,8 @@
 - **Arquivos**: `src/sim/aim.ts`, `pile.ts`, `step.ts`, `src/render/pile-blocks.ts`, `loose-pieces.ts`, `loose-slots.ts`, `tool-view.ts`, `scene.ts`, `src/ui/hud/crosshair.ts`, `src/ui/styles/crosshair.css`, `src/config/pile.ts`, `tool-view.ts`, `layers.ts`, `src/app/main.ts`, `tests/sim/aim.test.ts`, `tests/helpers/stand.ts`
 - **Commits**: d5939aa
 
-### 🔄 Tópico 13 — Sensação de puxar
-- **Status**: Em andamento
+### ⏳ Tópico 13 — Sensação de puxar
+- **Status**: Pendente
 - **Data**: 23/12/2026
 - **Implementação**: cada puxada avança a mão, solta partículas, lança até 6 peças em curva até a mochila e treme a tela; reservas fixas de partículas e de peças. Motor de Web Audio com até 24 vozes, 4 variações por material sem repetir a última e tom de 0,94 a 1,06, liberado no primeiro clique. Sons provisórios sintetizados por `art/sounds.py`. Valores em `config/feel.ts`, com atualização na hora em desenvolvimento.
 - **Verificação**: `tests/render/particles.test.ts` (5 minutos sem crescer) e `tests/audio/sounds.test.ts`; `make check` com 86 testes e `make build`. No Chrome, partículas e peças voando vistas com a duração esticada de propósito; os 9 arquivos de som carregaram sem erro no console.
@@ -125,8 +125,15 @@
 - **Arquivos**: `src/render/particles.ts`, `flying-pieces.ts`, `camera-shake.ts`, `pull-effects.ts`, `tool-view.ts`, `scene.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `variation.ts`, `src/config/feel.ts`, `sounds.ts`, `src/app/main.ts`, `public/audio/`, `art/sounds.py`, `tests/render/particles.test.ts`, `tests/audio/sounds.test.ts`
 - **Commits**: 7a5a245
 
-### ⏳ Tópico 14 — Plataforma e rampa seguem a água
-- **Status**: Pendente
+### ✅ Tópico 14 — Plataforma e rampa seguem a água
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `waterMeters` no estado persegue a altura calculada a no máximo 0,25 m/s, e desenho, colisão, mira e pilha leem o mesmo valor. A plataforma fica nessa altura (mínimo 0,36 m), a rampa gira pelo arco-tangente e o balanço de 1,5 cm é só visual. As peças em voo só são desenhadas durante o voo.
+- **Verificação**: `tests/sim/platform.test.ts`: ângulo em três alturas, piso mínimo, descida aos poucos e pessoa parada na rampa acompanhando o chão; `make check` com 92 testes. No Chrome, a água foi a 3 m com a rampa inclinada e 342 mil triângulos (341 mil na vista ampla).
+- **Pendente**: conferir com os olhos, jogando, que não há tremor durante a descida.
+- **Diferente do plano**: o módulo se chama `sim/platform-height.ts`, porque o Biome trata `platform` como a pasta de plataforma; a função de acomodar a água ficou nele.
+- **Arquivos**: `src/sim/platform-height.ts`, `state.ts`, `step.ts`, `pile.ts`, `aim.ts`, `src/render/platform-view.ts`, `water-view.ts`, `scene.ts`, `flying-pieces.ts`, `src/config/world.ts`, `lighting.ts`, `tests/sim/platform.test.ts`
+- **Commits**: 8290342
 
 ### ⏳ Tópico 15 — Coleta e venda
 - **Status**: Pendente
