@@ -1,4 +1,4 @@
-import type { InputState } from '../input/input-state';
+import { applyPlayerCamera } from '../render/camera-rig';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
@@ -15,17 +15,10 @@ function readWaterOverride(params: URLSearchParams): number | undefined {
   return value === null ? undefined : Number(value);
 }
 
-let lastInputLog = '';
-
-function logInput({ move, pull, interact, pause }: InputState): void {
-  const line = `andar ${move.x},${move.y} puxar ${pull} interagir ${interact} pausar ${pause}`;
-  if (line !== lastInputLog) console.warn(`[dev] ${line}`);
-  lastInputLog = line;
-}
-
 function startLoop(
   view: SceneView,
   controls: Controls,
+  fixedView: boolean,
   onFrame: (frameSeconds: number) => void,
 ): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
@@ -33,12 +26,10 @@ function startLoop(
   const game = createGame(seed, (out) => controls.input.read(out));
   const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
-    step(dtSeconds) {
-      game.step(dtSeconds);
-      if (import.meta.env.DEV) logInput(game.input);
-    },
-    render(_alpha, frameSeconds) {
+    step: (dtSeconds) => game.step(dtSeconds),
+    render(alpha, frameSeconds) {
       view.update(game.state, frameSeconds, water);
+      if (!fixedView) applyPlayerCamera(view.camera, game.state, alpha);
       view.render();
       onFrame(frameSeconds);
     },
@@ -68,11 +59,11 @@ async function main(root: HTMLElement): Promise<void> {
   }
   const view = createSceneView(renderer, models);
   const params = new URLSearchParams(window.location.search);
-  applyDebugView(view.camera, (import.meta.env.DEV && params.get('camera')) || 'start');
+  const fixedView = import.meta.env.DEV && applyDebugView(view.camera, params.get('camera'));
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   loading.remove();
   const controls = createControls(root, renderer.domElement);
-  startLoop(view, controls, (frameSeconds) => overlay?.update(frameSeconds));
+  startLoop(view, controls, fixedView, (frameSeconds) => overlay?.update(frameSeconds));
 }
 
 const root = document.querySelector<HTMLElement>('#app');

@@ -1,11 +1,14 @@
 import { TIMING } from '../config/timing';
+import { WORLD } from '../config/world';
 import type { Action } from './actions';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { buyUpgrade } from './upgrades';
+import { getWaterLevel } from './water';
 
 function updatePull(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
@@ -21,6 +24,19 @@ function updatePull(state: GameState, held: boolean, dt: number, events: GameEve
   state.pullCooldownSeconds = 1 / pullsPerSecond + carry;
 }
 
+function updatePlayer(state: GameState, actions: readonly Action[], dt: number): void {
+  copyPose(state.player, state.previousPlayer);
+  const platform = Math.max(getWaterLevel(state), WORLD.platformMinHeightMeters);
+  for (const action of actions) {
+    if (action.type === 'look') turnPlayer(state.player, action.x, action.y);
+    if (action.type === 'move') {
+      const meters = getStats(state.levels).walkMetersPerSecond * dt;
+      walkPlayer(state.player, action.x, action.y, meters, platform);
+    }
+  }
+  settlePlayer(state.player, platform);
+}
+
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
 export function step(
   state: GameState,
@@ -29,6 +45,7 @@ export function step(
   events: GameEvent[] = [],
 ): GameEvent[] {
   events.length = 0;
+  updatePlayer(state, actions, dtSeconds);
   const pulling = actions.some((action) => action.type === 'pull');
   updatePull(state, pulling, dtSeconds, events);
   for (const action of actions) {

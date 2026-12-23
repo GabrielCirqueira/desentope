@@ -15,6 +15,12 @@ export interface Game {
   step(dtSeconds: number): void;
 }
 
+function pushInput({ move, look, pull }: InputState, actions: Action[]): void {
+  if (look.x !== 0 || look.y !== 0) actions.push({ type: 'look', x: look.x, y: look.y });
+  if (move.x !== 0 || move.y !== 0) actions.push({ type: 'move', x: move.x, y: move.y });
+  if (pull) actions.push({ type: 'pull' });
+}
+
 export function createGame(seed: number, readInput?: (out: InputState) => void): Game {
   const input = createInputState();
   const state = createInitialState(seed);
@@ -31,7 +37,7 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
     },
     step(dtSeconds) {
       readInput?.(input);
-      if (input.pull) actions.push({ type: 'pull' });
+      pushInput(input, actions);
       step(state, actions, dtSeconds, events);
       actions.length = 0;
       bus.publish(events);
