@@ -1,0 +1,185 @@
+# 1 Bueiro, 10.000 Lixos
+
+Jogo casual 3D em primeira pessoa. TypeScript + Three.js, sem engine.
+Um código só para navegador, Steam (Electron) e Android (Capacitor).
+
+- Regras do jogo e números: `docs/jogo.md`
+- Telas, assets, controles e estilo: `docs/tecnico.md`
+
+Se o código e os documentos discordarem, pare e pergunte. Não escolha sozinho.
+
+## Comandos
+
+Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
+
+| Comando | O que faz |
+|---|---|
+| `make dev` | abre o jogo no navegador |
+| `make check` | tipos + Biome + testes |
+| `make fix` | formata e corrige o que o Biome consegue |
+| `make build` | gera a versão final |
+| `make models` | confere limites e paleta dos modelos 3D |
+| `make progresso` | sincroniza `docs/progresso/` com o checklist do `ROADMAP.md` |
+| `make progresso-check` | aponta o que foi concluído sem registro |
+| `make melhoria T="título"` | abre o registro da próxima melhoria |
+
+Sem `make`, use `npm run dev`, `check`, `fix`, `build`, `models:check`, `progresso` e `progresso:check`.
+
+O Biome cuida de lint e formatação. Não instale ESLint nem Prettier. Não desligue regra do `biome.json` para passar: conserte o código ou peça aprovação.
+
+**Uma tarefa só está pronta quando `make check` passa e o jogo foi aberto e olhado.**
+
+## Pastas
+
+```
+src/
+  sim/        regras: lixo, dinheiro, mochila, melhorias, água
+  config/     todos os números de equilíbrio
+  render/     Three.js: cena, câmera, luz, efeitos
+  ui/         telas e menus em HTML/CSS
+  input/      teclado, mouse, controle e toque viram ações
+  audio/      sons e músicas
+  platform/   salvamento, conquistas e o que muda entre web, Steam e Android
+  locales/    textos em pt-BR, en e es
+  app/        início, ciclo principal, liga as partes
+tests/        testes de sim/, config/ e salvamento
+public/       o que o jogo carrega pronto
+  models/     modelos 3D em .glb
+    clog/     bueiro, blocos de camada e tampão
+    trash/    lixos soltos
+    tools/    mão, pá, gancho, mangueira, sucção
+    scenery/  praça, banca, carro, árvore
+    stations/ coleta, loja e prateleira
+    rares/    objetos raros
+  audio/      sons e músicas
+  fonts/      fontes
+scripts/      conferências e ferramentas de desenvolvimento
+art/          originais que geram os modelos (Blender e scripts)
+docs/         os dois documentos do jogo
+  roadmaps/   próximos lotes
+  progresso/  histórico: tópicos, melhorias e relatórios
+```
+
+## Modelos 3D
+
+- O jogo só carrega `.glb` de `public/models/`. Nada de `art/` vai para a versão final.
+- Para mudar um modelo, mude o original em `art/` e exporte de novo. Nunca edite o `.glb` à mão.
+- Nome em inglês, minúsculo, com hífen: `trash-bag-black.glb`.
+- Medidas em metros, origem na base, frente para o mesmo lado.
+- Partes que se mexem ficam separadas e com nome dentro do modelo: `ramp`, `grate`, `bin`, `needle`, `nozzle`, `piece-1`.
+- Todo modelo é registrado em `src/config/models.ts`. O resto do código usa o nome do registro, nunca o caminho do arquivo.
+- Limite de triângulos: lixo 900, raro 5.000, ferramenta 10.000, cenário comum 6.000, peça de destaque 20.000, bloco de camada 38.000.
+- Todos os modelos usam a mesma paleta de cores. No jogo, carregue **uma** vez e troque o material de todos por ela. Só o vidro tem material próprio.
+- Pontos de encaixe vêm dentro dos modelos, como nós vazios: `slot-newsstand`, `slot-01`, `stand`, `drop-point`. Leia a posição deles, não escreva coordenada no código.
+- Só o bloco da camada atual é desenhado. Os de baixo ficam ocultos até chegar a vez deles.
+- Modelo de fora só entra com a licença anotada em `art/LICENSES.md`.
+
+## Quem pode importar quem
+
+| Pasta                   | Pode usar                    |
+| ----------------------- | ---------------------------- |
+| `config`                | nada                         |
+| `sim`                   | `config`                     |
+| `render`, `ui`, `audio` | `sim` (só leitura), `config` |
+| `ui`                    | também `locales`             |
+| `input`, `platform`     | os tipos de `sim`            |
+| `app`                   | todas                        |
+
+O Biome barra quem descumprir a tabela.
+
+- `sim/` nunca importa Three.js, HTML, `window`, `Date.now()` ou `Math.random()`.
+- Tempo e sorteio entram em `sim/` por parâmetro. Assim a mesma partida pode ser repetida em teste.
+- `render`, `ui` e `audio` nunca mudam o estado do jogo.
+- Só `platform/` sabe se está na Steam, no Android ou no navegador.
+
+## Como os dados andam
+
+1. `input` transforma tecla, botão ou toque em **ação**: `pull`, `sell`, `buyUpgrade`.
+2. `sim` recebe a ação, muda o estado e devolve **eventos**: `pieceRemoved`, `layerCleared`.
+3. `render`, `ui` e `audio` leem o estado e reagem aos eventos.
+
+Exemplo: dinheiro muda só em `sim`. O som de moeda toca porque `audio` ouviu o evento `sold`.
+
+## Ciclo principal
+
+- `sim` roda em passo fixo de 60 vezes por segundo. O desenho roda na velocidade da tela.
+- Limite de 5 passos por quadro, para o jogo não travar tentando recuperar atraso.
+- Ao perder o foco ou ir para segundo plano: pausar e salvar.
+
+## Regras de código
+
+- TypeScript com `strict` e `noUncheckedIndexedAccess` ligados.
+- Proibido: `any`, `@ts-ignore`, `!` para calar erro e variável global que muda.
+- Dado de fora (arquivo salvo, por exemplo) entra como `unknown` e é validado.
+- Nenhum número solto no código. Preço, tempo, velocidade e chance ficam em `config/`, com a unidade no nome: `tripSeconds`, `waterDropMeters`.
+- Nenhum texto visível no código. Tudo em `locales/`.
+- Nomes de código em inglês. Documentos e comentários em português.
+- Função faz uma coisa só. Passou de 40 linhas, considere dividir.
+- Arquivo passou de 300 linhas, divida por assunto.
+- Comentário explica o porquê, não o que a linha faz.
+- Prefira funções e dados simples. Classe só quando há algo para criar e destruir.
+- Não crie abstração para um uso só. Espere aparecer o terceiro caso.
+- Erro nunca é engolido em silêncio. Trate ou mostre.
+
+## Regras de desempenho
+
+- Peças repetidas usam `InstancedMesh`. Nunca um objeto por lixo.
+- Não criar `Vector3`, listas ou funções dentro do ciclo principal. Reaproveitar.
+- Partículas e peças voando vêm de uma reserva criada no carregamento.
+- Tudo que sai de cena libera geometria, material e textura com `dispose()`.
+- Só o sol faz sombra.
+- `pixelRatio` no máximo 2.
+- Metas:
+
+|                     | PC simples  | Celular simples                |
+| ------------------- | ----------- | ------------------------------ |
+| Quadros por segundo | 60          | 30                             |
+| Chamadas de desenho | até 200     | até 100                        |
+| Triângulos na tela  | até 350 mil | até 120 mil, com modelos leves |
+
+Medidor de quadros disponível em modo de desenvolvimento.
+
+## Salvamento
+
+- O arquivo tem número de versão.
+- Mudou o formato, escreva a conversão da versão antiga e um teste para ela.
+- Arquivo quebrado nunca derruba o jogo: guarde uma cópia, avise e comece novo.
+
+## Testes
+
+- Toda regra de `sim/` tem teste.
+- Todo erro corrigido ganha um teste que falhava antes.
+- Existe um teste de partida completa: um jogador automático vai até o fim e confere:
+  - tempo entre 1h40 e 2h30
+  - primeira compra em até 2 minutos
+  - nenhuma espera entre compras maior que 8 minutos
+- `render` e `ui` são conferidos olhando o jogo, não com teste automático.
+
+## Registro
+
+Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/README.md`.
+
+| O que foi feito                             | Onde registrar                                    |
+| ------------------------------------------- | ------------------------------------------------- |
+| Tópico do roadmap                           | `docs/progresso/PROGRESSO_ROADMAP_N.md`           |
+| Correção, ajuste ou pedido fora do roadmap  | `docs/progresso/melhorias/`, com o próximo ID `M` |
+| Medição, teste com pessoas, captura de tela | `docs/progresso/relatorios/`                      |
+
+- Registre na mesma tarefa, antes de dizer que terminou. Rode `npm run progresso:check`.
+- Em **Verificação**, escreva só o que foi mesmo rodado ou visto, com o resultado.
+- O que não deu para conferir vai em **Pendente**. Nunca apresente como feito.
+- `PROGRESSO_ROADMAP.md` é gerado pelo script. Não edite à mão.
+
+## Jeito de trabalhar
+
+- O trabalho segue o `ROADMAP.md`, um tópico por vez.
+- Mexa só nos arquivos listados no tópico, mais os testes e o registro dele. Precisou de outro, pare, explique e peça aprovação.
+- O que está em "Não entra aqui" não é feito, nem que pareça rápido.
+- Uma mudança por vez, pequena e funcionando.
+- Antes de criar algo, procure se já existe.
+- Não misture reorganização com função nova no mesmo commit.
+- Biblioteca nova só com aprovação. Explique para que serve e o que pesa.
+- Commits curtos: `feat:`, `fix:`, `refactor:`, `balance:`, `docs:`, `test:`.
+- Solução provisória leva `TODO(motivo)` e entra na lista de pendências da resposta.
+- Mudou uma regra do jogo, atualize o documento em `docs/` junto.
+- Não adicione função que ninguém pediu.

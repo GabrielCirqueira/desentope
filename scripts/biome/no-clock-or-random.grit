@@ -1,0 +1,9 @@
+language js
+
+or {
+  `Date.now`,
+  `new Date()`,
+  `Math.random`
+} as $uso where {
+  register_diagnostic(span=$uso, message="sim/ e config/ não leem relógio nem sorteiam. Receba tempo e semente por parâmetro.", severity="error")
+}

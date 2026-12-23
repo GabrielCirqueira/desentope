@@ -1,0 +1,43 @@
+# 1 Bueiro, 10.000 Lixos
+
+Uma praça alagada, um bueiro gigante entupido e 10.000 lixos para arrancar. Jogo casual 3D em TypeScript e Three.js, para navegador, Steam e Android.
+
+**Situação:** base pronta, sem código do jogo. O próximo passo é o tópico 1 do [ROADMAP.md](ROADMAP.md).
+
+## Começar
+
+Precisa do [Node.js](https://nodejs.org) 22.18 ou mais novo. O registro de progresso usa Python 3.
+
+```bash
+make setup     # instala as dependências
+make dev       # abre no navegador: deve aparecer "Projeto funcionando"
+make check     # tipos, Biome e testes
+```
+
+`make` sozinho lista todos os comandos. Sem `make`, no Windows, use `npm install`, `npm run dev` e `npm run check`.
+
+Primeira vez com Git:
+
+```bash
+git init -b main && git add . && git commit -m "chore: base do projeto"
+```
+
+## Onde fica cada coisa
+
+| Caminho | O quê |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Regras do projeto, lidas pelo Claude Code em toda sessão |
+| [ROADMAP.md](ROADMAP.md) | O que fazer agora (tópicos 1–20) |
+| [docs/roadmaps/](docs/roadmaps/) | Próximos lotes (21–40 e 41–60) |
+| [docs/jogo.md](docs/jogo.md) | Regras, números e objetivo do jogo |
+| [docs/tecnico.md](docs/tecnico.md) | Telas, assets, controles e estilo |
+| [docs/progresso/](docs/progresso/README.md) | Histórico do que foi feito e como registrar |
+| `src/` | Código, com um README em cada pasta |
+| `public/models/` | Os 84 modelos 3D |
+| [art/](art/README.md) | Scripts que geram os modelos |
+
+## Trabalhar com o Claude Code
+
+Abra o Claude Code nesta pasta e peça um tópico por vez:
+
+> Faça o tópico 1 do ROADMAP.md. Mexa só nos arquivos listados e registre no final.

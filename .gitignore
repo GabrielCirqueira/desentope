@@ -1,0 +1,61 @@
+# Dependências
+node_modules/
+
+# Saída gerada
+dist/
+dist-ssr/
+release/
+coverage/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Registros
+*.log
+npm-debug.log*
+
+# Segredos e configuração da máquina
+.env
+.env.*
+!.env.example
+*.local
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+keystore.properties
+
+# Python e Blender
+__pycache__/
+*.pyc
+.venv/
+*.blend1
+*.blend2
+
+# Android (Capacitor, tópico 23)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+android/app/src/main/assets/public/
+*.apk
+*.aab
+
+# Steam
+steam_appid.txt
+steamcmd/
+
+# Editores e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Claude Code: configuração pessoal
+.claude/settings.local.json

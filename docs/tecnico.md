@@ -1,0 +1,503 @@
+# 1 Bueiro, 10.000 Lixos: documento técnico
+
+23/12/2026 · Gabriel Cirqueira Barbosa
+
+Este documento descreve tudo o que precisa ser criado para o jogo. As regras de preço, ritmo e camadas ficam em [jogo.md](jogo.md).
+
+## Uma partida do começo ao fim
+
+O jogador começa sozinho numa praça alagada, em primeira pessoa, e termina com ela seca, cerca de 2 horas depois.
+
+1. **Primeiros 10 segundos:** a câmera abre de frente para o entupimento gigante. O contador mostra “Faltam 10.000” e uma dica diz “Segure para puxar”.
+2. **Primeiro minuto:** ele puxa folhas com a mão até encher a mochila de 10 peças. Uma seta aponta para a coleta.
+3. **Primeira venda:** o dinheiro sobe na tela e a loja, ao lado, acende.
+4. **Primeira melhoria:** sai com pouco mais de 1 minuto. A diferença aparece já na puxada seguinte.
+5. **Primeira camada limpa:** a água baixa meio metro e surgem as copas das árvores.
+6. **Meio do jogo:** ele escolhe melhorias, troca de ferramenta a cada 4 níveis de Força e acha objetos raros.
+7. **Fim:** o último bloco sai do cano, a água vira um redemoinho e a praça seca.
+8. **Depois do fim:** aparece o resultado, e ele pode andar livre pela praça limpa.
+
+Todo o ensino acontece jogando. São só 4 dicas curtas: puxar, vender, comprar e abrir a coleção. Cada uma some depois que o jogador faz a ação.
+
+## Estilo gráfico
+
+O visual é 3D simples, colorido e limpo, como brinquedo: poucos polígonos, cores chapadas e cantos levemente arredondados.
+
+A imagem abaixo é a referência de estilo. Ela mostra a praça no meio do jogo, montada com os modelos finais.
+
+![Praça no meio do jogo, montada com os modelos finais](../art/previews/scene_mid.png)
+
+### Regras dos modelos
+
+- Faces visíveis, sem tentar parecer real
+- Uma cor por material, sem textura de foto
+- Quinas arredondadas em tudo que é grande
+- Silhueta fácil de reconhecer de longe
+- Tamanho um pouco exagerado em ferramentas e objetos raros
+- Nenhuma marca real em rótulos, placas ou carros
+
+### Cores
+
+| Uso | Cor | Código |
+|---|---|---|
+| Ferramentas e máquinas | Amarelo | #F5B52E |
+| Destaques e avisos | Laranja | #F2652B |
+| Banca, carro e loja | Azul | #2F7FD1 |
+| Detalhes e botões de cancelar | Vermelho | #D8413A |
+| Folhas e árvores | Verde | #7DA23C |
+| Calçada | Bege | #D3CDBF |
+| Bueiro e metal | Grafite | #3A3F47 |
+| Água suja, no começo | Verde escuro | #3C5A50 |
+| Água limpa, no fim | Azul claro | #4FB3C8 |
+| Objetos raros | Dourado | #FFD45C |
+
+### Luz e clima
+
+A praça muda junto com o progresso, sem cortes:
+
+| Momento | Céu | Luz | Cores |
+|---|---|---|---|
+| Camadas 1 e 2 | Nublado | Fria e fraca | Apagadas |
+| Camadas 3 a 5 | Nuvens abrindo | Neutra | Normais |
+| Camadas 6 a 8 | Azul | Quente, de fim de tarde | Vivas |
+| Final | Pôr do sol | Dourada | Máximo de cor |
+
+### Câmera
+
+A visão é em primeira pessoa, com a ferramenta sempre visível no canto direito. O campo de visão padrão é de 75 graus. A tela treme pouco, e só ao arrancar peças.
+
+## Mapa da praça
+
+A praça é um quadrado de 36 m, rebaixado 4,5 m em relação à calçada. O entupimento fica no centro, a 18 m da coleta.
+
+Vista de cima, fora de escala:
+
+```
+┌──────────────────── calçada seca ────────────────────┐
+│                      [Caminhão]                      │
+│  ┌──────────────── área alagada ──────────────────┐  │
+│  │  [Banca]            (Poste)           [Carro]  │  │
+│  │                                                │  │
+│  │                  ╭───────────╮                 │  │
+│  │  [Banco]         │ENTUPIMENTO│         [Banco] │  │
+│  │                  ╰─────┬─────╯                 │  │
+│  │          plataforma    │                       │  │
+│  │  [Canteiro]  em volta  │ rampa     [Bicicleta] │  │
+│  └────────────────────────┴───────────────────────┘  │
+│      [Loja]           [Coleta]        [Prateleira]   │
+└──────────────────────────────────────────────────────┘
+```
+
+O piso tem degraus, para cada objeto surgir na camada certa conforme a água baixa:
+
+| Objeto | Altura do degrau | Topo do objeto | Aparece na camada |
+|---|---|---|---|
+| Poste e árvore | 0 m | 3,9 m e 3,8 m | 1 |
+| Banca | 1,2 m | 3,3 m | 2, e o balcão na 4 |
+| Carro | 1,2 m | 2,7 m | 3, e as rodas na 5 |
+| Bancos | 0,8 m | 1,7 m | 5 |
+| Bicicleta | 0,4 m | 1,4 m | 6 |
+| Canteiros | 0 m | 0,8 m | 7 |
+| Piso | 0 m | 0 m | 8 |
+
+O jogador anda só na calçada, na rampa e na plataforma. Depois do final, a praça inteira fica liberada. Prédios simples fecham a vista em volta.
+
+## Telas e menus
+
+O jogo tem 11 telas. O jogador chega à praça com um clique depois da abertura.
+
+```mermaid
+flowchart LR
+  Abertura --> Menu[Menu principal] --> Praca["Praça (jogo)"] --> Resultado
+  Resultado -->|volta ao menu| Menu
+  Menu --> Creditos[Créditos]
+  Menu --> Opcoes[Opções]
+  Praca --> Pausa --> Opcoes
+  Praca --> Loja
+  Praca --> Colecao[Coleção]
+```
+
+As outras duas aparecem por cima: a confirmação de novo jogo e o aviso de camada completa. Da pausa também dá para voltar ao menu.
+
+### O que tem em cada tela
+
+| Tela | Conteúdo | Botões |
+|---|---|---|
+| Abertura | Logo do estúdio por 2 segundos | Qualquer tecla pula |
+| Menu principal | Logo e a praça ao fundo, no nível de água do jogo salvo | Continuar, Novo jogo, Opções, Créditos, Sair |
+| Confirmação | “Isso apaga seu progresso. Começar de novo?” | Começar de novo, Cancelar |
+| Praça | O jogo e as informações abaixo | Nenhum |
+| Camada completa | Nome da camada, tempo e próximo material, por 4 segundos | Nenhum, some sozinha |
+| Loja | 5 cartões de melhoria, dinheiro e próxima ferramenta | Comprar, Fechar |
+| Coleção | 24 espaços, com silhueta nos que faltam | Fechar |
+| Pausa | Tempo de jogo, camada e raros achados | Continuar, Opções, Menu principal |
+| Opções | 5 abas: jogo, vídeo, áudio, controles e acessibilidade | Restaurar padrão, Voltar |
+| Resultado | Tempo total, melhorias compradas, raros e conquistas | Andar pela praça, Novo jogo, Menu principal |
+| Créditos | Nomes, ferramentas usadas e licenças | Voltar |
+
+Na primeira partida, “Continuar” não aparece e “Novo jogo” começa direto.
+
+### Informações durante o jogo
+
+| Posição | O que mostra |
+|---|---|
+| Alto, no centro | “Faltam 9.999”, o maior texto da tela |
+| Abaixo do contador | Barra da camada atual, com nome e porcentagem |
+| Alto, à direita | Dinheiro |
+| Embaixo, à esquerda | Mochila: 7 de 10 |
+| Embaixo, à direita | Ferramenta na mão e nível de Força |
+| Direita, no meio | Próxima melhoria e quanto falta |
+| Centro | Mira |
+| Embaixo, no centro | Dica ou ação possível, como “E: vender” |
+
+## Opções
+
+As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão de aplicar. Cada aba tem “Restaurar padrão”.
+
+| Aba | Opção | Valores | Padrão |
+|---|---|---|---|
+| Jogo | Idioma | Português, inglês, espanhol | Idioma do computador |
+| Jogo | Mostrar dicas | Sim, não | Sim |
+| Jogo | Contador grande | Sim, não | Sim |
+| Vídeo | Modo de tela | Tela cheia, janela, sem borda | Tela cheia |
+| Vídeo | Resolução | As que o monitor aceita | A do monitor |
+| Vídeo | Qualidade | Baixa, média, alta | Média |
+| Vídeo | Limite de quadros | 30, 60, 120, sem limite | 60 |
+| Vídeo | Sincronia vertical | Sim, não | Sim |
+| Vídeo | Campo de visão | 60 a 100 graus | 75 |
+| Áudio | Volume geral | 0 a 100 | 80 |
+| Áudio | Música | 0 a 100 | 50 |
+| Áudio | Efeitos | 0 a 100 | 80 |
+| Áudio | Ambiente | 0 a 100 | 60 |
+| Controles | Sensibilidade | 1 a 10 | 5 |
+| Controles | Inverter eixo vertical | Sim, não | Não |
+| Controles | Trocar teclas | Todas as ações | Tabela de controles |
+
+### Acessibilidade
+
+| Opção | O que faz | Padrão |
+|---|---|---|
+| Puxar sem segurar | Um clique liga, outro desliga | Desligado |
+| Tremor da tela | 0 a 100% | 50% |
+| Balanço ao andar | Sim, não | Não |
+| Tamanho do texto | Normal, grande, muito grande | Normal |
+| Contorno nos raros | Linha forte, sem depender da cor | Ligado |
+| Reduzir brilhos | Diminui flashes e partículas | Desligado |
+
+## Controles
+
+O jogo inteiro usa poucos botões e funciona com teclado e mouse ou com controle.
+
+| Ação | Teclado e mouse | Controle |
+|---|---|---|
+| Andar | W A S D | Analógico esquerdo |
+| Olhar | Mouse | Analógico direito |
+| Puxar lixo | Segurar botão esquerdo | Segurar gatilho direito |
+| Interagir: vender, loja, coleção | E | A |
+| Pausar | Esc | Start |
+| Navegar nos menus | Mouse ou setas | Direcional |
+| Confirmar | Clique ou Enter | A |
+| Voltar | Esc | B |
+
+Não há pulo, corrida nem agachar. As Botas já aumentam a velocidade.
+
+Segurar o botão puxa no ritmo da melhoria de Velocidade. Clicar rápido não passa desse ritmo, para não cansar a mão nem estragar o equilíbrio.
+
+### Mira
+
+| Forma | Significado |
+|---|---|
+| Ponto branco | Nada para fazer aqui |
+| Mão aberta | Dá para puxar |
+| Mochila vermelha | Mochila cheia, hora de vender |
+
+## Como cada sistema se comporta
+
+### Entupimento
+
+- É uma pilha redonda, com 8 m de largura e 4 m de altura, encaixada sobre o bueiro.
+- Só a camada atual pode ser puxada, sempre de cima para baixo.
+- As 10.000 peças não aparecem todas ao mesmo tempo. A superfície mostra umas 150 soltas, e um bloco único representa o resto.
+- A peça mirada treme e solta partículas conforme perde resistência.
+- O dano feito numa peça continua lá se o jogador sair para vender.
+- Quando uma camada acaba, o jogo não para. Um aviso passa na tela e a próxima já aparece.
+
+### Água e plataforma
+
+- A água começa com 4 m de profundidade e baixa 50 cm por camada, aos poucos.
+- Uma plataforma flutuante cerca o entupimento e desce junto com a água.
+- Uma rampa flutuante liga a plataforma à calçada, então o jogador nunca se molha nem fica preso.
+- A cor da água muda de verde escuro para azul claro ao longo do jogo.
+
+### Mochila
+
+- Cada peça puxada voa para a mochila e ocupa 1 espaço, seja qual for o material.
+- Mochila cheia bloqueia a puxada, muda a mira e toca um som curto.
+- Raros não ocupam espaço.
+
+### Coleta
+
+- O jogador chega à caçamba, aperta E e tudo é vendido de uma vez.
+- As peças voam para dentro em até 2,5 segundos, com o dinheiro subindo.
+- Uma viagem de ida e volta, com a venda, leva 14 segundos no início e 7,4 com as Botas no máximo.
+
+### Loja
+
+- Mostra as 5 melhorias, com nível, efeito atual, próximo efeito e preço.
+- O que dá para comprar fica aceso. O resto mostra quanto falta.
+- A compra é imediata, sem confirmação, e não pode ser desfeita.
+
+### Raros
+
+- Há 3 por camada, em posições sorteadas a cada jogo novo.
+- Brilham e fazem um som fraco quando o jogador chega perto.
+- Pagam na hora e aparecem na prateleira.
+- Nunca se perdem: a camada só termina depois que os 3 foram achados.
+
+### Bloco final
+
+- Depois da última peça de concreto sobra um tampão no cano, fora da conta dos 10.000.
+- O jogador segura o botão por 5 segundos para arrancá-lo, com som e tremor crescendo.
+- A água desce num redemoinho de 15 segundos, a música abre e o resultado aparece.
+
+## Lista de modelos 3D
+
+O jogo completo usa 84 modelos. Todos estão prontos em GLB e usam a mesma paleta de cores.
+
+### Entupimento e lixos (36)
+
+| Grupo | Modelos | Quantidade |
+|---|---|---|
+| Bueiro | Moldura com grade, cano aberto, tampão final | 3 |
+| Folhas | Folha larga, folha fina, galho com folhas | 3 |
+| Sacolas | Saco preto, sacola branca, sacola rasgada | 3 |
+| Garrafas | Garrafa, garrafa amassada, lata, galão | 4 |
+| Lama | Bolota pequena, bolota grande, placa seca | 3 |
+| Madeira | Tábua, caixote quebrado, tronco | 3 |
+| Pneus | Pneu de carro, pneu de moto | 2 |
+| Metal | Cano, chapa torta, engrenagem, calota | 4 |
+| Concreto | Bloco, pedaço com ferro, pedra | 3 |
+| Bloco de cada camada | Um por material, vai diminuindo | 8 |
+
+### Ferramentas (5)
+
+| Ferramenta | Descrição |
+|---|---|
+| Mão | Luva de borracha amarela |
+| Pá | Cabo de madeira, lâmina de metal, punho vermelho |
+| Gancho | Haste longa com garra tripla |
+| Mangueira | Bico de pressão laranja com jato |
+| Sucção industrial | Tubo largo preto, com motor amarelo nas costas |
+
+### Cenário (16)
+
+| Modelo | Observação |
+|---|---|
+| Piso da praça | Desenho em círculos em volta do bueiro, com degraus |
+| Calçada | Borda onde ficam a coleta e a loja |
+| Plataforma e rampa flutuantes | Madeira com boias laranja |
+| Poste | 3,9 m, acende no final |
+| Árvore | 3,8 m, plantada no canteiro |
+| Canteiro | 80 cm de altura |
+| Banca de jornal | Azul, com toldo e balcão |
+| Carro | Compacto, sem marca |
+| Banco de praça | Madeira e ferro |
+| Bicicleta | Em pé, apoiada no descanso |
+| Cone e lixeira | 2 modelos de enfeite |
+| Caminhão de sucção | Parado na rua, só enfeite |
+| Prédios de fundo | 3 modelos simples, repetidos em volta |
+
+### Pontos de uso (3)
+
+- **Coleta:** caçamba amarela com balança e visor de dinheiro
+- **Loja:** barraca com as ferramentas penduradas
+- **Prateleira:** 24 espaços, com a silhueta de cada raro
+
+### Raros (24)
+
+A lista está em [jogo.md](jogo.md#lixos-raros-e-conquistas). Todos têm acabamento dourado. A bicicleta rara reaproveita o modelo do cenário.
+
+### Limites por modelo
+
+| Tipo | Máximo de triângulos |
+|---|---|
+| Peça de lixo | 900 |
+| Raro | 5.000 |
+| Cenário comum | 6.000 |
+| Ferramenta | 10.000 |
+| Peça de destaque: banca, carro, caminhão, praça, plataforma, coleta, loja | 20.000 |
+| Bloco de camada | 38.000 |
+
+Todos são entregues em GLB, em metros e com o ponto de origem na base.
+
+## Animações e efeitos visuais
+
+São 20 animações curtas e 14 efeitos. A maior parte do prazer do jogo vem daqui, então eles entram já na primeira versão.
+
+### Animações (20)
+
+| Item | Animações | Quantidade |
+|---|---|---|
+| Cada uma das 5 ferramentas | Parada, puxando, entrando em cena | 15 |
+| Tampão final | Resiste, racha e salta | 1 |
+| Caçamba | Balança ao receber lixo | 1 |
+| Árvore | Balança com o vento | 1 |
+| Raro | Gira ao ser encontrado | 1 |
+| Câmera do final | Sobe e mostra a praça inteira | 1 |
+
+### Efeitos (14)
+
+| Efeito | Quando aparece |
+|---|---|
+| Respingo de água | Toda puxada |
+| Folhas voando | Camadas 1 e 2 |
+| Lama espirrando | Camada 4 |
+| Lascas de madeira | Camada 5 |
+| Faíscas | Camada 7 |
+| Poeira de concreto | Camada 8 |
+| Jato de água | Mangueira |
+| Vento de sucção | Sucção industrial |
+| Moedas subindo | Venda |
+| Brilho dourado | Raro por perto ou encontrado |
+| Onda na água | Camada terminada |
+| Estouro de luz | Melhoria comprada ou ferramenta nova |
+| Redemoinho | Final |
+| Confete | Tela de resultado |
+
+## Ícones, fontes e imagens de interface
+
+A interface usa painéis grafite quase opacos, cantos arredondados e botões amarelos com texto escuro.
+
+### Ícones do jogo (52)
+
+| Grupo | Quantidade |
+|---|---|
+| Melhorias: Força, Velocidade, Mochila, Preço, Botas | 5 |
+| Ferramentas | 5 |
+| Camadas | 8 |
+| Raros | 24 |
+| Interface: dinheiro, mochila, cadeado, engrenagem, som, sair, certo | 7 |
+| Miras | 3 |
+
+Todos têm formas cheias e contorno grosso, e precisam ser legíveis em 32 pixels.
+
+### Conquistas (19)
+
+Cada conquista precisa de uma imagem colorida e uma cinza, 38 no total: 4 por quantidade de lixo, 8 por camada, 4 por ferramenta nova, 1 pelos raros, 1 por nível máximo e 1 por tempo.
+
+### Fontes
+
+- **Títulos e contador:** Baloo 2, em negrito
+- **Textos e números pequenos:** Nunito
+- **Tamanho mínimo:** 24 pixels em uma tela de 1080p
+
+As duas são gratuitas e têm acentos do português. A licença deve ser conferida antes do lançamento.
+
+### Imagens para a loja
+
+- Logo do jogo, em português e em inglês
+- Capas da Steam, nos tamanhos pedidos por ela na época do envio
+- Ícone do programa
+- 6 a 8 capturas de tela
+- 1 trailer de 30 a 45 segundos, com a água baixando nos primeiros 3 segundos
+
+## Sons e músicas
+
+São 78 efeitos e 5 músicas. O som de puxar toca milhares de vezes, por isso cada material tem variações e o tom muda um pouco a cada vez.
+
+### Efeitos (78)
+
+| Grupo | Sons | Quantidade |
+|---|---|---|
+| Puxar | 4 variações para cada um dos 8 materiais | 32 |
+| Peça soltando | 3 variações para cada um dos 8 materiais | 24 |
+| Ferramentas | 1 som próprio para cada | 5 |
+| Água | Parada, baixando, redemoinho | 3 |
+| Passos | Calçada, plataforma de madeira | 2 |
+| Ambiente | Cidade e pássaros | 1 |
+| Caçamba | Lixo caindo | 1 |
+| Interface | Botão, compra, sem dinheiro, moedas, mochila cheia | 5 |
+| Prêmios | Raro, camada completa, ferramenta nova, conquista, contagem final | 5 |
+
+### Como cada material soa
+
+| Material | Som |
+|---|---|
+| Folhas | Leve e molhado |
+| Sacolas | Plástico amassando |
+| Garrafas | Estalo oco |
+| Lama | Sucção grudenta |
+| Madeira | Rangido e estalo |
+| Pneus | Borracha esticando |
+| Metal | Raspada e tinido |
+| Concreto | Racha grave |
+
+### Músicas (5)
+
+| Música | Clima |
+|---|---|
+| Menu | Violão leve |
+| Jogo, camadas 1 e 2 | Calma, poucos instrumentos |
+| Jogo, camadas 3 a 5 | A mesma melodia, com percussão |
+| Jogo, camadas 6 a 8 | A mesma melodia, completa e animada |
+| Final | A melodia aberta, por 1 minuto |
+
+## Idiomas, salvamento e desempenho
+
+### Idiomas
+
+O jogo sai em português, inglês e espanhol. Os textos são curtos: menus, 4 dicas, nomes de itens e conquistas. Não há voz.
+
+### Salvamento
+
+- Existe um único jogo salvo por jogador.
+- O jogo salva depois de cada venda, de cada compra, de cada camada e ao sair.
+- Guarda peças restantes, dinheiro, níveis, mochila, raros, tempo e opções.
+- “Novo jogo” pede confirmação antes de apagar o anterior.
+
+### Desempenho
+
+| Item | Meta |
+|---|---|
+| Computador simples, com vídeo integrado | 60 quadros por segundo em 1080p, na qualidade média |
+| Triângulos na tela | Até 350 mil no PC e 120 mil no celular, com versões leves |
+| Tamanho do jogo | Até 1 GB |
+| Tempo para abrir | Até 10 segundos |
+
+Essas metas ainda não foram testadas.
+
+## Total de assets e ordem de produção
+
+A primeira versão precisa de 19 dos 84 modelos. O resto só começa se o teste der certo.
+
+| Tipo | Jogo completo | Primeira versão |
+|---|---|---|
+| Modelos 3D | 84 | 19 |
+| Animações | 20 | 7 |
+| Efeitos visuais | 14 | 6 |
+| Ícones | 52 | 19 |
+| Efeitos sonoros | 78 | 28 |
+| Músicas | 5 | 1 |
+| Telas | 11 | 6 |
+
+### O que entra na primeira versão
+
+- [ ] **Entupimento:** bueiro gigante, 3 folhas, 3 sacolas e 2 blocos de camada
+- [ ] **Ferramentas:** mão e pá
+- [ ] **Cenário:** piso, calçada, plataforma com rampa, poste, árvore e banca
+- [ ] **Pontos de uso:** coleta e loja
+- [ ] **Animações:** 3 da mão, 3 da pá e a caçamba
+- [ ] **Efeitos:** respingo, folhas, moedas, onda, estouro de luz e redemoinho
+- [ ] **Ícones:** 5 melhorias, 2 ferramentas, 2 camadas, 7 de interface e 3 miras
+- [ ] **Sons:** puxar e soltar de 2 materiais, 2 ferramentas, água, passos, ambiente, caçamba e 5 de interface
+- [ ] **Telas:** menu, praça, loja, pausa, opções e resultado
+
+### Ordem
+
+1. Praça com formas simples, sem arte, para testar tamanho e distância
+2. Puxar, com som e efeito, até ficar gostoso
+3. Coleta, loja e melhorias
+4. Modelos e luz da primeira versão
+5. Menus e opções
+6. Teste com pessoas
+7. Outras 6 camadas, raros, conquistas e idiomas
