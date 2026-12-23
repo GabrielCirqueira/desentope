@@ -1,0 +1,34 @@
+import type { LayerId } from './layers';
+
+export interface Sound {
+  files: readonly string[];
+  volume: number;
+}
+
+const variations = (name: string) => [1, 2, 3, 4].map((i) => `audio/${name}-${i}.wav`);
+
+export const SOUNDS = {
+  pullLeaves: { files: variations('pull-leaves'), volume: 0.7 },
+  pullBags: { files: variations('pull-bags'), volume: 0.8 },
+  backpackFull: { files: ['audio/backpack-full.wav'], volume: 0.5 },
+} as const satisfies Record<string, Sound>;
+
+export type SoundName = keyof typeof SOUNDS;
+
+export const PULL_SOUND_BY_LAYER: Partial<Record<LayerId, SoundName>> = {
+  leaves: 'pullLeaves',
+  bags: 'pullBags',
+};
+
+export const AUDIO = {
+  maxVoices: 24,
+  minPitch: 0.94,
+  maxPitch: 1.06,
+  /** Puxada que só machuca a peça soa mais baixo. */
+  hitVolume: 0.35,
+  /** Quanto o volume cresce por peça a mais numa mesma puxada, e o teto. */
+  volumePerExtraPiece: 0.04,
+  maxVolumeScale: 1.8,
+  /** Depois de soltar uma peça, o som de "só machucou" do mesmo golpe é pulado. */
+  hitMuteSeconds: 0.05,
+} as const;

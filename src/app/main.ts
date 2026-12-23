@@ -1,3 +1,5 @@
+import { createAudioEngine } from '../audio/audio-engine';
+import { createSoundReactions } from '../audio/sound-reactions';
 import { applyPlayerCamera } from '../render/camera-rig';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
@@ -24,6 +26,13 @@ function listenDevShortcuts(game: Game): void {
   });
 }
 
+function startAudio(game: Game): void {
+  const audio = createAudioEngine();
+  audio.load().catch((error: unknown) => console.warn(error));
+  window.addEventListener('mousedown', () => audio.unlock());
+  game.bus.subscribe(createSoundReactions(audio));
+}
+
 function startLoop(
   view: SceneView,
   controls: Controls,
@@ -35,12 +44,17 @@ function startLoop(
   const seed = Math.floor(Math.random() * 2_147_483_646) + 1;
   const game = createGame(seed, (out) => controls.input.read(out));
   if (import.meta.env.DEV) listenDevShortcuts(game);
+  game.bus.subscribe((event) => view.react(event, game.state));
+  startAudio(game);
   const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
     step: (dtSeconds) => game.step(dtSeconds),
     render(alpha, frameSeconds) {
       view.update(game.state, frameSeconds, water);
-      if (!fixedView) applyPlayerCamera(view.camera, game.state, alpha);
+      if (!fixedView) {
+        applyPlayerCamera(view.camera, game.state, alpha);
+        view.shake(frameSeconds);
+      }
       view.render();
       crosshair.set(getCrosshair(game.state));
       onFrame(frameSeconds);

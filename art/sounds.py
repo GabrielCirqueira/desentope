@@ -1,0 +1,88 @@
+"""Sintetiza os sons provisórios do jogo em public/audio/. Só usa a biblioteca padrão.
+
+Uso: python3 art/sounds.py
+"""
+import math
+import random
+import struct
+import wave
+from pathlib import Path
+
+RATE = 22050
+OUT = Path(__file__).resolve().parent.parent / "public" / "audio"
+
+
+def silence(seconds):
+    return [0.0] * int(RATE * seconds)
+
+
+def noise_grain(buf, start, length, gain, low, high):
+    """Ruído filtrado com ataque rápido e queda exponencial."""
+    slow = fast = 0.0
+    for i in range(int(RATE * length)):
+        at = int(RATE * start) + i
+        if at >= len(buf):
+            break
+        x = random.uniform(-1, 1)
+        fast += high * (x - fast)
+        slow += low * (x - slow)
+        buf[at] += (fast - slow) * gain * math.exp(-5 * i / (RATE * length)) * min(1, i / 40)
+
+
+def tone(buf, start, length, gain, freq, freq_end):
+    phase = 0.0
+    total = int(RATE * length)
+    for i in range(total):
+        at = int(RATE * start) + i
+        if at >= len(buf):
+            break
+        phase += 2 * math.pi * (freq + (freq_end - freq) * i / total) / RATE
+        buf[at] += math.sin(phase) * gain * math.exp(-4 * i / total) * min(1, i / 60)
+
+
+def leaves():
+    buf = silence(0.22)
+    for _ in range(14):
+        noise_grain(buf, random.uniform(0, 0.12), random.uniform(0.02, 0.07),
+                    random.uniform(0.3, 0.8), 0.15, 0.9)
+    tone(buf, 0, 0.07, 0.25, random.uniform(150, 190), 90)
+    return buf
+
+
+def bags():
+    buf = silence(0.28)
+    for _ in range(40):
+        noise_grain(buf, random.uniform(0, 0.18), random.uniform(0.004, 0.018),
+                    random.uniform(0.2, 0.9), 0.3, 0.75)
+    tone(buf, 0, 0.14, 0.55, random.uniform(105, 135), 55)
+    return buf
+
+
+def full():
+    buf = silence(0.3)
+    tone(buf, 0, 0.11, 0.5, 220, 220)
+    tone(buf, 0.14, 0.14, 0.5, 165, 165)
+    return buf
+
+
+def save(name, buf):
+    peak = max(abs(v) for v in buf) or 1
+    data = b"".join(struct.pack("<h", int(v / peak * 0.8 * 32767)) for v in buf)
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(RATE)
+        out.writeframes(data)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    random.seed(7)
+    for i in range(1, 5):
+        save(f"pull-leaves-{i}", leaves())
+        save(f"pull-bags-{i}", bags())
+    save("backpack-full", full())
+
+
+if __name__ == "__main__":
+    main()
