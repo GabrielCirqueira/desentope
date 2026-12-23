@@ -1,5 +1,7 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
-export type LoadGroup = 'lote1' | 'lote2';
+// `lote3` é o kit modular da praça (docs/kit-modular.md). Cadastrar não é carregar:
+// nenhum código pede esses modelos até o tópico 42.
+export type LoadGroup = 'lote1' | 'lote2' | 'lote3';
 
 const FOLDERS = {
   lote1: {
@@ -86,6 +88,139 @@ const FOLDERS = {
       'fossil',
     ],
   },
+  lote3: {
+    kit: [
+      'bollard',
+      'building-a-balcony',
+      'building-a-blank',
+      'building-a-windows',
+      'building-b-balcony',
+      'building-b-blank',
+      'building-b-windows',
+      'building-c-balcony',
+      'building-c-blank',
+      'building-c-windows',
+      'building-door',
+      'building-roof',
+      'building-roof-tank',
+      'building-shop-blue',
+      'building-shop-green',
+      'building-shop-red',
+      'curb-corner',
+      'curb-ramp',
+      'curb-straight',
+      'edge-pipe',
+      'edge-post',
+      'edge-ramp',
+      'edge-stairs',
+      'edge-wall',
+      'fence-gate',
+      'fence-post',
+      'fence-rail',
+      'floor-border',
+      'floor-border-corner',
+      'floor-brick',
+      'floor-center',
+      'floor-deck',
+      'floor-dirt',
+      'floor-drain',
+      'floor-grass',
+      'floor-large',
+      'floor-plain',
+      'floor-plain-b',
+      'floor-star',
+      'floor-wave',
+      'hedge',
+      'hedge-post',
+      'road-corner',
+      'road-cross',
+      'road-crosswalk',
+      'road-end',
+      'road-straight',
+      'road-tee',
+      'rope-post',
+      'rope-rail',
+      'sidewalk-plain',
+      'sidewalk-tree',
+      'wall-low',
+      'wall-low-post',
+    ],
+    props: [
+      'bike-rack',
+      'bus-stop',
+      'bush',
+      'cafe-table',
+      'chess-table',
+      'flower-bed',
+      'fountain',
+      'gazebo',
+      'hydrant',
+      'lamp-globe',
+      'mailbox',
+      'monument',
+      'palm',
+      'phone-booth',
+      'picnic-table',
+      'planter-square',
+      'popcorn-cart',
+      'recycling-bins',
+      'seesaw',
+      'slide',
+      'stop-sign',
+      'street-sign',
+      'swing',
+      'traffic-light',
+      'tree-large',
+    ],
+    trash: [
+      'apple-core',
+      'banana-peel',
+      'cardboard-box',
+      'egg-carton',
+      'fish-bone',
+      'milk-carton',
+      'newspaper',
+      'old-shoe',
+      'paper-cup',
+      'pizza-box',
+      'snack-bag',
+      'tin-can',
+    ],
+    piles: [
+      'bags',
+      'bottles',
+      'leaves-large',
+      'leaves-medium',
+      'leaves-small',
+      'mixed',
+      'rubble',
+      'wood',
+    ],
+    big: [
+      'bathtub',
+      'fridge',
+      'mattress',
+      'old-tv',
+      'shopping-cart',
+      'sofa',
+      'stove',
+      'toilet',
+      'tractor-tire',
+      'wardrobe',
+      'washing-machine',
+    ],
+    dirt: [
+      'moss-patch',
+      'mud-splat-a',
+      'mud-splat-b',
+      'mud-splat-c',
+      'oil-stain',
+      'puddle',
+      'weeds',
+    ],
+    drains: ['clog-leaves', 'clog-trash', 'drain-gutter', 'drain-small'],
+    tools: ['broom', 'grabber', 'leaf-blower', 'rake', 'wheelbarrow'],
+  },
 } as const satisfies Record<LoadGroup, Record<string, readonly string[]>>;
 
 type NamesIn<Group> = Group extends unknown
@@ -93,7 +228,10 @@ type NamesIn<Group> = Group extends unknown
       [Folder in keyof Group]: Group[Folder] extends readonly (infer Name)[] ? Name : never;
     }[keyof Group]
   : never;
-export type ModelName = NamesIn<(typeof FOLDERS)['lote1']> | NamesIn<(typeof FOLDERS)['lote2']>;
+export type ModelName =
+  | NamesIn<(typeof FOLDERS)['lote1']>
+  | NamesIn<(typeof FOLDERS)['lote2']>
+  | NamesIn<(typeof FOLDERS)['lote3']>;
 
 export interface ModelEntry {
   name: ModelName;
@@ -112,4 +250,8 @@ function listGroup(group: LoadGroup): ModelEntry[] {
   );
 }
 
-export const MODELS: readonly ModelEntry[] = [...listGroup('lote1'), ...listGroup('lote2')];
+export const MODELS: readonly ModelEntry[] = [
+  ...listGroup('lote1'),
+  ...listGroup('lote2'),
+  ...listGroup('lote3'),
+];

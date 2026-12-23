@@ -57,7 +57,7 @@ const light = listGlb('models-light');
 describe('modelos leves e originais', () => {
   it('têm os mesmos arquivos', () => {
     expect(light).toEqual(original);
-    expect(original).toHaveLength(84);
+    expect(original).toHaveLength(210);
   });
 
   it.each(original)('%s: mesmas partes e encaixes, com menos triângulos', (file) => {

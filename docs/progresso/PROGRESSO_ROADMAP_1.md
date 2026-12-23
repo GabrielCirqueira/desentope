@@ -117,6 +117,7 @@
 - **Commits**: d5939aa
 
 ### 🔄 Tópico 13 — Sensação de puxar
+- **Nota (tópico 41)**: o teste testava o jogo de um ponto só, que foi trocado pela praça aberta do lote 3. O que faltava aqui é refeito nos tópicos 53 e 59.
 - **Status**: Em andamento
 - **Data**: 23/12/2026
 - **Implementação**: cada puxada avança a mão, solta partículas, lança até 6 peças em curva até a mochila e treme a tela; reservas fixas de partículas e de peças. Motor de Web Audio com até 24 vozes, 4 variações por material sem repetir a última e tom de 0,94 a 1,06, liberado no primeiro clique. Sons provisórios sintetizados por `art/sounds.py`. Valores em `config/feel.ts`, com atualização na hora em desenvolvimento.
@@ -147,6 +148,7 @@
 - **Commits**: d2520c5
 
 ### 🔄 Tópico 16 — Loja de melhorias
+- **Nota (tópico 41)**: o teste testava o jogo de um ponto só, que foi trocado pela praça aberta do lote 3. O que faltava aqui é refeito nos tópicos 53 e 57.
 - **Status**: Em andamento
 - **Data**: 23/12/2026
 - **Implementação**: E diante da barraca abre a tela, solta o mouse e pausa as regras. Cinco cartões com nível, efeito agora e depois e preço, em três estados; compra imediata com som, brilho e pulo do cartão; dinheiro curto e próxima ferramenta. Fecha pelo botão ou por Esc. Os motivos de pausa ficam juntos em `app/pause.ts`.
@@ -187,6 +189,7 @@
 - **Commits**: d40da09
 
 ### 🔄 Tópico 20 — Desempenho e teste com pessoas
+- **Nota (tópico 41)**: o teste testava o jogo de um ponto só, que foi trocado pela praça aberta do lote 3. O que faltava aqui é refeito nos tópicos 53 e 60.
 - **Status**: Em andamento
 - **Data**: 23/12/2026
 - **Implementação**: `render/perf-recorder.ts` grava os quadros e dá média, 1% piores, desenhos, triângulos e memória de vídeo. A medição mostrou que os pixels limitam: a imagem 3D passa a ser desenhada com no máximo 1280×720 (`config/quality.ts`). Roteiro do teste com pessoas escrito.

@@ -14,7 +14,7 @@ interface Gltf {
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const FOLDERS = ['models', 'models-light'];
-const EXPECTED_MODELS = 84;
+const EXPECTED_MODELS = 210;
 const FOLDER_LIMITS: Record<string, number> = {
   trash: 900,
   rares: 5_000,
@@ -22,6 +22,13 @@ const FOLDER_LIMITS: Record<string, number> = {
   scenery: 6_000,
   stations: 20_000,
   clog: 38_000,
+  // Kit modular da praça (tópico 41).
+  kit: 1_500,
+  props: 2_500,
+  big: 1_000,
+  piles: 6_500,
+  dirt: 500,
+  drains: 3_700,
 };
 // Peças de destaque do cenário têm limite maior. Ver docs/tecnico.md.
 const HIGHLIGHT_LIMIT = 20_000;

@@ -61,7 +61,7 @@
 
 ## Checklist
 
-- [ ] **41. Guardar o jogo antigo e importar o kit**
+- [x] **41. Guardar o jogo antigo e importar o kit**
 - [ ] **42. Praça montada pelo mapa**
 - [ ] **43. Andar, correr e não atravessar**
 - [ ] **44. Áreas e alvos nas regras**

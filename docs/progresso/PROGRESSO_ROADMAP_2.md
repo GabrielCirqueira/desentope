@@ -5,6 +5,7 @@
 ---
 
 ### ⏳ Tópico 21 — Ajustes que saíram do teste
+- **Nota (tópico 41)**: perdeu o sentido: o jogo testado mudou. Os ajustes vêm do teste do tópico 53, com a praça nova.
 - **Status**: Pendente
 - **Pendente**: não iniciado. Depende do teste com pessoas do tópico 20, que ainda não foi feito. A pedido, o lote 2 seguiu sem ele.
 
@@ -170,6 +171,7 @@
 - **Commits**: 03e5e04
 
 ### ⏳ Tópico 40 — Teste do jogo inteiro
+- **Nota (tópico 41)**: perdeu o sentido para o jogo novo. A partida automática de 3 horas e o desempenho do jogo de um ponto só continuam valendo como registro do que a tag `praca-unica` entrega. O teste geral da praça nova é o tópico 60.
 - **Status**: Pendente (pausado em 23/12/2026)
 - **Data**: 23/12/2026
 - **Implementação**: `tests/soak/` abre o jogo num Chrome sem janela e põe o robô do tópico 5 para jogar o jogo desenhado, anotando memória, quadros, geometrias, texturas e erros. `npm run soak`, com `SOAK_MINUTES`, `SOAK_SPEED` e `SOAK_SAMPLE_MINUTES`. O jogo só expõe o estado em desenvolvimento, com `?soak` no endereço.

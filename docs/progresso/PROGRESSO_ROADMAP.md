@@ -51,7 +51,7 @@
 | 38 | Todas as músicas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Interface final e ícones | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Teste do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 41 | Guardar o jogo antigo e importar o kit | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 41 | Guardar o jogo antigo e importar o kit | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 42 | Praça montada pelo mapa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 43 | Andar, correr e não atravessar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 44 | Áreas e alvos nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

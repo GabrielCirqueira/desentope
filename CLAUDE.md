@@ -3,6 +3,8 @@
 Jogo casual 3D em primeira pessoa. TypeScript + Three.js, sem engine.
 Um código só para navegador, Steam (Electron) e Android (Capacitor).
 
+> **O jogo está mudando.** O jogo de um ponto só (o bueiro entupido no centro) está guardado na tag `praca-unica`: `git switch --detach praca-unica` abre ele de novo. O lote 3 do `ROADMAP.md` troca o monte central por uma praça aberta, montada com o kit modular (`docs/kit-modular.md`). Enquanto isso, partes de `docs/jogo.md` e `docs/tecnico.md` ainda descrevem o jogo antigo.
+
 - Regras do jogo e números: `docs/jogo.md`
 - Telas, assets, controles e estilo: `docs/tecnico.md`
 
@@ -54,6 +56,12 @@ public/       o que o jogo carrega pronto
     scenery/  praça, banca, carro, árvore
     stations/ coleta, loja e prateleira
     rares/    objetos raros
+    kit/      peças do mapa da praça (piso, borda, calçada, rua, cerca, prédio)
+    props/    enfeites: palmeira, fonte, coreto, balanço
+    piles/    montes para juntar
+    big/      objetos grandes para arrancar
+    dirt/     sujeira para lavar
+    drains/   ralos e entupimentos pequenos
   audio/      sons e músicas
   fonts/      fontes
 scripts/      conferências e ferramentas de desenvolvimento
@@ -71,11 +79,17 @@ docs/         os dois documentos do jogo
 - Medidas em metros, origem na base, frente para o mesmo lado.
 - Partes que se mexem ficam separadas e com nome dentro do modelo: `ramp`, `grate`, `bin`, `needle`, `nozzle`, `piece-1`.
 - Todo modelo é registrado em `src/config/models.ts`. O resto do código usa o nome do registro, nunca o caminho do arquivo.
-- Limite de triângulos: lixo 900, raro 5.000, ferramenta 10.000, cenário comum 6.000, peça de destaque 20.000, bloco de camada 38.000.
+- Limite de triângulos: lixo 900, raro 5.000, ferramenta 10.000, cenário comum 6.000, peça de destaque 20.000, bloco de camada 38.000, peça do mapa (`kit`) 1.500, enfeite (`props`) 2.500, objeto grande (`big`) 1.000, monte (`piles`) 6.500, sujeira (`dirt`) 500, ralo (`drains`) 3.700.
 - Todos os modelos usam a mesma paleta de cores. No jogo, carregue **uma** vez e troque o material de todos por ela. Só o vidro tem material próprio.
 - Pontos de encaixe vêm dentro dos modelos, como nós vazios: `slot-newsstand`, `slot-01`, `stand`, `drop-point`. Leia a posição deles, não escreva coordenada no código.
 - Só o bloco da camada atual é desenhado. Os de baixo ficam ocultos até chegar a vez deles.
 - Modelo de fora só entra com a licença anotada em `art/LICENSES.md`.
+
+### Kit modular da praça
+
+- A praça é montada com peças soltas numa grade de 4 m, lidas de um mapa (`docs/kit-modular.md`). Nenhum modelo tem a praça inteira.
+- Os 126 modelos do kit estão em `config/models.ts` no grupo `lote3`, com as pastas `kit`, `props`, `piles`, `big`, `dirt`, `drains` e os novos de `trash` e `tools`. Cadastrar não é carregar.
+- O mapa é gerado por `art/layout.py`. Para aumentar a praça, mude as letras do mapa e rode de novo.
 
 ### Modelos leves
 

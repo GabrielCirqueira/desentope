@@ -2,6 +2,8 @@
 
 23/12/2026 · Gabriel Cirqueira Barbosa
 
+> **Aviso:** parte deste documento descreve o jogo de um ponto só, guardado na tag `praca-unica`. O lote 3 do `ROADMAP.md` troca isso por uma praça aberta, montada com o kit de `docs/kit-modular.md`. Em conflito, vale o [jogo.md](jogo.md).
+
 Este documento descreve tudo o que precisa ser criado para o jogo. As regras de preço, ritmo e camadas ficam em [jogo.md](jogo.md).
 
 ## Uma partida do começo ao fim
