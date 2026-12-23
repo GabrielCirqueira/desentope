@@ -135,8 +135,15 @@
 - **Arquivos**: `src/sim/platform-height.ts`, `state.ts`, `step.ts`, `pile.ts`, `aim.ts`, `src/render/platform-view.ts`, `water-view.ts`, `scene.ts`, `flying-pieces.ts`, `src/config/world.ts`, `lighting.ts`, `tests/sim/platform.test.ts`
 - **Commits**: 8290342
 
-### ⏳ Tópico 15 — Coleta e venda
-- **Status**: Pendente
+### ✅ Tópico 15 — Coleta e venda
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `getNearbyInteraction` diz o ponto de uso ao alcance; `step` só vende diante da coleta, e `interact` vira `sell`. O dinheiro entra inteiro na hora; a caçamba balança, o ponteiro gira, até 40 peças caem em 2,5 s e o visor conta o valor em até 10 atualizações por segundo. Sons de queda e moeda. O atalho V saiu.
+- **Verificação**: `tests/sim/interactions.test.ts`: pontos iguais aos nós `stand`, longe não vende, mochila vazia não vende, valor de `sellAll`, sem pagamento duplo; `make check` com 97 testes; `make balance` igual. No Chrome, E diante da coleta vendeu e zerou a mochila, o visor mostrou o valor e as folhas caíram (com a animação esticada de propósito).
+- **Pendente**: fazer o ciclo puxar, andar e vender com teclado e mouse de verdade; ouvir os sons.
+- **Diferente do plano**: `render/falling-pieces.ts` e `sale-display.ts` separados; o ponto da loja também já está em `config/interactions.ts`; o jogador automático vai até a coleta para vender.
+- **Arquivos**: `src/sim/interactions.ts`, `step.ts`, `src/render/dumpster-view.ts`, `falling-pieces.ts`, `sale-display.ts`, `scene.ts`, `plaza.ts`, `src/config/interactions.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/game.ts`, `main.ts`, `art/sounds.py`, `public/audio/`, `tests/sim/interactions.test.ts`, `clog.test.ts`, `water.test.ts`, `economy.test.ts`, `tests/bot/bot.ts`, `tests/helpers/stand.ts`
+- **Commits**: d2520c5
 
 ### ⏳ Tópico 16 — Loja de melhorias
 - **Status**: Pendente

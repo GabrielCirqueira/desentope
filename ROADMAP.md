@@ -59,7 +59,7 @@
 - [x] **12. Mira e puxar**
 - [ ] **13. Sensação de puxar**
 - [x] **14. Plataforma e rampa seguem a água**
-- [ ] **15. Coleta e venda**
+- [x] **15. Coleta e venda**
 - [ ] **16. Loja de melhorias**
 - [ ] **17. Informações na tela e dicas**
 - [ ] **18. Menu, pausa, opções e resultado**

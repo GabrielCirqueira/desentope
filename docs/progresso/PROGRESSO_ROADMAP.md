@@ -23,7 +23,7 @@
 | 12 | Mira e puxar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 13 | Sensação de puxar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 14 | Plataforma e rampa seguem a água | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 15 | Coleta e venda | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 15 | Coleta e venda | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 16 | Loja de melhorias | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 17 | Informações na tela e dicas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 18 | Menu, pausa, opções e resultado | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
