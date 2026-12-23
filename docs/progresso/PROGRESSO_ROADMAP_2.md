@@ -156,8 +156,15 @@
 - **Arquivos**: `public/audio/music/`, `src/audio/music.ts`, `music-director.ts`, `decode.ts`, `audio-engine.ts`, `src/config/music.ts`, `art/music.py`, `tests/audio/music-director.test.ts`
 - **Commits**: 45c0f2e
 
-### ⏳ Tópico 39 — Interface final e ícones
-- **Status**: Pendente
+### ✅ Tópico 39 — Interface final e ícones
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `tokens.css` com cores, tamanhos, cantos e tempos; botões amarelos com texto escuro; 32 ícones em SVG feitos por `art/icons.py`; telas de créditos e de camada completa (4 s); animações curtas, desligadas com "reduzir movimento" do sistema.
+- **Verificação**: `make check` com 206 testes. No Chrome sem janela, 11 telas em 1280×720, 1920×1080 e 2560×1080 (33 capturas em `docs/progresso/relatorios/telas/`): nenhuma precisa de rolagem, o menor texto tem 24 px em 1080p (16 px em 720p), sem erros.
+- **Pendente**: as fontes Baloo 2 e Nunito não foram baixadas (baixar arquivo pede sua aprovação); por enquanto vale a fonte do sistema. Contraste e foco foram só olhados, não medidos. Ícones são simples e provisórios.
+- **Diferente do plano**: 32 desenhos em vez de 52, porque os 24 raros usam as miniaturas do tópico 31 e a conquista cinza é a colorida com filtro; a "abertura" é a tela de carregamento, sem logo de estúdio; sem botão "Sair" (no navegador não há o que fechar) nem abas nas opções; o resultado não lista as conquistas.
+- **Arquivos**: `src/ui/`, `public/icons/`, `art/icons.py`, `src/app/`, `src/config/timing.ts`, `src/locales/pt-BR.ts`, `tests/app/screens.test.ts`, `docs/progresso/relatorios/telas/`
+- **Commits**: 03e5e04
 
 ### ⏳ Tópico 40 — Teste do jogo inteiro
 - **Status**: Pendente

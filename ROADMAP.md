@@ -62,7 +62,7 @@
 - [x] **36. Conquistas dentro do jogo**
 - [x] **37. Todos os sons**
 - [x] **38. Todas as músicas**
-- [ ] **39. Interface final e ícones**
+- [x] **39. Interface final e ícones**
 - [ ] **40. Teste do jogo inteiro**
 
 ## Detalhamento
