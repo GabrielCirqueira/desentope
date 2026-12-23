@@ -8,6 +8,8 @@ import type { ModelStore } from './model-loader';
 
 export interface ToolView {
   setTool(tool: ToolId): void;
+  /** No menu a ferramenta não aparece. */
+  setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
   /** A mão avança e volta a cada puxada. */
   kick(): void;
@@ -25,6 +27,9 @@ export function createToolView(models: ModelStore): ToolView {
   let kickLeft = 0;
 
   return {
+    setVisible(visible) {
+      scene.visible = visible;
+    },
     setTool(tool) {
       if (tool === shown) return;
       shown = tool;

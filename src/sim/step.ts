@@ -47,6 +47,7 @@ export function step(
   events: GameEvent[] = [],
 ): GameEvent[] {
   events.length = 0;
+  if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
   // Segurar o botão olhando para outro lado não puxa nada.

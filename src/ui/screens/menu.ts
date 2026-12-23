@@ -1,0 +1,22 @@
+import { t } from '../../locales';
+import { createPanel } from './panel';
+
+export interface MenuHandlers {
+  onContinue(): void;
+  onNewGame(): void;
+  onOptions(): void;
+}
+
+export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
+  const panel = createPanel(parent, 'menu', t('game.title'));
+  const resume = panel.addButton(t('menu.continue'), handlers.onContinue);
+  panel.addButton(t('menu.newGame'), handlers.onNewGame);
+  panel.addButton(t('menu.options'), handlers.onOptions);
+  return {
+    hide: panel.hide,
+    show(canContinue: boolean): void {
+      resume.hidden = !canContinue;
+      panel.show();
+    },
+  };
+}

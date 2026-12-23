@@ -14,6 +14,7 @@ export interface ShopHandlers {
 
 export interface Shop {
   open(state: GameState): void;
+  hide(): void;
   /** Depois de uma compra. */
   update(state: GameState, bought?: UpgradeId): void;
 }
@@ -46,14 +47,7 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
   const closeButton = element(panel, 'button', 'shop-close');
   closeButton.textContent = t('shop.close');
 
-  const close = () => {
-    screen.hidden = true;
-    handlers.onClose();
-  };
-  closeButton.addEventListener('click', close);
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'Escape' && !screen.hidden) close();
-  });
+  closeButton.addEventListener('click', handlers.onClose);
 
   const update = (state: GameState, bought?: UpgradeId): void => {
     money.textContent = t('shop.money', { value: formatMoney(state.money) });
@@ -68,6 +62,10 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
     open(state) {
       update(state);
       screen.hidden = false;
+      closeButton.focus();
+    },
+    hide() {
+      screen.hidden = true;
     },
     update,
   };

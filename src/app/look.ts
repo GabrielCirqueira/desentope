@@ -1,0 +1,9 @@
+import type { Settings } from '../config/settings';
+import type { InputState } from '../input/input-state';
+
+/** Sensibilidade e eixo invertido valem sobre o movimento do mouse. 5 é o normal. */
+export function applyLookSettings(input: InputState, settings: Readonly<Settings>): void {
+  const scale = settings.sensitivity / 5;
+  input.look.x *= scale;
+  input.look.y *= settings.invertY ? -scale : scale;
+}

@@ -54,5 +54,6 @@ export function createPullEffects(
       flying.update(dtSeconds);
     },
     shake: (dtSeconds: number) => shake.apply(camera, dtSeconds),
+    setShakeScale: shake.setScale,
   };
 }

@@ -28,6 +28,8 @@ export interface SceneView {
   react(event: GameEvent, state: GameState): void;
   /** Depois de posicionar a câmera no quadro. */
   shake(frameSeconds: number): void;
+  setShakeScale(scale: number): void;
+  setToolVisible(visible: boolean): void;
   /** A sombra só é refeita quando algo grande muda. */
   invalidateShadows(): void;
 }
@@ -103,6 +105,8 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       dumpster.react(event, state);
     },
     shake: effects.shake,
+    setShakeScale: effects.setShakeScale,
+    setToolVisible: tool.setVisible,
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;
     },

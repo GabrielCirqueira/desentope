@@ -10,19 +10,25 @@ export interface Controls {
 }
 
 /** Liga entrada, mouse preso e o aviso "clique para jogar". */
-export function createControls(root: HTMLElement, canvas: HTMLElement): Controls {
+export function createControls(
+  root: HTMLElement,
+  canvas: HTMLElement,
+  onLockLost: () => void,
+): Controls {
   const input = createInputManager();
   // `?nolock` deixa testar sem prender o mouse, só em desenvolvimento.
   const noLock = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
   const overlay = createClickToPlay(root, () => lock.request());
-  let menuOpen = false;
+  let menuOpen = true;
   const refresh = () => overlay.setVisible(!noLock && !menuOpen && !lock.isLocked());
   const lock = createPointerLock(canvas, (locked) => {
     if (!locked) input.releaseAll();
     refresh();
+    // O Esc que solta o mouse não chega como tecla: perder a trava é que avisa.
+    if (!locked && !menuOpen) onLockLost();
   });
-  refresh();
   listenKeyboardMouse(input, () => !menuOpen && (noLock || lock.isLocked()));
+  refresh();
   return {
     input,
     setMenuOpen(open) {

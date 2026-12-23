@@ -24,3 +24,13 @@ export function formatMoney(value: number): string {
 export function formatCount(value: number): string {
   return String(Math.floor(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+
+/** Duração como 1:05:09 ou 12:30. */
+export function formatTime(totalSeconds: number): string {
+  const seconds = Math.floor(totalSeconds);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const two = (value: number) => String(value).padStart(2, '0');
+  const rest = `${two(seconds % 60)}`;
+  return hours > 0 ? `${hours}:${two(minutes)}:${rest}` : `${minutes}:${rest}`;
+}

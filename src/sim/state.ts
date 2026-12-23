@@ -18,6 +18,8 @@ export interface GameState {
   /** Peças na mochila, por camada. */
   backpack: number[];
   finished: boolean;
+  /** Tempo jogado, parado quando a partida acaba. */
+  playSeconds: number;
   /** O que já foi feito pela primeira vez. */
   done: { pull: boolean; sell: boolean; buy: boolean };
   /** Altura da água vista no jogo, que persegue a calculada. */
@@ -39,6 +41,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0 },
     backpack: LAYERS.map(() => 0),
     finished: false,
+    playSeconds: 0,
     done: { pull: false, sell: false, buy: false },
     waterMeters: WORLD.initialWaterMeters,
     player: createPlayerPose(),

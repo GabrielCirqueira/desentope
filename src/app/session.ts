@@ -1,0 +1,127 @@
+import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
+import { startMusic } from '../audio/music';
+import { createSoundReactions } from '../audio/sound-reactions';
+import { applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
+import type { SceneView } from '../render/scene';
+import { getCrosshair } from '../sim/aim';
+import { getNearbyInteraction } from '../sim/interactions';
+import { createCrosshair } from '../ui/hud/crosshair';
+import { createHud } from '../ui/hud/hud';
+import { createUiRoot } from '../ui/ui-root';
+import { type Controls, createControls } from './controls';
+import { createFlow } from './flow';
+import { createGame, type Game } from './game';
+import { applyLookSettings } from './look';
+import { createLoop, type Loop } from './loop';
+import { createPause, type Pause } from './pause';
+import type { Screens } from './screens';
+import { createSettingsStore } from './settings-store';
+
+export interface SessionOptions {
+  root: HTMLElement;
+  canvas: HTMLElement;
+  view: SceneView;
+  /** Câmera parada de conferência, só em desenvolvimento. */
+  fixedView: boolean;
+  /** `?water=1.5`, só em desenvolvimento. */
+  water: number | undefined;
+  /** Pula o menu, só em desenvolvimento. */
+  skipMenu: boolean;
+  onFrame(frameSeconds: number): void;
+}
+
+// O sorteio nasce aqui: sim/ só recebe a semente.
+const newSeed = () => Math.floor(Math.random() * 2_147_483_646) + 1;
+
+function setFullscreen(on: boolean): void {
+  const change = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  Promise.resolve(change).catch((error: unknown) => console.warn(error));
+}
+
+function startAudio(game: Game): AudioEngine {
+  const audio = createAudioEngine();
+  audio
+    .load()
+    .then(() => startMusic(audio))
+    .catch((error: unknown) => console.warn(error));
+  for (const type of ['mousedown', 'keydown']) {
+    window.addEventListener(type, () => audio.unlock());
+  }
+  game.bus.subscribe(createSoundReactions(audio));
+  return audio;
+}
+
+function watchFocus(pause: Pause): void {
+  document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
+  window.addEventListener('blur', () => pause.set('blur', true));
+  window.addEventListener('focus', () => pause.set('blur', false));
+}
+
+/** Depois de cada passo: o que faz a tela mudar. */
+function createStepWatcher(game: Game, screens: Screens): () => void {
+  let resultShown = false;
+  return () => {
+    if (game.input.interact && getNearbyInteraction(game.state) === 'shop') screens.go('shop');
+    if (!game.state.finished) resultShown = false;
+    else if (!resultShown) resultShown = screens.go('result');
+  };
+}
+
+function runLoop(loop: Loop): void {
+  const tick = (timeMs: number) => {
+    loop.frame(timeMs / 1000);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/** Junta regras, desenho, som e telas e põe o jogo para andar. */
+export function startSession(options: SessionOptions): Game {
+  const { root, canvas, view } = options;
+  const settings = createSettingsStore();
+  let controls: Controls | null = null;
+  const game = createGame(newSeed(), (out) => {
+    controls?.input.read(out);
+    applyLookSettings(out, settings.get());
+  });
+  game.bus.subscribe((event) => view.react(event, game.state));
+  const audio = startAudio(game);
+  const ui = createUiRoot(root);
+  const hud = createHud(ui);
+  const crosshair = createCrosshair(ui);
+  // O menu já pausa antes de o ciclo existir.
+  let loop: Loop | null = null;
+  const pause = createPause((paused) => loop?.setPaused(paused));
+  const getControls = (): Controls => {
+    controls ??= createControls(root, canvas, () => flow.screens.go('paused'));
+    return controls;
+  };
+  const flow = createFlow({
+    ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
+    controls: getControls,
+  });
+  const afterStep = createStepWatcher(game, flow.screens);
+  loop = createLoop({
+    step(dtSeconds) {
+      game.step(dtSeconds);
+      afterStep();
+    },
+    render(alpha, frameSeconds) {
+      view.update(game.state, frameSeconds, options.water);
+      if (!options.fixedView) {
+        if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
+        else applyPlayerCamera(view.camera, game.state, alpha);
+        view.shake(frameSeconds);
+      }
+      view.render();
+      crosshair.set(flow.screens.current() === 'playing' ? getCrosshair(game.state) : 'none');
+      hud.update(game.state);
+      options.onFrame(frameSeconds);
+    },
+  });
+  loop.setPaused(pause.isPaused());
+  watchFocus(pause);
+  if (options.skipMenu) flow.screens.go('playing');
+  runLoop(loop);
+  return game;
+}

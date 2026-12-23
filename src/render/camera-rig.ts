@@ -1,5 +1,5 @@
 import type { PerspectiveCamera } from 'three';
-import { CAMERA } from '../config/camera';
+import { CAMERA, MENU_ORBIT } from '../config/camera';
 import type { GameState } from '../sim/state';
 
 const mix = (from: number, to: number, alpha: number) => from + (to - from) * alpha;
@@ -21,4 +21,20 @@ export function applyPlayerCamera(
     0,
     'YXZ',
   );
+}
+
+/** O fundo do menu é a própria praça, girando devagar. */
+export function applyMenuCamera(camera: PerspectiveCamera, seconds: number): void {
+  const angle = seconds * MENU_ORBIT.radiansPerSecond;
+  camera.position.set(
+    Math.sin(angle) * MENU_ORBIT.radiusMeters,
+    MENU_ORBIT.heightMeters,
+    Math.cos(angle) * MENU_ORBIT.radiusMeters,
+  );
+  camera.lookAt(0, MENU_ORBIT.targetHeightMeters, 0);
+}
+
+export function setFieldOfView(camera: PerspectiveCamera, fovDegrees: number): void {
+  camera.fov = fovDegrees;
+  camera.updateProjectionMatrix();
 }

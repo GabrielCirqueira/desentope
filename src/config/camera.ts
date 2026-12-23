@@ -5,6 +5,14 @@ export const CAMERA = {
   eyeHeightMeters: 1.6,
 } as const;
 
+/** Giro lento em volta da praça, no menu. */
+export const MENU_ORBIT = {
+  radiusMeters: 24,
+  heightMeters: 14,
+  targetHeightMeters: 2,
+  radiansPerSecond: 0.05,
+} as const;
+
 /** Câmeras fixas de conferência, só em desenvolvimento: `?camera=mid`. */
 export const DEBUG_VIEWS = {
   start: { fovDegrees: 75, position: [0, 6.1, 20.6], target: [0, 3.6, 0] },

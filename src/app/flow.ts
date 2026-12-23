@@ -1,0 +1,133 @@
+import type { AudioEngine } from '../audio/audio-engine';
+import type { SettingKey } from '../config/settings';
+import { setFieldOfView } from '../render/camera-rig';
+import type { SceneView } from '../render/scene';
+import { createInitialState } from '../sim/state';
+import type { Hud } from '../ui/hud/hud';
+import { createConfirm } from '../ui/screens/confirm';
+import { createMenu } from '../ui/screens/menu';
+import { createOptions } from '../ui/screens/options';
+import { listenMenuArrows } from '../ui/screens/panel';
+import { createPauseScreen } from '../ui/screens/pause';
+import { createResult } from '../ui/screens/result';
+import { createShop } from '../ui/screens/shop';
+import type { Controls } from './controls';
+import type { Game } from './game';
+import type { Pause } from './pause';
+import { createScreens, type Screen, type Screens } from './screens';
+import type { SettingsStore } from './settings-store';
+
+export interface FlowDeps {
+  ui: HTMLElement;
+  game: Game;
+  view: SceneView;
+  audio: AudioEngine;
+  settings: SettingsStore;
+  hud: Hud;
+  pause: Pause;
+  controls(): Controls;
+  setFullscreen(on: boolean): void;
+  newSeed(): number;
+}
+
+export interface Flow {
+  readonly screens: Screens;
+}
+
+function startNewGame(deps: FlowDeps, screens: Screens): void {
+  deps.game.load(createInitialState(deps.newSeed()));
+  screens.go('playing');
+}
+
+/** Há partida em andamento para perder? */
+const hasRun = (deps: FlowDeps) => deps.game.state.playSeconds > 0;
+
+function createViews(deps: FlowDeps, screens: Screens) {
+  const { ui, game, settings } = deps;
+  const newGame = () => {
+    if (hasRun(deps) && screens.go('confirm')) return;
+    startNewGame(deps, screens);
+  };
+  const toMenu = () => screens.go('menu');
+  const toOptions = () => screens.go('options');
+  const resume = () => screens.go('playing');
+  return {
+    menu: createMenu(ui, { onContinue: resume, onNewGame: newGame, onOptions: toOptions }),
+    paused: createPauseScreen(ui, { onResume: resume, onOptions: toOptions, onMenu: toMenu }),
+    result: createResult(ui, { onWalk: resume, onNewGame: newGame, onMenu: toMenu }),
+    confirm: createConfirm(
+      ui,
+      () => startNewGame(deps, screens),
+      () => screens.back(),
+    ),
+    options: createOptions(ui, {
+      onChange(key: SettingKey, value) {
+        settings.set(key, value);
+        if (key === 'fullscreen') deps.setFullscreen(value === true);
+      },
+      onReset() {
+        settings.reset();
+        deps.setFullscreen(false);
+      },
+      onBack: () => screens.back(),
+    }),
+    shop: createShop(ui, {
+      onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
+      onClose: resume,
+    }),
+  };
+}
+
+type Views = ReturnType<typeof createViews>;
+
+function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
+  const { state } = deps.game;
+  if (screen === 'menu') views.menu.show(hasRun(deps));
+  if (screen === 'paused') views.paused.show(state);
+  if (screen === 'result') views.result.show(state);
+  if (screen === 'shop') views.shop.open(state);
+  if (screen === 'confirm') views.confirm.show();
+  if (screen === 'options') views.options.show();
+}
+
+/** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
+export function createFlow(deps: FlowDeps): Flow {
+  const screens: Screens = createScreens((screen) => apply(screen));
+  const views = createViews(deps, screens);
+
+  const apply = (screen: Screen): void => {
+    for (const view of Object.values(views)) view.hide();
+    showScreen(screen, views, deps);
+    const playing = screen === 'playing';
+    deps.pause.set('menu', !playing);
+    deps.controls().setMenuOpen(!playing);
+    deps.view.setToolVisible(!screens.overMenu());
+    deps.hud.setVisible(playing || screen === 'shop');
+    // A câmera do menu mexe no campo de visão escolhido: repõe ao sair.
+    setFieldOfView(deps.view.camera, deps.settings.get().fovDegrees);
+  };
+
+  deps.settings.subscribe((settings) => {
+    views.options.update(settings);
+    setFieldOfView(deps.view.camera, settings.fovDegrees);
+    deps.view.setShakeScale(settings.shakePercent / 50);
+    deps.audio.setVolumes({
+      master: settings.masterVolume / 100,
+      music: settings.musicVolume / 100,
+      effects: settings.effectsVolume / 100,
+      ambience: settings.ambienceVolume / 100,
+    });
+  });
+  deps.game.bus.subscribe((event) => {
+    if (event.type === 'upgradeBought') views.shop.update(deps.game.state, event.upgrade);
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'Escape' || event.repeat) return;
+    // Jogando, o Esc pausa; nas telas, volta um passo.
+    if (screens.current() === 'playing') screens.go('paused');
+    else screens.back();
+  });
+  listenMenuArrows(deps.ui);
+  apply('menu');
+  return { screens };
+}

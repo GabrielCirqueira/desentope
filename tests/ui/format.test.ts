@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../../src/sim/state';
 import { getCardModel } from '../../src/ui/components/upgrade-card-model';
-import { formatMoney } from '../../src/ui/format';
+import { formatCount, formatMoney, formatTime } from '../../src/ui/format';
 
 describe('dinheiro curto', () => {
   it.each([
@@ -42,5 +42,14 @@ describe('cartão da loja', () => {
       status: 'maxed',
       action: 'Nível máximo',
     });
+  });
+});
+
+describe('contagem e tempo', () => {
+  it('usa ponto de milhar e horas só quando passa de uma', () => {
+    expect(formatCount(10_000)).toBe('10.000');
+    expect(formatCount(500)).toBe('500');
+    expect(formatTime(75)).toBe('1:15');
+    expect(formatTime(6_799)).toBe('1:53:19');
   });
 });

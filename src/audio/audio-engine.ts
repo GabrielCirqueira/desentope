@@ -1,11 +1,22 @@
 import { AUDIO, SOUNDS, type SoundName } from '../config/sounds';
 import { pickVariation } from './variation';
 
+export interface Volumes {
+  /** De 0 a 1. */
+  master: number;
+  music: number;
+  effects: number;
+  ambience: number;
+}
+
 export interface AudioEngine {
   load(): Promise<void>;
   /** O navegador só libera o som depois de um clique. */
   unlock(): void;
   play(name: SoundName, volumeScale?: number, delaySeconds?: number): void;
+  /** Toca sem parar no canal de mesmo nome. */
+  loop(channel: 'music' | 'ambience'): void;
+  setVolumes(volumes: Volumes): void;
 }
 
 async function decode(context: AudioContext, file: string): Promise<AudioBuffer> {
@@ -14,21 +25,38 @@ async function decode(context: AudioContext, file: string): Promise<AudioBuffer>
   return context.decodeAudioData(await response.arrayBuffer());
 }
 
+function createBuses(context: AudioContext) {
+  const master = context.createGain();
+  master.connect(context.destination);
+  const bus = () => {
+    const gain = context.createGain();
+    gain.connect(master);
+    return gain;
+  };
+  return { master, music: bus(), effects: bus(), ambience: bus() };
+}
+
 export function createAudioEngine(): AudioEngine {
   const context = new AudioContext();
+  const buses = createBuses(context);
   const buffers = new Map<SoundName, AudioBuffer[]>();
   const last = new Map<SoundName, number>();
   const voices: AudioBufferSourceNode[] = [];
 
-  const start = (buffer: AudioBuffer, volume: number, delaySeconds: number): void => {
-    // Passou do limite, a voz mais antiga cede o lugar.
-    if (voices.length >= AUDIO.maxVoices) voices.shift()?.stop();
+  const connect = (buffer: AudioBuffer, volume: number, output: AudioNode) => {
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
-    source.playbackRate.value = AUDIO.minPitch + Math.random() * (AUDIO.maxPitch - AUDIO.minPitch);
     gain.gain.value = volume;
-    source.connect(gain).connect(context.destination);
+    source.connect(gain).connect(output);
+    return source;
+  };
+
+  const start = (buffer: AudioBuffer, volume: number, delaySeconds: number): void => {
+    // Passou do limite, a voz mais antiga cede o lugar.
+    if (voices.length >= AUDIO.maxVoices) voices.shift()?.stop();
+    const source = connect(buffer, volume, buses.effects);
+    source.playbackRate.value = AUDIO.minPitch + Math.random() * (AUDIO.maxPitch - AUDIO.minPitch);
     source.onended = () => {
       const index = voices.indexOf(source);
       if (index >= 0) voices.splice(index, 1);
@@ -58,6 +86,18 @@ export function createAudioEngine(): AudioEngine {
       last.set(name, index);
       const buffer = variations[index];
       if (buffer) start(buffer, SOUNDS[name].volume * volumeScale, delaySeconds);
+    },
+    loop(channel) {
+      const buffer = buffers.get(channel)?.[0];
+      if (!buffer) return;
+      const source = connect(buffer, SOUNDS[channel].volume, buses[channel]);
+      source.loop = true;
+      source.start();
+    },
+    setVolumes(volumes) {
+      for (const [name, value] of Object.entries(volumes)) {
+        buses[name as keyof Volumes].gain.value = value;
+      }
     },
   };
 }
