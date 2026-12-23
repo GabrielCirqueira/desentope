@@ -85,8 +85,15 @@
 - **Arquivos**: `src/sim/water.ts`, `src/render/water-view.ts`, `scene.ts`, `src/config/world.ts`, `src/app/main.ts`, `tests/sim/water.test.ts`
 - **Commits**: 06cda10
 
-### ⏳ Tópico 10 — Entrada por ações
-- **Status**: Pendente
+### ✅ Tópico 10 — Entrada por ações
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `createInputManager` recebe apertos e devolve um `InputState` por passo, separando o contínuo (andar, puxar) do toque único (interagir, pausar); clique mais curto que um passo não se perde. `listenKeyboardMouse` usa `event.code`; `createPointerLock` prende o mouse; `createControls` mostra "Clique para jogar". `createGame` lê a entrada antes de cada passo.
+- **Verificação**: `tests/input/input-manager.test.ts` (segurar, toque único, perder o foco, teclas opostas); `make check` com 70 testes. No Chrome com `?nolock`, o console mostrou andar, puxar e interagir conforme eventos disparados por script.
+- **Pendente**: prender o mouse não foi conferido: o Chrome automatizado recusa (`WrongDocumentError`). Testar com um clique de verdade.
+- **Diferente do plano**: `src/app/controls.ts` e `src/ui/screens/click-to-play.ts` novos; `?nolock` é um atalho só de desenvolvimento.
+- **Arquivos**: `src/input/input-state.ts`, `bindings.ts`, `keyboard-mouse.ts`, `input-manager.ts`, `pointer-lock.ts`, `src/app/game.ts`, `controls.ts`, `main.ts`, `src/ui/screens/click-to-play.ts`, `src/ui/styles/base.css`, `src/locales/pt-BR.ts`, `tests/input/input-manager.test.ts`
+- **Commits**: 5da6a33
 
 ### ⏳ Tópico 11 — Andar, olhar e não atravessar
 - **Status**: Pendente

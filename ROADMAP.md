@@ -54,7 +54,7 @@
 - [x] **7. Carregador de modelos e paleta única**
 - [x] **8. Praça montada, com luz e céu**
 - [x] **9. Água que desce**
-- [ ] **10. Entrada por ações**
+- [x] **10. Entrada por ações**
 - [ ] **11. Andar, olhar e não atravessar**
 - [ ] **12. Mira e puxar**
 - [ ] **13. Sensação de puxar**

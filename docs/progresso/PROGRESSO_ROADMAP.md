@@ -18,7 +18,7 @@
 | 7 | Carregador de modelos e paleta única | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 8 | Praça montada, com luz e céu | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 9 | Água que desce | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 10 | Entrada por ações | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 10 | Entrada por ações | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 11 | Andar, olhar e não atravessar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 12 | Mira e puxar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 13 | Sensação de puxar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
