@@ -76,6 +76,9 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     fitRenderer(renderer, parent);
   });
 
+  // Prepara os materiais já no carregamento: senão há um tranco na primeira vez que aparecem.
+  renderer.compile(scene, camera);
+
   return {
     scene,
     camera,

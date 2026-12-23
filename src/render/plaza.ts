@@ -1,4 +1,4 @@
-import { Mesh, MeshStandardMaterial, Path, type Scene, Shape, ShapeGeometry } from 'three';
+import { Mesh, MeshLambertMaterial, Path, type Scene, Shape, ShapeGeometry } from 'three';
 import { LIGHTING } from '../config/lighting';
 import { SLOTTED_PROPS, STREET } from '../config/plaza-layout';
 import type { ModelStore } from './model-loader';
@@ -20,7 +20,7 @@ function createStreet(): Mesh {
   shape.holes.push(hole);
   const street = new Mesh(
     new ShapeGeometry(shape),
-    new MeshStandardMaterial({ color: LIGHTING.streetColor, roughness: 1 }),
+    new MeshLambertMaterial({ color: LIGHTING.streetColor }),
   );
   street.rotation.x = -Math.PI / 2;
   street.position.y = STREET.heightMeters;

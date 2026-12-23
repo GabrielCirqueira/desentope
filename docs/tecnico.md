@@ -173,7 +173,7 @@ As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão 
 | Controles | Inverter eixo vertical | Sim, não | Não |
 | Controles | Trocar teclas | Todas as ações | Tabela de controles |
 
-No 1º lote não há opção de resolução: a imagem 3D é desenhada com no máximo 1280×720 pixels e ampliada, porque em vídeo integrado são os pixels que limitam os quadros.
+No 1º lote não há opção de resolução: a imagem 3D é desenhada com no máximo 1280×720 pixels e ampliada, porque em vídeo integrado são os pixels que limitam os quadros. Se os quadros atrasarem, o jogo reduz a resolução sozinho (até 60% desse tamanho) e volta a subir quando houver folga. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
 
 ### Acessibilidade
 

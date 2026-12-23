@@ -1,6 +1,7 @@
 import {
   type Material,
   Mesh,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   NearestFilter,
   type Object3D,
@@ -38,8 +39,18 @@ function discard(material: MeshStandardMaterial, keep: MeshStandardMaterial): vo
   material.dispose();
 }
 
+/** Cores chapadas não precisam do material realista, que custa bem mais por pixel. */
+function simplify(source: MeshStandardMaterial): MeshLambertMaterial {
+  const { name, color, map, emissive, emissiveMap, emissiveIntensity } = source;
+  const { side, transparent, opacity, vertexColors, flatShading } = source;
+  return new MeshLambertMaterial({
+    ...{ name, color, map, emissive, emissiveMap, emissiveIntensity },
+    ...{ side, transparent, opacity, vertexColors, flatShading },
+  });
+}
+
 export function createPalette(): Palette {
-  const shared = new Map<string, MeshStandardMaterial>();
+  const shared = new Map<string, { source: MeshStandardMaterial; simple: Material }>();
 
   const pick = (material: Material): Material => {
     if (!(material instanceof MeshStandardMaterial)) return material;
@@ -47,11 +58,12 @@ export function createPalette(): Palette {
     const current = shared.get(key);
     if (!current) {
       prepare(material);
-      shared.set(key, material);
-      return material;
+      const simple = simplify(material);
+      shared.set(key, { source: material, simple });
+      return simple;
     }
-    if (current !== material) discard(material, current);
-    return current;
+    if (current.source !== material) discard(material, current.source);
+    return current.simple;
   };
 
   return {
@@ -63,9 +75,10 @@ export function createPalette(): Palette {
       });
     },
     dispose() {
-      for (const material of shared.values()) {
-        for (const texture of texturesOf(material)) texture.dispose();
-        material.dispose();
+      for (const { source, simple } of shared.values()) {
+        for (const texture of texturesOf(source)) texture.dispose();
+        source.dispose();
+        simple.dispose();
       }
       shared.clear();
     },

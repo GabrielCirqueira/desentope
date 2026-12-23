@@ -1,4 +1,5 @@
 import { createWebPlatform } from '../platform/web';
+import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
@@ -39,6 +40,7 @@ async function main(root: HTMLElement): Promise<void> {
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   const perf = import.meta.env.DEV ? createPerfRecorder(renderer) : null;
   if (perf) Object.assign(window, { __perf: perf });
+  const resolution = createAdaptiveResolution(renderer, root);
   loading.remove();
   startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
@@ -46,6 +48,7 @@ async function main(root: HTMLElement): Promise<void> {
     water: dev.water,
     skipMenu: dev.skipMenu,
     onFrame(frameSeconds) {
+      resolution.add(frameSeconds);
       overlay?.update(frameSeconds);
       perf?.add(frameSeconds);
     },

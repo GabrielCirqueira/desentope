@@ -9,9 +9,10 @@ export function getPixelRatio(width: number, height: number, deviceRatio: number
   return ratio * Math.sqrt(QUALITY.maxRenderPixels / pixels);
 }
 
-export function fitRenderer(renderer: WebGLRenderer, parent: HTMLElement): void {
+/** `scale` é o quanto a resolução automática reduziu. */
+export function fitRenderer(renderer: WebGLRenderer, parent: HTMLElement, scale = 1): void {
   const { clientWidth, clientHeight } = parent;
-  renderer.setPixelRatio(getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio));
+  renderer.setPixelRatio(getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio) * scale);
   renderer.setSize(clientWidth, clientHeight);
 }
 
