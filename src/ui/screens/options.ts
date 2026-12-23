@@ -1,11 +1,31 @@
 import { SETTING_GROUPS, SETTINGS, type SettingKey, type Settings } from '../../config/settings';
-import { t } from '../../locales';
+import { type TextKey, t } from '../../locales';
 import { createPanel } from './panel';
 
 export interface OptionsHandlers {
-  onChange(key: SettingKey, value: number | boolean): void;
+  onChange(key: SettingKey, value: number | boolean | string): void;
   onReset(): void;
   onBack(): void;
+}
+
+function createChoice(
+  row: HTMLElement,
+  key: SettingKey,
+  options: readonly string[],
+  handlers: OptionsHandlers,
+) {
+  const select = document.createElement('select');
+  for (const option of options) {
+    const item = document.createElement('option');
+    item.value = option;
+    item.textContent = t(`options.${key}.${option}` as TextKey);
+    select.append(item);
+  }
+  select.addEventListener('change', () => handlers.onChange(key, select.value));
+  row.append(select);
+  return (settings: Readonly<Settings>): void => {
+    select.value = String(settings[key]);
+  };
 }
 
 function createControl(parent: HTMLElement, key: SettingKey, handlers: OptionsHandlers) {
@@ -13,9 +33,13 @@ function createControl(parent: HTMLElement, key: SettingKey, handlers: OptionsHa
   row.className = 'option';
   const name = document.createElement('span');
   name.textContent = t(`options.${key}`);
+  row.append(name);
+  parent.append(row);
+  const setting = SETTINGS[key];
+  if (setting.kind === 'choice') return createChoice(row, key, setting.options, handlers);
+
   const input = document.createElement('input');
   const value = document.createElement('output');
-  const setting = SETTINGS[key];
   if (setting.kind === 'switch') {
     input.type = 'checkbox';
   } else {
@@ -25,8 +49,7 @@ function createControl(parent: HTMLElement, key: SettingKey, handlers: OptionsHa
   input.addEventListener(setting.kind === 'switch' ? 'change' : 'input', () => {
     handlers.onChange(key, setting.kind === 'switch' ? input.checked : Number(input.value));
   });
-  row.append(name, input, value);
-  parent.append(row);
+  row.append(input, value);
 
   return (settings: Readonly<Settings>): void => {
     const current = settings[key];

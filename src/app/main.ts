@@ -1,16 +1,21 @@
 import { ACTIVE_LAYERS } from '../config/build';
+import { QUALITY_PRESETS } from '../config/quality';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
+import { isSoftwareRenderer, probeGpuName } from '../render/gpu-info';
 import { getLayerModels, getRareModels, getToolModels } from '../render/layer-assets';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
+import { resolveLevel } from '../render/quality-manager';
 import { createRenderer } from '../render/renderer';
 import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
+import { startQualityWatch } from './quality';
 import { startSession } from './session';
-import { readStored } from './storage';
+import { sanitizeSettings } from './settings-store';
+import { readSettings, readStored } from './storage';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
 function readDevParams() {
@@ -26,7 +31,14 @@ function readDevParams() {
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   const models = createModelStore();
-  const renderer = createRenderer(root);
+  const platform = createWebPlatform();
+  // O antialias só vale na criação do desenho: o nível sai antes dele.
+  const choice = sanitizeSettings(await readSettings(platform)).quality;
+  const gpuName = probeGpuName();
+  const softwareRenderer = isSoftwareRenderer(gpuName);
+  const level = resolveLevel(choice, softwareRenderer);
+  const preset = QUALITY_PRESETS[level];
+  const renderer = createRenderer(root, level);
   try {
     const extra = [...getLayerModels(ACTIVE_LAYERS), ...getToolModels(), ...getRareModels()];
     await models.load('lote1', loading.setProgress, extra);
@@ -35,15 +47,16 @@ async function main(root: HTMLElement): Promise<void> {
     loading.fail(error instanceof ModelLoadError ? error.file : String(error));
     return;
   }
-  const view = createSceneView(renderer, models);
-  const platform = createWebPlatform();
+  const view = createSceneView(renderer, models, preset.maxRenderPixels);
   const stored = await readStored(platform);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   const perf = import.meta.env.DEV ? createPerfRecorder(renderer) : null;
   if (perf) Object.assign(window, { __perf: perf });
-  const resolution = createAdaptiveResolution(renderer, root);
+  const resolution = createAdaptiveResolution(renderer, root, preset);
+  const watchQuality = startQualityWatch({ root, platform, level, choice, softwareRenderer });
+  if (import.meta.env.DEV) Object.assign(window, { __quality: { level, gpuName } });
   loading.remove();
   const game = startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
@@ -52,6 +65,7 @@ async function main(root: HTMLElement): Promise<void> {
     skipMenu: dev.skipMenu,
     onFrame(frameSeconds) {
       resolution.add(frameSeconds);
+      watchQuality(frameSeconds);
       overlay?.update(frameSeconds);
       perf?.add(frameSeconds);
     },

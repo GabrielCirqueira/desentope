@@ -25,7 +25,8 @@ export interface Stored {
   achievements: string[];
 }
 
-async function readSettings(platform: Platform): Promise<unknown> {
+/** Só as opções, ainda sem validar: o desenho precisa delas antes de a partida carregar. */
+export async function readSettings(platform: Platform): Promise<unknown> {
   const text = await readSafely(platform, SETTINGS_KEY);
   try {
     return text === null ? null : JSON.parse(text);
@@ -39,11 +40,14 @@ export function writeBest(platform: Platform, seconds: number): void {
   writeSafely(platform, BEST_KEY, String(seconds)).catch((error: unknown) => console.warn(error));
 }
 
+/** Espera terminar de gravar: usado antes de reiniciar o jogo. */
+export function saveSettings(platform: Platform, settings: object): Promise<void> {
+  return writeSafely(platform, SETTINGS_KEY, JSON.stringify(settings));
+}
+
 /** As opções ficam separadas da partida. */
 export function writeSettings(platform: Platform, settings: object): void {
-  writeSafely(platform, SETTINGS_KEY, JSON.stringify(settings)).catch((error: unknown) =>
-    console.warn(error),
-  );
+  saveSettings(platform, settings).catch((error: unknown) => console.warn(error));
 }
 
 export async function readStored(platform: Platform): Promise<Stored> {

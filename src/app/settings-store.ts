@@ -1,7 +1,10 @@
 import { SETTINGS, type SettingKey, type Settings } from '../config/settings';
 
-function sanitizeValue(key: SettingKey, value: unknown): number | boolean {
+function sanitizeValue(key: SettingKey, value: unknown): number | boolean | string {
   const setting = SETTINGS[key];
+  if (setting.kind === 'choice') {
+    return typeof value === 'string' && setting.options.includes(value) ? value : setting.default;
+  }
   if (setting.kind === 'switch') return typeof value === 'boolean' ? value : setting.default;
   const valid =
     typeof value === 'number' &&
@@ -21,7 +24,7 @@ export function sanitizeSettings(raw: unknown): Settings {
 
 export interface SettingsStore {
   get(): Readonly<Settings>;
-  set(key: SettingKey, value: number | boolean): void;
+  set(key: SettingKey, value: number | boolean | string): void;
   reset(): void;
   /** Chama na hora e a cada mudança. */
   subscribe(listener: (settings: Readonly<Settings>) => void): void;

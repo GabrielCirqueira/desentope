@@ -43,3 +43,17 @@
 - **Commits**: ver `git log` (mensagem "fix: sons de soltar peça")
 
 ---
+
+### ✅ Melhoria 4 — Níveis de qualidade e aviso sem placa de vídeo
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: o jogo travava e ficava borrado no Chrome do usuário, e para ajustar era preciso ficar baixando a qualidade.
+- **Como reproduzir**: abrir o jogo num Chrome sem aceleração gráfica (nome da placa "Microsoft Basic Render Driver"), ou com `--use-angle=d3d11-warp`.
+- **Causa**: o Chrome desenhava por software, não pela RX 7600. O limite único de 1280×720 (M2) e o piso de 60% foram feitos com medidas que não conferiam a placa. Na RX 7600, em Electron e Chrome, o jogo dá 60 quadros em 1080p.
+- **Solução**: 4 níveis (mínima, baixa, média e alta) em `config/quality.ts`; opção "Qualidade" no vídeo, com automático (o nome da placa decide: sem placa, mínima); aviso fechável quando não há placa; sugestão de baixar o nível se o jogo ficar lento, sem trocar sozinho. O limite de 1080p do nível médio incorpora o que seria a M4 antiga. Antialias e sombra só mudam ao reiniciar. Conferido: `make check` com 218 testes; medições dos 4 níveis com e sem placa em `relatorios/desempenho-lote-2.md`; aviso visto na tela com `d3d11-warp`.
+- **Diferente do pedido**: no automático com placa de verdade, o jogo não escolhe o nível pela medida de 5 s, só sugere baixar (a escolha pelo nome da placa é automática). "Sombra simples embaixo dos objetos" na mínima não foi feita: a mínima fica sem sombra. Limites de triângulos por nível dependem dos modelos leves (tópico 45) e não entraram. Textos só em português: o projeto ainda não tem en e es.
+- **Arquivos**: `src/config/quality.ts`, `settings.ts`, `src/render/gpu-info.ts`, `quality-manager.ts`, `auto-quality.ts`, `renderer.ts`, `adaptive-resolution.ts`, `scene.ts`, `src/app/quality.ts`, `main.ts`, `settings-store.ts`, `storage.ts`, `src/ui/hud/quality-notice.ts`, `screens/options.ts`, `styles/quality-notice.css`, `src/locales/pt-BR.ts`, `tests/config/quality.test.ts`, `tests/render/`, `docs/tecnico.md`
+- **Commits**: ver `git log` ("feat: níveis de qualidade e aviso sem placa de vídeo")
+
+---

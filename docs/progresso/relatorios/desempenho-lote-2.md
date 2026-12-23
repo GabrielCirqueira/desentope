@@ -42,3 +42,41 @@ Em 23/12/2026 se descobriu que o Chrome normal deste PC desenhava por software (
 - **Valem**, com a placa conferida: Electron 45.8.2 (Chrome 156) na AMD Radeon RX 7600, Direct3D11, 1904×993: 59,6 quadros parado e 59,9 puxando, sem flags; com `ignore-gpu-blocklist` e `force_high_performance_gpu` o resultado foi igual (60,0 e 59,9). Os 1% piores ficaram entre 36 e 58.
 - O Chrome sem janela com `--use-angle=gl` usa a RX 7600, mas por OpenGL, caminho diferente do Chrome comum no Windows (Direct3D11). Serve para comparar, não para prometer.
 - Com `--use-angle=d3d11-warp` o nome é "Microsoft Basic Render Driver", o mesmo caso do Chrome do usuário. É assim que se reproduz o caso sem placa.
+
+## Níveis de qualidade medidos (23/12/2026)
+
+Chrome 159 sem janela, janela de cerca de 1904×985, servidor de desenvolvimento. Cada linha: 8 s parado e 10 s puxando. Colunas de quadros: média / 1% piores.
+
+Caso 1, RX 7600 pelo caminho do Chrome comum no Windows (`--use-angle=d3d11`): placa "ANGLE (AMD, AMD Radeon RX 7600, Direct3D11)".
+
+| Nível | Imagem 3D | Parado | Puxando |
+|---|---|---|---|
+| mínima | 1247×645 | 60,0 / 58,5 | 60,0 / 58,5 |
+| baixa | 1247×645 | 60,0 / 58,3 | 60,0 / 58,6 |
+| média | 1780×920 | 60,0 / 58,5 | 60,0 / 58,2 |
+| alta | 1780×920 | 60,0 / 58,5 | 60,0 / 58,3 |
+
+Caso 2, sem placa (`--use-angle=d3d11-warp`): placa "ANGLE (Microsoft, Microsoft Basic Render Driver, D3D11)".
+
+| Nível | Imagem 3D | Parado | Puxando |
+|---|---|---|---|
+| mínima | 800×414 | 47,3 / 23,3 | 44,2 / 21,5 |
+| baixa | 1001×517 | 36,0 / 19,9 | 39,0 / 19,9 |
+| média | 1523×788 | 9,9 / 8,4 | 11,4 / 5,5 |
+| alta | 1523×788 | 9,6 / 7,4 | 11,5 / 6,3 |
+
+- A imagem 3D ficou abaixo do limite do nível porque a resolução automática desceu até o piso do nível (0,6 na mínima).
+- Sem placa, só a mínima e a baixa são jogáveis. A meta de 30 quadros **na média** foi atingida na mínima (44 a 47); os **1% piores** (21 a 23) não ficaram estáveis em 30.
+- Na RX 7600 todos os níveis batem os 60 quadros do monitor. A média fica presa no limite da tela, então não mostra qual nível é mais leve.
+- Triângulos no pico: 283 mil; desenhos: 28.
+
+## Quedas dos 1% piores na RX 7600
+
+Os 36 a 58 do primeiro teste no Electron não se repetiram. Electron 45.8.2, janela de 1904×993, 3 rodadas por nível, parado e puxando:
+
+| Nível | 1% piores (parado) | 1% piores (puxando) |
+|---|---|---|
+| alta (sombra e antialias ligados) | 58,4 a 58,9 | 58,7 a 59,0 |
+| mínima (sombra e antialias desligados) | 58,3 a 58,5 | 58,1 a 58,4 |
+
+A sombra e o antialias não mudaram os 1% piores. Não há queda reproduzida para corrigir. O valor de 36 apareceu só na primeira rodada, a fria, e não voltou nas 6 rodadas seguintes; a causa não foi provada (hipótese não testada: compilação de programas de desenho na primeira execução).

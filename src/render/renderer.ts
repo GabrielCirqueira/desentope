@@ -1,26 +1,41 @@
 import { PCFShadowMap, WebGLRenderer } from 'three';
-import { QUALITY } from '../config/quality';
+import { QUALITY, QUALITY_PRESETS, type QualityLevel } from '../config/quality';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
-export function getPixelRatio(width: number, height: number, deviceRatio: number): number {
+export function getPixelRatio(
+  width: number,
+  height: number,
+  deviceRatio: number,
+  maxRenderPixels: number,
+): number {
   const ratio = Math.min(deviceRatio, QUALITY.maxPixelRatio);
   const pixels = width * height * ratio * ratio;
-  if (pixels <= QUALITY.maxRenderPixels) return ratio;
-  return ratio * Math.sqrt(QUALITY.maxRenderPixels / pixels);
+  if (pixels <= maxRenderPixels) return ratio;
+  return ratio * Math.sqrt(maxRenderPixels / pixels);
 }
 
 /** `scale` é o quanto a resolução automática reduziu. */
-export function fitRenderer(renderer: WebGLRenderer, parent: HTMLElement, scale = 1): void {
+export function fitRenderer(
+  renderer: WebGLRenderer,
+  parent: HTMLElement,
+  maxRenderPixels: number,
+  scale = 1,
+): void {
   const { clientWidth, clientHeight } = parent;
-  renderer.setPixelRatio(getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio) * scale);
+  const ratio = getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio, maxRenderPixels);
+  renderer.setPixelRatio(ratio * scale);
   renderer.setSize(clientWidth, clientHeight);
 }
 
-export function createRenderer(parent: HTMLElement): WebGLRenderer {
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true;
+export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLRenderer {
+  const preset = QUALITY_PRESETS[level];
+  const renderer = new WebGLRenderer({
+    antialias: preset.antialias,
+    powerPreference: 'high-performance',
+  });
+  renderer.shadowMap.enabled = preset.shadows;
   renderer.shadowMap.type = PCFShadowMap;
-  fitRenderer(renderer, parent);
+  fitRenderer(renderer, parent, preset.maxRenderPixels);
   parent.append(renderer.domElement);
   return renderer;
 }

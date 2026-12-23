@@ -1,8 +1,27 @@
-// A placa de vídeo simples não dá conta de muitos pixels: é o que limita os quadros.
+// Níveis de qualidade. Cada aparelho escolhe um, para quem tem placa boa ver tudo
+// e quem está sem placa de vídeo ainda conseguir jogar.
+export const QUALITY_LEVELS = ['minimum', 'low', 'medium', 'high'] as const;
+export type QualityLevel = (typeof QUALITY_LEVELS)[number];
+
+export interface QualityPreset {
+  /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
+  maxRenderPixels: number;
+  /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
+  antialias: boolean;
+  shadows: boolean;
+  /** Até onde a resolução automática pode baixar (1 = nunca baixa). */
+  minScale: number;
+}
+
+export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
+  minimum: { maxRenderPixels: 921_600, antialias: false, shadows: false, minScale: 0.6 },
+  low: { maxRenderPixels: 921_600, antialias: false, shadows: false, minScale: 0.75 },
+  medium: { maxRenderPixels: 2_073_600, antialias: true, shadows: true, minScale: 0.8 },
+  high: { maxRenderPixels: 8_294_400, antialias: true, shadows: true, minScale: 0.8 },
+};
+
 export const QUALITY = {
   maxPixelRatio: 2,
-  /** 1280×720. Acima disso a imagem 3D é desenhada menor e ampliada. */
-  maxRenderPixels: 921_600,
   adaptive: {
     windowSeconds: 1,
     /** Média acima disto: a placa não está dando conta (menos de 54 quadros). */
@@ -11,9 +30,20 @@ export const QUALITY = {
     fastFrameSeconds: 0.0172,
     /** Pausa longa (aba trocada, carregamento) não conta. */
     ignoreFrameSeconds: 0.25,
-    minScale: 0.6,
     stepDown: 0.85,
     stepUp: 1.1,
     fastWindowsToRaise: 5,
   },
+  /** Sugestão de baixar a qualidade: só sugere, nunca troca sozinho. */
+  suggest: {
+    /** O carregamento e os primeiros quadros não contam. */
+    warmupSeconds: 2,
+    /** No modo automático, a primeira medida dura isto. */
+    firstSampleSeconds: 5,
+    /** Fora do modo automático, quanto tempo lento seguido até sugerir. */
+    slowSeconds: 10,
+    slowAverageFps: 40,
+  },
+  /** Trechos do nome da placa que indicam desenho por software. */
+  softwareRendererNames: ['basic render', 'swiftshader', 'llvmpipe', 'software'],
 } as const;

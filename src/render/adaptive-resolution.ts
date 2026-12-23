@@ -1,9 +1,9 @@
 import type { WebGLRenderer } from 'three';
-import { QUALITY } from '../config/quality';
+import { QUALITY, type QualityPreset } from '../config/quality';
 import { fitRenderer } from './renderer';
 
 /** Decide a escala da resolução pelos tempos de quadro. */
-export function createScaleController() {
+export function createScaleController(minScale: number) {
   const { adaptive } = QUALITY;
   let scale = 1;
   let elapsed = 0;
@@ -15,7 +15,7 @@ export function createScaleController() {
   const lower = () => {
     // Subiu e engasgou: espera o dobro antes de tentar de novo, para não ficar indo e voltando.
     if (justRaised) needed *= 2;
-    scale = Math.max(adaptive.minScale, scale * adaptive.stepDown);
+    scale = Math.max(minScale, scale * adaptive.stepDown);
   };
 
   const judge = (average: number): void => {
@@ -46,9 +46,13 @@ export function createScaleController() {
   };
 }
 
-export function createAdaptiveResolution(renderer: WebGLRenderer, parent: HTMLElement) {
-  const controller = createScaleController();
-  const apply = () => fitRenderer(renderer, parent, controller.current());
+export function createAdaptiveResolution(
+  renderer: WebGLRenderer,
+  parent: HTMLElement,
+  preset: QualityPreset,
+) {
+  const controller = createScaleController(preset.minScale);
+  const apply = () => fitRenderer(renderer, parent, preset.maxRenderPixels, controller.current());
   // Registrado depois do da cena: ao redimensionar, a redução continua valendo.
   window.addEventListener('resize', apply);
   return {

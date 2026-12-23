@@ -102,6 +102,7 @@ function followWindowSize(
   renderer: WebGLRenderer,
   camera: PerspectiveCamera,
   tool: ToolView,
+  maxRenderPixels: number,
 ): void {
   window.addEventListener('resize', () => {
     const parent = renderer.domElement.parentElement;
@@ -109,7 +110,7 @@ function followWindowSize(
     camera.aspect = parent.clientWidth / parent.clientHeight;
     camera.updateProjectionMatrix();
     tool.setAspect(camera.aspect);
-    fitRenderer(renderer, parent);
+    fitRenderer(renderer, parent, maxRenderPixels);
   });
 }
 
@@ -128,7 +129,11 @@ function createEnding(scene: Scene, models: ModelStore) {
   };
 }
 
-export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
+export function createSceneView(
+  renderer: WebGLRenderer,
+  models: ModelStore,
+  maxRenderPixels: number,
+): SceneView {
   const scene = new Scene();
   const { clientWidth, clientHeight } = renderer.domElement;
   const camera = new PerspectiveCamera(
@@ -162,7 +167,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
 
-  followWindowSize(renderer, camera, tool);
+  followWindowSize(renderer, camera, tool, maxRenderPixels);
 
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;

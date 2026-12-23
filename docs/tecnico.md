@@ -173,7 +173,16 @@ As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão 
 | Controles | Inverter eixo vertical | Sim, não | Não |
 | Controles | Trocar teclas | Todas as ações | Tabela de controles |
 
-No 1º lote não há opção de resolução: a imagem 3D é desenhada com no máximo 1280×720 pixels e ampliada, porque em vídeo integrado são os pixels que limitam os quadros. Se os quadros atrasarem, o jogo reduz a resolução sozinho (até 60% desse tamanho) e volta a subir quando houver folga. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
+A qualidade tem 4 níveis, em **Opções > Vídeo > Qualidade**: automática, mínima, baixa, média e alta. A troca vale na próxima vez que o jogo abrir, porque o antialias só pode ser ligado ao criar o desenho. Os números de cada nível estão em `src/config/quality.ts`.
+
+| Nível | Imagem 3D (máximo) | Antialias | Sombra | Resolução automática pode baixar até |
+|---|---|---|---|---|
+| Mínima | 1280×720 | Não | Não | 60% |
+| Baixa | 1280×720 | Não | Não | 75% |
+| Média | 1920×1080 | Sim | Sim | 80% |
+| Alta | 4K | Sim | Sim | 80% |
+
+No automático, o jogo lê o nome da placa de vídeo: "Basic Render", "SwiftShader", "llvmpipe" ou "software" começa na mínima e mostra um aviso fechável explicando como ligar a aceleração gráfica; qualquer outra começa na alta. Se o jogo ficar lento (menos de 40 quadros por segundo: 5 s no automático, 10 s seguidos com nível escolhido), aparece uma sugestão de baixar o nível. Ele nunca troca de nível sozinho. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
 
 ### Acessibilidade
 
@@ -466,7 +475,7 @@ O jogo sai em português, inglês e espanhol. Os textos são curtos: menus, 4 di
 | Tamanho do jogo | Até 1 GB |
 | Tempo para abrir | Até 10 segundos |
 
-Essas metas ainda não foram testadas.
+Medido em 23/12/2026 (ver `docs/progresso/relatorios/desempenho-lote-2.md`): com placa, 60 quadros em todos os níveis; sem placa, só a mínima e a baixa passam de 30 na média. Os modelos leves (tópico 45) ainda não existem.
 
 ## Total de assets e ordem de produção
 
