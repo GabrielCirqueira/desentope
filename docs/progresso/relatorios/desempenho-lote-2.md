@@ -33,3 +33,12 @@
 - **Não foram 3 horas reais.** Foi tempo acelerado, a pedido (testes de 5 a 10 minutos). Vazamento muito lento pode não aparecer.
 - **Chamadas de desenho e triângulos não foram anotados** nesta rodada.
 - A medida foi feita no servidor de desenvolvimento, não na versão compilada.
+
+## Medidas que valem e as que não valem
+
+Em 23/12/2026 se descobriu que o Chrome normal deste PC desenhava por software ("Microsoft Basic Render Driver"), não pela RX 7600. Por isso:
+
+- **Não valem** as medidas do lote 1 e dos tópicos 8 e 20 feitas sem conferir o nome da placa, nem a conclusão "os pixels limitam".
+- **Valem**, com a placa conferida: Electron 45.8.2 (Chrome 156) na AMD Radeon RX 7600, Direct3D11, 1904×993: 59,6 quadros parado e 59,9 puxando, sem flags; com `ignore-gpu-blocklist` e `force_high_performance_gpu` o resultado foi igual (60,0 e 59,9). Os 1% piores ficaram entre 36 e 58.
+- O Chrome sem janela com `--use-angle=gl` usa a RX 7600, mas por OpenGL, caminho diferente do Chrome comum no Windows (Direct3D11). Serve para comparar, não para prometer.
+- Com `--use-angle=d3d11-warp` o nome é "Microsoft Basic Render Driver", o mesmo caso do Chrome do usuário. É assim que se reproduz o caso sem placa.

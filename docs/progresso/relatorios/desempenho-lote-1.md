@@ -5,6 +5,8 @@
 - **Aparelho**: PC com vídeo integrado Intel (Mesa, RPL-S), 20 núcleos, Linux, Chrome 151
 - **Como foi medido**: Chrome sem janela, com a placa de vídeo, num roteiro automático de 3 minutos: praça parada (45 s), puxando sem parar (60 s), vendendo (45 s) e trocando de camada (30 s). Os quadros são gravados por `src/render/perf-recorder.ts` (`__perf.report()` no console).
 
+> **⚠ Conclusões inválidas (23/12/2026).** O nome da placa de vídeo não foi conferido nestas medições. A frase "o que limita é a quantidade de pixels" e a meta "não atingida" não valem como conclusão sobre o jogo. Veja [desempenho-lote-2.md](desempenho-lote-2.md).
+
 ## Quadros por segundo
 
 | Janela | Situação | Média | 1% piores | Chamadas de desenho (pico) | Triângulos (pico) |
