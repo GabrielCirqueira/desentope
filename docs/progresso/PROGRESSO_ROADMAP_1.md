@@ -47,8 +47,13 @@
 - **Arquivos**: `src/config/balance-goals.ts`, `tests/bot/bot.ts`, `strategies.ts`, `report.ts`, `balance.test.ts`, `src/sim/state.ts`, `clog.ts`, `package.json`, `CLAUDE.md`, `Makefile`
 - **Commits**: dc188b4
 
-### ⏳ Tópico 6 — Ciclo principal com tempo fixo
-- **Status**: Pendente
+### ✅ Tópico 6 — Ciclo principal com tempo fixo
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `createLoop` acumula o tempo, roda no máximo 5 passos por quadro, descarta o atraso e passa `alpha` ao desenho. `createGame` é dono do estado, junta ações e publica eventos pelo `createEventBus`. `main.ts` pausa em `blur` e `visibilitychange`.
+- **Verificação**: `tests/app/loop.test.ts`: mesmo estado a 30, 60 e 144 quadros, limite de 5 passos e pausa sem avanço. `make check` com 51 testes. No Chrome, o console mostrou os passos 300 e 600 com 5 s de intervalo, e "pausado"/"rodando" ao disparar `blur` e `focus` por script.
+- **Arquivos**: `src/app/loop.ts`, `game.ts`, `event-bus.ts`, `main.ts`, `tests/app/loop.test.ts`
+- **Commits**: 497c2cc
 
 ### ⏳ Tópico 7 — Carregador de modelos e paleta única
 - **Status**: Pendente

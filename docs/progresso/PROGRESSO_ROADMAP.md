@@ -14,7 +14,7 @@
 | 3 | Regras de puxar e das camadas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 4 | Regras de mochila, venda e melhorias | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 5 | Jogador automático | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 6 | Ciclo principal com tempo fixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
+| 6 | Ciclo principal com tempo fixo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 7 | Carregador de modelos e paleta única | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 8 | Praça montada, com luz e céu | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |
 | 9 | Água que desce | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_1.md) |

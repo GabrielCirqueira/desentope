@@ -50,7 +50,7 @@
 - [x] **3. Regras de puxar e das camadas**
 - [x] **4. Regras de mochila, venda e melhorias**
 - [x] **5. Jogador automático**
-- [ ] **6. Ciclo principal com tempo fixo**
+- [x] **6. Ciclo principal com tempo fixo**
 - [ ] **7. Carregador de modelos e paleta única**
 - [ ] **8. Praça montada, com luz e céu**
 - [ ] **9. Água que desce**
