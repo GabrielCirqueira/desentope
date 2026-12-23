@@ -82,3 +82,16 @@
 - **Commits**: ver `git log` ("feat: modelos leves por nível de qualidade")
 
 ---
+
+### ✅ Melhoria 7 — Importa o kit modular da praça (só guardar)
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: a nova proposta do jogo (limpar a praça inteira, em vez de um único monte no centro) precisa de peças que se encaixam numa grade e de objetos para novas atividades. Nada disso existia.
+- **Solução**: importados do `kit-praca.zip` 126 modelos, cada um na versão normal e na leve (`public/models/` e `public/models-light/`, agora com 210 arquivos cada): `kit` (54, mapa em grade de 4 m), `props` (25), `trash` (12 novos), `piles` (8), `big` (11), `dirt` (7), `drains` (4) e `tools` (5 novos). Junto vieram `public/layouts/plaza-base.json` e `plaza-large.json`, `docs/kit-modular.md` (regras de encaixe), os scripts `art/kit.py`, `props.py`, `junk.py`, `layout.py` e `render_layout.py`, 7 imagens em `art/previews/` e uma versão ampliada de `art/make_light.py` (cobre as pastas novas; alvos dos modelos antigos iguais). Os 84 modelos e os 84 leves antigos não mudaram. **Nenhum código foi alterado: os modelos não estão cadastrados em `config/models.ts` e o jogo não os usa.**
+- **Verificação**: nenhum nome colidiu com arquivo existente; `make models` não acusou erro de triângulo nem de paleta, só falta de limite para as pastas novas e a contagem de 210 contra 84 esperados. **Não foi visto nenhum modelo novo, nem medido o peso, fps ou colisão.**
+- **Pendente (de propósito)**: `make check` falha em 2 testes (`tests/config/models.test.ts`, "registra todos os arquivos", e `tests/models/light-parity.test.ts`, "têm os mesmos arquivos") e `make models` falha, porque contam 210 arquivos e esperam 84. Isso some quando os modelos forem cadastrados e o conferidor aceitar as pastas novas (limites de triângulos para `kit`, `props`, `piles`, `big`, `dirt` e `drains` ainda não existem). Não afrouxei nenhuma conferência para esconder isso.
+- **Arquivos**: `public/models/`, `public/models-light/`, `public/layouts/`, `docs/kit-modular.md`, `art/kit.py`, `art/props.py`, `art/junk.py`, `art/layout.py`, `art/render_layout.py`, `art/make_light.py`, `art/previews/`
+- **Commits**: ver `git log` ("feat: importa o kit modular da praça")
+
+---

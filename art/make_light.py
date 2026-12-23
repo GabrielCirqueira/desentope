@@ -5,10 +5,11 @@ Uso: python art/make_light.py [parte-do-nome ...]
 """
 from lib import *
 import glob
+import shutil
 import bmesh
 from mathutils.bvhtree import BVHTree
 
-SRC = os.path.join(HERE, '..', 'public', 'models')
+SRC = os.environ.get('SRC') or os.path.join(HERE, '..', 'public', 'models')
 DST = os.environ.get('OUT_LIGHT') or os.path.join(HERE, '..', 'public', 'models-light')
 
 # Alvo de triângulos por modelo. O que não está aqui usa o alvo da pasta.
@@ -22,15 +23,17 @@ TARGET = {
     'stations/dumpster': 2600, 'stations/shelf': 2600, 'stations/shop': 5000,
     'tools/hand': 2400, 'tools/suction': 3200, 'tools/hook': 1500, 'tools/hose': 1300, 'tools/shovel': 1000,
     'trash/can': 420, 'trash/bottle': 420, 'trash/bottle-crushed': 420, 'trash/jug': 400, 'trash/gear': 420,
-    'trash/tire-car': 420, 'trash/tire-motorcycle': 520, 'trash/leaf-wide': 120, 'trash/leaf-thin': 120, 'trash/twig-leaves': 150,
+    'trash/tire-car': 420, 'trash/tire-motorcycle': 520, 'kit/floor-center': 1600, 'piles/leaves-large': 3600, 'piles/leaves-medium': 2700, 'props/gazebo': 1300, 'props/fountain': 900, 'props/palm': 900, 'props/flower-bed': 700, 'props/popcorn-cart': 700,
+    'drains/clog-leaves': 1500, 'drains/clog-trash': 1000, 'piles/leaves-small': 1700, 'trash/leaf-wide': 120, 'trash/leaf-thin': 120, 'trash/twig-leaves': 150,
 }
-FOLDER_TARGET = {'clog': 9500, 'rares': 700, 'trash': 290, 'tools': 2000, 'scenery': 1500, 'stations': 3000}
+FOLDER_TARGET = {'clog': 9500, 'rares': 700, 'trash': 290, 'tools': 2000, 'scenery': 1500, 'stations': 3000,
+                 'kit': 500, 'props': 480, 'big': 420, 'piles': 1800, 'dirt': 200, 'drains': 400}
 # Peça solta menor que isto (em metros) some. Vale só para o que nunca chega perto da câmera.
 MIN_PART = {'scenery': .035, 'stations': .03, 'clog': .05}
 # Modelos com faixas de cor em superfície lisa: a divisa entre cores é tratada como borda, para não serrilhar.
 KEEP_BANDS = {'trash/can', 'trash/bottle', 'trash/bottle-crushed', 'trash/jug'}
 # Estas pastas giram ou voam: precisam ficar inteiras por todos os lados.
-ALL_SIDES = {'trash', 'rares', 'tools'}
+ALL_SIDES = {'trash', 'rares', 'tools', 'big'}
 
 
 def tri_count(o):
@@ -223,6 +226,16 @@ def lighten(o, target, folder, name):
 def convert(path):
     name = os.path.relpath(path, SRC)[:-4].replace(os.sep, '/')
     folder = name.split('/')[0]
+    out = os.path.join(DST, name + '.glb')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(path, 'rb') as f:
+        head = f.read(20)
+        g = json.loads(f.read(int.from_bytes(head[12:16], 'little')))
+    count = sum(g['accessors'][p['indices']]['count'] // 3 for m in g['meshes'] for p in m['primitives'])
+    if count <= TARGET.get(name, FOLDER_TARGET[folder]):  # já é leve: usa o mesmo arquivo
+        shutil.copyfile(path, out)
+        print('IGUAL', name, count)
+        return
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     objs = [o for o in bpy.data.objects if o not in before]
@@ -232,8 +245,6 @@ def convert(path):
     for o in meshes:
         n = tri_count(o)
         lighten(o, max(24, int(target * n / total)), folder, name)
-    out = os.path.join(DST, name + '.glb')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
