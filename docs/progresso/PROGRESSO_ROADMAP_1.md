@@ -115,8 +115,15 @@
 - **Arquivos**: `src/sim/aim.ts`, `pile.ts`, `step.ts`, `src/render/pile-blocks.ts`, `loose-pieces.ts`, `loose-slots.ts`, `tool-view.ts`, `scene.ts`, `src/ui/hud/crosshair.ts`, `src/ui/styles/crosshair.css`, `src/config/pile.ts`, `tool-view.ts`, `layers.ts`, `src/app/main.ts`, `tests/sim/aim.test.ts`, `tests/helpers/stand.ts`
 - **Commits**: d5939aa
 
-### ⏳ Tópico 13 — Sensação de puxar
-- **Status**: Pendente
+### 🔄 Tópico 13 — Sensação de puxar
+- **Status**: Em andamento
+- **Data**: 23/12/2026
+- **Implementação**: cada puxada avança a mão, solta partículas, lança até 6 peças em curva até a mochila e treme a tela; reservas fixas de partículas e de peças. Motor de Web Audio com até 24 vozes, 4 variações por material sem repetir a última e tom de 0,94 a 1,06, liberado no primeiro clique. Sons provisórios sintetizados por `art/sounds.py`. Valores em `config/feel.ts`, com atualização na hora em desenvolvimento.
+- **Verificação**: `tests/render/particles.test.ts` (5 minutos sem crescer) e `tests/audio/sounds.test.ts`; `make check` com 86 testes e `make build`. No Chrome, partículas e peças voando vistas com a duração esticada de propósito; os 9 arquivos de som carregaram sem erro no console.
+- **Pendente**: **o critério do tópico é seu**: puxar por 2 minutos e ainda querer continuar. Ninguém ouviu os sons ainda. "Nenhum objeto novo por quadro" foi conferido por leitura do código, não medido; a Web Audio cria um nó por som.
+- **Diferente do plano**: `audio/variation.ts`, `render/pull-effects.ts` separados; `art/sounds.py` gera os sons; os testes de `render/` e `audio/` pedidos pelo tópico foram criados.
+- **Arquivos**: `src/render/particles.ts`, `flying-pieces.ts`, `camera-shake.ts`, `pull-effects.ts`, `tool-view.ts`, `scene.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `variation.ts`, `src/config/feel.ts`, `sounds.ts`, `src/app/main.ts`, `public/audio/`, `art/sounds.py`, `tests/render/particles.test.ts`, `tests/audio/sounds.test.ts`
+- **Commits**: 7a5a245
 
 ### ⏳ Tópico 14 — Plataforma e rampa seguem a água
 - **Status**: Pendente
