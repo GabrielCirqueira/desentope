@@ -36,8 +36,15 @@
 - **Arquivos**: `src/config/materials.ts`, `build.ts`, `pile.ts`, `sounds.ts`, `src/render/flying-pieces.ts`, `particles.ts`, `scene.ts`, `warm-up.ts`, `art/sounds.py`, `public/audio/`, `tests/config/config.test.ts`
 - **Commits**: d8162cc
 
-### ⏳ Tópico 27 — Camadas 7 e 8: metal e concreto
-- **Status**: Pendente
+### ✅ Tópico 27 — Camadas 7 e 8: metal e concreto
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: metal solta faísca com cor própria (`glows`, sem luz de verdade); concreto racha em três estágios, com a peça mirada se abrindo e o som ficando mais grave, e levanta menos grãos (`particleShare`) para não pesar. `ACTIVE_LAYERS = 8`: os 10.000 lixos estão no jogo.
+- **Verificação**: `make check` com 139 testes, com o estágio de rachadura e a partida completa do jogador automático. No Chrome sem janela, 1280×720: camadas 7 e 8 capturadas e olhadas; troca em 17 e 33 ms; 58 a 60 quadros por segundo; 28 a 57 chamadas de desenho; sem erros; água em 0,5 m no concreto.
+- **Pendente**: **partida real de ponta a ponta, sem atalho**; ver faísca, rachadura e efeitos com puxada forte em movimento; ouvir os sons; memória ao longo das 8 camadas; pico de 566 mil triângulos.
+- **Diferente do plano**: a faísca é um segundo conjunto de partículas em `pull-effects.ts`; o estágio de rachadura fica em `config/materials.ts`, usado pelo desenho e pelo som.
+- **Arquivos**: `src/config/materials.ts`, `build.ts`, `pile.ts`, `sounds.ts`, `src/render/particles.ts`, `pull-effects.ts`, `loose-pieces.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/session.ts`, `art/sounds.py`, `public/audio/`, `tests/config/`
+- **Commits**: 9f40d8f
 
 ### ⏳ Tópico 28 — Gancho
 - **Status**: Pendente
