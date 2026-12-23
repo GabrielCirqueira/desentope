@@ -76,8 +76,15 @@
 - **Arquivos**: `src/config/rares.ts`, `src/sim/random.ts`, `rares.ts`, `clog.ts`, `state.ts`, `events.ts`, `snapshot.ts`, `aim.ts`, `src/platform/`, `src/app/storage.ts`, `main.ts`, `src/render/rare-view.ts`, `scene.ts`, `pull-effects.ts`, `layer-assets.ts`, `tests/`
 - **Commits**: de0c55a
 
-### ⏳ Tópico 31 — Coleção e prateleira
-- **Status**: Pendente
+### ✅ Tópico 31 — Coleção e prateleira
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: prateleira na praça, com os 24 nichos na ordem de `config/rares.ts`: raro achado ou silhueta. E na frente dela abre a coleção, com miniaturas desenhadas uma vez numa folha de 6 × 4. Dica da coleção no primeiro raro.
+- **Verificação**: `make check` com 154 testes (tela nova nas passagens, ponto de uso igual ao `stand` do modelo, dica some depois de abrir). No Chrome sem janela: prateleira com 0, 1 e 24 raros e a coleção capturadas; 42 a 45 chamadas de desenho olhando a prateleira, 60 quadros por segundo, sem erros.
+- **Pendente**: comparar com a imagem de referência lado a lado; contar as chamadas extras isoladas; abrir a coleção andando até lá e apertando E de verdade.
+- **Diferente do plano**: os modelos dos raros e a prateleira são carregados junto do jogo, não só perto dela; a silhueta da tela usa filtro de CSS sobre a mesma miniatura; dica marcada por uma ação `openCollection`, guardada no arquivo.
+- **Arquivos**: `src/render/shelf-view.ts`, `model-thumbnails.ts`, `scene.ts`, `layer-assets.ts`, `src/ui/screens/collection.ts`, `styles/collection.css`, `src/app/`, `src/sim/`, `src/config/interactions.ts`, `plaza-layout.ts`, `src/platform/`, `src/locales/pt-BR.ts`, `tests/`
+- **Commits**: 9925e58
 
 ### ⏳ Tópico 32 — Ritmo da partida inteira
 - **Status**: Pendente

@@ -54,7 +54,7 @@
 - [x] **28. Gancho**
 - [x] **29. Mangueira e sucção industrial**
 - [x] **30. Objetos raros**
-- [ ] **31. Coleção e prateleira**
+- [x] **31. Coleção e prateleira**
 - [ ] **32. Ritmo da partida inteira**
 - [ ] **33. Clima que muda com o progresso**
 - [ ] **34. Final: tampão e redemoinho**

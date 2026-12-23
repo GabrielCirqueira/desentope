@@ -40,7 +40,7 @@
 | 28 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 29 | Mangueira e sucção industrial | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 30 | Objetos raros | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 31 | Coleção e prateleira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 31 | Coleção e prateleira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 32 | Ritmo da partida inteira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 33 | Clima que muda com o progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 34 | Final: tampão e redemoinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
