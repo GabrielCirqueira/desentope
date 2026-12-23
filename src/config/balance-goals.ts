@@ -5,4 +5,7 @@ export const BALANCE_GOALS = {
   maxFirstPurchaseSeconds: 2 * 60,
   /** Só vale para quem compra bem: quem sorteia às vezes espera mais. */
   maxWaitSeconds: 8 * 60,
+  /** A reta final não pode ficar vazia. */
+  lateSeconds: 30 * 60,
+  minLatePurchases: 9,
 } as const;

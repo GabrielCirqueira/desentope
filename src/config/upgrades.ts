@@ -10,15 +10,15 @@ export interface Upgrade {
 
 export const UPGRADES = {
   /** Dano por puxada. */
-  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 16, costGrowth: 1.9 },
+  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 16, costGrowth: 1.84 },
   /** Puxadas por segundo. */
-  speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 26, costGrowth: 2.4 },
+  speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 35, costGrowth: 2.28 },
   /** Peças que cabem na mochila. */
-  backpack: { maxLevel: 15, baseValue: 10, effectPerLevel: 0.32, baseCost: 19, costGrowth: 2.05 },
+  backpack: { maxLevel: 15, baseValue: 10, effectPerLevel: 0.32, baseCost: 26, costGrowth: 1.95 },
   /** Multiplicador do valor de venda. */
-  price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 40, costGrowth: 2.4 },
+  price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 54, costGrowth: 2.28 },
   /** Segundos por viagem até a coleta. */
-  boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 48, costGrowth: 3.2 },
+  boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 65, costGrowth: 3.04 },
 } as const satisfies Record<string, Upgrade>;
 
 export type UpgradeId = keyof typeof UPGRADES;

@@ -21,19 +21,19 @@ describe('cartão da loja', () => {
   const state = createInitialState(1);
 
   it('dá para comprar', () => {
-    const card = getCardModel({ ...state, money: 19 }, 'backpack');
+    const card = getCardModel({ ...state, money: 26 }, 'backpack');
     expect(card).toEqual({
       status: 'available',
       level: 'Nível 0 de 15',
       effect: 'Cabem 10 → 13 peças',
-      action: 'Comprar por 19',
+      action: 'Comprar por 26',
     });
   });
 
   it('falta dinheiro, com o quanto falta', () => {
     const card = getCardModel({ ...state, money: 4 }, 'backpack');
     expect(card.status).toBe('expensive');
-    expect(card.action).toBe('Faltam 15');
+    expect(card.action).toBe('Faltam 22');
   });
 
   it('nível máximo', () => {

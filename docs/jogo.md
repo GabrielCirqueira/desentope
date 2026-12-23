@@ -77,11 +77,11 @@ O efeito por nível é **composto**: cada nível multiplica o valor do anterior.
 
 | Melhoria | Níveis | Começa em | Efeito por nível | Preço do 1º nível | Aumento do preço por nível |
 |---|---|---|---|---|---|
-| Força | 20 | 2 de dano | +35% | $16 | 1,9 vez |
-| Velocidade | 10 | 1,6 puxada por segundo | +9% | $26 | 2,4 vezes |
-| Mochila | 15 | 10 peças | +32% | $19 | 2,05 vezes |
-| Preço de venda | 10 | valor normal | +10% | $40 | 2,4 vezes |
-| Botas | 5 | 14 segundos por viagem | −12% de tempo | $48 | 3,2 vezes |
+| Força | 20 | 2 de dano | +35% | $16 | 1,84 vez |
+| Velocidade | 10 | 1,6 puxada por segundo | +9% | $35 | 2,28 vezes |
+| Mochila | 15 | 10 peças | +32% | $26 | 1,95 vez |
+| Preço de venda | 10 | valor normal | +10% | $54 | 2,28 vezes |
+| Botas | 5 | 14 segundos por viagem | −12% de tempo | $65 | 3,04 vezes |
 
 ### Ferramentas
 
@@ -99,33 +99,31 @@ A última ferramenta chega no nível 16 porque, na simulação, quem compra bem 
 
 ## Ritmo e economia
 
-Um jogador que compra bem termina em 1h55. Quem compra sem pensar leva entre 2h12 e 2h30. Os números vêm de uma simulação de partidas, ainda sem teste com pessoas.
+Um jogador que compra bem termina em 1h40. Quem compra sem pensar leva perto de 2h. Os números vêm de uma simulação de partidas, já com o dinheiro dos raros e ainda sem teste com pessoas, que tendem a ser mais lentas que o robô.
 
 | Camada | Tempo na camada | Tempo total | Lixos por minuto |
 |---|---|---|---|
-| 1. Folhas | 7 min | 7 min | 21 |
+| 1. Folhas | 7 min | 7 min | 22 |
 | 2. Sacolas | 11 min | 18 min | 31 |
-| 3. Garrafas | 15 min | 33 min | 48 |
-| 4. Lama | 15 min | 48 min | 72 |
-| 5. Madeira | 16 min | 1h04 | 95 |
-| 6. Pneus | 17 min | 1h21 | 114 |
-| 7. Metal | 17 min | 1h38 | 123 |
-| 8. Concreto | 17 min | 1h55 | 126 |
+| 3. Garrafas | 14 min | 32 min | 50 |
+| 4. Lama | 14 min | 46 min | 77 |
+| 5. Madeira | 14 min | 1h00 | 109 |
+| 6. Pneus | 14 min | 1h14 | 136 |
+| 7. Metal | 14 min | 1h28 | 155 |
+| 8. Concreto | 14 min | 1h41 | 161 |
 
 ### O que impede de zerar rápido
 
 - **Resistência crescente:** cada camada é 1,8 vez mais dura que a anterior.
 - **Dinheiro limitado:** só existem 10.000 peças, então não dá para repetir uma parte fácil e ficar forte demais.
-- **Preços que sobem:** cada nível custa pelo menos 1,9 vez o anterior.
+- **Preços que sobem:** cada nível custa pelo menos 1,8 vez o anterior.
 
 ### O que garante a sensação de evolução
 
 - A primeira melhoria sai com 1 min e 20 s.
 - A espera entre compras nunca passa de 8 minutos.
-- O jogador faz 54 compras e termina limpando 6 vezes mais rápido.
-- A última compra acontece cerca de 7 minutos antes do fim.
-
-**Ponto fraco:** as compras diminuem ao longo do jogo. São 21 nos primeiros 30 minutos e só 6 nos últimos 25. Os lixos raros e as conquistas existem para preencher esse trecho.
+- O jogador faz 55 compras ao longo da partida.
+- Na última meia hora ainda saem pelo menos 9 compras.
 
 ## Lixos raros e conquistas
 
@@ -142,7 +140,7 @@ Cada camada esconde 3 objetos raros, 24 no total. Eles brilham no meio do entupi
 | 7. Metal | Troféu, bicicleta, cofre |
 | 8. Concreto | Anão de jardim, estátua, fóssil |
 
-**Valor:** cada raro paga 1% do que a camada inteira rende. É um bônus que se sente sem estragar o ritmo. A simulação ainda não inclui esse dinheiro.
+**Valor:** cada raro paga 1% do que a camada inteira rende. É um bônus que se sente sem estragar o ritmo. A simulação já inclui esse dinheiro.
 
 ### Conquistas
 

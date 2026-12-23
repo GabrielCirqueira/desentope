@@ -14,12 +14,12 @@ const rich = () => ({ ...createInitialState(1), money: 1_000_000_000 });
 
 describe('preços e efeitos', () => {
   it('o primeiro nível custa o que diz o documento', () => {
-    expect(UPGRADE_IDS.map((id) => getUpgradeCost(id, 0))).toEqual([16, 26, 19, 40, 48]);
+    expect(UPGRADE_IDS.map((id) => getUpgradeCost(id, 0))).toEqual([16, 35, 26, 54, 65]);
   });
 
   it('cada nível multiplica o preço pelo aumento', () => {
-    expect(getUpgradeCost('strength', 1)).toBe(30);
-    expect(getUpgradeCost('boots', 2)).toBe(492);
+    expect(getUpgradeCost('strength', 1)).toBe(29);
+    expect(getUpgradeCost('boots', 2)).toBe(601);
   });
 
   it('o efeito é composto e as Botas levam a viagem a 7,4 s', () => {

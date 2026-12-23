@@ -3,6 +3,7 @@ import { BALANCE_GOALS } from '../../src/config/balance-goals';
 import { getLongestWait, playGame } from './bot';
 import { formatReport } from './report';
 import { buyAtRandom, buyNothing, buyWell } from './strategies';
+import { tune } from './tune';
 
 const well = playGame(buyWell);
 const random = playGame(buyAtRandom(1));
@@ -13,6 +14,8 @@ if (import.meta.env.MODE === 'balance') {
   console.log(formatReport('compra ao acaso', random));
   console.log(formatReport('não compra', playGame(buyNothing)));
 }
+
+if (import.meta.env.MODE === 'tune') console.log(tune());
 
 describe('ritmo da partida inteira', () => {
   it.each([
@@ -31,6 +34,15 @@ describe('ritmo da partida inteira', () => {
 
   it('quem compra bem nunca espera mais de 8 minutos', () => {
     expect(getLongestWait(well)).toBeLessThanOrEqual(BALANCE_GOALS.maxWaitSeconds);
+  });
+
+  it.each([
+    ['compra bem', well],
+    ['compra ao acaso', random],
+  ])('%s ainda compra pelo menos 9 vezes na última meia hora', (_name, run) => {
+    const from = run.totalSeconds - BALANCE_GOALS.lateSeconds;
+    const late = run.purchaseSeconds.filter((time) => time >= from);
+    expect(late.length).toBeGreaterThanOrEqual(BALANCE_GOALS.minLatePurchases);
   });
 
   it('a mesma semente dá a mesma partida', () => {
