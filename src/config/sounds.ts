@@ -31,7 +31,7 @@ const release = (material: string): Sound => ({
   priority: PULL,
 });
 
-// Os 78 efeitos do docs/tecnico.md, e a música. `npm run audio:check` aponta o que falta.
+// Os 78 efeitos do docs/tecnico.md; as músicas ficam em music.ts. `npm run audio:check` aponta o que falta.
 export const SOUNDS = {
   pullLeaves: pull('leaves', 0.7),
   pullBags: pull('bags', 0.8),
@@ -71,7 +71,6 @@ export const SOUNDS = {
   prizeTool: one('prizes/tool', 0.7, PRIZE),
   prizeAchievement: one('prizes/achievement', 0.6, PRIZE),
   prizeCount: one('prizes/count', 0.8, PRIZE),
-  music: { files: ['audio/music/music.wav'], volume: 0.5, priority: PRIZE },
 } as const satisfies Record<string, Sound>;
 
 export type SoundName = keyof typeof SOUNDS;

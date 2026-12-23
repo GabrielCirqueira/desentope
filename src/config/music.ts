@@ -1,0 +1,39 @@
+/** 120 batidas por minuto. Todas as faixas usam o mesmo compasso. */
+export const MUSIC_BAR_SECONDS = 2;
+
+export interface Track {
+  file: string;
+  volume: number;
+  /** A faixa do final toca uma vez só. */
+  loop: boolean;
+}
+
+const track = (name: string, volume: number, loop = true): Track => ({
+  file: `audio/music/${name}.wav`,
+  volume,
+  loop,
+});
+
+export const TRACKS = {
+  menu: track('menu', 0.5),
+  calm: track('game-calm', 0.45),
+  percussion: track('game-percussion', 0.45),
+  full: track('game-full', 0.45),
+  finale: track('finale', 0.6, false),
+} as const;
+
+export type TrackName = keyof typeof TRACKS;
+
+export const MUSIC = {
+  /** A partir de qual camada (índice) entra cada faixa do jogo. */
+  percussionFromLayer: 2,
+  fullFromLayer: 5,
+  fadeSeconds: 2,
+  /** Depois deste tempo tocando, um descanso só com o som da praça. */
+  playSeconds: 240,
+  restSeconds: 45,
+  /** Quanto a música abaixa num prêmio, por quanto tempo, e a volta. */
+  duckVolume: 0.3,
+  duckSeconds: 1.5,
+  duckReturnSeconds: 1,
+} as const;

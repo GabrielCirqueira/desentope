@@ -139,7 +139,7 @@ export function startSession(options: SessionOptions): Game {
     render(alpha, frameSeconds) {
       const held = flow.screens.current() === 'playing' && game.input.pull;
       view.setPulling(held);
-      sounds(held, flow.screens.current());
+      sounds(held, flow.screens.current(), flow.screens.overMenu());
       view.update(game.state, frameSeconds, options.water);
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);

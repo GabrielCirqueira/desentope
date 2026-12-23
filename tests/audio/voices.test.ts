@@ -13,7 +13,6 @@ describe('canais lotados', () => {
 
   it('são 78 efeitos, contando as variações de puxar e soltar', () => {
     const count = Object.entries(SOUNDS).reduce((total, [name, sound]) => {
-      if (name === 'music') return total;
       return total + (/^(pull|release)/.test(name) ? sound.files.length : 1);
     }, 0);
     expect(count).toBe(78);

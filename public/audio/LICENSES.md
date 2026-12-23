@@ -6,6 +6,6 @@ Todos os sons desta pasta são provisórios e foram sintetizados para este jogo 
 | Arquivos | Origem | Autor | Licença | Data |
 |---|---|---|---|---|
 | `sfx/pull/`, `sfx/release/`, `sfx/tools/`, `sfx/water/`, `sfx/steps/`, `sfx/ambience/`, `sfx/bin/`, `sfx/ui/`, `sfx/prizes/` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
-| `music/music.wav` | `art/sounds.py` | o próprio projeto | do projeto | 23/12/2026 |
+| `music/menu.wav`, `game-calm.wav`, `game-percussion.wav`, `game-full.wav`, `finale.wav` | `art/music.py` | o próprio projeto | do projeto | 23/12/2026 |
 
 Som de fora só entra com uma linha aqui.

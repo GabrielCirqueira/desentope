@@ -8,6 +8,7 @@ import struct
 import wave
 from pathlib import Path
 
+import music
 import sounds_more as more
 from synth import RATE, noise_grain, silence, stream, tone
 
@@ -119,27 +120,6 @@ def buy():
     return buf
 
 
-def pad(buf, start, length, gain, freq):
-    """Nota longa e suave; o que passa do fim volta ao começo, para repetir sem corte."""
-    total = int(RATE * length)
-    for i in range(total):
-        at = (int(RATE * start) + i) % len(buf)
-        envelope = math.sin(math.pi * i / total)
-        buf[at] += math.sin(2 * math.pi * freq * i / RATE) * gain * envelope
-
-
-def music():
-    buf = silence(16)
-    chords = ((261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 261.6, 349.2), (196.0, 246.9, 392.0))
-    melody = (523.3, 659.3, 784.0, 659.3, 587.3, 523.3, 440.0, 523.3)
-    for i, chord in enumerate(chords):
-        for freq in chord:
-            pad(buf, i * 4, 5, 0.16, freq)
-    for i, freq in enumerate(melody * 2):
-        pad(buf, i + 0.02, 0.6, 0.14, freq)
-    return buf
-
-
 def ambience():
     buf = silence(12)
     slow = 0.0
@@ -200,7 +180,8 @@ def main():
     for name, buf in more.prizes().items():
         save(f"sfx/prizes/{name}", buf)
     (OUT / "music").mkdir(parents=True, exist_ok=True)
-    save("music/music", music())
+    for name, buf in music.tracks().items():
+        save(f"music/{name}", buf)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,6 @@
 import { AUDIO, SOUNDS, type SoundName } from '../config/sounds';
+import { decode } from './decode';
+import { createMusicPlayer } from './music';
 import { pickVariation } from './variation';
 import { pickVictim } from './voices';
 
@@ -15,19 +17,12 @@ export interface AudioEngine {
   /** O navegador só libera o som depois de um clique. */
   unlock(): void;
   play(name: SoundName, volumeScale?: number, delaySeconds?: number, pitch?: number): void;
-  /** A música, sem parar. */
-  loop(channel: 'music'): void;
+  music: ReturnType<typeof createMusicPlayer>;
   /** Abafa o mundo, com uma tela aberta por cima. */
   setMuffled(on: boolean): void;
   setVolumes(volumes: Volumes): void;
   /** Liga ou desliga um som que se repete enquanto durar; `level` ajusta o volume. */
   sustain(name: SoundName, on: boolean, level?: number): void;
-}
-
-async function decode(context: AudioContext, file: string): Promise<AudioBuffer> {
-  const response = await fetch(file);
-  if (!response.ok) throw new Error(`Falha ao carregar ${file}: ${response.status}`);
-  return context.decodeAudioData(await response.arrayBuffer());
 }
 
 function createBuses(context: AudioContext) {
@@ -135,21 +130,11 @@ export function createAudioEngine(): AudioEngine {
       const { volume, priority } = SOUNDS[name];
       if (buffer) start(buffer, volume * volumeScale, delaySeconds, pitch, priority);
     },
-    loop(channel) {
-      const buffer = buffers.get(channel)?.[0];
-      if (!buffer) return;
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      source.buffer = buffer;
-      source.loop = true;
-      gain.gain.value = SOUNDS[channel].volume;
-      source.connect(gain).connect(buses[channel]);
-      source.start();
-    },
     setMuffled(on) {
       const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;
       buses.muffle.frequency.setTargetAtTime(target, context.currentTime, 0.1);
     },
+    music: createMusicPlayer(context, buses.music),
     sustain: createSustain(context, buses.effects, buffers),
     setVolumes(volumes) {
       for (const [name, value] of Object.entries(volumes)) {
