@@ -185,5 +185,12 @@
 - **Arquivos**: `src/platform/`, `src/sim/snapshot.ts`, `src/app/autosave.ts`, `storage.ts`, `throttle.ts`, `session.ts`, `flow.ts`, `main.ts`, `src/ui/screens/menu.ts`, `ui/styles/screens.css`, `src/config/save.ts`, `src/locales/pt-BR.ts`, `tests/platform/`
 - **Commits**: d40da09
 
-### ⏳ Tópico 20 — Desempenho e teste com pessoas
-- **Status**: Pendente
+### 🔄 Tópico 20 — Desempenho e teste com pessoas
+- **Status**: Em andamento
+- **Data**: 23/12/2026
+- **Implementação**: `render/perf-recorder.ts` grava os quadros e dá média, 1% piores, desenhos, triângulos e memória de vídeo. A medição mostrou que os pixels limitam: a imagem 3D passa a ser desenhada com no máximo 1280×720 (`config/quality.ts`). Roteiro do teste com pessoas escrito.
+- **Verificação**: ver [desempenho-lote-1](relatorios/desempenho-lote-1.md). Em 1920×1080 a média foi de 35 para 49 quadros; em 1280×720, 58; 5 minutos sem crescimento de memória. `make check` com 132 testes.
+- **Pendente**: **meta de 60 quadros não atingida**; travadinhas (1% piores em 12) e pico de triângulos acima de 350 mil sem investigação; medir em PC mais fraco e celular; publicar por link; [teste com pessoas](relatorios/teste-lote-1.md) e decisão de continuar; olhar a imagem em 1080p depois do limite de pixels.
+- **Diferente do plano**: memória testada por 5 minutos, e não 30, a pedido; medição automática, não por uma pessoa jogando.
+- **Arquivos**: `src/render/perf-recorder.ts`, `renderer.ts`, `scene.ts`, `src/config/quality.ts`, `src/app/main.ts`, `tests/render/`, `docs/tecnico.md`, `docs/progresso/relatorios/`
+- **Commits**: 3b8a6a9
