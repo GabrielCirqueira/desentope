@@ -145,8 +145,8 @@
 - **Arquivos**: `src/sim/interactions.ts`, `step.ts`, `src/render/dumpster-view.ts`, `falling-pieces.ts`, `sale-display.ts`, `scene.ts`, `plaza.ts`, `src/config/interactions.ts`, `sounds.ts`, `src/audio/audio-engine.ts`, `sound-reactions.ts`, `src/app/game.ts`, `main.ts`, `art/sounds.py`, `public/audio/`, `tests/sim/interactions.test.ts`, `clog.test.ts`, `water.test.ts`, `economy.test.ts`, `tests/bot/bot.ts`, `tests/helpers/stand.ts`
 - **Commits**: d2520c5
 
-### 🔄 Tópico 16 — Loja de melhorias
-- **Status**: Em andamento
+### ⏳ Tópico 16 — Loja de melhorias
+- **Status**: Pendente
 - **Data**: 23/12/2026
 - **Implementação**: E diante da barraca abre a tela, solta o mouse e pausa as regras. Cinco cartões com nível, efeito agora e depois e preço, em três estados; compra imediata com som, brilho e pulo do cartão; dinheiro curto e próxima ferramenta. Fecha pelo botão ou por Esc. Os motivos de pausa ficam juntos em `app/pause.ts`.
 - **Verificação**: `tests/ui/format.test.ts`: formatação e o cartão nos três estados; `make check` com 107 testes. No Chrome, abri a loja com E, comprei Força, o dinheiro foi de 60 para 44 e Botas passou a mostrar quanto falta.
@@ -155,8 +155,15 @@
 - **Arquivos**: `src/ui/ui-root.ts`, `screens/shop.ts`, `components/upgrade-card.ts`, `upgrade-card-model.ts`, `format.ts`, `styles/shop.css`, `src/locales/pt-BR.ts`, `src/app/pause.ts`, `controls.ts`, `game.ts`, `main.ts`, `src/audio/sound-reactions.ts`, `src/config/sounds.ts`, `art/sounds.py`, `public/audio/`, `tests/ui/format.test.ts`
 - **Commits**: fc4a6bd
 
-### ⏳ Tópico 17 — Informações na tela e dicas
-- **Status**: Pendente
+### ✅ Tópico 17 — Informações na tela e dicas
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: contador grande, barra da camada, dinheiro, mochila (vermelha quando cheia), ferramenta, próxima melhoria e, embaixo, a ação possível ou a dica da vez. Cada parte só escreve no HTML quando o valor muda. `state.done` marca o que já foi feito, para a dica não voltar.
+- **Verificação**: `tests/sim/hints.test.ts`: ordem das dicas, sem repetir, ações diante dos pontos e contador em 500; `make check` com 110 testes. No Chrome, legível em 1280×720 e 1920×1080 (jogo em um quadro desses tamanhos); atualização de 0,004 ms por quadro em JavaScript.
+- **Pendente**: o custo medido não inclui o desenho do HTML pelo navegador.
+- **Diferente do plano**: `sim/progress.ts` e `ui/hud/dom.ts`; a dica de vender aparece quando a mochila enche.
+- **Arquivos**: `src/ui/hud/hud.ts`, `counter.ts`, `layer-bar.ts`, `money.ts`, `backpack.ts`, `next-upgrade.ts`, `hints.ts`, `dom.ts`, `src/sim/hints.ts`, `progress.ts`, `state.ts`, `step.ts`, `src/ui/format.ts`, `styles/hud.css`, `src/locales/pt-BR.ts`, `src/app/main.ts`, `tests/sim/hints.test.ts`
+- **Commits**: b8ff18d
 
 ### ⏳ Tópico 18 — Menu, pausa, opções e resultado
 - **Status**: Pendente

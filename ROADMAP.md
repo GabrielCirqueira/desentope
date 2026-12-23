@@ -61,7 +61,7 @@
 - [x] **14. Plataforma e rampa seguem a água**
 - [x] **15. Coleta e venda**
 - [ ] **16. Loja de melhorias**
-- [ ] **17. Informações na tela e dicas**
+- [x] **17. Informações na tela e dicas**
 - [ ] **18. Menu, pausa, opções e resultado**
 - [ ] **19. Salvamento automático**
 - [ ] **20. Desempenho e teste com pessoas**
