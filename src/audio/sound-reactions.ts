@@ -27,5 +27,6 @@ export function createSoundReactions(audio: AudioEngine): (event: GameEvent) => 
     }
     if (event.type === 'backpackFull') audio.play('backpackFull');
     if (event.type === 'sold') playSale(audio);
+    if (event.type === 'upgradeBought') audio.play('buy');
   };
 }

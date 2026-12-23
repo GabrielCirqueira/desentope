@@ -13,6 +13,8 @@ export interface Game {
   readonly input: InputState;
   /** A ação vale no próximo passo. */
   dispatch(action: Action): void;
+  /** Executa na hora, sem o tempo andar: compra feita com o jogo pausado. */
+  perform(action: Action): void;
   step(dtSeconds: number): void;
 }
 
@@ -35,6 +37,10 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
     input,
     dispatch(action) {
       actions.push(action);
+    },
+    perform(action) {
+      step(state, [action], 0, events);
+      bus.publish(events);
     },
     step(dtSeconds) {
       readInput?.(input);

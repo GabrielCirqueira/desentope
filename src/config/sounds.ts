@@ -12,6 +12,7 @@ export const SOUNDS = {
   pullBags: { files: variations('pull-bags'), volume: 0.8 },
   drop: { files: variations('drop'), volume: 0.6 },
   coin: { files: ['audio/coin.wav'], volume: 0.6 },
+  buy: { files: ['audio/buy.wav'], volume: 0.6 },
   backpackFull: { files: ['audio/backpack-full.wav'], volume: 0.5 },
 } as const satisfies Record<string, Sound>;
 

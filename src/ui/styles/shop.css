@@ -1,0 +1,104 @@
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(35 38 43 / 55%);
+  color: var(--ui-text);
+}
+
+.shop[hidden] {
+  display: none;
+}
+
+.shop-panel {
+  width: min(960px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--ui-panel);
+  text-align: center;
+}
+
+.shop-title {
+  margin: 0;
+  color: var(--ui-yellow);
+}
+
+.shop-money {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--ui-dark);
+  border: 3px solid transparent;
+}
+
+.card[data-status="available"] {
+  border-color: var(--ui-yellow);
+}
+
+.card h2,
+.card p {
+  margin: 0;
+}
+
+.card-name {
+  font-size: 20px;
+}
+
+.card-level {
+  opacity: 0.7;
+}
+
+.card-effect {
+  flex: 1;
+  font-size: 18px;
+}
+
+.shop button {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ui-orange);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.shop button:disabled {
+  background: #5b616b;
+  cursor: default;
+}
+
+.card-bought {
+  animation: card-bought 0.45s ease-out;
+}
+
+@keyframes card-bought {
+  30% {
+    transform: translateY(-10px) scale(1.04);
+    box-shadow: 0 0 24px 6px var(--ui-yellow);
+  }
+}
+
+.shop-close {
+  min-width: 160px;
+}

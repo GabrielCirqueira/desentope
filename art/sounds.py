@@ -80,6 +80,13 @@ def coin():
     return buf
 
 
+def buy():
+    buf = silence(0.5)
+    for start, freq in ((0, 523), (0.08, 659), (0.16, 784), (0.24, 1046)):
+        tone(buf, start, 0.24, 0.4, freq, freq)
+    return buf
+
+
 def save(name, buf):
     peak = max(abs(v) for v in buf) or 1
     data = b"".join(struct.pack("<h", int(v / peak * 0.8 * 32767)) for v in buf)
@@ -100,6 +107,7 @@ def main():
     for i in range(1, 5):
         save(f"drop-{i}", drop())
     save("coin", coin())
+    save("buy", buy())
 
 
 if __name__ == "__main__":

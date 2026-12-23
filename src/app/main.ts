@@ -6,12 +6,16 @@ import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
 import { createSceneView, type SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim';
+import { getNearbyInteraction } from '../sim/interactions';
 import { type CrosshairView, createCrosshair } from '../ui/hud/crosshair';
 import { createLoadingScreen } from '../ui/screens/loading';
+import { createShop } from '../ui/screens/shop';
+import { createUiRoot } from '../ui/ui-root';
 import { type Controls, createControls } from './controls';
 import { applyDebugView } from './debug-view';
 import { createGame, type Game } from './game';
 import { createLoop } from './loop';
+import { createPause, type Pause } from './pause';
 
 /** `?water=1.5` mostra a praça com a água nessa altura. Só em desenvolvimento. */
 function readWaterOverride(params: URLSearchParams): number | undefined {
@@ -26,11 +30,32 @@ function startAudio(game: Game): void {
   game.bus.subscribe(createSoundReactions(audio));
 }
 
+/** Devolve a função que abre a loja quando a pessoa interage diante dela. */
+function setupShop(game: Game, controls: Controls, pause: Pause, ui: HTMLElement): () => void {
+  const shop = createShop(ui, {
+    onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
+    onClose() {
+      pause.set('shop', false);
+      controls.setMenuOpen(false);
+    },
+  });
+  game.bus.subscribe((event) => {
+    if (event.type === 'upgradeBought') shop.update(game.state, event.upgrade);
+  });
+  return () => {
+    if (!game.input.interact || getNearbyInteraction(game.state) !== 'shop') return;
+    pause.set('shop', true);
+    controls.setMenuOpen(true);
+    shop.open(game.state);
+  };
+}
+
 function startLoop(
   view: SceneView,
   controls: Controls,
   fixedView: boolean,
   crosshair: CrosshairView,
+  ui: HTMLElement,
   onFrame: (frameSeconds: number) => void,
 ): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
@@ -40,7 +65,10 @@ function startLoop(
   startAudio(game);
   const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
-    step: (dtSeconds) => game.step(dtSeconds),
+    step(dtSeconds) {
+      game.step(dtSeconds);
+      openShop();
+    },
     render(alpha, frameSeconds) {
       view.update(game.state, frameSeconds, water);
       if (!fixedView) {
@@ -53,9 +81,11 @@ function startLoop(
     },
   });
 
-  document.addEventListener('visibilitychange', () => loop.setPaused(document.hidden));
-  window.addEventListener('blur', () => loop.setPaused(true));
-  window.addEventListener('focus', () => loop.setPaused(false));
+  const pause = createPause((paused) => loop.setPaused(paused));
+  const openShop = setupShop(game, controls, pause, ui);
+  document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
+  window.addEventListener('blur', () => pause.set('blur', true));
+  window.addEventListener('focus', () => pause.set('blur', false));
 
   const tick = (timeMs: number) => {
     loop.frame(timeMs / 1000);
@@ -82,7 +112,10 @@ async function main(root: HTMLElement): Promise<void> {
   loading.remove();
   const controls = createControls(root, renderer.domElement);
   const crosshair = createCrosshair(root);
-  startLoop(view, controls, fixedView, crosshair, (frameSeconds) => overlay?.update(frameSeconds));
+  const ui = createUiRoot(root);
+  startLoop(view, controls, fixedView, crosshair, ui, (frameSeconds) =>
+    overlay?.update(frameSeconds),
+  );
 }
 
 const root = document.querySelector<HTMLElement>('#app');
