@@ -7,6 +7,7 @@
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
 > - **Tópicos 1–20** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
 > - **Tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
+> - **Tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -50,3 +51,23 @@
 | 38 | Todas as músicas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Interface final e ícones | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Teste do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 41 | Guardar o jogo antigo e importar o kit | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 42 | Praça montada pelo mapa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 43 | Andar, correr e não atravessar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 44 | Áreas e alvos nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 45 | Sorteio de onde fica cada lixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 46 | Desenhar o lixo sem pesar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 47 | Mira em qualquer alvo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 48 | Catar e varrer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 49 | Tirar do monte | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 50 | Arrancar objetos grandes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 51 | Lavar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 52 | Ralos, água e área limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 53 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 54 | Alcance e ferramentas por atividade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 55 | Informações na tela e dicas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 56 | Raros escondidos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 57 | Jogador automático e ritmo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 58 | Final, resultado, conquistas e salvamento | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 59 | Sons, efeitos e clima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 60 | Limpeza, desempenho e teste geral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

@@ -2,7 +2,7 @@
 
 Uma praça alagada, um bueiro gigante entupido e 10.000 lixos para arrancar. Jogo casual 3D em TypeScript e Three.js, para navegador, Steam e Android.
 
-**Situação:** o jogo vai do começo ao fim no PC, com 4 níveis de qualidade. O tópico 40 do [ROADMAP.md](ROADMAP.md) está em andamento. Veja "Onde paramos" nele.
+**Situação:** o jogo vai do começo ao fim no PC, com 4 níveis de qualidade. O lote 3 do [ROADMAP.md](ROADMAP.md) (praça aberta, tópicos 41–60) é o que vem agora.
 
 ## Começar
 
@@ -27,8 +27,8 @@ git init -b main && git add . && git commit -m "chore: base do projeto"
 | Caminho | O quê |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Regras do projeto, lidas pelo Claude Code em toda sessão |
-| [ROADMAP.md](ROADMAP.md) | O que fazer agora (tópicos 21–40) |
-| [docs/roadmaps/](docs/roadmaps/) | Próximos lotes (21–40 e 41–60) |
+| [ROADMAP.md](ROADMAP.md) | O que fazer agora (lote 3, tópicos 41–60) |
+| [docs/roadmaps/](docs/roadmaps/) | Lotes anteriores (1–20 está no histórico; 21–40 e o plano original do 41–60) |
 | [docs/jogo.md](docs/jogo.md) | Regras, números e objetivo do jogo |
 | [docs/tecnico.md](docs/tecnico.md) | Telas, assets, controles e estilo |
 | [docs/progresso/](docs/progresso/README.md) | Histórico do que foi feito e como registrar |
@@ -40,4 +40,4 @@ git init -b main && git add . && git commit -m "chore: base do projeto"
 
 Abra o Claude Code nesta pasta e peça um tópico por vez:
 
-> Faça o tópico 1 do ROADMAP.md. Mexa só nos arquivos listados e registre no final.
+> Faça o tópico 41 do ROADMAP.md. Mexa só nos arquivos listados e registre no final.
