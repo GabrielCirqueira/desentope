@@ -8,6 +8,7 @@ import { createInitialState } from '../../src/sim/state';
 import { getStats, getTool } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import { getUpgradeCost } from '../../src/sim/upgrades';
+import { standAtPile } from '../helpers/stand';
 
 const rich = () => ({ ...createInitialState(1), money: 1_000_000_000 });
 
@@ -69,7 +70,7 @@ describe('compras', () => {
 
 describe('venda', () => {
   it('soma camadas diferentes e arredonda uma vez', () => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     state.backpack[0] = 3;
     state.backpack[1] = 2;
     state.levels.price = 1;
@@ -85,7 +86,7 @@ describe('venda', () => {
   });
 
   it('o dinheiro nunca fica negativo em 1.000 ações sorteadas', () => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     // Gerador congruente: o sorteio do teste se repete sempre igual.
     let seed = 7;
     for (let i = 0; i < 1_000; i++) {
@@ -105,7 +106,7 @@ describe('venda', () => {
 
 describe('as melhorias mudam o resultado de step', () => {
   const piecesAfter = (upgrade?: (typeof UPGRADE_IDS)[number]) => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     if (upgrade) state.levels[upgrade] = 8;
     for (let i = 0; i < 3_600; i++) step(state, [{ type: 'pull' }], TIMING.stepSeconds);
     return getBackpackCount(state);
@@ -115,7 +116,10 @@ describe('as melhorias mudam o resultado de step', () => {
     const base = createInitialState(1);
     base.levels.backpack = 15;
     const run = (levels: Partial<typeof base.levels>) => {
-      const state = { ...createInitialState(1), levels: { ...base.levels, ...levels } };
+      const state = standAtPile({
+        ...createInitialState(1),
+        levels: { ...base.levels, ...levels },
+      });
       for (let i = 0; i < 600; i++) step(state, [{ type: 'pull' }], TIMING.stepSeconds);
       return getBackpackCount(state);
     };

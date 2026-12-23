@@ -5,6 +5,7 @@ import type { GameEvent } from '../../src/sim/events';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
+import { standAtPile } from '../helpers/stand';
 import type { Strategy } from './strategies';
 
 export interface Run {
@@ -48,7 +49,7 @@ function visitStations({ state, run, events }: Session, choose: Strategy): void 
 
 export function playGame(choose: Strategy, layerCount: number = LAYERS.length, seed = 1): Run {
   const session: Session = {
-    state: createInitialState(seed, layerCount),
+    state: standAtPile(createInitialState(seed, layerCount)),
     run: { totalSeconds: 0, layerEndSeconds: [], purchaseSeconds: [] },
     events: [],
   };

@@ -6,6 +6,7 @@ import { applyPull } from '../../src/sim/clog';
 import type { GameEvent } from '../../src/sim/events';
 import { createInitialState } from '../../src/sim/state';
 import { step } from '../../src/sim/step';
+import { standAtPile } from '../helpers/stand';
 
 const [leaves, bags] = LAYERS;
 
@@ -53,7 +54,7 @@ describe('puxar', () => {
   });
 
   it('segurar puxa na hora e repete 1,6 vez por segundo', () => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     let pulls = 0;
     for (let i = 0; i < 600; i++) {
       pulls += step(state, [{ type: 'pull' }], TIMING.stepSeconds).length > 0 ? 1 : 0;
@@ -63,7 +64,7 @@ describe('puxar', () => {
   });
 
   it('limpa as 2 camadas só chamando step e marca o fim', () => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     for (let i = 0; i < 1_000_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], TIMING.stepSeconds);
       if (getBackpackCount(state) >= 10) step(state, [{ type: 'sell' }], 0);

@@ -3,10 +3,12 @@ import { createDebugOverlay } from '../render/debug-overlay';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createRenderer } from '../render/renderer';
 import { createSceneView, type SceneView } from '../render/scene';
+import { getCrosshair } from '../sim/aim';
+import { type CrosshairView, createCrosshair } from '../ui/hud/crosshair';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { type Controls, createControls } from './controls';
 import { applyDebugView } from './debug-view';
-import { createGame } from './game';
+import { createGame, type Game } from './game';
 import { createLoop } from './loop';
 
 /** `?water=1.5` mostra a praça com a água nessa altura. Só em desenvolvimento. */
@@ -15,15 +17,24 @@ function readWaterOverride(params: URLSearchParams): number | undefined {
   return value === null ? undefined : Number(value);
 }
 
+/** V vende de qualquer lugar. Só em desenvolvimento, até a coleta existir. */
+function listenDevShortcuts(game: Game): void {
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyV') game.dispatch({ type: 'sell' });
+  });
+}
+
 function startLoop(
   view: SceneView,
   controls: Controls,
   fixedView: boolean,
+  crosshair: CrosshairView,
   onFrame: (frameSeconds: number) => void,
 ): void {
   // O sorteio nasce aqui: sim/ só recebe a semente.
   const seed = Math.floor(Math.random() * 2_147_483_646) + 1;
   const game = createGame(seed, (out) => controls.input.read(out));
+  if (import.meta.env.DEV) listenDevShortcuts(game);
   const water = readWaterOverride(new URLSearchParams(window.location.search));
   const loop = createLoop({
     step: (dtSeconds) => game.step(dtSeconds),
@@ -31,6 +42,7 @@ function startLoop(
       view.update(game.state, frameSeconds, water);
       if (!fixedView) applyPlayerCamera(view.camera, game.state, alpha);
       view.render();
+      crosshair.set(getCrosshair(game.state));
       onFrame(frameSeconds);
     },
   });
@@ -63,7 +75,8 @@ async function main(root: HTMLElement): Promise<void> {
   const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
   loading.remove();
   const controls = createControls(root, renderer.domElement);
-  startLoop(view, controls, fixedView, (frameSeconds) => overlay?.update(frameSeconds));
+  const crosshair = createCrosshair(root);
+  startLoop(view, controls, fixedView, crosshair, (frameSeconds) => overlay?.update(frameSeconds));
 }
 
 const root = document.querySelector<HTMLElement>('#app');

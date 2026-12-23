@@ -1,0 +1,32 @@
+.crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+  background: center / contain no-repeat;
+}
+
+/* Ponto branco: nada para fazer aqui. */
+.crosshair-none {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+}
+
+/* Mão aberta: dá para puxar. */
+.crosshair-pull {
+  width: 34px;
+  height: 34px;
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="white" stroke="%2323262b" stroke-width="1.5" stroke-linejoin="round"><path d="M9 18V8a2 2 0 0 1 4 0v7V5a2 2 0 0 1 4 0v10V6a2 2 0 0 1 4 0v10V9a2 2 0 0 1 4 0v11c0 6-4 10-9 10-4 0-6-2-8-5l-4-6c-1-2 1-4 3-2z"/></svg>');
+}
+
+/* Mochila vermelha: cheia, hora de vender. */
+.crosshair-full {
+  width: 36px;
+  height: 36px;
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="%23e5484d" stroke="white" stroke-width="1.5" stroke-linejoin="round"><path d="M11 8V6a5 5 0 0 1 10 0v2c3 1 5 4 5 8v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16c0-4 2-7 5-8zm2 0h6V6a3 3 0 0 0-6 0zm-2 11v5h10v-5z"/></svg>');
+}

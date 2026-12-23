@@ -1,14 +1,19 @@
 import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
 import { WORLD } from '../config/world';
 import type { GameState } from '../sim/state';
+import { getTool } from '../sim/stats';
 import { getWaterLevel } from '../sim/water';
 import { addRepeatedProps } from './buildings';
 import { addLights } from './lights';
+import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
+import { createPileBlocks } from './pile-blocks';
 import { addPlaza } from './plaza';
 import { addSky } from './sky';
 import { castShadows } from './static-object';
+import { createToolView } from './tool-view';
 import { createWaterView } from './water-view';
 
 export interface SceneView {
@@ -50,21 +55,42 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   scene.add(water.mesh);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  const blocks = createPileBlocks(scene, models, ACTIVE_LAYERS);
+  const pieces = createLoosePieces(scene, models, ACTIVE_LAYERS);
+  const tool = createToolView(models);
+  tool.setAspect(camera.aspect);
+  // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
+  renderer.autoClear = false;
+  renderer.info.autoReset = false;
+  let shadowLayer = -1;
 
   window.addEventListener('resize', () => {
     const parent = renderer.domElement.parentElement;
     if (!parent) return;
     camera.aspect = parent.clientWidth / parent.clientHeight;
     camera.updateProjectionMatrix();
+    tool.setAspect(camera.aspect);
     renderer.setSize(parent.clientWidth, parent.clientHeight);
   });
 
   return {
     scene,
     camera,
-    render: () => renderer.render(scene, camera),
+    render() {
+      renderer.info.reset();
+      renderer.clear();
+      renderer.render(scene, camera);
+      tool.render(renderer);
+    },
     update(state, frameSeconds, waterOverride) {
       water.update(waterOverride ?? getWaterLevel(state), frameSeconds);
+      blocks.update(state, frameSeconds);
+      pieces.update(state, frameSeconds);
+      tool.setTool(getTool(state.levels.strength));
+      if (shadowLayer !== state.layerIndex) {
+        shadowLayer = state.layerIndex;
+        renderer.shadowMap.needsUpdate = true;
+      }
     },
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;

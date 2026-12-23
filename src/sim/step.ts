@@ -1,6 +1,7 @@
 import { TIMING } from '../config/timing';
 import { WORLD } from '../config/world';
 import type { Action } from './actions';
+import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
 import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
@@ -46,7 +47,8 @@ export function step(
 ): GameEvent[] {
   events.length = 0;
   updatePlayer(state, actions, dtSeconds);
-  const pulling = actions.some((action) => action.type === 'pull');
+  // Segurar o botão olhando para outro lado não puxa nada.
+  const pulling = actions.some((action) => action.type === 'pull') && aimAtPile(state);
   updatePull(state, pulling, dtSeconds, events);
   for (const action of actions) {
     if (action.type === 'sell') sellAll(state, events);

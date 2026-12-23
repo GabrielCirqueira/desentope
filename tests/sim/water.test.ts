@@ -4,6 +4,7 @@ import { getBackpackCount } from '../../src/sim/backpack';
 import { createInitialState } from '../../src/sim/state';
 import { step } from '../../src/sim/step';
 import { getWaterLevel } from '../../src/sim/water';
+import { standAtPile } from '../helpers/stand';
 
 const at = (layerIndex: number, left: number) =>
   getWaterLevel({
@@ -24,7 +25,7 @@ describe('altura da água', () => {
   );
 
   it('nunca sobe durante a partida', () => {
-    const state = createInitialState(1);
+    const state = standAtPile(createInitialState(1));
     let previous = getWaterLevel(state);
     for (let i = 0; i < 100_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], 1);

@@ -1,0 +1,124 @@
+import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
+import { LAYERS, type Layer, type LayerId } from '../config/layers';
+import { LOOSE, LOOSE_BY_LAYER, LOOSE_DEFAULT, PILE } from '../config/pile';
+import { aimAtPile, type Point } from '../sim/aim';
+import { getPileBaseHeight, getPileHeightScale } from '../sim/pile';
+import type { GameState } from '../sim/state';
+import { createSlot, type LooseSlot, nearestSlot, spawnSlot } from './loose-slots';
+import type { ModelStore } from './model-loader';
+
+/** Um conjunto de instâncias por modelo de lixo da camada. */
+interface LayerPieces {
+  meshes: InstancedMesh[];
+  slots: LooseSlot[];
+  scale: number;
+}
+
+const matrix = new Matrix4();
+const position = new Vector3();
+const rotation = new Quaternion();
+const euler = new Euler();
+const size = new Vector3();
+const aim: Point = { x: 0, y: 0, z: 0 };
+
+function createLayerPieces(scene: Scene, models: ModelStore, layer: Layer): LayerPieces {
+  const { count, scale } = LOOSE_BY_LAYER[layer.id as LayerId] ?? LOOSE_DEFAULT;
+  const meshes: InstancedMesh[] = [];
+  const perModel = Math.ceil(count / layer.trashModels.length);
+  for (const name of layer.trashModels) {
+    models.getModel(name).traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      const mesh = new InstancedMesh(child.geometry, child.material, perModel);
+      // As peças mudam de lugar; o volume calculado uma vez ficaria errado.
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      meshes.push(mesh);
+      scene.add(mesh);
+    });
+  }
+  return { meshes, scale, slots: Array.from({ length: count }, createSlot) };
+}
+
+/** Espalha de novo ao trocar de camada. Na primeira já estão lá; nas seguintes, surgem. */
+function resetSlots(pieces: LayerPieces, state: GameState): void {
+  const wanted = Math.min(pieces.slots.length, state.piecesLeft);
+  for (const [index, slot] of pieces.slots.entries()) {
+    slot.alive = false;
+    if (index < wanted) spawnSlot(slot, state.layerIndex === 0 ? 1 : 0);
+  }
+}
+
+/** Mata as peças tiradas, a começar pela mirada, e repõe enquanto houver peça de verdade. */
+function syncSlots(pieces: LayerPieces, state: GameState, removed: number): void {
+  const wanted = Math.min(pieces.slots.length, state.piecesLeft);
+  for (let i = Math.min(removed, pieces.slots.length); i > 0; i--) {
+    const target = pieces.slots[nearestSlot(pieces.slots, aim.x, aim.z)];
+    if (target) target.alive = false;
+  }
+  let alive = 0;
+  for (const slot of pieces.slots) if (slot.alive) alive += 1;
+  for (const slot of pieces.slots) {
+    if (alive >= wanted) break;
+    if (slot.alive) continue;
+    spawnSlot(slot, 0);
+    alive += 1;
+  }
+}
+
+function writeMatrices(pieces: LayerPieces, state: GameState, target: number, shake: number): void {
+  const base = getPileBaseHeight(state);
+  const height = getPileHeightScale(state);
+  for (const [index, slot] of pieces.slots.entries()) {
+    const edge = (Math.hypot(slot.x, slot.z) / PILE.radiusMeters) ** 4;
+    const surface = PILE.surfaceMeters - PILE.surfaceEdgeDropMeters * edge;
+    const offset = index === target ? shake : 0;
+    position.set(slot.x + offset, base + surface * height + slot.lift, slot.z);
+    rotation.setFromEuler(euler.set(slot.rx, slot.ry, slot.rz));
+    size.setScalar(slot.alive ? slot.grow * pieces.scale : 0);
+    matrix.compose(position, rotation, size);
+    const mesh = pieces.meshes[index % pieces.meshes.length];
+    mesh?.setMatrixAt(Math.floor(index / pieces.meshes.length), matrix);
+  }
+  for (const mesh of pieces.meshes) mesh.instanceMatrix.needsUpdate = true;
+}
+
+export function createLoosePieces(scene: Scene, models: ModelStore, layerCount: number) {
+  const layers = LAYERS.slice(0, layerCount).map((layer) =>
+    createLayerPieces(scene, models, layer),
+  );
+  let shownLayer = -1;
+  let piecesLeft = 0;
+  let time = 0;
+
+  const showLayer = (state: GameState): void => {
+    shownLayer = state.layerIndex;
+    piecesLeft = state.piecesLeft;
+    for (const [index, layer] of layers.entries()) {
+      for (const mesh of layer.meshes) mesh.visible = index === shownLayer && !state.finished;
+    }
+    const current = layers[shownLayer];
+    if (current) resetSlots(current, state);
+  };
+
+  return {
+    update(state: GameState, frameSeconds: number): void {
+      if (shownLayer !== state.layerIndex) showLayer(state);
+      const current = layers[shownLayer];
+      if (!current) return;
+      time += frameSeconds;
+      const aiming = aimAtPile(state, aim);
+      if (state.piecesLeft !== piecesLeft) {
+        syncSlots(current, state, piecesLeft - state.piecesLeft);
+        piecesLeft = state.piecesLeft;
+      }
+      for (const slot of current.slots) {
+        slot.grow = Math.min(1, slot.grow + frameSeconds / LOOSE.growSeconds);
+      }
+      const target = aiming ? nearestSlot(current.slots, aim.x, aim.z) : -1;
+      // A peça mirada treme mais quanto mais perto de soltar.
+      const strain = state.damage / (LAYERS[state.layerIndex]?.resistance ?? 1);
+      const wave = Math.sin(time * LOOSE.trembleRadiansPerSecond);
+      writeMatrices(current, state, target, wave * strain * LOOSE.trembleMeters);
+    },
+  };
+}

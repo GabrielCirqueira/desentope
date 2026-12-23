@@ -1,3 +1,5 @@
+import type { ModelName } from './models';
+
 // Camadas do entupimento, de cima para baixo. Ver a tabela em docs/jogo.md.
 export interface Layer {
   id: string;
@@ -6,8 +8,8 @@ export interface Layer {
   resistance: number;
   moneyPerPiece: number;
   /** Nomes dos modelos, como estão no arquivo, sem a extensão. */
-  blockModel: string;
-  trashModels: readonly string[];
+  blockModel: ModelName;
+  trashModels: readonly ModelName[];
 }
 
 export const LAYERS = [
