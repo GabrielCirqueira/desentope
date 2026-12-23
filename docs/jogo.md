@@ -73,6 +73,8 @@ O jogador anda por passarelas e pela borda da praça, que ficam sempre secas. A 
 
 São 5 melhorias e 60 níveis no total. Todas ficam disponíveis desde o início, e o jogador escolhe a ordem.
 
+O efeito por nível é **composto**: cada nível multiplica o valor do anterior. Força no nível 2, por exemplo, é 2 × 1,35 × 1,35.
+
 | Melhoria | Níveis | Começa em | Efeito por nível | Preço do 1º nível | Aumento do preço por nível |
 |---|---|---|---|---|---|
 | Força | 20 | 2 de dano | +35% | $16 | 1,9 vez |

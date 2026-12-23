@@ -1,5 +1,6 @@
 import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
+import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 
@@ -32,16 +33,16 @@ function removePieces(
   const layer = LAYERS[state.layerIndex];
   if (!layer) return 0;
   const breakable = Math.floor(damage / layer.resistance + EPSILON);
-  const count = Math.min(breakable, capacity - state.backpackCount, state.piecesLeft);
+  const count = Math.min(breakable, getFreeSpace(state, capacity), state.piecesLeft);
   if (count <= 0) return damage;
   state.piecesLeft -= count;
-  state.backpackCount += count;
+  addToBackpack(state, state.layerIndex, count);
   events.push({ type: 'pieceRemoved', layerIndex: state.layerIndex, count });
   return Math.max(0, damage - count * layer.resistance);
 }
 
 export function applyPull(state: GameState, power: PullPower, events: GameEvent[]): void {
-  if (state.finished || state.backpackCount >= power.capacity) return;
+  if (state.finished || getFreeSpace(state, power.capacity) === 0) return;
   let damage = state.damage + power.strength;
   // Uma volta por camada atravessada, nunca uma por peça.
   while (!state.finished) {
@@ -49,7 +50,7 @@ export function applyPull(state: GameState, power: PullPower, events: GameEvent[
     if (state.piecesLeft > 0) break;
     advanceLayer(state, events);
   }
-  if (state.backpackCount >= power.capacity) {
+  if (getFreeSpace(state, power.capacity) === 0) {
     events.push({ type: 'backpackFull' });
     damage = 0;
   }

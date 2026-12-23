@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LAYERS } from '../../src/config/layers';
 import { TIMING } from '../../src/config/timing';
+import { getBackpackCount } from '../../src/sim/backpack';
 import { applyPull } from '../../src/sim/clog';
 import type { GameEvent } from '../../src/sim/events';
 import { createInitialState } from '../../src/sim/state';
@@ -30,7 +31,7 @@ describe('puxar', () => {
 
   it('um dano tira várias peças e a sobra fica na próxima', () => {
     const { state } = pull(leaves.resistance * 3 + 5);
-    expect(state.backpackCount).toBe(3);
+    expect(getBackpackCount(state)).toBe(3);
     expect(state.damage).toBe(5);
   });
 
@@ -45,7 +46,7 @@ describe('puxar', () => {
 
   it('mochila cheia descarta a sobra e avisa uma vez só', () => {
     const first = pull(leaves.resistance * 20, 10);
-    expect(first.state.backpackCount).toBe(10);
+    expect(getBackpackCount(first.state)).toBe(10);
     expect(first.state.damage).toBe(0);
     expect(first.events.filter((event) => event.type === 'backpackFull')).toHaveLength(1);
     expect(pull(100, 10, first.state).events).toEqual([]);
@@ -65,8 +66,7 @@ describe('puxar', () => {
     const state = createInitialState(1);
     for (let i = 0; i < 1_000_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], TIMING.stepSeconds);
-      // A venda só chega no tópico 4: aqui o teste esvazia a mochila.
-      if (state.backpackCount >= 10) state.backpackCount = 0;
+      if (getBackpackCount(state) >= 10) step(state, [{ type: 'sell' }], 0);
     }
     expect(state.finished).toBe(true);
     expect(state.layerIndex).toBe(1);

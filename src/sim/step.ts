@@ -1,9 +1,11 @@
 import { TIMING } from '../config/timing';
-import { UPGRADES } from '../config/upgrades';
 import type { Action } from './actions';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { sellAll } from './selling';
 import type { GameState } from './state';
+import { getStats } from './stats';
+import { buyUpgrade } from './upgrades';
 
 function updatePull(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
@@ -12,14 +14,11 @@ function updatePull(state: GameState, held: boolean, dt: number, events: GameEve
     return;
   }
   if (state.pullCooldownSeconds > 1e-9) return;
-  applyPull(
-    state,
-    { strength: UPGRADES.strength.baseValue, capacity: UPGRADES.backpack.baseValue },
-    events,
-  );
+  const { strength, capacity, pullsPerSecond } = getStats(state.levels);
+  applyPull(state, { strength, capacity }, events);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  state.pullCooldownSeconds = 1 / UPGRADES.speed.baseValue + carry;
+  state.pullCooldownSeconds = 1 / pullsPerSecond + carry;
 }
 
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
@@ -32,5 +31,9 @@ export function step(
   events.length = 0;
   const pulling = actions.some((action) => action.type === 'pull');
   updatePull(state, pulling, dtSeconds, events);
+  for (const action of actions) {
+    if (action.type === 'sell') sellAll(state, events);
+    if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
+  }
   return events;
 }

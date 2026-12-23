@@ -1,4 +1,5 @@
 import { LAYERS } from '../config/layers';
+import type { UpgradeLevels } from '../config/upgrades';
 
 export interface GameState {
   seed: number;
@@ -7,7 +8,10 @@ export interface GameState {
   /** Dano já feito na peça da vez. */
   damage: number;
   pullCooldownSeconds: number;
-  backpackCount: number;
+  money: number;
+  levels: UpgradeLevels;
+  /** Peças na mochila, por camada. */
+  backpack: number[];
   finished: boolean;
 }
 
@@ -18,7 +22,9 @@ export function createInitialState(seed: number): GameState {
     piecesLeft: LAYERS[0].pieces,
     damage: 0,
     pullCooldownSeconds: 0,
-    backpackCount: 0,
+    money: 0,
+    levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0 },
+    backpack: LAYERS.map(() => 0),
     finished: false,
   };
 }
