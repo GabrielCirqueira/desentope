@@ -55,7 +55,7 @@
 - [x] **8. Praça montada, com luz e céu**
 - [x] **9. Água que desce**
 - [x] **10. Entrada por ações**
-- [ ] **11. Andar, olhar e não atravessar**
+- [x] **11. Andar, olhar e não atravessar**
 - [ ] **12. Mira e puxar**
 - [ ] **13. Sensação de puxar**
 - [ ] **14. Plataforma e rampa seguem a água**

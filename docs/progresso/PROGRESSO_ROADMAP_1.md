@@ -95,8 +95,15 @@
 - **Arquivos**: `src/input/input-state.ts`, `bindings.ts`, `keyboard-mouse.ts`, `input-manager.ts`, `pointer-lock.ts`, `src/app/game.ts`, `controls.ts`, `main.ts`, `src/ui/screens/click-to-play.ts`, `src/ui/styles/base.css`, `src/locales/pt-BR.ts`, `tests/input/input-manager.test.ts`
 - **Commits**: 5da6a33
 
-### ⏳ Tópico 11 — Andar, olhar e não atravessar
-- **Status**: Pendente
+### ✅ Tópico 11 — Andar, olhar e não atravessar
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `step` ganhou as ações `move` e `look` e guarda a posição atual e a anterior. `groundHeightAt` junta calçada, plataforma (anel de 4,75 a 6,9 m) e rampa, com obstáculos em `config/colliders.ts`; na borda a pessoa desliza por um eixo. A velocidade sai de 36 m ÷ (viagem − 2,5 s). `applyPlayerCamera` interpola entre os dois passos, sem balanço.
+- **Verificação**: `tests/sim/player.test.ts`: calçada → plataforma → volta, borda inteira, coleta bloqueia, 10.000 passos sorteados sem sair, ida e volta dentro do tempo, 3,1 m/s e 7,3 com Botas. `make check` com 78 testes. No Chrome (`?nolock`), andei da partida até a borda da plataforma e olhei o bueiro.
+- **Pendente**: andar e olhar com teclado e mouse de verdade, com o mouse preso (ver tópico 10).
+- **Diferente do plano**: `config/colliders.ts` e `sim/player.ts`, `sim/walkable.ts` separados; `stats.ts` passa a devolver a velocidade.
+- **Arquivos**: `src/sim/player.ts`, `walkable.ts`, `step.ts`, `state.ts`, `stats.ts`, `actions.ts`, `src/config/player.ts`, `colliders.ts`, `src/render/camera-rig.ts`, `src/app/game.ts`, `main.ts`, `tests/sim/player.test.ts`
+- **Commits**: ee4289b
 
 ### ⏳ Tópico 12 — Mira e puxar
 - **Status**: Pendente
