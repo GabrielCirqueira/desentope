@@ -1,59 +1,101 @@
-import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { DirectionalLight, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
-import { FEEL } from '../config/feel';
-import { TOOL_FOV_DEGREES, TOOL_POSES } from '../config/tool-view';
+import { TOOL_FEEL, TOOL_VIEW } from '../config/tool-feel';
 import type { ToolId } from '../config/tools';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
+import { handCurve } from './tools/hand';
+import { hookCurve } from './tools/hook';
+import { shovelCurve } from './tools/shovel';
+import { type Curve, createTool, type ToolBehavior } from './tools/tool-behavior';
+
+const CURVES: Record<ToolId, Curve> = {
+  hand: handCurve,
+  shovel: shovelCurve,
+  hook: hookCurve,
+  hose: hookCurve,
+  suction: hookCurve,
+};
 
 export interface ToolView {
   setTool(tool: ToolId): void;
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
-  /** A mão avança e volta a cada puxada. */
-  kick(): void;
+  /** A ferramenta se mexe a cada puxada. */
+  kick(pullsPerSecond: number): void;
   update(dtSeconds: number): void;
   /** Desenha por cima do mundo, para a ferramenta nunca entrar numa parede. */
   render(renderer: WebGLRenderer): void;
 }
 
+/** A luz extra só existe durante a troca, para a ferramenta nova brilhar. */
+function addGlow(scene: Scene): DirectionalLight {
+  addLights(scene);
+  const glow = new DirectionalLight(0xffe6a0, 0);
+  glow.position.set(0, 1, 2);
+  scene.add(glow);
+  return glow;
+}
+
 export function createToolView(models: ModelStore): ToolView {
   const scene = new Scene();
-  addLights(scene);
-  const camera = new PerspectiveCamera(TOOL_FOV_DEGREES, 1, CAMERA.nearMeters, 10);
+  const glow = addGlow(scene);
+  const camera = new PerspectiveCamera(TOOL_VIEW.fovDegrees, 1, CAMERA.nearMeters, 10);
+  const tools = new Map<ToolId, ToolBehavior>();
   let shown: ToolId | null = null;
-  let object: Object3D | null = null;
-  let kickLeft = 0;
+  let previous: ToolBehavior | null = null;
+  let current: ToolBehavior | null = null;
+  let swapLeft = 0;
+
+  const build = (id: ToolId): ToolBehavior => {
+    const feel = TOOL_FEEL[id];
+    const tool = tools.get(id) ?? createTool(models.getModel(feel.model), feel, CURVES[id]);
+    tools.set(id, tool);
+    scene.add(tool.object);
+    return tool;
+  };
+
+  const animateSwap = (dtSeconds: number): void => {
+    swapLeft = Math.max(0, swapLeft - dtSeconds);
+    const progress = 1 - swapLeft / TOOL_VIEW.swapSeconds;
+    // Primeira metade: a antiga desce. Segunda: a nova sobe.
+    const leaving = progress < 0.5;
+    if (previous) previous.object.visible = leaving;
+    if (current) current.object.visible = !leaving;
+    const lower = Math.abs(leaving ? progress : 1 - progress) * 2 * TOOL_VIEW.swapDropMeters;
+    (leaving ? previous : current)?.update(dtSeconds, lower);
+    glow.intensity = leaving ? 0 : Math.sin(Math.PI * progress) * TOOL_VIEW.swapGlow;
+    if (swapLeft > 0 || !previous) return;
+    scene.remove(previous.object);
+    previous = null;
+  };
 
   return {
     setVisible(visible) {
       scene.visible = visible;
     },
-    setTool(tool) {
-      if (tool === shown) return;
-      shown = tool;
-      if (object) scene.remove(object);
-      const pose = TOOL_POSES[tool];
-      object = models.getModel(pose.model).clone();
-      object.position.set(...pose.position);
-      object.rotation.set(...pose.rotation);
-      object.scale.setScalar(pose.scale);
-      scene.add(object);
+    setTool(id) {
+      if (id === shown) return;
+      // Se uma troca ainda estava no meio, a ferramenta de antes sai já.
+      if (previous) scene.remove(previous.object);
+      previous = current;
+      shown = id;
+      current = build(id);
+      swapLeft = previous ? TOOL_VIEW.swapSeconds : 0;
+      current.object.visible = !previous;
     },
     setAspect(aspect) {
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     },
-    kick() {
-      kickLeft = FEEL.tool.seconds;
+    kick(pullsPerSecond) {
+      current?.pull(pullsPerSecond);
+      previous?.pull(pullsPerSecond);
     },
     update(dtSeconds) {
-      if (!object || !shown) return;
-      kickLeft = Math.max(0, kickLeft - dtSeconds);
-      const push = Math.sin(Math.PI * (1 - kickLeft / FEEL.tool.seconds));
-      const [x, y, z] = TOOL_POSES[shown].position;
-      object.position.set(x, y - push * FEEL.tool.dipMeters, z - push * FEEL.tool.reachMeters);
+      if (swapLeft > 0) animateSwap(dtSeconds);
+      else current?.update(dtSeconds, 0);
     },
     render(renderer) {
       renderer.clearDepth();

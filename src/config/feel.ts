@@ -20,7 +20,6 @@ export const FEEL = {
     backpackOffset: [0.5, -1, -0.6],
   },
   shake: { radians: 0.008, seconds: 0.14, wavesPerSecond: 34 },
-  tool: { seconds: 0.2, reachMeters: 0.14, dipMeters: 0.04 },
 };
 
 import.meta.hot?.accept((next) => {

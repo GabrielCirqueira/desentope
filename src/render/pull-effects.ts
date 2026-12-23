@@ -5,6 +5,7 @@ import { getMaterial } from '../config/materials';
 import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
+import { getStats } from '../sim/stats';
 import { createCameraShake } from './camera-shake';
 import { createFlyingPieces } from './flying-pieces';
 import type { ModelStore } from './model-loader';
@@ -30,7 +31,7 @@ export function createPullEffects(
   return {
     react(event: GameEvent, state: GameState): void {
       if (event.type !== 'pieceRemoved' && event.type !== 'pieceHit') return;
-      tool.kick();
+      tool.kick(getStats(state.levels).pullsPerSecond);
       // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
       aimAtPile(state, point);
       const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
