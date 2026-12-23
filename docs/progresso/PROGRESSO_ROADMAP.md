@@ -34,7 +34,7 @@
 | 22 | Programa de PC de teste | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 23 | APK de teste | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 24 | Nome do jogo e página "em breve" | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 25 | Camadas 3 e 4: garrafas e lama | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 25 | Camadas 3 e 4: garrafas e lama | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 26 | Camadas 5 e 6: madeira e pneus | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 27 | Camadas 7 e 8: metal e concreto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 28 | Gancho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

@@ -48,7 +48,7 @@
 - [ ] **22. Programa de PC de teste**
 - [ ] **23. APK de teste**
 - [ ] **24. Nome do jogo e página "em breve"**
-- [ ] **25. Camadas 3 e 4: garrafas e lama**
+- [x] **25. Camadas 3 e 4: garrafas e lama**
 - [ ] **26. Camadas 5 e 6: madeira e pneus**
 - [ ] **27. Camadas 7 e 8: metal e concreto**
 - [ ] **28. Gancho**

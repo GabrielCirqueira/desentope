@@ -6,6 +6,7 @@
 
 ### ⏳ Tópico 21 — Ajustes que saíram do teste
 - **Status**: Pendente
+- **Pendente**: não iniciado. Depende do teste com pessoas do tópico 20, que ainda não foi feito. A pedido, o lote 2 seguiu sem ele.
 
 ### ⏳ Tópico 22 — Programa de PC de teste
 - **Status**: Pendente
@@ -16,8 +17,15 @@
 ### ⏳ Tópico 24 — Nome do jogo e página "em breve"
 - **Status**: Pendente
 
-### ⏳ Tópico 25 — Camadas 3 e 4: garrafas e lama
-- **Status**: Pendente
+### ✅ Tópico 25 — Camadas 3 e 4: garrafas e lama
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `config/materials.ts` guarda por camada o grão (cor, forma, peso), o voo (tempo, arco, esticada, giro) e o som; partículas, peças voando e áudio leem dali, sem `if` por camada. `ACTIVE_LAYERS = 4`. Sons de garrafa e lama sintetizados. Partida salva que tinha terminado na 2ª camada continua na 3ª.
+- **Verificação**: `make check` com 138 testes, incluindo `tests/config/materials.test.ts` e a continuação da partida antiga. No Chrome sem janela, 1280×720: camadas 3 e 4 capturadas e olhadas; pior quadro na troca de 33 ms e 17 ms; 59 quadros por segundo; 28 a 57 chamadas de desenho; sem erros. Teto do carro e balcão da banca aparecem com a água em 2,5 a 3 m.
+- **Pendente**: ouvir os sons; jogar as camadas de verdade para julgar se garrafa e lama passam sensações diferentes. Pico de 570 mil triângulos nas garrafas, acima de 350 mil.
+- **Diferente do plano**: os modelos de todas as camadas ativas carregam na abertura, em vez de carregar aos 40% e liberar depois (são poucos e isso evita engasgo na troca); `clog-view.ts` não existe, o bloco está em `pile-blocks.ts`; a lista de modelos por camada está em `render/layer-assets.ts`.
+- **Arquivos**: `src/config/materials.ts`, `build.ts`, `feel.ts`, `sounds.ts`, `pile.ts`, `src/render/layer-assets.ts`, `model-loader.ts`, `particles.ts`, `pull-effects.ts`, `flying-pieces.ts`, `src/audio/sound-reactions.ts`, `src/sim/snapshot.ts`, `src/app/main.ts`, `art/sounds.py`, `public/audio/`, `tests/`
+- **Commits**: 0464bac
 
 ### ⏳ Tópico 26 — Camadas 5 e 6: madeira e pneus
 - **Status**: Pendente
