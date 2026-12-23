@@ -13,7 +13,7 @@ export interface AudioEngine {
   load(): Promise<void>;
   /** O navegador só libera o som depois de um clique. */
   unlock(): void;
-  play(name: SoundName, volumeScale?: number, delaySeconds?: number): void;
+  play(name: SoundName, volumeScale?: number, delaySeconds?: number, pitch?: number): void;
   /** Toca sem parar no canal de mesmo nome. */
   loop(channel: 'music' | 'ambience'): void;
   setVolumes(volumes: Volumes): void;
@@ -52,17 +52,18 @@ export function createAudioEngine(): AudioEngine {
     return source;
   };
 
-  const start = (buffer: AudioBuffer, volume: number, delaySeconds: number): void => {
+  const start = (buffer: AudioBuffer, volume: number, delay: number, pitch: number): void => {
     // Passou do limite, a voz mais antiga cede o lugar.
     if (voices.length >= AUDIO.maxVoices) voices.shift()?.stop();
     const source = connect(buffer, volume, buses.effects);
-    source.playbackRate.value = AUDIO.minPitch + Math.random() * (AUDIO.maxPitch - AUDIO.minPitch);
+    const spread = AUDIO.maxPitch - AUDIO.minPitch;
+    source.playbackRate.value = (AUDIO.minPitch + Math.random() * spread) * pitch;
     source.onended = () => {
       const index = voices.indexOf(source);
       if (index >= 0) voices.splice(index, 1);
     };
     voices.push(source);
-    source.start(context.currentTime + delaySeconds);
+    source.start(context.currentTime + delay);
   };
 
   return {
@@ -79,13 +80,13 @@ export function createAudioEngine(): AudioEngine {
       if (context.state !== 'suspended') return;
       context.resume().catch((error: unknown) => console.warn(error));
     },
-    play(name, volumeScale = 1, delaySeconds = 0) {
+    play(name, volumeScale = 1, delaySeconds = 0, pitch = 1) {
       const variations = buffers.get(name);
       if (!variations || context.state !== 'running') return;
       const index = pickVariation(variations.length, last.get(name) ?? -1, Math.random());
       last.set(name, index);
       const buffer = variations[index];
-      if (buffer) start(buffer, SOUNDS[name].volume * volumeScale, delaySeconds);
+      if (buffer) start(buffer, SOUNDS[name].volume * volumeScale, delaySeconds, pitch);
     },
     loop(channel) {
       const buffer = buffers.get(channel)?.[0];

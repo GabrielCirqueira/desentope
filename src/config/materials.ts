@@ -24,6 +24,12 @@ export interface Material {
     hops: number;
   };
   sound: SoundName;
+  /** Grão com brilho próprio (faísca). Não é uma luz de verdade. */
+  glows?: boolean;
+  /** Parte dos grãos usada: poeira grande pesa em placa fraca. */
+  particleShare?: number;
+  /** Estágios visíveis de rachadura da peça mirada antes de soltar. */
+  crackStages?: number;
 }
 
 export const MATERIALS: Partial<Record<LayerId, Material>> = {
@@ -76,10 +82,41 @@ export const MATERIALS: Partial<Record<LayerId, Material>> = {
     flight: { seconds: 0.6, arcMeters: 0.8, stretch: 0.6, spinRadians: 5, hold: 0.35, hops: 2 },
     sound: 'pullTires',
   },
+  metal: {
+    // Faísca rápida e brilhante.
+    particle: {
+      color: 0xffc44d,
+      shape: [0.25, 0.25, 1.6],
+      gravityScale: 2,
+      tumbleRadiansPerSecond: 20,
+    },
+    flight: { seconds: 0.3, arcMeters: 1.1, stretch: 0, spinRadians: 9, hold: 0, hops: 1 },
+    sound: 'pullMetal',
+    glows: true,
+  },
+  concrete: {
+    // Racha em três estágios e sai pesado, levantando poeira.
+    particle: {
+      color: 0xb8b4aa,
+      shape: [1.5, 1.5, 1.5],
+      gravityScale: 0.5,
+      tumbleRadiansPerSecond: 3,
+    },
+    flight: { seconds: 0.5, arcMeters: 0.5, stretch: 0, spinRadians: 2, hold: 0.25, hops: 1 },
+    sound: 'pullConcrete',
+    particleShare: 0.6,
+    crackStages: 3,
+  },
 };
 
 export function getMaterial(id: string | undefined): Material {
   const material = MATERIALS[id as LayerId] ?? MATERIALS.leaves;
   if (!material) throw new Error('Sem material padrão');
   return material;
+}
+
+/** De 0 (inteira) até o último estágio antes de soltar. */
+export function getCrackStage(material: Material, damageRatio: number): number {
+  const stages = material.crackStages ?? 0;
+  return Math.min(stages, Math.floor(damageRatio * (stages + 1)));
 }

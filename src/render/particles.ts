@@ -4,6 +4,7 @@ import {
   Euler,
   InstancedMesh,
   Matrix4,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   Quaternion,
   type Scene,
@@ -35,9 +36,11 @@ const tint = new Color();
 const around = () => Math.random() * 2 - 1;
 
 /** Reserva fixa, criada no carregamento: acabou, reaproveita a mais antiga. */
-export function createParticles(scene: Scene): Particles {
+export function createParticles(scene: Scene, glows = false): Particles {
   const count = FEEL.particles.pool;
-  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshLambertMaterial(), count);
+  // Faísca não recebe sombra nem luz: a própria cor já é o brilho.
+  const material = glows ? new MeshBasicMaterial() : new MeshLambertMaterial();
+  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), material, count);
   mesh.frustumCulled = false;
   const pool: Particle[] = Array.from({ length: count }, () => ({
     life: 0,

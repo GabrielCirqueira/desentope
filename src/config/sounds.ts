@@ -12,6 +12,8 @@ export const SOUNDS = {
   pullMud: { files: variations('pull-mud'), volume: 0.9 },
   pullWood: { files: variations('pull-wood'), volume: 0.8 },
   pullTires: { files: variations('pull-tires'), volume: 0.8 },
+  pullMetal: { files: variations('pull-metal'), volume: 0.6 },
+  pullConcrete: { files: variations('pull-concrete'), volume: 0.9 },
   drop: { files: variations('drop'), volume: 0.6 },
   coin: { files: ['audio/coin.wav'], volume: 0.6 },
   buy: { files: ['audio/buy.wav'], volume: 0.6 },
@@ -28,6 +30,8 @@ export const AUDIO = {
   maxPitch: 1.06,
   /** Puxada que só machuca a peça soa mais baixo. */
   hitVolume: 0.35,
+  /** Quanto o som fica mais grave a cada estágio de rachadura. */
+  crackPitchStep: 0.12,
   /** Quanto o volume cresce por peça a mais numa mesma puxada, e o teto. */
   volumePerExtraPiece: 0.04,
   maxVolumeScale: 1.8,

@@ -1,5 +1,6 @@
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
 import { LAYERS, type Layer, type LayerId } from '../config/layers';
+import { getCrackStage, getMaterial } from '../config/materials';
 import { LOOSE, LOOSE_BY_LAYER, LOOSE_DEFAULT, PILE } from '../config/pile';
 import { aimAtPile, type Point } from '../sim/aim';
 import { getPileBaseHeight, getPileHeightScale } from '../sim/pile';
@@ -65,15 +66,25 @@ function syncSlots(pieces: LayerPieces, state: GameState, removed: number): void
   }
 }
 
-function writeMatrices(pieces: LayerPieces, state: GameState, target: number, shake: number): void {
+/** A peça mirada: quanto treme e em que estágio de rachadura está. */
+interface Target {
+  index: number;
+  shake: number;
+  crack: number;
+}
+
+function writeMatrices(pieces: LayerPieces, state: GameState, target: Target): void {
   const base = getPileBaseHeight(state);
   const height = getPileHeightScale(state);
   for (const [index, slot] of pieces.slots.entries()) {
     const edge = (Math.hypot(slot.x, slot.z) / PILE.radiusMeters) ** 4;
     const surface = PILE.surfaceMeters - PILE.surfaceEdgeDropMeters * edge;
-    const offset = index === target ? shake : 0;
-    position.set(slot.x + offset, base + surface * height + slot.lift, slot.z);
-    rotation.setFromEuler(euler.set(slot.rx, slot.ry, slot.rz));
+    const aimed = index === target.index;
+    const crack = aimed ? target.crack : 0;
+    const y = base + surface * height + slot.lift - crack * LOOSE.crackSinkMeters;
+    position.set(slot.x + (aimed ? target.shake : 0), y, slot.z);
+    euler.set(slot.rx + crack * LOOSE.crackTiltRadians, slot.ry, slot.rz);
+    rotation.setFromEuler(euler);
     size.setScalar(slot.alive ? slot.grow * pieces.scale : 0);
     matrix.compose(position, rotation, size);
     const mesh = pieces.meshes[index % pieces.meshes.length];
@@ -114,11 +125,15 @@ export function createLoosePieces(scene: Scene, models: ModelStore, layerCount: 
       for (const slot of current.slots) {
         slot.grow = Math.min(1, slot.grow + frameSeconds / LOOSE.growSeconds);
       }
-      const target = aiming ? nearestSlot(current.slots, aim.x, aim.z) : -1;
+      const layer = LAYERS[state.layerIndex];
       // A peça mirada treme mais quanto mais perto de soltar.
-      const strain = state.damage / (LAYERS[state.layerIndex]?.resistance ?? 1);
+      const strain = state.damage / (layer?.resistance ?? 1);
       const wave = Math.sin(time * LOOSE.trembleRadiansPerSecond);
-      writeMatrices(current, state, target, wave * strain * LOOSE.trembleMeters);
+      writeMatrices(current, state, {
+        index: aiming ? nearestSlot(current.slots, aim.x, aim.z) : -1,
+        shake: wave * strain * LOOSE.trembleMeters,
+        crack: getCrackStage(getMaterial(layer?.id), strain),
+      });
     },
   };
 }

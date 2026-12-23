@@ -54,7 +54,7 @@ function startAudio(game: Game): AudioEngine {
   for (const type of ['mousedown', 'keydown']) {
     window.addEventListener(type, () => audio.unlock());
   }
-  game.bus.subscribe(createSoundReactions(audio));
+  game.bus.subscribe(createSoundReactions(audio, () => game.state.damage));
   return audio;
 }
 

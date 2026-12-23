@@ -1,5 +1,5 @@
 import { LAYERS } from '../config/layers';
-import { getMaterial } from '../config/materials';
+import { getCrackStage, getMaterial } from '../config/materials';
 import { AUDIO, type SoundName } from '../config/sounds';
 import type { GameEvent } from '../sim/events';
 import type { AudioEngine } from './audio-engine';
@@ -13,8 +13,18 @@ function playSale(audio: AudioEngine): void {
   audio.play('coin');
 }
 
+/** A peça rachando soa cada vez mais grave. */
+function playHit(audio: AudioEngine, layerIndex: number, damage: number): void {
+  const layer = LAYERS[layerIndex];
+  const stage = getCrackStage(getMaterial(layer?.id), damage / (layer?.resistance ?? 1));
+  audio.play(pullSound(layerIndex), AUDIO.hitVolume, 0, 1 - stage * AUDIO.crackPitchStep);
+}
+
 /** Liga cada evento das regras ao som dele. */
-export function createSoundReactions(audio: AudioEngine): (event: GameEvent) => void {
+export function createSoundReactions(
+  audio: AudioEngine,
+  getDamage: () => number,
+): (event: GameEvent) => void {
   let lastRemovalMs = 0;
   return (event) => {
     if (event.type === 'pieceRemoved') {
@@ -24,7 +34,7 @@ export function createSoundReactions(audio: AudioEngine): (event: GameEvent) => 
     }
     const justRemoved = performance.now() - lastRemovalMs < AUDIO.hitMuteSeconds * 1000;
     if (event.type === 'pieceHit' && !justRemoved) {
-      audio.play(pullSound(event.layerIndex), AUDIO.hitVolume);
+      playHit(audio, event.layerIndex, getDamage());
     }
     if (event.type === 'backpackFull') audio.play('backpackFull');
     if (event.type === 'sold') playSale(audio);

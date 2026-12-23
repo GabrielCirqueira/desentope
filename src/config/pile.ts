@@ -23,6 +23,9 @@ export const LOOSE = {
   tiltRadians: 0.5,
   growSeconds: 0.25,
   trembleMeters: 0.05,
+  /** Quanto a peça rachada se abre e afunda a cada estágio. */
+  crackTiltRadians: 0.18,
+  crackSinkMeters: 0.04,
   trembleRadiansPerSecond: 55,
 } as const;
 
@@ -34,5 +37,7 @@ export const LOOSE_BY_LAYER: Partial<Record<LayerId, { count: number; scale: num
   mud: { count: 100, scale: 1 },
   wood: { count: 90, scale: 1 },
   tires: { count: 80, scale: 1 },
+  metal: { count: 100, scale: 1 },
+  concrete: { count: 100, scale: 1.2 },
 };
 export const LOOSE_DEFAULT = { count: 120, scale: 1 } as const;

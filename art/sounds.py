@@ -98,6 +98,24 @@ def tires():
     return buf
 
 
+def metal():
+    buf = silence(0.45)
+    base = random.uniform(520, 700)
+    for ratio, gain in ((1, 0.5), (2.76, 0.35), (5.4, 0.2)):
+        tone(buf, 0, 0.4, gain, base * ratio, base * ratio * 0.99)
+    noise_grain(buf, 0, 0.02, 0.8, 0.4, 0.95)
+    return buf
+
+
+def concrete():
+    buf = silence(0.4)
+    for _ in range(18):
+        noise_grain(buf, random.uniform(0, 0.2), random.uniform(0.01, 0.05),
+                    random.uniform(0.3, 0.9), 0.05, 0.45)
+    tone(buf, 0, 0.2, 0.9, random.uniform(75, 95), 35)
+    return buf
+
+
 def full():
     buf = silence(0.3)
     tone(buf, 0, 0.11, 0.5, 220, 220)
@@ -189,6 +207,9 @@ def main():
     for i in range(1, 5):
         save(f"pull-wood-{i}", wood())
         save(f"pull-tires-{i}", tires())
+    for i in range(1, 5):
+        save(f"pull-metal-{i}", metal())
+        save(f"pull-concrete-{i}", concrete())
 
 
 if __name__ == "__main__":

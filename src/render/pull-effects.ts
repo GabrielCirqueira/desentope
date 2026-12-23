@@ -23,6 +23,7 @@ export function createPullEffects(
   layerCount: number,
 ) {
   const particles = createParticles(scene);
+  const sparks = createParticles(scene, true);
   const flying = createFlyingPieces(scene, models, layerCount);
   const shake = createCameraShake();
 
@@ -32,12 +33,13 @@ export function createPullEffects(
       tool.kick();
       // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
       aimAtPile(state, point);
-      const { particle } = getMaterial(LAYERS[event.layerIndex]?.id);
+      const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
+      const pool = glows ? sparks : particles;
       if (event.type === 'pieceHit') {
-        particles.emit(point, FEEL.particles.perHit, particle);
+        pool.emit(point, Math.ceil(FEEL.particles.perHit * particleShare), particle);
         return;
       }
-      particles.emit(point, FEEL.particles.perPull, particle);
+      pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
       camera.updateMatrixWorld();
       const [x = 0, y = 0, z = 0] = FEEL.flying.backpackOffset;
       camera.localToWorld(backpack.set(x, y, z));
@@ -46,6 +48,7 @@ export function createPullEffects(
     },
     update(dtSeconds: number): void {
       particles.update(dtSeconds);
+      sparks.update(dtSeconds);
       flying.update(dtSeconds);
     },
     shake: (dtSeconds: number) => shake.apply(camera, dtSeconds),
