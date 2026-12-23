@@ -65,8 +65,15 @@
 - **Arquivos**: `src/config/models.ts`, `src/render/renderer.ts`, `model-loader.ts`, `palette.ts`, `slots.ts`, `src/ui/screens/loading.ts`, `src/ui/styles/base.css`, `src/locales/pt-BR.ts`, `index.ts`, `src/app/main.ts`, `tests/config/models.test.ts`
 - **Commits**: 6b848e1
 
-### ⏳ Tópico 8 — Praça montada, com luz e céu
-- **Status**: Pendente
+### ✅ Tópico 8 — Praça montada, com luz e céu
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `addPlaza` posiciona cenário e pontos de uso pelos encaixes (`SLOTTED_PROPS`); `addRepeatedProps` desenha prédios, cones e lixeiras com `InstancedMesh`; sol com sombra de 2048 atualizada só quando pedida; céu com neblina; medidor de desenvolvimento e câmeras fixas em `?camera=start|mid|end`. A plataforma fica provisoriamente parada em 4 m, até o tópico 14.
+- **Verificação**: `tests/config/plaza-layout.test.ts` confere os encaixes; `make check` com 55 testes. Aberto no Chrome com as 3 câmeras: posições iguais às das imagens de referência, 28 chamadas de desenho e 225 mil triângulos.
+- **Pendente**: a meta de 60 quadros não foi confirmada. Neste Chrome (vídeo integrado Intel, 1919×901) o medidor marcou cerca de 28 fps; um único retângulo sem luz em tela cheia já levou 14 ms, então o ambiente é suspeito. Medir de novo no tópico 20, num PC de referência.
+- **Diferente do plano**: números de luz e câmera em `config/lighting.ts` e `config/camera.ts`; `render/static-object.ts` e `app/debug-view.ts` separados; fileira de prédios também na frente; `tecnico.md` passa a dizer 30 modelos na primeira versão.
+- **Arquivos**: `src/render/scene.ts`, `plaza.ts`, `buildings.ts`, `lights.ts`, `sky.ts`, `debug-overlay.ts`, `static-object.ts`, `src/config/plaza-layout.ts`, `lighting.ts`, `camera.ts`, `world.ts`, `src/app/main.ts`, `debug-view.ts`, `tests/config/plaza-layout.test.ts`, `tests/helpers/glb.ts`, `docs/tecnico.md`
+- **Commits**: b165010
 
 ### ⏳ Tópico 9 — Água que desce
 - **Status**: Pendente

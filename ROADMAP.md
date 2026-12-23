@@ -52,7 +52,7 @@
 - [x] **5. Jogador automático**
 - [x] **6. Ciclo principal com tempo fixo**
 - [x] **7. Carregador de modelos e paleta única**
-- [ ] **8. Praça montada, com luz e céu**
+- [x] **8. Praça montada, com luz e céu**
 - [ ] **9. Água que desce**
 - [ ] **10. Entrada por ações**
 - [ ] **11. Andar, olhar e não atravessar**
