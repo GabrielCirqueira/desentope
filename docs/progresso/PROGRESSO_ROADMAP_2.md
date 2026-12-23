@@ -116,8 +116,15 @@
 - **Arquivos**: `src/sim/finale.ts`, `water.ts`, `clog.ts`, `state.ts`, `step.ts`, `snapshot.ts`, `aim.ts`, `hints.ts`, `events.ts`, `actions.ts`, `src/config/finale.ts`, `src/render/finale-view.ts`, `effects/whirlpool.ts`, `water-view.ts`, `camera-rig.ts`, `scene.ts`, `src/platform/`, `src/app/`, `tests/`
 - **Commits**: 202a924
 
-### ⏳ Tópico 35 — Resultado e praça livre
-- **Status**: Pendente
+### ✅ Tópico 35 — Resultado e praça livre
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: resultado com nome do jogo, tempo, recorde, melhorias, viagens, raros e camada mais demorada; melhor tempo guardado à parte; confete. Com a praça seca dá para andar pelo piso, subir as escadas dos patamares e voltar. Arquivo salvo na versão 4.
+- **Verificação**: `tests/sim/walkable-dry.test.ts` percorre tudo que se alcança (patamares, cantos, grade, calçada, sem sair do mapa); `make check` com 176 testes. No Chrome sem janela: resultado, subida de um patamar pela escada até a banca e a praça seca com confete, sem erros.
+- **Pendente**: andar por toda a praça na mão, procurando canto que prenda ou objeto atravessado; medidas dos obstáculos do piso são aproximadas.
+- **Diferente do plano**: a colisão comum ficou em `sim/collision.ts`; degrau máximo de 0,75 m só na praça seca; a prateleira ganhou colisão na calçada, que faltava.
+- **Arquivos**: `src/sim/run-summary.ts`, `walkable-dry.ts`, `collision.ts`, `walkable.ts`, `player.ts`, `step.ts`, `state.ts`, `snapshot.ts`, `src/render/effects/confetti.ts`, `scene.ts`, `src/ui/`, `src/app/`, `src/config/`, `src/platform/`, `tests/`
+- **Commits**: d139163
 
 ### ⏳ Tópico 36 — Conquistas dentro do jogo
 - **Status**: Pendente

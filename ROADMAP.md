@@ -58,7 +58,7 @@
 - [x] **32. Ritmo da partida inteira**
 - [x] **33. Clima que muda com o progresso**
 - [x] **34. Final: tampão e redemoinho**
-- [ ] **35. Resultado e praça livre**
+- [x] **35. Resultado e praça livre**
 - [ ] **36. Conquistas dentro do jogo**
 - [ ] **37. Todos os sons**
 - [ ] **38. Todas as músicas**
