@@ -34,7 +34,7 @@ void main() {
 
 export interface WaterView {
   readonly mesh: Mesh;
-  update(targetMeters: number, frameSeconds: number): void;
+  update(heightMeters: number, frameSeconds: number): void;
 }
 
 export function createWaterView(): WaterView {
@@ -55,16 +55,11 @@ export function createWaterView(): WaterView {
   const size = WORLD.plazaSizeMeters;
   const mesh = new Mesh(new PlaneGeometry(size, size).rotateX(-Math.PI / 2), material);
   mesh.renderOrder = 1;
-  let height: number | null = null;
 
   return {
     mesh,
-    update(targetMeters, frameSeconds) {
-      const maxMove = WORLD.waterMaxDropMetersPerSecond * frameSeconds;
-      // Na primeira vez, já começa na altura certa.
-      height ??= targetMeters;
-      height += Math.max(-maxMove, Math.min(maxMove, targetMeters - height));
-      mesh.position.y = height;
+    update(heightMeters, frameSeconds) {
+      mesh.position.y = heightMeters;
       time.value += frameSeconds;
     },
   };

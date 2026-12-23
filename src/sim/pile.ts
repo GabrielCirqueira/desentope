@@ -1,7 +1,6 @@
 import { LAYERS } from '../config/layers';
 import { PILE } from '../config/pile';
 import type { GameState } from './state';
-import { getWaterLevel } from './water';
 
 /** Quanto falta da camada atual, de 1 a 0. */
 export function getLayerFraction(state: GameState): number {
@@ -9,7 +8,7 @@ export function getLayerFraction(state: GameState): number {
 }
 
 export function getPileBaseHeight(state: GameState): number {
-  return getWaterLevel(state) - PILE.baseBelowWaterMeters;
+  return state.waterMeters - PILE.baseBelowWaterMeters;
 }
 
 export function getPileHeightScale(state: GameState): number {

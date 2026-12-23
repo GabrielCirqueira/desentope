@@ -1,20 +1,19 @@
 import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
-import { WORLD } from '../config/world';
+import { LIGHTING } from '../config/lighting';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
-import { getWaterLevel } from '../sim/water';
 import { addRepeatedProps } from './buildings';
 import { addLights } from './lights';
 import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
 import { createPileBlocks } from './pile-blocks';
+import { createPlatformView } from './platform-view';
 import { addPlaza } from './plaza';
 import { createPullEffects } from './pull-effects';
 import { addSky } from './sky';
-import { castShadows } from './static-object';
 import { createToolView } from './tool-view';
 import { createWaterView } from './water-view';
 
@@ -32,17 +31,6 @@ export interface SceneView {
   invalidateShadows(): void;
 }
 
-// Provisório até o tópico 14, que faz a plataforma seguir a água.
-function addPlatform(scene: Scene, models: ModelStore): void {
-  const platform = models.getModel('platform').clone();
-  platform.position.y = WORLD.initialWaterMeters;
-  const rise = WORLD.sidewalkHeightMeters - WORLD.initialWaterMeters - WORLD.platformDeckMeters;
-  const ramp = platform.getObjectByName('ramp');
-  if (ramp) ramp.rotation.x = -Math.atan2(rise, WORLD.rampRunMeters);
-  castShadows(platform);
-  scene.add(platform);
-}
-
 export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
   const scene = new Scene();
   const { clientWidth, clientHeight } = renderer.domElement;
@@ -56,7 +44,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   addLights(scene);
   addPlaza(scene, models);
   addRepeatedProps(scene, models);
-  addPlatform(scene, models);
+  const platform = createPlatformView(scene, models);
   const water = createWaterView();
   scene.add(water.mesh);
   renderer.shadowMap.autoUpdate = false;
@@ -69,6 +57,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   renderer.autoClear = false;
   renderer.info.autoReset = false;
   let shadowLayer = -1;
+  let shadowWater = 0;
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
   window.addEventListener('resize', () => {
@@ -90,13 +79,16 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
-      water.update(waterOverride ?? getWaterLevel(state), frameSeconds);
+      water.update(waterOverride ?? state.waterMeters, frameSeconds);
+      platform.update(state, frameSeconds);
       blocks.update(state, frameSeconds);
       pieces.update(state, frameSeconds);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
       effects.update(frameSeconds);
-      if (shadowLayer !== state.layerIndex) {
+      const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
+      if (sank || shadowLayer !== state.layerIndex) {
+        shadowWater = state.waterMeters;
         shadowLayer = state.layerIndex;
         renderer.shadowMap.needsUpdate = true;
       }

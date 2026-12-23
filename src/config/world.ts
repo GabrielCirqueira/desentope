@@ -13,6 +13,8 @@ export const WORLD = {
   platformMinHeightMeters: 0.36,
   /** O desenho persegue a altura das regras sem passar desta velocidade. */
   waterMaxDropMetersPerSecond: 0.25,
+  platformSwayMeters: 0.015,
+  platformSwayRadiansPerSecond: 1.3,
   waterColor: 0x3c5a50,
   waterOpacity: 0.92,
 } as const;

@@ -38,6 +38,8 @@ function createCarrier(
       if (!(child instanceof Mesh)) return;
       const mesh = new InstancedMesh(child.geometry, child.material, FEEL.flying.perModel);
       mesh.frustumCulled = false;
+      // Peça parada com tamanho zero ainda conta triângulos: só aparece em voo.
+      mesh.visible = false;
       for (let i = 0; i < FEEL.flying.perModel; i++) mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
       meshes.push(mesh);
       scene.add(mesh);
@@ -65,6 +67,20 @@ function place(flight: Flight): Matrix4 {
   if (t >= 1) size.setScalar(0);
   rotation.setFromEuler(euler.set(t * flight.spin, t * flight.spin * 2, 0));
   return matrix.compose(position, rotation, size);
+}
+
+function advance(carrier: Carrier, dtSeconds: number): void {
+  const flying = carrier.flights.some((flight) => flight.t < 1);
+  for (const mesh of carrier.meshes) mesh.visible = flying;
+  for (const [index, flight] of carrier.flights.entries()) {
+    if (flight.t >= 1) continue;
+    flight.t = Math.min(1, flight.t + dtSeconds / FEEL.flying.seconds);
+    const placed = place(flight);
+    for (const mesh of carrier.meshes) {
+      mesh.setMatrixAt(index, placed);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
 }
 
 export function createFlyingPieces(scene: Scene, models: ModelStore, layerCount: number) {
@@ -96,17 +112,7 @@ export function createFlyingPieces(scene: Scene, models: ModelStore, layerCount:
       for (let i = 0; i < shown; i++) launchOne(layerIndex, from, to);
     },
     update(dtSeconds: number): void {
-      for (const carrier of carriers) {
-        for (const [index, flight] of carrier.flights.entries()) {
-          if (flight.t >= 1) continue;
-          flight.t = Math.min(1, flight.t + dtSeconds / FEEL.flying.seconds);
-          const placed = place(flight);
-          for (const mesh of carrier.meshes) {
-            mesh.setMatrixAt(index, placed);
-            mesh.instanceMatrix.needsUpdate = true;
-          }
-        }
-      }
+      for (const carrier of carriers) advance(carrier, dtSeconds);
     },
   };
 }

@@ -3,7 +3,6 @@ import { PILE } from '../config/pile';
 import { getFreeSpace } from './backpack';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { getWaterLevel } from './water';
 
 export interface Point {
   x: number;
@@ -54,7 +53,7 @@ function hitTop({ origin, direction }: Ray, top: number): number {
 /** Cruza o olhar com um cilindro, sem testar contra a malha. Escreve o ponto em `out`. */
 export function aimAtPile(state: GameState, out: Point = scratch): boolean {
   if (state.finished) return false;
-  const water = getWaterLevel(state);
+  const water = state.waterMeters;
   const top = water + PILE.aimTopAboveWaterMeters;
   const look = eyeRay(state);
   const t = Math.min(hitSide(look, water - PILE.aimBottomBelowWaterMeters, top), hitTop(look, top));

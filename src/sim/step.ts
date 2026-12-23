@@ -1,15 +1,14 @@
 import { TIMING } from '../config/timing';
-import { WORLD } from '../config/world';
 import type { Action } from './actions';
 import { aimAtPile } from './aim';
 import { applyPull } from './clog';
 import type { GameEvent } from './events';
+import { getPlatformHeight, settleWater } from './platform-height';
 import { copyPose, settlePlayer, turnPlayer, walkPlayer } from './player';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { buyUpgrade } from './upgrades';
-import { getWaterLevel } from './water';
 
 function updatePull(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
@@ -27,7 +26,7 @@ function updatePull(state: GameState, held: boolean, dt: number, events: GameEve
 
 function updatePlayer(state: GameState, actions: readonly Action[], dt: number): void {
   copyPose(state.player, state.previousPlayer);
-  const platform = Math.max(getWaterLevel(state), WORLD.platformMinHeightMeters);
+  const platform = getPlatformHeight(state);
   for (const action of actions) {
     if (action.type === 'look') turnPlayer(state.player, action.x, action.y);
     if (action.type === 'move') {
@@ -46,6 +45,7 @@ export function step(
   events: GameEvent[] = [],
 ): GameEvent[] {
   events.length = 0;
+  settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
   // Segurar o botão olhando para outro lado não puxa nada.
   const pulling = actions.some((action) => action.type === 'pull') && aimAtPile(state);
