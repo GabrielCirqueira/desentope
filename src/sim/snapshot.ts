@@ -1,3 +1,4 @@
+import { LAYERS } from '../config/layers';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -37,7 +38,13 @@ export function takeSnapshot(state: GameState): Snapshot {
 export function restoreState(snapshot: Snapshot): GameState {
   const state = createInitialState(snapshot.seed);
   Object.assign(state, structuredClone(snapshot));
-  state.finished = state.piecesLeft === 0 && state.layerIndex === state.layerCount - 1;
+  // Partida terminada numa versão com menos camadas: segue para a próxima.
+  const next = LAYERS[state.layerIndex + 1];
+  if (state.piecesLeft === 0 && next && state.layerIndex + 1 < state.layerCount) {
+    state.layerIndex += 1;
+    state.piecesLeft = next.pieces;
+  }
+  state.finished = state.piecesLeft === 0;
   state.waterMeters = getWaterLevel(state);
   const platform = Math.max(state.waterMeters, WORLD.platformMinHeightMeters);
   // Uma posição onde não dá para ficar volta ao ponto de partida.

@@ -1,5 +1,3 @@
-import type { LayerId } from './layers';
-
 export interface Sound {
   files: readonly string[];
   volume: number;
@@ -10,6 +8,8 @@ const variations = (name: string) => [1, 2, 3, 4].map((i) => `audio/${name}-${i}
 export const SOUNDS = {
   pullLeaves: { files: variations('pull-leaves'), volume: 0.7 },
   pullBags: { files: variations('pull-bags'), volume: 0.8 },
+  pullBottles: { files: variations('pull-bottles'), volume: 0.7 },
+  pullMud: { files: variations('pull-mud'), volume: 0.9 },
   drop: { files: variations('drop'), volume: 0.6 },
   coin: { files: ['audio/coin.wav'], volume: 0.6 },
   buy: { files: ['audio/buy.wav'], volume: 0.6 },
@@ -19,11 +19,6 @@ export const SOUNDS = {
 } as const satisfies Record<string, Sound>;
 
 export type SoundName = keyof typeof SOUNDS;
-
-export const PULL_SOUND_BY_LAYER: Partial<Record<LayerId, SoundName>> = {
-  leaves: 'pullLeaves',
-  bags: 'pullBags',
-};
 
 export const AUDIO = {
   maxVoices: 24,

@@ -9,15 +9,17 @@ import {
   Vector3,
 } from 'three';
 import { FEEL } from '../config/feel';
+import type { Material } from '../config/materials';
 
 interface Particle {
   life: number;
   position: Vector3;
   velocity: Vector3;
+  kind: Material['particle'] | null;
 }
 
 export interface Particles {
-  emit(at: { x: number; y: number; z: number }, count: number, color: number): void;
+  emit(at: { x: number; y: number; z: number }, count: number, kind: Material['particle']): void;
   update(dtSeconds: number): void;
 }
 
@@ -31,12 +33,13 @@ const around = () => Math.random() * 2 - 1;
 /** Reserva fixa, criada no carregamento: acabou, reaproveita a mais antiga. */
 export function createParticles(scene: Scene): Particles {
   const count = FEEL.particles.pool;
-  const mesh = new InstancedMesh(new BoxGeometry(1, 0.3, 1), new MeshLambertMaterial(), count);
+  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshLambertMaterial(), count);
   mesh.frustumCulled = false;
   const pool: Particle[] = Array.from({ length: count }, () => ({
     life: 0,
     position: new Vector3(),
     velocity: new Vector3(),
+    kind: null,
   }));
   for (let i = 0; i < count; i++) {
     mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
@@ -46,7 +49,7 @@ export function createParticles(scene: Scene): Particles {
   let cursor = 0;
 
   return {
-    emit(at, amount, color) {
+    emit(at, amount, kind) {
       const speed = FEEL.particles.speedMetersPerSecond;
       for (let i = 0; i < amount; i++) {
         const particle = pool[cursor];
@@ -54,7 +57,8 @@ export function createParticles(scene: Scene): Particles {
           particle.life = FEEL.particles.lifeSeconds;
           particle.position.set(at.x, at.y, at.z);
           particle.velocity.set(around() * speed, Math.random() * speed, around() * speed);
-          mesh.setColorAt(cursor, tint.set(color));
+          particle.kind = kind;
+          mesh.setColorAt(cursor, tint.set(kind.color));
         }
         cursor = (cursor + 1) % count;
       }
@@ -62,12 +66,14 @@ export function createParticles(scene: Scene): Particles {
     },
     update(dtSeconds) {
       for (const [index, particle] of pool.entries()) {
-        if (particle.life <= 0) continue;
+        if (particle.life <= 0 || !particle.kind) continue;
         particle.life -= dtSeconds;
-        particle.velocity.y -= FEEL.particles.gravityMetersPerSecond * dtSeconds;
+        const gravity = FEEL.particles.gravityMetersPerSecond * particle.kind.gravityScale;
+        particle.velocity.y -= gravity * dtSeconds;
         particle.position.addScaledVector(particle.velocity, dtSeconds);
         const left = Math.max(0, particle.life / FEEL.particles.lifeSeconds);
-        size.setScalar(FEEL.particles.sizeMeters * left);
+        const [x, y, z] = particle.kind.shape;
+        size.set(x, y, z).multiplyScalar(FEEL.particles.sizeMeters * left);
         mesh.setMatrixAt(index, matrix.compose(particle.position, rotation, size));
       }
       mesh.instanceMatrix.needsUpdate = true;

@@ -102,3 +102,15 @@ describe('salvamento', () => {
     expect(restoreState(snapshot).player.z).toBe(20.6);
   });
 });
+
+describe('camadas novas', () => {
+  it('quem terminou com menos camadas continua na próxima', () => {
+    const snapshot = takeSnapshot(createInitialState(1));
+    Object.assign(snapshot, { layerIndex: 1, piecesLeft: 0 });
+    expect(restoreState(snapshot)).toMatchObject({
+      layerIndex: 2,
+      piecesLeft: 700,
+      finished: false,
+    });
+  });
+});

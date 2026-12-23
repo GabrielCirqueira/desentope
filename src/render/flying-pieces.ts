@@ -1,6 +1,7 @@
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
 import { FEEL } from '../config/feel';
 import { LAYERS, type Layer, type LayerId } from '../config/layers';
+import { getMaterial, type Material } from '../config/materials';
 import { LOOSE_BY_LAYER, LOOSE_DEFAULT } from '../config/pile';
 import type { ModelStore } from './model-loader';
 
@@ -15,6 +16,7 @@ interface Flight {
 
 interface Carrier {
   layerIndex: number;
+  style: Material['flight'];
   meshes: InstancedMesh[];
   flights: Flight[];
   next: number;
@@ -51,18 +53,19 @@ function createCarrier(
       scale: 1,
       spin: 0,
     }));
-    return { layerIndex, meshes, flights, next: 0 };
+    const style = getMaterial(layer.id).flight;
+    return { layerIndex, style, meshes, flights, next: 0 };
   });
 }
 
 /** Curva do ponto puxado até a mochila, esticada no começo e encolhendo no fim. */
-function place(flight: Flight): Matrix4 {
+function place(flight: Flight, style: Material['flight']): Matrix4 {
   const t = flight.t;
   position.lerpVectors(flight.from, flight.to, t * t);
-  position.y += Math.sin(Math.PI * t) * FEEL.flying.arcMeters;
+  position.y += Math.sin(Math.PI * t) * style.arcMeters;
   const { startScale, endScale } = FEEL.flying;
   const shrink = flight.scale * (startScale + (endScale - startScale) * t);
-  const stretch = 1 + FEEL.flying.stretch * Math.max(0, 1 - t * 4);
+  const stretch = 1 + style.stretch * Math.max(0, 1 - t * 4);
   size.set(shrink, shrink * stretch, shrink);
   if (t >= 1) size.setScalar(0);
   rotation.setFromEuler(euler.set(t * flight.spin, t * flight.spin * 2, 0));
@@ -74,8 +77,8 @@ function advance(carrier: Carrier, dtSeconds: number): void {
   for (const mesh of carrier.meshes) mesh.visible = flying;
   for (const [index, flight] of carrier.flights.entries()) {
     if (flight.t >= 1) continue;
-    flight.t = Math.min(1, flight.t + dtSeconds / FEEL.flying.seconds);
-    const placed = place(flight);
+    flight.t = Math.min(1, flight.t + dtSeconds / carrier.style.seconds);
+    const placed = place(flight, carrier.style);
     for (const mesh of carrier.meshes) {
       mesh.setMatrixAt(index, placed);
       mesh.instanceMatrix.needsUpdate = true;
@@ -102,7 +105,7 @@ export function createFlyingPieces(scene: Scene, models: ModelStore, layerCount:
     flight.to.copy(to);
     const id = LAYERS[layerIndex]?.id as LayerId;
     flight.scale = (LOOSE_BY_LAYER[id] ?? LOOSE_DEFAULT).scale;
-    flight.spin = (Math.random() - 0.5) * 4;
+    flight.spin = (Math.random() - 0.5) * carrier.style.spinRadians;
   };
 
   return {

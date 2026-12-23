@@ -1,10 +1,11 @@
-import { LAYERS, type LayerId } from '../config/layers';
-import { AUDIO, PULL_SOUND_BY_LAYER, type SoundName } from '../config/sounds';
+import { LAYERS } from '../config/layers';
+import { getMaterial } from '../config/materials';
+import { AUDIO, type SoundName } from '../config/sounds';
 import type { GameEvent } from '../sim/events';
 import type { AudioEngine } from './audio-engine';
 
 function pullSound(layerIndex: number): SoundName {
-  return PULL_SOUND_BY_LAYER[LAYERS[layerIndex]?.id as LayerId] ?? 'pullLeaves';
+  return getMaterial(LAYERS[layerIndex]?.id).sound;
 }
 
 function playSale(audio: AudioEngine): void {

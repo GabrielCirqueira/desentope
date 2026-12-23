@@ -13,9 +13,6 @@ export const FEEL = {
   flying: {
     perModel: 8,
     maxPerPull: 6,
-    seconds: 0.35,
-    arcMeters: 0.9,
-    stretch: 0.5,
     startScale: 0.8,
     endScale: 0.12,
     scatterMeters: 0.5,
@@ -24,7 +21,6 @@ export const FEEL = {
   },
   shake: { radians: 0.008, seconds: 0.14, wavesPerSecond: 34 },
   tool: { seconds: 0.2, reachMeters: 0.14, dipMeters: 0.04 },
-  layerColors: { leaves: 0x9a8a2f, bags: 0x5b83b5, other: 0x8a7a66 },
 };
 
 import.meta.hot?.accept((next) => {

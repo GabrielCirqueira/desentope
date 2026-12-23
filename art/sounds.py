@@ -58,6 +58,27 @@ def bags():
     return buf
 
 
+def bottles():
+    buf = silence(0.25)
+    for i in range(7):
+        start = random.uniform(0, 0.12)
+        freq = random.uniform(900, 2400)
+        tone(buf, start, 0.09, random.uniform(0.2, 0.5), freq, freq * 0.96)
+        noise_grain(buf, start, 0.012, 0.6, 0.4, 0.95)
+    tone(buf, 0, 0.1, 0.3, random.uniform(170, 220), 120)
+    return buf
+
+
+def mud():
+    buf = silence(0.4)
+    for _ in range(22):
+        noise_grain(buf, random.uniform(0, 0.26), random.uniform(0.02, 0.06),
+                    random.uniform(0.3, 0.8), 0.02, 0.18)
+    tone(buf, 0.02, 0.22, 0.7, random.uniform(130, 160), 45)
+    tone(buf, 0.2, 0.08, 0.35, 180, 420)
+    return buf
+
+
 def full():
     buf = silence(0.3)
     tone(buf, 0, 0.11, 0.5, 220, 220)
@@ -142,6 +163,10 @@ def main():
     save("buy", buy())
     save("music", music())
     save("ambience", ambience())
+    # Sons novos entram no fim: antes, mudariam o sorteio dos que já existem.
+    for i in range(1, 5):
+        save(f"pull-bottles-{i}", bottles())
+        save(f"pull-mud-{i}", mud())
 
 
 if __name__ == "__main__":

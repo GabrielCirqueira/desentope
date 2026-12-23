@@ -32,7 +32,7 @@ describe('dicas', () => {
   });
 
   it('próxima melhoria é a mais barata, e o contador começa em 500', () => {
-    const state = createInitialState(1);
+    const state = createInitialState(1, 2);
     expect(getCheapestUpgrade(state)).toBe('strength');
     expect(getRemainingPieces(state)).toBe(500);
     state.layerIndex = 1;

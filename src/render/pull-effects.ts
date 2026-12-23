@@ -1,6 +1,7 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
+import { getMaterial } from '../config/materials';
 import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
@@ -12,12 +13,6 @@ import type { ToolView } from './tool-view';
 
 const point = new Vector3();
 const backpack = new Vector3();
-
-function layerColor(layerIndex: number): number {
-  const id = LAYERS[layerIndex]?.id;
-  if (id === 'leaves' || id === 'bags') return FEEL.layerColors[id];
-  return FEEL.layerColors.other;
-}
 
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
 export function createPullEffects(
@@ -37,12 +32,12 @@ export function createPullEffects(
       tool.kick();
       // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
       aimAtPile(state, point);
-      const color = layerColor(event.layerIndex);
+      const { particle } = getMaterial(LAYERS[event.layerIndex]?.id);
       if (event.type === 'pieceHit') {
-        particles.emit(point, FEEL.particles.perHit, color);
+        particles.emit(point, FEEL.particles.perHit, particle);
         return;
       }
-      particles.emit(point, FEEL.particles.perPull, color);
+      particles.emit(point, FEEL.particles.perPull, particle);
       camera.updateMatrixWorld();
       const [x = 0, y = 0, z = 0] = FEEL.flying.backpackOffset;
       camera.localToWorld(backpack.set(x, y, z));

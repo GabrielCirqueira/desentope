@@ -14,7 +14,11 @@ export class ModelLoadError extends Error {
 }
 
 export interface ModelStore {
-  load(group: LoadGroup, onProgress: (ratio: number) => void): Promise<void>;
+  load(
+    group: LoadGroup,
+    onProgress: (ratio: number) => void,
+    extra?: readonly ModelName[],
+  ): Promise<void>;
   /** O original. Quem precisa de cópia usa `clone()`, que divide a geometria. */
   getModel(name: ModelName): Object3D;
   getSlots(name: ModelName): Map<string, Slot>;
@@ -35,8 +39,8 @@ export function createModelStore(): ModelStore {
   return {
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
-    async load(group, onProgress) {
-      const entries = MODELS.filter((entry) => entry.group === group);
+    async load(group, onProgress, extra = []) {
+      const entries = MODELS.filter((entry) => entry.group === group || extra.includes(entry.name));
       let done = 0;
       await Promise.all(
         entries.map(async ({ name, path }) => {

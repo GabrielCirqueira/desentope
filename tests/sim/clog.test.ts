@@ -63,8 +63,8 @@ describe('puxar', () => {
     expect(pulls).toBe(17);
   });
 
-  it('limpa as 2 camadas só chamando step e marca o fim', () => {
-    const state = standAtPile(createInitialState(1));
+  it('limpa as camadas só chamando step e marca o fim', () => {
+    const state = standAtPile(createInitialState(1, 2));
     for (let i = 0; i < 1_000_000 && !state.finished; i++) {
       step(state, [{ type: 'pull' }], TIMING.stepSeconds);
       if (getBackpackCount(state) >= 10) sellAndReturn(state);
