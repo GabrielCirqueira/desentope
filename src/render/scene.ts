@@ -4,6 +4,7 @@ import { CAMERA } from '../config/camera';
 import { LIGHTING } from '../config/lighting';
 import { aimAtPile } from '../sim/aim';
 import type { GameEvent } from '../sim/events';
+import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
 import { addRepeatedProps } from './buildings';
@@ -23,6 +24,7 @@ import { addSky } from './sky';
 import { createToolView } from './tool-view';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
+import { createWeatherView } from './weather';
 
 export interface SceneView {
   readonly scene: Scene;
@@ -70,6 +72,22 @@ function createRares(
   };
 }
 
+/** Céu, luzes e água, que mudam juntos conforme a partida anda. */
+function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
+  addSky(scene);
+  const { ambient, sun } = addLights(scene);
+  const water = createWaterView();
+  scene.add(water.mesh);
+  const weather = createWeatherView({ scene, ambient, sun, water: water.color, refreshShadows });
+  return {
+    update(state: GameState, dtSeconds: number, waterOverride?: number): void {
+      water.update(waterOverride ?? state.waterMeters, dtSeconds);
+      const total = getTotalPieces(state.layerCount);
+      weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
+    },
+  };
+}
+
 export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
   const scene = new Scene();
   const { clientWidth, clientHeight } = renderer.domElement;
@@ -79,13 +97,12 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     CAMERA.nearMeters,
     CAMERA.farMeters,
   );
-  addSky(scene);
-  addLights(scene);
+  const sky = createSkyAndWater(scene, () => {
+    renderer.shadowMap.needsUpdate = true;
+  });
   addPlaza(scene, models);
   addRepeatedProps(scene, models);
   const platform = createPlatformView(scene, models);
-  const water = createWaterView();
-  scene.add(water.mesh);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const blocks = createPileBlocks(scene, models, ACTIVE_LAYERS);
@@ -126,7 +143,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
-      water.update(waterOverride ?? state.waterMeters, frameSeconds);
+      sky.update(state, frameSeconds, waterOverride);
       platform.update(state, frameSeconds);
       blocks.update(state, frameSeconds);
       pieces.update(state, frameSeconds);

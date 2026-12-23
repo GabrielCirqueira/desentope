@@ -8,3 +8,7 @@ export function getRemainingPieces(state: GameState): number {
   for (let i = state.layerIndex + 1; i < state.layerCount; i++) total += LAYERS[i]?.pieces ?? 0;
   return total;
 }
+
+export function getTotalPieces(layerCount: number): number {
+  return LAYERS.slice(0, layerCount).reduce((total, layer) => total + layer.pieces, 0);
+}

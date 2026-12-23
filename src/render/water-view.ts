@@ -34,6 +34,8 @@ void main() {
 
 export interface WaterView {
   readonly mesh: Mesh;
+  /** Cor da água, para o clima mudar. */
+  readonly color: Color;
   update(heightMeters: number, frameSeconds: number): void;
 }
 
@@ -58,6 +60,7 @@ export function createWaterView(): WaterView {
 
   return {
     mesh,
+    color: (material.uniforms.uColor as { value: Color }).value,
     update(heightMeters, frameSeconds) {
       mesh.position.y = heightMeters;
       time.value += frameSeconds;

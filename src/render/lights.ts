@@ -2,7 +2,7 @@ import { DirectionalLight, HemisphereLight, type Scene } from 'three';
 import { LIGHTING } from '../config/lighting';
 
 /** Só o sol faz sombra. */
-export function addLights(scene: Scene): void {
+export function addLights(scene: Scene): { ambient: HemisphereLight; sun: DirectionalLight } {
   const ambient = new HemisphereLight(
     LIGHTING.skyColor,
     LIGHTING.groundColor,
@@ -25,4 +25,5 @@ export function addLights(scene: Scene): void {
   });
   sun.shadow.camera.updateProjectionMatrix();
   scene.add(ambient, sun);
+  return { ambient, sun };
 }
