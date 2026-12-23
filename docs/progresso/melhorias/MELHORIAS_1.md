@@ -57,3 +57,15 @@
 - **Commits**: ver `git log` ("feat: níveis de qualidade e aviso sem placa de vídeo")
 
 ---
+
+### ✅ Melhoria 5 — Janela de desenvolvimento em Electron
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: testar no Chrome do computador dava um resultado diferente do jogo de verdade, porque o Chrome estava sem placa de vídeo.
+- **Solução**: `make dev` (`npm run dev:janela`) sobe o servidor do Vite e abre o jogo numa janela do Electron, que atualiza a cada mudança. Fechou a janela, o servidor fecha junto (se já estava rodando, só se liga a ele). O título da janela mostra a placa de vídeo. No WSL a janela abre no Windows, para usar a placa de verdade; o Electron é instalado uma vez em `%LOCALAPPDATA%\bueiro-dev`. O jeito antigo ficou em `make dev-navegador`. `DEVTOOLS=1` abre as ferramentas de desenvolvedor. Conferido: janela aberta com a RX 7600 no título; ao mudar um texto em `src/locales/pt-BR.ts` o Vite avisou "page reload" com a janela aberta. Não visto: a janela mostrando a mudança na tela.
+- **Diferente do plano**: `electron` entra como dependência de desenvolvimento (aprovado), instalada com `--ignore-scripts` no WSL. Não é o tópico 22: não há empacotamento, instalador nem Steam, e `desktop/main.cjs` só serve ao desenvolvimento.
+- **Arquivos**: `desktop/main.cjs`, `scripts/dev-window.ts`, `package.json`, `package-lock.json`, `Makefile`, `CLAUDE.md`
+- **Commits**: ver `git log` ("feat: janela de desenvolvimento em Electron")
+
+---

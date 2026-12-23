@@ -11,3 +11,4 @@
 | M2 | Jogo travando: desenho mais leve e resolução automática | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M3 | Sons de soltar peça fora do repositório | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M4 | Níveis de qualidade e aviso sem placa de vídeo | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
+| M5 | Janela de desenvolvimento em Electron | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |

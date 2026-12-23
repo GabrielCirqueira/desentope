@@ -9,7 +9,7 @@ ART_ENV := art/.venv
 ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
-.PHONY: help setup doctor dev dev-rede build preview check types lint fix format test test-watch \
+.PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format test test-watch \
 	models audio balance size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-preview
 
@@ -30,7 +30,10 @@ doctor: ## Confere se o computador tem o que o projeto precisa
 
 ##@ Desenvolver
 
-dev: ## Abre o jogo no navegador, recarregando a cada mudança
+dev: ## Abre o jogo numa janela própria (Electron), recarregando a cada mudança
+	npm run dev:janela
+
+dev-navegador: ## Abre o jogo no navegador, recarregando a cada mudança
 	npm run dev -- --open
 
 dev-rede: ## Igual ao dev, mas acessível pelo celular na mesma rede

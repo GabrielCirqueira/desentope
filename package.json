@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:janela": "node scripts/dev-window.ts",
     "dev:rede": "vite --host",
     "build": "npm run types && vite build",
     "preview": "vite preview",
@@ -32,6 +33,7 @@
     "@biomejs/biome": "^2.6.12",
     "@types/node": "^22.20.8",
     "@types/three": "^0.188.0",
+    "electron": "^45.8.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
