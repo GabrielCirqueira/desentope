@@ -8,4 +8,6 @@ export type Action =
   /** Pontos que o mouse andou. */
   | { type: 'look'; x: number; y: number }
   | { type: 'sell' }
+  /** A tela de coleção foi aberta. */
+  | { type: 'openCollection' }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

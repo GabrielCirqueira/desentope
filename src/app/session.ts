@@ -81,7 +81,9 @@ function holdSounds(audio: AudioEngine, state: GameState, held: boolean): void {
 function createStepWatcher(game: Game, screens: Screens): () => void {
   let resultShown = false;
   return () => {
-    if (game.input.interact && getNearbyInteraction(game.state) === 'shop') screens.go('shop');
+    const nearby = game.input.interact ? getNearbyInteraction(game.state) : null;
+    if (nearby === 'shop') screens.go('shop');
+    if (nearby === 'shelf') screens.go('collection');
     if (!game.state.finished) resultShown = false;
     else if (!resultShown) resultShown = screens.go('result');
   };

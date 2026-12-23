@@ -59,6 +59,7 @@ export function step(
       sellAll(state, events);
     }
     if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
+    if (action.type === 'openCollection') state.done.collection = true;
   }
   rememberActions(state, events);
   return events;

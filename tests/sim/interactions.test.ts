@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { INTERACTIONS } from '../../src/config/interactions';
 import { SLOTTED_PROPS } from '../../src/config/plaza-layout';
 import { getBackpackCount } from '../../src/sim/backpack';
+import { getActiveHint } from '../../src/sim/hints';
 import { getNearbyInteraction } from '../../src/sim/interactions';
 import { sellAll } from '../../src/sim/selling';
 import { createInitialState } from '../../src/sim/state';
@@ -16,7 +17,7 @@ const loaded = () => {
 };
 
 describe('coleta e loja', () => {
-  it.each(['dumpster', 'shop'] as const)('o ponto de %s é o stand do modelo', (name) => {
+  it.each(['dumpster', 'shop', 'shelf'] as const)('o ponto de %s é o stand do modelo', (name) => {
     const prop = SLOTTED_PROPS.find((item) => item.model === name);
     const slot = readNodes('sidewalk').find((node) => node.name === prop?.slot)?.translation;
     const stand = readNodes(name).find((node) => node.name.startsWith('stand'))?.translation;
@@ -44,5 +45,17 @@ describe('coleta e loja', () => {
     step(state, [{ type: 'sell' }, { type: 'sell' }], 0);
     step(state, [{ type: 'sell' }], 0);
     expect(state.money).toBe(expected.money);
+  });
+});
+
+describe('coleção', () => {
+  it('a dica aparece no primeiro raro e some depois de abrir a tela', () => {
+    const state = createInitialState(1);
+    Object.assign(state.done, { pull: true, sell: true, buy: true });
+    expect(getActiveHint(state)).toBeNull();
+    state.raresFound = ['clover'];
+    expect(getActiveHint(state)).toBe('collection');
+    step(state, [{ type: 'openCollection' }], 0);
+    expect(getActiveHint(state)).toBeNull();
   });
 });

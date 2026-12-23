@@ -4,6 +4,7 @@ import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
+import { createCollection } from '../ui/screens/collection';
 import { createConfirm } from '../ui/screens/confirm';
 import { createMenu } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
@@ -76,6 +77,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
       },
       onBack: () => screens.back(),
     }),
+    collection: createCollection(ui, resume),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
       onClose: resume,
@@ -91,6 +93,10 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   if (screen === 'paused') views.paused.show(state);
   if (screen === 'result') views.result.show(state);
   if (screen === 'shop') views.shop.open(state);
+  if (screen === 'collection') {
+    deps.game.perform({ type: 'openCollection' });
+    views.collection.show(state, deps.view.getRareSheet());
+  }
   if (screen === 'confirm') views.confirm.show();
   if (screen === 'options') views.options.show();
 }

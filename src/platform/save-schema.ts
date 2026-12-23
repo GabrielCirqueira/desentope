@@ -43,7 +43,7 @@ function hasValidPlayer({ player, done }: Fields): boolean {
   if (!isObject(player) || !isObject(done)) return false;
   return (
     ['x', 'y', 'z', 'yaw', 'pitch'].every((key) => isNumber(player[key])) &&
-    ['pull', 'sell', 'buy'].every((key) => typeof done[key] === 'boolean')
+    ['pull', 'sell', 'buy', 'collection'].every((key) => typeof done[key] === 'boolean')
   );
 }
 

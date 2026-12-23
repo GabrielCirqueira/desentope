@@ -42,6 +42,7 @@ export const SLOTTED_PROPS: readonly SlottedProp[] = [
   floor('lamp-post', 'slot-lamp-post'),
   walk('dumpster', 'slot-dumpster', HALF_TURN),
   walk('shop', 'slot-shop', HALF_TURN),
+  walk('shelf', 'slot-shelf', HALF_TURN),
   walk('vacuum-truck', 'slot-truck', -QUARTER),
 ];
 

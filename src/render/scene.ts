@@ -11,12 +11,14 @@ import { createDumpsterView } from './dumpster-view';
 import { addLights } from './lights';
 import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
+import { renderRareSheet } from './model-thumbnails';
 import { createPileBlocks } from './pile-blocks';
 import { createPlatformView } from './platform-view';
 import { addPlaza } from './plaza';
 import { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
+import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
 import { createToolView } from './tool-view';
 import { warmUp } from './warm-up';
@@ -34,10 +36,38 @@ export interface SceneView {
   shake(frameSeconds: number): void;
   setShakeScale(scale: number): void;
   setToolVisible(visible: boolean): void;
+  /** Miniaturas dos raros, desenhadas na primeira vez que forem pedidas. */
+  getRareSheet(): string;
   /** O botão de puxar está segurado. */
   setPulling(held: boolean): void;
   /** A sombra só é refeita quando algo grande muda. */
   invalidateShadows(): void;
+}
+
+/** Tudo dos raros: os da pilha, os da prateleira e as miniaturas. */
+function createRares(
+  scene: Scene,
+  camera: PerspectiveCamera,
+  renderer: WebGLRenderer,
+  models: ModelStore,
+) {
+  const inPile = createRareView(scene, camera, models);
+  const shelfModel = scene.getObjectByName('shelf');
+  if (!shelfModel) throw new Error('A praça não tem a prateleira');
+  const shelf = createShelfView(shelfModel, models);
+  const aim = new Vector3();
+  let sheet = '';
+  return {
+    react: inPile.react,
+    update(state: GameState, dtSeconds: number): void {
+      inPile.update(state, dtSeconds, aimAtPile(state, aim) ? aim : null);
+      shelf.update(state);
+    },
+    getSheet(): string {
+      sheet ||= renderRareSheet(renderer, models);
+      return sheet;
+    },
+  };
 }
 
 export function createSceneView(renderer: WebGLRenderer, models: ModelStore): SceneView {
@@ -72,8 +102,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
   const dumpster = createDumpsterView(scene, models, dumpsterModel, ACTIVE_LAYERS);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
-  const rares = createRareView(scene, camera, models);
-  const aim = new Vector3();
+  const rares = createRares(scene, camera, renderer, models);
 
   window.addEventListener('resize', () => {
     const parent = renderer.domElement.parentElement;
@@ -103,7 +132,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
       pieces.update(state, frameSeconds);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
-      rares.update(state, frameSeconds, aimAtPile(state, aim) ? aim : null);
+      rares.update(state, frameSeconds);
       effects.follow(state);
       effects.update(frameSeconds);
       dumpster.update(frameSeconds);
@@ -123,6 +152,7 @@ export function createSceneView(renderer: WebGLRenderer, models: ModelStore): Sc
     setShakeScale: effects.setShakeScale,
     setToolVisible: tool.setVisible,
     setPulling: tool.setPulling,
+    getRareSheet: rares.getSheet,
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;
     },

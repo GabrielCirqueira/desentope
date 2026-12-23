@@ -15,6 +15,7 @@ const at = (target: Screen) => {
     paused: ['playing', 'paused'],
     options: ['options'],
     confirm: ['confirm'],
+    collection: ['playing', 'collection'],
     shop: ['playing', 'shop'],
     result: ['playing', 'result'],
   };

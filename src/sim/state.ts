@@ -24,7 +24,7 @@ export interface GameState {
   /** Tempo jogado, parado quando a partida acaba. */
   playSeconds: number;
   /** O que já foi feito pela primeira vez. */
-  done: { pull: boolean; sell: boolean; buy: boolean };
+  done: { pull: boolean; sell: boolean; buy: boolean; collection: boolean };
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
   player: PlayerPose;
@@ -46,7 +46,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     finished: false,
     raresFound: [],
     playSeconds: 0,
-    done: { pull: false, sell: false, buy: false },
+    done: { pull: false, sell: false, buy: false, collection: false },
     waterMeters: WORLD.initialWaterMeters,
     player: createPlayerPose(),
     previousPlayer: createPlayerPose(),

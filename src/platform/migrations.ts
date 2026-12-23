@@ -9,7 +9,11 @@ export const SAVE_VERSION = 2;
 // arquivo da versão anterior.
 export const MIGRATIONS: Migrations = {
   // Os raros das camadas já passadas são devolvidos ao abrir a partida (sim/snapshot).
-  1: (data) => ({ ...data, raresFound: [] }),
+  1: (data) => ({
+    ...data,
+    raresFound: [],
+    done: { ...(data.done as object), collection: false },
+  }),
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */

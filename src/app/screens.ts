@@ -1,19 +1,21 @@
-export type Screen = 'menu' | 'playing' | 'paused' | 'options' | 'confirm' | 'shop' | 'result';
+export type Screen =
+  'menu' | 'playing' | 'paused' | 'options' | 'confirm' | 'shop' | 'collection' | 'result';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
   menu: ['playing', 'options', 'confirm'],
-  playing: ['paused', 'shop', 'result'],
+  playing: ['paused', 'shop', 'collection', 'result'],
   paused: ['playing', 'options', 'menu'],
   options: ['menu', 'paused'],
   confirm: ['menu', 'playing', 'result'],
   shop: ['playing'],
+  collection: ['playing'],
   result: ['playing', 'menu', 'confirm'],
 };
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function backTarget(current: Screen, previous: Screen): Screen | null {
-  if (current === 'paused' || current === 'shop') return 'playing';
+  if (current === 'paused' || current === 'shop' || current === 'collection') return 'playing';
   return current === 'options' || current === 'confirm' ? previous : null;
 }
 

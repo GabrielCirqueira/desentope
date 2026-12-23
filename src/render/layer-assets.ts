@@ -13,5 +13,6 @@ export function getToolModels(): ModelName[] {
 }
 
 export function getRareModels(): ModelName[] {
-  return RARES.map((rare) => rare.id);
+  // A prateleira entra junto: a praça precisa dela desde o começo.
+  return ['shelf', ...RARES.map((rare) => rare.id)];
 }

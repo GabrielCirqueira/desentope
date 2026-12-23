@@ -3,6 +3,15 @@
 export const INTERACTIONS = {
   dumpster: { x: 2.9, z: 19.3, radiusMeters: 1.8 },
   shop: { x: -5.6, z: 19.6, radiusMeters: 1.8 },
+  shelf: { x: 8.6, z: 20.7, radiusMeters: 1.8 },
+} as const;
+
+/** A prateleira dos raros e as miniaturas da tela de coleção. */
+export const SHELF = {
+  nicheWidthMeters: 0.4,
+  nicheHeightMeters: 0.43,
+  silhouetteColor: 0x2b2b33,
+  thumbnails: { cellPixels: 128, columns: 6, rows: 4, fovDegrees: 30, margin: 1.05 },
 } as const;
 
 export const SALE_VIEW = {
