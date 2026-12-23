@@ -45,7 +45,7 @@ async function main(root: HTMLElement): Promise<void> {
   if (perf) Object.assign(window, { __perf: perf });
   const resolution = createAdaptiveResolution(renderer, root);
   loading.remove();
-  startSession({
+  const game = startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
     water: dev.water,
@@ -56,6 +56,10 @@ async function main(root: HTMLElement): Promise<void> {
       perf?.add(frameSeconds);
     },
   });
+  // Só para a partida automática de `tests/soak`.
+  if (import.meta.env.DEV && window.location.search.includes('soak')) {
+    Object.assign(window, { __game: game });
+  }
 }
 
 const root = document.querySelector<HTMLElement>('#app');

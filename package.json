@@ -21,6 +21,7 @@
     "balance": "vitest run tests/bot --mode balance --disableConsoleIntercept",
     "models:check": "node scripts/check-models.ts",
     "audio:check": "node scripts/check-audio.ts",
+    "soak": "node tests/soak/soak.ts",
     "progresso": "python3 docs/progresso/update_roadmap.py",
     "progresso:check": "python3 docs/progresso/update_roadmap.py --check"
   },
