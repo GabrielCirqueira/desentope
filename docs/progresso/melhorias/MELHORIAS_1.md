@@ -17,15 +17,15 @@
 
 ---
 
-### 🔄 Melhoria 2 — Jogo travando: desenho mais leve e resolução automática
+### ✅ Melhoria 2 — Jogo travando: desenho mais leve e resolução automática
 
-- **Status**: Em andamento
+- **Status**: Concluído
 - **Data**: 23 de dezembro de 2026
-- **Problema**:
-- **Como reproduzir**:
-- **Causa**:
-- **Solução**:
-- **Arquivos**:
-- **Commits**:
+- **Problema**: o jogo não rodava liso, com muitos quadros atrasados.
+- **Como reproduzir**: abrir o jogo em 1920×1080 num PC com vídeo integrado e puxar sem parar na plataforma.
+- **Causa**: o limite é a placa de vídeo (o JavaScript gasta menos de 1 ms por quadro). O material realista custava caro por pixel, a resolução era fixa e os materiais só eram preparados na primeira vez que apareciam.
+- **Solução**: material Lambert no lugar do Standard; resolução que baixa até 60% quando os quadros atrasam; preparo dos materiais no carregamento. Comparação alternada das duas versões em 1920×1080, 48 s cada: de 49,6 para 59,0 quadros por segundo; quadros acima de 25 ms de 13,5% para 1,4%; 99% dos quadros em até 33 ms (antes, 67 ms). Capturas lado a lado com o mesmo visual. Os números variam com a carga do computador (outra rodada: 43,5 para 55,1). Testado também refazer a sombra menos vezes: escurecia o deck e foi descartado. Não testado por uma pessoa jogando.
+- **Arquivos**: `src/render/adaptive-resolution.ts`, `palette.ts`, `plaza.ts`, `renderer.ts`, `scene.ts`, `src/config/quality.ts`, `src/app/main.ts`, `tests/render/adaptive-resolution.test.ts`, `docs/tecnico.md`
+- **Commits**: 0473baa
 
 ---
