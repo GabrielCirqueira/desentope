@@ -12,5 +12,4 @@ export const LIGHTING = {
   shadowRefreshMeters: 0.05,
   fogNearMeters: 60,
   fogFarMeters: 170,
-  streetColor: 0x494c52,
 } as const;

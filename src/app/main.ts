@@ -4,7 +4,12 @@ import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { isSoftwareRenderer, probeGpuName } from '../render/gpu-info';
-import { getLayerModels, getRareModels, getToolModels } from '../render/layer-assets';
+import {
+  getLayerModels,
+  getPlazaModels,
+  getRareModels,
+  getToolModels,
+} from '../render/layer-assets';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
 import { resolveLevel } from '../render/quality-manager';
@@ -40,7 +45,12 @@ async function main(root: HTMLElement): Promise<void> {
   const renderer = createRenderer(root, level);
   const models = createModelStore(preset.modelsDir);
   try {
-    const extra = [...getLayerModels(ACTIVE_LAYERS), ...getToolModels(), ...getRareModels()];
+    const extra = [
+      ...getLayerModels(ACTIVE_LAYERS),
+      ...getToolModels(),
+      ...getRareModels(),
+      ...getPlazaModels(),
+    ];
     await models.load('lote1', loading.setProgress, extra);
   } catch (error) {
     console.error(error);

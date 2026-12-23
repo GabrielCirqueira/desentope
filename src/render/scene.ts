@@ -1,6 +1,7 @@
 import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
+import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import type { QualityPreset } from '../config/quality';
 import { aimAtPile } from '../sim/aim';
@@ -8,18 +9,14 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
-import { addRepeatedProps } from './buildings';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
 import { createFinaleView } from './finale-view';
+import { addLayout } from './layout-view';
 import { addLights } from './lights';
-import { createLoosePieces } from './loose-pieces';
 import type { ModelStore } from './model-loader';
 import { renderRareSheet } from './model-thumbnails';
-import { createPileBlocks } from './pile-blocks';
-import { createPlatformView } from './platform-view';
-import { addPlaza } from './plaza';
 import { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
@@ -80,12 +77,13 @@ function createRares(
 function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
   addSky(scene);
   const { ambient, sun } = addLights(scene);
-  const water = createWaterView();
+  const water = createWaterView(getLowArea(PLAZA_BASE));
   scene.add(water.mesh);
   const weather = createWeatherView({ scene, ambient, sun, water: water.color, refreshShadows });
   return {
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
-      water.update(waterOverride ?? state.waterMeters, dtSeconds);
+      // A água nova é rasa e parada. As regras dela (e a descida) chegam no tópico 52.
+      water.update(waterOverride ?? PLAZA_BASE.waterMeters, dtSeconds);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces(state.layerCount);
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
@@ -146,13 +144,9 @@ export function createSceneView(
   const sky = createSkyAndWater(scene, () => {
     renderer.shadowMap.needsUpdate = true;
   });
-  addPlaza(scene, models);
-  addRepeatedProps(scene, models);
-  const platform = createPlatformView(scene, models);
+  addLayout(scene, models, PLAZA_BASE);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  const blocks = createPileBlocks(scene, models, ACTIVE_LAYERS);
-  const pieces = createLoosePieces(scene, models, ACTIVE_LAYERS, preset.loosePieces);
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
   // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
@@ -184,9 +178,6 @@ export function createSceneView(
     },
     update(state, frameSeconds, waterOverride) {
       sky.update(state, frameSeconds, waterOverride);
-      platform.update(state, frameSeconds);
-      blocks.update(state, frameSeconds);
-      pieces.update(state, frameSeconds);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
       rares.update(state, frameSeconds);

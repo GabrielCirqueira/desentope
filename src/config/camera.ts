@@ -7,15 +7,18 @@ export const CAMERA = {
 
 /** Giro lento em volta da praça, no menu. */
 export const MENU_ORBIT = {
-  radiusMeters: 24,
-  heightMeters: 14,
-  targetHeightMeters: 2,
+  /** O centro da parte baixa da praça (o bueiro grande). */
+  centerZ: -4,
+  radiusMeters: 46,
+  heightMeters: 24,
+  targetHeightMeters: 0,
   radiansPerSecond: 0.05,
 } as const;
 
 /** Câmeras fixas de conferência, só em desenvolvimento: `?camera=mid`. */
 export const DEBUG_VIEWS = {
-  start: { fovDegrees: 75, position: [0, 6.1, 20.6], target: [0, 3.6, 0] },
-  mid: { fovDegrees: 55, position: [-12, 16, 23], target: [0.6, 2.4, 1.5] },
-  end: { fovDegrees: 55, position: [20, 14, -24], target: [0, 1, 0] },
+  start: { fovDegrees: 75, position: [0, 2.2, 21], target: [0, 0.6, -4] },
+  mid: { fovDegrees: 45, position: [-22, 42, 62], target: [0, 0, 2] },
+  end: { fovDegrees: 50, position: [64, 34, 26], target: [0, 0, -4] },
+  top: { fovDegrees: 40, position: [0, 92, 6], target: [0, 0, -2] },
 } as const;

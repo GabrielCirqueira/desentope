@@ -1,12 +1,14 @@
 """Monta uma praça a partir de um mapa de letras e grava em JSON, em coordenadas do jogo (Y para cima, frente +Z).
 
 Uso: python art/layout.py            (não precisa do Blender)
+Grava plaza-base em src/config/layouts/ (é o mapa do jogo) e plaza-large em art/layouts/ (só a prova de que dá para crescer).
 Cada letra é uma casa de 4 x 4 m. As bordas, guias e postes de canto são colocados sozinhos pela diferença de altura.
 """
 import json, math, os, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get('LAYOUT_OUT') or os.path.join(HERE, '..', 'public', 'layouts')
+GAME_OUT = os.environ.get('LAYOUT_OUT') or os.path.join(HERE, '..', 'src', 'config', 'layouts')
+PROOF_OUT = os.environ.get('LAYOUT_PROOF_OUT') or os.path.join(HERE, 'layouts')
 G, STEP, ROAD_Y = 4, .6, .45
 FLOOR = {'.': ['floor-plain', 'floor-plain-b'], 'o': ['floor-large'], 'b': ['floor-brick'], 'w': ['floor-wave'], 'g': ['floor-grass'],
          't': ['floor-dirt'], 'd': ['floor-deck'], 's': ['floor-star'], 'D': ['floor-drain']}
@@ -98,10 +100,13 @@ class Plaza:
         put(['dirt/mud-splat-a', 'dirt/mud-splat-b', 'dirt/mud-splat-c', 'dirt/moss-patch', 'dirt/oil-stain'], piles * 2, .5, .002, False)
         put(['trash/' + b for b in ('leaf-wide', 'leaf-thin', 'leaf-wide', 'twig-leaves', 'bag-black', 'bag-white', 'bag-torn', 'bottle-crushed', 'jug', 'pizza-box', 'paper-cup', 'newspaper', 'banana-peel', 'cardboard-box', 'snack-bag', 'fish-bone', 'milk-carton', 'old-shoe', 'tin-can', 'apple-core', 'egg-carton', 'tire-car')], n, .2, .01, False)
 
-    def save(self):
-        os.makedirs(OUT, exist_ok=True)
-        with open(os.path.join(OUT, self.name + '.json'), 'w', encoding='utf-8') as f:
-            json.dump({'version': 1, 'gridMeters': G, 'waterMeters': .45, 'map': self.rows, 'items': self.items, 'exampleTrash': self.example}, f, ensure_ascii=False, indent=1)
+    def save(self, out, with_example=False):
+        """O lixo de exemplo só vai para a prova de expansão: no jogo, quem espalha o lixo são as regras."""
+        os.makedirs(out, exist_ok=True)
+        data = {'version': 1, 'gridMeters': G, 'waterMeters': .45, 'map': self.rows, 'items': self.items}
+        if with_example: data['exampleTrash'] = self.example
+        with open(os.path.join(out, self.name + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
         print(self.name, len(self.items), 'peças,', len(self.example), 'lixos de exemplo')
 
 
@@ -114,22 +119,24 @@ def furnish(p, things):
 
 
 H = math.pi / 2
+# A área baixa tem 9 x 9 casas (36 m): 3 x 3 áreas de 12 m. As 8 em volta têm um ralo no meio (D);
+# a do meio é o bueiro grande (C), que só abre no fim.
 BASE = ['#############',
         '####T###T####',
-        '##.........##',
-        '#T.bbb.bbb.T#',
-        '##.bDb.bDb.##',
-        '##.bbcccbb.##',
-        '##...cCc...##',
-        '##.wwcccww.##',
-        '##.wDw.wDw.##',
-        '#T.www.www.T#',
-        '##.........##',
+        '##bbb...www##',
+        '#TbDb.D.wDwT#',
+        '##bbb...www##',
+        '##...ccc...##',
+        '##.D.cCc.D.##',
+        '##...ccc...##',
+        '##www...bbb##',
+        '#TwDw.D.bDbT#',
+        '##www...bbb##',
         '####T###T####',
         '#############',
         'RrRrRrRrRrRr ',
         'rrrrrrrrrrrr ']
-THINGS = [('scenery/newsstand', 3, 2, 0, -.4, 0, 1.6), ('scenery/car', 9, 3, .6, -.4, .5, 1.9), ('scenery/bench', 2, 6, -.9, 0, H, 1), ('scenery/bench', 10, 6, .9, 0, -H, 1), ('scenery/planter', 2, 9, .4, .3, 0, 1.4), ('scenery/bicycle', 9, 9, .8, .6, .4, 1),
+THINGS = [('scenery/newsstand', 4.5, 2, 0, -.4, 0, 1.6), ('scenery/car', 10, 4, 0, -.4, .5, 1.9), ('scenery/bench', 2, 6, -.9, 0, H, 1), ('scenery/bench', 10, 6, .9, 0, -H, 1), ('scenery/planter', 2, 9, .4, .3, 0, 1.4), ('scenery/bicycle', 10, 10, .8, .6, .4, 1),
           ('scenery/lamp-post', 5, 3, -1.9, 1.9, 0, .4), ('scenery/lamp-post', 7, 3, 1.9, 1.9, 0, .4), ('scenery/lamp-post', 5, 9, -1.9, -1.9, 0, .4), ('scenery/lamp-post', 7, 9, 1.9, -1.9, 0, .4),
           ('stations/dumpster', 6, 11, 0, -.4, math.pi, 1), ('stations/shop', 3.5, 11, 0, 0, math.pi, 1), ('stations/shelf', 8.5, 11, 0, 0, math.pi, 1),
           ('props/phone-booth', 1, 2, 0, 0, H, 1), ('props/recycling-bins', 6, 1, 0, -.6, 0, 1), ('props/mailbox', 1, 8, 0, 0, H, 1), ('props/bus-stop', 11, 12, 0, .2, 0, 1), ('props/hydrant', 2, 12, 0, 1, 0, 1), ('props/popcorn-cart', 11, 5, 0, 0, -H, 1), ('scenery/vacuum-truck', 3, 14, 0, 0, -H, 1), ('props/cafe-table', 2.6, 1, 0, .4, 0, 1), ('props/cafe-table', 9.4, 1, 0, .4, 0, 1), ('props/planter-square', 1, 5, .6, 0, 0, 1), ('props/street-sign', 0, 12, 0, 1, 0, 1)]
@@ -139,7 +146,7 @@ if __name__ == '__main__':
     p = Plaza('plaza-base', BASE, 4); p.build(STAIRS); block = furnish(p, THINGS)
     z = p.pos(0, 0)[1] - G / 2; x = p.pos(0, 0)[0]
     p.street(x, z, 1, 0, 0, p.w); p.street(x - G / 2, p.pos(0, 0)[1], 0, 1, H, 13); p.street(x + G * p.w - G / 2, p.pos(0, 0)[1], 0, 1, -H, 13)
-    p.litter(300, block + [(0, p.pos(0, 6)[1], 6.2)]); p.save()
+    p.save(GAME_OUT)
 
     # a mesma praça, aumentada para a direita só mudando o mapa
     EXTRA = ['###########', '##T###T####', '..........#', 'ggggg.sbb.#', 'ggggg.bbb.T', 'ggggg.bbb.#', 'ggggg.....#', 'ddddd.ooo.#', 'ddddd.oDo.T', 'ddddd.ooo.#', '..........#', '##T###T####', '###########', 'RrRrRrRrRrR', 'rrrrrrrrrrr']
@@ -158,4 +165,4 @@ if __name__ == '__main__':
         gx, gz = q.pos(12 + k, 6); q.add('kit/fence-rail', gx, 0, gz + 2)
     for k in range(6): gx, gz = q.pos(12, 6); q.add('kit/fence-post', gx - 2 + 4 * k, 0, gz + 2)
     q.street(x, z, 1, 0, 0, q.w); q.street(x - G / 2, q.pos(0, 0)[1], 0, 1, H, 13); q.street(x + G * q.w - G / 2, q.pos(0, 0)[1], 0, 1, -H, 13)
-    cx, cz = q.pos(6, 6); q.litter(480, block + [(cx, cz, 6.2)], 14, 10); q.save()
+    cx, cz = q.pos(6, 6); q.litter(480, block + [(cx, cz, 6.2)], 14, 10); q.save(PROOF_OUT, True)

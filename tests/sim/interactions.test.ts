@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { INTERACTIONS } from '../../src/config/interactions';
-import { SLOTTED_PROPS } from '../../src/config/plaza-layout';
 import { getBackpackCount } from '../../src/sim/backpack';
 import { getActiveHint } from '../../src/sim/hints';
 import { getNearbyInteraction } from '../../src/sim/interactions';
@@ -17,9 +16,11 @@ const loaded = () => {
 };
 
 describe('coleta e loja', () => {
+  // Encaixes da calçada da praça antiga. Trocam de lugar quando as regras ganharem o mapa novo.
+  const OLD_SLOTS = { dumpster: 'slot-dumpster', shop: 'slot-shop', shelf: 'slot-shelf' } as const;
+
   it.each(['dumpster', 'shop', 'shelf'] as const)('o ponto de %s é o stand do modelo', (name) => {
-    const prop = SLOTTED_PROPS.find((item) => item.model === name);
-    const slot = readNodes('sidewalk').find((node) => node.name === prop?.slot)?.translation;
+    const slot = readNodes('sidewalk').find((node) => node.name === OLD_SLOTS[name])?.translation;
     const stand = readNodes(name).find((node) => node.name.startsWith('stand'))?.translation;
     // O modelo está girado meia volta: o deslocamento local troca de sinal.
     expect(INTERACTIONS[name].x).toBeCloseTo((slot?.[0] ?? 0) - (stand?.[0] ?? 0));

@@ -37,7 +37,7 @@ Medidas em coordenadas do jogo: Y para cima, frente da peça para +Z.
 RrRrRrRrRrRr       R/r rua 2 x 2 (R no canto de cima, à esquerda)
 ```
 
-Paredes, guias e cantos entram sozinhos onde a altura muda. Rode `python3 art/layout.py` e ele grava `public/layouts/*.json`:
+Paredes, guias e cantos entram sozinhos onde a altura muda. Rode `python3 art/layout.py`. Ele grava `plaza-base.json` em `src/config/layouts/` (é o mapa do jogo, lido por `src/config/layout.ts`) e `plaza-large.json` em `art/layouts/` (só a prova de expansão, fora do jogo):
 
 ```json
 { "model": "kit/floor-plain", "position": [0, 0, 4], "rotationY": 0 }
@@ -45,10 +45,10 @@ Paredes, guias e cantos entram sozinhos onde a altura muda. Rode `python3 art/la
 
 | Layout | Para que serve |
 |---|---|
-| `plaza-base.json` | a praça de hoje, com 36 × 36 m de área baixa |
+| `plaza-base.json` | a praça do jogo: 36 × 36 m de área baixa, em 3 × 3 áreas de 12 m. As 8 em volta têm um ralo no meio e a do meio é o bueiro grande |
 | `plaza-large.json` | prova de expansão: a mesma praça mais uma área com coreto, parquinho e fonte |
 
-`items` é o cenário. `exampleTrash` é só um exemplo de lixo espalhado: no jogo, quem decide isso são as regras.
+`items` é o cenário. `exampleTrash` só existe no `plaza-large` e é um exemplo de lixo espalhado: no jogo, quem decide isso são as regras.
 
 ## Pastas
 

@@ -1,4 +1,5 @@
 import { LAYERS } from '../config/layers';
+import { getLayoutModels, PLAZA_BASE } from '../config/layout';
 import type { ModelName } from '../config/models';
 import { RARES } from '../config/rares';
 import { TOOL_FEEL } from '../config/tool-feel';
@@ -15,4 +16,9 @@ export function getToolModels(): ModelName[] {
 export function getRareModels(): ModelName[] {
   // A prateleira entra junto: a praça precisa dela desde o começo.
   return ['final-plug', 'shelf', ...RARES.map((rare) => rare.id)];
+}
+
+/** Tudo o que o mapa da praça pede: o kit, os enfeites e os pontos de uso. */
+export function getPlazaModels(): ModelName[] {
+  return getLayoutModels(PLAZA_BASE);
 }

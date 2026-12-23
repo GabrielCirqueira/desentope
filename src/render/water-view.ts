@@ -1,5 +1,6 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
 import { FINALE_VIEW } from '../config/finale';
+import type { LowArea } from '../config/layout';
 import { WORLD } from '../config/world';
 import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
 
@@ -47,7 +48,8 @@ export interface WaterView {
   setSwirl(strength: number): void;
 }
 
-export function createWaterView(): WaterView {
+/** A água cobre só a parte baixa da praça. */
+export function createWaterView(area: LowArea): WaterView {
   const time = { value: 0 };
   const swirl = { value: 0 };
   const material = new ShaderMaterial({
@@ -64,12 +66,12 @@ export function createWaterView(): WaterView {
     depthWrite: false,
     fog: true,
   });
-  const size = WORLD.plazaSizeMeters;
   const { segments } = FINALE_VIEW.whirlpool;
   const mesh = new Mesh(
-    new PlaneGeometry(size, size, segments, segments).rotateX(-Math.PI / 2),
+    new PlaneGeometry(area.widthMeters, area.depthMeters, segments, segments).rotateX(-Math.PI / 2),
     material,
   );
+  mesh.position.set(area.centerX, 0, area.centerZ);
   mesh.renderOrder = 1;
 
   return {

@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!public", "!art", "!docs", "!**/*.md", "!package-lock.json"]
+    "includes": [
+      "**",
+      "!public",
+      "!art",
+      "!src/config/layouts",
+      "!docs",
+      "!**/*.md",
+      "!package-lock.json"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

@@ -30,9 +30,9 @@ export function applyMenuCamera(camera: PerspectiveCamera, seconds: number): voi
   camera.position.set(
     Math.sin(angle) * MENU_ORBIT.radiusMeters,
     MENU_ORBIT.heightMeters,
-    Math.cos(angle) * MENU_ORBIT.radiusMeters,
+    MENU_ORBIT.centerZ + Math.cos(angle) * MENU_ORBIT.radiusMeters,
   );
-  camera.lookAt(0, MENU_ORBIT.targetHeightMeters, 0);
+  camera.lookAt(0, MENU_ORBIT.targetHeightMeters, MENU_ORBIT.centerZ);
 }
 
 const overview = new Vector3();

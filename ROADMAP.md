@@ -62,7 +62,7 @@
 ## Checklist
 
 - [x] **41. Guardar o jogo antigo e importar o kit**
-- [ ] **42. Praça montada pelo mapa**
+- [x] **42. Praça montada pelo mapa**
 - [ ] **43. Andar, correr e não atravessar**
 - [ ] **44. Áreas e alvos nas regras**
 - [ ] **45. Sorteio de onde fica cada lixo**

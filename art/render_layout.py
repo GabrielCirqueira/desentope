@@ -1,8 +1,10 @@
 """Desenha um layout. Uso: python art/render_layout.py plaza-base saida.png [agua] [olho]"""
 from lib import *
 
-L = os.path.join(HERE, '..', 'public', 'layouts'); ROOT = os.environ.get('MODELS') or os.path.join(HERE, '..', 'public', 'models')
+# plaza-base fica no jogo (src/config/layouts); plaza-large é só a prova de expansão (art/layouts).
+GAME = os.path.join(HERE, '..', 'src', 'config', 'layouts'); PROOF = os.path.join(HERE, 'layouts'); ROOT = os.environ.get('MODELS') or os.path.join(HERE, '..', 'public', 'models')
 name, png, flags = sys.argv[1], sys.argv[2], sys.argv[3:]
+L = GAME if os.path.exists(os.path.join(GAME, name + '.json')) else PROOF
 data = json.load(open(os.path.join(os.environ.get('LAYOUT_OUT') or L, name + '.json')))
 cache = {}; tris = 0
 
@@ -19,11 +21,11 @@ def load(m):
 
 
 stage(None, sun=(.75, .15, .5), e=3.0, amb=.75)
-for it in data['items'] + data['exampleTrash']:
+for it in data['items'] + data.get('exampleTrash', []):
     ms, n = load(it['model']); tris += n; x, y, z = it['position']
     T = Matrix.Translation((x, -z, y)) @ Matrix.Rotation(it['rotationY'], 4, 'Z')
     for o, mw in ms: c = o.copy(); c.parent = None; S.collection.objects.link(c); c.matrix_world = T @ mw; c.hide_render = False
-print('CENA', name, len(data['items']), len(data['exampleTrash']), 'triangulos', tris, 'modelos', len(cache))
+print('CENA', name, len(data['items']), len(data.get('exampleTrash', [])), 'triangulos', tris, 'modelos', len(cache))
 W, H_ = len(data['map'][0]) * 4, len(data['map']) * 4
 if 'agua' in flags:
     m = bpy.data.materials.new('water'); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.045, .2, .2, 1); b.inputs['Roughness'].default_value = .12; b.inputs['Alpha'].default_value = .72

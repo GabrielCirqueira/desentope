@@ -1,0 +1,108 @@
+import { type BufferGeometry, type Material, Matrix4, Mesh, type Scene } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  LAYOUT_BLOCK_METERS,
+  type Layout,
+  type LayoutItem,
+  UNGROUPED_MODELS,
+} from '../config/layout';
+import type { ModelName } from '../config/models';
+import type { ModelStore } from './model-loader';
+import { castShadows, freeze } from './static-object';
+
+const placement = new Matrix4();
+const isUngrouped = (model: ModelName): boolean =>
+  (UNGROUPED_MODELS as readonly ModelName[]).includes(model);
+
+function placeItem(item: LayoutItem, target: Matrix4): Matrix4 {
+  const [x, y, z] = item.position;
+  return target.makeRotationY(item.rotationY).setPosition(x, y, z);
+}
+
+function blockKey(item: LayoutItem): string {
+  const [x, , z] = item.position;
+  return `${Math.floor(x / LAYOUT_BLOCK_METERS)}|${Math.floor(z / LAYOUT_BLOCK_METERS)}`;
+}
+
+/** As peças do mapa, por bloco de 12 × 12 m. Os modelos com parte móvel ficam de fora. */
+export function groupByBlock(items: readonly LayoutItem[]): Map<string, LayoutItem[]> {
+  const blocks = new Map<string, LayoutItem[]>();
+  for (const item of items) {
+    if (isUngrouped(item.model)) continue;
+    const key = blockKey(item);
+    const block = blocks.get(key);
+    if (block) block.push(item);
+    else blocks.set(key, [item]);
+  }
+  return blocks;
+}
+
+/** Os modelos saem do mesmo programa, mas o que não é comum a todos não pode ir junto. */
+function mergeStatic(geometries: BufferGeometry[]): BufferGeometry {
+  const [first] = geometries;
+  if (!first) throw new Error('Bloco da praça sem geometria');
+  const common = Object.keys(first.attributes).filter((name) =>
+    geometries.every((geometry) => name in geometry.attributes),
+  );
+  for (const geometry of geometries) {
+    for (const name of Object.keys(geometry.attributes)) {
+      if (!common.includes(name)) geometry.deleteAttribute(name);
+    }
+  }
+  const indexed = geometries.every((geometry) => geometry.index);
+  const parts = indexed
+    ? geometries
+    : geometries.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry));
+  const merged = mergeGeometries(parts, false);
+  if (!merged) throw new Error('Não foi possível juntar a geometria de um bloco da praça');
+  return merged;
+}
+
+/** Cada malha de cada peça do bloco, já no lugar, separada por material. */
+function collectByMaterial(
+  models: ModelStore,
+  items: readonly LayoutItem[],
+): Map<Material, BufferGeometry[]> {
+  const byMaterial = new Map<Material, BufferGeometry[]>();
+  for (const item of items) {
+    const model = models.getModel(item.model);
+    model.updateMatrixWorld(true);
+    model.traverse((child) => {
+      if (!(child instanceof Mesh) || Array.isArray(child.material)) return;
+      const geometry = child.geometry.clone();
+      geometry.applyMatrix4(placeItem(item, placement).multiply(child.matrixWorld));
+      const list = byMaterial.get(child.material);
+      if (list) list.push(geometry);
+      else byMaterial.set(child.material, [geometry]);
+    });
+  }
+  return byMaterial;
+}
+
+/**
+ * A praça inteira, montada pelo mapa. Nenhum modelo tem a praça toda.
+ * A parte parada vira uma malha por bloco e por material: o mapa tem 116 modelos
+ * diferentes, e uma instância por modelo passaria das 120 chamadas de desenho.
+ * O bloco deixa a câmera descartar o que está atrás dela.
+ */
+export function addLayout(scene: Scene, models: ModelStore, layout: Layout): void {
+  for (const block of groupByBlock(layout.items).values()) {
+    for (const [material, geometries] of collectByMaterial(models, block)) {
+      const mesh = new Mesh(mergeStatic(geometries), material);
+      castShadows(mesh);
+      freeze(mesh);
+      scene.add(mesh);
+    }
+  }
+  // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
+  for (const item of layout.items) {
+    if (!isUngrouped(item.model)) continue;
+    const object = models.getModel(item.model).clone();
+    object.name = item.model;
+    object.position.set(...item.position);
+    object.rotation.y = item.rotationY;
+    castShadows(object);
+    freeze(object);
+    scene.add(object);
+  }
+}
