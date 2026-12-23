@@ -36,7 +36,7 @@ export async function openBrowser(url: string) {
     [
       ...['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`],
       ...['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=1920,1080'],
-      ...['--autoplay-policy=no-user-gesture-required', 'about:blank'],
+      ...['--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
     ],
     { stdio: 'ignore' },
   );

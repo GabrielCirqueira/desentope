@@ -173,8 +173,8 @@
 - **Status**: Pendente (pausado em 23/12/2026)
 - **Data**: 23/12/2026
 - **Implementação**: `tests/soak/` abre o jogo num Chrome sem janela e põe o robô do tópico 5 para jogar o jogo desenhado, anotando memória, quadros, geometrias, texturas e erros. `npm run soak`, com `SOAK_MINUTES`, `SOAK_SPEED` e `SOAK_SAMPLE_MINUTES`. O jogo só expõe o estado em desenvolvimento, com `?soak` no endereço.
-- **Verificação**: `make check` com 206 testes (tipos e formatação incluídos). **A partida automática não foi rodada até o fim**: a primeira tentativa foi interrompida na pausa, sem nenhuma amostra.
-- **Pendente**: (1) rodar a partida automática e conferir que o robô avança pelas camadas e chega ao resultado; (2) escrever `docs/progresso/relatorios/desempenho-lote-2.md` com os números; (3) escrever o roteiro `relatorios/teste-lote-2.md`; (4) teste com 5 a 10 pessoas, que depende de você; (5) as 3 horas sem erro nem memória crescendo. Você pediu testes longos de 5 a 10 minutos: usar tempo acelerado.
-- **Diferente do plano**: `driver.ts` e `cdp.ts` além de `soak.ts`; `src/app/main.ts` e `package.json` mudaram.
-- **Arquivos**: `tests/soak/`, `src/app/main.ts`, `package.json`
+- **Verificação**: `make check` com 206 testes. `npm run soak` com `SOAK_MINUTES=10 SOAK_SPEED=18 SOAK_SAMPLE_MINUTES=1` (cerca de 3 horas de jogo em tempo acelerado, Chrome sem janela no Windows, Ryzen 5 5500 e RX 7600): o robô terminou 2 partidas inteiras e começou a 3ª, **0 erros**; memória de 7,1 para 7,5 MB, elementos na página fixos em 270, texturas em 6, geometrias de 100 para 102 e paradas depois do minuto 4. Números em `relatorios/desempenho-lote-2.md`.
+- **Pendente**: (1) os quadros por segundo dessa rodada (32 a 43) não valem para o jogo normal, por causa do tempo acelerado; medir jogando de verdade; (2) não foram 3 horas reais, só acelerado, e vazamento muito lento pode não aparecer; (3) teste com 5 a 10 pessoas, que depende de você: o roteiro está em `relatorios/teste-lote-2.md`, vazio; (4) ninguém jogou nem ouviu sons e músicas; (5) corrigir o que aparecer em 2 pessoas ou mais.
+- **Diferente do plano**: `driver.ts` e `cdp.ts` além de `soak.ts`; `src/app/main.ts` e `package.json` mudaram; `--mute-audio` no Chrome do teste, que tocava os sons no computador de quem rodava.
+- **Arquivos**: `tests/soak/`, `src/app/main.ts`, `package.json`, `docs/progresso/relatorios/desempenho-lote-2.md`, `teste-lote-2.md`
 - **Commits**: e10cd89
