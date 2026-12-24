@@ -10,6 +10,7 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { createLocator, createWave } from './area-revival';
+import { type Comparison, captureComparison } from './before-after';
 import { createBigObjectView } from './big-object-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
@@ -57,6 +58,8 @@ export interface SceneView {
   invalidateShadows(): void;
   /** O texto do placar na fachada: quem chama traduz. */
   setScoreboard(text: string): void;
+  /** As duas imagens do antes e depois. */
+  compare(state: GameState): Comparison;
 }
 
 /** Tudo dos raros: os da pilha, os da prateleira e as miniaturas. */
@@ -223,6 +226,19 @@ function createBigObjects(
   });
 }
 
+/** A sombra é parada: só se redesenha quando a água ou a área mudam. */
+function createShadowRefresh(renderer: WebGLRenderer) {
+  let shadowLayer = -1;
+  let shadowWater = 0;
+  return (state: GameState): void => {
+    const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
+    if (!sank && shadowLayer === state.layerIndex) return;
+    shadowWater = state.waterMeters;
+    shadowLayer = state.layerIndex;
+    renderer.shadowMap.needsUpdate = true;
+  };
+}
+
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
@@ -241,10 +257,9 @@ export function createSceneView(
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
   takeOverRenderer(renderer);
-  let shadowLayer = -1;
   // Com a câmera no alto, a ferramenta na mão sobraria na tela.
   let overview = false;
-  let shadowWater = 0;
+  const refreshShadow = createShadowRefresh(renderer);
   const impacts = createImpacts(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
@@ -259,6 +274,8 @@ export function createSceneView(
   return {
     scene,
     camera,
+    compare: (state) =>
+      captureComparison(renderer, scene, (meters) => sky.update(state, 0, meters), sky.reflect),
     render() {
       renderer.info.reset();
       if (!overview) sky.reflect(scene, camera);
@@ -284,12 +301,7 @@ export function createSceneView(
       effects.update(frameSeconds);
       bigObjects.update(frameSeconds);
       impacts.update(state, water, frameSeconds);
-      const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
-      if (sank || shadowLayer !== state.layerIndex) {
-        shadowWater = state.waterMeters;
-        shadowLayer = state.layerIndex;
-        renderer.shadowMap.needsUpdate = true;
-      }
+      refreshShadow(state);
     },
     react(event, state) {
       rares.react(event, effects.burst);

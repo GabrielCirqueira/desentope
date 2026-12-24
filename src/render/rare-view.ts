@@ -10,8 +10,9 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
-import { RARE_VIEW, type RareId } from '../config/rares';
+import { RARE_HINT, RARE_VIEW, type RareId } from '../config/rares';
 import type { GameEvent } from '../sim/events';
+import { getHiddenRareNear } from '../sim/rare-hint';
 import { getRareHideout, getVisibleRares } from '../sim/rares';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
@@ -124,9 +125,25 @@ export function createRareView(
     if (progress === 1) remove(id, rare);
   };
 
+  const flash = createHalo();
+  flash.visible = false;
+  scene.add(flash);
+  /** O brilho rápido no esconderijo de um raro que ainda não apareceu. */
+  const hint = (state: GameState): void => {
+    const phase = time % RARE_HINT.everySeconds;
+    const on = phase < RARE_HINT.flashSeconds;
+    const rare = on ? getHiddenRareNear(state, RARE_HINT.meters) : null;
+    flash.visible = rare !== null;
+    if (!rare) return;
+    flash.position.set(rare.x, rare.y + RARE_HINT.flashMeters, rare.z);
+    flash.scale.setScalar(Math.sin((phase / RARE_HINT.flashSeconds) * Math.PI));
+    flash.quaternion.copy(camera.quaternion);
+  };
+
   return {
     update(state, dtSeconds) {
       time += dtSeconds;
+      hint(state);
       const pending = getVisibleRares(state);
       for (const id of pending) if (!shown.has(id)) add(id, state);
       for (const [id, rare] of shown) {

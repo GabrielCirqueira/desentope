@@ -27,6 +27,7 @@ function getLines(state: GameState, { bestSeconds, isNew }: BestRecord): string[
     t('result.upgrades', { count: summary.upgrades }),
     t('result.trips', { count: summary.trips }),
     t('result.rares', { found: summary.rares, total: RARES.length }),
+    t('result.piles', { count: summary.piles }),
     t('result.walked', { meters: Math.round(summary.walkedMeters) }),
     summary.favorite ? t('result.favorite', { activity: t(`activity.${summary.favorite}`) }) : '',
     slowest
@@ -38,18 +39,50 @@ function getLines(state: GameState, { bestSeconds, isNew }: BestRecord): string[
   ];
 }
 
+/** Duas imagens uma sobre a outra; o risco no meio se arrasta. */
+function createCompare(parent: HTMLElement) {
+  const box = document.createElement('div');
+  box.className = 'compare';
+  const image = (name: string, alt: string): HTMLImageElement => {
+    const element = document.createElement('img');
+    element.className = `compare-${name}`;
+    element.alt = alt;
+    box.append(element);
+    return element;
+  };
+  const after = image('after', t('result.after'));
+  const before = image('before', t('result.before'));
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.className = 'compare-slider';
+  slider.setAttribute('aria-label', t('result.drag'));
+  const cut = (): void => box.style.setProperty('--cut', `${slider.value}%`);
+  slider.addEventListener('input', cut);
+  box.append(slider);
+  parent.append(box);
+  return (images: { before: string; after: string }): void => {
+    before.src = images.before;
+    after.src = images.after;
+    slider.value = '50';
+    cut();
+  };
+}
+
 export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
   const panel = createPanel(parent, 'result', t('result.title'));
   // O nome do jogo fica na tela: a foto do resultado diz de onde veio.
   panel.addText('screen-info result-game', t('game.title'));
-  const lines = Array.from({ length: 6 }, () => panel.addText('screen-info'));
+  const compare = createCompare(panel.body);
+  // Uma linha por item de `getLines`: com menos, as últimas somem caladas.
+  const lines = Array.from({ length: 9 }, () => panel.addText('screen-info'));
   panel.addText('screen-note', t('result.clock'));
   panel.addButton(t('result.walk'), handlers.onWalk);
   panel.addButton(t('menu.newGame'), handlers.onNewGame);
   panel.addButton(t('menu.back'), handlers.onMenu);
   return {
     hide: panel.hide,
-    show(state: GameState, record: BestRecord): void {
+    show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
+      compare(images);
       for (const [index, text] of getLines(state, record).entries()) {
         const line = lines[index];
         if (!line) continue;

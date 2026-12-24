@@ -97,6 +97,8 @@ export const SOUNDS = {
   coin: one('ui/coin', 0.6, SALE),
   backpackFull: one('ui/backpack-full', 0.5, SALE),
   prizeRare: one('prizes/rare', 0.7, PRIZE),
+  /** A pista de um raro escondido por perto: o mesmo prêmio, bem baixo. */
+  rareHint: one('prizes/rare', 0.18, PRIZE),
   prizeLayer: one('prizes/layer', 0.8, PRIZE),
   prizeTool: one('prizes/tool', 0.7, PRIZE),
   prizeAchievement: one('prizes/achievement', 0.6, PRIZE),

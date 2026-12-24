@@ -25,8 +25,9 @@ export const FINALE_VIEW = {
   /** O bueiro grande, no meio da praça: o tampão, o redemoinho e a câmera do final ficam nele. */
   center: { x: 0, z: -4 },
   camera: {
-    position: [0, 28, 14],
-    target: [0, 0.5, -4],
+    // O mesmo ponto da abertura: é dele que se vê o quanto a praça mudou.
+    position: [14, 52, 46],
+    target: [0, 0, -4],
     riseSeconds: 2.5,
     returnSeconds: 1.5,
   },

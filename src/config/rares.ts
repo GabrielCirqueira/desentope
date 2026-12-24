@@ -51,3 +51,15 @@ export const RARE_VIEW = {
   },
   sparks: 24,
 } as const;
+
+/** A pista de um raro escondido (tópico 110): som e um brilho rápido, a poucos metros. */
+export const RARE_HINT = {
+  meters: 4,
+  everySeconds: 3.5,
+  flashSeconds: 0.6,
+  /** Longe, na borda, o som sai a esta parte do volume. */
+  farVolume: 0.4,
+  panStrength: 0.8,
+  pitch: 1.35,
+  flashMeters: 0.45,
+} as const;

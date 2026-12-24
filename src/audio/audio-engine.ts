@@ -16,7 +16,14 @@ export interface AudioEngine {
   load(): Promise<void>;
   /** O navegador só libera o som depois de um clique. */
   unlock(): void;
-  play(name: SoundName, volumeScale?: number, delaySeconds?: number, pitch?: number): void;
+  /** `pan`: de -1 (esquerda) a 1 (direita). */
+  play(
+    name: SoundName,
+    volumeScale?: number,
+    delaySeconds?: number,
+    pitch?: number,
+    pan?: number,
+  ): void;
   music: ReturnType<typeof createMusicPlayer>;
   /** Abafa o mundo, com uma tela aberta por cima. */
   setMuffled(on: boolean): void;
@@ -74,7 +81,14 @@ function createSustain(context: AudioContext, output: AudioNode, buffers: Buffer
 /** Toques curtos, com o limite de canais e a prioridade de cada um. */
 function createVoices(context: AudioContext, output: AudioNode) {
   const voices: { source: AudioBufferSourceNode; priority: number }[] = [];
-  return (buffer: AudioBuffer, volume: number, delay: number, pitch: number, priority: number) => {
+  return (
+    buffer: AudioBuffer,
+    volume: number,
+    delay: number,
+    pitch: number,
+    priority: number,
+    pan = 0,
+  ) => {
     if (voices.length >= AUDIO.maxVoices) {
       const victim = pickVictim(
         voices.map((voice) => voice.priority),
@@ -87,7 +101,8 @@ function createVoices(context: AudioContext, output: AudioNode) {
     const gain = context.createGain();
     source.buffer = buffer;
     gain.gain.value = volume;
-    source.connect(gain).connect(output);
+    if (pan === 0) source.connect(gain).connect(output);
+    else source.connect(gain).connect(new StereoPannerNode(context, { pan })).connect(output);
     const spread = AUDIO.maxPitch - AUDIO.minPitch;
     source.playbackRate.value = (AUDIO.minPitch + Math.random() * spread) * pitch;
     const voice = { source, priority };
@@ -121,14 +136,14 @@ export function createAudioEngine(): AudioEngine {
       if (context.state !== 'suspended') return;
       context.resume().catch((error: unknown) => console.warn(error));
     },
-    play(name, volumeScale = 1, delaySeconds = 0, pitch = 1) {
+    play(name, volumeScale = 1, delaySeconds = 0, pitch = 1, pan = 0) {
       const variations = buffers.get(name);
       if (!variations || context.state !== 'running') return;
       const index = pickVariation(variations.length, last.get(name) ?? -1, Math.random());
       last.set(name, index);
       const buffer = variations[index];
       const { volume, priority } = SOUNDS[name];
-      if (buffer) start(buffer, volume * volumeScale, delaySeconds, pitch, priority);
+      if (buffer) start(buffer, volume * volumeScale, delaySeconds, pitch, priority, pan);
     },
     setMuffled(on) {
       const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;

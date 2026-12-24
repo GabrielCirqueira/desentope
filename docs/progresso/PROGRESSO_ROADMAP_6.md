@@ -106,7 +106,23 @@
 - **Arquivos**: `render/{ambient-life,revival-uniforms,light-shader,surface-material,impacts,scoreboard}.ts`, `config/{revival,feel}.ts`, `ui/hud/{milestone,hud}.ts`, `ui/styles/hud.css`, `locales/pt-BR.ts`, `app/main.ts`
 
 ### ⏳ Tópico 110 — Raros e final
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Raro escondido a menos de 4 m dá um toque baixo, do lado em que está e mais forte de perto, e um brilho rápido no esconderijo.
+  - Faixa "Raros 2 de 3" quando uma área fica pronta.
+  - No final, a câmera sobe para o mesmo ponto da abertura.
+  - Resultado com antes e depois: a praça desenhada duas vezes do mesmo ponto, com todo o lodo e sem nenhum, e um risco que se arrasta.
+  - O resultado ganhou "Montes derrubados". O botão para continuar andando já existia.
+- **Verificação**:
+  - `make check` passa.
+  - Final rodado num navegador escondido (`?limpo=99` e o tampão puxado pelo script): escoa, termina, abre o resultado com as duas imagens, sem erro no console. Foto em `docs/progresso/fotos/lote-6/110/`.
+- **Pendente**:
+  - Ouvir a pista do raro e ver o brilho.
+  - Ver em movimento o redemoinho, a subida da câmera e arrastar o risco.
+  - O teste pôs o tampão no jogo à força, sem limpar os últimos alvos; o contador chegando a 0 não foi visto assim.
+  - Os botões do resultado ficam abaixo da dobra em 1280×720 (a tela rola). Revisto no 112.
+- **Diferente do plano**: a pista, o antes e depois e a faixa foram para arquivos novos (`sim/rare-hint.ts`, `render/before-after.ts`, `ui/hud/milestone.ts`).
+- **Arquivos**: `sim/{rare-hint,run-summary}.ts`, `render/{rare-view,before-after,sludge-view,scene}.ts`, `audio/{audio-engine,ambience}.ts`, `config/{finale,rares,sounds}.ts`, `ui/`, `app/flow.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 111 — Sons e ambiente
 - **Status**: Pendente

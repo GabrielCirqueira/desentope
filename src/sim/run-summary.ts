@@ -60,6 +60,8 @@ export interface RunSummary {
   upgrades: number;
   trips: number;
   rares: number;
+  /** Montes que não têm mais peça nenhuma. */
+  piles: number;
   walkedMeters: number;
   /** A área em que a pessoa mais ficou, ou null se nenhuma foi medida. */
   slowest: { layer: (typeof AREAS)[number]['id']; seconds: number } | null;
@@ -91,6 +93,7 @@ export function getRunSummary(state: GameState): RunSummary {
     upgrades: UPGRADE_IDS.reduce((total, id) => total + state.levels[id], 0),
     trips: state.stats.sales,
     rares: state.raresFound.length,
+    piles: state.targets.filter((t) => t.kind === 'pile' && t.piecesLeft === 0).length,
     walkedMeters: state.stats.walkedMeters,
     slowest: getSlowest(state.stats.areaSeconds),
     favorite: getFavorite(state.stats.activitySeconds),

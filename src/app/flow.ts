@@ -111,7 +111,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
   if (screen === 'menu') views.menu.show(hasRun(deps), hasRun(deps) ? null : deps.saveNotice);
   if (screen === 'paused') views.paused.show(state);
-  if (screen === 'result') views.result.show(state, deps.getRecord());
+  if (screen === 'result') views.result.show(state, deps.getRecord(), deps.view.compare(state));
   if (screen === 'shop') views.shop.open(state);
   if (screen === 'collection') {
     deps.game.perform({ type: 'openCollection' });

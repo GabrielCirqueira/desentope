@@ -85,6 +85,23 @@ vec3 sludgeColor() {
     * (.8 + .4 * sludgeDetail.b);
 }`;
 
+/** Só para o antes e depois: cobre tudo de lodo, ou tira tudo, até chamar o retorno. */
+export function previewSludge(dirty: boolean): () => void {
+  const image = texture.image as { data: Uint8Array; width: number; height: number };
+  const grime = SLUDGE_UNIFORMS.uGrime.value;
+  texture.image = {
+    ...image,
+    data: new Uint8Array(image.data.length).fill(dirty ? SLUDGE.full : 0),
+  };
+  texture.needsUpdate = true;
+  SLUDGE_UNIFORMS.uGrime.value = dirty ? 1 : 0;
+  return () => {
+    texture.image = image;
+    texture.needsUpdate = true;
+    SLUDGE_UNIFORMS.uGrime.value = grime;
+  };
+}
+
 export function createSludgeView() {
   let shown: Uint8Array | null = null;
   let version = -1;

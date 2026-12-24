@@ -1,8 +1,10 @@
 import { DRAIN_VIEW } from '../config/drain-view';
+import { RARE_HINT } from '../config/rares';
 import { AUDIO, type SoundName } from '../config/sounds';
 import { drainLeftToClean } from '../sim/drains';
 import { GROUND } from '../sim/ground';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
+import { getHiddenRareNear } from '../sim/rare-hint';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
 import type { AudioEngine } from './audio-engine';
@@ -57,6 +59,19 @@ export function createAmbience(audio: AudioEngine) {
     audio.sustain('drainReady', level > 0, level);
   };
 
+  let hinted = 0;
+  /** Um raro escondido por perto dá um toque, do lado em que está. */
+  const hint = (state: GameState): void => {
+    const now = performance.now() / 1000;
+    if (now - hinted < RARE_HINT.everySeconds) return;
+    const rare = getHiddenRareNear(state, RARE_HINT.meters);
+    if (!rare) return;
+    hinted = now;
+    const near = 1 - rare.distance / RARE_HINT.meters;
+    const volume = RARE_HINT.farVolume + (1 - RARE_HINT.farVolume) * near;
+    audio.play('rareHint', volume, 0, RARE_HINT.pitch, rare.side * RARE_HINT.panStrength);
+  };
+
   return (state: GameState): void => {
     const total = getTotalPieces();
     const alive = 1 - getRemainingPieces(state) / total;
@@ -65,5 +80,6 @@ export function createAmbience(audio: AudioEngine) {
     water(state);
     readyDrain(state);
     steps(state);
+    hint(state);
   };
 }
