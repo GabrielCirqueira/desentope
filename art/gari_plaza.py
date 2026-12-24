@@ -84,16 +84,15 @@ for z in (.8, 1.22, 1.64, 2.06):
     while x < .32: w = R(.045, .085); h = R(.22, .32); box((w, .07, h), (x + w / 2, -.13, z + .015 + h / 2), C(random.choice(['red', 'blue', 'green', 'yellow', 'orange', 'cream', 'blue2', 'red2', 'pink'])), 0, (0, R(-.05, .05) if random.random() < .25 else 0, 0)); x += w + .006
 box((.6, .4, .08), (1.62, -.5, .42), C('wood'), .01); [box((.05, .05, .4), (1.62 + sx * .25, -.5 + sy * .15, .2), C('wood2')) for sx in (-1, 1) for sy in (-1, 1)]; [box((.26, .19, .045), (1.6 + R(-.04, .04), -.5, .485 + k * .046), C(['red', 'cream', 'blue', 'green'][k]), .004, (0, 0, R(-.4, .4))) for k in range(4)]; tile('shop-bookstore')
 
-# peça única por cima de qualquer loja fechada: porta de aço, tábuas, cartaz e lama
-z = .06
-while z < 2.72: box((3.62, .07, .085), (0, -.2, z + .045), C('steel2' if int(z * 10) % 3 else 'iron'), .012, seg=1); z += .092
-[box((.09, .14, 2.72), (s * 1.84, -.17, 1.36), C('iron'), .01) for s in (-1, 1)]; box((3.76, .26, .2), (0, -.17, 2.78), C('graphite'), .03); box((.3, .05, .06), (0, -.26, .2), C('graphite'), .01); box((.1, .05, .12), (.0, -.28, .1), C('gold2'), .01)
-for x, zz, a, L in ((-.75, 1.55, .22, 1.9), (-.55, 1.0, -.16, 2.0), (1.0, 1.75, -.35, 1.35)):
-    i = mark(); box((L, .035, .17), (0, 0, 0), C('wood'), .006); [cyl(.014, .012, (s * (L / 2 - .1), -.022, 0), C('steel'), v=6, r=(X, 0, 0)) for s in (-1, 1)]; xf(i, (x, -.265, zz), (0, a, 0))
-i = mark(); box((.75, .01, .5), (0, 0, 0), C('cream')); text('FECHADO', (0, -.01, .08), .15, C('red'), ext=.003, res=1); box((.5, .005, .02), (0, -.008, -.1), C('ink')); box((.35, .005, .02), (0, -.008, -.16), C('ink')); xf(i, (1.0, -.3, 1.15), (0, -.08, 0))
+# porta por cima de qualquer loja fechada: a porta sobe, as tábuas e o cartaz caem, a lama sai
+for k, (x, zz, a, L) in enumerate(((-.75, 1.55, .22, 1.9), (-.55, 1.0, -.16, 2.0), (1.0, 1.75, -.35, 1.35))):
+    box((L, .035, .17), (0, 0, 0), C('wood'), .006); [cyl(.014, .012, (s * (L / 2 - .1), -.022, 0), C('steel'), v=6, r=(X, 0, 0)) for s in (-1, 1)]; xf(0, (x, -.265, zz), (0, a, 0)); part(f'plank-{k + 1}', (x, -.265, zz))
+box((.75, .01, .5), (0, 0, 0), C('cream')); text('FECHADO', (0, -.01, .08), .15, C('red'), ext=.003, res=1); box((.5, .005, .02), (0, -.008, -.1), C('ink')); box((.35, .005, .02), (0, -.008, -.16), C('ink')); xf(0, (1.0, -.3, 1.15), (0, -.08, 0)); part('poster', (1.0, -.3, 1.15))
 for x, r in ((-1.5, .35), (-.8, .5), (0, .42), (.8, .55), (1.5, .4)): noise(blob(r, (x, -.24, .02), C(random.choice(['mud', 'mud2'])), (1.1, .22, R(.5, .9)), .06, 2), .04, 4, x)
-for v in cur:
-    pass
+part('mud', (0, -.24, 0)); z = .06
+while z < 2.72: box((3.62, .07, .085), (0, -.2, z + .045), C('steel2' if int(z * 10) % 3 else 'iron'), .012, seg=1); z += .092
+box((.3, .05, .06), (0, -.26, .2), C('graphite'), .01); box((.1, .05, .12), (.0, -.28, .1), C('gold2'), .01); part('shutter', (0, -.2, 2.72))
+[box((.09, .14, 2.72), (s * 1.84, -.17, 1.36), C('iron'), .01) for s in (-1, 1)]; box((3.76, .26, .2), (0, -.17, 2.78), C('graphite'), .03)
 tile('shop-closed')
 
 

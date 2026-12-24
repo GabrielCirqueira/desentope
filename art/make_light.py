@@ -16,7 +16,7 @@ DST = os.environ.get('OUT_LIGHT') or os.path.join(HERE, '..', 'public', 'models-
 TARGET = {
     # lotes 9 e 10
     'kit/shop-bakery': 1300, 'kit/shop-pharmacy': 1300, 'kit/shop-market': 1900, 'kit/shop-bar': 1300, 'kit/shop-icecream': 1300,
-    'kit/shop-barber': 1300, 'kit/shop-florist': 1800, 'kit/shop-bookstore': 1500, 'kit/shop-closed': 900,
+    'kit/shop-barber': 1300, 'kit/shop-florist': 1800, 'kit/shop-bookstore': 1500, 'kit/shop-closed': 1500,
     'props/bench-broken': 800, 'props/lamp-post-broken': 900, 'props/fountain-broken': 750, 'props/swing-broken': 600, 'props/bus-stop-broken': 700,
     'props/popcorn-cart-broken': 700, 'props/planter-square-broken': 600, 'props/cafe-table-broken': 450,
     'props/stall-fruit': 3000, 'props/stall-fish': 2300, 'props/stall-pastel': 1600, 'props/crate-wood': 500, 'props/crate-tomato': 1100,
