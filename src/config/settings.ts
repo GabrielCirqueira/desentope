@@ -51,6 +51,8 @@ export const SETTINGS = {
   alwaysRun: toggle(false),
   // Vender sozinho ao chegar perto da caçamba.
   sellOnArrival: toggle(true),
+  // Um clique liga a limpeza, outro desliga: para não cansar a mão.
+  toggleClean: toggle(false),
   shakePercent: slider(0, 100, 50, 10),
 } as const;
 
@@ -66,6 +68,6 @@ export const SETTING_GROUPS: ReadonlyArray<{
 }> = [
   { id: 'video', keys: ['fovDegrees', 'quality', 'fullscreen'] },
   { id: 'audio', keys: ['masterVolume', 'musicVolume', 'effectsVolume', 'ambienceVolume'] },
-  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun', 'sellOnArrival'] },
+  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun', 'sellOnArrival', 'toggleClean'] },
   { id: 'accessibility', keys: ['shakePercent'] },
 ];

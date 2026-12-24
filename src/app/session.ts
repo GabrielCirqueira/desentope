@@ -146,8 +146,10 @@ export function startSession(options: SessionOptions): Game {
     },
   });
   game.setSellOnArrival(settings.get().sellOnArrival);
+  game.setToggleClean(settings.get().toggleClean);
   settings.subscribe((current) => {
     game.setSellOnArrival(current.sellOnArrival);
+    game.setToggleClean(current.toggleClean);
     writeSettings(platform, current);
   });
   const sounds = createFrameSounds(audio, game);

@@ -30,6 +30,7 @@ import { addSkyline } from './skyline';
 import { createSludgeView } from './sludge-view';
 import { createTargetsView } from './targets-view';
 import { createToolView, type ToolView } from './tool-view';
+import { createFloorToolView } from './tools/floor-tool';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
 import { createWeatherView } from './weather';
@@ -186,6 +187,7 @@ export function createSceneView(
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const locator = createLocator(scene);
   const sludge = createSludgeView();
+  const floorTool = createFloorToolView(scene, camera);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
@@ -216,7 +218,8 @@ export function createSceneView(
       if (!overview) sky.reflect(scene, camera);
       renderer.clear();
       renderer.render(scene, camera);
-      if (!overview) tool.render(renderer);
+      // Com a ferramenta de chão na mão, a mão vazia não aparece.
+      if (!overview && !floorTool.isHeld()) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
       const water = waterOverride ?? getPlazaWaterMeters(state);
@@ -227,6 +230,7 @@ export function createSceneView(
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       locator.update(state, frameSeconds);
       sludge.update(state.sludge);
+      floorTool.update(state, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';

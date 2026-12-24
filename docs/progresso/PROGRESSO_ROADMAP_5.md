@@ -48,8 +48,14 @@
 - **Arquivos**: `src/render/{sludge-view,light-shader,surface-material,water-view,scene}.ts`
 - **Pendente**: fotos com 25, 50, 75 e 100%; custo na Intel.
 
-### ⏳ Tópico 86 — Segurar e andar
-- **Status**: Pendente
+### ✅ Tópico 86 — Segurar e andar
+- **Status**: Concluído em parte (gesto e pagamento conferidos por script; falta o dono sentir se é gostoso)
+- **Data**: 24/12/2026
+- **Implementação**: ferramenta de chão com 10 tamanhos (`config/floor-tools.ts`), cabeça de 1,3 a 2,6 m à frente, esfregada nas escovas, cabo até o canto e respingos; lodo paga na hora; some quando a mira está em monte, objeto grande ou ralo; opção "Limpar sem segurar o botão".
+- **Verificação**: `make check`; num Chrome sem janela, andar 3 s segurando o botão rendeu $7 e apagou lodo, sem erro no console.
+- **Arquivos**: `src/sim/{floor-tool,state,step}.ts`, `src/render/{scene,tools/floor-tool}.ts`, `src/config/{floor-tools,feel,settings}.ts`, `src/app/{game,session}.ts`, `src/locales/pt-BR.ts`
+- **Diferente do plano**: o brilho molhado de 1,5 s na faixa limpa não foi feito.
+- **Pendente**: medir o tempo do clique até a primeira faixa; ver o gesto em movimento.
 
 ### ⏳ Tópico 87 — Contador de 1.000.000 e placar
 - **Status**: Pendente

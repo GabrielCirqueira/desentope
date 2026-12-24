@@ -76,3 +76,29 @@ export const FEEL = {
 import.meta.hot?.accept((next) => {
   if (next) Object.assign(FEEL, next.FEEL);
 });
+
+/** A ferramenta de chão na tela, enquanto não há modelos (tópico 97). */
+export const FLOOR_TOOL_VIEW = {
+  heads: {
+    brush: { height: 0.1, depth: 0.16, color: 0x2b7bd6 },
+    broom: { height: 0.1, depth: 0.16, color: 0xd9a12b },
+    mop: { height: 0.1, depth: 0.22, color: 0xd8dee6 },
+    squeegee: { height: 0.12, depth: 0.1, color: 0x2f3b45 },
+    washer: { height: 0.3, depth: 0.55, color: 0xe4572e },
+    machine: { height: 0.45, depth: 0.8, color: 0xe4572e },
+  },
+  bristleColor: 0x2a2a2a,
+  bristleMeters: 0.05,
+  poleColor: 0x8a6a45,
+  poleMeters: 0.04,
+  /** Onde o cabo sai da tela, no espaço da câmera. */
+  grip: { x: 0.42, y: -0.5, z: -0.62 },
+  hoverMeters: 0.1,
+  liftMeters: 0.22,
+  liftPerSecond: 6,
+  sprayCount: 160,
+  sprayPerFrame: 2,
+  sprayColor: 0x6b4a26,
+  sprayMeters: 0.06,
+  sprayGravity: 9,
+} as const;

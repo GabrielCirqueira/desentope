@@ -189,6 +189,7 @@ export const ptBR = {
   'options.ambienceVolume': 'Ambiente',
   'options.sensitivity': 'Sensibilidade',
   'options.invertY': 'Inverter eixo vertical',
+  'options.toggleClean': 'Limpar sem segurar o botão',
   'options.sellOnArrival': 'Vender ao chegar perto da caçamba',
   'options.alwaysRun': 'Correr sempre (Shift passa a andar)',
   'options.shakePercent': 'Tremor da tela',

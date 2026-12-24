@@ -4,6 +4,7 @@ import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
+import { createFloorTool, type FloorToolState } from './floor-tool';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -56,6 +57,8 @@ export interface GameState {
   targets: Target[];
   /** O lodo que cobre a praça. */
   sludge: Sludge;
+  /** A ferramenta de chão. */
+  floorTool: FloorToolState;
   /** O alvo que a mira escolheu, ou -1. */
   aimTarget: number;
   /** Para o aviso de "fraco demais" não repetir a cada puxada. */
@@ -113,6 +116,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     areas: createAreas(targets),
     targets,
     sludge: createSludge(targets),
+    floorTool: createFloorTool(),
     aimTarget: -1,
     lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),

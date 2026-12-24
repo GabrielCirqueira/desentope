@@ -20,6 +20,8 @@ export interface Game {
   step(dtSeconds: number): void;
   /** Vende sozinho ao chegar perto da caçamba com a mochila cheia de algo. */
   setSellOnArrival(on: boolean): void;
+  /** Um clique liga a limpeza e outro desliga, em vez de segurar. */
+  setToggleClean(on: boolean): void;
 }
 
 function pushInput(
@@ -45,6 +47,17 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
   const events: GameEvent[] = [];
   let sellOnArrival = false;
   let wasNearDumpster = false;
+  let toggleClean = false;
+  let latched = false;
+  let wasPulling = false;
+  /** No modo de ligar e desligar, o botão vale pelo clique, não por ficar segurado. */
+  const applyToggle = (): void => {
+    const pressed = input.pull && !wasPulling;
+    wasPulling = input.pull;
+    if (!toggleClean) return;
+    if (pressed) latched = !latched;
+    input.pull = latched;
+  };
 
   return {
     state,
@@ -64,8 +77,13 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
     setSellOnArrival(on) {
       sellOnArrival = on;
     },
+    setToggleClean(on) {
+      toggleClean = on;
+      latched = false;
+    },
     step(dtSeconds) {
       readInput?.(input);
+      applyToggle();
       pushInput(input, actions);
       const near = getNearbyInteraction(state) === 'dumpster';
       const arrived = near && !wasNearDumpster && sellOnArrival;

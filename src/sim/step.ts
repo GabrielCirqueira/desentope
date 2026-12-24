@@ -4,6 +4,7 @@ import { pickTarget } from './aim-target';
 import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
+import { updateFloorTool } from './floor-tool';
 import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
@@ -84,6 +85,7 @@ export function step(
   state.aimTarget = pickTarget(state, held);
   recordActivity(state, held, dtSeconds);
   updateUse(state, held, dtSeconds, events);
+  updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state));
   recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);
   updateFinale(state, held && isNearPlug(state), dtSeconds, events);
