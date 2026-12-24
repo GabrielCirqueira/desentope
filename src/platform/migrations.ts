@@ -3,7 +3,9 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
+/** Da 5 em diante há conversão; antes disso o jogo era outro. */
+export const OLDEST_CONVERTIBLE = 5;
 
 /** Os preços das duas melhorias que saíram, para devolver o que se pagou. */
 const REMOVED = { price: { cost: 38, growth: 2.25 }, boots: { cost: 46, growth: 3 } } as const;
@@ -39,6 +41,9 @@ export const MIGRATIONS: Migrations = {
   5: (data) => ({ ...data, sludge: '' }),
   // 7: quatro melhorias. Alcance vira Tamanho; Preço e Botas voltam em dinheiro.
   6: toFourUpgrades,
+  // 8: o lote 6 mudou a praça (área só fica pronta limpa, preços novos). Os dados são os mesmos; a
+  // versão nova faz o aviso aparecer uma vez.
+  7: (data) => data,
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */

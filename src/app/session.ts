@@ -1,6 +1,7 @@
 import { SETTINGS } from '../config/settings';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
+import type { LoadedSave } from '../platform/save-game';
 import { deleteGame } from '../platform/save-game';
 import {
   applyFinaleCamera,
@@ -18,6 +19,7 @@ import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud, type Hud } from '../ui/hud/hud';
 import { createLayerCleared } from '../ui/screens/layer-cleared';
+import type { SaveNotice } from '../ui/screens/menu';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
 import { createFrameSounds, listenButtons, startAudio } from './audio';
@@ -33,6 +35,12 @@ import { startQuickShop } from './quick-shop';
 import type { Screens } from './screens';
 import { createSettingsStore, type SettingsStore } from './settings-store';
 import { type Stored, writeBest, writeSettings } from './storage';
+
+/** O que o menu diz sobre a partida que encontrou. */
+function noticeFor(save: LoadedSave): SaveNotice {
+  if (save.status === 'ok') return save.changed ? 'changed' : null;
+  return save.status === 'empty' ? null : save.status;
+}
 
 export interface SessionOptions {
   root: HTMLElement;
@@ -196,8 +204,7 @@ export function startSession(options: SessionOptions): Game {
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
-    saveNotice:
-      stored.save.status === 'broken' || stored.save.status === 'old' ? stored.save.status : null,
+    saveNotice: noticeFor(stored.save),
     onNewGame() {
       intro.start();
       deleteGame(platform).catch((error: unknown) => console.warn(error));

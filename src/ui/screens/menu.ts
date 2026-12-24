@@ -1,6 +1,8 @@
 import { t } from '../../locales';
 import { createPanel } from './panel';
 
+export type SaveNotice = 'broken' | 'old' | 'changed' | null;
+
 export interface MenuHandlers {
   onContinue(): void;
   onNewGame(): void;
@@ -19,7 +21,7 @@ export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
   panel.addButton(t('credits.title'), handlers.onCredits);
   return {
     hide: panel.hide,
-    show(canContinue: boolean, saveNotice: 'broken' | 'old' | null): void {
+    show(canContinue: boolean, saveNotice: SaveNotice): void {
       resume.hidden = !canContinue;
       notice.hidden = saveNotice === null;
       if (saveNotice) notice.textContent = t(`save.${saveNotice}`);

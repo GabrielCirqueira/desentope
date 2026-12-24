@@ -1,5 +1,5 @@
 import type { Snapshot } from '../sim/snapshot';
-import { SAVE_VERSION } from './migrations';
+import { OLDEST_CONVERTIBLE, SAVE_VERSION } from './migrations';
 import { type Platform, readSafely, removeSafely, writeSafely } from './platform';
 import { parseSave, type SaveLimits, serializeSave } from './save-schema';
 
@@ -8,7 +8,8 @@ const BROKEN_KEY = 'save.broken';
 
 export type LoadedSave =
   | { status: 'empty' }
-  | { status: 'ok'; snapshot: Snapshot }
+  /** `changed`: veio de uma versão anterior e foi convertida agora. */
+  | { status: 'ok'; snapshot: Snapshot; changed: boolean }
   | { status: 'broken' }
   /** Partida de uma versão anterior: não tem equivalente; a cópia fica guardada. */
   | { status: 'old' };
@@ -29,9 +30,14 @@ export async function loadGame(platform: Platform, limits: SaveLimits): Promise<
   const text = await readSafely(platform, SAVE_KEY);
   if (text === null) return { status: 'empty' };
   const snapshot = parseSave(text, limits);
-  if (snapshot) return { status: 'ok', snapshot };
   const version = readVersion(text);
-  if (version !== null && version < SAVE_VERSION) {
+  if (snapshot) {
+    const changed = version !== null && version < SAVE_VERSION;
+    // Grava já na versão nova: o aviso de "mudou" aparece uma vez só.
+    if (changed) await writeSafely(platform, SAVE_KEY, serializeSave(snapshot));
+    return { status: 'ok', snapshot, changed };
+  }
+  if (version !== null && version < OLDEST_CONVERTIBLE) {
     // Guarda a cópia com o número da versão, para ninguém perder o que jogou.
     await platform.write(`${BROKEN_KEY}.v${version}`, text);
     await removeSafely(platform, SAVE_KEY);

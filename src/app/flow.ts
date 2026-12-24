@@ -8,7 +8,7 @@ import { createAchievements } from '../ui/screens/achievements';
 import { createCollection } from '../ui/screens/collection';
 import { createConfirm } from '../ui/screens/confirm';
 import { createCredits } from '../ui/screens/credits';
-import { createMenu } from '../ui/screens/menu';
+import { createMenu, type SaveNotice } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
@@ -36,7 +36,7 @@ export interface FlowDeps {
   getAchievements(): AchievementList;
   /** O arquivo da partida estava quebrado. */
   /** Por que não há partida salva para continuar, se havia um arquivo. */
-  saveNotice: 'broken' | 'old' | null;
+  saveNotice: SaveNotice;
   /** Guarda já a partida que começa, por cima da anterior. */
   onNewGame(): void;
 }
@@ -109,7 +109,11 @@ type Views = ReturnType<typeof createViews>;
 
 function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
-  if (screen === 'menu') views.menu.show(hasRun(deps), hasRun(deps) ? null : deps.saveNotice);
+  if (screen === 'menu') {
+    // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
+    const notice = hasRun(deps) && deps.saveNotice !== 'changed' ? null : deps.saveNotice;
+    views.menu.show(hasRun(deps), notice);
+  }
   if (screen === 'paused') views.paused.show(state);
   if (screen === 'result') views.result.show(state, deps.getRecord(), deps.view.compare(state));
   if (screen === 'shop') views.shop.open(state);

@@ -182,7 +182,30 @@
 - **Arquivos**: `input/`, `config/{gamepad,settings,interactions}.ts`, `ui/`, `app/{flow,quick-shop}.ts`, `render/targets-view.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 113 — Salvar e abrir
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Partida das versões 5 a 7 abre com o aviso "A praça mudou. Seu dinheiro e suas melhorias continuam.", uma vez: ela é regravada na versão 8 ao abrir.
+  - Partida anterior à 5 continua guardada em cópia, com o aviso antigo; arquivo quebrado de qualquer versão volta a ser tratado como quebrado.
+- **Verificação**: `make check` passa. Salvar, abrir e comparar, rodado pelas regras (dinheiro, peças, dano e etapa do final iguais):
+
+| Caso | Resultado |
+|---|---|
+| No meio de um monte | Igual |
+| No meio de um objeto grande | Igual |
+| No meio do ralo | Igual |
+| Na onda (área recém-limpa) | Igual |
+| No tampão do final | Igual, ainda no tampão |
+| Com 97% limpo | Igual |
+| Partida antiga (versões 7, 6, 5 e 4) | 5 a 7 convertidas com aviso uma vez; v6 e v5 com os preços devolvidos; 4 guardada em cópia |
+| Fechar à força gravando (5 vezes) | Nunca quebrou: 3 vezes a partida inteira, 2 vezes nada (fechado antes da primeira gravação chegar ao disco) |
+
+  - Arquivo cortado pela metade: cópia guardada e jogo novo.
+- **Pendente**:
+  - Testar com as suas partidas de verdade: mande a cópia de cada versão que tiver.
+  - Ver o aviso no menu na tela.
+  - O teste de fechar à força usou o `localStorage` do Chrome sem janela; no Electron não foi repetido.
+- **Diferente do plano**: a versão do arquivo subiu para 8 só para o aviso aparecer uma vez.
+- **Arquivos**: `platform/{migrations,save-game}.ts`, `ui/screens/menu.ts`, `app/{flow,session}.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 114 — Apagar o que sobrou
 - **Status**: Pendente

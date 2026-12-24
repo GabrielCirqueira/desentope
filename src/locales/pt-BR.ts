@@ -193,5 +193,6 @@ export const ptBR = {
   'options.back': 'Voltar',
   'save.old':
     'Sua partida antiga era do jogo de um ponto só e não cabe na praça aberta. Guardamos uma cópia; opções e conquistas continuam.',
+  'save.changed': 'A praça mudou. Seu dinheiro e suas melhorias continuam.',
   'save.broken': 'Não deu para abrir a partida salva. Guardamos uma cópia; comece um jogo novo.',
 } as const;
