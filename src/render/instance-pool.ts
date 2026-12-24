@@ -10,6 +10,8 @@ import {
 
 export interface InstancePoolOptions {
   castShadow: boolean;
+  /** Camada de desenho: o que é pequeno fica fora do reflexo da água. */
+  layer?: number | undefined;
   /** Material próprio (a sujeira usa um com deslocamento de profundidade). */
   material?: Material | undefined;
 }
@@ -47,6 +49,7 @@ function createMeshes(
     // A vista é testada alvo por alvo, em targets-view: o volume único seria o da praça toda.
     mesh.frustumCulled = false;
     mesh.castShadow = options.castShadow;
+    mesh.layers.set(options.layer ?? 0);
     mesh.visible = false;
     // A cor por instância nasce junto, em branco: criá-la só no primeiro realce recompilaria o material.
     mesh.setColorAt(0, tint.setScalar(1));

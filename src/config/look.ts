@@ -3,6 +3,10 @@ export const LOOK = {
   /** Raio da cúpula do céu: o desenho a põe no fundo, então o tamanho não importa. */
   skyDomeRadiusMeters: 10,
   skyDomeSegments: { width: 48, height: 24 },
+  /** Lado de cada face da imagem do céu. */
+  skyImagePixels: 768,
+  /** A imagem só é refeita quando as cores ou o sol mudam mais que isto. */
+  skyRebakeDelta: 0.03,
   cloudColor: 0xffffff,
   cloudShadeColor: 0xa9b9d2,
   /** Velocidade com que as nuvens andam. */
@@ -12,7 +16,6 @@ export const LOOK = {
   environmentGroundRadiusMeters: 9,
   environmentGroundYMeters: -0.6,
   environmentBlurSigma: 0.02,
-  toneMappingExposure: 0.9,
   shadow: {
     halfMeters: 40,
     nearMeters: 1,
@@ -37,25 +40,20 @@ export const LOOK = {
     color: 0xdfe6ea,
     windowMeters: { x: 2.2, y: 3 },
   },
-  /** Acabamento da imagem (tópico 66). */
-  post: {
-    bloomStrength: 0.16,
-    bloomRadius: 0.5,
-    /** Só o que passa deste brilho acende. */
-    bloomThreshold: 0.92,
+  /** Tom e cor, aplicados no próprio material. */
+  grade: {
+    exposure: 0.9,
     saturation: 1.1,
     contrast: 1.05,
-    vignette: 0.16,
-    msaaSamples: 4,
   },
   /** Água (tópico 65). */
   water: {
-    /** O reflexo é desenhado nesta fração do tamanho da imagem. */
-    reflectionScale: 0.5,
-    reflectionSamples: 2,
+    /** O reflexo tem sempre esta largura, e é refeito a cada tantos quadros. */
+    reflectionWidthPixels: 640,
+    reflectionEveryFrames: 2,
     /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
     clipOffsetMeters: 0.04,
-    rippleStrength: 0.035,
+    rippleStrength: 0.03,
     rippleScale: 0.55,
     foamMeters: 0.16,
     /** Até esta altura a água vira poça, com a borda irregular. */

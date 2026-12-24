@@ -209,3 +209,16 @@
 - **Commits**: ver `git log` ("feat: material leve no cenário e no lixo")
 
 ---
+
+### ✅ Melhoria 17 — Reforma leve, passo 3: céu, água e sombra
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: o passo 3 da reforma: céu calculado por pixel, reflexo da praça toda a cada quadro e passadas de tela inteira.
+- **Como reproduzir**: `make dev` numa máquina com vídeo integrado.
+- **Causa**: a praça e a tela eram desenhadas várias vezes por imagem.
+- **Solução**: tom e cor no material; suavização nativa em todos os níveis (saem composição e FXAA); céu numa imagem refeita quando o clima muda; reflexo de 640 px a cada 2 quadros, sem lixo solto nem sujeira; sombra com uma leitura; a vinheta saiu. Verificação: `make check` e `make build` passam; Alto parado de 21,0 para 26,5 quadros; sem serrilhado novo nas fotos. Pendente: o dono aprovar o visual; não foram vistos na tela o redemoinho do final, a troca de momento do clima, os raros e a água do Baixo.
+- **Arquivos**: `src/render/{tone,sky,sky-image,water-view,water-reflection,light-shader,skyline,detail-texture,surface-material,renderer,scene,instance-pool,targets-view}.ts`, `src/config/{look,quality,draw-distance}.ts`; `src/render/post.ts` apagado
+- **Commits**: ver `git log` ("feat: céu, água e sombra leves")
+
+---

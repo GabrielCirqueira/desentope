@@ -1,6 +1,7 @@
 import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { TARGET_COUNT } from '../config/areas';
 import { CAMERA } from '../config/camera';
+import { DRAW } from '../config/draw-distance';
 import { LAYERS } from '../config/layers';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
@@ -20,7 +21,6 @@ import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { renderRareSheet } from './model-thumbnails';
-import { createPost } from './post';
 import { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
@@ -165,19 +165,22 @@ function createEnding(scene: Scene, models: ModelStore) {
   };
 }
 
+/** A câmera do jogo vê também a camada do que fica fora do reflexo. */
+function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): PerspectiveCamera {
+  const aspect = clientWidth / clientHeight;
+  const { fovDegrees, nearMeters, farMeters } = CAMERA;
+  const camera = new PerspectiveCamera(fovDegrees, aspect, nearMeters, farMeters);
+  camera.layers.enable(DRAW.unreflectedLayer);
+  return camera;
+}
+
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
   preset: QualityPreset,
 ): SceneView {
   const scene = new Scene();
-  const { clientWidth, clientHeight } = renderer.domElement;
-  const camera = new PerspectiveCamera(
-    CAMERA.fovDegrees,
-    clientWidth / clientHeight,
-    CAMERA.nearMeters,
-    CAMERA.farMeters,
-  );
+  const camera = createCamera(renderer.domElement);
   const sky = createSkyAndWater(scene, renderer, preset, () => {
     renderer.shadowMap.needsUpdate = true;
   });
@@ -204,7 +207,6 @@ export function createSceneView(
   const finale = createEnding(scene, models);
   followWindowSize(renderer, camera, tool, preset.maxRenderPixels);
 
-  const post = createPost(renderer, scene, camera, preset);
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;
 
@@ -214,7 +216,8 @@ export function createSceneView(
     render() {
       renderer.info.reset();
       if (!overview) sky.reflect(scene, camera);
-      post.render();
+      renderer.clear();
+      renderer.render(scene, camera);
       if (!overview) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {

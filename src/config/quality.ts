@@ -20,8 +20,6 @@ export interface QualityPreset {
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   shadows: boolean;
-  /** O acabamento da imagem. A cor final roda em todos os níveis. */
-  post: { bloom: boolean; fxaa: boolean; msaa: boolean };
   /** A água reflete a cena de verdade (um segundo desenho em meia resolução). */
   waterReflection: boolean;
   /** Quanto detalhe as superfícies têm: reboco, folhagem e piso molhado só nos níveis altos. */
@@ -38,8 +36,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     loosePieces: 60,
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
-    antialias: false,
-    post: { bloom: false, fxaa: true, msaa: false },
+    antialias: true,
     waterReflection: false,
     surfaceDetail: 'basic',
     shadows: true,
@@ -51,8 +48,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     loosePieces: 60,
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
-    antialias: false,
-    post: { bloom: false, fxaa: true, msaa: false },
+    antialias: true,
     waterReflection: false,
     surfaceDetail: 'basic',
     shadows: true,
@@ -65,7 +61,6 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 18,
     maxRenderPixels: 2_073_600,
     antialias: true,
-    post: { bloom: false, fxaa: false, msaa: true },
     waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,
@@ -78,7 +73,6 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 22,
     maxRenderPixels: 8_294_400,
     antialias: true,
-    post: { bloom: false, fxaa: false, msaa: true },
     waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,

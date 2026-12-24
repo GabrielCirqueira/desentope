@@ -129,10 +129,12 @@ function createPools(
     const source = lod ? models.getLightModel(name) : models.getModel(name);
     const castShadow = preset.shadows && (kind === 'pile' || kind === 'big');
     const material = kind === 'dirt' ? dirtMaterial(source) : undefined;
-    const far = createInstancePool(scene, source, capacity, owners, { castShadow, material });
+    const layer = kind === 'loose' || kind === 'dirt' ? DRAW.unreflectedLayer : 0;
+    const look = { castShadow, layer };
+    const far = createInstancePool(scene, source, capacity, owners, { ...look, material });
     const near =
       lod && preset.normalDrawMeters > 0
-        ? createInstancePool(scene, models.getModel(name), capacity, owners, { castShadow })
+        ? createInstancePool(scene, models.getModel(name), capacity, owners, look)
         : null;
     pools.set(`${kind}:${name}`, { far, near });
   }

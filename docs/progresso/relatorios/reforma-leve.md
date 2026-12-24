@@ -47,3 +47,21 @@ O botão **M** do protótipo não serviu aqui: deu 135 quadros numa vez e de 16 
 A imagem ficou próxima da anterior. As faces na sombra saem um pouco mais escuras, mesmo com a luz ambiente aumentada (`ambientScale` 3,1) e a sombra gravada usada sem reforço de contraste.
 
 Numa rodada no Alto com o material novo, o processo gráfico do Electron caiu ("GPU process exited unexpectedly"). O kernel não registrou nada e não se repetiu nas 10 rodadas seguintes. A causa não foi identificada.
+
+## Passo 3: céu, água e sombra
+
+24/12/2026. Mesmas condições do passo 2. Fotos em `fotos/reforma-passo-3/` (antes à esquerda).
+
+| Nível Alto, parado nos 4 pontos | Vista 0 | Vista 1 | Vista 2 | Vista 3 | Média |
+|---|---|---|---|---|---|
+| Antes | 20,2 | 21,5 | 21,2 | 21,2 | 21,0 |
+| Depois | 25,1 | 27,1 | 24,1 | 29,6 | 26,5 |
+| Depois, outra rodada | 24,8 | 27,4 | 23,7 | 29,4 | 26,3 |
+
+Perto de **26% a mais** no Alto. Chamadas de desenho: de 242–270 para 193–220. Triângulos: de 1,12–1,24 para 0,98–1,09 milhão.
+
+Andando, o Médio foi de 24,1 para 33,1 e o Mínimo de 54,8 para 56,6 (uma rodada cada). No Alto e no Baixo a medição andando do "antes" falhou (janela escondida, ou o trajeto terminou de frente para uma parede): não há comparação válida.
+
+O que mudou na imagem: a água tem ondas um pouco mais marcadas e o brilho do sol nela é mais fraco; a vinheta das bordas saiu. Céu, bordas e sombras ficaram iguais nas fotos, fora uma linha pontilhada de sombra no alto de uma copa de árvore.
+
+Ainda longe da meta de 60. O que resta é o número de triângulos: o cenário usa os modelos normais, e a troca pelos leves é o passo 4.

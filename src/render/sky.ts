@@ -16,6 +16,7 @@ import { LIGHTING } from '../config/lighting';
 import { LOOK } from '../config/look';
 import { MOMENTS } from '../config/weather';
 import { NOISE_UNIFORM, VALUE_NOISE_GLSL } from './noise';
+import { createSkyImage } from './sky-image';
 
 const NOISE = /* glsl */ `
 ${VALUE_NOISE_GLSL}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
@@ -40,15 +41,22 @@ void main(){
   vec3 c = mix(uHorizon, uMid, smoothstep(0., .22, y));
   c = mix(c, uTop, smoothstep(.16, .85, y));
   float s = max(dot(n, uSun), 0.);
+  // Na imagem guardada o sol fica de fora: ele é desenhado na hora, para não girar com as nuvens.
+  #ifndef BAKE
   c += vec3(1., .72, .4) * (pow(s, 8.) * .22 + pow(s, 64.) * .35);
+  #endif
   vec2 p = n.xz / (n.y + .16) * 1.15 + uTime;
   float a = fbm(p * 1.3), b = fbm(p * 1.3 + uSun.xz * .16);
   float k = smoothstep(1. - uCover, 1. - uCover + .13, a) * smoothstep(.02, .2, n.y);
   vec3 cc = mix(uCloud * 1.08, uCloudShade, clamp((b - 1. + uCover) * 3.2, 0., 1.));
   cc += vec3(1., .8, .55) * pow(s, 6.) * .3;
   c = mix(c, cc, k * .92);
+  #ifdef BAKE
+  gl_FragColor = vec4(c, k);
+  #else
   c += vec3(1., .9, .7) * smoothstep(.9994, .9998, s) * 8. * (1. - k);
   gl_FragColor = vec4(c, 1.);
+  #endif
   #include <colorspace_fragment>
 }`;
 
@@ -135,7 +143,7 @@ function addEnvironment(scene: Scene, renderer: WebGLRenderer): void {
 
 /** O céu em cúpula, a névoa e o ambiente. O clima muda as cores depois (weather.ts). */
 export function addSky(scene: Scene, renderer: WebGLRenderer): SkyView {
-  const sky = createSky();
+  const sky = createSkyImage(renderer, createSky());
   scene.add(sky.mesh);
   scene.background = new Color(LIGHTING.skyColor);
   scene.fog = new Fog(LIGHTING.skyColor, LIGHTING.fogNearMeters, LIGHTING.fogFarMeters);

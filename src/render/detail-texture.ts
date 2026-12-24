@@ -74,7 +74,7 @@ function stain(noise: Noise, u: number, v: number): number {
  * Placas, manchas e grão numa imagem só, feita na abertura: ler uma vez por pixel custa muito menos
  * que calcular o ruído ali. Azul e alfa são dois ruídos para a borda molhada e a parede.
  */
-export function createDetailTexture(): DataTexture {
+function createDetailTexture(): DataTexture {
   const size = LOOK.surface.detailSizePixels;
   const random = randomGrid();
   const noise = valueNoise(random);
@@ -100,4 +100,12 @@ export function createDetailTexture(): DataTexture {
   texture.anisotropy = LOOK.surface.detailAnisotropy;
   texture.needsUpdate = true;
   return texture;
+}
+
+let shared: DataTexture | null = null;
+
+/** A mesma imagem serve o piso, a parede e a água. Fica até fechar o jogo, como a de ruído. */
+export function getDetailTexture(): DataTexture {
+  shared ??= createDetailTexture();
+  return shared;
 }

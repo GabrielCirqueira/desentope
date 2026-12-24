@@ -1,4 +1,5 @@
 import { LOOK } from '../config/look';
+import { FOG_THEN_TONE } from './tone';
 
 // O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
 // do sol, a cor e o detalhe (art/prototipo-leve/src/fast.js).
@@ -138,14 +139,15 @@ void main(){
     float shade = 1.;
     #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
     DirectionalLightShadow light = directionalLightShadows[0];
-    if (receiveShadow) shade = getShadow(directionalShadowMap[0], light.shadowMapSize, light.shadowIntensity,
-      light.shadowBias, light.shadowRadius, vDirectionalShadowCoord[0]);
+    // Uma leitura só: o filtro da própria placa já mistura os 4 vizinhos.
+    vec3 spot = vDirectionalShadowCoord[0].xyz / vDirectionalShadowCoord[0].w;
+    spot.z += light.shadowBias;
+    if (receiveShadow && all(greaterThan(spot, vec3(0.))) && all(lessThan(spot, vec3(1.))))
+      shade = texture(directionalShadowMap[0], spot);
     #endif
     sun = directionalLights[0].color * (facing * shade * ${glsl(S.sunScale)});
   }
   #endif
   gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  #include <fog_fragment>
+  ${FOG_THEN_TONE}
 }`;

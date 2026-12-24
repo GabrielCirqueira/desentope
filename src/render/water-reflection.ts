@@ -77,22 +77,25 @@ function placeMirror(
 export function createReflection(renderer: WebGLRenderer): Reflection {
   const buffer = new WebGLRenderTarget(2, 2, {
     type: HalfFloatType,
-    samples: LOOK.water.reflectionSamples,
   });
   const matrix = new Matrix4();
   const mirror = new PerspectiveCamera();
 
   function fitSize(): void {
     renderer.getDrawingBufferSize(size);
-    const width = Math.max(2, Math.round(size.x * LOOK.water.reflectionScale));
-    const height = Math.max(2, Math.round(size.y * LOOK.water.reflectionScale));
+    const width = LOOK.water.reflectionWidthPixels;
+    const height = Math.max(2, Math.round((width * size.y) / size.x));
     if (buffer.width !== width || buffer.height !== height) buffer.setSize(width, height);
   }
+
+  let frame = 0;
 
   return {
     texture: buffer.texture,
     matrix,
     render(scene, camera, waterMeters, water) {
+      // Nos quadros do meio fica a imagem anterior, com a matriz com que ela foi desenhada.
+      if (frame++ % LOOK.water.reflectionEveryFrames !== 0) return;
       fitSize();
       placeMirror(mirror, camera, waterMeters);
       matrix

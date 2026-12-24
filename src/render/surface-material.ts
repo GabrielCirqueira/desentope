@@ -10,7 +10,7 @@ import {
   Vector4,
 } from 'three';
 import type { BakedLight } from './baked-light';
-import { createDetailTexture } from './detail-texture';
+import { getDetailTexture } from './detail-texture';
 import { FRAGMENT, VERTEX } from './light-shader';
 
 /** Quanto do detalhe o nível usa: a Mínima só fica com as placas do piso e as janelas. */
@@ -32,18 +32,17 @@ function white(): DataTexture {
 
 function createUniforms(source: MeshStandardMaterial, baked: BakedLight | null) {
   const blank = white();
-  const detail = createDetailTexture();
   const palette: Texture = source.map ?? blank;
   const glow: Texture = source.emissiveMap ?? blank;
   const emissive = new Color().copy(source.emissive).multiplyScalar(source.emissiveIntensity);
   return {
-    owned: [blank, detail],
+    owned: [blank],
     values: {
       uPalette: { value: palette },
       uGlow: { value: glow },
       uColor: { value: source.color.clone() },
       uEmissive: { value: emissive },
-      uDetail: { value: detail },
+      uDetail: { value: getDetailTexture() },
       uFloor: { value: baked?.floor ?? blank },
       uFloorArea: { value: baked?.floorArea ?? new Vector4(0, 0, 1, 0) },
       uTime: { value: 0 },

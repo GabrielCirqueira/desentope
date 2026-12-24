@@ -9,6 +9,7 @@ import {
   Vector3,
 } from 'three';
 import { LOOK } from '../config/look';
+import { FOG_THEN_TONE } from './tone';
 
 const UP = new Vector3(0, 1, 0);
 const { skyline: S } = LOOK;
@@ -37,7 +38,11 @@ function windowMaterial(): MeshLambertMaterial {
           length(instanceMatrix[2].xyz)) * position;
         vFace = normal;`,
       );
+    // É o que mais fica na névoa: ela precisa vir antes do tom, como no resto.
     shader.fragmentShader = shader.fragmentShader
+      .replace('#include <tonemapping_fragment>', FOG_THEN_TONE)
+      .replace('#include <colorspace_fragment>', '')
+      .replace('#include <fog_fragment>', '')
       .replace('#include <common>', '#include <common>\nvarying vec3 vBox;varying vec3 vFace;')
       .replace(
         '#include <color_fragment>',

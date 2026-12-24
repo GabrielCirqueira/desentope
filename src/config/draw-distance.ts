@@ -17,4 +17,6 @@ export const DRAW = {
   /** A sujeira é fina: este deslocamento a puxa para a frente do piso e acaba com o pisca. */
   dirtPolygonOffsetFactor: -2,
   dirtPolygonOffsetUnits: -2,
+  /** Camada do lixo solto e da sujeira: a câmera principal a vê, a do reflexo não. */
+  unreflectedLayer: 1,
 } as const;

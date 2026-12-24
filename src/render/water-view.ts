@@ -16,8 +16,9 @@ import { FINALE_VIEW } from '../config/finale';
 import type { LowArea } from '../config/layout';
 import { LOOK } from '../config/look';
 import { WORLD } from '../config/world';
+import { getDetailTexture } from './detail-texture';
 import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
-import { NOISE_UNIFORM, VALUE_NOISE_GLSL } from './noise';
+import { FOG_THEN_TONE } from './tone';
 import { createReflection, type Reflection } from './water-reflection';
 
 const W = LOOK.water;
@@ -38,49 +39,43 @@ void main() {
   #include <fog_vertex>
 }`;
 
-const NOISE = /* glsl */ `
-${VALUE_NOISE_GLSL}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
-float waves(vec2 p, float t){return vn(p*1.7+t*.35)+vn(p*3.1-t*.42)*.5+vn(p*7.+t*.8)*.16;}
-`;
-
 const FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
-uniform sampler2D uReflection;
+uniform sampler2D uReflection, uDetail;
 uniform float uReflectOn, uOpacity, uTime, uHeight;
 uniform vec3 uColor, uSun, uSkyTop, uSkyHorizon;
 uniform vec2 uCenter, uHalf;
 varying vec3 vWorld;
 varying vec4 vReflect;
-${NOISE}
 ${WHIRL_FRAGMENT}
 void main() {
-  vec2 p = vWorld.xz * ${g(W.rippleScale)} * 2.;
-  float dist = distance(cameraPosition, vWorld), e = .06, k = 1. / (1. + dist * .07);
-  vec3 n = normalize(vec3(
-    (waves(p - vec2(e, 0.), uTime) - waves(p + vec2(e, 0.), uTime)) * k * .55, 1.,
-    (waves(p - vec2(0., e), uTime) - waves(p + vec2(0., e), uTime)) * k * .55));
+  // Duas ondinhas da imagem de detalhe, andando em direções diferentes.
+  vec2 a = texture2D(uDetail, vWorld.xz * ${g(W.rippleScale * 0.19)} + uTime * vec2(.008, .005)).ba;
+  vec2 b = texture2D(uDetail, vWorld.zx * ${g(W.rippleScale * 0.31)} - uTime * vec2(.006, .01)).ab;
+  float dist = distance(cameraPosition, vWorld), k = 1. / (1. + dist * .07);
+  vec2 q = (a + b - 1.) * k;
+  vec3 n = normalize(vec3(q.x * .24, 1., q.y * .24));
   vec3 v = normalize(cameraPosition - vWorld);
   float fresnel = .03 + .97 * pow(1. - max(dot(n, v), 0.), 4.2);
   vec3 r = reflect(-v, n);
   vec3 skyOnly = mix(uSkyHorizon, uSkyTop, smoothstep(0., .6, r.y));
-  vec2 uv = vReflect.xy / vReflect.w + n.xz * ${g(W.rippleStrength)} * 1.6;
+  vec2 uv = vReflect.xy / vReflect.w + q * ${g(W.rippleStrength)};
   vec3 mirror = mix(skyOnly, texture2D(uReflection, uv).rgb, uReflectOn);
   vec3 body = mix(uColor * ${g(W.shallowFactor)}, uColor * ${g(W.deepFactor)}, smoothstep(.05, .9, 1. - v.y));
-  body *= .82 + .3 * fbm(vWorld.xz * .35);
-  float glint = pow(max(dot(r, uSun), 0.), 420.);
+  float patches = texture2D(uDetail, vWorld.xz * .09).g;
+  body *= .82 + .3 * patches;
+  float glint = pow(max(dot(r, uSun), 0.), 220.);
   vec3 color = mix(body * .62, mirror, clamp(fresnel * 1.05, 0., .9)) + vec3(1., .86, .62) * glint * 5.;
   float edge = min(uHalf.x - abs(vWorld.x - uCenter.x), uHalf.y - abs(vWorld.z - uCenter.y));
-  float foam = smoothstep(${g(W.foamMeters)}, 0., edge + (vn(vWorld.xz * 5. + uTime * .4) - .5) * .16);
+  float foam = smoothstep(${g(W.foamMeters)}, 0., edge + (a.x - .5) * .14);
   color = mix(color, vec3(.86, .93, .92), foam * .5);
   float alpha = max(mix(uOpacity * .72, .97, clamp(fresnel * 1.6, 0., 1.)), foam * .7);
   // Até poucos centímetros vira poça: a água some em manchas, com a borda irregular.
   float puddle = uHeight < ${g(W.puddleMeters)}
-    ? clamp(uHeight / ${g(W.puddleMeters)} * 1.6 + (fbm(vWorld.xz * .6) - .6) * 1.6, 0., 1.) : 1.;
+    ? clamp(uHeight / ${g(W.puddleMeters)} * 1.6 + (patches - .6) * 1.6, 0., 1.) : 1.;
   color += whirlStripes(vWorld.xz, uTime);
   gl_FragColor = vec4(color, alpha * puddle);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  #include <fog_fragment>
+  ${FOG_THEN_TONE}
 }`;
 
 export interface WaterView {
@@ -100,6 +95,15 @@ export interface WaterSky {
   horizon: Color;
 }
 
+/** Sem reflexo a matriz não é usada, mas o three quebra ao enviar uma matriz nula. */
+function reflectionUniforms(reflection: Reflection | null) {
+  return {
+    uReflection: { value: reflection?.texture ?? null },
+    uReflectMatrix: { value: reflection?.matrix ?? new Matrix4() },
+    uReflectOn: { value: reflection ? 1 : 0 },
+  };
+}
+
 /** A água cobre só a parte baixa da praça. `renderer` só vem nos níveis com reflexo de verdade. */
 export function createWaterView(
   area: LowArea,
@@ -116,7 +120,7 @@ export function createWaterView(
     fragmentShader: FRAGMENT,
     uniforms: {
       ...UniformsUtils.clone(UniformsLib.fog),
-      uNoise: NOISE_UNIFORM,
+      uDetail: { value: getDetailTexture() },
       uColor: { value: new Color(WORLD.waterColor) },
       uOpacity: { value: WORLD.waterOpacity },
       uTime: time,
@@ -127,10 +131,7 @@ export function createWaterView(
       uSkyHorizon: { value: sky.horizon },
       uCenter: { value: new Vector2(area.centerX, area.centerZ) },
       uHalf: { value: new Vector2(area.widthMeters / 2, area.depthMeters / 2) },
-      uReflection: { value: reflection?.texture ?? null },
-      // Sem reflexo a matriz não é usada, mas o three quebra ao enviar uma matriz nula.
-      uReflectMatrix: { value: reflection?.matrix ?? new Matrix4() },
-      uReflectOn: { value: reflection ? 1 : 0 },
+      ...reflectionUniforms(reflection),
     },
     transparent: true,
     depthWrite: false,

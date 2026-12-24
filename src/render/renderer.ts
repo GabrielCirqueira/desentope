@@ -1,6 +1,6 @@
-import { ACESFilmicToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
-import { LOOK } from '../config/look';
+import { PCFShadowMap, WebGLRenderer } from 'three';
 import { QUALITY, QUALITY_PRESETS, type QualityLevel } from '../config/quality';
+import { installTone } from './tone';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
 export function getPixelRatio(
@@ -35,8 +35,7 @@ export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLR
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.enabled = preset.shadows;
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = LOOK.toneMappingExposure;
+  installTone(renderer);
   renderer.shadowMap.type = PCFShadowMap;
   fitRenderer(renderer, parent, preset.maxRenderPixels);
   parent.append(renderer.domElement);
