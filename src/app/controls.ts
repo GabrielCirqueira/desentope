@@ -21,13 +21,23 @@ export function createControls(
   const noLock = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
   const overlay = createClickToPlay(root, () => lock.request());
   let menuOpen = true;
-  const refresh = () => overlay.setVisible(!noLock && !menuOpen && !lock.isLocked());
-  const lock = createPointerLock(canvas, (locked) => {
-    if (!locked) input.releaseAll();
-    refresh();
-    // O Esc que solta o mouse não chega como tecla: perder a trava é que avisa.
-    if (!locked && !menuOpen) onLockLost();
-  });
+  // O aviso só aparece se o navegador recusar prender o mouse.
+  let refused = false;
+  const refresh = () => overlay.setVisible(refused && !noLock && !menuOpen && !lock.isLocked());
+  const lock = createPointerLock(
+    canvas,
+    (locked) => {
+      if (locked) refused = false;
+      else input.releaseAll();
+      refresh();
+      // O Esc que solta o mouse não chega como tecla: perder a trava é que avisa.
+      if (!locked && !menuOpen) onLockLost();
+    },
+    () => {
+      refused = true;
+      refresh();
+    },
+  );
   listenKeyboardMouse(input, () => !menuOpen && (noLock || lock.isLocked()));
   refresh();
   return {
@@ -36,7 +46,10 @@ export function createControls(
       menuOpen = open;
       input.releaseAll();
       if (open) lock.release();
-      else if (!noLock) lock.request();
+      else if (!noLock) {
+        refused = false;
+        lock.request();
+      }
       refresh();
     },
   };

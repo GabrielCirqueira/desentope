@@ -99,6 +99,14 @@ const near = (ctx: Ctx, spot: 'shop' | 'shelf') => {
 
 const SCREENS: Record<string, (ctx: Ctx) => void> = {
   Jogo: (ctx) => play(ctx, midRun()),
+  Abertura: () => {},
+  Clique: (ctx) => {
+    play(ctx, midRun());
+    setTimeout(() => {
+      const overlay = document.querySelector<HTMLElement>('.click-to-play');
+      if (overlay) overlay.hidden = false;
+    }, 800);
+  },
   HudInicio: (ctx) => play(ctx, createInitialState(1)),
   HudMonte: (ctx) => aimShot(ctx, 'pile', 0.6),
   HudGrande: (ctx) => aimShot(ctx, 'big', 0.6),

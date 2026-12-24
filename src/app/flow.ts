@@ -14,6 +14,7 @@ import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
 import { createResult } from '../ui/screens/result';
 import { createShop } from '../ui/screens/shop';
+import { createTitle } from '../ui/screens/title';
 import type { AchievementList } from './achievements';
 import type { Controls } from './controls';
 import type { Game } from './game';
@@ -65,6 +66,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
   const resume = () => screens.go('playing');
   const onAchievements = () => screens.go('achievements');
   return {
+    title: createTitle(ui, () => screens.go('menu')),
     menu: createMenu(ui, {
       onContinue: resume,
       onNewGame: newGame,
@@ -109,6 +111,7 @@ type Views = ReturnType<typeof createViews>;
 
 function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
+  if (screen === 'title') views.title.show();
   if (screen === 'menu') {
     // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
     const notice = hasRun(deps) && deps.saveNotice !== 'changed' ? null : deps.saveNotice;
@@ -167,6 +170,6 @@ export function createFlow(deps: FlowDeps): Flow {
     else screens.back();
   });
   listenMenuArrows(deps.ui);
-  apply('menu');
+  apply('title');
   return { screens };
 }

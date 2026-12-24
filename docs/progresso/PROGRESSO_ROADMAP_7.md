@@ -59,7 +59,13 @@
 - **Arquivos**: `src/ui/components/{upgrade-card,upgrade-card-model}.ts`, `src/ui/hud/quick-shop.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/{shop,hud,icons}.css`, `src/app/{flow,dev-screens}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 127 — Carregando, abertura e caminho entre telas
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: carregamento com o rodo limpando a foto no progresso real e três dicas; tela "Aperte qualquer tecla" antes do menu; "Clique para jogar" só se o navegador recusar prender o mouse; troca de tela em 0,2 s.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/127/`): carregamento igual ao design; abertura e clique conferidos.
+- **Diferente do plano**: o CSS está em `entry.css` e a abertura em `ui/screens/title.ts`.
+- **Pendente**: fazer o caminho com mouse de verdade (prender o mouse, voltar do Esc), botão do controle e recarregar 5 vezes.
+- **Arquivos**: `src/ui/screens/{loading,title,click-to-play}.ts`, `src/ui/styles/{entry,base}.css`, `src/app/{screens,flow,controls,main,dev-screens}.ts`, `src/input/pointer-lock.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 128 — Menu que se limpa e nova faxina
 - **Status**: Pendente

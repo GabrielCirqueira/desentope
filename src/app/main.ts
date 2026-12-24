@@ -2,6 +2,7 @@ import { FLOOR_MODELS } from '../config/floor-tools';
 import { LAYERS } from '../config/layers';
 import type { ModelName } from '../config/models';
 import { QUALITY_PRESETS } from '../config/quality';
+import type { Platform } from '../platform/platform';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
@@ -37,7 +38,10 @@ function readDevParams() {
     water: water === null ? undefined : Number(water),
     /** Fotos e medições: sem aviso de desempenho na frente. */
     quiet: params.has('soak'),
-    skipMenu: params.has('nolock') || params.has('camera') || params.has('water'),
+    // A foto da abertura para nela.
+    skipMenu:
+      params.get('tela') !== 'Abertura' &&
+      (params.has('nolock') || params.has('camera') || params.has('water')),
   };
 }
 
@@ -54,16 +58,35 @@ function devOverlay(...args: Parameters<typeof createDebugOverlay>) {
   return createDebugOverlay(...args);
 }
 
+/** A foto do carregamento, só em desenvolvimento. */
+function holdsLoadingShot(loading: ReturnType<typeof createLoadingScreen>): boolean {
+  if (!import.meta.env.DEV || !window.location.search.includes('tela=Carregando')) return false;
+  loading.setProgress(0.67);
+  Object.assign(window, { __ready: true });
+  return true;
+}
+
+/** O nível escolhido nas opções ou, no automático, o guardado para esta placa. */
+async function chooseLevel(
+  platform: Platform,
+  choice: Parameters<typeof resolveLevel>[0],
+  gpuName: string | null,
+  softwareRenderer: boolean,
+) {
+  const ruleLevel = resolveLevel(choice, softwareRenderer);
+  return choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
+}
+
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   await loadFonts();
+  if (holdsLoadingShot(loading)) return;
   const platform = createWebPlatform();
   // O antialias só vale na criação do desenho: o nível sai antes dele.
   const choice = sanitizeSettings(await readSettings(platform)).quality;
   const gpuName = probeGpuName();
   const softwareRenderer = isSoftwareRenderer(gpuName);
-  const ruleLevel = resolveLevel(choice, softwareRenderer);
-  const level = choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
+  const level = await chooseLevel(platform, choice, gpuName, softwareRenderer);
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
   const models = createModelStore(preset.modelsDir);
@@ -85,6 +108,7 @@ async function main(root: HTMLElement): Promise<void> {
     loading.fail(error instanceof ModelLoadError ? error.file : String(error));
     return;
   }
+  // A foto do carregamento para nele.
   const view = createSceneView(renderer, models, preset);
   const stored = await readStored(platform);
   const dev = readDevParams();

@@ -1,4 +1,5 @@
 export type Screen =
+  | 'title'
   | 'menu'
   | 'playing'
   | 'paused'
@@ -12,6 +13,7 @@ export type Screen =
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
+  title: ['menu', 'playing'],
   menu: ['playing', 'options', 'confirm', 'achievements', 'credits'],
   playing: ['paused', 'shop', 'collection', 'result'],
   paused: ['playing', 'options', 'menu', 'achievements'],
@@ -32,7 +34,7 @@ function backTarget(current: Screen, previous: Screen): Screen | null {
 }
 
 export function createScreens(onChange: (screen: Screen, from: Screen) => void) {
-  let current: Screen = 'menu';
+  let current: Screen = 'title';
   // De onde as opções e a confirmação foram abertas.
   let opener: Screen = 'menu';
 
@@ -49,6 +51,7 @@ export function createScreens(onChange: (screen: Screen, from: Screen) => void) 
     current: () => current,
     /** A praça está de fundo do menu, e não da partida. */
     overMenu: () =>
+      current === 'title' ||
       current === 'menu' ||
       (['options', 'confirm', 'achievements', 'credits'].includes(current) && opener === 'menu'),
     go,
