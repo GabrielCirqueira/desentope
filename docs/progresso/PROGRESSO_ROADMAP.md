@@ -9,6 +9,7 @@
 > - **Tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 > - **Tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 > - **Tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
+> - **Tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -92,3 +93,23 @@
 | 78 | Ambiente vivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Ritmo, desempenho e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 80 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 81 | Medir na placa Intel e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 82 | Luz gravada e material leve | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 83 | Céu, água, sombra e níveis leves | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 84 | Lodo nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 85 | Lodo cobrindo a praça | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 86 | Segurar e andar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 87 | Contador de 1.000.000 e placar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 88 | Os primeiros 30 segundos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 89 | Três ações, um botão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 90 | Lixo solto e venda no caminho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 91 | Quatro melhorias que aparecem | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 92 | Montes que desabam | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 93 | Áreas abertas, ralo e água | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 94 | Tela limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 95 | A praça volta à vida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 96 | Sons e ambiente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 97 | Ferramentas novas em 3D | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 98 | Ritmo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 99 | Desempenho, salvamento e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 100 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |

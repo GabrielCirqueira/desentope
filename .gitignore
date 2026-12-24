@@ -65,3 +65,8 @@ art/prototipo-leve/www/*.json
 art/prototipo-leve/www/app.js
 /reforma-leve.zip
 /lote-4.zip
+
+# Gerados pelo protótipo do lodo (vêm no lote-5.zip).
+art/prototipo-lodo/www/*.json
+art/prototipo-lodo/www/app.js
+/lote-5.zip

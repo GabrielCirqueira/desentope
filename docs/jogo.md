@@ -15,6 +15,26 @@ Uma praça está alagada porque seu único bueiro está entupido com 10.000 lixo
 
 O jogo se apoia em três sensações: arrancar lixo é gostoso, a água baixando mostra o progresso, e sempre há uma melhoria quase ao alcance.
 
+## O jogo em uma frase
+
+> **Segure o botão, ande e limpe a praça inteira.**
+
+| | Antes | Agora |
+|---|---|---|
+| Ação principal | catar peça por peça | passar a ferramenta no chão |
+| Sujeira | lixo espalhado num lugar já bonito | lodo cobrindo tudo, com lixo em cima |
+| Contador | "Faltam 10.000" | "Sujeira restante: 1.000.000" |
+| Ações | 6, em 2 botões | 3, em 1 botão |
+| Mochila cheia | para tudo | só para o lixo. O lodo continua |
+| Vender | ir até a caçamba e apertar E | passar perto da caçamba |
+| Melhorias | 6 | 4, e todas aparecem na tela |
+| Áreas | travadas por Força | todas abertas. A mais grossa só demora mais |
+| Desenho | pesado no Alto | leve em todos os níveis |
+
+**Não muda:** a praça alagada, as 8 áreas, os 10.000 lixos, os montes, os raros, a água que baixa, o final no bueiro, os modelos, os sons, os ícones e o movimento.
+
+> **O lote 5 está mudando o jogo para esta tabela**, um tópico por vez (`ROADMAP.md`). Até cada tópico entrar, vale o texto abaixo. Mudam: a ação principal (tópicos 86 e 89), a sujeira (84 e 85), o contador (87), a mochila e a venda (90), as melhorias (91), as áreas (93) e o desenho (82 e 83, já feitos em parte).
+
 ## Como se joga
 
 O jogador repete um ciclo de quatro passos até o último lixo:
