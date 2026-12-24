@@ -19,6 +19,7 @@ import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
 import { resolveLevel } from '../render/quality-manager';
 import { createRenderer } from '../render/renderer';
+import { getReopeningModels } from '../render/reopening-view';
 import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
@@ -110,7 +111,7 @@ async function main(root: HTMLElement): Promise<void> {
     await models.load(used, (ratio) => loading.setProgress(ratio * 0.8));
     // O mapa da praça só existe na versão leve (a normal dele nunca é desenhada); os alvos usam a
     // leve de longe e a normal de perto.
-    const light = [...getDetailedTargetModels(), ...getPlazaModels()];
+    const light = [...getDetailedTargetModels(), ...getPlazaModels(), ...getReopeningModels()];
     await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
   } catch (error) {
     console.error(error);

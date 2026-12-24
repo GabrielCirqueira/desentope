@@ -14,11 +14,11 @@ import { getSwirl } from './effects/whirlpool';
 import { setGlow } from './glow';
 import { createHandTool } from './hand-tool';
 import { createImpacts } from './impacts';
-import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { createPullEffects } from './pull-effects';
 import { fitRenderer } from './renderer';
+import { addPlaza } from './reopening-view';
 import {
   createBigObjects,
   createCleaning,
@@ -150,7 +150,7 @@ export function createSceneView(
   const sky = createSkyAndWater(scene, renderer, preset, () => {
     renderer.shadowMap.needsUpdate = true;
   });
-  addLayout(scene, models, PLAZA_BASE);
+  const reopening = addPlaza(scene, models);
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const revival = createRevival(scene);
@@ -195,6 +195,7 @@ export function createSceneView(
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       revival.update(state, frameSeconds);
+      reopening.update(state, frameSeconds);
       cleaning.update(state, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);

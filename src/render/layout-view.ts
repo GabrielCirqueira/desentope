@@ -26,10 +26,13 @@ function blockKey(item: LayoutItem): string {
 }
 
 /** As peças do mapa, por bloco de 14 × 14 m. Os modelos com parte móvel ficam de fora. */
-export function groupByBlock(items: readonly LayoutItem[]): Map<string, LayoutItem[]> {
+export function groupByBlock(
+  items: readonly LayoutItem[],
+  skip: ReadonlySet<LayoutItem> = new Set(),
+): Map<string, LayoutItem[]> {
   const blocks = new Map<string, LayoutItem[]>();
   for (const item of items) {
-    if (isUngrouped(item.model)) continue;
+    if (isUngrouped(item.model) || skip.has(item)) continue;
     const key = blockKey(item);
     const block = blocks.get(key);
     if (block) block.push(item);
@@ -102,9 +105,14 @@ function collectByMaterial(
  * diferentes, e uma instância por modelo passaria das 120 chamadas de desenho.
  * O bloco deixa a câmera descartar o que está atrás dela.
  */
-export function addLayout(scene: Scene, models: ModelStore, layout: Layout): void {
+export function addLayout(
+  scene: Scene,
+  models: ModelStore,
+  layout: Layout,
+  skip: ReadonlySet<LayoutItem> = new Set(),
+): void {
   const positions = new Map(layout.items.map((item, index) => [item, index]));
-  for (const block of groupByBlock(layout.items).values()) {
+  for (const block of groupByBlock(layout.items, skip).values()) {
     for (const [material, geometries] of collectByMaterial(models, block, positions)) {
       const mesh = new Mesh(mergeStatic(geometries), material);
       centerOnBlock(mesh);
@@ -115,7 +123,7 @@ export function addLayout(scene: Scene, models: ModelStore, layout: Layout): voi
   }
   // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
   for (const [index, item] of layout.items.entries()) {
-    if (!isUngrouped(item.model)) continue;
+    if (!isUngrouped(item.model) || skip.has(item)) continue;
     const object = models.getLightModel(item.model).clone();
     object.name = item.model;
     const light = models.getItemLight(index);

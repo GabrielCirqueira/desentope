@@ -25,7 +25,14 @@
 - **Commits**: ver `git log` ("feat: consertos, lojas, chamados e moradores nas regras (162)")
 
 ### ⏳ Tópico 163 — A praça começa quebrada e fechada
-- **Status**: Pendente
+- **Status**: Feito, falta ver (visto em fotos; sem medir o custo de desenho)
+- **Data**: 24/12/2026
+- **Implementação**: `render/reopening-view.ts` põe, soltas, as 8 peças quebradas (posições de `config/repairs.ts`) e as 8 portas fechadas (`kit/shop-closed` sobre as fachadas de `config/shops.ts`). As 8 fachadas saem dos blocos juntados do mapa (`addLayout` aceita a lista a pular) e a peça `shop-closed` leva o cartaz, as tábuas, a lama e a porta de enrolar. Modelos novos entram na carga leve da abertura. Config em `config/reopening-view.ts`.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-163/` (banco quebrado, fonte, padaria fechada, com tábuas, com a porta subindo e aberta) a 60 fps na RX 7600 e 0 erros no console. Teste de regras no `vite-node`: conserto e reabertura ligam pelo E segurado e cobram $15 e $70.
+- **Diferente do plano**: O `make medir` (≤24 chamadas de desenho a mais) não foi rodado; na foto da partida as chamadas ficaram em 16 a 72 conforme a vista. A luz gravada (`make luz`) não foi refeita: as portas fechadas não entram nela. Não olhei as 8 lojas de perto, só a padaria.
+- **Pendente**: Medir as chamadas de desenho e conferir cada uma das 8 fachadas e dos 8 consertos de perto.
+- **Arquivos**: `src/render/{reopening-view,layout-view,scene}.ts`, `src/config/reopening-view.ts`, `src/app/main.ts`, `scripts/fotos-lote9.ts`
+- **Commits**: ver `git log` ("feat: a praça começa quebrada e fechada (163)")
 
 ### ⏳ Tópico 164 — Consertar com E
 - **Status**: Pendente
