@@ -49,6 +49,8 @@ export const SETTINGS = {
   invertY: toggle(false),
   // Correr sem segurar Shift; segurar passa a andar.
   alwaysRun: toggle(false),
+  // Vender sozinho ao chegar perto da caçamba.
+  sellOnArrival: toggle(true),
   shakePercent: slider(0, 100, 50, 10),
 } as const;
 
@@ -64,6 +66,6 @@ export const SETTING_GROUPS: ReadonlyArray<{
 }> = [
   { id: 'video', keys: ['fovDegrees', 'quality', 'fullscreen'] },
   { id: 'audio', keys: ['masterVolume', 'musicVolume', 'effectsVolume', 'ambienceVolume'] },
-  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun'] },
+  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun', 'sellOnArrival'] },
   { id: 'accessibility', keys: ['shakePercent'] },
 ];

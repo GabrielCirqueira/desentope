@@ -18,6 +18,8 @@ export interface Game {
   /** Troca a partida no mesmo objeto, para quem já olha o estado continuar olhando. */
   load(state: GameState): void;
   step(dtSeconds: number): void;
+  /** Vende sozinho ao chegar perto da caçamba com a mochila cheia de algo. */
+  setSellOnArrival(on: boolean): void;
 }
 
 function pushInput(
@@ -41,6 +43,8 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
   const bus = createEventBus();
   const actions: Action[] = [];
   const events: GameEvent[] = [];
+  let sellOnArrival = false;
+  let wasNearDumpster = false;
 
   return {
     state,
@@ -57,12 +61,16 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       actions.length = 0;
       Object.assign(state, next);
     },
+    setSellOnArrival(on) {
+      sellOnArrival = on;
+    },
     step(dtSeconds) {
       readInput?.(input);
       pushInput(input, actions);
-      if (input.interact && getNearbyInteraction(state) === 'dumpster') {
-        actions.push({ type: 'sell' });
-      }
+      const near = getNearbyInteraction(state) === 'dumpster';
+      const arrived = near && !wasNearDumpster && sellOnArrival;
+      wasNearDumpster = near;
+      if ((input.interact && near) || arrived) actions.push({ type: 'sell' });
       if (input.interact && state.finale.stage === 'draining') actions.push({ type: 'skipFinale' });
       step(state, actions, dtSeconds, events);
       actions.length = 0;

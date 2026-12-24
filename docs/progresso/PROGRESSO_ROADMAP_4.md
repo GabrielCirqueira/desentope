@@ -125,8 +125,15 @@
 - **Arquivos**: `src/config/targets.ts`, `src/sim/targets.ts`, `src/sim/washing.ts`, `tests/helpers/stand.ts`, `docs/jogo.md`
 - **Commits**: ver `git log` ("feat: solto e sujeira nunca travam, pagam como as folhas sem a Força")
 
-### ⏳ Tópico 73 — Vender e comprar sem atrito
-- **Status**: Pendente
+### ✅ Tópico 73 — Vender e comprar sem atrito
+- **Status**: Concluído em parte (alcance maior por qualquer lado e venda ao chegar perto; faltam esvaziar em arco, segunda caçamba, loja com antes e depois e teclas 1 a 6)
+- **Data**: 23/12/2026
+- **Implementação**: Alcance dos três pontos aumentado, contado do centro do modelo já com a meia largura dele (caçamba 3,4 m, loja e prateleira 2,8 m; `config/interactions.ts`), para valer por qualquer lado. Nova opção "Vender ao chegar perto da caçamba", ligada por padrão (`config/settings.ts`, `locales/pt-BR.ts`): ao entrar na área da caçamba, a venda sai sozinha, uma vez por chegada (`app/game.ts`, `app/session.ts`). E continua vendendo.
+- **Verificação**: `make check` passa. Não abri o jogo, não vendi chegando pelos 4 lados, não medi o tempo de mochila cheia.
+- **Diferente do plano**: (1) **Mochila esvaziando em arco** (uma peça a cada 0,04 s), som subindo e dinheiro contando: não feito. (2) **Segunda caçamba** no norte (`art/layout.py`): não feita. (3) **Loja com "antes → depois" e teclas 1 a 6**: não feitos (`ui/screens/shop.ts`, `upgrade-card-model.ts` intocados). (4) Ferramenta com brilho ao comprar: já existe para a Força nova. (5) **Efeito mínimo de 15% por nível**: hoje Velocidade (5,6%) e Mochila (3%) ficam abaixo; mexer muda o equilíbrio e fica para o 79. (6) Tempo com mochila cheia do robô antes e depois: não medido. (7) O raio é do centro, não da borda do modelo: a distância exata da borda exigiria o tamanho de cada modelo.
+- **Pendente**: ver a venda por todos os lados; arco de peças; segunda caçamba; loja com antes e depois; medir mochila cheia.
+- **Arquivos**: `src/config/interactions.ts`, `src/app/game.ts`, `src/app/session.ts`, `src/config/settings.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: vender ao chegar perto da caçamba e alcance maior nos pontos de uso")
 
 ### ⏳ Tópico 74 — Cada atividade com impacto
 - **Status**: Pendente

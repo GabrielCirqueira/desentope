@@ -145,7 +145,11 @@ export function startSession(options: SessionOptions): Game {
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },
   });
-  settings.subscribe((current) => writeSettings(platform, current));
+  game.setSellOnArrival(settings.get().sellOnArrival);
+  settings.subscribe((current) => {
+    game.setSellOnArrival(current.sellOnArrival);
+    writeSettings(platform, current);
+  });
   const sounds = createFrameSounds(audio, game);
   const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);

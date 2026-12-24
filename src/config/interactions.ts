@@ -1,9 +1,10 @@
 // Onde a pessoa precisa estar para usar cada ponto. É o nó `stand` de cada modelo, já com a
 // posição e o giro dele no mapa da praça; um teste confere. Ficam de frente para a praça baixa.
 export const INTERACTIONS = {
-  dumpster: { x: 0, z: 13.7, radiusMeters: 1.8 },
-  shop: { x: -10, z: 14, radiusMeters: 1.8 },
-  shelf: { x: 10, z: 14.5, radiusMeters: 1.8 },
+  // O raio conta do centro do modelo, já com a meia largura dele: chegar por qualquer lado basta.
+  dumpster: { x: 0, z: 13.7, radiusMeters: 3.4 },
+  shop: { x: -10, z: 14, radiusMeters: 2.8 },
+  shelf: { x: 10, z: 14.5, radiusMeters: 2.8 },
 } as const;
 
 /** A mira: o que a pessoa quer usar quando segura o botão. */
