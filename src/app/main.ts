@@ -21,6 +21,7 @@ import { createRenderer } from '../render/renderer';
 import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
+import { loadFonts } from './fonts';
 import { createPlayLog } from './play-log';
 import { pickAutoLevel, startQualityWatch } from './quality';
 import { startSession } from './session';
@@ -49,6 +50,7 @@ const getFloorModels = (): ModelName[] => [
 
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
+  await loadFonts();
   const platform = createWebPlatform();
   // O antialias só vale na criação do desenho: o nível sai antes dele.
   const choice = sanitizeSettings(await readSettings(platform)).quality;

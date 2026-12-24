@@ -110,7 +110,7 @@
 
 ## Checklist
 
-- [ ] **117. Fontes, cores e peças**
+- [x] **117. Fontes, cores e peças**
 - [ ] **118. O nome em todo lugar, sem perder a partida**
 - [ ] **119. Ícone, favicon e metadados**
 - [ ] **120. Ver a tela ao lado do design**

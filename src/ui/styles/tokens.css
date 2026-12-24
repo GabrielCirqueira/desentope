@@ -1,43 +1,63 @@
-/* Cores, tamanhos, cantos e tempos. Os outros estilos só usam o que está aqui. */
-:root {
-  --ui-panel: rgb(58 63 71 / 92%);
-  --ui-panel-soft: rgb(35 38 43 / 60%);
-  --ui-veil: rgb(35 38 43 / 50%);
-  --ui-shade: rgb(35 38 43 / 75%);
-  --ui-inset: rgb(255 255 255 / 8%);
-  --ui-backdrop: #3a3f47;
-  --ui-yellow: #f5b52e;
-  --ui-orange: #f2652b;
-  --ui-red: #d8413a;
-  --ui-text: #fff;
-  --ui-dark: #23262b;
-  --ui-disabled: #5b616b;
-  --ui-shadow: 0 2px 4px rgb(0 0 0 / 70%);
-
-  /* Pela altura da janela: 24 px em 1080p, nunca menos de 14 px. */
-  --text-small: max(14px, 2.23vh);
-  --text-body: max(16px, 2.4vh);
-  --text-large: max(20px, 3.2vh);
-  --text-title: max(28px, 4.6vh);
-  --text-counter: max(34px, 6vh);
-
-  --space-small: 0.8vh;
-  --space: max(8px, 1.2vh);
-  --space-large: max(14px, 2.2vh);
-  --radius: 10px;
-  --radius-large: 16px;
-  --line: 3px;
-  --icon: 1.3em;
-  --icon-large: max(32px, 5vh);
-  --fade: 0.18s;
-
-  --font-title: "Baloo 2", nunito, system-ui, sans-serif;
-  font-family: Nunito, system-ui, sans-serif;
+/* Cores, letras e escala do Simulador de Gari. */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: block;
+  src: url(/fonts/barlow-condensed-600.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: block;
+  src: url(/fonts/barlow-condensed-700.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 800;
+  font-display: block;
+  src: url(/fonts/barlow-condensed-800.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 900;
+  font-display: block;
+  src: url(/fonts/barlow-condensed-900.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: block;
+  src: url(/fonts/barlow-500.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: block;
+  src: url(/fonts/barlow-600.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 700;
+  font-display: block;
+  src: url(/fonts/barlow-700.woff2) format("woff2");
 }
 
-/* Quem pede menos movimento vê tudo aparecer de uma vez. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --fade: 0.01s;
-  }
+:root {
+  --azul: #17479e;
+  --azul-escuro: #0e2c66;
+  --tinta: #14264d; /* texto e contorno */
+  --amarelo: #ffc629; /* só o que dá para fazer agora */
+  --laranja: #f26b1d; /* uniforme do gari: contador e logo */
+  --vermelho: #d32f2f; /* só mochila cheia */
+  --lama: #5f391b;
+  --agua: #4db6c4;
+  --papel: #f6f0e0;
+  --placa: linear-gradient(170deg, #2459bc, #17479e 55%, #123a85);
+  --titulo: "Barlow Condensed", sans-serif;
+  --texto: "Barlow", sans-serif;
+
+  /* 1 pixel do design. O design foi feito em 1600 x 900.
+     --escala vem da opção "Tamanho da interface" (0.8 a 1.4). */
+  --escala: 1;
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--escala));
 }

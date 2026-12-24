@@ -252,8 +252,14 @@
 
 > **Lote 7 (24/12/2026):** os tópicos 108 e 116 passam para o 136 do novo roadmap. Os registros acima ficam como estão.
 
-### ⏳ Tópico 117 — Fontes, cores e peças
-- **Status**: Pendente
+### ✅ Tópico 117 — Fontes, cores e peças
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: `tokens.css` e `pecas.css` do design em `src/ui/styles/`; as 7 fontes carregam antes da primeira tela (`app/fonts.ts`); "Tamanho da interface" passou a mudar `--escala`. Os nomes de cor antigos ficaram em `legacy.css` até as telas serem refeitas.
+- **Verificação**: `make check`; `make build` com `/fonts/` e `/ui/` relativos; `exemplo.html` com o CSS do design e com o do jogo iguais nos três estados (`fotos/lote-7/117/`, olhadas).
+- **Diferente do plano**: quatro seletores do `pecas.css` ganharam mais peso para o Biome passar, sem mudar o desenho.
+- **Pendente**: a janela do Electron não foi aberta (usa o servidor, como o navegador).
+- **Arquivos**: `src/ui/styles/{tokens,pecas,legacy,base}.css`, `src/app/{fonts,main,flow}.ts`, `art/LICENSES.md`
 
 ### ⏳ Tópico 118 — O nome em todo lugar, sem perder a partida
 - **Status**: Pendente

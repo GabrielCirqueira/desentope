@@ -148,7 +148,8 @@ export function createFlow(deps: FlowDeps): Flow {
     views.options.update(settings);
     setFieldOfView(deps.view.camera, settings.fovDegrees);
     deps.view.setShakeScale(settings.shakePercent / 50);
-    deps.ui.style.setProperty('zoom', String(settings.uiScalePercent / 100));
+    // Na raiz: é lá que `--u` é calculado.
+    document.documentElement.style.setProperty('--escala', String(settings.uiScalePercent / 100));
     deps.audio.setVolumes({
       master: settings.masterVolume / 100,
       music: settings.musicVolume / 100,
