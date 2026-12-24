@@ -243,7 +243,7 @@
 - **Problema**: `docs/modelos-3d.md` tinha 210 modelos e não dizia nada da pasta `models-light`, do que o jogo carrega nem se as duas versões são usadas direito.
 - **Como reproduzir**: abrir o documento antigo (23/12) e comparar com as 278 pastas de hoje.
 - **Causa**: o documento era escrito à mão e não acompanhou o lote 8.
-- **Solução**: `scripts/models-doc.ts` (rodar com `npx vite-node scripts/models-doc.ts`) lê as duas pastas, o registro, as listas de carga (`render/layer-assets.ts`, `app/main.ts`) e uma busca de texto em `src/`, e gera a tabela de todos os modelos (arquivo normal e leve, registro, carga de cada versão, uso no código, papel e achado) mais a revisão. Achados principais: 278 em cada pasta, nenhum sem registro nem sem uma das versões; 116 modelos só guardados (58 do lote 8 e 58 antigos); 55 modelos do mapa têm a versão normal carregada mas o mapa desenha só a leve (talvez memória à toa; precisa conferir antes de tirar da carga).
+- **Solução**: `scripts/models-doc.ts` (rodar com `npx vite-node scripts/models-doc.ts`) lê as duas pastas, o registro, as listas de carga (`render/layer-assets.ts`, `app/main.ts`) e uma busca de texto em `src/`, e gera a tabela de todos os modelos (arquivo normal e leve, registro, carga de cada versão, uso no código, papel e achado) mais a revisão. Achados principais: 278 em cada pasta, nenhum sem registro nem sem uma das versões; 116 modelos só guardados (58 do lote 8 e 58 antigos); 54 modelos do mapa têm a versão normal carregada mas o mapa desenha só a leve (talvez memória à toa; precisa conferir antes de tirar da carga).
 - **Arquivos**: `docs/modelos-3d.md`, `scripts/models-doc.ts`
 - **Commits**: ver `git log` ("docs: modelos 3D com as duas pastas, carga e revisão")
 
