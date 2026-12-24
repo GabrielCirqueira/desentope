@@ -82,6 +82,9 @@
 
 ### ⏳ Tópico 108 — O dono joga
 - **Status**: Pendente
+- **O que foi feito**: o roteiro e as perguntas em `docs/progresso/relatorios/partida-do-dono-lote-6.md`.
+- **Verificação**: nenhuma. Ninguém jogou.
+- **Pendente**: o tópico inteiro. É um portão que só você passa; segui para os próximos a seu pedido, e a decisão fica para o fim do lote.
 
 ### ⏳ Tópico 109 — Cada área e cada 25%
 - **Status**: Pendente
