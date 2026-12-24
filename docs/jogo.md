@@ -106,6 +106,11 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 - **O que aparece:** o alvo mirado fica mais claro (só a cor da instância, sem contorno em tela cheia) e um rótulo curto diz o que dá para fazer: "Catar", "Segurar: tirar do monte", "Segurar: arrancar", "Segurar: lavar", "Segurar: desentupir", "Precisa de Força N" ou "Mochila cheia". A mira vira mão aberta quando dá para usar, e mochila vermelha quando está cheia.
 - **Ritmo:** usar acontece no ritmo da melhoria de Velocidade, como o puxar antigo. Catar um solto é a exceção: não segue a Velocidade e vai até 4 vezes por segundo, e segurar o botão repete nesse ritmo.
 
+### Tirar do monte
+
+- Segurar o botão tira peça por peça, no ritmo da Velocidade. O monte **balança** para o lado da puxada, **abaixa** aos poucos (a altura alcança o que falta em 0,2 s, sem degrau) e, nas últimas 5 peças, o balanço fica 2,5 vezes maior. A última peça **estoura**: um jato curto de partículas do material, um tranco na tela, e o chão fica limpo.
+- Os efeitos saem do ponto mirado, não do centro do monte. No máximo 6 peças voam por puxada, mesmo com Força alta; o contador mostra a quantidade real.
+
 ### Catar e varrer
 
 - **Catar:** um clique recolhe o solto mirado. Soltos juntos viram um **punhado**: com 6 ou mais a até 0,8 m do mirado, um clique recolhe todos os que couberem na mochila. Com a mochila cheia o clique só toca o som curto e o rótulo avisa.

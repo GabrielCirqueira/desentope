@@ -59,7 +59,7 @@
 | 46 | Desenhar o lixo sem pesar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 47 | Mira em qualquer alvo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 48 | Catar e varrer | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 49 | Tirar do monte | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 49 | Tirar do monte | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 50 | Arrancar objetos grandes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 51 | Lavar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 52 | Ralos, água e área limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

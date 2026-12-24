@@ -188,6 +188,7 @@ export function createSceneView(
         camera,
         waterOverride ?? PLAZA_BASE.waterMeters,
         state.aimTarget,
+        frameSeconds,
       );
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
@@ -204,6 +205,7 @@ export function createSceneView(
     },
     react(event, state) {
       rares.react(event, effects.burst);
+      targets.react(event, state);
       effects.react(event, state);
       dumpster.react(event, state);
       finale.react(event);

@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { AREAS } from '../config/areas';
 import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import { getMaterial } from '../config/materials';
@@ -15,6 +16,8 @@ import { createParticles } from './particles';
 import type { ToolView } from './tool-view';
 
 const point = new Vector3();
+/** O estouro sai da altura do meio do monte. */
+const BURST_HEIGHT_METERS = 0.5;
 const backpack = new Vector3();
 
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
@@ -32,8 +35,22 @@ export function createPullEffects(
   const continuous = createContinuousEffects(scene, camera, tool, particles);
   let aimed: GameState | null = null;
 
+  /** A última peça de um monte estoura: um jato de partículas do material e um tranco. */
+  function burstAt(state: GameState, index: number): void {
+    const target = state.targets[index];
+    if (target?.kind !== 'pile') return;
+    const { particle, glows } = getMaterial(AREAS[target.area]?.id);
+    point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
+    (glows ? sparks : particles).emit(point, FEEL.pile.burstParticles, particle);
+    shake.kick();
+  }
+
   return {
     react(event: GameEvent, state: GameState): void {
+      if (event.type === 'targetCleared') {
+        burstAt(state, event.target);
+        return;
+      }
       if (event.type !== 'pieceRemoved' && event.type !== 'pieceHit') return;
       tool.kick(getStats(state.levels).pullsPerSecond);
       // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.

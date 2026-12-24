@@ -24,9 +24,12 @@ import {
 } from '../config/placement';
 import type { QualityPreset } from '../config/quality';
 import type { TargetKind } from '../config/targets';
+import type { GameEvent } from '../sim/events';
+import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
 import { createInstancePool, type InstancePool } from './instance-pool';
 import type { ModelStore } from './model-loader';
+import { createPileFeel, type PileShape } from './pile-feel';
 
 /** Os tipos que têm versão normal e leve. Sujeira e ralo ficam sempre na versão do nível. */
 const LOD_KINDS: readonly TargetKind[] = ['loose', 'pile', 'big'];
@@ -47,7 +50,10 @@ export interface TargetsView {
     camera: PerspectiveCamera,
     waterMeters: number,
     aimedIndex: number,
+    frameSeconds: number,
   ): void;
+  /** Uma puxada num monte: ele balança e murcha. */
+  react(event: GameEvent, state: GameState): void;
   dispose(): void;
 }
 
@@ -59,6 +65,9 @@ const scale = new Vector3();
 const rotation = new Quaternion();
 const standUp = new Quaternion();
 const sphere = new Sphere();
+const lean = new Quaternion();
+const leanAxis = new Vector3();
+const shapeNow: PileShape = { fraction: 1, lean: 0, dirX: 0, dirZ: 1 };
 const UP = new Vector3(0, 1, 0);
 const RIGHT = new Vector3(1, 0, 0);
 
@@ -166,16 +175,33 @@ function wantsNear(preset: QualityPreset, was: boolean, distance: number): boole
   return distance < (was ? normal + DRAW.hysteresisMeters : normal);
 }
 
-function place(track: Tracking, index: number, pool: InstancePool, water: number): void {
+/** O que falta do alvo, de 0 a 1, em relação ao que ele tinha ao começar. */
+function remaining(track: Tracking, index: number, target: Target): number {
+  const initial = track.total[index] ?? 1;
+  return initial > 0 ? target.piecesLeft / initial : 0;
+}
+
+function place(
+  track: Tracking,
+  index: number,
+  pool: InstancePool,
+  water: number,
+  shape: PileShape | null,
+): void {
   const target = track.targets[index];
   if (!target) return;
-  const initial = track.total[index] ?? 1;
-  const f = initial > 0 ? target.piecesLeft / initial : 0;
+  // Um monte em movimento usa o tamanho suavizado; parado, o que falta de verdade.
+  const f = shape ? shape.fraction : remaining(track, index, target);
   const shrinks = target.kind === 'pile';
   const width = shrinks ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : 1;
   const height = shrinks ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : 1;
   position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
   rotation.setFromAxisAngle(UP, target.rotationY);
+  // O balanço inclina o monte para o lado da puxada, em volta de um eixo na horizontal.
+  if (shape && shape.lean !== 0) {
+    lean.setFromAxisAngle(leanAxis.set(shape.dirZ, 0, -shape.dirX), shape.lean);
+    rotation.premultiply(lean);
+  }
   // A sujeira em pé é o decalque deitado, erguido de frente para onde ela aponta.
   if (target.upright) rotation.multiply(standUp);
   scale.set(width, height, width);
@@ -213,21 +239,30 @@ function distanceTo(target: Target, camera: PerspectiveCamera): number {
 }
 
 /** A posição precisa ser escrita de novo: perdeu peças, a boia subiu ou ainda não foi escrita. */
-function needsRefresh(state: Tracking, index: number, target: Target, water: number): boolean {
+function needsRefresh(
+  state: Tracking,
+  index: number,
+  target: Target,
+  water: number,
+  moving: boolean,
+): boolean {
+  if (moving) return true;
   const written = state.lastWater[index] ?? Number.NaN;
   if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
   if (target.x !== state.lastX[index] || target.z !== state.lastZ[index]) return true;
   return target.floats && Math.abs(water - written) > DRAW.waterStepMeters;
 }
 
-function updateTarget(
-  state: Tracking,
-  index: number,
-  pair: Pools,
-  frame: { camera: PerspectiveCamera; preset: QualityPreset; water: number; inSlice: boolean },
-): void {
-  const target = state.targets[index];
-  if (!target) return;
+type Frame = {
+  camera: PerspectiveCamera;
+  preset: QualityPreset;
+  water: number;
+  inSlice: boolean;
+  feel: ReturnType<typeof createPileFeel>;
+};
+
+/** Decide em qual reserva o alvo fica (nenhuma, leve ou normal) e tira o que saiu da anterior. */
+function chooseMode(state: Tracking, index: number, target: Target, pair: Pools, frame: Frame) {
   const { camera, preset, water, inSlice } = frame;
   // Só uma fatia por quadro decide entre o modelo normal e o leve.
   if (inSlice) {
@@ -241,14 +276,25 @@ function updateTarget(
     pick(pair, was)?.remove(index);
     state.mode[index] = next;
   }
+  return { next, was };
+}
+
+function updateTarget(state: Tracking, index: number, pair: Pools, frame: Frame): void {
+  const target = state.targets[index];
+  if (!target) return;
+  const { water, feel } = frame;
+  const { next, was } = chooseMode(state, index, target, pair, frame);
   const pool = pick(pair, next);
   if (!pool) return;
-  if (next === was && !needsRefresh(state, index, target, water)) return;
+  const moving = target.kind === 'pile' && feel.active(index);
+  if (next === was && !needsRefresh(state, index, target, water, moving)) return;
   state.lastPieces[index] = target.piecesLeft;
   state.lastWater[index] = water;
   state.lastX[index] = target.x;
   state.lastZ[index] = target.z;
-  place(state, index, pool, water);
+  const shape =
+    moving && feel.shape(index, remaining(state, index, target), shapeNow) ? shapeNow : null;
+  place(state, index, pool, water, shape);
 }
 
 export function createTargetsView(
@@ -260,6 +306,7 @@ export function createTargetsView(
   const pools = createPools(scene, models, preset, owners);
   let state: Tracking | null = null;
   let litPair: Pools | null = null;
+  const feel = createPileFeel();
   standUp.setFromAxisAngle(RIGHT, Math.PI / 2);
 
   /** Partida nova ou carregada: tudo volta a ser decidido do zero. */
@@ -268,6 +315,7 @@ export function createTargetsView(
       pair.far.clear();
       pair.near?.clear();
     }
+    feel.clear();
     return track(targets);
   }
 
@@ -285,7 +333,7 @@ export function createTargetsView(
   }
 
   return {
-    update(targets, camera, water, aimedIndex) {
+    update(targets, camera, water, aimedIndex, frameSeconds) {
       if (state?.targets !== targets) state = bind(targets);
       viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(viewMatrix);
@@ -294,10 +342,21 @@ export function createTargetsView(
         const pair = pools.get(`${target.kind}:${target.model ?? ''}`);
         if (!pair) continue;
         const inSlice = index >= state.cursor && index < end;
-        updateTarget(state, index, pair, { camera, preset, water, inSlice });
+        updateTarget(state, index, pair, { camera, preset, water, inSlice, feel });
       }
+      feel.update(frameSeconds);
       state.cursor = end >= targets.length ? 0 : end;
       highlight(targets, aimedIndex);
+    },
+    react(event, game) {
+      if (event.type !== 'targetHit' || !state) return;
+      const target = game.targets[event.target];
+      if (target?.kind !== 'pile') return;
+      const dx = target.x - game.player.x;
+      const dz = target.z - game.player.z;
+      const length = Math.hypot(dx, dz) || 1;
+      const f = remaining(state, target.index, target);
+      feel.hit(target.index, dx / length, dz / length, f, target.piecesLeft);
     },
     dispose() {
       for (const pair of pools.values()) {

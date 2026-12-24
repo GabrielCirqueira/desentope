@@ -21,6 +21,20 @@ export const FEEL = {
     /** Onde a mochila fica, em relação aos olhos: direita, cima, frente negativa. */
     backpackOffset: [0.5, -1, -0.6],
   },
+  /** O monte que está sendo puxado balança, murcha aos poucos e, na última peça, estoura. */
+  pile: {
+    /** Tempo para a altura alcançar o que falta: o monte abaixa aos poucos, sem degrau. */
+    smoothSeconds: 0.2,
+    /** Quanto o monte se inclina na direção da puxada, no ponto mais forte do balanço. */
+    swayRadians: 0.05,
+    swayDecaySeconds: 0.25,
+    swayWavesPerSecond: 7,
+    /** Nas últimas peças o balanço cresce. */
+    lastPieces: 5,
+    lastSwayFactor: 2.5,
+    /** O estouro da última peça, em partículas, e quanto o chão treme. */
+    burstParticles: 36,
+  },
   shake: { radians: 0.008, seconds: 0.14, wavesPerSecond: 34 },
 };
 

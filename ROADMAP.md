@@ -69,7 +69,7 @@
 - [x] **46. Desenhar o lixo sem pesar**
 - [x] **47. Mira em qualquer alvo**
 - [x] **48. Catar e varrer**
-- [ ] **49. Tirar do monte**
+- [x] **49. Tirar do monte**
 - [ ] **50. Arrancar objetos grandes**
 - [ ] **51. Lavar**
 - [ ] **52. Ralos, água e área limpa**
