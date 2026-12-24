@@ -175,7 +175,7 @@
 - **Arquivos**: `public/audio/LICENSES.md`
 - **Commits**: ver `git log` ("docs: tópico 77 não feito")
 
-### ✅ Tópico 78 — Ambiente vivo
+### ⏳ Tópico 78 — Ambiente vivo
 - **Status**: Não feito
 - **Data**: 23/12/2026
 - **Implementação**: Nada implementado: `ambiente-novo/` continua sem uso e não existe `render/ambient-life.ts`.
