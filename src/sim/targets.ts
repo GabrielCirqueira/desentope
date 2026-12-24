@@ -1,6 +1,11 @@
 import { AREAS } from '../config/areas';
 import type { ModelName } from '../config/models';
-import { TARGET_RULES, type TargetKind, TOO_WEAK_INTERVAL_SECONDS } from '../config/targets';
+import {
+  TARGET_RULES,
+  type TargetKind,
+  TOO_WEAK_INTERVAL_SECONDS,
+  WEAK_PAY,
+} from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { pendingRaresIn } from './rares';
@@ -76,9 +81,16 @@ export function createTargets(): Target[] {
   return targets;
 }
 
+/** Solto ou sujeira que a Força de agora ainda não cobre: paga como o das Folhas. */
+export function isWeak(target: Target, strength: number): boolean {
+  const rules = TARGET_RULES[target.kind];
+  if (rules.respectsMinStrength) return false;
+  return strength < (AREAS[target.area]?.minStrength ?? 0);
+}
+
 /** Quanto vale cada peça deste alvo, já com a melhoria de Preço. */
-export function pieceMoney(target: Target, priceMultiplier: number): number {
-  const area = AREAS[target.area];
+export function pieceMoney(target: Target, priceMultiplier: number, strength = Infinity): number {
+  const area = AREAS[isWeak(target, strength) ? WEAK_PAY.payAsArea : target.area];
   if (!area) return 0;
   return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor * priceMultiplier;
 }
@@ -141,8 +153,10 @@ export function applyDamage(
   target.piecesLeft -= count;
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= count * rules.weight;
-  if (rules.usesBackpack) addToBackpack(state, target.area, count);
-  else state.money += Math.round(count * pieceMoney(target, power.priceMultiplier));
+  if (rules.usesBackpack) {
+    addToBackpack(state, isWeak(target, power.strength) ? WEAK_PAY.payAsArea : target.area, count);
+  } else
+    state.money += Math.round(count * pieceMoney(target, power.priceMultiplier, power.strength));
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (target.piecesLeft === 0) {
     target.damage = 0;
@@ -164,7 +178,7 @@ export function payWhole(
   const pieces = target.piecesLeft;
   target.piecesLeft = 0;
   target.damage = 0;
-  state.money += Math.round(pieces * pieceMoney(target, power.priceMultiplier));
+  state.money += Math.round(pieces * pieceMoney(target, power.priceMultiplier, power.strength));
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES[target.kind].weight;
   events.push({ type: 'pieceTaken', target: target.index, area: target.area, count: pieces });

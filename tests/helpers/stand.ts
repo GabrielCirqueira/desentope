@@ -8,7 +8,7 @@ import { GROUND } from '../../src/sim/ground';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
-import type { Target } from '../../src/sim/targets';
+import { isWeak, type Target } from '../../src/sim/targets';
 
 const DISTANCE_METERS = 1.2;
 
@@ -33,6 +33,8 @@ export function usableTargets(state: GameState, skip: ReadonlySet<number>): Targ
     const area = AREAS[target.area];
     if (!area) return false;
     if (TARGET_RULES[target.kind].respectsMinStrength && strength < area.minStrength) return false;
+    // Solto e sujeira sem a Força da área pagam como os das Folhas: o robô não anda até lá por isso.
+    if (isWeak(target, strength)) return false;
     return !(full && TARGET_RULES[target.kind].usesBackpack);
   });
 }

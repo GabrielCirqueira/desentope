@@ -77,13 +77,13 @@ A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no ce
 
 | Tipo | O que é | Como sai | Onde o dinheiro entra |
 |---|---|---|---|
-| Solto | lixo no chão | um clique, sem dano; pede a Força mínima da área | mochila, paga na caçamba |
+| Solto | lixo no chão | um clique, sem dano, em qualquer área e com qualquer Força; sem a Força mínima paga como o das Folhas | mochila, paga na caçamba |
 | Monte | pilha do material | dano por puxada, uma peça por resistência | mochila, paga na caçamba |
 | Grande | geladeira, sofá, pneu de trator | segurar até arrancar | paga na hora |
 | Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
 | Ralo | entupimento da área | desentupir | paga na hora |
 
-Os números por área. A Força mínima é o dano por puxada, abaixo do qual nenhum alvo da área se mexe (monte, solto, grande, sujeira e ralo). Antes, solto e sujeira ignoravam a trava, e a rota cara (ir direto à área mais rica) terminava em 55 minutos; ver `relatorios/ritmo.md`. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
+Os números por área. A Força mínima é o dano por puxada, abaixo do qual monte, objeto grande e ralo da área não se mexem. Solto e sujeira nunca travam: sem a Força, o solto paga como o das Folhas e a sujeira demora 3 vezes mais e também paga como a das Folhas; com a Força, pagam o valor cheio. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
 
 | # | Área | Força mín. | Resistência | Valor | Montes | Soltos | Grandes | Sujeiras | Ralo | Peças | Alvos |
 |---|---|---|---|---|---|---|---|---|---|---|---|

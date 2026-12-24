@@ -25,7 +25,7 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     valueFactor: 1,
     weight: 1,
     usesBackpack: true,
-    respectsMinStrength: true,
+    respectsMinStrength: false,
   },
   pile: {
     resistanceFactor: 1,
@@ -46,7 +46,7 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     valueFactor: 1.2,
     weight: 1,
     usesBackpack: false,
-    respectsMinStrength: true,
+    respectsMinStrength: false,
   },
   drain: {
     resistanceFactor: 1.5,
@@ -56,6 +56,16 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     respectsMinStrength: true,
   },
 };
+
+/**
+ * Solto e sujeira nunca travam. Abaixo da Força mínima da área, pagam como os das Folhas, e a
+ * sujeira demora mais para sair. Com a Força, pagam o valor cheio.
+ */
+export const WEAK_PAY = {
+  /** A área cujo valor vale para quem ainda não tem a Força. */
+  payAsArea: 0,
+  dirtSlowFactor: 3,
+} as const;
 
 /** Ralo: libera quando faltam até esta parte das peças da área (sem contar as dele). */
 export const DRAIN = {

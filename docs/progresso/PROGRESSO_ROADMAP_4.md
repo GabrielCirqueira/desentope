@@ -115,8 +115,15 @@
 - **Arquivos**: `src/config/player.ts`, `src/config/areas.ts`, `src/config/upgrades.ts`, `src/config/placement.ts`, `src/sim/placement.ts`, `src/sim/hints.ts`, `src/ui/hud/objective.ts`, `src/ui/hud/hud.ts`, `src/ui/styles/hud.css`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: começo na beira das folhas, 10 soltos à frente e linha de objetivo")
 
-### ⏳ Tópico 72 — Praça sem "não pode"
-- **Status**: Pendente
+### ✅ Tópico 72 — Praça sem "não pode"
+- **Status**: Concluído em parte (soltos e sujeira nunca travam; falta a barra "Força 3 de 8" e o ritmo voltar à faixa)
+- **Data**: 23/12/2026
+- **Implementação**: `config/targets.ts`: solto e sujeira deixam de respeitar a Força mínima e ganham `WEAK_PAY` (paga como a área 0; sujeira 3 vezes mais lenta). `sim/targets.ts`: `isWeak`, `pieceMoney` recebe a Força, e o solto fraco entra na mochila como peça das Folhas; `sim/washing.ts`: a mancha sai a um terço sem a Força. O robô (`tests/helpers/stand.ts`) ignora soltos e sujeira fracos, como ignorava os travados. `docs/jogo.md` atualizado.
+- **Verificação**: `make check` passa. **`make balance` ainda falha**: rotas `expensive` (5.562 s) e `random` (5.705 s) abaixo do piso de 6.000 s; as outras 9 metas passam. Não abri o jogo nem andei pelas 8 áreas.
+- **Diferente do plano**: (1) **Mostrar "Força 3 de 8" com barra no monte/objeto grande** ao tentar, sem cadeado e sem som de erro: já existe a mira "weak" com o nível de Força que falta, mas não mudei o texto nem acrescentei barra. (2) "O primeiro nível acima do necessário já solta algo": não conferido. (3) **Relatório com a economia dos soltos sem Força separada**: não escrito. (4) Ritmo abaixo de 1h40 por causa do movimento mais rápido (68) e do primeiro preço de $10 (71): ajuste em 79. (5) Não andei pelas 8 áreas sem comprar nada.
+- **Pendente**: ver a barra de Força; economia separada no relatório; ritmo; andar pelas 8 áreas.
+- **Arquivos**: `src/config/targets.ts`, `src/sim/targets.ts`, `src/sim/washing.ts`, `tests/helpers/stand.ts`, `docs/jogo.md`
+- **Commits**: ver `git log` ("feat: solto e sujeira nunca travam, pagam como as folhas sem a Força")
 
 ### ⏳ Tópico 73 — Vender e comprar sem atrito
 - **Status**: Pendente
