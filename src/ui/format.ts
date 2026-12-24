@@ -33,3 +33,13 @@ export function formatTime(totalSeconds: number): string {
   const rest = `${two(seconds % 60)}`;
   return hours > 0 ? `${hours}:${two(minutes)}:${rest}` : `${minutes}:${rest}`;
 }
+
+/** Duração curta para o resultado: 1h38, ou 42 min. */
+export function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  if (minutes < 60) return t('number.minutes', { value: minutes });
+  return t('number.hours', {
+    hours: Math.floor(minutes / 60),
+    minutes: String(minutes % 60).padStart(2, '0'),
+  });
+}

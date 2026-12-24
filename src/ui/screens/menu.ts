@@ -4,8 +4,6 @@ import { createElement } from '../hud/dom';
 import '../styles/menu.css';
 import { createMenuWipe } from './menu-wipe';
 
-export type SaveNotice = 'broken' | 'old' | 'changed' | null;
-
 export interface MenuHandlers {
   onContinue(): void;
   onNewGame(): void;
@@ -20,7 +18,6 @@ export interface MenuHandlers {
 export interface MenuView {
   canContinue: boolean;
   cleanPercent: number;
-  notice: SaveNotice;
   /** Vindo do jogo, a praça do menu está suja outra vez. */
   fresh: boolean;
 }
@@ -76,7 +73,6 @@ export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
   logo.alt = t('game.title');
   const { nav, main, restart, progress } = createNav(front, handlers);
   const corner = createElement(front, 'menu-corner');
-  const notice = createElement(corner, 'menu-chip', 'span');
   const credits = createElement(corner, 'menu-chip', 'button') as HTMLButtonElement;
   credits.type = 'button';
   credits.textContent = t('credits.title');
@@ -92,8 +88,6 @@ export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
     restart.hidden = !canContinue;
     progress.hidden = !canContinue;
     nav.classList.toggle('first', !canContinue);
-    notice.hidden = view.notice === null;
-    if (view.notice) notice.textContent = t(`save.${view.notice}`);
   };
 
   return {

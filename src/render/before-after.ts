@@ -19,7 +19,7 @@ export function captureComparison(
   reflect: (scene: Scene, camera: PerspectiveCamera) => void,
 ): Comparison {
   const canvas = renderer.domElement;
-  const camera = new PerspectiveCamera(55, canvas.width / canvas.height, 0.5, 500);
+  const camera = new PerspectiveCamera(42, canvas.width / canvas.height, 0.5, 500);
   camera.position.set(...INTRO.from);
   camera.lookAt(...INTRO.target);
   camera.layers.enableAll();
@@ -37,5 +37,11 @@ export function captureComparison(
     return image;
   };
 
-  return { before: shot(true), after: shot(false) };
+  // De tão alto, a névoa lavaria a foto inteira: afasta só durante as duas.
+  const fog = scene.fog as { near: number; far: number } | null;
+  const reach = fog ? { near: fog.near, far: fog.far } : null;
+  if (fog) Object.assign(fog, { near: 1e4, far: 2e4 });
+  const images = { before: shot(true), after: shot(false) };
+  if (fog && reach) Object.assign(fog, reach);
+  return images;
 }

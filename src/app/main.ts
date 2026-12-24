@@ -105,7 +105,8 @@ async function main(root: HTMLElement): Promise<void> {
     await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
   } catch (error) {
     console.error(error);
-    loading.fail(error instanceof ModelLoadError ? error.file : String(error));
+    const file = error instanceof ModelLoadError ? error.file : String(error);
+    loading.fail(file, platform.quit);
     return;
   }
   // A foto do carregamento para nele.

@@ -3,7 +3,7 @@ import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import { createSlowWatch } from '../render/auto-quality';
 import { lowerLevel } from '../render/quality-manager';
-import { createQualityNotice } from '../ui/hud/quality-notice';
+import { createNotice } from '../ui/hud/quality-notice';
 import { sanitizeSettings } from './settings-store';
 import { readAutoLevel, readSettings, saveAutoLevel, saveSettings } from './storage';
 
@@ -50,22 +50,25 @@ export type QualityWatch = (frameSeconds: number, paused: boolean) => boolean;
  */
 export function startQualityWatch(options: QualityWatchOptions): QualityWatch {
   const { root, level, choice, softwareRenderer } = options;
-  const closeLabel = t('quality.close');
-  if (softwareRenderer) createQualityNotice(root, { message: t('quality.noGpu'), closeLabel });
+  if (softwareRenderer) {
+    createNotice(root, {
+      title: 'notice.noGpu.title',
+      text: t('notice.noGpu.text'),
+      buttons: [{ label: 'notice.understood' }],
+    });
+  }
   const lower = lowerLevel(level);
   if (lower === null) return () => false;
   const watch = createSlowWatch({ automatic: choice === 'auto' });
   let pending = false;
+  const restart = (): void => {
+    lowerAndRestart(options, lower).catch((error: unknown) => console.warn(error));
+  };
   const showNotice = (): void => {
-    createQualityNotice(root, {
-      message: t('quality.slow'),
-      closeLabel: t('quality.dismiss'),
-      action: {
-        label: t('quality.lower'),
-        run: () => {
-          lowerAndRestart(options, lower).catch((error: unknown) => console.warn(error));
-        },
-      },
+    createNotice(root, {
+      title: 'notice.slow.title',
+      text: t('notice.slow.text'),
+      buttons: [{ label: 'notice.lower', run: restart }, { label: 'notice.later' }],
     });
   };
   return (frameSeconds, paused) => {

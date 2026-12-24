@@ -1,3 +1,4 @@
+/* A moldura comum: a tela cobre tudo; cada uma traz o fundo dela. */
 .screen {
   position: fixed;
   inset: 0;
@@ -5,8 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ui-veil);
-  color: var(--ui-text);
+  color: var(--tinta);
+  font-family: var(--texto);
 }
 
 .screen[hidden],
@@ -14,178 +15,7 @@
   display: none;
 }
 
-.screen-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space);
-  width: min(56vh, 92vw);
-  max-height: 92vh;
-  overflow: auto;
-  padding: var(--space-large);
-  border-radius: var(--radius-large);
-  background: var(--ui-panel);
-  text-align: center;
-}
-
-.screen h1 {
-  margin: 0 0 var(--space);
-  font-family: var(--font-title);
-  font-size: var(--text-title);
-  color: var(--ui-yellow);
-}
-
-.screen h2 {
-  margin: var(--space-small) 0 0;
-  font-size: var(--text-small);
-  opacity: 0.7;
-  text-align: left;
-}
-
-.screen-info {
-  margin: 0;
-  font-size: var(--text-body);
-}
-
-.screen button:not(.placa, .carta, .menu-chip, .aba, .opcao) {
-  flex-shrink: 0;
-  padding: var(--space);
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--ui-yellow);
-  color: var(--ui-dark);
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.screen button:focus-visible,
-.screen input:focus-visible,
 .shop button:focus-visible {
-  outline: var(--line) solid var(--ui-text);
+  outline: calc(4 * var(--u)) solid var(--tinta);
   outline-offset: 2px;
-}
-
-.option {
-  display: grid;
-  grid-template-columns: 1fr 40% 2.5em;
-  align-items: center;
-  gap: var(--space);
-  font-size: var(--text-small);
-  text-align: left;
-}
-
-.option input[type="checkbox"] {
-  justify-self: start;
-  width: var(--icon);
-  height: var(--icon);
-}
-
-.screen-info[hidden] {
-  display: none;
-}
-
-.result-game {
-  font-weight: 800;
-}
-
-.screen-note {
-  margin: 0;
-  font-size: var(--text-small);
-  opacity: 0.7;
-}
-
-/* Mapa das 8 áreas, dentro da pausa. */
-/* Antes e depois: a de cima aparece só até o risco. */
-.compare {
-  position: relative;
-  width: 100%;
-  margin: 0 auto var(--space-small);
-}
-
-.compare img {
-  display: block;
-  width: 100%;
-  border-radius: 0.5rem;
-}
-
-.compare .compare-before {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0);
-}
-
-.compare-slider {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  appearance: none;
-  background: linear-gradient(
-    90deg,
-    transparent calc(var(--cut, 50%) - 2px),
-    #fff calc(var(--cut, 50%) - 2px) calc(var(--cut, 50%) + 2px),
-    transparent calc(var(--cut, 50%) + 2px)
-  );
-  cursor: ew-resize;
-}
-
-.compare-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: #fff;
-}
-
-/* Resultado em duas colunas: a comparação de um lado, os números do outro. */
-.screen-result .screen-panel {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: var(--space-small) var(--space-large);
-  width: min(150vh, 94vw);
-}
-
-.screen-result h1 {
-  grid-column: 1 / -1;
-}
-
-.screen-result .screen-panel > * {
-  grid-column: 2;
-}
-
-.screen-result .screen-panel > .compare {
-  grid-column: 1;
-  grid-row: 2 / span 15;
-  align-self: center;
-  margin: 0;
-}
-
-/* Opções em duas colunas, para caber sem rolar. */
-.screen-options .screen-panel {
-  display: block;
-  width: min(120vh, 94vw);
-  columns: 2;
-  column-gap: var(--space-large);
-}
-
-.screen-options h1 {
-  column-span: all;
-}
-
-.screen-options h2 {
-  break-after: avoid;
-}
-
-.screen-options .option {
-  break-inside: avoid;
-  margin-top: var(--space);
-}
-
-.screen-options .screen-panel button {
-  display: block;
-  width: 100%;
-  margin-top: var(--space);
-  break-inside: avoid;
 }

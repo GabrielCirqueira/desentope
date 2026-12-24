@@ -1,11 +1,13 @@
 // `?tela=<Nome>` abre qualquer tela do design já no estado da foto (ver art/design/LEIA.md).
 // Só em desenvolvimento: main.ts importa este arquivo dentro de `import.meta.env.DEV`.
 import { INTERACTIONS } from '../config/interactions';
+import { t } from '../locales';
 import { drainLeftToClean } from '../sim/drains';
 import { jumpTo } from '../sim/jump';
 import { createInitialState, type GameState } from '../sim/state';
 import { getStats } from '../sim/stats';
 import type { Target } from '../sim/targets';
+import { createNotice } from '../ui/hud/quality-notice';
 import type { Game } from './game';
 import type { Screens } from './screens';
 
@@ -173,6 +175,16 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
   MenuPrimeira: (ctx) => menu(ctx, createInitialState(1)),
   NovaFaxina: (ctx) => overMenu(ctx, 'confirm'),
   Creditos: (ctx) => overMenu(ctx, 'credits'),
+  Avisos: (ctx) => {
+    menu(ctx, midRun());
+    setTimeout(() => {
+      createNotice(document.body, {
+        title: 'notice.broken.title',
+        text: t('notice.broken.text'),
+        buttons: [{ label: 'menu.newGame' }, { label: 'result.menu' }],
+      });
+    }, 500);
+  },
   Opcoes: (ctx) => overMenu(ctx, 'options'),
   Pausa: paused,
   Progresso: progress,

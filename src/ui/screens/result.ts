@@ -1,9 +1,13 @@
+// Praça limpa: o antes e depois da praça da pessoa e os números (art/design/telas/Final.html).
 import { RARES } from '../../config/rares';
-import { t } from '../../locales';
+import { type TextKey, t } from '../../locales';
+import { getTotalPieces } from '../../sim/areas';
 import { getRunSummary } from '../../sim/run-summary';
 import type { GameState } from '../../sim/state';
-import { formatTime } from '../format';
-import { createPanel } from './panel';
+import { formatCount, formatDecimal, formatDuration } from '../format';
+import { createElement } from '../hud/dom';
+import '../styles/screens.css';
+import '../styles/ending.css';
 
 export interface ResultHandlers {
   onWalk(): void;
@@ -17,49 +21,40 @@ export interface BestRecord {
   isNew: boolean;
 }
 
-function getLines(state: GameState, { bestSeconds, isNew }: BestRecord): string[] {
+const METERS_PER_KM = 1000;
+
+type Stat = readonly [value: string, label: TextKey];
+
+function getStats(state: GameState, { isNew }: BestRecord): readonly Stat[] {
   const summary = getRunSummary(state);
-  const { slowest } = summary;
-  const best = bestSeconds === null ? '' : t('result.best', { time: formatTime(bestSeconds) });
+  const walked = formatDecimal(summary.walkedMeters / METERS_PER_KM);
   return [
-    t('result.time', { time: formatTime(summary.seconds) }),
-    isNew ? t('result.record') : best,
-    t('result.upgrades', { count: summary.upgrades }),
-    t('result.trips', { count: summary.trips }),
-    t('result.rares', { found: summary.rares, total: RARES.length }),
-    t('result.piles', { count: summary.piles }),
-    t('result.walked', { meters: Math.round(summary.walkedMeters) }),
-    summary.favorite ? t('result.favorite', { activity: t(`activity.${summary.favorite}`) }) : '',
-    slowest
-      ? t('result.slowest', {
-          layer: t(`layer.${slowest.layer}`),
-          time: formatTime(slowest.seconds),
-        })
-      : '',
+    [formatDuration(summary.seconds), isNew ? 'result.timeRecord' : 'result.time'],
+    [formatCount(getTotalPieces()), 'result.pieces'],
+    [t('find.count', { done: summary.rares, total: RARES.length }), 'result.rares'],
+    [formatCount(summary.piles), 'result.piles'],
+    [formatCount(summary.trips), 'result.trips'],
+    [t('result.km', { value: walked }), 'result.walked'],
+    [formatCount(summary.upgrades), 'result.upgrades'],
   ];
 }
 
-/** Duas imagens uma sobre a outra; o risco no meio se arrasta. */
-function createCompare(parent: HTMLElement) {
-  const box = document.createElement('div');
-  box.className = 'compare';
-  const image = (name: string, alt: string): HTMLImageElement => {
-    const element = document.createElement('img');
-    element.className = `compare-${name}`;
+/** As duas fotos, o rodo no lugar do corte e o controle invisível por cima. */
+function createCompare(screen: HTMLElement) {
+  const image = (parent: HTMLElement, className: string, alt: string): HTMLImageElement => {
+    const element = createElement(parent, className, 'img') as HTMLImageElement;
     element.alt = alt;
-    box.append(element);
     return element;
   };
-  const after = image('after', t('result.after'));
-  const before = image('before', t('result.before'));
-  const slider = document.createElement('input');
+  const after = image(screen, 'result-photo', t('result.after'));
+  const before = image(createElement(screen, 'result-dirty'), 'result-photo', t('result.before'));
+  image(screen, 'result-squeegee', '').src = '/ui/rodo.webp';
+  createElement(screen, 'result-hint', 'span').textContent = t('result.drag');
+  const slider = createElement(screen, 'result-slider', 'input') as HTMLInputElement;
   slider.type = 'range';
-  slider.className = 'compare-slider';
   slider.setAttribute('aria-label', t('result.drag'));
-  const cut = (): void => box.style.setProperty('--cut', `${slider.value}%`);
+  const cut = (): void => screen.style.setProperty('--cut', `${slider.value}%`);
   slider.addEventListener('input', cut);
-  box.append(slider);
-  parent.append(box);
   return (images: { before: string; after: string }): void => {
     before.src = images.before;
     after.src = images.after;
@@ -68,28 +63,43 @@ function createCompare(parent: HTMLElement) {
   };
 }
 
+function createButtons(card: HTMLElement, handlers: ResultHandlers): HTMLButtonElement {
+  const row = createElement(card, 'result-buttons');
+  const add = (style: string, label: TextKey, onClick: () => void): HTMLButtonElement => {
+    const button = createElement(row, `placa fixa centro ${style}`, 'button') as HTMLButtonElement;
+    button.type = 'button';
+    createElement(button, '', 'span').textContent = t(label);
+    button.addEventListener('click', onClick);
+    return button;
+  };
+  const walk = add('amarela result-walk', 'result.walk', handlers.onWalk);
+  add('result-new', 'menu.newGame', handlers.onNewGame);
+  add('result-menu', 'result.menu', handlers.onMenu);
+  return walk;
+}
+
 export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
-  const panel = createPanel(parent, 'result', t('result.title'));
-  // O nome do jogo fica na tela: a foto do resultado diz de onde veio.
-  panel.addText('screen-info result-game', t('game.title'));
-  const compare = createCompare(panel.body);
-  // Uma linha por item de `getLines`: com menos, as últimas somem caladas.
-  const lines = Array.from({ length: 9 }, () => panel.addText('screen-info'));
-  panel.addText('screen-note', t('result.clock'));
-  panel.addButton(t('result.walk'), handlers.onWalk);
-  panel.addButton(t('menu.newGame'), handlers.onNewGame);
-  panel.addButton(t('menu.back'), handlers.onMenu);
+  const screen = createElement(parent, 'screen result-screen');
+  screen.hidden = true;
+  const compare = createCompare(screen);
+  createElement(screen, 'titulo result-title', 'h1').textContent = t('result.title');
+  const card = createElement(screen, 'quadro result-card');
+  const list = createElement(card, 'result-stats', 'dl');
+  const walk = createButtons(card, handlers);
   return {
-    hide: panel.hide,
     show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
       compare(images);
-      for (const [index, text] of getLines(state, record).entries()) {
-        const line = lines[index];
-        if (!line) continue;
-        line.textContent = text;
-        line.hidden = text === '';
+      list.replaceChildren();
+      for (const [value, label] of getStats(state, record)) {
+        const item = createElement(list, '');
+        createElement(item, '', 'dt').textContent = t(label);
+        createElement(item, '', 'dd').textContent = value;
       }
-      panel.show();
+      screen.hidden = false;
+      walk.focus();
+    },
+    hide(): void {
+      screen.hidden = true;
     },
   };
 }

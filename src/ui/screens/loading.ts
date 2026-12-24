@@ -1,12 +1,14 @@
 // O rodo atravessa a foto da praça conforme o carregamento anda (art/design/telas/Carregando.html).
 import { t } from '../../locales';
 import { createElement } from '../hud/dom';
+import { createNotice } from '../hud/quality-notice';
 import '../styles/base.css';
 import '../styles/entry.css';
 
 export interface LoadingScreen {
   setProgress(ratio: number): void;
-  fail(file: string): void;
+  /** Não carregou: tentar de novo ou, no programa, sair. */
+  fail(file: string, quit: (() => void) | null): void;
   remove(): void;
 }
 
@@ -51,9 +53,17 @@ export function createLoadingScreen(parent: HTMLElement): LoadingScreen {
 
   return {
     setProgress,
-    fail(file) {
-      tip.textContent = t('loading.failed', { file });
-      percent.textContent = '';
+    fail(file, quit) {
+      // O nome do arquivo fica no registro: ajuda quem for consertar.
+      console.warn(t('loading.failed', { file }));
+      createNotice(parent, {
+        title: 'notice.failed.title',
+        text: t('notice.failed.text'),
+        buttons: [
+          { label: 'notice.retry', run: () => window.location.reload() },
+          ...(quit ? [{ label: 'menu.quit' as const, run: quit }] : []),
+        ],
+      });
     },
     remove() {
       root.remove();

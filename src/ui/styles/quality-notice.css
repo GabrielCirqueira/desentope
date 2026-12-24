@@ -1,25 +1,42 @@
-.quality-notice {
+.notice {
   position: fixed;
-  left: 50%;
-  bottom: var(--space);
-  transform: translateX(-50%);
-  z-index: 6;
+  inset: 0;
+  z-index: 11;
   display: flex;
   align-items: center;
-  gap: var(--space);
-  max-width: min(92vw, 40rem);
-  padding: var(--space);
-  border-radius: var(--radius);
-  background: var(--ui-panel);
-  color: var(--ui-text);
-  font-size: var(--text-small);
-  font-weight: 700;
+  justify-content: center;
+  background: rgba(14, 24, 50, 0.5);
 }
 
-.quality-notice[hidden] {
-  display: none;
+.notice-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  width: calc(720 * var(--u));
+  padding: calc(34 * var(--u)) calc(40 * var(--u)) calc(38 * var(--u));
+  color: var(--tinta);
 }
 
-.quality-notice button {
-  flex: none;
+.notice-title {
+  margin: 0;
+  font: 900 calc(38 * var(--u)) / 1.05 var(--titulo);
+}
+
+.notice-text {
+  margin: 0;
+  font: 600 calc(22 * var(--u)) / 1.4 var(--texto);
+}
+
+.notice-buttons {
+  display: flex;
+  gap: calc(24 * var(--u));
+  margin-top: calc(10 * var(--u));
+  text-transform: uppercase;
+}
+
+.notice-buttons .placa {
+  min-width: calc(170 * var(--u));
+  height: calc(58 * var(--u));
+  font-size: calc(26 * var(--u));
+  text-transform: uppercase;
 }

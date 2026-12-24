@@ -1,14 +1,16 @@
 import type { AudioEngine } from '../audio/audio-engine';
 import { REDUCED_GLOW, type SettingKey } from '../config/settings';
+import { t } from '../locales';
 import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { getCleanPercent } from '../sim/progress';
 import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
+import { createNotice } from '../ui/hud/quality-notice';
 import { createConfirm } from '../ui/screens/confirm';
 import { createCredits } from '../ui/screens/credits';
 import { createHelp } from '../ui/screens/help';
-import { createMenu, type SaveNotice } from '../ui/screens/menu';
+import { createMenu } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
@@ -57,6 +59,9 @@ function startNewGame(deps: FlowDeps, screens: Screens): void {
   deps.onNewGame();
   screens.go('playing');
 }
+
+/** O que houve com a partida salva. */
+export type SaveNotice = 'broken' | 'old' | 'changed' | null;
 
 /** Há partida em andamento para perder? */
 const hasRun = (deps: FlowDeps) => deps.game.state.playSeconds > 0;
@@ -129,14 +134,31 @@ const hasGamepad = (): boolean => navigator.getGamepads?.().some((pad) => pad) ?
 const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
 function showMenu(views: Views, deps: FlowDeps, from: Screen): void {
-  // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
-  const notice = hasRun(deps) && deps.saveNotice !== 'changed' ? null : deps.saveNotice;
   views.menu.show({
     canContinue: hasRun(deps),
     cleanPercent: Math.floor(getCleanPercent(deps.game.state)),
-    notice,
     fresh: !OVER_MENU.includes(from),
   });
+}
+
+/** O que houve com a partida salva, dito uma vez, na primeira chegada ao menu. */
+function createSaveNotice(deps: FlowDeps, newGame: () => void): () => void {
+  let kind = deps.saveNotice;
+  return () => {
+    if (!kind) return;
+    const restart = { label: 'menu.newGame', run: newGame } as const;
+    const buttons = {
+      changed: [{ label: 'notice.ok' } as const],
+      old: [restart],
+      broken: [restart, { label: 'result.menu' } as const],
+    }[kind];
+    createNotice(deps.ui, {
+      title: `notice.${kind}.title`,
+      text: t(`notice.${kind}.text`),
+      buttons,
+    });
+    kind = null;
+  };
 }
 
 function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen): void {
@@ -175,10 +197,12 @@ function listenDevTabs(views: Views): void {
 export function createFlow(deps: FlowDeps): Flow {
   const screens: Screens = createScreens((screen, from) => apply(screen, from));
   const views = createViews(deps, screens);
+  const notifySave = createSaveNotice(deps, () => startNewGame(deps, screens));
 
   const apply = (screen: Screen, from: Screen): void => {
     for (const view of Object.values(views)) view.hide();
     showScreen(screen, views, deps, from);
+    if (screen === 'menu') notifySave();
     if (OVER_MENU.includes(screen) && screens.overMenu()) views.menu.keepBackdrop();
     const playing = screen === 'playing';
     deps.pause.set('menu', !playing);

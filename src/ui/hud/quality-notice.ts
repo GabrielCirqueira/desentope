@@ -1,37 +1,42 @@
+// O aviso único do jogo (art/design/telas/Avisos.html): título, uma frase e um ou dois botões.
+import { type TextKey, t } from '../../locales';
+import { createElement } from './dom';
 import '../styles/quality-notice.css';
 
-export interface QualityNoticeAction {
-  label: string;
-  run(): void;
+export interface NoticeButton {
+  label: TextKey;
+  /** Sem ação, o botão só fecha o aviso. */
+  run?: (() => void) | undefined;
 }
 
-export interface QualityNoticeOptions {
-  message: string;
-  closeLabel: string;
-  action?: QualityNoticeAction;
+export interface NoticeOptions {
+  title: TextKey;
+  text: string;
+  /** O primeiro é o amarelo, e é onde o foco começa. */
+  buttons: readonly NoticeButton[];
 }
 
-/** Aviso curto sobre a qualidade, sempre com um botão para fechar. */
-export function createQualityNotice(parent: HTMLElement, options: QualityNoticeOptions) {
-  const notice = document.createElement('div');
-  notice.className = 'quality-notice';
-  notice.setAttribute('role', 'status');
-  const text = document.createElement('span');
-  text.textContent = options.message;
-  notice.append(text);
-  const addButton = (label: string, onClick: () => void) => {
-    const button = document.createElement('button');
+export function createNotice(parent: HTMLElement, { title, text, buttons }: NoticeOptions) {
+  const veil = createElement(parent, 'notice');
+  veil.setAttribute('role', 'alertdialog');
+  const card = createElement(veil, 'quadro notice-card');
+  createElement(card, 'notice-title', 'h2').textContent = t(title);
+  createElement(card, 'notice-text', 'p').textContent = text;
+  const row = createElement(card, 'notice-buttons');
+  const close = () => veil.remove();
+  const created = buttons.map(({ label, run }, index) => {
+    const style = index === 0 ? 'placa fixa centro amarela' : 'placa fixa centro';
+    const button = createElement(row, style, 'button') as HTMLButtonElement;
     button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', onClick);
-    notice.append(button);
-  };
-  const close = () => notice.remove();
-  if (options.action) {
-    const { label, run } = options.action;
-    addButton(label, run);
-  }
-  addButton(options.closeLabel, close);
-  parent.append(notice);
+    createElement(button, '', 'span').textContent = t(label);
+    button.addEventListener('click', () => {
+      close();
+      run?.();
+    });
+    return button;
+  });
+  // A tecla que aperta o botão não pode chegar à tela de trás.
+  veil.addEventListener('keydown', (event) => event.stopPropagation());
+  created[0]?.focus();
   return { close };
 }

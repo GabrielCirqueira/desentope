@@ -95,7 +95,13 @@
 - **Arquivos**: `src/ui/screens/{options,help}.ts`, `src/ui/styles/{options,screens}.css`, `src/config/settings.ts`, `src/app/{settings-store,loop,session,flow,screens,dev-screens}.ts`, `src/render/{glow,scene,scoreboard,drain-view,rare-view}.ts`, `src/ui/hud/{hints,hud}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 131 — Resultado, créditos e avisos
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: resultado em tela cheia com o rodo sobre o antes e depois da praça da pessoa, 7 números e 3 botões; créditos em cartão; um só aviso com os 6 casos (praça mudou, partida antiga, quebrada, não carregou, jogo pesado, sem placa), com o foco no amarelo.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/131/`): resultado, créditos e um aviso (partida quebrada).
+- **Diferente do plano**: sem a frase da Steam; créditos citam as duas origens dos sons; nome e estúdio ainda são `[SEU NOME]` e `[NOME DO ESTÚDIO]`; as fotos do resultado tiram a névoa e usam lente mais fechada (`before-after.ts`).
+- **Pendente**: seu nome e o do estúdio; ver o resultado numa partida terminada de verdade e em 1280 × 720; provocar os outros 5 avisos.
+- **Arquivos**: `src/ui/screens/{result,credits,panel,loading,menu}.ts`, `src/ui/hud/quality-notice.ts`, `src/ui/styles/{ending,quality-notice,screens}.css`, `src/app/{flow,session,quality,main,dev-screens}.ts`, `src/render/before-after.ts`, `src/ui/format.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 132 — Textos e conquistas
 - **Status**: Pendente
