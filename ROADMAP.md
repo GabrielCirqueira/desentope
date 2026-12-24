@@ -79,7 +79,7 @@
 - [x] **56. Raros escondidos**
 - [x] **57. Jogador automático e ritmo**
 - [x] **58. Final, resultado, conquistas e salvamento**
-- [ ] **59. Sons, efeitos e clima**
+- [x] **59. Sons, efeitos e clima**
 - [ ] **60. Limpeza, desempenho e teste geral**
 
 ## Detalhamento

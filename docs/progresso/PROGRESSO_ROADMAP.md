@@ -69,5 +69,5 @@
 | 56 | Raros escondidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 57 | Jogador automático e ritmo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 58 | Final, resultado, conquistas e salvamento | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 59 | Sons, efeitos e clima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 59 | Sons, efeitos e clima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Limpeza, desempenho e teste geral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

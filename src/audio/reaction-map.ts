@@ -8,12 +8,11 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   pieceRemoved: 'material: puxar e soltar, e a ferramenta',
   pieceHit: 'material: puxar, e a ferramenta',
   layerCleared: 'prizeLayer',
-  // Alvos novos da praça: por enquanto reaproveitam os sons das camadas. TODO(tópico 59): sons próprios.
-  targetHit: 'material: puxar, e a ferramenta',
-  pieceTaken: 'material: puxar e soltar, e a ferramenta',
-  targetCleared: 'drop',
-  // O objeto grande solto reaproveita o baque do concreto. TODO(tópico 59): som próprio.
-  bigReleased: 'releaseConcrete',
+  // Cada atividade tem som próprio (tópico 59): catar, arrancar em 3 estágios, ralo e caminhão.
+  targetHit: 'big1, big2 ou big3, só no objeto grande',
+  pieceTaken: 'pick (até 3, subindo de tom) no solto; os outros, material',
+  targetCleared: 'drainOpen, só no ralo',
+  bigReleased: 'truck, quando chega ao caminhão',
   areaCleared: 'prizeLayer',
   tooWeak: 'backpackFull',
   backpackFull: 'backpackFull',

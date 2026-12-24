@@ -184,8 +184,15 @@
 - **Arquivos**: `src/sim/{snapshot,run-summary,finale,use,state,step}.ts`, `src/platform/{save-schema,save-game,migrations}.ts`, `src/config/{save,finale,targets}.ts`, `src/render/{finale-view,effects/whirlpool}.ts`, `src/app/{storage,session,autosave,flow}.ts`, `src/ui/screens/{menu,result}.ts`, `src/locales/pt-BR.ts`, `tests/{bot/bot,helpers/stand,soak/driver}.ts`, `docs/tecnico.md`
 - **Commits**: ver `git log` ("feat: final, resultado e salvamento da praça aberta")
 
-### ⏳ Tópico 59 — Sons, efeitos e clima
-- **Status**: Pendente
+### ✅ Tópico 59 — Sons, efeitos e clima
+- **Status**: Concluído em parte (ninguém ouviu; faltam som com posição, passos de grama e deck e os detalhes de vida por área)
+- **Data**: 23/12/2026
+- **Implementação**: 14 sons novos, sintetizados por `art/sounds_more.py` com semente própria (os 206 antigos não mudaram): `pick` (3 variações), `sweep`, `blower`, `scrub` (os três em repetição), `big1` a `big3`, `truck`, `drainOpen` e `stepWater` (3 variações), em `public/audio/sfx/plaza/` e `steps/`. Ligações: catar toca até 3 `pick`, cada um mais agudo (`AUDIO.maxPickSounds`), e o som do material não soa por cima; arrancar toca um de três sons conforme o terço do objeto (`bigProgress`); o objeto grande chegando ao caminhão faz o baque 1,1 s depois de soltar; o ralo abrindo faz o gorgolejo; lavar liga o `scrub` enquanto o botão está segurado e há sujeira mirada; varrer liga `sweep` (rastelo) ou `blower` (soprador, com Alcance nível 4 ou mais); passo em água acima de 5 cm sobre o chão vira `stepWater`. **Música** agora muda pelo número de áreas prontas: 0 a 2 calma, 3 a 5 percussão, 6 a 8 completa (`MUSIC.percussionFromAreas/fullFromAreas`). O limite de 24 vozes e a prioridade ficaram como estavam. `make audio` confere os arquivos novos (9,8 MB de 25).
+- **Verificação**: `make check` passa e `make audio` passa. Não ouvi nada, não abri o jogo.
+- **Diferente do plano**: (1) **Sem som com posição** (ralo, caminhão, rádio da banca): o motor de áudio não tem som posicional, e criar um é maior que o tópico. (2) **Passos**: só a água rasa foi acrescentada; grama, deck e piso molhado precisam de um mapa de superfícies que não existe. (3) **Sem detalhe de vida por área limpa** (pássaros, café, fonte): cada um é um som novo e ligado a um lugar. (4) **Sem som próprio de área limpa**: o `prizeLayer` já toca nela. (5) O clima já segue o total de peças da praça (somando as áreas), então não mudei. (6) Sem teste de "nenhuma atividade sem som" nem de vozes com a sucção no máximo. (7) O som da mangueira antigo (`hose`) não soa mais: o `scrub` o substitui.
+- **Pendente**: **ouvir 15 minutos**, com fone e com alto-falante, e marcar o que incomoda. Os sons são provisórios, feitos de ruído e tons; a meta "de olhos fechados, dizer qual atividade acontece" só vale depois de ouvir. Mexer em som com posição e superfícies no lote 4, se o teste pedir.
+- **Arquivos**: `art/{sounds,sounds_more}.py`, `public/audio/sfx/{plaza,steps}/`, `public/audio/LICENSES.md`, `src/config/{sounds,music}.ts`, `src/audio/{sound-reactions,music-director,ambience,reaction-map}.ts`, `src/app/audio.ts`, `scripts/check-audio.ts`
+- **Commits**: ver `git log` ("feat: sons por atividade e música por áreas")
 
 ### ⏳ Tópico 60 — Limpeza, desempenho e teste geral
 - **Status**: Pendente

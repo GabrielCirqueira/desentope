@@ -7,8 +7,9 @@ export function pickTrack(state: GameState, inMenu: boolean): TrackName | null {
   if (state.finale.stage === 'draining' || state.finale.stage === 'done') return 'finale';
   // O descanso conta pelo tempo jogado, que para na pausa: voltar não pula a faixa.
   if (state.playSeconds % (MUSIC.playSeconds + MUSIC.restSeconds) >= MUSIC.playSeconds) return null;
-  if (state.layerIndex >= MUSIC.fullFromLayer) return 'full';
-  return state.layerIndex >= MUSIC.percussionFromLayer ? 'percussion' : 'calm';
+  const cleared = state.areas.filter((area) => area.targetsLeft === 0).length;
+  if (cleared >= MUSIC.fullFromAreas) return 'full';
+  return cleared >= MUSIC.percussionFromAreas ? 'percussion' : 'calm';
 }
 
 /** O começo do próximo compasso de uma música que começou em `startedAt`. */

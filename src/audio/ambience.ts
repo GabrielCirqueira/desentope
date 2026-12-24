@@ -1,7 +1,18 @@
-import { AUDIO } from '../config/sounds';
+import { AUDIO, type SoundName } from '../config/sounds';
+import { GROUND } from '../sim/ground';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
+import { getPlazaWaterMeters } from '../sim/water';
 import type { AudioEngine } from './audio-engine';
+
+/** Água rasa sobre o chão, calçada de pedra, ou o piso baixo da praça. */
+function stepSound(state: GameState): SoundName {
+  const { player, finale } = state;
+  const ground = GROUND.heightAt(player.x, player.z) ?? 0;
+  if (getPlazaWaterMeters(state) - ground > AUDIO.shallowWaterMeters) return 'stepWater';
+  const sidewalk = Math.max(Math.abs(player.x), Math.abs(player.z)) > 18;
+  return sidewalk || finale.stage === 'done' ? 'stepStone' : 'stepWood';
+}
 
 /** O som do lugar: cidade, água e passos. Só escuta o estado. */
 export function createAmbience(audio: AudioEngine) {
@@ -19,7 +30,8 @@ export function createAmbience(audio: AudioEngine) {
     audio.sustain('waterStill', waterMeters > 0 && !whirling);
   };
 
-  const steps = ({ player, finale }: GameState): void => {
+  const steps = (state: GameState): void => {
+    const { player } = state;
     const moved = Math.hypot(player.x - lastX, player.z - lastZ);
     lastX = player.x;
     lastZ = player.z;
@@ -27,8 +39,7 @@ export function createAmbience(audio: AudioEngine) {
     walked += moved < 1 ? moved : 0;
     if (walked < AUDIO.stepMeters) return;
     walked = 0;
-    const sidewalk = Math.max(Math.abs(player.x), Math.abs(player.z)) > 18;
-    audio.play(sidewalk || finale.stage === 'done' ? 'stepStone' : 'stepWood');
+    audio.play(stepSound(state));
   };
 
   return (state: GameState): void => {

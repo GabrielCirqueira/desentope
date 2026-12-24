@@ -100,3 +100,66 @@ def prizes():
         "achievement": notes(0.7, [(0, 880), (0.14, 1318)], 0.45, 0.2),
         "count": notes(1.8, [(i * 0.12, f) for i, f in enumerate(scale + (2093,))], 0.8, 0.15),
     }
+
+
+def pick():
+    """Catar: um estalo curto de pegar, cada vez um pouco diferente."""
+    buf = silence(0.1)
+    noise_grain(buf, 0, 0.05, 0.6, 0.2, 0.7)
+    tone(buf, 0, 0.07, 0.5, random.uniform(520, 640), random.uniform(380, 440))
+    return buf
+
+
+def sweep():
+    """Varrer: o roçar das cerdas, para repetir."""
+    buf = silence(1.0)
+    noise_grain(buf, 0, 1.0, 0.4, 0.15, 0.55)
+    return [v * (0.6 + 0.4 * math.sin(2 * math.pi * 2 * i / RATE)) for i, v in enumerate(buf)]
+
+
+def blower():
+    """Soprador: vento grave e constante, para repetir."""
+    return stream(0.05, 0.4, 140)
+
+
+def scrub():
+    """Esfregar: água e espuma, mais agudo que a mangueira."""
+    buf = stream(0.1, 0.9, 0)
+    return [v * (0.75 + 0.25 * math.sin(2 * math.pi * 5 * i / RATE)) for i, v in enumerate(buf)]
+
+
+def big_stage(stage):
+    """Arrancar: o objeto estala, range e, no último estágio, solta com um estouro."""
+    buf = silence(0.35)
+    base = (180, 130, 90)[stage]
+    noise_grain(buf, 0, 0.12 + 0.05 * stage, 0.7, 0.05, 0.4)
+    tone(buf, 0, 0.3, 0.5, base * random.uniform(0.95, 1.05), base * 0.7)
+    tone(buf, 0.03, 0.2, 0.3, base * 2.4, base * 1.7)
+    return buf
+
+
+def truck():
+    """O baque do objeto grande caindo na caçamba do caminhão."""
+    buf = silence(0.6)
+    noise_grain(buf, 0, 0.15, 0.9, 0.05, 0.5)
+    tone(buf, 0, 0.45, 0.9, 80, 40)
+    tone(buf, 0.02, 0.3, 0.4, 210, 120)
+    tone(buf, 0.05, 0.25, 0.2, 700, 400)
+    return buf
+
+
+def drain_open():
+    """O ralo abrindo: um gorgolejo que afunda."""
+    buf = silence(1.0)
+    noise_grain(buf, 0, 0.9, 0.5, 0.02, 0.2)
+    tone(buf, 0, 0.9, 0.6, 260, 70)
+    tone(buf, 0.1, 0.6, 0.25, 520, 130)
+    return buf
+
+
+def step_water():
+    """Passo na água rasa: um chape."""
+    buf = silence(0.16)
+    noise_grain(buf, 0, 0.12, 0.7, 0.08, 0.45)
+    tone(buf, 0, 0.1, 0.35, random.uniform(300, 380), 180)
+    return buf

@@ -8,7 +8,17 @@ const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 const MAX_EFFECT_SECONDS = 2.5;
 const MAX_LEAD_SECONDS = 0.05;
 /** Sons contínuos repetem: podem ser longos e começar baixo. */
-const LOOPS = ['ambience', 'hose', 'suction', 'waterStill', 'waterDraining', 'waterWhirl'];
+const LOOPS = [
+  'ambience',
+  'hose',
+  'suction',
+  'waterStill',
+  'waterDraining',
+  'waterWhirl',
+  'sweep',
+  'blower',
+  'scrub',
+];
 const HEADER_BYTES = 44;
 
 function inspect(file: string): { seconds: number; leadSeconds: number } {

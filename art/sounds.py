@@ -182,6 +182,22 @@ def main():
     (OUT / "music").mkdir(parents=True, exist_ok=True)
     for name, buf in music.tracks().items():
         save(f"music/{name}", buf)
+    plaza()
+
+
+def plaza():
+    """Os sons das atividades da praça aberta. Semente própria: não mexe nos sons antigos."""
+    (OUT / "sfx" / "plaza").mkdir(parents=True, exist_ok=True)
+    random.seed(59)
+    for i in range(1, 4):
+        save(f"sfx/plaza/pick-{i}", more.pick())
+    for name, make in (("sweep", more.sweep), ("blower", more.blower), ("scrub", more.scrub),
+                       ("truck", more.truck), ("drain-open", more.drain_open)):
+        save(f"sfx/plaza/{name}", make())
+    for stage in range(3):
+        save(f"sfx/plaza/big-{stage + 1}", more.big_stage(stage))
+    for i in range(1, 4):
+        save(f"sfx/steps/water-{i}", more.step_water())
 
 
 if __name__ == "__main__":

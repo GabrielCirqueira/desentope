@@ -58,8 +58,19 @@ export const SOUNDS = {
   waterDraining: one('water/draining', 0.3, AMBIENT),
   waterWhirl: one('water/whirl', 0.6, AMBIENT),
   stepStone: one('steps/stone', 0.3, AMBIENT),
+  stepWater: { files: variations('steps/water', 3), volume: 0.35, priority: AMBIENT },
   stepWood: one('steps/wood', 0.35, AMBIENT),
   ambience: one('ambience/ambience', 0.4, AMBIENT),
+  // As atividades da praça aberta (tópico 59).
+  pick: { files: variations('plaza/pick', 3), volume: 0.45, priority: PULL },
+  sweep: one('plaza/sweep', 0.3, AMBIENT),
+  blower: one('plaza/blower', 0.35, AMBIENT),
+  scrub: one('plaza/scrub', 0.4, AMBIENT),
+  big1: one('plaza/big-1', 0.5, PULL),
+  big2: one('plaza/big-2', 0.55, PULL),
+  big3: one('plaza/big-3', 0.6, PULL),
+  truck: one('plaza/truck', 0.8, SALE),
+  drainOpen: one('plaza/drain-open', 0.6, SALE),
   drop: { files: variations('bin/drop', 4), volume: 0.6, priority: SALE },
   button: one('ui/button', 0.35, SALE),
   buy: one('ui/buy', 0.6, SALE),
@@ -97,6 +108,14 @@ export const AUDIO = {
   muffleHertz: 900,
   openHertz: 20_000,
   stepMeters: 0.9,
+  /** Catar vários de uma vez toca no máximo isto de sons, cada um mais agudo. */
+  maxPickSounds: 3,
+  pickGapSeconds: 0.05,
+  pickPitchStep: 0.12,
+  /** O baque no caminhão soa quando o objeto grande chega a ele (o voo dura 1,2 s). */
+  truckDelaySeconds: 1.1,
+  /** Água acima disto, sobre o chão, troca o passo pelo chape. */
+  shallowWaterMeters: 0.05,
   /** Os pássaros e a cidade crescem conforme a praça volta à vida. */
   ambienceAtStart: 0.5,
 } as const;

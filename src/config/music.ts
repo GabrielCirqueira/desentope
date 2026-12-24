@@ -25,9 +25,9 @@ export const TRACKS = {
 export type TrackName = keyof typeof TRACKS;
 
 export const MUSIC = {
-  /** A partir de qual camada (índice) entra cada faixa do jogo. */
-  percussionFromLayer: 2,
-  fullFromLayer: 5,
+  /** Com quantas áreas prontas entra cada faixa do jogo (0 a 2, 3 a 5 e 6 a 8). */
+  percussionFromAreas: 3,
+  fullFromAreas: 6,
   fadeSeconds: 2,
   /** Depois deste tempo tocando, um descanso só com o som da praça. */
   playSeconds: 240,
