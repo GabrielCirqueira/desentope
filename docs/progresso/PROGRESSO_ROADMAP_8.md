@@ -108,7 +108,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 152 — Pegador
-- **Status**: Pendente
+- **Status**: Feito em parte (alcance, ritmo e sequência com nota subindo; sem a folga da mira e sem o brinde pago)
+- **Data**: 24/12/2026
+- **Implementação**: Pegador: alcance de 3,5 m, até 6 puxadas por segundo, e a sequência de peças em até 0,6 s solta o evento `combo`, que toca `pick` um semitom mais agudo a cada peça (`audio/sound-reactions.ts`). Ao chegar a 10 a escala recomeça.
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: Não fiz a folga em volta da mira, puxar as de fora primeiro, os sons por material do `catar/` nem o brinde de dinheiro aos 10 (o evento só zera a sequência). O pegador pega várias peças pela força do nível (155), não pela mira passando por cima.
+- **Pendente**: Folga da mira, ordem de fora para dentro, brinde, sons por material.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
+- **Commits**: ver `git log` ("feat: pegador com alcance, ritmo e sequência de notas")
 
 ### ⏳ Tópico 153 — Pá
 - **Status**: Pendente
