@@ -23,6 +23,22 @@ export const LOOK = {
     normalBias: 0.06,
     radius: 2.2,
   },
+  /** A cidade ao longe: caixas com janelas na névoa, em uma chamada de desenho. */
+  skyline: {
+    count: 150,
+    seed: 7,
+    centerX: 0,
+    centerZ: -4,
+    innerMeters: 74,
+    spreadMeters: 80,
+    minWidthMeters: 8,
+    widthRangeMeters: 8,
+    baseHeightMeters: 12,
+    heightGrowthPerMeter: 0.16,
+    heightRangeMeters: 18,
+    color: 0xdfe6ea,
+    windowMeters: { x: 2.2, y: 3 },
+  },
   /** Acabamento da imagem (tópico 66). */
   post: {
     bloomStrength: 0.16,

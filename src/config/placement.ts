@@ -53,15 +53,15 @@ export const PLACEMENT = {
   spotShare: 0.2,
 } as const;
 
-/** Montes por material. Sem monte de lama, pneus e metal no kit: usam `mixed` (TODO(tópico 46)). */
+/** Montes por material: um modelo próprio para cada área. */
 export const PILE_MODELS: readonly (readonly ModelName[])[] = [
   ['leaves-large', 'leaves-medium', 'leaves-small'],
   ['bags'],
   ['bottles'],
-  ['mixed'],
+  ['mud'],
   ['wood'],
-  ['mixed'],
-  ['mixed'],
+  ['tires'],
+  ['metal'],
   ['rubble'],
 ];
 

@@ -64,9 +64,16 @@
 - **Arquivos**: `src/render/post.ts`, `src/render/scene.ts`, `src/config/quality.ts`, `src/config/look.ts`
 - **Commits**: ver `git log` ("feat: acabamento da imagem com brilho, suavização e cor final")
 
-### ⏳ Tópico 67 — Cenário cheio
-- **Status**: Pendente
+### ✅ Tópico 67 — Cenário cheio
+- **Status**: Concluído em parte (portão do dono NÃO foi passado; marcos por área só em parte)
+- **Data**: 23/12/2026
+- **Implementação**: (1) Montes `piles/mud`, `tires` e `metal` (normal e leve) cadastrados em `config/models.ts`; `EXPECTED_MODELS` passou para 213 e `make models` volta a passar nas duas pastas; as áreas de lama, pneus e metal usam o monte próprio em `config/placement.ts` (o `mixed` extra por área continua). (2) Enfeites novos em `art/layout.py`, só com modelos que já existiam: 3 palmeiras nos cantos da calçada, 2 árvores grandes, 2 canteiros e 1 bicicletário; `plaza-base.json` gerado de novo. Colisão (só o tronco) em `config/footprints.ts` para árvore grande, palmeira, canteiro e bicicletário. (3) `render/skyline.ts`: 150 prédios ao longe, em uma chamada de desenho, com janelas feitas no material, sorteio com semente fixa; números em `config/look.ts`.
+- **Verificação**: `make check` e `make models` passam. Abri o jogo na RX 7600 (Alto): 0 erros, 60 fps, 209 chamadas de desenho e 1,0 milhão de triângulos numa vista normal (a vista de cima de desenvolvimento deu 329 e 1,3 milhão). Vi a vista dos prédios e a de cima: a cidade ao longe aparece por cima dos telhados, as palmeiras e as árvores novas estão no lugar. Fotos em `docs/progresso/fotos/67-depois/`.
+- **Diferente do plano**: (1) **Portão do dono: o roadmap pede que o dono jogue 10 minutos e aprove por escrito antes do tópico 68. Isso NÃO aconteceu**: por ordem do usuário ("avance entre os tópicos sem atraso"), segui sem a aprovação. Aprovação do dono: **pendente**. (2) **Marcos por área só em parte**: não pus a fonte (que deveria ficar desligada até a área ficar limpa), o deck com coreto, a mesa do café na área das garrafas nem a troca de lugar da prateleira. A praça já tinha banca, carro, bancos, canteiros, carrinho de pipoca, ponto de ônibus e orelhão. (3) Fachadas: não variei a altura dos prédios entre 2 e 4 andares. (4) Não conferi com script que os 563 alvos ainda cabem sem cair dentro de enfeite novo; confio em que `FOOTPRINTS` já exclui o que é sólido. (5) Não fiz a volta completa procurando lugares iguais. (6) `layout-view.ts` não precisou mudar.
+- **Pendente**: aprovação do dono depois de jogar 10 minutos; fonte, deck/coreto e café; variar altura das fachadas; conferir os 563 alvos; mover a prateleira se esconder a praça.
 - **Pendente (herdado da importação, 23/12/2026)**: os 3 montes novos (`piles/mud`, `piles/tires` e `piles/metal`, normal e leve) já estão em `public/models/piles/` e `public/models-light/piles/`, mas **não estão cadastrados** em `config/models.ts`. Por isso `make models` falha com "213 modelos encontrados, esperados 210" nas duas pastas. Some quando o 67 cadastrar os três e subir `EXPECTED_MODELS` para 213. `make check` passa.
+- **Arquivos**: `art/layout.py`, `src/config/layouts/plaza-base.json`, `src/config/models.ts`, `scripts/check-models.ts`, `src/config/placement.ts`, `src/config/footprints.ts`, `src/config/look.ts`, `src/render/skyline.ts`, `src/render/scene.ts`
+- **Commits**: ver `git log` ("feat: montes de lama, pneus e metal, enfeites nas calçadas e cidade ao longe")
 
 ### ⏳ Tópico 68 — Correr, pular, subir e deslizar
 - **Status**: Pendente

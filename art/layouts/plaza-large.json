@@ -4044,6 +4044,78 @@
    "rotationY": 0
   },
   {
+   "model": "props/palm",
+   "position": [
+    -43.6,
+    0.6,
+    -25.6
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "props/palm",
+   "position": [
+    -0.4,
+    0.6,
+    -25.6
+   ],
+   "rotationY": 1.2
+  },
+  {
+   "model": "props/palm",
+   "position": [
+    -43.6,
+    0.6,
+    21.6
+   ],
+   "rotationY": 2.4
+  },
+  {
+   "model": "props/tree-large",
+   "position": [
+    -0.8,
+    0,
+    1.6
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "props/tree-large",
+   "position": [
+    -41.2,
+    0.6,
+    13.6
+   ],
+   "rotationY": 2
+  },
+  {
+   "model": "props/flower-bed",
+   "position": [
+    -27.6,
+    0.6,
+    -25.2
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "props/flower-bed",
+   "position": [
+    -16.4,
+    0.6,
+    -25.2
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "props/bike-rack",
+   "position": [
+    -0.4,
+    0,
+    9.6
+   ],
+   "rotationY": 1.5708
+  },
+  {
    "model": "props/gazebo",
    "position": [
     10.0,

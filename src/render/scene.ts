@@ -25,6 +25,7 @@ import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
 import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
+import { addSkyline } from './skyline';
 import { createTargetsView } from './targets-view';
 import { createToolView, type ToolView } from './tool-view';
 import { warmUp } from './warm-up';
@@ -178,6 +179,7 @@ export function createSceneView(
     renderer.shadowMap.needsUpdate = true;
   });
   addLayout(scene, models, PLAZA_BASE);
+  addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;

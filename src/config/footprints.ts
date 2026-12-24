@@ -42,6 +42,11 @@ export const FOOTPRINTS: Partial<Record<ModelName, Footprint>> = {
   hydrant: circle(0.25),
   'popcorn-cart': box(0.72, 0.635, 0, -0.135),
   'street-sign': circle(0.2),
+  // Copa de árvore e palmeira ficam acima da cabeça: só o tronco ocupa chão.
+  'tree-large': circle(0.4),
+  palm: circle(0.3),
+  'flower-bed': box(1.85, 0.5),
+  'bike-rack': box(1, 0.15, 0.1, 0),
 };
 
 /** Alturas do chão pelo tipo de casa do mapa. A rua é limite, não chão. */

@@ -192,8 +192,11 @@ const FOLDERS = {
       'leaves-large',
       'leaves-medium',
       'leaves-small',
+      'metal',
       'mixed',
+      'mud',
       'rubble',
+      'tires',
       'wood',
     ],
     big: [
