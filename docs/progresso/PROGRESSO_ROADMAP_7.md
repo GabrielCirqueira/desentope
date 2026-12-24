@@ -86,7 +86,13 @@
 - **Arquivos**: `src/ui/screens/{pause,progress}.ts`, `src/ui/styles/{progress,menu,screens}.css`, `src/sim/achievements.ts`, `src/app/{achievements,autosave,session,flow,dev-screens}.ts`, `src/locales/pt-BR.ts`; apagados `screens/{collection,achievements,plaza-map}.ts` e seus CSS
 
 ### ⏳ Tópico 130 — Opções e como jogar
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: abas Som, Imagem, Jogo, Controles e Acessibilidade, com a barra em forma de rodo e "Restaurar padrão" por aba; opções novas de limite de quadros, mostrar dicas e reduzir brilhos (placar, feixe do ralo e clarão dos raros); tela "Como jogar" com os 4 passos e as duas abas de botões.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/130/`): as abas e a ajuda iguais ao design.
+- **Diferente do plano**: mantida a qualidade "Automática"; sem "Sem borda", idioma, balanço e contorno (não existem); na ajuda do controle, Melhorias é X e Correr é LB (o botão muda no 133); o clarão da troca de ferramenta não entra no "reduzir brilhos".
+- **Pendente**: mudar cada opção, fechar e abrir o jogo; arrastar as barras com o mouse.
+- **Arquivos**: `src/ui/screens/{options,help}.ts`, `src/ui/styles/{options,screens}.css`, `src/config/settings.ts`, `src/app/{settings-store,loop,session,flow,screens,dev-screens}.ts`, `src/render/{glow,scene,scoreboard,drain-view,rare-view}.ts`, `src/ui/hud/{hints,hud}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 131 — Resultado, créditos e avisos
 - **Status**: Pendente

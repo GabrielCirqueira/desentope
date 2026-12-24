@@ -46,3 +46,17 @@ export function createLoop(handlers: LoopHandlers): Loop {
     },
   };
 }
+
+/** Folga para a tela de 60 não virar 30 num limite de 60. */
+const LIMIT_SLACK_SECONDS = 0.002;
+
+/** Diz se este quadro entra, com o limite pedido nas opções (zero é sem limite). */
+export function createFrameGate(): (timeSeconds: number, perSecond: number) => boolean {
+  let last = -Infinity;
+  return (timeSeconds, perSecond) => {
+    if (perSecond <= 0) return true;
+    if (timeSeconds - last < 1 / perSecond - LIMIT_SLACK_SECONDS) return false;
+    last = timeSeconds;
+    return true;
+  };
+}

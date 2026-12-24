@@ -102,13 +102,14 @@ const progress: typeof paused = (ctx) => {
   ctx.screens.go('achievements');
 };
 
-const progressTab = (ctx: Parameters<typeof paused>[0], tab: string): void => {
-  progress(ctx);
-  setTimeout(() => window.dispatchEvent(new CustomEvent('dev:tab', { detail: tab })), 500);
+const help: typeof paused = (ctx) => {
+  paused(ctx);
+  ctx.screens.go('help');
 };
 
 const SCREENS: Record<string, (ctx: Ctx) => void> = {
   Jogo: (ctx) => play(ctx, midRun()),
+  Ajuda: help,
   Abertura: () => {},
   Clique: (ctx) => {
     play(ctx, midRun());
@@ -175,8 +176,6 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
   Opcoes: (ctx) => overMenu(ctx, 'options'),
   Pausa: paused,
   Progresso: progress,
-  'Progresso-raros': (ctx) => progressTab(ctx, 'raros'),
-  'Progresso-conquistas': (ctx) => progressTab(ctx, 'conquistas'),
   Melhorias: (ctx) => {
     play(ctx, midRun());
     ctx.screens.go('shop');

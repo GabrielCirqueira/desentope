@@ -12,6 +12,10 @@ export interface NumberSetting {
 export interface SwitchSetting {
   kind: 'switch';
   default: boolean;
+  /** Os dois botões: o nome do texto do primeiro e do segundo. */
+  labels: readonly [string, string];
+  /** O valor do primeiro botão. */
+  first: boolean;
 }
 
 const slider = (min: number, max: number, value: number, step = 1): NumberSetting => ({
@@ -21,7 +25,11 @@ const slider = (min: number, max: number, value: number, step = 1): NumberSettin
   step,
   default: value,
 });
-const toggle = (value: boolean): SwitchSetting => ({ kind: 'switch', default: value });
+const toggle = (
+  value: boolean,
+  labels: readonly [string, string] = ['options.yes', 'options.no'],
+  first = true,
+): SwitchSetting => ({ kind: 'switch', default: value, labels, first });
 
 export interface ChoiceSetting {
   kind: 'choice';
@@ -40,7 +48,11 @@ export const SETTINGS = {
   // 'auto' escolhe pelo nome da placa de vídeo. Vale na próxima vez que o jogo abrir.
   quality: choice(['auto', ...QUALITY_LEVELS], 'auto'),
   // O navegador só entra em tela cheia quando a pessoa pede.
-  fullscreen: toggle(false),
+  fullscreen: toggle(false, ['options.fullscreen.on', 'options.fullscreen.off']),
+  frameLimit: choice(['30', '60', '120', 'none'], 'none'),
+  showHints: toggle(true),
+  // Pisca do placar, feixe do ralo e clarões pela metade.
+  reduceGlow: toggle(false),
   masterVolume: slider(0, 100, 80, 5),
   musicVolume: slider(0, 100, 50, 5),
   effectsVolume: slider(0, 100, 80, 5),
@@ -51,7 +63,7 @@ export const SETTINGS = {
   alwaysRun: toggle(false),
   // Vender sozinho ao chegar perto da caçamba.
   // Um clique liga a limpeza, outro desliga: para não cansar a mão.
-  toggleClean: toggle(false),
+  toggleClean: toggle(false, ['options.toggleClean.hold', 'options.toggleClean.click'], false),
   shakePercent: slider(0, 100, 50, 10),
   uiScalePercent: slider(80, 140, 100, 10),
 } as const;
@@ -62,12 +74,13 @@ type ValueOf<S> = S extends NumberSetting ? number : S extends SwitchSetting ? b
 
 export type Settings = { [K in SettingKey]: ValueOf<(typeof SETTINGS)[K]> };
 
-export const SETTING_GROUPS: ReadonlyArray<{
-  id: 'video' | 'audio' | 'controls' | 'accessibility';
-  keys: readonly SettingKey[];
-}> = [
-  { id: 'video', keys: ['fovDegrees', 'quality', 'fullscreen'] },
-  { id: 'audio', keys: ['masterVolume', 'musicVolume', 'effectsVolume', 'ambienceVolume'] },
-  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun', 'toggleClean'] },
-  { id: 'accessibility', keys: ['shakePercent', 'uiScalePercent'] },
-];
+export const SETTING_TABS = [
+  { id: 'audio', keys: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
+  { id: 'video', keys: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees'] },
+  { id: 'game', keys: ['showHints', 'alwaysRun', 'uiScalePercent'] },
+  { id: 'controls', keys: ['sensitivity', 'invertY'] },
+  { id: 'accessibility', keys: ['toggleClean', 'shakePercent', 'reduceGlow'] },
+] as const satisfies readonly { id: string; keys: readonly SettingKey[] }[];
+
+/** Com "reduzir brilhos", quanto sobra de cada brilho. */
+export const REDUCED_GLOW = 0.5;

@@ -11,6 +11,7 @@ import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { type Comparison, captureComparison } from './before-after';
 import { getSwirl } from './effects/whirlpool';
+import { setGlow } from './glow';
 import { createHandTool } from './hand-tool';
 import { createImpacts } from './impacts';
 import { addLayout } from './layout-view';
@@ -44,6 +45,8 @@ export interface SceneView {
   /** Depois de posicionar a câmera no quadro. */
   shake(frameSeconds: number): void;
   setShakeScale(scale: number): void;
+  /** 1 é o normal; menos, com "reduzir brilhos". */
+  setGlowScale(scale: number): void;
   setToolVisible(visible: boolean): void;
   /** A mão se desloca do lugar de sempre, em metros, no espaço dos olhos. */
   setHandSway(x: number, y: number, z: number): void;
@@ -213,6 +216,9 @@ export function createSceneView(
       finale.react(event);
     },
     shake: effects.shake,
+    setGlowScale(scale) {
+      setGlow(scene, scale);
+    },
     setShakeScale(scale) {
       effects.setShakeScale(scale);
       impacts.setShakeScale(scale);

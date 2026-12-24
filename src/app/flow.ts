@@ -1,5 +1,5 @@
 import type { AudioEngine } from '../audio/audio-engine';
-import type { SettingKey } from '../config/settings';
+import { REDUCED_GLOW, type SettingKey } from '../config/settings';
 import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
 import { getCleanPercent } from '../sim/progress';
@@ -7,6 +7,7 @@ import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
 import { createConfirm } from '../ui/screens/confirm';
 import { createCredits } from '../ui/screens/credits';
+import { createHelp } from '../ui/screens/help';
 import { createMenu, type SaveNotice } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
@@ -38,6 +39,7 @@ export interface FlowDeps {
   /** O arquivo da partida estava quebrado. */
   /** Por que não há partida salva para continuar, se havia um arquivo. */
   saveNotice: SaveNotice;
+  setHintsEnabled(enabled: boolean): void;
   /** Grava a partida e espera terminar. */
   save(): Promise<void>;
   /** Fecha o programa; nulo no navegador. */
@@ -75,7 +77,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
       onContinue: resume,
       onNewGame: newGame,
       onProgress: onAchievements,
-      onHelp: toOptions,
+      onHelp: () => screens.go('help'),
       onOptions: toOptions,
       onCredits: () => screens.go('credits'),
       onQuit: deps.quit,
@@ -83,7 +85,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
     paused: createPauseScreen(ui, {
       onResume: resume,
       onProgress: onAchievements,
-      onHelp: toOptions,
+      onHelp: () => screens.go('help'),
       onOptions: toOptions,
       onMenu() {
         deps
@@ -103,13 +105,14 @@ function createViews(deps: FlowDeps, screens: Screens) {
         settings.set(key, value);
         if (key === 'fullscreen') deps.setFullscreen(value === true);
       },
-      onReset() {
-        settings.reset();
-        deps.setFullscreen(false);
+      onReset(keys) {
+        settings.reset(keys);
+        if (keys.includes('fullscreen')) deps.setFullscreen(false);
       },
       onBack: () => screens.back(),
     }),
     progress: createProgress(ui, () => screens.back()),
+    help: createHelp(ui, () => screens.back()),
     credits: createCredits(ui, () => screens.back()),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
@@ -120,8 +123,10 @@ function createViews(deps: FlowDeps, screens: Screens) {
 
 type Views = ReturnType<typeof createViews>;
 
+const hasGamepad = (): boolean => navigator.getGamepads?.().some((pad) => pad) ?? false;
+
 /** As telas que o menu abre por cima dele. */
-const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits'];
+const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
 function showMenu(views: Views, deps: FlowDeps, from: Screen): void {
   // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
@@ -149,6 +154,21 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen):
   if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
   if (screen === 'options') views.options.show();
   if (screen === 'credits') views.credits.show();
+  if (screen === 'help') views.help.show(hasGamepad() ? 'pad' : 'keyboard');
+}
+
+/** A aba pedida pela foto (`?tela=Progresso-raros`), só em desenvolvimento. */
+function listenDevTabs(views: Views): void {
+  const tabs: Record<string, () => void> = {
+    raros: () => views.progress.pick('rares'),
+    conquistas: () => views.progress.pick('achievements'),
+    imagem: () => views.options.pick('video'),
+    jogo: () => views.options.pick('game'),
+    controles: () => views.options.pick('controls'),
+    acessibilidade: () => views.options.pick('accessibility'),
+    controle: () => views.help.pick('pad'),
+  };
+  window.addEventListener('dev:tab', (event) => tabs[(event as CustomEvent<string>).detail]?.());
 }
 
 /** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
@@ -173,6 +193,8 @@ export function createFlow(deps: FlowDeps): Flow {
     views.options.update(settings);
     setFieldOfView(deps.view.camera, settings.fovDegrees);
     deps.view.setShakeScale(settings.shakePercent / 50);
+    deps.view.setGlowScale(settings.reduceGlow ? REDUCED_GLOW : 1);
+    deps.setHintsEnabled(settings.showHints);
     // Na raiz: é lá que `--u` é calculado.
     document.documentElement.style.setProperty('--escala', String(settings.uiScalePercent / 100));
     deps.audio.setVolumes({
@@ -192,13 +214,7 @@ export function createFlow(deps: FlowDeps): Flow {
     else screens.back();
   });
   listenMenuArrows(deps.ui);
-  if (import.meta.env.DEV) {
-    window.addEventListener('dev:tab', (event) => {
-      const tab = (event as CustomEvent<string>).detail;
-      if (tab === 'raros') views.progress.pick('rares');
-      if (tab === 'conquistas') views.progress.pick('achievements');
-    });
-  }
+  if (import.meta.env.DEV) listenDevTabs(views);
   apply('title', 'title');
   return { screens };
 }

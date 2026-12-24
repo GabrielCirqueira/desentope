@@ -15,6 +15,7 @@ import type { GameEvent } from '../sim/events';
 import { getHiddenRareNear } from '../sim/rare-hint';
 import { getRareHideout, getVisibleRares } from '../sim/rares';
 import type { GameState } from '../sim/state';
+import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 
 // Disco que soma luz por cima: brilho sem luz de verdade.
@@ -136,7 +137,7 @@ export function createRareView(
     flash.visible = rare !== null;
     if (!rare) return;
     flash.position.set(rare.x, rare.y + RARE_HINT.flashMeters, rare.z);
-    flash.scale.setScalar(Math.sin((phase / RARE_HINT.flashSeconds) * Math.PI));
+    flash.scale.setScalar(Math.sin((phase / RARE_HINT.flashSeconds) * Math.PI) * getGlow(scene));
     flash.quaternion.copy(camera.quaternion);
   };
 

@@ -24,6 +24,7 @@ export function createHints(parent: HTMLElement) {
   box.hidden = true;
   let shown: keyof typeof KEYS | null = null;
   let slowLeft = 0;
+  let enabled = true;
 
   const draw = (hint: keyof typeof KEYS): void => {
     box.replaceChildren();
@@ -35,12 +36,19 @@ export function createHints(parent: HTMLElement) {
   };
 
   return {
+    setEnabled(value: boolean): void {
+      enabled = value;
+      if (value) return;
+      box.hidden = true;
+      shown = null;
+    },
     /** O jogo ficou pesado: a dica toma o lugar das outras por um tempo. */
     warnSlow(): void {
       slowLeft = HUD.slowHintSeconds;
     },
     update(state: GameState, seconds: number): void {
       slowLeft -= seconds;
+      if (!enabled) return;
       // As outras ações aparecem embaixo da mira.
       const lesson = getPrompt(state) === 'skip' ? 'skip' : getActiveHint(state);
       const next = slowLeft > 0 ? 'slow' : lesson;

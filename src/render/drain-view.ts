@@ -21,6 +21,7 @@ import { drainLeftToClean } from '../sim/drains';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
+import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 
 const matrix = new Matrix4();
@@ -97,8 +98,10 @@ function createBeacons(scene: Scene) {
       count++;
     }
     const wave = Math.sin(time * b.pulsesPerSecond * Math.PI * 2);
-    (ring.material as MeshBasicMaterial).opacity = b.opacity + b.pulseOpacity * wave;
-    (beam.material as MeshBasicMaterial).opacity = (b.opacity + b.pulseOpacity * wave) * 0.7;
+    (ring.material as MeshBasicMaterial).opacity =
+      (b.opacity + b.pulseOpacity * wave) * getGlow(scene);
+    (beam.material as MeshBasicMaterial).opacity =
+      (b.opacity + b.pulseOpacity * wave) * 0.7 * getGlow(scene);
     ring.count = beam.count = count;
     ring.instanceMatrix.needsUpdate = beam.instanceMatrix.needsUpdate = true;
   };

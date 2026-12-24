@@ -8,6 +8,7 @@ import {
   SRGBColorSpace,
 } from 'three';
 import { SCOREBOARD as BOARD } from '../config/feel';
+import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 
 /** A tela do modelo vem com as cores da paleta: ganha coordenadas para receber o desenho. */
@@ -62,7 +63,9 @@ export function createScoreboard(scene: Scene, models: ModelStore) {
   return {
     /** Só redesenha quando o texto ou o pisca muda. Com a praça toda limpa, o número pisca. */
     set(text: string): void {
-      const dim = text.includes('100') && Math.floor(performance.now() / BOARD.blinkMs) % 2 === 1;
+      const dim =
+        text.includes('100') &&
+        Math.floor((performance.now() * getGlow(scene)) / BOARD.blinkMs) % 2 === 1;
       if (!context || (text === shown && dim === shownDim)) return;
       shown = text;
       shownDim = dim;

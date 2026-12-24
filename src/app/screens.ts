@@ -9,28 +9,32 @@ export type Screen =
   | 'collection'
   | 'achievements'
   | 'credits'
+  | 'help'
   | 'result';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
   title: ['menu', 'playing'],
-  menu: ['playing', 'options', 'confirm', 'achievements', 'credits'],
+  menu: ['playing', 'options', 'confirm', 'achievements', 'credits', 'help'],
   playing: ['paused', 'shop', 'collection', 'result'],
-  paused: ['playing', 'options', 'menu', 'achievements'],
+  paused: ['playing', 'options', 'menu', 'achievements', 'help'],
   options: ['menu', 'paused'],
   confirm: ['menu', 'playing', 'result'],
   shop: ['playing'],
   achievements: ['menu', 'paused'],
   collection: ['playing'],
   credits: ['menu'],
+  help: ['menu', 'paused'],
   result: ['playing', 'menu', 'confirm'],
 };
+
+/** As telas abertas por cima de outra, que voltam para ela. */
+const OVERLAYS: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function backTarget(current: Screen, previous: Screen): Screen | null {
   if (current === 'paused' || current === 'shop' || current === 'collection') return 'playing';
-  const overlay = ['options', 'confirm', 'achievements', 'credits'].includes(current);
-  return overlay ? previous : null;
+  return OVERLAYS.includes(current) ? previous : null;
 }
 
 export function createScreens(onChange: (screen: Screen, from: Screen) => void) {
@@ -41,7 +45,7 @@ export function createScreens(onChange: (screen: Screen, from: Screen) => void) 
   const go = (next: Screen): boolean => {
     if (!TRANSITIONS[current].includes(next)) return false;
     const from = current;
-    if (['options', 'confirm', 'achievements', 'credits'].includes(next)) opener = from;
+    if (OVERLAYS.includes(next)) opener = from;
     current = next;
     onChange(next, from);
     return true;
@@ -53,7 +57,7 @@ export function createScreens(onChange: (screen: Screen, from: Screen) => void) 
     overMenu: () =>
       current === 'title' ||
       current === 'menu' ||
-      (['options', 'confirm', 'achievements', 'credits'].includes(current) && opener === 'menu'),
+      (OVERLAYS.includes(current) && opener === 'menu'),
     go,
     back(): boolean {
       const target = backTarget(current, opener);

@@ -23,6 +23,7 @@ export interface Hud {
   react(event: GameEvent, state: GameState): void;
   achievement(code: AchievementCode, done: number): void;
   warnSlow(): void;
+  setHintsEnabled(enabled: boolean): void;
   /** Sem dinheiro para a melhoria pedida. */
   deny(upgrade: UpgradeId): void;
   setCardsOpen(open: boolean): void;
@@ -54,6 +55,7 @@ export function createHud(parent: HTMLElement): Hud {
   return {
     achievement: finds.achievement,
     warnSlow: hints.warnSlow,
+    setHintsEnabled: hints.setEnabled,
     setRise: counter.setRise,
     deny: pocket.deny,
     setCardsOpen(open) {

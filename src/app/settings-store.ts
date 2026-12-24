@@ -25,7 +25,8 @@ export function sanitizeSettings(raw: unknown): Settings {
 export interface SettingsStore {
   get(): Readonly<Settings>;
   set(key: SettingKey, value: number | boolean | string): void;
-  reset(): void;
+  /** Volta ao padrão as opções pedidas, ou todas. */
+  reset(keys?: readonly SettingKey[]): void;
   /** Chama na hora e a cada mudança. */
   subscribe(listener: (settings: Readonly<Settings>) => void): void;
 }
@@ -42,8 +43,11 @@ export function createSettingsStore(raw: unknown = null): SettingsStore {
       current = sanitizeSettings({ ...current, [key]: value });
       publish();
     },
-    reset() {
-      current = sanitizeSettings(null);
+    reset(keys) {
+      const defaults = sanitizeSettings(null);
+      current = keys
+        ? { ...current, ...Object.fromEntries(keys.map((key) => [key, defaults[key]])) }
+        : defaults;
       publish();
     },
     subscribe(listener) {

@@ -6,6 +6,6 @@ const LINES = ['credits.made', 'credits.tools', 'credits.art', 'credits.audio'] 
 export function createCredits(parent: HTMLElement, onBack: () => void) {
   const panel = createPanel(parent, 'credits', t('credits.title'));
   for (const key of LINES) panel.addText('screen-info', t(key));
-  panel.addButton(t('options.back'), onBack);
+  panel.addButton(t('screen.back'), onBack);
   return panel;
 }

@@ -25,7 +25,7 @@ import { createFlow } from './flow';
 import { createGame, type Game } from './game';
 import { createIntro, type Intro } from './intro';
 import { applyLookSettings } from './look';
-import { createLoop, type Loop } from './loop';
+import { createFrameGate, createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
 import type { QualityWatch } from './quality';
 import { startQuickShop } from './quick-shop';
@@ -144,9 +144,11 @@ function showIntro(
   hud.setRise(intro.rise());
 }
 
-function runLoop(loop: Loop): void {
+function runLoop(loop: Loop, settings: SettingsStore): void {
+  const passes = createFrameGate();
   const tick = (timeMs: number) => {
-    loop.frame(timeMs / 1000);
+    // 'none' vira NaN, e o NaN vira zero: sem limite.
+    if (passes(timeMs / 1000, Number(settings.get().frameLimit) || 0)) loop.frame(timeMs / 1000);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -190,6 +192,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
     quit: platform.quit,
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
+    setHintsEnabled: (enabled: boolean) => hud.setHintsEnabled(enabled),
     controls: getControls,
     saveNotice: noticeFor(stored.save),
     onNewGame() {
@@ -197,7 +200,6 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },
   });
-  game.setToggleClean(settings.get().toggleClean);
   settings.subscribe((current) => {
     game.setToggleClean(current.toggleClean);
     writeSettings(platform, current);
@@ -244,6 +246,6 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   loop.setPaused(pause.isPaused());
   watchFocus(pause, autosave.now);
   if (options.skipMenu) flow.screens.go('playing');
-  runLoop(loop);
+  runLoop(loop, settings);
   return { game, screens: flow.screens };
 }
