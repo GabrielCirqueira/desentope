@@ -25,6 +25,7 @@ import { applyDebugView } from './debug-view';
 import { loadFonts } from './fonts';
 import { createPlayLog } from './play-log';
 import { pickAutoLevel, startQualityWatch } from './quality';
+import { createSampler } from './samples';
 import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
 import { readSettings, readStored } from './storage';
@@ -160,6 +161,7 @@ async function main(root: HTMLElement): Promise<void> {
       playLog?.add(frameSeconds);
     },
   });
+  createSampler(platform, game);
   if (import.meta.env.DEV) {
     const { applyDevJump } = await import('./dev-jump');
     applyDevJump(game, window.location.search);
