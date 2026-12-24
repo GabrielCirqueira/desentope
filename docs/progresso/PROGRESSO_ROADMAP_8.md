@@ -15,7 +15,14 @@
 - **Commits**: ver `git log` ("feat: amostras da partida a cada 5 minutos para medir o ritmo")
 
 ### ⏳ Tópico 142 — Ferramentas nas regras
-- **Status**: Pendente
+- **Status**: Feito em parte (a regra de quem tira o quê e o estado das ferramentas; ainda não vale no jogo)
+- **Data**: 24/12/2026
+- **Implementação**: `config/tools.ts`: tabela das ferramentas de gari (`GARI_TOOL_IDS`), do material de cada área (`AREA_MATERIALS`) e de quem tira cada material (`TAKEN_BY`: lodo só o Escovão, folhas Rastelo, sacolas mãos, garrafas Pegador, lama e concreto Pá, madeira, pneus, metal e objeto grande Gancho, mancha Mangueira, ralo qualquer uma). `sim/tool-rules.ts` (novo): `materialOf`, `toolTakes` ("esta ferramenta tira este alvo?", com as mãos catando qualquer solto), `selectTool` e o estado `tools` (o Escovão nível 1 na mão ao começar). Nova ação `selectTool`, tratada em `sim/step.ts`; `sim/state.ts` guarda `tools`.
+- **Verificação**: `make check` passa. Não abri o jogo e não rodei o robô.
+- **Diferente do plano**: **A regra ainda não é aplicada**: `use.ts`, `aim-target.ts` e `floor-tool.ts` seguem como estavam. Aplicar já travaria o jogo, porque ainda não há como escolher a ferramenta (barra: 143; barraca: 146). O estado `tools` não vai para o arquivo salvo e não mexi em `snapshot.ts` nem em `save-schema.ts`. `activity-tools.ts` e as ferramentas antigas por nível de Força continuam. O atalho `?ferramentas=2,5` não foi feito.
+- **Pendente**: Aplicar a regra em `use`, `aim-target` e `floor-tool` (junto com a barra, 143), salvar as ferramentas, tirar as ferramentas antigas, fazer o robô trocar de ferramenta e o atalho `?ferramentas=`.
+- **Arquivos**: `src/config/tools.ts`, `src/sim/tool-rules.ts`, `src/sim/state.ts`, `src/sim/actions.ts`, `src/sim/step.ts`
+- **Commits**: ver `git log` ("feat: ferramentas de gari nas regras, ainda sem efeito no jogo")
 
 ### ⏳ Tópico 143 — Barra de ferramentas na tela
 - **Status**: Pendente

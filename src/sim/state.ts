@@ -11,6 +11,7 @@ import { createPlayerPose, type PlayerPose } from './player';
 import { createRunStats, type RunStats } from './run-summary';
 import { createSludge, type Sludge } from './sludge';
 import { createTargets, type Target } from './targets';
+import { createTools, type ToolsState } from './tool-rules';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type DoneFlag =
@@ -49,6 +50,8 @@ export interface GameState {
   sludge: Sludge;
   /** A ferramenta de chão. */
   floorTool: FloorToolState;
+  /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
+  tools: ToolsState;
   /** Há quanto tempo a mira está no alvo de agora. */
   aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
@@ -103,6 +106,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     targets,
     sludge: createSludge(targets),
     floorTool: createFloorTool(),
+    tools: createTools(),
     aimSeconds: 0,
     aimTarget: -1,
     player: createPlayerPose(),

@@ -1,3 +1,4 @@
+import type { GariToolId } from '../config/tools';
 import type { UpgradeId } from '../config/upgrades';
 
 /** `use` presente num passo significa botão segurado. */
@@ -13,4 +14,6 @@ export type Action =
   /** A tela de coleção foi aberta. */
   | { type: 'openCollection' }
   | { type: 'skipFinale' }
+  /** Passa a ferramenta para a mão (ou nenhuma). */
+  | { type: 'selectTool'; tool: GariToolId | null }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

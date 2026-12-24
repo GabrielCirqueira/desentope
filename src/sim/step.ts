@@ -20,6 +20,7 @@ import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
 import type { GameState } from './state';
 import { getStats } from './stats';
+import { selectTool } from './tool-rules';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
@@ -126,6 +127,7 @@ export function step(
     if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
     if (action.type === 'openCollection') state.done.collection = true;
     if (action.type === 'skipFinale') skipFinale(state, events);
+    if (action.type === 'selectTool') selectTool(state.tools, action.tool);
   }
   rememberActions(state, events);
   recordRun(state, events);
