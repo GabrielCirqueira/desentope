@@ -128,7 +128,14 @@
 - **Commits**: ver `git log` ("feat: pá enche segurando e joga na faixa clara")
 
 ### ⏳ Tópico 154 — Mangueira
-- **Status**: Pendente
+- **Status**: Feito em parte (alcance de 8 m; lavar não foi feito)
+- **Data**: 24/12/2026
+- **Implementação**: Com a mangueira, a mira alcança 8 m (`GESTURES.reachMeters.hose`). A regra do 145 deixa a mangueira como a ferramenta das manchas.
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: **Não fiz** tirar manchas e musgo de longe, a lama de cima dos montes (+20%), o risco no lodo, empurrar folha e garrafa, nem o jato e as gotas. As manchas ainda são limpas pela passada do Escovão.
+- **Pendente**: Todo o jato: lavar manchas, lavar monte, riscar o lodo, empurrar leve, desenho.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
+- **Commits**: ver `git log` ("feat: mangueira alcança 8 metros")
 
 ### ⏳ Tópico 155 — Melhorias de cada ferramenta
 - **Status**: Pendente
