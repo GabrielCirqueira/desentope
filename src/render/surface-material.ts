@@ -6,6 +6,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { LOOK } from '../config/look';
+import { NOISE_UNIFORM, VALUE_NOISE_GLSL } from './noise';
 
 /** Números da paleta que o detalhe usa (art/palette.json). */
 const KIND = {
@@ -33,9 +34,7 @@ const glsl = (value: number): string => (Number.isInteger(value) ? value.toFixed
 
 const NOISE = /* glsl */ `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+${VALUE_NOISE_GLSL}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 float joint(vec2 p,float w){vec2 g=abs(fract(p-.5)-.5)/max(fwidth(p),1e-4);return 1.-smoothstep(w,w+1.,min(g.x,g.y));}
 `;
 
@@ -102,7 +101,7 @@ function patch(
   detail: SurfaceDetail,
   uniforms: Uniforms,
 ) {
-  Object.assign(shader.uniforms, uniforms);
+  Object.assign(shader.uniforms, uniforms, { uNoise: NOISE_UNIFORM });
   const full = detail === 'full';
   shader.vertexShader = shader.vertexShader
     .replace(
@@ -142,8 +141,9 @@ interface Uniforms {
 
 /** Um material só para o mundo todo: o detalhe nasce do número da cor, sem textura nova. */
 export function createSurface(source: MeshStandardMaterial, detail: SurfaceDetail): Surface {
-  // A Mínima fica no material simples: o realista custa bem mais por pixel sem placa.
-  const material = detail === 'full' ? source.clone() : lambert(source);
+  // Todos os níveis usam o material difuso: o físico custava caro por pixel e, numa cidade fosca,
+  // mudava pouco a imagem.
+  const material = lambert(source);
   const uniforms: Uniforms = {
     uTime: { value: 0 },
     uWater: { value: 0 },
@@ -151,7 +151,6 @@ export function createSurface(source: MeshStandardMaterial, detail: SurfaceDetai
   };
   material.onBeforeCompile = (shader) => patch(shader, detail, uniforms);
   material.customProgramCacheKey = () => `surface-${detail}`;
-  if ('envMapIntensity' in material) material.envMapIntensity = LOOK.environmentIntensity;
   return {
     material,
     update(frameSeconds, waterMeters, sunDirection) {

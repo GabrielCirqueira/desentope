@@ -74,6 +74,10 @@ export function createPost(
   });
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(1);
+  // Só a cena tem bordas para suavizar. O outro alvo recebe apenas os passos de tela cheia, e
+  // suavizá-lo custava uma resolução a mais por quadro sem mudar a imagem. Vale porque a cena é
+  // desenhada no `renderTarget2` e o número de trocas por quadro é par.
+  composer.renderTarget1.samples = 0;
   composer.addPass(new RenderPass(scene, camera));
   if (preset.post.bloom) {
     const { bloomStrength, bloomRadius, bloomThreshold } = LOOK.post;

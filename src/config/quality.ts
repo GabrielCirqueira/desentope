@@ -24,7 +24,7 @@ export interface QualityPreset {
   post: { bloom: boolean; fxaa: boolean; msaa: boolean };
   /** A água reflete a cena de verdade (um segundo desenho em meia resolução). */
   waterReflection: boolean;
-  /** Quanto detalhe as superfícies têm: o material realista só nos níveis com placa. */
+  /** Quanto detalhe as superfícies têm: reboco, folhagem e piso molhado só nos níveis altos. */
   surfaceDetail: 'basic' | 'full';
   /** Lado do mapa de sombra do sol, em pixels. */
   shadowMapSize: number;
@@ -62,10 +62,10 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   medium: {
     modelsDir: 'models',
     loosePieces: 110,
-    normalDrawMeters: 25,
+    normalDrawMeters: 18,
     maxRenderPixels: 2_073_600,
     antialias: true,
-    post: { bloom: true, fxaa: false, msaa: true },
+    post: { bloom: false, fxaa: false, msaa: true },
     waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,
@@ -75,10 +75,10 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   high: {
     modelsDir: 'models',
     loosePieces: 150,
-    normalDrawMeters: 40,
+    normalDrawMeters: 22,
     maxRenderPixels: 8_294_400,
     antialias: true,
-    post: { bloom: true, fxaa: false, msaa: true },
+    post: { bloom: false, fxaa: false, msaa: true },
     waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,

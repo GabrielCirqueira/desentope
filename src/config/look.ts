@@ -7,8 +7,6 @@ export const LOOK = {
   cloudShadeColor: 0xa9b9d2,
   /** Velocidade com que as nuvens andam. */
   cloudDriftPerSecond: 0.004,
-  /** Luz que o céu dá aos materiais com reflexo (a partir do tópico 64). */
-  environmentIntensity: 0.62,
   /** Chão do ambiente, para o reflexo de baixo não ficar preto. */
   environmentGroundColor: 0xa99c86,
   environmentGroundRadiusMeters: 9,
