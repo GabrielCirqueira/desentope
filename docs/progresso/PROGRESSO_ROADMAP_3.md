@@ -144,8 +144,15 @@
 - **Arquivos**: `src/config/{upgrades,loose,activity-tools,tool-feel}.ts`, `src/sim/{stats,state,step,use,targets,pick-up,sweep,suction}.ts`, `src/render/{tool-view,hand-tool,scene,dirt-view}.ts`, `src/render/tools/{grabber,rake,blower}.ts`, `src/ui/components/upgrade-card-model.ts`, `src/ui/styles/{shop,icons}.css`, `src/locales/pt-BR.ts`, `art/icons.py`, `public/icons/upgrade-reach.svg`
 - **Commits**: ver `git log` ("feat: alcance, sucção e ferramentas por atividade")
 
-### ⏳ Tópico 55 — Informações na tela e dicas
-- **Status**: Pendente
+### ✅ Tópico 55 — Informações na tela e dicas
+- **Status**: Concluído (sem conferir no jogo; falta o brilho dos últimos alvos)
+- **Data**: 23/12/2026
+- **Implementação**: `ui/hud/area-bar.ts` (no lugar de `layer-bar.ts`, apagado) mostra a área em que a pessoa está e a porcentagem dela, com 0,5 s de espera ao trocar de área (`HUD.areaSwitchSeconds`, em `config/hud.ts`); no centro e na calçada mostra a praça inteira; área que a Força ainda não alcança mostra cadeado e o nível de Força que falta, e o cadeado some quando a Força chega. `sim/areas.ts` ganhou `areaAtPoint` e `getAreaPercent`. `ui/hud/compass-arrow.ts`: seta amarela para a caçamba, só com a mochila cheia e a caçamba a mais de 40° da frente de quem olha. `ui/screens/plaza-map.ts`: 8 quadrados com o nome e a porcentagem de cada área, dentro da pausa (`pause.ts`). `sim/hints.ts` refeito: dicas na ordem correr, catar, varrer, tirar do monte, vender, comprar, arrancar, lavar e ralo; cada uma só aparece quando a situação acontece (alvo mirado, 4 soltos perto, mochila cheia, dinheiro para comprar) e some depois de feita (`state.done` ganhou 7 marcas novas, ligadas aos acontecimentos `targetHit`, a `running` e a `sweeping`). Textos em `locales/pt-BR.ts`; estilos em `hud.css` e `screens.css`.
+- **Verificação**: `make check` passa. Não abri o jogo neste tópico (pedido do dono: testar tudo no fim).
+- **Diferente do plano**: (1) sem testes. (2) **Não fiz** o brilho leve nos últimos 5 alvos da área (visível a 12 m): o desenho só sabe clarear um alvo por vez (o mirado). (3) Não mexi em `sim/progress.ts` nem em `ui/hud/hints.ts`: a dica nova sai de `sim/hints.ts` e o componente já lia dali. (4) O mapa da pausa é uma grade 3 × 3 sem desenhar o centro, e não marca onde a pessoa está. (5) As marcas novas de `state.done` entram no salvamento sem conversão; arquivos antigos ficam sem elas (lidas como não feitas). O formato de salvamento é refeito no tópico 58.
+- **Pendente**: ver tudo na tela: troca de área na divisa, a seta, o mapa da pausa, a ordem das dicas. A meta "alguém que nunca viu o jogo diz o que falta para terminar a área" não foi testada com ninguém. Os nomes das áreas são os dos materiais (Folhas, Sacolas…), não nomes de lugares da praça.
+- **Arquivos**: `src/ui/hud/{area-bar,compass-arrow,hud}.ts`, `src/ui/screens/{plaza-map,pause}.ts`, `src/sim/{hints,areas,state}.ts`, `src/config/hud.ts`, `src/ui/styles/{hud,screens}.css`, `src/locales/pt-BR.ts`; apagado `src/ui/hud/layer-bar.ts`
+- **Commits**: ver `git log` ("feat: barra de área, seta, mapa e dicas")
 
 ### ⏳ Tópico 56 — Raros escondidos
 - **Status**: Pendente

@@ -112,3 +112,22 @@
   transform: translateX(-50%);
   white-space: nowrap;
 }
+
+/* Seta da caçamba: aponta para onde vender quando a mochila está cheia. */
+.hud-arrow {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 2.2vh solid transparent;
+  border-right: 2.2vh solid transparent;
+  border-bottom: 4.4vh solid var(--ui-yellow);
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.hud-arrow[hidden] {
+  display: none;
+}

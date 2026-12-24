@@ -94,3 +94,27 @@
   font-size: var(--text-small);
   opacity: 0.7;
 }
+
+/* Mapa das 8 áreas, dentro da pausa. */
+.plaza-map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-small);
+  margin: var(--space) 0;
+}
+
+.plaza-cell {
+  padding: var(--space-small);
+  border-radius: var(--radius);
+  background: var(--ui-dark);
+  text-align: center;
+}
+
+.plaza-cell[data-done="true"] {
+  background: var(--ui-yellow);
+  color: var(--ui-ink, #23262b);
+}
+
+.plaza-center {
+  background: transparent;
+}

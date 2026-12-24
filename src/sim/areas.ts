@@ -1,4 +1,5 @@
-import { AREAS, TOTAL_PIECES } from '../config/areas';
+import { AREA_TOTALS, AREAS, TOTAL_PIECES } from '../config/areas';
+import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
 import { TARGET_RULES } from '../config/targets';
 import type { GameState } from './state';
 import type { Target } from './targets';
@@ -36,3 +37,17 @@ export function getPiecesLeft(state: GameState): number {
 }
 
 export const getTotalPieces = (): number => TOTAL_PIECES;
+
+/** Em que área da praça baixa está o ponto; -1 no centro, na calçada ou fora. */
+export function areaAtPoint(x: number, z: number): number {
+  return AREA_CENTERS.findIndex(
+    ([cx, cz]) => Math.abs(x - cx) <= AREA_HALF_METERS && Math.abs(z - cz) <= AREA_HALF_METERS,
+  );
+}
+
+/** De 0 a 100: quanto da área já foi limpo. */
+export function getAreaPercent(state: GameState, area: number): number {
+  const total = AREA_TOTALS[area] ?? 1;
+  const left = state.areas[area]?.piecesLeft ?? total;
+  return Math.floor((1 - left / total) * 100);
+}

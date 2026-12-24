@@ -10,6 +10,20 @@ import { createPlayerPose, type PlayerPose } from './player';
 import type { RunStats } from './run-summary';
 import { createTargets, type Target } from './targets';
 
+/** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
+export type DoneFlag =
+  | 'pull'
+  | 'sell'
+  | 'buy'
+  | 'collection'
+  | 'run'
+  | 'pick'
+  | 'sweep'
+  | 'pile'
+  | 'big'
+  | 'wash'
+  | 'drain';
+
 export interface GameState {
   seed: number;
   /** Quantas camadas esta partida tem. */
@@ -31,7 +45,7 @@ export interface GameState {
   /** Tempo jogado, parado quando a partida acaba. */
   playSeconds: number;
   /** O que já foi feito pela primeira vez. */
-  done: { pull: boolean; sell: boolean; buy: boolean; collection: boolean };
+  done: Record<DoneFlag, boolean>;
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
@@ -68,7 +82,19 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     finale: { stage: 'none', seconds: 0 },
     stats: { sales: 0, layerEndSeconds: [] },
     playSeconds: 0,
-    done: { pull: false, sell: false, buy: false, collection: false },
+    done: {
+      pull: false,
+      sell: false,
+      buy: false,
+      collection: false,
+      run: false,
+      pick: false,
+      sweep: false,
+      pile: false,
+      big: false,
+      wash: false,
+      drain: false,
+    },
     waterMeters: WORLD.initialWaterMeters,
     areas: createAreas(targets),
     targets,

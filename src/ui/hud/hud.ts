@@ -1,11 +1,12 @@
 import type { GameState } from '../../sim/state';
 import '../styles/hud.css';
+import { createAreaBar } from './area-bar';
 import { createBackpack } from './backpack';
+import { createCompassArrow } from './compass-arrow';
 import { createCounter } from './counter';
 import { createElement } from './dom';
 import { createHints } from './hints';
 import { createHoldRing } from './hold-ring';
-import { createLayerBar } from './layer-bar';
 import { createMoney } from './money';
 import { createNextUpgrade } from './next-upgrade';
 import { createTargetLabel } from './target-label';
@@ -20,7 +21,8 @@ export function createHud(parent: HTMLElement): Hud {
   const top = createElement(root, 'hud-top');
   const parts = [
     createCounter(top),
-    createLayerBar(top),
+    createAreaBar(top),
+    createCompassArrow(root),
     createMoney(root),
     createBackpack(root),
     createNextUpgrade(root),
