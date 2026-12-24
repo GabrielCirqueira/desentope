@@ -89,6 +89,6 @@
 | 75 | Área limpa muda a praça | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 76 | Ícones novos e interface limpa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 77 | Sons novos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
-| 78 | Ambiente vivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 78 | Ambiente vivo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Ritmo, desempenho e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 80 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

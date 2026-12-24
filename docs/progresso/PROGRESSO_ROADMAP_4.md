@@ -175,8 +175,15 @@
 - **Arquivos**: `public/audio/LICENSES.md`
 - **Commits**: ver `git log` ("docs: tópico 77 não feito")
 
-### ⏳ Tópico 78 — Ambiente vivo
-- **Status**: Pendente
+### ✅ Tópico 78 — Ambiente vivo
+- **Status**: Não feito
+- **Data**: 23/12/2026
+- **Implementação**: Nada implementado: `ambiente-novo/` continua sem uso e não existe `render/ambient-life.ts`.
+- **Verificação**: Nada rodado.
+- **Diferente do plano**: Pulado por falta de tempo da sessão.
+- **Pendente**: Tudo do tópico.
+- **Arquivos**: (nenhum)
+- **Commits**: ver `git log` ("docs: tópico 78 não feito")
 
 ### ⏳ Tópico 79 — Ritmo, desempenho e limpeza
 - **Status**: Pendente
