@@ -135,7 +135,7 @@
 - **Arquivos**: `src/config/interactions.ts`, `src/app/game.ts`, `src/app/session.ts`, `src/config/settings.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: vender ao chegar perto da caçamba e alcance maior nos pontos de uso")
 
-### ✅ Tópico 74 — Cada atividade com impacto
+### ⏳ Tópico 74 — Cada atividade com impacto
 - **Status**: Não feito (pulado: é portão do dono e depende de ver o desenho; nenhum código mudou)
 - **Data**: 23/12/2026
 - **Implementação**: Nada foi implementado. O `render/drain-view.ts` (grade que gira, redemoinho pequeno), o rastro de lavar, a sucção em espiral, a pausa de 0,04 s e a secagem do piso molhado não foram feitos.
@@ -145,8 +145,15 @@
 - **Arquivos**: (nenhum)
 - **Commits**: ver `git log` ("docs: registra que o tópico 74 ficou para depois")
 
-### ⏳ Tópico 75 — Área limpa muda a praça
-- **Status**: Pendente
+### ✅ Tópico 75 — Área limpa muda a praça
+- **Status**: Concluído em parte (só o localizador de peças; a onda de renovação e o resto não foram feitos)
+- **Data**: 23/12/2026
+- **Implementação**: `render/area-revival.ts` e `config/revival.ts` (novos): com 10 peças ou menos na área, cada alvo que falta ganha um feixe fino de luz de 14 m, desenhado em um `InstancedMesh` (até 40 feixes, refeito 4 vezes por segundo), ligado em `render/scene.ts`. Só lê o estado.
+- **Verificação**: `make check` passa. **Não abri o jogo**: não vi o feixe na tela.
+- **Diferente do plano**: Só o item 4 do tópico. (1) **Onda de 3 s saindo do ralo** (piso clareia, flores, luminárias, folhas verdes), (2) mudança própria por área, (3) faixa no alto, (5) raros com som a 4 m e contagem dos 3, (6) mapa com a posição e as porcentagens, (7) foto de antes e depois no resultado, (8) conferência com 3 áreas limpas: **nada disso foi feito**. O feixe também não guarda nada no arquivo salvo (sai do estado).
+- **Pendente**: onda de renovação, marcos por área, faixa, raros, mapa, foto no resultado; ver o feixe.
+- **Arquivos**: `src/render/area-revival.ts`, `src/config/revival.ts`, `src/render/scene.ts`
+- **Commits**: ver `git log` ("feat: feixe de luz nas últimas peças de cada área")
 
 ### ⏳ Tópico 76 — Ícones novos e interface limpa
 - **Status**: Pendente

@@ -102,7 +102,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 - [x] **72. Praça sem "não pode"**
 - [x] **73. Vender e comprar sem atrito**
 - [ ] **74. Cada atividade com impacto**
-- [ ] **75. Área limpa muda a praça**
+- [x] **75. Área limpa muda a praça**
 - [ ] **76. Ícones novos e interface limpa**
 - [ ] **77. Sons novos**
 - [ ] **78. Ambiente vivo**

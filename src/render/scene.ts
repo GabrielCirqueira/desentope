@@ -9,6 +9,7 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
+import { createLocator } from './area-revival';
 import { createBigObjectView } from './big-object-view';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
@@ -183,6 +184,7 @@ export function createSceneView(
   addLayout(scene, models, PLAZA_BASE);
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
+  const locator = createLocator(scene);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
@@ -222,6 +224,7 @@ export function createSceneView(
       updateHand(state);
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
+      locator.update(state, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';
