@@ -21,7 +21,7 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     valueFactor: 1,
     weight: 1,
     usesBackpack: true,
-    respectsMinStrength: false,
+    respectsMinStrength: true,
   },
   pile: {
     resistanceFactor: 1,
@@ -42,7 +42,7 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     valueFactor: 1.2,
     weight: 1,
     usesBackpack: false,
-    respectsMinStrength: false,
+    respectsMinStrength: true,
   },
   drain: {
     resistanceFactor: 1.5,

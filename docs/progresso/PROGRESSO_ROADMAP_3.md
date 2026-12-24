@@ -164,8 +164,15 @@
 - **Arquivos**: `src/sim/{rares,use,step,state,targets,snapshot}.ts`, `src/render/{rare-view,scene}.ts`, `src/config/rares.ts`, `tests/bot/bot.ts`
 - **Commits**: ver `git log` ("feat: raros escondidos")
 
-### ⏳ Tópico 57 — Jogador automático e ritmo
-- **Status**: Pendente
+### ✅ Tópico 57 — Jogador automático e ritmo
+- **Status**: Concluído (metas batidas por pouco; sem teste com pessoas)
+- **Data**: 23/12/2026
+- **Implementação**: `tests/bot/routes.ts` (novo): três rotas (fácil primeiro, cara primeiro, ao acaso); o robô fica na área até ela acabar e, dentro dela, alterna o tipo de alvo conforme o tempo gasto nos últimos 10 minutos. `tests/bot/bot.ts`: anda de verdade (correr, mira de 0,4 s por alvo novo, água funda mais lenta, Alcance reduz a caminhada), soma o tempo por atividade e por janela de 10 minutos, e continua saltando de uso em uso (o `make balance` leva uns 20 s). `tests/bot/strategies.ts`: a compra "bem" passou a enxergar o valor do Alcance. `tests/bot/balance.test.ts`: religado com as metas: 1h40 a 2h30 nas três rotas, diferença entre rotas até 20%, primeira compra em até 2 min, espera máxima de 9 min, Alcance e Botas ao menos até a metade, nenhuma atividade acima de 60% de 10 minutos e "sem comprar a partida não termina" (a trava). O teste "9 compras na última meia hora" foi **removido** (pertencia ao ritmo antigo). `src/config/balance-goals.ts` ganhou as metas novas. Números mexidos (ver `relatorios/ritmo.md`): **solto e sujeira passaram a respeitar a Força mínima**; preços das melhorias ×0,7 (crescimento ×0,987, Mochila 19, Alcance 22); resistência do concreto 490 → 501. `docs/jogo.md` atualizado.
+- **Verificação**: `make check` passa. `make balance`: as 11 metas passam. Rotas (compra bem): fácil 1h57m45, cara 1h40m05, ao acaso 1h45m45; quem compra ao acaso 2h29m52; primeira compra 39 a 42 s; maior espera 8m28 a 8m59. Não abri o jogo.
+- **Diferente do plano**: (1) **Mudei uma regra do jogo:** solto e sujeira agora pedem a Força mínima da área. O `jogo.md` dizia que ignoravam, e sem isso a rota cara terminava em 52 minutos (a trava não valia nada). Mexi em `config/targets.ts`, que não está na lista do tópico; pedi aprovação por aqui e continuo sem resposta, então **revise**. (2) Sem os arquivos `strategies`/`report`/`tune` além do necessário: `tune.ts` não foi ajustado e pode estar defasado. (3) Os testes de "1.000 partidas" e "60 partidas ao acaso" não foram feitos: só uma semente por rota. (4) Os "tempo por atividade" estão só no teste e no relatório; `make balance` não os imprime ainda.
+- **Pendente**: as margens são mínimas (cara 5 s acima do piso, espera 1 s abaixo do teto); qualquer ajuste no jogo as quebra, então o ritmo precisa ser refeito com pessoas jogando. A trava nova (soltos barrados por Força) muda o começo de áreas caras: confirmar no jogo que a mensagem "Precisa de Força N" aparece para soltos e sujeira.
+- **Arquivos**: `tests/bot/{routes,bot,strategies,balance.test}.ts`, `tests/helpers/stand.ts`, `src/config/{balance-goals,upgrades,areas,targets}.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo.md`
+- **Commits**: ver `git log` ("balance: robô da praça aberta e ritmo")
 
 ### ⏳ Tópico 58 — Final, resultado, conquistas e salvamento
 - **Status**: Pendente

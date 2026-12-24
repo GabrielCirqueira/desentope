@@ -10,17 +10,17 @@ export interface Upgrade {
 
 export const UPGRADES = {
   /** Dano por puxada. */
-  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 16, costGrowth: 1.84 },
+  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 11, costGrowth: 1.82 },
   /** Puxadas por segundo. */
-  speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 35, costGrowth: 2.28 },
+  speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 24, costGrowth: 2.25 },
   /** Peças que cabem na mochila. */
-  backpack: { maxLevel: 15, baseValue: 10, effectPerLevel: 0.32, baseCost: 26, costGrowth: 1.95 },
+  backpack: { maxLevel: 15, baseValue: 10, effectPerLevel: 0.32, baseCost: 19, costGrowth: 1.92 },
   /** Multiplicador do valor de venda. */
-  price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 54, costGrowth: 2.28 },
+  price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 38, costGrowth: 2.25 },
   /** Segundos por viagem até a coleta. */
-  boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 65, costGrowth: 3.04 },
+  boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 46, costGrowth: 3.0 },
   /** Raio de catar, em metros. O ganho por nível é fixo (`REACH` em `loose.ts`), não composto. */
-  reach: { maxLevel: 6, baseValue: 0.5, effectPerLevel: 0, baseCost: 30, costGrowth: 2.6 },
+  reach: { maxLevel: 6, baseValue: 0.5, effectPerLevel: 0, baseCost: 22, costGrowth: 2.57 },
 } as const satisfies Record<string, Upgrade>;
 
 export type UpgradeId = keyof typeof UPGRADES;

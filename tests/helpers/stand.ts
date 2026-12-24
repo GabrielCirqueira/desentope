@@ -23,21 +23,26 @@ export function standAtTarget(state: GameState, target: Target): void {
   Object.assign(state.previousPlayer, state.player);
 }
 
-/**
- * O próximo alvo que o robô consegue usar: o de menor área com Força suficiente, preferindo o que
- * enche a mochila. `skip` guarda os que não deram resultado.
- */
-export function nextTarget(state: GameState, skip: ReadonlySet<number>): Target | null {
+/** Os alvos que o robô consegue usar agora: com Força para a área, e com lugar na mochila. */
+export function usableTargets(state: GameState, skip: ReadonlySet<number>): Target[] {
   const { strength, capacity } = getStats(state.levels);
   const full = getFreeSpace(state, capacity) === 0;
-  let best: Target | null = null;
-  for (const target of state.targets) {
-    if (target.piecesLeft === 0 || skip.has(target.index)) continue;
+  return state.targets.filter((target) => {
+    if (target.piecesLeft === 0 || skip.has(target.index)) return false;
     const area = AREAS[target.area];
-    if (!area || (TARGET_RULES[target.kind].respectsMinStrength && strength < area.minStrength)) {
-      continue;
-    }
-    if (full && TARGET_RULES[target.kind].usesBackpack) continue;
+    if (!area) return false;
+    if (TARGET_RULES[target.kind].respectsMinStrength && strength < area.minStrength) return false;
+    return !(full && TARGET_RULES[target.kind].usesBackpack);
+  });
+}
+
+/**
+ * O próximo alvo do robô: o de menor área com Força suficiente, preferindo o que enche a mochila.
+ * `skip` guarda os que não deram resultado. As outras rotas ficam em `tests/bot/routes.ts`.
+ */
+export function nextTarget(state: GameState, skip: ReadonlySet<number>): Target | null {
+  let best: Target | null = null;
+  for (const target of usableTargets(state, skip)) {
     const better =
       !best ||
       target.area < best.area ||

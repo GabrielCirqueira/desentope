@@ -77,13 +77,13 @@ A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no ce
 
 | Tipo | O que é | Como sai | Onde o dinheiro entra |
 |---|---|---|---|
-| Solto | lixo no chão | um clique, sem Força | mochila, paga na caçamba |
+| Solto | lixo no chão | um clique, sem dano; pede a Força mínima da área | mochila, paga na caçamba |
 | Monte | pilha do material | dano por puxada, uma peça por resistência | mochila, paga na caçamba |
 | Grande | geladeira, sofá, pneu de trator | segurar até arrancar | paga na hora |
 | Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
 | Ralo | entupimento da área | desentupir | paga na hora |
 
-Os números por área. A Força mínima é o dano por puxada, abaixo do qual monte, grande e ralo não se mexem; solto e sujeira ignoram. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
+Os números por área. A Força mínima é o dano por puxada, abaixo do qual nenhum alvo da área se mexe (monte, solto, grande, sujeira e ralo). Antes, solto e sujeira ignoravam a trava, e a rota cara (ir direto à área mais rica) terminava em 55 minutos; ver `relatorios/ritmo.md`. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
 
 | # | Área | Força mín. | Resistência | Valor | Montes | Soltos | Grandes | Sujeiras | Ralo | Peças | Alvos |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Os números por área. A Força mínima é o dano por puxada, abaixo do qual mon
 | 5 | Madeira | 14 | 84 | 23 | 8 (1.200) | 66 | 3 × 30 | 6 × 20 | 24 | 1.500 | 84 |
 | 6 | Pneus | 25 | 151 | 52 | 8 (1.520) | 82 | 3 × 38 | 7 × 22 | 30 | 1.900 | 101 |
 | 7 | Metal | 45 | 272 | 113 | 9 (1.680) | 92 | 3 × 42 | 8 × 21 | 34 | 2.100 | 113 |
-| 8 | Concreto | 80 | 490 | 249 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 | 117 |
+| 8 | Concreto | 80 | 501 | 249 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 | 117 |
 
 Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; "1 × 9" é um alvo de 9 peças. São 59 montes (8 de cada 10 lixos), 563 alvos e 10.000 peças. A sobra de dano de um alvo nunca passa para outro. As Forças mínimas são um ponto de partida: o tópico 57 as ajusta com o jogador automático.
 
@@ -153,7 +153,7 @@ A última ferramenta chega no nível 16 porque, na simulação, quem compra bem 
 
 ## Ritmo e economia
 
-Um jogador que compra bem termina em 1h40. Quem compra sem pensar leva perto de 2h. Os números vêm de uma simulação de partidas, já com o dinheiro dos raros e ainda sem teste com pessoas, que tendem a ser mais lentas que o robô.
+Um jogador que compra bem termina entre 1h40 e 1h58, conforme a rota (fácil primeiro, cara primeiro ou ao acaso). Quem compra sem pensar leva perto de 2h. Os números vêm de uma simulação de partidas, já com o dinheiro dos raros e ainda sem teste com pessoas, que tendem a ser mais lentas que o robô.
 
 | Camada | Tempo na camada | Tempo total | Lixos por minuto |
 |---|---|---|---|
@@ -175,7 +175,8 @@ Um jogador que compra bem termina em 1h40. Quem compra sem pensar leva perto de 
 ### O que garante a sensação de evolução
 
 - A primeira melhoria sai com 1 min e 20 s.
-- A espera entre compras nunca passa de 8 minutos.
+- A espera entre compras nunca passa de 9 minutos (a compra "bem", em qualquer rota).
+- As três rotas diferem até 20% no tempo total; Alcance e Botas são comprados ao menos até a metade; nenhuma atividade passa de 60% de um trecho de 10 minutos.
 - O jogador faz 55 compras ao longo da partida.
 - Na última meia hora ainda saem pelo menos 9 compras.
 

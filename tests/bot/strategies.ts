@@ -12,12 +12,20 @@ import { canBuy, getUpgradeCost } from '../../src/sim/upgrades';
 /** Devolve a melhoria a comprar agora, ou null para esperar. */
 export type Strategy = (state: GameState) => UpgradeId | null;
 
+/**
+ * Parada para catar: cada uma recolhe mais peças quanto maior o Alcance, e custa uns segundos de
+ * andar e mirar. É assim que a compra bem enxerga o valor do Alcance.
+ */
+const PIECES_PER_REACH_METER = 4;
+const STOP_SECONDS = 1.5;
+
 function moneyPerSecond(levels: UpgradeLevels, layerIndex: number): number {
   const stats = getStats(levels);
   const layer = LAYERS[layerIndex] ?? LAYERS[0];
   const pullSeconds = (stats.capacity * layer.resistance) / stats.strength / stats.pullsPerSecond;
   const money = stats.capacity * layer.moneyPerPiece * stats.priceMultiplier;
-  return money / (pullSeconds + stats.tripSeconds);
+  const stops = stats.capacity / (1 + stats.reachMeters * PIECES_PER_REACH_METER);
+  return money / (pullSeconds + stats.tripSeconds + stops * STOP_SECONDS);
 }
 
 /** Maior ganho de ritmo por dinheiro gasto; junta até poder pagar. */

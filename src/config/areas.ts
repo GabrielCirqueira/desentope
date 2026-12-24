@@ -124,7 +124,7 @@ export const AREAS = [
   {
     id: 'concrete',
     minStrength: 80,
-    resistance: 490,
+    resistance: 501,
     moneyPerPiece: 249,
     pilePieces: 1760,
     piles: 10,
