@@ -107,6 +107,19 @@ export function clearZone(sludge: Sludge, zone: number): void {
   sludge.version += 1;
 }
 
+/** Limpa uma parte (0 a 1) das casas de uma zona, em faixas. Usado para pular no desenvolvimento. */
+export function wipeShare(sludge: Sludge, zone: number, share: number): void {
+  const zones = getZones();
+  const limit = (sludge.total[zone] ?? 0) / SLUDGE.full;
+  let done = 0;
+  for (let k = 0; k < sludge.cells.length && done < limit * share; k++) {
+    if (zones[k] !== zone) continue;
+    setCell(sludge, k, 0);
+    done += 1;
+  }
+  sludge.version += 1;
+}
+
 /** A zona quase limpa termina sozinha, inclusive os cantos que ninguém alcança por ali. */
 function finishZones(sludge: Sludge, targets: readonly Target[]): number {
   let removed = 0;

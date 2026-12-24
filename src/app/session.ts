@@ -102,6 +102,13 @@ function createStepWatcher(game: Game, screens: Screens): () => void {
   };
 }
 
+/** Câmera de conferência (só em desenvolvimento): sem névoa e sem nada na mão. */
+function clearForInspection(view: SceneView): void {
+  // O clima reescreve a névoa e os materiais contam com ela: afastar a cada quadro, e não tirar.
+  Object.assign(view.scene.fog ?? {}, { near: 1e4, far: 2e4 });
+  view.setToolVisible(false);
+}
+
 function showScoreboard(view: SceneView, game: Game): void {
   const value = getCleanPercent(game.state).toLocaleString('pt-BR', { minimumFractionDigits: 1 });
   view.setScoreboard(t('world.scoreboard', { value }));
@@ -223,7 +230,7 @@ export function startSession(options: SessionOptions): Game {
           followPlayer(alpha, frameSeconds);
         }
         view.shake(frameSeconds);
-      }
+      } else clearForInspection(view);
       showScoreboard(view, game);
       showIntro(intro, view, hud, flow.screens, frameSeconds);
       view.render();

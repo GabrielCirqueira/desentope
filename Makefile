@@ -20,7 +20,7 @@ ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
-	models audio balance fotos medir size outdated clean clean-all progresso progresso-check melhoria proximo \
+	models audio balance fotos momentos medir size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-light art-preview luz
 
 ##@ Começar
@@ -89,6 +89,9 @@ medir: ## Mede quadros andando 30 s em cada nível (make medir T=rótulo), sem a
 
 fotos: ## Tira 8 fotos fixas da praça em docs/progresso/fotos/T (make fotos T=61); o jogo precisa estar aberto
 	node scripts/fotos.ts $(T)
+
+momentos: ## Fotografa os momentos do jogo sem abrir janela (make momentos T=101 SO=monte)
+	SO=$(SO) node scripts/momentos.ts $(T)
 
 ##@ Registro
 

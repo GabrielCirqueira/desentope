@@ -32,6 +32,8 @@ function readDevParams() {
   return {
     camera: params.get('camera'),
     water: water === null ? undefined : Number(water),
+    /** Fotos e medições: sem aviso de desempenho na frente. */
+    quiet: params.has('soak'),
     skipMenu: params.has('nolock') || params.has('camera') || params.has('water'),
   };
 }
@@ -93,12 +95,16 @@ async function main(root: HTMLElement): Promise<void> {
     skipMenu: dev.skipMenu,
     onFrame(frameSeconds) {
       resolution.add(frameSeconds);
-      watchQuality(frameSeconds);
+      if (!dev.quiet) watchQuality(frameSeconds);
       overlay?.update(frameSeconds);
       perf?.add(frameSeconds);
       playLog?.add(frameSeconds);
     },
   });
+  if (import.meta.env.DEV) {
+    const { applyDevJump } = await import('./dev-jump');
+    applyDevJump(game, window.location.search);
+  }
   // Só para a partida automática de `tests/soak`.
   if (import.meta.env.DEV && window.location.search.includes('soak')) {
     Object.assign(window, { __game: game });
