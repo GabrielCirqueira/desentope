@@ -10,7 +10,7 @@ export interface Upgrade {
 
 export const UPGRADES = {
   /** Dano por puxada. */
-  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 10, costGrowth: 1.82 },
+  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 10, costGrowth: 1.848 },
   /** Puxadas por segundo. */
   speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 24, costGrowth: 2.25 },
   /** Peças que cabem na mochila. */

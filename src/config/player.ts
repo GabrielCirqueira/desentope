@@ -51,4 +51,4 @@ export const PLAYER = {
 
 /** Na calçada, de frente para a caçamba, a uns 5 m dela. */
 /** Na beira da área das Folhas, de frente para o centro, com a caçamba um pouco à direita. */
-export const PLAYER_START = { x: -2.5, y: 0.6, z: 17.5, yaw: 0 } as const;
+export const PLAYER_START = { x: -2.5, y: 0.6, z: 17.5, yaw: 0.45 } as const;
