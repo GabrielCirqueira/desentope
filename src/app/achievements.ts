@@ -10,7 +10,7 @@ export function keepAchievements(
   game: Game,
   platform: Platform,
   saved: readonly string[],
-  announce: (code: AchievementCode) => void,
+  announce: (code: AchievementCode, done: number) => void,
 ) {
   const unlocked = new Set<string>(saved);
 
@@ -18,7 +18,7 @@ export function keepAchievements(
     if (codes.length === 0) return;
     for (const code of codes) {
       unlocked.add(code);
-      announce(code);
+      announce(code, unlocked.size);
       platform.unlockAchievement(code).catch((error: unknown) => console.warn(error));
     }
     writeSafely(platform, ACHIEVEMENTS_KEY, JSON.stringify([...unlocked])).catch((error: unknown) =>

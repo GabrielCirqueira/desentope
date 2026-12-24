@@ -118,7 +118,7 @@
 - [x] **122. Dinheiro e melhorias à vista**
 - [x] **123. Mochila e seta da caçamba**
 - [x] **124. Mira e ação**
-- [ ] **125. Dicas, faixas e achados**
+- [x] **125. Dicas, faixas e achados**
 - [ ] **126. Cartões do E e a banca**
 - [ ] **127. Carregando, abertura e caminho entre telas**
 - [ ] **128. Menu que se limpa e nova faxina**

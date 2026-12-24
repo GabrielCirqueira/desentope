@@ -1,7 +1,10 @@
+import type { AchievementCode } from '../../config/achievements';
+import { LAYERS } from '../../config/layers';
 import type { UpgradeId } from '../../config/upgrades';
 import type { GameEvent } from '../../sim/events';
 import type { GameState } from '../../sim/state';
 import '../styles/hud.css';
+import { createFinds } from './achievement-toast';
 import { createAreaBar } from './area-bar';
 import { createBackpack } from './backpack';
 import { createCompassArrow } from './compass-arrow';
@@ -16,8 +19,10 @@ import { createTargetLabel } from './target-label';
 export interface Hud {
   update(state: GameState): void;
   setVisible(visible: boolean): void;
-  /** O que as peças mostram por um tempo: o ganho de uma venda. */
-  react(event: GameEvent): void;
+  /** O que as peças mostram por um tempo: venda, raro achado, área limpa. */
+  react(event: GameEvent, state: GameState): void;
+  achievement(code: AchievementCode, done: number): void;
+  warnSlow(): void;
   /** Sem dinheiro para a melhoria pedida. */
   deny(upgrade: UpgradeId): void;
   setCardsOpen(open: boolean): void;
@@ -35,20 +40,41 @@ export function createHud(parent: HTMLElement): Hud {
     createCompassArrow(root),
     pocket,
     createBackpack(root),
-    createHints(root),
     createTargetLabel(root),
     createCrosshair(root),
-    createMilestone(root),
   ];
+  const hints = createHints(root);
+  const banner = createMilestone(
+    root,
+    LAYERS.map(({ id }) => id),
+  );
+  const finds = createFinds(root);
+  let last = performance.now();
+  let cards = false;
   return {
+    achievement: finds.achievement,
+    warnSlow: hints.warnSlow,
     setRise: counter.setRise,
     deny: pocket.deny,
-    setCardsOpen: pocket.setCardsOpen,
-    react(event) {
+    setCardsOpen(open) {
+      cards = open;
+      pocket.setCardsOpen(open);
+      root.classList.toggle('com-cartoes', open);
+    },
+    react(event, state) {
       if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
+      if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
+      banner.react(event, state);
     },
     update(state) {
       for (const part of parts) part.update(state);
+      const now = performance.now();
+      // Escondida, a interface não gasta o tempo dos avisos; com os cartões abertos, eles esperam.
+      const seconds = root.hidden ? 0 : Math.min(1, (now - last) / 1000);
+      last = now;
+      hints.update(state, seconds);
+      banner.update(state, cards ? 0 : seconds);
+      finds.update(seconds);
     },
     setVisible(visible) {
       root.hidden = !visible;

@@ -11,45 +11,10 @@
   display: none;
 }
 
-/* As peças que ainda não foram trocadas (saem no decorrer do lote 7). */
-.hud-hint,
-.hud-milestone {
-  font: 800 var(--text-small) / 1.2 var(--texto);
-  text-shadow: var(--ui-shadow);
-}
-
-.hud-hint {
-  position: absolute;
-  padding: var(--space-small) var(--space-large);
-  border-radius: var(--radius);
-  background: var(--ui-panel-soft);
-}
-
-.hud-hint {
-  bottom: 11%;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
 /* Sem interface, para gravar vídeo: tecla H. */
 /* H: some tudo por cima do jogo, menos as telas. */
 .photo > :not(.screen) {
   visibility: hidden;
-}
-
-.hud-milestone {
-  position: absolute;
-  top: 24%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-title);
-  font-size: var(--text-counter);
-  white-space: nowrap;
-}
-
-.hud-milestone[hidden] {
-  display: none;
 }
 
 .contador-placa b {
@@ -96,4 +61,20 @@
 .seta .cacamba {
   width: calc(54 * var(--u));
   height: calc(46 * var(--u));
+}
+
+/* O pecas.css desenha a faixa; aqui só as maiúsculas. */
+.faixa {
+  text-transform: uppercase;
+}
+
+.faixa small {
+  text-transform: none;
+}
+
+/* O pecas.css desenha a dica e a faixa; aqui só o que ele não traz. */
+.hud .dica[hidden],
+.hud.com-cartoes .dica,
+.hud.com-cartoes .faixa {
+  display: none;
 }

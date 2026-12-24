@@ -1,20 +1,53 @@
-import { t } from '../../locales';
-import { getActiveHint, getPrompt } from '../../sim/hints';
+// Embaixo, no centro: uma dica por vez, com a tecla desenhada.
+import { HUD } from '../../config/hud';
+import { type TextKey, t } from '../../locales';
+import { getActiveHint, getPrompt, type Hint } from '../../sim/hints';
 import type { GameState } from '../../sim/state';
-import { createText } from './dom';
+import { createElement } from './dom';
 
-/** Embaixo, no centro: a ação possível agora ou, sem ela, a dica da vez. */
+/** As teclas de cada dica; duas viram "1 a 4". */
+const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
+  wipe: ['key.click'],
+  run: ['key.run'],
+  pile: ['key.click'],
+  big: ['key.click'],
+  drain: ['key.click'],
+  sell: [],
+  buy: ['key.first', 'key.last'],
+  collection: ['key.pause'],
+  skip: ['key.interact'],
+  slow: [],
+};
+
 export function createHints(parent: HTMLElement) {
-  const text = createText(parent, 'hud-hint');
+  const box = createElement(parent, 'dica');
+  box.hidden = true;
+  let shown: keyof typeof KEYS | null = null;
+  let slowLeft = 0;
+
+  const draw = (hint: keyof typeof KEYS): void => {
+    box.replaceChildren();
+    for (const [index, key] of KEYS[hint].entries()) {
+      if (index > 0) createElement(box, '', 'span').textContent = t('key.range');
+      createElement(box, 'tecla', 'span').textContent = t(key);
+    }
+    createElement(box, '', 'span').textContent = t(`hint.${hint}`);
+  };
+
   return {
-    update(state: GameState): void {
+    /** O jogo ficou pesado: a dica toma o lugar das outras por um tempo. */
+    warnSlow(): void {
+      slowLeft = HUD.slowHintSeconds;
+    },
+    update(state: GameState, seconds: number): void {
+      slowLeft -= seconds;
       // As outras ações aparecem embaixo da mira.
-      if (getPrompt(state) === 'skip') {
-        text.set(t('prompt.skip'));
-        return;
-      }
-      const hint = getActiveHint(state);
-      text.set(hint ? t(`hint.${hint}`) : '');
+      const lesson = getPrompt(state) === 'skip' ? 'skip' : getActiveHint(state);
+      const next = slowLeft > 0 ? 'slow' : lesson;
+      if (next === shown) return;
+      shown = next;
+      box.hidden = !next;
+      if (next) draw(next);
     },
   };
 }

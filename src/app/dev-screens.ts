@@ -136,11 +136,18 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
   },
   HudRaro: (ctx) => {
     play(ctx, midRun(1284, 33));
-    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:finds')), 500);
+    setTimeout(() => {
+      ctx.game.state.raresFound.push('garden-gnome');
+      ctx.game.bus.publish([{ type: 'rareCollected', id: 'garden-gnome', money: 120 }]);
+    }, 500);
   },
   HudArea: (ctx) => {
     play(ctx, midRun(2310, 18, 50));
-    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:area')), 500);
+    setTimeout(() => {
+      ctx.game.state.stats.layerEndSeconds.push(ctx.game.state.playSeconds - 450);
+      ctx.game.state.stats.layerEndSeconds.push(ctx.game.state.playSeconds);
+      ctx.game.bus.publish([{ type: 'layerCleared', layerIndex: 1 }]);
+    }, 1800);
   },
   Main: (ctx) => menu(ctx, midRun()),
   MenuPrimeira: (ctx) => menu(ctx, createInitialState(1)),

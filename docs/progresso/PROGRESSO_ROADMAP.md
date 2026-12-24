@@ -139,7 +139,7 @@
 | 122 | Dinheiro e melhorias à vista | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 123 | Mochila e seta da caçamba | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 124 | Mira e ação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
-| 125 | Dicas, faixas e achados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 125 | Dicas, faixas e achados | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 126 | Cartões do E e a banca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 127 | Carregando, abertura e caminho entre telas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 128 | Menu que se limpa e nova faxina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

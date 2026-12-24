@@ -14,9 +14,7 @@ import type { SceneView } from '../render/scene';
 import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
-import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createHud, type Hud } from '../ui/hud/hud';
-import { createLayerCleared } from '../ui/screens/layer-cleared';
 import type { SaveNotice } from '../ui/screens/menu';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
@@ -29,6 +27,7 @@ import { createIntro, type Intro } from './intro';
 import { applyLookSettings } from './look';
 import { createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
+import type { QualityWatch } from './quality';
 import { startQuickShop } from './quick-shop';
 import type { Screens } from './screens';
 import { createSettingsStore, type SettingsStore } from './settings-store';
@@ -51,6 +50,7 @@ export interface SessionOptions {
   /** Pula o menu, só em desenvolvimento. */
   skipMenu: boolean;
   onFrame(frameSeconds: number): void;
+  watchQuality: QualityWatch;
   platform: Platform;
   stored: Stored;
 }
@@ -84,16 +84,6 @@ function trackBestTime(game: Game, platform: Platform, saved: number | null) {
     writeBest(platform, seconds);
   });
   return () => record;
-}
-
-/** Avisa cada camada que acaba, com o tempo que ela levou. */
-function announceLayers(game: Game, notice: ReturnType<typeof createLayerCleared>): void {
-  game.bus.subscribe((event) => {
-    if (event.type !== 'layerCleared') return;
-    const ends = game.state.stats.layerEndSeconds;
-    const seconds = game.state.playSeconds - (ends.at(-2) ?? 0);
-    notice.show({ layerIndex: event.layerIndex, seconds });
-  });
 }
 
 /** Depois de cada passo: o que faz a tela mudar. */
@@ -189,11 +179,9 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
     return controls;
   };
   const getRecord = trackBestTime(game, platform, stored.bestSeconds);
-  const toast = createAchievementToast(ui);
-  announceLayers(game, createLayerCleared(ui));
   listenButtons(ui, audio);
-  const achievements = keepAchievements(game, platform, stored.achievements, (code) => {
-    toast.push(code);
+  const achievements = keepAchievements(game, platform, stored.achievements, (code, done) => {
+    hud.achievement(code, done);
     audio.play('prizeAchievement');
   });
   const flow = createFlow({
@@ -218,7 +206,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   const followPlayer = createPlayerCamera(view, game, settings, feel);
   const playing = () => flow.screens.current() === 'playing';
   const quickShop = startQuickShop(ui, game, playing, hud, () => audio.play('noMoney'));
-  game.bus.subscribe((event) => hud.react(event));
+  game.bus.subscribe((event) => hud.react(event, game.state));
   loop = createLoop({
     step(dtSeconds) {
       game.step(dtSeconds);
@@ -243,6 +231,8 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       hud.update(game.state);
       quickShop.frame();
       options.onFrame(frameSeconds);
+      const paused = flow.screens.current() === 'paused';
+      if (options.watchQuality(frameSeconds, paused)) hud.warnSlow();
     },
   });
   loop.setPaused(pause.isPaused());

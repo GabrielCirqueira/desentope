@@ -56,5 +56,3 @@ export const ACHIEVEMENTS = [
 ] as const satisfies readonly Achievement[];
 
 export type AchievementCode = (typeof ACHIEVEMENTS)[number]['code'];
-
-export const ACHIEVEMENT_TOAST_SECONDS = 3;

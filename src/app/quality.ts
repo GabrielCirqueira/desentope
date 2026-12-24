@@ -41,19 +41,22 @@ export async function pickAutoLevel(
   return valid ? stored.level : fallback;
 }
 
+/** A cada quadro. Devolve verdadeiro no momento em que o jogo passa a ser considerado pesado. */
+export type QualityWatch = (frameSeconds: number, paused: boolean) => boolean;
+
 /**
- * Avisa quando não há placa de vídeo e sugere baixar a qualidade se o jogo ficar pesado.
- * Nunca troca o nível sozinho. Devolve o que o ciclo precisa chamar a cada quadro.
+ * Avisa quando não há placa de vídeo e sugere baixar a qualidade se o jogo ficar pesado: no jogo
+ * só uma dica, e o aviso com os botões na próxima pausa. Nunca troca o nível sozinho.
  */
-export function startQualityWatch(options: QualityWatchOptions): (frameSeconds: number) => void {
+export function startQualityWatch(options: QualityWatchOptions): QualityWatch {
   const { root, level, choice, softwareRenderer } = options;
   const closeLabel = t('quality.close');
   if (softwareRenderer) createQualityNotice(root, { message: t('quality.noGpu'), closeLabel });
   const lower = lowerLevel(level);
-  if (lower === null) return () => undefined;
+  if (lower === null) return () => false;
   const watch = createSlowWatch({ automatic: choice === 'auto' });
-  return (frameSeconds) => {
-    if (!watch.add(frameSeconds)) return;
+  let pending = false;
+  const showNotice = (): void => {
     createQualityNotice(root, {
       message: t('quality.slow'),
       closeLabel: t('quality.dismiss'),
@@ -64,5 +67,14 @@ export function startQualityWatch(options: QualityWatchOptions): (frameSeconds: 
         },
       },
     });
+  };
+  return (frameSeconds, paused) => {
+    if (pending && paused) {
+      pending = false;
+      showNotice();
+    }
+    const slow = watch.add(frameSeconds);
+    pending ||= slow;
+    return slow;
   };
 }

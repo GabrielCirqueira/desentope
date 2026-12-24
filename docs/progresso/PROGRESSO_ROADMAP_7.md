@@ -40,8 +40,14 @@
 - **Pendente**: ver o anel enchendo em movimento.
 - **Arquivos**: `src/ui/hud/{crosshair,target-label,hints,hud}.ts`, `src/ui/styles/{crosshair,hud}.css`, `src/sim/aim-target.ts`, `src/app/{session,dev-screens}.ts`, `src/config/hud.ts`, `src/locales/pt-BR.ts`, `scripts/comparar.ts`
 
-### ⏳ Tópico 125 — Dicas, faixas e achados
-- **Status**: Pendente
+### ✅ Tópico 125 — Dicas, faixas e achados
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: uma fila de faixas (área limpa, depois os quartos; 2,5 s, ou 1,5 s com fila); achados no alto à direita, até 2 por 4 s; dica única embaixo com a tecla desenhada; jogo pesado vira uma dica e o aviso com botões abre na próxima pausa; com os cartões abertos, dicas e faixas esperam.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/125/`): faixa de área, cartão de raro e conquista iguais ao design.
+- **Diferente do plano**: a dica de monte, grande e ralo aparece com o alvo por perto e some na mira, senão nunca apareceria; o aviso de área antigo (`layer-cleared`) saiu.
+- **Pendente**: ver a fila com área, 100% e conquista no mesmo segundo, e a dica de jogo pesado.
+- **Arquivos**: `src/ui/hud/{milestone,achievement-toast,hints,hud}.ts`, `src/ui/styles/{hud,achievements}.css`, `src/app/{session,main,quality,achievements,dev-screens}.ts`, `src/sim/hints.ts`, `src/config/{hud,revival,interactions,timing,achievements}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 126 — Cartões do E e a banca
 - **Status**: Pendente

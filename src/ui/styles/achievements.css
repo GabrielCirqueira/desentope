@@ -1,20 +1,3 @@
-.achievement-toast {
-  position: fixed;
-  top: var(--space-large);
-  left: var(--space-large);
-  z-index: 8;
-  padding: var(--space) var(--space-large);
-  border-radius: var(--radius);
-  background: var(--ui-panel);
-  color: var(--ui-yellow);
-  font-size: var(--text-body);
-  font-weight: 800;
-}
-
-.achievement-toast[hidden] {
-  display: none;
-}
-
 .screen-achievements .screen-panel {
   width: min(96vh, 94vw);
 }

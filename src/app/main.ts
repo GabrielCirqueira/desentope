@@ -114,13 +114,13 @@ async function main(root: HTMLElement): Promise<void> {
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
   const { game, screens } = startSession({
+    watchQuality: dev.quiet ? () => false : watchQuality,
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
     water: dev.water,
     skipMenu: dev.skipMenu,
     onFrame(frameSeconds) {
       resolution.add(frameSeconds);
-      if (!dev.quiet) watchQuality(frameSeconds);
       overlay?.update(frameSeconds);
       perf?.add(frameSeconds);
       playLog?.add(frameSeconds);

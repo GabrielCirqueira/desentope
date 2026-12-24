@@ -1,3 +1,4 @@
+import { AIM } from '../config/interactions';
 import type { TargetKind } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
 import { getBackpackCount, getFreeSpace } from './backpack';
@@ -33,13 +34,20 @@ export function rememberActions(state: GameState, events: readonly GameEvent[]):
   }
 }
 
-/** A dica do alvo mirado, se a pessoa ainda não aprendeu a usá-lo. */
-function aimedHint(state: GameState): Hint | null {
-  const aimed = state.targets[state.aimTarget];
-  if (!aimed || aimed.piecesLeft === 0) return null;
-  const flag = LEARNED_BY[aimed.kind];
-  if (!flag || state.done[flag]) return null;
-  return flag;
+/**
+ * A dica de um alvo por perto que a pessoa ainda não sabe usar. Na mira quem fala é a ação,
+ * então a dica some.
+ */
+function nearbyHint(state: GameState): Hint | null {
+  const { player, targets, done } = state;
+  for (const target of targets) {
+    const flag = LEARNED_BY[target.kind];
+    if (!flag || done[flag] || target.piecesLeft === 0) continue;
+    const meters = Math.hypot(target.x - player.x, target.z - player.z);
+    if (meters > AIM.reachMeters * AIM.hintReachShare) continue;
+    return targets[state.aimTarget]?.kind === target.kind ? null : flag;
+  }
+  return null;
 }
 
 /**
@@ -51,12 +59,12 @@ export function getActiveHint(state: GameState): Hint | null {
   const { done } = state;
   if (!done.wipe) return 'wipe';
   if (!done.run) return 'run';
-  const aimed = aimedHint(state);
-  if (aimed === 'pile') return aimed;
+  const nearby = nearbyHint(state);
+  if (nearby === 'pile') return nearby;
   const full = getFreeSpace(state, getStats(state.levels).capacity) === 0;
   if (!done.sell && full) return 'sell';
   if (!done.buy && done.sell && UPGRADE_IDS.some((id) => canBuy(state, id))) return 'buy';
-  if (aimed) return aimed;
+  if (nearby) return nearby;
   if (!done.collection && state.raresFound.length > 0) return 'collection';
   return null;
 }

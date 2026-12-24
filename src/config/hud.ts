@@ -17,4 +17,12 @@ export const HUD = {
   arrowBehindDegrees: 150,
   /** O texto de ação só entra depois deste tempo no mesmo alvo. */
   actionDelaySeconds: 0.1,
+  /** Cada faixa fica este tempo; com mais de duas na fila, o tempo curto. */
+  bannerSeconds: 2.5,
+  bannerRushSeconds: 1.5,
+  /** Raros e conquistas à vista ao mesmo tempo, e por quanto. */
+  findsShown: 2,
+  findSeconds: 4,
+  /** A dica de jogo pesado. */
+  slowHintSeconds: 6,
 } as const;

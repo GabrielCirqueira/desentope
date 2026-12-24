@@ -11,6 +11,8 @@ export const INTERACTIONS = {
 
 /** A mira: o que a pessoa quer usar quando segura o botão. */
 export const AIM = {
+  /** A dica de um alvo aparece a tantas vezes o alcance. */
+  hintReachShare: 2,
   reachMeters: 2.6,
   /** O alvo mirado só se destaca mais perto que isto. */
   outlineMeters: 2.5,

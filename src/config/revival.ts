@@ -32,7 +32,6 @@ export const REVIVAL = {
   lampsAt: 1,
   /** Faixa na tela a cada marco. */
   milestones: [0.25, 0.5, 0.75, 1],
-  bannerSeconds: 3,
   flowers: {
     perAnchor: 14,
     ringMeters: 0.85,
