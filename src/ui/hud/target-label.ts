@@ -1,18 +1,56 @@
-import { t } from '../../locales';
+import { HUD } from '../../config/hud';
+import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
+import { getNearbyInteraction } from '../../sim/interactions';
 import type { GameState } from '../../sim/state';
-import { createText } from './dom';
+import { createElement } from './dom';
 
-/** Junto da mira: o que dá para fazer com o alvo, em poucas palavras. */
+interface Action {
+  /** A tecla desenhada; sem ela, é um aviso. */
+  key: TextKey | null;
+  text: string;
+}
+
+function pickAction(state: GameState): Action | null {
+  const { stage } = state.finale;
+  if (stage === 'plug') return { key: 'key.click', text: t('target.plug') };
+  if (stage === 'draining') return null;
+  const hint = getTargetHint(state);
+  if (hint.kind === 'use') return { key: 'key.click', text: t(`target.use.${hint.target}`) };
+  if (hint.kind === 'locked') return { key: null, text: t('target.locked', { count: hint.left }) };
+  // A mochila cheia já diz CHEIA na plaquinha dela.
+  if (hint.kind === 'full') return null;
+  const nearby = getNearbyInteraction(state);
+  if (nearby === 'shop') return { key: 'key.interact', text: t('target.shop') };
+  if (nearby === 'shelf') return { key: 'key.interact', text: t('target.shelf') };
+  return null;
+}
+
+/** Embaixo da mira: a tecla e o que ela faz. */
 export function createTargetLabel(parent: HTMLElement) {
-  const text = createText(parent, 'hud-target');
+  const box = createElement(parent, 'acao');
+  const keycap = createElement(box, 'tecla', 'span');
+  const label = createElement(box, '', 'span');
+  box.hidden = true;
+  let shown = '';
+  let since = 0;
   return {
     update(state: GameState): void {
-      const hint = getTargetHint(state);
-      if (hint.kind === 'use') text.set(t(`target.use.${hint.target}`));
-      else if (hint.kind === 'full') text.set(t('target.full'));
-      else if (hint.kind === 'locked') text.set(t('target.locked', { count: hint.left }));
-      else text.set('');
+      const action = pickAction(state);
+      const next = action ? `${action.key}|${action.text}` : '';
+      const now = performance.now() / 1000;
+      if (next !== shown) {
+        shown = next;
+        since = now;
+        box.hidden = true;
+        if (!action) return;
+        keycap.hidden = !action.key;
+        keycap.textContent = action.key ? t(action.key) : '';
+        label.textContent = action.text;
+        box.classList.toggle('aviso', !action.key);
+      }
+      // Só entra depois de um instante no mesmo alvo, para não piscar ao passar por cima.
+      if (action) box.hidden = now - since < HUD.actionDelaySeconds;
     },
   };
 }

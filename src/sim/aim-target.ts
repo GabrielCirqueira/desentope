@@ -14,8 +14,6 @@ export interface Point {
   z: number;
 }
 
-export type Crosshair = 'none' | 'pull' | 'full';
-
 /** Os alvos que se miram e puxam. */
 export const PULLED: readonly TargetKind[] = ['pile', 'big', 'drain'];
 export type PulledKind = 'pile' | 'big' | 'drain';
@@ -116,12 +114,4 @@ export function getTargetHint(state: GameState): TargetHint {
   if (rules.usesBackpack && getFreeSpace(state, stats.capacity) === 0) return { kind: 'full' };
   // A mira só escolhe alvos que se puxam.
   return { kind: 'use', target: target.kind as PulledKind };
-}
-
-export function getCrosshair(state: GameState): Crosshair {
-  if (state.finale.stage === 'draining') return 'none';
-  if (state.finale.stage === 'plug') return 'pull';
-  const hint = getTargetHint(state);
-  if (hint.kind === 'none') return 'none';
-  return hint.kind === 'full' || hint.kind === 'locked' ? 'full' : 'pull';
 }

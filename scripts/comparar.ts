@@ -1,7 +1,7 @@
 // Fotografa o jogo num Chrome sem janela e põe cada tela ao lado da foto do design.
 // Uso: make comparar [T=HudMonte,Pausa] [O=121]   (jogo à esquerda, design à direita)
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../tests/soak/cdp.ts';
 
@@ -47,9 +47,13 @@ try {
     };
     const shot = `/tmp/comparar-${process.pid}.png`;
     writeFileSync(shot, Buffer.from(reply.data, 'base64'));
-    const filter =
-      '[0]scale=800:450,pad=806:450:0:0:red[a];[1]scale=800:450[b];[a][b]hstack,format=yuvj420p';
-    const inputs = ['-i', shot, '-i', `${DESIGN}/${name}.jpg`];
+    // Sem foto no design, sai só o jogo, no mesmo tamanho.
+    const design = `${DESIGN}/${name}.jpg`;
+    const paired = existsSync(design);
+    const filter = paired
+      ? '[0]scale=800:450,pad=806:450:0:0:red[a];[1]scale=800:450[b];[a][b]hstack,format=yuvj420p'
+      : 'scale=800:450,format=yuvj420p';
+    const inputs = paired ? ['-i', shot, '-i', design] : ['-i', shot];
     const output = ['-filter_complex', filter, '-q:v', '4', `${OUT}/${name}.jpg`];
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...output]);
     console.log(name);

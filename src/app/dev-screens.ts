@@ -1,6 +1,7 @@
 // `?tela=<Nome>` abre qualquer tela do design já no estado da foto (ver art/design/LEIA.md).
 // Só em desenvolvimento: main.ts importa este arquivo dentro de `import.meta.env.DEV`.
 import { INTERACTIONS } from '../config/interactions';
+import { drainLeftToClean } from '../sim/drains';
 import { jumpTo } from '../sim/jump';
 import { createInitialState, type GameState } from '../sim/state';
 import { getStats } from '../sim/stats';
@@ -35,8 +36,14 @@ function place(state: GameState, x: number, z: number, yaw: number, pitch: numbe
 }
 
 /** A `back` metros do primeiro alvo do tipo, olhando para ele. */
-function aimAt(state: GameState, kind: Target['kind'], back: number, height: number): void {
-  const target = state.targets.find((t) => t.kind === kind && t.piecesLeft > 0);
+function aimAt(
+  state: GameState,
+  kind: Target['kind'],
+  back: number,
+  height: number,
+  wanted: (target: Target) => boolean = () => true,
+): void {
+  const target = state.targets.find((t) => t.kind === kind && t.piecesLeft > 0 && wanted(t));
   if (!target) return;
   state.player.y = target.y;
   place(state, target.x, target.z + back, 0, Math.atan2(height - 1.6, back));
@@ -83,6 +90,13 @@ const aimShot = (ctx: Ctx, kind: Target['kind'], height: number) => {
   if (kind !== 'pile') hold(ctx.game);
 };
 
+const near = (ctx: Ctx, spot: 'shop' | 'shelf') => {
+  play(ctx, midRun(1284, 9), (s) => {
+    const { x, z } = INTERACTIONS[spot];
+    place(s, x, z + 2.3, 0, -0.25);
+  });
+};
+
 const SCREENS: Record<string, (ctx: Ctx) => void> = {
   Jogo: (ctx) => play(ctx, midRun()),
   HudInicio: (ctx) => play(ctx, createInitialState(1)),
@@ -90,14 +104,27 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
   HudGrande: (ctx) => aimShot(ctx, 'big', 0.6),
   HudRalo: (ctx) => aimShot(ctx, 'drain', 0.05),
   HudCheia: (ctx) => {
-    const state = midRun();
+    const state = midRun(1284, 0, 18);
     state.backpack[0] = getStats(state.levels).capacity;
-    // Cheia há tempo, para a seta já aparecer.
-    play(ctx, state);
+    // Cheia há tempo, para a seta já aparecer, e mirando um monte, para a mira da mochila.
+    play(ctx, state, (s) => aimAt(s, 'pile', 2.2, 0.6));
     setTimeout(() => {
       ctx.game.state.playSeconds += 60;
     }, 500);
   },
+  HudCadeado: (ctx) => {
+    play(ctx, midRun(1284, 20, 18), (s) =>
+      aimAt(s, 'drain', 2.2, 0.05, (t) => drainLeftToClean(s, t.area) > 0),
+    );
+  },
+  HudTampao: (ctx) => {
+    play(ctx, midRun(1284, 0, 100), (s) => {
+      walking(s);
+      s.finale = { stage: 'plug', seconds: 0 };
+    });
+  },
+  HudBanca: (ctx) => near(ctx, 'shop'),
+  HudPrateleira: (ctx) => near(ctx, 'shelf'),
   HudVenda: (ctx) =>
     play(ctx, midRun(1284, 9), (s) => {
       const { x, z } = INTERACTIONS.dumpster;

@@ -1,30 +1,38 @@
-.crosshair {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* A mira (`.mira` vem do pecas.css): só a forma da vez aparece. */
+.mira {
   pointer-events: none;
-  z-index: 3;
-  background: center / contain no-repeat;
 }
 
-/* Ponto branco: nada para fazer aqui. */
-.crosshair-none {
-  width: 8px;
-  height: 8px;
-  background-image: url("/icons/cross-none.svg");
+.mira svg {
+  width: 100%;
+  height: 100%;
 }
 
-/* Mão aberta: dá para puxar. */
-.crosshair-pull {
-  width: var(--icon-large);
-  height: var(--icon-large);
-  background-image: url("/icons/cross-pull.svg");
+.mira .anel,
+.mira .cheia,
+.mira .cadeado,
+.mira[data-forma="cheia"] .ponto,
+.mira[data-forma="cadeado"] .ponto,
+.mira[data-forma="nada"] {
+  display: none;
 }
 
-/* Mochila vermelha: cheia, hora de vender. */
-.crosshair-full {
-  width: var(--icon-large);
-  height: var(--icon-large);
-  background-image: url("/icons/cross-full.svg");
+.mira[data-forma="cheia"] .cheia,
+.mira[data-forma="cadeado"] .cadeado,
+.mira.com-anel .anel {
+  display: inline;
+}
+
+.mira .forca {
+  stroke: var(--amarelo);
+}
+
+.mira.ralo .forca {
+  stroke: #9fe3e6;
+}
+
+/* "Limpe em volta" não é ação: fundo creme, no mesmo lugar. */
+.acao.aviso {
+  padding-left: calc(24 * var(--u));
+  background: var(--papel);
 }

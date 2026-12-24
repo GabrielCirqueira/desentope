@@ -6,9 +6,9 @@ import { createAreaBar } from './area-bar';
 import { createBackpack } from './backpack';
 import { createCompassArrow } from './compass-arrow';
 import { createCounter } from './counter';
+import { createCrosshair } from './crosshair';
 import { createElement } from './dom';
 import { createHints } from './hints';
-import { createHoldRing } from './hold-ring';
 import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
 import { createTargetLabel } from './target-label';
@@ -37,7 +37,7 @@ export function createHud(parent: HTMLElement): Hud {
     createBackpack(root),
     createHints(root),
     createTargetLabel(root),
-    createHoldRing(root),
+    createCrosshair(root),
     createMilestone(root),
   ];
   return {

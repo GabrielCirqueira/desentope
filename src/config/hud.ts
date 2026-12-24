@@ -15,4 +15,6 @@ export const HUD = {
   gainSeconds: 1,
   /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
   arrowBehindDegrees: 150,
+  /** O texto de ação só entra depois deste tempo no mesmo alvo. */
+  actionDelaySeconds: 0.1,
 } as const;

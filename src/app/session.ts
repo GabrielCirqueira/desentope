@@ -11,12 +11,10 @@ import {
 } from '../render/camera-rig';
 import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
-import { getCrosshair } from '../sim/aim-target';
 import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
-import { createCrosshair } from '../ui/hud/crosshair';
 import { createHud, type Hud } from '../ui/hud/hud';
 import { createLayerCleared } from '../ui/screens/layer-cleared';
 import type { SaveNotice } from '../ui/screens/menu';
@@ -183,7 +181,6 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   const audio = startAudio(game);
   const ui = createUiRoot(root);
   const hud = createHud(ui);
-  const crosshair = createCrosshair(ui);
   // O menu já pausa antes de o ciclo existir.
   let loop: Loop | null = null;
   const pause = createPause((paused) => loop?.setPaused(paused));
@@ -243,7 +240,6 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       showScoreboard(view, game);
       showIntro(intro, view, hud, flow.screens, frameSeconds);
       view.render();
-      crosshair.set(flow.screens.current() === 'playing' ? getCrosshair(game.state) : 'none');
       hud.update(game.state);
       quickShop.frame();
       options.onFrame(frameSeconds);

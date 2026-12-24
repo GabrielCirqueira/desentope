@@ -8,9 +8,9 @@ export function createHints(parent: HTMLElement) {
   const text = createText(parent, 'hud-hint');
   return {
     update(state: GameState): void {
-      const prompt = getPrompt(state);
-      if (prompt) {
-        text.set(t(`prompt.${prompt}`));
+      // As outras ações aparecem embaixo da mira.
+      if (getPrompt(state) === 'skip') {
+        text.set(t('prompt.skip'));
         return;
       }
       const hint = getActiveHint(state);

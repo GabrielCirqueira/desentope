@@ -31,8 +31,14 @@
 - **Pendente**: a seta só foi vista de um lado, em foto parada.
 - **Arquivos**: `src/ui/hud/{backpack,compass-arrow}.ts`, `src/ui/styles/{hud,icons}.css`, `src/config/hud.ts`, `src/locales/pt-BR.ts`, `src/app/dev-screens.ts`
 
-### ⏳ Tópico 124 — Mira e ação
-- **Status**: Pendente
+### ✅ Tópico 124 — Mira e ação
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: um SVG só (ponto, anel amarelo ou azul-claro, mochila cheia, cadeado); embaixo, a tecla e o verbo, depois de 0,1 s no alvo; "Limpe em volta" em fundo creme; banca e prateleira entram aqui, e a venda não tem mais aviso.
+- **Verificação**: `make check`; as nove situações fotografadas (`fotos/lote-7/124/`) e olhadas.
+- **Diferente do plano**: `hold-ring.ts` e o CSS dele saíram (o anel é parte da mira); `make comparar` aceita tela sem foto no design.
+- **Pendente**: ver o anel enchendo em movimento.
+- **Arquivos**: `src/ui/hud/{crosshair,target-label,hints,hud}.ts`, `src/ui/styles/{crosshair,hud}.css`, `src/sim/aim-target.ts`, `src/app/{session,dev-screens}.ts`, `src/config/hud.ts`, `src/locales/pt-BR.ts`, `scripts/comparar.ts`
 
 ### ⏳ Tópico 125 — Dicas, faixas e achados
 - **Status**: Pendente
