@@ -365,6 +365,8 @@
 
 ### Tópico 49 — Conquistas e janela da Steam
 
+> **Pacote (anotado no lote 7):** `productName` "Simulador de Gari"; `appId` `com.[ESTUDIO].simuladordegari`, o mesmo em `app.setAppUserModelId` (`desktop/main.cjs`); ícones `desktop/icons/icon.ico` e `icon.png`; `copyright` com o nome do estúdio.
+
 **O que existe hoje:** conquistas internas e a conexão de teste do tópico 22.
 
 **Por que importa:** é esperado por quem compra na Steam, e a biblioteca usada tem manutenção lenta.

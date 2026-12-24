@@ -271,7 +271,13 @@
 - **Arquivos**: `package.json`, `package-lock.json`, `index.html`, `desktop/main.cjs`, `src/locales/pt-BR.ts`, `CLAUDE.md`, `README.md`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 119 — Ícone, favicon e metadados
-- **Status**: Pendente
+- **Status**: Feito, falta ver (a aba e a janela não foram olhadas com os olhos)
+- **Data**: 24/12/2026
+- **Implementação**: bloco de `<head>` do `METADADOS.md`, fundo marrom já no HTML; janela com título, ícone por sistema, fundo `#3B2413`, mostrada só quando pronta, e `appUserModelId`. Pacote anotado no tópico 49 do `lancamento.md`.
+- **Verificação**: `make check`; `make build` com os sete arquivos presentes e caminhos relativos; o programa abriu sem janela e sem erro de ícone.
+- **Diferente do plano**: o `lancamento.md` não tem "L9"; a anotação foi no tópico 49.
+- **Pendente**: o dono ver o ícone na aba e na barra, e a janela abrindo marrom.
+- **Arquivos**: `index.html`, `desktop/main.cjs`, `docs/roadmaps/lancamento.md`
 
 ### ⏳ Tópico 120 — Ver a tela ao lado do design
 - **Status**: Pendente
