@@ -12,11 +12,11 @@ import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
 import { createLocator, createWave } from './area-revival';
 import { createBigObjectView } from './big-object-view';
-import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
 import { createFinaleView } from './finale-view';
 import { createHandTool } from './hand-tool';
+import { createImpacts } from './impacts';
 import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
@@ -128,12 +128,6 @@ function findTruck(): Vector3 {
   return new Vector3(x, y, z);
 }
 
-function createDumpster(scene: Scene, models: ModelStore) {
-  const model = scene.getObjectByName('dumpster');
-  if (!model) throw new Error('A praça não tem a coleta');
-  return createDumpsterView(scene, models, model, LAYERS.length);
-}
-
 function followWindowSize(
   renderer: WebGLRenderer,
   camera: PerspectiveCamera,
@@ -217,6 +211,19 @@ function createCleaning(scene: Scene, camera: PerspectiveCamera, models: ModelSt
   };
 }
 
+/** O objeto grande voa até o caminhão, que balança quando ele pousa. */
+function createBigObjects(
+  scene: Scene,
+  models: ModelStore,
+  impacts: ReturnType<typeof createImpacts>,
+  effects: ReturnType<typeof createPullEffects>,
+) {
+  return createBigObjectView(scene, models, findTruck(), (at, area) => {
+    impacts.truckHit();
+    effects.land(at, area);
+  });
+}
+
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
@@ -239,10 +246,10 @@ export function createSceneView(
   // Com a câmera no alto, a ferramenta na mão sobraria na tela.
   let overview = false;
   let shadowWater = 0;
-  const dumpster = createDumpster(scene, models);
+  const impacts = createImpacts(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
-  const bigObjects = createBigObjectView(scene, models, findTruck(), effects.land);
+  const bigObjects = createBigObjects(scene, models, impacts, effects);
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
   followWindowSize(renderer, camera, tool, preset);
@@ -262,6 +269,7 @@ export function createSceneView(
       if (!overview && !cleaning.isHeld()) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
+      if (impacts.holds(frameSeconds)) return;
       const water = waterOverride ?? getPlazaWaterMeters(state);
       sky.update(state, frameSeconds, water);
       models.updateSurfaces(frameSeconds, water, sky.sunDirection);
@@ -276,7 +284,7 @@ export function createSceneView(
       effects.follow(state);
       effects.update(frameSeconds);
       bigObjects.update(frameSeconds);
-      dumpster.update(frameSeconds);
+      impacts.update(state, water, frameSeconds);
       const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
       if (sank || shadowLayer !== state.layerIndex) {
         shadowWater = state.waterMeters;
@@ -290,11 +298,14 @@ export function createSceneView(
       targets.react(event, state);
       bigObjects.react(event, state);
       effects.react(event, state);
-      dumpster.react(event, state);
+      impacts.react(event, state);
       finale.react(event);
     },
     shake: effects.shake,
-    setShakeScale: effects.setShakeScale,
+    setShakeScale(scale) {
+      effects.setShakeScale(scale);
+      impacts.setShakeScale(scale);
+    },
     setToolVisible(visible) {
       tool.setVisible(visible);
       cleaning.setToolVisible(visible);

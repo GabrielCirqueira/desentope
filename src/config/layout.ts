@@ -24,7 +24,13 @@ export interface Layout {
  * Modelos com partes que se mexem ou que outras partes do jogo procuram pelo nome
  * (`dumpster`, `shelf`, `drain`): não entram no agrupamento por instância.
  */
-export const UNGROUPED_MODELS: readonly ModelName[] = ['dumpster', 'shelf', 'drain', 'drain-small'];
+export const UNGROUPED_MODELS: readonly ModelName[] = [
+  'dumpster',
+  'shelf',
+  'drain',
+  'drain-small',
+  'vacuum-truck',
+];
 
 /** O mapa é agrupado em blocos deste tamanho, para a câmera descartar o que está atrás dela. */
 export const LAYOUT_BLOCK_METERS = 14;

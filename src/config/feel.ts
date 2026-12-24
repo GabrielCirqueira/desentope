@@ -37,7 +37,17 @@ export const FEEL = {
     lastSwayFactor: 2.5,
     /** O estouro da última peça, em partículas, e quanto o chão treme. */
     burstParticles: 36,
+    /** A cada leva que cai, o monte tomba mais este tanto para quem puxa. */
+    quarterTiltRadians: 0.06,
+    /** A marca escura que fica no lodo, em volta de onde estava o monte. */
+    markStrength: 0.55,
+    markRadiusFactor: 1.25,
+    markLiftMeters: 0.05,
+    /** Monte de folhas boia: a base fica este tanto abaixo da água, para não sumir dentro dela. */
+    leafSinkMeters: 0.05,
   },
+  /** O tranco de quando um monte desaba: o desenho para por este instante (nada, sem tremor). */
+  collapseFreezeSeconds: 0.04,
   /** Ralo que abre: um jato de água de onde estava o entupimento. */
   drain: { burstParticles: 34, burstHeightMeters: 0.15 },
   /** Lavar: espuma da vassoura e o brilho de quando a sujeira acaba. */
@@ -72,6 +82,13 @@ export const FEEL = {
     /** Onde ele pousa, acima da origem do caminhão. */
     landHeightMeters: 1.6,
     landParticles: 30,
+    /** Ao soltar, ele estufa antes de voar. */
+    popScale: 0.25,
+    popSeconds: 0.18,
+    /** O caminhão balança quando o objeto cai nele. */
+    truckRockRadians: 0.045,
+    truckRockSeconds: 0.7,
+    truckRockWavesPerSecond: 4,
   },
   shake: { radians: 0.008, seconds: 0.14, wavesPerSecond: 34 },
 };

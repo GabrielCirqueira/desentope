@@ -42,7 +42,24 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 106 — Montes, objetos grandes e caçamba
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - O monte tomba um pouco mais para quem puxa a cada quarto que perde, além de baixar.
+  - Ao desabar, o desenho para por 0,04 s (não para com o tremor desligado nas opções).
+  - Onde há um monte fica uma marca escura de borda no lodo, desenhada na linha d'água.
+  - O objeto grande estufa antes de voar, e o caminhão balança quando ele chega.
+  - A animação de venda acontece na coleta mais perto, não só em uma das duas.
+  - Defeito antigo achado nas fotos e corrigido: o monte pequeno de folhas tinha 4 cm fora d'água, e a mira pedia para puxar algo quase invisível. Os montes de folhas agora boiam (só no desenho).
+- **Verificação**:
+  - `make check` passa.
+  - Fotos em `docs/progresso/fotos/lote-6/106/`: o monte cheio, com 14 de 24 peças e com 7, e a marca no lodo (tirada antes de deixar a marca um pouco mais suave).
+  - No Chrome sem janela, o objeto grande saiu aos 0,2 s e o caminhão começou a balançar aos 1,3 s, com até 0,036 rad.
+- **Pendente**:
+  - O pior quadro no desabamento (meta: até 25 ms) não foi medido: a máquina estava ocupada com a busca dos números do tópico 105. Entra na medição do 115.
+  - Ver em movimento o tombo, o tranco, o voo e o balanço: foto parada não mostra.
+  - A venda na segunda coleta não foi vista na tela.
+- **Diferente do plano**: as reações novas ficaram em `render/impacts.ts` e `render/pile-marks.ts`, porque `scene.ts` passava do limite da função. `scene.ts` ainda tem mais de 300 linhas (tópico 114).
+- **Arquivos**: `render/{impacts,pile-marks,targets-view,big-object-view,scene}.ts`, `config/{feel,layout}.ts`, `tests/soak/cdp.ts`
 
 ### ⏳ Tópico 107 — Ralo e água
 - **Status**: Pendente

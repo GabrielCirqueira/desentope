@@ -24,7 +24,7 @@ import {
   TARGET_RADIUS_METERS,
 } from '../config/placement';
 import type { QualityPreset } from '../config/quality';
-import type { TargetKind } from '../config/targets';
+import { PILE, type TargetKind } from '../config/targets';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
@@ -155,6 +155,9 @@ interface Tracking {
   /** Onde o solto foi escrito, para ele ser reescrito quando a varredura o move. */
   lastX: Float32Array;
   lastZ: Float32Array;
+  /** Para onde cada monte foi puxado, para tombar para esse lado. */
+  towardX: Float32Array;
+  towardZ: Float32Array;
   /** Segundos desde o começo, para o tremor dos objetos grandes. */
   time: number;
   /** Manchas que acabaram de sair e estão sumindo. */
@@ -170,6 +173,8 @@ function track(targets: readonly Target[]): Tracking {
     wantNear: new Uint8Array(targets.length),
     lastPieces: new Int32Array(targets.length).fill(-1),
     lastWater: new Float32Array(targets.length).fill(Number.NaN),
+    towardX: new Float32Array(targets.length),
+    towardZ: new Float32Array(targets.length),
     time: 0,
     fade: createDirtFade(),
     lastX: Float32Array.from(targets, (t) => t.x),
@@ -194,6 +199,25 @@ function remaining(track: Tracking, index: number, target: Target): number {
   return initial > 0 ? target.piecesLeft / initial : 0;
 }
 
+const isLeafPile = (target: Target): boolean =>
+  target.kind === 'pile' && (target.model?.startsWith('leaves') ?? false);
+
+/** O solto boia na linha da água; o monte de folhas também, um pouco afundado. */
+function heightOn(target: Target, water: number): number {
+  if (target.floats) return Math.max(target.y, water);
+  return isLeafPile(target) ? Math.max(target.y, water - FEEL.pile.leafSinkMeters) : target.y;
+}
+
+/** A cada leva perdida o monte tomba mais um pouco para quem puxa, e fica assim. */
+function tiltByQuarter(track: Tracking, index: number, fraction: number): void {
+  const x = track.towardX[index] ?? 0;
+  const z = track.towardZ[index] ?? 0;
+  const fallen = Math.floor((1 - fraction) * PILE.falls + 0.001);
+  if (fallen <= 0 || (x === 0 && z === 0)) return;
+  lean.setFromAxisAngle(leanAxis.set(z, 0, -x), -fallen * FEEL.pile.quarterTiltRadians);
+  rotation.premultiply(lean);
+}
+
 function place(
   track: Tracking,
   index: number,
@@ -213,7 +237,7 @@ function place(
   const flat = isCollapsed(target) ? FEEL.pile.collapsedHeight : 1;
   const grown = DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f;
   const height = pile ? grown * flat : wash;
-  position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
+  position.set(target.x, heightOn(target, water), target.z);
   if (shape) position.add(shake.set(shape.shakeX, 0, shape.shakeZ));
   rotation.setFromAxisAngle(UP, target.rotationY);
   // O balanço inclina o monte para o lado da puxada, em volta de um eixo na horizontal.
@@ -221,6 +245,7 @@ function place(
     lean.setFromAxisAngle(leanAxis.set(shape.dirZ, 0, -shape.dirX), shape.lean);
     rotation.premultiply(lean);
   }
+  if (pile) tiltByQuarter(track, index, f);
   // A sujeira em pé é o decalque deitado, erguido de frente para onde ela aponta.
   if (target.upright) rotation.multiply(standUp);
   scale.set(width, height, width);
@@ -256,7 +281,7 @@ function needsRefresh(
   const written = state.lastWater[index] ?? Number.NaN;
   if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
   if (target.x !== state.lastX[index] || target.z !== state.lastZ[index]) return true;
-  return target.floats && Math.abs(water - written) > DRAW.waterStepMeters;
+  return (target.floats || isLeafPile(target)) && Math.abs(water - written) > DRAW.waterStepMeters;
 }
 
 /** Monte puxado ou objeto grande cedendo: precisam ser escritos a cada quadro. */
@@ -396,6 +421,8 @@ export function createTargetsView(
       const dz = target.z - game.player.z;
       const length = Math.hypot(dx, dz) || 1;
       const f = remaining(state, target.index, target);
+      state.towardX[target.index] = dx / length;
+      state.towardZ[target.index] = dz / length;
       feel.hit(target.index, dx / length, dz / length, f, target.piecesLeft);
     },
     dispose() {

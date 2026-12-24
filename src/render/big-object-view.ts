@@ -108,6 +108,8 @@ export function createBigObjectView(
         // Arco: sobe até o meio e desce.
         flight.object.position.y += Math.sin(Math.PI * t) * FEEL.big.arcMeters;
         flight.object.rotation.z = t * 0.9;
+        const pop = Math.min(1, flight.seconds / FEEL.big.popSeconds);
+        flight.object.scale.setScalar(1 + Math.sin(Math.PI * pop) * FEEL.big.popScale);
         if (t < 1) continue;
         scene.remove(flight.object);
         landing.copy(to);
