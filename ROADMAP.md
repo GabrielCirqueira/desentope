@@ -114,7 +114,7 @@
 - [x] **118. O nome em todo lugar, sem perder a partida**
 - [ ] **119. Ícone, favicon e metadados**
 - [x] **120. Ver a tela ao lado do design**
-- [ ] **121. Contador e barra da área**
+- [x] **121. Contador e barra da área**
 - [ ] **122. Dinheiro e melhorias à vista**
 - [ ] **123. Mochila e seta da caçamba**
 - [ ] **124. Mira e ação**

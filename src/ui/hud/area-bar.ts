@@ -3,25 +3,24 @@ import { HUD } from '../../config/hud';
 import type { LayerId } from '../../config/layers';
 import { t } from '../../locales';
 import { areaAtPoint, getAreaPercent } from '../../sim/areas';
-import { getRemainingPieces, getTotalPieces } from '../../sim/progress';
 import type { GameState } from '../../sim/state';
 import { createElement, createText } from './dom';
 
 /**
- * A barra de cima: mostra a área em que a pessoa está e quanto falta nela. Ao passar para outra,
- * espera meio segundo, para não piscar na divisa. No centro e na calçada, mostra a praça inteira. Some depois de um tempo.
+ * A barra presa embaixo da placa: desce ao entrar numa área e sobe ao sair. Espera meio segundo
+ * antes de trocar, para não piscar na divisa.
  */
 export function createAreaBar(parent: HTMLElement) {
-  const box = createElement(parent, 'hud-layer');
-  const track = createElement(box, 'hud-track');
-  const fill = createElement(track, 'hud-fill');
-  const label = createText(box, 'hud-layer-name');
+  const box = createElement(parent, 'area');
+  box.hidden = true;
+  const line = createElement(box, '', 'p');
+  const name = createText(line, '', 'span');
+  const percentText = createText(line, '', 'span');
+  const fill = createElement(createElement(box, 'barra'), '', 'i');
   let shown = -1;
   let pending = -1;
   let pendingSince = 0;
   let last = '';
-  let named = -2;
-  let hideAt = 0;
 
   function pickArea(state: GameState): number {
     const here = areaAtPoint(state.player.x, state.player.z);
@@ -33,31 +32,26 @@ export function createAreaBar(parent: HTMLElement) {
       pending = here;
       pendingSince = state.playSeconds;
     }
-    if (state.playSeconds - pendingSince >= HUD.areaSwitchSeconds) shown = here;
+    // Partida carregada volta no tempo: aí troca na hora.
+    const waited = state.playSeconds - pendingSince;
+    if (waited >= HUD.areaSwitchSeconds || waited < 0) shown = here;
     return shown;
   }
 
   return {
     update(state: GameState): void {
       const area = pickArea(state);
-      // O nome da área aparece ao entrar e some; no mapa da pausa fica sempre.
-      if (area !== named) {
-        named = area;
-        hideAt = state.playSeconds + HUD.areaShownSeconds;
-      }
-      box.hidden = state.playSeconds > hideAt;
       const rules = AREAS[area];
-      const total = getTotalPieces();
-      const left = getRemainingPieces(state);
-      const percent = rules ? getAreaPercent(state, area) : Math.floor((1 - left / total) * 100);
+      box.hidden = !rules;
+      // Ao sair, a barra sobe com o que tinha.
+      if (!rules) return;
+      const percent = getAreaPercent(state, area);
       const key = `${area}|${percent}`;
       if (key === last) return;
       last = key;
-      label.element.dataset.layer = rules?.id ?? 'plaza';
-      const name = rules ? t(`layer.${rules.id as LayerId}`) : t('hud.plaza');
-      label.set(t('hud.layer', { name, percent }));
-      // Só transform: não força o navegador a recalcular a página.
-      fill.style.transform = `scaleX(${percent / 100})`;
+      name.set(t(`layer.${rules.id as LayerId}`));
+      percentText.set(t('hud.percent', { percent }));
+      fill.style.width = `${percent}%`;
     },
   };
 }

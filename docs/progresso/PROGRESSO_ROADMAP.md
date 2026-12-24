@@ -135,7 +135,7 @@
 | 118 | O nome em todo lugar, sem perder a partida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 119 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 120 | Ver a tela ao lado do design | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 121 | Contador e barra da área | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 121 | Contador e barra da área | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 122 | Dinheiro e melhorias à vista | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 123 | Mochila e seta da caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 124 | Mira e ação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

@@ -1,7 +1,6 @@
 /* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
 .hud-money::before,
 .hud-backpack::before,
-.hud-layer-name::before,
 .card-name::before,
 .achievements li::before {
   content: "";

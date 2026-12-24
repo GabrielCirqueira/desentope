@@ -21,11 +21,10 @@ export interface Hud {
 
 export function createHud(parent: HTMLElement): Hud {
   const root = createElement(parent, 'hud');
-  const top = createElement(root, 'hud-top');
-  const counter = createCounter(top);
+  const counter = createCounter(root);
   const parts = [
     counter,
-    createAreaBar(top),
+    createAreaBar(counter.box),
     createCompassArrow(root),
     createMoney(root),
     createBackpack(root),

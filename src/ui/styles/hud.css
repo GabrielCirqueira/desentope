@@ -1,65 +1,25 @@
+/* O que o `pecas.css` não traz: a camada em si e o que esconde. */
 .hud {
   position: fixed;
-  inset: 0;
   z-index: 2;
-  pointer-events: none;
-  color: var(--ui-text);
-  font-weight: 800;
-  font-size: var(--text-small);
+  font-family: var(--titulo);
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--ui-shadow);
 }
 
 .hud[hidden],
-.hud [hidden] {
+.hud [hidden]:not(.area) {
   display: none;
 }
 
-.hud-top {
-  position: absolute;
-  top: var(--space);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-small);
-  white-space: nowrap;
-}
-
-.hud-counter {
-  font-family: var(--font-title);
-  font-size: var(--text-counter);
-  /* Números de largura fixa: o contador não treme ao cair. */
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-drop {
-  font-family: var(--font-title);
-  color: #ffd23f;
-}
-
-.hud-layer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-small);
-}
-
-.hud-track {
-  width: min(56vh, 40vw);
-  height: var(--space);
-  border-radius: var(--radius);
-  background: var(--ui-shade);
-  overflow: hidden;
-}
-
-.hud-fill {
-  height: 100%;
-  background: var(--ui-yellow);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--fade);
+/* As peças que ainda não foram trocadas (saem no decorrer do lote 7). */
+.hud-money,
+.hud-backpack,
+.hud-next,
+.hud-hint,
+.hud-target,
+.hud-milestone {
+  font: 800 var(--text-small) / 1.2 var(--texto);
+  text-shadow: var(--ui-shadow);
 }
 
 .hud-money,
@@ -165,4 +125,8 @@
 
 .hud-milestone[hidden] {
   display: none;
+}
+
+.contador-placa b {
+  text-transform: uppercase;
 }

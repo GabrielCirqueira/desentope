@@ -48,6 +48,12 @@ const getFloorModels = (): ModelName[] => [
   'fountain',
 ];
 
+/** O medidor de desenvolvimento, que não entra nas fotos das telas (`?tela=`). */
+function devOverlay(...args: Parameters<typeof createDebugOverlay>) {
+  if (!import.meta.env.DEV || window.location.search.includes('tela=')) return null;
+  return createDebugOverlay(...args);
+}
+
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   await loadFonts();
@@ -83,9 +89,7 @@ async function main(root: HTMLElement): Promise<void> {
   const stored = await readStored(platform);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
-  const overlay = import.meta.env.DEV
-    ? createDebugOverlay(root, renderer, `${level} · ${choice} · ${gpuName ?? '?'}`)
-    : null;
+  const overlay = devOverlay(root, renderer, `${level} · ${choice} · ${gpuName ?? '?'}`);
   const perf = import.meta.env.DEV ? createPerfRecorder(renderer) : null;
   if (perf) Object.assign(window, { __perf: perf });
   const resolution = createAdaptiveResolution(renderer, root, preset);
