@@ -1,14 +1,16 @@
 // Roda dentro da página do jogo: o robô do tópico 5 joga o jogo desenhado.
 import type { Game } from '../../src/app/game';
+import { SLUDGE } from '../../src/config/sludge';
 import { TIMING } from '../../src/config/timing';
 import { getBackpackCount } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { cellX, cellZ, getZones } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import type { Target } from '../../src/sim/targets';
 import { buyWell, TRIP_SECONDS } from '../bot/strategies';
-import { nextTarget, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
+import { nextTarget, placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 
 const TICK_MS = 50;
 /** Quanto tempo a praça livre fica na tela antes de começar outra partida. */
@@ -48,6 +50,26 @@ function nextRare(state: GameState): Target | undefined {
   return id ? getRareHideout(state, id) : undefined;
 }
 
+/** A casa suja que se está esfregando: fica até limpar, para não procurar a cada passo. */
+let dirtyCell = -1;
+
+/** Sem alvo para usar, falta lodo: vai até uma casa suja de uma área aberta e esfrega. */
+function cleanSpot(game: Game): boolean {
+  const { state } = game;
+  if ((state.sludge.cells[dirtyCell] ?? 0) === 0) {
+    const zones = getZones();
+    const open = (zone: number) => state.areas[zone]?.done === false;
+    dirtyCell = state.sludge.cells.findIndex((value, k) => value > 0 && open(zones[k] ?? -1));
+  }
+  if (dirtyCell < 0) return false;
+  const x = cellX(dirtyCell % SLUDGE.gridSize);
+  const z = cellZ(Math.floor(dirtyCell / SLUDGE.gridSize));
+  placeAt(state, x, z, 1);
+  game.dispatch({ type: 'use' });
+  game.step(TIMING.stepSeconds);
+  return true;
+}
+
 function playStep(game: Game): void {
   const { state } = game;
   const full = getBackpackCount(state) >= getStats(state.levels).capacity;
@@ -56,11 +78,14 @@ function playStep(game: Game): void {
     state.finale.stage === 'none'
       ? (nextRare(state) ?? nextTarget(state, lockedDrains(state)))
       : null;
+  if (state.finale.stage === 'none' && !full && !target && cleanSpot(game)) return;
   if (state.finale.stage === 'none' && (full || !target)) {
     sellAndBuy(game);
     return;
   }
-  if (target) standAtTarget(state, target);
+  // Solto e mancha saem com a ferramenta de chão passando em cima.
+  if (target?.kind === 'loose' || target?.kind === 'dirt') placeAt(state, target.x, target.z, 1);
+  else if (target) standAtTarget(state, target);
   else standAtPlug(state);
   game.dispatch({ type: 'use' });
   game.step(TIMING.stepSeconds);
@@ -72,12 +97,25 @@ function clickButtons(): void {
   }
 }
 
+let paused = false;
+
+/** Cena fixa para comparar o começo com o fim: praça nova, mesma semente, robô parado. */
+export function showProbeScene(game: Game): void {
+  paused = true;
+  game.load(createInitialState(1));
+}
+
+export function resume(): void {
+  paused = false;
+}
+
 /** `speed` é quantos segundos de jogo passam por segundo de relógio. */
 export function startSoak(game: Game, speed: number): () => Progress {
   const progress = { games: 1, layer: 0, playSeconds: 0 };
   let finishedMs = 0;
   const stepsPerTick = Math.round((speed * TICK_MS) / 1000 / TIMING.stepSeconds);
   setInterval(() => {
+    if (paused) return;
     if (game.state.finished) {
       finishedMs += TICK_MS;
       clickButtons();

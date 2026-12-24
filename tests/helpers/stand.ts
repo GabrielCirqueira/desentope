@@ -1,8 +1,10 @@
 import { CAMERA } from '../../src/config/camera';
 import { FINALE_VIEW } from '../../src/config/finale';
+import { FLOOR_TOOL } from '../../src/config/floor-tools';
 import { AIM, INTERACTIONS } from '../../src/config/interactions';
 import { TARGET_RULES } from '../../src/config/targets';
 import { getFreeSpace } from '../../src/sim/backpack';
+import { getFloorTool } from '../../src/sim/floor-tool';
 import { GROUND } from '../../src/sim/ground';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -69,4 +71,18 @@ export function standAtDumpster(state: GameState): GameState {
 /** Vai à coleta e vende, sem contar o tempo da viagem. */
 export function sellAndReturn(state: GameState): void {
   step(standAtDumpster(state), [{ type: 'sell' }], 0);
+}
+
+const LOOK_DOWN = -1.2;
+
+/** A cabeça da ferramenta em (x, z), andando no sentido de +x ou -x. */
+export function placeAt(state: GameState, x: number, z: number, direction: 1 | -1): void {
+  const reach = FLOOR_TOOL.nearMeters + getFloorTool(state).widthMeters * 0.12;
+  Object.assign(state.player, {
+    x: x - direction * reach,
+    z,
+    yaw: -direction * (Math.PI / 2),
+    pitch: LOOK_DOWN,
+  });
+  Object.assign(state.previousPlayer, state.player);
 }

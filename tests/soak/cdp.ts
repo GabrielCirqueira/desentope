@@ -77,9 +77,14 @@ export async function openBrowser(url: string, flags: readonly string[] = []) {
   await send('Page.navigate', { url });
   const close = () => {
     // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.
-    chrome.on('exit', () =>
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }),
-    );
+    chrome.on('exit', () => {
+      try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      } catch (error) {
+        // Sobra uma pasta temporária; não vale derrubar a medição por isso.
+        console.warn(`Perfil temporário não apagado: ${profile}`, error);
+      }
+    });
     chrome.kill();
   };
   return { send, run, errors, close };

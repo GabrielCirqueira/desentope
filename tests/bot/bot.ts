@@ -1,7 +1,6 @@
 // O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
 // compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
 
-import { FLOOR_TOOL } from '../../src/config/floor-tools';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../../src/config/placement';
 import { SLUDGE } from '../../src/config/sludge';
 import type { Action } from '../../src/sim/actions';
@@ -14,7 +13,7 @@ import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
-import { standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
+import { placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 import { areaOrder, type Route } from './routes';
 import type { Strategy } from './strategies';
 
@@ -45,7 +44,6 @@ const LANES_BETWEEN_PULLS = 2;
 const LANE_OVERLAP = 0.9;
 const DONE_SHARE = 0.01;
 /** Olhando para o chão, a cabeça fica no ponto mais perto. */
-const LOOK_DOWN = -1.2;
 /** Um alvo que não se resolve neste tempo fica para depois. */
 const GIVE_UP_SECONDS = 90;
 const LIMIT_SECONDS = 6 * 3600;
@@ -132,18 +130,6 @@ function pull(session: Session, target: Target): void {
     standAtTarget(state, target);
     hold(session, target.kind);
   }
-}
-
-/** A cabeça da ferramenta em (x, z), andando no sentido de +x ou -x. */
-function placeAt(state: GameState, x: number, z: number, direction: 1 | -1): void {
-  const reach = FLOOR_TOOL.nearMeters + getFloorTool(state).widthMeters * 0.12;
-  Object.assign(state.player, {
-    x: x - direction * reach,
-    z,
-    yaw: -direction * (Math.PI / 2),
-    pitch: LOOK_DOWN,
-  });
-  Object.assign(state.previousPlayer, state.player);
 }
 
 /** Uma faixa de um lado ao outro da área. */

@@ -222,7 +222,23 @@
 - **Arquivos**: `sim/{placement,placement-spots}.ts`, `render/{targets-view,target-pools,target-place,scene,scene-parts}.ts`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 115 — Abrir rápido e aguentar horas
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - O jogo carrega só os modelos da lista de uso, e não mais o grupo inteiro do lote 1: de 283 para 273 arquivos e de 24,5 para 18,9 MB de modelos.
+  - O robô de `tests/soak` passou a limpar o lodo (sem isso nunca terminava, desde o 105) e compara uma cena fixa no começo e no fim.
+  - `tests/soak/cdp.ts` não cai mais se a pasta temporária do navegador não puder ser apagada.
+- **Verificação**: `make check` passa.
+  - Abertura da versão final: 6,2 a 6,4 s antes e depois. Sem o cache de sombreadores da placa (primeira vez no computador): 7,0 a 7,3 s. No perfil, quase todo o tempo é a placa preparando os sombreadores, um de cada vez.
+  - Pedir os sombreadores todos de uma vez não mudou o tempo (7,0 a 7,3 s nos dois); desfeito.
+  - Robô por 8 minutos, acelerado 24 vezes, no nível automático (Normal): 4 partidas completas e a quinta começada, sem erro. Memória 20,5 a 22 MB, 353 elementos na tela, 244 geometrias e 16 texturas, sem crescer; materiais compilados de 52 a 56, parados a partir do minuto 4.
+  - Cena fixa: 44,8 quadros no começo e 56,3 no fim. Não ficou mais lento; a diferença passa de 5% para cima, porque a máquina varia.
+- **Pendente** (parei de testar a pedido seu):
+  - **Meta de 6 s não batida** na primeira abertura. Meshopt não resolveria: baixar e ler os modelos leva menos de 1 s. Por isso não pedi a biblioteca.
+  - 50 vezes abrir, sair para o menu e abrir de novo: não concluído.
+  - Medição final dos 3 níveis ao lado da do lote 5: não feita. Os níveis Leve e Alto não foram abertos depois da troca do carregamento.
+  - Pior quadro no desabamento do monte (meta de 25 ms, do 106) e custo por quadro da praça viva (109): não medidos.
+- **Diferente do plano**: `scripts/medir.ts` não mudou; mexi em `tests/soak/`.
+- **Arquivos**: `app/main.ts`, `render/model-loader.ts`, `tests/soak/{soak,driver,cdp}.ts`, `tests/helpers/stand.ts`, `tests/bot/bot.ts`
 
 ### ⏳ Tópico 116 — Jogar e decidir
 - **Status**: Pendente

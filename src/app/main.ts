@@ -60,7 +60,7 @@ async function main(root: HTMLElement): Promise<void> {
   const renderer = createRenderer(root, level);
   const models = createModelStore(preset.modelsDir);
   try {
-    const extra = [
+    const used = [
       ...getLayerModels(LAYERS.length),
       ...getToolModels(),
       ...getRareModels(),
@@ -68,7 +68,7 @@ async function main(root: HTMLElement): Promise<void> {
       ...getTargetModels(),
       ...getFloorModels(),
     ];
-    await models.load('lote1', (ratio) => loading.setProgress(ratio * 0.8), extra);
+    await models.load(used, (ratio) => loading.setProgress(ratio * 0.8));
     // O cenário usa sempre a versão leve; os alvos, só de longe.
     const light = [...getDetailedTargetModels(), ...getPlazaModels()];
     await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));

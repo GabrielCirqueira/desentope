@@ -9,14 +9,29 @@ const speed = Number(process.env.SOAK_SPEED ?? 1);
 const sampleMinutes = Number(process.env.SOAK_SAMPLE_MINUTES ?? 10);
 const url = process.env.SOAK_URL ?? 'http://localhost:5280/?nolock&soak';
 
+const PROBE_WARMUP_MS = 5000;
+const PROBE_MS = 15_000;
+
 const browser = await openBrowser(url);
 try {
   for (let i = 0; i < 200 && !(await browser.run('!!window.__game')); i++) await sleep(300);
   await browser.run(`import('/tests/soak/driver.ts').then((driver) => {
-    window.__soak = driver.startSoak(window.__game, ${speed});
+    window.__driver = driver;
   })`);
+  /** Quadros na cena fixa, para saber se o jogo ficou mais lento com as horas. */
+  const probe = async (label: string): Promise<void> => {
+    await browser.run('window.__driver.showProbeScene(window.__game)');
+    await sleep(PROBE_WARMUP_MS);
+    await browser.run('window.__perf.reset()');
+    await sleep(PROBE_MS);
+    const report = (await browser.run('window.__perf.report()')) as Record<string, number>;
+    console.log(`cena fixa ${label}: ${report.averageFps?.toFixed(1)} fps`);
+    await browser.run('window.__driver.resume()');
+  };
+  await browser.run(`window.__soak = window.__driver.startSoak(window.__game, ${speed})`);
+  await probe('no começo');
   console.log(
-    'min | partida | camada | tempo de jogo | fps | 1% piores | heap MB | objetos | geom | tex',
+    'min | partida | camada | tempo de jogo | fps | 1% piores | heap MB | nós | geom | tex | programas',
   );
   for (let at = sampleMinutes; at <= minutes; at += sampleMinutes) {
     await browser.run('window.__perf.reset()');
@@ -43,9 +58,11 @@ try {
         nodes,
         perf.geometries,
         perf.textures,
+        await browser.run('window.__programs?.() ?? 0'),
       ].join(' | '),
     );
   }
+  await probe('no fim');
   console.log(`erros: ${browser.errors.length}`);
   for (const error of browser.errors.slice(0, 5)) console.log(error);
   process.exitCode = browser.errors.length ? 1 : 0;
