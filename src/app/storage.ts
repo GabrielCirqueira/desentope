@@ -1,5 +1,6 @@
 import { AREAS } from '../config/areas';
 import { LAYERS } from '../config/layers';
+import { QUALITY, QUALITY_LEVELS, type QualityLevel } from '../config/quality';
 import { RARES } from '../config/rares';
 import { SAVE } from '../config/save';
 import { ACTIVITY_IDS } from '../config/targets';
@@ -11,6 +12,7 @@ import { createTargets } from '../sim/targets';
 import { ACHIEVEMENTS_KEY } from './achievements';
 
 const SETTINGS_KEY = 'settings';
+const AUTO_QUALITY_KEY = 'quality.auto';
 // O melhor tempo antigo era de outro jogo: a chave nova o deixa para trás.
 const BEST_KEY = 'best.v5';
 
@@ -68,4 +70,35 @@ export async function readStored(platform: Platform): Promise<Stored> {
     console.warn(error);
     return { save: { status: 'empty' }, settings: null, bestSeconds: null, achievements: [] };
   }
+}
+
+export interface AutoLevel {
+  level: QualityLevel;
+  gpuName: string | null;
+  rule: number;
+}
+
+/** O nível que o jogo escolheu sozinho (nunca o da pessoa), com a placa e a versão da regra. */
+export async function readAutoLevel(platform: Platform): Promise<AutoLevel | null> {
+  const text = await readSafely(platform, AUTO_QUALITY_KEY);
+  if (text === null) return null;
+  try {
+    const raw: unknown = JSON.parse(text);
+    if (typeof raw !== 'object' || raw === null) return null;
+    const { level, gpuName, rule } = raw as Record<string, unknown>;
+    const known = QUALITY_LEVELS.find((item) => item === level);
+    if (!known || typeof rule !== 'number') return null;
+    return { level: known, gpuName: typeof gpuName === 'string' ? gpuName : null, rule };
+  } catch (error) {
+    console.warn('Nível automático ilegível, medindo de novo', error);
+    return null;
+  }
+}
+
+export async function saveAutoLevel(
+  platform: Platform,
+  value: { level: QualityLevel; gpuName: string | null },
+): Promise<void> {
+  const data: AutoLevel = { ...value, rule: QUALITY.autoRuleVersion };
+  await writeSafely(platform, AUTO_QUALITY_KEY, JSON.stringify(data));
 }

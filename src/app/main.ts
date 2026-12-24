@@ -20,7 +20,7 @@ import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
 import { createPlayLog } from './play-log';
-import { startQualityWatch } from './quality';
+import { pickAutoLevel, startQualityWatch } from './quality';
 import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
 import { readSettings, readStored } from './storage';
@@ -43,7 +43,8 @@ async function main(root: HTMLElement): Promise<void> {
   const choice = sanitizeSettings(await readSettings(platform)).quality;
   const gpuName = probeGpuName();
   const softwareRenderer = isSoftwareRenderer(gpuName);
-  const level = resolveLevel(choice, softwareRenderer);
+  const ruleLevel = resolveLevel(choice, softwareRenderer);
+  const level = choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
   const models = createModelStore(preset.modelsDir);
@@ -68,11 +69,20 @@ async function main(root: HTMLElement): Promise<void> {
   const stored = await readStored(platform);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
-  const overlay = import.meta.env.DEV ? createDebugOverlay(root, renderer) : null;
+  const overlay = import.meta.env.DEV
+    ? createDebugOverlay(root, renderer, `${level} · ${choice} · ${gpuName ?? '?'}`)
+    : null;
   const perf = import.meta.env.DEV ? createPerfRecorder(renderer) : null;
   if (perf) Object.assign(window, { __perf: perf });
   const resolution = createAdaptiveResolution(renderer, root, preset);
-  const watchQuality = startQualityWatch({ root, platform, level, choice, softwareRenderer });
+  const watchQuality = startQualityWatch({
+    root,
+    platform,
+    level,
+    choice,
+    softwareRenderer,
+    gpuName,
+  });
   if (import.meta.env.DEV) Object.assign(window, { __quality: { level, gpuName } });
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;

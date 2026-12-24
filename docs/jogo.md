@@ -294,3 +294,8 @@ Já existem jogos de desentupir e secar lugares, então este precisa se destacar
 - [ ] Nome final. “1 Bueiro, 10.000 Lixos” é provisório e falta checar se está livre
 - [ ] Nome em inglês para a Steam
 - [ ] Preço exato
+
+
+## Decisão do teste da praça aberta (23/12/2026)
+
+O dono jogou a praça aberta e decidiu **"muda"**: a praça aberta fica, e a aparência, o movimento e o começo do jogo são refeitos no lote 4 (`ROADMAP.md`, tópicos 61 a 80).

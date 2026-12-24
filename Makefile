@@ -10,7 +10,7 @@ ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
-	models audio balance size outdated clean clean-all progresso progresso-check melhoria proximo \
+	models audio balance fotos size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-light art-preview
 
 ##@ Começar
@@ -73,6 +73,9 @@ audio: ## Confere os sons
 
 balance: ## Joga a partida inteira no robô e mostra o ritmo
 	npm run balance
+
+fotos: ## Tira 8 fotos fixas da praça em docs/progresso/fotos/T (make fotos T=61); o jogo precisa estar aberto
+	node scripts/fotos.ts $(T)
 
 ##@ Registro
 

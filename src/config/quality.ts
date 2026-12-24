@@ -52,7 +52,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     maxRenderPixels: 2_073_600,
     antialias: true,
     shadows: true,
-    minScale: 0.8,
+    minScale: 0.85,
   },
   high: {
     modelsDir: 'models',
@@ -62,11 +62,13 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     maxRenderPixels: 8_294_400,
     antialias: true,
     shadows: true,
-    minScale: 0.8,
+    minScale: 0.85,
   },
 };
 
 export const QUALITY = {
+  /** Mude quando a regra de escolha automática mudar: a medida guardada deixa de valer. */
+  autoRuleVersion: 1,
   maxPixelRatio: 2,
   adaptive: {
     windowSeconds: 1,

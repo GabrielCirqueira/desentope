@@ -41,4 +41,4 @@ Atividade abaixo de 5% do tempo: juntar com outra ou melhorar.
 
 Escreva uma palavra: **continua**, **muda** ou **para**. Só "continua" libera o tópico 54.
 
-Decisão: ______
+Decisão: **muda** (23/12/2026). O dono jogou, não teve vontade de continuar; a praça fica, a aparência, o movimento e o começo mudam (lote 4).

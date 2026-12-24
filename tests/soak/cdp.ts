@@ -35,7 +35,12 @@ export async function openBrowser(url: string) {
     process.env.CHROME ?? 'google-chrome',
     [
       ...['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`],
-      ...['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=1920,1080'],
+      ...[
+        `--use-angle=${process.env.ANGLE ?? 'gl'}`,
+        '--enable-gpu',
+        '--ignore-gpu-blocklist',
+        '--window-size=1920,1080',
+      ],
       ...['--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
     ],
     { stdio: 'ignore' },
