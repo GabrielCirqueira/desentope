@@ -2,6 +2,16 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
+# O projeto precisa do Node 22.18 ou mais novo (scripts em .ts). Se o do terminal for
+# antigo, usa o mais novo instalado pelo nvm.
+NODE_OK := $(shell node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.stdout.write(a>22||(a===22&&b>=18)?"1":"")' 2>/dev/null)
+ifeq ($(NODE_OK),)
+NVM_NODE := $(shell ls -d $(HOME)/.nvm/versions/node/v2[2-9]* 2>/dev/null | sort -V | tail -1)
+ifneq ($(NVM_NODE),)
+export PATH := $(NVM_NODE)/bin:$(PATH)
+endif
+endif
+
 PYTHON ?= python3
 # O Blender (bpy) 5.3 só instala no Python 3.13.
 PYTHON_ART ?= python3.13
