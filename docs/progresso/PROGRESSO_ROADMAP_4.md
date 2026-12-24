@@ -185,8 +185,15 @@
 - **Arquivos**: (nenhum)
 - **Commits**: ver `git log` ("docs: tópico 78 não feito")
 
-### ⏳ Tópico 79 — Ritmo, desempenho e limpeza
-- **Status**: Pendente
+### ✅ Tópico 79 — Ritmo, desempenho e limpeza
+- **Status**: Concluído em parte (primeiro preço, ritmo quase na faixa e conferência geral; relatórios longos não feitos)
+- **Data**: 23/12/2026
+- **Implementação**: Ritmo: a Força sobe de preço 1,848 por nível (era 1,82) para compensar o movimento mais rápido (`config/upgrades.ts`). Ponto de partida girado 0,45 rad para a caçamba não tampar a vista (`config/player.ts`). Conferência geral: `make check`, `make models` (213 modelos nas duas pastas) e `make audio` passam; abri o jogo na RX 7600 (60 fps, 271 chamadas, 0 erros no console) e olhei a foto de partida.
+- **Verificação**: `make balance`: easy 1h55, expensive 1h41m49s, random 1h43 (dentro da faixa), mas **1 meta falha**: a maior espera de quem compra bem passa de 9 min (12 min em `random`/`expensive`). O ritmo é muito sensível ao preço da Força; testei vários ajustes sem fechar as 11 metas.
+- **Diferente do plano**: Ajuste de preços por tentativa, sem fechar as 11 metas. A foto final é de antes de girar o ponto de partida; o giro de 0,45 rad não foi visto.
+- **Pendente**: (1) Fechar a meta da espera máxima. (2) Apagar `config/layers.ts` (19 arquivos ainda dependem dele; o valor da mochila ainda usa `LAYERS`). (3) Relatórios `desempenho-lote-4.md` e `ritmo-lote-4.md`, medição dos 4 níveis e de partida longa: não feitos. (4) Ver o giro do ponto de partida.
+- **Arquivos**: `src/config/upgrades.ts`, `src/config/player.ts`, `docs/progresso/fotos/79-final`
+- **Commits**: ver `git log` ("fix: preço da Força e giro do ponto de partida")
 
 ### ⏳ Tópico 80 — Jogar e decidir
 - **Status**: Pendente

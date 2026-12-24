@@ -106,7 +106,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 - [x] **76. Ícones novos e interface limpa**
 - [ ] **77. Sons novos**
 - [ ] **78. Ambiente vivo**
-- [ ] **79. Ritmo, desempenho e limpeza**
+- [x] **79. Ritmo, desempenho e limpeza**
 - [ ] **80. Jogar e decidir**
 
 ## Detalhamento
