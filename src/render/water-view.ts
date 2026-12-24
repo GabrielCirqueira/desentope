@@ -18,6 +18,7 @@ import type { QualityPreset } from '../config/quality';
 import { WORLD } from '../config/world';
 import { getDetailTexture } from './detail-texture';
 import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
+import { SLUDGE_GLSL, SLUDGE_UNIFORMS } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
 import { createReflection, type Reflection } from './water-reflection';
 
@@ -48,6 +49,7 @@ uniform vec2 uCenter, uHalf;
 varying vec3 vWorld;
 varying vec4 vReflect;
 ${WHIRL_FRAGMENT}
+${SLUDGE_GLSL}
 void main() {
   // Duas ondinhas da imagem de detalhe, andando em direções diferentes.
   vec2 a = texture2D(uDetail, vWorld.xz * ${g(W.rippleScale * 0.19)} + uTime * vec2(.008, .005)).ba;
@@ -74,6 +76,14 @@ void main() {
   float puddle = uHeight < ${g(W.puddleMeters)}
     ? clamp(uHeight / ${g(W.puddleMeters)} * 1.6 + (patches - .6) * 1.6, 0., 1.) : 1.;
   color += whirlStripes(vWorld.xz, uTime);
+  // Na parte alagada o lodo é uma nata na superfície, com uma linha de espuma na borda.
+  float sludge = sludgeAt(vWorld.xz + q * .12);
+  if (sludge > 0.) {
+    vec3 scum = sludgeColor() * vec3(.62, .72, .5) * (.9 + .5 * max(n.y, 0.)) + mirror * fresnel * .18;
+    color = mix(color, scum, sludge);
+    color = mix(color, vec3(.6, .58, .48), sludge * (1. - sludge) * 2.2);
+    alpha = mix(alpha, 1., sludge);
+  }
   gl_FragColor = vec4(color, alpha * puddle);
   ${FOG_THEN_TONE}
 }`;
@@ -132,6 +142,7 @@ export function createWaterView(
       uCenter: { value: new Vector2(area.centerX, area.centerZ) },
       uHalf: { value: new Vector2(area.widthMeters / 2, area.depthMeters / 2) },
       ...reflectionUniforms(reflection),
+      ...SLUDGE_UNIFORMS,
     },
     transparent: true,
     depthWrite: false,

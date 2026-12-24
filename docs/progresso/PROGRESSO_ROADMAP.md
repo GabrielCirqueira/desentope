@@ -97,7 +97,7 @@
 | 82 | Luz gravada e material leve | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 83 | Céu, água, sombra e níveis leves | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 84 | Lodo nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
-| 85 | Lodo cobrindo a praça | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 85 | Lodo cobrindo a praça | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 86 | Segurar e andar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 87 | Contador de 1.000.000 e placar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 88 | Os primeiros 30 segundos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |

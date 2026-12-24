@@ -131,7 +131,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **82. Luz gravada e material leve**
 - [x] **83. Céu, água, sombra e níveis leves**
 - [x] **84. Lodo nas regras**
-- [ ] **85. Lodo cobrindo a praça**
+- [x] **85. Lodo cobrindo a praça**
 - [ ] **86. Segurar e andar**
 - [ ] **87. Contador de 1.000.000 e placar**
 - [ ] **88. Os primeiros 30 segundos**

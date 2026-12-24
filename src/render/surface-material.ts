@@ -12,6 +12,7 @@ import {
 import type { BakedLight } from './baked-light';
 import { getDetailTexture } from './detail-texture';
 import { FRAGMENT, VERTEX } from './light-shader';
+import { SLUDGE_UNIFORMS } from './sludge-view';
 
 export interface Surface {
   material: ShaderMaterial;
@@ -62,11 +63,11 @@ export function createSurface(source: MeshStandardMaterial, baked: BakedLight | 
     fragmentShader: FRAGMENT,
     uniforms: UniformsUtils.merge([UniformsLib.lights, UniformsLib.fog]),
   });
-  Object.assign(material.uniforms, values);
+  Object.assign(material.uniforms, values, SLUDGE_UNIFORMS);
   // A cópia (a sujeira usa uma) continua lendo a água e o tempo daqui.
   material.clone = () => {
     const copy = ShaderMaterial.prototype.clone.call(material) as typeof material;
-    Object.assign(copy.uniforms, values);
+    Object.assign(copy.uniforms, values, SLUDGE_UNIFORMS);
     return copy;
   };
   return {

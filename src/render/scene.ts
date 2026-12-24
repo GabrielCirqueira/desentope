@@ -27,6 +27,7 @@ import { fitRenderer } from './renderer';
 import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
 import { addSkyline } from './skyline';
+import { createSludgeView } from './sludge-view';
 import { createTargetsView } from './targets-view';
 import { createToolView, type ToolView } from './tool-view';
 import { warmUp } from './warm-up';
@@ -184,6 +185,7 @@ export function createSceneView(
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const locator = createLocator(scene);
+  const sludge = createSludgeView();
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
@@ -224,6 +226,7 @@ export function createSceneView(
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       locator.update(state, frameSeconds);
+      sludge.update(state.sludge);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';

@@ -1,4 +1,5 @@
 import { LOOK } from '../config/look';
+import { SLUDGE_GLSL } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
 
 // O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
@@ -97,6 +98,28 @@ if (${FOLIAGE_KIND}) {
   glow += color * (t * .7 + .06);
 }`;
 
+/** Tudo até 2 m de altura lê o lodo pela posição no chão; o que é lixo (instanciado), não. */
+const SLUDGE_COVER = `
+bool up = n.y > .7;
+float streak = .5;
+if (!up) {
+  streak = texture2D(uDetail, wall * vec2(.11, .02)).g;
+  if (${between(KIND.wallFirst, KIND.wallLast)}) {
+    float grime = uGrime * clamp(streak * 1.6 - .05, 0., 1.) * .8;
+    color = mix(color, dot(color, vec3(.3, .6, .1)) * vec3(.52, .43, .3), grime);
+    ambient *= 1. - .2 * uGrime;
+  }
+}
+// Abaixo do chão só está a ferramenta na mão, desenhada em volta da câmera.
+if (vW.y > -.05 && vW.y < 2.6) {
+  float height = 1. - smoothstep(.85, 2.3, vW.y + (streak - .5) * 1.7);
+  if (height > 0.) {
+    float q = sludgeAt(vW.xz + n.xz * .25) * height;
+    color = mix(color, sludgeColor(), up ? q : q * .94);
+    ambient *= 1. - .12 * q;
+  }
+}`;
+
 export const FRAGMENT = /* glsl */ `
 #include <common>
 #include <packing>
@@ -105,8 +128,9 @@ export const FRAGMENT = /* glsl */ `
 #include <shadowmap_pars_fragment>
 uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
-uniform float uWater;
+uniform float uWater, uGrime;
 uniform vec3 uSun;
+${SLUDGE_GLSL}
 varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -127,6 +151,7 @@ void main(){
   #ifdef DETAIL_FULL
   ${WALL_AND_LEAVES}
   #endif
+  ${SLUDGE_COVER}
   #endif
   #ifdef DETAIL_FULL
   float wet = 1. - smoothstep(0., ${glsl(S.wetHeightMeters)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);

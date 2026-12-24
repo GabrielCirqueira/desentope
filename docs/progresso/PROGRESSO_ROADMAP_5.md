@@ -40,8 +40,13 @@
 - **Diferente do plano**: o alcance é calculado no jogo, com o mesmo mapa de colisão do jogador, em vez de no `art/layout.py`.
 - **Pendente**: avisar quem abre uma partida antiga; converter melhorias (tópico 91).
 
-### ⏳ Tópico 85 — Lodo cobrindo a praça
-- **Status**: Pendente
+### ✅ Tópico 85 — Lodo cobrindo a praça
+- **Status**: Concluído em parte (visto só no começo, a 0% limpo)
+- **Data**: 24/12/2026
+- **Implementação**: a grade vira uma imagem de 512 × 512 lida pelo material do cenário e pelo da água; nata na água com borda de espuma, barro no piso e até 2 m de altura, escorrido nas fachadas que some com o total limpo; o lixo não recebe lodo; a imagem só é reenviada quando muda.
+- **Verificação**: `make check`; foto num Chrome sem janela (`fotos/lote-5/85-lodo-no-comeco.jpg`), sem erro no console.
+- **Arquivos**: `src/render/{sludge-view,light-shader,surface-material,water-view,scene}.ts`
+- **Pendente**: fotos com 25, 50, 75 e 100%; custo na Intel.
 
 ### ⏳ Tópico 86 — Segurar e andar
 - **Status**: Pendente
