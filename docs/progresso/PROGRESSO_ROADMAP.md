@@ -151,7 +151,3 @@
 | 134 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 135 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 136 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 137 | Teclado, controle e tamanhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 138 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 139 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 140 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
