@@ -1,30 +1,88 @@
+import { AREAS } from '../config/areas';
+import { CAMERA } from '../config/camera';
+import { AIM } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { RARE, RARES, type RareId } from '../config/rares';
 import type { GameEvent } from './events';
 import { randomAt } from './random';
 import type { GameState } from './state';
 import { getStats } from './stats';
+import type { Target } from './targets';
 
+/** Os raros de uma área, na ordem da prateleira. */
 export function getLayerRares(layerIndex: number): RareId[] {
   const layer = LAYERS[layerIndex]?.id;
   return RARES.filter((rare) => rare.layer === layer).map((rare) => rare.id);
 }
 
-/** Depois de quantas peças o raro aparece: um em cada terço da camada. */
-export function getRevealPoint(seed: number, layerIndex: number, slot: number): number {
-  const third = (LAYERS[layerIndex]?.pieces ?? 0) / RARE.perLayer;
-  const roll = randomAt(seed, layerIndex * RARE.perLayer + slot);
-  return Math.max(1, Math.floor((slot + roll) * third));
+interface Hideout {
+  index: number;
+  /** Peças que o esconderijo tinha no começo: o monte entrega o raro na metade. */
+  pieces: number;
 }
 
-/** Raros que já apareceram na camada atual e esperam a puxada que os coleta. */
-export function getPendingRares(state: GameState): RareId[] {
-  const removed = (LAYERS[state.layerIndex]?.pieces ?? 0) - state.piecesLeft;
-  return getLayerRares(state.layerIndex).filter(
-    (id, slot) =>
-      !state.raresFound.includes(id) &&
-      removed >= getRevealPoint(state.seed, state.layerIndex, slot),
+const hideouts = new WeakMap<readonly Target[], Map<RareId, Hideout>>();
+
+/** Sorteia, entre os alvos de um tipo da área, o que esconde o raro. */
+function drawFrom(
+  state: GameState,
+  kinds: Target['kind'][],
+  area: number,
+  salt: number,
+): Target | undefined {
+  const pool = state.targets.filter((t) => t.area === area && kinds.includes(t.kind));
+  return pool[Math.floor(randomAt(state.seed, salt) * pool.length)];
+}
+
+/**
+ * Cada área esconde 3 raros: dentro de um monte, embaixo de um objeto grande (ou de uma sujeira,
+ * onde não há grande) e dentro do ralo. Os pontos saem da semente.
+ */
+function hideoutsOf(state: GameState): Map<RareId, Hideout> {
+  const cached = hideouts.get(state.targets);
+  if (cached) return cached;
+  const map = new Map<RareId, Hideout>();
+  for (const [area, rules] of AREAS.entries()) {
+    const ids = getLayerRares(area);
+    const slots: Array<Target | undefined> = [
+      drawFrom(state, ['pile'], area, area * RARE.perLayer),
+      drawFrom(state, rules.bigCount > 0 ? ['big'] : ['dirt'], area, area * RARE.perLayer + 1),
+      drawFrom(state, ['drain'], area, area * RARE.perLayer + 2),
+    ];
+    for (const [slot, target] of slots.entries()) {
+      const id = ids[slot];
+      if (id && target) map.set(id, { index: target.index, pieces: target.piecesLeft });
+    }
+  }
+  hideouts.set(state.targets, map);
+  return map;
+}
+
+/** Em que alvo o raro está escondido. */
+export function getRareHideout(state: GameState, id: RareId): Target | undefined {
+  const hideout = hideoutsOf(state).get(id);
+  return hideout ? state.targets[hideout.index] : undefined;
+}
+
+/** O raro já apareceu? O monte entrega na metade; os outros, quando acabam. */
+function isRevealed(state: GameState, id: RareId): boolean {
+  const hideout = hideoutsOf(state).get(id);
+  const target = hideout ? state.targets[hideout.index] : undefined;
+  if (!hideout || !target) return false;
+  if (target.kind === 'pile') return target.piecesLeft * 2 <= hideout.pieces;
+  return target.piecesLeft === 0;
+}
+
+/** Os que já apareceram e esperam a coleta. */
+export function getVisibleRares(state: GameState): RareId[] {
+  return RARES.filter(({ id }) => !state.raresFound.includes(id) && isRevealed(state, id)).map(
+    ({ id }) => id,
   );
+}
+
+/** Quantos raros visíveis esperam na área. Enquanto houver, a área não termina. */
+export function pendingRaresIn(state: GameState, area: number): number {
+  return getLayerRares(area).filter((id) => getVisibleRares(state).includes(id)).length;
 }
 
 export function getRareReward(state: GameState, layerIndex: number): number {
@@ -34,14 +92,49 @@ export function getRareReward(state: GameState, layerIndex: number): number {
   return Math.max(1, Math.round(layerValue * RARE.valueShare));
 }
 
-/** Paga na hora, sem ocupar a mochila. Devolve quantos foram. */
-export function collectRares(state: GameState, events: GameEvent[]): number {
-  const pending = getPendingRares(state);
-  for (const id of pending) {
-    const money = getRareReward(state, state.layerIndex);
-    state.money += money;
-    state.raresFound.push(id);
-    events.push({ type: 'rareCollected', id, money });
+/** Avisa os que acabaram de aparecer, uma vez cada. */
+export function announceRares(state: GameState, events: GameEvent[]): void {
+  for (const id of getVisibleRares(state)) {
+    if (state.raresAnnounced.includes(id)) continue;
+    state.raresAnnounced.push(id);
+    events.push({ type: 'rareRevealed', id });
   }
-  return pending.length;
 }
+
+/** O raro visível que a pessoa olha, ao alcance do braço; ou undefined. */
+function rareInReach(state: GameState): RareId | undefined {
+  const { player } = state;
+  const lookX = -Math.sin(player.yaw);
+  const lookZ = -Math.cos(player.yaw);
+  const cos = Math.cos((AIM.coneDegrees * 2 * Math.PI) / 180);
+  for (const id of getVisibleRares(state)) {
+    const target = getRareHideout(state, id);
+    if (!target) continue;
+    const dx = target.x - player.x;
+    const dz = target.z - player.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance > AIM.reachMeters) continue;
+    if (distance < 0.5 || (dx * lookX + dz * lookZ) / distance >= cos) return id;
+  }
+  return undefined;
+}
+
+/** Paga na hora, sem ocupar a mochila, o raro que a pessoa olha. Verdadeiro se pegou um. */
+export function collectRareInReach(state: GameState, events: GameEvent[]): boolean {
+  const id = rareInReach(state);
+  const target = id ? getRareHideout(state, id) : undefined;
+  if (!id || !target) return false;
+  const money = getRareReward(state, target.area);
+  state.money += money;
+  state.raresFound.push(id);
+  events.push({ type: 'rareCollected', id, money });
+  const area = state.areas[target.area];
+  // A área esperava por ele: termina agora, se era só o que faltava.
+  if (area?.targetsLeft === 0 && pendingRaresIn(state, target.area) === 0) {
+    events.push({ type: 'areaCleared', area: target.area });
+  }
+  return true;
+}
+
+/** A altura em que o raro flutua, acima do chão do esconderijo. */
+export const RARE_FLOAT_METERS = CAMERA.eyeHeightMeters * 0.6;

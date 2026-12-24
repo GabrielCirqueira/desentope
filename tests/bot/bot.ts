@@ -3,9 +3,11 @@ import { TIMING } from '../../src/config/timing';
 import type { Action } from '../../src/sim/actions';
 import { getBackpackCount } from '../../src/sim/backpack';
 import type { GameEvent } from '../../src/sim/events';
+import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
+import type { Target } from '../../src/sim/targets';
 import { nextTarget, standAtDumpster, standAtTarget } from '../helpers/stand';
 import type { Strategy } from './strategies';
 
@@ -29,11 +31,18 @@ interface Session {
 const targetsLeft = (state: GameState): number =>
   state.targets.reduce((total, target) => total + target.piecesLeft, 0);
 
+/** O esconderijo de um raro já à vista, se houver. */
+function nextRare(state: GameState): Target | undefined {
+  const id = getVisibleRares(state)[0];
+  return id ? getRareHideout(state, id) : undefined;
+}
+
 /** Um uso no ritmo da Velocidade. Falso se não há mais o que usar agora. */
 function useOnce({ state, run, events }: Session, skip: Set<number>): boolean {
   const finale = state.finale.stage !== 'none';
   // No fim, o tampão sai segurando o botão, sem mirar nada.
-  const target = finale ? null : nextTarget(state, skip);
+  // Um raro à vista vem primeiro: o mesmo clique o recolhe, e a área não termina sem ele.
+  const target = finale ? null : (nextRare(state) ?? nextTarget(state, skip));
   if (!target && !finale) return false;
   if (target) standAtTarget(state, target);
   // Avança direto até o próximo uso, em vez de 60 passos por segundo.
@@ -43,7 +52,8 @@ function useOnce({ state, run, events }: Session, skip: Set<number>): boolean {
   let progress = false;
   for (const event of step(state, USE, wait, events)) {
     if (event.type === 'layerCleared') run.layerEndSeconds.push(run.totalSeconds);
-    if (event.type === 'targetHit' || event.type === 'pieceTaken') progress = true;
+    const worked = event.type === 'targetHit' || event.type === 'pieceTaken';
+    if (worked || event.type === 'rareCollected') progress = true;
   }
   // Um alvo que não rendeu nada (fraco demais, ou outro tomou a mira) fica de fora desta rodada.
   if (target && !progress) skip.add(target.index);

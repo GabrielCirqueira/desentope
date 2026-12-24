@@ -12,7 +12,7 @@ import {
 } from 'three';
 import { RARE_VIEW, type RareId } from '../config/rares';
 import type { GameEvent } from '../sim/events';
-import { getPendingRares } from '../sim/rares';
+import { getRareHideout, getVisibleRares } from '../sim/rares';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
 
@@ -41,10 +41,12 @@ interface Shown {
   /** Segundos de voo, ou null enquanto espera na pilha. */
   flight: number | null;
   from: Vector3;
+  /** Altura em que ele flutua. */
+  base: number;
 }
 
 export interface RareView {
-  update(state: GameState, dtSeconds: number, aim: Vector3 | null): void;
+  update(state: GameState, dtSeconds: number): void;
   /** `burst` solta as faíscas de onde o raro estava. */
   react(event: GameEvent, burst: (at: Vector3) => void): void;
 }
@@ -76,18 +78,6 @@ function createHalo(): Mesh {
   return halo;
 }
 
-/** Onde o raro surge: perto da mira, sem sair de cima da pilha. */
-function spawnPoint(state: GameState, aim: Vector3 | null, slot: number, out: Vector3): void {
-  const { x, z } = aim ?? state.player;
-  const distance = Math.hypot(x, z) || 1;
-  const radius = aim
-    ? Math.min(distance, RARE_VIEW.maxRadiusMeters)
-    : RARE_VIEW.maxRadiusMeters / 2;
-  // Os três nichos se abrem para os lados de quem olha, para um não cobrir o outro.
-  const side = (slot - 1) * RARE_VIEW.spacingMeters;
-  out.set((x * radius - z * side) / distance, 0, (z * radius + x * side) / distance);
-}
-
 export function createRareView(
   scene: Scene,
   camera: PerspectiveCamera,
@@ -96,14 +86,18 @@ export function createRareView(
   const shown = new Map<RareId, Shown>();
   let time = 0;
 
-  const add = (id: RareId, state: GameState, aim: Vector3 | null): void => {
+  const add = (id: RareId, state: GameState): void => {
+    const hideout = getRareHideout(state, id);
+    if (!hideout) return;
     const root = new Group();
     const model = sizedModel(models, id);
     const halo = createHalo();
     root.add(model, halo);
-    spawnPoint(state, aim, shown.size, root.position);
+    // Aparece onde estava escondido, e gira esperando.
+    root.position.set(hideout.x, hideout.y, hideout.z);
     scene.add(root);
-    shown.set(id, { root, halo, model, age: 0, flight: null, from: new Vector3() });
+    const base = hideout.y + RARE_VIEW.aboveGroundMeters;
+    shown.set(id, { root, halo, model, age: 0, flight: null, from: new Vector3(), base });
   };
 
   const remove = (id: RareId, rare: Shown): void => {
@@ -113,13 +107,13 @@ export function createRareView(
     shown.delete(id);
   };
 
-  const animate = (id: RareId, rare: Shown, water: number, dt: number): void => {
+  const animate = (id: RareId, rare: Shown, dt: number): void => {
     rare.age += dt;
     rare.model.rotation.y += dt * RARE_VIEW.spinRadiansPerSecond;
     rare.halo.quaternion.copy(camera.quaternion);
     if (rare.flight === null) {
       const bob = Math.sin(time * 3) * RARE_VIEW.bobMeters;
-      rare.root.position.y = water + RARE_VIEW.aboveWaterMeters + bob;
+      rare.root.position.y = rare.base + bob;
       rare.root.scale.setScalar(Math.min(1, rare.age / RARE_VIEW.growSeconds));
       return;
     }
@@ -131,14 +125,14 @@ export function createRareView(
   };
 
   return {
-    update(state, dtSeconds, aim) {
+    update(state, dtSeconds) {
       time += dtSeconds;
-      const pending = getPendingRares(state);
-      for (const id of pending) if (!shown.has(id)) add(id, state, aim);
+      const pending = getVisibleRares(state);
+      for (const id of pending) if (!shown.has(id)) add(id, state);
       for (const [id, rare] of shown) {
         // Partida trocada: o que não espera mais nem está voando sai.
         if (rare.flight === null && !pending.includes(id)) remove(id, rare);
-        else animate(id, rare, state.waterMeters, dtSeconds);
+        else animate(id, rare, dtSeconds);
       }
     },
     react(event, burst) {

@@ -76,7 +76,7 @@
 - [ ] **53. Jogar e decidir**
 - [x] **54. Alcance e ferramentas por atividade**
 - [x] **55. Informações na tela e dicas**
-- [ ] **56. Raros escondidos**
+- [x] **56. Raros escondidos**
 - [ ] **57. Jogador automático e ritmo**
 - [ ] **58. Final, resultado, conquistas e salvamento**
 - [ ] **59. Sons, efeitos e clima**

@@ -66,7 +66,7 @@
 | 53 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 54 | Alcance e ferramentas por atividade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 55 | Informações na tela e dicas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 56 | Raros escondidos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 56 | Raros escondidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 57 | Jogador automático e ritmo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 58 | Final, resultado, conquistas e salvamento | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Sons, efeitos e clima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

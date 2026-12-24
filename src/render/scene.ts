@@ -5,7 +5,6 @@ import { CAMERA } from '../config/camera';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import type { QualityPreset } from '../config/quality';
-import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
@@ -62,12 +61,11 @@ function createRares(
   const shelfModel = scene.getObjectByName('shelf');
   if (!shelfModel) throw new Error('A praça não tem a prateleira');
   const shelf = createShelfView(shelfModel, models);
-  const aim = new Vector3();
   let sheet = '';
   return {
     react: inPile.react,
     update(state: GameState, dtSeconds: number): void {
-      inPile.update(state, dtSeconds, getAimPoint(state, aim) ? aim : null);
+      inPile.update(state, dtSeconds);
       shelf.update(state);
     },
     getSheet(): string {

@@ -3,7 +3,7 @@ import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
-import { getLayerRares, getPendingRares } from './rares';
+import { getLayerRares } from './rares';
 import type { RunStats } from './run-summary';
 import { createInitialState, type GameState } from './state';
 import { getWaterLevel } from './water';
@@ -58,7 +58,8 @@ export function restoreState(snapshot: Snapshot): GameState {
   // Camada passada só passa com os raros dela coletados (vale para partidas antigas).
   const passed = LAYERS.slice(0, state.layerIndex).flatMap((_, index) => getLayerRares(index));
   state.raresFound = [...new Set([...passed, ...state.raresFound])];
-  const waiting = getPendingRares(state).length > 0;
+  // TODO(tópico 58): os alvos entram no arquivo e os raros esperando voltam a valer.
+  const waiting = false;
   // Partida terminada numa versão com menos camadas: segue para a próxima.
   const next = LAYERS[state.layerIndex + 1];
   if (state.piecesLeft === 0 && !waiting && next && state.layerIndex + 1 < state.layerCount) {

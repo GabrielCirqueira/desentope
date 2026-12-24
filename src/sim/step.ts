@@ -8,6 +8,7 @@ import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { copyPose, turnPlayer, walkPlayer } from './player';
+import { announceRares } from './rares';
 import { recordRun } from './run-summary';
 import { sellAll } from './selling';
 import type { GameState } from './state';
@@ -63,6 +64,7 @@ export function step(
   state.aimTarget = pickTarget(state, held);
   updateUse(state, held, dtSeconds, events);
   recoilBigObjects(state, held, dtSeconds);
+  announceRares(state, events);
   updateFinale(state, held, dtSeconds, events);
   for (const action of actions) {
     // Vender só vale diante da coleta.

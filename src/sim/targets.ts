@@ -3,6 +3,7 @@ import type { ModelName } from '../config/models';
 import { TARGET_RULES, type TargetKind, TOO_WEAK_INTERVAL_SECONDS } from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
+import { pendingRaresIn } from './rares';
 import type { GameState } from './state';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
@@ -101,7 +102,10 @@ export function finishTarget(state: GameState, target: Target, events: GameEvent
   const area = state.areas[target.area];
   if (!area) return;
   area.targetsLeft -= 1;
-  if (area.targetsLeft === 0) events.push({ type: 'areaCleared', area: target.area });
+  // Raro visível ainda esperando: a área só termina quando ele for coletado.
+  if (area.targetsLeft === 0 && pendingRaresIn(state, target.area) === 0) {
+    events.push({ type: 'areaCleared', area: target.area });
+  }
 }
 
 /**

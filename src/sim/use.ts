@@ -8,6 +8,7 @@ import { applyDrain } from './drains';
 import type { GameEvent } from './events';
 import { startFinale } from './finale';
 import { pickUp } from './pick-up';
+import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { hasSuction, SUCTION_SECONDS, suck } from './suction';
@@ -59,7 +60,7 @@ function followFocus(state: GameState, area: number, damage: number): void {
 }
 
 const allCleared = (state: GameState): boolean =>
-  state.areas.every((area) => area.targetsLeft === 0);
+  state.areas.every((area) => area.targetsLeft === 0) && getVisibleRares(state).length === 0;
 
 /** Catar é rápido e não segue a melhoria de Velocidade; o resto segue. */
 const usesPerSecond = (target: Target | undefined, pullsPerSecond: number): number =>
@@ -85,6 +86,11 @@ function useOnce(
   const { strength, capacity, priceMultiplier, reachMeters } = getStats(state.levels);
   const power = { strength, capacity, priceMultiplier, reachMeters };
   const from = events.length;
+  // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
+  if (collectRareInReach(state, events)) {
+    bridge(state, from, events, false);
+    return;
+  }
   if (sucking) suck(state, power, events);
   else if (target) useTarget(state, target, power, events);
   bridge(state, from, events, target ? TARGET_RULES[target.kind].usesBackpack : true);
@@ -102,7 +108,8 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   const target = state.targets[state.aimTarget];
   // Com a sucção, sem alvo (ou com um solto) o botão recolhe tudo no raio.
   const sucking = hasSuction(state) && (!target || target.kind === 'loose');
-  if ((!target && !sucking) || state.finale.stage !== 'none') return;
+  const rare = getVisibleRares(state).length > 0;
+  if ((!target && !sucking && !rare) || state.finale.stage !== 'none') return;
   useOnce(state, target, sucking, events);
   // Tudo limpo: abre o bueiro do meio. O final em si é refeito no tópico 58.
   if (allCleared(state)) startFinale(state);

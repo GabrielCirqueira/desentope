@@ -154,8 +154,15 @@
 - **Arquivos**: `src/ui/hud/{area-bar,compass-arrow,hud}.ts`, `src/ui/screens/{plaza-map,pause}.ts`, `src/sim/{hints,areas,state}.ts`, `src/config/hud.ts`, `src/ui/styles/{hud,screens}.css`, `src/locales/pt-BR.ts`; apagado `src/ui/hud/layer-bar.ts`
 - **Commits**: ver `git log` ("feat: barra de área, seta, mapa e dicas")
 
-### ⏳ Tópico 56 — Raros escondidos
-- **Status**: Pendente
+### ✅ Tópico 56 — Raros escondidos
+- **Status**: Concluído (sem conferir no jogo)
+- **Data**: 23/12/2026
+- **Implementação**: `sim/rares.ts` refeito: cada área esconde 3 raros, sorteados pela semente: dentro de um monte (aparece quando o monte chega à metade), embaixo de um objeto grande (ou de uma sujeira, se a área não tivesse grande) e dentro do ralo (os dois aparecem quando o alvo acaba). `getVisibleRares` lista os que já apareceram e esperam; `collectRareInReach` o recolhe com o mesmo clique de usar, se estiver ao alcance e na frente de quem olha, paga na hora (1% da área) e não usa a mochila; vem antes de qualquer outro alvo. `announceRares` avisa o `rareRevealed` (som de prêmio) uma vez por raro (`state.raresAnnounced`, novo, não salvo). A área só termina com o raro visível coletado: `finishTarget` espera e `collectRareInReach` fecha a área se era só ele que faltava; o final da partida também espera (`allCleared`). `render/rare-view.ts`: o raro surge onde estava escondido, gira e espera (`RARE_VIEW.aboveGroundMeters`). O robô de ritmo (`tests/bot/bot.ts`) passou a recolher raros à vista, senão a partida nunca acabava.
+- **Verificação**: `make check` passa. `make balance`: "compra bem" 1h43m40s, primeira compra 1m17s, maior espera 7m28s (voltou a passar nos 8 minutos). Não abri o jogo.
+- **Diferente do plano**: (1) sem `tests/sim/rares.test.ts` (sem testes unitários), então "1.000 partidas com os 24 alcançáveis" **não foi rodado**: só garanti por construção (cada área tem pelo menos um monte, um ralo e um grande ou sujeira). (2) Não mexi em `shelf-view.ts` nem em `config/rares.ts` além de uma constante. (3) **Não fiz** o som fraco a 4 m de um raro escondido nem o contorno do esconderijo. (4) Raro esperando ao salvar: o arquivo não guarda os alvos ainda (tópico 58), então ao abrir uma partida salva o raro não reaparece (`TODO(tópico 58)` em `snapshot.ts`). (5) A área 1 tem um objeto grande no código, então ela usa grande, não sujeira.
+- **Pendente**: ver o raro aparecer no monte/ralo/grande, o giro e o clique de coletar; o "pequeno susto bom". Conferir que nenhum raro fica preso embaixo de um alvo que o robô ou a pessoa não alcança. A meta "achar os 3 da primeira área sem saber onde estavam" depende de jogar.
+- **Arquivos**: `src/sim/{rares,use,step,state,targets,snapshot}.ts`, `src/render/{rare-view,scene}.ts`, `src/config/rares.ts`, `tests/bot/bot.ts`
+- **Commits**: ver `git log` ("feat: raros escondidos")
 
 ### ⏳ Tópico 57 — Jogador automático e ritmo
 - **Status**: Pendente

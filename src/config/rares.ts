@@ -33,10 +33,8 @@ export const RARE = {
 export const RARE_VIEW = {
   /** Maior lado do raro na pilha: um pouco exagerado, para ser visto. */
   sizeMeters: 0.75,
-  aboveWaterMeters: 1.05,
-  spacingMeters: 0.95,
-  /** Distância do centro onde ele pode surgir. */
-  maxRadiusMeters: 3,
+  /** Quanto o raro flutua acima do chão do esconderijo. */
+  aboveGroundMeters: 1.05,
   growSeconds: 0.35,
   flySeconds: 0.6,
   spinRadiansPerSecond: 1.6,

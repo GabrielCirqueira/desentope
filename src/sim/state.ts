@@ -42,6 +42,8 @@ export interface GameState {
   stats: RunStats;
   /** Raros já coletados. Os que esperam coleta saem da semente e das peças tiradas. */
   raresFound: RareId[];
+  /** Raros que já foram avisados como aparecidos. Não vai para o arquivo: ao abrir, avisa de novo. */
+  raresAnnounced: RareId[];
   /** Tempo jogado, parado quando a partida acaba. */
   playSeconds: number;
   /** O que já foi feito pela primeira vez. */
@@ -79,6 +81,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     backpack: LAYERS.map(() => 0),
     finished: false,
     raresFound: [],
+    raresAnnounced: [],
     finale: { stage: 'none', seconds: 0 },
     stats: { sales: 0, layerEndSeconds: [] },
     playSeconds: 0,
