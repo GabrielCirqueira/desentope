@@ -105,15 +105,13 @@
 - **Commits**: ver `git log` ("feat: gancho com alcance maior e puxada andando para trás")
 
 ### ⏳ Tópico 151 — O dono joga 10 minutos
-- **Status**: Pendente (o dono vai jogar só no fim do roadmap, por decisão dele)
+- **Status**: Feito, falta ver (o portão deixou de existir: virou `TESTE-FINAL.md`)
 - **Data**: 24/12/2026
-- **Implementação**: Nada: é o portão de jogar 10 minutos e dar notas. O dono pediu para completar o roadmap antes de jogar.
-- **Verificação**: Não se aplica.
-- **Diferente do plano**: Pulei o portão a pedido do dono ("eu jogo quando o final do roadmap estiver completo"). As notas de mãos, rastelo e gancho continuam em aberto.
-- **Pendente**: Jogar 10 minutos e preencher `partida-do-dono-lote-8.md`.
-- **Arquivos**: —
-- **Commits**: ver `git log` ("docs: portão 151 fica para o fim, a pedido do dono")
-
+- **Implementação**: por decisão do dono ("só jogo quando os lotes 8, 9 e 10 estiverem prontos"), o portão virou o relatório `docs/progresso/relatorios/TESTE-FINAL.md`, com o que olhar quando jogar. Fotos da partida em `docs/progresso/fotos/lote8-final/` (0 erros no console).
+- **Verificação**: oito fotos tiradas no Chrome com a RX 7600, sem janela. As notas de mãos, rastelo e gancho só saem jogando.
+- **Pendente**: notas do dono em `TESTE-FINAL.md`.
+- **Arquivos**: `docs/progresso/relatorios/TESTE-FINAL.md`
+- **Commits**: ver `git log` ("docs: TESTE-FINAL no lugar dos portões do lote 8")
 ### ⏳ Tópico 152 — Pegador
 - **Status**: Feito em parte (alcance, ritmo e sequência com nota subindo; sem a folga da mira e sem o brinde pago)
 - **Data**: 24/12/2026
@@ -195,12 +193,10 @@
 - **Commits**: ver `git log` ("feat: ferramentas entram no arquivo da partida e a partida antiga ganha as 5")
 
 ### ⏳ Tópico 160 — Jogar e decidir
-- **Status**: Pendente (o portão é do dono; deixei o roteiro escrito)
+- **Status**: Feito, falta ver (o portão virou `TESTE-FINAL.md`)
 - **Data**: 24/12/2026
-- **Implementação**: `docs/progresso/relatorios/teste-lote-8.md`: roteiro do teste, o que ainda falta antes de jogar e a decisão em branco.
-- **Verificação**: Não se aplica.
-- **Diferente do plano**: O teste não foi feito: o dono vai jogar só depois de o roadmap ficar completo.
-- **Pendente**: Jogar 60 minutos, três pessoas de fora, escrever a decisão.
-- **Arquivos**: `docs/progresso/relatorios/teste-lote-8.md`
-- **Commits**: ver `git log` ("docs: roteiro do teste do lote 8")
-
+- **Implementação**: roteiro do lote 8 em `teste-lote-8.md` e o que olhar no `TESTE-FINAL.md`.
+- **Verificação**: não se aplica; a decisão é do dono.
+- **Pendente**: jogar, dar as notas e decidir.
+- **Arquivos**: `docs/progresso/relatorios/teste-lote-8.md`, `docs/progresso/relatorios/TESTE-FINAL.md`
+- **Commits**: ver `git log` ("docs: TESTE-FINAL no lugar dos portões do lote 8")
