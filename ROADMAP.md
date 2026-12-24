@@ -4,7 +4,7 @@
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
 > Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · **design aprovado: [art/design/LEIA.md](art/design/LEIA.md)** · nome e textos: [docs/loja/METADADOS.md](docs/loja/METADADOS.md)
 
-**Numeração:** tópicos 117–136, em seguida ao lote 6. O script de progresso separa os arquivos de 20 em 20: 117 a 120 ficam no `PROGRESSO_ROADMAP_6.md` e 121 a 136 no `PROGRESSO_ROADMAP_7.md`.
+**Numeração:** tópicos 117–136, em seguida ao lote 6. O registro de todos fica no `PROGRESSO_ROADMAP_7.md`: cada lote tem o seu arquivo.
 
 **Meta do lote:** o jogo passa a se chamar **Simulador de Gari** e fica com a cara do design aprovado: UI, telas, ícone, nome e imagens. Tudo funcionando de verdade.
 
