@@ -13,6 +13,9 @@ export interface InputState {
   interact: boolean;
   jump: boolean;
   pause: boolean;
+  /** Controle: direcional muda o cartão escolhido (-1 ou 1) e um botão compra. */
+  choose: number;
+  confirm: boolean;
 }
 
 export function createInputState(): InputState {
@@ -25,5 +28,7 @@ export function createInputState(): InputState {
     interact: false,
     jump: false,
     pause: false,
+    choose: 0,
+    confirm: false,
   };
 }

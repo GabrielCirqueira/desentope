@@ -12,6 +12,8 @@ export const INTERACTIONS = {
 /** A mira: o que a pessoa quer usar quando segura o botão. */
 export const AIM = {
   reachMeters: 2.6,
+  /** O alvo mirado só se destaca mais perto que isto. */
+  outlineMeters: 2.5,
   coneDegrees: 12,
   /** A mira precisa ficar este tempo no alvo para puxar: passar os olhos não troca de ação. */
   dwellSeconds: 0.12,

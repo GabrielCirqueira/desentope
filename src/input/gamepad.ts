@@ -6,7 +6,12 @@ export interface GamepadMap {
   lookPointsPerSecond: number;
   triggerThreshold: number;
   maxFrameSeconds: number;
-  buttons: Readonly<Record<'jump' | 'crouch' | 'interact' | 'pull' | 'pause' | 'run', number>>;
+  buttons: Readonly<
+    Record<
+      'jump' | 'crouch' | 'interact' | 'pull' | 'pause' | 'run' | 'previous' | 'next' | 'confirm',
+      number
+    >
+  >;
   axes: Readonly<Record<'moveX' | 'moveY' | 'lookX' | 'lookY', number>>;
 }
 
@@ -64,6 +69,9 @@ export function createGamepad(map: GamepadMap): GamepadReader {
       out.jump ||= pressedNow(pad, buttons.jump);
       out.interact ||= pressedNow(pad, buttons.interact);
       out.pause ||= pressedNow(pad, buttons.pause);
+      out.choose +=
+        Number(pressedNow(pad, buttons.next)) - Number(pressedNow(pad, buttons.previous));
+      out.confirm ||= pressedNow(pad, buttons.confirm);
     },
   };
 }

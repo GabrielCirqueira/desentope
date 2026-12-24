@@ -162,7 +162,24 @@
 - **Arquivos**: `config/{sounds,materials,nature}.ts`, `audio/`, `app/audio.ts`, `sim/sludge.ts`, `scripts/check-audio.ts`, `public/audio/`
 
 ### ⏳ Tópico 112 — Tela, controle e resoluções
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - O alvo mirado só se destaca a menos de 2,5 m.
+  - Coleção, mapa da pausa e conquistas usam os ícones 3D.
+  - "Tamanho da interface", de 80 a 140%, nas opções.
+  - Controle: o gatilho limpa, X abre os cartões, o direcional escolhe, Y compra.
+  - H esconde tudo por cima do jogo, inclusive a mira.
+  - Opções e resultado em duas colunas; botões dos cartões rápidos com o estilo do jogo; créditos atualizados.
+  - "Próxima melhoria" virou "Próxima". Nenhum texto diz "camada".
+- **Verificação**:
+  - `make check` passa.
+  - 10 telas fotografadas em 1280 × 720, 1280 × 800, 1600 × 900 e 2560 × 1440, com conferência automática de corte e rolagem: nada. Página em `docs/progresso/fotos/lote-6/112/index.html`.
+- **Pendente**:
+  - Jogar 5 minutos só com o controle. Não há controle nesta máquina: nada dele foi testado.
+  - A escala em 80% e 140% e a tecla H não foram fotografadas.
+  - A contagem de 5 palavras foi olhada por alto, não frase por frase.
+- **Diferente do plano**: o "contorno claro" continua sendo o alvo clareado, não um traço em volta. `getRareSheet` deixou de ser usado e entra na lista do 114.
+- **Arquivos**: `input/`, `config/{gamepad,settings,interactions}.ts`, `ui/`, `app/{flow,quick-shop}.ts`, `render/targets-view.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 113 — Salvar e abrir
 - **Status**: Pendente

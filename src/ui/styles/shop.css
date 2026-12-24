@@ -75,7 +75,8 @@
   font-size: var(--text-small);
 }
 
-.shop button {
+.shop button,
+.quick-shop button {
   padding: var(--space);
   border: 0;
   border-radius: var(--radius);
@@ -87,7 +88,8 @@
   cursor: pointer;
 }
 
-.shop button:disabled {
+.shop button:disabled,
+.quick-shop button:disabled {
   background: var(--ui-disabled);
   color: var(--ui-text);
   cursor: default;
@@ -151,4 +153,9 @@
 
 .quick-shop[hidden] {
   display: none;
+}
+
+.card.card-chosen {
+  outline: var(--line) solid var(--ui-text);
+  outline-offset: 2px;
 }

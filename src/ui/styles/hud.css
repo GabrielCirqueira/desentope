@@ -148,9 +148,9 @@
 }
 
 /* Sem interface, para gravar vídeo: tecla H. */
-.photo .hud,
-.photo .crosshair {
-  display: none;
+/* H: some tudo por cima do jogo, menos as telas. */
+.photo > :not(.screen) {
+  visibility: hidden;
 }
 
 .hud-milestone {

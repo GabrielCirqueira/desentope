@@ -14,7 +14,6 @@
   line-height: 1.15;
 }
 
-/* A folha tem 6 × 4 células: cada quadro mostra a sua. */
 .collection .thumb {
   /* Pela altura da janela também, para as quatro fileiras caberem sem rolar. */
   height: 10vh;
@@ -25,15 +24,14 @@
   overflow: hidden;
 }
 
-.collection .thumb i {
+.collection .thumb img {
   display: block;
   width: 100%;
   height: 100%;
-  background-size: 600% 400%;
+  object-fit: contain;
 }
 
-.collection .missing .thumb i {
-  filter: brightness(0);
+.collection .missing .thumb img {
   opacity: 0.55;
 }
 

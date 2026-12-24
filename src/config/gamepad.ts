@@ -12,7 +12,10 @@ export const GAMEPAD = {
     jump: 0,
     crouch: 1,
     interact: 2,
-    highlight: 3,
+    /** Com os cartões abertos: direcional escolhe e este compra. */
+    confirm: 3,
+    previous: 14,
+    next: 15,
     pull: 7,
     map: 8,
     pause: 9,

@@ -406,7 +406,11 @@ export function createTargetsView(
       state.fade.update(frameSeconds);
       feel.update(frameSeconds);
       state.cursor = end >= targets.length ? 0 : end;
-      highlight(targets, aimedIndex);
+      const aimed = targets[aimedIndex];
+      const near =
+        aimed &&
+        Math.hypot(aimed.x - camera.position.x, aimed.z - camera.position.z) < AIM.outlineMeters;
+      highlight(targets, near ? aimedIndex : -1);
     },
     react(event, game) {
       if (!state) return;

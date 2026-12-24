@@ -115,7 +115,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   if (screen === 'shop') views.shop.open(state);
   if (screen === 'collection') {
     deps.game.perform({ type: 'openCollection' });
-    views.collection.show(state, deps.view.getRareSheet());
+    views.collection.show(state);
   }
   if (screen === 'confirm') views.confirm.show();
   if (screen === 'achievements') views.achievements.show(deps.getAchievements());
@@ -144,6 +144,7 @@ export function createFlow(deps: FlowDeps): Flow {
     views.options.update(settings);
     setFieldOfView(deps.view.camera, settings.fovDegrees);
     deps.view.setShakeScale(settings.shakePercent / 50);
+    deps.ui.style.setProperty('zoom', String(settings.uiScalePercent / 100));
     deps.audio.setVolumes({
       master: settings.masterVolume / 100,
       music: settings.musicVolume / 100,

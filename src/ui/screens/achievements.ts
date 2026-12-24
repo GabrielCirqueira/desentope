@@ -10,6 +10,15 @@ export interface AchievementItem {
   icon: string;
 }
 
+/** Áreas e ferramentas usam os ícones 3D; o resto, o desenho que já tem. */
+function setPicture(row: HTMLElement, code: AchievementCode, icon: string): void {
+  let picture = '';
+  if (code.startsWith('LAYER_')) picture = `areas/${LAYERS[Number(code[6]) - 1]?.id}`;
+  else if (code.startsWith('TOOL_')) picture = `tools/${icon}`;
+  if (picture) row.style.setProperty('--icon-url', `url("/icons/3d/${picture}.webp")`);
+  else row.dataset.icon = icon;
+}
+
 export function createAchievements(parent: HTMLElement, onClose: () => void) {
   const panel = createPanel(parent, 'achievements', t('achievements.title'));
   const count = panel.addText('screen-info');
@@ -29,10 +38,7 @@ export function createAchievements(parent: HTMLElement, onClose: () => void) {
         ...items.map(({ code, done, icon }) => {
           const row = document.createElement('li');
           row.className = done ? 'done' : 'missing';
-          // Camadas e ferramentas reaproveitam o desenho que já têm.
-          if (code.startsWith('LAYER_')) row.dataset.layer = LAYERS[Number(code[6]) - 1]?.id;
-          else if (code.startsWith('TOOL_')) row.dataset.tool = icon;
-          else row.dataset.icon = icon;
+          setPicture(row, code, icon);
           row.textContent = t(`achievement.${code}`);
           return row;
         }),

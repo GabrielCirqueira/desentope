@@ -14,10 +14,27 @@ export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId)
     id,
     card: createUpgradeCard(root, id, () => onBuy(id)),
   }));
+  // Só o controle escolhe: o contorno aparece quando o direcional é usado.
+  let chosen = -1;
+  const mark = (): void => {
+    for (const [index, element] of [...root.children].entries()) {
+      element.classList.toggle('card-chosen', index === chosen);
+    }
+  };
   return {
     isOpen: (): boolean => !root.hidden,
     setOpen(open: boolean): void {
       root.hidden = !open;
+      if (!open) chosen = -1;
+      mark();
+    },
+    move(step: number): void {
+      chosen = chosen < 0 ? 0 : (chosen + step + cards.length) % cards.length;
+      mark();
+    },
+    buyChosen(): void {
+      const card = cards[chosen];
+      if (card) onBuy(card.id);
     },
     celebrate(bought: UpgradeId): void {
       cards.find((card) => card.id === bought)?.card.celebrate();

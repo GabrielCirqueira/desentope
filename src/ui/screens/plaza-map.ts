@@ -27,6 +27,7 @@ export function createPlazaMap(body: HTMLElement) {
         const percent = getAreaPercent(state, area);
         const name = t(`layer.${rules.id as LayerId}`);
         cell.textContent = t('hud.layer', { name, percent });
+        cell.style.setProperty('--icon-url', `url("/icons/3d/areas/${rules.id}.webp")`);
         cell.dataset.done = String(percent >= 100);
       }
     },

@@ -25,6 +25,9 @@ export function startQuickShop(ui: HTMLElement, game: Game, isPlaying: () => boo
       const near = getNearbyInteraction(game.state);
       const busy = near === 'shop' || near === 'shelf' || game.state.finale.stage !== 'none';
       if (game.input.interact && !busy) shop.setOpen(!shop.isOpen());
+      if (!shop.isOpen()) return;
+      if (game.input.choose !== 0) shop.move(Math.sign(game.input.choose));
+      if (game.input.confirm) shop.buyChosen();
     },
     frame(): void {
       if (!isPlaying()) shop.setOpen(false);

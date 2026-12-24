@@ -162,8 +162,60 @@
   background: #fff;
 }
 
+/* Resultado em duas colunas: a comparação de um lado, os números do outro. */
 .screen-result .screen-panel {
-  width: min(36rem, 90vw);
-  max-height: 92vh;
-  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--space-small) var(--space-large);
+  width: min(150vh, 94vw);
+}
+
+.screen-result h1 {
+  grid-column: 1 / -1;
+}
+
+.screen-result .screen-panel > * {
+  grid-column: 2;
+}
+
+.screen-result .screen-panel > .compare {
+  grid-column: 1;
+  grid-row: 2 / span 15;
+  align-self: center;
+  margin: 0;
+}
+
+.plaza-cell:not(.plaza-center)::before {
+  content: "";
+  display: block;
+  height: 4vh;
+  background: var(--icon-url) center / contain no-repeat;
+}
+
+/* Opções em duas colunas, para caber sem rolar. */
+.screen-options .screen-panel {
+  display: block;
+  width: min(120vh, 94vw);
+  columns: 2;
+  column-gap: var(--space-large);
+}
+
+.screen-options h1 {
+  column-span: all;
+}
+
+.screen-options h2 {
+  break-after: avoid;
+}
+
+.screen-options .option {
+  break-inside: avoid;
+  margin-top: var(--space);
+}
+
+.screen-options .screen-panel button {
+  display: block;
+  width: 100%;
+  margin-top: var(--space);
+  break-inside: avoid;
 }

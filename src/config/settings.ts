@@ -53,6 +53,7 @@ export const SETTINGS = {
   // Um clique liga a limpeza, outro desliga: para não cansar a mão.
   toggleClean: toggle(false),
   shakePercent: slider(0, 100, 50, 10),
+  uiScalePercent: slider(80, 140, 100, 10),
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;
@@ -68,5 +69,5 @@ export const SETTING_GROUPS: ReadonlyArray<{
   { id: 'video', keys: ['fovDegrees', 'quality', 'fullscreen'] },
   { id: 'audio', keys: ['masterVolume', 'musicVolume', 'effectsVolume', 'ambienceVolume'] },
   { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun', 'toggleClean'] },
-  { id: 'accessibility', keys: ['shakePercent'] },
+  { id: 'accessibility', keys: ['shakePercent', 'uiScalePercent'] },
 ];
