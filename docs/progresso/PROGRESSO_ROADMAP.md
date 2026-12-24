@@ -12,6 +12,7 @@
 > - **Lote 5, tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
 > - **Lote 6, tópicos 101–116** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
 > - **Lote 7, tópicos 117–136** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
+> - **Lote 8, tópicos 141–160** → [PROGRESSO_ROADMAP_8.md](PROGRESSO_ROADMAP_8.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -151,3 +152,23 @@
 | 134 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 135 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 136 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 141 | Medir a partida de verdade e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 142 | Ferramentas nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 143 | Barra de ferramentas na tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 144 | A ferramenta na mão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 145 | A mira que ensina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 146 | A barraca com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 147 | Vender com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 148 | Mãos vazias e sacolas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 149 | Rastelo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 150 | Gancho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 151 | O dono joga 10 minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 152 | Pegador | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 153 | Pá | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 154 | Mangueira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 155 | Melhorias de cada ferramenta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 156 | A passada que dá gosto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 157 | Montes que se reconhecem e recolher com prazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 158 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 159 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 160 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |

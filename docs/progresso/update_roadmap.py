@@ -36,7 +36,7 @@ IMPROVEMENT_FIELDS = ("Data", "Problema", "Solução", "Arquivos")
 SKIP_TITLES = {"Tópico", "---", ""}
 
 # Primeiro tópico de cada lote: cada lote tem a sua página. Lote novo entra no fim da lista.
-LOTE_FIRST_TOPICS = (1, 21, 41, 61, 81, 101, 117)
+LOTE_FIRST_TOPICS = (1, 21, 41, 61, 81, 101, 117, 141)
 
 
 def file_index(topic_id: int) -> int:
