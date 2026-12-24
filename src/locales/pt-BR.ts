@@ -65,6 +65,7 @@ export const ptBR = {
   'hud.dirtLeft': 'Sujeira restante',
   'hud.drop': '−{value}',
   'world.scoreboard': 'PRAÇA LIMPA {value}%',
+  'banner.milestone': 'Praça {percent}% limpa',
   'hud.layer': '{name}: {percent}%',
   'hud.plaza': 'Praça',
   'hud.money': '$ {value}',

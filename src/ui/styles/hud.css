@@ -152,3 +152,17 @@
 .photo .crosshair {
   display: none;
 }
+
+.hud-milestone {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-title);
+  font-size: var(--text-counter);
+  white-space: nowrap;
+}
+
+.hud-milestone[hidden] {
+  display: none;
+}

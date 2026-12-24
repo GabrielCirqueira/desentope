@@ -137,6 +137,8 @@ export const SCOREBOARD = {
   numberFont: 'bold 210px sans-serif',
   labelHeight: 0.24,
   numberHeight: 0.66,
+  blinkColor: '#7a6a1a',
+  blinkMs: 500,
 } as const;
 
 /** O chão recém-limpo brilha molhado e seca. */

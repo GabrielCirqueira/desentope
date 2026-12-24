@@ -1,5 +1,6 @@
 import { PLAZA_BASE } from '../config/layout';
 import { LOOK } from '../config/look';
+import { AREA_CENTERS } from '../config/placement';
 import { SLUDGE_GLSL } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
 
@@ -25,6 +26,7 @@ const S = LOOK.surface;
 const between = (first: number, last: number): string =>
   `(vKind > ${glsl(first - 0.5)} && vKind < ${glsl(last + 0.5)})`;
 
+const AREA_AT = AREA_CENTERS.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
 const FOLIAGE_KIND = between(KIND.foliageFirst, KIND.foliageLast);
 
 export const VERTEX = /* glsl */ `
@@ -94,6 +96,17 @@ if (${between(KIND.wallFirst, KIND.wallLast)}) {
   color *= 1. + (h21(floor(vW.xz / 12. + .5) + 3.) - .5) * .14;
 }
 if (${FOLIAGE_KIND}) {
+  // Copa de área ainda suja fica seca; a área pronta devolve o verde.
+  if (vW.y > 1.2) {
+    float alive = 0.;
+    float nearest = 1e9;
+    for (int i = 0; i < 8; i++) {
+      float d = distance(vW.xz, AREA_AT[i]);
+      if (d < nearest) { nearest = d; alive = uAlive[i]; }
+    }
+    float grey = dot(color, vec3(.3, .6, .1));
+    color = mix(grey * vec3(1.35, 1., .55), color, alive);
+  }
   float t = pow(max(dot(normalize(vW - cameraPosition), uSun), 0.), 3.);
   color *= .85 + .3 * texture2D(uDetail, vW.xz * .18 + vW.y * .12).g;
   glow += color * (t * .7 + .06);
@@ -140,6 +153,8 @@ export const FRAGMENT = /* glsl */ `
 uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
 uniform float uWater, uGrime;
+uniform float uAlive[8];
+const vec2 AREA_AT[8] = vec2[8](${AREA_AT});
 uniform vec3 uSun;
 ${SLUDGE_GLSL}
 varying vec3 vColor0, vGlow, vView, vW, vN;

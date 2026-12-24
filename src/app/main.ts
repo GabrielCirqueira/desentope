@@ -44,6 +44,7 @@ function readDevParams() {
 const getFloorModels = (): ModelName[] => [
   ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
   'scoreboard',
+  'fountain',
 ];
 
 async function main(root: HTMLElement): Promise<void> {

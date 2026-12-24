@@ -30,12 +30,12 @@ function fitScreen(screen: Object3D, texture: CanvasTexture): void {
 }
 
 /** A última palavra é o número, grande; o resto é o rótulo, em cima. */
-function paint(context: CanvasRenderingContext2D, text: string): void {
+function paint(context: CanvasRenderingContext2D, text: string, dim: boolean): void {
   const { widthPixels: width, heightPixels: height } = BOARD;
   const cut = text.lastIndexOf(' ');
   context.fillStyle = BOARD.background;
   context.fillRect(0, 0, width, height);
-  context.fillStyle = BOARD.color;
+  context.fillStyle = dim ? BOARD.blinkColor : BOARD.color;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.font = BOARD.labelFont;
@@ -58,12 +58,15 @@ export function createScoreboard(scene: Scene, models: ModelStore) {
   model.position.set(BOARD.x, BOARD.y, BOARD.z);
   scene.add(model);
   let shown = '';
+  let shownDim = false;
   return {
-    /** Só redesenha quando o texto muda. */
+    /** Só redesenha quando o texto ou o pisca muda. Com a praça toda limpa, o número pisca. */
     set(text: string): void {
-      if (!context || text === shown) return;
+      const dim = text.includes('100') && Math.floor(performance.now() / BOARD.blinkMs) % 2 === 1;
+      if (!context || (text === shown && dim === shownDim)) return;
       shown = text;
-      paint(context, text);
+      shownDim = dim;
+      paint(context, text, dim);
       texture.needsUpdate = true;
     },
   };

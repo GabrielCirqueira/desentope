@@ -7,6 +7,7 @@ import { createCounter } from './counter';
 import { createElement } from './dom';
 import { createHints } from './hints';
 import { createHoldRing } from './hold-ring';
+import { createMilestone } from './milestone';
 import { createMoney } from './money';
 import { createNextUpgrade } from './next-upgrade';
 import { createTargetLabel } from './target-label';
@@ -32,6 +33,7 @@ export function createHud(parent: HTMLElement): Hud {
     createHints(root),
     createTargetLabel(root),
     createHoldRing(root),
+    createMilestone(root),
   ];
   return {
     setRise: counter.setRise,

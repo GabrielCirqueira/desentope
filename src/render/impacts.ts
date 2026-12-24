@@ -4,6 +4,7 @@ import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
+import { createAmbientLife } from './ambient-life';
 import { createDrainView } from './drain-view';
 import { createDumpsterView } from './dumpster-view';
 import type { ModelStore } from './model-loader';
@@ -80,6 +81,7 @@ export function createImpacts(scene: Scene, models: ModelStore) {
   const freeze = createFreeze();
   const marks = createPileMarks(scene);
   const drains = createDrainView(scene, models);
+  const life = createAmbientLife(scene, models);
   return {
     waterMeters: drains.water,
     /** O objeto grande pousou no caminhão. */
@@ -97,6 +99,7 @@ export function createImpacts(scene: Scene, models: ModelStore) {
       truck.update(dtSeconds);
       marks.update(state.targets, waterMeters);
       drains.update(state, dtSeconds);
+      life(state, dtSeconds);
     },
   };
 }

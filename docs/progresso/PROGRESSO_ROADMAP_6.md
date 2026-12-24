@@ -87,7 +87,23 @@
 - **Pendente**: o tópico inteiro. É um portão que só você passa; segui para os próximos a seu pedido, e a decisão fica para o fim do lote.
 
 ### ⏳ Tópico 109 — Cada área e cada 25%
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Copas das árvores começam secas e ficam verdes quando a área delas perde o último lixo.
+  - Flores nascem em volta das árvores, canteiros, postes e bancos da área; os postes dela acendem.
+  - 25%: pássaros. 75%: água na fonte e borboletas. 100%: todos os postes acesos e o número do placar piscando.
+  - Faixa "Praça 50% limpa" a cada quarto. Jogo aberto já adiantado não repete a faixa.
+  - Cada mudança leva 4 s. Tudo sai do estado: um jogo salvo abre já como estava.
+  - A fonte fica na calçada do norte, seca, desde o começo.
+- **Verificação**:
+  - `make check` passa.
+  - Fotos com `?limpo=0, 25, 50, 75, 100` em `docs/progresso/fotos/lote-6/109/`: as cinco são diferentes entre si, sem erro no console.
+- **Pendente**:
+  - Ver em movimento a transição de 4 s, a faixa, a fonte, os pássaros, as borboletas e o pisca do placar. Nas fotos os pássaros são pontos minúsculos.
+  - O custo (meta: menos de 1 ms) não foi medido; entra no 115.
+  - "Marco da área": não há modelo de marco por área. Acendem os postes da área.
+- **Diferente do plano**: o céu não ganhou as duas imagens de cubo; o clima que já existia muda o céu do azul ao dourado conforme a praça é limpa. As fachadas na metade também já vinham do que existia. A vida nova está em `render/ambient-life.ts`, e a faixa em `ui/hud/milestone.ts`.
+- **Arquivos**: `render/{ambient-life,revival-uniforms,light-shader,surface-material,impacts,scoreboard}.ts`, `config/{revival,feel}.ts`, `ui/hud/{milestone,hud}.ts`, `ui/styles/hud.css`, `locales/pt-BR.ts`, `app/main.ts`
 
 ### ⏳ Tópico 110 — Raros e final
 - **Status**: Pendente
