@@ -31,6 +31,14 @@ const release = (material: string): Sound => ({
   priority: PULL,
 });
 
+/** Os sons novos, escolhidos pelo dono (`public/audio/sfx-novos/LEIA.md`). */
+const fresh = (path: string) => `audio/sfx-novos/${path}.wav`;
+const loop = (path: string, volume: number): Sound => ({
+  files: [fresh(path)],
+  volume,
+  priority: AMBIENT,
+});
+
 // Os 78 efeitos do docs/tecnico.md; as músicas ficam em music.ts. `npm run audio:check` aponta o que falta.
 export const SOUNDS = {
   pullLeaves: pull('leaves', 0.7),
@@ -61,6 +69,15 @@ export const SOUNDS = {
   stepWater: { files: variations('steps/water', 3), volume: 0.35, priority: AMBIENT },
   stepWood: one('steps/wood', 0.35, AMBIENT),
   ambience: one('ambience/ambience', 0.4, AMBIENT),
+  // A ferramenta de chão (tópico 96): um contínuo por tipo e o prêmio a cada 1% da praça.
+  floorScrub: loop('lavar/esfregar_loop', 0.45),
+  floorBroom: loop('varrer/vassoura_loop', 0.45),
+  floorJet: loop('lavar/jato_loop', 0.45),
+  cleanStep: {
+    files: [1, 2, 3].map((i) => fresh(`lavar/limpo_${i}`)),
+    volume: 0.5,
+    priority: PRIZE,
+  },
   // As atividades da praça aberta (tópico 59).
   pick: { files: variations('plaza/pick', 3), volume: 0.45, priority: PULL },
   sweep: one('plaza/sweep', 0.3, AMBIENT),
@@ -116,6 +133,8 @@ export const AUDIO = {
   truckDelaySeconds: 1.1,
   /** Água acima disto, sobre o chão, troca o passo pelo chape. */
   shallowWaterMeters: 0.05,
+  /** Passando no já limpo, a ferramenta soa a esta parte do volume. */
+  cleanPassVolume: 0.35,
   /** Os pássaros e a cidade crescem conforme a praça volta à vida. */
   ambienceAtStart: 0.5,
 } as const;

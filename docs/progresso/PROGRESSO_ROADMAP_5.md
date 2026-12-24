@@ -132,8 +132,13 @@
 - **Arquivos**: `src/sim/{sludge,step}.ts`, `src/render/{area-revival,scene}.ts`, `src/config/revival.ts`
 - **Pendente**: flores e luminárias por área, mudança a cada 25%, portão de uma hora.
 
-### ⏳ Tópico 96 — Sons e ambiente
-- **Status**: Pendente
+### ✅ Tópico 96 — Sons e ambiente
+- **Status**: Concluído em parte (ninguém ouviu; faltam os sons por material e o ambiente novo)
+- **Data**: 24/12/2026
+- **Implementação**: escovinha e esfregão, vassoura, e jato nas maiores, com os contínuos de `sfx-novos/`; 35% no limpo e 100% no sujo; um prêmio curto a cada 1% da praça.
+- **Verificação**: `make check` e `make audio` (11,0 de 25 MB).
+- **Arquivos**: `src/config/sounds.ts`, `src/app/audio.ts`, `scripts/check-audio.ts`
+- **Pendente**: variação de tom com a velocidade; ambiente abafado que abre; trocar os sons de puxar pelos novos; ouvir com fone.
 
 ### ⏳ Tópico 97 — Ferramentas novas em 3D
 - **Status**: Pendente

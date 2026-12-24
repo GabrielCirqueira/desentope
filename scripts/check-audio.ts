@@ -18,6 +18,9 @@ const LOOPS = [
   'sweep',
   'blower',
   'scrub',
+  'floorScrub',
+  'floorBroom',
+  'floorJet',
 ];
 const HEADER_BYTES = 44;
 
