@@ -47,7 +47,7 @@ async function main(root: HTMLElement): Promise<void> {
   const level = choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
-  const models = createModelStore(preset.modelsDir, preset.surfaceDetail);
+  const models = createModelStore(preset.modelsDir);
   try {
     const extra = [
       ...getLayerModels(LAYERS.length),

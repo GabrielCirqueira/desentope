@@ -4,7 +4,7 @@ import { QUALITY_LEVELS, type QualityLevel } from '../config/quality';
 export function resolveLevel(choice: string, softwareRenderer: boolean): QualityLevel {
   const chosen = QUALITY_LEVELS.find((level) => level === choice);
   if (chosen) return chosen;
-  return softwareRenderer ? 'minimum' : 'high';
+  return softwareRenderer ? 'light' : 'normal';
 }
 
 /** O nível logo abaixo, ou null se já é o mais baixo. */

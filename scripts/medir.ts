@@ -8,7 +8,7 @@ import { openBrowser } from '../tests/soak/cdp.ts';
 
 const PORT = 5280;
 const GAME_URL = `http://localhost:${PORT}/?nolock&soak`;
-const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'medium', 'low', 'minimum'];
+const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const LABEL = process.argv[2] ?? 'sem rótulo';
 const REPORT = 'docs/progresso/relatorios/desempenho-lote-5.md';
 const LOAD_ATTEMPTS = 120;

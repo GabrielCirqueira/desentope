@@ -48,9 +48,6 @@ export const LOOK = {
   },
   /** Água (tópico 65). */
   water: {
-    /** O reflexo tem sempre esta largura, e é refeito a cada tantos quadros. */
-    reflectionWidthPixels: 640,
-    reflectionEveryFrames: 2,
     /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
     clipOffsetMeters: 0.04,
     rippleStrength: 0.03,

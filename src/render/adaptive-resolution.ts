@@ -3,9 +3,9 @@ import { QUALITY, type QualityPreset } from '../config/quality';
 import { fitRenderer } from './renderer';
 
 /** Decide a escala da resolução pelos tempos de quadro. */
-export function createScaleController(minScale: number) {
+export function createScaleController(minScale: number, maxScale: number) {
   const { adaptive } = QUALITY;
-  let scale = 1;
+  let scale = maxScale;
   let elapsed = 0;
   let frames = 0;
   let fastWindows = 0;
@@ -23,8 +23,8 @@ export function createScaleController(minScale: number) {
     fastWindows = average < adaptive.fastFrameSeconds ? fastWindows + 1 : 0;
     if (slow) lower();
     justRaised = false;
-    if (slow || fastWindows < needed || scale === 1) return;
-    scale = Math.min(1, scale * adaptive.stepUp);
+    if (slow || fastWindows < needed || scale === maxScale) return;
+    scale = Math.min(maxScale, scale * adaptive.stepUp);
     fastWindows = 0;
     justRaised = true;
   };
@@ -51,8 +51,8 @@ export function createAdaptiveResolution(
   parent: HTMLElement,
   preset: QualityPreset,
 ) {
-  const controller = createScaleController(preset.minScale);
-  const apply = () => fitRenderer(renderer, parent, preset.maxRenderPixels, controller.current());
+  const controller = createScaleController(preset.minScale, preset.maxScale);
+  const apply = () => fitRenderer(renderer, parent, preset, controller.current());
   // Registrado depois do da cena: ao redimensionar, a redução continua valendo.
   new ResizeObserver(apply).observe(parent);
   return {

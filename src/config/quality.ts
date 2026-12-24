@@ -1,90 +1,79 @@
-// Níveis de qualidade. Cada aparelho escolhe um, para quem tem placa boa ver tudo
-// e quem está sem placa de vídeo ainda conseguir jogar.
-export const QUALITY_LEVELS = ['minimum', 'low', 'medium', 'high'] as const;
+// Níveis de qualidade. Os três têm a mesma cara: mudam só a nitidez e a distância.
+export const QUALITY_LEVELS = ['light', 'normal', 'high'] as const;
 export type QualityLevel = (typeof QUALITY_LEVELS)[number];
 
 /** Os modelos leves têm os mesmos nomes, partes e encaixes: só a pasta muda. */
 export type ModelsDir = 'models' | 'models-light';
 
 export interface QualityPreset {
+  /** Pasta do modelo de perto. O cenário e os alvos de longe usam sempre a leve. */
   modelsDir: ModelsDir;
   /** No máximo, quantas peças soltas aparecem na pilha. */
   loosePieces: number;
-  /**
-   * Até onde o alvo usa o modelo normal; mais longe, o leve. Zero: só uma versão, porque a Mínima
-   * e a Baixa carregam só a pasta leve. Nenhum nível esconde alvo pela distância.
-   */
+  /** Até onde o alvo usa o modelo normal; mais longe, o leve. Nenhum alvo some por distância. */
   normalDrawMeters: number;
+  /** Pontos desenhados por ponto da tela, no máximo (telas densas). */
+  maxPixelRatio: number;
   /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
   maxRenderPixels: number;
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   shadows: boolean;
-  /** A água reflete a cena de verdade (um segundo desenho em meia resolução). */
-  waterReflection: boolean;
-  /** Quanto detalhe as superfícies têm: reboco, folhagem e piso molhado só nos níveis altos. */
-  surfaceDetail: 'basic' | 'full';
+  /** Reflexo da água: largura da imagem e de quantos em quantos quadros ela é redesenhada. */
+  reflection: { widthPixels: number; everyFrames: number };
   /** Lado do mapa de sombra do sol, em pixels. */
   shadowMapSize: number;
-  /** Até onde a resolução automática pode baixar (1 = nunca baixa). */
+  /** A resolução começa (e não passa) daqui; 1 = a da tela. */
+  maxScale: number;
+  /** Até onde a resolução automática pode baixar. Igual a `maxScale`: nunca baixa. */
   minScale: number;
 }
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
-  minimum: {
-    modelsDir: 'models-light',
-    loosePieces: 60,
-    normalDrawMeters: 0,
-    maxRenderPixels: 921_600,
-    antialias: true,
-    waterReflection: false,
-    surfaceDetail: 'basic',
-    shadows: true,
-    shadowMapSize: 1_024,
-    minScale: 0.6,
-  },
-  low: {
-    modelsDir: 'models-light',
-    loosePieces: 60,
-    normalDrawMeters: 0,
-    maxRenderPixels: 921_600,
-    antialias: true,
-    waterReflection: false,
-    surfaceDetail: 'basic',
-    shadows: true,
-    shadowMapSize: 1_024,
-    minScale: 0.75,
-  },
-  medium: {
+  light: {
     modelsDir: 'models',
-    loosePieces: 110,
-    normalDrawMeters: 18,
+    loosePieces: 60,
+    normalDrawMeters: 5,
+    maxPixelRatio: 1,
     maxRenderPixels: 2_073_600,
     antialias: true,
-    waterReflection: true,
-    surfaceDetail: 'full',
+    reflection: { widthPixels: 384, everyFrames: 3 },
+    shadows: true,
+    shadowMapSize: 1_024,
+    maxScale: 0.85,
+    minScale: 0.7,
+  },
+  normal: {
+    modelsDir: 'models',
+    loosePieces: 110,
+    normalDrawMeters: 9,
+    maxPixelRatio: 1,
+    maxRenderPixels: 2_073_600,
+    antialias: true,
+    reflection: { widthPixels: 640, everyFrames: 2 },
     shadows: true,
     shadowMapSize: 2_048,
-    minScale: 0.85,
+    maxScale: 1,
+    minScale: 0.7,
   },
   high: {
     modelsDir: 'models',
     loosePieces: 150,
-    normalDrawMeters: 22,
+    normalDrawMeters: 25,
+    maxPixelRatio: 1.5,
     maxRenderPixels: 8_294_400,
     antialias: true,
-    waterReflection: true,
-    surfaceDetail: 'full',
+    reflection: { widthPixels: 1_024, everyFrames: 1 },
     shadows: true,
     shadowMapSize: 4_096,
-    minScale: 0.85,
+    maxScale: 1,
+    minScale: 1,
   },
 };
 
 export const QUALITY = {
   /** Mude quando a regra de escolha automática mudar: a medida guardada deixa de valer. */
-  autoRuleVersion: 1,
-  maxPixelRatio: 2,
+  autoRuleVersion: 2,
   adaptive: {
     windowSeconds: 1,
     /** Média acima disto: a placa não está dando conta (menos de 54 quadros). */

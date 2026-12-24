@@ -13,9 +13,6 @@ import type { BakedLight } from './baked-light';
 import { getDetailTexture } from './detail-texture';
 import { FRAGMENT, VERTEX } from './light-shader';
 
-/** Quanto do detalhe o nível usa: a Mínima só fica com as placas do piso e as janelas. */
-export type SurfaceDetail = 'basic' | 'full';
-
 export interface Surface {
   material: ShaderMaterial;
   /** Segundos para o vento e altura da água para o molhado. */
@@ -53,18 +50,14 @@ function createUniforms(source: MeshStandardMaterial, baked: BakedLight | null) 
 }
 
 /** Um material só para o mundo todo: o detalhe nasce do número da cor. */
-export function createSurface(
-  source: MeshStandardMaterial,
-  detail: SurfaceDetail,
-  baked: BakedLight | null,
-): Surface {
+export function createSurface(source: MeshStandardMaterial, baked: BakedLight | null): Surface {
   const { owned, values } = createUniforms(source, baked);
   const material = new ShaderMaterial({
     name: source.name,
     side: source.side,
     lights: true,
     fog: true,
-    defines: detail === 'full' ? { DETAIL_FULL: '' } : {},
+    defines: { DETAIL_FULL: '' },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: UniformsUtils.merge([UniformsLib.lights, UniformsLib.fog]),

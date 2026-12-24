@@ -89,11 +89,7 @@ function createSkyAndWater(
 ) {
   const sky = addSky(scene, renderer);
   const { ambient, sun } = addLights(scene, preset.shadowMapSize);
-  const water = createWaterView(
-    getLowArea(PLAZA_BASE),
-    sky,
-    preset.waterReflection ? renderer : null,
-  );
+  const water = createWaterView(getLowArea(PLAZA_BASE), sky, renderer, preset.reflection);
   scene.add(water.mesh);
   const weather = createWeatherView({
     scene,
@@ -137,7 +133,7 @@ function followWindowSize(
   renderer: WebGLRenderer,
   camera: PerspectiveCamera,
   tool: ToolView,
-  maxRenderPixels: number,
+  preset: QualityPreset,
 ): void {
   const parent = renderer.domElement.parentElement;
   if (!parent) return;
@@ -146,7 +142,7 @@ function followWindowSize(
     camera.aspect = parent.clientWidth / parent.clientHeight;
     camera.updateProjectionMatrix();
     tool.setAspect(camera.aspect);
-    fitRenderer(renderer, parent, maxRenderPixels);
+    fitRenderer(renderer, parent, preset);
   }).observe(parent);
 }
 
@@ -205,7 +201,7 @@ export function createSceneView(
   const bigObjects = createBigObjectView(scene, models, findTruck(), effects.land);
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
-  followWindowSize(renderer, camera, tool, preset.maxRenderPixels);
+  followWindowSize(renderer, camera, tool, preset);
 
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;

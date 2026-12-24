@@ -12,7 +12,7 @@
 - **Tela:** a barra de cima mostra a área em que a pessoa está (ou a praça inteira na calçada), com cadeado e a Força que falta nas trancadas; uma seta aponta a caçamba com a mochila cheia; a pausa mostra o mapa das 8 áreas com a porcentagem de cada uma. As dicas aparecem uma a uma, só quando a situação acontece.
 - **Final:** com as 8 áreas prontas, o tampão do bueiro do meio solta segurando o botão perto dele; a câmera sobe, a água vira um redemoinho no bueiro e a praça seca.
 - **Salvamento:** arquivo versão 5 (ver "Salvamento" abaixo).
-- **Modelos:** 196 por pasta (`public/models/` e `public/models-light/`), com os níveis de qualidade mínima e baixa usando os leves.
+- **Modelos:** 196 por pasta (`public/models/` e `public/models-light/`), com o cenário e os alvos de longe usando os leves.
 - **Sons:** efeitos próprios para catar, varrer, soprar, esfregar, arrancar (3 estágios), caminhão, ralo e passo na água; a música muda pelo número de áreas prontas (0 a 2, 3 a 5, 6 a 8). Todos provisórios e sintetizados.
 - **Desempenho:** ver `docs/progresso/relatorios/desempenho-lote-3.md`.
 
@@ -175,7 +175,7 @@ As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão 
 | Jogo | Contador grande | Sim, não | Sim |
 | Vídeo | Modo de tela | Tela cheia, janela, sem borda | Tela cheia |
 | Vídeo | Resolução | As que o monitor aceita | A do monitor |
-| Vídeo | Qualidade | Baixa, média, alta | Média |
+| Vídeo | Qualidade | Automática, leve, normal, alta | Automática |
 | Vídeo | Limite de quadros | 30, 60, 120, sem limite | 60 |
 | Vídeo | Sincronia vertical | Sim, não | Sim |
 | Vídeo | Campo de visão | 60 a 100 graus | 75 |
@@ -187,16 +187,16 @@ As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão 
 | Controles | Inverter eixo vertical | Sim, não | Não |
 | Controles | Trocar teclas | Todas as ações | Tabela de controles |
 
-A qualidade tem 4 níveis, em **Opções > Vídeo > Qualidade**: automática, mínima, baixa, média e alta. A troca vale na próxima vez que o jogo abrir, porque o antialias só pode ser ligado ao criar o desenho. Os números de cada nível estão em `src/config/quality.ts`.
+A qualidade tem 3 níveis, em **Opções > Vídeo > Qualidade**: automática, leve, normal e alta. A troca vale na próxima vez que o jogo abrir. Os três têm a mesma cara; mudam só a nitidez e a distância. Os números estão em `src/config/quality.ts`.
 
-| Nível | Imagem 3D (máximo) | Antialias | Sombra | Resolução automática pode baixar até |
-|---|---|---|---|---|
-| Mínima | 1280×720 | Não | Não | 60% |
-| Baixa | 1280×720 | Não | Não | 75% |
-| Média | 1920×1080 | Sim | Sim | 80% |
-| Alta | 4K | Sim | Sim | 80% |
+| | Leve | Normal | Alta |
+|---|---|---|---|
+| Resolução | 70 a 85% | até 100%, desce sozinha até 70% | 100%, até 1,5 em tela densa |
+| Reflexo | 384 px, a cada 3 quadros | 640, a cada 2 | 1024, todo quadro |
+| Sombra | 1024 | 2048 | 4096 |
+| Modelo normal até | 5 m | 9 m | 25 m |
 
-No automático, o jogo lê o nome da placa de vídeo: "Basic Render", "SwiftShader", "llvmpipe" ou "software" começa na mínima e mostra um aviso fechável explicando como ligar a aceleração gráfica; qualquer outra começa na alta. Se o jogo ficar lento (menos de 40 quadros por segundo: 5 s no automático, 10 s seguidos com nível escolhido), aparece uma sugestão de baixar o nível. Ele nunca troca de nível sozinho. Cada nível também define a pasta dos modelos (`models` ou `models-light`) e o máximo de peças soltas na pilha: 60 na mínima e na baixa, 110 na média, 150 na alta. A prateleira só desenha os raros quando o jogador está a menos de 12 m dela. Os modelos usam um material sem reflexo (Lambert), mais leve que o realista.
+No automático, o jogo lê o nome da placa de vídeo: "Basic Render", "SwiftShader", "llvmpipe" ou "software" começa na leve e mostra um aviso fechável explicando como ligar a aceleração gráfica; qualquer outra começa na normal. Se o jogo ficar lento (menos de 40 quadros por segundo: 5 s no automático, 10 s seguidos com nível escolhido), aparece uma sugestão de baixar o nível. Ele nunca troca de nível sozinho. Cada nível também define o máximo de peças soltas na pilha: 60, 110 e 150. A prateleira só desenha os raros quando o jogador está a menos de 12 m dela. O material é um só, com a luz no vértice e a sombra de contato gravada (`make luz`).
 
 ### Acessibilidade
 

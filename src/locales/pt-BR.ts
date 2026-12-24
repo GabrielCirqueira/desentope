@@ -173,9 +173,8 @@ export const ptBR = {
   'options.fovDegrees': 'Campo de visão',
   'options.quality': 'Qualidade (vale ao reiniciar)',
   'options.quality.auto': 'Automática',
-  'options.quality.minimum': 'Mínima',
-  'options.quality.low': 'Baixa',
-  'options.quality.medium': 'Média',
+  'options.quality.light': 'Leve',
+  'options.quality.normal': 'Normal',
   'options.quality.high': 'Alta',
   'options.fullscreen': 'Tela cheia',
   'quality.noGpu':

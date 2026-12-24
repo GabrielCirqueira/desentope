@@ -1,5 +1,5 @@
 import { PCFShadowMap, WebGLRenderer } from 'three';
-import { QUALITY, QUALITY_PRESETS, type QualityLevel } from '../config/quality';
+import { QUALITY_PRESETS, type QualityLevel, type QualityPreset } from '../config/quality';
 import { installTone } from './tone';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
@@ -7,23 +7,23 @@ export function getPixelRatio(
   width: number,
   height: number,
   deviceRatio: number,
-  maxRenderPixels: number,
+  preset: QualityPreset,
 ): number {
-  const ratio = Math.min(deviceRatio, QUALITY.maxPixelRatio);
+  const ratio = Math.min(deviceRatio, preset.maxPixelRatio);
   const pixels = width * height * ratio * ratio;
-  if (pixels <= maxRenderPixels) return ratio;
-  return ratio * Math.sqrt(maxRenderPixels / pixels);
+  if (pixels <= preset.maxRenderPixels) return ratio;
+  return ratio * Math.sqrt(preset.maxRenderPixels / pixels);
 }
 
-/** `scale` é o quanto a resolução automática reduziu. */
+/** `scale` é o quanto da resolução é usado. */
 export function fitRenderer(
   renderer: WebGLRenderer,
   parent: HTMLElement,
-  maxRenderPixels: number,
-  scale = 1,
+  preset: QualityPreset,
+  scale = preset.maxScale,
 ): void {
   const { clientWidth, clientHeight } = parent;
-  const ratio = getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio, maxRenderPixels);
+  const ratio = getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio, preset);
   renderer.setPixelRatio(ratio * scale);
   renderer.setSize(clientWidth, clientHeight);
 }
@@ -37,7 +37,7 @@ export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLR
   renderer.shadowMap.enabled = preset.shadows;
   installTone(renderer);
   renderer.shadowMap.type = PCFShadowMap;
-  fitRenderer(renderer, parent, preset.maxRenderPixels);
+  fitRenderer(renderer, parent, preset);
   parent.append(renderer.domElement);
   return renderer;
 }

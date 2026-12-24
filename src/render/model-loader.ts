@@ -5,7 +5,6 @@ import type { ModelsDir } from '../config/quality';
 import { type BakedLight, loadBakedLight, setOcclusion } from './baked-light';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';
-import type { SurfaceDetail } from './surface-material';
 
 /** O único lugar que junta a pasta do nível de qualidade com o caminho do modelo. */
 export function modelUrl(modelsDir: ModelsDir, path: string): string {
@@ -47,9 +46,9 @@ export interface ModelStore {
 }
 
 /** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
-export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): ModelStore {
+export function createModelStore(modelsDir: ModelsDir): ModelStore {
   const loader = new GLTFLoader();
-  const palette = createPalette(detail);
+  const palette = createPalette();
   const models = new Map<ModelName, Object3D>();
   const lights = new Map<ModelName, Object3D>();
 

@@ -1,6 +1,5 @@
 import {
   Color,
-  Matrix4,
   Mesh,
   type PerspectiveCamera,
   PlaneGeometry,
@@ -15,6 +14,7 @@ import {
 import { FINALE_VIEW } from '../config/finale';
 import type { LowArea } from '../config/layout';
 import { LOOK } from '../config/look';
+import type { QualityPreset } from '../config/quality';
 import { WORLD } from '../config/world';
 import { getDetailTexture } from './detail-texture';
 import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
@@ -95,22 +95,22 @@ export interface WaterSky {
   horizon: Color;
 }
 
-/** Sem reflexo a matriz não é usada, mas o three quebra ao enviar uma matriz nula. */
-function reflectionUniforms(reflection: Reflection | null) {
+function reflectionUniforms(reflection: Reflection) {
   return {
-    uReflection: { value: reflection?.texture ?? null },
-    uReflectMatrix: { value: reflection?.matrix ?? new Matrix4() },
-    uReflectOn: { value: reflection ? 1 : 0 },
+    uReflection: { value: reflection.texture },
+    uReflectMatrix: { value: reflection.matrix },
+    uReflectOn: { value: 1 },
   };
 }
 
-/** A água cobre só a parte baixa da praça. `renderer` só vem nos níveis com reflexo de verdade. */
+/** A água cobre só a parte baixa da praça e reflete o que está acima dela. */
 export function createWaterView(
   area: LowArea,
   sky: WaterSky,
-  renderer: WebGLRenderer | null,
+  renderer: WebGLRenderer,
+  quality: QualityPreset['reflection'],
 ): WaterView {
-  const reflection: Reflection | null = renderer ? createReflection(renderer) : null;
+  const reflection = createReflection(renderer, quality);
   const time = { value: 0 };
   const swirl = { value: 0 };
   const height = { value: 0 };
@@ -160,10 +160,10 @@ export function createWaterView(
       swirl.value = strength;
     },
     reflect(scene, camera) {
-      if (reflection && mesh.visible) reflection.render(scene, camera, mesh.position.y, mesh);
+      if (mesh.visible) reflection.render(scene, camera, mesh.position.y, mesh);
     },
     dispose() {
-      reflection?.dispose();
+      reflection.dispose();
       mesh.geometry.dispose();
       material.dispose();
     },

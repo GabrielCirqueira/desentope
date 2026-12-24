@@ -22,8 +22,14 @@
 - **Diferente do plano**: o material continua em `render/surface-material.ts` (não foi criado `lean-material.ts`) e o gravador em `art/bake_light.py`.
 - **Pendente**: comparar as fotos com o protótipo e medir na Intel.
 
-### ⏳ Tópico 83 — Céu, água, sombra e níveis leves
-- **Status**: Pendente
+### ✅ Tópico 83 — Céu, água, sombra e níveis leves
+- **Status**: Concluído em parte (não visto na tela nem medido; a meta da Intel não foi conferida)
+- **Data**: 24/12/2026
+- **Implementação**: céu em cubo, reflexo com intervalo, tom no material, suavização nativa e fim das passadas de tela inteira vieram da reforma (M17). A sombra já só era refeita quando o sol, a água ou a área mudavam. Agora há três níveis com a mesma aparência (resolução, reflexo, sombra e distância do modelo normal em `config/quality.ts`); todos começam no Normal, só placa por software começa no Leve.
+- **Verificação**: `make check` passou.
+- **Arquivos**: `src/config/{quality,look}.ts`, `src/render/{renderer,adaptive-resolution,scene,water-view,water-reflection,quality-manager,surface-material,palette,model-loader}.ts`, `src/app/main.ts`, `src/locales/pt-BR.ts`, `scripts/medir.ts`, `docs/tecnico.md`, `CLAUDE.md`
+- **Diferente do plano**: a suavização é a nativa (4 amostras) nos três níveis; o navegador não deixa pedir 2.
+- **Pendente**: medir e comparar com as metas.
 
 ### ⏳ Tópico 84 — Lodo nas regras
 - **Status**: Pendente

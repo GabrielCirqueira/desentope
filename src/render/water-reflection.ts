@@ -13,6 +13,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { LOOK } from '../config/look';
+import type { QualityPreset } from '../config/quality';
 
 export interface Reflection {
   readonly texture: Texture;
@@ -74,7 +75,10 @@ function placeMirror(
   mirror.projectionMatrix.copy(main.projectionMatrix);
 }
 
-export function createReflection(renderer: WebGLRenderer): Reflection {
+export function createReflection(
+  renderer: WebGLRenderer,
+  quality: QualityPreset['reflection'],
+): Reflection {
   const buffer = new WebGLRenderTarget(2, 2, {
     type: HalfFloatType,
   });
@@ -83,7 +87,7 @@ export function createReflection(renderer: WebGLRenderer): Reflection {
 
   function fitSize(): void {
     renderer.getDrawingBufferSize(size);
-    const width = LOOK.water.reflectionWidthPixels;
+    const width = quality.widthPixels;
     const height = Math.max(2, Math.round((width * size.y) / size.x));
     if (buffer.width !== width || buffer.height !== height) buffer.setSize(width, height);
   }
@@ -95,7 +99,7 @@ export function createReflection(renderer: WebGLRenderer): Reflection {
     matrix,
     render(scene, camera, waterMeters, water) {
       // Nos quadros do meio fica a imagem anterior, com a matriz com que ela foi desenhada.
-      if (frame++ % LOOK.water.reflectionEveryFrames !== 0) return;
+      if (frame++ % quality.everyFrames !== 0) return;
       fitSize();
       placeMirror(mirror, camera, waterMeters);
       matrix

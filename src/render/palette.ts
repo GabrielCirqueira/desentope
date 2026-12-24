@@ -9,7 +9,7 @@ import {
   type Vector3,
 } from 'three';
 import type { BakedLight } from './baked-light';
-import { createSurface, type Surface, type SurfaceDetail } from './surface-material';
+import { createSurface, type Surface } from './surface-material';
 
 // Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
 export interface Palette {
@@ -54,7 +54,7 @@ function simplify(source: MeshStandardMaterial): MeshLambertMaterial {
   });
 }
 
-export function createPalette(detail: SurfaceDetail): Palette {
+export function createPalette(): Palette {
   const shared = new Map<string, { source: MeshStandardMaterial; simple: Material }>();
   const surfaces: Surface[] = [];
 
@@ -65,7 +65,7 @@ export function createPalette(detail: SurfaceDetail): Palette {
     if (!current) {
       prepare(material);
       // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
-      const surface = key === 'palette' ? createSurface(material, detail, baked) : null;
+      const surface = key === 'palette' ? createSurface(material, baked) : null;
       if (surface) surfaces.push(surface);
       const simple = surface?.material ?? simplify(material);
       shared.set(key, { source: material, simple });
