@@ -151,8 +151,13 @@
 - **Arquivos**: `tests/bot/*`, `src/config/{balance-goals,upgrades,targets,sludge,floor-tools}.ts`, `docs/jogo.md`, `CLAUDE.md`
 - **Pendente**: limpar (11 a 17%, meta 40%); espera de até 7,8 min; 20 sementes; rota direta; partida do dono.
 
-### ⏳ Tópico 99 — Desempenho, salvamento e limpeza
-- **Status**: Pendente
+### ✅ Tópico 99 — Desempenho, salvamento e limpeza
+- **Status**: Concluído em parte (metas de desempenho não atingidas; nada foi apagado)
+- **Data**: 24/12/2026
+- **Implementação**: `make medir` esperava a página errada e começava a rota antes da hora; medição dos três níveis e comparação com a versão anterior.
+- **Verificação**: `make check`, `make build`; salvar no meio de uma passada e reabrir mantém melhorias, mochila e peças; arquivo da versão 6 converte. Normal e Leve empatam com antes (58 a 59 quadros); o Alto caiu de 54 para 41.
+- **Arquivos**: `scripts/medir.ts`, `docs/progresso/relatorios/desempenho-lote-5.md`
+- **Pendente**: recuperar o Alto; 1% piores acima de 45; 1280 × 800 e sem placa; pior momento com a máquina gigante; tempo de abertura; 3 horas de robô; fechar no ralo e com 97%; apagar sobras; `docs/tecnico.md`.
 
 ### ⏳ Tópico 100 — Jogar e decidir
 - **Status**: Pendente

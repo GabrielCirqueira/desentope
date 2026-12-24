@@ -145,7 +145,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **96. Sons e ambiente**
 - [ ] **97. Ferramentas novas em 3D**
 - [x] **98. Ritmo**
-- [ ] **99. Desempenho, salvamento e limpeza**
+- [x] **99. Desempenho, salvamento e limpeza**
 - [ ] **100. Jogar e decidir**
 
 ## Detalhamento

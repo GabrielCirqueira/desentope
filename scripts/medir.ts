@@ -29,7 +29,7 @@ const walk = `new Promise((done) => {
   const start = performance.now();
   window.__perf.reset();
   const frame = (now) => {
-    const t = Math.min((now - start) / ${ROUTE_SECONDS * 1000}, 0.9999) * (route.length - 1);
+    const t = Math.max(0, Math.min((now - start) / ${ROUTE_SECONDS * 1000}, 0.9999)) * (route.length - 1);
     const [ax, az] = route[Math.floor(t)];
     const [bx, bz] = route[Math.floor(t) + 1];
     const k = t % 1;
@@ -62,10 +62,15 @@ async function measure(
 ): Promise<string> {
   const settings = JSON.stringify(JSON.stringify({ quality: level }));
   await page.run(`localStorage.setItem('bueiro.settings', ${settings})`);
+  // Sem isto, a página antiga ainda responde e a medição cai no meio da troca.
+  await page.run('delete window.__game');
   await page.send('Page.navigate', { url: GAME_URL });
   for (let i = 0; i < LOAD_ATTEMPTS && !(await page.run('!!window.__game')); i++) await sleep(500);
   await sleep(WARMUP_MS);
-  const perf = JSON.parse(String(await page.run(walk))) as Perf;
+  const raw = await page.run(walk);
+  if (typeof raw !== 'string')
+    throw new Error(`Nível ${level}: a rota não terminou. ${page.errors[0] ?? ''}`);
+  const perf = JSON.parse(raw) as Perf;
   const gpu = await page.run("window.__quality?.gpuName ?? '?'");
   const size = await page.run(
     "(() => { const c = document.querySelector('canvas'); return c.width + '×' + c.height })()",

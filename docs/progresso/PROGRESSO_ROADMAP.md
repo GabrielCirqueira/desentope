@@ -111,5 +111,5 @@
 | 96 | Sons e ambiente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 97 | Ferramentas novas em 3D | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 98 | Ritmo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
-| 99 | Desempenho, salvamento e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 99 | Desempenho, salvamento e limpeza | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 100 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
