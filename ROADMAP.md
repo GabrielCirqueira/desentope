@@ -139,7 +139,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **90. Lixo solto e venda no caminho**
 - [x] **91. Quatro melhorias que aparecem**
 - [x] **92. Montes que desabam**
-- [ ] **93. Áreas abertas, ralo e água**
+- [x] **93. Áreas abertas, ralo e água**
 - [ ] **94. Tela limpa**
 - [ ] **95. A praça volta à vida**
 - [ ] **96. Sons e ambiente**

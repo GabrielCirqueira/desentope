@@ -108,8 +108,13 @@
 - **Diferente do plano**: o objeto grande não mudou.
 - **Pendente**: pior quadro no desabamento; o dono derrubar 5 montes.
 
-### ⏳ Tópico 93 — Áreas abertas, ralo e água
-- **Status**: Pendente
+### ✅ Tópico 93 — Áreas abertas, ralo e água
+- **Status**: Concluído em parte (o ralo ainda não acende)
+- **Data**: 24/12/2026
+- **Implementação**: a Força mínima e os textos de "precisa de Força" saíram; resistências 8, 15, 27, 48, 88, 161, 294 e 535; o lodo paga pela resistência vencida, com 6% a mais por área (desde o 86). Feito no mesmo commit do 92.
+- **Verificação**: `make check`.
+- **Arquivos**: os do 92, `src/sim/{aim-target,areas,big-objects,drains,washing,state}.ts`, `src/ui/hud/{area-bar,target-label}.ts`, `src/locales/pt-BR.ts`, `tests/helpers/stand.ts`
+- **Pendente**: brilho no ralo liberado; conferir que a água desce visivelmente ao abrir; limpar um pedaço de cada área sem melhorias.
 
 ### ⏳ Tópico 94 — Tela limpa
 - **Status**: Pendente
