@@ -104,8 +104,15 @@
 - **Arquivos**: `src/sim/big-objects.ts`, `src/render/big-object-view.ts`, `src/ui/hud/hold-ring.ts`, `src/ui/styles/hold-ring.css`, `src/sim/{use,step,sweep,player,targets,events}.ts`, `src/render/{targets-view,scene,pull-effects,pile-feel}.ts`, `src/ui/hud/hud.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/config/{feel,targets}.ts`, `docs/jogo.md`
 - **Commits**: ver `git log` ("feat: arrancar objetos grandes")
 
-### ⏳ Tópico 51 — Lavar
-- **Status**: Pendente
+### ✅ Tópico 51 — Lavar
+- **Status**: Concluído
+- **Data**: 23/12/2026
+- **Implementação**: `sim/washing.ts`: o progresso da mancha é o dano acumulado (`washProgress`); `applyWash` soma o golpe e, ao chegar ao total, paga todas as peças de uma vez (`payWhole`, agora em `sim/targets.ts` e usado também pelo objeto grande) e acaba o alvo. `washReachMeters` dá o alcance: 5 m com a mangueira, 2,6 m (o de sempre) com as outras; `sim/aim-target.ts` usa esse alcance só para sujeira. `sim/use.ts` roteia a sujeira para `applyWash`. `render/dirt-view.ts`: `dirtScale` encolhe a mancha de 100% a 30% conforme sai, `createDirtFade` a faz sumir em 0,3 s depois de limpa, e `viewToolFor` põe a vassoura na mão quando se mira sujeira sem a mangueira. `render/targets-view.ts` aplica a escala e mantém a mancha desenhada enquanto ela some. `render/tools/broom.ts` (vai e volta) e `ToolViewId`/`BROOM` em `config/tool-feel.ts`; `render/tool-view.ts` troca de/para a vassoura em 0,25 s. `render/pull-effects.ts`: espuma branca no ponto mirado ao esfregar e brilho dourado quando a mancha acaba. Números em `config/targets.ts` (`WASH`) e `config/feel.ts` (`FEEL.wash`). Sem textura pintada por ponto: a mancha é o próprio modelo encolhendo.
+- **Verificação**: `make check` passa. Não abri o jogo neste tópico (pedido do dono: testar tudo no fim); o roteiro de teste geral deve incluir lavar o carro e os bancos.
+- **Diferente do plano**: (1) sem `tests/sim/washing.test.ts` (sem testes unitários). (2) A mangueira usa o jato de água que já existia; só a vassoura ganhou ferramenta nova. (3) Limo e óleo usam a mesma regra, mas **cor e som próprios não foram feitos**: a espuma é branca para todos e o som é o do material da área (`TODO(tópico 59)`). (4) O brilho "passando pelo objeto" é uma chuva de faíscas no lugar da mancha, não um brilho no objeto. (5) Não mexi em `render/effects/continuous.ts`.
+- **Pendente**: nada do tópico foi visto em movimento: o encolher, a vassoura na mão, a espuma e o brilho precisam ser vistos. Meta "do carro e dos bancos limpos a 10 metros" não conferida. Alcance e pagamento único conferem só pelo código.
+- **Arquivos**: `src/sim/washing.ts`, `src/render/dirt-view.ts`, `src/render/tools/broom.ts`, `src/sim/{targets,big-objects,use,aim-target}.ts`, `src/render/{targets-view,tool-view,scene,pull-effects}.ts`, `src/config/{targets,feel,tool-feel}.ts`
+- **Commits**: ver `git log` ("feat: lavar sujeira")
 
 ### ⏳ Tópico 52 — Ralos, água e área limpa
 - **Status**: Pendente

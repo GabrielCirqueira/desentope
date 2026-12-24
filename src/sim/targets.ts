@@ -144,3 +144,23 @@ export function applyDamage(
   }
   return count;
 }
+
+/**
+ * Paga de uma vez todas as peças que faltam, sem usar a mochila, e acaba o alvo. É a regra do
+ * objeto grande e da sujeira: o dinheiro entra quando termina, nunca aos poucos.
+ */
+export function payWhole(
+  state: GameState,
+  target: Target,
+  power: Power,
+  events: GameEvent[],
+): number {
+  const pieces = target.piecesLeft;
+  target.piecesLeft = 0;
+  target.damage = 0;
+  state.money += Math.round(pieces * pieceMoney(target, power.priceMultiplier));
+  const areaState = state.areas[target.area];
+  if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES[target.kind].weight;
+  events.push({ type: 'pieceTaken', target: target.index, area: target.area, count: pieces });
+  return pieces;
+}

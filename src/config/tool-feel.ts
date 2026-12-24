@@ -1,6 +1,9 @@
 import type { ModelName } from './models';
 import type { ToolId } from './tools';
 
+/** O que se vê na mão: as ferramentas do jogo e a vassoura, que só aparece ao esfregar. */
+export type ToolViewId = ToolId | 'broom';
+
 /** Posição, tempos e força do movimento de cada ferramenta. */
 export interface ToolFeel {
   model: ModelName;
@@ -54,6 +57,15 @@ const HOSE: ToolFeel = {
   pull: { seconds: 0.2, reachMeters: 0.05, dipMeters: 0, tiltRadians: -0.08 },
   continuous: { kind: 'water', mouth: [0.34, -0.42, -1.05], vibrationMeters: 0.006 },
 };
+const BROOM: ToolFeel = {
+  model: 'broom',
+  // A origem são as cerdas: elas vão longe e o cabo vem na direção da pessoa.
+  position: [0.3, -0.42, -1.15],
+  rotation: [1.25, 0.2, 0],
+  scale: 0.9,
+  // Vai e volta, esfregando.
+  pull: { seconds: 0.3, reachMeters: 0.2, dipMeters: 0.03, tiltRadians: 0.12 },
+};
 const SUCTION: ToolFeel = {
   model: 'suction',
   // O motor fica nas costas: na tela só aparece o bocal.
@@ -65,7 +77,8 @@ const SUCTION: ToolFeel = {
   continuous: { kind: 'air', mouth: [0.42, -0.5, -1.15], vibrationMeters: 0.01 },
 };
 
-export const TOOL_FEEL: Record<ToolId, ToolFeel> = {
+export const TOOL_FEEL: Record<ToolViewId, ToolFeel> = {
+  broom: BROOM,
   hand: HAND,
   shovel: SHOVEL,
   hook: HOOK,
@@ -96,6 +109,8 @@ export const TOOL_VIEW = {
   fovDegrees: 55,
   /** Troca: a antiga desce e a nova sobe, brilhando. */
   swapSeconds: 0.8,
+  /** Trocar para a vassoura (e voltar) é rápido: a pessoa olha para a sujeira e já esfrega. */
+  quickSwapSeconds: 0.25,
   swapDropMeters: 0.7,
   swapGlow: 2.5,
   /** Com Velocidade alta, o movimento encurta para caber entre duas puxadas. */

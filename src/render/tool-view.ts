@@ -1,9 +1,9 @@
 import { DirectionalLight, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
-import { TOOL_FEEL, TOOL_VIEW, type ToolFeel } from '../config/tool-feel';
-import type { ToolId } from '../config/tools';
+import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
+import { broomCurve } from './tools/broom';
 import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
 import { hoseCurve } from './tools/hose';
@@ -11,7 +11,8 @@ import { shovelCurve } from './tools/shovel';
 import { suctionCurve } from './tools/suction';
 import { type Curve, createTool, type ToolBehavior } from './tools/tool-behavior';
 
-const CURVES: Record<ToolId, Curve> = {
+const CURVES: Record<ToolViewId, Curve> = {
+  broom: broomCurve,
   hand: handCurve,
   shovel: shovelCurve,
   hook: hookCurve,
@@ -20,7 +21,7 @@ const CURVES: Record<ToolId, Curve> = {
 };
 
 export interface ToolView {
-  setTool(tool: ToolId): void;
+  setTool(tool: ToolViewId): void;
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
@@ -47,14 +48,15 @@ export function createToolView(models: ModelStore): ToolView {
   const scene = new Scene();
   const glow = addGlow(scene);
   const camera = new PerspectiveCamera(TOOL_VIEW.fovDegrees, 1, CAMERA.nearMeters, 10);
-  const tools = new Map<ToolId, ToolBehavior>();
-  let shown: ToolId | null = null;
+  const tools = new Map<ToolViewId, ToolBehavior>();
+  let shown: ToolViewId | null = null;
+  let swapTotal: number = TOOL_VIEW.swapSeconds;
   let previous: ToolBehavior | null = null;
   let current: ToolBehavior | null = null;
   let swapLeft = 0;
   let held = false;
 
-  const build = (id: ToolId): ToolBehavior => {
+  const build = (id: ToolViewId): ToolBehavior => {
     const feel = TOOL_FEEL[id];
     let tool = tools.get(id);
     if (!tool) {
@@ -69,7 +71,7 @@ export function createToolView(models: ModelStore): ToolView {
 
   const animateSwap = (dtSeconds: number): void => {
     swapLeft = Math.max(0, swapLeft - dtSeconds);
-    const progress = 1 - swapLeft / TOOL_VIEW.swapSeconds;
+    const progress = 1 - swapLeft / swapTotal;
     // Primeira metade: a antiga desce. Segunda: a nova sobe.
     const leaving = progress < 0.5;
     if (previous) previous.object.visible = leaving;
@@ -93,7 +95,12 @@ export function createToolView(models: ModelStore): ToolView {
       previous = current;
       shown = id;
       current = build(id);
-      swapLeft = previous ? TOOL_VIEW.swapSeconds : 0;
+      // Com a vassoura no meio, a troca é curta: a pessoa olha a sujeira e já quer esfregar.
+      swapTotal =
+        id === 'broom' || previous === tools.get('broom')
+          ? TOOL_VIEW.quickSwapSeconds
+          : TOOL_VIEW.swapSeconds;
+      swapLeft = previous ? swapTotal : 0;
       current.object.visible = !previous;
     },
     setAspect(aspect) {

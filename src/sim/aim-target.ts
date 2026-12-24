@@ -8,6 +8,7 @@ import type { GameState } from './state';
 import { getStats, getUpgradeValue } from './stats';
 import { collectNearby } from './target-grid';
 import type { Target } from './targets';
+import { washReachMeters } from './washing';
 
 export interface Point {
   x: number;
@@ -21,6 +22,10 @@ const RADIANS = Math.PI / 180;
 const candidates: number[] = [];
 const eye: Point = { x: 0, y: 0, z: 0 };
 const look: Point = { x: 0, y: 0, z: 0 };
+/** Até onde a sujeira se alcança com a ferramenta de agora; o resto usa `AIM.reachMeters`. */
+let dirtReach: number = AIM.reachMeters;
+
+const reachOf = (target: Target): number => (target.kind === 'dirt' ? dirtReach : AIM.reachMeters);
 
 function readEye({ player }: GameState): void {
   eye.x = player.x;
@@ -45,7 +50,7 @@ function angleTo(target: Target): number {
   const dy = target.y + AIM.centerHeightMeters[target.kind] - eye.y;
   const dz = target.z - eye.z;
   // O alcance conta no chão, a partir da pessoa: a altura dos olhos não encurta o braço.
-  if (Math.hypot(dx, dz) > AIM.reachMeters) return Number.POSITIVE_INFINITY;
+  if (Math.hypot(dx, dz) > reachOf(target)) return Number.POSITIVE_INFINITY;
   const length = Math.hypot(dx, dy, dz);
   if (length < 1e-6) return 0;
   const cos = (dx * look.x + dy * look.y + dz * look.z) / length;
@@ -68,6 +73,7 @@ function stillLocked(current: Target | undefined): boolean {
 export function pickTarget(state: GameState, held: boolean): number {
   if (state.finished || state.finale.stage !== 'none') return -1;
   readEye(state);
+  dirtReach = washReachMeters(state);
   const current = state.targets[state.aimTarget];
   if (held && stillLocked(current)) return state.aimTarget;
   collectNearby(state.targets, state.player.x, state.player.z, candidates);
@@ -79,7 +85,7 @@ export function pickTarget(state: GameState, held: boolean): number {
     const angle = angleTo(target);
     const cone = coneOf(target);
     if (angle > cone) continue;
-    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / AIM.reachMeters;
+    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / reachOf(target);
     let score = angle / cone + AIM.distanceWeight * distance;
     if (index === state.aimTarget) score -= AIM.currentBonus;
     if (score < bestScore) {

@@ -35,6 +35,25 @@ export const FEEL = {
     /** O estouro da última peça, em partículas, e quanto o chão treme. */
     burstParticles: 36,
   },
+  /** Lavar: espuma da vassoura e o brilho de quando a sujeira acaba. */
+  wash: {
+    foamParticles: 6,
+    foam: {
+      color: 0xf4fbff,
+      shape: [0.7, 0.7, 0.7] as const,
+      gravityScale: 0.8,
+      tumbleRadiansPerSecond: 0,
+    },
+    shineParticles: 16,
+    shine: {
+      color: 0xfff6c8,
+      shape: [0.5, 0.5, 0.5] as const,
+      gravityScale: -0.2,
+      tumbleRadiansPerSecond: 3,
+    },
+    /** Altura da faísca, acima do chão da sujeira. */
+    shineHeightMeters: 0.4,
+  },
   /** Objeto grande: três estágios (treme, inclina, solta) e o voo até o caminhão. */
   big: {
     /** Quanto ele treme em cada terço do progresso, em metros. */

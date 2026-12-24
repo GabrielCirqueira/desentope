@@ -35,46 +35,66 @@ export function createPullEffects(
   const continuous = createContinuousEffects(scene, camera, tool, particles);
   let aimed: GameState | null = null;
 
-  /** A última peça de um monte estoura: um jato de partículas do material e um tranco. */
-  function burstAt(state: GameState, index: number): void {
+  /** O monte que acaba estoura (partículas do material e um tranco); a sujeira solta um brilho. */
+  function clearedAt(state: GameState, index: number): void {
     const target = state.targets[index];
-    if (target?.kind !== 'pile') return;
-    const { particle, glows } = getMaterial(AREAS[target.area]?.id);
-    point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
-    (glows ? sparks : particles).emit(point, FEEL.pile.burstParticles, particle);
+    if (target?.kind === 'pile') {
+      const { particle, glows } = getMaterial(AREAS[target.area]?.id);
+      point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
+      (glows ? sparks : particles).emit(point, FEEL.pile.burstParticles, particle);
+      shake.kick();
+    } else if (target?.kind === 'dirt') {
+      point.set(target.x, target.y + FEEL.wash.shineHeightMeters, target.z);
+      sparks.emit(point, FEEL.wash.shineParticles, FEEL.wash.shine);
+    }
+  }
+
+  /** Esfregando, sai espuma, não pedaços do material da área. */
+  function foamAt(removed: boolean): void {
+    particles.emit(point, FEEL.wash.foamParticles, FEEL.wash.foam);
+    if (removed) shake.kick();
+  }
+
+  /** As peças que saíram voam até a mochila (ou ao bocal da sucção). */
+  function flyToBackpack(layerIndex: number, count: number): void {
+    camera.updateMatrixWorld();
+    const suction = tool.getContinuous();
+    const offset = suction?.kind === 'air' ? suction.mouth : FEEL.flying.backpackOffset;
+    const [x = 0, y = 0, z = 0] = offset;
+    camera.localToWorld(backpack.set(x, y, z));
+    flying.launch(layerIndex, count, point, backpack);
+  }
+
+  function pulled(
+    event: GameEvent & { type: 'pieceRemoved' | 'pieceHit' },
+    state: GameState,
+  ): void {
+    tool.kick(getStats(state.levels).pullsPerSecond);
+    // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
+    getAimPoint(state, point);
+    if (state.targets[state.aimTarget]?.kind === 'dirt') {
+      foamAt(event.type === 'pieceRemoved');
+      return;
+    }
+    const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
+    const pool = glows ? sparks : particles;
+    if (event.type === 'pieceHit') {
+      pool.emit(point, Math.ceil(FEEL.particles.perHit * particleShare), particle);
+      return;
+    }
+    pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
+    // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
+    if (event.toBackpack !== false) flyToBackpack(event.layerIndex, event.count);
     shake.kick();
   }
 
   return {
     react(event: GameEvent, state: GameState): void {
       if (event.type === 'targetCleared') {
-        burstAt(state, event.target);
-        return;
+        clearedAt(state, event.target);
+      } else if (event.type === 'pieceRemoved' || event.type === 'pieceHit') {
+        pulled(event, state);
       }
-      if (event.type !== 'pieceRemoved' && event.type !== 'pieceHit') return;
-      tool.kick(getStats(state.levels).pullsPerSecond);
-      // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
-      getAimPoint(state, point);
-      const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
-      const pool = glows ? sparks : particles;
-      if (event.type === 'pieceHit') {
-        pool.emit(point, Math.ceil(FEEL.particles.perHit * particleShare), particle);
-        return;
-      }
-      pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
-      // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
-      if (event.toBackpack === false) {
-        shake.kick();
-        return;
-      }
-      camera.updateMatrixWorld();
-      // Com a sucção ligada, as peças vão para o bocal, não para a mochila.
-      const suction = tool.getContinuous();
-      const offset = suction?.kind === 'air' ? suction.mouth : FEEL.flying.backpackOffset;
-      const [x = 0, y = 0, z = 0] = offset;
-      camera.localToWorld(backpack.set(x, y, z));
-      flying.launch(event.layerIndex, event.count, point, backpack);
-      shake.kick();
     },
     /** O objeto grande pousa no caminhão: partículas do material dele. */
     land(at: Vector3, area: number): void {

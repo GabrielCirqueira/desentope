@@ -71,7 +71,7 @@
 - [x] **48. Catar e varrer**
 - [x] **49. Tirar do monte**
 - [x] **50. Arrancar objetos grandes**
-- [ ] **51. Lavar**
+- [x] **51. Lavar**
 - [ ] **52. Ralos, água e área limpa**
 - [ ] **53. Jogar e decidir**
 - [ ] **54. Alcance e ferramentas por atividade**

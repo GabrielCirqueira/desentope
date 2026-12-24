@@ -28,6 +28,7 @@ import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
 import { bigShape } from './big-object-view';
+import { createDirtFade, type DirtFade, dirtScale } from './dirt-view';
 import { createInstancePool, type InstancePool } from './instance-pool';
 import type { ModelStore } from './model-loader';
 import { createPileFeel, type PileShape } from './pile-feel';
@@ -152,6 +153,8 @@ interface Tracking {
   lastZ: Float32Array;
   /** Segundos desde o começo, para o tremor dos objetos grandes. */
   time: number;
+  /** Manchas que acabaram de sair e estão sumindo. */
+  fade: DirtFade;
   cursor: number;
 }
 
@@ -164,6 +167,7 @@ function track(targets: readonly Target[]): Tracking {
     lastPieces: new Int32Array(targets.length).fill(-1),
     lastWater: new Float32Array(targets.length).fill(Number.NaN),
     time: 0,
+    fade: createDirtFade(),
     lastX: Float32Array.from(targets, (t) => t.x),
     lastZ: Float32Array.from(targets, (t) => t.z),
     cursor: 0,
@@ -197,9 +201,11 @@ function place(
   if (!target) return;
   // Um monte em movimento usa o tamanho suavizado; parado, o que falta de verdade.
   const f = shape ? shape.fraction : remaining(track, index, target);
-  const shrinks = target.kind === 'pile';
-  const width = shrinks ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : 1;
-  const height = shrinks ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : 1;
+  const pile = target.kind === 'pile';
+  // A sujeira encolhe das bordas para o centro; a que acabou de sair some em 0,3 s.
+  const wash = target.kind === 'dirt' ? (track.fade.scale(index) ?? dirtScale(target)) : 1;
+  const width = pile ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : wash;
+  const height = pile ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : wash;
   position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
   if (shape) position.add(shake.set(shape.shakeX, 0, shape.shakeZ));
   rotation.setFromAxisAngle(UP, target.rotationY);
@@ -220,8 +226,9 @@ function isHidden(
   camera: PerspectiveCamera,
   preset: QualityPreset,
   water: number,
+  vanishing: boolean,
 ): boolean {
-  if (target.piecesLeft === 0) return true;
+  if (target.piecesLeft === 0 && !vanishing) return true;
   const cy = target.y + DRAW.sphereCenterMeters;
   const distance = Math.hypot(
     target.x - camera.position.x,
@@ -260,8 +267,14 @@ function needsRefresh(
 }
 
 /** Monte puxado ou objeto grande cedendo: precisam ser escritos a cada quadro. */
-function isMoving(target: Target, feel: ReturnType<typeof createPileFeel>): boolean {
-  if (target.kind === 'big') return target.damage > 0 && target.piecesLeft > 0;
+function isMoving(
+  state: Tracking,
+  target: Target,
+  feel: ReturnType<typeof createPileFeel>,
+): boolean {
+  if (target.kind === 'big' || target.kind === 'dirt') {
+    return (target.damage > 0 && target.piecesLeft > 0) || state.fade.active(target.index);
+  }
   return target.kind === 'pile' && feel.active(target.index);
 }
 
@@ -296,7 +309,7 @@ function chooseMode(state: Tracking, index: number, target: Target, pair: Pools,
     const near = wantsNear(preset, state.wantNear[index] === 1, distanceTo(target, camera));
     state.wantNear[index] = near ? 1 : 0;
   }
-  const hidden = isHidden(target, camera, preset, water);
+  const hidden = isHidden(target, camera, preset, water, state.fade.active(index));
   const next = hidden ? HIDDEN : state.wantNear[index] === 1 && pair.near ? NEAR : FAR;
   const was = state.mode[index] ?? HIDDEN;
   if (next !== was) {
@@ -313,7 +326,7 @@ function updateTarget(state: Tracking, index: number, pair: Pools, frame: Frame)
   const { next, was } = chooseMode(state, index, target, pair, frame);
   const pool = pick(pair, next);
   if (!pool) return;
-  const moving = isMoving(target, feel);
+  const moving = isMoving(state, target, feel);
   if (next === was && !needsRefresh(state, index, target, water, moving)) return;
   state.lastPieces[index] = target.piecesLeft;
   state.lastWater[index] = water;
@@ -342,6 +355,7 @@ export function createTargetsView(
       pair.near?.clear();
     }
     feel.clear();
+    state?.fade.clear();
     return track(targets);
   }
 
@@ -371,12 +385,18 @@ export function createTargetsView(
         updateTarget(state, index, pair, { camera, preset, water, inSlice, feel });
       }
       state.time += frameSeconds;
+      state.fade.update(frameSeconds);
       feel.update(frameSeconds);
       state.cursor = end >= targets.length ? 0 : end;
       highlight(targets, aimedIndex);
     },
     react(event, game) {
-      if (event.type !== 'targetHit' || !state) return;
+      if (!state) return;
+      if (event.type === 'targetCleared' && game.targets[event.target]?.kind === 'dirt') {
+        state.fade.start(event.target);
+        return;
+      }
+      if (event.type !== 'targetHit') return;
       const target = game.targets[event.target];
       if (target?.kind !== 'pile') return;
       const dx = target.x - game.player.x;

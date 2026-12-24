@@ -3,7 +3,7 @@ import { TARGET_RADIUS_METERS } from '../config/placement';
 import { BIG, TARGET_RULES } from '../config/targets';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { finishTarget, type Power, pieceMoney, type Target, warnTooWeak } from './targets';
+import { finishTarget, type Power, payWhole, type Target, warnTooWeak } from './targets';
 
 const EPSILON = 1e-6;
 
@@ -37,14 +37,8 @@ export function applyBigDamage(
   events.push({ type: 'targetHit', target: index });
   target.damage += power.strength;
   if (target.damage < bigTotal(target)) return 0;
-  const pieces = target.piecesLeft;
-  target.piecesLeft = 0;
-  target.damage = 0;
   // O dinheiro entra agora, ao soltar, e não quando o objeto termina de voar.
-  state.money += Math.round(pieces * pieceMoney(target, power.priceMultiplier));
-  const areaState = state.areas[target.area];
-  if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES.big.weight;
-  events.push({ type: 'pieceTaken', target: index, area: target.area, count: pieces });
+  const pieces = payWhole(state, target, power, events);
   events.push({ type: 'bigReleased', target: index });
   finishTarget(state, target, events);
   return pieces;

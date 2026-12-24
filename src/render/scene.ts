@@ -9,8 +9,8 @@ import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
-import { getTool } from '../sim/stats';
 import { createBigObjectView } from './big-object-view';
+import { viewToolFor } from './dirt-view';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
@@ -194,7 +194,7 @@ export function createSceneView(
     },
     update(state, frameSeconds, waterOverride) {
       sky.update(state, frameSeconds, waterOverride);
-      tool.setTool(getTool(state.levels.strength));
+      tool.setTool(viewToolFor(state));
       tool.update(frameSeconds);
       targets.update(
         state.targets,

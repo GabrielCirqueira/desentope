@@ -53,6 +53,13 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
   },
 };
 
+/** Lavar: a sujeira encolhe até `minScale` enquanto se esfrega e some em `vanishSeconds`. */
+export const WASH = {
+  hoseReachMeters: 5,
+  minScale: 0.3,
+  vanishSeconds: 0.3,
+} as const;
+
 /** Objeto grande: o progresso é o dano acumulado; soltar o botão faz ele recuar. */
 export const BIG = {
   /** Parte do total que se perde por segundo sem segurar. */

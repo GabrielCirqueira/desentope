@@ -10,6 +10,7 @@ import { pickUp } from './pick-up';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { applyDamage, type Target } from './targets';
+import { applyWash } from './washing';
 
 const takenByArea: number[] = [];
 
@@ -77,6 +78,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   const power = { strength, capacity, priceMultiplier };
   if (target.kind === 'loose') pickUp(state, target.index, power, events);
   else if (target.kind === 'big') applyBigDamage(state, target.index, power, events);
+  else if (target.kind === 'dirt') applyWash(state, target.index, power, events);
   else applyDamage(state, target.index, power, events);
   bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
   followFocus(state, target.area, target.damage);
