@@ -85,7 +85,14 @@
 - **Commits**: ver `git log` ("feat: mãos vazias catam o solto à frente")
 
 ### ⏳ Tópico 149 — Rastelo
-- **Status**: Pendente
+- **Status**: Pendente (o rastelo já tira folhas pela regra; o gesto de juntar não foi feito)
+- **Data**: 24/12/2026
+- **Implementação**: Nada novo além do que vale pelo 142/145: o rastelo é a única ferramenta que tira monte de folhas (`TAKEN_BY.leaves`), e o `rake` aparece na mão (144) e na barraca (146).
+- **Verificação**: `make check` passa. Não testei o rastelo no jogo.
+- **Diferente do plano**: O gesto do tópico (segurar e andar para trás, juntar até o limite, anel "14 juntas", 25% a mais com o rastelo cheio, soltar e as folhas rodopiarem para a mochila) **não foi implementado**: hoje o rastelo puxa o monte como qualquer outra ferramenta.
+- **Pendente**: Todo o gesto do rastelo (`sim/tools/rake.ts`, desenho das folhas arrastadas, som `varrer/rastelo`).
+- **Arquivos**: —
+- **Commits**: ver `git log` ("docs: tópico 149 segue pendente")
 
 ### ⏳ Tópico 150 — Gancho
 - **Status**: Pendente
