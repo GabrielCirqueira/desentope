@@ -7,7 +7,7 @@ export function pickTrack(state: GameState, inMenu: boolean): TrackName | null {
   if (state.finale.stage === 'draining' || state.finale.stage === 'done') return 'finale';
   // O descanso conta pelo tempo jogado, que para na pausa: voltar não pula a faixa.
   if (state.playSeconds % (MUSIC.playSeconds + MUSIC.restSeconds) >= MUSIC.playSeconds) return null;
-  const cleared = state.areas.filter((area) => area.targetsLeft === 0).length;
+  const cleared = state.areas.filter((area) => area.done).length;
   if (cleared >= MUSIC.fullFromAreas) return 'full';
   return cleared >= MUSIC.percussionFromAreas ? 'percussion' : 'calm';
 }

@@ -1,12 +1,15 @@
 // O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
 // compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
+
 import { FLOOR_TOOL } from '../../src/config/floor-tools';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../../src/config/placement';
+import { SLUDGE } from '../../src/config/sludge';
 import type { Action } from '../../src/sim/actions';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { cellX, cellZ, getZones } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
@@ -20,8 +23,13 @@ export interface Run {
   /** Momento em que cada área acabou. */
   areaEndSeconds: number[];
   purchaseSeconds: number[];
-  /** Segundos em cada atividade: `clean`, `pile`, `big`, `drain`, `sell`, `walk`. */
+  /** Segundos em cada atividade: `clean` (tirando lodo), `pass` (no limpo), `pile`, `big`, `drain`,
+   * `sell`, `walk`, `finale`. */
   activitySeconds: Record<string, number>;
+  /** O mesmo, área por área. */
+  areaSeconds: Record<string, number>[];
+  /** Quanto do dinheiro veio do lodo. */
+  sludgeMoney: number;
   /** O maior tempo seguido na mesma atividade (andar não interrompe). */
   longestStreakSeconds: number;
   state: GameState;
@@ -47,12 +55,17 @@ interface Session {
   run: Run;
   choose: Strategy;
   streak: { name: string; seconds: number };
+  /** A área em que o robô está. */
+  area: number;
 }
 
 function spend(session: Session, activity: string, seconds: number): void {
   const { run, streak } = session;
   run.activitySeconds[activity] = (run.activitySeconds[activity] ?? 0) + seconds;
   run.totalSeconds += seconds;
+  const here = run.areaSeconds[session.area] ?? {};
+  here[activity] = (here[activity] ?? 0) + seconds;
+  run.areaSeconds[session.area] = here;
   if (activity === 'walk') return;
   if (streak.name !== activity) Object.assign(streak, { name: activity, seconds: 0 });
   streak.seconds += seconds;
@@ -70,10 +83,15 @@ function buy(session: Session): void {
 /** Um passo segurando o botão, com o tempo contado. */
 function hold(session: Session, activity: string): void {
   const { state, run } = session;
+  const before = state.money;
   for (const event of step(state, USE, TICK_SECONDS)) {
     if (event.type === 'areaCleared') run.areaEndSeconds.push(run.totalSeconds);
   }
-  spend(session, activity, TICK_SECONDS);
+  // Segurando a ferramenta de chão: limpar só conta quando sai lodo.
+  const wiping = activity === 'clean';
+  const out = state.floorTool.removed > 0;
+  if (wiping && out) run.sludgeMoney += Math.max(0, state.money - before);
+  spend(session, wiping && !out ? 'pass' : activity, TICK_SECONDS);
   buy(session);
 }
 
@@ -207,12 +225,27 @@ function nextLane(session: Session, sweep: Sweep): void {
   sweep.z = -AREA_HALF_METERS;
 }
 
-/**
- * Faixas e montes alternados. O último alvo de puxar fica para depois do lodo: a área pronta apaga
- * o que sobrou, e quem quer o dinheiro limpa antes.
- */
+/** O que as faixas não alcançam: vai até uma casa suja e esfrega ali. */
+function spotClean(session: Session, area: number): void {
+  const { state } = session;
+  const zones = getZones();
+  const k = state.sludge.cells.findIndex((value, index) => value > 0 && zones[index] === area);
+  if (k < 0) return;
+  const x = cellX(k % SLUDGE.gridSize);
+  const z = cellZ(Math.floor(k / SLUDGE.gridSize));
+  walk(session, x, z);
+  state.floorTool.wiping = false;
+  for (let t = 0; t < 3 && (state.sludge.cells[k] ?? 0) > 0; t += TICK_SECONDS) {
+    if (isFull(state)) sell(session);
+    placeAt(state, x, z, 1);
+    hold(session, state.floorTool.equipped ? 'clean' : 'pile');
+  }
+}
+
+/** Faixas e montes alternados, até a área ficar pronta: sem alvo, sem raro e sem lodo. */
 function playArea(session: Session, area: number): void {
   const { state, run } = session;
+  session.area = area;
   const sweep: Sweep = {
     area,
     z: -AREA_HALF_METERS,
@@ -220,13 +253,14 @@ function playArea(session: Session, area: number): void {
     before: sludgeLeft(state, area),
     dirty: true,
   };
-  while (state.areas[area]?.targetsLeft !== 0 && run.totalSeconds < LIMIT_SECONDS) {
+  while (!state.areas[area]?.done && run.totalSeconds < LIMIT_SECONDS) {
     for (let i = 0; i < LANES_BETWEEN_PULLS && sweep.dirty; i++) nextLane(session, sweep);
     const target = pullable(state, area);
-    const last = state.areas[area]?.targetsLeft === 1;
-    if (target && !(sweep.dirty && last)) pull(session, target);
+    if (target) pull(session, target);
     collectRares(session, area);
-    if (!target && !sweep.dirty) mopUp(session, area);
+    if (target || sweep.dirty) continue;
+    mopUp(session, area);
+    spotClean(session, area);
   }
   sell(session);
 }
@@ -238,10 +272,12 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy'): Run
     areaEndSeconds: [],
     purchaseSeconds: [],
     activitySeconds: {},
+    areaSeconds: [],
+    sludgeMoney: 0,
     longestStreakSeconds: 0,
     state,
   };
-  const session: Session = { state, run, choose, streak: { name: '', seconds: 0 } };
+  const session: Session = { state, run, choose, streak: { name: '', seconds: 0 }, area: 0 };
   for (const area of areaOrder(route, seed)) playArea(session, area);
   while (!state.finished && run.totalSeconds < LIMIT_SECONDS) {
     standAtPlug(state);

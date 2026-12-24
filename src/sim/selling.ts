@@ -2,7 +2,6 @@ import { LAYERS } from '../config/layers';
 import { getBackpackCount } from './backpack';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { getStats } from './stats';
 
 export function getBackpackValue(state: GameState): number {
   let value = 0;
@@ -10,7 +9,7 @@ export function getBackpackValue(state: GameState): number {
     value += count * (LAYERS[index]?.moneyPerPiece ?? 0);
   }
   // Arredonda uma vez por venda, nunca por peça.
-  return Math.round(value * getStats(state.levels).priceMultiplier);
+  return Math.round(value);
 }
 
 export function sellAll(state: GameState, events: GameEvent[]): void {

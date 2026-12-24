@@ -7,6 +7,15 @@ export function formatTime(seconds: number): string {
   return `${hours}h${minutes}m${String(total % 60).padStart(2, '0')}s`;
 }
 
+/** Uma linha por área: quanto durou e em que o tempo foi. */
+function formatArea(area: number, seconds: Record<string, number>): string {
+  const total = Object.values(seconds).reduce((sum, value) => sum + value, 0);
+  const parts = Object.entries(seconds)
+    .map(([activity, s]) => `${activity} ${Math.round((100 * s) / total)}`)
+    .join(', ');
+  return `  área ${area + 1}: ${formatTime(total)} (%: ${parts})`;
+}
+
 export function formatReport(name: string, run: Run): string {
   const shares = Object.entries(run.activitySeconds)
     .map(([activity, s]) => `${activity} ${Math.round((100 * s) / run.totalSeconds)}%`)
@@ -20,6 +29,8 @@ export function formatReport(name: string, run: Run): string {
     `  tempo: ${shares}`,
     `  compras: ${run.purchaseSeconds.length}; 1ª ${formatTime(run.purchaseSeconds[0] ?? 0)}; maior espera ${formatTime(getLongestWait(run))}`,
     `  maior tempo na mesma ação: ${formatTime(run.longestStreakSeconds)}`,
+    `  dinheiro do lodo: ${run.sludgeMoney} (no bolso ao fim: ${run.state.money})`,
+    ...run.areaSeconds.map((seconds, area) => formatArea(area, seconds)),
     `  níveis no fim: ${levels}`,
   ].join('\n');
 }

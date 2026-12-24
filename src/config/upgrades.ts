@@ -10,13 +10,13 @@ export interface Upgrade {
 
 export const UPGRADES = {
   /** Largura da ferramenta de chão, em metros. */
-  size: { maxLevel: 9, baseValue: 0.55, effectPerLevel: 0.24, baseCost: 22, costGrowth: 2.8 },
+  size: { maxLevel: 9, baseValue: 0.55, effectPerLevel: 0.24, baseCost: 22, costGrowth: 2.72 },
   /** Quanto o lodo cede e o dano por puxada. */
-  strength: { maxLevel: 18, baseValue: 2, effectPerLevel: 0.35, baseCost: 18, costGrowth: 2.05 },
+  strength: { maxLevel: 18, baseValue: 2, effectPerLevel: 0.35, baseCost: 19, costGrowth: 2.05 },
   /** Puxadas por segundo. */
-  speed: { maxLevel: 8, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 36, costGrowth: 3.04 },
+  speed: { maxLevel: 8, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 38, costGrowth: 3.952 },
   /** Peças que cabem na mochila. */
-  backpack: { maxLevel: 10, baseValue: 20, effectPerLevel: 0.25, baseCost: 56, costGrowth: 2.04 },
+  backpack: { maxLevel: 10, baseValue: 28, effectPerLevel: 0.25, baseCost: 45, costGrowth: 2.124 },
 } as const satisfies Record<string, Upgrade>;
 
 /** A Velocidade também apressa o passo, este tanto por nível. */

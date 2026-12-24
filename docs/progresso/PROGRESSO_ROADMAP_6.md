@@ -39,7 +39,23 @@
 - **Pendente**: o dono assistir aos vídeos e dizer qual ferramenta é a mais fraca.
 
 ### ⏳ Tópico 105 — Limpar é o jogo
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Uma área só fica pronta com o lodo dela limpo (decisão sua de 24/12). Faltando menos de 3%, o resto sai sozinho.
+  - Lodo, resistência, pagamento e preços ajustados por busca automática.
+  - O robô separa o tempo em limpando, passando no limpo, puxando, andando, vendendo, por área.
+  - Quantidades pequenas de lodo deixaram de se perder no arredondamento.
+  - `priceMultiplier` fixo em 1 removido.
+- **Verificação**:
+  - `make check` passa.
+  - `make balance`: 10 de 20 testes. Tabela em `docs/progresso/relatorios/ritmo-lote-6.md`.
+- **Pendente**:
+  - Limpar parou em 37% (meta: 40%). O roadmap manda perguntar antes de forçar: fica para o fim.
+  - Metas não atingidas: 3.000 pontos em 10 s, lodo pagando metade, rota "caras primeiro", rota fácil 2 min curta.
+  - Montes de 8 a 15 s e as 20 sementes não foram medidos.
+  - Jogar para sentir o ritmo novo.
+- **Diferente do plano**: `balance-goals.ts` não mudou; os limites continuam os mesmos. A regra da área pronta foi para `sim/area-done.ts`.
+- **Arquivos**: `config/{sludge,targets,areas,upgrades,floor-tools}.ts`, `sim/`, `audio/music-director.ts`, `tests/bot/{bot,report}.ts`, `docs/jogo.md`
 
 ### ⏳ Tópico 106 — Montes, objetos grandes e caçamba
 - **Status**: Feito, falta ver

@@ -30,7 +30,7 @@ export function applyWash(
   target.damage += amount;
   if (target.damage < washTotal(target)) return 0;
   events.push({ type: 'targetHit', target: index });
-  const pieces = payWhole(state, target, power, events);
+  const pieces = payWhole(state, target, events);
   finishTarget(state, target, events);
   return pieces;
 }

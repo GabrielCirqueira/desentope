@@ -18,6 +18,7 @@ import {
 import { type LayoutItem, PLAZA_BASE } from '../config/layout';
 import { AREA_CENTERS } from '../config/placement';
 import { REVIVAL as R } from '../config/revival';
+import { isAreaCleared } from '../sim/areas';
 import { getCleanPercent } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
@@ -271,7 +272,7 @@ export function createAmbientLife(scene: Scene, models: ModelStore) {
   return (state: GameState, dtSeconds: number): void => {
     time += dtSeconds;
     const share = getCleanPercent(state) / 100;
-    areas.step((i) => (state.areas[i]?.targetsLeft === 0 ? 1 : 0), dtSeconds);
+    areas.step((i) => (isAreaCleared(state, i) ? 1 : 0), dtSeconds);
     total.step((i) => (share >= (marks[i] ?? 1) ? 1 : 0), dtSeconds);
     REVIVAL_UNIFORMS.uAlive.value.set(areas.value);
     const [wing = 0, water = 0, finished = 0] = total.value;

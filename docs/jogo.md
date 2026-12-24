@@ -46,6 +46,8 @@ O jogador repete um ciclo de quatro passos até o último lixo:
 
 Não há tempo limite, energia nem como perder. O jogo salva sozinho.
 
+**Área pronta** (lote 6): não sobra alvo, nenhum raro esperando e o lodo dela está limpo. Faltando menos de 3% do lodo, o resto sai sozinho.
+
 ### Controles
 
 | Ação | Tecla |

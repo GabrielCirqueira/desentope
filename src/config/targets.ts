@@ -26,13 +26,13 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
   },
   pile: {
     // Baixa porque o monte cai em 4 levas, e a última se cata passando por cima.
-    resistanceFactor: 0.31,
+    resistanceFactor: 0.092,
     valueFactor: 1,
     weight: 1,
     usesBackpack: true,
   },
   big: {
-    resistanceFactor: 0.75,
+    resistanceFactor: 0.204,
     valueFactor: 1.5,
     weight: 1,
     usesBackpack: false,
@@ -44,7 +44,7 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     usesBackpack: false,
   },
   drain: {
-    resistanceFactor: 1.5,
+    resistanceFactor: 0.312,
     valueFactor: 1,
     weight: 1,
     usesBackpack: false,

@@ -3,7 +3,6 @@ import type { ModelName } from '../config/models';
 import { PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
-import { pendingRaresIn } from './rares';
 import type { GameState } from './state';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
@@ -36,7 +35,6 @@ export interface Power {
   reachMeters: number;
   strength: number;
   capacity: number;
-  priceMultiplier: number;
 }
 
 const emptyTarget = (index: number, kind: TargetKind, area: number, pieces: number): Target => ({
@@ -80,10 +78,10 @@ export function createTargets(): Target[] {
 }
 
 /** Quanto vale cada peça deste alvo, já com a melhoria de Preço. */
-export function pieceMoney(target: Target, priceMultiplier: number): number {
+export function pieceMoney(target: Target): number {
   const area = AREAS[target.area];
   if (!area) return 0;
-  return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor * priceMultiplier;
+  return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor;
 }
 
 /** O monte no último quarto: as peças ficam no chão e se catam passando por cima. */
@@ -111,10 +109,6 @@ export function finishTarget(state: GameState, target: Target, events: GameEvent
   const area = state.areas[target.area];
   if (!area) return;
   area.targetsLeft -= 1;
-  // Raro visível ainda esperando: a área só termina quando ele for coletado.
-  if (area.targetsLeft === 0 && pendingRaresIn(state, target.area) === 0) {
-    events.push({ type: 'areaCleared', area: target.area });
-  }
 }
 
 /**
@@ -150,7 +144,7 @@ export function applyDamage(
   if (areaState) areaState.piecesLeft -= count * rules.weight;
   if (rules.usesBackpack) {
     addToBackpack(state, target.area, count);
-  } else state.money += Math.round(count * pieceMoney(target, power.priceMultiplier));
+  } else state.money += Math.round(count * pieceMoney(target));
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {
     events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });
@@ -166,16 +160,11 @@ export function applyDamage(
  * Paga de uma vez todas as peças que faltam, sem usar a mochila, e acaba o alvo. É a regra do
  * objeto grande e da sujeira: o dinheiro entra quando termina, nunca aos poucos.
  */
-export function payWhole(
-  state: GameState,
-  target: Target,
-  power: Power,
-  events: GameEvent[],
-): number {
+export function payWhole(state: GameState, target: Target, events: GameEvent[]): number {
   const pieces = target.piecesLeft;
   target.piecesLeft = 0;
   target.damage = 0;
-  state.money += Math.round(pieces * pieceMoney(target, power.priceMultiplier));
+  state.money += Math.round(pieces * pieceMoney(target));
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES[target.kind].weight;
   events.push({ type: 'pieceTaken', target: target.index, area: target.area, count: pieces });

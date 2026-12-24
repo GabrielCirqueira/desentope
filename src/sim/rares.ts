@@ -6,7 +6,6 @@ import { RARE, RARES, type RareId } from '../config/rares';
 import type { GameEvent } from './events';
 import { randomAt } from './random';
 import type { GameState } from './state';
-import { getStats } from './stats';
 import type { Target } from './targets';
 
 /** Os raros de uma área, na ordem da prateleira. */
@@ -85,10 +84,10 @@ export function pendingRaresIn(state: GameState, area: number): number {
   return getLayerRares(area).filter((id) => getVisibleRares(state).includes(id)).length;
 }
 
-export function getRareReward(state: GameState, layerIndex: number): number {
+export function getRareReward(layerIndex: number): number {
   const layer = LAYERS[layerIndex];
   if (!layer) return 0;
-  const layerValue = layer.pieces * layer.moneyPerPiece * getStats(state.levels).priceMultiplier;
+  const layerValue = layer.pieces * layer.moneyPerPiece;
   return Math.max(1, Math.round(layerValue * RARE.valueShare));
 }
 
@@ -124,15 +123,10 @@ export function collectRareInReach(state: GameState, events: GameEvent[]): boole
   const id = rareInReach(state);
   const target = id ? getRareHideout(state, id) : undefined;
   if (!id || !target) return false;
-  const money = getRareReward(state, target.area);
+  const money = getRareReward(target.area);
   state.money += money;
   state.raresFound.push(id);
   events.push({ type: 'rareCollected', id, money });
-  const area = state.areas[target.area];
-  // A área esperava por ele: termina agora, se era só o que faltava.
-  if (area?.targetsLeft === 0 && pendingRaresIn(state, target.area) === 0) {
-    events.push({ type: 'areaCleared', area: target.area });
-  }
   return true;
 }
 

@@ -12,7 +12,6 @@ export interface Stats {
   strength: number;
   pullsPerSecond: number;
   capacity: number;
-  priceMultiplier: number;
   walkMetersPerSecond: number;
   runMetersPerSecond: number;
   /** Raio de catar, em metros. */
@@ -32,7 +31,6 @@ export function getStats(levels: UpgradeLevels): Stats {
     pullsPerSecond: getUpgradeValue('speed', levels.speed),
     capacity: Math.floor(getUpgradeValue('backpack', levels.backpack) + 1e-9),
     // Não há mais melhoria de preço; o campo some quando o ritmo for refeito (tópico 98).
-    priceMultiplier: 1,
     walkMetersPerSecond: PLAYER.walkMetersPerSecond * pace,
     runMetersPerSecond: PLAYER.runMetersPerSecond * pace,
     reachMeters: REACH.baseMeters,

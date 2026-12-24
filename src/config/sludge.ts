@@ -13,9 +13,9 @@ export const SLUDGE = {
    * Força que limpa a casa numa passada, por área (as 8) e, por último, no resto (calçada e
    * centro). Força menor clareia em várias passadas.
    */
-  thickness: [6, 12, 21, 40, 74, 140, 263, 490, 2],
+  thickness: [56, 118, 248, 522, 1099, 2316, 4878, 10274, 2],
   /** Nem a área mais grossa passa de umas 16 passadas. */
-  minPassFraction: 0.06,
+  minPassFraction: 0.0184,
   /** O quanto a ferramenta precisa andar para dar uma passada numa casa. */
   headDepthMeters: 0.35,
   /** Parada, a ferramenta ainda limpa: fração de uma passada por segundo. */

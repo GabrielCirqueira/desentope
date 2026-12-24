@@ -9,11 +9,13 @@ export interface AreaState {
   piecesLeft: number;
   /** Alvos que faltam, para saber a hora de dar a área por limpa. */
   targetsLeft: number;
+  /** Pronta: sem alvo, sem raro e sem lodo (sim/area-done). */
+  done: boolean;
 }
 
 /** Os totais de cada área, calculados uma vez; depois só diminuem. */
 export function createAreas(targets: readonly Target[]): AreaState[] {
-  const areas: AreaState[] = AREAS.map(() => ({ piecesLeft: 0, targetsLeft: 0 }));
+  const areas: AreaState[] = AREAS.map(() => ({ piecesLeft: 0, targetsLeft: 0, done: false }));
   for (const target of targets) {
     const area = areas[target.area];
     if (!area) continue;
@@ -24,7 +26,7 @@ export function createAreas(targets: readonly Target[]): AreaState[] {
 }
 
 export const isAreaCleared = (state: GameState, area: number): boolean =>
-  state.areas[area]?.targetsLeft === 0;
+  state.areas[area]?.done === true;
 
 export function getPiecesLeft(state: GameState): number {
   let total = 0;

@@ -34,7 +34,7 @@ export function applyBigDamage(
   target.damage += power.strength;
   if (target.damage < bigTotal(target)) return 0;
   // O dinheiro entra agora, ao soltar, e não quando o objeto termina de voar.
-  const pieces = payWhole(state, target, power, events);
+  const pieces = payWhole(state, target, events);
   events.push({ type: 'bigReleased', target: index });
   finishTarget(state, target, events);
   return pieces;

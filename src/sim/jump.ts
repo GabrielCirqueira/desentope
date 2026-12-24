@@ -5,7 +5,6 @@ import { UPGRADES, type UpgradeId } from '../config/upgrades';
 import type { GameEvent } from './events';
 import { clearZone, wipeShare } from './sludge';
 import type { GameState } from './state';
-import { getStats } from './stats';
 import { finishTarget, payWhole, type Target } from './targets';
 
 export interface Jump {
@@ -19,8 +18,7 @@ export interface Jump {
 
 function clearTarget(state: GameState, target: Target, events: GameEvent[]): void {
   if (target.piecesLeft === 0) return;
-  const { strength, capacity, priceMultiplier, reachMeters } = getStats(state.levels);
-  payWhole(state, target, { strength, capacity, priceMultiplier, reachMeters }, events);
+  payWhole(state, target, events);
   finishTarget(state, target, events);
 }
 

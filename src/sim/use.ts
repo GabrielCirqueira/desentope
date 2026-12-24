@@ -5,7 +5,6 @@ import { TIMING } from '../config/timing';
 import { applyBigDamage } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
-import { startFinale } from './finale';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
@@ -32,8 +31,6 @@ function bridge(state: GameState, from: number, events: GameEvent[], toBackpack:
       takenByArea[event.area] = (takenByArea[event.area] ?? 0) + event.count;
     }
     if (event?.type === 'targetHit') hit = state.targets[event.target]?.area ?? -1;
-    if (event?.type === 'areaCleared')
-      events.push({ type: 'layerCleared', layerIndex: event.area });
   }
   let took = false;
   for (const [area, count] of takenByArea.entries()) {
@@ -57,9 +54,6 @@ export function followFocus(state: GameState, area: number, damage: number): voi
   state.damage = damage;
 }
 
-const allCleared = (state: GameState): boolean =>
-  state.areas.every((area) => area.targetsLeft === 0) && getVisibleRares(state).length === 0;
-
 /** Cada tipo de alvo tem a sua regra de uso. */
 function useTarget(state: GameState, target: Target, power: Power, events: GameEvent[]): void {
   const { index } = target;
@@ -76,8 +70,8 @@ export function useTargetOnce(state: GameState, target: Target, events: GameEven
 }
 
 const powerOf = (state: GameState): Power => {
-  const { strength, capacity, priceMultiplier, reachMeters } = getStats(state.levels);
-  return { strength, capacity, priceMultiplier, reachMeters };
+  const { strength, capacity, reachMeters } = getStats(state.levels);
+  return { strength, capacity, reachMeters };
 };
 
 /** A ferramenta de chão passou no alvo: o solto é catado, a mancha gasta o tempo deste passo. */
@@ -97,7 +91,6 @@ export function useByTool(
   if (events.length === from) return;
   bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
   followFocus(state, target.area, target.damage);
-  if (allCleared(state)) startFinale(state);
 }
 
 function useOnce(state: GameState, target: Target | undefined, events: GameEvent[]) {
@@ -125,8 +118,6 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   const rare = getVisibleRares(state).length > 0;
   if ((!target && !rare) || state.finale.stage !== 'none') return;
   useOnce(state, target, events);
-  // Tudo limpo: abre o bueiro do meio. O final em si é refeito no tópico 58.
-  if (allCleared(state)) startFinale(state);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
   state.pullCooldownSeconds = 1 / getStats(state.levels).pullsPerSecond + carry;

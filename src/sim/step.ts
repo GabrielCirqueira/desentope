@@ -2,6 +2,7 @@ import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
+import { settleAreas } from './area-done';
 import { getBackpackCount } from './backpack';
 import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
@@ -112,6 +113,7 @@ export function step(
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   sellOnPass(state, events);
+  settleAreas(state, events);
   cleanClearedAreas(state, events);
   recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);

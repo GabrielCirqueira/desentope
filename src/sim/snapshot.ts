@@ -1,10 +1,10 @@
 import type { RareId } from '../config/rares';
 import { SAVE } from '../config/save';
 import type { UpgradeLevels } from '../config/upgrades';
+import { allAreasDone, isAreaReady } from './area-done';
 import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
-import { getVisibleRares } from './rares';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
 import { createInitialState, createPlacedTargets, type GameState } from './state';
@@ -72,9 +72,8 @@ export function takeSnapshot(state: GameState): Snapshot {
 
 /** Tudo limpo e sem etapa: partida salva antes de o final começar, que ganha a cena. */
 function resumeFinale(state: GameState): void {
-  const cleared =
-    state.areas.every((area) => area.targetsLeft === 0) && getVisibleRares(state).length === 0;
-  if (cleared && state.finale.stage === 'none') startFinale(state);
+  for (const [index, area] of state.areas.entries()) area.done = isAreaReady(state, index);
+  if (allAreasDone(state) && state.finale.stage === 'none') startFinale(state);
   state.finished = state.finale.stage === 'done';
 }
 
@@ -107,7 +106,7 @@ export function restoreState(snapshot: Snapshot): GameState {
   state.sludge = decodeSludge(sludge, state.targets);
   const first = Math.max(
     0,
-    state.areas.findIndex((area) => area.targetsLeft > 0),
+    state.areas.findIndex((area) => !area.done),
   );
   followFocus(state, first, 0);
   resumeFinale(state);

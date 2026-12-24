@@ -183,7 +183,10 @@ function eraseCell(
   const soft = inside / SLUDGE.edgeMeters + 0.5;
   if (soft <= 0 || isCovered(sludge, targets, k)) return null;
   const amount = removal(stroke, getZones()[k] ?? NO_ZONE, passes) * Math.min(1, soft);
-  const next = Math.round(value - amount);
+  // Menos de um ponto por passo não pode virar nada: a fração vira chance, por uma conta que se
+  // repete igual (a casa e a vez), e não por sorteio.
+  const turn = (k * 0.618_034 + sludge.version * 0.754_877_7) % 1;
+  const next = Math.max(0, Math.floor(value - amount + turn));
   return setCell(sludge, k, next < SLUDGE.snapToCleanBelow ? 0 : next);
 }
 

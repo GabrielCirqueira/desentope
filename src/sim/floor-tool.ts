@@ -76,7 +76,6 @@ function placeHead(state: GameState, tool: FloorTool, waterMeters: number): void
 /** Lodo paga na hora, sem passar pela mochila. */
 function pay(state: GameState, leftBefore: readonly number[]): void {
   const cellArea = CELL_METERS * CELL_METERS;
-  const price = getStats(state.levels).priceMultiplier;
   let money = 0;
   for (let zone = 0; zone < SLUDGE_ZONES; zone++) {
     const out = (leftBefore[zone] ?? 0) - (state.sludge.left[zone] ?? 0);
@@ -86,7 +85,7 @@ function pay(state: GameState, leftBefore: readonly number[]): void {
     money += (out / SLUDGE.full) * cellArea * resistance * bonus;
   }
   const head = state.floorTool;
-  head.moneyCarry += money * FLOOR_TOOL.moneyPerResistanceMeter * price;
+  head.moneyCarry += money * FLOOR_TOOL.moneyPerResistanceMeter;
   const whole = Math.floor(head.moneyCarry);
   head.moneyCarry -= whole;
   state.money += whole;
