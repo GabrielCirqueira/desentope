@@ -27,7 +27,7 @@ export interface Layout {
 export const UNGROUPED_MODELS: readonly ModelName[] = ['dumpster', 'shelf', 'drain', 'drain-small'];
 
 /** O mapa é agrupado em blocos deste tamanho, para a câmera descartar o que está atrás dela. */
-export const LAYOUT_BLOCK_METERS = 12;
+export const LAYOUT_BLOCK_METERS = 14;
 
 const MODEL_BY_PATH = new Map(
   MODELS.map((entry) => [entry.path.replace(/\.glb$/, ''), entry.name]),

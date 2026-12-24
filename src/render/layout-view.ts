@@ -25,7 +25,7 @@ function blockKey(item: LayoutItem): string {
   return `${Math.floor(x / LAYOUT_BLOCK_METERS)}|${Math.floor(z / LAYOUT_BLOCK_METERS)}`;
 }
 
-/** As peças do mapa, por bloco de 12 × 12 m. Os modelos com parte móvel ficam de fora. */
+/** As peças do mapa, por bloco de 14 × 14 m. Os modelos com parte móvel ficam de fora. */
 export function groupByBlock(items: readonly LayoutItem[]): Map<string, LayoutItem[]> {
   const blocks = new Map<string, LayoutItem[]>();
   for (const item of items) {
@@ -67,7 +67,7 @@ function collectByMaterial(
 ): Map<Material, BufferGeometry[]> {
   const byMaterial = new Map<Material, BufferGeometry[]>();
   for (const item of items) {
-    const model = models.getModel(item.model);
+    const model = models.getLightModel(item.model);
     model.updateMatrixWorld(true);
     const light = models.getItemLight(positions.get(item) ?? -1);
     let mesh = 0;
@@ -87,6 +87,7 @@ function collectByMaterial(
 
 /**
  * A praça inteira, montada pelo mapa. Nenhum modelo tem a praça toda.
+ * O cenário usa os modelos leves em todos os níveis (quem chama carrega a versão leve deles).
  * A parte parada vira uma malha por bloco e por material: o mapa tem 116 modelos
  * diferentes, e uma instância por modelo passaria das 120 chamadas de desenho.
  * O bloco deixa a câmera descartar o que está atrás dela.
@@ -104,7 +105,7 @@ export function addLayout(scene: Scene, models: ModelStore, layout: Layout): voi
   // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
   for (const [index, item] of layout.items.entries()) {
     if (!isUngrouped(item.model)) continue;
-    const object = models.getModel(item.model).clone();
+    const object = models.getLightModel(item.model).clone();
     object.name = item.model;
     const light = models.getItemLight(index);
     let mesh = 0;

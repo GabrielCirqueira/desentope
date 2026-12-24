@@ -39,7 +39,7 @@ export interface ModelStore {
   loadLight(names: readonly ModelName[], onProgress: (ratio: number) => void): Promise<void>;
   /** A versão leve; se não foi carregada, a do nível. */
   getLightModel(name: ModelName): Object3D;
-  /** A sombra de contato gravada da peça do mapa que está nesta posição da lista. */
+  /** A sombra de contato gravada da peça do mapa (versão leve) nesta posição da lista. */
   getItemLight(index: number): Uint8Array[];
   /** Vento, molhado e sol nas superfícies, uma vez por quadro. */
   updateSurfaces(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
@@ -78,7 +78,7 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
     getLightModel: (name) => lights.get(name) ?? getModel(name),
-    getItemLight: (index) => baked?.item(modelsDir, index) ?? [],
+    getItemLight: (index) => baked?.item(LIGHT_DIR, index) ?? [],
     updateSurfaces: palette.update,
     async loadLight(names, onProgress) {
       if (modelsDir === LIGHT_DIR) return;

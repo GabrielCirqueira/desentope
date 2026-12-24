@@ -57,9 +57,9 @@ async function main(root: HTMLElement): Promise<void> {
       ...getTargetModels(),
     ];
     await models.load('lote1', (ratio) => loading.setProgress(ratio * 0.8), extra);
-    await models.loadLight(getDetailedTargetModels(), (ratio) =>
-      loading.setProgress(0.8 + ratio * 0.2),
-    );
+    // O cenário usa sempre a versão leve; os alvos, só de longe.
+    const light = [...getDetailedTargetModels(), ...getPlazaModels()];
+    await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
   } catch (error) {
     console.error(error);
     loading.fail(error instanceof ModelLoadError ? error.file : String(error));

@@ -94,11 +94,11 @@ docs/         os dois documentos do jogo
 
 ### Modelos leves
 
-Cada modelo existe em duas versões: o original (`public/models/`, níveis média e alta) e o leve (`public/models-light/`, níveis mínima e baixa). Os arquivos têm os mesmos nomes, partes e encaixes.
+Cada modelo existe em duas versões: o original (`public/models/`, níveis média e alta) e o leve (`public/models-light/`, níveis mínima e baixa). Os arquivos têm os mesmos nomes, partes e encaixes. **O cenário do mapa usa a versão leve em todos os níveis** (lote 5, tópico 82).
 
 - O código pede o modelo pelo nome (`car`) e não sabe qual versão veio. Nada de `if (leve)` nem de nome como `car-light`.
 - Só `render/model-loader.ts` junta a pasta com o caminho. A pasta de cada nível vem de `modelsDir` em `config/quality.ts`.
-- Só uma pasta fica carregada por vez. A troca de nível vale ao reiniciar o jogo.
+- Nos níveis média e alta as duas pastas ficam carregadas (cenário e alvos de longe usam a leve). A troca de nível vale ao reiniciar o jogo.
 - Nunca edite um modelo leve à mão. Mude o original e rode `make art-light G=car` (sem `G`, gera todos).
 - Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `config/models.ts` e rode `make models`, que compara as duas pastas.
 

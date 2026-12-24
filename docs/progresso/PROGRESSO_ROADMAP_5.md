@@ -4,8 +4,14 @@
 
 ---
 
-### ⏳ Tópico 81 — Medir na placa Intel e guardar o ponto de volta
-- **Status**: Pendente
+### ✅ Tópico 81 — Medir na placa Intel e guardar o ponto de volta
+- **Status**: Concluído em parte (medidor feito; a tabela de partida e o teste do M no protótipo ficaram para o fim)
+- **Data**: 24/12/2026
+- **Implementação**: `make medir` anda 30 s por uma rota fixa em cada nível, num Chrome sem janela, e grava a tabela em `relatorios/desempenho-lote-5.md`. Tag `antes-do-lote-5` criada. A causa de o Médio dar o mesmo que o Alto já estava em `relatorios/reforma-leve.md`: mesma resolução, material, suavização e reflexo.
+- **Verificação**: `make check` passou. O medidor ainda não rodou até o fim: a primeira tentativa abria a janela do jogo, atrapalhava o dono e foi interrompida.
+- **Arquivos**: `scripts/medir.ts`, `Makefile`, `package.json`
+- **Diferente do plano**: o dono mandou seguir sem parar e testar no final. O passo 5 (começar no Baixo até o 83) não foi feito, porque o 83 vem logo em seguida.
+- **Pendente**: medir; apertar M no protótipo (`python3 -m http.server 8130 --directory art/prototipo-lodo/www`).
 
 ### ⏳ Tópico 82 — Luz gravada e material leve
 - **Status**: Pendente

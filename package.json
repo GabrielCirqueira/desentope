@@ -12,7 +12,7 @@
     "dev:rede": "vite --host",
     "build": "npm run types && vite build",
     "preview": "vite preview",
-    "check": "npm run types && npm run lint",
+    "check": "npm run types && npm run lint && npm run luz:check",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "biome check --error-on-warnings .",
     "fix": "biome check --write .",
@@ -23,7 +23,8 @@
     "soak": "node tests/soak/soak.ts",
     "progresso": "python3 docs/progresso/update_roadmap.py",
     "progresso:check": "python3 docs/progresso/update_roadmap.py --check",
-    "medir": "node scripts/medir.ts"
+    "medir": "node scripts/medir.ts",
+    "luz:check": "node scripts/check-light.ts"
   },
   "dependencies": {
     "three": "^0.188.0"

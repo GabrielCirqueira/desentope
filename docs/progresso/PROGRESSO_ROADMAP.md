@@ -93,7 +93,7 @@
 | 78 | Ambiente vivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Ritmo, desempenho e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 80 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
-| 81 | Medir na placa Intel e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 81 | Medir na placa Intel e guardar o ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 82 | Luz gravada e material leve | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 83 | Céu, água, sombra e níveis leves | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 84 | Lodo nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
