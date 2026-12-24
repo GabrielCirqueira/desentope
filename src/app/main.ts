@@ -109,7 +109,7 @@ async function main(root: HTMLElement): Promise<void> {
     });
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
-  const game = startSession({
+  const { game, screens } = startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
     water: dev.water,
@@ -125,6 +125,9 @@ async function main(root: HTMLElement): Promise<void> {
   if (import.meta.env.DEV) {
     const { applyDevJump } = await import('./dev-jump');
     applyDevJump(game, window.location.search);
+    // `?tela=<Nome>`: a tela já no estado da foto do design.
+    const tela = new URLSearchParams(window.location.search).get('tela');
+    if (tela) (await import('./dev-screens')).openDevScreen(tela, game, screens);
   }
   // Só para a partida automática de `tests/soak`.
   if (import.meta.env.DEV && window.location.search.includes('soak')) {

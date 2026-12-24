@@ -279,5 +279,11 @@
 - **Pendente**: o dono ver o ícone na aba e na barra, e a janela abrindo marrom.
 - **Arquivos**: `index.html`, `desktop/main.cjs`, `docs/roadmaps/lancamento.md`
 
-### ⏳ Tópico 120 — Ver a tela ao lado do design
-- **Status**: Pendente
+### ✅ Tópico 120 — Ver a tela ao lado do design
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: `?tela=<Nome>` monta o estado de cada tela (só em desenvolvimento; `app/dev-screens.ts`); `make comparar [T=…] [O=pasta]` fotografa sem janela e junta com a foto do design, com um `index.html`.
+- **Verificação**: `make check`; 31 telas fotografadas sem erro no console (`fotos/lote-7/120-antes/`), olhadas em uma folha.
+- **Diferente do plano**: o estado fica em `app/dev-screens.ts`, e não no `dev-jump.ts`; as fotos de referência (capas, logo, peças) não entram.
+- **Pendente**: telas que ainda não existem (Abertura, Ajuda, Avisos…) mostram o jogo até serem feitas.
+- **Arquivos**: `src/app/{dev-screens,main,session}.ts`, `scripts/comparar.ts`, `Makefile`

@@ -165,7 +165,7 @@ function runLoop(loop: Loop): void {
 }
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
-export function startSession(options: SessionOptions): Game {
+export function startSession(options: SessionOptions): { game: Game; screens: Screens } {
   const { root, canvas, view, platform, stored } = options;
   const settings = createSettingsStore(stored.settings);
   let controls: Controls | null = null;
@@ -251,5 +251,5 @@ export function startSession(options: SessionOptions): Game {
   watchFocus(pause, autosave.now);
   if (options.skipMenu) flow.screens.go('playing');
   runLoop(loop);
-  return game;
+  return { game, screens: flow.screens };
 }

@@ -113,7 +113,7 @@
 - [x] **117. Fontes, cores e peças**
 - [x] **118. O nome em todo lugar, sem perder a partida**
 - [ ] **119. Ícone, favicon e metadados**
-- [ ] **120. Ver a tela ao lado do design**
+- [x] **120. Ver a tela ao lado do design**
 - [ ] **121. Contador e barra da área**
 - [ ] **122. Dinheiro e melhorias à vista**
 - [ ] **123. Mochila e seta da caçamba**

@@ -1,0 +1,136 @@
+// `?tela=<Nome>` abre qualquer tela do design já no estado da foto (ver art/design/LEIA.md).
+// Só em desenvolvimento: main.ts importa este arquivo dentro de `import.meta.env.DEV`.
+import { jumpTo } from '../sim/jump';
+import { createInitialState, type GameState } from '../sim/state';
+import { getStats } from '../sim/stats';
+import type { Target } from '../sim/targets';
+import type { Game } from './game';
+import type { Screens } from './screens';
+
+interface Ctx {
+  game: Game;
+  screens: Screens;
+}
+
+/** Uma partida do meio: os números das fotos. */
+function midRun(money = 1284, bag = 31, cleanPercent = 34): GameState {
+  const state = createInitialState(1);
+  jumpTo(state, {
+    cleanPercent,
+    money,
+    levels: { size: 5, strength: 3, speed: 4, backpack: 3 },
+  });
+  state.backpack[0] = bag;
+  state.playSeconds = 42 * 60;
+  for (const flag of Object.keys(state.done) as (keyof GameState['done'])[])
+    state.done[flag] = true;
+  state.done.wipe = false;
+  return state;
+}
+
+function place(state: GameState, x: number, z: number, yaw: number, pitch: number): void {
+  Object.assign(state.player, { x, z, yaw, pitch });
+  Object.assign(state.previousPlayer, state.player);
+}
+
+/** A `back` metros do primeiro alvo do tipo, olhando para ele. */
+function aimAt(state: GameState, kind: Target['kind'], back: number, height: number): void {
+  const target = state.targets.find((t) => t.kind === kind && t.piecesLeft > 0);
+  if (!target) return;
+  state.player.y = target.y;
+  place(state, target.x, target.z + back, 0, Math.atan2(height - 1.6, back));
+}
+
+/** Segura o botão em todo passo das regras, como quem não solta o clique. */
+function hold(game: Game): void {
+  const step = game.step;
+  game.step = (dt) => {
+    game.dispatch({ type: 'use' });
+    step(dt);
+  };
+}
+
+/** A praça no meio da área das sacolas, olhando para o norte. */
+const walking = (state: GameState): void => place(state, state.player.x, state.player.z, 0, -0.25);
+
+function play({ game }: Ctx, state: GameState, adjust: (s: GameState) => void = walking): void {
+  adjust(state);
+  game.load(state);
+}
+
+function menu({ game, screens }: Ctx, state: GameState): void {
+  game.load(state);
+  screens.go('paused');
+  screens.go('menu');
+}
+
+const overMenu = (ctx: Ctx, screen: 'confirm' | 'credits' | 'achievements' | 'options') => {
+  menu(ctx, midRun());
+  ctx.screens.go(screen);
+};
+
+const paused = (ctx: Ctx) => {
+  play(ctx, midRun());
+  ctx.screens.go('paused');
+};
+
+const aimShot = (ctx: Ctx, kind: Target['kind'], height: number) => {
+  play(ctx, midRun(1284, 20, kind === 'drain' ? 97 : 18), (s) => aimAt(s, kind, 2.2, height));
+  if (kind !== 'pile') hold(ctx.game);
+};
+
+const SCREENS: Record<string, (ctx: Ctx) => void> = {
+  Jogo: (ctx) => play(ctx, midRun()),
+  HudInicio: (ctx) => play(ctx, createInitialState(1)),
+  HudMonte: (ctx) => aimShot(ctx, 'pile', 0.6),
+  HudGrande: (ctx) => aimShot(ctx, 'big', 0.6),
+  HudRalo: (ctx) => aimShot(ctx, 'drain', 0.05),
+  HudCheia: (ctx) => {
+    const state = midRun();
+    state.backpack[0] = getStats(state.levels).capacity;
+    // Cheia há tempo, para a seta já aparecer.
+    play(ctx, state);
+    setTimeout(() => {
+      ctx.game.state.playSeconds += 60;
+    }, 500);
+  },
+  HudVenda: (ctx) => play(ctx, midRun(1284, 30), (s) => place(s, 0, 0, 0, -0.3)),
+  HudCartoes: (ctx) => {
+    play(ctx, midRun(1541));
+    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:cards')), 500);
+  },
+  HudRaro: (ctx) => {
+    play(ctx, midRun(1284, 33));
+    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:finds')), 500);
+  },
+  HudArea: (ctx) => {
+    play(ctx, midRun(2310, 18, 50));
+    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:area')), 500);
+  },
+  Main: (ctx) => menu(ctx, midRun()),
+  MenuPrimeira: (ctx) => menu(ctx, createInitialState(1)),
+  NovaFaxina: (ctx) => overMenu(ctx, 'confirm'),
+  Creditos: (ctx) => overMenu(ctx, 'credits'),
+  Opcoes: (ctx) => overMenu(ctx, 'options'),
+  Pausa: paused,
+  Progresso: (ctx) => {
+    paused(ctx);
+    ctx.screens.go('achievements');
+  },
+  Melhorias: (ctx) => {
+    play(ctx, midRun());
+    ctx.screens.go('shop');
+  },
+  Final: (ctx) => {
+    play(ctx, midRun(1284, 0, 100));
+    ctx.screens.go('result');
+  },
+};
+
+export function openDevScreen(name: string, game: Game, screens: Screens): void {
+  // `Opcoes-imagem` abre a tela e depois a aba, que a própria tela escuta.
+  const [base = '', tab] = name.split('-');
+  SCREENS[base]?.({ game, screens });
+  if (tab) window.dispatchEvent(new CustomEvent('dev:tab', { detail: tab }));
+  Object.assign(window, { __ready: true });
+}
