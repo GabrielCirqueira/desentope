@@ -35,7 +35,14 @@
 - **Commits**: ver `git log` ("feat: a praça começa quebrada e fechada (163)")
 
 ### ⏳ Tópico 164 — Consertar com E
-- **Status**: Pendente
+- **Status**: Feito, falta ver (troca e dica prontas; faltam o anel e a caixinha de 10%)
+- **Data**: 24/12/2026
+- **Implementação**: A peça quebrada treme e encolhe e a inteira cresce em `config/reopening-view.ts` (0,5 s, de `config/repairs.ts`); partida salva já abre com o conserto pronto, sem animação. A dica da mira diz "Limpe em volta", "Consertar o banco: falta $15" e "Segure para consertar o banco ($15)", com os textos em `locales/pt-BR.ts`; a leitura fica em `sim/revival-hint.ts`.
+- **Verificação**: `make check` passa. Fotos do banco quebrado, trocando e inteiro em `docs/progresso/fotos/lote9-163/`.
+- **Diferente do plano**: Falta o anel que enche enquanto o E está segurado e a caixinha de 10% com o "Valeu!" na saída do dinheiro: o evento `repairDone` já existe, mas não desenhei os dois na tela.
+- **Pendente**: Anel de segurar, caixinha de 10% com "Valeu!" e o pó da troca.
+- **Arquivos**: `src/render/reopening-view.ts`, `src/sim/revival-hint.ts`, `src/ui/hud/target-label.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
 - **Status**: Pendente
