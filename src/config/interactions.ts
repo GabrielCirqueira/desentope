@@ -31,14 +31,13 @@ export const AIM = {
   centerHeightMeters: { loose: 0.1, pile: 0.6, big: 0.6, dirt: 0.05, drain: 0.05 },
 } as const;
 
-/** A prateleira dos raros e as miniaturas da tela de coleção. */
+/** A prateleira dos raros. */
 export const SHELF = {
   nicheWidthMeters: 0.4,
   nicheHeightMeters: 0.43,
   silhouetteColor: 0x2b2b33,
   /** Longe disto, os 24 raros da prateleira nem são desenhados (somam uns 17 mil triângulos). */
   drawDistanceMeters: 12,
-  thumbnails: { cellPixels: 128, columns: 6, rows: 4, fovDegrees: 30, margin: 1.05 },
 } as const;
 
 export const SALE_VIEW = {

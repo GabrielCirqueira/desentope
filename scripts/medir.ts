@@ -1,6 +1,7 @@
 // Mede o jogo andando 30 s por uma rota fixa, em cada nível, na placa de vídeo do computador.
 // Uso: make medir [T=rótulo]. Roda num Chrome sem janela, para não atrapalhar quem está usando o
-// computador; o resultado vai para docs/progresso/relatorios/desempenho-lote-5.md.
+// computador; o resultado vai para docs/progresso/relatorios/desempenho-lote-7.md.
+// `SEMUI=1` esconde a interface com a tecla H; o botão fica segurado, com o contador caindo.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -10,7 +11,7 @@ const PORT = 5280;
 const GAME_URL = `http://localhost:${PORT}/?nolock&soak`;
 const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const LABEL = process.argv[2] ?? 'sem rótulo';
-const REPORT = 'docs/progresso/relatorios/desempenho-lote-6.md';
+const REPORT = 'docs/progresso/relatorios/desempenho-lote-7.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
 const UNCAPPED = ['--disable-gpu-vsync', '--disable-frame-rate-limit'];
 /** `TETO=1` mede como quem joga vê: no ritmo do monitor e sem esperar a placa a cada quadro. */
@@ -37,6 +38,11 @@ const walk = `new Promise((done) => {
   const state = window.__game.state;
   const start = performance.now();
   window.__perf.reset();
+  // Limpando o caminho todo, para o contador e as barras mudarem.
+  const g = window.__game;
+  const step = g.step;
+  g.step = (dt) => { g.dispatch({ type: 'use' }); step(dt); };
+  if (${process.env.SEMUI === '1'}) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   const frame = () => {
     if (!${CAPPED}) window.__sync();
     const now = performance.now();
@@ -122,7 +128,7 @@ try {
   const rows: string[] = [];
   for (const level of LEVELS) rows.push(await measure(page, level));
   const gpu = await page.run("window.__quality?.gpuName ?? '?'");
-  if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 6\n');
+  if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 7\n');
   appendFileSync(
     REPORT,
     `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,

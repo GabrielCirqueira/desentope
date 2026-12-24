@@ -131,7 +131,13 @@
 - **Arquivos**: `scripts/{fotos-ui,capas}.ts`, `Makefile`, `src/app/main.ts`, `public/ui/*.webp`, `docs/loja/imagens/*`, `art/design/telas/img/*`
 
 ### ⏳ Tópico 135 — Interface leve e sobras
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: `make medir` escreve no relatório do lote 7, limpa enquanto anda e mede sem interface com `SEMUI=1`; apagadas as miniaturas da coleção antiga.
+- **Verificação**: `make check`; custo da interface de cerca de 0,2 ms por quadro; 50 idas ao menu sem crescer elementos, ouvintes ou memória; os três níveis medidos; desabamento sem pico. Tabelas em `relatorios/desempenho-lote-7.md`.
+- **Diferente do plano**: o custo da interface foi medido pelo tempo de código, estilo e layout, porque a diferença de quadros some na variação; a placa no menu não foi medida (o 3D não é redesenhado sob ele).
+- **Pendente**: repetir com a máquina livre (hoje ela dá menos da metade dos quadros do lote 6); custo da praça viva; apagar as sobras do lote 6, com o sim do dono.
+- **Arquivos**: `scripts/medir.ts`, `src/render/{scene,scene-parts}.ts`, `src/config/interactions.ts`, `docs/progresso/relatorios/desempenho-lote-7.md`
 
 ### ⏳ Tópico 136 — Conferir tudo e decidir
 - **Status**: Pendente

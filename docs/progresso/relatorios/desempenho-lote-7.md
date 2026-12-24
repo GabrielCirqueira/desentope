@@ -1,0 +1,102 @@
+# Desempenho do lote 7
+
+## com a interface, limpando (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 146.7 | 207.0 | 232.3 | 6.8 | 1138992 | 241 | 47→52 | 1600×900 |
+| normal | 92.6 | 132.5 | 145.4 | 10.8 | 577975 | 164 | 43→52 | 1120×630 |
+| light | 46.7 | 67.2 | 82.6 | 21.4 | 566573 | 160 | 43→50 | 1120×630 |
+
+## sem a interface (H), limpando (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 81.5 | 109.0 | 126.9 | 12.3 | 1092290 | 214 | 47→52 | 1600×900 |
+| normal | 51.6 | 80.3 | 100.9 | 19.4 | 829696 | 214 | 43→52 | 1120×630 |
+| light | 42.0 | 51.4 | 57.3 | 23.8 | 555946 | 166 | 43→50 | 1120×630 |
+
+## normal, com interface 1 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 60.1 | 200.1 | 433.7 | 16.6 | 619353 | 187 | 47→52 | 1120×630 |
+
+## normal, sem interface 1 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 47.9 | 67.5 | 78.5 | 20.9 | 822220 | 223 | 47→52 | 1120×630 |
+
+## normal, com interface 2 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 48.8 | 66.8 | 77.9 | 20.5 | 758285 | 189 | 47→52 | 1120×630 |
+
+## normal, sem interface 2 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 56.0 | 77.0 | 83.4 | 17.9 | 796015 | 193 | 47→52 | 1120×630 |
+
+## normal, com interface 3 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 49.9 | 70.6 | 82.5 | 20.0 | 738920 | 208 | 47→52 | 1120×630 |
+
+## normal, sem interface 3 (24/12/2026)
+
+Placa: ANGLE (Intel, Mesa Intel(R) Graphics (RPL-S), OpenGL 4.6). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 53.0 | 75.5 | 85.4 | 18.9 | 741636 | 189 | 47→52 | 1120×630 |
+
+## Leitura das medições (24/12/2026)
+
+- A máquina estava em uso e bem mais lenta que pela manhã do lote 6 (a mesma situação anotada em `desempenho-lote-6.md`). Só compare linhas medidas em seguida. O Alto com e sem interface (6,8 e 12,3) não se repetiu no Normal, medido 3 vezes alternando.
+- **Normal, quadros pela mediana:** com interface 16,6 / 20,5 / 20,0; sem interface 20,9 / 17,9 / 18,9. A diferença é menor que a variação.
+
+### Custo da interface (Chrome sem janela, 1600 × 900, limpando, 2 × 15 s cada)
+
+| | Código de `src/ui` | Estilo | Layout |
+|---|---|---|---|
+| Com interface | 0,05 a 0,07 ms | 0,07 ms | 0,07 ms |
+| Sem interface (H) | 0,05 a 0,06 ms | 0,07 ms | 0,07 ms |
+
+Somando tudo, fica em cerca de 0,2 ms por quadro, dentro da meta de 0,3 ms. Os quadros contados foram iguais com e sem interface (332/284 contra 326/267).
+
+### Menu, 50 idas e voltas
+
+513 elementos e 109 ouvintes nas idas 1, 10, 30 e 50; memória de 19,7 a 20,3 MB. Nenhum erro.
+
+### Desabamento do monte
+
+Parado: mediana 63 ms, pior 159 ms. Puxando até o monte acabar: mediana 63 ms, pior 158 ms. O desabamento não criou um pico.
+
+### Não medido
+
+O custo da praça viva (bichos, flores, fontes) sozinho.
+
+## Sobras da interface antiga
+
+- **Apagado agora:** as miniaturas dos raros da tela de coleção antiga (`render/model-thumbnails.ts`, `getRareSheet`, `SHELF.thumbnails`).
+- **CSS e textos:** a busca não achou classe nem texto sem uso.
+- **Fica, à espera do sim do dono** (já na lista de `sobras-lote-6.md`): os 33 ícones SVG da interface antiga e o resto daquela lista.
+- **Também sem uso:** `public/ui/pingos.webp`, que veio com o design.

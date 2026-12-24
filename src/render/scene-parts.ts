@@ -1,4 +1,4 @@
-import { type PerspectiveCamera, type Scene, Vector3, type WebGLRenderer } from 'three';
+import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { PLAZA_BASE } from '../config/layout';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
@@ -8,7 +8,6 @@ import { createConfetti } from './effects/confetti';
 import { createFinaleView } from './finale-view';
 import type { createImpacts } from './impacts';
 import type { ModelStore } from './model-loader';
-import { renderRareSheet } from './model-thumbnails';
 import type { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { createScoreboard } from './scoreboard';
@@ -16,27 +15,17 @@ import { createShelfView } from './shelf-view';
 import { createSludgeView } from './sludge-view';
 import { createFloorToolView } from './tools/floor-tool';
 
-/** Tudo dos raros: os da pilha, os da prateleira e as miniaturas. */
-export function createRares(
-  scene: Scene,
-  camera: PerspectiveCamera,
-  renderer: WebGLRenderer,
-  models: ModelStore,
-) {
+/** Tudo dos raros: os da pilha e os da prateleira. */
+export function createRares(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
   const inPile = createRareView(scene, camera, models);
   const shelfModel = scene.getObjectByName('shelf');
   if (!shelfModel) throw new Error('A praça não tem a prateleira');
   const shelf = createShelfView(shelfModel, models);
-  let sheet = '';
   return {
     react: inPile.react,
     update(state: GameState, dtSeconds: number): void {
       inPile.update(state, dtSeconds);
       shelf.update(state);
-    },
-    getSheet(): string {
-      sheet ||= renderRareSheet(renderer, models);
-      return sheet;
     },
   };
 }
