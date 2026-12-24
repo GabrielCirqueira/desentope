@@ -2,8 +2,11 @@
 import type { Game } from '../../src/app/game';
 import { TIMING } from '../../src/config/timing';
 import { getBackpackCount } from '../../src/sim/backpack';
-import { createInitialState } from '../../src/sim/state';
+import { drainLeftToClean } from '../../src/sim/drains';
+import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
+import type { Target } from '../../src/sim/targets';
 import { buyWell } from '../bot/strategies';
 import { nextTarget, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 
@@ -29,13 +32,30 @@ function sellAndBuy(game: Game): void {
   }
 }
 
-const NO_SKIP: ReadonlySet<number> = new Set();
+/** Os ralos ainda trancados: a pessoa não consegue usá-los, e o robô não insiste neles. */
+function lockedDrains(state: GameState): Set<number> {
+  const locked = new Set<number>();
+  for (const target of state.targets) {
+    if (target.kind === 'drain' && drainLeftToClean(state, target.area) > 0)
+      locked.add(target.index);
+  }
+  return locked;
+}
+
+/** Um raro à vista vem primeiro: a área só termina com ele coletado. */
+function nextRare(state: GameState): Target | undefined {
+  const id = getVisibleRares(state)[0];
+  return id ? getRareHideout(state, id) : undefined;
+}
 
 function playStep(game: Game): void {
   const { state } = game;
   const full = getBackpackCount(state) >= getStats(state.levels).capacity;
   // No fim, o tampão sai segurando o botão, sem mirar nada.
-  const target = state.finale.stage === 'none' ? nextTarget(state, NO_SKIP) : null;
+  const target =
+    state.finale.stage === 'none'
+      ? (nextRare(state) ?? nextTarget(state, lockedDrains(state)))
+      : null;
   if (state.finale.stage === 'none' && (full || !target)) {
     sellAndBuy(game);
     return;

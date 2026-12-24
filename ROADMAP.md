@@ -80,7 +80,7 @@
 - [x] **57. Jogador automático e ritmo**
 - [x] **58. Final, resultado, conquistas e salvamento**
 - [x] **59. Sons, efeitos e clima**
-- [ ] **60. Limpeza, desempenho e teste geral**
+- [x] **60. Limpeza, desempenho e teste geral**
 
 ## Detalhamento
 

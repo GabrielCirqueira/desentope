@@ -11,9 +11,9 @@ import {
 import { RARES } from '../config/rares';
 import { TOOL_FEEL } from '../config/tool-feel';
 
-/** Modelos das camadas em jogo. Todos carregam na abertura, para a troca não engasgar. */
+/** Os lixos de cada camada em jogo. Todos carregam na abertura, para a troca não engasgar. */
 export function getLayerModels(layerCount: number): ModelName[] {
-  return LAYERS.slice(0, layerCount).flatMap((layer) => [layer.blockModel, ...layer.trashModels]);
+  return LAYERS.slice(0, layerCount).flatMap((layer) => layer.trashModels);
 }
 
 export function getToolModels(): ModelName[] {

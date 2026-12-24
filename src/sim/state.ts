@@ -1,4 +1,3 @@
-import { ACTIVE_LAYERS } from '../config/build';
 import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
 import type { UpgradeLevels } from '../config/upgrades';
@@ -66,7 +65,7 @@ export interface GameState {
   previousPlayer: PlayerPose;
 }
 
-export function createInitialState(seed: number, layerCount: number = ACTIVE_LAYERS): GameState {
+export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
   const targets = createTargets();
   placeTargets(targets, seed);
   return {

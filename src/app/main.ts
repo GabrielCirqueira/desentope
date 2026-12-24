@@ -1,4 +1,4 @@
-import { ACTIVE_LAYERS } from '../config/build';
+import { LAYERS } from '../config/layers';
 import { QUALITY_PRESETS } from '../config/quality';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
@@ -49,7 +49,7 @@ async function main(root: HTMLElement): Promise<void> {
   const models = createModelStore(preset.modelsDir);
   try {
     const extra = [
-      ...getLayerModels(ACTIVE_LAYERS),
+      ...getLayerModels(LAYERS.length),
       ...getToolModels(),
       ...getRareModels(),
       ...getPlazaModels(),

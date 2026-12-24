@@ -2,7 +2,19 @@
 
 23/12/2026 · Gabriel Cirqueira Barbosa
 
-> **Aviso:** parte deste documento descreve o jogo de um ponto só, guardado na tag `praca-unica`. O lote 3 do `ROADMAP.md` troca isso por uma praça aberta, montada com o kit de `docs/kit-modular.md`. Em conflito, vale o [jogo.md](jogo.md).
+> **Aviso:** o jogo agora é a praça aberta (lote 3). As seções abaixo que falam de um entupimento único, de camadas em ordem ou da plataforma no centro descrevem o jogo antigo, guardado na tag `praca-unica`; vale o resumo seguinte e o [jogo.md](jogo.md).
+
+## O jogo atual em resumo (lote 3)
+
+- **Mapa:** praça de 36 × 36 m, 3 × 3 áreas de 12 m. As 8 áreas rodeiam o bueiro grande, no meio (0, −4). A caçamba, a loja e a prateleira ficam na calçada de baixo (z ≈ 14). É montada com o kit modular (`kit-modular.md`) a partir de `public/layouts/`; nenhum modelo tem a praça inteira.
+- **Seis atividades:** catar, varrer, tirar do monte, arrancar objetos grandes, lavar sujeira e desentupir ralos, mais procurar os 24 raros escondidos. Cada área só termina com tudo feito e os 3 raros dela coletados.
+- **Controles:** andar (WASD), correr (Shift), olhar (mouse), usar o alvo mirado (botão esquerdo), varrer (botão direito), vender e interagir (E). A ferramenta na mão muda sozinha conforme o alvo; a loja tem 6 melhorias (Força, Velocidade, Mochila, Preço, Botas e Alcance).
+- **Tela:** a barra de cima mostra a área em que a pessoa está (ou a praça inteira na calçada), com cadeado e a Força que falta nas trancadas; uma seta aponta a caçamba com a mochila cheia; a pausa mostra o mapa das 8 áreas com a porcentagem de cada uma. As dicas aparecem uma a uma, só quando a situação acontece.
+- **Final:** com as 8 áreas prontas, o tampão do bueiro do meio solta segurando o botão perto dele; a câmera sobe, a água vira um redemoinho no bueiro e a praça seca.
+- **Salvamento:** arquivo versão 5 (ver "Salvamento" abaixo).
+- **Modelos:** 196 por pasta (`public/models/` e `public/models-light/`), com os níveis de qualidade mínima e baixa usando os leves.
+- **Sons:** efeitos próprios para catar, varrer, soprar, esfregar, arrancar (3 estágios), caminhão, ralo e passo na água; a música muda pelo número de áreas prontas (0 a 2, 3 a 5, 6 a 8). Todos provisórios e sintetizados.
+- **Desempenho:** ver `docs/progresso/relatorios/desempenho-lote-3.md`.
 
 Este documento descreve tudo o que precisa ser criado para o jogo. As regras de preço, ritmo e camadas ficam em [jogo.md](jogo.md).
 

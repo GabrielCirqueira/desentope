@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { TARGET_COUNT } from '../config/areas';
-import { ACTIVE_LAYERS } from '../config/build';
 import { CAMERA } from '../config/camera';
+import { LAYERS } from '../config/layers';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import type { QualityPreset } from '../config/quality';
@@ -106,7 +106,7 @@ function findTruck(): Vector3 {
 function createDumpster(scene: Scene, models: ModelStore) {
   const model = scene.getObjectByName('dumpster');
   if (!model) throw new Error('A praça não tem a coleta');
-  return createDumpsterView(scene, models, model, ACTIVE_LAYERS);
+  return createDumpsterView(scene, models, model, LAYERS.length);
 }
 
 function followWindowSize(
@@ -170,7 +170,7 @@ export function createSceneView(
   let overview = false;
   let shadowWater = 0;
   const dumpster = createDumpster(scene, models);
-  const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
+  const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
   const bigObjects = createBigObjectView(scene, models, findTruck(), effects.land);
   const rares = createRares(scene, camera, renderer, models);
