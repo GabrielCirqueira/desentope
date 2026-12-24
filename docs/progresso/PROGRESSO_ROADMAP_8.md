@@ -185,7 +185,14 @@
 - **Commits**: ver `git log` ("test: robô usa barraca, troca de ferramenta e vende segurando E")
 
 ### ⏳ Tópico 159 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Pendente
+- **Status**: Feito em parte (partida salva com as ferramentas; controle, ajuda e conquistas não foram feitos)
+- **Data**: 24/12/2026
+- **Implementação**: `platform/migrations.ts` (versão 9): quem tem partida antiga ganha as 5 ferramentas no nível 1 com o Escovão na mão. `sim/snapshot.ts` e `platform/save-schema.ts`: as ferramentas e a da mão agora são salvas e validadas, então abrir de novo não perde nada.
+- **Verificação**: `make check` passa. Não joguei. Não abri uma partida antiga no jogo.
+- **Diferente do plano**: Tamanho não virou o nível do Escovão. Não fiz LB/RB e Y no controle, os 4 passos novos do Como jogar, as conquistas de ferramenta, salvar e abrir no meio de cada gesto (pá cheia, sequência do pegador não são salvas), listar e apagar o que sobrou dos cartões rápidos e da venda por proximidade, nem `make medir`.
+- **Pendente**: Controle, Como jogar, conquistas, gestos salvos, limpeza do que sobrou, `make medir`, partida do dono.
+- **Arquivos**: `src/platform/{migrations,save-schema}.ts`, `src/sim/snapshot.ts`
+- **Commits**: ver `git log` ("feat: ferramentas entram no arquivo da partida e a partida antiga ganha as 5")
 
 ### ⏳ Tópico 160 — Jogar e decidir
 - **Status**: Pendente
