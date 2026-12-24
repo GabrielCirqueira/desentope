@@ -183,3 +183,16 @@
 - **Commits**: ver `git log` ("fix: níveis Baixo e Mínimo voltam a abrir e o jogo fica mais leve")
 
 ---
+
+### ✅ Melhoria 15 — Reforma leve, passo 1: medições e luz gravada
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: o dono mandou o `reforma-leve.zip`: um protótipo de desenho mais leve e um roteiro em passos (`docs/importados/reforma-leve-PROMPT.md`).
+- **Como reproduzir**: `make dev` numa máquina com vídeo integrado.
+- **Causa**: a luz, o reflexo e o acabamento são refeitos a cada quadro.
+- **Solução**: tag `antes-da-reforma`; protótipo em `art/prototipo-leve/` (sem os 18 MB gerados); medições do jogo e do protótipo no relatório `reforma-leve.md`; `art/bake_light.py` e `make luz`, com as bibliotecas num ambiente isolado em `art/light/.venv`; metas e tabela de níveis dos tópicos 63 a 66 trocadas no `ROADMAP.md`. Verificação: protótipo a 58,6–59,5 quadros andando (1% piores 30–40); `make luz` grava 1,1 MB; vértices de 250 modelos conferem; `make check` passa. Pendente: passos 2 a 5, só depois do "ok" do dono.
+- **Arquivos**: `art/bake_light.py`, `art/requirements-light.txt`, `Makefile`, `public/baked/`, `ROADMAP.md`, `.gitignore`, `art/prototipo-leve/`
+- **Commits**: ver `git log` ("feat: luz da praça gravada com make luz")
+
+---

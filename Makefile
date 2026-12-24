@@ -21,7 +21,7 @@ ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
 	models audio balance fotos size outdated clean clean-all progresso progresso-check melhoria proximo \
-	art-setup art art-one art-light art-preview
+	art-setup art art-one art-light art-preview luz
 
 ##@ Começar
 
@@ -103,6 +103,15 @@ melhoria: ## Abre a próxima melhoria: make melhoria T="Som da pá estourando"
 	@$(PYTHON) docs/progresso/update_roadmap.py --melhoria "$$MELHORIA_TITULO"
 
 ##@ Arte 3D
+
+LIGHT_PY := art/light/.venv/bin/python
+
+$(LIGHT_PY):
+	python3 -m venv art/light/.venv
+	$(LIGHT_PY) -m pip install -q -r art/requirements-light.txt
+
+luz: $(LIGHT_PY) ## Grava a luz da praça parada em public/baked (refazer quando o mapa mudar)
+	$(LIGHT_PY) art/bake_light.py
 
 art-setup: ## Instala o Blender para Python, só para quem vai mudar modelos
 	@if command -v uv >/dev/null; then uv venv --python 3.13 $(ART_ENV) && uv pip install --python $(ART_PY) -r art/requirements.txt; \

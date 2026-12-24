@@ -21,3 +21,4 @@
 | M12 | Níveis Baixo e Mínimo travavam no carregamento | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M13 | Mais quadros sem mudar a imagem: ruído, céu e suavização | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M14 | Alto e Médio um pouco mais leves, sem mexer na nitidez | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M15 | Reforma leve, passo 1: medições e luz gravada | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |

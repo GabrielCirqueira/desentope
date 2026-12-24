@@ -182,6 +182,9 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 
 ### Tópico 63 — Céu, sol e sombra
 
+> **Reforma do desenho (24/12/2026):** a iluminação física com ambiente e o céu calculado por pixel saem. A luz parada é gravada (`make luz`), a conta é feita no vértice e o céu vira uma imagem feita na abertura, desenhada por último.
+> Regras e passos em `art/prototipo-leve/REFORMA.md`; medições em `docs/progresso/relatorios/reforma-leve.md`.
+
 **O que existe hoje:** céu de cor única, luz geral forte e um sol fraco. `config/lighting.ts` e `config/weather.ts` têm 4 momentos conforme o progresso.
 
 **Por que importa:** no protótipo, foi a mudança que mais transformou a praça.
@@ -214,6 +217,9 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 ---
 
 ### Tópico 64 — Piso, parede e vidro com detalhe
+
+> **Reforma do desenho (24/12/2026):** o mesmo detalhe de piso e parede passa a vir de uma imagem de 512 feita na abertura. Alto e Médio já usam o material difuso (melhoria 14).
+> Regras e passos em `art/prototipo-leve/REFORMA.md`; medições em `docs/progresso/relatorios/reforma-leve.md`.
 
 **O que existe hoje:** um material com paleta de cores lisas. O piso são placas de 4 m sem textura e todas as janelas têm o mesmo azul.
 
@@ -248,6 +254,9 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 
 ### Tópico 65 — Água com reflexo
 
+> **Reforma do desenho (24/12/2026):** o reflexo passa a ser pequeno, com material simples, só de cenário e montes, e não a cada quadro (tamanhos na tabela do 66).
+> Regras e passos em `art/prototipo-leve/REFORMA.md`; medições em `docs/progresso/relatorios/reforma-leve.md`.
+
 **O que existe hoje:** `water-view.ts` desenha um plano verde-acinzentado quase opaco.
 
 **Por que importa:** a água cobre quase metade da tela no começo. Hoje ela é a parte mais feia; pode ser a mais bonita.
@@ -279,6 +288,9 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 
 ### Tópico 66 — Acabamento da imagem e os 4 níveis
 
+> **Reforma do desenho (24/12/2026):** não há mais composição, brilho nem sombra de contato calculada na tela. A tabela e as metas abaixo são as da reforma e substituem as antigas.
+> Regras e passos em `art/prototipo-leve/REFORMA.md`; medições em `docs/progresso/relatorios/reforma-leve.md`.
+
 **O que existe hoje:** a imagem vai direto para a tela, sem suavização de borda nem tratamento de cor.
 
 **Por que importa:** é o que separa "modelo 3D solto" de "jogo pronto".
@@ -295,23 +307,23 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 
 **Como fazer:**
 
-| | Mínima | Baixa | Média | Alta |
-|---|---|---|---|---|
-| Resolução | 75% | 100% | 100% | 100%, até 1,5× em tela densa |
-| Suavização | FXAA | FXAA | 4 amostras | 4 amostras |
-| Sombra | 1024 | 1024 | 2048 | 4096 |
-| Reflexo na água | céu | céu | meia resolução | 1024 |
-| Sombra de contato | não | não | meia resolução | sim |
-| Brilho nas luzes | não | não | sim | sim |
-| Modelo normal até | 8 m | 14 m | 25 m | 40 m |
-| Todos os alvos visíveis | sim | sim | sim | sim |
+Uma aparência só, e os níveis mudam pouco:
+
+| | Leve | Normal | Alto |
+|---|---|---|---|
+| Resolução | 70 a 85% | até 100%, desce sozinha para segurar 60 | 100%, até 1,5 em tela densa |
+| Reflexo | 384, a cada 3 quadros | 640, a cada 2 | 1024, todo quadro |
+| Sombra | 1024 | 2048 | 4096 |
+| Modelo normal até | 5 m | 9 m | 25 m |
+| Suavização | 2 amostras ou nenhuma | 4 | 4 |
 
 1. Ordem: cena, sombra de contato, brilho, tom e cor final. A cor final roda em todos os níveis.
 2. A interface em HTML não passa por nada disso.
 3. Trocar de nível na hora, sem reiniciar, exceto a pasta de modelos.
 4. Opções avançadas: sombra, reflexo, sombra de contato, brilho e resolução, cada uma separada. Mais limite de quadros e sincronização vertical.
-5. Metas em 1080p: RX 7600 no Alto a 60 com 1% piores acima de 50. Sem placa, Mínima a 30.
-6. Teto por quadro, somando sombra e reflexo: 2,5 milhões de triângulos e 300 chamadas no Alto; 350 mil e 120 na Mínima. O protótipo fica em cerca de 1,6 milhão e 215.
+5. Metas: na Intel integrada a 1600 × 900, nível Normal, 60 quadros com 1% piores acima de 45. Sem placa, nível Leve, 30.
+6. Teto por quadro no Normal, somando o reflexo: 300 mil triângulos e 120 chamadas.
+7. Toda mudança visual é medida na Intel antes de entrar. Se passar de 1 ms por quadro, precisa do sim do dono.
 
 **Precisa de você:** olhar o Alto e o Baixo lado a lado.
 
