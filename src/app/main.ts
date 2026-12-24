@@ -85,7 +85,11 @@ async function main(root: HTMLElement): Promise<void> {
     softwareRenderer,
     gpuName,
   });
-  if (import.meta.env.DEV) Object.assign(window, { __quality: { level, gpuName } });
+  if (import.meta.env.DEV)
+    Object.assign(window, {
+      __quality: { level, gpuName },
+      __programs: () => renderer.info.programs?.length ?? 0,
+    });
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
   const game = startSession({

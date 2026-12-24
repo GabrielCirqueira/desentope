@@ -29,7 +29,7 @@ async function findPage(): Promise<string> {
   throw new Error('O Chrome não abriu. Confira a variável CHROME.');
 }
 
-export async function openBrowser(url: string) {
+export async function openBrowser(url: string, flags: readonly string[] = []) {
   const profile = mkdtempSync(join(tmpdir(), 'soak-'));
   const chrome = spawn(
     process.env.CHROME ?? 'google-chrome',
@@ -41,6 +41,7 @@ export async function openBrowser(url: string) {
         '--ignore-gpu-blocklist',
         '--window-size=1920,1080',
       ],
+      ...flags,
       ...['--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
     ],
     { stdio: 'ignore' },

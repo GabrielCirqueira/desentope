@@ -10,7 +10,12 @@ const PORT = 5280;
 const GAME_URL = `http://localhost:${PORT}/?nolock&soak`;
 const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const LABEL = process.argv[2] ?? 'sem rótulo';
-const REPORT = 'docs/progresso/relatorios/desempenho-lote-5.md';
+const REPORT = 'docs/progresso/relatorios/desempenho-lote-6.md';
+/** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
+const UNCAPPED = ['--disable-gpu-vsync', '--disable-frame-rate-limit'];
+const [WIDTH, HEIGHT] = (process.env.TELA ?? '1600x900').split('x').map(Number);
+/** Desenho por software não é a placa de ninguém: a medição não vale. */
+const SOFTWARE = /llvmpipe|swiftshader/i;
 const LOAD_ATTEMPTS = 120;
 const WARMUP_MS = 8000;
 const ROUTE_SECONDS = 30;
@@ -24,11 +29,15 @@ const ROUTE = [
   [0, 19],
 ];
 const walk = `new Promise((done) => {
+  const times = [];
+  let last = 0;
   const route = ${JSON.stringify(ROUTE)};
   const state = window.__game.state;
   const start = performance.now();
   window.__perf.reset();
   const frame = (now) => {
+    if (last) times.push(now - last);
+    last = now;
     const t = Math.max(0, Math.min((now - start) / ${ROUTE_SECONDS * 1000}, 0.9999)) * (route.length - 1);
     const [ax, az] = route[Math.floor(t)];
     const [bx, bz] = route[Math.floor(t) + 1];
@@ -38,14 +47,21 @@ const walk = `new Promise((done) => {
     Object.assign(state.player, pose);
     Object.assign(state.previousPlayer, pose);
     if (now - start < ${ROUTE_SECONDS * 1000}) requestAnimationFrame(frame);
-    else done(JSON.stringify(window.__perf.report()));
+    else {
+      times.sort((a, b) => a - b);
+      const at = (share) => times[Math.floor((times.length - 1) * share)];
+      done(JSON.stringify({ ...window.__perf.report(), medianMs: at(0.5), p95Ms: at(0.95),
+        p99Ms: at(0.99), programs: window.__programs?.() ?? 0 }));
+    }
   };
   requestAnimationFrame(frame);
 })`;
 
 interface Perf {
-  averageFps: number;
-  lowFps: number;
+  medianMs: number;
+  p95Ms: number;
+  p99Ms: number;
+  programs: number;
   maxDrawCalls: number;
   maxTriangles: number;
 }
@@ -75,31 +91,35 @@ async function measure(
   const size = await page.run(
     "(() => { const c = document.querySelector('canvas'); return c.width + '×' + c.height })()",
   );
-  const fps = (value: number) => value.toFixed(1);
-  console.log(level, fps(perf.averageFps), fps(perf.lowFps), size, gpu);
-  return `| ${level} | ${fps(perf.averageFps)} | ${fps(perf.lowFps)} | ${perf.maxTriangles} | ${perf.maxDrawCalls} | ${size} |`;
+  if (SOFTWARE.test(String(gpu))) throw new Error(`Desenho por software (${gpu}): não vale`);
+  const ms = (value: number) => value.toFixed(1);
+  const cells = [level, ms(perf.medianMs), ms(perf.p95Ms), ms(perf.p99Ms)];
+  cells.push(ms(1000 / perf.medianMs), String(perf.maxTriangles), String(perf.maxDrawCalls));
+  cells.push(String(perf.programs), String(size));
+  console.log(cells.join('  '));
+  return `| ${cells.join(' | ')} |`;
 }
 
 const server: ChildProcess | null = (await serverIsUp())
   ? null
   : spawn('npm', ['run', 'dev'], { stdio: 'ignore', detached: true });
 for (let i = 0; i < LOAD_ATTEMPTS && !(await serverIsUp()); i++) await sleep(500);
-const page = await openBrowser(GAME_URL);
+const page = await openBrowser(GAME_URL, UNCAPPED);
 try {
   await page.send('Page.enable');
   await page.send('Emulation.setDeviceMetricsOverride', {
-    width: 1600,
-    height: 900,
+    width: WIDTH,
+    height: HEIGHT,
     deviceScaleFactor: 1,
     mobile: false,
   });
   const rows: string[] = [];
   for (const level of LEVELS) rows.push(await measure(page, level));
   const gpu = await page.run("window.__quality?.gpuName ?? '?'");
-  if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 5\n');
+  if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 6\n');
   appendFileSync(
     REPORT,
-    `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, 1600 × 900, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Quadros | 1% piores | Triângulos | Chamadas | Imagem |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+    `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, sem teto de quadros, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
   );
   console.log(`erros no console: ${page.errors.length}`);
 } finally {
