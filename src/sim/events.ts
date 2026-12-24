@@ -12,7 +12,8 @@ export type GameEvent =
   /** O objeto grande se soltou: o desenho o leva voando até o caminhão. */
   | { type: 'bigReleased'; target: number }
   | { type: 'areaCleared'; area: number }
-  | { type: 'tooWeak'; area: number }
+  /** Uma leva do monte caiu; `collapsed`: o resto ficou solto no chão. */
+  | { type: 'pileFell'; target: number; collapsed: boolean }
   | { type: 'layerCleared'; layerIndex: number }
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }

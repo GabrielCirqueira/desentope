@@ -99,8 +99,14 @@
 - **Arquivos**: `src/config/{upgrades,floor-tools,loose,feel}.ts`, `src/sim/{stats,state,floor-tool}.ts`, `src/platform/migrations.ts`, `src/app/{session,quick-shop}.ts`, `src/ui/{components,hud,screens,styles}`, `src/render/tools/floor-tool.ts`, `src/locales/pt-BR.ts`, `tests/`, `docs/jogo.md`
 - **Pendente**: conversão da partida antiga não testada com um arquivo real; `priceMultiplier` fixo em 1 sai no 98.
 
-### ⏳ Tópico 92 — Montes que desabam
-- **Status**: Pendente
+### ✅ Tópico 92 — Montes que desabam
+- **Status**: Concluído em parte (falta a pausa de 0,04 s, o tombo desenhado e a marca do monte)
+- **Data**: 24/12/2026
+- **Implementação**: peça de monte com 24% da resistência; o monte solta levas a cada quarto, com partículas, tranco e som; no último quarto desaba e se cata passando por cima.
+- **Verificação**: `make check`; num Chrome sem janela, um monte de 24 peças da área 1 foi derrubado em 5 s com Força 3 e recolhido em seguida.
+- **Arquivos**: `src/config/{targets,areas,feel}.ts`, `src/sim/{targets,use,tool-collect,events}.ts`, `src/render/{targets-view,pull-effects}.ts`, `src/audio/`, `docs/jogo.md`
+- **Diferente do plano**: o objeto grande não mudou.
+- **Pendente**: pior quadro no desabamento; o dono derrubar 5 montes.
 
 ### ⏳ Tópico 93 — Áreas abertas, ralo e água
 - **Status**: Pendente

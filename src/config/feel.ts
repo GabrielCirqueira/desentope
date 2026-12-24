@@ -23,6 +23,9 @@ export const FEEL = {
   },
   /** O monte que está sendo puxado balança, murcha aos poucos e, na última peça, estoura. */
   pile: {
+    /** Altura do monte desabado, em relação à de antes. */
+    collapsedHeight: 0.35,
+    fallParticles: 14,
     /** Tempo para a altura alcançar o que falta: o monte abaixa aos poucos, sem degrau. */
     smoothSeconds: 0.2,
     /** Quanto o monte se inclina na direção da puxada, no ponto mais forte do balanço. */

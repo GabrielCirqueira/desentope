@@ -2,7 +2,7 @@ import { AREA_TOTALS, AREAS } from '../config/areas';
 import { DRAIN } from '../config/targets';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { applyDamage, type Power, type Target, warnTooWeak } from './targets';
+import { applyDamage, type Power, type Target } from './targets';
 
 /** O ralo da área, que é sempre um só. */
 function drainOf(state: GameState, area: number): Target | undefined {
@@ -33,9 +33,6 @@ export function applyDrain(
 ): number {
   const target = state.targets[index];
   if (!target) return 0;
-  if (drainLeftToClean(state, target.area) > 0) {
-    warnTooWeak(state, target.area, events);
-    return 0;
-  }
+  if (drainLeftToClean(state, target.area) > 0) return 0;
   return applyDamage(state, index, power, events);
 }

@@ -4,8 +4,6 @@ import type { LayerId } from './layers';
 
 export interface AreaRules {
   id: LayerId;
-  /** Dano por puxada abaixo do qual um monte, um objeto grande ou um ralo não se mexe. */
-  minStrength: number;
   /** Dano para soltar uma peça de monte. */
   resistance: number;
   moneyPerPiece: number;
@@ -25,7 +23,6 @@ export interface AreaRules {
 export const AREAS = [
   {
     id: 'leaves',
-    minStrength: 0,
     resistance: 8,
     moneyPerPiece: 1,
     pilePieces: 117,
@@ -39,8 +36,7 @@ export const AREAS = [
   },
   {
     id: 'bags',
-    minStrength: 0,
-    resistance: 14,
+    resistance: 15,
     moneyPerPiece: 2,
     pilePieces: 280,
     piles: 6,
@@ -53,8 +49,7 @@ export const AREAS = [
   },
   {
     id: 'bottles',
-    minStrength: 4,
-    resistance: 26,
+    resistance: 27,
     moneyPerPiece: 5,
     pilePieces: 560,
     piles: 6,
@@ -67,8 +62,7 @@ export const AREAS = [
   },
   {
     id: 'mud',
-    minStrength: 8,
-    resistance: 47,
+    resistance: 48,
     moneyPerPiece: 11,
     pilePieces: 880,
     piles: 7,
@@ -81,8 +75,7 @@ export const AREAS = [
   },
   {
     id: 'wood',
-    minStrength: 14,
-    resistance: 84,
+    resistance: 88,
     moneyPerPiece: 23,
     pilePieces: 1200,
     piles: 8,
@@ -95,8 +88,7 @@ export const AREAS = [
   },
   {
     id: 'tires',
-    minStrength: 25,
-    resistance: 151,
+    resistance: 161,
     moneyPerPiece: 52,
     pilePieces: 1520,
     piles: 8,
@@ -109,8 +101,7 @@ export const AREAS = [
   },
   {
     id: 'metal',
-    minStrength: 45,
-    resistance: 272,
+    resistance: 294,
     moneyPerPiece: 113,
     pilePieces: 1680,
     piles: 9,
@@ -123,8 +114,7 @@ export const AREAS = [
   },
   {
     id: 'concrete',
-    minStrength: 80,
-    resistance: 501,
+    resistance: 535,
     moneyPerPiece: 249,
     pilePieces: 1760,
     piles: 10,

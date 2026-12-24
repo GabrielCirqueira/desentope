@@ -53,8 +53,6 @@ export interface GameState {
   aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
   aimTarget: number;
-  /** Para o aviso de "fraco demais" não repetir a cada puxada. */
-  lastTooWeakSeconds: number;
   player: PlayerPose;
   /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
   running: boolean;
@@ -107,7 +105,6 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     floorTool: createFloorTool(),
     aimSeconds: 0,
     aimTarget: -1,
-    lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),
     running: false,
     previousPlayer: createPlayerPose(),

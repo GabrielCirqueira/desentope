@@ -69,6 +69,7 @@ function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): 
   if (event.type === 'targetHit' && info?.kind === 'big')
     audio.play(BIG_STAGES[info.stage] ?? 'big1');
   if (event.type === 'targetCleared' && info?.kind === 'drain') audio.play('drainOpen');
+  if (event.type === 'pileFell') audio.play('truck', event.collapsed ? 0.8 : 0.4);
   return false;
 }
 

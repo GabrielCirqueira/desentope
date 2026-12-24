@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { AREAS } from '../config/areas';
 import { DRAW } from '../config/draw-distance';
+import { FEEL } from '../config/feel';
 import { AIM } from '../config/interactions';
 import type { ModelName } from '../config/models';
 import {
@@ -27,6 +28,7 @@ import type { TargetKind } from '../config/targets';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
+import { isCollapsed } from '../sim/targets';
 import { bigShape } from './big-object-view';
 import { createDirtFade, type DirtFade, dirtScale } from './dirt-view';
 import { createInstancePool, type InstancePool } from './instance-pool';
@@ -207,7 +209,10 @@ function place(
   // A sujeira encolhe das bordas para o centro; a que acabou de sair some em 0,3 s.
   const wash = target.kind === 'dirt' ? (track.fade.scale(index) ?? dirtScale(target)) : 1;
   const width = pile ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : wash;
-  const height = pile ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : wash;
+  // Desabado: o que sobrou fica espalhado, baixo.
+  const flat = isCollapsed(target) ? FEEL.pile.collapsedHeight : 1;
+  const grown = DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f;
+  const height = pile ? grown * flat : wash;
   position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
   if (shape) position.add(shake.set(shape.shakeX, 0, shape.shakeZ));
   rotation.setFromAxisAngle(UP, target.rotationY);

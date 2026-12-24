@@ -128,6 +128,8 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 
 ### Tirar do monte
 
+O monte cai em 4 levas, uma a cada quarto. No último quarto desaba: as peças que sobraram ficam soltas e se catam passando por cima.
+
 - Segurar o botão tira peça por peça, no ritmo da Velocidade. O monte **balança** para o lado da puxada, **abaixa** aos poucos (a altura alcança o que falta em 0,2 s, sem degrau) e, nas últimas 5 peças, o balanço fica 2,5 vezes maior. A última peça **estoura**: um jato curto de partículas do material, um tranco na tela, e o chão fica limpo.
 - Os efeitos saem do ponto mirado, não do centro do monte. No máximo 6 peças voam por puxada, mesmo com Força alta; o contador mostra a quantidade real.
 
@@ -146,17 +148,18 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 
 ## Ferramentas e melhorias
 
-São 5 melhorias e 60 níveis no total. Todas ficam disponíveis desde o início, e o jogador escolhe a ordem.
+Quatro melhorias, compradas em qualquer lugar (E abre os cartões, teclas 1 a 4) ou na banca.
 
-O efeito por nível é **composto**: cada nível multiplica o valor do anterior. Força no nível 2, por exemplo, é 2 × 1,35 × 1,35.
-
-| Melhoria | Níveis | Começa em | Efeito por nível | Preço do 1º nível | Aumento do preço por nível |
+| Melhoria | Níveis | Começa | Por nível | Preço inicial | Aumento |
 |---|---|---|---|---|---|
-| Força | 20 | 2 de dano | +35% | $16 | 1,84 vez |
-| Velocidade | 10 | 1,6 puxada por segundo | +9% | $35 | 2,28 vezes |
-| Mochila | 15 | 10 peças | +32% | $26 | 1,95 vez |
-| Preço de venda | 10 | valor normal | +10% | $54 | 2,28 vezes |
-| Botas | 5 | 14 segundos por viagem | −12% de tempo | $65 | 3,04 vezes |
+| Tamanho | 9 | faixa de 0,55 m | +24% | $10 | ×2,55 |
+| Força | 18 | dano 2 | +35% | $8 | ×1,86 |
+| Velocidade | 8 | 1,6 puxada/s, andar 4,2 m/s | +9% ao puxar, +4,5% ao andar | $16 | ×2,75 |
+| Mochila | 10 | 20 peças | +25% | $25 | ×1,85 |
+
+Tamanho troca a ferramenta: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9).
+
+Não há Força mínima: tudo se limpa desde o começo, e o que é mais grosso só demora mais.
 
 ### Ferramentas
 

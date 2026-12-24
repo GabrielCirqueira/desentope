@@ -1,8 +1,8 @@
 import { AREAS } from '../config/areas';
-import { TARGET_RULES, WEAK_PAY } from '../config/targets';
+import { TARGET_RULES } from '../config/targets';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { finishTarget, isWeak, type Power, payWhole, type Target } from './targets';
+import { finishTarget, type Power, payWhole, type Target } from './targets';
 
 /** Dano total que apaga a sujeira: a resistência de cada peça, para todas as peças. */
 export function washTotal(target: Target): number {
@@ -27,8 +27,7 @@ export function applyWash(
 ): number {
   const target = state.targets[index];
   if (target?.kind !== 'dirt' || target.piecesLeft === 0) return 0;
-  // Sem a Força da área, a mancha sai devagar: nunca trava.
-  target.damage += isWeak(target, power.strength) ? amount / WEAK_PAY.dirtSlowFactor : amount;
+  target.damage += amount;
   if (target.damage < washTotal(target)) return 0;
   events.push({ type: 'targetHit', target: index });
   const pieces = payWhole(state, target, power, events);

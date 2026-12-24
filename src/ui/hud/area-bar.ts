@@ -2,11 +2,9 @@ import { AREAS } from '../../config/areas';
 import { HUD } from '../../config/hud';
 import type { LayerId } from '../../config/layers';
 import { t } from '../../locales';
-import { strengthLevelFor } from '../../sim/aim-target';
-import { areaAtPoint, getAreaPercent, isAreaUnlocked } from '../../sim/areas';
+import { areaAtPoint, getAreaPercent } from '../../sim/areas';
 import { getRemainingPieces, getTotalPieces } from '../../sim/progress';
 import type { GameState } from '../../sim/state';
-import { getStats } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 /**
@@ -44,17 +42,12 @@ export function createAreaBar(parent: HTMLElement) {
       const total = getTotalPieces();
       const left = getRemainingPieces(state);
       const percent = rules ? getAreaPercent(state, area) : Math.floor((1 - left / total) * 100);
-      const strength = getStats(state.levels).strength;
-      const locked = rules && !isAreaUnlocked(strength, area);
-      const key = `${area}|${percent}|${locked}`;
+      const key = `${area}|${percent}`;
       if (key === last) return;
       last = key;
       label.element.dataset.layer = rules?.id ?? 'plaza';
       const name = rules ? t(`layer.${rules.id as LayerId}`) : t('hud.plaza');
-      if (locked) {
-        const level = strengthLevelFor(rules.minStrength);
-        label.set(t('hud.areaLocked', { name, percent, level }));
-      } else label.set(t('hud.layer', { name, percent }));
+      label.set(t('hud.layer', { name, percent }));
       // Só transform: não força o navegador a recalcular a página.
       fill.style.transform = `scaleX(${percent / 100})`;
     },

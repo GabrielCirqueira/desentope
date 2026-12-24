@@ -11,8 +11,6 @@ export interface TargetRules {
   weight: number;
   /** Vai para a mochila e só paga na caçamba. Os outros pagam na hora. */
   usesBackpack: boolean;
-  /** Abaixo da Força mínima da área, não sai nada. */
-  respectsMinStrength: boolean;
 }
 
 /** As atividades que o resultado soma; `dirt` é o tempo limpando o chão. */
@@ -25,47 +23,33 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
     valueFactor: 1,
     weight: 1,
     usesBackpack: true,
-    respectsMinStrength: false,
   },
   pile: {
-    resistanceFactor: 1,
+    // Baixa porque o monte cai em 4 levas, e a última se cata passando por cima.
+    resistanceFactor: 0.24,
     valueFactor: 1,
     weight: 1,
     usesBackpack: true,
-    respectsMinStrength: true,
   },
   big: {
     resistanceFactor: 3,
     valueFactor: 1.5,
     weight: 1,
     usesBackpack: false,
-    respectsMinStrength: true,
   },
   dirt: {
     resistanceFactor: 0.5,
     valueFactor: 1.2,
     weight: 1,
     usesBackpack: false,
-    respectsMinStrength: false,
   },
   drain: {
     resistanceFactor: 1.5,
     valueFactor: 1,
     weight: 1,
     usesBackpack: false,
-    respectsMinStrength: true,
   },
 };
-
-/**
- * Solto e sujeira nunca travam. Abaixo da Força mínima da área, pagam como os das Folhas, e a
- * sujeira demora mais para sair. Com a Força, pagam o valor cheio.
- */
-export const WEAK_PAY = {
-  /** A área cujo valor vale para quem ainda não tem a Força. */
-  payAsArea: 0,
-  dirtSlowFactor: 3,
-} as const;
 
 /** Ralo: libera quando faltam até esta parte das peças da área (sem contar as dele). */
 export const DRAIN = {
@@ -86,5 +70,10 @@ export const BIG = {
   stages: 3,
 } as const;
 
-/** No máximo um aviso de "fraco demais" por este tempo. */
-export const TOO_WEAK_INTERVAL_SECONDS = 1;
+/** O monte desaba em levas; no último quarto as peças ficam soltas no chão. */
+export const PILE = {
+  falls: 4,
+  looseShare: 0.25,
+  /** O monte desabado é recolhido até esta distância a mais do centro. */
+  looseRadiusMeters: 0.6,
+} as const;

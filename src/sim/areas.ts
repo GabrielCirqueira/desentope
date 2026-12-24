@@ -26,10 +26,6 @@ export function createAreas(targets: readonly Target[]): AreaState[] {
 export const isAreaCleared = (state: GameState, area: number): boolean =>
   state.areas[area]?.targetsLeft === 0;
 
-/** A Força já dá conta do que há de mais duro na área? */
-export const isAreaUnlocked = (strength: number, area: number): boolean =>
-  strength >= (AREAS[area]?.minStrength ?? Number.POSITIVE_INFINITY);
-
 export function getPiecesLeft(state: GameState): number {
   let total = 0;
   for (const area of state.areas) total += area.piecesLeft;

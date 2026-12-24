@@ -3,7 +3,7 @@ import { TARGET_RADIUS_METERS } from '../config/placement';
 import { BIG, TARGET_RULES } from '../config/targets';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { finishTarget, type Power, payWhole, type Target, warnTooWeak } from './targets';
+import { finishTarget, type Power, payWhole, type Target } from './targets';
 
 const EPSILON = 1e-6;
 
@@ -30,10 +30,6 @@ export function applyBigDamage(
   const target = state.targets[index];
   const area = AREAS[target?.area ?? -1];
   if (target?.kind !== 'big' || !area || target.piecesLeft === 0) return 0;
-  if (power.strength < area.minStrength) {
-    warnTooWeak(state, target.area, events);
-    return 0;
-  }
   events.push({ type: 'targetHit', target: index });
   target.damage += power.strength;
   if (target.damage < bigTotal(target)) return 0;

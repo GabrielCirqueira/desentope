@@ -1,12 +1,13 @@
 // O que a cabeça da ferramenta encontra no caminho: o solto vai para a mochila e a mancha sai.
 import { PICK_UP } from '../config/loose';
+import { PILE } from '../config/targets';
 import { getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { pushLoose } from './push';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { collectNearby } from './target-grid';
-import type { Target } from './targets';
+import { isCollapsed, type Target } from './targets';
 import { useByTool } from './use';
 
 const nearby: number[] = [];
@@ -14,8 +15,10 @@ const nearby: number[] = [];
 /** Solto ou mancha, ao alcance da cabeça. */
 function isUnder(target: Target | undefined, x: number, z: number, radius: number): boolean {
   if (!target || target.piecesLeft === 0) return false;
-  if (target.kind !== 'loose' && target.kind !== 'dirt') return false;
-  return Math.hypot(target.x - x, target.z - z) <= radius;
+  const fallen = isCollapsed(target);
+  if (target.kind !== 'loose' && target.kind !== 'dirt' && !fallen) return false;
+  const reach = radius + (fallen ? PILE.looseRadiusMeters : 0);
+  return Math.hypot(target.x - x, target.z - z) <= reach;
 }
 
 function pushAhead(state: GameState, target: Target, radius: number): void {
@@ -41,7 +44,7 @@ export function collectWithTool(
     if (!target || !isUnder(target, head.x, head.z, radius)) continue;
     if (target.kind === 'dirt' || getFreeSpace(state, capacity) > 0) {
       useByTool(state, target, dtSeconds, events);
-    } else if (pushed < PICK_UP.pushMaxPieces) {
+    } else if (target.kind === 'loose' && pushed < PICK_UP.pushMaxPieces) {
       // Um aviso só, no começo do empurrão.
       if (!head.pushing && pushed === 0) events.push({ type: 'backpackFull' });
       pushed += 1;

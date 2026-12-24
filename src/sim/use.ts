@@ -92,7 +92,8 @@ export function useByTool(
   if (target.kind === 'dirt') {
     const amount = power.strength * getStats(state.levels).pullsPerSecond * dtSeconds;
     applyWash(state, target.index, power, events, amount);
-  } else pickUp(state, target.index, power, events);
+  } else if (target.kind === 'pile') applyDamage(state, target.index, power, events);
+  else pickUp(state, target.index, power, events);
   if (events.length === from) return;
   bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
   followFocus(state, target.area, target.damage);

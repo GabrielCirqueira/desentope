@@ -138,7 +138,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **89. Três ações, um botão**
 - [x] **90. Lixo solto e venda no caminho**
 - [x] **91. Quatro melhorias que aparecem**
-- [ ] **92. Montes que desabam**
+- [x] **92. Montes que desabam**
 - [ ] **93. Áreas abertas, ralo e água**
 - [ ] **94. Tela limpa**
 - [ ] **95. A praça volta à vida**
