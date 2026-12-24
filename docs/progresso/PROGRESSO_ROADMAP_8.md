@@ -155,7 +155,14 @@
 - **Commits**: ver `git log` ("feat: níveis das ferramentas e marcos na barraca")
 
 ### ⏳ Tópico 156 — A passada que dá gosto
-- **Status**: Pendente
+- **Status**: Feito em parte (multiplicador "sem parar" no dinheiro do lodo; o resto da passada não foi feito)
+- **Data**: 24/12/2026
+- **Implementação**: `sim/floor-tool.ts` + `config/streak.ts`: limpar lodo sem pausa maior que 1,2 s sobe o multiplicador do dinheiro de ×1,0 até ×1,5 (um degrau de 0,1 a cada 2 s); parar zera. O contador de sujeira não muda.
+- **Verificação**: `make check` passa. Não joguei.
+- **Diferente do plano**: Contraste do chão limpo, espuma, o multiplicador ao lado do contador, o som subindo meio tom por degrau, o brilho dos pedaços de 2×2 m, a beirada que sai sozinha e o corte de brilhos nas opções **não foram feitos**: só a regra do dinheiro.
+- **Pendente**: Todo o lado visual e sonoro da passada.
+- **Arquivos**: `src/sim/floor-tool.ts`, `src/config/streak.ts`
+- **Commits**: ver `git log` ("feat: multiplicador sem parar na limpeza do lodo")
 
 ### ⏳ Tópico 157 — Montes que se reconhecem e recolher com prazer
 - **Status**: Pendente
