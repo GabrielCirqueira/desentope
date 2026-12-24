@@ -4,6 +4,7 @@
 
 > Detalhes por página:
 > - **M1–M20** → [MELHORIAS_1.md](MELHORIAS_1.md)
+> - **M21–M40** → [MELHORIAS_2.md](MELHORIAS_2.md)
 
 | ID | Melhoria / Tarefa | Status | Data | Detalhes |
 |---|---|---|---|---|
@@ -27,3 +28,4 @@
 | M18 | Importa os 58 modelos do lote 8 (só cadastrar) | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M19 | Documento dos modelos 3D refeito e gerado por script | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M20 | Mapa da praça deixa de carregar a versão normal | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M21 | Importa os modelos dos lotes 9 e 10 (só guardar) | 🔄 Em andamento | 24/12/2026 | [ver](MELHORIAS_2.md) |

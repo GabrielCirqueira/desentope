@@ -132,6 +132,8 @@ def _join(objs,name,origin):
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active=objs[0]
     if len(objs)>1: bpy.ops.object.join()
+    old=bpy.data.objects.get(name)
+    if old and old is not bpy.context.object: old.name=name+'__antigo'
     o=bpy.context.object; o.name=name; o.data.name=name; S.cursor.location=origin; bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
     d=o.data
     while d.uv_layers: d.uv_layers.remove(d.uv_layers[0])
@@ -166,6 +168,7 @@ def done(name,limit=800,ground=True,slots=()):
         k=_join(ob,n,org); k.parent=main; kids.append(k)
     emp=[]
     for (n,l) in slots:
+        if bpy.data.objects.get(n): bpy.data.objects[n].name=n+'__antigo'
         e=bpy.data.objects.new(n,None); S.collection.objects.link(e); e.location=l; e.parent=main; emp.append(e)
     bpy.context.view_layer.update()
     allv=[o.matrix_world@v.co for o in [main]+kids for v in o.data.vertices]

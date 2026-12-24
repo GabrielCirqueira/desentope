@@ -14,7 +14,7 @@ interface Gltf {
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const FOLDERS = ['models', 'models-light'];
-const EXPECTED_MODELS = 278;
+const EXPECTED_MODELS = 318;
 const FOLDER_LIMITS: Record<string, number> = {
   trash: 900,
   rares: 5_000,
@@ -29,7 +29,46 @@ const FOLDER_LIMITS: Record<string, number> = {
   piles: 6_500,
   dirt: 500,
   drains: 3_700,
+  // Lotes 9 e 10 (modelos guardados).
+  people: 4_500,
 };
+/** Os modelos novos dos lotes 9 e 10 têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
+const LOTE9_LIMITS = new Map<string, number>([
+  ['shop-bakery', 6000],
+  ['shop-pharmacy', 6000],
+  ['shop-market', 6000],
+  ['shop-bar', 6000],
+  ['shop-icecream', 6000],
+  ['shop-barber', 6000],
+  ['shop-florist', 6000],
+  ['shop-bookstore', 6000],
+  ['shop-closed', 6000],
+  ['bench-broken', 6000],
+  ['lamp-post-broken', 6000],
+  ['fountain-broken', 6000],
+  ['swing-broken', 6000],
+  ['bus-stop-broken', 6000],
+  ['popcorn-cart-broken', 6000],
+  ['planter-square-broken', 6000],
+  ['cafe-table-broken', 6000],
+  ['stall-fruit', 6000],
+  ['stall-fish', 6000],
+  ['stall-pastel', 6000],
+  ['crate-wood', 6000],
+  ['crate-tomato', 6000],
+  ['market-scale', 6000],
+  ['grain-sacks', 6000],
+  ['shopping-trolley', 6000],
+  ['piano', 5000],
+  ['vending-machine', 5000],
+  ['rowboat', 5000],
+  ['kiddie-pool', 5000],
+  ['filing-cabinet', 5000],
+  ['concrete-mixer', 5000],
+  ['water-tank', 5000],
+  ['pool-table', 5000],
+  ['arcade', 5000],
+]);
 // Peças de destaque do cenário têm limite maior. Ver docs/tecnico.md.
 const HIGHLIGHT_LIMIT = 20_000;
 const HIGHLIGHTS = new Set([
@@ -88,7 +127,9 @@ for (const folderName of FOLDERS) {
       const glb = readGlb(join(root, file));
       const count = countTriangles(glb.gltf);
       triangles += count;
-      const limit = HIGHLIGHTS.has(name) ? HIGHLIGHT_LIMIT : FOLDER_LIMITS[folder];
+      const limit = HIGHLIGHTS.has(name)
+        ? HIGHLIGHT_LIMIT
+        : (LOTE9_LIMITS.get(name) ?? FOLDER_LIMITS[folder]);
       if (limit === undefined) problems.push(`${label}: pasta sem limite definido`);
       else if (count > limit) problems.push(`${label}: ${count} triângulos, limite ${limit}`);
       palettes.set(paletteHash(glb), label);

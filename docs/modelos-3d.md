@@ -13,34 +13,43 @@ Gerado por `scripts/models-doc.ts` em 2026-12-24. Para refazer: `npx vite-node s
 
 | O quê | Quantidade |
 |---|---|
-| Arquivos em `public/models/` | 278 |
-| Arquivos em `public/models-light/` | 278 |
-| Modelos no registro (`config/models.ts`) | 278 |
-| Com as duas versões | 278 |
+| Arquivos em `public/models/` | 318 |
+| Arquivos em `public/models-light/` | 318 |
+| Modelos no registro (`config/models.ts`) | 318 |
+| Com as duas versões | 318 |
 | Carregados no jogo (normal) | 109 |
 | Carregados no jogo (leve) | 111 |
-| Cadastrados e guardados, sem carga (reserva) | 116 |
+| Cadastrados e guardados, sem carga (reserva) | 156 |
 | Com algum achado abaixo | 4 |
 
 ## Tabela completa
 
 Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `config/models.ts`. **Carga N / L** = o jogo carrega a versão. **Código** = o nome aparece entre aspas em `src/`. **Papel** = como o desenho usa. **Achado** = o que revisar.
 
-### `big/` (11)
+### `big/` (20)
 
 | Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |
 |---|---|---|---|---|---|---|---|---|---|
+| `arcade` | lote9 | 76 | 46 | sim | **não** | **não** | **não** | — | sem uso |
 | `bathtub` | lote3 | 31 | 23 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
+| `concrete-mixer` | lote9 | 79 | 65 | sim | **não** | **não** | **não** | — | sem uso |
+| `filing-cabinet` | lote9 | 76 | 36 | sim | **não** | **não** | **não** | — | sem uso |
 | `fridge` | lote3 | 33 | 23 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
+| `kiddie-pool` | lote9 | 53 | 39 | sim | **não** | **não** | **não** | — | sem uso |
 | `mattress` | lote3 | 26 | 26 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `old-tv` | lote3 | 29 | 22 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
+| `piano` | lote9 | 129 | 60 | sim | **não** | **não** | **não** | — | sem uso |
+| `pool-table` | lote9 | 108 | 70 | sim | **não** | **não** | **não** | — | sem uso |
+| `rowboat` | lote9 | 59 | 37 | sim | **não** | **não** | **não** | — | sem uso |
 | `shopping-cart` | lote3 | 48 | 30 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `sofa` | lote3 | 32 | 22 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `stove` | lote3 | 41 | 29 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `toilet` | lote3 | 27 | 20 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `tractor-tire` | lote3 | 28 | 26 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
+| `vending-machine` | lote9 | 145 | 72 | sim | **não** | **não** | **não** | — | sem uso |
 | `wardrobe` | lote3 | 32 | 20 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
 | `washing-machine` | lote3 | 26 | 20 | sim | sim | sim | sim | alvo: leve de longe, normal de perto | ok |
+| `water-tank` | lote9 | 50 | 36 | sim | **não** | **não** | **não** | — | sem uso |
 
 ### `clog/` (11)
 
@@ -79,7 +88,7 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 | `drain-gutter` | lote3 | 25 | 25 | sim | **não** | **não** | **não** | — | sem uso |
 | `drain-small` | lote3 | 52 | 28 | sim | sim | sim | sim | mapa da praça: desenhado com a versão leve | normal carregada sem ser desenhada |
 
-### `kit/` (54)
+### `kit/` (63)
 
 | Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |
 |---|---|---|---|---|---|---|---|---|---|
@@ -133,10 +142,30 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 | `road-tee` | lote3 | 9 | 9 | sim | **não** | **não** | **não** | — | sem uso |
 | `rope-post` | lote3 | 8 | 8 | sim | **não** | **não** | **não** | — | sem uso |
 | `rope-rail` | lote3 | 17 | 17 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-bakery` | lote9 | 95 | 72 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-bar` | lote9 | 114 | 80 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-barber` | lote9 | 105 | 73 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-bookstore` | lote9 | 169 | 117 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-closed` | lote9 | 163 | 55 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-florist` | lote9 | 139 | 122 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-icecream` | lote9 | 108 | 69 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-market` | lote9 | 147 | 108 | sim | **não** | **não** | **não** | — | sem uso |
+| `shop-pharmacy` | lote9 | 157 | 85 | sim | **não** | **não** | **não** | — | sem uso |
 | `sidewalk-plain` | lote3 | 8 | 8 | sim | **não** | sim | **não** | mapa da praça: desenhado com a versão leve | ok |
 | `sidewalk-tree` | lote3 | 23 | 23 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `wall-low` | lote3 | 12 | 12 | sim | **não** | **não** | **não** | — | sem uso |
 | `wall-low-post` | lote3 | 10 | 10 | sim | **não** | **não** | **não** | — | sem uso |
+
+### `people/` (6)
+
+| Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |
+|---|---|---|---|---|---|---|---|---|---|
+| `baker` | lote9 | 90 | 60 | sim | **não** | **não** | **não** | — | sem uso |
+| `cat` | lote9 | 62 | 60 | sim | **não** | **não** | **não** | — | sem uso |
+| `dog` | lote9 | 60 | 59 | sim | **não** | **não** | **não** | — | sem uso |
+| `grandma` | lote9 | 94 | 60 | sim | **não** | **não** | **não** | — | sem uso |
+| `kid` | lote9 | 91 | 60 | sim | **não** | **não** | **não** | — | sem uso |
+| `man` | lote9 | 83 | 58 | sim | **não** | **não** | **não** | — | sem uso |
 
 ### `piles/` (28)
 
@@ -171,34 +200,50 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 | `wood-pallets` | lote8 | 250 | 115 | sim | **não** | **não** | **não** | — | sem uso |
 | `wood-tepee` | lote8 | 326 | 131 | sim | **não** | **não** | **não** | — | sem uso |
 
-### `props/` (26)
+### `props/` (42)
 
 | Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |
 |---|---|---|---|---|---|---|---|---|---|
+| `bench-broken` | lote9 | 69 | 38 | sim | **não** | **não** | **não** | — | sem uso |
 | `bike-rack` | lote3 | 24 | 24 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `bus-stop` | lote3 | 26 | 23 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
+| `bus-stop-broken` | lote9 | 39 | 31 | sim | **não** | **não** | **não** | — | sem uso |
 | `bush` | lote3 | 18 | 18 | sim | **não** | **não** | **não** | — | sem uso |
 | `cafe-table` | lote3 | 47 | 32 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
+| `cafe-table-broken` | lote9 | 35 | 27 | sim | **não** | **não** | **não** | — | sem uso |
 | `chess-table` | lote3 | 41 | 32 | sim | **não** | **não** | **não** | — | sem uso |
+| `crate-tomato` | lote9 | 93 | 47 | sim | **não** | **não** | **não** | — | sem uso |
+| `crate-wood` | lote9 | 61 | 31 | sim | **não** | **não** | **não** | — | sem uso |
 | `flower-bed` | lote3 | 92 | 54 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `fountain` | lote3 | 60 | 38 | sim | sim | **não** | sim | só a versão do nível (normal) | ok |
+| `fountain-broken` | lote9 | 52 | 38 | sim | **não** | **não** | **não** | — | sem uso |
 | `gazebo` | lote3 | 118 | 83 | sim | **não** | **não** | **não** | — | sem uso |
+| `grain-sacks` | lote9 | 72 | 47 | sim | **não** | **não** | **não** | — | sem uso |
 | `hydrant` | lote3 | 17 | 17 | sim | **não** | sim | **não** | mapa da praça: desenhado com a versão leve | ok |
 | `lamp-globe` | lote3 | 15 | 15 | sim | **não** | **não** | **não** | — | sem uso |
+| `lamp-post-broken` | lote9 | 54 | 36 | sim | **não** | **não** | **não** | — | sem uso |
 | `mailbox` | lote3 | 11 | 11 | sim | **não** | sim | **não** | mapa da praça: desenhado com a versão leve | ok |
+| `market-scale` | lote9 | 42 | 33 | sim | **não** | **não** | **não** | — | sem uso |
 | `monument` | lote3 | 37 | 23 | sim | **não** | **não** | **não** | — | sem uso |
 | `palm` | lote3 | 57 | 40 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `phone-booth` | lote3 | 28 | 18 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `picnic-table` | lote3 | 20 | 20 | sim | **não** | **não** | **não** | — | sem uso |
 | `planter-square` | lote3 | 40 | 23 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
+| `planter-square-broken` | lote9 | 43 | 26 | sim | **não** | **não** | **não** | — | sem uso |
 | `popcorn-cart` | lote3 | 67 | 38 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
+| `popcorn-cart-broken` | lote9 | 38 | 35 | sim | **não** | **não** | **não** | — | sem uso |
 | `recycling-bins` | lote3 | 40 | 20 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `scoreboard` | lote6 | 67 | 67 | sim | sim | **não** | sim | só a versão do nível (normal) | ok |
 | `seesaw` | lote3 | 23 | 23 | sim | **não** | **não** | **não** | — | sem uso |
+| `shopping-trolley` | lote9 | 75 | 51 | sim | **não** | **não** | **não** | — | sem uso |
 | `slide` | lote3 | 24 | 24 | sim | **não** | **não** | **não** | — | sem uso |
+| `stall-fish` | lote9 | 229 | 128 | sim | **não** | **não** | **não** | — | sem uso |
+| `stall-fruit` | lote9 | 246 | 173 | sim | **não** | **não** | **não** | — | sem uso |
+| `stall-pastel` | lote9 | 130 | 73 | sim | **não** | **não** | **não** | — | sem uso |
 | `stop-sign` | lote3 | 11 | 11 | sim | **não** | **não** | **não** | — | sem uso |
 | `street-sign` | lote3 | 14 | 14 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 | `swing` | lote3 | 22 | 22 | sim | **não** | **não** | **não** | — | sem uso |
+| `swing-broken` | lote9 | 39 | 30 | sim | **não** | **não** | **não** | — | sem uso |
 | `traffic-light` | lote3 | 19 | 19 | sim | **não** | **não** | **não** | — | sem uso |
 | `tree-large` | lote3 | 30 | 22 | sim | **não** | sim | sim | mapa da praça: desenhado com a versão leve | ok |
 
@@ -370,7 +415,7 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 
 - Arquivos sem registro: nenhum.
 - Registrados sem arquivo, ou sem uma das versões: nenhum.
-- As duas pastas têm a mesma quantidade de arquivos (278 e 278).
+- As duas pastas têm a mesma quantidade de arquivos (318 e 318).
 
 ### 2. Carga × desenho
 
@@ -379,13 +424,15 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 
 ### 3. Reserva (cadastrados, guardados, sem carga)
 
-São 116. Nenhum foi apagado, por decisão do dono:
+São 156. Nenhum foi apagado, por decisão do dono:
 
+- `big/`: `arcade`, `concrete-mixer`, `filing-cabinet`, `kiddie-pool`, `piano`, `pool-table`, `rowboat`, `vending-machine`, `water-tank`
 - `clog/`: `layer-1-leaves`, `layer-2-bags`, `layer-3-bottles`, `layer-4-mud`, `layer-5-wood`, `layer-6-tires`, `layer-7-metal`, `layer-8-concrete`
 - `drains/`: `clog-leaves`, `clog-trash`, `drain-gutter`
-- `kit/`: `bollard`, `building-a-blank`, `building-b-blank`, `building-c-blank`, `curb-corner`, `curb-ramp`, `fence-gate`, `fence-post`, `fence-rail`, `floor-border`, `floor-border-corner`, `floor-deck`, `floor-dirt`, `floor-grass`, `floor-large`, `floor-star`, `hedge`, `hedge-post`, `road-corner`, `road-cross`, `road-end`, `road-tee`, `rope-post`, `rope-rail`, `wall-low`, `wall-low-post`
+- `kit/`: `bollard`, `building-a-blank`, `building-b-blank`, `building-c-blank`, `curb-corner`, `curb-ramp`, `fence-gate`, `fence-post`, `fence-rail`, `floor-border`, `floor-border-corner`, `floor-deck`, `floor-dirt`, `floor-grass`, `floor-large`, `floor-star`, `hedge`, `hedge-post`, `road-corner`, `road-cross`, `road-end`, `road-tee`, `rope-post`, `rope-rail`, `shop-bakery`, `shop-bar`, `shop-barber`, `shop-bookstore`, `shop-closed`, `shop-florist`, `shop-icecream`, `shop-market`, `shop-pharmacy`, `wall-low`, `wall-low-post`
+- `people/`: `baker`, `cat`, `dog`, `grandma`, `kid`, `man`
 - `piles/`: `bags-long`, `bags-tall`, `bottles-crates`, `bottles-long`, `leaves-garden`, `leaves-long`, `leaves-tall`, `metal-long`, `metal-tall`, `mud-long`, `mud-tall`, `rubble-long`, `rubble-tall`, `tires-row`, `tires-stacks`, `wood-pallets`, `wood-tepee`
-- `props/`: `bush`, `chess-table`, `gazebo`, `lamp-globe`, `monument`, `picnic-table`, `seesaw`, `slide`, `stop-sign`, `swing`, `traffic-light`
+- `props/`: `bench-broken`, `bus-stop-broken`, `bush`, `cafe-table-broken`, `chess-table`, `crate-tomato`, `crate-wood`, `fountain-broken`, `gazebo`, `grain-sacks`, `lamp-globe`, `lamp-post-broken`, `market-scale`, `monument`, `picnic-table`, `planter-square-broken`, `popcorn-cart-broken`, `seesaw`, `shopping-trolley`, `slide`, `stall-fish`, `stall-fruit`, `stall-pastel`, `stop-sign`, `swing`, `swing-broken`, `traffic-light`
 - `scenery/`: `building-a`, `building-b`, `building-c`, `cone`, `platform`, `plaza-floor`, `sidewalk`, `trash-bin`
 - `tools/`: `axe`, `axe-2`, `axe-3`, `crowbar`, `grabber-2`, `grabber-3`, `hook-2`, `hook-3`, `hose-2`, `hose-3`, `rake-2`, `rake-3`, `shovel-2`, `shovel-3`, `sledgehammer`, `sledgehammer-2`, `sledgehammer-3`, `wheelbarrow`
 - `trash/`: `bag-recycle`, `bike-wheel`, `branch`, `bricks`, `bucket`, `chair-broken`, `concrete-pipe`, `flower-pot`, `fruit-net`, `frying-pan`, `glass-bottle`, `inner-tube`, `jar`, `milk-carton`, `mud-roots`, `old-flowers`, `paint-can`, `pallet`, `palm-leaf`, `pine-cone`, `rain-boot`, `sack-burlap`, `shampoo`, `tile-shards`, `tire-half`

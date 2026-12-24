@@ -14,6 +14,15 @@ DST = os.environ.get('OUT_LIGHT') or os.path.join(HERE, '..', 'public', 'models-
 
 # Alvo de triângulos por modelo. O que não está aqui usa o alvo da pasta.
 TARGET = {
+    # lotes 9 e 10
+    'kit/shop-bakery': 1300, 'kit/shop-pharmacy': 1300, 'kit/shop-market': 1900, 'kit/shop-bar': 1300, 'kit/shop-icecream': 1300,
+    'kit/shop-barber': 1300, 'kit/shop-florist': 1800, 'kit/shop-bookstore': 1500, 'kit/shop-closed': 900,
+    'props/bench-broken': 800, 'props/lamp-post-broken': 900, 'props/fountain-broken': 750, 'props/swing-broken': 600, 'props/bus-stop-broken': 700,
+    'props/popcorn-cart-broken': 700, 'props/planter-square-broken': 600, 'props/cafe-table-broken': 450,
+    'props/stall-fruit': 3000, 'props/stall-fish': 2300, 'props/stall-pastel': 1600, 'props/crate-wood': 500, 'props/crate-tomato': 1100,
+    'props/market-scale': 650, 'props/grain-sacks': 1100, 'props/shopping-trolley': 900,
+    'big/piano': 1300, 'big/vending-machine': 1500, 'big/rowboat': 800, 'big/kiddie-pool': 1100, 'big/filing-cabinet': 700,
+    'big/concrete-mixer': 1300, 'big/water-tank': 900, 'big/pool-table': 1900, 'big/arcade': 850,
     # lote 8
     'piles/tires-stacks': 4400, 'piles/tires-row': 4400, 'piles/metal-tall': 4000, 'piles/metal-long': 3000,
     'piles/bottles-long': 3000, 'piles/bottles-crates': 3000, 'piles/leaves-long': 2600, 'piles/leaves-tall': 2600, 'piles/leaves-garden': 2600,
@@ -31,13 +40,13 @@ TARGET = {
     'drains/clog-leaves': 1500, 'drains/clog-trash': 1000, 'piles/leaves-small': 1700, 'trash/leaf-wide': 120, 'trash/leaf-thin': 120, 'trash/twig-leaves': 150,
 }
 FOLDER_TARGET = {'clog': 9500, 'rares': 700, 'trash': 290, 'tools': 2000, 'scenery': 1500, 'stations': 3000,
-                 'kit': 500, 'props': 480, 'big': 420, 'piles': 1800, 'dirt': 200, 'drains': 400}
+                 'kit': 500, 'props': 480, 'big': 420, 'piles': 1800, 'dirt': 200, 'drains': 400, 'people': 1500}
 # Peça solta menor que isto (em metros) some. Vale só para o que nunca chega perto da câmera.
 MIN_PART = {'scenery': .035, 'stations': .03, 'clog': .05}
 # Modelos com faixas de cor em superfície lisa: a divisa entre cores é tratada como borda, para não serrilhar.
 KEEP_BANDS = {'trash/can', 'trash/bottle', 'trash/bottle-crushed', 'trash/jug'}
 # Estas pastas giram ou voam: precisam ficar inteiras por todos os lados.
-ALL_SIDES = {'trash', 'rares', 'tools', 'big'}
+ALL_SIDES = {'trash', 'rares', 'tools', 'big', 'people'}
 
 
 def tri_count(o):
