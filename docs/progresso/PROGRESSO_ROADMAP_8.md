@@ -35,7 +35,14 @@
 - **Commits**: ver `git log` ("feat: barra de ferramentas na tela com teclas 1 a 8, X e rodinha")
 
 ### ⏳ Tópico 144 — A ferramenta na mão
-- **Status**: Pendente
+- **Status**: Feito, falta ver (só o Escovão existe hoje, então as 7 opções não foram fotografadas na mão)
+- **Data**: 24/12/2026
+- **Implementação**: `render/hand-tool.ts` reescrito: a ferramenta da mão vem de `state.tools.held` (rastelo, pegador, pá, gancho e mangueira usam os modelos que já existiam; mãos vazias só aparecem quando há alvo mirado). Só a ferramenta da mão é desenhada (`scene.ts` pula o desenho se nada está na mão). O Escovão é a ferramenta de chão: `sim/floor-tool.ts` só a liga com o Escovão na mão (`equipped`). A troca usa a animação curta que já existia (0,2 s).
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600 (`docs/progresso/fotos/144`): 0 erros no console, Escovão na mão como antes. Não troquei de ferramenta na tela e não rodei `make medir`.
+- **Diferente do plano**: A troca é de 0,2 s e não de 0,25 s, e a pessoa pode usar desde o primeiro quadro. O guidão da lavadora e da máquina gigante não foi baixado: segue como estava. A ferramenta de chão ainda não tem o modelo `hand-brush` no nível 0 (o 'Escovinha' ainda está no `floor-tools.ts`). Machado e marreta não aparecem (sem modelo ligado). As outras ferramentas ainda não têm como ser compradas, então só dá para vê-las depois do 146.
+- **Pendente**: Fotografar as 7 opções na mão (depende da barraca, 146, ou do atalho `?ferramentas=`); baixar o guidão para 60 pontos abaixo do centro; Escovão nível 0 com `hand-brush` e tirar "Escovinha" dos textos; `make medir`.
+- **Arquivos**: `src/render/hand-tool.ts`, `src/render/scene.ts`, `src/sim/floor-tool.ts`
+- **Commits**: ver `git log` ("feat: só a ferramenta da mão aparece, escolhida na barra")
 
 ### ⏳ Tópico 145 — A mira que ensina
 - **Status**: Pendente

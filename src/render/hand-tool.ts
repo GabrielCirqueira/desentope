@@ -1,32 +1,38 @@
-import { type Activity, toolFor } from '../config/activity-tools';
 import type { ToolViewId } from '../config/tool-feel';
+import type { GariToolId } from '../config/tools';
 import type { GameState } from '../sim/state';
 import type { ToolView } from './tool-view';
 
-/** Qual atividade a pessoa faz agora: o tipo do alvo que se puxa. */
-function activityOf(state: GameState): Activity | null {
-  const aimed = state.targets[state.aimTarget];
-  if (!aimed || aimed.piecesLeft === 0) return null;
-  return aimed.kind === 'loose' || aimed.kind === 'dirt' ? null : aimed.kind;
+/**
+ * O modelo de cada ferramenta na mão. O Escovão é desenhado pela ferramenta de chão (cabeça no
+ * piso), e o machado e a marreta ainda não têm modelo ligado (tópicos 153 e 155).
+ */
+const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
+  hands: 'hand',
+  rake: 'rake',
+  grabber: 'grabber',
+  shovel: 'shovel',
+  hook: 'hook',
+  hose: 'hose',
+};
+
+/** Só a ferramenta da mão existe na cena. As luvas só aparecem quando há algo à vista. */
+function viewFor(state: GameState): ToolViewId | null {
+  const held = state.tools.held;
+  const view = held ? VIEW_OF[held] : undefined;
+  if (!view) return null;
+  if (held === 'hands' && !state.targets[state.aimTarget]) return null;
+  return view;
 }
 
 /**
- * A ferramenta que aparece na mão. Sem alvo nem varredura, a que já estava continua; assim olhar
- * para o céu não faz a ferramenta trocar.
+ * Põe na mão a ferramenta escolhida na barra. Devolve se há algo para desenhar: sem ferramenta
+ * (ou com o Escovão, que tem desenho próprio) a tela fica limpa.
  */
-export function createHandTool(view: ToolView): (state: GameState) => void {
-  let current: ToolViewId = 'hand';
-  let levelsKey = -1;
-  /** A troca é rápida se mudou de alvo, e lenta (com brilho) se foi nível novo. */
+export function createHandTool(view: ToolView): (state: GameState) => boolean {
   return (state) => {
-    const { strength } = state.levels;
-    const key = strength;
-    const quick = key === levelsKey || levelsKey < 0;
-    levelsKey = key;
-    const activity = activityOf(state);
-    if (activity) current = toolFor(activity, strength);
-    // Subir de nível troca a ferramenta mesmo sem alvo.
-    else if (!quick) current = toolFor('pile', strength);
-    view.setTool(current, quick);
+    const id = viewFor(state);
+    if (id) view.setTool(id, true);
+    return id !== null;
   };
 }

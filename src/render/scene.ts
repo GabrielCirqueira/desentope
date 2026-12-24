@@ -164,6 +164,7 @@ export function createSceneView(
   const impacts = createImpacts(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
+  let handShown = false;
   const bigObjects = createBigObjects(scene, models, impacts, effects);
   const rares = createRares(scene, camera, models);
   const finale = createEnding(scene, models);
@@ -183,14 +184,14 @@ export function createSceneView(
       renderer.clear();
       renderer.render(scene, camera);
       // Com a ferramenta de chão na mão, a mão vazia não aparece.
-      if (!overview && !cleaning.isHeld()) tool.render(renderer);
+      if (!overview && handShown && !cleaning.isHeld()) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
       if (impacts.holds(frameSeconds)) return;
       const water = impacts.waterMeters(state, frameSeconds, waterOverride);
       sky.update(state, frameSeconds, water);
       models.updateSurfaces(frameSeconds, water, sky.sunDirection);
-      updateHand(state);
+      handShown = updateHand(state);
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       revival.update(state, frameSeconds);

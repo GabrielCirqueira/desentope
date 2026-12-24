@@ -102,7 +102,10 @@ export function updateFloorTool(
 ): void {
   const head = state.floorTool;
   const aimed = state.aimSeconds >= AIM.dwellSeconds ? state.targets[state.aimTarget] : undefined;
-  head.equipped = state.finale.stage === 'none' && !(aimed && PULLED.includes(aimed.kind));
+  head.equipped =
+    state.tools.held === 'scrubber' &&
+    state.finale.stage === 'none' &&
+    !(aimed && PULLED.includes(aimed.kind));
   head.removed = 0;
   const wiping = held && head.equipped;
   if (wiping) head.scrubSeconds += dtSeconds;
