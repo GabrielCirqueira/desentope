@@ -32,3 +32,18 @@ O botão **M** do protótipo não serviu aqui: deu 135 quadros numa vez e de 16 
 ## Passo 1: luz gravada
 
 `make luz` leva 17 s e grava 1,1 MB em `public/baked/` (879 mil vértices das duas pastas de modelos e o mapa do chão de 512 × 512). A contagem de vértices de 250 modelos bate com a que o GLTFLoader cria. O jogo ainda **não lê** esses arquivos, então a imagem e os quadros são os mesmos.
+
+## Passo 2: material leve
+
+24/12/2026. Mesma placa Intel, janela de 1600 × 900. Fotos lado a lado (antes à esquerda) em `fotos/reforma-passo-2/`, tiradas de 4 pontos fixos pelo modo de teste (`?soak`). Parado em cada ponto, 5 s, com as rodadas alternadas entre o jogo antigo e o novo.
+
+| Nível | Antes | Depois | Rodadas |
+|---|---|---|---|
+| Alto | 18,8 | 20,0 | 3 |
+| Baixo | 41,9 | 42,4 | 2 |
+
+**O passo 2 sozinho quase não muda os quadros.** A diferença no Alto (6%) é menor que a variação entre rodadas (de 16 a 23). Chamadas e triângulos são os mesmos. O peso que resta está no reflexo, no céu e nas passadas de tela inteira, que são o passo 3.
+
+A imagem ficou próxima da anterior. As faces na sombra saem um pouco mais escuras, mesmo com a luz ambiente aumentada (`ambientScale` 3,1) e a sombra gravada usada sem reforço de contraste.
+
+Numa rodada no Alto com o material novo, o processo gráfico do Electron caiu ("GPU process exited unexpectedly"). O kernel não registrou nada e não se repetiu nas 10 rodadas seguintes. A causa não foi identificada.

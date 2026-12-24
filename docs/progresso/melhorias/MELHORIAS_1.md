@@ -196,3 +196,16 @@
 - **Commits**: ver `git log` ("feat: luz da praça gravada com make luz")
 
 ---
+
+### ✅ Melhoria 16 — Reforma leve, passo 2: material leve no cenário e no lixo
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: o passo 2 da reforma (`art/prototipo-leve/REFORMA.md`): trocar o material do cenário e do lixo pelo leve.
+- **Como reproduzir**: `make dev` numa máquina com vídeo integrado.
+- **Causa**: o material anterior fazia a luz por pixel e calculava o ruído do detalhe ali.
+- **Solução**: material próprio com a conta de cor no vértice, sombra de contato gravada e detalhe numa imagem de 512 feita na abertura; segue o sol e o ambiente dos 4 momentos do clima. Verificação: `make check` e `make build` passam; os 4 níveis desenham sem erro de shader; Alto 18,8 → 20,0 quadros e Baixo 41,9 → 42,4, dentro da variação entre rodadas. Pendente: o dono aprovar o visual; uma queda do processo gráfico sem causa conhecida (ver `relatorios/reforma-leve.md`); raros e prateleira não foram abertos na tela.
+- **Arquivos**: `src/render/{surface-material,light-shader,detail-texture,baked-light,model-loader,layout-view,palette}.ts`, `src/config/look.ts`, `CLAUDE.md`
+- **Commits**: ver `git log` ("feat: material leve no cenário e no lixo")
+
+---

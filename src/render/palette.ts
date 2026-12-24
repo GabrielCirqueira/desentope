@@ -8,11 +8,12 @@ import {
   type Texture,
   type Vector3,
 } from 'three';
+import type { BakedLight } from './baked-light';
 import { createSurface, type Surface, type SurfaceDetail } from './surface-material';
 
 // Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
 export interface Palette {
-  apply(model: Object3D): void;
+  apply(model: Object3D, baked: BakedLight): void;
   /** Vento, molhado e luz do sol nas superfícies. */
   update(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
   dispose(): void;
@@ -57,14 +58,14 @@ export function createPalette(detail: SurfaceDetail): Palette {
   const shared = new Map<string, { source: MeshStandardMaterial; simple: Material }>();
   const surfaces: Surface[] = [];
 
-  const pick = (material: Material): Material => {
+  const pick = (material: Material, baked: BakedLight): Material => {
     if (!(material instanceof MeshStandardMaterial)) return material;
     const key = material.name === 'glass' ? 'glass' : 'palette';
     const current = shared.get(key);
     if (!current) {
       prepare(material);
       // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
-      const surface = key === 'palette' ? createSurface(material, detail) : null;
+      const surface = key === 'palette' ? createSurface(material, detail, baked) : null;
       if (surface) surfaces.push(surface);
       const simple = surface?.material ?? simplify(material);
       shared.set(key, { source: material, simple });
@@ -78,10 +79,10 @@ export function createPalette(detail: SurfaceDetail): Palette {
     update(frameSeconds, waterMeters, sunDirection) {
       for (const surface of surfaces) surface.update(frameSeconds, waterMeters, sunDirection);
     },
-    apply(model) {
+    apply(model, baked) {
       model.traverse((object) => {
         if (object instanceof Mesh && !Array.isArray(object.material)) {
-          object.material = pick(object.material);
+          object.material = pick(object.material, baked);
         }
       });
     },
@@ -92,6 +93,7 @@ export function createPalette(detail: SurfaceDetail): Palette {
         simple.dispose();
       }
       shared.clear();
+      for (const surface of surfaces) surface.dispose();
       surfaces.length = 0;
     },
   };

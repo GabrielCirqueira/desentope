@@ -2,6 +2,7 @@ import { Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type LoadGroup, MODELS, type ModelName } from '../config/models';
 import type { ModelsDir } from '../config/quality';
+import { type BakedLight, loadBakedLight, setOcclusion } from './baked-light';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';
 import type { SurfaceDetail } from './surface-material';
@@ -38,6 +39,8 @@ export interface ModelStore {
   loadLight(names: readonly ModelName[], onProgress: (ratio: number) => void): Promise<void>;
   /** A versão leve; se não foi carregada, a do nível. */
   getLightModel(name: ModelName): Object3D;
+  /** A sombra de contato gravada da peça do mapa que está nesta posição da lista. */
+  getItemLight(index: number): Uint8Array[];
   /** Vento, molhado e sol nas superfícies, uma vez por quadro. */
   updateSurfaces(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
   dispose(): void;
@@ -50,6 +53,21 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
   const models = new Map<ModelName, Object3D>();
   const lights = new Map<ModelName, Object3D>();
 
+  let baked: BakedLight | null = null;
+  let pending: Promise<BakedLight> | null = null;
+
+  /** Põe no modelo o material comum e a sombra de contato gravada dele. */
+  const prepare = async (root: Object3D, dir: ModelsDir, path: string): Promise<void> => {
+    pending ??= loadBakedLight();
+    baked = await pending;
+    const light = baked.model(dir, path.replace(/\.glb$/, ''));
+    let mesh = 0;
+    root.traverse((object) => {
+      if (object instanceof Mesh) setOcclusion(object.geometry, light[mesh++]);
+    });
+    palette.apply(root, baked);
+  };
+
   const getModel = (name: ModelName): Object3D => {
     const model = models.get(name);
     if (!model) throw new Error(`Modelo não carregado: ${name}`);
@@ -60,6 +78,7 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
     getLightModel: (name) => lights.get(name) ?? getModel(name),
+    getItemLight: (index) => baked?.item(modelsDir, index) ?? [],
     updateSurfaces: palette.update,
     async loadLight(names, onProgress) {
       if (modelsDir === LIGHT_DIR) return;
@@ -71,7 +90,7 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
           const gltf = await loader.loadAsync(url).catch((error: unknown) => {
             throw new ModelLoadError(url, error);
           });
-          palette.apply(gltf.scene);
+          await prepare(gltf.scene, LIGHT_DIR, path);
           lights.set(name, gltf.scene);
           done += 1;
           onProgress(done / entries.length);
@@ -87,7 +106,7 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
           const gltf = await loader.loadAsync(url).catch((error: unknown) => {
             throw new ModelLoadError(url, error);
           });
-          palette.apply(gltf.scene);
+          await prepare(gltf.scene, modelsDir, path);
           models.set(name, gltf.scene);
           done += 1;
           onProgress(done / entries.length);
@@ -103,6 +122,7 @@ export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): M
       models.clear();
       lights.clear();
       palette.dispose();
+      baked?.floor.dispose();
     },
   };
 }

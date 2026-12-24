@@ -64,17 +64,23 @@ export const LOOK = {
     deepFactor: 0.5,
     visibleAboveMeters: 0.01,
   },
-  /** Detalhe das superfícies, feito no material (tópico 64): nenhuma textura em imagem. */
+  /**
+   * O material leve do cenário e do lixo (art/prototipo-leve/REFORMA.md): a luz é calculada no
+   * vértice, com a sombra de contato já gravada, e o detalhe vem de uma imagem feita na abertura.
+   */
   surface: {
-    /** O detalhe do piso some aos poucos entre estas duas distâncias, para não cintilar. */
-    detailFadeStartMeters: 10,
-    detailFadeEndMeters: 34,
-    tileMeters: 0.5,
+    /** Quanto da luz do céu e do chão chega. Compensa o reflexo de ambiente que este material não usa. */
+    ambientScale: 3.1,
+    sunScale: 1,
+    /** Contraste da sombra de contato gravada: 0 é o mais forte, 1 o mais suave (usa o valor puro). */
+    occlusionSoftness: 1,
+    detailSizePixels: 512,
+    detailAnisotropy: 2,
+    /** O detalhe do piso só cobre o que está abaixo desta altura. */
+    floorMaxMeters: 0.75,
     /** Quanto acima da água o piso e a parede ainda ficam molhados. */
     wetHeightMeters: 0.25,
     wetDarken: 0.62,
-    wetRoughness: 0.28,
-    /** Quanto da luz de uma janela em cada oito acende. */
     swayMeters: 0.045,
     swaySpeed: 1.3,
   },

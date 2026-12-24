@@ -1,0 +1,151 @@
+import { LOOK } from '../config/look';
+
+// O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
+// do sol, a cor e o detalhe (art/prototipo-leve/src/fast.js).
+
+/** Números da paleta que o detalhe usa (art/palette.json). */
+const KIND = {
+  floorLast: 5,
+  stoneFirst: 55,
+  stoneLast: 56,
+  window: 53,
+  foliageFirst: 27,
+  foliageLast: 30,
+  wallFirst: 78,
+  wallLast: 80,
+} as const;
+
+const glsl = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : `${value}`);
+
+const S = LOOK.surface;
+
+const between = (first: number, last: number): string =>
+  `(vKind > ${glsl(first - 0.5)} && vKind < ${glsl(last + 0.5)})`;
+
+const FOLIAGE_KIND = between(KIND.foliageFirst, KIND.foliageLast);
+
+export const VERTEX = /* glsl */ `
+#include <common>
+#include <fog_pars_vertex>
+#include <shadowmap_pars_vertex>
+attribute float occlusion;
+uniform sampler2D uPalette, uGlow;
+uniform vec3 uColor, uEmissive;
+uniform float uTime;
+varying vec3 vColor0, vGlow, vView, vW, vN;
+varying float vOpen, vKind;
+void main(){
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  vKind = floor((1. - uv.y) * 16.) * 16. + floor(uv.x * 16.);
+  vec4 world = vec4(transformed, 1.);
+  #ifdef USE_INSTANCING
+  world = instanceMatrix * world;
+  #endif
+  world = modelMatrix * world;
+  #ifdef DETAIL_FULL
+  if (${FOLIAGE_KIND}) {
+    float a = smoothstep(.8, 4., world.y);
+    transformed += vec3(sin(uTime*${glsl(S.swaySpeed)}+world.x*.8+world.z*.6), sin(uTime*2.1+world.x*1.7)*.35,
+      cos(uTime*1.1+world.z*.9)) * ${glsl(S.swayMeters)} * a;
+  }
+  #endif
+  #include <project_vertex>
+  #include <worldpos_vertex>
+  #include <shadowmap_vertex>
+  #include <fog_vertex>
+  vW = world.xyz;
+  vN = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz);
+  vec3 base = uColor * textureLod(uPalette, uv, 0.).rgb;
+  #ifdef USE_INSTANCING_COLOR
+  base *= instanceColor;
+  #endif
+  vColor0 = base;
+  vGlow = uEmissive * textureLod(uGlow, uv, 0.).rgb;
+  float open = 1. - occlusion;
+  vOpen = mix(open * open, open, ${glsl(S.occlusionSoftness)});
+  vView = transformedNormal;
+}`;
+
+const FLOOR = /* glsl */ `
+if ((vKind < ${glsl(KIND.floorLast + 0.5)} || ${between(KIND.stoneFirst, KIND.stoneLast)}) && n.y > .7) {
+  vec4 plate = texture2D(uDetail, vW.xz * .25);
+  float big = texture2D(uDetail, vW.xz * .043).g;
+  color *= plate.r * 1.25 * (.72 + .56 * big);
+  if (vW.y < ${glsl(S.floorMaxMeters)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
+}`;
+
+const WINDOW = /* glsl */ `
+if (vKind > ${glsl(KIND.window - 0.5)} && vKind < ${glsl(KIND.window + 0.5)}) {
+  float r = h21(floor(wall * vec2(1., .75)) + floor(vW.xz * .05));
+  color = mix(vec3(.05, .09, .13), vec3(.16, .26, .33), r);
+  if (r > .8) color = vec3(.62, .56, .46) * (.8 + .2 * step(.5, fract(wall.x * 7.)));
+  if (r < .125) glow += vec3(1., .72, .36) * .55;
+}`;
+
+const WALL_AND_LEAVES = /* glsl */ `
+if (${between(KIND.wallFirst, KIND.wallLast)}) {
+  color *= .74 + .52 * texture2D(uDetail, wall * .09).g;
+  color *= 1. - .14 * smoothstep(.5, .75, texture2D(uDetail, vec2(wall.x * .18, wall.y * .012)).g) * smoothstep(3., 9., vW.y);
+  color *= 1. + (h21(floor(vW.xz / 12. + .5) + 3.) - .5) * .14;
+}
+if (${FOLIAGE_KIND}) {
+  float t = pow(max(dot(normalize(vW - cameraPosition), uSun), 0.), 3.);
+  color *= .85 + .3 * texture2D(uDetail, vW.xz * .18 + vW.y * .12).g;
+  glow += color * (t * .7 + .06);
+}`;
+
+export const FRAGMENT = /* glsl */ `
+#include <common>
+#include <packing>
+#include <fog_pars_fragment>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+uniform sampler2D uDetail, uFloor;
+uniform vec4 uFloorArea;
+uniform float uWater;
+uniform vec3 uSun;
+varying vec3 vColor0, vGlow, vView, vW, vN;
+varying float vOpen, vKind;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+  float face = gl_FrontFacing ? 1. : -1.;
+  vec3 n = vN * face;
+  vec3 color = vColor0, glow = vGlow;
+  vec3 normal = vView * face;
+  vec3 ambient = vec3(0.);
+  #if NUM_HEMI_LIGHTS > 0
+  HemisphereLight hemi = hemisphereLights[0];
+  ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.ambientScale)});
+  #endif
+  vec2 wall = abs(n.x) > abs(n.z) ? vW.zy : vW.xy;
+  #ifndef USE_INSTANCING
+  ${FLOOR}
+  ${WINDOW}
+  #ifdef DETAIL_FULL
+  ${WALL_AND_LEAVES}
+  #endif
+  #endif
+  #ifdef DETAIL_FULL
+  float wet = 1. - smoothstep(0., ${glsl(S.wetHeightMeters)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);
+  color *= mix(1., ${glsl(S.wetDarken)}, wet);
+  #endif
+  vec3 sun = vec3(0.);
+  #if NUM_DIR_LIGHTS > 0
+  float facing = dot(normal, directionalLights[0].direction);
+  if (facing > 0.) {
+    float shade = 1.;
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    DirectionalLightShadow light = directionalLightShadows[0];
+    if (receiveShadow) shade = getShadow(directionalShadowMap[0], light.shadowMapSize, light.shadowIntensity,
+      light.shadowBias, light.shadowRadius, vDirectionalShadowCoord[0]);
+    #endif
+    sun = directionalLights[0].color * (facing * shade * ${glsl(S.sunScale)});
+  }
+  #endif
+  gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`;

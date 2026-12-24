@@ -22,6 +22,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make balance` | tabela de ritmo da partida inteira |
 | `make fix` | formata e corrige o que o Biome consegue |
 | `make build` | gera a versão final |
+| `make luz` | grava a luz da praça parada em `public/baked/` (refazer quando o mapa ou um modelo mudar) |
 | `make models` | confere limites e paleta dos modelos 3D |
 | `make audio` | confere se os sons existem, duram pouco e cabem no tamanho (`scripts/check-audio.ts`) |
 | `make progresso` | sincroniza `docs/progresso/` com o checklist do `ROADMAP.md` |
@@ -63,6 +64,7 @@ public/       o que o jogo carrega pronto
     dirt/     sujeira para lavar
     drains/   ralos e entupimentos pequenos
   audio/      sons e músicas
+  baked/      luz gravada por `make luz`
   fonts/      fontes
 scripts/      conferências e ferramentas de desenvolvimento
 art/          originais que geram os modelos (Blender e scripts)

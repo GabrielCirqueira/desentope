@@ -7,6 +7,7 @@ import {
   UNGROUPED_MODELS,
 } from '../config/layout';
 import type { ModelName } from '../config/models';
+import { setOcclusion } from './baked-light';
 import type { ModelStore } from './model-loader';
 import { castShadows, freeze } from './static-object';
 
@@ -62,14 +63,19 @@ function mergeStatic(geometries: BufferGeometry[]): BufferGeometry {
 function collectByMaterial(
   models: ModelStore,
   items: readonly LayoutItem[],
+  positions: ReadonlyMap<LayoutItem, number>,
 ): Map<Material, BufferGeometry[]> {
   const byMaterial = new Map<Material, BufferGeometry[]>();
   for (const item of items) {
     const model = models.getModel(item.model);
     model.updateMatrixWorld(true);
+    const light = models.getItemLight(positions.get(item) ?? -1);
+    let mesh = 0;
     model.traverse((child) => {
       if (!(child instanceof Mesh) || Array.isArray(child.material)) return;
       const geometry = child.geometry.clone();
+      // A conta de malhas é a mesma de quem gravou: todas, na ordem em que são percorridas.
+      setOcclusion(geometry, light[mesh++]);
       geometry.applyMatrix4(placeItem(item, placement).multiply(child.matrixWorld));
       const list = byMaterial.get(child.material);
       if (list) list.push(geometry);
@@ -86,8 +92,9 @@ function collectByMaterial(
  * O bloco deixa a câmera descartar o que está atrás dela.
  */
 export function addLayout(scene: Scene, models: ModelStore, layout: Layout): void {
+  const positions = new Map(layout.items.map((item, index) => [item, index]));
   for (const block of groupByBlock(layout.items).values()) {
-    for (const [material, geometries] of collectByMaterial(models, block)) {
+    for (const [material, geometries] of collectByMaterial(models, block, positions)) {
       const mesh = new Mesh(mergeStatic(geometries), material);
       castShadows(mesh);
       freeze(mesh);
@@ -95,10 +102,17 @@ export function addLayout(scene: Scene, models: ModelStore, layout: Layout): voi
     }
   }
   // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
-  for (const item of layout.items) {
+  for (const [index, item] of layout.items.entries()) {
     if (!isUngrouped(item.model)) continue;
     const object = models.getModel(item.model).clone();
     object.name = item.model;
+    const light = models.getItemLight(index);
+    let mesh = 0;
+    object.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      child.geometry = child.geometry.clone();
+      setOcclusion(child.geometry, light[mesh++]);
+    });
     object.position.set(...item.position);
     object.rotation.y = item.rotationY;
     castShadows(object);
