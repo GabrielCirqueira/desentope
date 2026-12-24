@@ -1,7 +1,7 @@
 import { t } from '../../locales';
 import { getBackpackCount } from '../../sim/backpack';
 import type { GameState } from '../../sim/state';
-import { getStats } from '../../sim/stats';
+import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 /** A mochila, embaixo à esquerda. Aparece na primeira peça recolhida. */
@@ -25,7 +25,7 @@ export function createBackpack(parent: HTMLElement) {
       const next = `${count}|${level}`;
       if (next === shown) return;
       shown = next;
-      const { capacity } = getStats(state.levels);
+      const { capacity } = getStatsOf(state);
       const full = count >= capacity;
       amount.set(full ? t('hud.full') : String(count));
       total.set(full ? '' : t('hud.ofTotal', { capacity }));

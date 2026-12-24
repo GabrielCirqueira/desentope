@@ -7,6 +7,8 @@ import {
   type UpgradeLevels,
   WALK_PER_SPEED_LEVEL,
 } from '../config/upgrades';
+import { NO_PERKS, type PerkFactors, perkFactors } from './perks';
+import type { GameState } from './state';
 
 export interface Stats {
   strength: number;
@@ -24,12 +26,12 @@ export function getUpgradeValue(id: UpgradeId, level: number): number {
   return baseValue * (1 + effectPerLevel) ** level;
 }
 
-export function getStats(levels: UpgradeLevels): Stats {
-  const pace = (1 + WALK_PER_SPEED_LEVEL) ** levels.speed;
+export function getStats(levels: UpgradeLevels, perks: PerkFactors = NO_PERKS): Stats {
+  const pace = (1 + WALK_PER_SPEED_LEVEL) ** levels.speed * perks.pace;
   return {
-    strength: getUpgradeValue('strength', levels.strength),
+    strength: getUpgradeValue('strength', levels.strength) * perks.strength,
     pullsPerSecond: getUpgradeValue('speed', levels.speed),
-    capacity: Math.floor(getUpgradeValue('backpack', levels.backpack) + 1e-9),
+    capacity: Math.floor(getUpgradeValue('backpack', levels.backpack) * perks.capacity + 1e-9),
     // Não há mais melhoria de preço; o campo some quando o ritmo for refeito (tópico 98).
     walkMetersPerSecond: PLAYER.walkMetersPerSecond * pace,
     runMetersPerSecond: PLAYER.runMetersPerSecond * pace,
@@ -44,3 +46,6 @@ export function getTool(strengthLevel: number): ToolId {
   }
   return tool;
 }
+
+/** Os números da pessoa agora: as melhorias mais o que as lojas abertas dão. */
+export const getStatsOf = (state: GameState): Stats => getStats(state.levels, perkFactors(state));

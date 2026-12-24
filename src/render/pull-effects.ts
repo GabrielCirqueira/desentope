@@ -7,7 +7,7 @@ import { RARE_VIEW } from '../config/rares';
 import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
-import { getStats } from '../sim/stats';
+import { getStatsOf } from '../sim/stats';
 import { createCameraShake } from './camera-shake';
 import { createContinuousEffects } from './effects/continuous';
 import { createFlyingPieces } from './flying-pieces';
@@ -94,7 +94,7 @@ export function createPullEffects(
     event: GameEvent & { type: 'pieceRemoved' | 'pieceHit' },
     state: GameState,
   ): void {
-    tool.kick(getStats(state.levels).pullsPerSecond);
+    tool.kick(getStatsOf(state).pullsPerSecond);
     // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
     getAimPoint(state, point);
     if (state.targets[state.aimTarget]?.kind === 'dirt') {

@@ -1,15 +1,17 @@
 // Segurar e andar: a cabeça da ferramenta vai à frente da pessoa e apaga o lodo por onde passa.
 import { FLOOR_TOOL, FLOOR_TOOLS, type FloorTool } from '../config/floor-tools';
 import { AIM } from '../config/interactions';
+import { PERKS } from '../config/shops';
 import { SLUDGE, SLUDGE_ZONES } from '../config/sludge';
 import { STREAK } from '../config/streak';
 import { PULLED } from './aim-target';
 import type { GameEvent } from './events';
 import { GROUND } from './ground';
+import { hasPerk } from './perks';
 import { wipe } from './sludge';
 import { CELL_METERS } from './sludge-map';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { collectWithTool } from './tool-collect';
 
 export interface FloorToolState {
@@ -130,18 +132,22 @@ export function updateFloorTool(
       toX: head.x,
       toZ: head.z,
       widthMeters: tool.widthMeters,
-      strength: getStats(state.levels).strength,
+      strength: getStatsOf(state).strength,
       dtSeconds,
     });
     if (head.removed > 0) pay(state, before);
     collectWithTool(state, tool.widthMeters, dtSeconds, events);
   }
-  updateStreak(head, dtSeconds);
+  updateStreak(head, dtSeconds, streakGrace(state));
   head.wiping = wiping;
 }
 
+/** A Sorveteria aberta dá uns décimos a mais antes de a sequência cair. */
+const streakGrace = (state: GameState): number =>
+  hasPerk(state, 'streakHold') ? PERKS.streakHoldSeconds : 0;
+
 /** Sobe o multiplicador enquanto limpa sem pausa; a pausa longa o zera. */
-function updateStreak(head: FloorToolState, dtSeconds: number): void {
+function updateStreak(head: FloorToolState, dtSeconds: number, extraGapSeconds: number): void {
   if (head.removed > 0) {
     head.idleSeconds = 0;
     head.streakSeconds += dtSeconds;
@@ -150,7 +156,7 @@ function updateStreak(head: FloorToolState, dtSeconds: number): void {
     return;
   }
   head.idleSeconds += dtSeconds;
-  if (head.idleSeconds > STREAK.gapSeconds) {
+  if (head.idleSeconds > STREAK.gapSeconds + extraGapSeconds) {
     head.streak = 1;
     head.streakSeconds = 0;
   }

@@ -5,6 +5,7 @@ import { allAreasDone, isAreaReady } from './area-done';
 import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
+import type { RevivalState } from './revival';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
 import { createInitialState, createPlacedTargets, type GameState } from './state';
@@ -30,6 +31,8 @@ export interface Snapshot {
   levels: UpgradeLevels;
   /** As ferramentas de gari: nível de cada uma e a que está na mão. */
   tools: ToolsState;
+  /** Consertos, lojas, chamado em andamento e Caramelo. */
+  revival: RevivalState;
   backpack: number[];
   raresFound: RareId[];
   /** Só a etapa: fechar no meio volta ao começo dela. */
@@ -64,6 +67,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     money: state.money,
     levels: { ...state.levels },
     tools: structuredClone(state.tools),
+    revival: structuredClone(state.revival),
     backpack: [...state.backpack],
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,

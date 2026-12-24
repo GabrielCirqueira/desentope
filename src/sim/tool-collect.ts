@@ -5,7 +5,7 @@ import { getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { pushLoose } from './push';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
 import { useByTool } from './use';
@@ -35,7 +35,7 @@ export function collectWithTool(
   events: GameEvent[],
 ): void {
   const head = state.floorTool;
-  const { capacity } = getStats(state.levels);
+  const { capacity } = getStatsOf(state);
   const radius = widthMeters / 2 + PICK_UP.toolMarginMeters;
   let pushed = 0;
   collectNearby(state.targets, head.x, head.z, nearby);

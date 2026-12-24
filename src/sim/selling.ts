@@ -3,8 +3,9 @@ import { SELLING } from '../config/selling';
 import { getBackpackCount } from './backpack';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
+import { perkFactors } from './perks';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 
 export function getBackpackValue(state: GameState): number {
   let value = 0;
@@ -72,14 +73,14 @@ export function updateSelling(
     if (sale.seconds > 0) endSelling(state, events);
     return;
   }
-  if (sale.seconds === 0) sale.full = getBackpackCount(state) >= getStats(state.levels).capacity;
+  if (sale.seconds === 0) sale.full = getBackpackCount(state) >= getStatsOf(state).capacity;
   sale.seconds += dtSeconds;
   const ramp = Math.min(1, sale.seconds / SELLING.rampSeconds);
   const rate =
     SELLING.startPiecesPerSecond +
     (SELLING.endPiecesPerSecond - SELLING.startPiecesPerSecond) * ramp;
   sale.carry += rate * dtSeconds;
-  const bonus = sale.full ? 1 + SELLING.fullBonus : 1;
+  const bonus = sale.full ? 1 + SELLING.fullBonus + perkFactors(state).fullLoadBonus : 1;
   for (; sale.carry >= 1; sale.carry -= 1) {
     const price = takeOnePiece(state);
     if (price === 0) break;

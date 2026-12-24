@@ -63,6 +63,20 @@ function hasValidTools({ tools }: Fields): boolean {
   );
 }
 
+/** Consertos, lojas e chamado: ausente (partida antiga) vale; presente, tem de ter o formato. */
+function hasValidRevival({ revival }: Fields): boolean {
+  if (revival === undefined) return true;
+  if (!isObject(revival)) return false;
+  const flags = ['repaired', 'shopOpen', 'shopPaid'];
+  return (
+    flags.every(
+      (key) => Array.isArray(revival[key]) && revival[key].every((v) => typeof v === 'boolean'),
+    ) &&
+    isObject(revival.request) &&
+    isNumber(revival.incomeRate)
+  );
+}
+
 function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
   if (!Array.isArray(raresFound)) return false;
   return raresFound.every((id) => limits.rareIds.includes(id as string));
@@ -120,6 +134,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     hasValidTargets(data, limits) &&
     hasValidInventory(data, limits) &&
     hasValidTools(data) &&
+    hasValidRevival(data) &&
     hasValidRares(data, limits) &&
     ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
     hasValidStats(data, limits) &&

@@ -11,7 +11,7 @@ import { useHands } from './hands';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { applyDamage, type Power, type Target } from './targets';
 import { neededTool, toolTakes } from './tool-rules';
 import { applyWash } from './washing';
@@ -74,7 +74,7 @@ export function useTargetOnce(state: GameState, target: Target, events: GameEven
 }
 
 const powerOf = (state: GameState): Power => {
-  const { strength, capacity, reachMeters } = getStats(state.levels);
+  const { strength, capacity, reachMeters } = getStatsOf(state);
   return gesturePower(state, { strength, capacity, reachMeters });
 };
 
@@ -88,7 +88,7 @@ export function useByTool(
   const power = powerOf(state);
   const from = events.length;
   if (target.kind === 'dirt') {
-    const amount = power.strength * getStats(state.levels).pullsPerSecond * dtSeconds;
+    const amount = power.strength * getStatsOf(state).pullsPerSecond * dtSeconds;
     applyWash(state, target.index, power, events, amount);
   } else if (target.kind === 'pile') applyDamage(state, target.index, power, events);
   else pickUp(state, target.index, power, events);
@@ -135,8 +135,8 @@ function updateShovel(state: GameState, held: boolean, dt: number, events: GameE
 /** Quantas puxadas por segundo: o pegador é mais rápido que a Velocidade. */
 const pullRate = (state: GameState): number =>
   state.tools.held === 'grabber'
-    ? Math.max(GESTURES.grabber.pullsPerSecond, getStats(state.levels).pullsPerSecond)
-    : getStats(state.levels).pullsPerSecond;
+    ? Math.max(GESTURES.grabber.pullsPerSecond, getStatsOf(state).pullsPerSecond)
+    : getStatsOf(state).pullsPerSecond;
 
 /** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {

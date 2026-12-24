@@ -13,6 +13,7 @@
 > - **Lote 6, tópicos 101–116** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
 > - **Lote 7, tópicos 117–136** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
 > - **Lote 8, tópicos 141–160** → [PROGRESSO_ROADMAP_8.md](PROGRESSO_ROADMAP_8.md)
+> - **Lote 9, tópicos 161–180** → [PROGRESSO_ROADMAP_9.md](PROGRESSO_ROADMAP_9.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -172,3 +173,23 @@
 | 158 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 159 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 160 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 161 | Fechar o lote 8 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 162 | Consertos, lojas e chamados nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 163 | A praça começa quebrada e fechada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 164 | Consertar com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 165 | Os 8 consertos em uso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 166 | Abrir a porta com o pé de cabra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 167 | A loja aberta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 168 | Vantagens e aluguel | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 169 | Moradores de pé e andando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 170 | A praça enche aos poucos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 171 | Cachorro Caramelo e o gato | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 172 | Pedir, aceitar e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 173 | Os 10 chamados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 174 | O cartão e a seta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 175 | Mapa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 176 | Som e festa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 177 | Os primeiros 15 minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 178 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 179 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 180 | Jogar com o robô e fechar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |

@@ -1,0 +1,67 @@
+import { RESIDENT, RESIDENTS, type ResidentId } from '../config/residents';
+import type { GameState } from './state';
+
+export interface ResidentPose {
+  x: number;
+  z: number;
+  moving: boolean;
+  /** Para onde olha, em radianos (0 = para +z). */
+  facing: number;
+}
+
+/** Quem já chegou à praça, pela regra de cada um (tópico 170). */
+export function residentArrived(state: GameState, id: ResidentId): boolean {
+  const { revival } = state;
+  switch (id) {
+    case 'cida':
+      return state.playSeconds >= RESIDENT.cidaArrivalSeconds;
+    case 'jorge':
+      return revival.repaired.some(Boolean);
+    case 'manoel':
+      return revival.shopOpen[0] === true;
+    case 'leo':
+      return state.areas[1]?.done === true;
+  }
+}
+
+const SEGMENT = (index: number) => {
+  const rules = RESIDENTS[index];
+  if (!rules) return { ax: 0, az: 0, bx: 0, bz: 0, length: 1 };
+  const [[ax, az], [bx, bz]] = rules.stops;
+  return { ax, az, bx, bz, length: Math.max(0.1, Math.hypot(bx - ax, bz - az)) };
+};
+
+/** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
+export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
+  if (!residentArrived(state, id)) return null;
+  const index = RESIDENTS.findIndex((rules) => rules.id === id);
+  const { ax, az, bx, bz, length } = SEGMENT(index);
+  const walk = length / RESIDENT.walkMetersPerSecond;
+  const { request } = state.revival;
+  const frozen = request.stage !== 'none' && request.giver === id;
+  const cycle = 2 * (RESIDENT.pauseSeconds + walk);
+  const t = frozen ? 0 : (state.playSeconds + index * 17) % cycle;
+  let along: number;
+  let moving = false;
+  let forward = true;
+  if (t < RESIDENT.pauseSeconds) along = 0;
+  else if (t < RESIDENT.pauseSeconds + walk) {
+    along = (t - RESIDENT.pauseSeconds) / walk;
+    moving = true;
+  } else if (t < 2 * RESIDENT.pauseSeconds + walk) along = 1;
+  else {
+    along = 1 - (t - 2 * RESIDENT.pauseSeconds - walk) / walk;
+    moving = true;
+    forward = false;
+  }
+  const dir = Math.atan2(bx - ax, bz - az);
+  return {
+    x: ax + (bx - ax) * along,
+    z: az + (bz - az) * along,
+    moving,
+    facing: forward ? dir : dir + Math.PI,
+  };
+}
+
+/** Quem está pedindo ou já pediu o chamado de agora. */
+export const requestGiver = (state: GameState): ResidentId | null => state.revival.request.giver;

@@ -1,636 +1,596 @@
-# Roadmap — Lote 8: Ferramentas de gari
+# Roadmap — Lote 9: A praça volta a viver
 
-> O histórico concluído vive em `docs/progresso/`. O lote 7 vai para `docs/roadmaps/lote-7.md`.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · design: [art/design/LEIA.md](art/design/LEIA.md) e a parte da barra em [art/design/LEIA-BARRA.md](art/design/LEIA-BARRA.md)
+> O histórico concluído vive em `docs/progresso/`. O lote 8 vai para `docs/roadmaps/lote-8.md`.
+> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · design: [art/design/LEIA-PRACA.md](art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](docs/importados/modelos-lotes-9-e-10.md)
 
-**Tópicos:** 141–160, no `PROGRESSO_ROADMAP_8.md`.
+**Tópicos:** 161–180, no `PROGRESSO_ROADMAP_9.md`.
 
-**Meta do lote:** acabar com o "minuto 40 igual ao minuto 5". A pessoa passa a escolher a ferramenta, comprar outras na barraca, vender com E e sentir cada uma de um jeito.
+**Meta do lote:** o "mais um nível de coisa" que o dono pediu. Até aqui a pessoa limpa, vende e melhora. Agora ela também **conserta, reabre lojas e atende os moradores**, e vê a praça encher de gente.
 
-**Só usa o que já existe no projeto.** Nenhum tópico espera modelo novo. Machado, marreta, pé de cabra, montes e lixos novos estão sendo feitos em paralelo e chegam em outro pacote, com instrução própria. A regra 5 deixa tudo pronto para eles entrarem.
+**O dono só joga quando os lotes 8, 9 e 10 estiverem prontos.** Não há portão aqui. Leia "Modo direto".
 
-**Portões:** o dono joga e aprova no **151** (a ideia) e no **160** (tudo).
+## O ciclo novo
 
-## O que o dono sentiu jogando
+```
+limpar → vender → melhorar a ferramenta
+   ↓         ↘
+limpou em volta → consertar o que quebrou → morador aparece → chamado → prêmio
+   ↓
+limpou a área → reabrir a loja → vantagem nova e um dinheirinho sempre
+```
 
-30 minutos de jogo, com 525.888 de sujeira restante.
+## Modo direto
 
-| Ele disse | Vira |
-|---|---|
-| "Depois de 10 minutos fica muito monótono" | 148 a 154: cada ferramenta tem um gesto |
-| "Sempre fico com esse esfregão na mão" | 143 e 144: barra estilo Minecraft e mãos vazias |
-| "Quero iniciar com o escovão, as outras vou ter que comprar" | 142 e 146 |
-| "Só digito uma tecla e melhora, tem que ter a barraca" | 146 |
-| "Tenho que apertar E para vender" | 147 |
-| "Mais satisfatório na hora de limpar e recolher" | 156 e 157 |
-| "Em 30 minutos já cheguei na metade" | 141, 155 e 158 |
-| Mais lixos, mais modelos | pacote de modelos, em paralelo |
-| Mais uma coisa para fazer (reabrir a praça, chamados) | lote 9 |
-| Praça maior | lote 10, em regiões que abrem |
-
-**Vi na foto dele:** os montes têm quase a cor do lodo (157), o guidão da máquina fica atrás da mira (144) e o ícone mostrava vassoura com a máquina na mão (143).
-
-## Decisões que este lote muda
-
-Estas regras antigas **deixam de valer**. Atualize o `docs/jogo.md` junto com cada tópico.
-
-| Antes | Agora |
-|---|---|
-| Teclas 1 a 4 compram | 1 a 8 escolhem a ferramenta |
-| E abre os cartões em qualquer lugar | E abre a loja só na barraca |
-| Passar perto da caçamba vende | Segurar E na caçamba vende |
-| Um botão faz tudo | O botão faz o que a ferramenta da mão faz |
-| A melhoria "Tamanho" troca a ferramenta | "Tamanho" vira o nível do Escovão |
-| 4 vagas de melhoria na tela | Barra de ferramentas no lugar |
-
-## As ferramentas
-
-| Tecla | Ferramenta | Tira | Gesto | Modelo que já existe |
-|---|---|---|---|---|
-| 1 | **Escovão** (já começa com ele) | lodo | segurar e andar | as 6 de chão: `hand-brush` até `mega-scrubber` |
-| X | **Mãos vazias** | sacolas e qualquer lixo solto | clicar e catar | `hand` |
-| 2 | **Rastelo** | folhas | segurar e andar para trás, juntando | `rake` |
-| 3 | **Pegador** | garrafas e latas | segurar e passar a mira por cima | `grabber` |
-| 4 | **Pá** | lama; concreto, por enquanto | segurar para encher, soltar na hora certa | `shovel` |
-| 5 | **Gancho** | pneus e metal; madeira, por enquanto; objetos grandes | lançar de longe e puxar andando | `hook` |
-| 6 | **Mangueira** | manchas e crosta; tira a lama de cima dos montes | segurar o jato, de longe | `hose` |
-| 7 e 8 | vazios | | | machado e marreta, depois |
-
-**Ralo e tampão do final** abrem com qualquer ferramenta e com as mãos.
-
-**Ferramenta errada não tira nada**, e a mira diz qual pegar. O escovão começa com a pessoa; o resto se compra.
+1. Um tópico por vez, na ordem, **sem parar entre eles**. Um commit por tópico, com o número no texto.
+2. Confira tudo sozinho: robô, foto sem janela, `make check` e `make medir`. O que só dá para saber jogando vai para `docs/progresso/relatorios/TESTE-FINAL.md`, com o que olhar e onde.
+3. "Concluído" exige ter visto funcionando em foto ou pelo robô. Sem isso, "Feito, falta ver", e segue.
+4. Dúvida pequena: escolha o mais simples, anote em `docs/progresso/relatorios/DECISOES.md` e siga.
+5. **Pare e me chame só se:** a partida antiga deixar de abrir; `make check` não passar depois de 3 tentativas; o tempo por quadro piorar mais de 10% sem jeito de recuperar; faltar arquivo do pacote; ou algo pedir para apagar trabalho meu.
 
 ## Regras do lote
 
-1. **Um tópico por vez, na ordem.** Pare no fim de cada um, com vídeo curto ou foto, número e o que ficou de fora.
-2. **Mude o que já existe.** Cada tópico lista os arquivos de hoje. `sweep.ts` e `suction.ts` saíram no lote 5: olhe o histórico do git antes de escrever de novo.
-3. **A foto manda na interface.** Compare com `make comparar`, como no lote 7. Medida do design vira `calc(N * var(--u))`.
-4. Texto em `src/locales/pt-BR.ts`. Número em `src/config/`.
-5. **Ferramenta é dado, não código espalhado.** Material, ferramenta, modelo, ícone, sons e níveis ficam numa tabela só. Pôr o machado depois tem de ser: uma linha na tabela, um gesto e o arquivo `.glb`.
-6. Gesto novo não pode deixar nada parecer quebrado: todo clique responde em até 0,1 s com som ou movimento.
-7. **Desempenho igual ao do lote 7.** Medir no fim dos tópicos 144, 154 e 157, nos 3 níveis.
-8. "Concluído" exige ter visto funcionando. Sem isso, "Feito, falta ver".
+1. **Mude o que já existe.** Os nomes em "Alterar" vêm dos lotes anteriores. Se mudou, use o atual e anote.
+2. **A foto manda na interface.** Compare com `make comparar`. As fotos deste lote chegam em outro zip, em `art/design/`. Se ainda não chegaram quando o tópico pedir "Ver", monte com as peças prontas dos lotes 7 e 8 e deixe "Feito, falta ver". Medida do design vira `calc(N * var(--u))`.
+3. Texto em `src/locales/pt-BR.ts`. Número em `src/config/`.
+4. Conserto, loja, chamado e morador são **linhas de tabela**. O lote 10 põe mais, sem código novo.
+5. Nada disso é obrigatório para terminar a limpeza. Quem só quer limpar, limpa.
+6. Nenhum chamado falha, nenhum morador reclama, nada tem prazo que tire dinheiro.
+7. **Um aviso por vez na tela.** Chamado, conserto, loja, raro e conquista entram na mesma fila.
+8. **Desempenho igual ao do lote 8.** Medir no fim do 166, 170 e 176, nos 3 níveis.
 9. Não abra janela na tela do dono. Não mexa em driver nem no sistema. Sem biblioteca nova.
 10. Ao terminar cada um: `make check`, checklist, `make progresso`, registro e `make progresso-check`.
+
+## O que cada área ganha
+
+Uma loja e um conserto por área. Os 8 consertos usam as peças `-broken` do pacote.
+
+| Área | Conserto | Loja | Vantagem, para sempre |
+|---|---|---|---|
+| 1 Sul, folhas | banco | **Padaria** | andar e correr 10% mais rápido |
+| 2 Sudoeste, sacolas | mesa de café | **Mercado** | mochila 15% maior |
+| 3 Sudeste, garrafas | carrinho de pipoca | **Sorveteria** | "Sem parar" espera 0,8 s a mais antes de cair |
+| 4 Oeste, lama | canteiro | **Floricultura** | consertos 15% mais baratos |
+| 5 Leste, madeira | balanço | **Livraria** | os raros que faltam aparecem no mapa, por área |
+| 6 Nordeste, pneus | ponto de ônibus | **Barbearia** | chamados pagam 25% a mais |
+| 7 Noroeste, metal | poste | **Farmácia** | Força 10% maior |
+| 8 Norte, concreto | fonte | **Bar do Zé** | carga cheia paga 20% a mais, no lugar de 10% |
+
+Os modelos são `shop-bakery`, `-market`, `-icecream`, `-florist`, `-bookstore`, `-barber`, `-pharmacy` e `-bar`.
 
 ## Índice
 
 | # | Tópico | Tipo |
 |---|---|---|
 | | **A. Base** | |
-| 141 | Medir a partida de verdade e guardar o ponto de volta | medir |
-| 142 | Ferramentas nas regras | criar |
-| 143 | Barra de ferramentas na tela | trocar |
-| 144 | A ferramenta na mão | trocar |
-| 145 | A mira que ensina | trocar |
-| | **B. Barraca e caçamba** | |
-| 146 | A barraca com E | trocar |
-| 147 | Vender com E | trocar |
-| | **C. Um gesto para cada uma** | |
-| 148 | Mãos vazias e sacolas | criar |
-| 149 | Rastelo | criar |
-| 150 | Gancho | criar |
-| 151 | O dono joga 10 minutos (portão) | decidir |
-| 152 | Pegador | criar |
-| 153 | Pá | criar |
-| 154 | Mangueira | criar |
-| 155 | Melhorias de cada ferramenta | criar |
-| | **D. Mais satisfatório** | |
-| 156 | A passada que dá gosto | melhorar |
-| 157 | Montes que se reconhecem e recolher com prazer | melhorar |
-| | **E. Fechar** | |
-| 158 | Ritmo e preços | ajustar |
-| 159 | Partida antiga, controle, ajuda e conquistas | corrigir |
-| 160 | Jogar e decidir (portão) | decidir |
+| 161 | Fechar o lote 8 e guardar o ponto de volta | conferir |
+| 162 | Consertos, lojas e chamados nas regras | criar |
+| 163 | A praça começa quebrada e fechada | trocar |
+| | **B. Consertar** | |
+| 164 | Consertar com E | criar |
+| 165 | Os 8 consertos em uso | criar |
+| | **C. Reabrir** | |
+| 166 | Abrir a porta com o pé de cabra | criar |
+| 167 | A loja aberta | criar |
+| 168 | Vantagens e aluguel | criar |
+| | **D. Gente** | |
+| 169 | Moradores de pé e andando | criar |
+| 170 | A praça enche aos poucos | criar |
+| 171 | Cachorro Caramelo e o gato | criar |
+| | **E. Chamados** | |
+| 172 | Pedir, aceitar e entregar | criar |
+| 173 | Os 10 chamados | criar |
+| 174 | O cartão e a seta | criar |
+| | **F. Juntar** | |
+| 175 | Mapa e progresso | trocar |
+| 176 | Som e festa | melhorar |
+| 177 | Os primeiros 15 minutos | ajustar |
+| 178 | Ritmo e preços | ajustar |
+| 179 | Partida antiga, controle, ajuda e conquistas | corrigir |
+| 180 | Jogar com o robô e fechar | conferir |
 
 ## Checklist
 
-- [ ] **141. Medir a partida de verdade e guardar o ponto de volta**
-- [ ] **142. Ferramentas nas regras**
-- [ ] **143. Barra de ferramentas na tela**
-- [ ] **144. A ferramenta na mão**
-- [ ] **145. A mira que ensina**
-- [ ] **146. A barraca com E**
-- [ ] **147. Vender com E**
-- [ ] **148. Mãos vazias e sacolas**
-- [ ] **149. Rastelo**
-- [ ] **150. Gancho**
-- [ ] **151. O dono joga 10 minutos**
-- [ ] **152. Pegador**
-- [ ] **153. Pá**
-- [ ] **154. Mangueira**
-- [ ] **155. Melhorias de cada ferramenta**
-- [ ] **156. A passada que dá gosto**
-- [ ] **157. Montes que se reconhecem e recolher com prazer**
-- [ ] **158. Ritmo e preços**
-- [ ] **159. Partida antiga, controle, ajuda e conquistas**
-- [ ] **160. Jogar e decidir**
+- [ ] **161. Fechar o lote 8 e guardar o ponto de volta**
+- [ ] **162. Consertos, lojas e chamados nas regras**
+- [ ] **163. A praça começa quebrada e fechada**
+- [ ] **164. Consertar com E**
+- [ ] **165. Os 8 consertos em uso**
+- [ ] **166. Abrir a porta com o pé de cabra**
+- [ ] **167. A loja aberta**
+- [ ] **168. Vantagens e aluguel**
+- [ ] **169. Moradores de pé e andando**
+- [ ] **170. A praça enche aos poucos**
+- [ ] **171. Cachorro Caramelo e o gato**
+- [ ] **172. Pedir, aceitar e entregar**
+- [ ] **173. Os 10 chamados**
+- [ ] **174. O cartão e a seta**
+- [ ] **175. Mapa e progresso**
+- [ ] **176. Som e festa**
+- [ ] **177. Os primeiros 15 minutos**
+- [ ] **178. Ritmo e preços**
+- [ ] **179. Partida antiga, controle, ajuda e conquistas**
+- [ ] **180. Jogar com o robô e fechar**
 
 ## Detalhamento
 
-### Tópico 141 — Medir a partida de verdade e guardar o ponto de volta
+### Tópico 161 — Fechar o lote 8 e guardar o ponto de volta
 
-**O que existe hoje:** o robô previa 95 minutos de partida. O dono chegou perto da metade em 30.
+**Por que importa:** este lote apoia tudo em ferramenta, barraca e E. Se algo ali está torto, aqui fica pior.
 
-**Por que importa:** se o robô erra, todo preço do tópico 158 vai sair errado.
+**Depende de:** lote 8 até o 159, e o 160 fechado no modo direto.
 
-**Depende de:** nada.
-
-**Alterar:** `tests/bot/{bot,report}.ts`, `src/app/session.ts`
-**Criar:** `docs/progresso/relatorios/ritmo-lote-8.md`
+**Criar:** `docs/progresso/relatorios/{TESTE-FINAL,DECISOES}.md`, se ainda não existirem
 
 **Como fazer:**
-1. Fazer commit do que estiver solto e criar a tag `antes-do-lote-8`.
-2. Copiar a partida do dono (30 minutos) e escrever: minuto, sujeira, dinheiro e nível de cada melhoria.
-3. Rodar o robô até os 30 minutos e comparar. Onde ele ficou para trás, dizer por quê: anda mais devagar, compra pior, puxa mais?
-4. Ajustar o robô até bater com o dono, com até 10% de diferença. Só o robô; o jogo não muda.
-5. Guardar no arquivo da partida, a cada 5 minutos: sujeira, dinheiro ganho e ferramenta usada. Fica só no computador da pessoa. Serve para as próximas medidas.
+1. Listar o que ficou em "Feito, falta ver" no lote 8. O que der para ver por foto ou robô, ver agora.
+2. Conferir que machado, marreta, montes e lixos novos do `modelos-lote-8.zip` estão encaixados, e os 40 dos lotes 9 e 10 estão registrados e fora do carregamento.
+3. Rodar o robô do começo ao fim e guardar o tempo e os quadros como número de partida.
+4. Criar a tag `antes-do-lote-9`.
 
-**Pronto quando:** o robô e o dono estão no mesmo ponto aos 30 minutos.
+**Pronto quando:** o robô termina a partida e os números estão escritos.
 
 ---
 
-### Tópico 142 — Ferramentas nas regras
+### Tópico 162 — Consertos, lojas e chamados nas regras
 
-**O que existe hoje:** a ferramenta de chão é sempre a mesma, o nível vem de "Tamanho", e a mesma ação serve para tudo.
+**O que existe hoje:** áreas, alvos, ferramentas e melhorias. Nada sabe o que é uma loja.
 
-**Por que importa:** é a base de todo o lote. Sem interface ainda.
+**Por que importa:** é a base do lote. Sem desenho nem tela ainda.
 
-**Depende de:** 141.
+**Depende de:** 161.
 
-**Alterar:** `src/config/{tools,activity-tools,floor-tools,areas,targets}.ts`, `src/sim/{state,actions,use,aim-target,floor-tool,tool-collect,step}.ts`, `src/sim/snapshot.ts`, `src/platform/save-schema.ts`
-
-**Como fazer:**
-1. Uma tabela só em `config/tools.ts`, com: id, nome no `locales`, tecla, o que tira, gesto, modelo por nível, ícone por nível, sons, preço e níveis.
-2. `activity-tools.ts` e o que sobrou das ferramentas antigas saem ou passam a ler dessa tabela.
-3. No estado: ferramentas compradas com o nível de cada uma, e qual está na mão (ou nenhuma).
-4. Cada alvo diz o material. O material diz a ferramenta. Uma função responde: "esta ferramenta tira este alvo?".
-5. O lodo só sai com o Escovão. Parado com outra ferramenta, o lodo não reage.
-6. **Lixo solto** (o que sobra do monte): sai passando a ferramenta certa por cima. As mãos catam qualquer solto.
-7. Objeto grande: Gancho. Mancha e crosta: Mangueira. Ralo e tampão: qualquer uma.
-8. Enquanto a barraca não vende (146), um atalho do modo de desenvolvimento dá as ferramentas: `?ferramentas=2,5`.
-
-**Não entra aqui:** os gestos. Por enquanto, a ferramenta certa usa o "segurar e puxar" de hoje.
-
-**Pronto quando:** o robô termina uma partida trocando de ferramenta, e nenhum alvo fica impossível.
-
----
-
-### Tópico 143 — Barra de ferramentas na tela
-
-**Ver:** `BarraFerramentas`, `BarraPecas` · CSS pronto em `art/design/css/pecas-barra.css`
-
-**O que existe hoje:** as 4 vagas de melhoria embaixo à direita, com as teclas 1 a 4.
-
-**Depende de:** 142.
-
-**Alterar:** `src/ui/hud/{hud,money,next-upgrade,hints}.ts`, `src/app/quick-shop.ts`, `src/input/{bindings,input-state,keyboard-mouse}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
-**Criar:** `src/ui/hud/toolbar.ts`
+**Criar:** `src/config/{repairs,shops,requests,residents}.ts`, `src/sim/{repairs,shops,requests}.ts`
+**Alterar:** `src/sim/{state,step,actions,interactions,stats,snapshot}.ts`, `src/platform/save-schema.ts`
 
 **Como fazer:**
-1. As 4 vagas saem. No centro embaixo entra a barra: X (mãos), uma divisória e 8 espaços.
-2. Estados do espaço:
+1. Uma tabela para cada coisa:
 
-| Estado | Como fica |
+| Tabela | Campos |
 |---|---|
-| Na mão | azul com borda branca, 12 mais alto |
-| Tem | azul-escuro |
-| O alvo mirado pede esta | amarelo, 12 mais alto |
-| Falta comprar | apagado, com a silhueta |
-| Sem ferramenta ainda | vazio |
+| `repairs` | id, área, modelo quebrado, modelo inteiro, posição, preço, raio a limpar |
+| `shops` | id, área, modelo, posição, giro, preço, vantagem, aluguel por minuto |
+| `requests` | id, quem pede, texto, condição para aparecer, meta, prêmio |
+| `residents` | id, modelo, altura, quando chega, onde fica |
 
-3. Trocar: teclas 1 a 8, rodinha do mouse (pula o que falta comprar), X guarda. Apertar X de novo volta para a última.
-4. Ao trocar, o nome aparece em cima da barra por 1,2 s.
-5. **O ícone é o da versão que está na mão.** Os 6 do Escovão vieram neste pacote, em `public/icons/3d/tools/`.
-6. O dinheiro continua embaixo à direita. Quando dá para comprar algo, aparece em cima dele "2 melhorias na barraca". É o que substitui as vagas amarelas.
-7. A dica sobe para cima da barra.
-8. "Tamanho da interface" acima de 120%: a mochila e o dinheiro sobem para cima da barra, para nada encostar.
+2. Estados de um conserto: `sujo` (falta limpar em volta), `pronto` (dá para pagar) e `feito`.
+3. Estados de uma loja: `fechada`, `liberada` (área limpa) e `aberta`.
+4. Um chamado por vez: `nenhum`, `oferecido`, `aceito` ou `cumprido`.
+5. A vantagem entra em `stats.ts` como multiplicador, junto com as melhorias. Um lugar só calcula o valor final.
+6. Tudo vai para o arquivo da partida, com valor padrão para partida antiga.
 
-**Pronto quando:** dá para trocar entre todas com a rodinha sem perder o passo, e nada se sobrepõe a 1280 × 720 em 80, 100 e 140%.
+**Pronto quando:** o robô conserta, reabre e cumpre um chamado só pelas regras, sem tela.
 
 ---
 
-### Tópico 144 — A ferramenta na mão
+### Tópico 163 — A praça começa quebrada e fechada
 
-**O que existe hoje:** só a ferramenta de chão, sempre presente. O guidão da máquina fica bem atrás da mira.
+**O que existe hoje:** bancos, postes e fachadas inteiros desde o começo.
 
-**Depende de:** 143.
+**Por que importa:** só tem graça consertar o que a pessoa viu quebrado.
 
-**Alterar:** `src/render/{hand-tool,tool-view,scene,camera-rig}.ts`, `src/render/tools/*`, `src/config/{tool-feel,tool-view,feel}.ts`
+**Depende de:** 162.
+
+**Alterar:** `src/config/layouts/plaza-base.json` ou `art/layout.py`, `src/config/models.ts`, `src/render/{layout-view,scene}.ts`, `art/bake.py`
 
 **Como fazer:**
-1. Cada ferramenta aparece com o modelo dela. Os arquivos de `render/tools/` do lote 2 e 3 servem de ponto de partida: pegador, rastelo, mangueira.
-2. Troca em 0,25 s: a velha desce, a nova sobe. A pessoa já pode usar a partir de 0,15 s.
-3. Mãos vazias: as luvas aparecem só quando há algo para catar. Sem alvo, a tela fica limpa.
-4. **Nada na frente da mira.** Baixar a lavadora e a máquina gigante, ou subir um pouco a câmera, até o guidão ficar pelo menos 60 pontos abaixo do centro, em 1600 × 900.
-5. Só a ferramenta da mão existe na cena. As outras não são desenhadas.
-6. O Escovão nível 0 usa o modelo `hand-brush`, que já tem cara de escovão. "Escovinha" sai dos textos.
+1. Pôr os 8 consertos perto do ralo da área de cada um, a pelo menos 3 m dele. Banco, mesa, carrinho, canteiro, ponto e poste já estão no mapa: troque **um** de cada pela versão `-broken`. Fonte e balanço são novos no mapa.
+2. O poste quebrado é um só. Os outros continuam, apagados até a área ficar limpa, como hoje.
+3. **Lojas:** escolher a fachada `building-shop-*` mais perto de cada área. A área 1 usa a mais perto da caçamba. Em todas as 8, pôr `kit/shop-closed` na mesma posição e no mesmo giro.
+4. As outras fachadas de loja ficam como estão, sem porta de aço: são só cenário.
+5. O que muda durante a partida (8 consertos e 8 lojas) **sai dos blocos juntados** e vira peça solta. O resto continua junto.
+6. Refazer a luz gravada. A sombra embaixo da peça quebrada serve para a inteira.
+7. O mapa de colisão tem de aceitar a troca. O lodo embaixo da peça conta como inalcançável nos dois estados.
 
-**Pronto quando:** as 7 opções foram fotografadas na mão, sem cobrir a mira, e `make medir` não piorou.
+**Pronto quando:** foto do alto com as 16 coisas marcadas, e `make medir` com no máximo 24 chamadas de desenho a mais.
 
 ---
 
-### Tópico 145 — A mira que ensina
+### Tópico 164 — Consertar com E
 
-**Ver:** `BarraErrada`, `BarraPecas`
+**Ver:** `Consertar`, `PracaPecas`
 
-**Por que importa:** ferramenta errada não tira nada. Se o jogo não explicar na hora, parece defeito.
+**Depende de:** 163.
 
-**Depende de:** 144.
-
-**Alterar:** `src/ui/hud/{crosshair,target-label,toolbar}.ts`, `src/sim/{aim-target,hints}.ts`, `src/locales/pt-BR.ts`
+**Alterar:** `src/sim/interactions.ts`, `src/config/{interactions,feel,sounds}.ts`, `src/render/{impacts,targets-view}.ts`, `src/ui/hud/{target-label,crosshair}.ts`
 
 **Como fazer:**
 
-| Situação | Mira | Texto |
-|---|---|---|
-| Ferramenta certa | ponto; anel ao usar | o gesto: "Segure e ande para trás" |
-| Tem a certa, mas outra está na mão | ponto | ícone e "Pegue o rastelo", com a tecla. O espaço dele fica amarelo |
-| Ainda não comprou | cadeado | ícone e "Na barraca" |
-| Longe demais | X branco | "Chegue perto" |
-| Mochila cheia | como hoje | nenhum |
-
-1. O texto do gesto some depois de 3 usos daquela ferramenta. A mira continua mostrando o anel.
-2. Clicar com a ferramenta errada: ela bate, faz um som seco e o espaço certo balança.
-3. Opção nova em Opções, aba Jogo: **"Trocar de ferramenta sozinho"**, desligada. Ligada, o clique troca para a certa.
-4. Tudo em volta vale: monte, solto, grande, mancha e lodo.
-
-**Pronto quando:** uma pessoa que nunca jogou descobre a troca sem ninguém falar.
-
----
-
-### Tópico 146 — A barraca com E
-
-**Ver:** `Barraca` (abra o HTML: dá para escolher e comprar)
-
-**O que existe hoje:** E abre cartões em qualquer lugar, e as teclas 1 a 4 compram.
-
-**Depende de:** 145.
-
-**Alterar:** `src/app/{quick-shop,controls,flow}.ts`, `src/ui/screens/shop.ts`, `src/ui/components/{upgrade-card,upgrade-card-model}.ts`, `src/ui/styles/shop.css`, `src/sim/{interactions,upgrades}.ts`, `src/config/{interactions,upgrades}.ts`, `src/ui/hud/compass-arrow.ts`
-
-**Como fazer:**
-1. **Só compra na barraca.** Chegou perto, "Melhorias" com E. Longe dela, E não abre loja. Os cartões rápidos saem.
-2. Tela com duas partes: à esquerda, tudo que existe para comprar; à direita, o que está escolhido, com imagem grande, para que serve, nível, antes e depois, e o botão.
-3. Abre já com a melhoria mais barata que dá para comprar. Sem dinheiro para nenhuma, abre na que falta menos.
-4. Ferramenta que ainda não tem: apagada, "Você ainda não tem", botão "Comprar". Comprou, ela **vai para a mão** e a loja fecha sozinha depois de 0,8 s, para a pessoa experimentar.
-5. Melhoria comum não fecha a loja. Segurar o clique não compra em sequência.
-6. A loja pausa a partida, como já é na banca.
-7. Setas escolhem, Enter compra, E e Esc fecham.
-8. Na primeira vez que o dinheiro alcança algo, a seta da borda aponta a barraca em azul, uma vez só. A da caçamba continua vermelha e tem preferência.
-9. A coleção continua na prateleira.
-
-**Pronto quando:** do dinheiro suficiente até a ferramenta nova na mão, sem ninguém explicar.
-
----
-
-### Tópico 147 — Vender com E
-
-**Ver:** `BarraVender`
-
-**O que existe hoje:** passar a menos de 2,5 m vende sozinho.
-
-**Depende de:** 146.
-
-**Alterar:** `src/sim/{interactions,actions,step,hints}.ts`, `src/render/{impacts,flying-pieces}.ts`, `src/audio/sound-reactions.ts`, `src/config/{interactions,feel,sounds}.ts`, `src/ui/hud/money.ts`
-
-**Como fazer:**
-1. Perto da caçamba com lixo na mochila: "Segure para vender" com E e o anel. A venda por aproximação sai.
-2. Segurando, o lixo sai da mochila em arco e cai na caçamba. Começa devagar e acelera. Mochila cheia leva no máximo 2,5 s.
-3. Cada peça paga ao cair. O dinheiro sobe junto, com um som que fica mais agudo até o fim.
-4. Soltou no meio: para, e o resto fica na mochila.
-5. A pessoa pode olhar em volta, mas anda na metade da velocidade.
-6. No fim, tampa bate, moedas e "+$257".
-7. **Carga cheia:** vender com a mochila cheia paga 10% a mais, e o jogo diz isso. Ajuda a decidir se vale voltar agora.
-8. Mochila vazia: E não faz nada, e não aparece texto.
-
-**Pronto quando:** as duas caçambas funcionam, e a venda completa dá vontade de repetir. Nota do dono no 151.
-
----
-
-### Tópico 148 — Mãos vazias e sacolas
-
-**Por que importa:** é o que a pessoa faz nos primeiros minutos, junto com o Escovão. Dá para jogar sem comprar nada.
-
-**Depende de:** 147.
-
-**Alterar:** `src/sim/{use,tool-collect,aim-target}.ts`, `src/render/{hand-tool,flying-pieces,pull-effects}.ts`, `src/config/{tools,tool-feel,sounds}.ts`
-
-**Como fazer:**
-1. Clique cata o lixo mirado, até 2,5 m. Segurar cata um atrás do outro, com ritmo de 4 por segundo.
-2. **Sacola** é saco de verdade: a mão pega, o saco pesa na tela e vai para as costas. Um por vez.
-3. O monte de sacolas diminui saco por saco. No último quarto, desaba como hoje.
-4. Folha, lama, pneu e o resto **em monte** não saem com a mão. Soltos, saem.
-5. Som de pano e de plástico: `catar/mochila` já existe e está sem uso.
-
-**Pronto quando:** os 5 primeiros minutos funcionam só com Escovão e mãos.
-
----
-
-### Tópico 149 — Rastelo
-
-**O gesto:** segurar e **andar para trás**. As folhas vêm junto e formam um monte na frente da pessoa. Soltar ensaca tudo.
-
-**Depende de:** 148.
-
-**Alterar:** `src/render/tools/rake.ts` (se ainda existir), `src/config/{tools,tool-feel,sounds}.ts`, `src/sim/{use,targets}.ts`
-**Criar:** `src/sim/tools/rake.ts`, se não couber no `use.ts`
-
-**Como fazer:**
-1. Cravou no monte, as folhas grudam no rastelo até o limite do nível (12 no começo). Andando para trás, vêm arrastando.
-2. O anel mostra quantas: "14 juntas".
-3. **Juntar mais vale mais:** com o rastelo cheio, cada folha paga 25% a mais.
-4. Passar por folhas soltas também junta.
-5. Soltou: rodopiam para a mochila de uma vez, com som de folha seca. `varrer/rastelo` já existe.
-6. Se a mochila não couber tudo, entra o que cabe e o resto fica no chão, solto.
-7. Parado, também junta, só que devagar: ninguém pode ficar preso num canto.
-8. No desenho, as folhas arrastadas são poucas (até 24) mais um volume. Não mover todas as peças.
-
-**Pronto quando:** limpar as folhas parece outra atividade, e não a mesma com outro desenho.
-
----
-
-### Tópico 150 — Gancho
-
-**Ver:** `BarraGancho`
-
-**O gesto:** clicar **lança** de longe; segurar e **andar para trás** puxa; o objeto solta com tranco.
-
-**Depende de:** 149.
-
-**Alterar:** `src/sim/{big-objects,use,aim-target}.ts`, `src/render/{big-object-view,pull-effects,camera-shake}.ts`, `src/config/{tools,tool-feel,targets,sounds}.ts`
-
-**Como fazer:**
-1. Alcance de 6 m no começo. O gancho voa em até 0,3 s e prende, com som de metal.
-2. A corda aparece esticada. Andar para trás puxa mais forte do que ficar parado: 100% contra 40%.
-3. Pneu e metal saem do monte um por um e vêm rolando até a pessoa.
-4. Objeto grande: a corda treme, ele inclina, a água puxa e ele solta com tranco. Depois voa para o caminhão, como hoje.
-5. Soltou o botão, o gancho volta. O que já foi feito não se perde.
-6. Errou o alvo: volta vazio, sem punição.
-7. A corda é uma linha com poucos pontos. Sem física.
-
-**Pronto quando:** arrancar a geladeira de longe é o melhor momento dos 10 minutos.
-
----
-
-### Tópico 151 — O dono joga 10 minutos (portão)
-
-**Por que importa:** antes de fazer mais 3 ferramentas, saber se a ideia tirou a monotonia.
-
-**Depende de:** 150.
-
-**Criar:** `docs/progresso/relatorios/partida-do-dono-lote-8.md`
-
-**Como fazer:**
-1. Partida nova, com preços provisórios: rastelo perto do minuto 3 e gancho perto do minuto 7.
-2. O dono joga 10 minutos e responde:
-   - Trocar de ferramenta foi divertido ou foi trabalho?
-   - Dar uma nota de 0 a 10 para mãos, rastelo e gancho.
-   - Ir até a barraca valeu a pena ou cansou?
-   - Vender com E ficou melhor?
-   - Em que minuto deu vontade de parar?
-3. Anotar também o que ele fez: quantas trocas, quanto tempo com cada uma.
-
-**Continuar se:** nenhuma nota abaixo de 6. Ferramenta com nota menor é refeita aqui.
-
-**Se a troca virou trabalho:** testar com "Trocar de ferramenta sozinho" ligada antes de mudar mais coisa.
-
----
-
-### Tópico 152 — Pegador
-
-**O gesto:** segurar e **passar a mira por cima**. Cada garrafa que a mira toca vem voando, em sequência.
-
-**Depende de:** 151.
-
-**Alterar:** `src/render/tools/grabber.ts` (se ainda existir), `src/sim/{use,tool-collect,aim-target}.ts`, `src/config/{tools,tool-feel,sounds}.ts`
-
-**Como fazer:**
-1. Alcance de 3,5 m. A pinça fecha a cada peça, até 6 por segundo.
-2. A mira tem uma folga em volta: não precisa acertar em cheio.
-3. **Sequência:** cada peça sem intervalo maior que 0,6 s toca uma nota mais aguda. Aos 10, a escala recomeça e cai um brinde de dinheiro pequeno.
-4. No monte, puxa as de fora primeiro.
-5. Vidro, plástico e lata com sons diferentes. Já existem em `catar/`.
-
-**Pronto quando:** passar a mira num monte de garrafas toca uma melodia, sem falha.
-
----
-
-### Tópico 153 — Pá
-
-**Ver:** `BarraPecas`
-
-**O gesto:** segurar **enche** a pá; soltar na faixa clara **joga** uma pá cheia.
-
-**Depende de:** 152.
-
-**Alterar:** `src/sim/use.ts`, `src/render/{hand-tool,pull-effects}.ts`, `src/config/{tools,tool-feel,sounds}.ts`, `src/ui/hud/hold-ring.ts`
-**Criar:** `src/ui/hud/shovel-meter.ts`
-
-**Como fazer:**
-1. Encher leva 0,7 s. A barrinha sobe ao lado da mira.
-2. Soltar na faixa clara (70 a 88%): pá cheia, o dobro de lama. Antes ou depois: metade. **Nunca zero.**
-3. Quem só quer segurar: a pá joga sozinha no fim, com o valor normal. Vale para "um clique liga e desliga".
-4. A lama voa pesada e cai na mochila com barulho molhado. O buraco aparece no monte.
-5. Concreto usa a pá **por enquanto**, com o dobro do tempo. Quando a marreta chegar, muda uma linha da tabela.
-
-**Pronto quando:** o ritmo encaixa e a pessoa quer acertar a faixa de novo.
-
----
-
-### Tópico 154 — Mangueira
-
-**O gesto:** segurar o jato, de longe, e ver a cor aparecer.
-
-**Depende de:** 153.
-
-**Alterar:** `src/render/tools/hose.ts` (se ainda existir), `src/sim/{washing,use,aim-target}.ts`, `src/render/effects/*`, `src/config/{tools,tool-feel,sounds}.ts`
-
-**Como fazer:**
-1. Alcance de 8 m. Tira manchas, musgo e óleo do chão.
-2. **Tira a lama de cima dos montes:** monte lavado mostra a cor de verdade e paga 20% a mais. É escolha, não obrigação.
-3. No lodo, abre um risco fino. Não substitui o Escovão.
-4. Empurra o que é leve: folha e garrafa soltas andam com o jato, e dá para juntar.
-5. O jato sai da ponta e não atravessa parede. Reaproveitar as gotas do Escovão. Sem fumaça na tela toda.
-6. É a mais cara e a última: a lavagem é o prêmio de quem já tem as outras.
-
-**Pronto quando:** lavar um monte de sacolas mostra o branco e o azul em até 2 s, e `make medir` não piorou.
-
----
-
-### Tópico 155 — Melhorias de cada ferramenta
-
-**O que existe hoje:** 4 melhorias. Perto do fim, só sobra juntar dinheiro.
-
-**Depende de:** 154.
-
-**Alterar:** `src/config/{tools,upgrades,floor-tools}.ts`, `src/sim/{stats,upgrades}.ts`, `src/ui/components/upgrade-card-model.ts`, `src/render/tools/*`
-
-**Como fazer:**
-1. Níveis:
-
-| O quê | Níveis | Muda |
-|---|---|---|
-| Escovão | 10 (a versão nova a cada 2) | largura da faixa |
-| Rastelo | 10 | quantas folhas junta |
-| Pegador | 10 | alcance; nos 5 e 10, pega 2 e 3 por vez |
-| Pá | 10 | quanto cabe |
-| Gancho | 10 | alcance e força |
-| Mangueira | 10 | alcance e largura do jato |
-| Força, Velocidade, Mochila | como hoje | valem para tudo |
-
-2. O nível 5 e o 10 de cada ferramenta **mudam o jeito de usar**, não só o número:
-
-| Ferramenta | Nível 5 | Nível 10 |
-|---|---|---|
-| Rastelo | junta também garrafa e papel soltos | as folhas vêm em redemoinho |
-| Pegador | pega 2 por vez | pega 3 por vez |
-| Pá | a faixa clara fica maior | a pá cheia derruba um quarto do monte |
-| Gancho | prende 2 peças | arranca objeto grande com um tranco só |
-| Mangueira | o jato abre em leque | lava em volta de onde bate |
-
-3. Na loja, o próximo marco aparece: "No nível 5: pega 2 por vez".
-4. Até chegarem os modelos melhorados, a cor do cabo muda nos níveis 5 e 10. Usar a paleta que já existe.
-5. **Cada nível tem de ser sentido:** pelo menos 12% no que ele muda.
-
-**Pronto quando:** os níveis 5 e 10 das 5 ferramentas foram vistos funcionando.
-
----
-
-### Tópico 156 — A passada que dá gosto
-
-**O que existe hoje:** o chão limpo escurece e brilha por 1,5 s, com respingos.
-
-**Depende de:** 155.
-
-**Alterar:** `src/render/{sludge-view,light-shader}.ts`, `src/render/tools/{spray,floor-tool}.ts`, `src/audio/{audio-engine,sound-reactions}.ts`, `src/sim/{sludge,progress}.ts`, `src/config/{feel,sounds,sludge}.ts`, `src/ui/hud/hud.ts`
-
-**Como fazer:**
-1. **Contraste:** o caminho limpo fica visivelmente mais claro que o lodo a 10 m. Conferir pela foto, em preto e branco.
-2. Espuma branca na frente da cabeça, que fica para trás e some em 0,8 s. Desenhada no próprio material do chão, sem partícula nova.
-3. **Sem parar:** limpando lodo sem intervalo maior que 1,2 s, o multiplicador sobe de ×1,0 até ×1,5 no **dinheiro**. Aparece ao lado do contador, como em `BarraFerramentas`. O contador de sujeira não muda.
-4. O som da ferramenta sobe meio tom a cada degrau do multiplicador.
-5. A cada pedaço de 2 × 2 m que fica 100% limpo, um brilho rápido passa por ele, com um som curto. No máximo 2 por segundo.
-6. Beirada fina que sobra ao lado da passada sai sozinha, para não obrigar a voltar.
-7. "Reduzir brilhos" nas opções corta a espuma pela metade e tira o brilho do pedaço.
-
-**Pronto quando:** em vídeo sem som, alguém de fora aponta onde está limpo; e com som, sorri. Custo de até 0,3 ms no Normal.
-
----
-
-### Tópico 157 — Montes que se reconhecem e recolher com prazer
-
-**O que existe hoje:** coberto de lama, todo monte fica do mesmo marrom.
-
-**Por que importa:** se a ferramenta depende do lixo, a pessoa tem de saber qual é de longe.
-
-**Depende de:** 156.
-
-**Alterar:** `src/render/{targets-view,surface-material,pile-marks,flying-pieces,impacts}.ts`, `src/config/{look,feel,sounds,targets}.ts`, `src/audio/sound-reactions.ts`
-
-**Como fazer:**
-1. **A lama cobre só a parte de baixo do monte**, até uns 40% da altura, com a borda irregular. Em cima, a cor de verdade.
-2. A lama ganha um tom mais escuro e frio que o lodo do chão, para o monte destacar.
-3. Teste: foto a 15 m, sem interface. Os 8 materiais têm de ser reconhecidos.
-4. Menos repetição, sem modelo novo: giro livre, tamanho de 85 a 120% e 3 variações de cor por material. Dois montes iguais nunca lado a lado.
-5. Recolher: a peça sai com um estalo, faz um arco e entra na mochila. **A nota sobe a cada peça da mesma leva.**
-6. A mochila na tela dá um pulinho a cada entrada e aparece "+12" ao fim da leva.
-7. O desabamento de cada material soa diferente: seco, plástico, vidro, molhado, oco, borracha, metal, pedra. Conferir o que já existe em `desabar/`.
-
-**Pronto quando:** 8 de 8 materiais reconhecidos a 15 m por alguém que não fez o jogo, e o pior quadro no desabamento continua no limite do lote 6.
-
----
-
-### Tópico 158 — Ritmo e preços
-
-**Depende de:** 157.
-
-**Alterar:** `src/config/{upgrades,tools,sludge,targets,areas,balance-goals}.ts`, `tests/bot/*`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo-lote-8.md`
-
-**Como fazer:**
-1. O robô aprende a trocar de ferramenta, ir à barraca e segurar E.
-2. **Uma novidade a cada 8 a 10 minutos** na primeira hora:
-
-| Minuto | Novidade |
+| Situação | O que aparece ao chegar a 2,5 m |
 |---|---|
-| 0 | Escovão e mãos |
-| 3 | Rastelo |
-| 9 | Gancho |
-| 18 | Pegador |
-| 28 | Pá |
-| 40 | Mangueira |
-| depois | marcos dos níveis 5 e 10 |
+| Falta limpar em volta | "Limpe em volta" e a porcentagem |
+| Limpo, sem dinheiro | "Consertar o banco" e "Falta $120" |
+| Pode | "Segure para consertar", tecla E e o preço em amarelo |
 
-3. Metas, com o robô calibrado no 141:
+1. Raio a limpar: 2,5 m. Vale lodo e monte.
+2. Segurar 1,2 s. O anel enche, com três marteladas.
+3. O dinheiro sai **no fim**. Soltou antes, nada acontece.
+4. A troca: a peça quebrada treme, encolhe até 0,9 e some numa nuvem de pó; a inteira nasce de 0,8 até 1,05 e assenta em 1. Tudo em 0,5 s.
+5. Um pedaço do dinheiro volta como caixinha: 10%, com "Valeu!" de um morador, se houver um a menos de 12 m.
+6. Os pedaços caídos ao lado somem junto com a peça.
+
+**Não entra aqui:** o uso da peça consertada.
+
+**Pronto quando:** os 8 consertos foram vistos trocando, em sequência de 6 fotos cada um.
+
+---
+
+### Tópico 165 — Os 8 consertos em uso
+
+**Por que importa:** conserto que só muda a foto cansa no terceiro.
+
+**Depende de:** 164.
+
+**Alterar:** `src/render/{layout-view,lights,water,ambient-life}.ts`, `src/sim/interactions.ts`, `src/config/repairs.ts`
+
+**Como fazer:**
+
+| Conserto | O que ganha vida |
+|---|---|
+| Banco | morador senta. A pessoa também: E senta, qualquer tecla levanta |
+| Mesa de café | dois moradores tomam café |
+| Carrinho de pipoca | pipoca pulando e cheiro no ar, com poucas peças |
+| Canteiro | a árvore cresce em 1,5 s |
+| Balanço | E balança. A câmera vai e volta de leve, e o tremor respeita a opção |
+| Ponto de ônibus | gente esperando. A cada 4 min passa um carro, com o modelo que já existe |
+| Poste | acende. Os da área dele ficam mais fortes |
+| Fonte | jato de água no alto, com o som. É a maior mudança da praça |
+
+1. Sentar e balançar não travam nada: a partida continua, e apertar andar sai.
+2. A água da fonte é uma malha girando com o material da água, mais até 24 gotas. Nada de partícula nova.
+
+**Pronto quando:** cada um tem um vídeo de 3 s em `docs/progresso/relatorios/`, ou 6 fotos em sequência.
+
+---
+
+### Tópico 166 — Abrir a porta com o pé de cabra
+
+**Ver:** `LojaReaberta`
+
+**O gesto:** é o melhor momento do lote. A pessoa arranca as tábuas uma a uma, a porta sobe e a loja está lá.
+
+**Depende de:** 165.
+
+**Alterar:** `src/sim/{shops,interactions}.ts`, `src/render/{hand-tool,layout-view,impacts}.ts`, `src/config/{shops,tool-view,feel,sounds}.ts`
+**Criar:** `src/render/shop-door.ts`
+
+**Como fazer:**
+1. Área limpa: a loja dela fica `liberada`. A seta da borda aponta para ela uma vez, em azul.
+2. Perto da porta, "Segure para reabrir", E e o preço.
+3. Pagou no primeiro toque. O pé de cabra (`tools/crowbar`) entra na mão sozinho e sai no fim. Não ocupa espaço na barra.
+4. `kit/shop-closed` tem as partes `plank-1`, `plank-2`, `plank-3`, `poster`, `mud` e `shutter`. A cada 0,6 s segurando:
+   - uma tábua solta com estalo, gira e cai no chão;
+   - na terceira, o cartaz voa e a lama escorre para baixo do piso.
+5. Depois, a porta sobe em 0,9 s: `shutter` diminui em altura a partir do topo, com barulho de aço, e bate no fim.
+6. A fachada comum vira a loja de verdade **enquanto a porta ainda cobre a frente**. Ninguém vê a troca.
+7. Soltou no meio: as tábuas que já saíram continuam fora. O pagamento não se repete.
+8. As tábuas do chão somem em 6 s. A moldura da porta fica até o fim e sai junto.
+
+**Pronto quando:** sequência de 10 fotos da padaria, sem piscar e sem buraco na parede. Medir o quadro da troca.
+
+---
+
+### Tópico 167 — A loja aberta
+
+**Depende de:** 166.
+
+**Alterar:** `src/render/{lights,ambient-life,layout-view}.ts`, `src/config/shops.ts`, `src/ui/hud/hud.ts`
+
+**Como fazer:**
+1. Luz quente na vitrine: um plano claro no vidro, sem luz nova na cena.
+2. Faixa "PADARIA REABERTA!" com a vantagem embaixo, como em `LojaReaberta`. Uma por vez, na fila de avisos.
+3. O chão até 3 m da porta ganha o brilho de limpo, e folhas de papel colorido caem por 3 s: até 60 pedaços, desenhados de uma vez.
+4. Um morador fica na porta: padeiro na padaria; os outros três se revezam nas demais.
+5. De longe, dá para contar as lojas abertas pela luz.
+
+**Pronto quando:** foto da rua com 0, 4 e 8 lojas abertas, e a diferença salta aos olhos.
+
+---
+
+### Tópico 168 — Vantagens e aluguel
+
+**Depende de:** 167.
+
+**Alterar:** `src/sim/{stats,shops,selling,washing,step}.ts`, `src/config/shops.ts`, `src/ui/screens/shop.ts`, `src/ui/hud/money.ts`
+
+**Como fazer:**
+1. Ligar as 8 vantagens da tabela "O que cada área ganha".
+2. **Aluguel:** cada loja aberta junta dinheiro, até 8 minutos. Quem passa a menos de 3 m da porta recebe na hora: moedas voam e aparece "+$180". Sem apertar nada.
+3. Loja cheia mostra um saquinho de moedas em cima da porta, visível de longe.
+4. As 8 juntas rendem de 8 a 12% do dinheiro da partida. É mimo, não o jogo.
+5. Só junta com a partida aberta e sem pausa.
+6. Na barraca, embaixo de "Você", uma linha com as vantagens ligadas e o ícone de cada loja.
+
+**Pronto quando:** cada vantagem foi medida pelo robô, com e sem a loja.
+
+---
+
+### Tópico 169 — Moradores de pé e andando
+
+**Depende de:** 168.
+
+**Criar:** `src/render/residents-view.ts`, `src/sim/residents.ts`
+**Alterar:** `src/config/{residents,quality}.ts`, `src/render/scene.ts`
+
+**Como fazer:**
+1. Quatro modelos em `models/people/`: `grandma`, `man`, `baker` e `kid`. As partes `head`, `arm-l`, `arm-r`, `leg-l` e `leg-r` giram no eixo X, no próprio encaixe.
+2. Movimentos por conta, sem animação gravada:
+
+| Movimento | Como |
+|---|---|
+| Andar | braços e pernas opostos, 28 graus, no ritmo do passo; o corpo sobe 2 cm |
+| Parado | respira: 1% de altura, devagar |
+| Acenar | `arm-r` a −150 graus, balançando 15 |
+| Comemorar | dois braços para cima e pulinho |
+| Olhar para a pessoa | cabeça gira até 50 graus, a menos de 5 m |
+| Sentar | pernas a −85 graus e corpo mais baixo |
+
+3. Caminhos: pontos na calçada e no que já está limpo. Reta entre pontos, com desvio simples. **Morador não pisa em lodo:** se o caminho sujou, ele para e espera.
+4. Ninguém empurra ninguém: a pessoa atravessa morador, que dá um passo para o lado.
+5. Até 8 moradores ao mesmo tempo no Alto, 6 no Normal, 4 no Leve. Todos do mesmo modelo saem numa chamada por parte.
+6. Para não parecer cópia: tamanho de 95 a 105% e 3 tons de roupa por modelo.
+7. A mais de 25 m, movimento a 10 vezes por segundo. Fora da câmera, só a posição anda.
+
+**Pronto quando:** 8 moradores custam até 0,4 ms no Normal, e os 6 movimentos foram vistos em foto.
+
+---
+
+### Tópico 170 — A praça enche aos poucos
+
+**Depende de:** 169.
+
+**Alterar:** `src/config/residents.ts`, `src/render/{ambient-life,area-revival}.ts`, `src/sim/residents.ts`
+
+**Como fazer:**
+
+| Quando | Quem chega |
+|---|---|
+| Minuto 4 | Dona Cida (`grandma`), na calçada perto da barraca |
+| Primeiro conserto | Seu Jorge (`man`) |
+| Padaria aberta | o padeiro, Seu Manoel |
+| Área 2 limpa | Léo (`kid`) |
+| Cada loja depois | mais um passando |
+| 8 lojas | todos os 8, com festa no 176 |
+
+1. Chegam andando, do canto da rua. Ninguém aparece do nada.
+2. Fazem alguma coisa: sentam no banco consertado, olham a fonte, conversam de dois em dois. Ficam de 20 a 40 s em cada lugar.
+3. Ao ver a pessoa limpando perto, às vezes acenam. No máximo um aceno a cada 30 s.
+4. Balão de fala só nos chamados. Fora deles, silêncio.
+
+**Pronto quando:** fotos do mesmo lugar nos minutos 5, 30, 60 e no fim contam a história sozinhas.
+
+---
+
+### Tópico 171 — Cachorro Caramelo e o gato
+
+**Depende de:** 170.
+
+**Alterar:** `src/render/residents-view.ts`, `src/sim/{residents,rares}.ts`, `src/config/residents.ts`
+
+**Como fazer:**
+1. **Caramelo** (`people/dog`): some no começo. Um chamado pede para achá-lo (173). Depois segue a pessoa a 3 m, corre quando ela corre e senta quando ela para.
+2. **Ele ajuda:** a até 10 m de um raro que ainda falta, para, late duas vezes e olha para o lugar. Uma vez a cada 40 s. Ajuda quem não acha os últimos.
+3. E perto dele faz carinho: rabo rápido e coração. Não vale nada, e é o que todo mundo vai fazer.
+4. **O gato** (`people/cat`) dorme em lugar limpo, muda a cada 5 minutos e foge se a pessoa corre. Carinho também vale.
+5. Partes: `head`, `tail`, `leg-fl`, `leg-fr`, `leg-bl`, `leg-br`.
+6. Opção no menu: "Cachorro acompanha", ligada.
+
+**Pronto quando:** o Caramelo aponta um raro de verdade e não atravessa parede no caminho.
+
+---
+
+### Tópico 172 — Pedir, aceitar e entregar
+
+**Ver:** `ChamadoFala`
+
+**Depende de:** 171.
+
+**Alterar:** `src/sim/{requests,interactions,step}.ts`, `src/config/requests.ts`, `src/ui/hud/hud.ts`
+**Criar:** `src/ui/hud/request-card.ts`
+
+**Como fazer:**
+1. Quem quer pedir algo para, acena e ganha um **"!" amarelo** na cabeça, visível a 30 m.
+2. A menos de 2,5 m, abre o cartão de fala embaixo: retrato, nome, uma frase, o prêmio e "Aceitar" com E. **A partida não para.** Ir embora é recusar, e o morador pede de novo depois.
+3. Aceitou: o cartão some e entra o aviso pequeno do 174.
+4. Cumpriu: o prêmio cai **na hora**, sem precisar voltar. O morador comemora, onde estiver.
+5. Primeiro no minuto 5. Depois, um novo de 3 a 5 minutos depois de terminar o anterior.
+6. Só oferece o que dá para fazer agora: a ferramenta já comprada e o lugar ainda sujo.
+7. Não repete o mesmo tipo duas vezes seguidas.
+
+**Pronto quando:** dá para ignorar todos os chamados sem perder nada, e aceitar o primeiro sem ler instrução.
+
+---
+
+### Tópico 173 — Os 10 chamados
+
+**Depende de:** 172.
+
+**Alterar:** `src/config/requests.ts`, `src/sim/requests.ts`, `src/locales/pt-BR.ts`
+
+**Como fazer:**
+
+| Quem | Fala | Meta |
+|---|---|---|
+| Dona Cida | "Não consigo chegar na padaria. Me ajuda com esse lodo?" | limpar 4 m em volta da porta |
+| Dona Cida | "Perdi meu relógio por aqui!" | achar um brilho novo, com seta para o pedaço da praça |
+| Seu Jorge | "Tem uma geladeira no meio do caminho." | arrancar o objeto grande marcado |
+| Seu Jorge | "Tá sobrando pneu nessa praça." | recolher 25 do material da área |
+| Seu Manoel | "Preciso da calçada brilhando até abrir!" | limpar o trecho marcado. Em até 90 s, prêmio em dobro |
+| Seu Manoel | "Leva esse lixo todo, por favor?" | vender uma mochila cheia |
+| Léo | "Minha bola caiu no monte!" | desmontar o monte marcado; a bola pula para fora |
+| Léo | "Meu cachorro sumiu. O nome dele é Caramelo." | achar o Caramelo atrás de um monte. **Acontece uma vez**, depois da área 2 |
+| Qualquer um | "Um banco aqui ia cair bem." | fazer um conserto liberado |
+| Qualquer um | "Essa parede tá um nojo." | lavar 3 manchas com a mangueira |
+
+1. Prêmio: o que a pessoa ganharia em 60 a 90 s jogando normal, medido nos últimos 5 minutos dela. Assim serve no começo e no fim.
+2. O lugar marcado ganha um contorno pontilhado amarelo no chão. O alvo marcado ganha um contorno amarelo.
+3. Se a pessoa cumprir sem querer enquanto o chamado está aceito, vale.
+4. Tudo que o chamado marca já existia na praça. Só o relógio, a bola e o Caramelo são colocados na hora.
+
+**Pronto quando:** o robô cumpriu os 10, e nenhum pede algo impossível em 200 sorteios.
+
+---
+
+### Tópico 174 — O cartão e a seta
+
+**Ver:** `ChamadoAndando`, `PracaPecas` · CSS em `art/design/css/pecas-praca.css`
+
+**Depende de:** 173.
+
+**Alterar:** `src/ui/hud/{request-card,compass-arrow,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
+
+**Como fazer:**
+1. Cartão em cima, à esquerda: retrato, a tarefa em até 5 palavras, a barra e o prêmio.
+2. Seta amarela na borda quando o alvo está fora da tela. A vermelha da caçamba tem preferência: com a mochila cheia, a amarela espera.
+3. Prazo de 90 s, quando existe: um anel em volta do retrato. Acabou, o anel some e o chamado continua, com o prêmio normal.
+4. Cumpriu: o cartão fica verde, mostra "+$420" e sai em 2 s.
+5. J esconde e mostra o cartão.
+
+**Pronto quando:** nada se sobrepõe a 1280 × 720, em 80, 100 e 140%.
+
+---
+
+### Tópico 175 — Mapa e progresso
+
+**Ver:** `Mapa` (a parte da praça; as outras regiões chegam no lote 10)
+
+**Depende de:** 174.
+
+**Alterar:** `src/ui/screens/{plaza-map,progress}.ts`, `src/ui/styles/*`, `src/locales/pt-BR.ts`
+
+**Como fazer:**
+1. O mapa mostra, além da sujeira: loja (fechada, liberada, aberta), conserto (falta ou feito), quem está pedindo algo e onde você está.
+2. Embaixo, três contadores: limpeza, consertos de 8, lojas de 8.
+3. Passar o mouse na loja mostra o que falta e a vantagem dela.
+4. Com a Livraria aberta, cada área mostra "faltam 2 raros".
+5. **Praça 100%** passa a ser limpeza, 8 consertos e 8 lojas. O final da limpeza continua no bueiro, como hoje.
+
+**Pronto quando:** abrir o mapa responde "o que eu faço agora?".
+
+---
+
+### Tópico 176 — Som e festa
+
+**Depende de:** 175.
+
+**Alterar:** `src/audio/{audio-engine,sound-reactions}.ts`, `src/config/{sounds,revival}.ts`, `src/render/ambient-life.ts`
+
+**Como fazer:**
+1. Usar o que já existe em `public/audio/`. O que faltar entra em `docs/sons-que-faltam.md`, com nome, duração e quando toca, e usa o mais parecido por enquanto.
+
+| Momento | Som |
+|---|---|
+| Consertar | três marteladas e um "pronto" |
+| Tábua | estalo de madeira |
+| Porta | aço subindo e batida |
+| Loja aberta | sininho de porta e conversa baixa ao passar perto |
+| Chamado | dois toques curtos; ao cumprir, os mesmos, subindo |
+| Caramelo | latido curto |
+| Fonte | água, em volta dela |
+
+2. Conforme as lojas abrem, o ambiente troca de vazio para rua viva: passarinho, conversa, louça.
+3. **Festa das 8 lojas:** bandeirinhas na rua, todos os moradores na fonte, papel colorido por 10 s e a faixa "A PRAÇA VOLTOU!". Uma vez só. Dá para continuar limpando durante a festa.
+4. As bandeirinhas são triângulos desenhados de uma vez, com as cores da paleta. Ficam até o fim da partida.
+
+**Pronto quando:** a festa roda sem quadro acima do limite do lote 6.
+
+---
+
+### Tópico 177 — Os primeiros 15 minutos
+
+**Por que importa:** são eles que dizem se a pessoa fica. Tudo que é novo precisa aparecer aqui, um de cada vez.
+
+**Depende de:** 176.
+
+**Alterar:** `src/sim/hints.ts`, `src/config/{repairs,shops,requests,balance-goals}.ts`, `src/locales/pt-BR.ts`
+
+**Como fazer:**
+
+| Minuto | Acontece |
+|---|---|
+| 0 | faixa limpa na primeira passada |
+| 1 | primeira venda com E |
+| 3 | rastelo |
+| 4 | Dona Cida chega |
+| 5 | primeiro chamado, a menos de 15 m |
+| 7 | primeiro conserto, o banco |
+| 9 | gancho |
+| 11 a 13 | área 1 limpa, padaria liberada |
+| 13 a 15 | **padaria reaberta** |
+
+1. Uma dica por novidade, com até 5 palavras, que some depois de feita.
+2. Duas novidades nunca a menos de 60 s uma da outra. Se coincidir, a menor espera.
+3. O primeiro conserto custa pouco de propósito.
+
+**Pronto quando:** o robô passa por todos na ordem, em 20 sementes, com até 2 minutos de diferença.
+
+---
+
+### Tópico 178 — Ritmo e preços
+
+**Depende de:** 177.
+
+**Alterar:** `src/config/{repairs,shops,requests,upgrades,balance-goals}.ts`, `tests/bot/*`, `docs/jogo.md`
+**Criar:** `docs/progresso/relatorios/ritmo-lote-9.md`
+
+**Como fazer:**
+1. O robô aprende a consertar, reabrir e atender. Três jeitos de jogar: faz tudo, só limpa, só melhora.
+2. Metas:
 
 | Meta | Valor |
 |---|---|
-| Partida completa | 2h a 2h45 |
-| Metade da sujeira | depois de 60 minutos |
-| Maior tempo com a mesma ferramenta, sem trocar | até 4 minutos |
-| Maior espera entre compras | até 7 minutos |
-| Tempo indo e voltando da barraca e da caçamba | até 15% |
-| Limpar lodo | 35 a 45% |
+| Praça completa, fazendo tudo | 2h30 a 3h15 |
+| Praça só na limpeza | 2h a 2h45, como no lote 8 |
+| Dinheiro gasto em consertos e lojas | 25 a 35% |
+| Maior tempo sem nada novo | até 6 minutos |
+| Tempo limpando | 35 a 45% |
+| Chamados numa partida | 25 a 35 |
+| Quem faz tudo, comparado a quem só limpa | nunca mais pobre depois da 3ª loja |
 
-4. **Não alongar deixando lento.** Escovão nível 0 e tempo de cada monte continuam como estão. O tempo a mais vem de mais o que fazer e de preços.
-5. Ordem de compra livre: a partida termina bem mesmo comprando a Pá antes do Gancho. O robô testa 5 ordens.
-6. Nunca ficar sem saída: sempre há lodo ou sacola para limpar até juntar a próxima compra.
+3. Preço da loja: de 4 a 6 minutos de ganho da área em que ela abre. Conserto: de 1 a 2 minutos.
+4. **Não encarecer as ferramentas** para compensar.
 
 **Pronto quando:** as metas batem em 20 sementes, ou o que faltou está escrito com o motivo.
 
 ---
 
-### Tópico 159 — Partida antiga, controle, ajuda e conquistas
+### Tópico 179 — Partida antiga, controle, ajuda e conquistas
 
-**Depende de:** 158.
+**Depende de:** 178.
 
-**Alterar:** `src/platform/{migrations,save-schema}.ts`, `src/config/{achievements,gamepad,save}.ts`, `src/sim/{achievements,hints}.ts`, `src/input/*`, `src/ui/screens/{help,settings}.ts`, `src/locales/pt-BR.ts`, `docs/{jogo,tecnico}.md`
+**Alterar:** `src/platform/{migrations,save-schema}.ts`, `src/config/{achievements,gamepad}.ts`, `src/ui/screens/{help,settings}.ts`, `docs/{jogo,tecnico}.md`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. **Partida antiga:** "Tamanho" vira o nível do Escovão. Quem já tem partida ganha as 5 ferramentas no nível 1, para nenhum monte ficar preso. Dinheiro e o resto continuam. Aviso único: "Chegaram ferramentas novas. Aperte 1 a 6."
-2. Controle: LB e RB trocam de ferramenta, Y guarda, X é o E. Correr passa para o clique da alavanca esquerda. Conferir se algo ficou sem botão.
-3. Como jogar: os 4 passos viram Limpe, Troque, Venda, Melhore. Ajustar as teclas.
-4. Conquistas de ferramenta: comprar o rastelo, o pegador, a pá e o gancho. Continuam 19; manter o que a pessoa já ganhou.
-5. Salvar e abrir no meio de cada gesto: folhas juntas, pá cheia, gancho preso. Ao abrir, nada some e nada duplica.
-6. Apagar o que os cartões rápidos e a venda automática deixaram para trás. Listar antes.
-7. `make medir` nos 3 níveis e 8 minutos do robô sem vazamento.
+1. **Partida antiga:** área já limpa começa com a loja `liberada`, e consertos com `pronto`. Nada é dado de graça e nada some.
+2. Salvar e abrir no meio: tábuas pela metade, chamado aceito, Caramelo seguindo, aluguel guardado.
+3. Controle: X segura tudo que é E; direcional para baixo esconde o cartão.
+4. Como jogar ganha uma página: Limpe em volta, Conserte, Reabra, Atenda.
+5. Cinco conquistas novas: primeiro conserto, primeira loja, 8 lojas, achar o Caramelo, 20 chamados. As antigas continuam.
+6. Listar e apagar o que ficou sem uso.
 
-**Precisa de você:** uma cópia da sua partida de 30 minutos.
-
-**Pronto quando:** a partida do dono abre, com as ferramentas, e termina.
+**Pronto quando:** as partidas guardadas dos lotes 7 e 8 abrem e terminam.
 
 ---
 
-### Tópico 160 — Jogar e decidir (portão)
+### Tópico 180 — Jogar com o robô e fechar
 
-**Depende de:** 159.
+**Depende de:** 179.
 
-**Criar:** `docs/progresso/relatorios/teste-lote-8.md`
+**Criar:** `docs/progresso/relatorios/teste-lote-9.md`
 
 **Como fazer:**
-1. O dono joga uma partida nova por 60 minutos. Anotar em que minuto cansou.
-2. Três pessoas de fora jogam 20 minutos, sem explicação. Observar: descobriram a troca? Foram à barraca sozinhas? Venderam?
-3. Perguntar: qual ferramenta você mais gostou? Qual foi chata? O que você ia fazer em seguida?
+1. Partida inteira do robô, fazendo tudo, com foto a cada 5 minutos. Olhar as fotos uma por uma e listar o que está estranho. Consertar.
+2. Duas horas seguidas sem vazamento de memória.
+3. `make medir` nos 3 níveis, na praça cheia: 8 lojas, 8 moradores, fonte ligada.
+4. `make comparar` com as telas do pacote.
+5. Atualizar o `TESTE-FINAL.md` com tudo que só o dono pode dizer.
+6. Commit, tag `lote-9` e **seguir direto para o lote 10**.
 
-**Continuar se:** o dono passa dos 40 minutos sem achar repetitivo, e 2 das 3 pessoas trocam de ferramenta sem ajuda.
-
-**Pronto quando:** a decisão está escrita: seguir para o lote 9 (reabrir a praça e chamados), ajustar ou parar.
-
-## Quando os modelos novos chegarem
-
-Vêm em outro zip, com instrução própria. **Não esperar por eles e não criar substituto.** O encaixe é entre um tópico e outro, nunca no meio.
-
-| Chega | Entra em |
-|---|---|
-| Machado | espaço 7, e passa a tirar madeira |
-| Marreta | espaço 8, e passa a tirar concreto |
-| Versões melhoradas das ferramentas | níveis 5 e 10 (155) |
-| Montes e lixos novos | sorteio do 157 |
+**Pronto quando:** a partida inteira roda sem erro e o relatório tem as fotos.
 
 ## Fora deste lote
 
-- Reabrir a praça e chamados: lote 9.
-- Regiões novas: lote 10.
-- Machado, marreta e pé de cabra.
-- Ajudantes, robôs e outra pessoa jogando junto.
+- Rua da feira e parque: lote 10.
+- Entrar nas lojas.
+- Dar nome ou roupa ao jogador.
+- Outra pessoa jogando junto.
 - Página na Steam e Android.

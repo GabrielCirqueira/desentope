@@ -3,7 +3,7 @@ import { INTERACTIONS } from '../../config/interactions';
 import { t } from '../../locales';
 import { getFreeSpace } from '../../sim/backpack';
 import type { GameState } from '../../sim/state';
-import { getStats } from '../../sim/stats';
+import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 const DEGREES = 180 / Math.PI;
@@ -35,7 +35,7 @@ export function createCompassArrow(parent: HTMLElement) {
   let right = false;
   return {
     update(state: GameState): void {
-      const full = getFreeSpace(state, getStats(state.levels).capacity) === 0;
+      const full = getFreeSpace(state, getStatsOf(state).capacity) === 0;
       if (!full) fullSince = -1;
       else if (fullSince < 0) fullSince = state.playSeconds;
       const { meters, degrees } = toBin(state);

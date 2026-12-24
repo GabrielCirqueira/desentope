@@ -26,4 +26,13 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   rareCollected: 'coin',
   plugPulled: 'releaseConcrete',
   finaleEnded: 'prizeCount',
+  // Lote 9: sons provisórios, os mais parecidos que já existem (docs/sons-que-faltam.md).
+  repairDone: 'prizeTool',
+  shopPlank: 'bigRelease',
+  shopOpened: 'prizeLayer',
+  rentPaid: 'coin',
+  requestOffered: 'prizeTool',
+  requestAccepted: 'buy',
+  requestDone: 'prizeRare',
+  dogFound: 'prizeRare',
 };

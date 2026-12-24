@@ -28,4 +28,13 @@ export type GameEvent =
   /** Usou o botão com a ferramenta errada para o alvo mirado. */
   | { type: 'wrongTool'; need: GariToolId }
   /** Pegador: a peça de número `step` da sequência (a nota sobe). */
-  | { type: 'combo'; step: number };
+  | { type: 'combo'; step: number }
+  | { type: 'repairDone'; index: number }
+  /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */
+  | { type: 'shopPlank'; index: number; plank: number }
+  | { type: 'shopOpened'; index: number }
+  | { type: 'rentPaid'; index: number; money: number }
+  | { type: 'requestOffered'; rule: number }
+  | { type: 'requestAccepted'; rule: number }
+  | { type: 'requestDone'; rule: number; money: number }
+  | { type: 'dogFound' };

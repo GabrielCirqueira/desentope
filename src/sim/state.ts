@@ -9,6 +9,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
+import { createRevival, type RevivalState } from './revival';
 import { createRunStats, type RunStats } from './run-summary';
 import { createSelling, type SellingState } from './selling';
 import { createSludge, type Sludge } from './sludge';
@@ -58,6 +59,8 @@ export interface GameState {
   gesture: GestureState;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
   tools: ToolsState;
+  /** Consertos, lojas, chamados e moradores (lote 9). */
+  revival: RevivalState;
   /** Há quanto tempo a mira está no alvo de agora. */
   aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
@@ -115,6 +118,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     selling: createSelling(),
     gesture: createGesture(),
     tools: createTools(),
+    revival: createRevival(),
     aimSeconds: 0,
     aimTarget: -1,
     player: createPlayerPose(),

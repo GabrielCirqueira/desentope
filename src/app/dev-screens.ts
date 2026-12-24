@@ -5,7 +5,7 @@ import { t } from '../locales';
 import { drainLeftToClean } from '../sim/drains';
 import { jumpTo } from '../sim/jump';
 import { createInitialState, type GameState } from '../sim/state';
-import { getStats } from '../sim/stats';
+import { getStatsOf } from '../sim/stats';
 import type { Target } from '../sim/targets';
 import { createNotice } from '../ui/hud/quality-notice';
 import type { Game } from './game';
@@ -126,7 +126,7 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
   HudRalo: (ctx) => aimShot(ctx, 'drain', 0.05),
   HudCheia: (ctx) => {
     const state = midRun(1284, 0, 18);
-    state.backpack[0] = getStats(state.levels).capacity;
+    state.backpack[0] = getStatsOf(state).capacity;
     // Cheia há tempo, para a seta já aparecer, e mirando um monte, para a mira da mochila.
     play(ctx, state, (s) => aimAt(s, 'pile', 2.2, 0.6));
     setTimeout(() => {

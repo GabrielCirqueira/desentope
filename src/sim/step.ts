@@ -14,12 +14,13 @@ import { getNearbyInteraction } from './interactions';
 import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
 import { announceRares } from './rares';
+import { updateRevival } from './revival-step';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll, updateSelling } from './selling';
 import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { buyTool, selectTool } from './tool-rules';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
@@ -62,7 +63,7 @@ function updatePlayer(
 ): void {
   copyPose(state.player, state.previousPlayer);
   const wanted = readInput(state, actions);
-  const stats = getStats(state.levels);
+  const stats = getStatsOf(state);
   const water = waterFactor(state);
   // Vendendo, anda na metade da velocidade (tópico 147).
   const slow = state.selling.seconds > 0 ? SELLING.walkShare : 1;
@@ -119,6 +120,12 @@ export function step(
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateSelling(
+    state,
+    actions.some((action) => action.type === 'sellHold'),
+    dtSeconds,
+    events,
+  );
+  updateRevival(
     state,
     actions.some((action) => action.type === 'sellHold'),
     dtSeconds,

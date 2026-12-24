@@ -3,7 +3,7 @@ import { SALE_VIEW } from '../config/interactions';
 import { TIMING } from '../config/timing';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
-import { getStats } from '../sim/stats';
+import { getStatsOf } from '../sim/stats';
 import { createFallingPieces } from './falling-pieces';
 import type { ModelStore } from './model-loader';
 import { createSaleDisplay } from './sale-display';
@@ -56,7 +56,7 @@ export function createDumpsterView(
       if (event.type !== 'sold') return;
       left = TIMING.saleAnimationSeconds;
       money = event.money;
-      fill = Math.min(1, event.pieces / getStats(state.levels).capacity);
+      fill = Math.min(1, event.pieces / getStatsOf(state).capacity);
       falling.start(state.layerIndex, event.pieces, dropPoint);
     },
     update(dtSeconds: number): void {

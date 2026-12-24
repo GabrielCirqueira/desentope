@@ -6,7 +6,7 @@ import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
 import { reachOf } from './gestures';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
 import { neededTool, toolTakes } from './tool-rules';
@@ -114,7 +114,7 @@ export function getTargetHint(state: GameState): TargetHint {
   const target = state.targets[state.aimTarget];
   if (!target || target.piecesLeft === 0) return { kind: 'none' };
   const rules = TARGET_RULES[target.kind];
-  const stats = getStats(state.levels);
+  const stats = getStatsOf(state);
   const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
   if (left > 0) return { kind: 'locked', left };
   if (rules.usesBackpack && getFreeSpace(state, stats.capacity) === 0) return { kind: 'full' };

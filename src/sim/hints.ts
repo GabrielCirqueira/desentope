@@ -6,7 +6,7 @@ import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
 import type { GameState } from './state';
-import { getStats } from './stats';
+import { getStatsOf } from './stats';
 import { canBuy } from './upgrades';
 
 export type Hint = 'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection';
@@ -61,7 +61,7 @@ export function getActiveHint(state: GameState): Hint | null {
   if (!done.run) return 'run';
   const nearby = nearbyHint(state);
   if (nearby === 'pile') return nearby;
-  const full = getFreeSpace(state, getStats(state.levels).capacity) === 0;
+  const full = getFreeSpace(state, getStatsOf(state).capacity) === 0;
   if (!done.sell && full) return 'sell';
   if (!done.buy && done.sell && UPGRADE_IDS.some((id) => canBuy(state, id))) return 'buy';
   if (nearby) return nearby;

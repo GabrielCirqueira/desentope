@@ -3,7 +3,7 @@ import type { Object3D } from 'three';
 import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
 import { getThicknessAt } from '../../sim/sludge';
 import type { GameState } from '../../sim/state';
-import { getStats } from '../../sim/stats';
+import { getStatsOf } from '../../sim/stats';
 
 const turn = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians));
 
@@ -12,7 +12,7 @@ export function createToolLag() {
   /** Põe a cabeça no lugar dela; `spin` é o giro da troca de ferramenta. */
   return (head: Object3D, state: GameState, spin: number, dtSeconds: number): void => {
     const { player, floorTool: tool } = state;
-    const thick = tool.wiping && getThicknessAt(tool.x, tool.z) > getStats(state.levels).strength;
+    const thick = tool.wiping && getThicknessAt(tool.x, tool.z) > getStatsOf(state).strength;
     const follow = VIEW.turnFollowPerSecond * (thick ? VIEW.thickFollowFactor : 1);
     shownYaw ??= player.yaw;
     shownYaw += turn(player.yaw - shownYaw) * Math.min(1, follow * dtSeconds);

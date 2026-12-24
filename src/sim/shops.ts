@@ -1,0 +1,80 @@
+import { SHOP, SHOPS } from '../config/shops';
+import { isAreaCleared } from './areas';
+import type { GameEvent } from './events';
+import type { GameState } from './state';
+
+export type ShopStage = 'closed' | 'freed' | 'open';
+
+export function shopStage(state: GameState, index: number): ShopStage {
+  if (state.revival.shopOpen[index]) return 'open';
+  return isAreaCleared(state, index) ? 'freed' : 'closed';
+}
+
+/** O ponto em frente à porta, do lado da praça. */
+export function doorPoint(index: number): { x: number; z: number } {
+  const shop = SHOPS[index];
+  if (!shop) return { x: 0, z: 0 };
+  return {
+    x: shop.x + Math.sin(shop.rotationY) * SHOP.doorOffsetMeters,
+    z: shop.z + Math.cos(shop.rotationY) * SHOP.doorOffsetMeters,
+  };
+}
+
+/** A loja fechada ao alcance da porta, ou -1. */
+export function nearbyShop(state: GameState): number {
+  const { player } = state;
+  return SHOPS.findIndex((_, index) => {
+    if (state.revival.shopOpen[index]) return false;
+    const door = doorPoint(index);
+    return Math.hypot(player.x - door.x, player.z - door.z) <= SHOP.reachMeters;
+  });
+}
+
+/** Segurar E diante da porta: paga na primeira vez, solta as tábuas e levanta a porta. */
+export function holdShop(
+  state: GameState,
+  index: number,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  const revival = state.revival;
+  const shop = SHOPS[index];
+  if (!shop || shopStage(state, index) !== 'freed') return;
+  if (!revival.shopPaid[index]) {
+    if (state.money < shop.priceDollars) return;
+    state.money -= shop.priceDollars;
+    revival.shopPaid[index] = true;
+  }
+  revival.holdSeconds += dtSeconds;
+  const planks = revival.shopPlanks[index] ?? 0;
+  if (planks < SHOP.planks && revival.holdSeconds >= SHOP.plankSeconds) {
+    revival.shopPlanks[index] = planks + 1;
+    revival.holdSeconds = 0;
+    events.push({ type: 'shopPlank', index, plank: planks + 1 });
+    return;
+  }
+  if (planks >= SHOP.planks && revival.holdSeconds >= SHOP.shutterSeconds) {
+    revival.shopOpen[index] = true;
+    revival.holdSeconds = 0;
+    events.push({ type: 'shopOpened', index });
+  }
+}
+
+/** O aluguel junta até o limite e é pago a quem passa perto da porta. */
+export function updateRent(state: GameState, dtSeconds: number, events: GameEvent[]): void {
+  const revival = state.revival;
+  const cap = SHOP.rentMaxMinutes * 60;
+  for (const [index, shop] of SHOPS.entries()) {
+    if (!revival.shopOpen[index]) continue;
+    const saved = Math.min(cap, (revival.rentSeconds[index] ?? 0) + dtSeconds);
+    revival.rentSeconds[index] = saved;
+    const door = doorPoint(index);
+    if (Math.hypot(state.player.x - door.x, state.player.z - door.z) > SHOP.rentPassMeters)
+      continue;
+    const money = Math.floor((saved / 60) * shop.priceDollars * SHOP.rentPerMinuteShare);
+    if (money <= 0) continue;
+    state.money += money;
+    revival.rentSeconds[index] = 0;
+    events.push({ type: 'rentPaid', index, money });
+  }
+}
