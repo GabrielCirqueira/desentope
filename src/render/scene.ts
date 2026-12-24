@@ -115,14 +115,15 @@ function followWindowSize(
   tool: ToolView,
   maxRenderPixels: number,
 ): void {
-  window.addEventListener('resize', () => {
-    const parent = renderer.domElement.parentElement;
-    if (!parent) return;
+  const parent = renderer.domElement.parentElement;
+  if (!parent) return;
+  // Observa o elemento, não a janela: o evento da janela pode chegar antes de o tamanho novo valer.
+  new ResizeObserver(() => {
     camera.aspect = parent.clientWidth / parent.clientHeight;
     camera.updateProjectionMatrix();
     tool.setAspect(camera.aspect);
     fitRenderer(renderer, parent, maxRenderPixels);
-  });
+  }).observe(parent);
 }
 
 /** O tampão no cano e o confete de quando tudo acaba. */

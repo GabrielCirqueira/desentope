@@ -145,7 +145,9 @@ STAIRS = {(4, 2, 'n'): 'edge-stairs', (8, 2, 'n'): 'edge-ramp', (6, 10, 's'): 'e
 if __name__ == '__main__':
     p = Plaza('plaza-base', BASE, 4); p.build(STAIRS); block = furnish(p, THINGS)
     z = p.pos(0, 0)[1] - G / 2; x = p.pos(0, 0)[0]
-    p.street(x, z, 1, 0, 0, p.w); p.street(x - G / 2, p.pos(0, 0)[1], 0, 1, H, 13); p.street(x + G * p.w - G / 2, p.pos(0, 0)[1], 0, 1, -H, 13)
+    # Os prédios também fecham a rua: as laterais descem até o fim dela (15 módulos) e há uma fileira do outro lado.
+    p.street(x, z, 1, 0, 0, p.w); p.street(x - G / 2, p.pos(0, 0)[1], 0, 1, H, 15); p.street(x + G * p.w - G / 2, p.pos(0, 0)[1], 0, 1, -H, 15)
+    p.street(x, p.pos(0, p.h - 1)[1] + G / 2, 1, 0, math.pi, p.w)
     p.save(GAME_OUT)
 
     # a mesma praça, aumentada para a direita só mudando o mapa

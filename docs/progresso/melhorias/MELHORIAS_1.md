@@ -95,3 +95,16 @@
 - **Commits**: ver `git log` ("feat: importa o kit modular da praça")
 
 ---
+
+### ✅ Melhoria 8 — Tela cortada na janela e rua aberta sem prédios
+
+- **Status**: Concluído
+- **Data**: 23 de dezembro de 2026
+- **Problema**: duas coisas feias, vistas pelo dono na janela do `make dev`. (1) A imagem 3D ficava em 1600 × 900 numa janela maior: o resto da tela era uma faixa escura, com os menus nos cantos da janela inteira. (2) Da calçada do sul, olhando para a rua, não havia nada em volta: só uma pista que acabava no céu, com o caminhão no meio do nada e um "paredão" claro no horizonte.
+- **Como reproduzir**: (1) abrir a janela do Electron em 1600 × 900 e aumentá-la **enquanto o jogo ainda carrega** (a janela abre, o dono maximiza). (2) Ir à calçada do sul (z perto de 20) e olhar para a rua; ou, na rua, olhar para leste e para oeste.
+- **Causa**: (1) o jogo só ouvia o evento `resize` da janela depois de terminar de montar a cena. Quem redimensiona durante o carregamento nunca mais recebe o evento, e a imagem fica no tamanho em que foi criada. (2) `art/layout.py` só punha fileiras de prédios no norte, no oeste e no leste, e as laterais acabavam antes do fim da rua. Do lado sul da rua e nas duas pontas não havia nada.
+- **Solução**: (1) `render/scene.ts` e `render/adaptive-resolution.ts` trocaram o evento da janela por um `ResizeObserver` no elemento do jogo, que avisa já ao começar a observar e depois de cada mudança. (2) `art/layout.py`: as fileiras do oeste e do leste passam de 13 para 15 módulos, para cobrir a rua toda, e há uma fileira nova ao sul da rua, virada para o norte. `plaza-base.json` foi gerado de novo (519 peças, antes eram 459 aproximadamente). O mapa de letras e as colisões não mudaram, só os prédios do fundo.
+- **Verificação**: (1) No Electron 45 do Windows, com a janela aumentada durante o carregamento: **antes** da correção `1919x1007 canvas 1600x900`, **depois** `1919x1007 canvas 1919x1007`. Também conferido aumentando depois de carregado e maximizando: a imagem acompanha. (2) No Chrome do Windows com a RX 7600: capturas olhando a rua para o leste e para o sul mostram prédios nos dois lados e no fundo, sem horizonte vazio; zero erros no console. `make check` e `make models` passam. **Não medi** o custo em quadros dos prédios novos: as capturas mostraram 60 fps, 11 a 22 chamadas de desenho e 93 a 123 mil triângulos nessas vistas.
+- **Pendente**: o dono precisa abrir de novo (`make dev`) e confirmar a tela inteira e o cenário. O resto do que há além dos prédios (céu) não foi mexido. O chão fora da praça não existe: não dá para chegar lá andando, mas aparece se alguém olhar por cima de um prédio de uma vista alta.
+- **Arquivos**: `src/render/scene.ts`, `src/render/adaptive-resolution.ts`, `art/layout.py`, `src/config/layouts/plaza-base.json`
+- **Commits**: ver `git log` ("fix: imagem acompanha a janela e prédios fecham a rua")

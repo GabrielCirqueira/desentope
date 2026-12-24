@@ -54,7 +54,7 @@ export function createAdaptiveResolution(
   const controller = createScaleController(preset.minScale);
   const apply = () => fitRenderer(renderer, parent, preset.maxRenderPixels, controller.current());
   // Registrado depois do da cena: ao redimensionar, a redução continua valendo.
-  window.addEventListener('resize', apply);
+  new ResizeObserver(apply).observe(parent);
   return {
     add(frameSeconds: number): void {
       if (controller.add(frameSeconds) !== null) apply();
