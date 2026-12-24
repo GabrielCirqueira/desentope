@@ -82,25 +82,14 @@ import.meta.hot?.accept((next) => {
 
 /** A ferramenta de chão na tela, enquanto não há modelos (tópico 97). */
 export const FLOOR_TOOL_VIEW = {
-  heads: {
-    brush: { height: 0.1, depth: 0.16, color: 0x2b7bd6 },
-    broom: { height: 0.1, depth: 0.16, color: 0xd9a12b },
-    mop: { height: 0.1, depth: 0.22, color: 0xd8dee6 },
-    squeegee: { height: 0.12, depth: 0.1, color: 0x2f3b45 },
-    washer: { height: 0.3, depth: 0.55, color: 0xe4572e },
-    machine: { height: 0.45, depth: 0.8, color: 0xe4572e },
-  },
-  bristleColor: 0x2a2a2a,
-  bristleMeters: 0.05,
-  poleColor: 0x8a6a45,
-  poleMeters: 0.04,
   /** Onde o cabo sai da tela, no espaço da câmera. */
   grip: { x: 0.42, y: -0.5, z: -0.62 },
   hoverMeters: 0.1,
   liftMeters: 0.22,
   liftPerSecond: 6,
-  /** A ferramenta nova cresce e gira neste tempo. */
-  growSeconds: 0.4,
+  /** Trocou de ferramenta: a velha encolhe e a nova entra girando. */
+  shrinkSeconds: 0.12,
+  spinSeconds: 0.3,
   growEaseSeconds: 0.12,
   sprayCount: 160,
   sprayPerFrame: 2,
@@ -109,16 +98,18 @@ export const FLOOR_TOOL_VIEW = {
   sprayGravity: 9,
 } as const;
 
-/** O placar "praça limpa", na fachada do norte. */
+/** O placar "praça limpa", no alto do prédio do norte: o modelo e o que se escreve na tela dele. */
 export const SCOREBOARD = {
   x: 0,
-  y: 11.8,
+  /** A base dos pés do modelo; a tela fica 3,4 m acima. */
+  y: 8.4,
   z: -27.6,
-  widthMeters: 11,
-  heightMeters: 2.2,
   widthPixels: 1024,
-  heightPixels: 204,
+  heightPixels: 389,
   background: '#141a22',
   color: '#ffd23f',
-  font: 'bold 120px sans-serif',
+  labelFont: 'bold 90px sans-serif',
+  numberFont: 'bold 210px sans-serif',
+  labelHeight: 0.24,
+  numberHeight: 0.66,
 } as const;

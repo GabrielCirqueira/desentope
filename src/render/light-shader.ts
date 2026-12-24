@@ -145,7 +145,8 @@ void main(){
   ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.ambientScale)});
   #endif
   vec2 wall = abs(n.x) > abs(n.z) ? vW.zy : vW.xy;
-  #ifndef USE_INSTANCING
+  // O que está na mão não é cenário: não leva lodo nem os detalhes de parede e piso.
+  #if !defined(USE_INSTANCING) && !defined(HELD)
   ${FLOOR}
   ${WINDOW}
   #ifdef DETAIL_FULL

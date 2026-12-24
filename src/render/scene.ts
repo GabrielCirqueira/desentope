@@ -202,10 +202,10 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
 }
 
 /** O que o lodo pede: a imagem dele, a ferramenta de chão e o placar. */
-function createCleaning(scene: Scene, camera: PerspectiveCamera) {
+function createCleaning(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
   const sludge = createSludgeView();
-  const tool = createFloorToolView(scene, camera);
-  const board = createScoreboard(scene);
+  const tool = createFloorToolView(scene, camera, models);
+  const board = createScoreboard(scene, models);
   return {
     isHeld: tool.isHeld,
     setToolVisible: tool.setVisible,
@@ -231,7 +231,7 @@ export function createSceneView(
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const revival = createRevival(scene);
-  const cleaning = createCleaning(scene, camera);
+  const cleaning = createCleaning(scene, camera, models);
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
   takeOverRenderer(renderer);

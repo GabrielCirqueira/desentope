@@ -1,6 +1,7 @@
 import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { CAMERA, INTRO, MENU_ORBIT } from '../config/camera';
 import { FINALE, FINALE_VIEW } from '../config/finale';
+import { FLOOR_TOOL, FLOOR_TOOLS } from '../config/floor-tools';
 import type { GameState } from '../sim/state';
 
 const mix = (from: number, to: number, alpha: number) => from + (to - from) * alpha;
@@ -8,12 +9,14 @@ const mix = (from: number, to: number, alpha: number) => from + (to - from) * al
 /** Câmera nos olhos, entre o passo anterior e o atual. Sem balanço. */
 export function applyPlayerCamera(
   camera: PerspectiveCamera,
-  { player, previousPlayer, motion }: GameState,
+  { player, previousPlayer, motion, floorTool, levels }: GameState,
   alpha: number,
 ): void {
+  const giant = floorTool.equipped && FLOOR_TOOLS[levels.size]?.kind === 'machine';
+  const lift = giant ? FLOOR_TOOL.giant.eyeLiftMeters : 0;
   camera.position.set(
     mix(previousPlayer.x, player.x, alpha),
-    mix(previousPlayer.y, player.y, alpha) + CAMERA.eyeHeightMeters + motion.eyeOffsetMeters,
+    mix(previousPlayer.y, player.y, alpha) + CAMERA.eyeHeightMeters + motion.eyeOffsetMeters + lift,
     mix(previousPlayer.z, player.z, alpha),
   );
   camera.rotation.set(

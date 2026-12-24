@@ -55,7 +55,7 @@ const MOMENTS: Moment[] = [
     query: 'dinheiro=900000',
     between: "window.__game.perform({ type: 'buyUpgrade', upgrade: 'size' })",
     shots: 10,
-    everyMs: 900,
+    everyMs: 1500,
   },
 ];
 

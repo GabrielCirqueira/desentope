@@ -49,16 +49,22 @@ export function getFloorTool(state: GameState): FloorTool {
 }
 
 /** Mirando baixo, a cabeça vem para perto; no horizonte, continua à frente. */
-function headDistance(pitch: number): number {
-  const { nearMeters, farMeters, eyeHeightMeters } = FLOOR_TOOL;
+function headDistance(pitch: number, tool: FloorTool): number {
+  const giant = tool.kind === 'machine';
+  const { nearMeters, farMeters } = giant ? FLOOR_TOOL.giant : FLOOR_TOOL;
   const down = Math.max(0.01, -pitch);
-  return Math.max(nearMeters, Math.min(farMeters, eyeHeightMeters / Math.tan(down)));
+  const looked = Math.max(
+    nearMeters,
+    Math.min(farMeters, FLOOR_TOOL.eyeHeightMeters / Math.tan(down)),
+  );
+  // Cabeça larga vai um pouco mais à frente; a gigante já tem a distância dela.
+  return giant ? looked : looked + tool.widthMeters * 0.12;
 }
 
 function placeHead(state: GameState, tool: FloorTool, waterMeters: number): void {
   const head = state.floorTool;
   const { x, z, yaw, pitch } = state.player;
-  const forward = headDistance(pitch) + tool.widthMeters * 0.12;
+  const forward = headDistance(pitch, tool);
   const side = tool.scrubs
     ? Math.sin(head.scrubSeconds * FLOOR_TOOL.scrubRadiansPerSecond) * FLOOR_TOOL.scrubMeters
     : 0;

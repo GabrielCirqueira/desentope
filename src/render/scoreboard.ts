@@ -3,38 +3,67 @@ import {
   CanvasTexture,
   Mesh,
   MeshBasicMaterial,
-  PlaneGeometry,
+  type Object3D,
   type Scene,
   SRGBColorSpace,
 } from 'three';
 import { SCOREBOARD as BOARD } from '../config/feel';
+import type { ModelStore } from './model-loader';
 
-export function createScoreboard(scene: Scene) {
+/** A tela do modelo vem com as cores da paleta: ganha coordenadas para receber o desenho. */
+function fitScreen(screen: Object3D, texture: CanvasTexture): void {
+  if (!(screen instanceof Mesh)) throw new Error('O placar não tem a tela `screen`');
+  const geometry = screen.geometry.clone();
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  if (!box) return;
+  const position = geometry.getAttribute('position');
+  const uv = geometry.getAttribute('uv').clone();
+  for (let i = 0; i < position.count; i++) {
+    const u = (position.getX(i) - box.min.x) / (box.max.x - box.min.x);
+    const v = (position.getY(i) - box.min.y) / (box.max.y - box.min.y);
+    uv.setXY(i, u, v);
+  }
+  geometry.setAttribute('uv', uv);
+  screen.geometry = geometry;
+  screen.material = new MeshBasicMaterial({ map: texture, fog: false });
+}
+
+/** A última palavra é o número, grande; o resto é o rótulo, em cima. */
+function paint(context: CanvasRenderingContext2D, text: string): void {
+  const { widthPixels: width, heightPixels: height } = BOARD;
+  const cut = text.lastIndexOf(' ');
+  context.fillStyle = BOARD.background;
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = BOARD.color;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = BOARD.labelFont;
+  context.fillText(text.slice(0, cut), width / 2, height * BOARD.labelHeight, width * 0.94);
+  context.font = BOARD.numberFont;
+  context.fillText(text.slice(cut + 1), width / 2, height * BOARD.numberHeight, width * 0.94);
+}
+
+export function createScoreboard(scene: Scene, models: ModelStore) {
   const canvas = document.createElement('canvas');
   canvas.width = BOARD.widthPixels;
   canvas.height = BOARD.heightPixels;
   const context = canvas.getContext('2d');
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  const mesh = new Mesh(
-    new PlaneGeometry(BOARD.widthMeters, BOARD.heightMeters),
-    new MeshBasicMaterial({ map: texture, fog: false }),
-  );
-  mesh.position.set(BOARD.x, BOARD.y, BOARD.z);
-  scene.add(mesh);
+  const model = models.getModel('scoreboard').clone();
+  const screen = model.getObjectByName('screen');
+  if (!screen) throw new Error('O placar não tem a tela `screen`');
+  fitScreen(screen, texture);
+  model.position.set(BOARD.x, BOARD.y, BOARD.z);
+  scene.add(model);
   let shown = '';
   return {
     /** Só redesenha quando o texto muda. */
     set(text: string): void {
       if (!context || text === shown) return;
       shown = text;
-      context.fillStyle = BOARD.background;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = BOARD.color;
-      context.font = BOARD.font;
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width * 0.94);
+      paint(context, text);
       texture.needsUpdate = true;
     },
   };

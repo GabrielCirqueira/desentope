@@ -27,6 +27,16 @@ export interface FloorTool {
   scrubs: boolean;
 }
 
+/** O modelo de cada tipo e a largura da cabeça dele, em metros, antes de alargar. */
+export const FLOOR_MODELS = {
+  brush: { model: 'hand-brush', widthMeters: 0.55 },
+  broom: { model: 'push-broom', widthMeters: 0.72 },
+  mop: { model: 'mop', widthMeters: 1.01 },
+  squeegee: { model: 'squeegee', widthMeters: 1.62 },
+  washer: { model: 'floor-scrubber', widthMeters: 2.48 },
+  machine: { model: 'mega-scrubber', widthMeters: 3.81 },
+} as const;
+
 export const FLOOR_TOOLS: readonly FloorTool[] = KINDS.map((kind, level) => ({
   kind,
   widthMeters: baseValue * (1 + effectPerLevel) ** level,
@@ -37,6 +47,8 @@ export const FLOOR_TOOL = {
   /** A cabeça fica entre estas distâncias à frente, conforme a altura do olhar. */
   nearMeters: 1.3,
   farMeters: 2.6,
+  /** A gigante fica mais longe, para caber na vista, e a pessoa sobe um pouco. */
+  giant: { nearMeters: 2.8, farMeters: 3.2, eyeLiftMeters: 0.1 },
   eyeHeightMeters: 1.6,
   scrubRadiansPerSecond: 9,
   scrubMeters: 0.16,

@@ -21,7 +21,13 @@
 - **Pendente**: escolher a suavização de bordas (o dono apertar M no protótipo); baixar o reflexo do Alto para 640 a cada 2 quadros (ganha uns 8%, decisão do dono); 37 programas no fim contra 36 a 33 no começo (algum material compila no meio do jogo); custo do lodo; limpeza da área dividida entre quadros (depois do 105); medida sem placa.
 
 ### ⏳ Tópico 103 — Ferramentas e placar em 3D
-- **Status**: Pendente
+- **Status**: Feito, falta ver (a animação da troca não saiu nas fotos)
+- **Data**: 24/12/2026
+- **Implementação**: cada nível de Tamanho mostra o modelo dele, com a cabeça alargada na largura e o cabo até a mão. Na troca, a velha encolhe e a nova entra girando. A gigante vai mais à frente e a câmera sobe 10 cm. O placar é o modelo, com a porcentagem na tela. As formas provisórias saíram.
+- **Verificação**: `make check`; `make models` (220); dez fotos, uma por nível, em `fotos/lote-6/103/`, todas olhadas, sem erro no console.
+- **Arquivos**: `src/render/tools/{floor-tool,floor-head,spray}.ts`, `src/render/{scoreboard,light-shader,scene,camera-rig}.ts`, `src/config/{models,floor-tools,feel}.ts`, `src/sim/floor-tool.ts`, `src/app/main.ts`, `docs/{jogo,tecnico}.md`
+- **Diferente do plano**: `check-models.ts` e `make_light.py` já estavam certos desde a preparação do lote.
+- **Pendente**: ver a troca de ferramenta e a câmera da gigante em movimento.
 
 ### ⏳ Tópico 104 — O gesto de limpar
 - **Status**: Pendente

@@ -157,7 +157,7 @@ Quatro melhorias, compradas em qualquer lugar (E abre os cartões, teclas 1 a 4)
 | Velocidade | 8 | 1,6 puxada/s, andar 4,2 m/s | +9% ao puxar, +4,5% ao andar | $36 | ×3,04 |
 | Mochila | 10 | 20 peças | +25% | $56 | ×2,04 |
 
-Tamanho troca a ferramenta: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9).
+Tamanho troca a ferramenta: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9). A gigante vai de 2,8 a 3,2 m à frente, e a câmera sobe 10 cm com ela.
 
 Não há Força mínima: tudo se limpa desde o começo, e o que é mais grosso só demora mais.
 

@@ -76,7 +76,8 @@ export async function openBrowser(url: string, flags: readonly string[] = []) {
   await send('Runtime.enable');
   await send('Page.navigate', { url });
   const close = () => {
-    chrome.on('exit', () => rmSync(profile, { recursive: true, force: true }));
+    // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.
+    chrome.on('exit', () => rmSync(profile, { recursive: true, force: true, maxRetries: 5 }));
     chrome.kill();
   };
   return { send, run, errors, close };

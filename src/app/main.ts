@@ -1,4 +1,6 @@
+import { FLOOR_MODELS } from '../config/floor-tools';
 import { LAYERS } from '../config/layers';
+import type { ModelName } from '../config/models';
 import { QUALITY_PRESETS } from '../config/quality';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
@@ -38,6 +40,12 @@ function readDevParams() {
   };
 }
 
+/** As ferramentas de chão e o placar. */
+const getFloorModels = (): ModelName[] => [
+  ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
+  'scoreboard',
+];
+
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   const platform = createWebPlatform();
@@ -57,6 +65,7 @@ async function main(root: HTMLElement): Promise<void> {
       ...getRareModels(),
       ...getPlazaModels(),
       ...getTargetModels(),
+      ...getFloorModels(),
     ];
     await models.load('lote1', (ratio) => loading.setProgress(ratio * 0.8), extra);
     // O cenário usa sempre a versão leve; os alvos, só de longe.

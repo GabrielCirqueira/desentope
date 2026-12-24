@@ -1,7 +1,7 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
 // `lote3` é o kit modular da praça (docs/kit-modular.md). Cadastrar não é carregar:
 // nenhum código pede esses modelos até o tópico 42.
-export type LoadGroup = 'lote1' | 'lote2' | 'lote3';
+export type LoadGroup = 'lote1' | 'lote2' | 'lote3' | 'lote6';
 
 const FOLDERS = {
   lote1: {
@@ -87,6 +87,10 @@ const FOLDERS = {
       'statue',
       'fossil',
     ],
+  },
+  lote6: {
+    tools: ['hand-brush', 'push-broom', 'mop', 'squeegee', 'floor-scrubber', 'mega-scrubber'],
+    props: ['scoreboard'],
   },
   lote3: {
     kit: [
@@ -234,7 +238,8 @@ type NamesIn<Group> = Group extends unknown
 export type ModelName =
   | NamesIn<(typeof FOLDERS)['lote1']>
   | NamesIn<(typeof FOLDERS)['lote2']>
-  | NamesIn<(typeof FOLDERS)['lote3']>;
+  | NamesIn<(typeof FOLDERS)['lote3']>
+  | NamesIn<(typeof FOLDERS)['lote6']>;
 
 export interface ModelEntry {
   name: ModelName;
@@ -257,4 +262,5 @@ export const MODELS: readonly ModelEntry[] = [
   ...listGroup('lote1'),
   ...listGroup('lote2'),
   ...listGroup('lote3'),
+  ...listGroup('lote6'),
 ];
