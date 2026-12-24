@@ -24,8 +24,15 @@
 - **Arquivos**: `src/render/targets-view.ts`, `src/config/draw-distance.ts`, `src/config/quality.ts`
 - **Commits**: ver `git log` ("feat: nada mais some da tela por distância")
 
-### ⏳ Tópico 63 — Céu, sol e sombra
-- **Status**: Pendente
+### ✅ Tópico 63 — Céu, sol e sombra
+- **Status**: Concluído em parte (código feito; não visto no jogo)
+- **Data**: 23/12/2026
+- **Implementação**: Céu em cúpula com shader (gradiente, nuvens que andam, halo do sol) em `render/sky.ts`; luz de ambiente gerada do céu com `PMREMGenerator` e guardada em `scene.environment`; tom `ACESFilmicToneMapping` com exposição 0,9 em `renderer.ts`; sombras do sol ligadas nos 4 níveis, com mapa de 1024/1024/2048/4096 (`shadowMapSize` em `config/quality.ts`), `PCFShadowMap`, folga e raio do protótipo, 40 m de meia-largura; névoa agora na cor do horizonte, a 38 m no começo; os 4 momentos do clima (`config/weather.ts`) começam e continuam azuis (manhã, nuvens abrindo, azul de fim de tarde, pôr do sol), cada um com cor do alto, do meio e do horizonte e cobertura de nuvens; o sol anda de 36° a 20° de altura. Números novos em `config/look.ts`.
+- **Verificação**: `make check` passa. **Não abri o jogo nem tirei fotos** (o usuário pediu para testar tudo no final).
+- **Diferente do plano**: (1) As intensidades de ambiente e de sol dos momentos (1,2–1,3 e 2,8–3,1) foram chutadas para o tom ACES e **não foram conferidas na tela**: podem ficar claras ou escuras demais. (2) Os materiais da paleta ainda são `MeshLambertMaterial`, que não usa a luz do ambiente: o ambiente só passa a valer com o material do tópico 64. (3) O sol de 34° do roadmap: ficou 36° no começo, indo a 20° no fim. (4) A sombra de 4096 no nível Alto não foi medida em fps.
+- **Pendente**: foto do ponto de partida e contra o sol nos 4 níveis; conferir exposição; medir o custo da sombra no Alto.
+- **Arquivos**: `src/render/sky.ts`, `src/render/lights.ts`, `src/render/renderer.ts`, `src/render/scene.ts`, `src/render/weather.ts`, `src/config/look.ts`, `src/config/weather.ts`, `src/config/quality.ts`, `src/config/lighting.ts`
+- **Commits**: ver `git log` ("feat: céu em cúpula, sol com sombra em todos os níveis e clima azul")
 
 ### ⏳ Tópico 64 — Piso, parede e vidro com detalhe
 - **Status**: Pendente

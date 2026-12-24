@@ -1,8 +1,12 @@
 import { DirectionalLight, HemisphereLight, type Scene } from 'three';
 import { LIGHTING } from '../config/lighting';
+import { LOOK } from '../config/look';
 
 /** Só o sol faz sombra. */
-export function addLights(scene: Scene): { ambient: HemisphereLight; sun: DirectionalLight } {
+export function addLights(
+  scene: Scene,
+  shadowMapSize: number = LIGHTING.shadowMapSize,
+): { ambient: HemisphereLight; sun: DirectionalLight } {
   const ambient = new HemisphereLight(
     LIGHTING.skyColor,
     LIGHTING.groundColor,
@@ -12,16 +16,18 @@ export function addLights(scene: Scene): { ambient: HemisphereLight; sun: Direct
   const { x, y, z } = LIGHTING.sunPosition;
   sun.position.set(x, y, z);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(LIGHTING.shadowMapSize, LIGHTING.shadowMapSize);
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.03;
-  const half = LIGHTING.shadowHalfMeters;
+  sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+  sun.shadow.bias = LOOK.shadow.bias;
+  sun.shadow.normalBias = LOOK.shadow.normalBias;
+  sun.shadow.radius = LOOK.shadow.radius;
+  const half = LOOK.shadow.halfMeters;
   Object.assign(sun.shadow.camera, {
     left: -half,
     right: half,
     top: half,
     bottom: -half,
-    far: 120,
+    near: LOOK.shadow.nearMeters,
+    far: LOOK.shadow.farMeters,
   });
   sun.shadow.camera.updateProjectionMatrix();
   scene.add(ambient, sun);

@@ -76,14 +76,27 @@ function createRares(
 }
 
 /** Céu, luzes e água, que mudam juntos conforme a partida anda. */
-function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
-  addSky(scene);
-  const { ambient, sun } = addLights(scene);
+function createSkyAndWater(
+  scene: Scene,
+  renderer: WebGLRenderer,
+  preset: QualityPreset,
+  refreshShadows: () => void,
+) {
+  const sky = addSky(scene, renderer);
+  const { ambient, sun } = addLights(scene, preset.shadowMapSize);
   const water = createWaterView(getLowArea(PLAZA_BASE));
   scene.add(water.mesh);
-  const weather = createWeatherView({ scene, ambient, sun, water: water.color, refreshShadows });
+  const weather = createWeatherView({
+    scene,
+    sky,
+    ambient,
+    sun,
+    water: water.color,
+    refreshShadows,
+  });
   return {
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
+      sky.tick(dtSeconds);
       water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();
@@ -154,7 +167,7 @@ export function createSceneView(
     CAMERA.nearMeters,
     CAMERA.farMeters,
   );
-  const sky = createSkyAndWater(scene, () => {
+  const sky = createSkyAndWater(scene, renderer, preset, () => {
     renderer.shadowMap.needsUpdate = true;
   });
   addLayout(scene, models, PLAZA_BASE);

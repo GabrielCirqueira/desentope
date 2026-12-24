@@ -1,12 +1,21 @@
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
 import { MOMENTS, type Moment, WEATHER } from '../config/weather';
+import type { SkyView } from './sky';
 
-type ColorKey = 'skyColor' | 'groundColor' | 'sunColor' | 'waterColor';
+type ColorKey =
+  'skyTopColor' | 'skyColor' | 'horizonColor' | 'groundColor' | 'sunColor' | 'waterColor';
 type NumberKey = Exclude<keyof Moment, ColorKey | 'at'>;
 
 export type Weather = Record<ColorKey, Color> & Record<NumberKey, number>;
 
-const COLORS: readonly ColorKey[] = ['skyColor', 'groundColor', 'sunColor', 'waterColor'];
+const COLORS: readonly ColorKey[] = [
+  'skyTopColor',
+  'skyColor',
+  'horizonColor',
+  'groundColor',
+  'sunColor',
+  'waterColor',
+];
 const NUMBERS: readonly NumberKey[] = [
   'ambientIntensity',
   'sunIntensity',
@@ -14,6 +23,7 @@ const NUMBERS: readonly NumberKey[] = [
   'sunElevationDegrees',
   'fogNearMeters',
   'fogFarMeters',
+  'cloudCover',
 ];
 
 export function createWeather(): Weather {
@@ -40,16 +50,21 @@ export function mixWeather(progress: number, out: Weather): Weather {
 
 export interface WeatherTargets {
   scene: Scene;
+  sky: SkyView;
   ambient: HemisphereLight;
   sun: DirectionalLight;
   water: Color;
   refreshShadows(): void;
 }
 
-function applyColors(weather: Weather, { scene, ambient, sun, water }: WeatherTargets): void {
-  (scene.background as Color).copy(weather.skyColor);
+function applyColors(weather: Weather, { scene, sky, ambient, sun, water }: WeatherTargets): void {
+  (scene.background as Color).copy(weather.horizonColor);
+  sky.top.copy(weather.skyTopColor);
+  sky.mid.copy(weather.skyColor);
+  sky.horizon.copy(weather.horizonColor);
+  sky.setCover(weather.cloudCover);
   const fog = scene.fog as Fog;
-  fog.color.copy(weather.skyColor);
+  fog.color.copy(weather.horizonColor);
   fog.near = weather.fogNearMeters;
   fog.far = weather.fogFarMeters;
   ambient.color.copy(weather.skyColor);
@@ -83,6 +98,7 @@ export function createWeatherView(targets: WeatherTargets) {
       Math.sin(e) * WEATHER.sunDistanceMeters,
       Math.cos(a) * flat,
     );
+    targets.sky.sunDirection.copy(targets.sun.position).normalize();
     targets.refreshShadows();
   };
 

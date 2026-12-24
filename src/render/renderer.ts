@@ -1,4 +1,5 @@
-import { PCFShadowMap, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
+import { LOOK } from '../config/look';
 import { QUALITY, QUALITY_PRESETS, type QualityLevel } from '../config/quality';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
@@ -34,6 +35,8 @@ export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLR
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.enabled = preset.shadows;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = LOOK.toneMappingExposure;
   renderer.shadowMap.type = PCFShadowMap;
   fitRenderer(renderer, parent, preset.maxRenderPixels);
   parent.append(renderer.domElement);

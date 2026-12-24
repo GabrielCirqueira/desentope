@@ -7,7 +7,7 @@ export const LIGHTING = {
   sunIntensity: 2.2,
   sunPosition: { x: -22, y: 34, z: 20 },
   shadowMapSize: 2048,
-  shadowHalfMeters: 32,
+  shadowHalfMeters: 40,
   /** Quanto a água precisa descer para a sombra ser refeita. */
   shadowRefreshMeters: 0.05,
   fogNearMeters: 60,
