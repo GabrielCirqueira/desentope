@@ -1,18 +1,23 @@
 // Segurar e andar: a cabeça da ferramenta vai à frente da pessoa e apaga o lodo por onde passa.
 import { FLOOR_TOOL, FLOOR_TOOLS, type FloorTool } from '../config/floor-tools';
+import { AIM } from '../config/interactions';
 import { SLUDGE, SLUDGE_ZONES } from '../config/sludge';
-import type { TargetKind } from '../config/targets';
+import { PULLED } from './aim-target';
+import type { GameEvent } from './events';
 import { GROUND } from './ground';
 import { wipe } from './sludge';
 import { CELL_METERS } from './sludge-map';
 import type { GameState } from './state';
 import { getStats } from './stats';
+import { collectWithTool } from './tool-collect';
 
 export interface FloorToolState {
   /** Na mão: some quando a mira está num monte, objeto grande ou ralo. */
   equipped: boolean;
   /** Apagando neste passo. */
   wiping: boolean;
+  /** Empurrando um rolo de lixo, com a mochila cheia. */
+  pushing: boolean;
   /** Onde a cabeça está. */
   x: number;
   y: number;
@@ -28,6 +33,7 @@ export function createFloorTool(): FloorToolState {
   return {
     equipped: false,
     wiping: false,
+    pushing: false,
     x: 0,
     y: 0,
     z: 0,
@@ -36,9 +42,6 @@ export function createFloorTool(): FloorToolState {
     moneyCarry: 0,
   };
 }
-
-/** Os alvos que se puxam com a mão, e não com a ferramenta de chão. */
-const BY_HAND: readonly TargetKind[] = ['pile', 'big', 'drain'];
 
 export function getFloorTool(state: GameState): FloorTool {
   const last = FLOOR_TOOLS.length - 1;
@@ -90,10 +93,11 @@ export function updateFloorTool(
   held: boolean,
   dtSeconds: number,
   waterMeters: number,
+  events: GameEvent[],
 ): void {
   const head = state.floorTool;
-  const aimed = state.targets[state.aimTarget];
-  head.equipped = state.finale.stage === 'none' && !(aimed && BY_HAND.includes(aimed.kind));
+  const aimed = state.aimSeconds >= AIM.dwellSeconds ? state.targets[state.aimTarget] : undefined;
+  head.equipped = state.finale.stage === 'none' && !(aimed && PULLED.includes(aimed.kind));
   head.removed = 0;
   const wiping = held && head.equipped;
   if (wiping) head.scrubSeconds += dtSeconds;
@@ -114,6 +118,7 @@ export function updateFloorTool(
       dtSeconds,
     });
     if (head.removed > 0) pay(state, before);
+    collectWithTool(state, tool.widthMeters, dtSeconds, events);
   }
   head.wiping = wiping;
 }

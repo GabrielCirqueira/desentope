@@ -74,8 +74,13 @@
 - **Diferente do plano**: o ponto de partida já era no sul e não mudou.
 - **Pendente**: os tempos de 7, 25 e 45 s dependem do ritmo (98); o portão com uma pessoa de fora.
 
-### ⏳ Tópico 89 — Três ações, um botão
-- **Status**: Pendente
+### ✅ Tópico 89 — Três ações, um botão
+- **Status**: Concluído em parte (falta o contorno novo no que dá para puxar e jogar 10 minutos)
+- **Data**: 24/12/2026
+- **Implementação**: segurar limpa (lodo, mancha e lixo solto pela própria ferramenta); monte, objeto grande e ralo se puxam com a mira firme por 0,12 s; varrer, o botão direito, a sucção sem mira e as dicas antigas foram apagados.
+- **Verificação**: `make check`; num Chrome sem janela, limpar andando e catar uma peça passando por cima, sem erro no console.
+- **Arquivos**: `src/sim/{use,aim-target,washing,floor-tool,tool-collect,push,step,state,hints,run-summary,interactions,actions}.ts` (saíram `sweep.ts` e `suction.ts`), `src/input/*`, `src/app/{game,session,audio,intro}.ts`, `src/config/{loose,interactions,targets,activity-tools,gamepad,settings}.ts`, `src/locales/pt-BR.ts`, `docs/jogo.md`
+- **Pendente**: o robô do ritmo (98) ainda mira em lixo solto e precisa ser refeito.
 
 ### ⏳ Tópico 90 — Lixo solto e venda no caminho
 - **Status**: Pendente

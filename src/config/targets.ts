@@ -15,8 +15,8 @@ export interface TargetRules {
   respectsMinStrength: boolean;
 }
 
-/** As atividades que o resultado soma: os tipos de alvo e o varrer. */
-export const ACTIVITY_IDS = ['loose', 'pile', 'big', 'dirt', 'drain', 'sweep'] as const;
+/** As atividades que o resultado soma; `dirt` é o tempo limpando o chão. */
+export const ACTIVITY_IDS = ['loose', 'pile', 'big', 'dirt', 'drain'] as const;
 export type ActivityId = (typeof ACTIVITY_IDS)[number];
 
 export const TARGET_RULES: Record<TargetKind, TargetRules> = {
@@ -74,7 +74,6 @@ export const DRAIN = {
 
 /** Lavar: a sujeira encolhe até `minScale` enquanto se esfrega e some em `vanishSeconds`. */
 export const WASH = {
-  hoseReachMeters: 5,
   minScale: 0.3,
   vanishSeconds: 0.3,
 } as const;

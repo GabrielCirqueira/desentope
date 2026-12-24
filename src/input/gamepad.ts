@@ -6,9 +6,7 @@ export interface GamepadMap {
   lookPointsPerSecond: number;
   triggerThreshold: number;
   maxFrameSeconds: number;
-  buttons: Readonly<
-    Record<'jump' | 'crouch' | 'interact' | 'sweep' | 'pull' | 'pause' | 'run', number>
-  >;
+  buttons: Readonly<Record<'jump' | 'crouch' | 'interact' | 'pull' | 'pause' | 'run', number>>;
   axes: Readonly<Record<'moveX' | 'moveY' | 'lookX' | 'lookY', number>>;
 }
 
@@ -61,7 +59,6 @@ export function createGamepad(map: GamepadMap): GamepadReader {
       out.look.x += dead(pad.axes[axes.lookX] ?? 0) * map.lookPointsPerSecond * dt;
       out.look.y += dead(pad.axes[axes.lookY] ?? 0) * map.lookPointsPerSecond * dt;
       out.pull ||= held(pad, buttons.pull);
-      out.sweep ||= held(pad, buttons.sweep);
       out.run ||= down(pad, buttons.run);
       out.crouch ||= down(pad, buttons.crouch);
       out.jump ||= pressedNow(pad, buttons.jump);

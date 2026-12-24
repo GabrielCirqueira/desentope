@@ -13,7 +13,6 @@ export const GAMEPAD = {
     crouch: 1,
     interact: 2,
     highlight: 3,
-    sweep: 6,
     pull: 7,
     map: 8,
     pause: 9,

@@ -1,6 +1,8 @@
 // Números das informações na tela.
 export const HUD = {
   /** Ao entrar em outra área, a barra espera isto antes de trocar, para não piscar na divisa. */
+  /** A seta só aparece com a mochila cheia há este tempo. */
+  arrowDelaySeconds: 5,
   /** O contador alcança o valor novo em cerca deste tempo. */
   counterSeconds: 0.1,
   /** Queda deste tamanho de uma vez aparece embaixo do contador. */

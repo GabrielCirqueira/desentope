@@ -1,13 +1,16 @@
 // Catar e varrer os soltos. Ver "Áreas da praça" em docs/jogo.md.
 export const PICK_UP = {
+  /** A ferramenta alcança um pouco além da largura dela. */
+  toolMarginMeters: 0.2,
+  /** Com a mochila cheia: quantas peças o rolo leva e a que distância à frente. */
+  pushMaxPieces: 12,
+  pushAheadMeters: 0.25,
   /** Catar não segue a Velocidade: o limite é só o da mão. Segurar repete neste ritmo. */
   clicksPerSecond: 4,
   /** Soltos juntos viram um punhado: um clique recolhe todos que couberem na mochila. */
   clumpMinPieces: 6,
   /** O punhado nunca é menor que isto, mesmo com o raio de catar ainda curto. */
   clumpMinRadiusMeters: 0.8,
-  /** Com a sucção ligada, quantas vezes por segundo ela recolhe (sem mirar). */
-  suctionPerSecond: 12,
 } as const;
 
 /** Alcance: o raio de catar cresce a cada nível e libera ferramentas. */

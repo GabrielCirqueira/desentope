@@ -41,7 +41,7 @@ O jogador repete um ciclo de quatro passos até o último lixo:
 
 1. **Usar:** mira em um alvo da praça e clica ou segura para pegar, tirar ou arrancar o lixo (a regra da mira está em "Áreas da praça").
 2. **Carregar:** cada lixo ocupa um espaço na mochila.
-3. **Vender:** leva a mochila cheia ao ponto de coleta, na beira da praça.
+3. **Vender:** passar perto de uma das duas caçambas vende sozinho.
 4. **Melhorar:** gasta o dinheiro na loja, ao lado da coleta, e volta mais forte.
 
 Não há tempo limite, energia nem como perder. O jogo salva sozinho.
@@ -53,7 +53,7 @@ Não há tempo limite, energia nem como perder. O jogo salva sozinho.
 | Andar | W A S D |
 | Olhar e mirar | Mouse |
 | Puxar lixo | Botão esquerdo, clicando ou segurando |
-| Vender e abrir a loja | E |
+| Abrir a loja e a coleção | E |
 | Pausar | Esc |
 
 ### O que aparece na tela
@@ -97,7 +97,7 @@ A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no ce
 
 | Tipo | O que é | Como sai | Onde o dinheiro entra |
 |---|---|---|---|
-| Solto | lixo no chão | um clique, sem dano, em qualquer área e com qualquer Força; sem a Força mínima paga como o das Folhas | mochila, paga na caçamba |
+| Solto | lixo no chão | a ferramenta de chão recolhe ao passar, em qualquer área e com qualquer Força; sem a Força mínima paga como o das Folhas | mochila, paga na caçamba |
 | Monte | pilha do material | dano por puxada, uma peça por resistência | mochila, paga na caçamba |
 | Grande | geladeira, sofá, pneu de trator | segurar até arrancar | paga na hora |
 | Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
@@ -131,10 +131,11 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 - Segurar o botão tira peça por peça, no ritmo da Velocidade. O monte **balança** para o lado da puxada, **abaixa** aos poucos (a altura alcança o que falta em 0,2 s, sem degrau) e, nas últimas 5 peças, o balanço fica 2,5 vezes maior. A última peça **estoura**: um jato curto de partículas do material, um tranco na tela, e o chão fica limpo.
 - Os efeitos saem do ponto mirado, não do centro do monte. No máximo 6 peças voam por puxada, mesmo com Força alta; o contador mostra a quantidade real.
 
-### Catar e varrer
+### Limpar, puxar e abrir
 
-- **Catar:** um clique recolhe o solto mirado. Soltos juntos viram um **punhado**: com 6 ou mais a até 0,8 m do mirado, um clique recolhe todos os que couberem na mochila. Com a mochila cheia o clique só toca o som curto e o rótulo avisa.
-- **Varrer:** segurando o botão direito e andando, os soltos de um leque de 1,4 m à frente (60° para cada lado) andam junto, a 90% do que a pessoa andou, e se juntam à frente dela, sem passar por ela. Soltou o botão, eles ficam. Respeitam obstáculos e o nível do piso (não sobem degrau nem saem da praça baixa), mas podem trocar de área; a conta continua na área de origem.
+- **Um botão só.** Segurando, a ferramenta de chão vai à frente e limpa: lodo, mancha e lixo solto. Quem faz andar a limpeza é a pessoa.
+- **Mochila cheia:** o solto é empurrado para a frente, num rolo de até 12 peças; o lodo continua saindo e pagando.
+- **Puxar e abrir:** com a mira firme (0,12 s) num monte, objeto grande ou ralo, o mesmo botão puxa; a ferramenta sai da mão. Acabou, volta a limpar.
 
 ### Arrancar objetos grandes
 

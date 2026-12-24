@@ -8,26 +8,13 @@ import type { GameState } from './state';
 import { getStats } from './stats';
 import { canBuy, getUpgradeCost } from './upgrades';
 
-export type Hint =
-  | 'wipe'
-  | 'run'
-  | 'pick'
-  | 'sweep'
-  | 'pile'
-  | 'sell'
-  | 'buy'
-  | 'big'
-  | 'wash'
-  | 'drain'
-  | 'collection';
+export type Hint = 'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection';
 export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
-const LEARNED_BY: Record<TargetKind, 'pick' | 'pile' | 'big' | 'wash' | 'drain'> = {
-  loose: 'pick',
+const LEARNED_BY: Partial<Record<TargetKind, 'pile' | 'big' | 'drain'>> = {
   pile: 'pile',
   big: 'big',
-  dirt: 'wash',
   drain: 'drain',
 };
 
@@ -35,29 +22,15 @@ const LEARNED_BY: Record<TargetKind, 'pick' | 'pile' | 'big' | 'wash' | 'drain'>
 export function rememberActions(state: GameState, events: readonly GameEvent[]): void {
   if (state.running) state.done.run = true;
   if (state.floorTool.removed > 0) state.done.wipe = true;
-  if (state.sweeping) state.done.sweep = true;
   for (const event of events) {
     if (event.type === 'pieceRemoved') state.done.pull = true;
     if (event.type === 'sold') state.done.sell = true;
     if (event.type === 'upgradeBought') state.done.buy = true;
     if (event.type !== 'targetHit') continue;
     const kind = state.targets[event.target]?.kind;
-    if (kind) state.done[LEARNED_BY[kind]] = true;
+    const learned = kind ? LEARNED_BY[kind] : undefined;
+    if (learned) state.done[learned] = true;
   }
-}
-
-/** Quantos soltos estão ao alcance de um leque de varrer. */
-const SWEEP_CROWD = 4;
-const SWEEP_CROWD_METERS = 2.5;
-
-function looseAround(state: GameState): number {
-  let count = 0;
-  for (const target of state.targets) {
-    if (target.kind !== 'loose' || target.piecesLeft === 0) continue;
-    const near = Math.hypot(target.x - state.player.x, target.z - state.player.z);
-    if (near <= SWEEP_CROWD_METERS) count += 1;
-  }
-  return count;
 }
 
 /** A dica do alvo mirado, se a pessoa ainda não aprendeu a usá-lo. */
@@ -65,12 +38,12 @@ function aimedHint(state: GameState): Hint | null {
   const aimed = state.targets[state.aimTarget];
   if (!aimed || aimed.piecesLeft === 0) return null;
   const flag = LEARNED_BY[aimed.kind];
-  if (state.done[flag]) return null;
+  if (!flag || state.done[flag]) return null;
   return flag;
 }
 
 /**
- * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, catar, varrer, tirar do monte, vender,
+ * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, tirar do monte, vender,
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
  * depois de feita.
  */
@@ -79,8 +52,6 @@ export function getActiveHint(state: GameState): Hint | null {
   if (!done.wipe) return 'wipe';
   if (!done.run) return 'run';
   const aimed = aimedHint(state);
-  if (aimed === 'pick') return aimed;
-  if (!done.sweep && looseAround(state) >= SWEEP_CROWD) return 'sweep';
   if (aimed === 'pile') return aimed;
   const full = getFreeSpace(state, getStats(state.levels).capacity) === 0;
   if (!done.sell && full) return 'sell';

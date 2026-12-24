@@ -39,7 +39,6 @@ export function createIntro(): Intro {
       input.look.x = 0;
       input.look.y = 0;
       input.pull = false;
-      input.sweep = false;
       input.jump = false;
       input.interact = false;
     },

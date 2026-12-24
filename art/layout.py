@@ -138,7 +138,7 @@ BASE = ['#############',
         'rrrrrrrrrrrr ']
 THINGS = [('scenery/newsstand', 4.5, 2, 0, -.4, 0, 1.6), ('scenery/car', 10, 4, 0, -.4, .5, 1.9), ('scenery/bench', 2, 6, -.9, 0, H, 1), ('scenery/bench', 10, 6, .9, 0, -H, 1), ('scenery/planter', 2, 9, .4, .3, 0, 1.4), ('scenery/bicycle', 10, 10, .8, .6, .4, 1),
           ('scenery/lamp-post', 5, 3, -1.9, 1.9, 0, .4), ('scenery/lamp-post', 7, 3, 1.9, 1.9, 0, .4), ('scenery/lamp-post', 5, 9, -1.9, -1.9, 0, .4), ('scenery/lamp-post', 7, 9, 1.9, -1.9, 0, .4),
-          ('stations/dumpster', 6, 11, 0, -.4, math.pi, 1), ('stations/shop', 3.5, 11, 0, 0, math.pi, 1), ('stations/shelf', 8.5, 11, 0, 0, math.pi, 1),
+          ('stations/dumpster', 6, 11, 0, -.4, math.pi, 1), ('stations/dumpster', 5, 1, 0, .4, 0, 1), ('stations/shop', 3.5, 11, 0, 0, math.pi, 1), ('stations/shelf', 8.5, 11, 0, 0, math.pi, 1),
           ('props/phone-booth', 1, 2, 0, 0, H, 1), ('props/recycling-bins', 6, 1, 0, -.6, 0, 1), ('props/mailbox', 1, 8, 0, 0, H, 1), ('props/bus-stop', 11, 12, 0, .2, 0, 1), ('props/hydrant', 2, 12, 0, 1, 0, 1), ('props/popcorn-cart', 11, 5, 0, 0, -H, 1), ('scenery/vacuum-truck', 3, 14, 0, 0, -H, 1), ('props/cafe-table', 2.6, 1, 0, .4, 0, 1), ('props/cafe-table', 9.4, 1, 0, .4, 0, 1), ('props/planter-square', 1, 5, .6, 0, 0, 1), ('props/street-sign', 0, 12, 0, 1, 0, 1),
           # tópico 67: palmeiras nos cantos, árvores grandes, canteiros e bicicletário nas calçadas
           ('props/palm', .6, .6, 0, 0, 0, .3), ('props/palm', 11.4, .6, 0, 0, 1.2, .3), ('props/palm', .6, 12.4, 0, 0, 2.4, .3),

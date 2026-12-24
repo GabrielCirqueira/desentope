@@ -14,18 +14,7 @@ import { createTargets, type Target } from './targets';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type DoneFlag =
-  | 'wipe'
-  | 'pull'
-  | 'sell'
-  | 'buy'
-  | 'collection'
-  | 'run'
-  | 'pick'
-  | 'sweep'
-  | 'pile'
-  | 'big'
-  | 'wash'
-  | 'drain';
+  'wipe' | 'pull' | 'sell' | 'buy' | 'collection' | 'run' | 'pile' | 'big' | 'drain';
 
 export interface GameState {
   seed: number;
@@ -60,6 +49,8 @@ export interface GameState {
   sludge: Sludge;
   /** A ferramenta de chão. */
   floorTool: FloorToolState;
+  /** Há quanto tempo a mira está no alvo de agora. */
+  aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
   aimTarget: number;
   /** Para o aviso de "fraco demais" não repetir a cada puxada. */
@@ -67,8 +58,6 @@ export interface GameState {
   player: PlayerPose;
   /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
   running: boolean;
-  /** O botão de varrer está segurado neste passo. Só o desenho lê: escolhe rastelo ou soprador. */
-  sweeping: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
   previousPlayer: PlayerPose;
   /** Velocidade, pulo e deslize: muda a cada passo e não é salvo. */
@@ -107,11 +96,8 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
       buy: false,
       collection: false,
       run: false,
-      pick: false,
-      sweep: false,
       pile: false,
       big: false,
-      wash: false,
       drain: false,
     },
     waterMeters: WORLD.initialWaterMeters,
@@ -119,11 +105,11 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     targets,
     sludge: createSludge(targets),
     floorTool: createFloorTool(),
+    aimSeconds: 0,
     aimTarget: -1,
     lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),
     running: false,
-    sweeping: false,
     previousPlayer: createPlayerPose(),
     motion: createMotion(),
   };

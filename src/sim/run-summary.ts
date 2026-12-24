@@ -47,10 +47,11 @@ export function recordMovement(state: GameState, dtSeconds: number): void {
   if (area >= 0) stats.areaSeconds[area] = (stats.areaSeconds[area] ?? 0) + dtSeconds;
 }
 
-/** O que a pessoa fazia neste passo: varrer, ou usar o alvo mirado. */
+/** O que a pessoa fazia neste passo: limpar o chão, ou puxar o alvo mirado. */
 export function recordActivity(state: GameState, held: boolean, dtSeconds: number): void {
   if (state.finished) return;
-  const kind = state.sweeping ? 'sweep' : held ? state.targets[state.aimTarget]?.kind : undefined;
+  const pulled = state.targets[state.aimTarget]?.kind;
+  const kind = state.floorTool.wiping ? 'dirt' : held ? pulled : undefined;
   if (kind) state.stats.activitySeconds[kind] += dtSeconds;
 }
 

@@ -1,6 +1,8 @@
+import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
+import { getBackpackCount } from './backpack';
 import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
@@ -16,7 +18,6 @@ import { sellAll } from './selling';
 import { collectWhileSliding } from './slide';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { updateSweep } from './sweep';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
@@ -66,6 +67,23 @@ function updatePlayer(
   collectWhileSliding(state, events);
 }
 
+function aim(state: GameState, held: boolean, dtSeconds: number): void {
+  const target = pickTarget(state, held);
+  const same = target >= 0 && target === state.aimTarget;
+  state.aimSeconds = same ? state.aimSeconds + dtSeconds : 0;
+  state.aimTarget = target;
+}
+
+const isSettled = (state: GameState): boolean =>
+  state.aimTarget < 0 || state.aimSeconds >= AIM.dwellSeconds;
+
+/** Passar perto da caçamba vende, sem parar e sem apertar nada. */
+function sellOnPass(state: GameState, events: GameEvent[]): void {
+  if (getBackpackCount(state) > 0 && getNearbyInteraction(state) === 'dumpster') {
+    sellAll(state, events);
+  }
+}
+
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
 export function step(
   state: GameState,
@@ -78,14 +96,14 @@ export function step(
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds, events);
   recordMovement(state, dtSeconds);
-  state.sweeping = actions.some((action) => action.type === 'sweep');
-  updateSweep(state, state.sweeping);
   const held = actions.some((action) => action.type === 'use');
   // Segurar o botão olhando para outro lado não usa nada.
-  state.aimTarget = pickTarget(state, held);
+  aim(state, held, dtSeconds);
   recordActivity(state, held, dtSeconds);
-  updateUse(state, held, dtSeconds, events);
-  updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state));
+  // Só puxa com a mira firme; antes disso, o botão continua limpando.
+  updateUse(state, held && isSettled(state), dtSeconds, events);
+  updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
+  sellOnPass(state, events);
   recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);
   updateFinale(state, held && isNearPlug(state), dtSeconds, events);

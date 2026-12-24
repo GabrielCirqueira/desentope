@@ -195,10 +195,8 @@ export function startSession(options: SessionOptions): Game {
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },
   });
-  game.setSellOnArrival(settings.get().sellOnArrival);
   game.setToggleClean(settings.get().toggleClean);
   settings.subscribe((current) => {
-    game.setSellOnArrival(current.sellOnArrival);
     game.setToggleClean(current.toggleClean);
     writeSettings(platform, current);
   });

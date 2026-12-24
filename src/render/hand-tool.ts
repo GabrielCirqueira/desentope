@@ -3,11 +3,11 @@ import type { ToolViewId } from '../config/tool-feel';
 import type { GameState } from '../sim/state';
 import type { ToolView } from './tool-view';
 
-/** Qual atividade a pessoa faz agora: varrendo, ou o tipo do alvo mirado. */
+/** Qual atividade a pessoa faz agora: o tipo do alvo que se puxa. */
 function activityOf(state: GameState): Activity | null {
-  if (state.sweeping) return 'sweep';
   const aimed = state.targets[state.aimTarget];
-  return aimed && aimed.piecesLeft > 0 ? aimed.kind : null;
+  if (!aimed || aimed.piecesLeft === 0) return null;
+  return aimed.kind === 'loose' || aimed.kind === 'dirt' ? null : aimed.kind;
 }
 
 /**
@@ -19,14 +19,14 @@ export function createHandTool(view: ToolView): (state: GameState) => void {
   let levelsKey = -1;
   /** A troca é rápida se mudou de alvo, e lenta (com brilho) se foi nível novo. */
   return (state) => {
-    const { strength, reach } = state.levels;
-    const key = strength * 100 + reach;
+    const { strength } = state.levels;
+    const key = strength;
     const quick = key === levelsKey || levelsKey < 0;
     levelsKey = key;
     const activity = activityOf(state);
-    if (activity) current = toolFor(activity, strength, reach);
+    if (activity) current = toolFor(activity, strength);
     // Subir de nível troca a ferramenta mesmo sem alvo.
-    else if (!quick) current = toolFor('loose', strength, reach);
+    else if (!quick) current = toolFor('pile', strength);
     view.setTool(current, quick);
   };
 }

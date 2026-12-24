@@ -1,6 +1,5 @@
 import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
-import { PICK_UP } from '../config/loose';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
 import { applyBigDamage } from './big-objects';
@@ -11,7 +10,6 @@ import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { hasSuction, SUCTION_SECONDS, suck } from './suction';
 import { applyDamage, type Power, type Target } from './targets';
 import { applyWash } from './washing';
 
@@ -62,10 +60,6 @@ export function followFocus(state: GameState, area: number, damage: number): voi
 const allCleared = (state: GameState): boolean =>
   state.areas.every((area) => area.targetsLeft === 0) && getVisibleRares(state).length === 0;
 
-/** Catar é rápido e não segue a melhoria de Velocidade; o resto segue. */
-const usesPerSecond = (target: Target | undefined, pullsPerSecond: number): number =>
-  target?.kind === 'loose' ? PICK_UP.clicksPerSecond : pullsPerSecond;
-
 /** Cada tipo de alvo tem a sua regra de uso. */
 function useTarget(state: GameState, target: Target, power: Power, events: GameEvent[]): void {
   const { index } = target;
@@ -78,31 +72,47 @@ function useTarget(state: GameState, target: Target, power: Power, events: GameE
 
 /** Usa um alvo uma vez, como o botão faria: o deslize cata os soltos por onde passa. */
 export function useTargetOnce(state: GameState, target: Target, events: GameEvent[]): void {
-  useOnce(state, target, false, events);
+  useOnce(state, target, events);
 }
 
-/** O que o botão faz agora: sugar (sem mirar), usar o alvo mirado, ou nada. */
-function useOnce(
-  state: GameState,
-  target: Target | undefined,
-  sucking: boolean,
-  events: GameEvent[],
-) {
+const powerOf = (state: GameState): Power => {
   const { strength, capacity, priceMultiplier, reachMeters } = getStats(state.levels);
-  const power = { strength, capacity, priceMultiplier, reachMeters };
+  return { strength, capacity, priceMultiplier, reachMeters };
+};
+
+/** A ferramenta de chão passou no alvo: o solto é catado, a mancha gasta o tempo deste passo. */
+export function useByTool(
+  state: GameState,
+  target: Target,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  const power = powerOf(state);
+  const from = events.length;
+  if (target.kind === 'dirt') {
+    const amount = power.strength * getStats(state.levels).pullsPerSecond * dtSeconds;
+    applyWash(state, target.index, power, events, amount);
+  } else pickUp(state, target.index, power, events);
+  if (events.length === from) return;
+  bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
+  followFocus(state, target.area, target.damage);
+  if (allCleared(state)) startFinale(state);
+}
+
+function useOnce(state: GameState, target: Target | undefined, events: GameEvent[]) {
+  const power = powerOf(state);
   const from = events.length;
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
   if (collectRareInReach(state, events)) {
     bridge(state, from, events, false);
     return;
   }
-  if (sucking) suck(state, power, events);
-  else if (target) useTarget(state, target, power, events);
+  if (target) useTarget(state, target, power, events);
   bridge(state, from, events, target ? TARGET_RULES[target.kind].usesBackpack : true);
   followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
 }
 
-/** Segurar o botão usa o alvo mirado, no ritmo da melhoria de Velocidade. */
+/** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
   if (!held) {
@@ -111,16 +121,12 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   }
   if (state.pullCooldownSeconds > 1e-9) return;
   const target = state.targets[state.aimTarget];
-  // Com a sucção, sem alvo (ou com um solto) o botão recolhe tudo no raio.
-  const sucking = hasSuction(state) && (!target || target.kind === 'loose');
   const rare = getVisibleRares(state).length > 0;
-  if ((!target && !sucking && !rare) || state.finale.stage !== 'none') return;
-  useOnce(state, target, sucking, events);
+  if ((!target && !rare) || state.finale.stage !== 'none') return;
+  useOnce(state, target, events);
   // Tudo limpo: abre o bueiro do meio. O final em si é refeito no tópico 58.
   if (allCleared(state)) startFinale(state);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  const { pullsPerSecond } = getStats(state.levels);
-  const interval = sucking ? SUCTION_SECONDS : 1 / usesPerSecond(target, pullsPerSecond);
-  state.pullCooldownSeconds = interval + carry;
+  state.pullCooldownSeconds = 1 / getStats(state.levels).pullsPerSecond + carry;
 }

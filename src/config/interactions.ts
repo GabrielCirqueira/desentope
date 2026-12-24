@@ -3,6 +3,8 @@
 export const INTERACTIONS = {
   // O raio conta do centro do modelo, já com a meia largura dele: chegar por qualquer lado basta.
   dumpster: { x: 0, z: 13.7, radiusMeters: 3.4 },
+  // A segunda caçamba, na calçada do norte.
+  dumpsterNorth: { x: -4, z: -23.7, radiusMeters: 3.4 },
   shop: { x: -10, z: 14, radiusMeters: 2.8 },
   shelf: { x: 10, z: 14.5, radiusMeters: 2.8 },
 } as const;
@@ -11,8 +13,8 @@ export const INTERACTIONS = {
 export const AIM = {
   reachMeters: 2.6,
   coneDegrees: 12,
-  /** Solto é pequeno: ganha um cone maior. */
-  looseConeDegrees: 18,
+  /** A mira precisa ficar este tempo no alvo para puxar: passar os olhos não troca de ação. */
+  dwellSeconds: 0.12,
   /** Segurando o botão, o alvo fica preso até a mira virar mais que isto. */
   lockDegrees: 35,
   /** Quanto o alvo atual ganha na nota, para a mira não pular entre dois. */

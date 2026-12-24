@@ -2,7 +2,6 @@ import { createAmbience } from '../audio/ambience';
 import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
 import { pickTrack } from '../audio/music-director';
 import { createSoundReactions, type Played } from '../audio/sound-reactions';
-import { REACH } from '../config/loose';
 import { bigProgress } from '../sim/big-objects';
 import { getTool } from '../sim/stats';
 import type { Target } from '../sim/targets';
@@ -42,12 +41,8 @@ export function createFrameSounds(audio: AudioEngine, game: Game) {
     audio.music.play(pickTrack(game.state, inMenu));
     const tool = getTool(game.state.levels.strength);
     const on = held && !game.state.finished;
-    const aimed = game.state.targets[game.state.aimTarget]?.kind;
-    audio.sustain('scrub', on && aimed === 'dirt');
-    const sweeping = game.state.sweeping && !game.state.finished;
-    const blower = game.state.levels.reach >= REACH.blowerLevel;
-    audio.sustain('sweep', sweeping && !blower);
-    audio.sustain('blower', sweeping && blower);
+    // O chiado de limpar toca enquanto sai lodo.
+    audio.sustain('sweep', on && game.state.floorTool.removed > 0);
     audio.sustain('suction', on && tool === 'suction');
     audio.setMuffled(screen === 'shop' || screen === 'collection');
     ambience(game.state);

@@ -1,0 +1,52 @@
+// O que a cabeça da ferramenta encontra no caminho: o solto vai para a mochila e a mancha sai.
+import { PICK_UP } from '../config/loose';
+import { getFreeSpace } from './backpack';
+import type { GameEvent } from './events';
+import { pushLoose } from './push';
+import type { GameState } from './state';
+import { getStats } from './stats';
+import { collectNearby } from './target-grid';
+import type { Target } from './targets';
+import { useByTool } from './use';
+
+const nearby: number[] = [];
+
+/** Solto ou mancha, ao alcance da cabeça. */
+function isUnder(target: Target | undefined, x: number, z: number, radius: number): boolean {
+  if (!target || target.piecesLeft === 0) return false;
+  if (target.kind !== 'loose' && target.kind !== 'dirt') return false;
+  return Math.hypot(target.x - x, target.z - z) <= radius;
+}
+
+function pushAhead(state: GameState, target: Target, radius: number): void {
+  const { x, z } = state.floorTool;
+  const ahead = radius + PICK_UP.pushAheadMeters;
+  const { yaw } = state.player;
+  pushLoose(state, target, x - Math.sin(yaw) * ahead, z - Math.cos(yaw) * ahead);
+}
+
+export function collectWithTool(
+  state: GameState,
+  widthMeters: number,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  const head = state.floorTool;
+  const { capacity } = getStats(state.levels);
+  const radius = widthMeters / 2 + PICK_UP.toolMarginMeters;
+  let pushed = 0;
+  collectNearby(state.targets, head.x, head.z, nearby);
+  for (const index of nearby) {
+    const target = state.targets[index];
+    if (!target || !isUnder(target, head.x, head.z, radius)) continue;
+    if (target.kind === 'dirt' || getFreeSpace(state, capacity) > 0) {
+      useByTool(state, target, dtSeconds, events);
+    } else if (pushed < PICK_UP.pushMaxPieces) {
+      // Um aviso só, no começo do empurrão.
+      if (!head.pushing && pushed === 0) events.push({ type: 'backpackFull' });
+      pushed += 1;
+      pushAhead(state, target, radius);
+    }
+  }
+  head.pushing = pushed > 0;
+}

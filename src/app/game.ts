@@ -1,7 +1,6 @@
 import { createInputState, type InputState } from '../input/input-state';
 import type { Action } from '../sim/actions';
 import type { GameEvent } from '../sim/events';
-import { getNearbyInteraction } from '../sim/interactions';
 import { createInitialState, type GameState } from '../sim/state';
 import { step } from '../sim/step';
 import { createEventBus, type EventBus } from './event-bus';
@@ -18,16 +17,11 @@ export interface Game {
   /** Troca a partida no mesmo objeto, para quem já olha o estado continuar olhando. */
   load(state: GameState): void;
   step(dtSeconds: number): void;
-  /** Vende sozinho ao chegar perto da caçamba com a mochila cheia de algo. */
-  setSellOnArrival(on: boolean): void;
   /** Um clique liga a limpeza e outro desliga, em vez de segurar. */
   setToggleClean(on: boolean): void;
 }
 
-function pushInput(
-  { move, look, pull, sweep, run, crouch, jump }: InputState,
-  actions: Action[],
-): void {
+function pushInput({ move, look, pull, run, crouch, jump }: InputState, actions: Action[]): void {
   if (look.x !== 0 || look.y !== 0) actions.push({ type: 'look', x: look.x, y: look.y });
   if (move.x !== 0 || move.y !== 0) {
     actions.push({ type: 'move', x: move.x, y: move.y, run, crouch });
@@ -36,7 +30,6 @@ function pushInput(
   }
   if (jump) actions.push({ type: 'jump' });
   if (pull) actions.push({ type: 'use' });
-  if (sweep) actions.push({ type: 'sweep' });
 }
 
 export function createGame(seed: number, readInput?: (out: InputState) => void): Game {
@@ -45,8 +38,6 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
   const bus = createEventBus();
   const actions: Action[] = [];
   const events: GameEvent[] = [];
-  let sellOnArrival = false;
-  let wasNearDumpster = false;
   let toggleClean = false;
   let latched = false;
   let wasPulling = false;
@@ -74,9 +65,6 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       actions.length = 0;
       Object.assign(state, next);
     },
-    setSellOnArrival(on) {
-      sellOnArrival = on;
-    },
     setToggleClean(on) {
       toggleClean = on;
       latched = false;
@@ -85,10 +73,6 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       readInput?.(input);
       applyToggle();
       pushInput(input, actions);
-      const near = getNearbyInteraction(state) === 'dumpster';
-      const arrived = near && !wasNearDumpster && sellOnArrival;
-      wasNearDumpster = near;
-      if ((input.interact && near) || arrived) actions.push({ type: 'sell' });
       if (input.interact && state.finale.stage === 'draining') actions.push({ type: 'skipFinale' });
       step(state, actions, dtSeconds, events);
       actions.length = 0;

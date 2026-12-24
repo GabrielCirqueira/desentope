@@ -9,7 +9,6 @@ import type { GameState } from './state';
 import { getStats, getUpgradeValue } from './stats';
 import { collectNearby } from './target-grid';
 import type { Target } from './targets';
-import { washReachMeters } from './washing';
 
 export interface Point {
   x: number;
@@ -19,15 +18,14 @@ export interface Point {
 
 export type Crosshair = 'none' | 'pull' | 'full';
 
+/** Os alvos que se miram e puxam. */
+export const PULLED: readonly TargetKind[] = ['pile', 'big', 'drain'];
+export type PulledKind = 'pile' | 'big' | 'drain';
+
 const RADIANS = Math.PI / 180;
 const candidates: number[] = [];
 const eye: Point = { x: 0, y: 0, z: 0 };
 const look: Point = { x: 0, y: 0, z: 0 };
-/** Até onde a sujeira se alcança com a ferramenta de agora; o resto usa `AIM.reachMeters`. */
-let dirtReach: number = AIM.reachMeters;
-
-const reachOf = (target: Target): number => (target.kind === 'dirt' ? dirtReach : AIM.reachMeters);
-
 function readEye({ player }: GameState): void {
   eye.x = player.x;
   eye.y = player.y + CAMERA.eyeHeightMeters;
@@ -51,15 +49,12 @@ function angleTo(target: Target): number {
   const dy = target.y + AIM.centerHeightMeters[target.kind] - eye.y;
   const dz = target.z - eye.z;
   // O alcance conta no chão, a partir da pessoa: a altura dos olhos não encurta o braço.
-  if (Math.hypot(dx, dz) > reachOf(target)) return Number.POSITIVE_INFINITY;
+  if (Math.hypot(dx, dz) > AIM.reachMeters) return Number.POSITIVE_INFINITY;
   const length = Math.hypot(dx, dy, dz);
   if (length < 1e-6) return 0;
   const cos = (dx * look.x + dy * look.y + dz * look.z) / length;
   return Math.acos(Math.max(-1, Math.min(1, cos)));
 }
-
-const coneOf = (target: Target): number =>
-  (target.kind === 'loose' ? AIM.looseConeDegrees : AIM.coneDegrees) * RADIANS;
 
 /** Segurando o botão, o alvo continua o mesmo até acabar, sair do alcance ou a mira virar. */
 function stillLocked(current: Target | undefined): boolean {
@@ -74,7 +69,6 @@ function stillLocked(current: Target | undefined): boolean {
 export function pickTarget(state: GameState, held: boolean): number {
   if (state.finished || state.finale.stage !== 'none') return -1;
   readEye(state);
-  dirtReach = washReachMeters(state);
   const current = state.targets[state.aimTarget];
   if (held && stillLocked(current)) return state.aimTarget;
   collectNearby(state.targets, state.player.x, state.player.z, candidates);
@@ -82,11 +76,12 @@ export function pickTarget(state: GameState, held: boolean): number {
   let bestScore = Number.POSITIVE_INFINITY;
   for (const index of candidates) {
     const target = state.targets[index];
-    if (!target || target.piecesLeft === 0) continue;
+    // Solto e mancha não se miram: a ferramenta de chão pega ao passar.
+    if (!target || target.piecesLeft === 0 || !PULLED.includes(target.kind)) continue;
     const angle = angleTo(target);
-    const cone = coneOf(target);
+    const cone = AIM.coneDegrees * RADIANS;
     if (angle > cone) continue;
-    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / reachOf(target);
+    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / AIM.reachMeters;
     let score = angle / cone + AIM.distanceWeight * distance;
     if (index === state.aimTarget) score -= AIM.currentBonus;
     if (score < bestScore) {
@@ -107,7 +102,7 @@ export function getAimPoint(state: GameState, out: Point): boolean {
 
 export type TargetHint =
   | { kind: 'none' | 'full' }
-  | { kind: 'use'; target: TargetKind }
+  | { kind: 'use'; target: PulledKind }
   | { kind: 'weak'; strengthLevel: number }
   /** O ralo ainda não liberou: faltam estas peças da área. */
   | { kind: 'locked'; left: number };
@@ -133,7 +128,8 @@ export function getTargetHint(state: GameState): TargetHint {
     return { kind: 'weak', strengthLevel: strengthLevelFor(area.minStrength) };
   }
   if (rules.usesBackpack && getFreeSpace(state, stats.capacity) === 0) return { kind: 'full' };
-  return { kind: 'use', target: target.kind };
+  // A mira só escolhe alvos que se puxam.
+  return { kind: 'use', target: target.kind as PulledKind };
 }
 
 export function getCrosshair(state: GameState): Crosshair {
