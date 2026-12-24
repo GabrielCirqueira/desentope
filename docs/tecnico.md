@@ -119,74 +119,71 @@ O jogador anda só na calçada, na rampa e na plataforma. Depois do final, a pra
 
 ## Telas e menus
 
-O jogo tem 11 telas. O jogador chega à praça com um clique depois da abertura.
+Desenho aprovado em `art/design/` (lote 7). Cada tela tem a foto em `art/design/fotos/`; `make comparar` põe o jogo ao lado.
 
 ```mermaid
 flowchart LR
-  Abertura --> Menu[Menu principal] --> Praca["Praça (jogo)"] --> Resultado
-  Resultado -->|volta ao menu| Menu
+  Carregando --> Abertura --> Menu --> Praca["Praça (jogo)"] --> Resultado
+  Resultado --> Menu
   Menu --> Creditos[Créditos]
   Menu --> Opcoes[Opções]
+  Menu --> Progresso
+  Menu --> Ajuda[Como jogar]
   Praca --> Pausa --> Opcoes
-  Praca --> Loja
-  Praca --> Colecao[Coleção]
+  Pausa --> Progresso
+  Pausa --> Ajuda
+  Praca --> Melhorias
 ```
 
-As outras duas aparecem por cima: a confirmação de novo jogo e o aviso de camada completa. Da pausa também dá para voltar ao menu.
-
-### O que tem em cada tela
+A confirmação de nova faxina e o aviso aparecem por cima.
 
 | Tela | Conteúdo | Botões |
 |---|---|---|
-| Abertura | Logo do estúdio por 2 segundos | Qualquer tecla pula |
-| Menu principal | Logo e a praça ao fundo, no nível de água do jogo salvo | Continuar, Novo jogo, Opções, Créditos, Sair |
-| Confirmação | “Isso apaga seu progresso. Começar de novo?” | Começar de novo, Cancelar |
+| Carregando | O rodo limpando a foto no progresso real, e uma dica | Nenhum |
+| Abertura | Logo e “Aperte qualquer tecla” | Qualquer tecla, clique ou botão |
+| Menu | A praça suja que o mouse limpa | Continuar ou Começar, Nova faxina, Progresso, Como jogar, Opções, Sair (só no programa), Créditos |
+| Nova faxina | “Começar do zero?” | Ficar com a minha, Sujar tudo |
+| Clique para jogar | Só se o navegador não prender o mouse | A tela toda |
 | Praça | O jogo e as informações abaixo | Nenhum |
-| Camada completa | Nome da camada, tempo e próximo material, por 4 segundos | Nenhum, some sozinha |
-| Loja | 5 cartões de melhoria, dinheiro e próxima ferramenta | Comprar, Fechar |
-| Coleção | 24 espaços, com silhueta nos que faltam | Fechar |
-| Pausa | Tempo de jogo, camada e raros achados | Continuar, Opções, Menu principal |
-| Opções | 5 abas: jogo, vídeo, áudio, controles e acessibilidade | Restaurar padrão, Voltar |
-| Resultado | Tempo total, melhorias compradas, raros e conquistas | Andar pela praça, Novo jogo, Menu principal |
-| Créditos | Nomes, ferramentas usadas e licenças | Voltar |
-
-Na primeira partida, “Continuar” não aparece e “Novo jogo” começa direto.
+| Melhorias | 4 cartões (E em qualquer lugar; na banca, a tela cheia) | Comprar, Fechar |
+| Pausa | Porcentagem da praça, área, tempo e raros | Continuar, Progresso, Como jogar, Opções, Salvar e sair |
+| Progresso | Abas Áreas, Raros e Conquistas | Voltar |
+| Opções | Abas Som, Imagem, Jogo, Controles e Acessibilidade | Restaurar padrão, Voltar |
+| Como jogar | 4 passos com foto e os botões (teclado ou controle) | Voltar |
+| Praça limpa | Antes e depois com o rodo e 7 números | Passear na praça, Nova faxina, Menu |
+| Créditos | Criação, ferramentas, sons, letras e uso de IA | Voltar |
+| Aviso | Um só, com 6 textos (partida, carregamento, desempenho) | Um ou dois |
 
 ### Informações durante o jogo
 
 | Posição | O que mostra |
 |---|---|
-| Alto, no centro | “Faltam 9.999”, o maior texto da tela |
-| Abaixo do contador | Barra da camada atual, com nome e porcentagem |
-| Alto, à direita | Dinheiro |
-| Embaixo, à esquerda | Mochila: 7 de 10 |
-| Embaixo, à direita | Ferramenta na mão e nível de Força |
-| Direita, no meio | Próxima melhoria e quanto falta |
-| Centro | Mira |
-| Embaixo, no centro | Dica ou ação possível, como “E: vender” |
+| Alto, no centro | “Sujeira restante” e, embaixo, a barra da área |
+| Alto, à direita | Raro achado e conquista |
+| Centro | Mira em forma do alvo, e a ação com a tecla |
+| Lado | Seta para a caçamba, com a mochila cheia |
+| Embaixo, à esquerda | Mochila |
+| Embaixo, no centro | Uma dica por vez, com a tecla desenhada |
+| Embaixo, à direita | Dinheiro e as 4 melhorias (teclas 1 a 4) |
 
 ## Opções
 
-As opções abrem pelo menu principal ou pela pausa e valem na hora, sem botão de aplicar. Cada aba tem “Restaurar padrão”.
+Abrem pelo menu ou pela pausa e valem na hora. “Restaurar padrão” vale só para a aba aberta.
 
 | Aba | Opção | Valores | Padrão |
 |---|---|---|---|
-| Jogo | Idioma | Português, inglês, espanhol | Idioma do computador |
-| Jogo | Mostrar dicas | Sim, não | Sim |
-| Jogo | Contador grande | Sim, não | Sim |
-| Vídeo | Modo de tela | Tela cheia, janela, sem borda | Tela cheia |
-| Vídeo | Resolução | As que o monitor aceita | A do monitor |
-| Vídeo | Qualidade | Automática, leve, normal, alta | Automática |
-| Vídeo | Limite de quadros | 30, 60, 120, sem limite | 60 |
-| Vídeo | Sincronia vertical | Sim, não | Sim |
-| Vídeo | Campo de visão | 60 a 100 graus | 75 |
-| Áudio | Volume geral | 0 a 100 | 80 |
-| Áudio | Música | 0 a 100 | 50 |
-| Áudio | Efeitos | 0 a 100 | 80 |
-| Áudio | Ambiente | 0 a 100 | 60 |
+| Som | Volume geral, limpeza e lixo, som da praça, música | 0 a 100 | 80, 80, 60, 50 |
+| Imagem | Qualidade (vale ao reiniciar) | Automática, leve, normal, alto | Automática |
+| Imagem | Tela | Cheia, janela | Janela |
+| Imagem | Limite de quadros | 30, 60, 120, sem limite | Sem limite |
+| Imagem | Campo de visão | 60 a 100 graus | 75 |
+| Jogo | Mostrar dicas, correr sempre | Sim, não | Sim, não |
+| Jogo | Tamanho da interface | 80 a 140% | 100% |
 | Controles | Sensibilidade | 1 a 10 | 5 |
-| Controles | Inverter eixo vertical | Sim, não | Não |
-| Controles | Trocar teclas | Todas as ações | Tabela de controles |
+| Controles | Inverter olhar vertical | Sim, não | Não |
+| Acessibilidade | Limpar | Segurando o botão, um clique liga e desliga | Segurando |
+| Acessibilidade | Tremor da tela | 0 a 100% | 50% |
+| Acessibilidade | Reduzir brilhos | Sim, não | Não |
 
 A qualidade tem 3 níveis, em **Opções > Vídeo > Qualidade**: automática, leve, normal e alta. A troca vale na próxima vez que o jogo abrir. Os três têm a mesma cara; mudam só a nitidez e a distância. Os números estão em `src/config/quality.ts`.
 

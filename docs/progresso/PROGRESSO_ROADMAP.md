@@ -146,7 +146,7 @@
 | 129 | Pausa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 130 | Opções e como jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 131 | Resultado, créditos e avisos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 132 | Textos e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 132 | Textos e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 133 | Teclado, controle e tamanhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 134 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 135 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

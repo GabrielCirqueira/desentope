@@ -181,7 +181,7 @@ Cada área esconde 3 objetos raros, 24 no total. A poucos metros de um escondido
 
 - Tirar 100, 1.000, 5.000 e 10.000 lixos
 - Terminar cada uma das 8 áreas
-- Usar cada ferramenta de puxar (pá, gancho, mangueira e sucção)
+- Usar a vassoura, o rodo largo, a lavadora e a máquina gigante
 - Achar os 24 raros
 - Chegar ao nível máximo de uma melhoria
 - Terminar em menos de 2 horas

@@ -125,7 +125,7 @@
 - [ ] **129. Pausa e progresso**
 - [ ] **130. Opções e como jogar**
 - [ ] **131. Resultado, créditos e avisos**
-- [ ] **132. Textos e conquistas**
+- [x] **132. Textos e conquistas**
 - [ ] **133. Teclado, controle e tamanhos**
 - [ ] **134. Fotos da praça de verdade e capas**
 - [ ] **135. Interface leve e sobras**

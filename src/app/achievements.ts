@@ -12,7 +12,9 @@ export function keepAchievements(
   saved: readonly string[],
   announce: (code: AchievementCode, done: number) => void,
 ) {
-  const unlocked = new Set<string>(saved);
+  // Um código que saiu do jogo não pode contar no "5 de 19".
+  const known = new Set<string>(ACHIEVEMENTS.map(({ code }) => code));
+  const unlocked = new Set<string>(saved.filter((code) => known.has(code)));
 
   const unlock = (codes: AchievementCode[]): void => {
     if (codes.length === 0) return;

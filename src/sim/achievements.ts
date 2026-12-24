@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, type AchievementCode, type Condition } from '../config/achievements';
+import { FLOOR_TOOLS, type FloorToolKind } from '../config/floor-tools';
 import { RARES } from '../config/rares';
-import { TOOLS } from '../config/tools';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { getAreaPercent, isAreaCleared } from './areas';
 import type { GameEvent } from './events';
@@ -11,7 +11,7 @@ import type { GameState } from './state';
 const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   pieces: 'pieceRemoved',
   layer: 'layerCleared',
-  tool: 'toolChanged',
+  tool: 'upgradeBought',
   allRares: 'rareCollected',
   maxUpgrade: 'upgradeBought',
   fastFinish: 'finaleEnded',
@@ -22,9 +22,9 @@ function isLayerCleared(state: GameState, number: number): boolean {
   return isAreaCleared(state, number - 1);
 }
 
-function hasTool(state: GameState, tool: string): boolean {
-  const needed = TOOLS.find((candidate) => candidate.id === tool)?.strengthLevel ?? 0;
-  return state.levels.strength >= needed;
+/** O primeiro nível de Tamanho que dá aquela ferramenta. */
+function toolLevel(kind: FloorToolKind): number {
+  return FLOOR_TOOLS.findIndex((tool) => tool.kind === kind);
 }
 
 function isMet(condition: Condition, state: GameState): boolean {
@@ -34,7 +34,7 @@ function isMet(condition: Condition, state: GameState): boolean {
     case 'layer':
       return isLayerCleared(state, condition.number);
     case 'tool':
-      return hasTool(state, condition.tool);
+      return state.levels.size >= toolLevel(condition.tool);
     case 'allRares':
       return state.raresFound.length === RARES.length;
     case 'maxUpgrade':
@@ -69,10 +69,8 @@ export function getAchievementShare(condition: Condition, state: GameState): num
       return share(getTotalPieces() - getRemainingPieces(state), condition.count);
     case 'layer':
       return getAreaPercent(state, condition.number - 1) / 100;
-    case 'tool': {
-      const needed = TOOLS.find((tool) => tool.id === condition.tool)?.strengthLevel ?? 0;
-      return needed === 0 ? 1 : share(state.levels.strength, needed);
-    }
+    case 'tool':
+      return share(state.levels.size, toolLevel(condition.tool));
     case 'allRares':
       return share(state.raresFound.length, RARES.length);
     case 'maxUpgrade':

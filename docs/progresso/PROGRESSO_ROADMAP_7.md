@@ -103,8 +103,14 @@
 - **Pendente**: seu nome e o do estúdio; ver o resultado numa partida terminada de verdade e em 1280 × 720; provocar os outros 5 avisos.
 - **Arquivos**: `src/ui/screens/{result,credits,panel,loading,menu}.ts`, `src/ui/hud/quality-notice.ts`, `src/ui/styles/{ending,quality-notice,screens}.css`, `src/app/{flow,session,quality,main,dev-screens}.ts`, `src/render/before-after.ts`, `src/ui/format.ts`, `src/locales/pt-BR.ts`
 
-### ⏳ Tópico 132 — Textos e conquistas
-- **Status**: Pendente
+### ✅ Tópico 132 — Textos e conquistas
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: as 4 conquistas de ferramenta viraram vassoura, rodo largo, lavadora e máquina gigante (pelo nível de Tamanho); nomes das conquistas iguais aos do design; 12 textos sem uso apagados; tabelas de telas e opções do `tecnico.md` atualizadas.
+- **Verificação**: `make check`; busca de textos sem uso; `fotos/lote-7/132/`.
+- **Diferente do plano**: não houve conversão da partida: as conquistas ficam fora do arquivo e são conferidas ao abrir, então quem já tem o nível ganha a nova na hora; os códigos antigos são ignorados. Três frases do jogo passam de 5 palavras e são as do próprio design (carta da Força, próxima ferramenta e área limpa).
+- **Pendente**: nada.
+- **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/app/achievements.ts`, `src/locales/pt-BR.ts`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 133 — Teclado, controle e tamanhos
 - **Status**: Pendente
