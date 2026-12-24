@@ -1,14 +1,12 @@
-// Quando e como cada alvo da praça é desenhado. A distância do modelo normal e o corte dos
-// soltos distantes dependem do nível e ficam em quality.ts.
+// Quando e como cada alvo da praça é desenhado. Nenhum alvo some por distância: só muda o
+// detalhe (modelo normal perto, leve longe). A distância do normal depende do nível (quality.ts).
 export const DRAW = {
   /** Folga entre entrar e sair do modelo normal, para ele não piscar na borda. */
-  hysteresisMeters: 1.5,
+  hysteresisMeters: 2,
   /** Quantos alvos reavaliam perto ou longe a cada quadro. */
   sliceTargets: 60,
-  /** Coberto pela água escura e mais longe que isto: não é desenhado. */
-  underwaterCullMeters: 12,
-  /** Folga para a vista não deixar buraco quando a câmera gira entre dois quadros. */
-  frustumMarginMeters: 1.5,
+  /** Folga para nada surgir na beira da tela quando a câmera gira entre dois quadros. */
+  frustumMarginMeters: 1,
   /** Altura do centro da esfera que representa o alvo, para o teste da vista. */
   sphereCenterMeters: 0.6,
   /** O monte murcha até isto da altura e da largura quando perde todas as peças. */

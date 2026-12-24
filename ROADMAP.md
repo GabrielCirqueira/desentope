@@ -89,7 +89,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 ## Checklist
 
 - [x] **61. Nível de qualidade certo e fotos de conferência**
-- [ ] **62. Nada mais some da tela**
+- [x] **62. Nada mais some da tela**
 - [ ] **63. Céu, sol e sombra**
 - [ ] **64. Piso, parede e vidro com detalhe**
 - [ ] **65. Água com reflexo**

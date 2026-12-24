@@ -220,24 +220,10 @@ function place(
   pool.put(index, matrix.compose(position, rotation, scale));
 }
 
-/** Não aparece: já foi limpo, está longe demais, no fundo da água ou fora da vista. */
-function isHidden(
-  target: Target,
-  camera: PerspectiveCamera,
-  preset: QualityPreset,
-  water: number,
-  vanishing: boolean,
-): boolean {
+/** Não aparece só se já foi limpo ou está fora da vista. Distância e água não escondem nada. */
+function isHidden(target: Target, vanishing: boolean): boolean {
   if (target.piecesLeft === 0 && !vanishing) return true;
   const cy = target.y + DRAW.sphereCenterMeters;
-  const distance = Math.hypot(
-    target.x - camera.position.x,
-    cy - camera.position.y,
-    target.z - camera.position.z,
-  );
-  const cull = preset.looseCullMeters;
-  if (target.kind === 'loose' && cull !== null && distance > cull) return true;
-  if (water > target.y + DRAW.waterStepMeters && distance > DRAW.underwaterCullMeters) return true;
   sphere.center.set(target.x, cy, target.z);
   sphere.radius = TARGET_RADIUS_METERS[target.kind] + DRAW.frustumMarginMeters;
   return !frustum.intersectsSphere(sphere);
@@ -303,13 +289,13 @@ type Frame = {
 
 /** Decide em qual reserva o alvo fica (nenhuma, leve ou normal) e tira o que saiu da anterior. */
 function chooseMode(state: Tracking, index: number, target: Target, pair: Pools, frame: Frame) {
-  const { camera, preset, water, inSlice } = frame;
+  const { camera, preset, inSlice } = frame;
   // Só uma fatia por quadro decide entre o modelo normal e o leve.
   if (inSlice) {
     const near = wantsNear(preset, state.wantNear[index] === 1, distanceTo(target, camera));
     state.wantNear[index] = near ? 1 : 0;
   }
-  const hidden = isHidden(target, camera, preset, water, state.fade.active(index));
+  const hidden = isHidden(target, state.fade.active(index));
   const next = hidden ? HIDDEN : state.wantNear[index] === 1 && pair.near ? NEAR : FAR;
   const was = state.mode[index] ?? HIDDEN;
   if (next !== was) {

@@ -73,7 +73,7 @@
 | 59 | Sons, efeitos e clima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Limpeza, desempenho e teste geral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 61 | Nível de qualidade certo e fotos de conferência | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 62 | Nada mais some da tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 62 | Nada mais some da tela | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 63 | Céu, sol e sombra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 64 | Piso, parede e vidro com detalhe | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 65 | Água com reflexo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
