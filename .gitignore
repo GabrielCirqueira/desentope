@@ -59,3 +59,9 @@ Desktop.ini
 
 # Claude Code: configuração pessoal
 .claude/settings.local.json
+
+# Gerados pelo protótipo leve (vêm no reforma-leve.zip): grandes demais para o Git.
+art/prototipo-leve/www/*.json
+art/prototipo-leve/www/app.js
+/reforma-leve.zip
+/lote-4.zip
