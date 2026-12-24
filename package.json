@@ -22,7 +22,8 @@
     "audio:check": "node scripts/check-audio.ts",
     "soak": "node tests/soak/soak.ts",
     "progresso": "python3 docs/progresso/update_roadmap.py",
-    "progresso:check": "python3 docs/progresso/update_roadmap.py --check"
+    "progresso:check": "python3 docs/progresso/update_roadmap.py --check",
+    "medir": "node scripts/medir.ts"
   },
   "dependencies": {
     "three": "^0.188.0"
