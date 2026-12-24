@@ -130,7 +130,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **81. Medir na placa Intel e guardar o ponto de volta**
 - [x] **82. Luz gravada e material leve**
 - [x] **83. Céu, água, sombra e níveis leves**
-- [ ] **84. Lodo nas regras**
+- [x] **84. Lodo nas regras**
 - [ ] **85. Lodo cobrindo a praça**
 - [ ] **86. Segurar e andar**
 - [ ] **87. Contador de 1.000.000 e placar**

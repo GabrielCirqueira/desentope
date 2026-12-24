@@ -6,5 +6,5 @@ export const SAVE = {
    */
   mapVersion: 1,
   /** O arquivo guarda cada alvo; passando disto, algo está errado. */
-  maxBytes: 20_000,
+  maxBytes: 100_000,
 } as const;

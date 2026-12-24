@@ -31,8 +31,14 @@
 - **Diferente do plano**: a suavização é a nativa (4 amostras) nos três níveis; o navegador não deixa pedir 2.
 - **Pendente**: medir e comparar com as metas.
 
-### ⏳ Tópico 84 — Lodo nas regras
-- **Status**: Pendente
+### ✅ Tópico 84 — Lodo nas regras
+- **Status**: Concluído em parte (falta o aviso para partida antiga)
+- **Data**: 24/12/2026
+- **Implementação**: grade de 512 × 512 sobre 52 × 52 m (`sim/sludge.ts`); `wipe` apaga em linha; monte, objeto grande e mancha protegem o que está embaixo; zona com 97% limpo termina sozinha; salvamento na versão 6, com 7 níveis comprimidos por repetição.
+- **Verificação**: script descartável: `wipe` de 3,8 m leva 0,046 ms em média (pior caso 5,7 ms, quando uma zona se completa); passar por tudo dá 100%; meia praça salva em 1 KB e volta igual; `make check` passou.
+- **Arquivos**: `src/sim/{sludge,sludge-map,sludge-code,state,snapshot}.ts`, `src/config/{sludge,save}.ts`, `src/platform/{migrations,save-schema}.ts`
+- **Diferente do plano**: o alcance é calculado no jogo, com o mesmo mapa de colisão do jogador, em vez de no `art/layout.py`.
+- **Pendente**: avisar quem abre uma partida antiga; converter melhorias (tópico 91).
 
 ### ⏳ Tópico 85 — Lodo cobrindo a praça
 - **Status**: Pendente

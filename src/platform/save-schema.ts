@@ -103,6 +103,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
   return (
     isCount(seed) &&
     data.mapVersion === limits.mapVersion &&
+    typeof data.sludge === 'string' &&
     isCount(money) &&
     isNumber(playSeconds) &&
     playSeconds >= 0 &&

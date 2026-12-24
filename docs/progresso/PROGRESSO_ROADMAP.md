@@ -96,7 +96,7 @@
 | 81 | Medir na placa Intel e guardar o ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 82 | Luz gravada e material leve | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 83 | Céu, água, sombra e níveis leves | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
-| 84 | Lodo nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 84 | Lodo nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 85 | Lodo cobrindo a praça | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 86 | Segurar e andar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 87 | Contador de 1.000.000 e placar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |

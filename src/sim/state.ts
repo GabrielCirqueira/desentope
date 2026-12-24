@@ -8,6 +8,7 @@ import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
 import { createRunStats, type RunStats } from './run-summary';
+import { createSludge, type Sludge } from './sludge';
 import { createTargets, type Target } from './targets';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
@@ -53,6 +54,8 @@ export interface GameState {
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
   areas: AreaState[];
   targets: Target[];
+  /** O lodo que cobre a praça. */
+  sludge: Sludge;
   /** O alvo que a mira escolheu, ou -1. */
   aimTarget: number;
   /** Para o aviso de "fraco demais" não repetir a cada puxada. */
@@ -68,9 +71,15 @@ export interface GameState {
   motion: PlayerMotion;
 }
 
-export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
+/** Os alvos onde a semente os põe, antes de qualquer jogada. */
+export function createPlacedTargets(seed: number): Target[] {
   const targets = createTargets();
   placeTargets(targets, seed);
+  return targets;
+}
+
+export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
+  const targets = createPlacedTargets(seed);
   return {
     seed,
     layerCount,
@@ -103,6 +112,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     waterMeters: WORLD.initialWaterMeters,
     areas: createAreas(targets),
     targets,
+    sludge: createSludge(targets),
     aimTarget: -1,
     lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),

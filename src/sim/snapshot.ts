@@ -6,7 +6,8 @@ import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
 import { getVisibleRares } from './rares';
 import type { RunStats } from './run-summary';
-import { createInitialState, type GameState } from './state';
+import { decodeSludge, encodeSludge } from './sludge-code';
+import { createInitialState, createPlacedTargets, type GameState } from './state';
 import { followFocus } from './use';
 import { getWaterLevel } from './water';
 
@@ -21,6 +22,8 @@ export interface Snapshot {
   /** Mapa em que a semente vale; outro mapa sorteia alvos em outros lugares. */
   mapVersion: number;
   targets: SavedTarget[];
+  /** A grade do lodo, comprimida; vazio: praça toda suja. */
+  sludge: string;
   moved: MovedTarget[];
   money: number;
   levels: UpgradeLevels;
@@ -40,7 +43,7 @@ const round = (value: number, places: number): number => {
 };
 
 export function takeSnapshot(state: GameState): Snapshot {
-  const start = createInitialState(state.seed).targets;
+  const start = createPlacedTargets(state.seed);
   const moved: MovedTarget[] = [];
   for (const target of state.targets) {
     const origin = start[target.index];
@@ -54,6 +57,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     mapVersion: SAVE.mapVersion,
     targets: state.targets.map((target) => [target.piecesLeft, round(target.damage, 3)]),
     moved,
+    sludge: encodeSludge(state.sludge),
     money: state.money,
     levels: { ...state.levels },
     backpack: [...state.backpack],
@@ -93,12 +97,14 @@ export function restoreState(snapshot: Snapshot): GameState {
     done,
     targets: _targets,
     moved: _moved,
+    sludge,
     ...saved
   } = structuredClone(snapshot);
   Object.assign(state, saved);
   state.done = { ...state.done, ...done };
   state.finale = { stage: finaleStage, seconds: 0 };
   applyTargets(state, snapshot);
+  state.sludge = decodeSludge(sludge, state.targets);
   const first = Math.max(
     0,
     state.areas.findIndex((area) => area.targetsLeft > 0),

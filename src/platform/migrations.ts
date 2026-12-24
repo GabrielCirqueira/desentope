@@ -3,13 +3,16 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 // Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui e um teste com um
 // arquivo da versão anterior.
 // As versões 1 a 4 eram do jogo de um ponto só (camadas); não há equivalente na praça aberta, então
 // ninguém as converte: quem abre uma delas recebe `status: 'old'` (platform/save-game).
-export const MIGRATIONS: Migrations = {};
+export const MIGRATIONS: Migrations = {
+  // 6: chegou o lodo. A partida antiga abre com a praça toda suja.
+  5: (data) => ({ ...data, sludge: '' }),
+};
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */
 export function migrate(
