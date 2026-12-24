@@ -131,22 +131,26 @@
 | 114 | Apagar o que sobrou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 115 | Abrir rápido e aguentar horas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
-| 121 | Fontes, cores e peças | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 122 | O nome em todo lugar, sem perder a partida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 123 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 124 | Ver a tela ao lado do design | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 125 | Contador e barra da área | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 126 | Dinheiro e melhorias à vista | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 127 | Mochila e seta da caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 128 | Mira e ação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 129 | Dicas, faixas e achados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 130 | Cartões do E e a banca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 131 | Carregando, abertura e caminho entre telas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 132 | Menu que se limpa e nova faxina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 133 | Pausa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 134 | Opções e como jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 135 | Resultado, créditos e avisos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 136 | Textos e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 117 | Fontes, cores e peças | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 118 | O nome em todo lugar, sem perder a partida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 119 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 120 | Ver a tela ao lado do design | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 121 | Contador e barra da área | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 122 | Dinheiro e melhorias à vista | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 123 | Mochila e seta da caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 124 | Mira e ação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 125 | Dicas, faixas e achados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 126 | Cartões do E e a banca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 127 | Carregando, abertura e caminho entre telas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 128 | Menu que se limpa e nova faxina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 129 | Pausa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 130 | Opções e como jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 131 | Resultado, créditos e avisos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 132 | Textos e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 133 | Teclado, controle e tamanhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 134 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 135 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 136 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 137 | Teclado, controle e tamanhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 138 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 139 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

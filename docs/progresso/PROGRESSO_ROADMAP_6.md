@@ -1,6 +1,6 @@
 # Progresso do Roadmap — Lote 6 (terminar de verdade)
 
-> Detalhamento dos tópicos 101 ao 116.
+> Detalhamento dos tópicos 101 ao 120: 101 a 116 são do lote 6, e 117 a 120 são do começo do lote 7.
 
 ### ⏳ Tópico 101 — Ver tudo que ainda não foi visto
 - **Status**: Feito, falta ver (a onda da área não aparece na foto, e o dono ainda não olhou a página)
@@ -250,4 +250,16 @@
 
 ---
 
-> **Lote 7 (24/12/2026):** os tópicos 108 e 116 passam para o 140 do novo roadmap. Os registros acima ficam como estão.
+> **Lote 7 (24/12/2026):** os tópicos 108 e 116 passam para o 136 do novo roadmap. Os registros acima ficam como estão.
+
+### ⏳ Tópico 117 — Fontes, cores e peças
+- **Status**: Pendente
+
+### ⏳ Tópico 118 — O nome em todo lugar, sem perder a partida
+- **Status**: Pendente
+
+### ⏳ Tópico 119 — Ícone, favicon e metadados
+- **Status**: Pendente
+
+### ⏳ Tópico 120 — Ver a tela ao lado do design
+- **Status**: Pendente

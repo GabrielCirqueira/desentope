@@ -4,13 +4,13 @@
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
 > Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · **design aprovado: [art/design/LEIA.md](art/design/LEIA.md)** · nome e textos: [docs/loja/METADADOS.md](docs/loja/METADADOS.md)
 
-**Numeração:** tópicos 121–140. Os números 117 a 120 não existem: o script de progresso separa os arquivos de 20 em 20, e assim o lote inteiro fica no `PROGRESSO_ROADMAP_7.md`.
+**Numeração:** tópicos 117–136, em seguida ao lote 6. O script de progresso separa os arquivos de 20 em 20: 117 a 120 ficam no `PROGRESSO_ROADMAP_6.md` e 121 a 136 no `PROGRESSO_ROADMAP_7.md`.
 
 **Meta do lote:** o jogo passa a se chamar **Simulador de Gari** e fica com a cara do design aprovado: UI, telas, ícone, nome e imagens. Tudo funcionando de verdade.
 
 **O que não muda:** regras, preços, ritmo, modelos e a praça. Isso é do lote 6.
 
-**Portões:** o dono olha e aprova no **130** (UI do jogo) e no **140** (tudo). Sem o sim, não siga.
+**Portões:** o dono olha e aprova no **126** (UI do jogo) e no **136** (tudo). Sem o sim, não siga.
 
 ## Situação de partida
 
@@ -29,11 +29,11 @@
 | Pasta | Conteúdo | Tópico |
 |---|---|---|
 | `art/design/` | fotos, telas em HTML, CSS e textos. Consulta | todos |
-| `public/fonts/` | 7 fontes e a licença `OFL.txt` | 121 |
-| `public/ui/` | logo, lama, respingos, pingos, rodo e fotos das telas (1,2 MB) | 121 em diante |
-| `public/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `site.webmanifest`, `compartilhar.jpg` | página | 123 |
-| `desktop/icons/` | `icon.ico` (16 a 256) e `icon.png` | 123 |
-| `docs/loja/` | `METADADOS.md` e as imagens da Steam | 122, 138 |
+| `public/fonts/` | 7 fontes e a licença `OFL.txt` | 117 |
+| `public/ui/` | logo, lama, respingos, pingos, rodo e fotos das telas (1,2 MB) | 117 em diante |
+| `public/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `site.webmanifest`, `compartilhar.jpg` | página | 119 |
+| `desktop/icons/` | `icon.ico` (16 a 256) e `icon.png` | 119 |
+| `docs/loja/` | `METADADOS.md` e as imagens da Steam | 118, 134 |
 
 ## Regras do lote
 
@@ -44,7 +44,7 @@
 5. **Um tópico por vez, na ordem.** No fim, foto do jogo ao lado da foto do design.
 6. **"Concluído" exige ter visto.** Sem a comparação, o status é "Feito, falta ver".
 7. Todo texto vai para `src/locales/pt-BR.ts`. Todo número de tempo ou limite vai para `src/config/`.
-8. **Interface leve.** Regras no tópico 139, mas valem desde o 125.
+8. **Interface leve.** Regras no tópico 135, mas valem desde o 121.
 9. Não abra janela na tela do dono. Não mexa em driver nem no sistema.
 10. Sem biblioteca nova.
 11. Ao terminar cada um: `make check`, checklist, `make progresso`, registro e `make progresso-check`.
@@ -70,13 +70,13 @@
 
 | Pendência | Onde fica |
 |---|---|
-| 101 olhar a página de fotos; 104 vídeos das ferramentas; 106, 107, 109 e 110 ver em movimento; 111 ouvir 15 minutos | com o dono, no 140 |
-| 108 o dono joga; 116 cinco pessoas jogam | 140. Assim o teste já é com a interface nova |
-| 110 botões do resultado abaixo da dobra | 135 |
-| 112 controle nunca testado, escala em 80 e 140%, tecla H | 137 |
-| 113 ver o aviso no menu | 135 |
-| Conquistas de pá, gancho, mangueira e sucção | 136 |
-| 114 apagar as sobras; 115 abrir e sair 50 vezes, níveis Leve e Alto, custo da praça viva | 139 |
+| 101 olhar a página de fotos; 104 vídeos das ferramentas; 106, 107, 109 e 110 ver em movimento; 111 ouvir 15 minutos | com o dono, no 136 |
+| 108 o dono joga; 116 cinco pessoas jogam | 136. Assim o teste já é com a interface nova |
+| 110 botões do resultado abaixo da dobra | 131 |
+| 112 controle nunca testado, escala em 80 e 140%, tecla H | 133 |
+| 113 ver o aviso no menu | 131 |
+| Conquistas de pá, gancho, mangueira e sucção | 132 |
+| 114 apagar as sobras; 115 abrir e sair 50 vezes, níveis Leve e Alto, custo da praça viva | 135 |
 | 102 reflexo do Alto e bordas; 105 limpar em 37% e metas de ritmo; 114 metas do `CLAUDE.md` | decisão do dono. Fora deste lote |
 
 ## Índice
@@ -84,56 +84,56 @@
 | # | Tópico | Tipo |
 |---|---|---|
 | | **A. Base** | |
-| 121 | Fontes, cores e peças | trocar |
-| 122 | O nome em todo lugar, sem perder a partida | trocar |
-| 123 | Ícone, favicon e metadados | criar |
-| 124 | Ver a tela ao lado do design | criar |
+| 117 | Fontes, cores e peças | trocar |
+| 118 | O nome em todo lugar, sem perder a partida | trocar |
+| 119 | Ícone, favicon e metadados | criar |
+| 120 | Ver a tela ao lado do design | criar |
 | | **B. Durante o jogo** | |
-| 125 | Contador e barra da área | trocar |
-| 126 | Dinheiro e melhorias à vista | trocar |
-| 127 | Mochila e seta da caçamba | trocar |
-| 128 | Mira e ação | trocar |
-| 129 | Dicas, faixas e achados | trocar |
-| 130 | Cartões do E e a banca (portão) | trocar |
+| 121 | Contador e barra da área | trocar |
+| 122 | Dinheiro e melhorias à vista | trocar |
+| 123 | Mochila e seta da caçamba | trocar |
+| 124 | Mira e ação | trocar |
+| 125 | Dicas, faixas e achados | trocar |
+| 126 | Cartões do E e a banca (portão) | trocar |
 | | **C. Telas** | |
-| 131 | Carregando, abertura e caminho entre telas | trocar |
-| 132 | Menu que se limpa e nova faxina | trocar |
-| 133 | Pausa e progresso | juntar |
-| 134 | Opções e como jogar | trocar |
-| 135 | Resultado, créditos e avisos | trocar |
+| 127 | Carregando, abertura e caminho entre telas | trocar |
+| 128 | Menu que se limpa e nova faxina | trocar |
+| 129 | Pausa e progresso | juntar |
+| 130 | Opções e como jogar | trocar |
+| 131 | Resultado, créditos e avisos | trocar |
 | | **D. Fechar** | |
-| 136 | Textos e conquistas | corrigir |
-| 137 | Teclado, controle e tamanhos | conferir |
-| 138 | Fotos da praça de verdade e capas | trocar |
-| 139 | Interface leve e sobras | conferir |
-| 140 | Conferir tudo e decidir (portão) | decidir |
+| 132 | Textos e conquistas | corrigir |
+| 133 | Teclado, controle e tamanhos | conferir |
+| 134 | Fotos da praça de verdade e capas | trocar |
+| 135 | Interface leve e sobras | conferir |
+| 136 | Conferir tudo e decidir (portão) | decidir |
 
 ## Checklist
 
-- [ ] **121. Fontes, cores e peças**
-- [ ] **122. O nome em todo lugar, sem perder a partida**
-- [ ] **123. Ícone, favicon e metadados**
-- [ ] **124. Ver a tela ao lado do design**
-- [ ] **125. Contador e barra da área**
-- [ ] **126. Dinheiro e melhorias à vista**
-- [ ] **127. Mochila e seta da caçamba**
-- [ ] **128. Mira e ação**
-- [ ] **129. Dicas, faixas e achados**
-- [ ] **130. Cartões do E e a banca**
-- [ ] **131. Carregando, abertura e caminho entre telas**
-- [ ] **132. Menu que se limpa e nova faxina**
-- [ ] **133. Pausa e progresso**
-- [ ] **134. Opções e como jogar**
-- [ ] **135. Resultado, créditos e avisos**
-- [ ] **136. Textos e conquistas**
-- [ ] **137. Teclado, controle e tamanhos**
-- [ ] **138. Fotos da praça de verdade e capas**
-- [ ] **139. Interface leve e sobras**
-- [ ] **140. Conferir tudo e decidir**
+- [ ] **117. Fontes, cores e peças**
+- [ ] **118. O nome em todo lugar, sem perder a partida**
+- [ ] **119. Ícone, favicon e metadados**
+- [ ] **120. Ver a tela ao lado do design**
+- [ ] **121. Contador e barra da área**
+- [ ] **122. Dinheiro e melhorias à vista**
+- [ ] **123. Mochila e seta da caçamba**
+- [ ] **124. Mira e ação**
+- [ ] **125. Dicas, faixas e achados**
+- [ ] **126. Cartões do E e a banca**
+- [ ] **127. Carregando, abertura e caminho entre telas**
+- [ ] **128. Menu que se limpa e nova faxina**
+- [ ] **129. Pausa e progresso**
+- [ ] **130. Opções e como jogar**
+- [ ] **131. Resultado, créditos e avisos**
+- [ ] **132. Textos e conquistas**
+- [ ] **133. Teclado, controle e tamanhos**
+- [ ] **134. Fotos da praça de verdade e capas**
+- [ ] **135. Interface leve e sobras**
+- [ ] **136. Conferir tudo e decidir**
 
 ## Detalhamento
 
-### Tópico 121 — Fontes, cores e peças
+### Tópico 117 — Fontes, cores e peças
 
 **O que existe hoje:** o código pede "Baloo 2" e Nunito, mas `public/fonts` está vazia. Cada tela tem o próprio cinza.
 
@@ -159,13 +159,13 @@
 
 ---
 
-### Tópico 122 — O nome em todo lugar, sem perder a partida
+### Tópico 118 — O nome em todo lugar, sem perder a partida
 
 **O que existe hoje:** "1 Bueiro, 10.000 Lixos" no menu, na janela, no `package.json` e nos documentos.
 
 **Por que importa:** no Electron, a pasta da partida salva **depende do nome do programa**. Trocar o nome sem cuidado faz a partida do dono sumir.
 
-**Depende de:** 121.
+**Depende de:** 117.
 
 **Alterar:** `package.json`, `package-lock.json`, `index.html`, `desktop/main.cjs`, `src/locales/pt-BR.ts`, `CLAUDE.md` (só o título), `README.md`, `docs/jogo.md`, `docs/tecnico.md`
 
@@ -186,11 +186,11 @@
 
 ---
 
-### Tópico 123 — Ícone, favicon e metadados
+### Tópico 119 — Ícone, favicon e metadados
 
 **O que existe hoje:** a página só tem título. A janela usa o ícone do Electron.
 
-**Depende de:** 122.
+**Depende de:** 118.
 
 **Alterar:** `index.html`, `desktop/main.cjs`
 
@@ -208,13 +208,13 @@
 
 ---
 
-### Tópico 124 — Ver a tela ao lado do design
+### Tópico 120 — Ver a tela ao lado do design
 
 **O que existe hoje:** `make momentos` e os atalhos `?limpo=`, `?areas=`, `?tamanho=`, `?forca=` e `?dinheiro=`, só no desenvolvimento.
 
 **Por que importa:** "ficou igual" tem de ser conferido, e não lembrado.
 
-**Depende de:** 123.
+**Depende de:** 119.
 
 **Alterar:** `src/app/dev-jump.ts`, `scripts/momentos.ts`, `Makefile`
 **Criar:** `scripts/comparar.ts`
@@ -230,13 +230,13 @@
 
 ---
 
-### Tópico 125 — Contador e barra da área
+### Tópico 121 — Contador e barra da área
 
 **Ver:** `HudInicio`, `HudMonte`, `Jogo`
 
 **O que existe hoje:** o número solto no topo. A barra diz "Folhas: 40%", ou "Praça: 12%" fora das áreas.
 
-**Depende de:** 124.
+**Depende de:** 120.
 
 **Alterar:** `src/ui/hud/{counter,area-bar,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
 
@@ -252,7 +252,7 @@
 
 ---
 
-### Tópico 126 — Dinheiro e melhorias à vista
+### Tópico 122 — Dinheiro e melhorias à vista
 
 **Ver:** `Jogo`, `HudMonte`, `HudPecas`
 
@@ -260,7 +260,7 @@
 
 **Por que importa:** a pessoa vê as 4 melhorias o tempo todo, e o que dá para comprar acende. Acaba a pergunta "o que eu faço com esse dinheiro?".
 
-**Depende de:** 125.
+**Depende de:** 121.
 
 **Alterar:** `src/ui/hud/{money,next-upgrade,hud}.ts`, `src/app/quick-shop.ts`, `src/ui/format.ts`, `src/ui/styles/{hud,icons}.css`
 
@@ -285,13 +285,13 @@
 
 ---
 
-### Tópico 127 — Mochila e seta da caçamba
+### Tópico 123 — Mochila e seta da caçamba
 
 **Ver:** `HudCheia`, `HudVenda`, `HudPecas`
 
 **O que existe hoje:** "Mochila: 3 de 20" e uma seta na mesma altura das faixas.
 
-**Depende de:** 126.
+**Depende de:** 122.
 
 **Alterar:** `src/ui/hud/{backpack,compass-arrow,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
 
@@ -301,19 +301,19 @@
 3. Seta na borda da tela, do lado em que a caçamba mais perto está, com a distância em metros. Classe `.seta`; à direita usa `.seta.direita`.
 4. A seta só aparece com a mochila cheia e a caçamba fora da vista, com a mesma espera de hoje. Caçamba atrás: escolher o lado do giro mais curto e não trocar de lado a cada quadro.
 5. A distância muda de metro em metro.
-6. Vendendo: a barra esvazia junto com as peças, e o "+$" do tópico 126 conta o ganho. **A venda é automática ao passar perto.** Não existe "E: vender".
+6. Vendendo: a barra esvazia junto com as peças, e o "+$" do tópico 122 conta o ganho. **A venda é automática ao passar perto.** Não existe "E: vender".
 
 **Pronto quando:** girando em volta com a mochila cheia, a seta está sempre do lado certo e some ao ver a caçamba.
 
 ---
 
-### Tópico 128 — Mira e ação
+### Tópico 124 — Mira e ação
 
 **Ver:** `HudMonte`, `HudGrande`, `HudRalo`, `HudCheia`, `HudPecas`
 
 **O que existe hoje:** mira, anel de força e o texto "Puxar", "Arrancar", "Abrir", "Mochila cheia" ou "Limpe mais 120".
 
-**Depende de:** 127.
+**Depende de:** 123.
 
 **Alterar:** `src/ui/hud/{crosshair,hold-ring,target-label}.ts`, `src/ui/styles/{crosshair,hold-ring}.css`, `src/locales/pt-BR.ts`
 
@@ -341,13 +341,13 @@
 
 ---
 
-### Tópico 129 — Dicas, faixas e achados
+### Tópico 125 — Dicas, faixas e achados
 
 **Ver:** `HudInicio`, `HudRaro`, `HudArea`, `HudPecas`, `HudTextos`
 
 **O que existe hoje:** dicas com emoji. A faixa de porcentagem, a de área e a seta podem se sobrepor. Conquista à esquerda.
 
-**Depende de:** 128.
+**Depende de:** 124.
 
 **Alterar:** `src/ui/hud/{hints,milestone,achievement-toast,quality-notice,hud}.ts`, `src/sim/hints.ts`, `src/config/hud.ts`, `src/locales/pt-BR.ts`
 
@@ -370,20 +370,20 @@
 | E: pular a cena | `E` Pular |
 
 5. A dica some quando a ação dela aparece na mira, para não dizer a mesma coisa duas vezes.
-6. O aviso de jogo pesado não flutua mais no jogo. Na hora, uma dica curta: "Jogo pesado. Veja em Opções". O aviso completo abre na próxima pausa (tópico 135).
+6. O aviso de jogo pesado não flutua mais no jogo. Na hora, uma dica curta: "Jogo pesado. Veja em Opções". O aviso completo abre na próxima pausa (tópico 131).
 7. Cartões abertos com E: dicas e faixas esperam.
 
 **Pronto quando:** fechar a última área, bater 100% e ganhar uma conquista no mesmo segundo mostra tudo, sem nada em cima de nada.
 
 ---
 
-### Tópico 130 — Cartões do E e a banca (portão)
+### Tópico 126 — Cartões do E e a banca (portão)
 
 **Ver:** `HudCartoes`, `Melhorias`
 
 **O que existe hoje:** cartões cinza no E e uma tela de loja na banca.
 
-**Depende de:** 129.
+**Depende de:** 125.
 
 **Alterar:** `src/app/quick-shop.ts`, `src/ui/components/{upgrade-card,upgrade-card-model}.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/shop.css`, `src/locales/pt-BR.ts`
 
@@ -403,7 +403,7 @@
 
 ---
 
-### Tópico 131 — Carregando, abertura e caminho entre telas
+### Tópico 127 — Carregando, abertura e caminho entre telas
 
 **Ver:** `Carregando`, `Abertura`, `Clique`
 
@@ -411,7 +411,7 @@
 
 **Por que importa:** hoje a pessoa clica duas vezes para entrar.
 
-**Depende de:** 130.
+**Depende de:** 126.
 
 **Alterar:** `src/ui/screens/{loading,click-to-play}.ts`, `src/app/{screens,flow,intro}.ts`, `src/ui/styles/screens.css`, `index.html`
 
@@ -441,13 +441,13 @@ flowchart LR
 
 ---
 
-### Tópico 132 — Menu que se limpa e nova faxina
+### Tópico 128 — Menu que se limpa e nova faxina
 
 **Ver:** `Main`, `MenuPrimeira`, `NovaFaxina`
 
 **O que existe hoje:** painel no centro com o nome antigo.
 
-**Depende de:** 131.
+**Depende de:** 127.
 
 **Alterar:** `src/ui/screens/menu.ts`, a confirmação de jogo novo, `src/ui/styles/screens.css`, `src/app/flow.ts`, `src/locales/pt-BR.ts`
 
@@ -465,13 +465,13 @@ flowchart LR
 
 ---
 
-### Tópico 133 — Pausa e progresso
+### Tópico 129 — Pausa e progresso
 
 **Ver:** `Pausa`, `Progresso`, `Progresso-raros`, `Progresso-conquistas`
 
 **O que existe hoje:** pausa com mapa das áreas, e telas separadas de coleção e conquistas.
 
-**Depende de:** 132.
+**Depende de:** 128.
 
 **Alterar:** `src/ui/screens/{pause,plaza-map,collection,achievements}.ts`, `src/ui/styles/{collection,achievements,screens}.css`, `src/app/{screens,flow}.ts`
 
@@ -488,13 +488,13 @@ flowchart LR
 
 ---
 
-### Tópico 134 — Opções e como jogar
+### Tópico 130 — Opções e como jogar
 
 **Ver:** `Opcoes` e as 4 abas, `Ajuda`, `Ajuda-controle`
 
 **O que existe hoje:** controles azuis do navegador, em duas colunas. Não há tela de ajuda.
 
-**Depende de:** 133.
+**Depende de:** 129.
 
 **Alterar:** `src/ui/screens/options.ts`, `src/config/settings.ts`, `src/app/settings-store.ts`, `src/app/loop.ts`, `src/ui/styles/screens.css`, `src/locales/pt-BR.ts`
 **Criar:** `src/ui/screens/help.ts`
@@ -526,13 +526,13 @@ flowchart LR
 
 ---
 
-### Tópico 135 — Resultado, créditos e avisos
+### Tópico 131 — Resultado, créditos e avisos
 
 **Ver:** `Final`, `Creditos`, `Avisos`
 
 **O que existe hoje:** "Bueiro desentupido!", com o antes e depois e os botões abaixo da dobra em 1280 × 720.
 
-**Depende de:** 134.
+**Depende de:** 130.
 
 **Alterar:** `src/ui/screens/{result,credits,menu,loading}.ts` (achar o nome certo dos créditos), `src/render/before-after.ts`, `src/ui/hud/quality-notice.ts`, `src/app/flow.ts`, `src/ui/styles/screens.css`
 
@@ -550,11 +550,11 @@ flowchart LR
 
 ---
 
-### Tópico 136 — Textos e conquistas
+### Tópico 132 — Textos e conquistas
 
 **O que existe hoje:** sobraram textos do jogo antigo. Quatro conquistas são de ferramentas que saíram.
 
-**Depende de:** 135.
+**Depende de:** 131.
 
 **Alterar:** `src/locales/pt-BR.ts`, `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/platform/migrations.ts`, `docs/jogo.md`, `docs/tecnico.md`
 
@@ -570,11 +570,11 @@ flowchart LR
 
 ---
 
-### Tópico 137 — Teclado, controle e tamanhos
+### Tópico 133 — Teclado, controle e tamanhos
 
 **O que existe hoje:** o controle foi escrito e nunca testado. A escala em 80% e 140% e a tecla H nunca foram vistas.
 
-**Depende de:** 136.
+**Depende de:** 132.
 
 **Alterar:** `src/input/*`, `src/config/gamepad.ts`, `src/ui/styles/*`, `src/ui/ui-root.ts`
 
@@ -596,13 +596,13 @@ flowchart LR
 
 ---
 
-### Tópico 138 — Fotos da praça de verdade e capas
+### Tópico 134 — Fotos da praça de verdade e capas
 
 **O que existe hoje:** as fotos do menu, da ajuda e das capas são do protótipo. A praça do jogo tem diferenças.
 
 **Por que importa:** o menu tem de mostrar o jogo que a pessoa vai jogar. A capa também.
 
-**Depende de:** 137.
+**Depende de:** 133.
 
 **Alterar:** `scripts/momentos.ts`, `Makefile`, `public/ui/*`, `docs/loja/imagens/*`
 **Criar:** `scripts/capas.ts`
@@ -630,15 +630,15 @@ flowchart LR
 
 ---
 
-### Tópico 139 — Interface leve e sobras
+### Tópico 135 — Interface leve e sobras
 
 **O que existe hoje:** o jogo foi medido no lote 6. A interface nova tem mais imagem e mais contorno.
 
-**Depende de:** 138.
+**Depende de:** 134.
 
 **Alterar:** `src/ui/**`, `scripts/medir.ts`, e as listas de `relatorios/sobras-lote-6.md` e `getRareSheet`
 
-**Regras, desde o 125:**
+**Regras, desde o 121:**
 - Mudar só o texto que mudou (`textContent`), e só quando mudou. Nunca remontar o HTML da UI durante o jogo.
 - Mover com `transform` e `opacity`. Nunca com `left`, `top` ou `width` animados por quadro. A barra pode mudar a largura até 10 vezes por segundo.
 - Nada de `backdrop-filter`, nem sombra desfocada em cima do jogo.
@@ -657,11 +657,11 @@ flowchart LR
 
 ---
 
-### Tópico 140 — Conferir tudo e decidir (portão)
+### Tópico 136 — Conferir tudo e decidir (portão)
 
 **O que precisa acontecer:** a comparação final com o design e a partida que ficou devendo nos tópicos 108 e 116.
 
-**Depende de:** 139.
+**Depende de:** 135.
 
 **Criar:** `docs/progresso/relatorios/teste-lote-7.md`
 
