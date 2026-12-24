@@ -70,6 +70,7 @@ export function createGamepad(map: GamepadMap): GamepadReader {
       out.run ||= down(pad, buttons.run);
       out.crouch ||= down(pad, buttons.crouch);
       out.jump ||= pressedNow(pad, buttons.jump);
+      out.interactHeld ||= down(pad, buttons.interact);
       out.interact ||= pressedNow(pad, buttons.interact);
       out.pause ||= pressedNow(pad, buttons.pause);
       out.choose +=

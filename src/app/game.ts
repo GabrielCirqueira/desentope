@@ -21,7 +21,10 @@ export interface Game {
   setToggleClean(on: boolean): void;
 }
 
-function pushInput({ move, look, pull, run, crouch, jump }: InputState, actions: Action[]): void {
+function pushInput(
+  { move, look, pull, run, crouch, jump, interactHeld }: InputState,
+  actions: Action[],
+): void {
   if (look.x !== 0 || look.y !== 0) actions.push({ type: 'look', x: look.x, y: look.y });
   if (move.x !== 0 || move.y !== 0) {
     actions.push({ type: 'move', x: move.x, y: move.y, run, crouch });
@@ -30,6 +33,7 @@ function pushInput({ move, look, pull, run, crouch, jump }: InputState, actions:
   }
   if (jump) actions.push({ type: 'jump' });
   if (pull) actions.push({ type: 'use' });
+  if (interactHeld) actions.push({ type: 'sellHold' });
 }
 
 export function createGame(seed: number, readInput?: (out: InputState) => void): Game {

@@ -54,6 +54,7 @@ export function createInputManager(
       out.run = held.has('run');
       out.crouch = held.has('crouch');
       out.jump = tapped.has('jump');
+      out.interactHeld = held.has('interact');
       out.interact = tapped.has('interact');
       out.pause = tapped.has('pause');
       out.choose = 0;

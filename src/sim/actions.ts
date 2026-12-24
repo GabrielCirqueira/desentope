@@ -11,6 +11,8 @@ export type Action =
   /** Pontos que o mouse andou. */
   | { type: 'look'; x: number; y: number }
   | { type: 'sell' }
+  /** E segurado: vende diante da caçamba, aos poucos. */
+  | { type: 'sellHold' }
   /** A tela de coleção foi aberta. */
   | { type: 'openCollection' }
   | { type: 'skipFinale' }

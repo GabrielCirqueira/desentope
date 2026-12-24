@@ -1,9 +1,9 @@
 import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
+import { SELLING } from '../config/selling';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
-import { getBackpackCount } from './backpack';
 import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
@@ -15,7 +15,7 @@ import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
 import { announceRares } from './rares';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
-import { sellAll } from './selling';
+import { sellAll, updateSelling } from './selling';
 import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
 import type { GameState } from './state';
@@ -64,7 +64,12 @@ function updatePlayer(
   const wanted = readInput(state, actions);
   const stats = getStats(state.levels);
   const water = waterFactor(state);
-  const speeds = { walk: stats.walkMetersPerSecond * water, run: stats.runMetersPerSecond * water };
+  // Vendendo, anda na metade da velocidade (tópico 147).
+  const slow = state.selling.seconds > 0 ? SELLING.walkShare : 1;
+  const speeds = {
+    walk: stats.walkMetersPerSecond * water * slow,
+    run: stats.runMetersPerSecond * water * slow,
+  };
   updateMotion(state.player, state.motion, wanted, speeds, dt, blocksAt(state));
   state.running = wanted.run && (wanted.right !== 0 || wanted.forward !== 0);
   collectWhileSliding(state, events);
@@ -79,13 +84,6 @@ function aim(state: GameState, held: boolean, dtSeconds: number): void {
 
 const isSettled = (state: GameState): boolean =>
   state.aimTarget < 0 || state.aimSeconds >= AIM.dwellSeconds;
-
-/** Passar perto da caçamba vende, sem parar e sem apertar nada. */
-function sellOnPass(state: GameState, events: GameEvent[]): void {
-  if (getBackpackCount(state) > 0 && getNearbyInteraction(state) === 'dumpster') {
-    sellAll(state, events);
-  }
-}
 
 /** A área que acabou fica limpa por inteiro. */
 function cleanClearedAreas(state: GameState, events: readonly GameEvent[]): void {
@@ -120,7 +118,12 @@ export function step(
   // Só puxa com a mira firme; antes disso, o botão continua limpando.
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
-  sellOnPass(state, events);
+  updateSelling(
+    state,
+    actions.some((action) => action.type === 'sellHold'),
+    dtSeconds,
+    events,
+  );
   settleAreas(state, events);
   cleanClearedAreas(state, events);
   recoilBigObjects(state, held, dtSeconds);

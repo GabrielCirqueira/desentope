@@ -65,7 +65,14 @@
 - **Commits**: ver `git log` ("feat: ferramentas se compram na barraca")
 
 ### ⏳ Tópico 147 — Vender com E
-- **Status**: Pendente
+- **Status**: Feito, falta ver (a venda segurando E está no jogo; faltam anel, som subindo, arco, tampa e a caçamba do norte conferida)
+- **Data**: 24/12/2026
+- **Implementação**: Passar perto não vende mais. `sim/selling.ts` (`updateSelling`): segurar E diante de uma caçamba (as duas) esvazia a mochila peça a peça, cada vez mais rápido (de 10 a 160 peças/s em 1,5 s, `config/selling.ts`), pagando cada peça ao sair; soltar para e o resto fica; ao terminar ou soltar sai o evento `sold` com o total. Mochila cheia paga 10% a mais. Vendendo, a pessoa anda na metade da velocidade. Entrada nova: `interactHeld` (`input/*`, `app/game.ts`) e ação `sellHold`. Texto "Segure E na caçamba".
+- **Verificação**: `make check` passa. Abri o jogo (0 erros). Não segurei E na caçamba na tela e não ouvi o som.
+- **Diferente do plano**: Faltam o anel de progresso na dica, o som que sobe de tom, as peças voando em arco, a tampa batendo e as moedas, e o "+$257" (hoje só o evento `sold` do fim). O texto não diz que a carga cheia paga mais. O `make balance` e o soak ainda vendem pelo caminho antigo (`sellAll` por proximidade): precisam ser ajustados (141/158).
+- **Pendente**: Anel, som, arco, tampa/moedas, aviso da carga cheia, conferir as duas caçambas, ajustar o robô.
+- **Arquivos**: `src/sim/{selling,step,state,actions}.ts`, `src/config/selling.ts`, `src/input/{input-state,input-manager,gamepad}.ts`, `src/app/game.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: vender segurando E na caçamba")
 
 ### ⏳ Tópico 148 — Mãos vazias e sacolas
 - **Status**: Pendente

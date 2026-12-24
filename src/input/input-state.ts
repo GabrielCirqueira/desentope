@@ -9,6 +9,8 @@ export interface InputState {
   run: boolean;
   /** Contínuo: agachar; correndo, vira deslize. */
   crouch: boolean;
+  /** Contínuo: E segurado (vender na caçamba). */
+  interactHeld: boolean;
   /** Toques únicos: valem uma vez por aperto. */
   interact: boolean;
   jump: boolean;
@@ -25,6 +27,7 @@ export function createInputState(): InputState {
     pull: false,
     run: false,
     crouch: false,
+    interactHeld: false,
     interact: false,
     jump: false,
     pause: false,

@@ -101,7 +101,7 @@ export const ptBR = {
   'hint.pile': 'Puxe o monte',
   'hint.big': 'Segure para arrancar',
   'hint.drain': 'Segure para abrir o ralo',
-  'hint.sell': 'Passe na caçamba',
+  'hint.sell': 'Segure E na caçamba',
   'hint.buy': 'Compre a melhoria amarela',
   'hint.skip': 'Pular',
   'hint.slow': 'Jogo pesado. Veja em Opções',

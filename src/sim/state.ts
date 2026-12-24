@@ -9,6 +9,7 @@ import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
 import { createRunStats, type RunStats } from './run-summary';
+import { createSelling, type SellingState } from './selling';
 import { createSludge, type Sludge } from './sludge';
 import { createTargets, type Target } from './targets';
 import { createTools, type ToolsState } from './tool-rules';
@@ -50,6 +51,8 @@ export interface GameState {
   sludge: Sludge;
   /** A ferramenta de chão. */
   floorTool: FloorToolState;
+  /** A venda em andamento: segurar E na caçamba. */
+  selling: SellingState;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
   tools: ToolsState;
   /** Há quanto tempo a mira está no alvo de agora. */
@@ -106,6 +109,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     targets,
     sludge: createSludge(targets),
     floorTool: createFloorTool(),
+    selling: createSelling(),
     tools: createTools(),
     aimSeconds: 0,
     aimTarget: -1,
