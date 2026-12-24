@@ -9,6 +9,7 @@ import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
+import { getPlazaWaterMeters } from '../sim/water';
 import { createBigObjectView } from './big-object-view';
 import { viewToolFor } from './dirt-view';
 import { createDumpsterView } from './dumpster-view';
@@ -85,8 +86,7 @@ function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
   const weather = createWeatherView({ scene, ambient, sun, water: water.color, refreshShadows });
   return {
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
-      // A água nova é rasa e parada. As regras dela (e a descida) chegam no tópico 52.
-      water.update(waterOverride ?? PLAZA_BASE.waterMeters, dtSeconds);
+      water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
@@ -199,7 +199,7 @@ export function createSceneView(
       targets.update(
         state.targets,
         camera,
-        waterOverride ?? PLAZA_BASE.waterMeters,
+        waterOverride ?? getPlazaWaterMeters(state),
         state.aimTarget,
         frameSeconds,
       );

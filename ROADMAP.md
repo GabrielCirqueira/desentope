@@ -72,7 +72,7 @@
 - [x] **49. Tirar do monte**
 - [x] **50. Arrancar objetos grandes**
 - [x] **51. Lavar**
-- [ ] **52. Ralos, água e área limpa**
+- [x] **52. Ralos, água e área limpa**
 - [ ] **53. Jogar e decidir**
 - [ ] **54. Alcance e ferramentas por atividade**
 - [ ] **55. Informações na tela e dicas**

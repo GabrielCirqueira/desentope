@@ -4,6 +4,7 @@ import { AIM } from '../config/interactions';
 import { TARGET_RULES, type TargetKind } from '../config/targets';
 import { UPGRADES } from '../config/upgrades';
 import { getFreeSpace } from './backpack';
+import { drainLeftToClean } from './drains';
 import type { GameState } from './state';
 import { getStats, getUpgradeValue } from './stats';
 import { collectNearby } from './target-grid';
@@ -107,7 +108,9 @@ export function getAimPoint(state: GameState, out: Point): boolean {
 export type TargetHint =
   | { kind: 'none' | 'full' }
   | { kind: 'use'; target: TargetKind }
-  | { kind: 'weak'; strengthLevel: number };
+  | { kind: 'weak'; strengthLevel: number }
+  /** O ralo ainda não liberou: faltam estas peças da área. */
+  | { kind: 'locked'; left: number };
 
 /** Menor nível de Força cujo dano por puxada alcança o mínimo da área. */
 export function strengthLevelFor(minStrength: number): number {
@@ -124,6 +127,8 @@ export function getTargetHint(state: GameState): TargetHint {
   if (!target || !area || target.piecesLeft === 0) return { kind: 'none' };
   const rules = TARGET_RULES[target.kind];
   const stats = getStats(state.levels);
+  const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
+  if (left > 0) return { kind: 'locked', left };
   if (rules.respectsMinStrength && stats.strength < area.minStrength) {
     return { kind: 'weak', strengthLevel: strengthLevelFor(area.minStrength) };
   }
@@ -136,5 +141,5 @@ export function getCrosshair(state: GameState): Crosshair {
   if (state.finale.stage === 'plug') return 'pull';
   const hint = getTargetHint(state);
   if (hint.kind === 'none') return 'none';
-  return hint.kind === 'full' ? 'full' : 'pull';
+  return hint.kind === 'full' || hint.kind === 'locked' ? 'full' : 'pull';
 }

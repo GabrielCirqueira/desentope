@@ -43,6 +43,10 @@ export function createPullEffects(
       point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
       (glows ? sparks : particles).emit(point, FEEL.pile.burstParticles, particle);
       shake.kick();
+    } else if (target?.kind === 'drain') {
+      point.set(target.x, target.y + FEEL.drain.burstHeightMeters, target.z);
+      particles.emit(point, FEEL.drain.burstParticles, FEEL.wash.foam);
+      shake.kick();
     } else if (target?.kind === 'dirt') {
       point.set(target.x, target.y + FEEL.wash.shineHeightMeters, target.z);
       sparks.emit(point, FEEL.wash.shineParticles, FEEL.wash.shine);

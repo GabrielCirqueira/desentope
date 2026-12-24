@@ -114,8 +114,15 @@
 - **Arquivos**: `src/sim/washing.ts`, `src/render/dirt-view.ts`, `src/render/tools/broom.ts`, `src/sim/{targets,big-objects,use,aim-target}.ts`, `src/render/{targets-view,tool-view,scene,pull-effects}.ts`, `src/config/{targets,feel,tool-feel}.ts`
 - **Commits**: ver `git log` ("feat: lavar sujeira")
 
-### ⏳ Tópico 52 — Ralos, água e área limpa
-- **Status**: Pendente
+### ✅ Tópico 52 — Ralos, água e área limpa
+- **Status**: Concluído (parte visual pendente)
+- **Data**: 23/12/2026
+- **Implementação**: `sim/drains.ts`: `drainLeftToClean` conta quantas peças faltam para o ralo liberar (o que resta na área sem as dele, menos os 10% que podem ficar, `DRAIN.openAtLeftShare`); `applyDrain` só aplica a regra do monte (`applyDamage`) depois de liberado, e antes disso toca o aviso de "não dá" (`tooWeak`). A mira mostra "Limpe mais N" (`getTargetHint` ganhou `locked`, `locales/pt-BR.ts`, `ui/hud/target-label.ts`; a mira fica no ícone de bloqueado). A área só termina com tudo limpo, ralo incluído (já era assim: o ralo conta em `targetsLeft`). `sim/water.ts`: `getPlazaWaterMeters` agora desce de 45 para 5 cm (`WORLD.plazaFinalWaterMeters`) conforme as áreas são limpas, seguindo a altura suavizada das regras, o que na praça dá no máximo ~2,7 cm/s; no final a água restante sai com a cena do tampão. `render/scene.ts` passa a usar essa água no desenho (antes ficava parada em 45 cm). Ralo que abre: jato de espuma e tranco (`FEEL.drain`). A tela de "camada limpa" agora diz "área limpa" (`cleared.title`). O atalho com `TODO(tópico 52)` saiu.
+- **Verificação**: `make check` passa. Não abri o jogo neste tópico (pedido do dono: testar tudo no fim); o roteiro do teste geral deve incluir limpar uma área até o ralo liberar, ver a água baixar e o tempo da primeira área (meta: 4 a 8 min).
+- **Diferente do plano**: (1) sem `tests/sim/drains.test.ts`. (2) Não criei `render/drain-view.ts`, `render/area-clean.ts` nem mexi em `effects/whirlpool.ts`, `render/water-view.ts` e `config/finale.ts`: o ralo é instância desenhada junto com os alvos, então a grade não gira e o redemoinho pequeno de 4 s **não foi feito**; no lugar, o ralo abre com um jato de espuma. (3) O momento de "área limpa" é a tela que já existia (com o texto trocado), sem efeito novo. (4) O piso molhado depois que a água chega ao chão da área **não foi feito**. (5) Os soltos que sobram depois do ralo não brilham de leve. (6) Os ralos usam `clog-leaves`/`clog-trash`? Não: continuam `drain-small` em todas as áreas.
+- **Pendente**: tudo isso de (2) a (6); não conferi o tempo da primeira área nem a descida da água vista na tela. A trava de 10% e a água por área só foram lidas no código.
+- **Arquivos**: `src/sim/drains.ts`, `src/sim/{use,aim-target,water}.ts`, `src/render/{scene,pull-effects}.ts`, `src/ui/hud/target-label.ts`, `src/locales/pt-BR.ts`, `src/config/{targets,world,feel}.ts`
+- **Commits**: ver `git log` ("feat: ralos, água por área e área limpa")
 
 ### ⏳ Tópico 53 — Jogar e decidir
 - **Status**: Pendente

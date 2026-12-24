@@ -53,6 +53,11 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
   },
 };
 
+/** Ralo: libera quando faltam até esta parte das peças da área (sem contar as dele). */
+export const DRAIN = {
+  openAtLeftShare: 0.1,
+} as const;
+
 /** Lavar: a sujeira encolhe até `minScale` enquanto se esfrega e some em `vanishSeconds`. */
 export const WASH = {
   hoseReachMeters: 5,

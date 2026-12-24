@@ -37,10 +37,16 @@ export function settleWater(state: GameState, dtSeconds: number): void {
 }
 
 /**
- * A água da praça nova, em metros sobre o piso baixo: a da regra antiga, que vai de cheia a seca,
- * encolhida para a altura do joelho.
- * TODO(tópico 52): a água passa a baixar por ralo e este atalho sai.
+ * A água da praça, em metros sobre o piso baixo. Baixa de 45 para 5 cm conforme as 8 áreas são
+ * limpas, seguindo a altura suavizada das regras (que nunca desce mais de 3 cm por segundo na
+ * praça); o que sobra de 5 cm só sai na cena do fim.
  */
 export function getPlazaWaterMeters(state: GameState): number {
-  return PLAZA_BASE.waterMeters * (state.waterMeters / WORLD.initialWaterMeters);
+  const { initialWaterMeters: top } = WORLD;
+  const reserve = FINALE.waterReserveMeters;
+  const full = PLAZA_BASE.waterMeters;
+  const level = state.waterMeters;
+  if (level < reserve) return (WORLD.plazaFinalWaterMeters * level) / reserve;
+  const cleared = (top - level) / (top - reserve);
+  return full - (full - WORLD.plazaFinalWaterMeters) * cleared;
 }

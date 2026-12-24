@@ -4,6 +4,7 @@ import { PICK_UP } from '../config/loose';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
 import { applyBigDamage } from './big-objects';
+import { applyDrain } from './drains';
 import type { GameEvent } from './events';
 import { startFinale } from './finale';
 import { pickUp } from './pick-up';
@@ -79,6 +80,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   if (target.kind === 'loose') pickUp(state, target.index, power, events);
   else if (target.kind === 'big') applyBigDamage(state, target.index, power, events);
   else if (target.kind === 'dirt') applyWash(state, target.index, power, events);
+  else if (target.kind === 'drain') applyDrain(state, target.index, power, events);
   else applyDamage(state, target.index, power, events);
   bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
   followFocus(state, target.area, target.damage);

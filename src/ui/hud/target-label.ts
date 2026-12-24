@@ -12,6 +12,7 @@ export function createTargetLabel(parent: HTMLElement) {
       if (hint.kind === 'use') text.set(t(`target.use.${hint.target}`));
       else if (hint.kind === 'weak') text.set(t('target.weak', { level: hint.strengthLevel }));
       else if (hint.kind === 'full') text.set(t('target.full'));
+      else if (hint.kind === 'locked') text.set(t('target.locked', { count: hint.left }));
       else text.set('');
     },
   };

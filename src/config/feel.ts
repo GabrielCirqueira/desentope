@@ -35,6 +35,8 @@ export const FEEL = {
     /** O estouro da última peça, em partículas, e quanto o chão treme. */
     burstParticles: 36,
   },
+  /** Ralo que abre: um jato de água de onde estava o entupimento. */
+  drain: { burstParticles: 34, burstHeightMeters: 0.15 },
   /** Lavar: espuma da vassoura e o brilho de quando a sujeira acaba. */
   wash: {
     foamParticles: 6,
