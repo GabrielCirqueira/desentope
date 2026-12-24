@@ -25,7 +25,14 @@
 - **Commits**: ver `git log` ("feat: ferramentas de gari nas regras, ainda sem efeito no jogo")
 
 ### ⏳ Tópico 143 — Barra de ferramentas na tela
-- **Status**: Pendente
+- **Status**: Feito, falta ver (a barra aparece e troca; faltam as vagas antigas saírem, o dinheiro e a dica)
+- **Data**: 24/12/2026
+- **Implementação**: `ui/hud/toolbar.ts` (novo, com `config/toolbar.ts` e `ui/styles/toolbar.css` do design): embaixo no centro, X (mãos), divisória e 8 espaços com a tecla e o ícone da versão básica. Estados: na mão (azul, 12 mais alto), pede (amarelo: o alvo mirado precisa dela), tem e falta (apagado). O nome da ferramenta aparece 1,2 s ao trocar. Teclas 1 a 8 escolhem a ferramenta, X guarda e volta à anterior, a rodinha anda pelas que a pessoa tem (`app/quick-shop.ts`: as teclas 1 a 4 deixam de comprar). Nomes em `locales/pt-BR.ts`.
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600 (foto `docs/progresso/fotos/143/1-partida.jpg`): a barra aparece igual ao desenho, com o Escovão na mão, o resto apagado, 60 fps e 0 erros no console. Não testei trocar por tecla, X e rodinha jogando, nem 1280×720 nos três tamanhos de interface.
+- **Diferente do plano**: As 4 vagas de melhoria continuam (`pocket.ts`): elas saem quando a barraca (146) assumir as compras. Hoje só o Escovão é tido, então trocar não faz nada além das mãos. Axe e marreta ficam sem ícone (modelos ainda não ligados).
+- **Pendente**: Tirar as 4 vagas e a aparição "2 melhorias na barraca" (146); a dica acima da barra; a regra de interface grande (acima de 120%); conferir 1280×720 em 80, 100 e 140%; testar a rodinha jogando.
+- **Arquivos**: `src/ui/hud/toolbar.ts`, `src/config/toolbar.ts`, `src/ui/styles/toolbar.css`, `src/ui/hud/hud.ts`, `src/app/quick-shop.ts`, `src/locales/pt-BR.ts`, `docs/progresso/fotos/143`
+- **Commits**: ver `git log` ("feat: barra de ferramentas na tela com teclas 1 a 8, X e rodinha")
 
 ### ⏳ Tópico 144 — A ferramenta na mão
 - **Status**: Pendente

@@ -1,0 +1,53 @@
+import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
+import type { GariToolId } from '../../config/tools';
+import { type TextKey, t } from '../../locales';
+import type { GameState } from '../../sim/state';
+import type { Target } from '../../sim/targets';
+import { toolTakes } from '../../sim/tool-rules';
+import '../styles/toolbar.css';
+import { createElement } from './dom';
+
+/** O estado do espaço: na mão, pede (o alvo mirado precisa dela), tem ou falta comprar. */
+function slotClass(state: GameState, tool: GariToolId, aimed: Target | undefined): string {
+  if (state.tools.held === tool) return 'espaco na-mao';
+  const has = tool === 'hands' || (state.tools.levels[tool] ?? 0) > 0;
+  if (!has) return 'espaco falta';
+  return aimed && toolTakes(tool, aimed) ? 'espaco pede' : 'espaco';
+}
+
+/** Embaixo, no centro: as mãos, uma divisória e os 8 espaços de ferramenta. */
+export function createToolbar(parent: HTMLElement) {
+  const bar = createElement(parent, 'ferramentas');
+  const name = createElement(parent, 'nome-ferramenta');
+  const slots = new Map<GariToolId, HTMLElement>();
+  const add = (tool: GariToolId, key: string, icon: string | null): void => {
+    const slot = createElement(bar, 'espaco vazio');
+    const label = document.createElement('u');
+    label.textContent = key;
+    slot.append(label);
+    if (icon) {
+      const image = document.createElement('img');
+      image.src = `${TOOLBAR.iconFolder}/${icon}.webp`;
+      image.alt = '';
+      slot.append(image);
+    }
+    slots.set(tool, slot);
+  };
+  add('hands', TOOLBAR.handsKey, TOOLBAR.handsIcon);
+  bar.append(document.createElement('hr'));
+  for (const slot of TOOLBAR_SLOTS) add(slot.tool, slot.key, slot.icon);
+  let shown: GariToolId | null | undefined;
+  let hideAt = 0;
+  return {
+    update(state: GameState): void {
+      const aimed = state.targets[state.aimTarget];
+      for (const [tool, element] of slots) element.className = slotClass(state, tool, aimed);
+      if (state.tools.held !== shown) {
+        shown = state.tools.held;
+        hideAt = performance.now() + TOOLBAR.nameSeconds * 1000;
+        name.textContent = shown ? t(`tool.${shown}` as TextKey) : '';
+      }
+      name.hidden = performance.now() > hideAt;
+    },
+  };
+}

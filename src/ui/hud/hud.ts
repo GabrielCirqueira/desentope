@@ -15,6 +15,7 @@ import { createHints } from './hints';
 import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
 import { createTargetLabel } from './target-label';
+import { createToolbar } from './toolbar';
 
 export interface Hud {
   update(state: GameState): void;
@@ -43,6 +44,7 @@ export function createHud(parent: HTMLElement): Hud {
     createBackpack(root),
     createTargetLabel(root),
     createCrosshair(root),
+    createToolbar(root),
   ];
   const hints = createHints(root);
   const banner = createMilestone(
