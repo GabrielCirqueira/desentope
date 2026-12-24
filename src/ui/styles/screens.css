@@ -46,7 +46,7 @@
   font-size: var(--text-body);
 }
 
-.screen button {
+.screen button:not(.placa, .carta, .menu-chip) {
   flex-shrink: 0;
   padding: var(--space);
   border: 0;

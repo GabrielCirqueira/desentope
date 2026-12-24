@@ -1,0 +1,231 @@
+/* O menu e a confirmação de nova faxina. */
+.menu-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: #3b2413;
+  touch-action: none;
+}
+
+.menu-screen[hidden],
+.menu-front[hidden],
+.menu-nav .placa[hidden],
+.menu-chip[hidden] {
+  display: none;
+}
+
+.menu-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-squeegee {
+  position: absolute;
+  top: 56%;
+  left: 60%;
+  width: calc(330 * var(--u));
+  margin: calc(-104 * var(--u)) 0 0 calc(-317 * var(--u));
+  transform: rotate(-14deg);
+  transform-origin: 96% 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 10px rgba(20, 12, 4, 0.45));
+}
+
+.menu-pole {
+  position: absolute;
+  top: calc(300 * var(--u));
+  bottom: 0;
+  left: calc(150 * var(--u));
+  width: calc(28 * var(--u));
+  background: linear-gradient(90deg, #4b5568, #a9b4c4 38%, #6b7688 70%, #343c4b);
+  box-shadow: 8px 0 18px rgba(20, 12, 4, 0.35);
+}
+
+.menu-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.menu-logo {
+  position: absolute;
+  top: calc(30 * var(--u));
+  left: calc(44 * var(--u));
+  width: calc(468 * var(--u));
+  filter: drop-shadow(0 16px 14px rgba(20, 12, 4, 0.45));
+}
+
+.menu-nav {
+  position: absolute;
+  top: calc(372 * var(--u));
+  left: calc(64 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(17 * var(--u));
+  text-transform: uppercase;
+}
+
+.menu-nav .placa,
+.menu-chip {
+  pointer-events: auto;
+}
+
+.menu-nav .placa {
+  text-transform: uppercase;
+}
+
+.menu-nav .placa.grande {
+  width: calc(440 * var(--u));
+  text-align: left;
+}
+
+.menu-nav .placa.grande small {
+  text-transform: none;
+}
+
+.menu-new {
+  width: calc(366 * var(--u));
+  margin-left: calc(14 * var(--u));
+}
+
+.menu-progress {
+  width: calc(400 * var(--u));
+  margin-left: calc(-6 * var(--u));
+}
+
+.menu-help {
+  width: calc(340 * var(--u));
+  margin-left: calc(18 * var(--u));
+}
+
+.menu-options {
+  width: calc(372 * var(--u));
+  margin-left: calc(2 * var(--u));
+}
+
+.menu-quit {
+  width: calc(250 * var(--u));
+  margin-left: calc(22 * var(--u));
+}
+
+/* A sujeira de cada placa. */
+.menu-new .lama img,
+.menu-quit .lama img {
+  content: url("/ui/respingo-1.webp");
+  top: calc(-30 * var(--u));
+  right: calc(-46 * var(--u));
+  width: calc(210 * var(--u));
+}
+
+.menu-progress .lama img {
+  content: url("/ui/respingo-2.webp");
+  top: calc(-74 * var(--u));
+  right: calc(40 * var(--u));
+  width: calc(190 * var(--u));
+}
+
+.menu-help .lama img {
+  content: url("/ui/respingo-3.webp");
+  top: calc(-46 * var(--u));
+  right: calc(-30 * var(--u));
+  width: calc(230 * var(--u));
+}
+
+.menu-options .lama img {
+  content: url("/ui/respingo-2.webp");
+  top: calc(-6 * var(--u));
+  right: calc(-60 * var(--u));
+  width: calc(200 * var(--u));
+}
+
+.menu-corner {
+  position: absolute;
+  right: calc(40 * var(--u));
+  bottom: calc(36 * var(--u));
+  display: flex;
+  gap: calc(14 * var(--u));
+  align-items: center;
+}
+
+.menu-chip {
+  padding: calc(13 * var(--u)) calc(22 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(20 * var(--u)) / 1.2 var(--texto);
+}
+
+button.menu-chip {
+  cursor: pointer;
+}
+
+.confirm-screen.screen {
+  background:
+    linear-gradient(rgba(14, 24, 50, 0.45), rgba(14, 24, 50, 0.45)),
+    url("/ui/alto-sujo.webp") center / cover;
+}
+
+.confirm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(30 * var(--u));
+  width: calc(800 * var(--u));
+  padding: calc(92 * var(--u)) calc(60 * var(--u)) calc(54 * var(--u));
+  text-align: center;
+}
+
+.confirm-card .confirm-title {
+  position: absolute;
+  color: #fff;
+  top: calc(-42 * var(--u));
+  left: calc(140 * var(--u));
+  width: calc(520 * var(--u));
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.confirm-question {
+  margin: 0;
+  font: 700 calc(30 * var(--u)) / 1.3 var(--texto);
+}
+
+.confirm-loss {
+  margin: 0;
+  font: 500 calc(22 * var(--u)) / 1.4 var(--texto);
+}
+
+.confirm-buttons {
+  display: flex;
+  gap: calc(28 * var(--u));
+  margin-top: calc(8 * var(--u));
+  text-transform: uppercase;
+}
+
+.confirm-keep,
+.confirm-drop {
+  height: calc(72 * var(--u));
+  text-transform: uppercase;
+}
+
+.confirm-drop .lama img {
+  content: url("/ui/pingos-curtos.webp");
+  top: calc(-12 * var(--u));
+  left: 0;
+  width: calc(420 * var(--u));
+}
+
+.confirm-keep {
+  width: calc(330 * var(--u));
+}
+
+.confirm-drop {
+  width: calc(250 * var(--u));
+}

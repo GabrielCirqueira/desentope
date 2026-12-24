@@ -68,7 +68,13 @@
 - **Arquivos**: `src/ui/screens/{loading,title,click-to-play}.ts`, `src/ui/styles/{entry,base}.css`, `src/app/{screens,flow,controls,main,dev-screens}.ts`, `src/input/pointer-lock.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 128 — Menu que se limpa e nova faxina
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: menu com a praça suja que o mouse (ou o controle, sozinho) limpa; placas com lama; Continuar/Começar, Nova faxina, Progresso, Como jogar, Opções, Sair (só no programa) e Créditos no canto; o 3D para de desenhar embaixo do menu; "Começar do zero?" com o foco em "Ficar com a minha".
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/128/`): menu, primeira vez e confirmação iguais ao design.
+- **Diferente do plano**: Progresso e Como jogar ainda abrem as telas antigas (129 e 130); arquivos novos `menu-wipe.ts` e `menu.css`.
+- **Pendente**: passar o mouse para limpar, o foco no teclado e medir se limpar a tela inteira continua liso.
+- **Arquivos**: `src/ui/screens/{menu,menu-wipe,confirm}.ts`, `src/ui/styles/{menu,screens}.css`, `src/app/{flow,session}.ts`, `src/platform/{platform,web}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 129 — Pausa e progresso
 - **Status**: Pendente

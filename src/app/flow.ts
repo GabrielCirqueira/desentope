@@ -2,6 +2,7 @@ import type { AudioEngine } from '../audio/audio-engine';
 import type { SettingKey } from '../config/settings';
 import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
+import { getCleanPercent } from '../sim/progress';
 import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
 import { createAchievements } from '../ui/screens/achievements';
@@ -38,6 +39,8 @@ export interface FlowDeps {
   /** O arquivo da partida estava quebrado. */
   /** Por que não há partida salva para continuar, se havia um arquivo. */
   saveNotice: SaveNotice;
+  /** Fecha o programa; nulo no navegador. */
+  quit: (() => void) | null;
   /** Guarda já a partida que começa, por cima da anterior. */
   onNewGame(): void;
 }
@@ -70,9 +73,11 @@ function createViews(deps: FlowDeps, screens: Screens) {
     menu: createMenu(ui, {
       onContinue: resume,
       onNewGame: newGame,
+      onProgress: onAchievements,
+      onHelp: toOptions,
       onOptions: toOptions,
-      onAchievements,
       onCredits: () => screens.go('credits'),
+      onQuit: deps.quit,
     }),
     paused: createPauseScreen(ui, {
       onResume: resume,
@@ -109,14 +114,24 @@ function createViews(deps: FlowDeps, screens: Screens) {
 
 type Views = ReturnType<typeof createViews>;
 
-function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
+/** As telas que o menu abre por cima dele. */
+const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits'];
+
+function showMenu(views: Views, deps: FlowDeps, from: Screen): void {
+  // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
+  const notice = hasRun(deps) && deps.saveNotice !== 'changed' ? null : deps.saveNotice;
+  views.menu.show({
+    canContinue: hasRun(deps),
+    cleanPercent: Math.floor(getCleanPercent(deps.game.state)),
+    notice,
+    fresh: !OVER_MENU.includes(from),
+  });
+}
+
+function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen): void {
   const { state } = deps.game;
   if (screen === 'title') views.title.show();
-  if (screen === 'menu') {
-    // Os avisos de partida perdida só valem sem partida; o de "mudou" é sobre a que está aqui.
-    const notice = hasRun(deps) && deps.saveNotice !== 'changed' ? null : deps.saveNotice;
-    views.menu.show(hasRun(deps), notice);
-  }
+  if (screen === 'menu') showMenu(views, deps, from);
   if (screen === 'paused') views.paused.show(state);
   if (screen === 'result') views.result.show(state, deps.getRecord(), deps.view.compare(state));
   if (screen === 'shop') views.shop.open(state);
@@ -124,7 +139,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
     deps.game.perform({ type: 'openCollection' });
     views.collection.show(state);
   }
-  if (screen === 'confirm') views.confirm.show();
+  if (screen === 'confirm') views.confirm.show(Math.floor(getCleanPercent(state)));
   if (screen === 'achievements') views.achievements.show(deps.getAchievements());
   if (screen === 'options') views.options.show();
   if (screen === 'credits') views.credits.show();
@@ -132,12 +147,13 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
 
 /** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
 export function createFlow(deps: FlowDeps): Flow {
-  const screens: Screens = createScreens((screen) => apply(screen));
+  const screens: Screens = createScreens((screen, from) => apply(screen, from));
   const views = createViews(deps, screens);
 
-  const apply = (screen: Screen): void => {
+  const apply = (screen: Screen, from: Screen): void => {
     for (const view of Object.values(views)) view.hide();
-    showScreen(screen, views, deps);
+    showScreen(screen, views, deps, from);
+    if (OVER_MENU.includes(screen) && screens.overMenu()) views.menu.keepBackdrop();
     const playing = screen === 'playing';
     deps.pause.set('menu', !playing);
     deps.controls().setMenuOpen(!playing);
@@ -170,6 +186,6 @@ export function createFlow(deps: FlowDeps): Flow {
     else screens.back();
   });
   listenMenuArrows(deps.ui);
-  apply('title');
+  apply('title', 'title');
   return { screens };
 }

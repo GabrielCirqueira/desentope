@@ -186,6 +186,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   });
   const flow = createFlow({
     getRecord,
+    quit: platform.quit,
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
@@ -207,6 +208,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   const playing = () => flow.screens.current() === 'playing';
   const quickShop = startQuickShop(ui, game, playing, hud, () => audio.play('noMoney'));
   game.bus.subscribe((event) => hud.react(event, game.state));
+  let drawn = false;
   loop = createLoop({
     step(dtSeconds) {
       game.step(dtSeconds);
@@ -217,7 +219,9 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       const held = flow.screens.current() === 'playing' && game.input.pull;
       view.setPulling(held);
       sounds(held, flow.screens.current(), flow.screens.overMenu());
-      view.update(game.state, frameSeconds, options.water);
+      // Com o menu cobrindo a tela, o 3D para de desenhar (fica o último quadro).
+      const covered = drawn && flow.screens.overMenu();
+      if (!covered) view.update(game.state, frameSeconds, options.water);
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
         else {
@@ -227,7 +231,8 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       } else clearForInspection(view);
       showScoreboard(view, game);
       showIntro(intro, view, hud, flow.screens, frameSeconds);
-      view.render();
+      if (!covered) view.render();
+      drawn = true;
       hud.update(game.state);
       quickShop.frame();
       options.onFrame(frameSeconds);

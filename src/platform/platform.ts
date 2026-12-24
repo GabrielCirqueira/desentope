@@ -5,6 +5,8 @@ export interface Platform {
   remove(key: string): Promise<void>;
   /** Avisa a loja (Steam); no navegador não há para quem avisar. */
   unlockAchievement(code: string): Promise<void>;
+  /** Fecha o jogo; nulo onde não há o que fechar (no navegador). */
+  quit: (() => void) | null;
 }
 
 const pending = (key: string) => `${key}.next`;
