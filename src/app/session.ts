@@ -1,3 +1,4 @@
+import { SETTINGS } from '../config/settings';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
@@ -163,13 +164,15 @@ export function startSession(options: SessionOptions): Game {
         else {
           applyPlayerCamera(view.camera, game.state, alpha);
           const { fovDegrees, shakePercent } = settings.get();
-          feel.update(
+          // 50% é o balanço padrão; 100% o dobro; 0 desliga tudo.
+          const sway = feel.update(
             view.camera,
-            game.state.running,
+            game.state,
             fovDegrees,
-            shakePercent === 0,
+            shakePercent / SETTINGS.shakePercent.default,
             frameSeconds,
           );
+          view.setHandSway(sway.x, sway.y, sway.z);
           applyFinaleCamera(view.camera, game.state);
         }
         view.shake(frameSeconds);

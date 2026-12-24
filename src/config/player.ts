@@ -45,8 +45,8 @@ export const PLAYER = {
   /** A câmera leva isto para acompanhar uma queda. */
   dropSeconds: 0.2,
   /** Quanto o campo de visão abre ao correr, e quanto leva para abrir. */
-  runFovDegrees: 4,
-  runFovSeconds: 0.25,
+  runFovDegrees: 8,
+  runFovSeconds: 0.15,
 } as const;
 
 /** Na calçada, de frente para a caçamba, a uns 5 m dela. */

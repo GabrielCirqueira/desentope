@@ -22,7 +22,7 @@ export interface ToolBehavior {
 /** O que toda ferramenta tem: parada no lugar e um movimento ao puxar. */
 export function createTool(model: Object3D, feel: ToolFeel, curve: Curve): ToolBehavior {
   const object = model.clone();
-  object.scale.setScalar(feel.scale);
+  object.scale.setScalar(feel.scale * TOOL_VIEW.sizeFactor);
   const motion: Motion = { reach: 0, dip: 0, tilt: 0 };
   let duration = feel.pull.seconds;
   let left = 0;

@@ -134,6 +134,8 @@ export const STREAM = {
 
 export const TOOL_VIEW = {
   fovDegrees: 55,
+  /** A mão e as ferramentas ocupam 62% do tamanho de antes. */
+  sizeFactor: 0.62,
   /** Troca: a antiga desce e a nova sobe, brilhando. */
   swapSeconds: 0.8,
   /** Trocar de ferramenta por mudar de alvo é rápido: a pessoa olha e já faz. */

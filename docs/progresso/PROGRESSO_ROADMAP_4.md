@@ -85,8 +85,15 @@
 - **Arquivos**: `src/config/player.ts`, `src/sim/motion.ts`, `src/sim/slide.ts`, `src/sim/step.ts`, `src/sim/player.ts`, `src/sim/state.ts`, `src/sim/actions.ts`, `src/sim/use.ts`, `src/config/footprints.ts`, `src/input/bindings.ts`, `src/input/input-state.ts`, `src/input/input-manager.ts`, `src/app/game.ts`, `src/render/camera-rig.ts`, `docs/tecnico.md`
 - **Commits**: ver `git log` ("feat: correr, pular, subir a calçada andando e deslizar")
 
-### ⏳ Tópico 69 — Câmera e mão com peso
-- **Status**: Pendente
+### ✅ Tópico 69 — Câmera e mão com peso
+- **Status**: Concluído em parte (balanço, pouso, inclinação, campo de visão e mão feitos; falta ver e as 4 poses por ferramenta)
+- **Data**: 23/12/2026
+- **Implementação**: `render/player-feel.ts` refeito e dividido em três: balanço do passo (2,8 cm andando e 5 cm correndo, fase pela distância andada, ou seja, no ritmo do passo), pouso (a câmera afunda em proporção à velocidade da queda, até 12 cm, e volta em 0,18 s) e a mão (atrasa em relação ao olhar, balança com o passo, recolhe na corrida e abre no ar). Inclinação de 0,6° ao andar de lado. Campo de visão abre 8° em 0,15 s ao correr (`config/player.ts`). A mão e as ferramentas ficam com 62% do tamanho (`TOOL_VIEW.sizeFactor`). Números em `config/body-feel.ts`. A opção de balanço (`shakePercent`, 0 a 100, padrão 50) vira a escala: 50 é o padrão, 100 o dobro, 0 desliga tudo (balanço, pouso, inclinação, mão e campo de visão). O balanço já nasce ligado.
+- **Verificação**: `make check` passa. **Não abri o jogo nem gravei vídeo.**
+- **Diferente do plano**: (1) **As 4 poses por ferramenta** (parada, andando, correndo, em uso) **não foram feitas**: a mão usa as mesmas poses e só recebe os deslocamentos do corpo. (2) **A conferência pede vídeo de 20 s** em 100 e em 0: não feito. (3) Os valores de balanço e mão foram escolhidos pelo roteiro e **não conferidos na tela**: a mão pode se mexer demais ou de menos. (4) `hand-tool.ts` e `config/tool-feel.ts` só tiveram o tamanho mexido. (5) Som do passo no ritmo do balanço: tópico 77.
+- **Pendente**: olhar o jogo andando, correndo, pulando e deslizando com balanço 100 e 0; poses por ferramenta; ajustar a mão.
+- **Arquivos**: `src/render/player-feel.ts`, `src/config/body-feel.ts`, `src/config/player.ts`, `src/config/tool-feel.ts`, `src/render/tools/tool-behavior.ts`, `src/render/tool-view.ts`, `src/render/scene.ts`, `src/app/session.ts`
+- **Commits**: ver `git log` ("feat: câmera com balanço no passo, pouso e inclinação, e mão com peso")
 
 ### ⏳ Tópico 70 — Controles e atalhos
 - **Status**: Pendente

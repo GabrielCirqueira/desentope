@@ -32,6 +32,8 @@ export interface ToolView {
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
+  /** A mão acompanha o corpo: atrasa no olhar, balança no passo, recolhe na corrida. */
+  setSway(x: number, y: number, z: number): void;
   /** A ferramenta se mexe a cada puxada. */
   kick(pullsPerSecond: number): void;
   update(dtSeconds: number): void;
@@ -106,6 +108,9 @@ export function createToolView(models: ModelStore): ToolView {
       swapTotal = quick ? TOOL_VIEW.quickSwapSeconds : TOOL_VIEW.swapSeconds;
       swapLeft = previous ? swapTotal : 0;
       current.object.visible = !previous;
+    },
+    setSway(x, y, z) {
+      camera.position.set(-x, -y, -z);
     },
     setAspect(aspect) {
       camera.aspect = aspect;

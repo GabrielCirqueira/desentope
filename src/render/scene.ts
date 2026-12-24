@@ -44,6 +44,8 @@ export interface SceneView {
   shake(frameSeconds: number): void;
   setShakeScale(scale: number): void;
   setToolVisible(visible: boolean): void;
+  /** A mão se desloca do lugar de sempre, em metros, no espaço dos olhos. */
+  setHandSway(x: number, y: number, z: number): void;
   /** Miniaturas dos raros, desenhadas na primeira vez que forem pedidas. */
   getRareSheet(): string;
   /** O botão de puxar está segurado. */
@@ -245,6 +247,7 @@ export function createSceneView(
     shake: effects.shake,
     setShakeScale: effects.setShakeScale,
     setToolVisible: tool.setVisible,
+    setHandSway: tool.setSway,
     setPulling: tool.setPulling,
     getRareSheet: rares.getSheet,
     invalidateShadows() {
