@@ -1,12 +1,12 @@
 import type { TargetKind } from '../config/targets';
-import { UPGRADE_IDS, UPGRADES, type UpgradeId } from '../config/upgrades';
+import { UPGRADE_IDS } from '../config/upgrades';
 import { getBackpackCount, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { canBuy, getUpgradeCost } from './upgrades';
+import { canBuy } from './upgrades';
 
 export type Hint = 'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection';
 export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
@@ -69,20 +69,4 @@ export function getPrompt(state: GameState): Prompt | null {
   if (nearby === 'dumpster') return getBackpackCount(state) > 0 ? 'sell' : null;
   if (nearby === 'shelf') return 'collection';
   return nearby;
-}
-
-/** A melhoria mais barata que ainda não está no máximo. */
-export function getCheapestUpgrade(state: GameState): UpgradeId | null {
-  let best: UpgradeId | null = null;
-  let bestCost = Number.POSITIVE_INFINITY;
-  for (const id of UPGRADE_IDS) {
-    const level = state.levels[id];
-    if (level >= UPGRADES[id].maxLevel) continue;
-    const cost = getUpgradeCost(id, level);
-    if (cost < bestCost) {
-      best = id;
-      bestCost = cost;
-    }
-  }
-  return best;
 }

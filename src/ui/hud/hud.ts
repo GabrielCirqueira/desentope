@@ -1,3 +1,5 @@
+import type { UpgradeId } from '../../config/upgrades';
+import type { GameEvent } from '../../sim/events';
 import type { GameState } from '../../sim/state';
 import '../styles/hud.css';
 import { createAreaBar } from './area-bar';
@@ -8,13 +10,17 @@ import { createElement } from './dom';
 import { createHints } from './hints';
 import { createHoldRing } from './hold-ring';
 import { createMilestone } from './milestone';
-import { createMoney } from './money';
-import { createNextUpgrade } from './next-upgrade';
+import { createPocket } from './pocket';
 import { createTargetLabel } from './target-label';
 
 export interface Hud {
   update(state: GameState): void;
   setVisible(visible: boolean): void;
+  /** O que as peças mostram por um tempo: o ganho de uma venda. */
+  react(event: GameEvent): void;
+  /** Sem dinheiro para a melhoria pedida. */
+  deny(upgrade: UpgradeId): void;
+  setCardsOpen(open: boolean): void;
   /** Quanto o contador já subiu no voo do começo, de 0 a 1. */
   setRise(fraction: number): void;
 }
@@ -22,13 +28,13 @@ export interface Hud {
 export function createHud(parent: HTMLElement): Hud {
   const root = createElement(parent, 'hud');
   const counter = createCounter(root);
+  const pocket = createPocket(root);
   const parts = [
     counter,
     createAreaBar(counter.box),
     createCompassArrow(root),
-    createMoney(root),
+    pocket,
     createBackpack(root),
-    createNextUpgrade(root),
     createHints(root),
     createTargetLabel(root),
     createHoldRing(root),
@@ -36,6 +42,11 @@ export function createHud(parent: HTMLElement): Hud {
   ];
   return {
     setRise: counter.setRise,
+    deny: pocket.deny,
+    setCardsOpen: pocket.setCardsOpen,
+    react(event) {
+      if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
+    },
     update(state) {
       for (const part of parts) part.update(state);
     },

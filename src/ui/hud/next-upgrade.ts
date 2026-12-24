@@ -1,33 +1,62 @@
-import { UPGRADE_IDS } from '../../config/upgrades';
+// As quatro melhorias sempre à vista, com a tecla: a que dá para comprar acende.
+import { UPGRADE_IDS, UPGRADES, type UpgradeId } from '../../config/upgrades';
 import { t } from '../../locales';
-import { getCheapestUpgrade } from '../../sim/hints';
 import type { GameState } from '../../sim/state';
 import { canBuy, getUpgradeCost } from '../../sim/upgrades';
 import { formatMoney } from '../format';
-import { createText } from './dom';
+import { createElement, createText } from './dom';
 
-export function createNextUpgrade(parent: HTMLElement) {
-  const text = createText(parent, 'hud-next');
+export const UPGRADE_PICTURES: Record<UpgradeId, string> = {
+  size: '/icons/3d/tools/broom.webp',
+  strength: '/icons/3d/upgrades/strength.webp',
+  speed: '/icons/3d/upgrades/speed.webp',
+  backpack: '/icons/3d/upgrades/backpack.webp',
+};
+
+function createSlot(parent: HTMLElement, id: UpgradeId, key: number) {
+  const box = createElement(parent, 'vaga');
+  const image = document.createElement('img');
+  image.src = UPGRADE_PICTURES[id];
+  image.alt = t(`upgrade.${id}.name`);
+  box.append(image);
+  const price = createText(box, '', 'span');
+  const fill = createElement(createElement(box, 'barra'), '', 'i');
+  createElement(box, '', 'u').textContent = String(key);
+  let shown = '';
   return {
     update(state: GameState): void {
-      // Com dinheiro, o convite para comprar ali mesmo; o Tamanho vem na frente.
-      const ready = UPGRADE_IDS.find((upgrade) => canBuy(state, upgrade));
-      const id = ready ?? getCheapestUpgrade(state);
-      if (!id) {
-        text.set('');
-        return;
-      }
-      const cost = getUpgradeCost(id, state.levels[id]);
-      const missing = cost - state.money;
-      const share = Math.min(1, state.money / cost);
-      text.element.style.setProperty('--progress', `${Math.round(share * 100)}%`);
-      const name = t(`upgrade.${id}.name`);
-      if (ready) {
-        text.set(t('hud.buy', { name, value: formatMoney(cost) }));
-        return;
-      }
-      const status = t('shop.missing', { value: formatMoney(missing) });
-      text.set(t('hud.next', { name, status }));
+      const maxed = state.levels[id] >= UPGRADES[id].maxLevel;
+      const cost = maxed ? 0 : getUpgradeCost(id, state.levels[id]);
+      const share = maxed ? 100 : Math.min(100, Math.floor((state.money / cost) * 100));
+      const ready = canBuy(state, id);
+      const next = `${maxed}|${cost}|${share}|${ready}`;
+      if (next === shown) return;
+      shown = next;
+      box.classList.toggle('maximo', maxed);
+      box.classList.toggle('pode', ready);
+      price.set(maxed ? t('hud.max') : t('hud.money', { value: formatMoney(cost) }));
+      fill.style.width = `${share}%`;
+    },
+    /** Sem dinheiro: a vaga balança. */
+    deny(): void {
+      box.classList.remove('sem');
+      // Força o navegador a recomeçar a animação.
+      void box.offsetWidth;
+      box.classList.add('sem');
+    },
+  };
+}
+
+export function createSlots(parent: HTMLElement) {
+  const box = createElement(parent, 'vagas');
+  const slots = UPGRADE_IDS.map((id, index) => ({ id, ...createSlot(box, id, index + 1) }));
+  return {
+    element: box,
+    deny(id: UpgradeId): void {
+      slots.find((slot) => slot.id === id)?.deny();
+    },
+    update(state: GameState): void {
+      for (const slot of slots) slot.update(state);
     },
   };
 }

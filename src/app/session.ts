@@ -219,7 +219,9 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);
   const followPlayer = createPlayerCamera(view, game, settings, feel);
-  const quickShop = startQuickShop(ui, game, () => flow.screens.current() === 'playing');
+  const playing = () => flow.screens.current() === 'playing';
+  const quickShop = startQuickShop(ui, game, playing, hud, () => audio.play('noMoney'));
+  game.bus.subscribe((event) => hud.react(event));
   loop = createLoop({
     step(dtSeconds) {
       game.step(dtSeconds);

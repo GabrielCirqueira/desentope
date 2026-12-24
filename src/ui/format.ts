@@ -3,7 +3,6 @@ import { t } from '../locales';
 const UNITS = [
   { size: 1_000_000_000, key: 'number.billion' },
   { size: 1_000_000, key: 'number.million' },
-  { size: 1_000, key: 'number.thousand' },
 ] as const;
 
 /** Corta em uma casa, sem nunca mostrar mais do que se tem. */
@@ -13,10 +12,10 @@ export function formatDecimal(value: number, digits = 1): string {
   return String(cut).replace('.', ',');
 }
 
-/** Dinheiro curto: 950, 1,2 mil, 3,4 mi. */
+/** Dinheiro sem o cifrão: 950, 1.284, 1,2 mi. */
 export function formatMoney(value: number): string {
   const unit = UNITS.find((item) => value >= item.size);
-  if (!unit) return String(Math.floor(value));
+  if (!unit) return formatCount(value);
   return t(unit.key, { value: formatDecimal(value / unit.size) });
 }
 

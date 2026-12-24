@@ -11,4 +11,6 @@ export const HUD = {
   areaSwitchSeconds: 0.5,
   /** A seta da caçamba só aparece se ela está mais de tantos graus fora da frente da pessoa. */
   arrowOffscreenDegrees: 40,
+  /** O "+$" fica ao lado do dinheiro este tempo. */
+  gainSeconds: 1,
 } as const;

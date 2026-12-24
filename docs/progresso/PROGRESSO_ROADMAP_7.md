@@ -13,8 +13,14 @@
 - **Pendente**: ver a barra subindo e descendo em movimento, e a queda grande aparecendo.
 - **Arquivos**: `src/ui/hud/{counter,area-bar,hud,dom}.ts`, `src/ui/styles/{hud,icons}.css`, `src/config/hud.ts`, `src/locales/pt-BR.ts`, `src/app/main.ts`
 
-### ⏳ Tópico 122 — Dinheiro e melhorias à vista
-- **Status**: Pendente
+### ✅ Tópico 122 — Dinheiro e melhorias à vista
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: dinheiro em cima das quatro vagas (juntando, dá para comprar, MÁX.); as teclas 1 a 4 compram direto; sem dinheiro a vaga balança e toca o som; "+$" ao lado em venda e raro; formato `$1.284` e `$1,2 mi` no jogo todo; na partida nova, o canto aparece no primeiro ganho.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/122/`) olhado: lugar, tamanho, cores e letras iguais.
+- **Diferente do plano**: o ícone de Tamanho é sempre a vassoura (só ela tem desenho 3D); arquivo novo `ui/hud/pocket.ts`.
+- **Pendente**: apertar as teclas de verdade e ouvir o som.
+- **Arquivos**: `src/ui/hud/{money,next-upgrade,pocket,hud}.ts`, `src/app/{quick-shop,session}.ts`, `src/ui/format.ts`, `src/ui/styles/{hud,icons}.css`, `src/config/hud.ts`, `src/sim/hints.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 123 — Mochila e seta da caçamba
 - **Status**: Pendente

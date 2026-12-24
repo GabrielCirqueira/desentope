@@ -1,5 +1,4 @@
 /* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
-.hud-money::before,
 .hud-backpack::before,
 .card-name::before,
 .achievements li::before {
@@ -30,9 +29,6 @@
   filter: grayscale(1);
 }
 
-.hud-money {
-  --icon-url: url("/icons/ui-money.svg");
-}
 .hud-backpack {
   --icon-url: url("/icons/ui-backpack.svg");
 }

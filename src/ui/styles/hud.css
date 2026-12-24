@@ -12,9 +12,7 @@
 }
 
 /* As peças que ainda não foram trocadas (saem no decorrer do lote 7). */
-.hud-money,
 .hud-backpack,
-.hud-next,
 .hud-hint,
 .hud-target,
 .hud-milestone {
@@ -22,9 +20,7 @@
   text-shadow: var(--ui-shadow);
 }
 
-.hud-money,
 .hud-backpack,
-.hud-next,
 .hud-hint {
   position: absolute;
   padding: var(--space-small) var(--space-large);
@@ -32,14 +28,6 @@
   background: var(--ui-panel-soft);
 }
 
-.hud-money {
-  top: var(--space-large);
-  right: var(--space-large);
-  color: var(--ui-yellow);
-  font-size: 1.4em;
-}
-
-/* Sobe um pouco para não cobrir o medidor de desenvolvimento. */
 .hud-backpack {
   bottom: 36px;
   left: var(--space-large);
@@ -47,14 +35,6 @@
 
 .hud-backpack-full {
   background: var(--ui-red);
-}
-
-.hud-next {
-  /* Abaixo do dinheiro: o centro da tela fica livre. */
-  top: calc(var(--space-large) * 4);
-  right: var(--space-large);
-  max-width: 14em;
-  text-align: right;
 }
 
 .hud-target {
@@ -94,19 +74,6 @@
   display: none;
 }
 
-/* O anel que enche até a próxima compra. */
-.hud-next::before {
-  content: "";
-  display: inline-block;
-  width: var(--icon);
-  height: var(--icon);
-  margin-right: var(--space-small);
-  vertical-align: -0.3em;
-  border-radius: 50%;
-  background: conic-gradient(var(--ui-yellow) var(--progress, 0%), var(--ui-shade) 0);
-  mask: radial-gradient(circle, transparent 45%, #000 47%);
-}
-
 /* Sem interface, para gravar vídeo: tecla H. */
 /* H: some tudo por cima do jogo, menos as telas. */
 .photo > :not(.screen) {
@@ -129,4 +96,21 @@
 
 .contador-placa b {
   text-transform: uppercase;
+}
+
+/* Sem dinheiro para a melhoria pedida. */
+.vaga.sem {
+  animation: vaga-sem 0.3s;
+}
+
+@keyframes vaga-sem {
+  25% {
+    margin-left: calc(-6 * var(--u));
+    margin-right: calc(6 * var(--u));
+  }
+
+  75% {
+    margin-left: calc(6 * var(--u));
+    margin-right: calc(-6 * var(--u));
+  }
 }
