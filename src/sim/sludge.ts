@@ -73,6 +73,13 @@ export function createSludge(targets: readonly Target[]): Sludge {
   return sludge;
 }
 
+/** A grossura do lodo num ponto da praça; o desenho usa para a ferramenta pesar. */
+export function getThicknessAt(x: number, z: number): number {
+  const [i, , j] = bounds(x, x, z, z);
+  const zone = getZones()[j * SLUDGE.gridSize + i] ?? NO_ZONE;
+  return SLUDGE.thickness[zone === NO_ZONE ? SLUDGE_ZONES - 1 : zone] ?? 1;
+}
+
 /** De 0 a 1: quanto do lodo alcançável já saiu. */
 export function getSludgeCleared(sludge: Sludge): number {
   let left = 0;

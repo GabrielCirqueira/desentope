@@ -87,6 +87,14 @@ export const FLOOR_TOOL_VIEW = {
   hoverMeters: 0.1,
   liftMeters: 0.22,
   liftPerSecond: 6,
+  /** A cabeça chega atrasada na curva e inclina, no máximo, isto. */
+  turnFollowPerSecond: 16,
+  tiltPerRadian: 0.9,
+  maxTiltRadians: 0.14,
+  /** No lodo grosso ela anda 15% mais devagar que o olhar e treme um pouco. */
+  thickFollowFactor: 0.85,
+  thickShakeMeters: 0.018,
+  sprayOutwardSpeed: 1.6,
   /** Trocou de ferramenta: a velha encolhe e a nova entra girando. */
   shrinkSeconds: 0.12,
   spinSeconds: 0.3,
@@ -112,4 +120,13 @@ export const SCOREBOARD = {
   numberFont: 'bold 210px sans-serif',
   labelHeight: 0.24,
   numberHeight: 0.66,
+} as const;
+
+/** O chão recém-limpo brilha molhado e seca. */
+export const WET = {
+  drySeconds: 1.5,
+  /** A imagem é reenviada no máximo de quantos em quantos quadros enquanto seca. */
+  everyFrames: 2,
+  /** Só molha a casa de onde o lodo quase todo saiu. */
+  cleanBelow: 64,
 } as const;

@@ -16,11 +16,20 @@ export function createSpray(scene: Scene) {
   return {
     emit(x: number, y: number, z: number, spread: number, yaw: number): void {
       const k = next++ % count;
-      const side = (Math.random() - 0.5) * spread;
+      // Sai das pontas da cabeça, para os lados.
+      const end = k % 2 === 0 ? 1 : -1;
+      const side = end * spread * (0.38 + Math.random() * 0.14);
+      const out = end * VIEW.sprayOutwardSpeed * (0.5 + Math.random());
       position.set([x + Math.cos(yaw) * side, y + 0.05, z - Math.sin(yaw) * side], k * 3);
       const jitter = () => (Math.random() - 0.5) * 2;
+      const ahead = jitter() * 0.5 + 0.4;
       velocity.set(
-        [jitter() - Math.sin(yaw), 1.2 + Math.random() * 1.8, jitter() - Math.cos(yaw), 0.6],
+        [
+          out * Math.cos(yaw) - ahead * Math.sin(yaw),
+          1 + Math.random() * 1.4,
+          -out * Math.sin(yaw) - ahead * Math.cos(yaw),
+          0.6,
+        ],
         k * 4,
       );
     },

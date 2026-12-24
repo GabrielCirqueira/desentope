@@ -211,7 +211,7 @@ function createCleaning(scene: Scene, camera: PerspectiveCamera, models: ModelSt
     setToolVisible: tool.setVisible,
     setScoreboard: board.set,
     update(state: GameState, dtSeconds: number): void {
-      sludge.update(state.sludge);
+      sludge.update(state.sludge, dtSeconds);
       tool.update(state, dtSeconds);
     },
   };

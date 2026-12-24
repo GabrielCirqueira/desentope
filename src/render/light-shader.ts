@@ -110,6 +110,16 @@ if (!up) {
     ambient *= 1. - .2 * uGrime;
   }
 }
+// Recém-limpo: mais escuro e com brilho de água, até secar.
+if (up && vW.y > -.05 && vW.y < .6) {
+  float fresh = wetAt(vW.xz);
+  if (fresh > .01) {
+    vec3 eye = normalize(cameraPosition - vW);
+    float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
+    color *= 1. - .22 * fresh;
+    glow += vec3(.5, .63, .78) * fresh * (.07 + .2 * pow(1. - abs(eye.y), 3.) + .5 * glint);
+  }
+}
 // Abaixo do chão só está a ferramenta na mão, desenhada em volta da câmera.
 if (vW.y > -.05 && vW.y < 2.6) {
   float height = 1. - smoothstep(.85, 2.3, vW.y + (streak - .5) * 1.7);

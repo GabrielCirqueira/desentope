@@ -30,7 +30,13 @@
 - **Pendente**: ver a troca de ferramenta e a câmera da gigante em movimento.
 
 ### ⏳ Tópico 104 — O gesto de limpar
-- **Status**: Pendente
+- **Status**: Feito, falta ver (brilho molhado, inclinação e respingos não se destacam nas imagens)
+- **Data**: 24/12/2026
+- **Implementação**: o chão recém-limpo escurece e brilha por 1,5 s; a cabeça chega atrasada na curva e inclina até 8°; no lodo grosso anda 15% mais devagar que o olhar e treme; os respingos saem das pontas, para os lados. `make momentos` grava 10 s de cada ferramenta em vídeo.
+- **Verificação**: `make check`; seis vídeos e sequências sem erro no console; teste descartável de uma passada reta a 2, 6 e 12 m/s: dentro de cada área o caminho sai uniforme (sem risco). O primeiro traço sai no mesmo passo do clique, pela regra.
+- **Arquivos**: `src/render/{sludge-view,light-shader,scene}.ts`, `src/render/tools/{floor-tool,spray,tool-lag}.ts`, `src/config/feel.ts`, `src/sim/sludge.ts`, `scripts/momentos.ts`, `.gitignore`
+- **Diferente do plano**: os vídeos ficam só neste computador (`fotos/lote-6/104/*.mp4`, fora do git); `particles.ts` não precisou mudar.
+- **Pendente**: o dono assistir aos vídeos e dizer qual ferramenta é a mais fraca.
 
 ### ⏳ Tópico 105 — Limpar é o jogo
 - **Status**: Pendente

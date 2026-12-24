@@ -6,6 +6,7 @@ import type { GameState } from '../../sim/state';
 import type { ModelStore } from '../model-loader';
 import { createFloorHeads, type FloorHead } from './floor-head';
 import { createSpray } from './spray';
+import { createToolLag } from './tool-lag';
 
 const UP = new Vector3(0, 1, 0);
 const grip = new Vector3();
@@ -60,6 +61,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
   const heads = createFloorHeads(scene, models);
   const spray = createSpray(scene);
   const swap = createSwap();
+  const place = createToolLag();
   let lift = 1;
   let held = false;
   let shown = true;
@@ -90,8 +92,8 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
       if (handle) handle.visible = true;
       // Parada, a cabeça levanta um pouco; apertou, encosta no mesmo quadro.
       lift = tool.wiping ? 0 : Math.min(1, lift + dtSeconds * VIEW.liftPerSecond);
-      head.position.set(tool.x, tool.y + VIEW.hoverMeters + lift * VIEW.liftMeters, tool.z);
-      head.rotation.set(0, state.player.yaw + pose.spin, 0);
+      head.position.y = tool.y + VIEW.hoverMeters + lift * VIEW.liftMeters;
+      place(head, state, pose.spin, dtSeconds);
       head.scale.set((pose.widthMeters / modelWidthMeters) * pose.scale, pose.scale, pose.scale);
       aimHandle(part, camera);
       if (tool.removed <= 0) return;
