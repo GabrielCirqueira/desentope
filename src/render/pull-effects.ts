@@ -20,21 +20,12 @@ const point = new Vector3();
 const BURST_HEIGHT_METERS = 0.5;
 const backpack = new Vector3();
 
-/** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
-export function createPullEffects(
-  scene: Scene,
-  camera: PerspectiveCamera,
-  models: ModelStore,
-  tool: ToolView,
-  layerCount: number,
+/** Os estouros de alvo: acabou, ou uma leva do monte caiu. */
+function createBursts(
+  particles: ReturnType<typeof createParticles>,
+  sparks: ReturnType<typeof createParticles>,
+  shake: ReturnType<typeof createCameraShake>,
 ) {
-  const particles = createParticles(scene);
-  const sparks = createParticles(scene, true);
-  const flying = createFlyingPieces(scene, models, layerCount);
-  const shake = createCameraShake();
-  const continuous = createContinuousEffects(scene, camera, tool, particles);
-  let aimed: GameState | null = null;
-
   /** O monte que acaba estoura (partículas do material e um tranco); a sujeira solta um brilho. */
   function clearedAt(state: GameState, index: number): void {
     const target = state.targets[index];
@@ -52,6 +43,36 @@ export function createPullEffects(
       sparks.emit(point, FEEL.wash.shineParticles, FEEL.wash.shine);
     }
   }
+
+  /** Uma leva do monte caindo; no desabamento, o dobro. */
+  function fellAt(state: GameState, index: number, collapsed: boolean): void {
+    const target = state.targets[index];
+    if (!target) return;
+    const { particle, glows } = getMaterial(AREAS[target.area]?.id);
+    point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
+    const amount = collapsed ? FEEL.pile.burstParticles : FEEL.pile.fallParticles;
+    (glows ? sparks : particles).emit(point, amount, particle);
+    shake.kick();
+  }
+
+  return { clearedAt, fellAt };
+}
+
+/** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
+export function createPullEffects(
+  scene: Scene,
+  camera: PerspectiveCamera,
+  models: ModelStore,
+  tool: ToolView,
+  layerCount: number,
+) {
+  const particles = createParticles(scene);
+  const sparks = createParticles(scene, true);
+  const flying = createFlyingPieces(scene, models, layerCount);
+  const shake = createCameraShake();
+  const continuous = createContinuousEffects(scene, camera, tool, particles);
+  const { clearedAt, fellAt } = createBursts(particles, sparks, shake);
+  let aimed: GameState | null = null;
 
   /** Esfregando, sai espuma, não pedaços do material da área. */
   function foamAt(removed: boolean): void {
@@ -94,7 +115,8 @@ export function createPullEffects(
 
   return {
     react(event: GameEvent, state: GameState): void {
-      if (event.type === 'targetCleared') {
+      if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);
+      else if (event.type === 'targetCleared') {
         clearedAt(state, event.target);
       } else if (event.type === 'pieceRemoved' || event.type === 'pieceHit') {
         pulled(event, state);
