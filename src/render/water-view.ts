@@ -1,5 +1,7 @@
 import {
   Color,
+  Frustum,
+  Matrix4,
   Mesh,
   type PerspectiveCamera,
   PlaneGeometry,
@@ -105,6 +107,16 @@ export interface WaterSky {
   horizon: Color;
 }
 
+const frustum = new Frustum();
+const viewProjection = new Matrix4();
+
+function seesWater(camera: PerspectiveCamera, water: Mesh): boolean {
+  camera.updateMatrixWorld();
+  viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  // O recorte usa a esfera em volta da folha d'água, que já acompanha a altura dela.
+  return frustum.setFromProjectionMatrix(viewProjection).intersectsObject(water);
+}
+
 function reflectionUniforms(reflection: Reflection) {
   return {
     uReflection: { value: reflection.texture },
@@ -171,7 +183,10 @@ export function createWaterView(
       swirl.value = strength;
     },
     reflect(scene, camera) {
-      if (mesh.visible) reflection.render(scene, camera, mesh.position.y, mesh);
+      // Sem água na tela, o reflexo não precisa ser refeito.
+      if (mesh.visible && seesWater(camera, mesh)) {
+        reflection.render(scene, camera, mesh.position.y, mesh);
+      }
     },
     dispose() {
       reflection.dispose();

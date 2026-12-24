@@ -59,6 +59,16 @@ function mergeStatic(geometries: BufferGeometry[]): BufferGeometry {
   return merged;
 }
 
+/**
+ * Leva a posição da malha para o meio dela. O Three.js ordena pela posição: com todas em zero
+ * não há como desenhar do mais perto para o mais longe, e a placa pinta o que vai ser coberto.
+ */
+function centerOnBlock(mesh: Mesh): void {
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.boundingBox?.getCenter(mesh.position);
+  mesh.geometry.translate(-mesh.position.x, -mesh.position.y, -mesh.position.z);
+}
+
 /** Cada malha de cada peça do bloco, já no lugar, separada por material. */
 function collectByMaterial(
   models: ModelStore,
@@ -97,6 +107,7 @@ export function addLayout(scene: Scene, models: ModelStore, layout: Layout): voi
   for (const block of groupByBlock(layout.items).values()) {
     for (const [material, geometries] of collectByMaterial(models, block, positions)) {
       const mesh = new Mesh(mergeStatic(geometries), material);
+      centerOnBlock(mesh);
       castShadows(mesh);
       freeze(mesh);
       scene.add(mesh);

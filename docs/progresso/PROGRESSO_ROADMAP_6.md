@@ -12,7 +12,13 @@
 - **Pendente**: o dono olhar a página; a onda (109).
 
 ### ⏳ Tópico 102 — Liso em todos os níveis
-- **Status**: Pendente
+- **Status**: Feito, falta ver (as metas de quadros não foram batidas)
+- **Data**: 24/12/2026
+- **Implementação**: `make medir` mede sem teto (esperando a placa) e no ritmo do monitor (`TETO=1`), com mediana, 5%, 1% e contagem de programas, e recusa desenho por software. Cada bloco do mapa ganhou posição própria, para ser desenhado do perto para o longe. O reflexo não é refeito sem água na tela.
+- **Verificação**: `make check`; medições em `relatorios/desempenho-lote-6.md`, 1600×900 e 1280×800, sem erro no console.
+- **Arquivos**: `scripts/medir.ts`, `tests/soak/cdp.ts`, `src/app/main.ts`, `src/render/{layout-view,water-view}.ts`
+- **Diferente do plano**: a suavização de bordas barata não foi portada: a testada antes serrilhava os prédios. Nada da imagem mudou.
+- **Pendente**: escolher a suavização de bordas (o dono apertar M no protótipo); baixar o reflexo do Alto para 640 a cada 2 quadros (ganha uns 8%, decisão do dono); 37 programas no fim contra 36 a 33 no começo (algum material compila no meio do jogo); custo do lodo; limpeza da área dividida entre quadros (depois do 105); medida sem placa.
 
 ### ⏳ Tópico 103 — Ferramentas e placar em 3D
 - **Status**: Pendente

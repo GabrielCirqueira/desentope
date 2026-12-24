@@ -13,6 +13,8 @@ const LABEL = process.argv[2] ?? 'sem rótulo';
 const REPORT = 'docs/progresso/relatorios/desempenho-lote-6.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
 const UNCAPPED = ['--disable-gpu-vsync', '--disable-frame-rate-limit'];
+/** `TETO=1` mede como quem joga vê: no ritmo do monitor e sem esperar a placa a cada quadro. */
+const CAPPED = process.env.TETO === '1';
 const [WIDTH, HEIGHT] = (process.env.TELA ?? '1600x900').split('x').map(Number);
 /** Desenho por software não é a placa de ninguém: a medição não vale. */
 const SOFTWARE = /llvmpipe|swiftshader/i;
@@ -35,7 +37,9 @@ const walk = `new Promise((done) => {
   const state = window.__game.state;
   const start = performance.now();
   window.__perf.reset();
-  const frame = (now) => {
+  const frame = () => {
+    if (!${CAPPED}) window.__sync();
+    const now = performance.now();
     if (last) times.push(now - last);
     last = now;
     const t = Math.max(0, Math.min((now - start) / ${ROUTE_SECONDS * 1000}, 0.9999)) * (route.length - 1);
@@ -83,6 +87,7 @@ async function measure(
   await page.send('Page.navigate', { url: GAME_URL });
   for (let i = 0; i < LOAD_ATTEMPTS && !(await page.run('!!window.__game')); i++) await sleep(500);
   await sleep(WARMUP_MS);
+  const loaded = await page.run('window.__programs()');
   const raw = await page.run(walk);
   if (typeof raw !== 'string')
     throw new Error(`Nível ${level}: a rota não terminou. ${page.errors[0] ?? ''}`);
@@ -95,7 +100,8 @@ async function measure(
   const ms = (value: number) => value.toFixed(1);
   const cells = [level, ms(perf.medianMs), ms(perf.p95Ms), ms(perf.p99Ms)];
   cells.push(ms(1000 / perf.medianMs), String(perf.maxTriangles), String(perf.maxDrawCalls));
-  cells.push(String(perf.programs), String(size));
+  // Material compilado no meio do jogo é engasgo: os dois números têm de ser iguais.
+  cells.push(`${loaded}→${perf.programs}`, String(size));
   console.log(cells.join('  '));
   return `| ${cells.join(' | ')} |`;
 }
@@ -104,7 +110,7 @@ const server: ChildProcess | null = (await serverIsUp())
   ? null
   : spawn('npm', ['run', 'dev'], { stdio: 'ignore', detached: true });
 for (let i = 0; i < LOAD_ATTEMPTS && !(await serverIsUp()); i++) await sleep(500);
-const page = await openBrowser(GAME_URL, UNCAPPED);
+const page = await openBrowser(GAME_URL, CAPPED ? [] : UNCAPPED);
 try {
   await page.send('Page.enable');
   await page.send('Emulation.setDeviceMetricsOverride', {
@@ -119,7 +125,7 @@ try {
   if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 6\n');
   appendFileSync(
     REPORT,
-    `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, sem teto de quadros, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+    `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
   );
   console.log(`erros no console: ${page.errors.length}`);
 } finally {

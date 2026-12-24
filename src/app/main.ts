@@ -89,6 +89,11 @@ async function main(root: HTMLElement): Promise<void> {
     Object.assign(window, {
       __quality: { level, gpuName },
       __programs: () => renderer.info.programs?.length ?? 0,
+      // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
+      __sync: () => {
+        const gl = renderer.getContext();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      },
     });
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
