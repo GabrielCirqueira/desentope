@@ -19,7 +19,7 @@ ART_ENV := art/.venv
 ART_PY := $(ART_ENV)/bin/python
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
-.PHONY: comparar tamanhos help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
+.PHONY: comparar tamanhos fotos-ui capas help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
 	models audio balance fotos momentos medir size outdated clean clean-all progresso progresso-check melhoria proximo \
 	art-setup art art-one art-light art-preview luz
 
@@ -92,6 +92,12 @@ fotos: ## Tira 8 fotos fixas da praça em docs/progresso/fotos/T (make fotos T=6
 
 comparar: ## tela do jogo ao lado da do design [T=HudMonte O=121]
 	node scripts/comparar.ts
+
+fotos-ui: ## Fotos do menu, da ajuda e das capas, da praça de verdade (SO=menu)
+	SO=$(SO) node scripts/fotos-ui.ts
+
+capas: ## Capas da loja em docs/loja/imagens
+	node scripts/capas.ts
 
 tamanhos: ## Procura corte e sobreposição nos tamanhos (T=telas FOTOS=1)
 	node scripts/tamanhos.ts

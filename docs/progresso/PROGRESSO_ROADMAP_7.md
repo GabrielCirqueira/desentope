@@ -122,7 +122,13 @@
 - **Arquivos**: `src/input/{device,menu-pad,gamepad}.ts`, `src/app/{menu-pad,flow}.ts`, `src/config/gamepad.ts`, `src/ui/hud/{key,hints,target-label,quick-shop}.ts`, `src/ui/screens/{panel,shop}.ts`, `src/ui/styles/pecas.css`, `scripts/tamanhos.ts`, `Makefile`
 
 ### ⏳ Tópico 134 — Fotos da praça de verdade e capas
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: `make fotos-ui` tira 11 fotos no nível Alto, sem interface e sem ferramenta na mão, com o lodo ligado ou desligado ou uma faixa limpa; `make capas` gera as 7 capas da loja com elas. Fotos e capas antigas em `art/design/img-antigas/`.
+- **Verificação**: `make check`; fotos vistas uma a uma numa folha; capas vistas em tamanho pequeno, com o nome legível; `fotos/lote-7/134/` com o menu e a ajuda; cada foto do jogo abaixo de 200 KB.
+- **Diferente do plano**: script próprio (`scripts/fotos-ui.ts`) em vez de mexer no `momentos.ts`; refiz também a `capa-larga`, que as capas usam; o logo e o ícone não mudaram.
+- **Pendente**: o dono escolher entre a nova e a antiga em cada uma; ver o menu limpando com o mouse; nas capas a banca fica no meio, de costas, e o alto do placar aparece em duas delas.
+- **Arquivos**: `scripts/{fotos-ui,capas}.ts`, `Makefile`, `src/app/main.ts`, `public/ui/*.webp`, `docs/loja/imagens/*`, `art/design/telas/img/*`
 
 ### ⏳ Tópico 135 — Interface leve e sobras
 - **Status**: Pendente

@@ -58,6 +58,11 @@ function devOverlay(...args: Parameters<typeof createDebugOverlay>) {
   return createDebugOverlay(...args);
 }
 
+function devLevel(search: string): keyof typeof QUALITY_PRESETS | null {
+  const asked = new URLSearchParams(search).get('nivel');
+  return asked && asked in QUALITY_PRESETS ? (asked as keyof typeof QUALITY_PRESETS) : null;
+}
+
 /** A foto do carregamento, só em desenvolvimento. */
 function holdsLoadingShot(loading: ReturnType<typeof createLoadingScreen>): boolean {
   if (!import.meta.env.DEV || !window.location.search.includes('tela=Carregando')) return false;
@@ -73,6 +78,9 @@ async function chooseLevel(
   gpuName: string | null,
   softwareRenderer: boolean,
 ) {
+  // `?nivel=high` força o nível nas fotos, só em desenvolvimento.
+  const forced = import.meta.env.DEV ? devLevel(window.location.search) : null;
+  if (forced) return forced;
   const ruleLevel = resolveLevel(choice, softwareRenderer);
   return choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
 }
@@ -129,6 +137,7 @@ async function main(root: HTMLElement): Promise<void> {
   if (import.meta.env.DEV)
     Object.assign(window, {
       __quality: { level, gpuName },
+      __view: view,
       __programs: () => renderer.info.programs?.length ?? 0,
       // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
       __sync: () => {
