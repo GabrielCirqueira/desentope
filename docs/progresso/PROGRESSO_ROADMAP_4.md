@@ -135,8 +135,15 @@
 - **Arquivos**: `src/config/interactions.ts`, `src/app/game.ts`, `src/app/session.ts`, `src/config/settings.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: vender ao chegar perto da caçamba e alcance maior nos pontos de uso")
 
-### ⏳ Tópico 74 — Cada atividade com impacto
-- **Status**: Pendente
+### ✅ Tópico 74 — Cada atividade com impacto
+- **Status**: Não feito (pulado: é portão do dono e depende de ver o desenho; nenhum código mudou)
+- **Data**: 23/12/2026
+- **Implementação**: Nada foi implementado. O `render/drain-view.ts` (grade que gira, redemoinho pequeno), o rastro de lavar, a sucção em espiral, a pausa de 0,04 s e a secagem do piso molhado não foram feitos.
+- **Verificação**: Nada rodado para este tópico.
+- **Diferente do plano**: Pulado por pedido do dono ("avançar sem atraso, testar por último"): o tópico é um portão que pede jogar 20 minutos e ver cada atividade.
+- **Pendente**: Tudo do tópico. O limite de partículas já cabe: a reserva é de 240 (`config/feel.ts`), abaixo dos 300 da Mínima. **Aprovação do dono pendente.**
+- **Arquivos**: (nenhum)
+- **Commits**: ver `git log` ("docs: registra que o tópico 74 ficou para depois")
 
 ### ⏳ Tópico 75 — Área limpa muda a praça
 - **Status**: Pendente
