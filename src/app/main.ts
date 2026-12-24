@@ -104,12 +104,12 @@ async function main(root: HTMLElement): Promise<void> {
       ...getLayerModels(LAYERS.length),
       ...getToolModels(),
       ...getRareModels(),
-      ...getPlazaModels(),
       ...getTargetModels(),
       ...getFloorModels(),
     ];
     await models.load(used, (ratio) => loading.setProgress(ratio * 0.8));
-    // O cenário usa sempre a versão leve; os alvos, só de longe.
+    // O mapa da praça só existe na versão leve (a normal dele nunca é desenhada); os alvos usam a
+    // leve de longe e a normal de perto.
     const light = [...getDetailedTargetModels(), ...getPlazaModels()];
     await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
   } catch (error) {

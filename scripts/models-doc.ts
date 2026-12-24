@@ -37,7 +37,6 @@ const loadedNormal = new Set<string>([
   ...getLayerModels(LAYERS.length),
   ...getToolModels(),
   ...getRareModels(),
-  ...getPlazaModels(),
   ...getTargetModels(),
   ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
   'scoreboard',
@@ -106,7 +105,7 @@ const rows: Row[] = [...all].sort().map((path) => {
   if (!row.hasNormal || !row.hasLight) problems.push('falta uma das versões');
   if (!row.registered) problems.push('arquivo sem registro');
   if (row.loadedN && plaza.has(name) && !detailed.has(name))
-    problems.push('normal carregada, mas o mapa desenha só a leve');
+    problems.push('normal carregada sem ser desenhada');
   if (!row.loadedN && !row.loadedL)
     problems.push(row.text ? 'citado no código, mas nada o carrega' : 'sem uso');
   row.verdict = problems.length ? problems.join('; ') : 'ok';
@@ -128,7 +127,7 @@ out.push('## Como o jogo usa as duas pastas', '');
 out.push(
   '- `public/models/` é o original (alvos vistos de perto, ferramentas, raros, estações). `public/models-light/` é o leve, com os mesmos nomes, partes e encaixes.',
   "- `config/quality.ts` aponta `modelsDir: 'models'` nos três níveis (Leve, Normal, Alta): a pasta do nível é sempre a normal. A leve é carregada à parte (`ModelStore.loadLight`, em `render/model-loader.ts`).",
-  '- Carga na abertura (`app/main.ts`): a pasta normal recebe as camadas, ferramentas, raros, mapa da praça, alvos e ferramentas de chão; a leve recebe os alvos com detalhe e o mapa da praça.',
+  '- Carga na abertura (`app/main.ts`): a pasta normal recebe as camadas, ferramentas, raros, alvos e ferramentas de chão; a leve recebe os alvos com detalhe e o mapa da praça. O mapa só existe na versão leve: a normal dele não é carregada.',
   '- O mapa (`render/layout-view.ts`) desenha **sempre a leve**. Solto, monte e objeto grande (`render/target-pools.ts`) usam a leve de longe e a normal dentro de `normalDrawMeters` (5, 9 ou 25 m por nível). Sujeira e ralo ficam na normal.',
   '',
 );
@@ -185,11 +184,11 @@ out.push(
   '',
 );
 out.push('### 2. Carga × desenho', '');
-const wasted = rows.filter(
-  (r) => r.loadedN && plaza.has(r.name) && !detailed.has(r.name) && !targets.has(r.name),
+const mapOnly = rows.filter(
+  (r) => plaza.has(r.name) && !detailed.has(r.name) && !targets.has(r.name),
 );
 out.push(
-  `- **Normal carregada e nunca desenhada:** ${wasted.length} modelos do mapa (\`render/layout-view.ts\` usa só a leve). Provavelmente ocupam memória à toa (confirmar antes de tirar da carga): ${wasted.map((r) => `\`${r.name}\``).join(', ') || 'nenhum'}. Quem pede a normal por outro motivo (por exemplo \`bench\`, \`car\`, \`tree\`) não entra nessa conta.`,
+  `- **Mapa só na versão leve:** ${mapOnly.length} modelos (kit e enfeites). \`render/layout-view.ts\` desenha só a leve, e desde a M20 a normal deles não é mais carregada (antes era baixada e lida sem nunca entrar na cena).`,
 );
 out.push(
   '- O modelo `final-plug` e os raros são desenhados só na versão normal (a leve existe, mas não é carregada).',

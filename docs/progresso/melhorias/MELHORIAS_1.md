@@ -248,3 +248,17 @@
 - **Commits**: ver `git log` ("docs: modelos 3D com as duas pastas, carga e revisão")
 
 ---
+
+### ✅ Melhoria 20 — Mapa da praça deixa de carregar a versão normal
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: a abertura carregava a versão normal das 54 peças do mapa (kit e enfeites), mas `render/layout-view.ts` desenha só a leve. A normal era baixada, lida e guardada sem nunca entrar na cena (cerca de 6 MB em disco).
+- **Como reproduzir**: `docs/modelos-3d.md` (M19) lista as 54 peças com o achado "normal carregada sem ser desenhada".
+- **Causa**: `app/main.ts` punha `getPlazaModels()` na lista da pasta normal e na da pasta leve.
+- **Solução**: `getPlazaModels()` saiu da lista normal e ficou só na leve. As peças que os alvos pedem na normal (ralo, `drain-small`) continuam, porque entram por `getTargetModels()`. O gerador do documento passou a refletir isso.
+- **Verificação**: `make check` passa. Jogo aberto no Chrome com a RX 7600: 60 fps, 201 chamadas de desenho, 0 erros no console, praça igual (prédios, piso, rua, caçamba). Antes da mudança deu 199 chamadas; a diferença é só o sorteio do lixo. Fotos em `docs/progresso/fotos/m20/`.
+- **Pendente**: não medi memória nem tempo de carregamento; só conferi o resultado na tela. Não testei os 3 níveis de qualidade nem o Electron.
+- **Arquivos**: `src/app/main.ts`, `scripts/models-doc.ts`, `docs/modelos-3d.md`
+
+---

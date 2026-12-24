@@ -26,3 +26,4 @@
 | M17 | Reforma leve, passo 3: céu, água e sombra | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M18 | Importa os 58 modelos do lote 8 (só cadastrar) | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M19 | Documento dos modelos 3D refeito e gerado por script | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M20 | Mapa da praça deixa de carregar a versão normal | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
