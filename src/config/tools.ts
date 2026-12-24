@@ -90,3 +90,11 @@ export const GARI_TOOL_COST: Partial<Record<GariToolId, { baseCost: number; cost
     hook: { baseCost: 700, costGrowth: 1.9 },
     hose: { baseCost: 1500, costGrowth: 1.9 },
   };
+
+/** As mãos vazias (tópico 148): catam o solto mirado de perto, clicando ou segurando. */
+export const HANDS = {
+  reachMeters: 2.5,
+  pullsPerSecond: 4,
+  /** O solto tem de estar à frente: cosseno mínimo do ângulo com o olhar (no chão). */
+  minForwardDot: 0.5,
+} as const;

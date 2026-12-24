@@ -75,7 +75,14 @@
 - **Commits**: ver `git log` ("feat: vender segurando E na caçamba")
 
 ### ⏳ Tópico 148 — Mãos vazias e sacolas
-- **Status**: Pendente
+- **Status**: Feito em parte (as mãos catam o solto e o monte de sacolas só sai com elas; faltam o desenho do saco e o som)
+- **Data**: 24/12/2026
+- **Implementação**: `sim/hands.ts` (novo): com as mãos na mão e nada para puxar na mira, o clique (ou segurar, 4 por segundo) cata o solto mais perto, até 2,5 m e à frente (`config/tools.ts`: `HANDS`). Ligado em `sim/use.ts`. O monte de sacolas passa a sair só com as mãos, pela regra do 145; folha, lama e pneu em monte não saem com elas, soltos sim (`toolTakes`).
+- **Verificação**: `make check` passa. Abri o jogo antes da mudança (0 erros); não catei nada com as mãos na tela.
+- **Diferente do plano**: O saco pesando na tela e indo para as costas, o som de pano e plástico (`catar/mochila`) e a dica no primeiro minuto não foram feitos. O monte de sacolas diminui peça por peça como o dos outros montes.
+- **Pendente**: Desenho do saco, som `catar/mochila`, conferir os 5 primeiros minutos só com Escovão e mãos.
+- **Arquivos**: `src/sim/{hands,use}.ts`, `src/config/tools.ts`
+- **Commits**: ver `git log` ("feat: mãos vazias catam o solto à frente")
 
 ### ⏳ Tópico 149 — Rastelo
 - **Status**: Pendente

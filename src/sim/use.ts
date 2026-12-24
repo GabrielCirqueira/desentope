@@ -2,9 +2,11 @@ import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
+import { HANDS } from '../config/tools';
 import { applyBigDamage } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
+import { useHands } from './hands';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
@@ -122,7 +124,13 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   if (state.pullCooldownSeconds > 1e-9) return;
   const target = state.targets[state.aimTarget];
   const rare = getVisibleRares(state).length > 0;
-  if ((!target && !rare) || state.finale.stage !== 'none') return;
+  if (state.finale.stage !== 'none') return;
+  // Mãos vazias sem alvo de puxar: catam o solto mais perto, 4 por segundo.
+  if (!target && !rare && state.tools.held === 'hands') {
+    if (useHands(state, dt, events)) state.pullCooldownSeconds = 1 / HANDS.pullsPerSecond;
+    return;
+  }
+  if (!target && !rare) return;
   useOnce(state, target, events);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
