@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
+import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { TARGET_COUNT } from '../config/areas';
 import { CAMERA } from '../config/camera';
 import { DRAW } from '../config/draw-distance';
@@ -9,29 +9,26 @@ import type { QualityPreset } from '../config/quality';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
-import { createLocator, createWave } from './area-revival';
 import { type Comparison, captureComparison } from './before-after';
-import { createBigObjectView } from './big-object-view';
-import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
-import { createFinaleView } from './finale-view';
 import { createHandTool } from './hand-tool';
 import { createImpacts } from './impacts';
 import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
-import { renderRareSheet } from './model-thumbnails';
 import { createPullEffects } from './pull-effects';
-import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
-import { createScoreboard } from './scoreboard';
-import { createShelfView } from './shelf-view';
+import {
+  createBigObjects,
+  createCleaning,
+  createEnding,
+  createRares,
+  createRevival,
+} from './scene-parts';
 import { addSky } from './sky';
 import { addSkyline } from './skyline';
-import { createSludgeView } from './sludge-view';
 import { createTargetsView } from './targets-view';
 import { createToolView, type ToolView } from './tool-view';
-import { createFloorToolView } from './tools/floor-tool';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
 import { createWeatherView } from './weather';
@@ -60,31 +57,6 @@ export interface SceneView {
   setScoreboard(text: string): void;
   /** As duas imagens do antes e depois. */
   compare(state: GameState): Comparison;
-}
-
-/** Tudo dos raros: os da pilha, os da prateleira e as miniaturas. */
-function createRares(
-  scene: Scene,
-  camera: PerspectiveCamera,
-  renderer: WebGLRenderer,
-  models: ModelStore,
-) {
-  const inPile = createRareView(scene, camera, models);
-  const shelfModel = scene.getObjectByName('shelf');
-  if (!shelfModel) throw new Error('A praça não tem a prateleira');
-  const shelf = createShelfView(shelfModel, models);
-  let sheet = '';
-  return {
-    react: inPile.react,
-    update(state: GameState, dtSeconds: number): void {
-      inPile.update(state, dtSeconds);
-      shelf.update(state);
-    },
-    getSheet(): string {
-      sheet ||= renderRareSheet(renderer, models);
-      return sheet;
-    },
-  };
 }
 
 /** Céu, luzes e água, que mudam juntos conforme a partida anda. */
@@ -119,17 +91,6 @@ function createSkyAndWater(
   };
 }
 
-/**
- * Onde os objetos grandes pousam: o caminhão do mapa. Peça estática vai fundida na malha da praça,
- * então a posição vem do mapa, não da cena.
- */
-function findTruck(): Vector3 {
-  const item = PLAZA_BASE.items.find((candidate) => candidate.model.endsWith('vacuum-truck'));
-  if (!item) throw new Error('O mapa da praça não tem o caminhão');
-  const [x, y, z] = item.position;
-  return new Vector3(x, y, z);
-}
-
 function followWindowSize(
   renderer: WebGLRenderer,
   camera: PerspectiveCamera,
@@ -145,38 +106,6 @@ function followWindowSize(
     tool.setAspect(camera.aspect);
     fitRenderer(renderer, parent, preset);
   }).observe(parent);
-}
-
-/** O tampão no cano e o confete de quando tudo acaba. */
-function createEnding(scene: Scene, models: ModelStore) {
-  const plug = createFinaleView(scene, models);
-  const confetti = createConfetti(scene);
-  return {
-    update(state: GameState, dtSeconds: number): void {
-      plug.update(state, dtSeconds);
-      confetti.update(dtSeconds);
-    },
-    react(event: GameEvent): void {
-      if (event.type === 'finaleEnded') confetti.burst();
-    },
-  };
-}
-
-/** A praça voltando à vida: o feixe no que falta e a onda da área limpa. */
-function createRevival(scene: Scene) {
-  const locator = createLocator(scene);
-  const wave = createWave(scene);
-  return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type !== 'areaCleared') return;
-      const drain = state.targets.find((t) => t.kind === 'drain' && t.area === event.area);
-      if (drain) wave.start(drain.x, drain.y, drain.z);
-    },
-    update(state: GameState, dtSeconds: number): void {
-      locator.update(state, dtSeconds);
-      wave.update(dtSeconds);
-    },
-  };
 }
 
 function takeOverRenderer(renderer: WebGLRenderer): void {
@@ -195,35 +124,6 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
   const camera = new PerspectiveCamera(fovDegrees, aspect, nearMeters, farMeters);
   camera.layers.enable(DRAW.unreflectedLayer);
   return camera;
-}
-
-/** O que o lodo pede: a imagem dele, a ferramenta de chão e o placar. */
-function createCleaning(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
-  const sludge = createSludgeView();
-  const tool = createFloorToolView(scene, camera, models);
-  const board = createScoreboard(scene, models);
-  return {
-    isHeld: tool.isHeld,
-    setToolVisible: tool.setVisible,
-    setScoreboard: board.set,
-    update(state: GameState, dtSeconds: number): void {
-      sludge.update(state.sludge, dtSeconds);
-      tool.update(state, dtSeconds);
-    },
-  };
-}
-
-/** O objeto grande voa até o caminhão, que balança quando ele pousa. */
-function createBigObjects(
-  scene: Scene,
-  models: ModelStore,
-  impacts: ReturnType<typeof createImpacts>,
-  effects: ReturnType<typeof createPullEffects>,
-) {
-  return createBigObjectView(scene, models, findTruck(), (at, area) => {
-    impacts.truckHit();
-    effects.land(at, area);
-  });
 }
 
 /** A sombra é parada: só se redesenha quando a água ou a área mudam. */

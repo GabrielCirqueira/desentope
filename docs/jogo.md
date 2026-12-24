@@ -4,7 +4,7 @@
 
 ## Resumo e objetivo
 
-Uma praça está alagada porque seu único bueiro está entupido com 10.000 lixos. **O objetivo é tirar todos e ver a água ir embora.**
+Uma praça está alagada e coberta de lodo, com 10.000 lixos em cima. **O objetivo é limpar tudo e ver a praça voltar à vida.** Este documento descreve o jogo depois do lote 6; o jogo antigo, de um bueiro só, está na tag `praca-unica`.
 
 - **Gênero:** jogo casual de evolução, em primeira pessoa
 - **Duração:** cerca de 2 horas
@@ -13,36 +13,20 @@ Uma praça está alagada porque seu único bueiro está entupido com 10.000 lixo
 - **Público:** quem gosta de jogos curtos de limpar, cavar e organizar
 - **História:** nenhuma. O jogador entende tudo em 10 segundos
 
-O jogo se apoia em três sensações: arrancar lixo é gostoso, a água baixando mostra o progresso, e sempre há uma melhoria quase ao alcance.
+O jogo se apoia em três sensações: limpar o chão é gostoso, o contador e a praça mostram o progresso, e sempre há uma melhoria quase ao alcance.
 
 ## O jogo em uma frase
 
 > **Segure o botão, ande e limpe a praça inteira.**
 
-| | Antes | Agora |
-|---|---|---|
-| Ação principal | catar peça por peça | passar a ferramenta no chão |
-| Sujeira | lixo espalhado num lugar já bonito | lodo cobrindo tudo, com lixo em cima |
-| Contador | "Faltam 10.000" | "Sujeira restante: 1.000.000" |
-| Ações | 6, em 2 botões | 3, em 1 botão |
-| Mochila cheia | para tudo | só para o lixo. O lodo continua |
-| Vender | ir até a caçamba e apertar E | passar perto da caçamba |
-| Melhorias | 6 | 4, e todas aparecem na tela |
-| Áreas | travadas por Força | todas abertas. A mais grossa só demora mais |
-| Desenho | pesado no Alto | leve em todos os níveis |
-
-**Não muda:** a praça alagada, as 8 áreas, os 10.000 lixos, os montes, os raros, a água que baixa, o final no bueiro, os modelos, os sons, os ícones e o movimento.
-
-> **O lote 5 está mudando o jogo para esta tabela**, um tópico por vez (`ROADMAP.md`). Até cada tópico entrar, vale o texto abaixo. Mudam: a ação principal (tópicos 86 e 89), a sujeira (84 e 85), o contador (87), a mochila e a venda (90), as melhorias (91), as áreas (93) e o desenho (82 e 83, já feitos em parte).
-
 ## Como se joga
 
 O jogador repete um ciclo de quatro passos até o último lixo:
 
-1. **Usar:** mira em um alvo da praça e clica ou segura para pegar, tirar ou arrancar o lixo (a regra da mira está em "Áreas da praça").
-2. **Carregar:** cada lixo ocupa um espaço na mochila.
+1. **Limpar:** segurando o botão e andando, a ferramenta de chão tira o lodo, as manchas e o lixo solto. Com a mira num monte, objeto grande ou ralo, o mesmo botão puxa.
+2. **Carregar:** cada lixo ocupa um espaço na mochila. O lodo não ocupa.
 3. **Vender:** passar perto de uma das duas caçambas vende sozinho.
-4. **Melhorar:** gasta o dinheiro na loja, ao lado da coleta, e volta mais forte.
+4. **Melhorar:** E abre os cartões em qualquer lugar, e a banca também vende.
 
 Não há tempo limite, energia nem como perder. O jogo salva sozinho.
 
@@ -52,73 +36,61 @@ Não há tempo limite, energia nem como perder. O jogo salva sozinho.
 
 | Ação | Tecla |
 |---|---|
-| Andar | W A S D |
+| Andar | W A S D ou setas |
 | Olhar e mirar | Mouse |
-| Puxar lixo | Botão esquerdo, clicando ou segurando |
-| Abrir a loja e a coleção | E |
+| Limpar, puxar, abrir | Botão esquerdo, segurando |
+| Correr | Shift |
+| Pular | Espaço |
+| Agachar e deslizar | Ctrl ou C |
+| Cartões, loja e coleção | E (1 a 4 compram) |
+| Esconder a interface | H |
 | Pausar | Esc |
+
+Há também controle de videogame e, nas opções, "limpar sem segurar".
 
 ### O que aparece na tela
 
-- **Contador grande:** “Sujeira restante”, começando em 1.000.000 (lodo vale 600.000 e cada um dos 10.000 lixos vale 40), e o placar “PRAÇA LIMPA %” no prédio do norte
-- Dinheiro atual
-- Mochila: quantos lixos e quantos cabem
-- Próxima melhoria e quanto falta para comprar
-- Camada atual e quanto dela já foi limpo
+- **Contador grande:** "Sujeira restante", começando em 1.000.000 (o lodo vale 600.000 e cada um dos 10.000 lixos vale 40), e o placar "PRAÇA LIMPA %" no prédio do norte
+- Dinheiro, mochila e a próxima melhoria com quanto falta
+- Nome e porcentagem da área, ao entrar nela
+- Uma dica por vez, e faixas a cada 25% limpo, área pronta e raro achado
 
 ### Final
 
-O último lixo é um bloco grande que tampa o cano. Quando ele sai, o resto da água desce num redemoinho, a praça seca por completo e aparece o tempo total do jogador.
+Com as 8 áreas prontas, o tampão do bueiro do meio solta segurando o botão perto dele. A câmera sobe, a água vira um redemoinho, a praça seca e aparece o resultado, com o antes e depois.
 
-## Cenário e camadas
 
-Todo o jogo acontece em uma praça pequena, com o bueiro gigante no centro. O entupimento tem 8 camadas, cada uma mais dura e mais valiosa que a anterior.
 
-| Camada | Lixo | Peças | Resistência | Valor por peça | O que a água revela |
-|---|---|---|---|---|---|
-| 1 | Folhas | 150 | 8 | $1 | Copa das plantas e topo do poste |
-| 2 | Sacolas | 350 | 14 | $2 | Teto da banca de jornal |
-| 3 | Garrafas | 700 | 26 | $5 | Teto do carro |
-| 4 | Lama | 1.100 | 47 | $11 | Balcão da banca |
-| 5 | Madeira | 1.500 | 84 | $23 | Encosto dos bancos e rodas do carro |
-| 6 | Pneus | 1.900 | 151 | $52 | Bicicleta caída |
-| 7 | Metal | 2.100 | 272 | $113 | Canteiros |
-| 8 | Concreto | 2.200 | 490 | $249 | O piso da praça |
+## Áreas da praça
 
-**Regra da resistência:** cada puxada causa dano igual à Força. Uma peça sai quando o dano chega à resistência dela, e o dano que sobra passa para a próxima.
-
-**Regra da água:** cada camada baixa o nível em um oitavo, aos poucos, conforme as peças saem. Assim a primeira camada já mostra resultado, mesmo tendo só 150 peças.
-
-O jogador anda por passarelas e pela borda da praça, que ficam sempre secas. A água é um plano que desce, sem simulação física.
-
-## Áreas da praça (lote 3)
-
-> Esta seção vale para o jogo novo da praça aberta (lote 3). As camadas acima descrevem o jogo de um ponto só, guardado na tag `praca-unica`, e saem à medida que o lote avança.
-
-A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no centro de cada uma (o bueiro grande fica no meio da praça). A ordem de jogo é livre. Cada área tem 5 tipos de alvo:
+A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no centro de cada uma (o bueiro grande fica no meio). A ordem é livre e não há Força mínima: o que é mais grosso só demora mais. Além do lodo, cada área tem estes alvos:
 
 | Tipo | O que é | Como sai | Onde o dinheiro entra |
 |---|---|---|---|
-| Solto | lixo no chão | a ferramenta de chão recolhe ao passar, em qualquer área e com qualquer Força; sem a Força mínima paga como o das Folhas | mochila, paga na caçamba |
+| Solto | lixo no chão | a ferramenta de chão recolhe ao passar | mochila, paga na caçamba |
 | Monte | pilha do material | dano por puxada, uma peça por resistência | mochila, paga na caçamba |
 | Grande | geladeira, sofá, pneu de trator | segurar até arrancar | paga na hora |
-| Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
-| Ralo | entupimento da área | desentupir | paga na hora |
+| Mancha | lama, limo, óleo | a ferramenta de chão lava ao passar | paga na hora |
+| Ralo | entupimento da área | desentupir, depois de limpar o resto | paga na hora |
 
-Os números por área. Não há Força mínima: nada fica travado. A resistência e o valor são da peça de monte; cada tipo os multiplica (monte: resistência ×0,31; grande: ×0,75 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
+A resistência e o valor são da peça de monte; cada tipo os multiplica (monte: resistência ×0,31; grande: ×0,75 e valor ×1,5; mancha: ×0,5 e ×1,2; ralo: ×1,5 e ×1). Os números ficam em `src/config/areas.ts`.
 
-| # | Área | Força mín. | Resistência | Valor | Montes | Soltos | Grandes | Sujeiras | Ralo | Peças | Alvos |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Folhas | 0 | 8 | 1 | 5 (120) | 7 | 1 × 9 | 2 × 6 | 2 | 150 | 16 |
-| 2 | Sacolas | 0 | 14 | 2 | 6 (280) | 16 | 1 × 21 | 3 × 9 | 6 | 350 | 27 |
-| 3 | Garrafas | 4 | 26 | 5 | 6 (560) | 31 | 2 × 21 | 4 × 14 | 11 | 700 | 44 |
-| 4 | Lama | 8 | 47 | 11 | 7 (880) | 46 | 2 × 33 | 5 × 18 | 18 | 1.100 | 61 |
-| 5 | Madeira | 14 | 84 | 23 | 8 (1.200) | 66 | 3 × 30 | 6 × 20 | 24 | 1.500 | 84 |
-| 6 | Pneus | 25 | 151 | 52 | 8 (1.520) | 82 | 3 × 38 | 7 × 22 | 30 | 1.900 | 101 |
-| 7 | Metal | 45 | 272 | 113 | 9 (1.680) | 92 | 3 × 42 | 8 × 21 | 34 | 2.100 | 113 |
-| 8 | Concreto | 80 | 501 | 249 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 | 117 |
+| # | Área | Resistência | Valor | Montes (peças) | Soltos | Grandes | Manchas | Ralo | Peças |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Folhas | 8 | 1 | 5 (117) | 10 | 1 × 9 | 2 × 6 | 2 | 150 |
+| 2 | Sacolas | 16 | 2 | 6 (280) | 16 | 1 × 21 | 3 × 9 | 6 | 350 |
+| 3 | Garrafas | 31 | 6 | 6 (560) | 31 | 2 × 21 | 4 × 14 | 11 | 700 |
+| 4 | Lama | 59 | 14 | 7 (880) | 46 | 2 × 33 | 5 × 18 | 18 | 1.100 |
+| 5 | Madeira | 116 | 31 | 8 (1.200) | 66 | 3 × 30 | 6 × 20 | 24 | 1.500 |
+| 6 | Pneus | 227 | 77 | 8 (1.520) | 82 | 3 × 38 | 7 × 22 | 30 | 1.900 |
+| 7 | Metal | 443 | 181 | 9 (1.680) | 92 | 3 × 42 | 8 × 21 | 34 | 2.100 |
+| 8 | Concreto | 864 | 432 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 |
 
-Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; "1 × 9" é um alvo de 9 peças. São 59 montes (8 de cada 10 lixos), 563 alvos e 10.000 peças. A sobra de dano de um alvo nunca passa para outro. As Forças mínimas são um ponto de partida: o tópico 57 as ajusta com o jogador automático.
+"1 × 9" é um alvo de 9 peças. São 10.000 peças.
+
+**Lodo:** cobre a praça numa grade de casas de uns 10 cm. Cada área tem sua grossura; passar de novo, ou ter mais Força, limpa mais. O que se limpa paga por área coberta.
+
+**Área pronta:** não sobra alvo, nenhum raro esperando e o lodo dela está limpo. Faltando menos de 3% do lodo, o resto sai sozinho.
 
 ### A mira
 
@@ -154,18 +126,18 @@ Quatro melhorias, compradas em qualquer lugar (E abre os cartões, teclas 1 a 4)
 
 | Melhoria | Níveis | Começa | Por nível | Preço inicial | Aumento |
 |---|---|---|---|---|---|
-| Tamanho | 9 | faixa de 0,55 m | +24% | $22 | ×2,8 |
-| Força | 18 | dano 2 | +35% | $18 | ×2,05 |
-| Velocidade | 8 | 1,6 puxada/s, andar 4,2 m/s | +9% ao puxar, +4,5% ao andar | $36 | ×3,04 |
-| Mochila | 10 | 20 peças | +25% | $56 | ×2,04 |
+| Tamanho | 9 | faixa de 0,55 m | +24% | $22 | ×2,72 |
+| Força | 18 | dano 2 | +35% | $19 | ×2,05 |
+| Velocidade | 8 | 1,6 puxada/s | +9% ao puxar, +4,5% ao andar | $38 | ×3,95 |
+| Mochila | 10 | 28 peças | +25% | $45 | ×2,12 |
 
-Tamanho troca a ferramenta: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9). A gigante vai de 2,8 a 3,2 m à frente, e a câmera sobe 10 cm com ela.
+O efeito é composto: valor × (1 + bônus) elevado ao nível.
 
-Não há Força mínima: tudo se limpa desde o começo, e o que é mais grosso só demora mais.
+Tamanho troca a ferramenta de chão: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9). A gigante vai de 2,8 a 3,2 m à frente, e a câmera sobe 10 cm com ela.
 
-### Ferramentas
+### Ferramentas de puxar
 
-A ferramenta muda de aparência e de som conforme o nível de Força. Ela não é comprada à parte.
+Nos montes, objetos grandes e ralos, a ferramenta muda conforme o nível de Força. Ela não é comprada à parte.
 
 | Nível de Força | Ferramenta | Sensação |
 |---|---|---|
@@ -175,42 +147,24 @@ A ferramenta muda de aparência e de som conforme o nível de Força. Ela não �
 | 12 | Mangueira | Jato que solta o lixo |
 | 16 | Sucção industrial | Engole lixo sem parar |
 
-A última ferramenta chega no nível 16 porque, na simulação, quem compra bem termina o jogo com Força 17. Assim o jogador consegue usá-la antes do fim.
-
 ## Ritmo e economia
 
-Um jogador que compra bem termina entre 1h40 e 1h58, conforme a rota (fácil primeiro, cara primeiro ou ao acaso). Quem compra sem pensar leva perto de 2h. Os números vêm de uma simulação de partidas, já com o dinheiro dos raros e ainda sem teste com pessoas, que tendem a ser mais lentas que o robô.
+A partida dura cerca de 1h30 no jogador automático, ainda sem teste com pessoas, que tendem a ser mais lentas. Os números medidos, as metas e o que ainda não bate estão em `progresso/relatorios/ritmo-lote-6.md`.
 
-| Camada | Tempo na camada | Tempo total | Lixos por minuto |
+| Rota do robô | Duração | Tempo limpando | Maior espera sem comprar |
 |---|---|---|---|
-| 1. Folhas | 7 min | 7 min | 22 |
-| 2. Sacolas | 11 min | 18 min | 31 |
-| 3. Garrafas | 14 min | 32 min | 50 |
-| 4. Lama | 14 min | 46 min | 77 |
-| 5. Madeira | 14 min | 1h00 | 109 |
-| 6. Pneus | 14 min | 1h14 | 136 |
-| 7. Metal | 14 min | 1h28 | 155 |
-| 8. Concreto | 14 min | 1h41 | 161 |
+| Fácil primeiro | 1h28 | 37% | 5,9 min |
+| Compra ao acaso | 1h31 | 37% | 5,8 min |
+| Caras primeiro | 1h01 | 22% | 8,3 min |
+| Sorteada | 1h18 | 28% | 7,6 min |
 
-### O que impede de zerar rápido
-
-- **Resistência crescente:** cada camada é 1,8 vez mais dura que a anterior.
-- **Dinheiro limitado:** só existem 10.000 peças, então não dá para repetir uma parte fácil e ficar forte demais.
-- **Preços que sobem:** cada nível custa pelo menos 1,8 vez o anterior.
-
-### O que garante a sensação de evolução
-
-- A primeira melhoria sai com 1 min e 20 s.
-- A espera entre compras nunca passa de 9 minutos (a compra "bem", em qualquer rota).
-- As três rotas diferem até 20% no tempo total; Alcance e Botas são comprados ao menos até a metade; nenhuma atividade passa de 60% de um trecho de 10 minutos.
-- O jogador faz 55 compras ao longo da partida.
-- Na última meia hora ainda saem pelo menos 9 compras.
+As metas de `make balance`: de 1h30 a 2h15, primeira compra em até 30 s, nenhuma espera maior que 6 min, limpar entre 40 e 60% do tempo e vender até 10%.
 
 ## Lixos raros e conquistas
 
-Cada camada esconde 3 objetos raros, 24 no total. Eles brilham no meio do entupimento e vão para uma prateleira perto da loja, onde o jogador vê a coleção crescer.
+Cada área esconde 3 objetos raros, 24 no total. A poucos metros de um escondido há um som e um brilho rápido. Eles vão para uma prateleira perto da loja, onde o jogador vê a coleção crescer.
 
-| Camada | Raros |
+| Área | Raros |
 |---|---|
 | 1. Folhas | Trevo de quatro folhas, ninho, pipa |
 | 2. Sacolas | Carteira, guarda-chuva, chinelo |
@@ -221,32 +175,26 @@ Cada camada esconde 3 objetos raros, 24 no total. Eles brilham no meio do entupi
 | 7. Metal | Troféu, bicicleta, cofre |
 | 8. Concreto | Anão de jardim, estátua, fóssil |
 
-**Valor:** cada raro paga 1% do que a camada inteira rende. É um bônus que se sente sem estragar o ritmo. A simulação já inclui esse dinheiro.
+**Valor:** cada raro paga 1% do que as peças da área rendem.
 
 ### Conquistas
 
 - Tirar 100, 1.000, 5.000 e 10.000 lixos
-- Terminar cada uma das 8 camadas
-- Usar cada ferramenta
+- Terminar cada uma das 8 áreas
+- Usar cada ferramenta de puxar (pá, gancho, mangueira e sucção)
 - Achar os 24 raros
 - Chegar ao nível máximo de uma melhoria
 - Terminar em menos de 2 horas
 
 ## Visual, som e modelos 3D
 
-O visual é simples e colorido: formas com poucos polígonos, cores chapadas e luz de fim de tarde. No começo a água é escura e a praça parece triste. Conforme seca, as cores ficam mais vivas.
+O visual é simples e colorido: formas com poucos polígonos, cores chapadas e luz de fim de tarde. No começo o lodo cobre tudo e a praça parece triste; conforme limpa, voltam as cores, as flores, a água das fontes, os bichos e as luzes.
 
-### O que cada puxada precisa ter
-
-- Som próprio para cada material, com pequenas variações
-- Peça que salta do entupimento e voa para a mochila
-- Respingo de água e leve tremida na tela
-- Número de dinheiro subindo na hora da venda
-- Som mais grave e efeito maior quando uma camada termina
+Há três níveis de qualidade: Leve, Normal e Alto (e automático).
 
 ### Modelos
 
-Os 84 modelos 3D estão prontos: bueiro e camadas, 25 lixos, 5 ferramentas, cenário, coleta, loja, prateleira e 24 raros. A lista completa está em [tecnico.md](tecnico.md#lista-de-modelos-3d).
+Os modelos 3D ficam em `public/models/` e `public/models-light/`; o cadastro é `src/config/models.ts`.
 
 ## O que fica de fora
 

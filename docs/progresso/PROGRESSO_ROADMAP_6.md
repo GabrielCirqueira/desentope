@@ -208,7 +208,18 @@
 - **Arquivos**: `platform/{migrations,save-game}.ts`, `ui/screens/menu.ts`, `app/{flow,session}.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 114 — Apagar o que sobrou
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - `placement.ts` (364 linhas), `targets-view.ts` (440) e `scene.ts` (332) divididos por assunto; o maior agora tem 257.
+  - `docs/jogo.md` e o resumo do `docs/tecnico.md` passam a descrever o jogo do lote 6 (ação, áreas, melhorias, controles, ritmo medido).
+  - Lista do que sobrou, com tamanhos, em `relatorios/sobras-lote-6.md`.
+- **Verificação**: `make check` passa. A praça gerada com 5 sementes é idêntica antes e depois (mesma assinatura). 8 fotos antes e depois, sem erro no console: cenário e interface iguais; muda só o lixo, sorteado a cada jogo novo.
+- **Pendente**:
+  - **Apagar o que sobrou espera o seu sim** (por isso o tamanho "depois" é o mesmo: 75,1 MB em `public/`).
+  - As metas de desempenho do `CLAUDE.md` (até 200 chamadas e 350 mil triângulos) não batem com o que o jogo desenha hoje: decidir qual vale. Não mudei.
+  - As seções antigas do `docs/tecnico.md` (telas, assets, sons) não foram reescritas.
+- **Diferente do plano**: o `CLAUDE.md` não mudou.
+- **Arquivos**: `sim/{placement,placement-spots}.ts`, `render/{targets-view,target-pools,target-place,scene,scene-parts}.ts`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 115 — Abrir rápido e aguentar horas
 - **Status**: Pendente
