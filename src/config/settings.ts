@@ -47,6 +47,8 @@ export const SETTINGS = {
   ambienceVolume: slider(0, 100, 60, 5),
   sensitivity: slider(1, 10, 5),
   invertY: toggle(false),
+  // Correr sem segurar Shift; segurar passa a andar.
+  alwaysRun: toggle(false),
   shakePercent: slider(0, 100, 50, 10),
 } as const;
 
@@ -62,6 +64,6 @@ export const SETTING_GROUPS: ReadonlyArray<{
 }> = [
   { id: 'video', keys: ['fovDegrees', 'quality', 'fullscreen'] },
   { id: 'audio', keys: ['masterVolume', 'musicVolume', 'effectsVolume', 'ambienceVolume'] },
-  { id: 'controls', keys: ['sensitivity', 'invertY'] },
+  { id: 'controls', keys: ['sensitivity', 'invertY', 'alwaysRun'] },
   { id: 'accessibility', keys: ['shakePercent'] },
 ];

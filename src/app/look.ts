@@ -6,4 +6,5 @@ export function applyLookSettings(input: InputState, settings: Readonly<Settings
   const scale = settings.sensitivity / 5;
   input.look.x *= scale;
   input.look.y *= settings.invertY ? -scale : scale;
+  input.run = input.run !== settings.alwaysRun;
 }

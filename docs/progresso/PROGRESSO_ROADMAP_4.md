@@ -95,8 +95,15 @@
 - **Arquivos**: `src/render/player-feel.ts`, `src/config/body-feel.ts`, `src/config/player.ts`, `src/config/tool-feel.ts`, `src/render/tools/tool-behavior.ts`, `src/render/tool-view.ts`, `src/render/scene.ts`, `src/app/session.ts`
 - **Commits**: ver `git log` ("feat: câmera com balanço no passo, pouso e inclinação, e mão com peso")
 
-### ⏳ Tópico 70 — Controles e atalhos
-- **Status**: Pendente
+### ✅ Tópico 70 — Controles e atalhos
+- **Status**: Concluído em parte (controle de videogame, setas e "correr sempre" feitos; faltam tela de controles, troca de tecla, atalhos de tela e "destacar")
+- **Data**: 23/12/2026
+- **Implementação**: `input/gamepad.ts` (novo): lê o controle pelo navegador, com zona morta; analógico esquerdo anda, direito olha, A pula, B agacha e desliza, X interage, RT usa, LT varre, L3 corre, Start pausa; soma ao que o teclado já escreveu. Os números ficam em `config/gamepad.ts` e entram pela montagem em `app/controls.ts`, porque `input/` não pode importar `config/`. Setas do teclado andam (`input/bindings.ts`). Nova opção "Correr sempre" (Shift passa a andar) em `config/settings.ts`, `app/look.ts` e `locales/pt-BR.ts`. `docs/tecnico.md` atualizado com Pular, Agachar e o controle.
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600: 0 erros no console, 60 fps, 279 chamadas de desenho (a mão menor do 69 aparece na foto). **Não testei com um controle de verdade**, nem o teclado novo (Espaço, Ctrl) jogando.
+- **Diferente do plano**: (1) **Tela de controles com a tabela e troca de tecla** (`ui/screens/controls.ts`, conflito, restaurar padrão, salvar): não feita. (2) Opções de alternar em vez de segurar para correr, agachar e usar: só "correr sempre" foi feita. (3) **Destacar lixo perto** (F ou clique do meio, Y), mapa por Tab/M, coleção por L, tela cheia por F11/Alt+Enter, foto/esconder interface por F12/H: não feitos. (4) Ícones das dicas mudando conforme o aparelho: não. (5) `Ctrl+W` fechar a janela: não tratado. (6) Os arquivos `keyboard-mouse.ts` e as dicas de toque não foram mexidos. (7) Não há `locales` en e es no projeto, só pt-BR.
+- **Pendente**: testar com controle e teclado; tela de controles com troca de tecla; atalhos de tela (Tab, M, L, F11, F12, H); destacar lixo.
+- **Arquivos**: `src/input/gamepad.ts`, `src/config/gamepad.ts`, `src/input/input-manager.ts`, `src/input/bindings.ts`, `src/app/controls.ts`, `src/app/look.ts`, `src/config/settings.ts`, `src/locales/pt-BR.ts`, `docs/tecnico.md`
+- **Commits**: ver `git log` ("feat: controle de videogame, setas e correr sempre")
 
 ### ⏳ Tópico 71 — Os primeiros dois minutos
 - **Status**: Pendente

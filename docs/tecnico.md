@@ -218,10 +218,14 @@ O jogo inteiro usa poucos botões e funciona com teclado e mouse ou com controle
 | Andar | W A S D | Analógico esquerdo |
 | Olhar | Mouse | Analógico direito |
 | Puxar lixo | Segurar botão esquerdo | Segurar gatilho direito |
-| Varrer os soltos à frente | Segurar botão direito | Segurar gatilho esquerdo (a definir com o controle) |
-| Correr (segurar) | Shift | Gatilho esquerdo |
-| Interagir: vender, loja, coleção | E | A |
+| Varrer os soltos à frente | Segurar botão direito | Segurar gatilho esquerdo (LT) |
+| Correr (segurar) | Shift | Clique do analógico esquerdo (L3) |
+| Interagir: vender, loja, coleção | E | X |
+| Pular | Espaço | A |
+| Agachar e deslizar | Ctrl esquerdo ou C | B |
 | Pausar | Esc | Start |
+
+Andar também com as setas. Opção "Correr sempre": Shift passa a andar.
 | Navegar nos menus | Mouse ou setas | Direcional |
 | Confirmar | Clique ou Enter | A |
 | Voltar | Esc | B |

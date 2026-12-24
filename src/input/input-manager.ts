@@ -1,4 +1,5 @@
 import { type Binding, DEFAULT_BINDINGS } from './bindings';
+import { createGamepad, type GamepadMap } from './gamepad';
 import type { InputState } from './input-state';
 
 export interface InputManager {
@@ -12,12 +13,14 @@ export interface InputManager {
 }
 
 export function createInputManager(
+  pad: GamepadMap,
   bindings: Readonly<Record<string, Binding>> = DEFAULT_BINDINGS,
 ): InputManager {
   const held = new Set<Binding>();
   // Guarda apertos mais curtos que um passo, para nenhum clique se perder.
   const tapped = new Set<Binding>();
   const look = { x: 0, y: 0 };
+  const gamepad = createGamepad(pad);
   const axis = (positive: Binding, negative: Binding) =>
     Number(held.has(positive)) - Number(held.has(negative));
 
@@ -54,6 +57,7 @@ export function createInputManager(
       out.jump = tapped.has('jump');
       out.interact = tapped.has('interact');
       out.pause = tapped.has('pause');
+      gamepad.read(out);
       tapped.clear();
       look.x = 0;
       look.y = 0;

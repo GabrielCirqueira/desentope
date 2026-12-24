@@ -186,6 +186,7 @@ export const ptBR = {
   'options.ambienceVolume': 'Ambiente',
   'options.sensitivity': 'Sensibilidade',
   'options.invertY': 'Inverter eixo vertical',
+  'options.alwaysRun': 'Correr sempre (Shift passa a andar)',
   'options.shakePercent': 'Tremor da tela',
   'options.reset': 'Restaurar padrão',
   'options.back': 'Voltar',

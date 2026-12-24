@@ -81,7 +81,7 @@
 | 67 | Cenário cheio | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 68 | Correr, pular, subir e deslizar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 69 | Câmera e mão com peso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 70 | Controles e atalhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 70 | Controles e atalhos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 71 | Os primeiros dois minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 72 | Praça sem "não pode" | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 73 | Vender e comprar sem atrito | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

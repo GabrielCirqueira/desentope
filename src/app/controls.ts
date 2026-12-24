@@ -1,3 +1,4 @@
+import { GAMEPAD } from '../config/gamepad';
 import { createInputManager, type InputManager } from '../input/input-manager';
 import { listenKeyboardMouse } from '../input/keyboard-mouse';
 import { createPointerLock } from '../input/pointer-lock';
@@ -15,7 +16,7 @@ export function createControls(
   canvas: HTMLElement,
   onLockLost: () => void,
 ): Controls {
-  const input = createInputManager();
+  const input = createInputManager(GAMEPAD);
   // `?nolock` deixa testar sem prender o mouse, só em desenvolvimento.
   const noLock = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
   const overlay = createClickToPlay(root, () => lock.request());

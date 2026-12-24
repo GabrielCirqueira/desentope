@@ -97,7 +97,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 - [x] **67. Cenário cheio**
 - [x] **68. Correr, pular, subir e deslizar**
 - [x] **69. Câmera e mão com peso**
-- [ ] **70. Controles e atalhos**
+- [x] **70. Controles e atalhos**
 - [ ] **71. Os primeiros dois minutos**
 - [ ] **72. Praça sem "não pode"**
 - [ ] **73. Vender e comprar sem atrito**
