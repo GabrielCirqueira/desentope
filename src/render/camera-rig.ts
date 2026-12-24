@@ -1,5 +1,5 @@
 import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { CAMERA, MENU_ORBIT } from '../config/camera';
+import { CAMERA, INTRO, MENU_ORBIT } from '../config/camera';
 import { FINALE, FINALE_VIEW } from '../config/finale';
 import type { GameState } from '../sim/state';
 
@@ -54,6 +54,18 @@ export function applyFinaleCamera(camera: PerspectiveCamera, { finale }: GameSta
     smooth((FINALE.drainSeconds - finale.seconds) / returnSeconds);
   overview.set(...position);
   turn.lookAt(overview, lookTarget.set(...target), camera.up);
+  camera.quaternion.slerp(facing.setFromRotationMatrix(turn), weight);
+  camera.position.lerp(overview, weight);
+}
+
+/** Por cima da câmera do jogador, já posta: do alto, e descendo até ela no fim. */
+export function applyIntroCamera(camera: PerspectiveCamera, seconds: number): void {
+  const along = smooth(seconds / INTRO.highSeconds);
+  const weight =
+    1 - smooth((seconds - INTRO.highSeconds) / (INTRO.totalSeconds - INTRO.highSeconds));
+  if (weight <= 0) return;
+  overview.set(...INTRO.from).lerp(lookTarget.set(...INTRO.to), along);
+  turn.lookAt(overview, lookTarget.set(...INTRO.target), camera.up);
   camera.quaternion.slerp(facing.setFromRotationMatrix(turn), weight);
   camera.position.lerp(overview, weight);
 }

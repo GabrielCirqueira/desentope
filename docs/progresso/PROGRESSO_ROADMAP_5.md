@@ -65,8 +65,14 @@
 - **Arquivos**: `src/sim/progress.ts`, `src/config/{sludge,hud,feel}.ts`, `src/ui/hud/counter.ts`, `src/ui/styles/hud.css`, `src/render/{scoreboard,scene}.ts`, `src/app/session.ts`, `src/locales/pt-BR.ts`, `docs/jogo.md`
 - **Pendente**: conferir que 10 s de escovinha tiram 3.000 ou mais.
 
-### ⏳ Tópico 88 — Os primeiros 30 segundos
-- **Status**: Pendente
+### ✅ Tópico 88 — Os primeiros 30 segundos
+- **Status**: Concluído em parte (portão: falta o dono jogar e chamar alguém de fora)
+- **Data**: 24/12/2026
+- **Implementação**: voo de 6 s com a praça do alto e o contador subindo, qualquer tecla pula; faixa de 10 m à frente da saída sem monte nem objeto grande; dicas com ícone, começando por "Segure e ande".
+- **Verificação**: `make check`; partida nova num Chrome sem janela fotografada no voo (`fotos/lote-5/88-voo.jpg`), sem erro no console.
+- **Arquivos**: `src/app/{intro,session}.ts`, `src/render/{camera-rig,scene,tools/floor-tool}.ts`, `src/sim/{state,hints,placement}.ts`, `src/config/{camera,placement}.ts`, `src/ui/hud/{hud,counter}.ts`, `src/locales/pt-BR.ts`
+- **Diferente do plano**: o ponto de partida já era no sul e não mudou.
+- **Pendente**: os tempos de 7, 25 e 45 s dependem do ritmo (98); o portão com uma pessoa de fora.
 
 ### ⏳ Tópico 89 — Três ações, um botão
 - **Status**: Pendente

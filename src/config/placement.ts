@@ -46,6 +46,9 @@ export const START_PATH = {
   jitterMeters: 0.35,
 } as const;
 
+/** A faixa livre na frente de quem começa. */
+export const START_CLEAR = { lengthMeters: 10, halfWidthMeters: 1.5 } as const;
+
 export const PLACEMENT = {
   /** Distância mínima entre montes e objetos grandes, de centro a centro. */
   pileSpacingMeters: 2.6,

@@ -15,13 +15,16 @@ import { createTargetLabel } from './target-label';
 export interface Hud {
   update(state: GameState): void;
   setVisible(visible: boolean): void;
+  /** Quanto o contador já subiu no voo do começo, de 0 a 1. */
+  setRise(fraction: number): void;
 }
 
 export function createHud(parent: HTMLElement): Hud {
   const root = createElement(parent, 'hud');
   const top = createElement(root, 'hud-top');
+  const counter = createCounter(top);
   const parts = [
-    createCounter(top),
+    counter,
     createAreaBar(top),
     createCompassArrow(root),
     createMoney(root),
@@ -33,6 +36,7 @@ export function createHud(parent: HTMLElement): Hud {
     createHoldRing(root),
   ];
   return {
+    setRise: counter.setRise,
     update(state) {
       for (const part of parts) part.update(state);
     },

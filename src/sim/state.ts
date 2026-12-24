@@ -14,6 +14,7 @@ import { createTargets, type Target } from './targets';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type DoneFlag =
+  | 'wipe'
   | 'pull'
   | 'sell'
   | 'buy'
@@ -100,6 +101,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     stats: createRunStats(),
     playSeconds: 0,
     done: {
+      wipe: false,
       pull: false,
       sell: false,
       buy: false,

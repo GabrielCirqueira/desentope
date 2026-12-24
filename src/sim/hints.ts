@@ -9,7 +9,17 @@ import { getStats } from './stats';
 import { canBuy, getUpgradeCost } from './upgrades';
 
 export type Hint =
-  'run' | 'pick' | 'sweep' | 'pile' | 'sell' | 'buy' | 'big' | 'wash' | 'drain' | 'collection';
+  | 'wipe'
+  | 'run'
+  | 'pick'
+  | 'sweep'
+  | 'pile'
+  | 'sell'
+  | 'buy'
+  | 'big'
+  | 'wash'
+  | 'drain'
+  | 'collection';
 export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
@@ -24,6 +34,7 @@ const LEARNED_BY: Record<TargetKind, 'pick' | 'pile' | 'big' | 'wash' | 'drain'>
 /** Marca o que já foi feito pela primeira vez, para a dica não voltar. */
 export function rememberActions(state: GameState, events: readonly GameEvent[]): void {
   if (state.running) state.done.run = true;
+  if (state.floorTool.removed > 0) state.done.wipe = true;
   if (state.sweeping) state.done.sweep = true;
   for (const event of events) {
     if (event.type === 'pieceRemoved') state.done.pull = true;
@@ -59,12 +70,13 @@ function aimedHint(state: GameState): Hint | null {
 }
 
 /**
- * Uma dica por vez, na ordem em que se aprende: correr, catar, varrer, tirar do monte, vender,
+ * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, catar, varrer, tirar do monte, vender,
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
  * depois de feita.
  */
 export function getActiveHint(state: GameState): Hint | null {
   const { done } = state;
+  if (!done.wipe) return 'wipe';
   if (!done.run) return 'run';
   const aimed = aimedHint(state);
   if (aimed === 'pick') return aimed;

@@ -14,6 +14,7 @@ import {
   PILE_MODELS,
   PLACEMENT,
   PROP_SPOTS,
+  START_CLEAR,
   START_PATH,
   TARGET_RADIUS_METERS,
 } from '../config/placement';
@@ -101,6 +102,18 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz));
 }
 
+/** Na frente de quem começa não nasce monte nem objeto grande: a primeira faixa sai limpa. */
+function blocksStart(p: Point, radius: number): boolean {
+  const { lengthMeters, halfWidthMeters } = START_CLEAR;
+  const forwardX = -Math.sin(PLAYER_START.yaw);
+  const forwardZ = -Math.cos(PLAYER_START.yaw);
+  const end = {
+    x: PLAYER_START.x + forwardX * lengthMeters,
+    z: PLAYER_START.z + forwardZ * lengthMeters,
+  };
+  return distanceToSegment(p, PLAYER_START, end) < halfWidthMeters + radius;
+}
+
 /** Onde cada escada e rampa deixa a pessoa na praça baixa. */
 function accessPoints(): Point[] {
   return PLAZA_BASE.items.flatMap((item): Point[] => {
@@ -179,6 +192,7 @@ function fits(ctx: Context, p: Point, kind: TargetKind): boolean {
       if (OBSTACLES.hits(p.x + dx, p.z + dz)) return false;
     }
   }
+  if (kind !== 'loose' && kind !== 'dirt' && blocksStart(p, radius)) return false;
   if (distanceToSegment(p, ctx.path[0], ctx.path[1]) < PLACEMENT.pathClearMeters) return false;
   if (Math.hypot(p.x - ctx.drain.x, p.z - ctx.drain.z) < radius + 0.6) return false;
   return isReachable(p);

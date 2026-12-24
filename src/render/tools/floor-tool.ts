@@ -95,19 +95,24 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
   let lift = 1;
 
   let held = false;
+  let shown = true;
 
   return {
     /** A pessoa está com a ferramenta de chão, e não com a mão. */
     isHeld: (): boolean => held,
+    setVisible(visible: boolean): void {
+      shown = visible;
+    },
     update(state: GameState, dtSeconds: number): void {
       const tool = state.floorTool;
       held = tool.equipped;
+      const out = tool.equipped && shown;
       const level = Math.min(heads.length - 1, state.levels.reach);
-      for (const [index, head] of heads.entries()) head.visible = tool.equipped && index === level;
-      pole.visible = tool.equipped;
+      for (const [index, head] of heads.entries()) head.visible = out && index === level;
+      pole.visible = out;
       spray.update(dtSeconds);
       const head = heads[level];
-      if (!tool.equipped || !head) return;
+      if (!out || !head) return;
       // Parada, a cabeça levanta um pouco; apertou, encosta no mesmo quadro.
       lift = tool.wiping ? 0 : Math.min(1, lift + dtSeconds * VIEW.liftPerSecond);
       head.position.set(tool.x, tool.y + VIEW.hoverMeters + lift * VIEW.liftMeters, tool.z);

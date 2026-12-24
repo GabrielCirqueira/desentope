@@ -16,7 +16,12 @@ export function createCounter(parent: HTMLElement) {
   let target = -1;
   let time = 0;
   let dropUntil = 0;
+  let rise = 1;
   return {
+    /** No voo do começo, o número sobe de zero até o valor. */
+    setRise(fraction: number): void {
+      rise = fraction;
+    },
     update(state: GameState): void {
       const left = getDirtLeft(state);
       const now = performance.now() / 1000;
@@ -31,7 +36,7 @@ export function createCounter(parent: HTMLElement) {
       // Partida nova ou carregada: o número pula direto.
       const jumps = shown < 0 || left > shown;
       shown = jumps ? left : shown + (left - shown) * Math.min(1, dt / HUD.counterSeconds);
-      const value = Math.abs(shown - left) < 1 ? left : Math.round(shown);
+      const value = Math.round((Math.abs(shown - left) < 1 ? left : shown) * rise);
       if (value === written) return;
       written = value;
       text.set(formatCount(value));

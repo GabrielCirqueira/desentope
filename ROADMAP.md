@@ -134,7 +134,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **85. Lodo cobrindo a praça**
 - [x] **86. Segurar e andar**
 - [x] **87. Contador de 1.000.000 e placar**
-- [ ] **88. Os primeiros 30 segundos**
+- [x] **88. Os primeiros 30 segundos**
 - [ ] **89. Três ações, um botão**
 - [ ] **90. Lixo solto e venda no caminho**
 - [ ] **91. Quatro melhorias que aparecem**

@@ -22,3 +22,12 @@ export const DEBUG_VIEWS = {
   end: { fovDegrees: 50, position: [64, 34, 26], target: [0, 0, -4] },
   top: { fovDegrees: 40, position: [0, 92, 6], target: [0, 0, -2] },
 } as const;
+
+/** O voo do começo da partida: do alto e depois a descida até os olhos. */
+export const INTRO = {
+  highSeconds: 4,
+  totalSeconds: 6,
+  from: [14, 52, 46],
+  to: [-4, 46, 40],
+  target: [0, 0, -4],
+} as const;

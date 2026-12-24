@@ -182,6 +182,7 @@ function createCleaning(scene: Scene, camera: PerspectiveCamera) {
   const board = createScoreboard(scene);
   return {
     isHeld: tool.isHeld,
+    setToolVisible: tool.setVisible,
     setScoreboard: board.set,
     update(state: GameState, dtSeconds: number): void {
       sludge.update(state.sludge);
@@ -271,7 +272,10 @@ export function createSceneView(
     },
     shake: effects.shake,
     setShakeScale: effects.setShakeScale,
-    setToolVisible: tool.setVisible,
+    setToolVisible(visible) {
+      tool.setVisible(visible);
+      cleaning.setToolVisible(visible);
+    },
     setHandSway: tool.setSway,
     setPulling: tool.setPulling,
     getRareSheet: rares.getSheet,

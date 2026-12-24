@@ -2,7 +2,12 @@ import { SETTINGS } from '../config/settings';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
-import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
+import {
+  applyFinaleCamera,
+  applyIntroCamera,
+  applyMenuCamera,
+  applyPlayerCamera,
+} from '../render/camera-rig';
 import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim-target';
@@ -11,7 +16,7 @@ import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
-import { createHud } from '../ui/hud/hud';
+import { createHud, type Hud } from '../ui/hud/hud';
 import { createLayerCleared } from '../ui/screens/layer-cleared';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
@@ -20,11 +25,12 @@ import { createAutosave } from './autosave';
 import { type Controls, createControls } from './controls';
 import { createFlow } from './flow';
 import { createGame, type Game } from './game';
+import { createIntro, type Intro } from './intro';
 import { applyLookSettings } from './look';
 import { createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
 import type { Screens } from './screens';
-import { createSettingsStore } from './settings-store';
+import { createSettingsStore, type SettingsStore } from './settings-store';
 import { type Stored, writeBest, writeSettings } from './storage';
 
 export interface SessionOptions {
@@ -100,6 +106,40 @@ function showScoreboard(view: SceneView, game: Game): void {
   view.setScoreboard(t('world.scoreboard', { value }));
 }
 
+/** A câmera nos olhos, com o balanço do passo e o voo do final por cima. */
+function createPlayerCamera(
+  view: SceneView,
+  game: Game,
+  settings: SettingsStore,
+  feel: ReturnType<typeof createPlayerFeel>,
+) {
+  return (alpha: number, frameSeconds: number): void => {
+    applyPlayerCamera(view.camera, game.state, alpha);
+    const { fovDegrees, shakePercent } = settings.get();
+    // 50% é o balanço padrão; 100% o dobro; 0 desliga tudo.
+    const scale = shakePercent / SETTINGS.shakePercent.default;
+    const sway = feel.update(view.camera, game.state, fovDegrees, scale, frameSeconds);
+    view.setHandSway(sway.x, sway.y, sway.z);
+    applyFinaleCamera(view.camera, game.state);
+  };
+}
+
+/** O voo do começo: câmera, contador subindo e a mão escondida até pousar. */
+function showIntro(
+  intro: Intro,
+  view: SceneView,
+  hud: Hud,
+  screens: Screens,
+  frameSeconds: number,
+): void {
+  if (screens.current() !== 'playing') return;
+  const was = intro.active();
+  intro.update(frameSeconds);
+  if (intro.active()) applyIntroCamera(view.camera, intro.seconds());
+  if (was) view.setToolVisible(!intro.active());
+  hud.setRise(intro.rise());
+}
+
 function runLoop(loop: Loop): void {
   const tick = (timeMs: number) => {
     loop.frame(timeMs / 1000);
@@ -113,9 +153,11 @@ export function startSession(options: SessionOptions): Game {
   const { root, canvas, view, platform, stored } = options;
   const settings = createSettingsStore(stored.settings);
   let controls: Controls | null = null;
+  const intro = createIntro();
   const game = createGame(newSeed(), (out) => {
     controls?.input.read(out);
     applyLookSettings(out, settings.get());
+    intro.mute(out);
   });
   if (stored.save.status === 'ok') {
     game.load(restoreState(stored.save.snapshot));
@@ -149,6 +191,7 @@ export function startSession(options: SessionOptions): Game {
     saveNotice:
       stored.save.status === 'broken' || stored.save.status === 'old' ? stored.save.status : null,
     onNewGame() {
+      intro.start();
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },
   });
@@ -162,6 +205,7 @@ export function startSession(options: SessionOptions): Game {
   const sounds = createFrameSounds(audio, game);
   const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);
+  const followPlayer = createPlayerCamera(view, game, settings, feel);
   loop = createLoop({
     step(dtSeconds) {
       game.step(dtSeconds);
@@ -175,22 +219,12 @@ export function startSession(options: SessionOptions): Game {
       if (!options.fixedView) {
         if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
         else {
-          applyPlayerCamera(view.camera, game.state, alpha);
-          const { fovDegrees, shakePercent } = settings.get();
-          // 50% é o balanço padrão; 100% o dobro; 0 desliga tudo.
-          const sway = feel.update(
-            view.camera,
-            game.state,
-            fovDegrees,
-            shakePercent / SETTINGS.shakePercent.default,
-            frameSeconds,
-          );
-          view.setHandSway(sway.x, sway.y, sway.z);
-          applyFinaleCamera(view.camera, game.state);
+          followPlayer(alpha, frameSeconds);
         }
         view.shake(frameSeconds);
       }
       showScoreboard(view, game);
+      showIntro(intro, view, hud, flow.screens, frameSeconds);
       view.render();
       crosshair.set(flow.screens.current() === 'playing' ? getCrosshair(game.state) : 'none');
       hud.update(game.state);
