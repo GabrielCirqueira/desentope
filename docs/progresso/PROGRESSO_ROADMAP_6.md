@@ -1,6 +1,6 @@
 # Progresso do Roadmap — Lote 6 (terminar de verdade)
 
-> Detalhamento dos tópicos 101 ao 120: 101 a 116 são do lote 6, e 117 a 120 são do começo do lote 7.
+> Detalhamento dos tópicos 101 ao 116.
 
 ### ⏳ Tópico 101 — Ver tudo que ainda não foi visto
 - **Status**: Feito, falta ver (a onda da área não aparece na foto, e o dono ainda não olhou a página)
@@ -250,40 +250,4 @@
 
 ---
 
-> **Lote 7 (24/12/2026):** os tópicos 108 e 116 passam para o 136 do novo roadmap. Os registros acima ficam como estão.
-
-### ✅ Tópico 117 — Fontes, cores e peças
-- **Status**: Concluído
-- **Data**: 24/12/2026
-- **Implementação**: `tokens.css` e `pecas.css` do design em `src/ui/styles/`; as 7 fontes carregam antes da primeira tela (`app/fonts.ts`); "Tamanho da interface" passou a mudar `--escala`. Os nomes de cor antigos ficaram em `legacy.css` até as telas serem refeitas.
-- **Verificação**: `make check`; `make build` com `/fonts/` e `/ui/` relativos; `exemplo.html` com o CSS do design e com o do jogo iguais nos três estados (`fotos/lote-7/117/`, olhadas).
-- **Diferente do plano**: quatro seletores do `pecas.css` ganharam mais peso para o Biome passar, sem mudar o desenho.
-- **Pendente**: a janela do Electron não foi aberta (usa o servidor, como o navegador).
-- **Arquivos**: `src/ui/styles/{tokens,pecas,legacy,base}.css`, `src/app/{fonts,main,flow}.ts`, `art/LICENSES.md`
-
-### ✅ Tópico 118 — O nome em todo lugar, sem perder a partida
-- **Status**: Concluído
-- **Data**: 24/12/2026
-- **Implementação**: nome novo no `package.json`, na janela, na página e nos textos. A partida do Electron fica fixa em `~/.config/simulador-de-gari`; na primeira abertura, a pasta antiga (`~/.config/Electron`) é copiada e continua lá. As chaves do `localStorage` não mudaram.
-- **Verificação**: `make check`; antes de mexer, cópia em `~/.config/Electron-copia-antes-do-lote-7`; o programa foi aberto sem janela sobre uma cópia da pasta, criou a nova e leu a partida e as opções.
-- **Diferente do plano**: nada.
-- **Pendente**: o dono abrir o jogo e ver se dinheiro e melhorias continuam (a partida desta máquina está no começo).
-- **Arquivos**: `package.json`, `package-lock.json`, `index.html`, `desktop/main.cjs`, `src/locales/pt-BR.ts`, `CLAUDE.md`, `README.md`, `docs/{jogo,tecnico}.md`
-
-### ⏳ Tópico 119 — Ícone, favicon e metadados
-- **Status**: Feito, falta ver (a aba e a janela não foram olhadas com os olhos)
-- **Data**: 24/12/2026
-- **Implementação**: bloco de `<head>` do `METADADOS.md`, fundo marrom já no HTML; janela com título, ícone por sistema, fundo `#3B2413`, mostrada só quando pronta, e `appUserModelId`. Pacote anotado no tópico 49 do `lancamento.md`.
-- **Verificação**: `make check`; `make build` com os sete arquivos presentes e caminhos relativos; o programa abriu sem janela e sem erro de ícone.
-- **Diferente do plano**: o `lancamento.md` não tem "L9"; a anotação foi no tópico 49.
-- **Pendente**: o dono ver o ícone na aba e na barra, e a janela abrindo marrom.
-- **Arquivos**: `index.html`, `desktop/main.cjs`, `docs/roadmaps/lancamento.md`
-
-### ✅ Tópico 120 — Ver a tela ao lado do design
-- **Status**: Concluído
-- **Data**: 24/12/2026
-- **Implementação**: `?tela=<Nome>` monta o estado de cada tela (só em desenvolvimento; `app/dev-screens.ts`); `make comparar [T=…] [O=pasta]` fotografa sem janela e junta com a foto do design, com um `index.html`.
-- **Verificação**: `make check`; 31 telas fotografadas sem erro no console (`fotos/lote-7/120-antes/`), olhadas em uma folha.
-- **Diferente do plano**: o estado fica em `app/dev-screens.ts`, e não no `dev-jump.ts`; as fotos de referência (capas, logo, peças) não entram.
-- **Pendente**: telas que ainda não existem (Abertura, Ajuda, Avisos…) mostram o jogo até serem feitas.
-- **Arquivos**: `src/app/{dev-screens,main,session}.ts`, `scripts/comparar.ts`, `Makefile`
+> Os tópicos 108 e 116 ficaram para o 136, no lote 7.

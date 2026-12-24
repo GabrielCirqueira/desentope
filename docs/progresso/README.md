@@ -8,7 +8,7 @@ Esta pasta guarda o histórico do jogo. O `ROADMAP.md` da raiz diz o que **vai**
 |---|---|---|
 | [PROGRESSO_ROADMAP.md](PROGRESSO_ROADMAP.md) | Índice de todos os tópicos | o script |
 | [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md) | Detalhes dos tópicos 1–20 | o script cria, você preenche |
-| `PROGRESSO_ROADMAP_N.md` | Próximos blocos de 20 (`N = ceil(id / 20)`) | idem |
+| `PROGRESSO_ROADMAP_N.md` | Um arquivo por lote: o `N` é o número do lote | idem |
 | [melhorias/](melhorias/README.md) | Correções e ajustes fora do roadmap (`M1`, `M2`, …) | você |
 | [relatorios/](relatorios/README.md) | Medições, testes com pessoas e capturas | você |
 | [ROADMAP.TEMPLATE.md](ROADMAP.TEMPLATE.md) | Modelo para escrever um lote novo | copiar |
@@ -62,5 +62,6 @@ Número só entra se foi medido. "Deve rodar a 60" não é verificação.
 ## Ao trocar de lote
 
 1. Confira se `npm run progresso:check` não aponta nada.
-2. Copie `docs/roadmaps/lote-N.md` por cima do `ROADMAP.md` e acerte os links do topo, que passam a sair da raiz.
-3. Rode `npm run progresso`. Os tópicos antigos continuam no índice e a página nova é criada.
+2. Anote o primeiro tópico do lote novo em `LOTE_FIRST_TOPICS`, no `update_roadmap.py`.
+3. Copie `docs/roadmaps/lote-N.md` por cima do `ROADMAP.md` e acerte os links do topo, que passam a sair da raiz.
+4. Rode `npm run progresso`. Os tópicos antigos continuam no índice e a página nova é criada.

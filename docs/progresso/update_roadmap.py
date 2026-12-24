@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 import math
 import os
 import re
@@ -34,9 +35,16 @@ IMPROVEMENT_FIELDS = ("Data", "Problema", "Solução", "Arquivos")
 
 SKIP_TITLES = {"Tópico", "---", ""}
 
+# Primeiro tópico de cada lote: cada lote tem a sua página. Lote novo entra no fim da lista.
+LOTE_FIRST_TOPICS = (1, 21, 41, 61, 81, 101, 117)
+
 
 def file_index(topic_id: int) -> int:
     return math.ceil(topic_id / 20)
+
+
+def topic_page(topic_id: int) -> int:
+    return sum(1 for first in LOTE_FIRST_TOPICS if topic_id >= first)
 
 
 def is_done(topic: Topic) -> bool:
@@ -126,7 +134,7 @@ def render_topic_stub(topic: Topic) -> str:
 def sync_paginated_files(lote_title: str, lote: list[Topic]) -> tuple[list[str], list[str]]:
     by_page: dict[int, list[Topic]] = defaultdict(list)
     for topic in lote:
-        by_page[file_index(topic["id"])].append(topic)
+        by_page[topic_page(topic["id"])].append(topic)
 
     created_files: list[str] = []
     updated_files: list[str] = []
@@ -194,15 +202,17 @@ def sync_paginated_files(lote_title: str, lote: list[Topic]) -> tuple[list[str],
 
 
 def write_index(topics: list[Topic]) -> None:
-    pages_present = sorted({file_index(topic["id"]) for topic in topics})
+    pages: dict[int, list[int]] = defaultdict(list)
+    for topic in topics:
+        pages[topic_page(topic["id"])].append(topic["id"])
 
     file_list = "".join(
-        f"> - **Tópicos {((i - 1) * 20) + 1}–{i * 20}** → [PROGRESSO_ROADMAP_{i}.md](PROGRESSO_ROADMAP_{i}.md)\n"
-        for i in pages_present
+        f"> - **Lote {i}, tópicos {min(ids)}–{max(ids)}** → [PROGRESSO_ROADMAP_{i}.md](PROGRESSO_ROADMAP_{i}.md)\n"
+        for i, ids in sorted(pages.items())
     )
 
     rows = "".join(
-        f"| {topic['id']} | {topic['title']} | {topic['status']} | [ver](PROGRESSO_ROADMAP_{file_index(topic['id'])}.md) |\n"
+        f"| {topic['id']} | {topic['title']} | {topic['status']} | [ver](PROGRESSO_ROADMAP_{topic_page(topic['id'])}.md) |\n"
         for topic in topics
     )
 
@@ -251,6 +261,7 @@ def check_sections(
     done: dict[int, bool],
     sections: dict[int, list[tuple[int, str, str]]],
     fields: tuple[str, ...],
+    page_of: Callable[[int], int],
 ) -> list[str]:
     problems: list[str] = []
     for item_id in sorted(set(done) | set(sections)):
@@ -265,8 +276,8 @@ def check_sections(
         if len(found) > 1:
             problems.append(f"{name}: detalhado {len(found)} vezes")
         page, icon, text = found[0]
-        if page != file_index(item_id):
-            problems.append(f"{name}: está na página {page}, deveria estar na {file_index(item_id)}")
+        if page != page_of(item_id):
+            problems.append(f"{name}: está na página {page}, deveria estar na {page_of(item_id)}")
         if (icon == "✅") != done[item_id]:
             problems.append(f"{name}: status diferente entre índice e detalhamento")
         if done[item_id]:
@@ -288,6 +299,7 @@ def audit(lote: list[Topic]) -> list[str]:
         {i: is_done(t) for i, t in index.items()},
         read_sections(PROGRESSO_DIR, "PROGRESSO_ROADMAP", "Tópico"),
         TOPIC_FIELDS,
+        topic_page,
     )
 
     improvements: dict[int, bool] = {}
@@ -307,6 +319,7 @@ def audit(lote: list[Topic]) -> list[str]:
         improvements,
         read_sections(MELHORIAS_DIR, "MELHORIAS", "Melhoria"),
         IMPROVEMENT_FIELDS,
+        file_index,
     )
     return problems
 

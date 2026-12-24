@@ -5,13 +5,13 @@
 > Correções e ajustes pontuais ficam em [MELHORIAS.md](melhorias/MELHORIAS.md).
 
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
-> - **Tópicos 1–20** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
-> - **Tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
-> - **Tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
-> - **Tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
-> - **Tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
-> - **Tópicos 101–120** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
-> - **Tópicos 121–140** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
+> - **Lote 1, tópicos 1–20** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
+> - **Lote 2, tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
+> - **Lote 3, tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
+> - **Lote 4, tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
+> - **Lote 5, tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
+> - **Lote 6, tópicos 101–116** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
+> - **Lote 7, tópicos 117–136** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -131,10 +131,10 @@
 | 114 | Apagar o que sobrou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 115 | Abrir rápido e aguentar horas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
-| 117 | Fontes, cores e peças | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 118 | O nome em todo lugar, sem perder a partida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 119 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
-| 120 | Ver a tela ao lado do design | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
+| 117 | Fontes, cores e peças | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
+| 118 | O nome em todo lugar, sem perder a partida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
+| 119 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 120 | Ver a tela ao lado do design | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 121 | Contador e barra da área | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 122 | Dinheiro e melhorias à vista | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 123 | Mochila e seta da caçamba | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
