@@ -4,10 +4,12 @@ import {
   DynamicDrawUsage,
   InstancedMesh,
   Matrix4,
+  Mesh,
   MeshBasicMaterial,
+  RingGeometry,
   type Scene,
 } from 'three';
-import { LOCATOR } from '../config/revival';
+import { LOCATOR, WAVE } from '../config/revival';
 import type { GameState } from '../sim/state';
 
 const matrix = new Matrix4();
@@ -62,6 +64,38 @@ export function createLocator(scene: Scene) {
       geometry.dispose();
       material.dispose();
       beams.dispose();
+    },
+  };
+}
+
+/** A onda da área limpa: um anel claro que sai do ralo. Não tira o controle da pessoa. */
+export function createWave(scene: Scene) {
+  const geometry = new RingGeometry(1 - WAVE.ringShare, 1, 48).rotateX(-Math.PI / 2);
+  const material = new MeshBasicMaterial({
+    color: WAVE.color,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const ring = new Mesh(geometry, material);
+  ring.visible = false;
+  scene.add(ring);
+  let elapsed = 0;
+
+  return {
+    start(x: number, y: number, z: number): void {
+      ring.position.set(x, y + WAVE.liftMeters, z);
+      ring.visible = true;
+      elapsed = 0;
+    },
+    update(dtSeconds: number): void {
+      if (!ring.visible) return;
+      elapsed += dtSeconds;
+      const share = Math.min(1, elapsed / WAVE.seconds);
+      const radius = Math.max(0.01, share * WAVE.radiusMeters);
+      ring.scale.set(radius, 1, radius);
+      material.opacity = WAVE.opacity * (1 - share);
+      if (share >= 1) ring.visible = false;
     },
   };
 }

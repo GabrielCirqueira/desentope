@@ -16,6 +16,7 @@ import { announceRares } from './rares';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll } from './selling';
 import { collectWhileSliding } from './slide';
+import { clearZone } from './sludge';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { buyUpgrade } from './upgrades';
@@ -84,6 +85,13 @@ function sellOnPass(state: GameState, events: GameEvent[]): void {
   }
 }
 
+/** A área que acabou fica limpa por inteiro. */
+function cleanClearedAreas(state: GameState, events: readonly GameEvent[]): void {
+  for (const event of events) {
+    if (event.type === 'areaCleared') clearZone(state.sludge, event.area);
+  }
+}
+
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
 export function step(
   state: GameState,
@@ -104,6 +112,7 @@ export function step(
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   sellOnPass(state, events);
+  cleanClearedAreas(state, events);
   recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);
   updateFinale(state, held && isNearPlug(state), dtSeconds, events);

@@ -141,7 +141,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **92. Montes que desabam**
 - [x] **93. Áreas abertas, ralo e água**
 - [x] **94. Tela limpa**
-- [ ] **95. A praça volta à vida**
+- [x] **95. A praça volta à vida**
 - [ ] **96. Sons e ambiente**
 - [ ] **97. Ferramentas novas em 3D**
 - [ ] **98. Ritmo**

@@ -10,7 +10,7 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
-import { createLocator } from './area-revival';
+import { createLocator, createWave } from './area-revival';
 import { createBigObjectView } from './big-object-view';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
@@ -166,6 +166,32 @@ function createEnding(scene: Scene, models: ModelStore) {
   };
 }
 
+/** A praça voltando à vida: o feixe no que falta e a onda da área limpa. */
+function createRevival(scene: Scene) {
+  const locator = createLocator(scene);
+  const wave = createWave(scene);
+  return {
+    react(event: GameEvent, state: GameState): void {
+      if (event.type !== 'areaCleared') return;
+      const drain = state.targets.find((t) => t.kind === 'drain' && t.area === event.area);
+      if (drain) wave.start(drain.x, drain.y, drain.z);
+    },
+    update(state: GameState, dtSeconds: number): void {
+      locator.update(state, dtSeconds);
+      wave.update(dtSeconds);
+    },
+  };
+}
+
+function takeOverRenderer(renderer: WebGLRenderer): void {
+  // A sombra só é refeita quando algo grande muda.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
+  renderer.autoClear = false;
+  renderer.info.autoReset = false;
+}
+
 /** A câmera do jogo vê também a camada do que fica fora do reflexo. */
 function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): PerspectiveCamera {
   const aspect = clientWidth / clientHeight;
@@ -204,15 +230,11 @@ export function createSceneView(
   addLayout(scene, models, PLAZA_BASE);
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
-  const locator = createLocator(scene);
+  const revival = createRevival(scene);
   const cleaning = createCleaning(scene, camera);
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
-  // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
-  renderer.autoClear = false;
-  renderer.info.autoReset = false;
+  takeOverRenderer(renderer);
   let shadowLayer = -1;
   // Com a câmera no alto, a ferramenta na mão sobraria na tela.
   let overview = false;
@@ -246,7 +268,7 @@ export function createSceneView(
       updateHand(state);
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
-      locator.update(state, frameSeconds);
+      revival.update(state, frameSeconds);
       cleaning.update(state, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
@@ -264,6 +286,7 @@ export function createSceneView(
     },
     react(event, state) {
       rares.react(event, effects.burst);
+      revival.react(event, state);
       targets.react(event, state);
       bigObjects.react(event, state);
       effects.react(event, state);

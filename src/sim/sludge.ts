@@ -98,6 +98,15 @@ function setCell(sludge: Sludge, k: number, value: number): number {
   return before - value;
 }
 
+/** A área acabou: o resto do lodo dela sai de uma vez. */
+export function clearZone(sludge: Sludge, zone: number): void {
+  const zones = getZones();
+  for (let k = 0; k < sludge.cells.length; k++) {
+    if (zones[k] === zone) setCell(sludge, k, 0);
+  }
+  sludge.version += 1;
+}
+
 /** A zona quase limpa termina sozinha, inclusive os cantos que ninguém alcança por ali. */
 function finishZones(sludge: Sludge, targets: readonly Target[]): number {
   let removed = 0;

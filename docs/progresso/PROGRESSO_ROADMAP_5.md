@@ -124,8 +124,13 @@
 - **Arquivos**: `src/ui/hud/*`, `src/ui/styles/{hud,icons}.css`, `src/sim/hints.ts`, `src/config/hud.ts`, `src/app/quick-shop.ts`, `src/locales/pt-BR.ts`
 - **Pendente**: ícones 3D na coleção, no mapa e nas conquistas; escala; 1280 × 800 e 2560 × 1440.
 
-### ⏳ Tópico 95 — A praça volta à vida
-- **Status**: Pendente
+### ✅ Tópico 95 — A praça volta à vida
+- **Status**: Concluído em parte (portão; faltam o céu sujo e limpo, a comparação de fotos no final e o som dos raros)
+- **Data**: 24/12/2026
+- **Implementação**: acabou a área, o resto do lodo dela some e uma onda sai do ralo em 3 s; o escorrido das fachadas clareia com o total e o placar sobe; o feixe no que falta já existia.
+- **Verificação**: `make check`; o jogo abre sem erro num Chrome sem janela. **A onda não foi vista**: nenhuma área foi concluída num teste.
+- **Arquivos**: `src/sim/{sludge,step}.ts`, `src/render/{area-revival,scene}.ts`, `src/config/revival.ts`
+- **Pendente**: flores e luminárias por área, mudança a cada 25%, portão de uma hora.
 
 ### ⏳ Tópico 96 — Sons e ambiente
 - **Status**: Pendente

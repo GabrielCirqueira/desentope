@@ -10,3 +10,14 @@ export const LOCATOR = {
   /** Quantas vezes por segundo a lista de feixes é refeita. */
   refreshPerSecond: 4,
 } as const;
+
+/** A onda que sai do ralo quando a área acaba. */
+export const WAVE = {
+  seconds: 3,
+  radiusMeters: 11,
+  liftMeters: 0.12,
+  color: 0xbff4ff,
+  opacity: 0.8,
+  /** Espessura do anel, em parte do raio. */
+  ringShare: 0.12,
+} as const;
