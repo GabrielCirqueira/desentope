@@ -7,6 +7,7 @@ import { getCleanPercent } from '../../sim/progress';
 import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 import '../styles/menu.css';
+import { PLAY_ICON } from './menu';
 
 export interface PauseHandlers {
   onResume(): void;
@@ -32,6 +33,7 @@ function createNav(screen: HTMLElement, handlers: PauseHandlers): HTMLButtonElem
   const text = createElement(resume, '', 'span');
   createElement(text, '', 'span').textContent = t('menu.continue');
   createElement(text, '', 'small').textContent = t('pause.back');
+  resume.insertAdjacentHTML('beforeend', PLAY_ICON);
   resume.addEventListener('click', handlers.onResume);
   createPlate(nav, 'menu-progress', 'menu.progress', handlers.onProgress);
   createPlate(nav, 'menu-help', 'menu.help', handlers.onHelp);

@@ -22,7 +22,7 @@ export interface MenuView {
   fresh: boolean;
 }
 
-const PLAY =
+export const PLAY_ICON =
   '<svg width="38" height="44" viewBox="0 0 38 44" aria-hidden="true"><path d="M5 4.5 34 22 5 39.5Z" fill="#14264D" stroke="#14264D" stroke-width="5" stroke-linejoin="round"/></svg>';
 
 function createPlate(
@@ -46,7 +46,7 @@ function createMain(parent: HTMLElement, onClick: () => void) {
   const text = createElement(button, '', 'span');
   const label = createElement(text, '', 'span');
   const detail = createElement(text, '', 'small');
-  button.insertAdjacentHTML('beforeend', PLAY);
+  button.insertAdjacentHTML('beforeend', PLAY_ICON);
   button.addEventListener('click', onClick);
   return { button, label, detail };
 }

@@ -140,4 +140,10 @@
 - **Arquivos**: `scripts/medir.ts`, `src/render/{scene,scene-parts}.ts`, `src/config/interactions.ts`, `docs/progresso/relatorios/desempenho-lote-7.md`
 
 ### ⏳ Tópico 136 — Conferir tudo e decidir
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: todas as telas comparadas de novo; a seta do "Continuar" entrou na pausa; diferenças e roteiro em `relatorios/teste-lote-7.md`.
+- **Verificação**: `make check`; `make comparar` com 31 telas, sem erro no console.
+- **Diferente do plano**: nenhuma partida inteira sem atalho foi jogada por mim.
+- **Pendente**: você jogar do começo ao fim, continuar uma partida antiga, chamar 5 pessoas e escrever a decisão.
+- **Arquivos**: `src/ui/screens/{menu,pause}.ts`, `docs/progresso/relatorios/teste-lote-7.md`, `docs/progresso/fotos/lote-7/136/`
