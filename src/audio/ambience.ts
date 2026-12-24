@@ -1,4 +1,6 @@
+import { DRAIN_VIEW } from '../config/drain-view';
 import { AUDIO, type SoundName } from '../config/sounds';
+import { drainLeftToClean } from '../sim/drains';
 import { GROUND } from '../sim/ground';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
@@ -42,12 +44,26 @@ export function createAmbience(audio: AudioEngine) {
     audio.play(stepSound(state));
   };
 
+  /** Perto de um ralo liberado se ouve a água presa, mais forte quanto mais perto. */
+  const readyDrain = (state: GameState): void => {
+    const { targets, player } = state;
+    let near: number = DRAIN_VIEW.beacon.hearMeters;
+    for (const target of targets) {
+      if (target.kind !== 'drain' || target.piecesLeft === 0) continue;
+      if (drainLeftToClean(state, target.area) > 0) continue;
+      near = Math.min(near, Math.hypot(target.x - player.x, target.z - player.z));
+    }
+    const level = 1 - near / DRAIN_VIEW.beacon.hearMeters;
+    audio.sustain('drainReady', level > 0, level);
+  };
+
   return (state: GameState): void => {
     const total = getTotalPieces();
     const alive = 1 - getRemainingPieces(state) / total;
     const level = AUDIO.ambienceAtStart + (1 - AUDIO.ambienceAtStart) * alive;
     audio.sustain('ambience', true, level);
     water(state);
+    readyDrain(state);
     steps(state);
   };
 }

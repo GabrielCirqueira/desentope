@@ -62,7 +62,23 @@
 - **Arquivos**: `render/{impacts,pile-marks,targets-view,big-object-view,scene}.ts`, `config/{feel,layout}.ts`, `tests/soak/cdp.ts`
 
 ### ⏳ Tópico 107 — Ralo e água
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Ralo liberado ganha um anel de luz pulsando, um feixe de 3 m e um som baixo de água presa a menos de 12 m.
+  - Ao abrir, a grade gira 90 graus, sobe e some, e folhas e espuma rodam para dentro por 4 s.
+  - Cada ralo aberto baixa a água da praça inteira em 5 cm, em 6 s. Com os 8, ela vai de 45 para 5 cm. Antes ela acompanhava o quanto da praça estava limpo.
+  - Marca molhada nas paredes até a altura em que a água começou.
+- **Verificação**:
+  - `make check` passa.
+  - No Chrome sem janela, ao abrir um ralo a água foi de 0,450 para 0,441 (1 s), 0,424 (3 s) e 0,400 (6 s).
+  - Fotos em `docs/progresso/fotos/lote-6/107/`: o ralo pronto de perto e a 18 m (o feixe aparece, mas fraco; aumentei a força dele depois da foto) e depois de aberto.
+  - Sem nenhuma melhoria toda passada tira lodo (`minPassFraction` acima de zero), e nenhum texto diz que não pode.
+- **Pendente**:
+  - Ouvir o som da água presa.
+  - Ver em movimento a grade saindo e o redemoinho.
+  - A marca na mureta e a troca da água para o piso sem salto de cor não foram vistas de perto.
+- **Diferente do plano**: o desenho novo ficou em `render/drain-view.ts` e `config/drain-view.ts`. A marca molhada está em `render/light-shader.ts`, e o som em `audio/ambience.ts` e `config/sounds.ts`. `sim/drains.ts` e `sim/areas.ts` não precisaram mudar; a água está em `sim/water.ts`.
+- **Arquivos**: `render/{drain-view,impacts,scene,light-shader}.ts`, `config/{drain-view,sounds}.ts`, `audio/ambience.ts`, `sim/water.ts`
 
 ### ⏳ Tópico 108 — O dono joga
 - **Status**: Pendente

@@ -1,3 +1,4 @@
+import { PLAZA_BASE } from '../config/layout';
 import { LOOK } from '../config/look';
 import { SLUDGE_GLSL } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
@@ -167,6 +168,10 @@ void main(){
   #ifdef DETAIL_FULL
   float wet = 1. - smoothstep(0., ${glsl(S.wetHeightMeters)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);
   color *= mix(1., ${glsl(S.wetDarken)}, wet);
+  // A marca na mureta mostra até onde a água chegava antes dos ralos.
+  if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(PLAZA_BASE.waterMeters)}) {
+    color *= mix(.82, .6, step(${glsl(PLAZA_BASE.waterMeters)} - .035, vW.y));
+  }
   #endif
   vec3 sun = vec3(0.);
   #if NUM_DIR_LIGHTS > 0

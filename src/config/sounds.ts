@@ -65,6 +65,8 @@ export const SOUNDS = {
   waterStill: one('water/still', 0.25, AMBIENT),
   waterDraining: one('water/draining', 0.3, AMBIENT),
   waterWhirl: one('water/whirl', 0.6, AMBIENT),
+  /** Ralo liberado: a mesma água, baixa, como presa debaixo da grade. */
+  drainReady: one('water/whirl', 0.22, AMBIENT),
   stepStone: one('steps/stone', 0.3, AMBIENT),
   stepWater: { files: variations('steps/water', 3), volume: 0.35, priority: AMBIENT },
   stepWood: one('steps/wood', 0.35, AMBIENT),

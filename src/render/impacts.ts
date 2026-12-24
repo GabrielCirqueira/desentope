@@ -4,6 +4,7 @@ import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
+import { createDrainView } from './drain-view';
 import { createDumpsterView } from './dumpster-view';
 import type { ModelStore } from './model-loader';
 import { createPileMarks } from './pile-marks';
@@ -78,7 +79,9 @@ export function createImpacts(scene: Scene, models: ModelStore) {
   const truck = createTruckRock(scene);
   const freeze = createFreeze();
   const marks = createPileMarks(scene);
+  const drains = createDrainView(scene, models);
   return {
+    waterMeters: drains.water,
     /** O objeto grande pousou no caminhão. */
     truckHit: truck.hit,
     /** Verdadeiro enquanto o desenho deve ficar parado. */
@@ -87,11 +90,13 @@ export function createImpacts(scene: Scene, models: ModelStore) {
     react(event: GameEvent, state: GameState): void {
       freeze.react(event);
       dumpsters.react(event, state);
+      drains.react(event, state);
     },
     update(state: GameState, waterMeters: number, dtSeconds: number): void {
       dumpsters.update(dtSeconds);
       truck.update(dtSeconds);
       marks.update(state.targets, waterMeters);
+      drains.update(state, dtSeconds);
     },
   };
 }

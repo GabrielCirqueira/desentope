@@ -37,16 +37,21 @@ export function settleWater(state: GameState, dtSeconds: number): void {
 }
 
 /**
- * A água da praça, em metros sobre o piso baixo. Baixa de 45 para 5 cm conforme as 8 áreas são
- * limpas, seguindo a altura suavizada das regras (que nunca desce mais de 3 cm por segundo na
- * praça); o que sobra de 5 cm só sai na cena do fim.
+ * A água da praça, em metros sobre o piso baixo. Cada ralo aberto baixa um degrau (5 cm): de 45
+ * para 5 cm com os 8. O desenho desce o degrau devagar; o que sobra de 5 cm só sai na cena do fim.
  */
 export function getPlazaWaterMeters(state: GameState): number {
-  const { initialWaterMeters: top } = WORLD;
-  const reserve = FINALE.waterReserveMeters;
   const full = PLAZA_BASE.waterMeters;
+  const last = WORLD.plazaFinalWaterMeters;
+  const reserve = FINALE.waterReserveMeters;
   const level = state.waterMeters;
-  if (level < reserve) return (WORLD.plazaFinalWaterMeters * level) / reserve;
-  const cleared = (top - level) / (top - reserve);
-  return full - (full - WORLD.plazaFinalWaterMeters) * cleared;
+  if (level < reserve) return (last * level) / reserve;
+  let drains = 0;
+  let open = 0;
+  for (const target of state.targets) {
+    if (target.kind !== 'drain') continue;
+    drains++;
+    if (target.piecesLeft === 0) open++;
+  }
+  return drains === 0 ? full : full - ((full - last) * open) / drains;
 }

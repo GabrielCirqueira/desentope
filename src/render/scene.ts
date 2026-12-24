@@ -9,7 +9,6 @@ import type { QualityPreset } from '../config/quality';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
 import { createLocator, createWave } from './area-revival';
 import { createBigObjectView } from './big-object-view';
 import { createConfetti } from './effects/confetti';
@@ -107,9 +106,9 @@ function createSkyAndWater(
   return {
     sunDirection: sky.sunDirection,
     reflect: water.reflect,
-    update(state: GameState, dtSeconds: number, waterOverride?: number): void {
+    update(state: GameState, dtSeconds: number, waterMeters: number): void {
       sky.tick(dtSeconds);
-      water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds, sky.sunDirection);
+      water.update(waterMeters, dtSeconds, sky.sunDirection);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
@@ -270,7 +269,7 @@ export function createSceneView(
     },
     update(state, frameSeconds, waterOverride) {
       if (impacts.holds(frameSeconds)) return;
-      const water = waterOverride ?? getPlazaWaterMeters(state);
+      const water = impacts.waterMeters(state, frameSeconds, waterOverride);
       sky.update(state, frameSeconds, water);
       models.updateSurfaces(frameSeconds, water, sky.sunDirection);
       updateHand(state);
