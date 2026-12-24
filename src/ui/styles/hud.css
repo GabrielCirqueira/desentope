@@ -95,6 +95,17 @@
   text-align: right;
 }
 
+.hud-target {
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-small) var(--space-large);
+  border-radius: var(--radius);
+  background: var(--ui-panel-soft);
+  white-space: nowrap;
+}
+
 .hud-hint {
   bottom: 11%;
   left: 50%;

@@ -5,7 +5,7 @@ import { getBackpackCount } from '../../src/sim/backpack';
 import { createInitialState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { buyWell } from '../bot/strategies';
-import { standAtDumpster, standAtPile } from '../helpers/stand';
+import { nextTarget, standAtDumpster, standAtTarget } from '../helpers/stand';
 
 const TICK_MS = 50;
 /** Quanto tempo a praça livre fica na tela antes de começar outra partida. */
@@ -24,18 +24,24 @@ function sellAndBuy(game: Game): void {
   standAtDumpster(game.state);
   game.dispatch({ type: 'sell' });
   game.step(TIMING.stepSeconds);
-  standAtPile(game.state);
   for (let upgrade = buyWell(game.state); upgrade; upgrade = buyWell(game.state)) {
     game.perform({ type: 'buyUpgrade', upgrade });
   }
 }
 
+const NO_SKIP: ReadonlySet<number> = new Set();
+
 function playStep(game: Game): void {
-  if (getBackpackCount(game.state) >= getStats(game.state.levels).capacity) {
+  const { state } = game;
+  const full = getBackpackCount(state) >= getStats(state.levels).capacity;
+  // No fim, o tampão sai segurando o botão, sem mirar nada.
+  const target = state.finale.stage === 'none' ? nextTarget(state, NO_SKIP) : null;
+  if (state.finale.stage === 'none' && (full || !target)) {
     sellAndBuy(game);
     return;
   }
-  game.dispatch({ type: 'pull' });
+  if (target) standAtTarget(state, target);
+  game.dispatch({ type: 'use' });
   game.step(TIMING.stepSeconds);
 }
 
@@ -50,7 +56,6 @@ export function startSoak(game: Game, speed: number): () => Progress {
   const progress = { games: 1, layer: 0, playSeconds: 0 };
   let finishedMs = 0;
   const stepsPerTick = Math.round((speed * TICK_MS) / 1000 / TIMING.stepSeconds);
-  standAtPile(game.state);
   setInterval(() => {
     if (game.state.finished) {
       finishedMs += TICK_MS;
@@ -58,7 +63,6 @@ export function startSoak(game: Game, speed: number): () => Progress {
       if (finishedMs < PLAZA_MS) return;
       finishedMs = 0;
       game.load(createInitialState(progress.games++));
-      standAtPile(game.state);
     }
     for (let i = 0; i < stepsPerTick && !game.state.finished; i++) playStep(game);
   }, TICK_MS);

@@ -7,6 +7,7 @@ import { createHints } from './hints';
 import { createLayerBar } from './layer-bar';
 import { createMoney } from './money';
 import { createNextUpgrade } from './next-upgrade';
+import { createTargetLabel } from './target-label';
 
 export interface Hud {
   update(state: GameState): void;
@@ -23,6 +24,7 @@ export function createHud(parent: HTMLElement): Hud {
     createBackpack(root),
     createNextUpgrade(root),
     createHints(root),
+    createTargetLabel(root),
   ];
   return {
     update(state) {

@@ -25,7 +25,7 @@ function pushInput({ move, look, pull, run }: InputState, actions: Action[]): vo
   if (move.x !== 0 || move.y !== 0) {
     actions.push({ type: 'move', x: move.x, y: move.y, run });
   }
-  if (pull) actions.push({ type: 'pull' });
+  if (pull) actions.push({ type: 'use' });
 }
 
 export function createGame(seed: number, readInput?: (out: InputState) => void): Game {

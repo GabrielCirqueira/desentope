@@ -3,7 +3,7 @@ import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import { getMaterial } from '../config/materials';
 import { RARE_VIEW } from '../config/rares';
-import { aimAtPile } from '../sim/aim';
+import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getStats } from '../sim/stats';
@@ -37,7 +37,7 @@ export function createPullEffects(
       if (event.type !== 'pieceRemoved' && event.type !== 'pieceHit') return;
       tool.kick(getStats(state.levels).pullsPerSecond);
       // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
-      aimAtPile(state, point);
+      getAimPoint(state, point);
       const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
       const pool = glows ? sparks : particles;
       if (event.type === 'pieceHit') {
@@ -63,7 +63,7 @@ export function createPullEffects(
       aimed = state;
     },
     update(dtSeconds: number): void {
-      const target = aimed && !aimed.finished && aimAtPile(aimed, point) ? point : null;
+      const target = aimed && !aimed.finished && getAimPoint(aimed, point) ? point : null;
       const color = getMaterial(LAYERS[aimed?.layerIndex ?? 0]?.id).particle.color;
       continuous.update(dtSeconds, target, color);
       particles.update(dtSeconds);

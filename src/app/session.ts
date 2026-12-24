@@ -1,9 +1,10 @@
+import { SAVE } from '../config/save';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
 import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
-import { getCrosshair } from '../sim/aim';
+import { getCrosshair } from '../sim/aim-target';
 import { getNearbyInteraction } from '../sim/interactions';
 import { restoreState } from '../sim/snapshot';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
@@ -109,7 +110,10 @@ export function startSession(options: SessionOptions): Game {
     controls?.input.read(out);
     applyLookSettings(out, settings.get());
   });
-  if (stored.save.status === 'ok') game.load(restoreState(stored.save.snapshot));
+  // TODO(tópico 58): enquanto o estado novo não é salvo, a partida antiga não volta.
+  if (SAVE.enabled && stored.save.status === 'ok') {
+    game.load(restoreState(stored.save.snapshot));
+  }
   game.bus.subscribe((event) => view.react(event, game.state));
   const autosave = createAutosave(game, platform);
   const audio = startAudio(game);

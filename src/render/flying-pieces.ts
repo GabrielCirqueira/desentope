@@ -2,7 +2,6 @@ import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } 
 import { FEEL } from '../config/feel';
 import { LAYERS, type Layer, type LayerId } from '../config/layers';
 import { getMaterial, type Material } from '../config/materials';
-import { LOOSE_BY_LAYER, LOOSE_DEFAULT } from '../config/pile';
 import type { ModelStore } from './model-loader';
 
 interface Flight {
@@ -110,7 +109,7 @@ export function createFlyingPieces(scene: Scene, models: ModelStore, layerCount:
     flight.from.z += (Math.random() - 0.5) * spread;
     flight.to.copy(to);
     const id = LAYERS[layerIndex]?.id as LayerId;
-    flight.scale = (LOOSE_BY_LAYER[id] ?? LOOSE_DEFAULT).scale;
+    flight.scale = FEEL.flying.scaleByLayer[id] ?? 1;
     flight.spin = (Math.random() - 0.5) * carrier.style.spinRadians;
   };
 

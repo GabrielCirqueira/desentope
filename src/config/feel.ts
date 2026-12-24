@@ -11,6 +11,8 @@ export const FEEL = {
     lifeSeconds: 0.5,
   },
   flying: {
+    /** Tamanho da peça em voo, por camada (as folhas e garrafas são pequenas demais ao natural). */
+    scaleByLayer: { leaves: 1.8, bags: 1.1, bottles: 1.3, concrete: 1.2 } as Record<string, number>,
     perModel: 8,
     maxPerPull: 6,
     startScale: 0.8,

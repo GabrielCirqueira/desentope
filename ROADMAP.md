@@ -67,7 +67,7 @@
 - [x] **44. Áreas e alvos nas regras**
 - [x] **45. Sorteio de onde fica cada lixo**
 - [x] **46. Desenhar o lixo sem pesar**
-- [ ] **47. Mira em qualquer alvo**
+- [x] **47. Mira em qualquer alvo**
 - [ ] **48. Catar e varrer**
 - [ ] **49. Tirar do monte**
 - [ ] **50. Arrancar objetos grandes**

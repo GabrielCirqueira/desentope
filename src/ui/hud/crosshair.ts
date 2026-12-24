@@ -1,4 +1,4 @@
-import type { Crosshair } from '../../sim/aim';
+import type { Crosshair } from '../../sim/aim-target';
 import '../styles/crosshair.css';
 
 export interface CrosshairView {

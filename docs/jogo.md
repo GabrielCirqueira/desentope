@@ -19,7 +19,7 @@ O jogo se apoia em três sensações: arrancar lixo é gostoso, a água baixando
 
 O jogador repete um ciclo de quatro passos até o último lixo:
 
-1. **Puxar:** mira no entupimento e clica ou segura para arrancar lixo.
+1. **Usar:** mira em um alvo da praça e clica ou segura para pegar, tirar ou arrancar o lixo (a regra da mira está em "Áreas da praça").
 2. **Carregar:** cada lixo ocupa um espaço na mochila.
 3. **Vender:** leva a mochila cheia ao ponto de coleta, na beira da praça.
 4. **Melhorar:** gasta o dinheiro na loja, ao lado da coleta, e volta mais forte.
@@ -97,6 +97,14 @@ Os números por área. A Força mínima é o dano por puxada, abaixo do qual mon
 | 8 | Concreto | 80 | 490 | 249 | 10 (1.760) | 93 | 4 × 33 | 9 × 20 | 35 | 2.200 | 117 |
 
 Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; "1 × 9" é um alvo de 9 peças. São 59 montes (8 de cada 10 lixos), 563 alvos e 10.000 peças. A sobra de dano de um alvo nunca passa para outro. As Forças mínimas são um ponto de partida: o tópico 57 as ajusta com o jogador automático.
+
+### A mira
+
+- **Alcance:** 2,6 m, contados no chão a partir da pessoa. Só entram na escolha os alvos das casas de 4 m vizinhas.
+- **Cone:** 12° em volta do olhar; os soltos, que são pequenos, têm 18°. A nota soma o ângulo e a distância, com vantagem para o alvo que já estava mirado, para a mira não pular entre dois.
+- **Segurando o botão**, o alvo fica preso até acabar, sair do alcance ou a mira virar mais de 35°.
+- **O que aparece:** o alvo mirado fica mais claro (só a cor da instância, sem contorno em tela cheia) e um rótulo curto diz o que dá para fazer: "Catar", "Segurar: tirar do monte", "Segurar: arrancar", "Segurar: lavar", "Segurar: desentupir", "Precisa de Força N" ou "Mochila cheia". A mira vira mão aberta quando dá para usar, e mochila vermelha quando está cheia.
+- **Ritmo:** usar acontece no ritmo da melhoria de Velocidade, como o puxar antigo.
 
 ## Ferramentas e melhorias
 

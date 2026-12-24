@@ -6,6 +6,24 @@ export const INTERACTIONS = {
   shelf: { x: 10, z: 14.5, radiusMeters: 1.8 },
 } as const;
 
+/** A mira: o que a pessoa quer usar quando segura o botão. */
+export const AIM = {
+  reachMeters: 2.6,
+  coneDegrees: 12,
+  /** Solto é pequeno: ganha um cone maior. */
+  looseConeDegrees: 18,
+  /** Segurando o botão, o alvo fica preso até a mira virar mais que isto. */
+  lockDegrees: 35,
+  /** Quanto o alvo atual ganha na nota, para a mira não pular entre dois. */
+  currentBonus: 0.25,
+  /** Peso da distância na nota, contra o do ângulo. */
+  distanceWeight: 0.5,
+  /** Quanto a cor da instância mirada é multiplicada. Contorno em tela cheia custaria caro sem placa. */
+  highlightBrightness: 1.7,
+  /** Altura do ponto mirado sobre o chão do alvo, por tipo. */
+  centerHeightMeters: { loose: 0.1, pile: 0.6, big: 0.6, dirt: 0.05, drain: 0.05 },
+} as const;
+
 /** A prateleira dos raros e as miniaturas da tela de coleção. */
 export const SHELF = {
   nicheWidthMeters: 0.4,

@@ -37,6 +37,8 @@ export interface GameState {
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
   areas: AreaState[];
   targets: Target[];
+  /** O alvo que a mira escolheu, ou -1. */
+  aimTarget: number;
   /** Para o aviso de "fraco demais" não repetir a cada puxada. */
   lastTooWeakSeconds: number;
   player: PlayerPose;
@@ -68,6 +70,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     waterMeters: WORLD.initialWaterMeters,
     areas: createAreas(targets),
     targets,
+    aimTarget: -1,
     lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),
     running: false,

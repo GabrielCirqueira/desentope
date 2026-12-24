@@ -1,17 +1,51 @@
-import { INTERACTIONS } from '../../src/config/interactions';
+import { AREAS } from '../../src/config/areas';
+import { CAMERA } from '../../src/config/camera';
+import { AIM, INTERACTIONS } from '../../src/config/interactions';
+import { TARGET_RULES } from '../../src/config/targets';
+import { getFreeSpace } from '../../src/sim/backpack';
 import { GROUND } from '../../src/sim/ground';
 import type { GameState } from '../../src/sim/state';
+import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
+import type { Target } from '../../src/sim/targets';
+
+const DISTANCE_METERS = 1.2;
+
+/** Põe a pessoa a 1,2 m do alvo, olhando para o centro dele. */
+export function standAtTarget(state: GameState, target: Target): void {
+  const x = target.x;
+  const z = target.z + DISTANCE_METERS;
+  const y = GROUND.heightAt(x, z) ?? target.y;
+  const eye = y + CAMERA.eyeHeightMeters;
+  const center = target.y + AIM.centerHeightMeters[target.kind];
+  const pitch = Math.atan2(center - eye, DISTANCE_METERS);
+  Object.assign(state.player, { x, y, z, yaw: 0, pitch });
+  Object.assign(state.previousPlayer, state.player);
+}
 
 /**
- * Põe a pessoa de frente para a pilha antiga, onde ficava a plataforma (a água mais 0,24 do tabuado).
- * TODO(tópico 47): a pilha e a mira dela saem junto com este atalho.
+ * O próximo alvo que o robô consegue usar: o de menor área com Força suficiente, preferindo o que
+ * enche a mochila. `skip` guarda os que não deram resultado.
  */
-export function standAtPile(state: GameState): GameState {
-  // O tabuado da plataforma acompanhava a água: 24 cm acima dela.
-  Object.assign(state.player, { x: 0, y: state.waterMeters + 0.24, z: 5.6, yaw: 0, pitch: -0.5 });
-  Object.assign(state.previousPlayer, state.player);
-  return state;
+export function nextTarget(state: GameState, skip: ReadonlySet<number>): Target | null {
+  const { strength, capacity } = getStats(state.levels);
+  const full = getFreeSpace(state, capacity) === 0;
+  let best: Target | null = null;
+  for (const target of state.targets) {
+    if (target.piecesLeft === 0 || skip.has(target.index)) continue;
+    const area = AREAS[target.area];
+    if (!area || (TARGET_RULES[target.kind].respectsMinStrength && strength < area.minStrength)) {
+      continue;
+    }
+    if (full && TARGET_RULES[target.kind].usesBackpack) continue;
+    const better =
+      !best ||
+      target.area < best.area ||
+      (target.area === best.area &&
+        TARGET_RULES[target.kind].usesBackpack > TARGET_RULES[best.kind].usesBackpack);
+    if (better) best = target;
+  }
+  return best;
 }
 
 /** Põe a pessoa diante da coleta. */
@@ -22,8 +56,7 @@ export function standAtDumpster(state: GameState): GameState {
   return state;
 }
 
-/** Vai à coleta, vende e volta para a pilha, sem contar o tempo da viagem. */
+/** Vai à coleta e vende, sem contar o tempo da viagem. */
 export function sellAndReturn(state: GameState): void {
   step(standAtDumpster(state), [{ type: 'sell' }], 0);
-  standAtPile(state);
 }

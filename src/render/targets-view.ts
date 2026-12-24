@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { AREAS } from '../config/areas';
 import { DRAW } from '../config/draw-distance';
+import { AIM } from '../config/interactions';
 import type { ModelName } from '../config/models';
 import {
   BIG_MODELS,
@@ -41,7 +42,12 @@ interface Pools {
 
 export interface TargetsView {
   /** `waterMeters`: a altura da água sobre o piso, para as boias e o corte do fundo. */
-  update(targets: readonly Target[], camera: PerspectiveCamera, waterMeters: number): void;
+  update(
+    targets: readonly Target[],
+    camera: PerspectiveCamera,
+    waterMeters: number,
+    aimedIndex: number,
+  ): void;
   dispose(): void;
 }
 
@@ -245,6 +251,7 @@ export function createTargetsView(
 ): TargetsView {
   const pools = createPools(scene, models, preset, owners);
   let state: Tracking | null = null;
+  let litPair: Pools | null = null;
   standUp.setFromAxisAngle(RIGHT, Math.PI / 2);
 
   /** Partida nova ou carregada: tudo volta a ser decidido do zero. */
@@ -256,8 +263,21 @@ export function createTargetsView(
     return track(targets);
   }
 
+  /** Só o alvo mirado é clareado; o anterior volta ao normal. */
+  function highlight(targets: readonly Target[], index: number): void {
+    const target = targets[index];
+    const pair = target ? (pools.get(`${target.kind}:${target.model ?? ''}`) ?? null) : null;
+    if (litPair && litPair !== pair) {
+      litPair.far.setLit(-1, 1);
+      litPair.near?.setLit(-1, 1);
+    }
+    litPair = pair;
+    pair?.far.setLit(index, AIM.highlightBrightness);
+    pair?.near?.setLit(index, AIM.highlightBrightness);
+  }
+
   return {
-    update(targets, camera, water) {
+    update(targets, camera, water, aimedIndex) {
       if (state?.targets !== targets) state = bind(targets);
       viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(viewMatrix);
@@ -269,6 +289,7 @@ export function createTargetsView(
         updateTarget(state, index, pair, { camera, preset, water, inSlice });
       }
       state.cursor = end >= targets.length ? 0 : end;
+      highlight(targets, aimedIndex);
     },
     dispose() {
       for (const pair of pools.values()) {

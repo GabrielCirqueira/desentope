@@ -5,7 +5,7 @@ import { CAMERA } from '../config/camera';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import type { QualityPreset } from '../config/quality';
-import { aimAtPile } from '../sim/aim';
+import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
@@ -65,7 +65,7 @@ function createRares(
   return {
     react: inPile.react,
     update(state: GameState, dtSeconds: number): void {
-      inPile.update(state, dtSeconds, aimAtPile(state, aim) ? aim : null);
+      inPile.update(state, dtSeconds, getAimPoint(state, aim) ? aim : null);
       shelf.update(state);
     },
     getSheet(): string {
@@ -183,7 +183,12 @@ export function createSceneView(
       sky.update(state, frameSeconds, waterOverride);
       tool.setTool(getTool(state.levels.strength));
       tool.update(frameSeconds);
-      targets.update(state.targets, camera, waterOverride ?? PLAZA_BASE.waterMeters);
+      targets.update(
+        state.targets,
+        camera,
+        waterOverride ?? PLAZA_BASE.waterMeters,
+        state.aimTarget,
+      );
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';

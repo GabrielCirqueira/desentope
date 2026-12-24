@@ -1,0 +1,48 @@
+import type { Target } from './targets';
+
+// Os alvos por casa de 4 m, para a mira olhar só os vizinhos em vez da lista inteira.
+const CELL_METERS = 4;
+const grids = new WeakMap<readonly Target[], Map<number, number[]>>();
+
+const cellKey = (column: number, row: number): number => (column + 1024) * 4096 + (row + 1024);
+
+function build(targets: readonly Target[]): Map<number, number[]> {
+  const grid = new Map<number, number[]>();
+  for (const target of targets) {
+    const key = cellKey(Math.floor(target.x / CELL_METERS), Math.floor(target.z / CELL_METERS));
+    const cell = grid.get(key);
+    if (cell) cell.push(target.index);
+    else grid.set(key, [target.index]);
+  }
+  return grid;
+}
+
+/**
+ * Junta em `out` os alvos das nove casas em volta do ponto. Serve para qualquer alcance até
+ * 4 m. Enquanto os alvos não mudam de lugar a grade vale; quem os mover refaz com `invalidate`.
+ */
+export function collectNearby(
+  targets: readonly Target[],
+  x: number,
+  z: number,
+  out: number[],
+): void {
+  let grid = grids.get(targets);
+  if (!grid) {
+    grid = build(targets);
+    grids.set(targets, grid);
+  }
+  out.length = 0;
+  const column = Math.floor(x / CELL_METERS);
+  const row = Math.floor(z / CELL_METERS);
+  for (let dc = -1; dc <= 1; dc++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const cell = grid.get(cellKey(column + dc, row + dr));
+      if (cell) for (const index of cell) out.push(index);
+    }
+  }
+}
+
+export function invalidate(targets: readonly Target[]): void {
+  grids.delete(targets);
+}

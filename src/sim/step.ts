@@ -1,8 +1,6 @@
 import { PLAYER } from '../config/player';
-import { TIMING } from '../config/timing';
 import type { Action } from './actions';
-import { aimAtPile } from './aim';
-import { applyPull } from './clog';
+import { pickTarget } from './aim-target';
 import type { GameEvent } from './events';
 import { skipFinale, updateFinale } from './finale';
 import { GROUND } from './ground';
@@ -14,21 +12,8 @@ import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { buyUpgrade } from './upgrades';
+import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
-
-function updatePull(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
-  state.pullCooldownSeconds -= dt;
-  if (!held) {
-    state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
-    return;
-  }
-  if (state.pullCooldownSeconds > 1e-9) return;
-  const { strength, capacity, pullsPerSecond } = getStats(state.levels);
-  applyPull(state, { strength, capacity }, events);
-  // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
-  const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  state.pullCooldownSeconds = 1 / pullsPerSecond + carry;
-}
 
 /** Com a água acima de 20 cm sobre o chão, a pessoa anda 20% mais devagar. */
 function waterFactor(state: GameState): number {
@@ -63,10 +48,11 @@ export function step(
   if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
-  // Segurar o botão olhando para outro lado não puxa nada.
-  const pulling = actions.some((action) => action.type === 'pull') && aimAtPile(state);
-  updatePull(state, pulling, dtSeconds, events);
-  updateFinale(state, pulling, dtSeconds, events);
+  const held = actions.some((action) => action.type === 'use');
+  // Segurar o botão olhando para outro lado não usa nada.
+  state.aimTarget = pickTarget(state, held);
+  updateUse(state, held, dtSeconds, events);
+  updateFinale(state, held, dtSeconds, events);
   for (const action of actions) {
     // Vender só vale diante da coleta.
     if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {

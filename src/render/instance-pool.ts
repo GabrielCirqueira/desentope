@@ -1,4 +1,12 @@
-import { InstancedMesh, type Material, Matrix4, Mesh, type Object3D, type Scene } from 'three';
+import {
+  Color,
+  InstancedMesh,
+  type Material,
+  Matrix4,
+  Mesh,
+  type Object3D,
+  type Scene,
+} from 'three';
 
 export interface InstancePoolOptions {
   castShadow: boolean;
@@ -16,11 +24,14 @@ export interface InstancePool {
   /** Põe o dono na reserva, ou só atualiza a posição dele se já estiver. */
   put(owner: number, matrix: Matrix4): void;
   remove(owner: number): void;
+  /** Clareia a instância do dono (e volta ao normal a anterior). `-1` apaga o realce. */
+  setLit(owner: number, brightness: number): void;
   clear(): void;
   dispose(): void;
 }
 
 const slotMatrix = new Matrix4();
+const tint = new Color();
 
 function createMeshes(
   source: Object3D,
@@ -37,10 +48,37 @@ function createMeshes(
     mesh.frustumCulled = false;
     mesh.castShadow = options.castShadow;
     mesh.visible = false;
+    // A cor por instância nasce junto, em branco: criá-la só no primeiro realce recompilaria o material.
+    mesh.setColorAt(0, tint.setScalar(1));
     meshes.push(mesh);
     parts.push(child.matrixWorld.clone());
   });
   return { meshes, parts };
+}
+
+function writeSlot(meshes: InstancedMesh[], parts: Matrix4[], slot: number, matrix: Matrix4): void {
+  for (const [i, mesh] of meshes.entries()) {
+    const part = parts[i];
+    if (part) mesh.setMatrixAt(slot, slotMatrix.multiplyMatrices(matrix, part));
+  }
+}
+
+function paintSlot(meshes: InstancedMesh[], slot: number, brightness: number): void {
+  for (const mesh of meshes) {
+    mesh.setColorAt(slot, tint.setScalar(brightness));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+/** Leva a matriz e a cor de um lugar para outro. */
+function copyMeshSlot(meshes: InstancedMesh[], from: number, to: number): void {
+  for (const mesh of meshes) {
+    mesh.getMatrixAt(from, slotMatrix);
+    mesh.setMatrixAt(to, slotMatrix);
+    mesh.getColorAt(from, tint);
+    mesh.setColorAt(to, tint);
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
 }
 
 export function createInstancePool(
@@ -56,12 +94,10 @@ export function createInstancePool(
   let count = 0;
   for (const mesh of meshes) scene.add(mesh);
 
-  const write = (slot: number, matrix: Matrix4): void => {
-    for (const [i, mesh] of meshes.entries()) {
-      const part = parts[i];
-      if (part) mesh.setMatrixAt(slot, slotMatrix.multiplyMatrices(matrix, part));
-    }
-  };
+  const write = (slot: number, matrix: Matrix4): void => writeSlot(meshes, parts, slot, matrix);
+  const paint = (slot: number, brightness: number): void => paintSlot(meshes, slot, brightness);
+  const copySlot = (from: number, to: number): void => copyMeshSlot(meshes, from, to);
+  let lit = -1;
   const publish = (): void => {
     for (const mesh of meshes) {
       mesh.count = count;
@@ -86,6 +122,15 @@ export function createInstancePool(
       write(slot, matrix);
       publish();
     },
+    setLit(owner, brightness) {
+      const slot = owner >= 0 ? (slotOf[owner] ?? -1) : -1;
+      const wanted = slot >= 0 ? owner : -1;
+      if (wanted === lit) return;
+      const before = lit >= 0 ? (slotOf[lit] ?? -1) : -1;
+      if (before >= 0) paint(before, 1);
+      lit = wanted;
+      if (slot >= 0) paint(slot, brightness);
+    },
     remove(owner) {
       const slot = slotOf[owner] ?? -1;
       if (slot < 0) return;
@@ -93,19 +138,22 @@ export function createInstancePool(
       const mover = ownerAt[last] ?? -1;
       if (slot !== last && mover >= 0) {
         // O último ocupa o lugar vago: a reserva fica sempre compacta.
-        for (const mesh of meshes) {
-          mesh.getMatrixAt(last, slotMatrix);
-          mesh.setMatrixAt(slot, slotMatrix);
-        }
+        copySlot(last, slot);
         ownerAt[slot] = mover;
         slotOf[mover] = slot;
       }
       ownerAt[last] = -1;
       slotOf[owner] = -1;
+      // O lugar de quem sai volta ao branco, para o próximo dono não herdar o realce.
+      if (owner === lit) lit = -1;
+      paint(last, 1);
       count = last;
       publish();
     },
     clear() {
+      const litSlot = lit >= 0 ? (slotOf[lit] ?? -1) : -1;
+      if (litSlot >= 0) paint(litSlot, 1);
+      lit = -1;
       slotOf.fill(-1);
       ownerAt.fill(-1);
       count = 0;
