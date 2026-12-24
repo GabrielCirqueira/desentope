@@ -132,7 +132,7 @@
 | 115 | Abrir rápido e aguentar horas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 117 | Fontes, cores e peças | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 118 | O nome em todo lugar, sem perder a partida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 118 | O nome em todo lugar, sem perder a partida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 119 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 120 | Ver a tela ao lado do design | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 121 | Contador e barra da área | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

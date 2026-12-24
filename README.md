@@ -1,4 +1,4 @@
-# 1 Bueiro, 10.000 Lixos
+# Simulador de Gari
 
 Uma praça alagada, um bueiro gigante entupido e 10.000 lixos para arrancar. Jogo casual 3D em TypeScript e Three.js, para navegador, Steam e Android.
 

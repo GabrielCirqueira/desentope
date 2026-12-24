@@ -1,5 +1,7 @@
 {
-  "name": "bueiro",
+  "name": "simulador-de-gari",
+  "productName": "Simulador de Gari",
+  "description": "Você é o gari. Uma praça alagada, lodo por todo lado e um rodo.",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,4 +1,4 @@
-# 1 Bueiro, 10.000 Lixos: documento técnico
+# Simulador de Gari: documento técnico
 
 23/12/2026 · Gabriel Cirqueira Barbosa
 

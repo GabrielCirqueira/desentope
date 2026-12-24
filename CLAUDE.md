@@ -1,4 +1,4 @@
-# 1 Bueiro, 10.000 Lixos
+# Simulador de Gari
 
 Jogo casual 3D em primeira pessoa. TypeScript + Three.js, sem engine.
 Um código só para navegador, Steam (Electron) e Android (Capacitor).

@@ -261,8 +261,14 @@
 - **Pendente**: a janela do Electron não foi aberta (usa o servidor, como o navegador).
 - **Arquivos**: `src/ui/styles/{tokens,pecas,legacy,base}.css`, `src/app/{fonts,main,flow}.ts`, `art/LICENSES.md`
 
-### ⏳ Tópico 118 — O nome em todo lugar, sem perder a partida
-- **Status**: Pendente
+### ✅ Tópico 118 — O nome em todo lugar, sem perder a partida
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: nome novo no `package.json`, na janela, na página e nos textos. A partida do Electron fica fixa em `~/.config/simulador-de-gari`; na primeira abertura, a pasta antiga (`~/.config/Electron`) é copiada e continua lá. As chaves do `localStorage` não mudaram.
+- **Verificação**: `make check`; antes de mexer, cópia em `~/.config/Electron-copia-antes-do-lote-7`; o programa foi aberto sem janela sobre uma cópia da pasta, criou a nova e leu a partida e as opções.
+- **Diferente do plano**: nada.
+- **Pendente**: o dono abrir o jogo e ver se dinheiro e melhorias continuam (a partida desta máquina está no começo).
+- **Arquivos**: `package.json`, `package-lock.json`, `index.html`, `desktop/main.cjs`, `src/locales/pt-BR.ts`, `CLAUDE.md`, `README.md`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 119 — Ícone, favicon e metadados
 - **Status**: Pendente

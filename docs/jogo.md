@@ -1,4 +1,4 @@
-# 1 Bueiro, 10.000 Lixos: documento do jogo
+# Simulador de Gari: documento do jogo
 
 23/12/2026 · Gabriel Cirqueira Barbosa
 
@@ -265,7 +265,7 @@ Já existem jogos de desentupir e secar lugares, então este precisa se destacar
 ## Decisões em aberto
 
 - [x] Tecnologia: TypeScript + Three.js, sem engine
-- [ ] Nome final. “1 Bueiro, 10.000 Lixos” é provisório e falta checar se está livre
+- [ ] Nome: **Simulador de Gari**. Falta consultar o INPI (existe um "Gari Simulator" no itch.io).
 - [ ] Nome em inglês para a Steam
 - [ ] Preço exato
 
