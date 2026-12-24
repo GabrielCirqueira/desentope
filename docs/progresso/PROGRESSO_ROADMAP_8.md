@@ -55,7 +55,14 @@
 - **Commits**: ver `git log` ("feat: ferramenta errada não tira nada e a mira diz qual pegar")
 
 ### ⏳ Tópico 146 — A barraca com E
-- **Status**: Pendente
+- **Status**: Feito, falta ver (compra de ferramentas na barraca; falta a tela nova do design)
+- **Data**: 24/12/2026
+- **Implementação**: Só se compra diante da barraca (`sim/step.ts`: `buyUpgrade` e a nova `buyTool` só valem com E-perto da banca); o E deixou de abrir os cartões rápidos em qualquer lugar. `config/tools.ts` e `sim/tool-rules.ts`: preço provisório e `buyTool` (nível 1 já põe a ferramenta na mão; depois sobe de nível até 10). `ui/screens/shop.ts`: uma fileira com as 5 ferramentas (nome, nível, preço); comprar a primeira vez fecha a loja em 0,8 s (`app/flow.ts`, `config/hud.ts`).
+- **Verificação**: `make check` passa. Abri o jogo (0 erros). Não abri a barraca na tela nem comprei nada.
+- **Diferente do plano**: A tela é a de melhorias que já existia com uma fileira de ferramentas embaixo, e não o `Barraca.html` do design (esquerda: lista; direita: detalhes, antes e depois). Preços são provisórios (`TODO(158)`). Machado e marreta não são vendidos (153). `Tamanho` ainda é melhoria comum, não o nível do Escovão. A seta azul da borda para a barraca não foi feita. O robô (`tests/bot`) e o soak ainda compram de longe: **o `make balance` e a partida longa vão falhar até serem ajustados** (141/158).
+- **Pendente**: Tela `Barraca` do design, "antes → depois", abrir na melhoria mais barata, seta azul, Tamanho vira Escovão, ajustar o robô e o soak.
+- **Arquivos**: `src/sim/{step,tool-rules,actions,events}.ts`, `src/config/{tools,hud}.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/shop.css`, `src/app/{flow,quick-shop}.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: ferramentas se compram na barraca")
 
 ### ⏳ Tópico 147 — Vender com E
 - **Status**: Pendente
