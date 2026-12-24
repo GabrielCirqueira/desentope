@@ -95,14 +95,14 @@
 - **Commits**: ver `git log` ("feat: rastelo puxa mais forte andando para trás")
 
 ### ⏳ Tópico 150 — Gancho
-- **Status**: Pendente (o gancho já tira pneu, metal, madeira e objeto grande pela regra; lançar e puxar não foram feitos)
+- **Status**: Feito em parte (alcance de 6 m e força maior andando para trás; sem lançar nem corda)
 - **Data**: 24/12/2026
-- **Implementação**: Nada novo além da regra do 142/145: o gancho tira pneus, metal, madeira e objeto grande, e aparece na mão e na barraca.
-- **Verificação**: `make check` passa. Não testei o gancho no jogo.
-- **Diferente do plano**: Lançar o gancho (6 m, 0,3 s), a corda, puxar andando para trás (100% contra 40%), o tranco do objeto grande e o gancho voltando **não foram implementados**.
-- **Pendente**: Todo o gesto do gancho, a corda e o tremor de câmera.
-- **Arquivos**: —
-- **Commits**: ver `git log` ("docs: tópico 150 segue pendente")
+- **Implementação**: Com o gancho, a mira alcança 6 m (`reachOf`) e puxar andando para trás vale 100% da força contra 40% parado (`config/tools.ts`: `GESTURES.hook`). Tira pneu, metal, madeira e objeto grande pela regra do 145.
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: Lançar com clique em 0,3 s, a corda esticada, o objeto grande inclinando e soltando com tranco, o gancho voltando e o tremor de câmera **não foram feitos**; o objeto grande segue o dano contínuo de sempre.
+- **Pendente**: Lançar e prender, corda, tranco, gancho voltando.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
+- **Commits**: ver `git log` ("feat: gancho com alcance maior e puxada andando para trás")
 
 ### ⏳ Tópico 151 — O dono joga 10 minutos
 - **Status**: Pendente
