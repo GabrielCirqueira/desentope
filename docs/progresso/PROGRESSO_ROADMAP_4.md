@@ -141,7 +141,7 @@
 - **Implementação**: Nada foi implementado. O `render/drain-view.ts` (grade que gira, redemoinho pequeno), o rastro de lavar, a sucção em espiral, a pausa de 0,04 s e a secagem do piso molhado não foram feitos.
 - **Verificação**: Nada rodado para este tópico.
 - **Diferente do plano**: Pulado por pedido do dono ("avançar sem atraso, testar por último"): o tópico é um portão que pede jogar 20 minutos e ver cada atividade.
-- **Pendente**: Tudo do tópico. O limite de partículas já cabe: a reserva é de 240 (`config/feel.ts`), abaixo dos 300 da Mínima. **Aprovação do dono pendente.**
+- **Pendente**: **Substituído pelo tópico 94 e 95 do lote 5 (tela limpa, a praça volta à vida) e 104 a 107 do lote 6 (gesto, montes, ralo) (registrado em 24/12/2026, na análise dos commits do lote 5 ao 7).** Original: Tudo do tópico. O limite de partículas já cabe: a reserva é de 240 (`config/feel.ts`), abaixo dos 300 da Mínima. **Aprovação do dono pendente.**
 - **Arquivos**: (nenhum)
 - **Commits**: ver `git log` ("docs: registra que o tópico 74 ficou para depois")
 
@@ -171,7 +171,7 @@
 - **Implementação**: Nenhum som novo foi ligado ao jogo; `sfx-novos/` continua sem uso. Faltam: registro, variação sem repetir, superfícies (`surfaceAt`), passos no balanço, som com posição e a lista do que falta.
 - **Verificação**: Nada rodado.
 - **Diferente do plano**: Pulado por falta de tempo da sessão.
-- **Pendente**: Tudo do tópico, menos a licença. Precisa ouvir 15 minutos.
+- **Pendente**: **Substituído pelo tópico 96 do lote 5 e 111 do lote 6 (sons, passos por piso e sons com posição) (registrado em 24/12/2026, na análise dos commits do lote 5 ao 7).** Original: Tudo do tópico, menos a licença. Precisa ouvir 15 minutos.
 - **Arquivos**: `public/audio/LICENSES.md`
 - **Commits**: ver `git log` ("docs: tópico 77 não feito")
 
@@ -181,7 +181,7 @@
 - **Implementação**: Nada implementado: `ambiente-novo/` continua sem uso e não existe `render/ambient-life.ts`.
 - **Verificação**: Nada rodado.
 - **Diferente do plano**: Pulado por falta de tempo da sessão.
-- **Pendente**: Tudo do tópico.
+- **Pendente**: **Substituído pelo tópico 96 do lote 5 e 111 do lote 6 (ambiente por área) (registrado em 24/12/2026, na análise dos commits do lote 5 ao 7).** Original: Tudo do tópico.
 - **Arquivos**: (nenhum)
 - **Commits**: ver `git log` ("docs: tópico 78 não feito")
 
@@ -191,7 +191,7 @@
 - **Implementação**: Ritmo: a Força sobe de preço 1,848 por nível (era 1,82) para compensar o movimento mais rápido (`config/upgrades.ts`). Ponto de partida girado 0,45 rad para a caçamba não tampar a vista (`config/player.ts`). Conferência geral: `make check`, `make models` (213 modelos nas duas pastas) e `make audio` passam; abri o jogo na RX 7600 (60 fps, 271 chamadas, 0 erros no console) e olhei a foto de partida.
 - **Verificação**: `make balance`: easy 1h55, expensive 1h41m49s, random 1h43 (dentro da faixa), mas **1 meta falha**: a maior espera de quem compra bem passa de 9 min (12 min em `random`/`expensive`). O ritmo é muito sensível ao preço da Força; testei vários ajustes sem fechar as 11 metas.
 - **Diferente do plano**: Ajuste de preços por tentativa, sem fechar as 11 metas. A foto final é de antes de girar o ponto de partida; o giro de 0,45 rad não foi visto.
-- **Pendente**: (1) Fechar a meta da espera máxima. (2) Apagar `config/layers.ts` (19 arquivos ainda dependem dele; o valor da mochila ainda usa `LAYERS`). (3) Relatórios `desempenho-lote-4.md` e `ritmo-lote-4.md`, medição dos 4 níveis e de partida longa: não feitos. (4) Ver o giro do ponto de partida.
+- **Pendente**: **Substituído pelo tópico 98 e 99 do lote 5 (ritmo, desempenho e limpeza) e 102 e 115 do lote 6 (registrado em 24/12/2026, na análise dos commits do lote 5 ao 7).** Original: (1) Fechar a meta da espera máxima. (2) Apagar `config/layers.ts` (19 arquivos ainda dependem dele; o valor da mochila ainda usa `LAYERS`). (3) Relatórios `desempenho-lote-4.md` e `ritmo-lote-4.md`, medição dos 4 níveis e de partida longa: não feitos. (4) Ver o giro do ponto de partida.
 - **Arquivos**: `src/config/upgrades.ts`, `src/config/player.ts`, `docs/progresso/fotos/79-final`
 - **Commits**: ver `git log` ("fix: preço da Força e giro do ponto de partida")
 

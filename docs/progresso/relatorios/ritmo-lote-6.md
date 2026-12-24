@@ -44,3 +44,7 @@ O roadmap pede para perguntar antes de forçar quando limpar para entre 30 e 40%
 3. Aumentar a praça ou a quantidade de lodo por área, que o roadmap desaconselha.
 
 Também para decidir: o caminho "caras primeiro" é muito mais rápido (1h01), e quase não há no que gastar o dinheiro do fim.
+
+## Resposta do dono (24/12/2026)
+
+O dono respondeu "pode fazer tudo" à análise que oferecia estas opções. Foi seguida a **opção 1**, a recomendada: aceitar os 37% e decidir jogando. Nenhum preço, número do jogo ou limite do `make balance` foi mudado; o teste continua passando só em parte (as rotas `expensive` e `random` ficam fora da faixa) e isso segue como pendência do tópico 116, junto com o atalho da área 8.
