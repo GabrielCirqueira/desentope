@@ -1,7 +1,7 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
 // `lote3` é o kit modular da praça (docs/kit-modular.md). Cadastrar não é carregar:
 // nenhum código pede esses modelos até o tópico 42.
-export type LoadGroup = 'lote1' | 'lote2' | 'lote3' | 'lote6';
+export type LoadGroup = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8';
 
 const FOLDERS = {
   lote1: {
@@ -86,6 +86,72 @@ const FOLDERS = {
       'garden-gnome',
       'statue',
       'fossil',
+    ],
+  },
+  lote8: {
+    tools: [
+      'axe',
+      'axe-2',
+      'axe-3',
+      'crowbar',
+      'grabber-2',
+      'grabber-3',
+      'hook-2',
+      'hook-3',
+      'hose-2',
+      'hose-3',
+      'rake-2',
+      'rake-3',
+      'shovel-2',
+      'shovel-3',
+      'sledgehammer',
+      'sledgehammer-2',
+      'sledgehammer-3',
+    ],
+    trash: [
+      'bag-recycle',
+      'bike-wheel',
+      'branch',
+      'bricks',
+      'bucket',
+      'chair-broken',
+      'concrete-pipe',
+      'flower-pot',
+      'fruit-net',
+      'frying-pan',
+      'glass-bottle',
+      'inner-tube',
+      'jar',
+      'mud-roots',
+      'old-flowers',
+      'paint-can',
+      'pallet',
+      'palm-leaf',
+      'pine-cone',
+      'rain-boot',
+      'sack-burlap',
+      'shampoo',
+      'tile-shards',
+      'tire-half',
+    ],
+    piles: [
+      'bags-long',
+      'bags-tall',
+      'bottles-crates',
+      'bottles-long',
+      'leaves-garden',
+      'leaves-long',
+      'leaves-tall',
+      'metal-long',
+      'metal-tall',
+      'mud-long',
+      'mud-tall',
+      'rubble-long',
+      'rubble-tall',
+      'tires-row',
+      'tires-stacks',
+      'wood-pallets',
+      'wood-tepee',
     ],
   },
   lote6: {
@@ -239,7 +305,8 @@ export type ModelName =
   | NamesIn<(typeof FOLDERS)['lote1']>
   | NamesIn<(typeof FOLDERS)['lote2']>
   | NamesIn<(typeof FOLDERS)['lote3']>
-  | NamesIn<(typeof FOLDERS)['lote6']>;
+  | NamesIn<(typeof FOLDERS)['lote6']>
+  | NamesIn<(typeof FOLDERS)['lote8']>;
 
 export interface ModelEntry {
   name: ModelName;
@@ -263,4 +330,5 @@ export const MODELS: readonly ModelEntry[] = [
   ...listGroup('lote2'),
   ...listGroup('lote3'),
   ...listGroup('lote6'),
+  ...listGroup('lote8'),
 ];

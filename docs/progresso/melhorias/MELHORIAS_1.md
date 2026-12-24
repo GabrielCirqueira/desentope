@@ -222,3 +222,16 @@
 - **Commits**: ver `git log` ("feat: céu, água e sombra leves")
 
 ---
+
+### ✅ Melhoria 18 — Importa os 58 modelos do lote 8 (só cadastrar)
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: chegaram 58 modelos (17 ferramentas, 24 lixos e 17 montes), nas duas pastas, com `art/gari_tools.py`, `art/gari_trash.py` e as instruções em `docs/importados/modelos-lote-8.md`.
+- **Como reproduzir**: `make models` acusava 278 modelos contra 220 esperados.
+- **Causa**: os modelos não estavam cadastrados.
+- **Solução**: grupo `lote8` em `config/models.ts` e contagem 278 em `scripts/check-models.ts`. Nada foi carregado pelo jogo: o `crowbar` fica só cadastrado, e as ferramentas 2 e 3, o machado e a marreta entram nos tópicos 153 e 155. Só `art/make_light.py` foi sobrescrito (pelo do zip). `make check` e `make models` passam.
+- **Arquivos**: `src/config/models.ts`, `scripts/check-models.ts`, `public/models*/{tools,trash,piles}/`, `public/icons/3d/`, `art/`, `docs/importados/`
+- **Commits**: ver `git log` ("feat: cadastra os 58 modelos do lote 8")
+
+---

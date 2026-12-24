@@ -14,6 +14,10 @@ DST = os.environ.get('OUT_LIGHT') or os.path.join(HERE, '..', 'public', 'models-
 
 # Alvo de triângulos por modelo. O que não está aqui usa o alvo da pasta.
 TARGET = {
+    # lote 8
+    'piles/tires-stacks': 4400, 'piles/tires-row': 4400, 'piles/metal-tall': 4000, 'piles/metal-long': 3000,
+    'piles/bottles-long': 3000, 'piles/bottles-crates': 3000, 'piles/leaves-long': 2600, 'piles/leaves-tall': 2600, 'piles/leaves-garden': 2600,
+    'trash/fruit-net': 600, 'trash/bike-wheel': 420,
     'clog/drain': 1800, 'clog/pipe': 1200, 'clog/final-plug': 1500,
     'rares/fossil': 1200, 'scenery/building-a': 1400, 'scenery/building-b': 1000, 'scenery/building-c': 1000,
     'scenery/newsstand': 5000, 'scenery/car': 3800, 'scenery/vacuum-truck': 4200,
@@ -23,7 +27,7 @@ TARGET = {
     'stations/dumpster': 2600, 'stations/shelf': 2600, 'stations/shop': 5000,
     'tools/hand': 2400, 'tools/suction': 3200, 'tools/hook': 1500, 'tools/hose': 1300, 'tools/shovel': 1000,
     'trash/can': 420, 'trash/bottle': 420, 'trash/bottle-crushed': 420, 'trash/jug': 400, 'trash/gear': 420,
-    'trash/tire-car': 420, 'trash/tire-motorcycle': 520, 'kit/floor-center': 1600, 'piles/leaves-large': 3600, 'piles/leaves-medium': 2700, 'props/gazebo': 1300, 'props/fountain': 900, 'props/palm': 900, 'props/flower-bed': 700, 'props/popcorn-cart': 700,
+    'trash/tire-car': 420, 'trash/tire-motorcycle': 520, 'kit/floor-center': 1600, 'piles/tires': 2600, 'piles/metal': 2200, 'piles/mud': 1800, 'piles/leaves-large': 3600, 'piles/leaves-medium': 2700, 'props/gazebo': 1300, 'props/fountain': 900, 'props/palm': 900, 'props/flower-bed': 700, 'props/popcorn-cart': 700,
     'drains/clog-leaves': 1500, 'drains/clog-trash': 1000, 'piles/leaves-small': 1700, 'trash/leaf-wide': 120, 'trash/leaf-thin': 120, 'trash/twig-leaves': 150,
 }
 FOLDER_TARGET = {'clog': 9500, 'rares': 700, 'trash': 290, 'tools': 2000, 'scenery': 1500, 'stations': 3000,
@@ -162,7 +166,7 @@ def lighten(o, target, folder, name):
         f.material_index = colors[key][0]
         f.smooth = True
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0002)
-    if name == 'clog/layer-6-tires':
+    if name in ('clog/layer-6-tires', 'piles/tires'):
         simple_tires(bm)
     # Esconder face antes de simplificar abriria buracos. Então só peças inteiras saem agora;
     # as faces escondidas saem no fim, e o alvo já conta com isso.

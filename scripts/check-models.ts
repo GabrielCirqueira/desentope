@@ -14,7 +14,7 @@ interface Gltf {
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const FOLDERS = ['models', 'models-light'];
-const EXPECTED_MODELS = 220;
+const EXPECTED_MODELS = 278;
 const FOLDER_LIMITS: Record<string, number> = {
   trash: 900,
   rares: 5_000,

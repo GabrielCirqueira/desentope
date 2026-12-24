@@ -24,3 +24,4 @@
 | M15 | Reforma leve, passo 1: medições e luz gravada | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M16 | Reforma leve, passo 2: material leve no cenário e no lixo | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M17 | Reforma leve, passo 3: céu, água e sombra | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M18 | Importa os 58 modelos do lote 8 (só cadastrar) | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
