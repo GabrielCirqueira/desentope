@@ -45,7 +45,14 @@
 - **Commits**: ver `git log` ("feat: só a ferramenta da mão aparece, escolhida na barra")
 
 ### ⏳ Tópico 145 — A mira que ensina
-- **Status**: Pendente
+- **Status**: Feito, falta ver (a regra e o texto estão no jogo; faltam a mira e o balanço)
+- **Data**: 24/12/2026
+- **Implementação**: `sim/use.ts`: ferramenta errada não tira nada, solta o evento `wrongTool` (som seco, o mesmo de mochila cheia). `sim/aim-target.ts`: nova dica `wrong` (qual ferramenta pegar e se já é da pessoa). `ui/hud/target-label.ts`: "Pegue: Rastelo" quando ela já tem a certa e "Rastelo: na barraca" quando não tem. `sim/tool-rules.ts`: `neededTool`. Textos em `locales/pt-BR.ts`.
+- **Verificação**: `make check` passa. Abri o jogo (0 erros) mas não vi o texto na tela, porque ninguém tem ainda outra ferramenta para errar.
+- **Diferente do plano**: Faltam: a mira com cadeado, X e anel; o espaço certo da barra amarelo é o da dica `pede` (já existe) mas não balança; o texto do gesto que some depois de 3 usos; a opção "Trocar de ferramenta sozinho"; o "Chegue perto". O que é solto, mancha e lodo continua pela ferramenta de chão, sem a regra (148).
+- **Pendente**: Cadeado/X na mira, gesto com 3 usos, balanço do espaço, opção de trocar sozinho, regra para solto/mancha/lodo (148).
+- **Arquivos**: `src/sim/{use,aim-target,tool-rules,events}.ts`, `src/ui/hud/target-label.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: ferramenta errada não tira nada e a mira diz qual pegar")
 
 ### ⏳ Tópico 146 — A barraca com E
 - **Status**: Pendente

@@ -18,6 +18,8 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   upgradeBought: 'buy',
   sold: 'sell',
   toolChanged: 'prizeTool',
+  toolBought: 'buy',
+  wrongTool: 'backpackFull',
   rareRevealed: 'prizeRare',
   rareCollected: 'coin',
   plugPulled: 'bigRelease',

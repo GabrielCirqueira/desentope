@@ -1,12 +1,14 @@
 import { CAMERA } from '../config/camera';
 import { AIM } from '../config/interactions';
 import { TARGET_RULES, type TargetKind } from '../config/targets';
+import type { GariToolId } from '../config/tools';
 import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
+import { neededTool, toolTakes } from './tool-rules';
 
 export interface Point {
   x: number;
@@ -101,7 +103,9 @@ export type TargetHint =
   | { kind: 'none' | 'full' }
   | { kind: 'use'; target: PulledKind }
   /** O ralo ainda não liberou: faltam estas peças da área. */
-  | { kind: 'locked'; left: number };
+  | { kind: 'locked'; left: number }
+  /** A ferramenta da mão não tira este alvo: `need` é a certa e `owned`, se já é da pessoa. */
+  | { kind: 'wrong'; need: GariToolId; owned: boolean };
 
 /** O que dizer sobre o alvo mirado: o verbo do tipo ou mochila cheia. */
 export function getTargetHint(state: GameState): TargetHint {
@@ -112,6 +116,10 @@ export function getTargetHint(state: GameState): TargetHint {
   const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
   if (left > 0) return { kind: 'locked', left };
   if (rules.usesBackpack && getFreeSpace(state, stats.capacity) === 0) return { kind: 'full' };
+  if (!toolTakes(state.tools.held, target)) {
+    const need = neededTool(target);
+    return { kind: 'wrong', need, owned: (state.tools.levels[need] ?? 0) > 0 };
+  }
   // A mira só escolhe alvos que se puxam.
   return { kind: 'use', target: target.kind as PulledKind };
 }

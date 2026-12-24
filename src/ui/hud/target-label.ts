@@ -18,6 +18,12 @@ function pickAction(state: GameState): Action | null {
   if (stage === 'draining') return null;
   const hint = getTargetHint(state);
   if (hint.kind === 'use') return { key: 'key.click', text: t(`target.use.${hint.target}`) };
+  if (hint.kind === 'wrong') {
+    const tool = t(`tool.${hint.need}` as TextKey);
+    return hint.owned
+      ? { key: null, text: t('target.pick', { tool }) }
+      : { key: null, text: t('target.buyTool', { tool }) };
+  }
   if (hint.kind === 'locked') return { key: null, text: t('target.locked', { count: hint.left }) };
   // A mochila cheia já diz CHEIA na plaquinha dela.
   if (hint.kind === 'full') return null;

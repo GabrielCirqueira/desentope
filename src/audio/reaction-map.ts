@@ -19,6 +19,8 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   sold: 'drop e coin',
   upgradeBought: 'buy',
   toolChanged: 'prizeTool',
+  toolBought: 'buy',
+  wrongTool: 'backpackFull (som seco)',
   rareRevealed: 'prizeRare',
   rareCollected: 'coin',
   plugPulled: 'releaseConcrete',

@@ -16,4 +16,6 @@ export type Action =
   | { type: 'skipFinale' }
   /** Passa a ferramenta para a mão (ou nenhuma). */
   | { type: 'selectTool'; tool: GariToolId | null }
+  /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */
+  | { type: 'buyTool'; tool: GariToolId }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

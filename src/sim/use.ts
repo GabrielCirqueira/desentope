@@ -10,6 +10,7 @@ import { collectRareInReach, getVisibleRares } from './rares';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { applyDamage, type Power, type Target } from './targets';
+import { neededTool, toolTakes } from './tool-rules';
 import { applyWash } from './washing';
 
 const takenByArea: number[] = [];
@@ -99,6 +100,11 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
   if (collectRareInReach(state, events)) {
     bridge(state, from, events, false);
+    return;
+  }
+  // Ferramenta errada não tira nada: o jogo avisa, e a mira ensina qual pegar.
+  if (target && !toolTakes(state.tools.held, target)) {
+    events.push({ type: 'wrongTool', need: neededTool(target) });
     return;
   }
   if (target) useTarget(state, target, power, events);

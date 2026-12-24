@@ -2,7 +2,6 @@
 import { TOOLBAR_SLOTS } from '../config/toolbar';
 import type { GariToolId } from '../config/tools';
 import type { UPGRADE_IDS } from '../config/upgrades';
-import { getNearbyInteraction } from '../sim/interactions';
 import { canBuy } from '../sim/upgrades';
 import type { Hud } from '../ui/hud/hud';
 import { createQuickShop } from '../ui/hud/quick-shop';
@@ -55,10 +54,6 @@ export function startQuickShop(
   return {
     /** Chamada depois de cada passo. */
     step(): void {
-      // Na banca e na prateleira o E abre as telas delas.
-      const near = getNearbyInteraction(game.state);
-      const busy = near === 'shop' || near === 'shelf' || game.state.finale.stage !== 'none';
-      if (game.input.interact && !busy) shop.setOpen(!shop.isOpen());
       if (!shop.isOpen()) return;
       if (game.input.choose !== 0) shop.move(Math.sign(game.input.choose));
       if (game.input.confirm) shop.buyChosen();

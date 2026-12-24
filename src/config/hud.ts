@@ -26,3 +26,9 @@ export const HUD = {
   /** A dica de jogo pesado. */
   slowHintSeconds: 6,
 } as const;
+
+/** A barraca (tópico 146). */
+export const SHOP = {
+  /** Comprou ferramenta nova: a loja fecha depois deste tempo, para a pessoa experimentar. */
+  closeAfterBuyMs: 800,
+} as const;

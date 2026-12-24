@@ -1,4 +1,5 @@
 import type { AudioEngine } from '../audio/audio-engine';
+import { SHOP } from '../config/hud';
 import { REDUCED_GLOW, type SettingKey } from '../config/settings';
 import { getDevice } from '../input/device';
 import { t } from '../locales';
@@ -123,6 +124,12 @@ function createViews(deps: FlowDeps, screens: Screens) {
     credits: createCredits(ui, () => screens.back()),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
+      onBuyTool: (tool) => {
+        const first = (game.state.tools.levels[tool] ?? 0) === 0;
+        game.perform({ type: 'buyTool', tool });
+        // Ferramenta nova vai para a mão e a loja fecha logo: a pessoa já experimenta.
+        if (first && game.state.tools.held === tool) setTimeout(resume, SHOP.closeAfterBuyMs);
+      },
       onClose: resume,
     }),
   };

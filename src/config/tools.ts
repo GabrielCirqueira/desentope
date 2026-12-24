@@ -77,3 +77,16 @@ export const GARI_TOOL_LEVELS = 10;
 
 /** Com o que a partida começa: o Escovão, nível 1, na mão. */
 export const STARTING_TOOL: GariToolId = 'scrubber';
+
+/**
+ * Preço provisório das ferramentas: base × crescimento ^ nível atual. O nível 0 é comprar a
+ * ferramenta. TODO(tópico 158): os preços de verdade saem da medição do ritmo.
+ */
+export const GARI_TOOL_COST: Partial<Record<GariToolId, { baseCost: number; costGrowth: number }>> =
+  {
+    rake: { baseCost: 60, costGrowth: 1.9 },
+    grabber: { baseCost: 120, costGrowth: 1.9 },
+    shovel: { baseCost: 300, costGrowth: 1.9 },
+    hook: { baseCost: 700, costGrowth: 1.9 },
+    hose: { baseCost: 1500, costGrowth: 1.9 },
+  };

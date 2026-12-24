@@ -1,7 +1,9 @@
-import { FLOOR_TOOLS } from '../../config/floor-tools';
+import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
+import type { GariToolId } from '../../config/tools';
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
-import { t } from '../../locales';
+import { type TextKey, t } from '../../locales';
 import type { GameState } from '../../sim/state';
+import { getToolCost } from '../../sim/tool-rules';
 import { createUpgradeCard } from '../components/upgrade-card';
 import { getCardModel } from '../components/upgrade-card-model';
 import { formatMoney } from '../format';
@@ -10,6 +12,7 @@ import '../styles/shop.css';
 
 export interface ShopHandlers {
   onBuy(upgrade: UpgradeId): void;
+  onBuyTool(tool: GariToolId): void;
   onClose(): void;
 }
 
@@ -20,12 +23,11 @@ export interface Shop {
   update(state: GameState, bought?: UpgradeId): void;
 }
 
-function nextToolText(sizeLevel: number): string {
-  const current = FLOOR_TOOLS[sizeLevel]?.kind;
-  const next = FLOOR_TOOLS.findIndex((tool, level) => level > sizeLevel && tool.kind !== current);
-  const tool = FLOOR_TOOLS[next];
-  return tool ? t('shop.nextTool', { tool: t(`floorTool.${tool.kind}`), level: next }) : '';
-}
+/** As ferramentas à venda: as que têm preço e ícone. */
+const SHOP_TOOLS = TOOLBAR_SLOTS.filter(
+  (slot) =>
+    slot.icon && slot.tool !== 'scrubber' && slot.tool !== 'axe' && slot.tool !== 'sledgehammer',
+);
 
 /** No alto: o título de um lado, o dinheiro e o Fechar do outro. */
 function createHeader(screen: HTMLElement, onClose: () => void) {
@@ -39,15 +41,29 @@ function createHeader(screen: HTMLElement, onClose: () => void) {
   return { money, close };
 }
 
-/** Embaixo: as teclas que compram sem abrir nada e a próxima ferramenta. */
-function createFooter(screen: HTMLElement): HTMLElement {
-  const foot = createElement(screen, 'shop-foot');
-  const keys = createElement(foot, 'shop-chip');
-  for (const [index] of UPGRADE_IDS.entries()) {
-    createElement(keys, 'tecla on-keyboard', 'span').textContent = String(index + 1);
-  }
-  createElement(keys, '', 'span').textContent = t('shop.keys');
-  return createElement(foot, 'shop-tool');
+/** Embaixo: as ferramentas que se compram e sobem de nível aqui. */
+function createToolRow(screen: HTMLElement, onBuy: (tool: GariToolId) => void) {
+  const row = createElement(screen, 'shop-foot');
+  const buttons = SHOP_TOOLS.map((slot) => {
+    const button = createElement(row, 'shop-tool', 'button') as HTMLButtonElement;
+    button.type = 'button';
+    const icon = createElement(button, '', 'img') as HTMLImageElement;
+    icon.src = `${TOOLBAR.iconFolder}/${slot.icon}.webp`;
+    icon.alt = '';
+    const text = createElement(button, '', 'span');
+    button.addEventListener('click', () => onBuy(slot.tool));
+    return { tool: slot.tool, button, text };
+  });
+  return (state: GameState): void => {
+    for (const { tool, button, text } of buttons) {
+      const level = state.tools.levels[tool] ?? 0;
+      const cost = getToolCost(state, tool);
+      const name = t(`tool.${tool}` as TextKey);
+      const price = cost === null ? t('shop.max') : t('shop.buy', { value: formatMoney(cost) });
+      text.textContent = `${name} · ${level > 0 ? t('shop.toolLevel', { level }) : t('shop.toolNew')} · ${price}`;
+      button.classList.toggle('apagado', cost === null || state.money < cost);
+    }
+  };
 }
 
 export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
@@ -59,12 +75,11 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
     id,
     card: createUpgradeCard(list, id, 'shop', index + 1, () => handlers.onBuy(id)),
   }));
-  const tool = createFooter(screen);
+  const updateTools = createToolRow(screen, handlers.onBuyTool);
 
   const update = (state: GameState, bought?: UpgradeId): void => {
     money.textContent = t('hud.money', { value: formatMoney(state.money) });
-    tool.textContent = nextToolText(state.levels.size);
-    tool.hidden = !tool.textContent;
+    updateTools(state);
     for (const { id, card } of cards) {
       card.update(getCardModel(state, id));
       if (id === bought) card.celebrate();

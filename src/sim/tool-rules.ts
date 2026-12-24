@@ -1,10 +1,14 @@
 import {
   AREA_MATERIALS,
+  GARI_TOOL_COST,
+  GARI_TOOL_LEVELS,
   type GariToolId,
   type Material,
   STARTING_TOOL,
   TAKEN_BY,
 } from '../config/tools';
+import type { GameEvent } from './events';
+import type { GameState } from './state';
 import type { Target } from './targets';
 
 /** As ferramentas que a pessoa tem e a que está na mão (ou nenhuma). */
@@ -43,4 +47,28 @@ export const toolTakesSludge = (tool: GariToolId | null): boolean =>
 /** Passa a ferramenta para a mão, se a pessoa a tem. As mãos são sempre dela. */
 export function selectTool(tools: ToolsState, tool: GariToolId | null): void {
   if (tool === null || tool === 'hands' || (tools.levels[tool] ?? 0) > 0) tools.held = tool;
+}
+
+/** A primeira ferramenta que tira este alvo: a que a mira manda pegar. */
+export function neededTool(target: Target): GariToolId {
+  return TAKEN_BY[materialOf(target)][0] ?? 'hands';
+}
+
+/** Preço de comprar a ferramenta (nível 0) ou de subir para o nível seguinte. */
+export function getToolCost(state: GameState, tool: GariToolId): number | null {
+  const price = GARI_TOOL_COST[tool];
+  const level = state.tools.levels[tool] ?? 0;
+  if (!price || level >= GARI_TOOL_LEVELS) return null;
+  return Math.round(price.baseCost * price.costGrowth ** level);
+}
+
+/** Compra a ferramenta, ou o nível seguinte dela. A primeira compra já a põe na mão. */
+export function buyTool(state: GameState, tool: GariToolId, events: GameEvent[]): void {
+  const cost = getToolCost(state, tool);
+  if (cost === null || state.money < cost) return;
+  state.money -= cost;
+  const level = (state.tools.levels[tool] ?? 0) + 1;
+  state.tools.levels[tool] = level;
+  if (level === 1) state.tools.held = tool;
+  events.push({ type: 'toolBought', tool, level });
 }

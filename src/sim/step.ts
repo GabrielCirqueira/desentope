@@ -20,7 +20,7 @@ import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { selectTool } from './tool-rules';
+import { buyTool, selectTool } from './tool-rules';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
@@ -95,6 +95,13 @@ function cleanClearedAreas(state: GameState, events: readonly GameEvent[]): void
 }
 
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
+/** Compra só diante da barraca (tópico 146): melhoria ou ferramenta. */
+function buyAtShop(state: GameState, action: Action, events: GameEvent[]): void {
+  if (getNearbyInteraction(state) !== 'shop') return;
+  if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
+  if (action.type === 'buyTool') buyTool(state, action.tool, events);
+}
+
 export function step(
   state: GameState,
   actions: readonly Action[],
@@ -124,7 +131,7 @@ export function step(
     if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {
       sellAll(state, events);
     }
-    if (action.type === 'buyUpgrade') buyUpgrade(state, action.upgrade, events);
+    buyAtShop(state, action, events);
     if (action.type === 'openCollection') state.done.collection = true;
     if (action.type === 'skipFinale') skipFinale(state, events);
     if (action.type === 'selectTool') selectTool(state.tools, action.tool);
