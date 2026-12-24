@@ -138,7 +138,14 @@
 - **Commits**: ver `git log` ("feat: mangueira alcança 8 metros")
 
 ### ⏳ Tópico 155 — Melhorias de cada ferramenta
-- **Status**: Pendente
+- **Status**: Feito em parte (níveis das ferramentas e marcos anunciados; as mudanças de jeito de usar não foram feitas)
+- **Data**: 24/12/2026
+- **Implementação**: Cada ferramenta comprada sobe até o nível 10 na barraca; cada nível soma 12% de força e, para pegador, gancho e mangueira, 0,25 m de alcance; o pegador pega 2 no nível 5 e 3 no 10 (`config/tools.ts`: `TOOL_LEVELS`, `sim/gestures.ts`). A barraca mostra o próximo marco ("No nível 5: pega 2 por vez").
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: Os marcos dos níveis 5 e 10 **só valem de verdade para o pegador**: rastelo, pá, gancho e mangueira anunciam o que o texto do tópico diz, mas só ganham a força e o alcance. O Escovão (Tamanho) continua uma melhoria comum, e as versões 2 e 3 dos modelos não entraram na mão.
+- **Pendente**: Marcos 5 e 10 do rastelo, pá, gancho e mangueira; Escovão com 10 níveis; versões `-2` e `-3` dos modelos na mão, na barra e na barraca.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/ui/screens/shop.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: níveis das ferramentas e marcos na barraca")
 
 ### ⏳ Tópico 156 — A passada que dá gosto
 - **Status**: Pendente
