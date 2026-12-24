@@ -1,0 +1,221 @@
+/* A tela Progresso e o alto das telas cheias. */
+.progress-screen.screen {
+  background:
+    linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
+    url("/ui/alto-sujo.webp") center / cover;
+}
+
+.screen-title {
+  position: absolute;
+  top: calc(38 * var(--u));
+  left: calc(70 * var(--u));
+  width: calc(430 * var(--u));
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.screen .screen-title {
+  color: #fff;
+}
+
+.screen-back {
+  position: absolute;
+  top: calc(50 * var(--u));
+  right: calc(70 * var(--u));
+  width: calc(210 * var(--u));
+  text-transform: uppercase;
+}
+
+.progress-side {
+  position: absolute;
+  top: calc(166 * var(--u));
+  left: calc(70 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  width: calc(330 * var(--u));
+  height: calc(676 * var(--u));
+  box-sizing: border-box;
+  padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--azul-escuro),
+    0 calc(14 * var(--u)) 0 rgba(11, 35, 80, 0.9);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-label {
+  font: 800 calc(25 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(1 * var(--u));
+  text-transform: uppercase;
+  color: var(--amarelo);
+}
+
+.progress-percent {
+  font: 900 calc(128 * var(--u)) / 0.86 var(--titulo);
+}
+
+.progress-side .barra {
+  flex: none;
+  height: calc(30 * var(--u));
+}
+
+.progress-dirt {
+  font: 600 calc(18 * var(--u)) / 1.3 var(--texto);
+}
+
+.progress-dirt b {
+  display: block;
+  font: 900 calc(44 * var(--u)) / 1.15 var(--titulo);
+}
+
+.progress-numbers {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(11 * var(--u)) calc(12 * var(--u));
+  margin: auto 0 0;
+  font: 600 calc(19 * var(--u)) / 1.2 var(--texto);
+}
+
+.progress-numbers dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.progress-tabs {
+  position: absolute;
+  top: calc(156 * var(--u));
+  left: calc(436 * var(--u));
+  display: flex;
+  gap: calc(8 * var(--u));
+  text-transform: uppercase;
+}
+
+.progress-tabs .aba {
+  text-transform: uppercase;
+}
+
+.progress-body {
+  position: absolute;
+  top: calc(210 * var(--u));
+  left: calc(436 * var(--u));
+  right: calc(70 * var(--u));
+  height: calc(632 * var(--u));
+  overflow-y: auto;
+  scrollbar-color: var(--tinta) transparent;
+}
+
+.progress-areas,
+.progress-achievements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(20 * var(--u)) calc(22 * var(--u));
+}
+
+.progress-area {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #fff;
+}
+
+.progress-area.off,
+.progress-achievement.off {
+  background: #ebe2cb;
+}
+
+.progress-area img {
+  width: calc(92 * var(--u));
+  height: calc(92 * var(--u));
+}
+
+.progress-area-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+}
+
+.progress-area-name {
+  display: flex;
+  justify-content: space-between;
+  font: 800 calc(27 * var(--u)) / 1 var(--titulo);
+}
+
+.progress-area .barra {
+  height: calc(20 * var(--u));
+}
+
+.progress-area-rares {
+  font: 600 calc(17 * var(--u)) / 1 var(--texto);
+}
+
+.progress-rares {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: calc(14 * var(--u));
+}
+
+.progress-rare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(10 * var(--u)) calc(4 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  text-align: center;
+  font: 600 calc(16 * var(--u)) / 1.1 var(--texto);
+}
+
+.progress-rare.off {
+  background: #e4dac0;
+}
+
+.progress-rare img {
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+}
+
+.progress-rare.off img {
+  filter: brightness(0) opacity(0.42);
+}
+
+.progress-note {
+  margin: calc(22 * var(--u)) 0 0;
+  font: 600 calc(20 * var(--u)) / 1.4 var(--texto);
+}
+
+.progress-achievements {
+  gap: calc(17 * var(--u)) calc(20 * var(--u));
+}
+
+.progress-achievement {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  min-height: calc(62 * var(--u));
+  box-sizing: border-box;
+  padding: calc(14 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  font: 700 calc(21 * var(--u)) / 1.2 var(--texto);
+}
+
+.progress-achievement svg {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+}
+
+.progress-achievement-name {
+  flex: 1;
+}
+
+.progress-achievement-bar {
+  width: calc(170 * var(--u));
+}

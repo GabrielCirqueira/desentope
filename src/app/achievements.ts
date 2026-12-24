@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, type AchievementCode } from '../config/achievements';
 import { type Platform, writeSafely } from '../platform/platform';
-import { findAchievements } from '../sim/achievements';
+import { findAchievements, getAchievementShare } from '../sim/achievements';
 import type { Game } from './game';
 
 export const ACHIEVEMENTS_KEY = 'achievements';
@@ -30,7 +30,11 @@ export function keepAchievements(
   unlock(findAchievements(game.state, unlocked));
   game.bus.subscribe((event) => unlock(findAchievements(game.state, unlocked, [event])));
   return {
-    list: () => ACHIEVEMENTS.map(({ code, icon }) => ({ code, icon, done: unlocked.has(code) })),
+    list: () =>
+      ACHIEVEMENTS.map(({ code, condition }) => {
+        const done = unlocked.has(code);
+        return { code, done, share: done ? 1 : getAchievementShare(condition, game.state) };
+      }),
   };
 }
 

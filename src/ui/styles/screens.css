@@ -96,29 +96,6 @@
 }
 
 /* Mapa das 8 áreas, dentro da pausa. */
-.plaza-map {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-small);
-  margin: var(--space) 0;
-}
-
-.plaza-cell {
-  padding: var(--space-small);
-  border-radius: var(--radius);
-  background: var(--ui-dark);
-  text-align: center;
-}
-
-.plaza-cell[data-done="true"] {
-  background: var(--ui-yellow);
-  color: var(--ui-ink, #23262b);
-}
-
-.plaza-center {
-  background: transparent;
-}
-
 /* Antes e depois: a de cima aparece só até o risco. */
 .compare {
   position: relative;
@@ -183,13 +160,6 @@
   grid-row: 2 / span 15;
   align-self: center;
   margin: 0;
-}
-
-.plaza-cell:not(.plaza-center)::before {
-  content: "";
-  display: block;
-  height: 4vh;
-  background: var(--icon-url) center / contain no-repeat;
 }
 
 /* Opções em duas colunas, para caber sem rolar. */

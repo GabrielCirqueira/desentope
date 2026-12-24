@@ -20,5 +20,12 @@ export function createAutosave(game: Game, platform: Platform) {
     if (document.hidden) throttle.now();
   });
   window.addEventListener('pagehide', throttle.now);
-  return throttle;
+  return {
+    ...throttle,
+    /** Grava e espera, para o "Salvar e sair". */
+    async flush(): Promise<void> {
+      if (game.state.playSeconds === 0) return;
+      await saveGame(platform, takeSnapshot(game.state));
+    },
+  };
 }

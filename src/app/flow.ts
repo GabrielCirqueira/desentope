@@ -5,14 +5,13 @@ import type { SceneView } from '../render/scene';
 import { getCleanPercent } from '../sim/progress';
 import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
-import { createAchievements } from '../ui/screens/achievements';
-import { createCollection } from '../ui/screens/collection';
 import { createConfirm } from '../ui/screens/confirm';
 import { createCredits } from '../ui/screens/credits';
 import { createMenu, type SaveNotice } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
+import { createProgress } from '../ui/screens/progress';
 import { createResult } from '../ui/screens/result';
 import { createShop } from '../ui/screens/shop';
 import { createTitle } from '../ui/screens/title';
@@ -39,6 +38,8 @@ export interface FlowDeps {
   /** O arquivo da partida estava quebrado. */
   /** Por que não há partida salva para continuar, se havia um arquivo. */
   saveNotice: SaveNotice;
+  /** Grava a partida e espera terminar. */
+  save(): Promise<void>;
   /** Fecha o programa; nulo no navegador. */
   quit: (() => void) | null;
   /** Guarda já a partida que começa, por cima da anterior. */
@@ -81,9 +82,15 @@ function createViews(deps: FlowDeps, screens: Screens) {
     }),
     paused: createPauseScreen(ui, {
       onResume: resume,
+      onProgress: onAchievements,
+      onHelp: toOptions,
       onOptions: toOptions,
-      onMenu: toMenu,
-      onAchievements,
+      onMenu() {
+        deps
+          .save()
+          .catch((error: unknown) => console.warn(error))
+          .finally(toMenu);
+      },
     }),
     result: createResult(ui, { onWalk: resume, onNewGame: newGame, onMenu: toMenu }),
     confirm: createConfirm(
@@ -102,8 +109,7 @@ function createViews(deps: FlowDeps, screens: Screens) {
       },
       onBack: () => screens.back(),
     }),
-    collection: createCollection(ui, resume),
-    achievements: createAchievements(ui, () => screens.back()),
+    progress: createProgress(ui, () => screens.back()),
     credits: createCredits(ui, () => screens.back()),
     shop: createShop(ui, {
       onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
@@ -137,10 +143,10 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen):
   if (screen === 'shop') views.shop.open(state);
   if (screen === 'collection') {
     deps.game.perform({ type: 'openCollection' });
-    views.collection.show(state);
+    views.progress.show(state, deps.getAchievements(), 'rares');
   }
   if (screen === 'confirm') views.confirm.show(Math.floor(getCleanPercent(state)));
-  if (screen === 'achievements') views.achievements.show(deps.getAchievements());
+  if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
   if (screen === 'options') views.options.show();
   if (screen === 'credits') views.credits.show();
 }
@@ -186,6 +192,13 @@ export function createFlow(deps: FlowDeps): Flow {
     else screens.back();
   });
   listenMenuArrows(deps.ui);
+  if (import.meta.env.DEV) {
+    window.addEventListener('dev:tab', (event) => {
+      const tab = (event as CustomEvent<string>).detail;
+      if (tab === 'raros') views.progress.pick('rares');
+      if (tab === 'conquistas') views.progress.pick('achievements');
+    });
+  }
   apply('title', 'title');
   return { screens };
 }

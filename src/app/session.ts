@@ -186,6 +186,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   });
   const flow = createFlow({
     getRecord,
+    save: autosave.flush,
     quit: platform.quit,
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },

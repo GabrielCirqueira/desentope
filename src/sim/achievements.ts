@@ -2,7 +2,7 @@ import { ACHIEVEMENTS, type AchievementCode, type Condition } from '../config/ac
 import { RARES } from '../config/rares';
 import { TOOLS } from '../config/tools';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
-import { isAreaCleared } from './areas';
+import { getAreaPercent, isAreaCleared } from './areas';
 import type { GameEvent } from './events';
 import { getRemainingPieces, getTotalPieces } from './progress';
 import type { GameState } from './state';
@@ -59,4 +59,25 @@ export function findAchievements(
       (!events || events.some((event) => event.type === TRIGGERS[condition.kind])) &&
       isMet(condition, state),
   ).map(({ code }) => code);
+}
+
+/** Quanto já se andou até cada conquista, de 0 a 1. */
+export function getAchievementShare(condition: Condition, state: GameState): number {
+  const share = (value: number, total: number) => Math.min(1, value / total);
+  switch (condition.kind) {
+    case 'pieces':
+      return share(getTotalPieces() - getRemainingPieces(state), condition.count);
+    case 'layer':
+      return getAreaPercent(state, condition.number - 1) / 100;
+    case 'tool': {
+      const needed = TOOLS.find((tool) => tool.id === condition.tool)?.strengthLevel ?? 0;
+      return needed === 0 ? 1 : share(state.levels.strength, needed);
+    }
+    case 'allRares':
+      return share(state.raresFound.length, RARES.length);
+    case 'maxUpgrade':
+      return Math.max(...UPGRADE_IDS.map((id) => state.levels[id] / UPGRADES[id].maxLevel));
+    case 'fastFinish':
+      return 0;
+  }
 }

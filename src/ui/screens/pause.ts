@@ -1,35 +1,91 @@
-import { LAYERS, type LayerId } from '../../config/layers';
-import { t } from '../../locales';
+// A pausa: placas à esquerda e o cartão da praça à direita (art/design/telas/Pausa.html).
+import { AREAS } from '../../config/areas';
+import type { LayerId } from '../../config/layers';
+import { type TextKey, t } from '../../locales';
+import { areaAtPoint, getAreaPercent } from '../../sim/areas';
+import { getCleanPercent } from '../../sim/progress';
 import type { GameState } from '../../sim/state';
-import { formatTime } from '../format';
-import { createPanel } from './panel';
-import { createPlazaMap } from './plaza-map';
+import { createElement } from '../hud/dom';
+import '../styles/menu.css';
 
 export interface PauseHandlers {
   onResume(): void;
+  onProgress(): void;
+  onHelp(): void;
   onOptions(): void;
-  onAchievements(): void;
+  /** Salva, espera gravar e vai ao menu. */
   onMenu(): void;
 }
 
+function createPlate(parent: HTMLElement, style: string, label: TextKey, onClick: () => void) {
+  const button = createElement(parent, `placa ${style}`, 'button') as HTMLButtonElement;
+  button.type = 'button';
+  createElement(button, '', 'span').textContent = t(label);
+  createElement(button, 'lama', 'span').append(document.createElement('img'));
+  button.addEventListener('click', onClick);
+}
+
+function createNav(screen: HTMLElement, handlers: PauseHandlers): HTMLButtonElement {
+  const nav = createElement(screen, 'menu-nav pause-nav', 'nav');
+  const resume = createElement(nav, 'placa amarela grande', 'button') as HTMLButtonElement;
+  resume.type = 'button';
+  const text = createElement(resume, '', 'span');
+  createElement(text, '', 'span').textContent = t('menu.continue');
+  createElement(text, '', 'small').textContent = t('pause.back');
+  resume.addEventListener('click', handlers.onResume);
+  createPlate(nav, 'menu-progress', 'menu.progress', handlers.onProgress);
+  createPlate(nav, 'menu-help', 'menu.help', handlers.onHelp);
+  createPlate(nav, 'menu-options', 'menu.options', handlers.onOptions);
+  createPlate(nav, 'menu-quit', 'pause.quit', handlers.onMenu);
+  return resume;
+}
+
+const bar = (parent: HTMLElement, percent: number): void => {
+  createElement(createElement(parent, 'barra'), '', 'i').style.width = `${percent}%`;
+};
+
+function drawCard(card: HTMLElement, state: GameState): void {
+  card.replaceChildren();
+  const clean = Math.floor(getCleanPercent(state));
+  const head = createElement(card, 'pause-head');
+  createElement(head, 'pause-percent', 'span').textContent = t('hud.percent', { percent: clean });
+  createElement(head, '', 'span').textContent = t('pause.clean');
+  bar(card, clean);
+  const area = areaAtPoint(state.player.x, state.player.z);
+  const rules = AREAS[area];
+  if (rules) {
+    const row = createElement(card, 'pause-area');
+    const icon = createElement(row, '', 'img') as HTMLImageElement;
+    icon.src = `/icons/3d/areas/${rules.id}.webp`;
+    icon.alt = '';
+    const column = createElement(row, 'pause-area-text');
+    const name = createElement(column, 'pause-area-name');
+    const percent = getAreaPercent(state, area);
+    createElement(name, '', 'span').textContent = t(`layer.${rules.id as LayerId}`);
+    createElement(name, '', 'span').textContent = t('hud.percent', { percent });
+    bar(column, percent);
+  }
+  createElement(card, 'pause-numbers').textContent = t('pause.info', {
+    minutes: Math.floor(state.playSeconds / 60),
+    rares: state.raresFound.length,
+  });
+}
+
 export function createPauseScreen(parent: HTMLElement, handlers: PauseHandlers) {
-  const panel = createPanel(parent, 'pause', t('pause.title'));
-  const info = panel.addText('screen-info');
-  const map = createPlazaMap(panel.body);
-  panel.addButton(t('menu.continue'), handlers.onResume);
-  panel.addButton(t('menu.options'), handlers.onOptions);
-  panel.addButton(t('achievements.title'), handlers.onAchievements);
-  panel.addButton(t('menu.back'), handlers.onMenu);
+  const screen = createElement(parent, 'screen pause-screen');
+  screen.hidden = true;
+  createElement(screen, 'menu-pole pause-pole');
+  createElement(screen, 'titulo pause-title', 'h1').textContent = t('pause.title');
+  const resume = createNav(screen, handlers);
+  const card = createElement(screen, 'quadro pause-card');
   return {
-    hide: panel.hide,
     show(state: GameState): void {
-      const layer = LAYERS[state.layerIndex]?.id as LayerId;
-      info.textContent = t('pause.info', {
-        time: formatTime(state.playSeconds),
-        layer: t(`layer.${layer}`),
-      });
-      map.update(state);
-      panel.show();
+      drawCard(card, state);
+      screen.hidden = false;
+      resume.focus();
+    },
+    hide(): void {
+      screen.hidden = true;
     },
   };
 }

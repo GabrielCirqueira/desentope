@@ -77,7 +77,13 @@
 - **Arquivos**: `src/ui/screens/{menu,menu-wipe,confirm}.ts`, `src/ui/styles/{menu,screens}.css`, `src/app/{flow,session}.ts`, `src/platform/{platform,web}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 129 — Pausa e progresso
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: pausa com placas e o cartão da praça; "Salvar e sair" grava antes de sair; Progresso com as abas Áreas, Raros e Conquistas (com barra do que falta), aberto do menu, da pausa e da prateleira.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/129/`) numa partida de 25%.
+- **Diferente do plano**: no meio da praça não há área, então o cartão da pausa sai sem ela. Como jogar ainda abre as Opções (tópico 130).
+- **Pendente**: conferir com partida em 0% e completa; usar as abas com o mouse.
+- **Arquivos**: `src/ui/screens/{pause,progress}.ts`, `src/ui/styles/{progress,menu,screens}.css`, `src/sim/achievements.ts`, `src/app/{achievements,autosave,session,flow,dev-screens}.ts`, `src/locales/pt-BR.ts`; apagados `screens/{collection,achievements,plaza-map}.ts` e seus CSS
 
 ### ⏳ Tópico 130 — Opções e como jogar
 - **Status**: Pendente
