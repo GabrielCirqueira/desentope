@@ -116,7 +116,7 @@
 - [x] **120. Ver a tela ao lado do design**
 - [x] **121. Contador e barra da área**
 - [x] **122. Dinheiro e melhorias à vista**
-- [ ] **123. Mochila e seta da caçamba**
+- [x] **123. Mochila e seta da caçamba**
 - [ ] **124. Mira e ação**
 - [ ] **125. Dicas, faixas e achados**
 - [ ] **126. Cartões do E e a banca**

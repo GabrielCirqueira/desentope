@@ -1,5 +1,4 @@
 /* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
-.hud-backpack::before,
 .card-name::before,
 .achievements li::before {
   content: "";
@@ -27,10 +26,6 @@
 /* A mesma imagem, em cinza enquanto falta. */
 .achievements .missing::before {
   filter: grayscale(1);
-}
-
-.hud-backpack {
-  --icon-url: url("/icons/ui-backpack.svg");
 }
 
 [data-tool="hand"] {

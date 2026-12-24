@@ -13,4 +13,6 @@ export const HUD = {
   arrowOffscreenDegrees: 40,
   /** O "+$" fica ao lado do dinheiro este tempo. */
   gainSeconds: 1,
+  /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
+  arrowBehindDegrees: 150,
 } as const;

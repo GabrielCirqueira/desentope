@@ -1,5 +1,6 @@
 // `?tela=<Nome>` abre qualquer tela do design já no estado da foto (ver art/design/LEIA.md).
 // Só em desenvolvimento: main.ts importa este arquivo dentro de `import.meta.env.DEV`.
+import { INTERACTIONS } from '../config/interactions';
 import { jumpTo } from '../sim/jump';
 import { createInitialState, type GameState } from '../sim/state';
 import { getStats } from '../sim/stats';
@@ -50,8 +51,11 @@ function hold(game: Game): void {
   };
 }
 
-/** A praça no meio da área das sacolas, olhando para o norte. */
-const walking = (state: GameState): void => place(state, state.player.x, state.player.z, 0, -0.25);
+/** No meio da praça, olhando um pouco para o lado: a caçamba fica atrás. */
+const walking = (state: GameState): void => {
+  const { x, z } = INTERACTIONS.dumpster;
+  place(state, x + 3, z - 16, 0.7, -0.25);
+};
 
 function play({ game }: Ctx, state: GameState, adjust: (s: GameState) => void = walking): void {
   adjust(state);
@@ -94,7 +98,11 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
       ctx.game.state.playSeconds += 60;
     }, 500);
   },
-  HudVenda: (ctx) => play(ctx, midRun(1284, 30), (s) => place(s, 0, 0, 0, -0.3)),
+  HudVenda: (ctx) =>
+    play(ctx, midRun(1284, 9), (s) => {
+      const { x, z } = INTERACTIONS.dumpster;
+      place(s, x, z + 3.2, 0, -0.35);
+    }),
   HudCartoes: (ctx) => {
     play(ctx, midRun(1541));
     setTimeout(() => window.dispatchEvent(new CustomEvent('dev:cards')), 500);

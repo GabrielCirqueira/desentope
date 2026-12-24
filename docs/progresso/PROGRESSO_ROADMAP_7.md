@@ -22,8 +22,14 @@
 - **Pendente**: apertar as teclas de verdade e ouvir o som.
 - **Arquivos**: `src/ui/hud/{money,next-upgrade,pocket,hud}.ts`, `src/app/{quick-shop,session}.ts`, `src/ui/format.ts`, `src/ui/styles/{hud,icons}.css`, `src/config/hud.ts`, `src/sim/hints.ts`, `src/locales/pt-BR.ts`
 
-### ⏳ Tópico 123 — Mochila e seta da caçamba
-- **Status**: Pendente
+### ✅ Tópico 123 — Mochila e seta da caçamba
+- **Status**: Concluído
+- **Data**: 24/12/2026
+- **Implementação**: plaquinha "31 de 48" com barra, "CHEIA" em vermelho com um balanço; aparece na primeira peça; a seta na borda do lado em que virar é mais curto, com a distância em metros, sem trocar de lado quando a caçamba está quase atrás.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/123/`): mochila e seta iguais ao design.
+- **Diferente do plano**: a venda já era automática, então não há "E: vender" na tela.
+- **Pendente**: a seta só foi vista de um lado, em foto parada.
+- **Arquivos**: `src/ui/hud/{backpack,compass-arrow}.ts`, `src/ui/styles/{hud,icons}.css`, `src/config/hud.ts`, `src/locales/pt-BR.ts`, `src/app/dev-screens.ts`
 
 ### ⏳ Tópico 124 — Mira e ação
 - **Status**: Pendente

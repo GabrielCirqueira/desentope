@@ -137,7 +137,7 @@
 | 120 | Ver a tela ao lado do design | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 121 | Contador e barra da área | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 122 | Dinheiro e melhorias à vista | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
-| 123 | Mochila e seta da caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 123 | Mochila e seta da caçamba | ✅ Concluído | [ver](PROGRESSO_ROADMAP_7.md) |
 | 124 | Mira e ação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 125 | Dicas, faixas e achados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 126 | Cartões do E e a banca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

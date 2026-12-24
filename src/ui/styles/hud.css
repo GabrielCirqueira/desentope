@@ -12,7 +12,6 @@
 }
 
 /* As peças que ainda não foram trocadas (saem no decorrer do lote 7). */
-.hud-backpack,
 .hud-hint,
 .hud-target,
 .hud-milestone {
@@ -20,21 +19,11 @@
   text-shadow: var(--ui-shadow);
 }
 
-.hud-backpack,
 .hud-hint {
   position: absolute;
   padding: var(--space-small) var(--space-large);
   border-radius: var(--radius);
   background: var(--ui-panel-soft);
-}
-
-.hud-backpack {
-  bottom: 36px;
-  left: var(--space-large);
-}
-
-.hud-backpack-full {
-  background: var(--ui-red);
 }
 
 .hud-target {
@@ -53,25 +42,6 @@
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-}
-
-/* Seta da caçamba: aponta para onde vender quando a mochila está cheia. */
-.hud-arrow {
-  position: absolute;
-  top: 24%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-left: 2.2vh solid transparent;
-  border-right: 2.2vh solid transparent;
-  border-bottom: 4.4vh solid var(--ui-yellow);
-  transform: translateX(-50%);
-  transform-origin: 50% 100%;
-  pointer-events: none;
-}
-
-.hud-arrow[hidden] {
-  display: none;
 }
 
 /* Sem interface, para gravar vídeo: tecla H. */
@@ -113,4 +83,29 @@
     margin-left: calc(6 * var(--u));
     margin-right: calc(-6 * var(--u));
   }
+}
+
+/* Um balanço curto ao encher. */
+.mochila.cheia {
+  animation: mochila-cheia 0.4s;
+}
+
+@keyframes mochila-cheia {
+  30% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+
+  60% {
+    transform: scale(0.98) rotate(1deg);
+  }
+}
+
+.seta .ponta {
+  width: calc(40 * var(--u));
+  height: calc(52 * var(--u));
+}
+
+.seta .cacamba {
+  width: calc(54 * var(--u));
+  height: calc(46 * var(--u));
 }
