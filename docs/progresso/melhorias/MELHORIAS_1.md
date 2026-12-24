@@ -131,3 +131,55 @@
 - **Pendente**: (1) `make models` falha (213 arquivos contra 210 esperados) até o tópico 67 cadastrar os 3 montes. (2) O protótipo usa three.js 0.186.1 e o jogo usa `^0.188.0`: nomes e efeitos precisam de conferência (diz o próprio `LEIA.md`). (3) O dono ainda não preencheu a linha "Decisão" de `teste-praca-aberta.md`; o 61 a preenche. (4) O `lote-4.zip` continua solto na raiz, fora do git.
 - **Arquivos**: `ROADMAP.md`, `docs/roadmaps/lote-3.md`, `art/prototipo/`, `public/models/piles/`, `public/models-light/piles/`, `docs/importados/lote-4-PROMPT.md`, `docs/progresso/` (índice, páginas 3 e 4), `docs/progresso/update_roadmap.py`
 - **Commits**: ver `git log` ("docs: importa o lote 4 e abre o roadmap 61–80")
+
+### ✅ Melhoria 11 — make dev no Linux com o Node antigo no terminal
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: no Linux, `make dev` parava com `ERR_UNKNOWN_FILE_EXTENSION` no terminal com Node 18.
+- **Como reproduzir**: rodar `make dev` com o Node 18 no `PATH`.
+- **Causa**: os scripts são `.ts` e precisam do Node 22.18 ou mais novo.
+- **Solução**: o `Makefile` usa o Node mais novo do nvm quando o do terminal é antigo. Também rodei `npm ci` (o Electron não estava instalado nesta máquina). Verificação: `make dev` com o Node 18 abriu a janela do jogo no Electron; `make doctor` passa. Pendente: a RTX 3050 desta máquina está com o driver `nouveau` e o jogo usa a placa Intel (instalar o driver da NVIDIA é com o dono).
+- **Arquivos**: `Makefile`
+- **Commits**: ver `git log` ("fix: make usa o Node do nvm quando o do terminal é antigo")
+
+---
+
+### ✅ Melhoria 12 — Níveis Baixo e Mínimo travavam no carregamento
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: nos níveis Baixo e Mínimo o jogo ficava em "Carregando a praça…" para sempre.
+- **Como reproduzir**: salvar o nível Baixo ou Mínimo e recarregar.
+- **Causa**: desde o tópico 65, a água sem reflexo passava `null` como matriz ao shader, e o three quebra ao enviar (`TypeError ... reading 'elements'`).
+- **Solução**: sem reflexo, a água recebe uma matriz vazia (`new Matrix4()`). Verificação: `make check` passa; no Chrome sem janela, com a Intel (Raptor Lake), sem erro na página: Alto 9 fps, Baixo 29 fps, Mínimo 54 fps (médias de 15 s no ponto de partida).
+- **Arquivos**: `src/render/water-view.ts`
+- **Commits**: ver `git log` ("fix: níveis Baixo e Mínimo voltam a abrir e o jogo fica mais leve")
+
+---
+
+### ✅ Melhoria 13 — Mais quadros sem mudar a imagem: ruído, céu e suavização
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: o jogo trava numa placa de vídeo integrada (Intel Raptor Lake) no nível Alto. O dono pediu mais desempenho sem diminuir a qualidade, e sem mexer em drivers.
+- **Como reproduzir**: `make dev` numa máquina que usa a Intel; o medidor mostra cerca de 10 quadros no Alto.
+- **Causa**: medindo por partes: o céu calculava as nuvens na tela inteira antes de a cidade cobri-la; céu, água e piso recalculavam o mesmo ruído dezenas de vezes por pixel; e os passos de acabamento eram suavizados à toa.
+- **Solução**: o ruído vira uma textura de 256×256 gerada uma vez, com os mesmos valores (`render/noise.ts`); o céu é desenhado por último entre os sólidos; só o alvo da cena tem 4 amostras. Verificação: `make check` passa; Chrome sem janela, Alto em 1632×844, ponto de partida: 8,9 para 11,4 quadros, 0 erros, fotos de antes e depois comparadas sem diferença visível. No Electron (1600×900, 12 s andando): Alto 17,8, Médio 17,9, Baixo 43,6, Mínimo 48,8 quadros, 0 erros. Pendente: o Alto continua longe de 60 nesta placa; medir em outra máquina.
+- **Arquivos**: `src/render/noise.ts`, `sky.ts`, `water-view.ts`, `surface-material.ts`, `post.ts`
+- **Commits**: ver `git log` ("fix: níveis Baixo e Mínimo voltam a abrir e o jogo fica mais leve")
+
+---
+
+### ✅ Melhoria 14 — Alto e Médio um pouco mais leves, sem mexer na nitidez
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: o Alto continuava travando na placa integrada. O dono pediu para baixar um pouco a qualidade dele, sem serrilhado, borrão ou feiura.
+- **Como reproduzir**: `make dev` numa máquina que usa a Intel, nível Alto.
+- **Causa**: o material físico, o brilho em volta das luzes (que obrigava uma segunda resolução das bordas) e os modelos normais até 40 m custavam muito por quadro.
+- **Solução**: Alto e Médio usam o material difuso (Lambert), mantendo piso em placas, reboco, janelas, folhagem e molhado; sem o brilho; modelo normal até 22 m no Alto (antes 40) e 18 m no Médio (antes 25). Resolução, bordas (4 amostras), reflexo e sombras não mudaram. Testei SMAA no lugar das 4 amostras e descartei por serrilhar os prédios. O que muda na tela: cores um pouco mais fortes, sombras mais escuras, sem o brilho suave. Verificação: `make check` passa; fotos comparadas; no Electron (1600×900, 12 s andando), Alto de 17,8 para 38,5 e 39,8 quadros, 0 erros; Médio 32,3, Baixo 57,5, Mínimo 59,2 (uma medição cada; a primeira do Alto nesta rodada não valeu, a janela não estava sendo exibida). Pendente: o dono olhar e aprovar o visual; 60 quadros no Alto não foi atingido.
+- **Arquivos**: `src/config/quality.ts`, `src/config/look.ts`, `src/render/surface-material.ts`
+- **Commits**: ver `git log` ("fix: níveis Baixo e Mínimo voltam a abrir e o jogo fica mais leve")
+
+---

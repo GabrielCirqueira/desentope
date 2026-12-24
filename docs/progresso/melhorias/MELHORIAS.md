@@ -17,3 +17,7 @@
 | M8 | Tela cortada na janela e rua aberta sem prédios | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M9 | Importa ambiente, sons e ícones 3D novos (só guardar) | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M10 | Importa o lote 4 (roadmap 61–80) e corrige o script de progresso | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
+| M11 | make dev no Linux com o Node antigo no terminal | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M12 | Níveis Baixo e Mínimo travavam no carregamento | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M13 | Mais quadros sem mudar a imagem: ruído, céu e suavização | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
+| M14 | Alto e Médio um pouco mais leves, sem mexer na nitidez | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
