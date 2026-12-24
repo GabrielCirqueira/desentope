@@ -242,3 +242,8 @@
 
 ### ⏳ Tópico 116 — Jogar e decidir
 - **Status**: Pendente
+- **O que foi feito**: `relatorios/teste-lote-6.md` criado, com o passo a passo, as perguntas e os critérios de decisão.
+- **Verificação**: nada a rodar.
+- **Pendente**: você jogar uma partida inteira, 5 pessoas de fora jogarem 20 minutos e a decisão ficar escrita.
+- **Diferente do plano**: nada
+- **Arquivos**: `docs/progresso/relatorios/teste-lote-6.md`
