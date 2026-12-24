@@ -38,7 +38,8 @@
 
 .shop-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(24vh, 1fr));
+  /* 6 cartões em 3 × 2: cabem sem rolagem em 1280 × 720. */
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space);
 }
 

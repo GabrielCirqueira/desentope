@@ -71,6 +71,10 @@
 [data-upgrade="price"] {
   --icon-url: url("/icons/upgrade-price.svg");
 }
+[data-upgrade="reach"] {
+  --icon-url: url("/icons/upgrade-reach.svg");
+}
+
 [data-upgrade="boots"] {
   --icon-url: url("/icons/upgrade-boots.svg");
 }

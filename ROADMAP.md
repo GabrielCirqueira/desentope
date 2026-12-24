@@ -74,7 +74,7 @@
 - [x] **51. Lavar**
 - [x] **52. Ralos, água e área limpa**
 - [ ] **53. Jogar e decidir**
-- [ ] **54. Alcance e ferramentas por atividade**
+- [x] **54. Alcance e ferramentas por atividade**
 - [ ] **55. Informações na tela e dicas**
 - [ ] **56. Raros escondidos**
 - [ ] **57. Jogador automático e ritmo**

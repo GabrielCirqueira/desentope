@@ -11,11 +11,11 @@ import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
 import { createBigObjectView } from './big-object-view';
-import { viewToolFor } from './dirt-view';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
 import { createFinaleView } from './finale-view';
+import { createHandTool } from './hand-tool';
 import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
@@ -173,11 +173,10 @@ export function createSceneView(
   let shadowWater = 0;
   const dumpster = createDumpster(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
-
+  const updateHand = createHandTool(tool);
   const bigObjects = createBigObjectView(scene, models, findTruck(), effects.land);
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
-
   followWindowSize(renderer, camera, tool, preset.maxRenderPixels);
 
   warmUp(renderer, scene, camera);
@@ -194,7 +193,7 @@ export function createSceneView(
     },
     update(state, frameSeconds, waterOverride) {
       sky.update(state, frameSeconds, waterOverride);
-      tool.setTool(viewToolFor(state));
+      updateHand(state);
       tool.update(frameSeconds);
       targets.update(
         state.targets,

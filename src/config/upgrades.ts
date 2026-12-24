@@ -1,4 +1,4 @@
-// As 5 melhorias. O efeito é composto a cada nível: valor × (1 + effectPerLevel) ^ nível.
+// As 6 melhorias. O efeito é composto a cada nível: valor × (1 + effectPerLevel) ^ nível.
 // O preço do próximo nível é baseCost × costGrowth ^ nível atual.
 export interface Upgrade {
   maxLevel: number;
@@ -19,6 +19,8 @@ export const UPGRADES = {
   price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 54, costGrowth: 2.28 },
   /** Segundos por viagem até a coleta. */
   boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 65, costGrowth: 3.04 },
+  /** Raio de catar, em metros. O ganho por nível é fixo (`REACH` em `loose.ts`), não composto. */
+  reach: { maxLevel: 6, baseValue: 0.5, effectPerLevel: 0, baseCost: 30, costGrowth: 2.6 },
 } as const satisfies Record<string, Upgrade>;
 
 export type UpgradeId = keyof typeof UPGRADES;
@@ -30,4 +32,5 @@ export const UPGRADE_IDS: readonly UpgradeId[] = [
   'backpack',
   'price',
   'boots',
+  'reach',
 ];

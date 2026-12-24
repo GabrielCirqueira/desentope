@@ -38,6 +38,7 @@ ICONS = {
     "upgrade-speed": path("M18 2 6 18h8l-2 12 14-18h-8z", YELLOW),
     "upgrade-backpack": path("M11 8V6a5 5 0 0 1 10 0v2c4 2 6 5 6 9v10q0 3-3 3H8q-3 0-3-3V17c0-4 2-7 6-9z", ORANGE) + rect(10, 18, 12, 8, YELLOW),
     "upgrade-price": circle(16, 16, 13, YELLOW) + bar("M20 11q-8-3-8 2t8 5q0 6-9 3M16 6v20", INK, 1),
+    "upgrade-reach": circle(16, 16, 13, BLUE) + circle(16, 16, 8, WHITE) + circle(16, 16, 3, BLUE) + bar("M16 2v6M16 24v6M2 16h6M24 16h6", INK, 2),
     "upgrade-boots": path("M10 3h9v14l8 4q3 2 3 6v2H8V17z", BROWN) + rect(8, 26, 22, 4, GRAY, 1),
     # Ferramentas
     "tool-hand": path(HAND, YELLOW),

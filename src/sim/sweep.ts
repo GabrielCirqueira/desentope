@@ -1,4 +1,4 @@
-import { SWEEP } from '../config/loose';
+import { REACH, SWEEP } from '../config/loose';
 import { blocksAt } from './big-objects';
 import { GROUND } from './ground';
 import { canStandAt } from './player';
@@ -57,7 +57,8 @@ function isInFan(state: GameState, target: Target): boolean {
   const dx = target.x - player.x;
   const dz = target.z - player.z;
   const distance = Math.hypot(dx, dz);
-  if (distance > SWEEP.fanMeters) return false;
+  const fan = state.levels.reach >= REACH.blowerLevel ? SWEEP.blowerFanMeters : SWEEP.fanMeters;
+  if (distance > fan) return false;
   if (distance < 1e-6) return true;
   // Para onde a pessoa olha (yaw 0 olha para -Z).
   const along = (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / distance;

@@ -64,7 +64,7 @@
 | 51 | Lavar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 52 | Ralos, água e área limpa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 53 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 54 | Alcance e ferramentas por atividade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 54 | Alcance e ferramentas por atividade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 55 | Informações na tela e dicas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 56 | Raros escondidos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 57 | Jogador automático e ritmo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

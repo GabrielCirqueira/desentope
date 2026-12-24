@@ -1,3 +1,4 @@
+import { REACH } from '../config/loose';
 import { PLAYER } from '../config/player';
 import { TOOLS, type ToolId } from '../config/tools';
 import { UPGRADES, type UpgradeId, type UpgradeLevels } from '../config/upgrades';
@@ -10,6 +11,8 @@ export interface Stats {
   tripSeconds: number;
   walkMetersPerSecond: number;
   runMetersPerSecond: number;
+  /** Raio de catar, em metros. */
+  reachMeters: number;
 }
 
 /** Efeito composto: cada nível multiplica o anterior. */
@@ -30,6 +33,7 @@ export function getStats(levels: UpgradeLevels): Stats {
     // As Botas encurtam a viagem: o mesmo ganho vale para andar e para correr.
     walkMetersPerSecond: PLAYER.walkMetersPerSecond * bootsFactor,
     runMetersPerSecond: PLAYER.runMetersPerSecond * bootsFactor,
+    reachMeters: REACH.baseMeters + REACH.perLevelMeters * levels.reach,
   };
 }
 

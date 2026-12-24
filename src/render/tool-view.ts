@@ -3,16 +3,22 @@ import { CAMERA } from '../config/camera';
 import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
+import { blowerCurve } from './tools/blower';
 import { broomCurve } from './tools/broom';
+import { grabberCurve } from './tools/grabber';
 import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
 import { hoseCurve } from './tools/hose';
+import { rakeCurve } from './tools/rake';
 import { shovelCurve } from './tools/shovel';
 import { suctionCurve } from './tools/suction';
 import { type Curve, createTool, type ToolBehavior } from './tools/tool-behavior';
 
 const CURVES: Record<ToolViewId, Curve> = {
   broom: broomCurve,
+  grabber: grabberCurve,
+  rake: rakeCurve,
+  blower: blowerCurve,
   hand: handCurve,
   shovel: shovelCurve,
   hook: hookCurve,
@@ -21,7 +27,8 @@ const CURVES: Record<ToolViewId, Curve> = {
 };
 
 export interface ToolView {
-  setTool(tool: ToolViewId): void;
+  /** `quick`: troca por mudar de alvo (0,2 s); sem ele, ferramenta nova ganha (0,8 s). */
+  setTool(tool: ToolViewId, quick?: boolean): void;
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
@@ -88,18 +95,15 @@ export function createToolView(models: ModelStore): ToolView {
     setVisible(visible) {
       scene.visible = visible;
     },
-    setTool(id) {
+    setTool(id, quick = false) {
       if (id === shown) return;
       // Se uma troca ainda estava no meio, a ferramenta de antes sai já.
       if (previous) scene.remove(previous.object);
       previous = current;
       shown = id;
       current = build(id);
-      // Com a vassoura no meio, a troca é curta: a pessoa olha a sujeira e já quer esfregar.
-      swapTotal =
-        id === 'broom' || previous === tools.get('broom')
-          ? TOOL_VIEW.quickSwapSeconds
-          : TOOL_VIEW.swapSeconds;
+      // Mudar de alvo troca depressa; ganhar ferramenta nova mostra o brilho de sempre.
+      swapTotal = quick ? TOOL_VIEW.quickSwapSeconds : TOOL_VIEW.swapSeconds;
       swapLeft = previous ? swapTotal : 0;
       current.object.visible = !previous;
     },

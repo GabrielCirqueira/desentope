@@ -18,6 +18,7 @@ const EFFECTS: Record<UpgradeId, (stats: Stats) => string> = {
   backpack: (stats) => String(stats.capacity),
   price: (stats) => `×${formatDecimal(stats.priceMultiplier)}`,
   boots: (stats) => formatDecimal(stats.tripSeconds),
+  reach: (stats) => formatDecimal(stats.reachMeters),
 };
 
 function effectText(state: GameState, id: UpgradeId, maxed: boolean): string {

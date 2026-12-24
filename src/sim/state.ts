@@ -44,6 +44,8 @@ export interface GameState {
   player: PlayerPose;
   /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
   running: boolean;
+  /** O botão de varrer está segurado neste passo. Só o desenho lê: escolhe rastelo ou soprador. */
+  sweeping: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
   previousPlayer: PlayerPose;
 }
@@ -59,7 +61,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     damage: 0,
     pullCooldownSeconds: 0,
     money: 0,
-    levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0 },
+    levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0, reach: 0 },
     backpack: LAYERS.map(() => 0),
     finished: false,
     raresFound: [],
@@ -74,6 +76,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     lastTooWeakSeconds: Number.NEGATIVE_INFINITY,
     player: createPlayerPose(),
     running: false,
+    sweeping: false,
     previousPlayer: createPlayerPose(),
   };
 }

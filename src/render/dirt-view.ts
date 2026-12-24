@@ -1,7 +1,4 @@
 import { WASH } from '../config/targets';
-import type { ToolViewId } from '../config/tool-feel';
-import type { GameState } from '../sim/state';
-import { getTool } from '../sim/stats';
 import type { Target } from '../sim/targets';
 import { washProgress } from '../sim/washing';
 
@@ -36,10 +33,3 @@ export function createDirtFade() {
 }
 
 export type DirtFade = ReturnType<typeof createDirtFade>;
-
-/** O que aparece na mão: olhando a sujeira, a vassoura (menos com a mangueira, que esguicha). */
-export function viewToolFor(state: GameState): ToolViewId {
-  const tool = getTool(state.levels.strength);
-  const aimed = state.targets[state.aimTarget];
-  return aimed?.kind === 'dirt' && aimed.piecesLeft > 0 && tool !== 'hose' ? 'broom' : tool;
-}

@@ -4,7 +4,22 @@ export const PICK_UP = {
   clicksPerSecond: 4,
   /** Soltos juntos viram um punhado: um clique recolhe todos que couberem na mochila. */
   clumpMinPieces: 6,
-  clumpRadiusMeters: 0.8,
+  /** O punhado nunca é menor que isto, mesmo com o raio de catar ainda curto. */
+  clumpMinRadiusMeters: 0.8,
+  /** Com a sucção ligada, quantas vezes por segundo ela recolhe (sem mirar). */
+  suctionPerSecond: 12,
+} as const;
+
+/** Alcance: o raio de catar cresce a cada nível e libera ferramentas. */
+export const REACH = {
+  baseMeters: 0.5,
+  perLevelMeters: 0.35,
+  /** Nível a partir do qual a pegador entra no lugar da mão. */
+  grabberLevel: 2,
+  /** Nível a partir do qual o soprador varre em vez do rastelo. */
+  blowerLevel: 4,
+  /** Nível a partir do qual a sucção recolhe tudo no raio. */
+  suctionLevel: 6,
 } as const;
 
 export const SWEEP = {
@@ -16,4 +31,6 @@ export const SWEEP = {
   followShare: 0.9,
   /** Perto demais, eles são empurrados para fora, em vez de passar pela pessoa. */
   minDistanceMeters: 0.55,
+  /** Com o soprador (Alcance 4), o leque vai mais longe. */
+  blowerFanMeters: 2.6,
 } as const;

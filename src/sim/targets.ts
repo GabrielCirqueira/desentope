@@ -29,6 +29,8 @@ export interface Target {
 }
 
 export interface Power {
+  /** Raio de catar: o punhado e a sucção usam. */
+  reachMeters: number;
   strength: number;
   capacity: number;
   priceMultiplier: number;

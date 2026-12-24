@@ -10,7 +10,8 @@ import { startFinale } from './finale';
 import { pickUp } from './pick-up';
 import type { GameState } from './state';
 import { getStats } from './stats';
-import { applyDamage, type Target } from './targets';
+import { hasSuction, SUCTION_SECONDS, suck } from './suction';
+import { applyDamage, type Power, type Target } from './targets';
 import { applyWash } from './washing';
 
 const takenByArea: number[] = [];
@@ -61,8 +62,34 @@ const allCleared = (state: GameState): boolean =>
   state.areas.every((area) => area.targetsLeft === 0);
 
 /** Catar é rápido e não segue a melhoria de Velocidade; o resto segue. */
-const usesPerSecond = (target: Target, pullsPerSecond: number): number =>
-  target.kind === 'loose' ? PICK_UP.clicksPerSecond : pullsPerSecond;
+const usesPerSecond = (target: Target | undefined, pullsPerSecond: number): number =>
+  target?.kind === 'loose' ? PICK_UP.clicksPerSecond : pullsPerSecond;
+
+/** Cada tipo de alvo tem a sua regra de uso. */
+function useTarget(state: GameState, target: Target, power: Power, events: GameEvent[]): void {
+  const { index } = target;
+  if (target.kind === 'loose') pickUp(state, index, power, events);
+  else if (target.kind === 'big') applyBigDamage(state, index, power, events);
+  else if (target.kind === 'dirt') applyWash(state, index, power, events);
+  else if (target.kind === 'drain') applyDrain(state, index, power, events);
+  else applyDamage(state, index, power, events);
+}
+
+/** O que o botão faz agora: sugar (sem mirar), usar o alvo mirado, ou nada. */
+function useOnce(
+  state: GameState,
+  target: Target | undefined,
+  sucking: boolean,
+  events: GameEvent[],
+) {
+  const { strength, capacity, priceMultiplier, reachMeters } = getStats(state.levels);
+  const power = { strength, capacity, priceMultiplier, reachMeters };
+  const from = events.length;
+  if (sucking) suck(state, power, events);
+  else if (target) useTarget(state, target, power, events);
+  bridge(state, from, events, target ? TARGET_RULES[target.kind].usesBackpack : true);
+  followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
+}
 
 /** Segurar o botão usa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
@@ -73,20 +100,15 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   }
   if (state.pullCooldownSeconds > 1e-9) return;
   const target = state.targets[state.aimTarget];
-  if (!target || state.finale.stage !== 'none') return;
-  const { strength, capacity, pullsPerSecond, priceMultiplier } = getStats(state.levels);
-  const from = events.length;
-  const power = { strength, capacity, priceMultiplier };
-  if (target.kind === 'loose') pickUp(state, target.index, power, events);
-  else if (target.kind === 'big') applyBigDamage(state, target.index, power, events);
-  else if (target.kind === 'dirt') applyWash(state, target.index, power, events);
-  else if (target.kind === 'drain') applyDrain(state, target.index, power, events);
-  else applyDamage(state, target.index, power, events);
-  bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
-  followFocus(state, target.area, target.damage);
+  // Com a sucção, sem alvo (ou com um solto) o botão recolhe tudo no raio.
+  const sucking = hasSuction(state) && (!target || target.kind === 'loose');
+  if ((!target && !sucking) || state.finale.stage !== 'none') return;
+  useOnce(state, target, sucking, events);
   // Tudo limpo: abre o bueiro do meio. O final em si é refeito no tópico 58.
   if (allCleared(state)) startFinale(state);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  state.pullCooldownSeconds = 1 / usesPerSecond(target, pullsPerSecond) + carry;
+  const { pullsPerSecond } = getStats(state.levels);
+  const interval = sucking ? SUCTION_SECONDS : 1 / usesPerSecond(target, pullsPerSecond);
+  state.pullCooldownSeconds = interval + carry;
 }

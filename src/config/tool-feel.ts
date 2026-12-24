@@ -2,7 +2,7 @@ import type { ModelName } from './models';
 import type { ToolId } from './tools';
 
 /** O que se vê na mão: as ferramentas do jogo e a vassoura, que só aparece ao esfregar. */
-export type ToolViewId = ToolId | 'broom';
+export type ToolViewId = ToolId | 'broom' | 'grabber' | 'rake' | 'blower';
 
 /** Posição, tempos e força do movimento de cada ferramenta. */
 export interface ToolFeel {
@@ -66,6 +66,30 @@ const BROOM: ToolFeel = {
   // Vai e volta, esfregando.
   pull: { seconds: 0.3, reachMeters: 0.2, dipMeters: 0.03, tiltRadians: 0.12 },
 };
+const GRABBER: ToolFeel = {
+  model: 'grabber',
+  position: [0.3, -0.38, -1.2],
+  rotation: [1.3, 0.2, 0],
+  scale: 0.9,
+  // Estica o braço e fecha a garra.
+  pull: { seconds: 0.25, reachMeters: 0.2, dipMeters: 0.04, tiltRadians: 0.12 },
+};
+const RAKE: ToolFeel = {
+  model: 'rake',
+  position: [0.3, -0.42, -1.2],
+  rotation: [1.25, 0.2, 0],
+  scale: 0.85,
+  // Puxa para trás, juntando.
+  pull: { seconds: 0.3, reachMeters: 0.22, dipMeters: 0.05, tiltRadians: 0.1 },
+};
+const BLOWER: ToolFeel = {
+  model: 'leaf-blower',
+  position: [0.3, -0.45, -1.0],
+  rotation: [1.35, 0.22, 0],
+  scale: 0.9,
+  pull: { seconds: 0.2, reachMeters: 0.03, dipMeters: 0, tiltRadians: -0.05 },
+  continuous: { kind: 'air', mouth: [0.36, -0.5, -1.25], vibrationMeters: 0.008 },
+};
 const SUCTION: ToolFeel = {
   model: 'suction',
   // O motor fica nas costas: na tela só aparece o bocal.
@@ -79,6 +103,9 @@ const SUCTION: ToolFeel = {
 
 export const TOOL_FEEL: Record<ToolViewId, ToolFeel> = {
   broom: BROOM,
+  grabber: GRABBER,
+  rake: RAKE,
+  blower: BLOWER,
   hand: HAND,
   shovel: SHOVEL,
   hook: HOOK,
@@ -109,8 +136,8 @@ export const TOOL_VIEW = {
   fovDegrees: 55,
   /** Troca: a antiga desce e a nova sobe, brilhando. */
   swapSeconds: 0.8,
-  /** Trocar para a vassoura (e voltar) é rápido: a pessoa olha para a sujeira e já esfrega. */
-  quickSwapSeconds: 0.25,
+  /** Trocar de ferramenta por mudar de alvo é rápido: a pessoa olha e já faz. */
+  quickSwapSeconds: 0.2,
   swapDropMeters: 0.7,
   swapGlow: 2.5,
   /** Com Velocidade alta, o movimento encurta para caber entre duas puxadas. */

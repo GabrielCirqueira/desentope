@@ -134,8 +134,15 @@
 - **Arquivos**: `src/app/play-log.ts`, `src/app/main.ts`, `docs/progresso/relatorios/teste-praca-aberta.md`
 - **Commits**: ver `git log` ("feat: registro de jogo para o teste da praça aberta")
 
-### ⏳ Tópico 54 — Alcance e ferramentas por atividade
-- **Status**: Pendente
+### ✅ Tópico 54 — Alcance e ferramentas por atividade
+- **Status**: Concluído (sem conferir no jogo)
+- **Data**: 23/12/2026
+- **Implementação**: 6ª melhoria **Alcance** (`config/upgrades.ts`, 6 níveis, raio de catar de 0,5 m + 0,35 m por nível em `REACH`, `sim/stats.ts` `reachMeters`; `Power` carrega o raio). O punhado usa esse raio (nunca menos de 0,8 m, `clumpMinRadiusMeters`). `sim/suction.ts`: com Alcance 6, segurar o botão sem mirar (ou mirando um solto) recolhe o solto mais perto do raio, 12 vezes por segundo, e para com a mochila cheia (usa `pickUp`). Alcance 4 troca o leque de varrer de 1,4 m para 2,6 m (soprador). `config/activity-tools.ts`: tabela de ferramenta por atividade (catar: mão, pegador no Alcance 2, sucção no 6; monte: mão, pá; grande e ralo: mão, gancho; lavar: vassoura, mangueira; varrer: rastelo, soprador) e `toolFor`; `render/hand-tool.ts` escolhe a ferramenta pelo alvo mirado ou pelo botão de varrer (`state.sweeping`, novo, só para o desenho). Trocar de alvo leva 0,2 s; ferramenta nova por nível leva 0,8 s com brilho; a mesma ferramenta não reinicia. Ferramentas novas em `config/tool-feel.ts` e `render/tools/{grabber,rake,blower}.ts`. Loja: 6 cartões em 3 × 2 (`shop.css`), ícone `upgrade-reach.svg` (de `art/icons.py`), textos em `locales/pt-BR.ts`. A atividade que usa a "mão" no lugar da ferramenta da Força antiga: a mangueira do alcance de lavar segue a Força (nível 12).
+- **Verificação**: `make check` passa. `make balance`: "compra bem" 1h45 e primeira compra 1m17, mas **a maior espera deu 8m04 (limite 8m)**: o teste "nunca espera mais de 8 minutos" falha por 4 segundos (veio dos tópicos 50 a 52, que mudaram o jeito de pagar e de abrir o ralo; a melhoria Alcance não entra na compra do robô). Isso é do tópico 57. Não abri o jogo neste tópico (pedido do dono: testar tudo no fim).
+- **Diferente do plano**: (1) sem `tests/sim/reach.test.ts`. (2) A sucção não tem som contínuo nem peças em espiral até o bocal sem mirar: o jato/corrente só aparece quando há alvo mirado. (3) Ícones novos só do Alcance; as ferramentas novas não ganharam ícone na loja. (4) `art/icons.py` gerou os 33 ícones de novo (só o do Alcance mudou). (5) A melhoria Alcance não entra no cálculo do robô de ritmo. (6) Não mexi em `sim/upgrades.ts`, `render/tools/suction.ts` nem `upgrade-card-model.ts` além do necessário (um item na tabela de efeitos).
+- **Pendente**: a meta "com a sucção ligada, 20 soltos somem numa corrida de 5 segundos" não foi medida (a conta é 12 por segundo, sem contar o andar). Ver as ferramentas novas na mão, o tamanho e o ângulo de cada uma. Conferir a loja em 1280 × 720 sem rolagem. Preço e ritmo do Alcance (30 de base, ×2,6 por nível) são chute.
+- **Arquivos**: `src/config/{upgrades,loose,activity-tools,tool-feel}.ts`, `src/sim/{stats,state,step,use,targets,pick-up,sweep,suction}.ts`, `src/render/{tool-view,hand-tool,scene,dirt-view}.ts`, `src/render/tools/{grabber,rake,blower}.ts`, `src/ui/components/upgrade-card-model.ts`, `src/ui/styles/{shop,icons}.css`, `src/locales/pt-BR.ts`, `art/icons.py`, `public/icons/upgrade-reach.svg`
+- **Commits**: ver `git log` ("feat: alcance, sucção e ferramentas por atividade")
 
 ### ⏳ Tópico 55 — Informações na tela e dicas
 - **Status**: Pendente

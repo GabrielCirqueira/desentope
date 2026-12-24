@@ -56,10 +56,8 @@ export function step(
   if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
-  updateSweep(
-    state,
-    actions.some((action) => action.type === 'sweep'),
-  );
+  state.sweeping = actions.some((action) => action.type === 'sweep');
+  updateSweep(state, state.sweeping);
   const held = actions.some((action) => action.type === 'use');
   // Segurar o botão olhando para outro lado não usa nada.
   state.aimTarget = pickTarget(state, held);
