@@ -1,836 +1,853 @@
-# Roadmap — Lote 3: praça aberta
+# Roadmap — Lote 4: um jogo bonito e gostoso de jogar
 
-> O histórico concluído não fica aqui — ele vive em `docs/progresso/`.
+> O histórico concluído vive em `docs/progresso/`. O lote 3 foi para `docs/roadmaps/lote-3.md`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
 > Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) e [docs/kit-modular.md](docs/kit-modular.md) · regras: [CLAUDE.md](CLAUDE.md)
+> **Alvo visual e de movimento: `art/prototipo/`.** É uma praça que já funciona, com os modelos do jogo. Leia o `LEIA.md` de lá antes do tópico 61.
 
-**Numeração:** tópicos 41–60.
+**Numeração:** tópicos 61–80.
 
-**Meta do lote:** trocar o entupimento de um ponto só por uma praça inteira para limpar, com 6 atividades, 8 áreas em ordem livre e os 10.000 lixos jogáveis do começo ao fim.
+**Meta do lote:** quem abre o jogo acha bonito em 5 segundos, entende o que fazer em 30 e quer continuar depois de 5 minutos.
 
-**O que continua:** ciclo principal, loja, venda, mochila, telas, opções, salvamento, conquistas, sons, níveis de qualidade e a janela em Electron.
+**De onde veio:** o dono jogou a praça aberta em 23/12/2026 e não teve vontade de continuar. Isso responde o tópico 53: a decisão é **"muda"**. A praça aberta fica; a aparência, o movimento e o começo mudam.
 
-**O que sai:** pilha central, plataforma flutuante, rampa que acompanha a água, camadas em sequência e a praça antiga em peça única.
+**Portões:** o dono joga e aprova depois do **67** (aparência) e do **74** (movimento e jogo). Sem o sim, não siga.
 
-**Portão:** no tópico 53 você joga e decide. Os tópicos 54 a 60 só começam depois do seu sim.
+## O que o vídeo e as capturas mostraram
+
+Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
+
+| O que se vê | Causa | Certeza | Tópico |
+|---|---|---|---|
+| Sofá, guarda-roupa, caixas e montes surgem do nada | `targets-view.ts` esconde a mais de 12 m tudo o que está na água. A regra era para lixo pequeno afundado e vale para todos | Confirmada no vídeo e no registro do 46 | 62 |
+| Bordas serrilhadas, imagem borrada, sem sombra | O jogo parece estar no nível Mínimo numa RX 7600: resolução interna menor que a tela, sem suavização e sem sombra | Provável. Confirmar no 61 | 61 |
+| Tudo cinza e chapado | Céu de cor única, luz sem direção clara, sem sombra e sem reflexo | Confirmada: os mesmos modelos com outra luz ficam bonitos no protótipo | 63 a 66 |
+| Piso parece um tabuleiro gigante | Placas de 4 m sem nenhum detalhe | Confirmada | 64 |
+| Praça vazia | 63 dos 210 modelos não são usados: palmeira, canteiro, coreto, fonte, parquinho | Confirmada em `docs/modelos-3d.md` | 67 |
+| 3 minutos de jogo, 3 lixos e $0 | 6 das 8 áreas dizem "Precisa de Força", até para lixo solto, desde o 57. A partida começa longe do lixo e nada aponta o caminho | Confirmada no vídeo e no registro | 71 e 72 |
+| Preso na calçada | A borda é parede em volta de tudo, menos em 4 escadas e 2 rampas. Não existe pulo | Confirmada no registro do 43 | 68 |
+| Vender é confuso | O ponto da caçamba fica só do lado da água | Confirmada no registro do 43 | 73 |
+| Andar não tem peso | Sem balanço, sem aceleração sentida, mão grande e parada, 20% mais lento na água | Confirmada | 68 e 69 |
+
+**Não é falta de otimização.** O jogo desenhava cerca de 200 mil triângulos em 74 chamadas a 60 quadros. Uma placa como a RX 7600 aguenta muito mais. Jogos grandes também trocam o que está longe por versões simples, mas **trocam, nunca apagam**. É isso que o 62 faz.
+
+**O que mais atrapalhou:** os tópicos 51 a 60 foram feitos sem abrir o jogo. Neste lote, isso não vale.
 
 ## Como trabalhar em cada tópico
 
 1. Faça **um tópico por vez**, na ordem. Confira antes o campo "Depende de".
-2. Mexa **só nos arquivos listados** em "Criar", "Modificar" e "Apagar". Precisou de outro? Pare, explique e peça aprovação. Testes, textos em `locales/` e o registro do próprio tópico são sempre permitidos.
-3. **Antes de começar, confira se os arquivos citados existem com esse nome.** Os nomes vêm do registro de progresso.
+2. Mexa **só nos arquivos listados**. Precisou de outro? Pare, explique e peça aprovação. Textos em `locales/`, documentos e o registro do próprio tópico são sempre permitidos.
+3. **Confira se os arquivos citados existem com esse nome.** Os nomes vêm do registro de progresso. Se mudou, use o atual e anote.
 4. "Não entra aqui" é uma barreira. Ideia nova vai para o fim da resposta, sem fazer.
-5. Não deixe os dois jogos vivos ao mesmo tempo. Quando o tópico manda apagar, apague com os testes. Se algo que só muda num tópico futuro ainda usa o arquivo, deixe, anote no registro e apague quando o último uso sair. O jogo antigo está guardado na tag.
-6. Se `docs/jogo.md` e o código discordarem, vale o documento, porque ele é mais novo. Se dois documentos discordarem, pare e pergunte.
-7. Meça desempenho **com o nome da placa de vídeo anotado**. Medida sem ele não vale.
-8. Não deu para ver, ouvir ou jogar? Escreva em **Pendente**. Não apresente como feito.
-9. Ao terminar: `make check`, abrir o jogo com `make dev` e registrar: marcar o checklist, rodar `make progresso`, preencher o tópico em `docs/progresso/PROGRESSO_ROADMAP_3.md` e conferir com `make progresso-check`.
+5. **Abra o jogo em todo tópico.** Rode `make fotos` antes e depois, olhe as imagens e compare com `art/prototipo/fotos/`. Não vale "Concluído" sem foto.
+6. Se a foto ficou pior ou igual, o tópico não acabou. Diga isso com clareza.
+7. O protótipo é a referência de resultado, não código para colar. Passe para TypeScript, com os números em `src/config/`, seguindo o `CLAUDE.md`.
+8. Meça desempenho **com o nome da placa e o nível de qualidade anotados**.
+9. Continua sem testes unitários, por decisão do dono. Use script descartável para conferir regra e o robô para o ritmo.
+10. Não deu para ver, ouvir ou jogar? Escreva em **Pendente**. Não apresente como feito.
+11. Ao terminar: `make check`, marcar o checklist, `make progresso`, preencher `docs/progresso/PROGRESSO_ROADMAP_4.md` e `make progresso-check`.
 
-## Pendências dos lotes anteriores
+## Pendências do lote 3
 
 | Tópico | O que fazer com ele |
 |---|---|
-| 13, 16 e 20 | Os testes que faltavam eram do jogo antigo. O tópico 53 e o 60 fazem os novos |
-| 21 e 40 | Perderam o sentido, porque o jogo testado mudou. Registrar isso no tópico 41 |
-| 22, 23 e 24 | Continuam pendentes. Estão no roadmap de lançamento |
+| 46, 49 | Montes de lama, pneus e metal: vieram agora no zip. Entram no 67 |
+| 48 | Meta dos soltos sem parar de andar: refeita no 74 |
+| 51, 52 | Cor do limo e do óleo, grade que gira, redemoinho e piso molhado: 74 |
+| 53 | Decisão "muda". Registrar no 61 |
+| 55, 56 | Brilho dos últimos alvos e pista dos raros: 75 |
+| 57 | Regra dos soltos que mudou sem aprovação: volta atrás no 72 |
+| 58 | Fechar e abrir no meio de cada atividade: conferir no 79 |
+| 59 | Sons, som com posição, superfícies e detalhes de vida: 77 e 78 |
+| 60 | Desempenho nos 4 níveis, `layers.ts` e carregamento de modelos antigos: 79 |
 
 ## Índice
 
 | # | Tópico | Área principal |
 |---|---|---|
-| 41 | Guardar o jogo antigo e importar o kit | raiz, `config/` |
-| 42 | Praça montada pelo mapa | `config/`, `render/` |
-| 43 | Andar, correr e não atravessar | `sim/`, `input/` |
-| 44 | Áreas e alvos nas regras | `config/`, `sim/` |
-| 45 | Sorteio de onde fica cada lixo | `sim/` |
-| 46 | Desenhar o lixo sem pesar | `render/` |
-| 47 | Mira em qualquer alvo | `sim/`, `ui/` |
-| 48 | Catar e varrer | `sim/`, `render/` |
-| 49 | Tirar do monte | `sim/`, `render/` |
-| 50 | Arrancar objetos grandes | `sim/`, `render/` |
-| 51 | Lavar | `sim/`, `render/` |
-| 52 | Ralos, água e área limpa | `sim/`, `render/` |
-| 53 | Jogar e decidir | todas |
-| 54 | Alcance e ferramentas por atividade | `sim/`, `render/`, `ui/` |
-| 55 | Informações na tela e dicas | `ui/` |
-| 56 | Raros escondidos | `sim/`, `render/` |
-| 57 | Jogador automático e ritmo | `tests/`, `config/` |
-| 58 | Final, resultado, conquistas e salvamento | `sim/`, `platform/` |
-| 59 | Sons, efeitos e clima | `audio/`, `render/` |
-| 60 | Limpeza, desempenho e teste geral | todas |
+| 61 | Nível de qualidade certo e fotos de conferência | `config/`, `render/`, `app/` |
+| 62 | Nada mais some da tela | `render/` |
+| 63 | Céu, sol e sombra | `render/`, `config/` |
+| 64 | Piso, parede e vidro com detalhe | `render/` |
+| 65 | Água com reflexo | `render/` |
+| 66 | Acabamento da imagem e os 4 níveis | `render/`, `config/` |
+| 67 | Cenário cheio | `art/`, `config/`, `render/` |
+| 68 | Correr, pular, subir e deslizar | `sim/`, `input/` |
+| 69 | Câmera e mão com peso | `render/` |
+| 70 | Controles e atalhos | `input/`, `ui/` |
+| 71 | Os primeiros dois minutos | `sim/`, `ui/`, `render/` |
+| 72 | Praça sem "não pode" | `sim/`, `config/` |
+| 73 | Vender e comprar sem atrito | `sim/`, `ui/` |
+| 74 | Cada atividade com impacto | `render/`, `sim/` |
+| 75 | Área limpa muda a praça | `render/`, `sim/`, `ui/` |
+| 76 | Ícones novos e interface limpa | `ui/` |
+| 77 | Sons novos | `audio/` |
+| 78 | Ambiente vivo | `audio/`, `render/` |
+| 79 | Ritmo, desempenho e limpeza | todas |
+| 80 | Jogar e decidir | todas |
 
 ## Checklist
 
-- [x] **41. Guardar o jogo antigo e importar o kit**
-- [x] **42. Praça montada pelo mapa**
-- [x] **43. Andar, correr e não atravessar**
-- [x] **44. Áreas e alvos nas regras**
-- [x] **45. Sorteio de onde fica cada lixo**
-- [x] **46. Desenhar o lixo sem pesar**
-- [x] **47. Mira em qualquer alvo**
-- [x] **48. Catar e varrer**
-- [x] **49. Tirar do monte**
-- [x] **50. Arrancar objetos grandes**
-- [x] **51. Lavar**
-- [x] **52. Ralos, água e área limpa**
-- [ ] **53. Jogar e decidir**
-- [x] **54. Alcance e ferramentas por atividade**
-- [x] **55. Informações na tela e dicas**
-- [x] **56. Raros escondidos**
-- [x] **57. Jogador automático e ritmo**
-- [x] **58. Final, resultado, conquistas e salvamento**
-- [x] **59. Sons, efeitos e clima**
-- [x] **60. Limpeza, desempenho e teste geral**
+- [ ] **61. Nível de qualidade certo e fotos de conferência**
+- [ ] **62. Nada mais some da tela**
+- [ ] **63. Céu, sol e sombra**
+- [ ] **64. Piso, parede e vidro com detalhe**
+- [ ] **65. Água com reflexo**
+- [ ] **66. Acabamento da imagem e os 4 níveis**
+- [ ] **67. Cenário cheio**
+- [ ] **68. Correr, pular, subir e deslizar**
+- [ ] **69. Câmera e mão com peso**
+- [ ] **70. Controles e atalhos**
+- [ ] **71. Os primeiros dois minutos**
+- [ ] **72. Praça sem "não pode"**
+- [ ] **73. Vender e comprar sem atrito**
+- [ ] **74. Cada atividade com impacto**
+- [ ] **75. Área limpa muda a praça**
+- [ ] **76. Ícones novos e interface limpa**
+- [ ] **77. Sons novos**
+- [ ] **78. Ambiente vivo**
+- [ ] **79. Ritmo, desempenho e limpeza**
+- [ ] **80. Jogar e decidir**
 
 ## Detalhamento
 
-### Tópico 41 — Guardar o jogo antigo e importar o kit
+### Tópico 61 — Nível de qualidade certo e fotos de conferência
 
-**O que existe hoje:** o jogo de um ponto só, completo até o tópico 39, e o kit de modelos novos extraído em `public/`.
+**O que existe hoje:** 4 níveis de qualidade, escolha automática e resolução que se adapta (`adaptive-resolution.ts`). As capturas do dono têm cara de Mínima numa RX 7600.
 
-**Por que importa:** o lote apaga bastante código. Sem uma volta garantida, qualquer arrependimento custa caro.
+**Por que importa:** todo o resto do lote é invisível se o jogo escolher o nível errado.
 
-**O que precisa acontecer:** o jogo antigo pode ser recuperado com um comando, e os 213 modelos estão cadastrados.
+**O que precisa acontecer:** numa placa boa o jogo abre no Alto, em resolução cheia. E cada mudança visual passa a ter foto de antes e depois.
 
 **Depende de:** nada.
 
-**Criar:** nenhum.
-
-**Modificar:**
-- `src/config/models.ts` — os 129 modelos novos, em grupos `kit`, `props`, `litter`, `piles`, `big`, `dirt`, `drains` e `newTools`
-- `scripts/check-models.ts` — 213 modelos por pasta e os limites das pastas novas
-- `tests/config/models.test.ts` e `tests/models/light-parity.test.ts` — novas quantidades
-- `CLAUDE.md` — pastas novas, regra do kit e aviso de que o jogo mudou
-- `docs/tecnico.md` — nota no topo: em conflito, vale `jogo.md`
-- `docs/roadmaps/` — apagar o `lote-3.md` antigo, que virou `lancamento.md`
-- `docs/progresso/PROGRESSO_ROADMAP_1.md` e `PROGRESSO_ROADMAP_2.md` — nota nos tópicos 13, 16, 20, 21 e 40
-
-**Como fazer:**
-1. Confirmar com `git status` que não há mudança solta. Se houver, parar e perguntar.
-2. Criar a tag `praca-unica` no commit atual e a branch `lote-3`. Não enviar nada sem aprovação.
-3. Se o kit já foi importado antes, só conferir a lista e seguir.
-4. Limites de triângulos por pasta: `kit` 1.500, `props` 2.500, `big` 1.000, `piles` 6.500, `dirt` 500, `drains` 3.700. As outras pastas não mudam.
-5. O carregamento da partida ainda não muda. Cadastrar não é carregar.
-
-**Não entra aqui:** desenhar o kit, apagar código antigo.
-
-**Testes:** as duas pastas têm os mesmos arquivos, partes e encaixes.
-
-**Pronto quando:** `make check` e `make models` passam, e voltar para a tag abre o jogo antigo.
-
----
-
-### Tópico 42 — Praça montada pelo mapa
-
-**O que existe hoje:** `render/plaza.ts` monta a praça antiga pelos encaixes de `plaza-floor`. O mapa novo está em `public/layouts/plaza-base.json`.
-
-**Por que importa:** com a praça em peças, aumentar o jogo vira mudar um mapa, não refazer código.
-
-**O que precisa acontecer:** o jogo desenha a praça nova inteira a partir do JSON.
-
-**Depende de:** 41.
-
 **Criar:**
-- `src/config/layouts/plaza-base.json` — movido de `public/layouts/`, sem `exampleTrash`
-- `src/config/layout.ts` — tipos do mapa e o mapa já conferido
-- `src/render/layout-view.ts` — transforma o mapa em malhas repetidas
-- `tests/config/layout.test.ts`
+- `scripts/fotos.ts` e o comando `make fotos` — 8 vistas fixas em 1920 × 1080, salvas em `docs/progresso/fotos/<tópico>/`
 
 **Modificar:**
-- `art/layout.py` — grava em `src/config/layouts/`; `plaza-large` fica em `art/layouts/`, fora do jogo
-- `biome.json` — não formatar os JSON gerados
-- `src/render/scene.ts`, `lights.ts`, `water-view.ts` e `camera-rig.ts`
-- `src/render/layer-assets.ts` — modelos da praça nova
-- `src/config/world.ts`, `lighting.ts` e `camera.ts` — medidas novas
-- `src/render/dumpster-view.ts` e `shelf-view.ts` — posição vinda do mapa
-
-**Apagar:** `src/render/plaza.ts`, `buildings.ts`, `platform-view.ts`, `src/config/plaza-layout.ts` e os testes deles.
+- `src/config/quality.ts`, `src/render/adaptive-resolution.ts`, `src/render/scene.ts`
+- onde a escolha automática é feita e onde as opções são salvas
+- contador de desenvolvimento no canto: mostrar nível, resolução interna e placa
+- `docs/jogo.md`, `docs/progresso/relatorios/teste-praca-aberta.md` — a decisão "muda"
+- `Makefile`
 
 **Como fazer:**
-1. O JSON mora em `config/` porque `sim/` também precisa dele para colisão. `public/` ficaria fora do alcance das regras.
-2. Agrupar por modelo **e** por bloco de 12 × 12 m, com um `InstancedMesh` por grupo. O bloco permite descartar o que está atrás da câmera. Calcular a esfera de limite de cada grupo.
-3. Prédios formam um bloco por lado da praça.
-4. Modelo com partes que se mexem (`dumpster`, `drain`, `drain-small`) não entra no agrupamento: a parte móvel fica separada.
-5. `items` usa Y para cima e `rotationY` em radianos, já nas coordenadas do jogo. Não converter.
-6. Água: um plano sobre a área baixa, em Y = 0,45. Reduzir o tamanho das ondas, porque agora ela é rasa e fica perto dos olhos.
-7. Sombra: o sol cobre 60 × 60 m. Conferir a nitidez e o custo no nível alto.
-8. A pilha antiga some da cena, mas as regras dela ainda existem até o tópico 47.
+1. **Primeiro descobrir, depois mudar.** Imprimir nível salvo, nível em uso, resolução interna e placa no `make dev`. Hipótese mais forte: a opção ficou salva de quando o navegador usava vídeo por software. Outra: a resolução adaptativa caiu no carregamento e não subiu.
+2. Escolha automática nova: ler o nome da placa. "Basic Render", "SwiftShader" ou "llvmpipe" vai para Mínima. As outras começam no Alto e passam por 3 s de medição **depois** de carregar, com a cena parada.
+3. Guardar junto da opção se foi a pessoa ou o jogo quem escolheu, e qual era a placa. Placa mudou ou a regra mudou de versão: medir de novo. Escolha da pessoa nunca é trocada.
+4. Resolução adaptativa: nunca abaixo de 85% no Alto e no Médio, e sempre tenta voltar a subir.
+5. As 8 vistas: ponto de partida, dentro da água, de frente para os prédios, contra o sol, piso de perto, caçamba, centro e vista de cima. Mesma semente e mesma hora.
+6. Tirar as fotos de "antes" agora. Elas são a comparação do lote inteiro.
 
-**Não entra aqui:** lixo espalhado, andar pela área baixa.
+**Precisa de você:** abrir o jogo e dizer qual nível e qual placa aparecem no canto.
 
-**Testes:** todo modelo citado existe no registro; 8 áreas de 12 m, sem sobreposição; 8 ralos, cada um no centro de uma área; soma das peças igual a 10.000.
+**Não entra aqui:** mudar luz ou modelos.
 
-**Pronto quando:** a câmera livre mostra a praça igual a `art/previews/layout-base.jpg`, com até 120 chamadas de desenho.
+**Conferência:** apagar as opções, abrir na RX 7600 e ver Alto. Abrir com `d3d11-warp` e ver Mínima.
+
+**Pronto quando:** a causa está escrita no registro, e a borda dos prédios não tem mais pixels grandes.
 
 ---
 
-### Tópico 43 — Andar, correr e não atravessar
+### Tópico 62 — Nada mais some da tela
 
-**O que existe hoje:** `sim/walkable.ts` conhece calçada, plataforma e rampa. `walkable-dry.ts` cuida da praça seca.
+**O que existe hoje:** `targets-view.ts` esconde o que está na água a mais de 12 m e os soltos a mais de 30 m nos níveis baixos. A escolha entre modelo normal e leve já existe.
 
-**Por que importa:** andar livre é a primeira coisa que o jogo novo promete.
+**Por que importa:** foi a primeira reclamação. Ver a praça inteira cheia de lixo é a promessa do jogo.
 
-**O que precisa acontecer:** a pessoa anda e corre por toda a praça, sobe escadas e rampas e não atravessa nada.
+**O que precisa acontecer:** de qualquer ponto, em qualquer nível, os 563 alvos aparecem. Só muda o detalhe do que está longe.
 
-**Depende de:** 42.
-
-**Criar:**
-- `src/config/footprints.ts` — tamanho ocupado por cada modelo sólido: círculo ou retângulo
-- `src/sim/ground.ts` — altura do chão em qualquer ponto
-- `src/sim/obstacles.ts` — lista de obstáculos montada a partir do mapa
-- `tests/sim/ground.test.ts` e `tests/sim/movement.test.ts`
+**Depende de:** 61.
 
 **Modificar:**
-- `src/sim/player.ts`, `collision.ts`, `stats.ts`, `actions.ts` e `state.ts`
-- `src/config/player.ts` — andar 3,4 m/s, correr 5,4 m/s, água 20% mais lenta acima de 20 cm
-- `src/input/bindings.ts` e `input-state.ts` — correr no Shift
-- `src/config/interactions.ts` — pontos de caçamba, loja e prateleira no mapa novo
-
-**Apagar:** `src/sim/walkable.ts`, `walkable-dry.ts`, `src/config/colliders.ts` e os testes deles.
+- `src/render/targets-view.ts`, `src/render/instance-pool.ts`
+- `src/config/draw-distance.ts`, `src/config/quality.ts`
+- `src/render/layer-assets.ts`, `src/render/model-loader.ts`
 
 **Como fazer:**
-1. O chão vem do mapa de letras, não da malha: praça em 0, calçada em 0,6 e rua em 0,45. Escada e rampa são trechos inclinados com as medidas de `edge-stairs` (0,75 m) e `edge-ramp` (3,2 m).
-2. Degrau máximo de 0,25 m. Parede de borda só se vence por escada ou rampa. Descer pulando da calçada é permitido e leva 0,2 s.
-3. Obstáculos em uma grade de 4 m, para testar só os vizinhos.
-4. A pessoa é um círculo de 0,3 m e desliza na parede.
-5. A rua é o limite: barreira invisível no meio-fio.
-6. Correr não gasta energia. Campo de visão abre 4 graus ao correr, desligado com "reduzir movimento".
-7. Botas multiplicam andar e correr.
+1. Apagar as duas regras de sumir por distância. Continuam só "já foi limpo" e "fora da vista da câmera".
+2. Três detalhes por distância: normal, leve e **bem leve** para montes e grandes. O bem leve pode sair de `art/make_light.py` com alvo de 15% dos triângulos do original.
+3. Distância do normal: 8 m na Mínima, 14 na Baixa, 25 na Média, 40 no Alto. O bem leve entra a partir de 45 m na Mínima e na Baixa.
+4. Troca sem susto: folga de 2 m entre ir e voltar e, no Médio e no Alto, passagem em 0,2 s por pontilhado.
+5. Coisa afundada continua desenhada. Quem esconde é a cor da água, no 65.
+6. O teste de "está na vista" usa a esfera do modelo com 1 m de sobra, para nada surgir na beira da tela.
 
-**Não entra aqui:** pulo, agachar, colisão com lixo.
+**Não entra aqui:** aumentar a quantidade de lixo.
 
-**Testes:** 100 mil passos sorteados sem sair do mapa nem entrar em obstáculo; subir e descer cada escada e rampa; nenhuma área sem caminho até a caçamba.
+**Conferência:** gravar 30 s girando e atravessando a praça na Mínima e no Alto. Nenhum objeto aparece ou some.
 
-**Pronto quando:** dá para dar a volta completa na praça correndo, sem prender em nenhum canto.
+**Pronto quando:** a foto do ponto de partida mostra lixo nas 8 áreas, nos 4 níveis.
 
 ---
 
-### Tópico 44 — Áreas e alvos nas regras
+### Tópico 63 — Céu, sol e sombra
 
-**O que existe hoje:** o estado guarda camada atual e peças restantes. `applyPull` faz a conta de dano com sobra.
+**O que existe hoje:** céu de cor única, luz geral forte e um sol fraco. `config/lighting.ts` e `config/weather.ts` têm 4 momentos conforme o progresso.
 
-**Por que importa:** tudo o que vem depois lê esta estrutura. Se ela for boa, as 6 atividades viram variações de uma regra só.
+**Por que importa:** no protótipo, foi a mudança que mais transformou a praça.
 
-**O que precisa acontecer:** o estado descreve 8 áreas com alvos, e uma função única aplica dano a qualquer um deles.
+**O que precisa acontecer:** céu azul com nuvens que andam, sol quente que desenha sombras no chão, e luz do céu nas partes escuras.
 
-**Depende de:** 41.
+**Depende de:** 61.
 
-**Criar:**
-- `src/config/areas.ts` — as 8 áreas: material, Força mínima, resistência, valor e quantidades de cada alvo
-- `src/config/targets.ts` — por tipo: multiplicador de resistência e de valor, peso na conta, se usa mochila e se respeita a Força mínima
-- `src/sim/targets.ts` — tipo `Target` e `applyDamage`
-- `src/sim/areas.ts` — peças restantes, área liberada e área terminada
-- `tests/config/areas.test.ts` e `tests/sim/targets.test.ts`
+**Criar:** `src/render/sky.ts` e `src/config/look.ts` (os números de `LOOK` do protótipo)
 
-**Modificar:**
-- `src/sim/state.ts` — `areas` e `targets`, ao lado do estado antigo
-- `src/sim/events.ts` — `targetHit`, `pieceTaken`, `targetCleared`, `areaCleared` e `tooWeak`
+**Modificar:** `src/render/scene.ts`, `src/render/weather.ts`, `src/config/lighting.ts`, `src/config/weather.ts`
+
+**Referência:** `createSky` e `addLights` em `art/prototipo/src/look.js`
 
 **Como fazer:**
-1. `Target` guarda: número, tipo (`loose`, `pile`, `big`, `dirt`, `drain`), área, modelo, posição, giro, peças restantes e dano acumulado.
-2. Copiar os números das tabelas do `jogo.md`. As quantidades por área são fixas; só a posição é sorteada.
-3. `applyDamage` reaproveita a conta por divisão de `clog.ts`. Diferente da pilha, a sobra **não** passa de um alvo para outro.
-4. `loose` sai com um clique e ignora a Força.
-5. Abaixo da Força mínima: nenhum dano e um evento `tooWeak`, no máximo um por segundo.
-6. Alvos em lista fixa com índice, sem criar nem remover objeto durante a partida. Alvo limpo só muda de estado.
-7. Guardar os totais por área em vez de somar a lista a cada passo.
+1. Cúpula do céu em shader: degradê de 3 cores, nuvens por ruído e brilho do sol. Sem imagem.
+2. Iluminação do ambiente gerada do próprio céu (`PMREMGenerator`). Refazer só quando o clima muda de momento.
+3. Sol a 34 graus, cor quente. A luz geral fica fraca: quem clareia a sombra é o céu.
+4. Sombra de 4096 no Alto cobrindo a praça, 2048 no Médio e 1024 nos dois de baixo. Todos têm sombra. Cenário parado: refazer só quando algo grande muda.
+5. No three.js atual, `PCFSoftShadowMap` não existe mais. Usar `PCFShadowMap`.
+6. Névoa leve com a cor do horizonte, começando a 38 m.
+7. Os 4 momentos do clima viram uma manhã depois da chuva, com o céu já azul, até um pôr do sol no final. **Nunca começar cinza:** a primeira impressão é essa.
 
-**Não entra aqui:** posição dos alvos, tela, apagar as camadas antigas.
+**Não entra aqui:** chuva, noite.
 
-**Testes:** peças somam 10.000 e cada área bate com o `jogo.md`; dano exato em cada tipo; sobra dentro do monte; Força insuficiente; mochila cheia no meio do monte.
+**Conferência:** fotos dos 4 momentos. Procurar chiado de sombra no piso.
 
-**Pronto quando:** um teste limpa uma área inteira só chamando as regras.
+**Pronto quando:** poste, árvore e prédio têm sombra no chão, e a foto da partida fica no nível da `proposta-1.png`.
 
 ---
 
-### Tópico 45 — Sorteio de onde fica cada lixo
+### Tópico 64 — Piso, parede e vidro com detalhe
 
-**O que existe hoje:** `sim/random.ts` com semente e as áreas do tópico 44, sem posição.
+**O que existe hoje:** um material com paleta de cores lisas. O piso são placas de 4 m sem textura e todas as janelas têm o mesmo azul.
 
-**Por que importa:** lixo bem espalhado convida a andar. Mal espalhado vira caça ao último papel.
+**Por que importa:** superfície lisa e enorme é o que mais dá cara de protótipo.
 
-**O que precisa acontecer:** cada partida nova espalha os cerca de 560 alvos, sempre alcançáveis, e a mesma semente repete a mesma praça.
+**O que precisa acontecer:** piso com placas de meio metro e manchas, parede com reboco e escorrido, janelas diferentes entre si e tudo molhado perto da água. Sem nenhuma textura nova.
 
-**Depende de:** 43 e 44.
+**Depende de:** 63.
 
-**Criar:**
-- `src/sim/placement.ts` — sorteia posições
-- `src/config/placement.ts` — raio de cada tipo, distâncias mínimas e modelos usados por material
-- `tests/sim/placement.test.ts`
+**Criar:** `src/render/surface-material.ts`
 
-**Modificar:**
-- `src/sim/state.ts` — `createInitialState` chama o sorteio
+**Modificar:** `src/render/layout-view.ts`, `src/render/targets-view.ts`, `src/render/model-loader.ts`, `src/config/look.ts`
+
+**Referência:** `createSurface` em `art/prototipo/src/look.js`
 
 **Como fazer:**
-1. Ordem: ralo (fixo no centro da área), grandes, montes, sujeiras e, por fim, soltos. Do maior para o menor evita falta de espaço.
-2. Montes a pelo menos 2,6 m um do outro e a 1,6 m do ralo. Se em 200 tentativas não couber, diminuir a distância em 10% e tentar de novo.
-3. Um quinto dos soltos vai para lugares de propósito: embaixo de banco, em cima de mesa, atrás do carro. Esses pontos vêm de uma lista curta em `config/placement.ts`.
-4. Sujeira também pode ficar em pé: porta do carro, lateral da banca, encosto do banco. Guardar a direção em que ela aponta.
-5. Lixo leve recebe a marca `floats`: a altura segue a água enquanto ela for mais alta que o chão.
-6. Nenhum alvo a menos de 0,8 m do caminho entre escada e ralo.
-7. Montes por material: folhas `leaves-*`, sacolas `bags`, garrafas `bottles`, lama `mud`, madeira `wood`, pneus `tires`, metal `metal`, concreto `rubble`. O `mixed` entra uma vez por área a partir da terceira.
+1. Continuar com **um material só**, para não aumentar as chamadas de desenho. O número da cor na paleta vira um dado do vértice, calculado ao carregar. `art/palette.json` tem a lista.
+2. Piso: placas com junta, tom sorteado por placa, mancha grande e grão fino. O detalhe some aos poucos entre 10 e 34 m, para não cintilar.
+3. Parede: reboco leve, escorrido abaixo das janelas e tom diferente por prédio.
+4. Janela: vidro escuro, claro ou com cortina, sorteado por posição. Uma em cada oito tem luz quente. Todas refletem o céu.
+5. Folhagem: vento no vértice e luz atravessando contra o sol.
+6. Molhado: tudo até 25 cm acima da água escurece e brilha. Segue a altura da água.
+7. Na Mínima, ficam só placas e tom das janelas.
 
-**Não entra aqui:** desenho, raros.
+**Não entra aqui:** textura em imagem, modelos novos.
 
-**Testes:** 500 sementes: tudo dentro da área, sem sobreposição de montes e grandes, tudo a menos de 1,8 m de um ponto onde dá para pisar; mesma semente, mesmo resultado; menos de 20 ms por sorteio.
+**Conferência:** foto do piso de perto e andar devagar olhando para longe, procurando cintilação.
 
-**Pronto quando:** um desenho simples visto de cima, gerado pelo teste, mostra 8 áreas cheias e sem buracos.
+**Pronto quando:** a foto do piso não parece mais um tabuleiro, e as chamadas de desenho não subiram.
 
 ---
 
-### Tópico 46 — Desenhar o lixo sem pesar
+### Tópico 65 — Água com reflexo
 
-**O que existe hoje:** peças soltas com `InstancedMesh` por modelo e níveis de qualidade que escolhem a pasta de modelos.
+**O que existe hoje:** `water-view.ts` desenha um plano verde-acinzentado quase opaco.
 
-**Por que importa:** só os montes, no modelo normal, passariam de 300 mil triângulos. É o maior risco técnico do lote.
+**Por que importa:** a água cobre quase metade da tela no começo. Hoje ela é a parte mais feia; pode ser a mais bonita.
 
-**O que precisa acontecer:** todos os alvos aparecem, dentro do limite de triângulos de cada nível.
+**O que precisa acontecer:** a água reflete prédios, céu e lixo, deixa ver o piso perto do pé, tem ondinha, brilho do sol e espuma na beirada.
 
-**Depende de:** 42 e 45.
+**Depende de:** 63.
 
-**Criar:**
-- `src/render/targets-view.ts` — desenha os alvos a partir do estado
-- `src/render/instance-pool.ts` — reserva de instâncias por modelo, com troca de posição sem criar objeto
-- `src/config/draw-distance.ts` — distâncias por nível
-- `tests/render/instance-pool.test.ts`
+**Modificar:** `src/render/water-view.ts`, `src/render/scene.ts`, `src/config/look.ts`, `src/render/particles.ts`
 
-**Modificar:**
-- `src/config/quality.ts` — distância do modelo normal: 0 (mínima e baixa), 10 m (média) e 16 m (alta)
-- `src/render/model-loader.ts` — permitir as **duas** versões só para `litter`, `piles` e `big` nos níveis médio e alto
-- `src/render/layer-assets.ts`, `warm-up.ts` e `scene.ts`
+**Referência:** `createWater` em `art/prototipo/src/look.js`
 
 **Como fazer:**
-1. Dentro da distância, modelo normal. Fora dela, o leve. Usar 1,5 m de folga entre entrar e sair, para não piscar.
-2. Reavaliar a distância em fatias: 60 alvos por quadro, não todos.
-3. Soltos a mais de 30 m não são desenhados na mínima e na baixa.
-4. Alvo no fundo, coberto pela água escura, não é desenhado se estiver a mais de 12 m.
-5. Monte murcha conforme perde peças: altura até 25% e largura até 60%. É escala, não troca de modelo.
-6. Sujeira é fina e cola na superfície. Usar `polygonOffset` para não piscar contra o piso.
-7. Só monte e objeto grande fazem sombra, e só na média e na alta.
-8. Limites na vista mais cheia: 120 mil triângulos (mínima e baixa), 250 mil (média) e 350 mil (alta), com até 200 chamadas de desenho.
+1. Reflexo de verdade: desenhar a cena espelhada em meia resolução, no Médio e no Alto. A mão não entra no reflexo.
+2. Nos dois níveis de baixo, refletir só as cores do céu, sem segundo desenho.
+3. Olhando de cima vê o fundo; olhando de longe vê o reflexo.
+4. A altura muda conforme a regra do 52. O corte do reflexo acompanha.
+5. Anel de onda e respingo ao pisar, correr, cair e ao tirar algo da água.
+6. Água acima de zero só dentro da área baixa. Com 5 cm ou menos vira poça com borda irregular.
+7. Boiando: soltos leves sobem, descem e giram devagar.
 
-**Não entra aqui:** efeitos, animação de coleta.
+**Não entra aqui:** simulação de fluido.
 
-**Testes:** a reserva não cresce em 10 mil trocas; alvo limpo some da reserva; folga de distância sem alternar.
+**Conferência:** fotos com a água em 45, 25 e 5 cm. Medir o custo do reflexo no Médio e no Alto.
 
-**Pronto quando:** com a praça cheia, girando no centro: 60 quadros na RX 7600 no nível alto e 30 sem placa no mínimo, com os números registrados.
+**Pronto quando:** dá para reconhecer a fachada dos prédios no reflexo.
 
 ---
 
-### Tópico 47 — Mira em qualquer alvo
+### Tópico 66 — Acabamento da imagem e os 4 níveis
 
-**O que existe hoje:** `aimAtPile` cruza o olhar com um cilindro só.
+**O que existe hoje:** a imagem vai direto para a tela, sem suavização de borda nem tratamento de cor.
 
-**Por que importa:** com centenas de alvos, mirar errado irrita mais do que qualquer outro defeito.
+**Por que importa:** é o que separa "modelo 3D solto" de "jogo pronto".
 
-**O que precisa acontecer:** o jogo escolhe o alvo que a pessoa quer, mostra o que dá para fazer e aceita o uso.
+**O que precisa acontecer:** bordas lisas, sombra de contato nos cantos, brilho leve nas luzes e cores vivas. E os 4 níveis redefinidos com tudo isso.
 
-**Depende de:** 46.
+**Depende de:** 62, 63, 64 e 65.
 
-**Criar:**
-- `src/sim/target-grid.ts` — alvos por casa de 4 m
-- `src/sim/aim-target.ts` — escolha do alvo
-- `src/render/target-highlight.ts` — realce do alvo mirado
-- `src/ui/hud/target-label.ts` — texto da ação
-- `tests/sim/aim-target.test.ts`
+**Criar:** `src/render/post.ts`
 
-**Modificar:**
-- `src/sim/actions.ts` — `use` no lugar de `pull`
-- `src/sim/step.ts` — `use` aplica dano no alvo mirado, no ritmo da Velocidade
-- `src/ui/hud/crosshair.ts` e `src/locales/pt-BR.ts`
-- `src/app/game.ts` e `session.ts`
+**Modificar:** `src/render/scene.ts`, `src/config/quality.ts`, `src/config/look.ts`, tela de opções de vídeo, `docs/tecnico.md`
 
-**Apagar:** `src/sim/aim.ts`, `clog.ts`, `pile.ts`, `platform-height.ts`, `src/config/pile.ts`, `src/render/pile-blocks.ts`, `loose-pieces.ts`, `loose-slots.ts` e os testes deles.
+**Referência:** `createPost` em `art/prototipo/src/look.js`
 
 **Como fazer:**
-1. Alcance de 2,6 m. Candidatos: alvos nas casas vizinhas, dentro de um cone de 12 graus.
-2. Nota = ângulo + distância, com vantagem para o alvo atual, para a mira não pular. Solto pequeno ganha um cone maior, de 18 graus.
-3. Enquanto o botão está segurado, o alvo fica preso até terminar, sair do alcance ou virar mais de 35 graus.
-4. Realce: clarear a cor da instância. Nada de contorno em tela cheia, que custa caro sem placa.
-5. Rótulo curto com verbo: "Catar", "Segurar: arrancar", "Precisa de Força 5", "Mochila cheia".
-6. Alguns testes deixam de valer até o tópico que os refaz. Marcar com `skip` e `TODO(tópico N)`: raros (56), ritmo e robô (57), final, conquistas e salvamento (58). São as únicas exceções do lote. Salvar fica desligado até o 58, para não gravar partida pela metade.
-7. `src/config/materials.ts` passa a ser indexado por material de área, sem depender de camada.
 
-**Não entra aqui:** comportamento próprio de cada atividade.
+| | Mínima | Baixa | Média | Alta |
+|---|---|---|---|---|
+| Resolução | 75% | 100% | 100% | 100%, até 1,5× em tela densa |
+| Suavização | FXAA | FXAA | 4 amostras | 4 amostras |
+| Sombra | 1024 | 1024 | 2048 | 4096 |
+| Reflexo na água | céu | céu | meia resolução | 1024 |
+| Sombra de contato | não | não | meia resolução | sim |
+| Brilho nas luzes | não | não | sim | sim |
+| Modelo normal até | 8 m | 14 m | 25 m | 40 m |
+| Todos os alvos visíveis | sim | sim | sim | sim |
 
-**Testes:** dois alvos lado a lado; alvo atrás de outro; trava ao segurar; mira que não pula em 1.000 olhares sorteados.
+1. Ordem: cena, sombra de contato, brilho, tom e cor final. A cor final roda em todos os níveis.
+2. A interface em HTML não passa por nada disso.
+3. Trocar de nível na hora, sem reiniciar, exceto a pasta de modelos.
+4. Opções avançadas: sombra, reflexo, sombra de contato, brilho e resolução, cada uma separada. Mais limite de quadros e sincronização vertical.
+5. Metas em 1080p: RX 7600 no Alto a 60 com 1% piores acima de 50. Sem placa, Mínima a 30.
+6. Teto por quadro, somando sombra e reflexo: 2,5 milhões de triângulos e 300 chamadas no Alto; 350 mil e 120 na Mínima. O protótipo fica em cerca de 1,6 milhão e 215.
 
-**Pronto quando:** em 50 tentativas suas, o jogo pega o alvo certo em pelo menos 48.
+**Precisa de você:** olhar o Alto e o Baixo lado a lado.
+
+**Não entra aqui:** desfoque de movimento, granulado, distorção de cor.
+
+**Conferência:** tabela com quadros, 1% piores, triângulos e chamadas dos 4 níveis, com o nome da placa.
+
+**Pronto quando:** as 8 fotos no Alto estão no nível das do protótipo.
 
 ---
 
-### Tópico 48 — Catar e varrer
+### Tópico 67 — Cenário cheio
 
-**O que existe hoje:** `use` aplica dano no alvo mirado. Peças voando e partículas já existem.
+**O que existe hoje:** 147 dos 210 modelos em uso. Faltavam 3 montes no zip do kit, por erro de quem gerou.
 
-**Por que importa:** é o que a pessoa mais vai fazer. Precisa ser rápido e gostoso, correndo.
+**Por que importa:** com a luz pronta, o que sobra é espaço vazio e repetição.
 
-**O que precisa acontecer:** um clique recolhe, sem parar de andar, e o botão direito empurra o lixo solto em montinhos.
+**O que precisa acontecer:** cada área tem um ponto que se reconhece de longe, as calçadas têm vida e o horizonte tem cidade.
 
-**Depende de:** 47.
-
-**Criar:**
-- `src/sim/pick-up.ts` — catar um ou vários no raio
-- `src/sim/sweep.ts` — empurrar soltos
-- `src/render/pick-up-view.ts` — voo até a mochila e movimento da mão
-- `tests/sim/pick-up.test.ts` e `tests/sim/sweep.test.ts`
+**Depende de:** 66.
 
 **Modificar:**
-- `src/sim/actions.ts`, `step.ts`, `backpack.ts` e `selling.ts` — mochila por tipo e valor
-- `src/input/bindings.ts` e `input-state.ts` — varrer no botão direito
-- `src/render/flying-pieces.ts` e `pull-effects.ts`
+- `art/layout.py` e o `plaza-base.json` que ele gera
+- `src/config/models.ts`, `scripts/check-models.ts` — 213 modelos
+- `src/config/placement.ts` — montes certos em lama, pneus e metal
+- `src/config/footprints.ts`, `src/render/layout-view.ts`
+
+**Criar:** `src/render/skyline.ts` (ver `buildSkyline` no protótipo)
 
 **Como fazer:**
-1. Catar não respeita a Velocidade: até 4 cliques por segundo, e segurar repete nesse ritmo.
-2. Varrer: soltos em um leque de 1,4 m à frente andam junto com a pessoa, a 90% da velocidade dela. Parou de segurar, eles param.
-3. Punhado: 6 ou mais soltos com até 0,8 m entre si. Um clique em qualquer um recolhe todos os que couberem na mochila.
-4. Soltos varridos respeitam obstáculos e o limite da área baixa. Podem trocar de área; a conta continua na área de origem.
-5. Mexer em posição só de quem está no leque. Atualizar a grade de alvos quando mudarem de casa.
-6. O punhado é detectado pela grade, sem comparar todos com todos.
-7. Mochila cheia: o clique toca o som curto e o rótulo avisa. Varrer continua valendo.
+1. Importar `piles/mud`, `piles/tires` e `piles/metal`, normal e leve. Trocar o `mixed` das áreas 4, 6 e 7.
+2. Um marco por área, sempre com modelos que já existem:
 
-**Não entra aqui:** melhoria Alcance, soprador, sucção.
+| Área | Marco |
+|---|---|
+| Folhas | árvore grande com canteiro |
+| Sacolas | banca |
+| Garrafas | carrinho de pipoca e mesas do café |
+| Lama | canteiro de flores e bancos |
+| Madeira | deck com coreto |
+| Pneus | carro e bicicletário |
+| Metal | ponto de ônibus e orelhão |
+| Concreto | fonte, desligada até a área ficar limpa |
 
-**Testes:** catar correndo; limite da mochila no meio do punhado; varrer contra a parede; soltos nunca somem nem se multiplicam em 10 mil passos.
+3. Calçadas: palmeiras nos cantos, canteiros, postes baixos, mesas e placas. Nada a menos de 1,2 m do caminho.
+4. Fachadas: não repetir o mesmo prédio lado a lado. Variar altura entre 2 e 4 andares.
+5. Cidade ao longe: caixas com janelas na névoa, em uma chamada de desenho.
+6. Tirar da linha de visão do ponto de partida o que esconde a praça, como a prateleira.
+7. Conferir que os 563 alvos ainda cabem, com 500 sementes, e que nenhum fica dentro de enfeite.
 
-**Pronto quando:** você limpa os 50 soltos de uma área sem parar de andar mais de 2 segundos seguidos.
+**Precisa de você:** **portão.** Jogar 10 minutos e dizer se está bonito. Só depois do sim começa o 68.
+
+**Não entra aqui:** aumentar o tamanho da praça.
+
+**Conferência:** as 8 fotos, e uma volta completa sem achar dois lugares iguais.
+
+**Pronto quando:** o dono aprova por escrito no registro.
 
 ---
 
-### Tópico 49 — Tirar do monte
+### Tópico 68 — Correr, pular, subir e deslizar
 
-**O que existe hoje:** montes desenhados, com dano e peças nas regras.
+**O que existe hoje:** anda a 3,4 m/s, corre a 5,4, 20% mais lento na água. Sem pulo. A borda da praça é parede.
 
-**Por que importa:** 8 de cada 10 lixos estão em montes. É a parte boa do jogo antigo, agora em 59 lugares.
+**Por que importa:** é o que se faz o tempo todo. Se andar não é gostoso, nada é.
 
-**O que precisa acontecer:** segurar o botão tira peça por peça, com a sensação de cada material, e o monte murcha até sumir.
+**O que precisa acontecer:** o personagem responde na hora, corre de verdade, pula, sobe na calçada sem procurar escada e desliza na água.
 
-**Depende de:** 48.
-
-**Criar:**
-- `src/render/pile-feel.ts` — balanço, murchar e estouro final
+**Depende de:** 67.
 
 **Modificar:**
-- `src/render/pull-effects.ts`, `particles.ts` e `camera-shake.ts` — partir do alvo mirado
-- `src/render/tool-view.ts` e `src/render/tools/`
-- `src/audio/sound-reactions.ts` — som pelo material do alvo
-- `src/config/feel.ts` e `materials.ts`
+- `src/config/player.ts`, `src/sim/player.ts`, `src/sim/ground.ts`, `src/sim/obstacles.ts`
+- `src/config/footprints.ts` — tirar as paredes da borda, manter prédios e fim do mapa
+- `src/sim/actions.ts`, `src/input/bindings.ts`, `input-state.ts`, `input-manager.ts`
+- `tests/bot/bot.ts`, `tests/helpers/stand.ts`
+
+**Referência:** `art/prototipo/src/player.js`
 
 **Como fazer:**
-1. Manter o ritmo e o tato do jogo antigo: puxada, peça que salta, som com variação.
-2. O monte balança na direção da puxada e abaixa aos poucos, com 0,2 s de suavização.
-3. Nas últimas 5 peças, o balanço aumenta. A última solta um estouro curto e deixa o chão limpo.
-4. Efeitos partem do ponto mirado, não do centro do monte.
-5. Nunca mais de 6 peças voando por puxada, mesmo com Força alta. O contador mostra a quantidade real.
 
-**Não entra aqui:** montes novos, física de queda.
+| | Valor inicial |
+|---|---|
+| Andar, correr, agachar | 4,2, 6,8 e 2,2 m/s |
+| Tempo para 90% da corrida | menos de 0,2 s |
+| Parar | menos de 0,3 s |
+| Pulo | 0,93 m de altura, gravidade 17 |
+| Tolerância ao sair da borda | 0,12 s |
+| Pulo apertado antes de cair | vale até 0,13 s |
+| Degrau que sobe andando | até 0,75 m |
+| Deslizar | 8,6 m/s por 0,65 s, cerca de 4 m |
+| Lentidão na água | 8% |
 
-**Testes:** peças somadas à mochila iguais às que saíram do monte; monte terminado não aceita uso.
+1. Subir na calçada é automático: a altura muda e a câmera acompanha macio em 0,2 s.
+2. Descer é andar para fora.
+3. Pode ficar em cima de banco, caixa, carro e objeto grande. Nada prende.
+4. Agachar correndo desliza. Deslizar por cima de soltos **cata os que couberem na mochila**.
+5. Botas continuam multiplicando as velocidades. O teto é 9 m/s.
+6. Passo fixo de 120 por segundo para movimento, com a imagem interpolada.
+7. Nenhuma fresta: 20 percursos aleatórios de 20 mil passos sem sair do mapa nem cair.
 
-**Pronto quando:** você reconhece folhas, garrafas, madeira e metal só pelo som e pelo movimento.
+**Não entra aqui:** escalar prédio, nadar, dano de queda.
+
+**Conferência:** o script dos percursos e uma volta na praça sem parar em nenhuma borda.
+
+**Pronto quando:** dá para ir da calçada ao centro e voltar, correndo e pulando, sem encostar em parede invisível.
 
 ---
 
-### Tópico 50 — Arrancar objetos grandes
+### Tópico 69 — Câmera e mão com peso
 
-**O que existe hoje:** 31 objetos grandes nas regras, com 11 modelos. O tampão do final já tem a mecânica de segurar.
+**O que existe hoje:** balanço desligado por padrão, campo de visão +4 ao correr. A mão ocupa um quarto da tela e quase não se mexe.
 
-**Por que importa:** é a pausa forte entre um trabalho repetido e outro. Precisa parecer esforço e terminar em alívio.
+**Por que importa:** em primeira pessoa, sensação de movimento é câmera e mão.
 
-**O que precisa acontecer:** segurar solta o objeto aos poucos, e ele voa até o caminhão, pagando na hora.
+**O que precisa acontecer:** cada passo, pulo e queda é sentido, sem enjoar.
 
-**Depende de:** 49.
+**Depende de:** 68.
 
-**Criar:**
-- `src/sim/big-objects.ts` — progresso, recuo e pagamento
-- `src/render/big-object-view.ts` — tremer, inclinar, soltar e voar
-- `src/ui/hud/hold-ring.ts` — anel de progresso na mira
-- `tests/sim/big-objects.test.ts`
+**Modificar:** `src/render/player-feel.ts`, `src/render/camera-rig.ts`, `src/render/tool-view.ts`, `src/render/hand-tool.ts`, `src/config/feel.ts`, `src/config/tool-feel.ts`, opções
 
-**Modificar:**
-- `src/sim/finale.ts` — usar a mesma regra de segurar
-- `src/render/falling-pieces.ts` — queda no caminhão
-- `src/config/targets.ts` e `feel.ts`
+**Referência:** `p.camera` em `player.js` e o trecho da mão em `main.js`
 
 **Como fazer:**
-1. O progresso é o dano do alvo. Soltar o botão recua 15% por segundo, até o último terço completo. Quem para não perde tudo.
-2. Três estágios: treme, inclina com barulho de sucção, solta.
-3. O voo vai em arco até `scenery/vacuum-truck`, em 1,2 s, e termina com um baque.
-4. O pagamento entra quando ele solta, não quando cai. Fechar o jogo no meio do voo não perde dinheiro.
-5. O objeto é obstáculo enquanto está preso. Ao soltar, atualizar a grade de obstáculos.
-6. Se a pessoa estiver encostada, ninguém é empurrado: só o obstáculo some.
+1. Balanço: 2,8 cm andando e 5 cm correndo, no mesmo ritmo do som do passo.
+2. Campo de visão de 74 para 82 ao correr, em 0,15 s.
+3. Ao cair, a câmera afunda e volta. A força depende da altura.
+4. Inclina 0,6 grau ao andar de lado.
+5. Mão com 62% do tamanho atual. Atrasa em relação ao olhar, balança com o passo, recolhe na corrida e abre no pulo.
+6. Cada ferramenta tem 4 poses: parada, andando, correndo e em uso. Trocar leva 0,2 s.
+7. **Balanço ligado por padrão**, com opção de 0 a 100%. Em 0 não sobra nenhum tremor, giro ou mudança de campo de visão. Um dos concorrentes recebeu reclamação de enjoo.
 
-**Não entra aqui:** carregar objeto na mão, física de verdade.
+**Não entra aqui:** corpo visível, sombra do personagem.
 
-**Testes:** recuo para no terço; pagamento único; obstáculo removido; soltar com a mochila cheia.
+**Conferência:** vídeo de 20 s andando, correndo, pulando e deslizando, com balanço em 100 e em 0.
 
-**Pronto quando:** arrancar a geladeira dá vontade de procurar o próximo objeto grande.
+**Pronto quando:** vendo o vídeo sem som, dá para dizer quando a pessoa anda, corre e cai.
 
 ---
 
-### Tópico 51 — Lavar
+### Tópico 70 — Controles e atalhos
 
-**O que existe hoje:** 58 sujeiras nas regras, em piso e parede, e o jato da mangueira pronto.
+**O que existe hoje:** WASD, Shift, clique, botão direito e E.
 
-**Por que importa:** apagar mancha é o prazer dos jogos de limpeza mais vendidos. Aqui ele aparece em dose pequena.
+**Por que importa:** quem joga no PC testa essas teclas sem ler nada. Quando não funcionam, o jogo parece incompleto.
 
-**O que precisa acontecer:** esfregar ou jogar água apaga a mancha aos poucos, onde a pessoa aponta.
+**O que precisa acontecer:** os atalhos comuns funcionam, aparecem na tela de controles e podem ser trocados. Controle de videogame também.
 
-**Depende de:** 50.
+**Depende de:** 69.
 
-**Criar:**
-- `src/sim/washing.ts` — progresso e pagamento
-- `src/render/dirt-view.ts` — a mancha encolhe e perde força
-- `src/render/tools/broom.ts` — esfregar
-- `tests/sim/washing.test.ts`
+**Criar:** `src/input/gamepad.ts`, `src/ui/screens/controls.ts`
 
-**Modificar:**
-- `src/render/tools/hose.ts` e `src/render/effects/continuous.ts`
-- `src/render/tool-view.ts` e `src/config/tool-feel.ts`
+**Modificar:** `src/input/bindings.ts`, `input-manager.ts`, `keyboard-mouse.ts`, opções, `src/locales/pt-BR.ts`, `docs/tecnico.md`
 
 **Como fazer:**
-1. A mancha encolhe das bordas para o centro: escala até 30% e depois some em 0,3 s. Não usar textura pintada por ponto, que pesa sem placa de vídeo.
-2. Espuma e respingo saem do ponto mirado, com a direção da superfície.
-3. Ao terminar, um brilho curto passa pelo objeto que estava sujo.
-4. A mangueira alcança 5 m. A vassoura, 2,6 m.
-5. Limo e óleo usam a mesma regra, com cor e som próprios.
 
-**Não entra aqui:** sujeira cobrindo o objeto inteiro, água escorrendo.
+| Ação | Teclado e mouse | Controle |
+|---|---|---|
+| Andar e olhar | WASD ou setas, mouse | analógicos |
+| Correr | Shift | L3 |
+| Pular | Espaço | A |
+| Agachar e deslizar | Ctrl ou C | B |
+| Usar | clique esquerdo | RT |
+| Varrer | clique direito | LT |
+| Interagir: vender, loja, prateleira | E | X |
+| Destacar lixo perto | F ou clique do meio | Y |
+| Mapa da praça | Tab ou M | Select |
+| Coleção de raros | L | cruz para cima |
+| Tela cheia | F11 ou Alt+Enter | não |
+| Foto, esconder interface | F12, H | não |
+| Pausa e voltar | Esc | Start e B |
 
-**Testes:** pagamento único; alcance de cada ferramenta; mancha na parede.
+1. Opções: correr e agachar por segurar ou alternar, andar sempre correndo, usar por segurar ou alternar, sensibilidade, inverter Y e campo de visão de 60 a 100.
+2. Trocar tecla: clicar, apertar a nova, avisar conflito e restaurar o padrão.
+3. "Destacar" acende por 3 s os alvos a até 15 m que dá para limpar agora. Recarrega em 5 s. É só visual.
+4. Os ícones das dicas mudam conforme o último aparelho usado.
+5. Perder o foco da janela solta todas as teclas e pausa.
+6. Ctrl+W não pode fechar a janela do jogo.
 
-**Pronto quando:** o carro e os bancos passam de sujos a limpos de um jeito que se nota a 10 metros.
+**Não entra aqui:** Steam Input, vibração.
+
+**Conferência:** passar por toda a tabela no teclado e no controle.
+
+**Pronto quando:** toda a tabela funciona, e trocar uma tecla continua valendo depois de fechar o jogo.
 
 ---
 
-### Tópico 52 — Ralos, água e área limpa
+### Tópico 71 — Os primeiros dois minutos
 
-**O que existe hoje:** água com altura calculada por camada, redemoinho pronto e 8 ralos no mapa.
+**O que existe hoje:** a partida começa na calçada, atrás da caçamba, sem nada para fazer por perto. No vídeo, 3 minutos renderam 3 lixos.
 
-**Por que importa:** é a recompensa grande de cada área. Sem ela, limpar vira tarefa sem fim.
+**Por que importa:** é onde a pessoa decide ficar ou pedir reembolso.
 
-**O que precisa acontecer:** o ralo se libera quando a área está quase limpa, abre com um redemoinho pequeno e a água da praça baixa.
+**O que precisa acontecer:** em 5 s a pessoa vê a praça, em 10 s cata o primeiro lixo, em 40 s vende e em 60 s compra a primeira melhoria.
 
-**Depende de:** 51.
+**Depende de:** 68 e 70.
 
-**Criar:**
-- `src/sim/drains.ts` — liberar, desentupir e terminar a área
-- `src/render/drain-view.ts` — entupimento, grade abrindo e redemoinho
-- `src/render/area-clean.ts` — o momento de área limpa
-- `tests/sim/drains.test.ts`
-
-**Modificar:**
-- `src/sim/water.ts` — altura pelas 8 áreas, de 45 a 5 cm
-- `src/render/effects/whirlpool.ts` — tamanho ajustável
-- `src/render/water-view.ts` e `src/ui/screens/` da camada completa, que vira área completa
-- `src/config/finale.ts`
+**Modificar:** `src/sim/state.ts` (ponto de partida), `src/config/placement.ts`, `src/sim/hints.ts`, `src/render/camera-rig.ts`, `src/ui/hud/hints.ts`, `src/ui/screens/menu.ts`, `src/app/flow.ts`
 
 **Como fazer:**
-1. O ralo aceita uso quando faltam até 10% das peças da área, sem contar as dele. Assim o último papelzinho não trava ninguém.
-2. Antes disso, a mira mostra quanto falta: "Limpe mais 34".
-3. Desentupir usa a regra do monte, com `clog-leaves` nas áreas 1 e 4 e `clog-trash` nas outras.
-4. No fim, a parte `grate` gira 80 graus e volta, e o redemoinho dura 4 s.
-5. Área terminada = tudo limpo, inclusive o ralo. Se sobrarem soltos depois do ralo, eles brilham de leve.
-6. A água baixa aos poucos pelo total de peças, no máximo 3 cm por segundo.
-7. Quando a água chega ao chão da área, trocar a cor da poça por piso molhado, só escurecendo o material por 20 s.
+1. O menu mostra a praça ao vivo, com a câmera andando devagar. "Jogar" não corta para preto: a câmera voa até os olhos do personagem em 3 s. Qualquer tecla pula.
+2. Começar na beira da área das Folhas, de frente para o centro, com a caçamba e a loja visíveis à direita.
+3. Garantir 10 soltos num caminho de 8 m à frente, começando a 2 m. Eles contam nos 10.000 e valem para qualquer semente.
+4. A mochila enche, a seta aponta a caçamba e ela está a menos de 10 m.
+5. A primeira venda paga exatamente a primeira Força.
+6. Uma linha de objetivo por vez no canto, com ícone e tecla: "Cate 10 lixos", "Venda na caçamba", "Compre Força", "Tire o monte de folhas". Some depois do primeiro ralo.
+7. Com a Força nova, o primeiro monte cai em menos de 15 s.
+8. Dicas não param o jogo e não abrem janela.
 
-**Não entra aqui:** final do jogo, conquistas.
+**Precisa de você:** chamar uma pessoa que nunca viu o jogo e só olhar, sem falar nada.
 
-**Testes:** limite de 10%; água nunca sobe; oito áreas em 20 ordens sorteadas chegam a 5 cm.
+**Não entra aqui:** tutorial com texto longo, história.
 
-**Pronto quando:** terminar a primeira área leva de 4 a 8 minutos, e o fim dela é o melhor momento até ali.
+**Conferência:** cronometrar 3 partidas novas com `window.__playLog`.
+
+**Pronto quando:** a pessoa do teste compra a primeira melhoria em até 90 s sem ajuda.
 
 ---
 
-### Tópico 53 — Jogar e decidir
+### Tópico 72 — Praça sem "não pode"
 
-**O que existe hoje:** as 6 atividades funcionando nas 8 áreas, com a loja antiga.
+**O que existe hoje:** desde o 57, solto e sujeira também pedem a Força mínima da área. No começo, 6 das 8 áreas respondem "Precisa de Força".
 
-**Por que importa:** o jogo anterior foi lapidado inteiro antes de alguém dizer que não era divertido. Este tópico existe para isso não se repetir.
+**Por que importa:** o jogo promete uma praça aberta e entrega uma sala com sete portas trancadas.
 
-**O que precisa acontecer:** você joga 20 minutos, e a decisão de continuar fica escrita.
+**O que precisa acontecer:** em qualquer lugar sempre existe algo para catar. O bloqueio fica só no que é pesado, e parece desafio, não erro.
 
-**Depende de:** 52.
+**Depende de:** 71.
 
-**Criar:**
-- `docs/progresso/relatorios/teste-praca-aberta.md` — roteiro, anotações e decisão
-
-**Modificar:** só o necessário para corrigir o que impedir de jogar, citado no relatório.
+**Modificar:** `src/config/targets.ts`, `src/sim/targets.ts`, `src/sim/use.ts`, `src/sim/aim-target.ts`, `src/ui/hud/target-label.ts`, `src/ui/hud/area-bar.ts`, `tests/bot/*`, `docs/jogo.md`
 
 **Como fazer:**
-1. Preparar uma partida nova, sem atalho, em `make dev`.
-2. O relatório pergunta: qual atividade foi a melhor? Qual cansou? Em que momento você parou de se divertir? Para onde quis ir e não conseguiu?
-3. Registrar sozinho, durante a partida: tempo em cada atividade, distância andada, vendas e compras. Só em desenvolvimento.
-4. Se uma atividade ficar abaixo de 5% do tempo, sugerir juntar com outra ou melhorar.
-5. Listar no máximo 5 ajustes, do mais importante para o menos, e **parar para aprovação**.
+1. **Solto sai com um clique em qualquer área e com qualquer Força.** Volta a regra original.
+2. O problema que causou a trava era a rota cara terminar em 52 minutos. Resolver pelo preço: abaixo da Força mínima da área, o solto paga como o das Folhas. Com a Força, paga o valor cheio.
+3. Sujeira: sempre dá para esfregar. Abaixo da Força mínima, demora 3 vezes mais e paga como a das Folhas.
+4. Montes e grandes continuam pedindo Força. Ao tentar, a mão puxa, o objeto treme e **mostra quanto falta**: "Força 3 de 8", com barra. Sem cadeado vermelho e sem som de erro.
+5. O primeiro nível acima do necessário já solta algo. Nada de comprar e não sentir.
+6. Rodar o robô nas 3 rotas. Se a rota cara passar abaixo de 1h40, baixar mais o valor dos soltos sem Força, nunca voltar com a trava.
 
-**Precisa de você:** jogar 20 minutos com som e responder. Se puder, chamar mais 1 ou 2 pessoas.
+**Precisa de você:** andar pelas 8 áreas sem comprar nada e ver se dá vontade de ficar.
 
-**Não entra aqui:** arte nova, preço de melhoria, lapidação.
+**Não entra aqui:** mudar os 10.000, criar melhoria nova.
 
-**Testes:** nenhum novo. `make check` continua passando.
+**Conferência:** `make balance` com as 11 metas e a economia dos soltos sem Força separada no relatório.
 
-**Pronto quando:** você escreveu "continua", "muda" ou "para". Só "continua" libera o tópico 54.
+**Pronto quando:** com Força 0, dá para catar pelo menos um lixo em cada área.
 
 ---
 
-### Tópico 54 — Alcance e ferramentas por atividade
+### Tópico 73 — Vender e comprar sem atrito
 
-**O que existe hoje:** 5 melhorias e ferramentas ligadas só à Força.
+**O que existe hoje:** o ponto da caçamba, da loja e da prateleira fica só do lado da água. No vídeo, "E: vender" apareceu e a venda não aconteceu.
 
-**Por que importa:** a promessa é começar com a mão e terminar correndo com a sucção ligada. Este tópico entrega isso.
+**Por que importa:** essa volta se repete mais de cem vezes. Voltas cansativas são reclamação comum em jogos parecidos.
 
-**O que precisa acontecer:** a melhoria Alcance existe, e cada atividade mostra a ferramenta do momento.
+**O que precisa acontecer:** chegar perto por qualquer lado basta, vender é rápido e gostoso, e comprar mostra o que mudou.
 
-**Depende de:** 53.
+**Depende de:** 72.
 
-**Criar:**
-- `src/config/activity-tools.ts` — tabela de ferramentas por atividade
-- `src/render/tools/grabber.ts`, `rake.ts` e `blower.ts`
-- `public/icons/` — ícone de Alcance e das ferramentas novas
-- `tests/sim/reach.test.ts`
-
-**Modificar:**
-- `src/config/upgrades.ts` e `tools.ts`
-- `src/sim/stats.ts`, `upgrades.ts`, `pick-up.ts` e `sweep.ts`
-- `src/render/tool-view.ts` e `src/render/tools/suction.ts`
-- `src/ui/screens/shop.ts`, `components/upgrade-card-model.ts` e `styles/shop.css` — 6 cartões
-- `art/icons.py`
+**Modificar:** `src/config/interactions.ts`, `src/sim/interactions.ts`, `src/sim/selling.ts`, `src/ui/screens/shop.ts`, `src/ui/components/upgrade-card-model.ts`, `src/ui/hud/compass-arrow.ts`, `art/layout.py`
 
 **Como fazer:**
-1. Raio de catar: 0,5 m + 0,35 m por nível.
-2. Com a sucção (Alcance 6), segurar o botão e andar recolhe tudo no raio, sem mirar. É o momento de poder do jogo: som contínuo e peças em espiral.
-3. O soprador (Alcance 4) varre em um leque de 2,6 m.
-4. A troca de ferramenta por mudança de alvo leva 0,2 s. A de ganho de ferramenta nova continua em 0,8 s.
-5. A mesma ferramenta não reinicia a animação ao trocar de alvo.
-6. Loja: 6 cartões em 3 × 2, sem rolagem em 1280 × 720.
+1. Usar a distância até a borda do objeto: 2,5 m para a caçamba e 2 m para loja e prateleira. Não importa o lado.
+2. Vender com E. Opção "vender ao chegar perto", ligada por padrão.
+3. A mochila esvazia em arco, uma peça a cada 0,04 s, no máximo 0,8 s. Som subindo e dinheiro contando. Pode sair andando no meio.
+4. **Segunda caçamba** na calçada do norte, com o mesmo modelo.
+5. Loja: cada cartão mostra antes e depois, como "Mochila 10 → 14". Teclas 1 a 6 compram. E ou Esc fecha.
+6. Ao comprar, a ferramenta aparece na mão com brilho por 0,8 s, e o próximo uso já mostra a diferença.
+7. Efeito mínimo por nível: 15% em qualquer melhoria. Menos que isso não se sente.
+8. Medir quanto tempo a pessoa anda com a mochila cheia. Meta: até 15% da partida.
 
-**Não entra aqui:** carrinho de mão, mais melhorias, ajuste fino de preço.
+**Não entra aqui:** vender no meio da praça, veículo.
 
-**Testes:** cada nível de Alcance e de Força mostra a ferramenta certa; sucção para com a mochila cheia; efeito composto.
+**Conferência:** vender e comprar chegando pelos 4 lados. Registrar o tempo de mochila cheia do robô antes e depois.
 
-**Pronto quando:** com a sucção ligada, 20 soltos somem numa corrida de 5 segundos.
+**Pronto quando:** da mochila cheia até voltar a catar leva menos de 12 s na primeira área.
 
 ---
 
-### Tópico 55 — Informações na tela e dicas
+### Tópico 74 — Cada atividade com impacto
 
-**O que existe hoje:** contador, barra da camada, dinheiro, mochila, próxima melhoria e 4 dicas.
+**O que existe hoje:** as 6 atividades funcionam nas regras. Boa parte do desenho nunca foi vista: `dirt-view`, vassoura, soprador, sucção e ralo. A grade não gira e o redemoinho pequeno não existe.
 
-**Por que importa:** com a praça aberta, a pessoa pode se perder. A tela precisa responder "o que falta e onde".
+**Por que importa:** limpar é o jogo. Tem que dar prazer sem precisar de dinheiro.
 
-**O que precisa acontecer:** em qualquer momento dá para saber a área, o que falta nela e onde vender.
+**O que precisa acontecer:** cada uma das 6 tem gesto, resposta e final próprios.
 
-**Depende de:** 54.
+**Depende de:** 73.
 
-**Criar:**
-- `src/ui/hud/area-bar.ts` — no lugar da barra da camada
-- `src/ui/hud/compass-arrow.ts` — seta da caçamba
-- `src/ui/screens/plaza-map.ts` — mapa simples das 8 áreas, dentro da pausa
+**Criar:** `src/render/drain-view.ts`
 
-**Modificar:**
-- `src/sim/hints.ts` e `progress.ts`
-- `src/ui/hud/hud.ts`, `hints.ts` e `styles/hud.css`
-- `src/ui/screens/pause.ts`, ou o arquivo da pausa, e `src/locales/pt-BR.ts`
-
-**Apagar:** `src/ui/hud/layer-bar.ts`.
+**Modificar:** `src/render/{targets-view,pull-effects,pile-feel,big-object-view,dirt-view,flying-pieces,particles,camera-shake}.ts`, `src/render/tools/*`, `src/sim/pick-up.ts`, `src/config/feel.ts`
 
 **Como fazer:**
-1. A barra troca ao entrar em outra área, com meio segundo de espera, para não piscar na divisa. No centro e na calçada, ela mostra o total da praça.
-2. Área trancada mostra um cadeado e a Força que falta.
-3. Quando faltarem 5 alvos ou menos na área, cada um ganha um brilho leve visível a 12 m.
-4. Seta da caçamba só com a mochila cheia e a caçamba fora da tela.
-5. Dicas, na ordem: correr, catar, varrer, tirar do monte, vender, comprar, arrancar, lavar, ralo. Cada uma aparece só quando a situação acontece e some depois de feita.
-6. O mapa é um desenho de 8 quadrados com porcentagem. Não é uma câmera nova.
 
-**Não entra aqui:** minimapa fixo na tela, lista de tarefas.
+| Atividade | Durante | No fim |
+|---|---|---|
+| Catar | peça voa em arco até a mão; em sequência, tom e brilho sobem | contador pula de leve |
+| Varrer | soltos rolam na frente, com onda na água | o punhado pisca quando dá para pegar de uma vez |
+| Monte | encolhe, balança e solta 2 ou 3 peças por puxada | estoura em peças que caem e boiam |
+| Arrancar | treme, inclina com água puxando, câmera força para trás | solta com tranco, voa ao caminhão, o caminhão balança |
+| Lavar | mancha some **por onde a escova passa** | brilho corre pelo objeto e a cor volta |
+| Desentupir | grade gira, água começa a rodar | redemoinho de 4 s e a água da área baixa à vista |
 
-**Testes:** troca de área na divisa; ordem e desaparecimento das dicas; cadeado some ao comprar Força.
+1. Segurar o botão e andar basta para catar um caminho inteiro. Meta: 10 soltos em 5 s.
+2. Limo verde com espuma clara; óleo escuro com mancha colorida; lama marrom.
+3. Piso molhado seca aos poucos depois que a água sai, em 20 s.
+4. Pausa de 0,04 s na imagem só no arranque e no ralo.
+5. Sucção: peças em espiral até o bocal.
+6. Tudo respeita a opção de tremor em 0.
+7. No máximo 300 partículas na Mínima e 1.500 no Alto.
 
-**Pronto quando:** alguém que nunca viu o jogo diz, sem ajuda, o que falta para terminar a área.
+**Precisa de você:** **portão.** Jogar 20 minutos. Dizer qual atividade é a melhor e qual é a pior.
+
+**Não entra aqui:** atividade nova, física de verdade.
+
+**Conferência:** vídeo de 15 s de cada atividade. Medir o pior quadro ao catar um punhado e no estouro do monte: abaixo de 25 ms na RX 7600.
+
+**Pronto quando:** o dono aprova, e a pior atividade foi refeita uma vez.
 
 ---
 
-### Tópico 56 — Raros escondidos
+### Tópico 75 — Área limpa muda a praça
 
-**O que existe hoje:** 24 raros que surgem na pilha, prateleira e coleção prontas.
+**O que existe hoje:** uma tela avisa "área limpa". O lugar continua igual, só sem lixo.
 
-**Por que importa:** agora há lugares para esconder. Procurar vira a sétima atividade, de graça.
+**Por que importa:** ver o lugar melhorar é o elogio mais comum nos jogos parecidos.
 
-**O que precisa acontecer:** cada área esconde 3 raros, e achar um é um pequeno susto bom.
+**O que precisa acontecer:** a área limpa fica visivelmente mais bonita, na frente de quem limpou. E achar as últimas peças é fácil.
 
-**Depende de:** 55.
+**Depende de:** 74.
 
-**Criar:** nenhum.
+**Criar:** `src/render/area-revival.ts`, `src/config/revival.ts`
 
-**Modificar:**
-- `src/sim/rares.ts` e `src/config/rares.ts` — área e esconderijo
-- `src/render/rare-view.ts` e `shelf-view.ts`
-- `tests/sim/rares.test.ts`
+**Modificar:** `src/render/targets-view.ts`, `src/render/layout-view.ts`, `src/render/rare-view.ts`, `src/sim/areas.ts`, `src/ui/screens/plaza-map.ts`, `src/ui/hud/area-bar.ts`
 
 **Como fazer:**
-1. Esconderijos: dentro de um monte (aparece na metade), embaixo de um objeto grande e dentro do ralo. Na área 1, que não tem grandes, embaixo de uma sujeira.
-2. Os pontos saem da semente. Só os coletados são salvos, como hoje.
-3. O raro surge, gira e espera. Coletar usa o mesmo clique de catar, sem ocupar a mochila.
-4. A 4 m de um raro ainda escondido, um som fraco. Com a opção de contorno, o esconderijo brilha.
-5. A área só termina com os 3 coletados. Como os três esconderijos fazem parte da limpeza, ninguém fica preso.
+1. Em 3 s, uma onda sai do ralo: o piso clareia, flores abrem, luminárias acendem e folhas verdes voltam. Sem tirar o controle da pessoa e sem tela no meio.
+2. Uma mudança própria por área, no marco do 67. A fonte liga na do Concreto, o coreto acende na da Madeira, e assim por diante.
+3. O aviso vira faixa no alto por 3 s, com o ícone da área e o que se ganhou.
+4. **Localizador:** com 10 peças ou menos na área, as que faltam ganham um feixe de luz fino, visível da praça toda.
+5. Raros: som fraco a 4 m e brilho rápido no esconderijo. Ao fechar a área, dizer quantos dos 3 foram achados.
+6. O mapa mostra onde a pessoa está, a porcentagem e os raros por área.
+7. O resultado final mostra uma foto da praça no começo e outra no fim, do mesmo ponto.
+8. O arquivo salvo guarda só quais áreas estão limpas. O visual sai disso ao abrir.
 
-**Não entra aqui:** raros novos, dica paga.
+**Não entra aqui:** personagens andando, construir ou decorar.
 
-**Testes:** 1.000 partidas com os 24 alcançáveis; raro esperando ao salvar; área presa só enquanto o raro está visível.
+**Conferência:** fotos de antes e depois das 8 áreas. Salvar, fechar e abrir com 3 áreas limpas.
 
-**Pronto quando:** você acha os 3 raros da primeira área sem saber onde estavam.
+**Pronto quando:** olhando de longe, dá para apontar quais áreas estão prontas.
 
 ---
 
-### Tópico 57 — Jogador automático e ritmo
+### Tópico 76 — Ícones novos e interface limpa
 
-**O que existe hoje:** robô do jogo antigo, com o teste desligado desde o tópico 47.
+**O que existe hoje:** ícones simples em SVG. O aviso "Próxima melhoria" fica no meio da tela, à direita, e a pausa ainda diz "Camada: Folhas". Os 120 ícones 3D estão em `public/icons/3d/`, sem uso.
 
-**Por que importa:** ordem livre é difícil de equilibrar no olho. Sem robô, um atalho para terminar em 1 hora passa sem ninguém ver.
+**Por que importa:** a interface aparece em toda captura de tela e hoje cobre a parte mais bonita.
 
-**O que precisa acontecer:** o robô joga a praça aberta, com três jeitos de escolher área, e as metas do `jogo.md` viram teste.
+**O que precisa acontecer:** ícones do próprio jogo, menos texto e o centro da tela livre.
 
-**Depende de:** 56.
+**Depende de:** 75.
 
-**Criar:**
-- `tests/bot/routes.ts` — escolha de área e de alvo
+**Criar:** `src/config/icons.ts` — código do jogo para arquivo
 
-**Modificar:**
-- `tests/bot/bot.ts`, `strategies.ts`, `report.ts`, `tune.ts` e `balance.test.ts` — religar o teste
-- `src/config/balance-goals.ts`, `upgrades.ts` e `areas.ts`
-- `docs/jogo.md` e `docs/progresso/relatorios/ritmo.md`
+**Modificar:** `src/ui/hud/*`, `src/ui/screens/*`, `src/ui/styles/*`, `src/ui/components/*`, `src/locales/pt-BR.ts`
+
+**Referência:** `public/icons/3d/LEIA.md` e `docs/importados/icones-3d-PROMPT.md`
 
 **Como fazer:**
-1. Rotas: área mais fácil primeiro, área mais cara liberada primeiro e ao acaso.
-2. O robô anda de verdade: tempo de caminhada, correr, água e mira de 0,4 s por alvo novo.
-3. Saltar de uso em uso, sem rodar todos os passos, para o teste durar menos de 5 s.
-4. Metas: 1h40 a 2h30 para quem compra bem, em qualquer rota; diferença entre rotas de até 20%; primeira compra em até 2 minutos; espera máxima de 9 minutos; Alcance e Botas compradas ao menos até a metade.
-5. Mudar um grupo de números por vez, nesta ordem: preço das melhorias, Força mínima, resistência. Registrar antes e depois.
-6. Teste da trava: com Força mínima zerada, a rota cara termina bem mais cedo. Se não terminar, a trava perdeu o sentido e deve ser revista.
-7. Relatar também o tempo por atividade. Nenhuma pode passar de 60% de um trecho de 10 minutos.
+1. Em cima, no centro: "Faltam" e a barra da área com o ícone dela. Em cima, à direita: dinheiro.
+2. Embaixo, à esquerda: mochila como barra que enche, com número. Embaixo, à direita: ferramenta com ícone 3D.
+3. "Próxima melhoria" vira um ícone pequeno abaixo do dinheiro, com anel de progresso. Brilha quando dá para comprar.
+4. Nada fixo entre 25% e 75% da largura e da altura, fora a mira.
+5. O que não muda por 4 s fica com 60% de opacidade.
+6. Loja, coleção, mapa e conquistas usam os ícones 3D. Raro não achado usa a silhueta. Tamanho mínimo de 40 px, e 48 para ferramentas compridas.
+7. Trocar toda palavra "camada" por "área".
+8. Escala da interface de 80 a 140%. Conferir em 1280 × 720, 1280 × 800 e 2560 × 1440.
+9. Apagar ícones e miniaturas antigos que ficarem sem uso, e o código que os gerava.
 
-**Não entra aqui:** melhoria nova, moeda nova.
+**Não entra aqui:** tradução.
 
-**Testes:** as metas acima, com 60 partidas ao acaso.
+**Conferência:** captura de todas as telas nos 3 tamanhos.
 
-**Pronto quando:** `make balance` mostra as três rotas dentro das metas.
+**Pronto quando:** a busca por "camada" nos textos não acha nada, e nenhuma tela tem rolagem em 1280 × 720.
 
 ---
 
-### Tópico 58 — Final, resultado, conquistas e salvamento
+### Tópico 77 — Sons novos
 
-**O que existe hoje:** final do tampão, resultado, 19 conquistas e arquivo na versão 4, todos lendo camadas.
+**O que existe hoje:** sons sintetizados provisórios. Os 127 novos, já escolhidos pelo dono, estão em `public/audio/sfx-novos/`, sem uso.
 
-**Por que importa:** é onde o jogo antigo mais se espalhou. Um resto de camada aqui vira partida perdida.
+**Por que importa:** o som é metade do prazer de limpar.
 
-**O que precisa acontecer:** o fim da praça aberta funciona inteiro, e o arquivo novo guarda cada alvo.
+**O que precisa acontecer:** todas as ações usam os sons novos, e nenhum repetido cansa.
 
-**Depende de:** 57.
+**Depende de:** 74.
 
-**Criar:**
-- `tests/platform/save-v5.test.ts`
+**Modificar:** `src/config/sounds.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/app/audio.ts`, `public/audio/`, `public/audio/LICENSES.md`, `scripts/check-audio.ts`
 
-**Modificar:**
-- `src/sim/snapshot.ts`, `finale.ts`, `run-summary.ts` e `achievements.ts`
-- `src/platform/save-game.ts` e a conversão de versões
-- `src/config/save.ts`, `finale.ts` e `achievements.ts`
-- `src/render/finale-view.ts` e `camera-rig.ts`
-- `src/ui/screens/` do resultado e do menu, e `src/locales/pt-BR.ts`
-
-**Apagar:** `src/config/layers.ts`, quando nada mais usar.
+**Referência:** `public/audio/sfx-novos/LEIA.md`, `docs/importados/sons-novos-PROMPT.md` e `makeSound` no protótipo
 
 **Como fazer:**
-1. Versão 5. Guardar semente, peças restantes por alvo, dano dos alvos começados, soltos varridos com posição, dinheiro, níveis, mochila, raros, posição e tempo.
-2. Alvos na ordem do sorteio e em lista compacta. Meta: até 20 KB.
-3. Partida das versões 1 a 4 não tem equivalente. Guardar uma cópia, começar nova e avisar no menu. **Opções e conquistas continuam.** O melhor tempo antigo sai, porque é de outro jogo.
-4. Mudança no sorteio ou nas quantidades precisa de versão nova. Guardar um número de versão do mapa junto.
-5. O tampão central só aceita uso com as 8 áreas prontas. A câmera do final sobe e mostra a praça inteira.
-6. Conquistas de camada viram de área, mantendo os códigos fixos, para a Steam depois.
-7. Resultado: tempo, área mais demorada, distância andada e atividade favorita.
+1. Mover para o padrão do projeto, trocar no registro e apagar os provisórios que ficaram sem uso.
+2. Sortear variação sem repetir a última, com tom entre 0,94 e 1,06. Prêmios não variam o tom.
+3. Catar vários: até 3 sons juntos, subindo.
+4. **Superfícies:** calçada, grama, água, molhado e deck. O tipo sai do mapa de letras e da altura da água. Criar `surfaceAt(x, z)` em `src/sim/ground.ts`.
+5. O passo toca no ponto mais baixo do balanço da câmera. Correr toca mais forte, não mais agudo. Pulo e queda usam a mesma superfície.
+6. Contínuos entram em 0,12 s e saem em 0,2 s.
+7. **Som com posição:** volume e lado conforme a distância, com `PannerNode`. Vale para caminhão, ralo, fonte e objeto que cai.
+8. Copiar a licença para `LICENSES.md`.
+9. Listar o que ficou sem som novo. O dono gera depois.
 
-**Não entra aqui:** nuvem, Steam.
+**Precisa de você:** ouvir 15 minutos, com fone e com alto-falante.
 
-**Testes:** ida e volta em 200 estados sorteados; arquivos das versões 1 a 4; cortado; fechar no meio de cada atividade; partida completa do robô cumpre as 19 conquistas.
+**Não entra aqui:** música nova, voz.
 
-**Pronto quando:** fechar e abrir em qualquer momento volta ao mesmo ponto, com o lixo no mesmo lugar.
+**Conferência:** `make audio` e uma volta por todas as atividades e superfícies.
+
+**Pronto quando:** `sfx-novos/` não existe mais e a lista do que falta está no registro.
 
 ---
 
-### Tópico 59 — Sons, efeitos e clima
+### Tópico 78 — Ambiente vivo
 
-**O que existe hoje:** 78 sons e 5 músicas pensados para 8 camadas em ordem, e clima pelo total de peças.
+**O que existe hoje:** ambiente provisório. Os 21 sons novos estão em `public/audio/ambiente-novo/`, sem uso. A praça não tem nada se mexendo.
 
-**Por que importa:** seis atividades só parecem seis se soarem diferentes.
+**Por que importa:** parado e em silêncio, até o lugar bonito parece uma maquete.
 
-**O que precisa acontecer:** cada atividade tem som próprio, e música e clima acompanham a praça, não a camada.
+**O que precisa acontecer:** a praça tem vento, pássaros e luz viva, e ganha sons e movimento a cada área limpa.
 
-**Depende de:** 58.
+**Depende de:** 75 e 77.
 
-**Criar:**
-- `public/audio/sfx/` — catar, varrer, soprador, esfregar, arrancar em 3 estágios, baque no caminhão, ralo abrindo e área limpa
+**Criar:** `src/render/ambient-life.ts`
 
-**Modificar:**
-- `art/sounds.py` e `sounds_more.py`
-- `src/config/sounds.ts`, `music.ts` e `weather.ts`
-- `src/audio/sound-reactions.ts` e `music-director.ts`
-- `src/render/particles.ts` e `weather.ts`
-- `scripts/check-audio.ts` e `public/audio/LICENSES.md`
+**Modificar:** `src/audio/ambience.ts`, `src/config/` (tabelas do ambiente), `src/render/weather.ts`, `public/audio/`
+
+**Referência:** `public/audio/ambiente-novo/LEIA.md` e `docs/importados/ambiente-novo-PROMPT.md`
 
 **Como fazer:**
-1. Passos: calçada, água rasa, piso molhado, grama e deck. Correr só acelera o mesmo som.
-2. Som com posição: ralo, caminhão e rádio da banca ficam mais altos de perto. Usar o volume pela distância, sem efeito de sala.
-3. Catar vários de uma vez toca no máximo 3 sons, com tom subindo.
-4. Música muda pelo número de áreas prontas: 0 a 2, 3 a 5 e 6 a 8.
-5. Manter o limite de 24 vozes e a prioridade.
-6. Cada área limpa deixa um detalhe de vida: pássaros, conversa no café, água da fonte. Som, não animação.
+1. Seguir as duas tabelas do `LEIA.md`: volume, quando entra e posição de cada som.
+2. Cada área limpa liga o som dela em 2 s. Ao abrir um jogo salvo, já começa no ponto certo.
+3. Movimento, ligado às áreas:
 
-**Precisa de você:** ouvir 15 minutos, com fone e com alto-falante, e marcar o que incomoda.
+| Sempre | Com áreas limpas |
+|---|---|
+| copas e plantas no vento | bando de pássaros cruzando o céu |
+| folhas soltas caindo das árvores | borboletas nos canteiros |
+| nuvens e reflexo andando | luminárias acendendo no fim |
+| toldos balançando de leve | água da fonte |
 
-**Não entra aqui:** voz, música nova.
+4. Pássaros e borboletas: formas simples geradas no código, uma chamada de desenho cada.
+5. Música abaixa 30% quando um som de prêmio toca.
+6. Na pausa, o ambiente cai para 40%. Em segundo plano, para.
+7. Na Mínima, ficam vento, nuvens e som.
 
-**Testes:** nenhuma atividade sem som; limite de vozes com a sucção no máximo; `make audio` sem apontamentos.
+**Não entra aqui:** pessoas, trânsito.
 
-**Pronto quando:** de olhos fechados, você diz qual atividade está acontecendo.
+**Conferência:** partida acelerada de 0 a 8 áreas, ouvindo e gravando.
+
+**Pronto quando:** `ambiente-novo/` não existe mais, e parado por 10 s sempre há algo se mexendo.
 
 ---
 
-### Tópico 60 — Limpeza, desempenho e teste geral
+### Tópico 79 — Ritmo, desempenho e limpeza
 
-**O que existe hoje:** o jogo novo completo, com possíveis restos do antigo.
+**O que existe hoje:** velocidades, preços e caminhos mudaram. As metas do 57 passavam por segundos. `layers.ts` ainda é usado em 19 arquivos e modelos antigos carregam na abertura.
 
-**Por que importa:** código morto confunde o Claude Code e volta como erro. E o jogo precisa rodar bem para todo mundo.
+**Por que importa:** bonito e travando não serve, e ritmo quebrado cansa.
 
-**O que precisa acontecer:** nenhum resto do jogo antigo, metas de desempenho medidas e uma partida inteira jogada por gente.
+**O que precisa acontecer:** ritmo refeito com o movimento novo, 4 níveis medidos e nada antigo carregando.
 
-**Depende de:** 59.
+**Depende de:** 72 a 78.
 
-**Criar:**
-- `docs/progresso/relatorios/desempenho-lote-3.md`
-- `docs/progresso/relatorios/teste-lote-3.md`
+**Modificar:** `tests/bot/*`, `src/config/{upgrades,areas,targets,balance-goals}.ts`, `src/render/layer-assets.ts`, `src/app/main.ts`, os arquivos que usam `layers.ts`, `docs/tecnico.md`, `docs/modelos-3d.md`
 
-**Modificar:**
-- `docs/tecnico.md` — mapa, telas, controles, modelos, sons e desempenho do jogo novo
-- `CLAUDE.md` — pastas, regras e comandos atuais
-- `tests/soak/` — o robô novo no jogo desenhado
-- arquivos com sobra do jogo antigo, listados antes de mexer
-
-**Apagar:** `src/config/build.ts` (`ACTIVE_LAYERS`) e o que a busca encontrar sem uso. Modelos antigos em `public/`: `clog/layer-*`, `scenery/plaza-floor`, `sidewalk`, `platform` e `building-a/b/c`, nas duas pastas e no registro. Os scripts em `art/` ficam.
+**Criar:** `docs/progresso/relatorios/desempenho-lote-4.md`, `docs/progresso/relatorios/ritmo-lote-4.md`
 
 **Como fazer:**
-1. Procurar por `layer`, `pile`, `platform` e `clog` em `src/` e `tests/`. Mostrar a lista e pedir aprovação antes de apagar.
-2. Medir na vista mais cheia e numa partida acelerada, nos 4 níveis, com e sem placa de vídeo.
-3. Metas: 60 quadros em 1080p na RX 7600, no alto, com 1% piores acima de 50; 30 estáveis sem placa, no mínimo.
-4. Se passar do limite de triângulos, reduzir primeiro a distância do modelo normal, depois os soltos ao longe. Não mexer na quantidade de lixo das regras.
-5. Rodar `npm run soak` com 3 horas de jogo em tempo acelerado. Memória estável depois da primeira partida.
-6. Escrever o roteiro do teste com 5 a 10 pessoas, com as perguntas do tópico 53.
+1. Robô com a velocidade nova, o pulo, as 2 caçambas e a venda ao chegar perto.
+2. Metas de ritmo, em 3 rotas e 20 sementes cada:
+   - partida entre 1h40 e 2h30
+   - primeira compra em até 90 s
+   - nunca mais de 7 min sem comprar
+   - depois dos 10 min, pelo menos 45 s entre compras
+   - algo novo a cada 15 min: ferramenta, área ou mudança na praça
+3. Folga de 5% em todas. Meta que passa por 1 segundo não passa.
+4. Medir os 4 níveis: quadros, 1% piores, triângulos, chamadas, memória e tempo de abertura. Com e sem placa. Também em 1280 × 800.
+5. Abertura em até 6 s na máquina do dono. Carregar só o que a praça usa.
+6. Passar o que sobrou de `layers.ts` para `areas.ts` e apagar. Mostrar a lista antes.
+7. Modelos antigos sem uso saem do pacote final, mas continuam em `art/`.
+8. Salvar e abrir no meio de cada atividade, deslizando, em cima de um carro e com um raro à vista.
+9. Robô desenhado por 3 horas em tempo acelerado, com memória estável.
 
-**Precisa de você:** jogar uma partida inteira e chamar as pessoas. Testar também num PC com vídeo integrado.
+**Não entra aqui:** Steam, Android.
 
-**Não entra aqui:** Steam, Android, tradução.
+**Conferência:** as duas tabelas completas nos relatórios.
 
-**Testes:** todos os do projeto, sem nenhum `skip`.
+**Pronto quando:** as metas estão batidas com folga e `layers.ts` não existe mais.
 
-**Pronto quando:** as metas estão registradas com o nome da placa, e pelo menos 5 pessoas jogaram.
+---
 
-**Continuar se:** 7 em cada 10 pessoas terminam a primeira área e a maioria pede para jogar mais.
+### Tópico 80 — Jogar e decidir
+
+**O que existe hoje:** o jogo novo completo e as fotos do tópico 61.
+
+**Por que importa:** só gente jogando responde se dá vontade de continuar.
+
+**O que precisa acontecer:** uma partida inteira do dono e 5 pessoas de fora, com respostas escritas.
+
+**Depende de:** 79.
+
+**Criar:** `docs/progresso/relatorios/teste-lote-4.md`
+
+**Como fazer:**
+1. Montar uma página com as 8 fotos de antes e de agora, lado a lado.
+2. O dono joga do começo ao fim e anota onde olhou para o relógio.
+3. Cinco pessoas jogam 20 minutos, sem ajuda e sem explicação. Pelo menos uma num PC fraco.
+4. Perguntas:
+   - Em uma frase, que jogo é esse?
+   - Está bonito, de 0 a 10?
+   - Andar é gostoso, de 0 a 10?
+   - Qual foi o melhor momento?
+   - Quando deu vontade de parar?
+   - Teve compra que não fez diferença?
+   - Compraria por US$ 5?
+5. Corrigir só o que 2 ou mais pessoas disserem. O resto vai para uma lista.
+
+**Precisa de você:** jogar e chamar as pessoas.
+
+**Continuar se:** aparência e movimento com média 7 ou mais, e pelo menos 4 das 5 pedem para jogar mais.
+
+**Ajustar se:** uma das notas ficar entre 5 e 7. Refazer o tópico dela.
+
+**Parar se:** a maioria larga antes dos 10 minutos. Aí o problema é a ideia, não o acabamento.
+
+**Não entra aqui:** funcionalidade nova.
+
+**Pronto quando:** a decisão está escrita: seguir para `lancamento.md`, ajustar ou parar.

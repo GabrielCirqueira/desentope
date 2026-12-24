@@ -8,6 +8,7 @@
 > - **Tópicos 1–20** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
 > - **Tópicos 21–40** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 > - **Tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
+> - **Tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -63,7 +64,7 @@
 | 50 | Arrancar objetos grandes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 51 | Lavar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 52 | Ralos, água e área limpa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 53 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 53 | Jogar e decidir | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 54 | Alcance e ferramentas por atividade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 55 | Informações na tela e dicas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 56 | Raros escondidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
@@ -71,3 +72,23 @@
 | 58 | Final, resultado, conquistas e salvamento | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Sons, efeitos e clima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Limpeza, desempenho e teste geral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 61 | Nível de qualidade certo e fotos de conferência | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 62 | Nada mais some da tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 63 | Céu, sol e sombra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 64 | Piso, parede e vidro com detalhe | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 65 | Água com reflexo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 66 | Acabamento da imagem e os 4 níveis | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 67 | Cenário cheio | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 68 | Correr, pular, subir e deslizar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 69 | Câmera e mão com peso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 70 | Controles e atalhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 71 | Os primeiros dois minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 72 | Praça sem "não pode" | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 73 | Vender e comprar sem atrito | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 74 | Cada atividade com impacto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 75 | Área limpa muda a praça | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 76 | Ícones novos e interface limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 77 | Sons novos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 78 | Ambiente vivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 79 | Ritmo, desempenho e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 80 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

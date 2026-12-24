@@ -54,7 +54,14 @@ def parse_roadmap(content: str) -> tuple[str, list[Topic]]:
 
     topics: dict[int, Topic] = {}
 
+    in_index = False
     for line in content.splitlines():
+        # Só a tabela do índice vale: outras tabelas do roadmap também começam com um número.
+        if line.startswith("## "):
+            in_index = line[3:].strip().lower() in ("índice", "indice")
+            continue
+        if not in_index:
+            continue
         match = re.match(r"^\|\s*(\d+)\s*\|\s*(\[[ xX]\])?\s*(.*?)\s*\|", line.strip())
         if not match:
             continue

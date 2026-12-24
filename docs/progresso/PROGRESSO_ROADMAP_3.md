@@ -124,13 +124,14 @@
 - **Arquivos**: `src/sim/drains.ts`, `src/sim/{use,aim-target,water}.ts`, `src/render/{scene,pull-effects}.ts`, `src/ui/hud/target-label.ts`, `src/locales/pt-BR.ts`, `src/config/{targets,world,feel}.ts`
 - **Commits**: ver `git log` ("feat: ralos, água por área e área limpa")
 
-### ⏳ Tópico 53 — Jogar e decidir
-- **Status**: Pendente (falta o dono jogar e decidir)
+### ✅ Tópico 53 — Jogar e decidir
+- **Status**: Concluído — decisão **"muda"** (23/12/2026)
 - **Data**: 23/12/2026
 - **Implementação**: `app/play-log.ts` (só em desenvolvimento) soma segundos usando cada tipo de alvo, segundos sem usar nada, metros andados, vendas e compras, e deixa tudo em `window.__playLog`; `app/main.ts` o liga a cada quadro. `docs/progresso/relatorios/teste-praca-aberta.md` tem o roteiro, as perguntas, os 5 ajustes e a linha da decisão.
-- **Verificação**: `make check` passa. Não joguei: este tópico é de quem joga.
-- **Diferente do plano**: por pedido do dono ("siga mais rápido, testa tudo no final"), os tópicos 54 a 60 foram feitos **antes** da decisão deste tópico. Se a decisão for "muda" ou "para", parte desse trabalho pode ser descartada. O registro não separa pausa de jogo (o tempo parado em menu conta como "sem usar nada").
-- **Pendente**: **jogar 20 minutos com som, preencher o relatório e escrever "continua", "muda" ou "para".** O tópico só fecha com isso.
+- **Decisão**: **muda.** O dono jogou a praça aberta em 23/12/2026 (vídeo de 42 s e 2 capturas, `make dev`, RX 7600) e não teve vontade de continuar. A praça aberta fica; a aparência, o movimento e o começo mudam. Quem apontou as causas foi a análise que gerou o lote 4 (`ROADMAP.md`, tópicos 61 a 80): lixo e móveis que só surgem de perto, imagem cinza e chapada, ausência de pulo e calçada cercada de parede, e os primeiros 3 minutos rendendo 3 lixos e $0 (6 das 8 áreas dizendo "Precisa de Força").
+- **Verificação**: `make check` passou quando o registro de jogo foi feito. A decisão vem do dono jogando e do vídeo; **eu não joguei nem conferi as causas citadas**: o lote 4 manda confirmá-las uma a uma (61 e 62).
+- **Diferente do plano**: por pedido do dono ("siga mais rápido, testa tudo no final"), os tópicos 54 a 60 foram feitos **antes** da decisão. Com a decisão "muda", o que for visual e de movimento desses tópicos é refeito no lote 4. O registro não separa pausa de jogo (o tempo parado em menu conta como "sem usar nada").
+- **Pendente**: a linha "Decisão" de `docs/progresso/relatorios/teste-praca-aberta.md` ainda está em branco; o tópico 61 do lote 4 a preenche com "muda" (está na lista de arquivos dele). O relatório não foi preenchido pelo dono (nenhuma resposta escrita das perguntas).
 - **Arquivos**: `src/app/play-log.ts`, `src/app/main.ts`, `docs/progresso/relatorios/teste-praca-aberta.md`
 - **Commits**: ver `git log` ("feat: registro de jogo para o teste da praça aberta")
 
