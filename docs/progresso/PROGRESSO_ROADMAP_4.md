@@ -155,8 +155,15 @@
 - **Arquivos**: `src/render/area-revival.ts`, `src/config/revival.ts`, `src/render/scene.ts`
 - **Commits**: ver `git log` ("feat: feixe de luz nas últimas peças de cada área")
 
-### ⏳ Tópico 76 — Ícones novos e interface limpa
-- **Status**: Pendente
+### ✅ Tópico 76 — Ícones novos e interface limpa
+- **Status**: Concluído em parte (só palavra "camada" e o aviso da próxima melhoria; ícones 3D e layout novo não foram feitos)
+- **Data**: 23/12/2026
+- **Implementação**: Textos: "Camada" virou "Área" na pausa e nas conquistas (`locales/pt-BR.ts`; a busca por "camada" nos textos não acha mais nada). O aviso "Próxima melhoria" saiu do meio da tela e foi para baixo do dinheiro (`ui/styles/hud.css`). A licença dos sons novos e do ambiente foi copiada para `public/audio/LICENSES.md` (item do 77).
+- **Verificação**: `make check` passa. Não abri o jogo: não vi o aviso no novo lugar e não capturei telas em 1280×720, 1280×800 e 2560×1440.
+- **Diferente do plano**: **Ícones 3D** nas telas (`config/icons.ts`), mochila como barra, ferramenta com ícone, anel de progresso da próxima melhoria, regra do centro livre (25% a 75%), opacidade de 60% para o que não muda, escala da interface de 80 a 140%, silhueta dos raros e apagar os ícones SVG antigos: **nada disso foi feito**. Os 120 ícones continuam em `public/icons/3d/`, sem uso.
+- **Pendente**: todo o uso dos ícones 3D, o layout novo, a escala da interface, a captura nos 3 tamanhos e a verificação de rolagem.
+- **Arquivos**: `src/locales/pt-BR.ts`, `src/ui/styles/hud.css`, `public/audio/LICENSES.md`
+- **Commits**: ver `git log` ("feat: camada vira área nos textos e a próxima melhoria sai do centro da tela")
 
 ### ⏳ Tópico 77 — Sons novos
 - **Status**: Pendente

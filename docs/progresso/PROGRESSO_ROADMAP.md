@@ -87,7 +87,7 @@
 | 73 | Vender e comprar sem atrito | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 74 | Cada atividade com impacto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 75 | Área limpa muda a praça | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 76 | Ícones novos e interface limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 76 | Ícones novos e interface limpa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 77 | Sons novos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 78 | Ambiente vivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Ritmo, desempenho e limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

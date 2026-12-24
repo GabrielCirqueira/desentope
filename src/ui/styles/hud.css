@@ -98,7 +98,8 @@
 }
 
 .hud-next {
-  top: 50%;
+  /* Abaixo do dinheiro: o centro da tela fica livre. */
+  top: calc(var(--space-large) * 4);
   right: var(--space-large);
   max-width: 14em;
   text-align: right;
