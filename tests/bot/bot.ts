@@ -12,6 +12,7 @@ import { getPlazaWaterMeters } from '../../src/sim/water';
 import { standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 import { createRouter, type Route } from './routes';
 import type { Strategy } from './strategies';
+import { TRIP_SECONDS } from './strategies';
 
 export interface Run {
   totalSeconds: number;
@@ -122,9 +123,8 @@ function fillBackpack(session: Session): void {
 
 function visitStations(session: Session, choose: Strategy): void {
   const { state, run, events } = session;
-  const { tripSeconds } = getStats(state.levels);
-  spend(run, 'trip', tripSeconds);
-  step(state, [], tripSeconds, events);
+  spend(run, 'trip', TRIP_SECONDS);
+  step(state, [], TRIP_SECONDS, events);
   standAtDumpster(state);
   session.last = -1;
   step(state, SELL, 0, events);

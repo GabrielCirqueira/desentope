@@ -81,7 +81,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     damage: 0,
     pullCooldownSeconds: 0,
     money: 0,
-    levels: { strength: 0, speed: 0, backpack: 0, price: 0, boots: 0, reach: 0 },
+    levels: { size: 0, strength: 0, speed: 0, backpack: 0 },
     backpack: LAYERS.map(() => 0),
     finished: false,
     raresFound: [],

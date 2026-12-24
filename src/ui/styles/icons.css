@@ -68,15 +68,8 @@
 [data-upgrade="backpack"] {
   --icon-url: url("/icons/upgrade-backpack.svg");
 }
-[data-upgrade="price"] {
-  --icon-url: url("/icons/upgrade-price.svg");
-}
-[data-upgrade="reach"] {
+[data-upgrade="size"] {
   --icon-url: url("/icons/upgrade-reach.svg");
-}
-
-[data-upgrade="boots"] {
-  --icon-url: url("/icons/upgrade-boots.svg");
 }
 
 [data-layer="leaves"] {

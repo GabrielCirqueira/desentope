@@ -15,6 +15,9 @@ export function createUpgradeCard(parent: HTMLElement, id: UpgradeId, onBuy: () 
   child(card, 'h2', 'card-name').textContent = t(`upgrade.${id}.name`);
   const level = child(card, 'p', 'card-level');
   const effect = child(card, 'p', 'card-effect');
+  const bars = child(card, 'div', 'card-bars');
+  const before = child(bars, 'span', 'card-bar');
+  const after = child(bars, 'span', 'card-bar card-bar-next');
   const button = child(card, 'button', 'card-buy') as HTMLButtonElement;
   button.type = 'button';
   button.addEventListener('click', onBuy);
@@ -29,6 +32,9 @@ export function createUpgradeCard(parent: HTMLElement, id: UpgradeId, onBuy: () 
       card.dataset.status = model.status;
       level.textContent = model.level;
       effect.textContent = model.effect;
+      bars.hidden = model.bars === null;
+      before.style.width = `${(model.bars?.[0] ?? 0) * 100}%`;
+      after.style.width = `${(model.bars?.[1] ?? 0) * 100}%`;
       button.textContent = model.action;
       button.disabled = model.status !== 'available';
     },

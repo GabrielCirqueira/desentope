@@ -18,6 +18,8 @@ export type Strategy = (state: GameState) => UpgradeId | null;
  */
 const PIECES_PER_REACH_METER = 4;
 const STOP_SECONDS = 1.5;
+/** Uma ida à caçamba. TODO(tópico 98): o robô passa a andar até lá. */
+export const TRIP_SECONDS = 14;
 
 function moneyPerSecond(levels: UpgradeLevels, layerIndex: number): number {
   const stats = getStats(levels);
@@ -25,7 +27,7 @@ function moneyPerSecond(levels: UpgradeLevels, layerIndex: number): number {
   const pullSeconds = (stats.capacity * layer.resistance) / stats.strength / stats.pullsPerSecond;
   const money = stats.capacity * layer.moneyPerPiece * stats.priceMultiplier;
   const stops = stats.capacity / (1 + stats.reachMeters * PIECES_PER_REACH_METER);
-  return money / (pullSeconds + stats.tripSeconds + stops * STOP_SECONDS);
+  return money / (pullSeconds + TRIP_SECONDS + stops * STOP_SECONDS);
 }
 
 /** Maior ganho de ritmo por dinheiro gasto; junta até poder pagar. */

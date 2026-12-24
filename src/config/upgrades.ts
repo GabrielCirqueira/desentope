@@ -1,4 +1,4 @@
-// As 6 melhorias. O efeito é composto a cada nível: valor × (1 + effectPerLevel) ^ nível.
+// As 4 melhorias. O efeito é composto a cada nível: valor × (1 + effectPerLevel) ^ nível.
 // O preço do próximo nível é baseCost × costGrowth ^ nível atual.
 export interface Upgrade {
   maxLevel: number;
@@ -9,28 +9,21 @@ export interface Upgrade {
 }
 
 export const UPGRADES = {
-  /** Dano por puxada. */
-  strength: { maxLevel: 20, baseValue: 2, effectPerLevel: 0.35, baseCost: 10, costGrowth: 1.848 },
+  /** Largura da ferramenta de chão, em metros. */
+  size: { maxLevel: 9, baseValue: 0.55, effectPerLevel: 0.24, baseCost: 10, costGrowth: 2.55 },
+  /** Quanto o lodo cede e o dano por puxada. */
+  strength: { maxLevel: 18, baseValue: 2, effectPerLevel: 0.35, baseCost: 8, costGrowth: 1.86 },
   /** Puxadas por segundo. */
-  speed: { maxLevel: 10, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 24, costGrowth: 2.25 },
+  speed: { maxLevel: 8, baseValue: 1.6, effectPerLevel: 0.09, baseCost: 16, costGrowth: 2.75 },
   /** Peças que cabem na mochila. */
-  backpack: { maxLevel: 15, baseValue: 10, effectPerLevel: 0.32, baseCost: 19, costGrowth: 1.92 },
-  /** Multiplicador do valor de venda. */
-  price: { maxLevel: 10, baseValue: 1, effectPerLevel: 0.1, baseCost: 38, costGrowth: 2.25 },
-  /** Segundos por viagem até a coleta. */
-  boots: { maxLevel: 5, baseValue: 14, effectPerLevel: -0.12, baseCost: 46, costGrowth: 3.0 },
-  /** Raio de catar, em metros. O ganho por nível é fixo (`REACH` em `loose.ts`), não composto. */
-  reach: { maxLevel: 6, baseValue: 0.5, effectPerLevel: 0, baseCost: 22, costGrowth: 2.57 },
+  backpack: { maxLevel: 10, baseValue: 20, effectPerLevel: 0.25, baseCost: 25, costGrowth: 1.85 },
 } as const satisfies Record<string, Upgrade>;
+
+/** A Velocidade também apressa o passo, este tanto por nível. */
+export const WALK_PER_SPEED_LEVEL = 0.045;
 
 export type UpgradeId = keyof typeof UPGRADES;
 export type UpgradeLevels = Record<UpgradeId, number>;
 
-export const UPGRADE_IDS: readonly UpgradeId[] = [
-  'strength',
-  'speed',
-  'backpack',
-  'price',
-  'boots',
-  'reach',
-];
+/** A ordem dos cartões: as teclas 1 a 4. */
+export const UPGRADE_IDS: readonly UpgradeId[] = ['size', 'strength', 'speed', 'backpack'];

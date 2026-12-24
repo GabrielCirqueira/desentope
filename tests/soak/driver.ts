@@ -7,7 +7,7 @@ import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import type { Target } from '../../src/sim/targets';
-import { buyWell } from '../bot/strategies';
+import { buyWell, TRIP_SECONDS } from '../bot/strategies';
 import { nextTarget, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 
 const TICK_MS = 50;
@@ -23,7 +23,7 @@ interface Progress {
 
 function sellAndBuy(game: Game): void {
   // A viagem passa de uma vez, como no robô dos testes.
-  game.step(getStats(game.state.levels).tripSeconds);
+  game.step(TRIP_SECONDS);
   standAtDumpster(game.state);
   game.dispatch({ type: 'sell' });
   game.step(TIMING.stepSeconds);

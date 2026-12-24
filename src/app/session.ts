@@ -29,6 +29,7 @@ import { createIntro, type Intro } from './intro';
 import { applyLookSettings } from './look';
 import { createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
+import { startQuickShop } from './quick-shop';
 import type { Screens } from './screens';
 import { createSettingsStore, type SettingsStore } from './settings-store';
 import { type Stored, writeBest, writeSettings } from './storage';
@@ -204,10 +205,12 @@ export function startSession(options: SessionOptions): Game {
   const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);
   const followPlayer = createPlayerCamera(view, game, settings, feel);
+  const quickShop = startQuickShop(ui, game, () => flow.screens.current() === 'playing');
   loop = createLoop({
     step(dtSeconds) {
       game.step(dtSeconds);
       afterStep();
+      quickShop.step();
     },
     render(alpha, frameSeconds) {
       const held = flow.screens.current() === 'playing' && game.input.pull;
@@ -226,6 +229,7 @@ export function startSession(options: SessionOptions): Game {
       view.render();
       crosshair.set(flow.screens.current() === 'playing' ? getCrosshair(game.state) : 'none');
       hud.update(game.state);
+      quickShop.frame();
       options.onFrame(frameSeconds);
     },
   });

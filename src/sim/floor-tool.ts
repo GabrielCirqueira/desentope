@@ -45,7 +45,7 @@ export function createFloorTool(): FloorToolState {
 
 export function getFloorTool(state: GameState): FloorTool {
   const last = FLOOR_TOOLS.length - 1;
-  return FLOOR_TOOLS[Math.min(last, state.levels.reach)] as FloorTool;
+  return FLOOR_TOOLS[Math.min(last, state.levels.size)] as FloorTool;
 }
 
 /** Mirando baixo, a cabeça vem para perto; no horizonte, continua à frente. */

@@ -1,4 +1,4 @@
-import { TOOLS } from '../../config/tools';
+import { FLOOR_TOOLS } from '../../config/floor-tools';
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
 import { t } from '../../locales';
 import type { GameState } from '../../sim/state';
@@ -26,10 +26,11 @@ function element(parent: HTMLElement, tag: string, className: string): HTMLEleme
   return node;
 }
 
-function nextToolText(strengthLevel: number): string {
-  const next = TOOLS.find((tool) => tool.strengthLevel > strengthLevel);
-  if (!next) return '';
-  return t('shop.nextTool', { tool: t(`tool.${next.id}`), level: next.strengthLevel });
+function nextToolText(sizeLevel: number): string {
+  const current = FLOOR_TOOLS[sizeLevel]?.kind;
+  const next = FLOOR_TOOLS.findIndex((tool, level) => level > sizeLevel && tool.kind !== current);
+  const tool = FLOOR_TOOLS[next];
+  return tool ? t('shop.nextTool', { tool: t(`floorTool.${tool.kind}`), level: next }) : '';
 }
 
 export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
@@ -51,7 +52,7 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
 
   const update = (state: GameState, bought?: UpgradeId): void => {
     money.textContent = t('shop.money', { value: formatMoney(state.money) });
-    tool.textContent = nextToolText(state.levels.strength);
+    tool.textContent = nextToolText(state.levels.size);
     for (const { id, card } of cards) {
       card.update(getCardModel(state, id));
       if (id === bought) card.celebrate();

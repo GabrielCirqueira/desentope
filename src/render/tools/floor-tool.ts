@@ -81,6 +81,26 @@ function createSpray(scene: Scene) {
   };
 }
 
+/** Comprou Tamanho: a ferramenta cresce na mão e, se mudou de tipo, entra girando. */
+function createGrowth() {
+  let width = 0;
+  let kind = '';
+  let spin = 0;
+  return (head: Mesh, level: number, yaw: number, dtSeconds: number): void => {
+    const now = FLOOR_TOOLS[level];
+    if (now && now.kind !== kind) {
+      spin = kind === '' ? 0 : VIEW.growSeconds;
+      kind = now.kind;
+    }
+    spin = Math.max(0, spin - dtSeconds);
+    const wanted = now?.widthMeters ?? 1;
+    const ease = Math.min(1, dtSeconds / VIEW.growEaseSeconds);
+    width = width === 0 ? wanted : width + (wanted - width) * ease;
+    head.scale.x = width;
+    head.rotation.set(0, yaw + (spin / VIEW.growSeconds) * Math.PI * 2, 0);
+  };
+}
+
 export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
   const heads = createHeads(scene);
   const pole = new Group();
@@ -93,6 +113,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
   scene.add(pole);
   const spray = createSpray(scene);
   let lift = 1;
+  const grow = createGrowth();
 
   let held = false;
   let shown = true;
@@ -107,7 +128,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
       const tool = state.floorTool;
       held = tool.equipped;
       const out = tool.equipped && shown;
-      const level = Math.min(heads.length - 1, state.levels.reach);
+      const level = Math.min(heads.length - 1, state.levels.size);
       for (const [index, head] of heads.entries()) head.visible = out && index === level;
       pole.visible = out;
       spray.update(dtSeconds);
@@ -116,7 +137,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
       // Parada, a cabeça levanta um pouco; apertou, encosta no mesmo quadro.
       lift = tool.wiping ? 0 : Math.min(1, lift + dtSeconds * VIEW.liftPerSecond);
       head.position.set(tool.x, tool.y + VIEW.hoverMeters + lift * VIEW.liftMeters, tool.z);
-      head.rotation.set(0, state.player.yaw, 0);
+      grow(head, level, state.player.yaw, dtSeconds);
       camera.updateMatrixWorld();
       grip.set(VIEW.grip.x, VIEW.grip.y, VIEW.grip.z).applyMatrix4(camera.matrixWorld);
       base.copy(head.position).y += 0.08;
@@ -124,9 +145,8 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera) {
       pole.scale.set(1, base.distanceTo(grip), 1);
       pole.quaternion.setFromUnitVectors(UP, along.copy(grip).sub(base).normalize());
       if (tool.removed <= 0) return;
-      const width = FLOOR_TOOLS[level]?.widthMeters ?? 1;
       for (let i = 0; i < VIEW.sprayPerFrame; i++) {
-        spray.emit(tool.x, tool.y, tool.z, width, state.player.yaw);
+        spray.emit(tool.x, tool.y, tool.z, head.scale.x, state.player.yaw);
       }
     },
   };

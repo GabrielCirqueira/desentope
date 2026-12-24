@@ -96,6 +96,9 @@ export const FLOOR_TOOL_VIEW = {
   hoverMeters: 0.1,
   liftMeters: 0.22,
   liftPerSecond: 6,
+  /** A ferramenta nova cresce e gira neste tempo. */
+  growSeconds: 0.4,
+  growEaseSeconds: 0.12,
   sprayCount: 160,
   sprayPerFrame: 2,
   sprayColor: 0x6b4a26,

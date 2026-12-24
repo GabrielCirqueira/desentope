@@ -16,13 +16,6 @@ export const PICK_UP = {
 /** Alcance: o raio de catar cresce a cada nível e libera ferramentas. */
 export const REACH = {
   baseMeters: 0.5,
-  perLevelMeters: 0.35,
-  /** Nível a partir do qual a pegador entra no lugar da mão. */
-  grabberLevel: 2,
-  /** Nível a partir do qual o soprador varre em vez do rastelo. */
-  blowerLevel: 4,
-  /** Nível a partir do qual a sucção recolhe tudo no raio. */
-  suctionLevel: 6,
 } as const;
 
 export const SWEEP = {

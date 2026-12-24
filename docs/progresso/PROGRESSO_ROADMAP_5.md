@@ -91,8 +91,13 @@
 - **Diferente do plano**: a mochila inicial de 20 entra no 91; a animação de venda só acontece na caçamba do sul.
 - **Pendente**: meta do robô (menos de 10% do tempo vendendo).
 
-### ⏳ Tópico 91 — Quatro melhorias que aparecem
-- **Status**: Pendente
+### ✅ Tópico 91 — Quatro melhorias que aparecem
+- **Status**: Concluído em parte (comprar com controle de videogame ainda não funciona)
+- **Data**: 24/12/2026
+- **Implementação**: Tamanho, Força, Velocidade e Mochila (de 20 peças); E abre 4 cartões sem pausar e as teclas 1 a 4 compram; o Tamanho mostra as duas faixas, e a ferramenta cresce e gira ao trocar de tipo; partida antiga (versão 6) é convertida e Preço e Botas voltam em dinheiro.
+- **Verificação**: `make check`; num Chrome sem janela, E e 1 compraram o Tamanho (`fotos/lote-5/91-cartoes.jpg`), sem erro no console.
+- **Arquivos**: `src/config/{upgrades,floor-tools,loose,feel}.ts`, `src/sim/{stats,state,floor-tool}.ts`, `src/platform/migrations.ts`, `src/app/{session,quick-shop}.ts`, `src/ui/{components,hud,screens,styles}`, `src/render/tools/floor-tool.ts`, `src/locales/pt-BR.ts`, `tests/`, `docs/jogo.md`
+- **Pendente**: conversão da partida antiga não testada com um arquivo real; `priceMultiplier` fixo em 1 sai no 98.
 
 ### ⏳ Tópico 92 — Montes que desabam
 - **Status**: Pendente

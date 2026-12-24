@@ -63,8 +63,8 @@ describe('ritmo da partida inteira', () => {
     }
   });
 
-  it('Alcance e Botas são comprados ao menos até a metade', () => {
-    for (const id of ['reach', 'boots'] as const) {
+  it('Tamanho é comprado ao menos até a metade', () => {
+    for (const id of ['size'] as const) {
       const needed = UPGRADES[id].maxLevel * BALANCE_GOALS.minReachAndBootsShare;
       expect(well.state.levels[id]).toBeGreaterThanOrEqual(needed);
     }

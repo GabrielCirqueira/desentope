@@ -1,7 +1,8 @@
+import { UPGRADE_IDS } from '../../config/upgrades';
 import { t } from '../../locales';
 import { getCheapestUpgrade } from '../../sim/hints';
 import type { GameState } from '../../sim/state';
-import { getUpgradeCost } from '../../sim/upgrades';
+import { canBuy, getUpgradeCost } from '../../sim/upgrades';
 import { formatMoney } from '../format';
 import { createText } from './dom';
 
@@ -9,15 +10,21 @@ export function createNextUpgrade(parent: HTMLElement) {
   const text = createText(parent, 'hud-next');
   return {
     update(state: GameState): void {
-      const id = getCheapestUpgrade(state);
+      // Com dinheiro, o convite para comprar ali mesmo; o Tamanho vem na frente.
+      const ready = UPGRADE_IDS.find((upgrade) => canBuy(state, upgrade));
+      const id = ready ?? getCheapestUpgrade(state);
       if (!id) {
         text.set('');
         return;
       }
-      const missing = getUpgradeCost(id, state.levels[id]) - state.money;
+      const cost = getUpgradeCost(id, state.levels[id]);
+      const missing = cost - state.money;
       const name = t(`upgrade.${id}.name`);
-      const status =
-        missing > 0 ? t('shop.missing', { value: formatMoney(missing) }) : t('hud.nextReady');
+      if (ready) {
+        text.set(t('hud.buy', { name, value: formatMoney(cost) }));
+        return;
+      }
+      const status = t('shop.missing', { value: formatMoney(missing) });
       text.set(t('hud.next', { name, status }));
     },
   };

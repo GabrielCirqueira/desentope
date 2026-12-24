@@ -103,7 +103,7 @@
 | 88 | Os primeiros 30 segundos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 89 | Três ações, um botão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 90 | Lixo solto e venda no caminho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
-| 91 | Quatro melhorias que aparecem | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 91 | Quatro melhorias que aparecem | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 92 | Montes que desabam | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 93 | Áreas abertas, ralo e água | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 94 | Tela limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |

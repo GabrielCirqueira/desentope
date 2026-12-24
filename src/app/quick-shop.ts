@@ -1,0 +1,32 @@
+// Liga o E e as teclas 1 a 4 aos cartões.
+import { UPGRADE_IDS } from '../config/upgrades';
+import { getNearbyInteraction } from '../sim/interactions';
+import { createQuickShop } from '../ui/hud/quick-shop';
+import type { Game } from './game';
+
+export function startQuickShop(ui: HTMLElement, game: Game, isPlaying: () => boolean) {
+  const buy = (upgrade: (typeof UPGRADE_IDS)[number]) =>
+    game.dispatch({ type: 'buyUpgrade', upgrade });
+  const shop = createQuickShop(ui, buy);
+  window.addEventListener('keydown', (event) => {
+    if (!shop.isOpen() || event.repeat) return;
+    const upgrade = UPGRADE_IDS[Number(event.key) - 1];
+    if (upgrade) buy(upgrade);
+  });
+  game.bus.subscribe((event) => {
+    if (event.type === 'upgradeBought') shop.celebrate(event.upgrade);
+  });
+  return {
+    /** Chamada depois de cada passo. */
+    step(): void {
+      // Na banca e na prateleira o E abre as telas delas.
+      const near = getNearbyInteraction(game.state);
+      const busy = near === 'shop' || near === 'shelf' || game.state.finale.stage !== 'none';
+      if (game.input.interact && !busy) shop.setOpen(!shop.isOpen());
+    },
+    frame(): void {
+      if (!isPlaying()) shop.setOpen(false);
+      shop.update(game.state);
+    },
+  };
+}

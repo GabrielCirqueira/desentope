@@ -38,8 +38,7 @@
 
 .shop-cards {
   display: grid;
-  /* 6 cartões em 3 × 2: cabem sem rolagem em 1280 × 720. */
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space);
 }
 
@@ -110,4 +109,46 @@
 
 .shop-tool {
   font-size: var(--text-small);
+}
+
+.card-bars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.card-bars[hidden] {
+  display: none;
+}
+
+.card-bar {
+  height: var(--space);
+  border-radius: var(--radius);
+  background: var(--ui-text);
+  opacity: 0.5;
+}
+
+.card-bar-next {
+  background: var(--ui-yellow);
+  opacity: 1;
+}
+
+/* Os cartões por cima do jogo: sem véu e sem pausar. */
+.quick-shop {
+  position: fixed;
+  left: 50%;
+  bottom: 18vh;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space);
+  width: min(110vh, 90vw);
+  transform: translateX(-50%);
+  color: var(--ui-text);
+  text-align: center;
+}
+
+.quick-shop[hidden] {
+  display: none;
 }

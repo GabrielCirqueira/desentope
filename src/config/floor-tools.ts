@@ -1,9 +1,11 @@
 // A ferramenta de chão: cresce com o nível de Tamanho. A cabeça fica à frente da pessoa e apaga
 // uma faixa da largura dela (tópicos 86 e 91).
 
+import { UPGRADES } from './upgrades';
+
 export type FloorToolKind = 'brush' | 'broom' | 'mop' | 'squeegee' | 'washer' | 'machine';
 
-/** Do nível 0 ao 9: +24% de largura por nível, a partir de 55 cm. */
+/** A ferramenta de cada nível de Tamanho, do 0 ao 9. */
 const KINDS: readonly FloorToolKind[] = [
   'brush',
   'broom',
@@ -16,8 +18,7 @@ const KINDS: readonly FloorToolKind[] = [
   'washer',
   'machine',
 ];
-const BASE_WIDTH_METERS = 0.55;
-const WIDTH_PER_LEVEL = 1.24;
+const { baseValue, effectPerLevel } = UPGRADES.size;
 
 export interface FloorTool {
   kind: FloorToolKind;
@@ -28,7 +29,7 @@ export interface FloorTool {
 
 export const FLOOR_TOOLS: readonly FloorTool[] = KINDS.map((kind, level) => ({
   kind,
-  widthMeters: BASE_WIDTH_METERS * WIDTH_PER_LEVEL ** level,
+  widthMeters: baseValue * (1 + effectPerLevel) ** level,
   scrubs: kind === 'brush' || kind === 'broom' || kind === 'mop',
 }));
 

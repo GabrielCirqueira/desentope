@@ -3,15 +3,42 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
-// Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui e um teste com um
-// arquivo da versão anterior.
+/** Os preços das duas melhorias que saíram, para devolver o que se pagou. */
+const REMOVED = { price: { cost: 38, growth: 2.25 }, boots: { cost: 46, growth: 3 } } as const;
+/** O nível máximo novo de cada uma que ficou. */
+const KEPT = { strength: 18, speed: 8, backpack: 10 } as const;
+const SIZE_MAX = 9;
+
+const level = (value: unknown): number =>
+  typeof value === 'number' && value > 0 ? Math.floor(value) : 0;
+
+function toFourUpgrades(data: Record<string, unknown>): Record<string, unknown> {
+  const old = (
+    typeof data.levels === 'object' && data.levels !== null ? data.levels : {}
+  ) as Record<string, unknown>;
+  let refund = 0;
+  for (const [id, { cost, growth }] of Object.entries(REMOVED)) {
+    for (let i = 0; i < level(old[id]); i++) refund += Math.round(cost * growth ** i);
+  }
+  const levels = {
+    size: Math.min(SIZE_MAX, level(old.reach)),
+    strength: Math.min(KEPT.strength, level(old.strength)),
+    speed: Math.min(KEPT.speed, level(old.speed)),
+    backpack: Math.min(KEPT.backpack, level(old.backpack)),
+  };
+  return { ...data, levels, money: level(data.money) + refund };
+}
+
+// Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui.
 // As versões 1 a 4 eram do jogo de um ponto só (camadas); não há equivalente na praça aberta, então
 // ninguém as converte: quem abre uma delas recebe `status: 'old'` (platform/save-game).
 export const MIGRATIONS: Migrations = {
   // 6: chegou o lodo. A partida antiga abre com a praça toda suja.
   5: (data) => ({ ...data, sludge: '' }),
+  // 7: quatro melhorias. Alcance vira Tamanho; Preço e Botas voltam em dinheiro.
+  6: toFourUpgrades,
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */
