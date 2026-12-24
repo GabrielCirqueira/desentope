@@ -1,9 +1,10 @@
-import { Mesh, type Object3D } from 'three';
+import { Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type LoadGroup, MODELS, type ModelName } from '../config/models';
 import type { ModelsDir } from '../config/quality';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';
+import type { SurfaceDetail } from './surface-material';
 
 /** O único lugar que junta a pasta do nível de qualidade com o caminho do modelo. */
 export function modelUrl(modelsDir: ModelsDir, path: string): string {
@@ -37,13 +38,15 @@ export interface ModelStore {
   loadLight(names: readonly ModelName[], onProgress: (ratio: number) => void): Promise<void>;
   /** A versão leve; se não foi carregada, a do nível. */
   getLightModel(name: ModelName): Object3D;
+  /** Vento, molhado e sol nas superfícies, uma vez por quadro. */
+  updateSurfaces(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
   dispose(): void;
 }
 
 /** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
-export function createModelStore(modelsDir: ModelsDir): ModelStore {
+export function createModelStore(modelsDir: ModelsDir, detail: SurfaceDetail): ModelStore {
   const loader = new GLTFLoader();
-  const palette = createPalette();
+  const palette = createPalette(detail);
   const models = new Map<ModelName, Object3D>();
   const lights = new Map<ModelName, Object3D>();
 
@@ -57,6 +60,7 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
     getLightModel: (name) => lights.get(name) ?? getModel(name),
+    updateSurfaces: palette.update,
     async loadLight(names, onProgress) {
       if (modelsDir === LIGHT_DIR) return;
       const entries = MODELS.filter((entry) => names.includes(entry.name));

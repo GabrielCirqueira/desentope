@@ -95,6 +95,7 @@ function createSkyAndWater(
     refreshShadows,
   });
   return {
+    sunDirection: sky.sunDirection,
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
       sky.tick(dtSeconds);
       water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds);
@@ -204,16 +205,12 @@ export function createSceneView(
       if (!overview) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
-      sky.update(state, frameSeconds, waterOverride);
+      const water = waterOverride ?? getPlazaWaterMeters(state);
+      sky.update(state, frameSeconds, water);
+      models.updateSurfaces(frameSeconds, water, sky.sunDirection);
       updateHand(state);
       tool.update(frameSeconds);
-      targets.update(
-        state.targets,
-        camera,
-        waterOverride ?? getPlazaWaterMeters(state),
-        state.aimTarget,
-        frameSeconds,
-      );
+      targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';

@@ -23,4 +23,18 @@ export const LOOK = {
     normalBias: 0.06,
     radius: 2.2,
   },
+  /** Detalhe das superfícies, feito no material (tópico 64): nenhuma textura em imagem. */
+  surface: {
+    /** O detalhe do piso some aos poucos entre estas duas distâncias, para não cintilar. */
+    detailFadeStartMeters: 10,
+    detailFadeEndMeters: 34,
+    tileMeters: 0.5,
+    /** Quanto acima da água o piso e a parede ainda ficam molhados. */
+    wetHeightMeters: 0.25,
+    wetDarken: 0.62,
+    wetRoughness: 0.28,
+    /** Quanto da luz de uma janela em cada oito acende. */
+    swayMeters: 0.045,
+    swaySpeed: 1.3,
+  },
 } as const;

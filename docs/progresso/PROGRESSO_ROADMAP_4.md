@@ -34,8 +34,15 @@
 - **Arquivos**: `src/render/sky.ts`, `src/render/lights.ts`, `src/render/renderer.ts`, `src/render/scene.ts`, `src/render/weather.ts`, `src/config/look.ts`, `src/config/weather.ts`, `src/config/quality.ts`, `src/config/lighting.ts`
 - **Commits**: ver `git log` ("feat: céu em cúpula, sol com sombra em todos os níveis e clima azul")
 
-### ⏳ Tópico 64 — Piso, parede e vidro com detalhe
-- **Status**: Pendente
+### ✅ Tópico 64 — Piso, parede e vidro com detalhe
+- **Status**: Concluído em parte (feito e visto numa abertura; falta o resto da conferência)
+- **Data**: 23/12/2026
+- **Implementação**: `render/surface-material.ts`: um material só para o mundo, em que o número da cor na paleta vira dado calculado dos UVs (linha = `floor((1−v)·16)`, coluna = `floor(u·16)`, conferido num `.glb`). Piso em placas de meio metro com junta, tom por placa, manchas e grão (o detalhe some entre 10 e 34 m); parede com reboco, escorrido e tom por prédio; janelas sorteadas por posição (escura, clara, cortina, 1 em 8 com luz quente); folhagem com vento no vértice e luz atravessando; molhado até 25 cm acima da água, que segue a altura dela. A paleta (`palette.ts`) usa esse material; o vidro continua no material simples. Níveis Mínimo e Baixo ficam no material simples (Lambert) só com placas do piso e janelas (`surfaceDetail` em `config/quality.ts`); Médio e Alto usam o realista com tudo. `updateSurfaces` roda a cada quadro, ligado na cena.
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600 (Alto): 0 erros no console, os shaders compilaram, 60 fps com 127 desenhos. Vi 2 das 8 fotos (partida e piso): céu azul com nuvens, prédios com reboco e janelas diferentes, calçada em placas. Fotos em `docs/progresso/fotos/63-64-depois/`.
+- **Diferente do plano**: (1) O roadmap diz que só a Mínima fica reduzida; a **Baixa também ficou no material simples** (Lambert), para não pesar sem placa. Os 4 níveis são redefinidos no tópico 66, então revejo lá. (2) Não andei devagar olhando longe para procurar cintilação, nem medi os níveis sem placa. (3) `targets-view.ts` e `layout-view.ts` não precisaram mudar: o material vem da paleta. (4) Água ainda é a antiga (tópico 65).
+- **Pendente**: andar olhando longe procurando cintilação; fotos nos 4 níveis; medir Mínimo e Baixo sem placa (`d3d11-warp`).
+- **Arquivos**: `src/render/surface-material.ts`, `src/render/palette.ts`, `src/render/model-loader.ts`, `src/render/scene.ts`, `src/app/main.ts`, `src/config/look.ts`, `src/config/quality.ts`
+- **Commits**: ver `git log` ("feat: material único com placas no piso, reboco, janelas e molhado")
 
 ### ⏳ Tópico 65 — Água com reflexo
 - **Status**: Pendente

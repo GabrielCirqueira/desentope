@@ -6,11 +6,15 @@ import {
   NearestFilter,
   type Object3D,
   type Texture,
+  type Vector3,
 } from 'three';
+import { createSurface, type Surface, type SurfaceDetail } from './surface-material';
 
 // Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
 export interface Palette {
   apply(model: Object3D): void;
+  /** Vento, molhado e luz do sol nas superfícies. */
+  update(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
   dispose(): void;
 }
 
@@ -49,8 +53,9 @@ function simplify(source: MeshStandardMaterial): MeshLambertMaterial {
   });
 }
 
-export function createPalette(): Palette {
+export function createPalette(detail: SurfaceDetail): Palette {
   const shared = new Map<string, { source: MeshStandardMaterial; simple: Material }>();
+  const surfaces: Surface[] = [];
 
   const pick = (material: Material): Material => {
     if (!(material instanceof MeshStandardMaterial)) return material;
@@ -58,7 +63,10 @@ export function createPalette(): Palette {
     const current = shared.get(key);
     if (!current) {
       prepare(material);
-      const simple = simplify(material);
+      // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
+      const surface = key === 'palette' ? createSurface(material, detail) : null;
+      if (surface) surfaces.push(surface);
+      const simple = surface?.material ?? simplify(material);
       shared.set(key, { source: material, simple });
       return simple;
     }
@@ -67,6 +75,9 @@ export function createPalette(): Palette {
   };
 
   return {
+    update(frameSeconds, waterMeters, sunDirection) {
+      for (const surface of surfaces) surface.update(frameSeconds, waterMeters, sunDirection);
+    },
     apply(model) {
       model.traverse((object) => {
         if (object instanceof Mesh && !Array.isArray(object.material)) {
@@ -81,6 +92,7 @@ export function createPalette(): Palette {
         simple.dispose();
       }
       shared.clear();
+      surfaces.length = 0;
     },
   };
 }

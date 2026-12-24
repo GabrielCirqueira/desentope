@@ -20,6 +20,8 @@ export interface QualityPreset {
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   shadows: boolean;
+  /** Quanto detalhe as superfícies têm: o material realista só nos níveis com placa. */
+  surfaceDetail: 'basic' | 'full';
   /** Lado do mapa de sombra do sol, em pixels. */
   shadowMapSize: number;
   /** Até onde a resolução automática pode baixar (1 = nunca baixa). */
@@ -33,6 +35,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
     antialias: false,
+    surfaceDetail: 'basic',
     shadows: true,
     shadowMapSize: 1_024,
     minScale: 0.6,
@@ -43,6 +46,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
     antialias: false,
+    surfaceDetail: 'basic',
     shadows: true,
     shadowMapSize: 1_024,
     minScale: 0.75,
@@ -53,6 +57,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 25,
     maxRenderPixels: 2_073_600,
     antialias: true,
+    surfaceDetail: 'full',
     shadows: true,
     shadowMapSize: 2_048,
     minScale: 0.85,
@@ -63,6 +68,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 40,
     maxRenderPixels: 8_294_400,
     antialias: true,
+    surfaceDetail: 'full',
     shadows: true,
     shadowMapSize: 4_096,
     minScale: 0.85,
