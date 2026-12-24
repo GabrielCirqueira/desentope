@@ -136,7 +136,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **87. Contador de 1.000.000 e placar**
 - [x] **88. Os primeiros 30 segundos**
 - [x] **89. Três ações, um botão**
-- [ ] **90. Lixo solto e venda no caminho**
+- [x] **90. Lixo solto e venda no caminho**
 - [ ] **91. Quatro melhorias que aparecem**
 - [ ] **92. Montes que desabam**
 - [ ] **93. Áreas abertas, ralo e água**

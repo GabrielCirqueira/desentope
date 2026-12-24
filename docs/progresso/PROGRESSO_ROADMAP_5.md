@@ -82,8 +82,14 @@
 - **Arquivos**: `src/sim/{use,aim-target,washing,floor-tool,tool-collect,push,step,state,hints,run-summary,interactions,actions}.ts` (saíram `sweep.ts` e `suction.ts`), `src/input/*`, `src/app/{game,session,audio,intro}.ts`, `src/config/{loose,interactions,targets,activity-tools,gamepad,settings}.ts`, `src/locales/pt-BR.ts`, `docs/jogo.md`
 - **Pendente**: o robô do ritmo (98) ainda mira em lixo solto e precisa ser refeito.
 
-### ⏳ Tópico 90 — Lixo solto e venda no caminho
-- **Status**: Pendente
+### ✅ Tópico 90 — Lixo solto e venda no caminho
+- **Status**: Concluído em parte (falta medir o tempo gasto indo vender)
+- **Data**: 24/12/2026
+- **Implementação**: a ferramenta recolhe o solto; mochila cheia empurra até 12 peças; passar perto da caçamba vende sozinho; segunda caçamba na calçada do norte; a seta só aparece após 5 s de mochila cheia. Feito no mesmo commit do 89.
+- **Verificação**: num Chrome sem janela, peça catada e vendida ao passar pela caçamba; `make luz` e `make check`.
+- **Arquivos**: os do 89, `art/layout.py`, `art/layouts/`, `src/config/layouts/plaza-base.json`, `public/baked/`, `src/ui/hud/compass-arrow.ts`, `src/config/hud.ts`
+- **Diferente do plano**: a mochila inicial de 20 entra no 91; a animação de venda só acontece na caçamba do sul.
+- **Pendente**: meta do robô (menos de 10% do tempo vendendo).
 
 ### ⏳ Tópico 91 — Quatro melhorias que aparecem
 - **Status**: Pendente
