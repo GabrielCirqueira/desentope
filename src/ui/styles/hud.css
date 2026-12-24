@@ -56,6 +56,7 @@
 }
 
 .hud-money,
+.hud-objective,
 .hud-backpack,
 .hud-tool,
 .hud-next,
@@ -64,6 +65,14 @@
   padding: var(--space-small) var(--space-large);
   border-radius: var(--radius);
   background: var(--ui-panel-soft);
+}
+
+.hud-objective {
+  top: calc(var(--space-large) * 5);
+  left: var(--space-large);
+  max-width: 18em;
+  color: var(--ui-yellow);
+  font-size: 1.1em;
 }
 
 .hud-money {

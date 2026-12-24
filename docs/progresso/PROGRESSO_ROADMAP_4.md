@@ -105,8 +105,15 @@
 - **Arquivos**: `src/input/gamepad.ts`, `src/config/gamepad.ts`, `src/input/input-manager.ts`, `src/input/bindings.ts`, `src/app/controls.ts`, `src/app/look.ts`, `src/config/settings.ts`, `src/locales/pt-BR.ts`, `docs/tecnico.md`
 - **Commits**: ver `git log` ("feat: controle de videogame, setas e correr sempre")
 
-### ⏳ Tópico 71 — Os primeiros dois minutos
-- **Status**: Pendente
+### ✅ Tópico 71 — Os primeiros dois minutos
+- **Status**: Concluído em parte (começo, fila de 10 soltos, primeiro preço e linha de objetivo feitos; falta a câmera do menu, o cronômetro e a pessoa do teste)
+- **Data**: 23/12/2026
+- **Implementação**: Partida começa na beira da área das Folhas, de frente para o centro (`PLAYER_START` em `config/player.ts`: x −2,5, z 17,5). `config/placement.ts` ganhou `START_PATH`: os 10 primeiros soltos da área das Folhas nascem numa fila reta a 2 m até 10 m à frente (com uma folga de 0,35 m para os lados), contam nos 10.000 e valem para qualquer semente (`sim/placement.ts`); conferi num script que ficam em x −2,8 a −2,2 e z 15,5 a 7,5, sem bater em obstáculo. Área das Folhas passou de 7 para 10 soltos e de 120 para 117 peças de monte (total mantido). A primeira Força passou de $11 para $10 (`config/upgrades.ts`), para a primeira venda (10 peças a $1) pagar exatamente ela. Nova linha de objetivo no canto (`sim/hints.ts` `getObjective`, `ui/hud/objective.ts`, estilo em `hud.css`, textos em `locales/pt-BR.ts`): "Cate 10 lixos", "Venda na caçamba", "Compre Força", "Tire o monte de folhas"; some depois do primeiro ralo aberto.
+- **Verificação**: `make check` passa. Conferi por script a fila de soltos. **`make balance` FALHOU**: as rotas `expensive` (5.576 s) e `random` (5.718 s) terminam abaixo do piso de 6.000 s (1h40). Não abri o jogo neste tópico e não cronometrei partidas.
+- **Diferente do plano**: (1) **Menu com a praça ao vivo e câmera voando até o personagem em 3 s**: não feito (`ui/screens/menu.ts`, `app/flow.ts`, `render/camera-rig.ts` não foram mexidos). (2) Seta apontando a caçamba e caçamba a menos de 10 m: a caçamba está a cerca de 4 m do início, mas a seta não foi conferida. (3) Primeiro monte cair em menos de 15 s com a Força nova: não medido. (4) Dicas "não param o jogo": já era assim, não mudou. (5) **Cronometrar 3 partidas com `window.__playLog`** e a pessoa que nunca viu o jogo: não feitos. (6) O objetivo "Cate 10 lixos" fixa o número 10, mesmo com a mochila maior. (7) **O ritmo quebrou**: as velocidades novas do tópico 68 e o primeiro preço mais barato encurtam a partida; fica para o tópico 79 (preços), que é onde o `make balance` volta à faixa.
+- **Pendente**: ajustar o ritmo (tópico 79); câmera do menu; cronometrar e a pessoa do teste.
+- **Arquivos**: `src/config/player.ts`, `src/config/areas.ts`, `src/config/upgrades.ts`, `src/config/placement.ts`, `src/sim/placement.ts`, `src/sim/hints.ts`, `src/ui/hud/objective.ts`, `src/ui/hud/hud.ts`, `src/ui/styles/hud.css`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: começo na beira das folhas, 10 soltos à frente e linha de objetivo")
 
 ### ⏳ Tópico 72 — Praça sem "não pode"
 - **Status**: Pendente

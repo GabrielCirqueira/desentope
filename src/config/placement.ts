@@ -35,6 +35,17 @@ export const EDGE_MARGIN_METERS: Record<TargetKind, number> = {
   drain: 0,
 };
 
+/** Os primeiros soltos: uma fila reta à frente de quem começa, para catar já nos primeiros 10 s. */
+export const START_PATH = {
+  /** A área das Folhas: a primeira, ao lado da caçamba. */
+  area: 0,
+  count: 10,
+  fromMeters: 2,
+  toMeters: 10,
+  /** Quanto cada um foge da linha, para não parecer régua. */
+  jitterMeters: 0.35,
+} as const;
+
 export const PLACEMENT = {
   /** Distância mínima entre montes e objetos grandes, de centro a centro. */
   pileSpacingMeters: 2.6,

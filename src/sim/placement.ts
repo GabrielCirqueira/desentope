@@ -14,6 +14,7 @@ import {
   PILE_MODELS,
   PLACEMENT,
   PROP_SPOTS,
+  START_PATH,
   TARGET_RADIUS_METERS,
 } from '../config/placement';
 import { PLAYER_START } from '../config/player';
@@ -288,11 +289,26 @@ function placeDirt(ctx: Context, group: AreaTargets, area: number, spots: readon
   }
 }
 
+/** O ponto `i` da fila à frente de quem começa (olhando para -z com o giro de partida). */
+function startPathPoint(i: number, rng: () => number): Point {
+  const { count, fromMeters, toMeters, jitterMeters } = START_PATH;
+  const ahead = fromMeters + ((toMeters - fromMeters) * i) / Math.max(1, count - 1);
+  const side = (rng() - 0.5) * 2 * jitterMeters;
+  return { x: PLAYER_START.x + side, z: PLAYER_START.z - ahead };
+}
+
 /** Soltos: um quinto nos lugares de propósito, o resto espalhado. */
 function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: readonly Spot[]): void {
   const onSpots = usableSpots(spots, 'loose');
   const withSpot = onSpots.length > 0 ? Math.floor(group.loose.length * PLACEMENT.spotShare) : 0;
+  const pathCount = area === START_PATH.area ? START_PATH.count : 0;
   for (const [i, target] of group.loose.entries()) {
+    if (i < pathCount) {
+      const p = startPathPoint(i, ctx.rng);
+      ctx.placed.push(p);
+      setTarget(target, p, pick(LOOSE_MODELS[area] ?? [], ctx.rng), ctx.rng);
+      continue;
+    }
     const spot = i < withSpot ? pick(onSpots, ctx.rng) : null;
     // Vários no mesmo lugar ficam espalhados em volta dele.
     const p = spot
