@@ -125,7 +125,14 @@
 - **Commits**: ver `git log` ("feat: ralos, água por área e área limpa")
 
 ### ⏳ Tópico 53 — Jogar e decidir
-- **Status**: Pendente
+- **Status**: Pendente (falta o dono jogar e decidir)
+- **Data**: 23/12/2026
+- **Implementação**: `app/play-log.ts` (só em desenvolvimento) soma segundos usando cada tipo de alvo, segundos sem usar nada, metros andados, vendas e compras, e deixa tudo em `window.__playLog`; `app/main.ts` o liga a cada quadro. `docs/progresso/relatorios/teste-praca-aberta.md` tem o roteiro, as perguntas, os 5 ajustes e a linha da decisão.
+- **Verificação**: `make check` passa. Não joguei: este tópico é de quem joga.
+- **Diferente do plano**: por pedido do dono ("siga mais rápido, testa tudo no final"), os tópicos 54 a 60 foram feitos **antes** da decisão deste tópico. Se a decisão for "muda" ou "para", parte desse trabalho pode ser descartada. O registro não separa pausa de jogo (o tempo parado em menu conta como "sem usar nada").
+- **Pendente**: **jogar 20 minutos com som, preencher o relatório e escrever "continua", "muda" ou "para".** O tópico só fecha com isso.
+- **Arquivos**: `src/app/play-log.ts`, `src/app/main.ts`, `docs/progresso/relatorios/teste-praca-aberta.md`
+- **Commits**: ver `git log` ("feat: registro de jogo para o teste da praça aberta")
 
 ### ⏳ Tópico 54 — Alcance e ferramentas por atividade
 - **Status**: Pendente

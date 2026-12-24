@@ -19,6 +19,7 @@ import { createRenderer } from '../render/renderer';
 import { createSceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
+import { createPlayLog } from './play-log';
 import { startQualityWatch } from './quality';
 import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
@@ -74,6 +75,7 @@ async function main(root: HTMLElement): Promise<void> {
   const watchQuality = startQualityWatch({ root, platform, level, choice, softwareRenderer });
   if (import.meta.env.DEV) Object.assign(window, { __quality: { level, gpuName } });
   loading.remove();
+  let playLog: ReturnType<typeof createPlayLog> | null = null;
   const game = startSession({
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
@@ -84,12 +86,15 @@ async function main(root: HTMLElement): Promise<void> {
       watchQuality(frameSeconds);
       overlay?.update(frameSeconds);
       perf?.add(frameSeconds);
+      playLog?.add(frameSeconds);
     },
   });
   // Só para a partida automática de `tests/soak`.
   if (import.meta.env.DEV && window.location.search.includes('soak')) {
     Object.assign(window, { __game: game });
   }
+  // Só em desenvolvimento: o que a pessoa fez, para o relatório do tópico 53 (`window.__playLog`).
+  if (import.meta.env.DEV) playLog = createPlayLog(game);
 }
 
 const root = document.querySelector<HTMLElement>('#app');
