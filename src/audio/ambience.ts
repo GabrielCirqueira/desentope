@@ -3,36 +3,26 @@ import { RARE_HINT } from '../config/rares';
 import { AUDIO, type SoundName } from '../config/sounds';
 import { drainLeftToClean } from '../sim/drains';
 import { GROUND } from '../sim/ground';
-import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import { getHiddenRareNear } from '../sim/rare-hint';
+import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
 import type { AudioEngine } from './audio-engine';
+import { createNature } from './nature';
 
-/** Água rasa sobre o chão, calçada de pedra, ou o piso baixo da praça. */
+/** Água rasa, lodo debaixo do pé, ou pedra. */
 function stepSound(state: GameState): SoundName {
-  const { player, finale } = state;
+  const { player } = state;
   const ground = GROUND.heightAt(player.x, player.z) ?? 0;
   if (getPlazaWaterMeters(state) - ground > AUDIO.shallowWaterMeters) return 'stepWater';
-  const sidewalk = Math.max(Math.abs(player.x), Math.abs(player.z)) > 18;
-  return sidewalk || finale.stage === 'done' ? 'stepStone' : 'stepWood';
+  return hasSludgeAt(state.sludge, player.x, player.z) ? 'stepSludge' : 'stepStone';
 }
 
 /** O som do lugar: cidade, água e passos. Só escuta o estado. */
 export function createAmbience(audio: AudioEngine) {
-  let lastWater = 0;
   let lastX = 0;
   let lastZ = 0;
   let walked = 0;
-
-  const water = ({ waterMeters, finale }: GameState): void => {
-    const whirling = finale.stage === 'draining';
-    const dropping = waterMeters < lastWater;
-    lastWater = waterMeters;
-    audio.sustain('waterWhirl', whirling);
-    audio.sustain('waterDraining', dropping && !whirling);
-    audio.sustain('waterStill', waterMeters > 0 && !whirling);
-  };
 
   const steps = (state: GameState): void => {
     const { player } = state;
@@ -43,7 +33,8 @@ export function createAmbience(audio: AudioEngine) {
     walked += moved < 1 ? moved : 0;
     if (walked < AUDIO.stepMeters) return;
     walked = 0;
-    audio.play(stepSound(state));
+    const sound = stepSound(state);
+    audio.play(sound, 1, 0, sound === 'stepSludge' ? AUDIO.sludgeStepPitch : 1);
   };
 
   /** Perto de um ralo liberado se ouve a água presa, mais forte quanto mais perto. */
@@ -72,12 +63,10 @@ export function createAmbience(audio: AudioEngine) {
     audio.play('rareHint', volume, 0, RARE_HINT.pitch, rare.side * RARE_HINT.panStrength);
   };
 
-  return (state: GameState): void => {
-    const total = getTotalPieces();
-    const alive = 1 - getRemainingPieces(state) / total;
-    const level = AUDIO.ambienceAtStart + (1 - AUDIO.ambienceAtStart) * alive;
-    audio.sustain('ambience', true, level);
-    water(state);
+  const nature = createNature(audio);
+  return (state: GameState, dtSeconds: number): void => {
+    nature(state, dtSeconds);
+    audio.sustain('waterWhirl', state.finale.stage === 'draining');
     readyDrain(state);
     steps(state);
     hint(state);

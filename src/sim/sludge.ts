@@ -80,6 +80,15 @@ export function getThicknessAt(x: number, z: number): number {
   return SLUDGE.thickness[zone === NO_ZONE ? SLUDGE_ZONES - 1 : zone] ?? 1;
 }
 
+/** Há lodo debaixo deste ponto? */
+export function hasSludgeAt(sludge: Sludge, x: number, z: number): boolean {
+  const column = Math.floor((x - SLUDGE.originX) / CELL_METERS);
+  const row = Math.floor((z - SLUDGE.originZ) / CELL_METERS);
+  const size = SLUDGE.gridSize;
+  if (column < 0 || column >= size || row < 0 || row >= size) return false;
+  return (sludge.cells[row * size + column] ?? 0) > 0;
+}
+
 /** De 0 a 1: quanto do lodo alcançável já saiu. */
 export function getSludgeCleared(sludge: Sludge): number {
   let left = 0;

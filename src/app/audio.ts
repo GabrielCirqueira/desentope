@@ -3,20 +3,14 @@ import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
 import { pickTrack } from '../audio/music-director';
 import { createSoundReactions, type Played } from '../audio/sound-reactions';
 import type { FloorToolKind } from '../config/floor-tools';
+import { PLAYER } from '../config/player';
 import type { SoundName } from '../config/sounds';
 import { AUDIO } from '../config/sounds';
-import { bigProgress } from '../sim/big-objects';
 import { getFloorTool } from '../sim/floor-tool';
 import { getCleanPercent } from '../sim/progress';
 import { getTool } from '../sim/stats';
-import type { Target } from '../sim/targets';
 import type { Game } from './game';
 import type { Screen } from './screens';
-
-/** O terço em que o objeto grande está: 0, 1 ou 2. */
-function bigStage(target: Target): number {
-  return target.kind === 'big' ? Math.min(2, Math.floor(bigProgress(target) * 3)) : 0;
-}
 
 export function startAudio(game: Game): AudioEngine {
   const audio = createAudioEngine();
@@ -32,7 +26,7 @@ export function startAudio(game: Game): AudioEngine {
     describe(index) {
       const target = game.state.targets[index];
       if (!target) return null;
-      return { kind: target.kind, stage: bigStage(target) };
+      return { kind: target.kind };
     },
   });
   game.bus.subscribe(createSoundReactions(audio, played));
@@ -48,20 +42,48 @@ const FLOOR_LOOPS: Record<FloorToolKind, SoundName> = {
   machine: 'floorJet',
 };
 
-/** A ferramenta soa baixo no limpo e cheia no sujo, e a cada 1% da praça toca um prêmio. */
+/** Correndo, a ferramenta soa um pouco mais aguda. */
+function createPace(game: Game) {
+  let x = 0;
+  let z = 0;
+  return (dtSeconds: number): number => {
+    const { player } = game.state;
+    const speed = Math.hypot(player.x - x, player.z - z) / Math.max(dtSeconds, 1e-3);
+    x = player.x;
+    z = player.z;
+    const share = Math.min(1, speed / PLAYER.runMetersPerSecond);
+    return 1 + AUDIO.speedPitch * share;
+  };
+}
+
+/** A ferramenta soa baixo no limpo e cheia no sujo; a cada 1% da praça, um prêmio baixinho. */
 function createFloorSounds(audio: AudioEngine, game: Game) {
   let playing: SoundName = 'floorScrub';
   let percent = -1;
-  return (held: boolean): void => {
+  let prizedAt = Number.NEGATIVE_INFINITY;
+  const pace = createPace(game);
+  /** A cada quarto o prêmio é o especial; entre os de 1%, um intervalo mínimo. */
+  const prize = (now: number): void => {
+    // Partida nova ou carregada só acerta o número, sem prêmio.
+    if (percent < 0 || now !== percent + 1) return;
+    if (now % 25 === 0) {
+      audio.play('cleanQuarter');
+      return;
+    }
+    const time = performance.now() / 1000;
+    if (time - prizedAt < AUDIO.cleanStepGapSeconds) return;
+    prizedAt = time;
+    audio.play('cleanStep');
+  };
+  return (held: boolean, dtSeconds: number): void => {
     const { state } = game;
     const wanted = FLOOR_LOOPS[getFloorTool(state).kind];
     if (wanted !== playing) audio.sustain(playing, false);
     playing = wanted;
     const level = state.floorTool.removed > 0 ? 1 : AUDIO.cleanPassVolume;
-    audio.sustain(playing, held && state.floorTool.wiping, level);
+    audio.sustain(playing, held && state.floorTool.wiping, level, pace(dtSeconds));
     const now = Math.floor(getCleanPercent(state));
-    // Partida nova ou carregada só acerta o número, sem prêmio.
-    if (percent >= 0 && now === percent + 1) audio.play('cleanStep');
+    prize(now);
     percent = now;
   };
 }
@@ -70,14 +92,22 @@ function createFloorSounds(audio: AudioEngine, game: Game) {
 export function createFrameSounds(audio: AudioEngine, game: Game) {
   const ambience = createAmbience(audio);
   const floor = createFloorSounds(audio, game);
+  let shown: Screen | null = null;
+  let last = performance.now();
   return (held: boolean, screen: Screen, inMenu: boolean): void => {
+    const now = performance.now();
+    const dtSeconds = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (screen === 'shop' && shown !== 'shop') audio.play('shopOpen');
+    shown = screen;
     audio.music.play(pickTrack(game.state, inMenu));
     const tool = getTool(game.state.levels.strength);
     const on = held && !game.state.finished;
-    floor(on);
+    floor(on, dtSeconds);
     audio.sustain('suction', on && tool === 'suction');
+    audio.sustain('bigStrain', on && game.state.targets[game.state.aimTarget]?.kind === 'big');
     audio.setMuffled(screen === 'shop' || screen === 'collection');
-    ambience(game.state);
+    ambience(game.state, dtSeconds);
   };
 }
 

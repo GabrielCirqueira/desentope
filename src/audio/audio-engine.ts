@@ -1,4 +1,4 @@
-import { AUDIO, SOUNDS, type SoundName } from '../config/sounds';
+import { AUDIO, SOUNDS, type Sound, type SoundName } from '../config/sounds';
 import { decode } from './decode';
 import { createMusicPlayer } from './music';
 import { pickVariation } from './variation';
@@ -29,7 +29,9 @@ export interface AudioEngine {
   setMuffled(on: boolean): void;
   setVolumes(volumes: Volumes): void;
   /** Liga ou desliga um som que se repete enquanto durar; `level` ajusta o volume. */
-  sustain(name: SoundName, on: boolean, level?: number): void;
+  sustain(name: SoundName, on: boolean, level?: number, rate?: number): void;
+  /** De 0 (ambiente abafado) a 1 (aberto). */
+  setAmbienceOpen(open: number): void;
 }
 
 function createBuses(context: AudioContext) {
@@ -45,19 +47,27 @@ function createBuses(context: AudioContext) {
     gain.connect(output);
     return gain;
   };
-  return { master, muffle, music: bus(master), effects: bus(muffle), ambience: bus(muffle) };
+  // O ambiente abre conforme a praça é limpa.
+  const open = context.createBiquadFilter();
+  open.type = 'lowpass';
+  open.frequency.value = AUDIO.ambienceClosedHertz;
+  open.connect(muffle);
+  return { master, muffle, open, music: bus(master), effects: bus(muffle), ambience: bus(open) };
 }
 
+type Outputs = (name: SoundName) => AudioNode;
 type Buffers = ReadonlyMap<SoundName, AudioBuffer[]>;
 type Playing = Map<SoundName, { source: AudioBufferSourceNode; gain: GainNode }>;
 
 /** Sons que ligam, repetem e desligam, com passagem suave nas pontas. */
-function createSustain(context: AudioContext, output: AudioNode, buffers: Buffers) {
+function createSustain(context: AudioContext, output: Outputs, buffers: Buffers) {
   const playing: Playing = new Map();
-  return (name: SoundName, on: boolean, level = 1): void => {
+  return (name: SoundName, on: boolean, level = 1, rate = 1): void => {
     const current = playing.get(name);
-    const end = context.currentTime + AUDIO.sustainFadeSeconds;
+    const fade = on ? AUDIO.sustainInSeconds : AUDIO.sustainOutSeconds;
+    const end = context.currentTime + fade;
     if (current) {
+      current.source.playbackRate.value = rate;
       current.gain.gain.linearRampToValueAtTime(on ? SOUNDS[name].volume * level : 0, end);
       if (on) return;
       current.source.stop(end);
@@ -72,16 +82,18 @@ function createSustain(context: AudioContext, output: AudioNode, buffers: Buffer
     source.loop = true;
     gain.gain.setValueAtTime(0, context.currentTime);
     gain.gain.linearRampToValueAtTime(SOUNDS[name].volume * level, end);
-    source.connect(gain).connect(output);
+    source.playbackRate.value = rate;
+    source.connect(gain).connect(output(name));
     source.start();
     playing.set(name, { source, gain });
   };
 }
 
 /** Toques curtos, com o limite de canais e a prioridade de cada um. */
-function createVoices(context: AudioContext, output: AudioNode) {
+function createVoices(context: AudioContext) {
   const voices: { source: AudioBufferSourceNode; priority: number }[] = [];
   return (
+    output: AudioNode,
     buffer: AudioBuffer,
     volume: number,
     delay: number,
@@ -120,7 +132,9 @@ export function createAudioEngine(): AudioEngine {
   const buses = createBuses(context);
   const buffers = new Map<SoundName, AudioBuffer[]>();
   const last = new Map<SoundName, number>();
-  const start = createVoices(context, buses.effects);
+  const start = createVoices(context);
+  const output: Outputs = (name) =>
+    (SOUNDS[name] as Sound).bus === 'ambience' ? buses.ambience : buses.effects;
 
   return {
     async load() {
@@ -143,14 +157,20 @@ export function createAudioEngine(): AudioEngine {
       last.set(name, index);
       const buffer = variations[index];
       const { volume, priority } = SOUNDS[name];
-      if (buffer) start(buffer, volume * volumeScale, delaySeconds, pitch, priority, pan);
+      const gain = volume * volumeScale;
+      if (buffer) start(output(name), buffer, gain, delaySeconds, pitch, priority, pan);
     },
     setMuffled(on) {
       const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;
       buses.muffle.frequency.setTargetAtTime(target, context.currentTime, 0.1);
     },
     music: createMusicPlayer(context, buses.music),
-    sustain: createSustain(context, buses.effects, buffers),
+    sustain: createSustain(context, output, buffers),
+    setAmbienceOpen(open) {
+      const hertz =
+        AUDIO.ambienceClosedHertz * (AUDIO.openHertz / AUDIO.ambienceClosedHertz) ** open;
+      buses.open.frequency.setTargetAtTime(hertz, context.currentTime, 0.5);
+    },
     setVolumes(volumes) {
       for (const [name, value] of Object.entries(volumes)) {
         buses[name as keyof Volumes].gain.value = value;

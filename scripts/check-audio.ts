@@ -7,33 +7,22 @@ import { SOUNDS } from '../src/config/sounds.ts';
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 const MAX_EFFECT_SECONDS = 2.5;
 const MAX_LEAD_SECONDS = 0.05;
-/** Sons contínuos repetem: podem ser longos e começar baixo. */
-const LOOPS = [
-  'ambience',
-  'hose',
-  'suction',
-  'waterStill',
-  'waterDraining',
-  'waterWhirl',
-  'sweep',
-  'blower',
-  'scrub',
-  'floorScrub',
-  'floorBroom',
-  'floorJet',
-];
 const HEADER_BYTES = 44;
+/** O redemoinho do ralo dura o que dura a água: passa do limite de propósito. */
+const LONG = ['drainWhirl'];
 
 function inspect(file: string): { seconds: number; leadSeconds: number } {
   const data = readFileSync(file);
+  const channels = data.readUInt16LE(22);
   const rate = data.readUInt32LE(24);
   const samples = (data.length - HEADER_BYTES) / 2;
   let lead = 0;
   while (lead < samples && Math.abs(data.readInt16LE(HEADER_BYTES + lead * 2)) < 200) lead++;
-  return { seconds: samples / rate, leadSeconds: lead / rate };
+  return { seconds: samples / channels / rate, leadSeconds: lead / channels / rate };
 }
 
 const problems: string[] = [];
+const seen = new Set<string>();
 let total = 0;
 for (const [name, sound] of Object.entries(SOUNDS)) {
   for (const path of sound.files) {
@@ -42,9 +31,13 @@ for (const [name, sound] of Object.entries(SOUNDS)) {
       problems.push(`${name}: falta ${file}`);
       continue;
     }
+    if (seen.has(file)) continue;
+    seen.add(file);
     total += statSync(file).size;
+    // Contínuos repetem e o ambiente é de fundo: podem ser longos e começar baixo.
+    if (file.endsWith('.ogg') || file.includes('_loop') || sound.priority === 0) continue;
+    if (LONG.includes(name)) continue;
     const { seconds, leadSeconds } = inspect(file);
-    if (LOOPS.includes(name)) continue;
     if (seconds > MAX_EFFECT_SECONDS) problems.push(`${file}: ${seconds.toFixed(2)} s é longo`);
     if (leadSeconds > MAX_LEAD_SECONDS) problems.push(`${file}: começa com silêncio`);
   }

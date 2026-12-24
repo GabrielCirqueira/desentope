@@ -32,4 +32,4 @@ No instante em que a área fica limpa, toque o som dela uma vez, 2 s depois do s
 
 ## Licença (copiar para LICENSES.md)
 
-Sons em `ambiente-novo/`: gerados com ElevenLabs Sound Effects (modelo eleven_text_to_sound_v3), plano pago Starter, em 23/12/2026. Uso comercial sem crédito obrigatório.
+Sons em `ambient/`: gerados com ElevenLabs Sound Effects (modelo eleven_text_to_sound_v3), plano pago Starter, em 23/12/2026. Uso comercial sem crédito obrigatório.

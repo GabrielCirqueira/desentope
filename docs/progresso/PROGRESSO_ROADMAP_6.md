@@ -141,7 +141,25 @@
 - **Arquivos**: `sim/{rare-hint,run-summary}.ts`, `render/{rare-view,before-after,sludge-view,scene}.ts`, `audio/{audio-engine,ambience}.ts`, `config/{finale,rares,sounds}.ts`, `ui/`, `app/flow.ts`, `locales/pt-BR.ts`
 
 ### ⏳ Tópico 111 — Sons e ambiente
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **O que foi feito**:
+  - Puxar, desabar, arrancar, ralo, comprar, vender, catar, menu e mochila cheia usam os sons novos, sem repetir a última variação.
+  - Contínuo da ferramenta até 4% mais agudo correndo; entra em 0,06 s e sai em 0,2 s. Fazer força num objeto grande tem som contínuo.
+  - Passos: calçada, água e lodo (o molhado tocado mais grave).
+  - Ambiente: começa abafado e abre com o total limpo; vento, cidade, água parada e correndo, pássaros, conversa, fonte e grilos; pássaro, cachorro, bicicleta e sino de vez em quando, cada um quando a área dele fica limpa.
+  - Prêmio de 1% baixo e com 20 s entre dois; o de cada 25% é outro.
+  - `sfx-novos/` foi para `public/audio/sfx/` e `ambiente-novo/` para `public/audio/ambient/`.
+- **Verificação**:
+  - `make check` e `make audio` passam (22,3 MB de 25).
+  - Jogo rodado num navegador escondido, andando e limpando: sem erro no console. **Nada foi ouvido.**
+- **Pendente**:
+  - Você ouvir com fone por 15 minutos e dizer o som que cansou primeiro.
+  - Não há grama nem deck no mapa: os passos `grama` e `deck` ficaram sem uso, e a conversa toca no centro da área da madeira.
+  - Sem uso também: `catar/mochila`, `succao/entrou`, `varrer/rastelo` e `varrer/soprador`.
+  - Faltam gerar: passo de lodo próprio (hoje é o molhado mais grave).
+  - Os sons antigos sintetizados que saíram continuam na pasta; entram na lista de sobras do 114.
+  - Cortei 0,04 s de silêncio do começo de `catar/lata_4.wav`.
+- **Arquivos**: `config/{sounds,materials,nature}.ts`, `audio/`, `app/audio.ts`, `sim/sludge.ts`, `scripts/check-audio.ts`, `public/audio/`
 
 ### ⏳ Tópico 112 — Tela, controle e resoluções
 - **Status**: Pendente

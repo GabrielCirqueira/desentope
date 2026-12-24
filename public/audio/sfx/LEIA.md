@@ -20,4 +20,4 @@ Estéreo: `lavar/limpo`, `ralo/area_limpa`, `loja/comprar`, `achados/raro`. O re
 
 ## Licença (copiar para LICENSES.md)
 
-Efeitos em `sfx-novos/`: gerados com ElevenLabs Sound Effects (modelo eleven_text_to_sound_v3), plano pago Starter, em 23/12/2026. Uso comercial sem crédito obrigatório. Guardar o comprovante da assinatura.
+Efeitos em `sfx/`: gerados com ElevenLabs Sound Effects (modelo eleven_text_to_sound_v3), plano pago Starter, em 23/12/2026. Uso comercial sem crédito obrigatório. Guardar o comprovante da assinatura.
