@@ -105,7 +105,14 @@
 - **Commits**: ver `git log` ("feat: gancho com alcance maior e puxada andando para trás")
 
 ### ⏳ Tópico 151 — O dono joga 10 minutos
-- **Status**: Pendente
+- **Status**: Pendente (o dono vai jogar só no fim do roadmap, por decisão dele)
+- **Data**: 24/12/2026
+- **Implementação**: Nada: é o portão de jogar 10 minutos e dar notas. O dono pediu para completar o roadmap antes de jogar.
+- **Verificação**: Não se aplica.
+- **Diferente do plano**: Pulei o portão a pedido do dono ("eu jogo quando o final do roadmap estiver completo"). As notas de mãos, rastelo e gancho continuam em aberto.
+- **Pendente**: Jogar 10 minutos e preencher `partida-do-dono-lote-8.md`.
+- **Arquivos**: —
+- **Commits**: ver `git log` ("docs: portão 151 fica para o fim, a pedido do dono")
 
 ### ⏳ Tópico 152 — Pegador
 - **Status**: Feito em parte (alcance, ritmo e sequência com nota subindo; sem a folga da mira e sem o brinde pago)

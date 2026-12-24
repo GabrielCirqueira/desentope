@@ -2,6 +2,7 @@
 import { FLOOR_TOOL, FLOOR_TOOLS, type FloorTool } from '../config/floor-tools';
 import { AIM } from '../config/interactions';
 import { SLUDGE, SLUDGE_ZONES } from '../config/sludge';
+import { STREAK } from '../config/streak';
 import { PULLED } from './aim-target';
 import type { GameEvent } from './events';
 import { GROUND } from './ground';
@@ -25,6 +26,10 @@ export interface FloorToolState {
   /** Quanto saiu neste passo, em unidades da grade. */
   removed: number;
   scrubSeconds: number;
+  /** "Sem parar": multiplicador do dinheiro do lodo e há quanto tempo limpa sem pausa. */
+  streak: number;
+  streakSeconds: number;
+  idleSeconds: number;
   /** Centavos que ainda não viraram dinheiro inteiro. */
   moneyCarry: number;
 }
@@ -39,6 +44,9 @@ export function createFloorTool(): FloorToolState {
     z: 0,
     removed: 0,
     scrubSeconds: 0,
+    streak: 1,
+    streakSeconds: 0,
+    idleSeconds: 0,
     moneyCarry: 0,
   };
 }
@@ -85,7 +93,7 @@ function pay(state: GameState, leftBefore: readonly number[]): void {
     money += (out / SLUDGE.full) * cellArea * resistance * bonus;
   }
   const head = state.floorTool;
-  head.moneyCarry += money * FLOOR_TOOL.moneyPerResistanceMeter;
+  head.moneyCarry += money * FLOOR_TOOL.moneyPerResistanceMeter * head.streak;
   const whole = Math.floor(head.moneyCarry);
   head.moneyCarry -= whole;
   state.money += whole;
@@ -128,5 +136,22 @@ export function updateFloorTool(
     if (head.removed > 0) pay(state, before);
     collectWithTool(state, tool.widthMeters, dtSeconds, events);
   }
+  updateStreak(head, dtSeconds);
   head.wiping = wiping;
+}
+
+/** Sobe o multiplicador enquanto limpa sem pausa; a pausa longa o zera. */
+function updateStreak(head: FloorToolState, dtSeconds: number): void {
+  if (head.removed > 0) {
+    head.idleSeconds = 0;
+    head.streakSeconds += dtSeconds;
+    const steps = Math.floor(head.streakSeconds / STREAK.secondsPerStep);
+    head.streak = Math.min(STREAK.maxMultiplier, 1 + steps * STREAK.stepSize);
+    return;
+  }
+  head.idleSeconds += dtSeconds;
+  if (head.idleSeconds > STREAK.gapSeconds) {
+    head.streak = 1;
+    head.streakSeconds = 0;
+  }
 }

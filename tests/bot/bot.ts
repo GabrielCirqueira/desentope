@@ -3,6 +3,7 @@
 
 import { AREA_CENTERS, AREA_HALF_METERS } from '../../src/config/placement';
 import { SLUDGE } from '../../src/config/sludge';
+import { GARI_TOOL_IDS } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
@@ -13,7 +14,14 @@ import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
-import { placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
+import { neededTool, toolTakes } from '../../src/sim/tool-rules';
+import {
+  placeAt,
+  standAtDumpster,
+  standAtPlug,
+  standAtShop,
+  standAtTarget,
+} from '../helpers/stand';
 import { areaOrder, type Route } from './routes';
 import type { Strategy } from './strategies';
 
@@ -46,6 +54,10 @@ const DONE_SHARE = 0.01;
 /** Olhando para o chão, a cabeça fica no ponto mais perto. */
 /** Um alvo que não se resolve neste tempo fica para depois. */
 const GIVE_UP_SECONDS = 90;
+/** Segurar E na caçamba: desiste se a mochila não esvaziar. */
+const SELL_GIVE_UP_SECONDS = 10;
+/** Trocar de ferramenta leva um instante (aperta uma tecla e a mão sobe). */
+const TOOL_SWAP_SECONDS = 0.5;
 const LIMIT_SECONDS = 6 * 3600;
 
 interface Session {
@@ -70,12 +82,48 @@ function spend(session: Session, activity: string, seconds: number): void {
   run.longestStreakSeconds = Math.max(run.longestStreakSeconds, streak.seconds);
 }
 
+/** Vai à barraca, compra o que a estratégia escolhe e volta, contando a ida e a volta. */
 function buy(session: Session): void {
   const { state, run, choose } = session;
-  for (let upgrade = choose(state); upgrade; upgrade = choose(state)) {
+  let upgrade = choose(state);
+  if (!upgrade) return;
+  const { x, z } = state.player;
+  const { runMetersPerSecond } = getStats(state.levels);
+  standAtShop(state);
+  const meters = 2 * Math.hypot(x - state.player.x, z - state.player.z);
+  const seconds = meters / runMetersPerSecond + AIM_SECONDS;
+  step(state, [], seconds);
+  spend(session, 'walk', seconds);
+  for (; upgrade; upgrade = choose(state)) {
     step(state, [{ type: 'buyUpgrade', upgrade }], 0);
     run.purchaseSeconds.push(run.totalSeconds);
   }
+  Object.assign(state.player, { x, z });
+}
+
+/** O robô é dono de todas as ferramentas (a compra delas ainda não entra na conta, tópico 158). */
+function ownAllTools(state: GameState): void {
+  for (const tool of GARI_TOOL_IDS) state.tools.levels[tool] ??= 1;
+}
+
+/** Troca para a ferramenta que tira o alvo, contando o tempo da troca. */
+function equipFor(session: Session, target: Target): void {
+  const { state } = session;
+  ownAllTools(state);
+  if (toolTakes(state.tools.held, target)) return;
+  step(state, [{ type: 'selectTool', tool: neededTool(target) }], 0);
+  step(state, [], TOOL_SWAP_SECONDS);
+  spend(session, 'swap', TOOL_SWAP_SECONDS);
+}
+
+/** Pega o Escovão (limpar lodo e catar solto passando), contando a troca. */
+function equipScrubber(session: Session): void {
+  const { state } = session;
+  ownAllTools(state);
+  if (state.tools.held === 'scrubber') return;
+  step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
+  step(state, [], TOOL_SWAP_SECONDS);
+  spend(session, 'swap', TOOL_SWAP_SECONDS);
 }
 
 /** Um passo segurando o botão, com o tempo contado. */
@@ -112,9 +160,16 @@ function sell(session: Session): void {
   const { runMetersPerSecond } = getStats(state.levels);
   standAtDumpster(state);
   const meters = 2 * Math.hypot(x - state.player.x, z - state.player.z);
-  const seconds = meters / runMetersPerSecond + AIM_SECONDS;
-  step(state, [], seconds);
-  spend(session, 'sell', seconds);
+  const walking = meters / runMetersPerSecond + AIM_SECONDS;
+  step(state, [], walking);
+  // Segura E até a mochila esvaziar (tópico 147).
+  let selling = 0;
+  while (getBackpackCount(state) > 0 && selling < SELL_GIVE_UP_SECONDS) {
+    step(state, [{ type: 'sellHold' }], TICK_SECONDS);
+    selling += TICK_SECONDS;
+  }
+  step(state, [], TICK_SECONDS);
+  spend(session, 'sell', walking + selling);
   Object.assign(state.player, { x, z });
   buy(session);
 }
@@ -123,6 +178,7 @@ function sell(session: Session): void {
 function pull(session: Session, target: Target): void {
   const { state } = session;
   walk(session, target.x, target.z);
+  equipFor(session, target);
   for (let t = 0; t < GIVE_UP_SECONDS && target.piecesLeft > 0; t += TICK_SECONDS) {
     if (target.kind === 'pile' && isFull(state)) sell(session);
     // Monte desabado: o resto se cata passando a ferramenta.
@@ -138,6 +194,7 @@ function lane(session: Session, area: number, z: number, direction: 1 | -1): voi
   const center = AREA_CENTERS[area]?.[0] ?? 0;
   const from = center - direction * AREA_HALF_METERS;
   walk(session, from, z);
+  equipScrubber(session);
   state.floorTool.wiping = false;
   let done = 0;
   while (done <= 2 * AREA_HALF_METERS) {
@@ -165,6 +222,7 @@ function mopUp(session: Session, area: number): void {
     if (target.area !== area || target.piecesLeft === 0 || target.kind === 'drain') continue;
     if (isFull(state)) sell(session);
     walk(session, target.x, target.z);
+    equipScrubber(session);
     for (let t = 0; t < 8 && target.piecesLeft > 0; t += TICK_SECONDS) {
       placeAt(state, target.x, target.z, 1);
       hold(session, 'clean');
@@ -220,6 +278,7 @@ function spotClean(session: Session, area: number): void {
   const x = cellX(k % SLUDGE.gridSize);
   const z = cellZ(Math.floor(k / SLUDGE.gridSize));
   walk(session, x, z);
+  equipScrubber(session);
   state.floorTool.wiping = false;
   for (let t = 0; t < 3 && (state.sludge.cells[k] ?? 0) > 0; t += TICK_SECONDS) {
     if (isFull(state)) sell(session);

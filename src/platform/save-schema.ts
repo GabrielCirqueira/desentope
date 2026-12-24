@@ -53,6 +53,16 @@ function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
   );
 }
 
+/** As ferramentas: nível de cada uma e qual está na mão (ou nenhuma). */
+function hasValidTools({ tools }: Fields): boolean {
+  if (!isObject(tools) || !isObject(tools.levels)) return false;
+  const { levels, held } = tools;
+  return (
+    Object.values(levels).every((value) => isCount(value, MAX_TOOL_LEVEL)) &&
+    (held === null || typeof held === 'string')
+  );
+}
+
 function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
   if (!Array.isArray(raresFound)) return false;
   return raresFound.every((id) => limits.rareIds.includes(id as string));
@@ -109,12 +119,16 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     playSeconds >= 0 &&
     hasValidTargets(data, limits) &&
     hasValidInventory(data, limits) &&
+    hasValidTools(data) &&
     hasValidRares(data, limits) &&
     ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
     hasValidStats(data, limits) &&
     hasValidPlayer(data)
   );
 }
+
+/** O maior nível de uma ferramenta de gari (o mesmo de `config/tools.ts`). */
+const MAX_TOOL_LEVEL = 10;
 
 export function serializeSave(snapshot: Snapshot): string {
   return JSON.stringify({ version: SAVE_VERSION, ...snapshot });

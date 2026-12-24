@@ -61,6 +61,14 @@ export function standAtPlug(state: GameState): void {
 }
 
 /** Põe a pessoa diante da coleta. */
+/** Põe a pessoa diante da barraca. */
+export function standAtShop(state: GameState): GameState {
+  const { x, z } = INTERACTIONS.shop;
+  Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });
+  Object.assign(state.previousPlayer, state.player);
+  return state;
+}
+
 export function standAtDumpster(state: GameState): GameState {
   const { x, z } = INTERACTIONS.dumpster;
   Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });

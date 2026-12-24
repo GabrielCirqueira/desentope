@@ -3,7 +3,7 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 /** Da 5 em diante há conversão; antes disso o jogo era outro. */
 export const OLDEST_CONVERTIBLE = 5;
 
@@ -44,6 +44,15 @@ export const MIGRATIONS: Migrations = {
   // 8: o lote 6 mudou a praça (área só fica pronta limpa, preços novos). Os dados são os mesmos; a
   // versão nova faz o aviso aparecer uma vez.
   7: (data) => data,
+  // 9: chegaram as ferramentas de gari. Quem já tem partida ganha as cinco no nível 1, para
+  // nenhum monte ficar preso, com o Escovão na mão (tópico 159).
+  8: (data) => ({
+    ...data,
+    tools: {
+      levels: { scrubber: 1, rake: 1, grabber: 1, shovel: 1, hook: 1, hose: 1 },
+      held: 'scrubber',
+    },
+  }),
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */

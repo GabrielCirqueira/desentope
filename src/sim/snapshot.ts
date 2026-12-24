@@ -8,6 +8,7 @@ import { canStandAt, createPlayerPose, type PlayerPose } from './player';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
 import { createInitialState, createPlacedTargets, type GameState } from './state';
+import type { ToolsState } from './tool-rules';
 import { followFocus } from './use';
 import { getWaterLevel } from './water';
 
@@ -27,6 +28,8 @@ export interface Snapshot {
   moved: MovedTarget[];
   money: number;
   levels: UpgradeLevels;
+  /** As ferramentas de gari: nível de cada uma e a que está na mão. */
+  tools: ToolsState;
   backpack: number[];
   raresFound: RareId[];
   /** Só a etapa: fechar no meio volta ao começo dela. */
@@ -60,6 +63,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     sludge: encodeSludge(state.sludge),
     money: state.money,
     levels: { ...state.levels },
+    tools: structuredClone(state.tools),
     backpack: [...state.backpack],
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,
