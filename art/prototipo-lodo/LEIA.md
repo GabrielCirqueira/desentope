@@ -6,14 +6,15 @@ Abrir: `python3 -m http.server 8130 --directory art/prototipo-lodo/www` e depois
 |---|---|
 | Segurar o clique e andar | limpa |
 | E | compra a próxima ferramenta |
-| M | mede o computador e compara com o Alto do lote 4 |
+| M | mede o computador: bordas rápidas, bordas finas e o desenho antigo |
+| B | troca o tipo de borda |
 | WASD, Shift, Espaço, C | andar, correr, pular, agachar |
 | H | esconde os textos |
 
 | Arquivo | O que tem |
 |---|---|
 | `src/lodo.js` | a grade de sujeira, `wipe` e as ferramentas |
-| `src/fast.js` | desenho leve. `LODO_GLSL` é o lodo no chão e na água; `grime`, nas fachadas |
+| `src/fast.js` | desenho leve. `LODO_GLSL` é o lodo no chão e na água; `grime`, nas fachadas; `OPT`, as opções medidas |
 | `src/main.js` | `scrub`: posição da ferramenta, limpeza, respingos, dinheiro |
 | `src/look.js`, `src/world.js` | versão pesada, só para comparar |
 | `bake.py`, `pack.py` | gravam a luz e juntam os modelos. Os caminhos são de outra máquina: adaptar |

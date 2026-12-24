@@ -10,6 +10,7 @@
 > - **Tópicos 41–60** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 > - **Tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
 > - **Tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
+> - **Tópicos 101–120** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -113,3 +114,19 @@
 | 98 | Ritmo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 99 | Desempenho, salvamento e limpeza | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 100 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 101 | Ver tudo que ainda não foi visto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 102 | Liso em todos os níveis | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 103 | Ferramentas e placar em 3D | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 104 | O gesto de limpar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 105 | Limpar é o jogo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 106 | Montes, objetos grandes e caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 107 | Ralo e água | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 108 | O dono joga | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 109 | Cada área e cada 25% | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 110 | Raros e final | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 111 | Sons e ambiente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 112 | Tela, controle e resoluções | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 113 | Salvar e abrir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 114 | Apagar o que sobrou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 115 | Abrir rápido e aguentar horas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 116 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |

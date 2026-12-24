@@ -142,6 +142,7 @@
 
 ### ⏳ Tópico 97 — Ferramentas novas em 3D
 - **Status**: Pendente
+- **Nota (lote 6)**: este tópico virou o 103.
 
 ### ✅ Tópico 98 — Ritmo
 - **Status**: Concluído em parte (limpar e a maior espera fora da meta; sem partida de verdade)
@@ -161,3 +162,4 @@
 
 ### ⏳ Tópico 100 — Jogar e decidir
 - **Status**: Pendente
+- **Nota (lote 6)**: este tópico virou o 116.
