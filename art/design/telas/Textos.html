@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Textos e metadados</title>
+<!-- Textos e metadados: 1400 x 900. Os números estão em pixels numa tela de 1600 x 900. -->
+<link rel="stylesheet" href="fontes.css">
+<style>
+
+body{margin:0}
+a{color:#fff}a:hover{color:#fff}
+button,input{font-family:'Barlow',sans-serif}
+.placa{position:relative;display:flex;align-items:center;box-sizing:border-box;border:0;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(170deg,#2459BC,#17479E 55%,#123A85);border-radius:14px;box-shadow:0 0 0 4px #0E2C66,0 10px 0 0 rgba(11,35,80,.9);transition:transform .16s ease-out}
+.placa::before{content:"";position:absolute;inset:5px;border:3px solid #fff;border-radius:10px;pointer-events:none}
+.placa.am{color:#14264D;background:linear-gradient(170deg,#FFD65C,#FFC629 55%,#F2B010);box-shadow:0 0 0 4px #14264D,0 10px 0 0 rgba(11,25,55,.9)}.placa.am::before{border-color:#14264D}
+.lama{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none;transition:opacity .25s,transform .3s ease-out}.lama img{position:absolute}
+.placa:hover,.placa:focus-visible{transform:translateX(16px);outline:none}.placa.fixa:hover,.placa.fixa:focus-visible{transform:translateY(-3px)}
+.placa:hover .lama,.placa:focus-visible .lama{opacity:0;transform:translateX(50px)}
+.barra{position:relative;box-sizing:border-box;background:url(img/lama.webp) 0 0/420px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 3px #14264D}
+.barra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#9FE3E6,#4DB6C4);border-right:7px solid #FFC629;box-shadow:3px 0 0 #14264D}
+.aba{border:0;cursor:pointer;height:54px;padding:0 26px;border-radius:12px 12px 0 0;font:800 24px/1 'Barlow Condensed';letter-spacing:.6px;color:#fff;background:#0E2C66}.aba:hover{background:#2459BC}.aba[aria-selected=true]{background:#F6F0E0;color:#14264D}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;height:44px;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:42px;border-radius:7px;background:#FFC629;border:4px solid #14264D}input[type=range]::-moz-range-thumb{width:14px;height:34px;border-radius:7px;background:#FFC629;border:4px solid #14264D}
+.op{border:0;cursor:pointer;min-height:44px;padding:0 20px;font:700 19px/1 'Barlow';color:#14264D;background:#E4DAC0;border-radius:10px}.op:hover{background:#D8CBA8}.op[aria-pressed=true]{background:#17479E;color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid #FFC629;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.placa,.lama{transition:none}}
+</style>
+<script src="motor.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="position: relative; width: 1400px; height: 900px; overflow: hidden; background: #fff; color: #14264D; font-family: 'Barlow', sans-serif">
+<div style="padding: 56px 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 42px 70px">
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Nome</h2><p style="margin: 0; font: 500 21px/1.45 Barlow"><b>Português:</b> Simulador de Gari<br><b>Inglês (sugestão):</b> Street Janitor Simulator<br><b>Espanhol (sugestão):</b> Simulador de Barrendero</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Frase</h2><p style="margin: 0; font: 500 21px/1.45 Barlow"><b>Segure, ande e limpe a praça inteira.</b><br>Hold, walk and clean the whole plaza.</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Descrição curta da loja</h2><p style="margin: 0; font: 500 21px/1.45 Barlow">Você é o gari, e a praça está alagada, coberta de lodo e com 10.000 lixos. Comece com uma escovinha, termine com uma máquina gigante. Limpe andando, derrube montes, abra os ralos e veja a água baixar.</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Short description</h2><p style="margin: 0; font: 500 21px/1.45 Barlow">You are the street janitor, and the plaza is flooded, buried in sludge and 10,000 pieces of trash. Start with a tiny brush, end with a giant machine. Clean as you walk, topple piles, open the drains and watch the water go down.</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Marcadores</h2><p style="margin: 0; font: 500 21px/1.45 Barlow">Simulação, Casual, Relaxante, Indie, 3D, Primeira pessoa, Um jogador, Satisfatório, Progressão</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Janela e página</h2><p style="margin: 0; font: 500 21px/1.45 Barlow"><b>Título:</b> Simulador de Gari<br><b>Descrição:</b> Você é o gari. Uma praça alagada, lodo por todo lado e um rodo.<br><b>Cor do tema:</b> #17479E<br><b>Fundo de abertura:</b> #3B2413</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Imagens</h2><p style="margin: 0; font: 500 21px/1.45 Barlow"><b>Favicon:</b> SVG, ICO e PNG de 16 a 48<br><b>Ícone do programa:</b> 256, 512 e 1024<br><b>Link compartilhado:</b> 1200 × 630</p></div>
+<div style="display: flex; flex-direction: column; gap: 9px"><h2 style="margin: 0; font: 900 34px/1 'Barlow Condensed'; letter-spacing: .5px">Aviso de IA na Steam</h2><p style="margin: 0; font: 500 21px/1.45 Barlow">Partes do código, dos modelos, da arte e dos sons foram criadas com ajuda de inteligência artificial e revisadas por uma pessoa.</p></div>
+</div>
+</div>
+</x-dc>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+comeca(Component, 1400, 900);
+</script>
+</body>
+</html>

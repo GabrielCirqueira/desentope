@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Durante o jogo (segure o clique)</title>
+<!-- Durante o jogo (segure o clique): 1600 x 900. Os números estão em pixels numa tela de 1600 x 900. -->
+<link rel="stylesheet" href="fontes.css">
+<style>
+
+body{margin:0}
+a{color:#fff}a:hover{color:#fff}
+button,input{font-family:'Barlow',sans-serif}
+.placa{position:relative;display:flex;align-items:center;box-sizing:border-box;border:0;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(170deg,#2459BC,#17479E 55%,#123A85);border-radius:14px;box-shadow:0 0 0 4px #0E2C66,0 10px 0 0 rgba(11,35,80,.9);transition:transform .16s ease-out}
+.placa::before{content:"";position:absolute;inset:5px;border:3px solid #fff;border-radius:10px;pointer-events:none}
+.placa.am{color:#14264D;background:linear-gradient(170deg,#FFD65C,#FFC629 55%,#F2B010);box-shadow:0 0 0 4px #14264D,0 10px 0 0 rgba(11,25,55,.9)}.placa.am::before{border-color:#14264D}
+.lama{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none;transition:opacity .25s,transform .3s ease-out}.lama img{position:absolute}
+.placa:hover,.placa:focus-visible{transform:translateX(16px);outline:none}.placa.fixa:hover,.placa.fixa:focus-visible{transform:translateY(-3px)}
+.placa:hover .lama,.placa:focus-visible .lama{opacity:0;transform:translateX(50px)}
+.barra{position:relative;box-sizing:border-box;background:url(img/lama.webp) 0 0/420px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 3px #14264D}
+.barra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#9FE3E6,#4DB6C4);border-right:7px solid #FFC629;box-shadow:3px 0 0 #14264D}
+.aba{border:0;cursor:pointer;height:54px;padding:0 26px;border-radius:12px 12px 0 0;font:800 24px/1 'Barlow Condensed';letter-spacing:.6px;color:#fff;background:#0E2C66}.aba:hover{background:#2459BC}.aba[aria-selected=true]{background:#F6F0E0;color:#14264D}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;height:44px;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:42px;border-radius:7px;background:#FFC629;border:4px solid #14264D}input[type=range]::-moz-range-thumb{width:14px;height:34px;border-radius:7px;background:#FFC629;border:4px solid #14264D}
+.op{border:0;cursor:pointer;min-height:44px;padding:0 20px;font:700 19px/1 'Barlow';color:#14264D;background:#E4DAC0;border-radius:10px}.op:hover{background:#D8CBA8}.op[aria-pressed=true]{background:#17479E;color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid #FFC629;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.placa,.lama{transition:none}}
+</style>
+<script src="motor.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="position: relative; width: 1600px; height: 900px; overflow: hidden; background: #3B2413; color: #14264D; font-family: 'Barlow', sans-serif">
+<img src="img/jogo.webp" alt="Jogador passando o rodo na água suja" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; ">
+<div onPointerDown="{{ aperta }}" style="position: absolute; inset: 0; cursor: crosshair; touch-action: none"></div>
+<div style="position: absolute; left: 0; right: 0; top: 26px; display: flex; justify-content: center; pointer-events: none"><div style="position: relative; display: flex; flex-direction: column; align-items: center"><div style="position: relative; z-index: 1; width: 372px; border-radius: 18px; overflow: hidden; background: linear-gradient(170deg,#2459BC,#17479E 55%,#123A85); box-shadow: 0 0 0 5px #0E2C66, 0 9px 0 rgba(11,35,80,.9); text-align: center"><div style="height: 36px; display: flex; align-items: center; justify-content: center; background: #F26B1D; color: #14264D; font: 900 23px/1 'Barlow Condensed'; letter-spacing: 2.5px">SUJEIRA RESTANTE</div><div style="height: 6px; background: linear-gradient(180deg,#F4F7FA,#AEB9C6)"></div><div style="padding: 5px 0 9px"><span style="font: 900 76px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums; color: #fff; ">{{ n }}</span></div></div><div style="width: 316px; margin-top: 5px; box-sizing: border-box; padding: 15px 18px 14px; border-radius: 0 0 14px 14px; background: #14264D; color: #fff; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font: 800 24px/1 'Barlow Condensed'; letter-spacing: .5px"><span>GARRAFAS</span><span>{{ ap }}</span></div><div class="barra" style="height: 16px; "><i style="{{ sa }}"></i></div></div></div></div>
+<div style="{{ sq }}"><span style="font: 900 40px/1 'Barlow Condensed'; color: #fff; -webkit-text-stroke: 8px #14264D; paint-order: stroke fill; ">−1.600</span></div>
+<svg aria-hidden="true" width="160" height="160" viewBox="0 0 160 160" style="position: absolute; left: 720px; top: 370px"><circle cx="80" cy="80" r="8" fill="#fff" stroke="#14264D" stroke-width="5"></circle></svg>
+<button type="button" onClick="{{ vende }}" aria-label="Mochila" style="{{ sm }}"><img src="img/backpack.webp" alt="" style="width: 70px; height: 70px"><span style="display: flex; flex-direction: column; gap: 9px; width: 178px; text-align: left"><span style="font: 900 40px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums">{{ mt }}</span><span class="barra" style="display: block; height: 16px"><i style="{{ sp }}"></i></span></span></button>
+<div style="position: absolute; right: 40px; bottom: 42px; display: flex; flex-direction: column; align-items: flex-end; gap: 30px"><div><div style="box-sizing: border-box; border-radius: 16px; background: linear-gradient(170deg,#2459BC,#17479E 55%,#123A85); box-shadow: 0 0 0 4px #0E2C66, 0 7px 0 rgba(11,35,80,.9), inset 0 0 0 3px #fff; color: #fff; padding: 8px 24px 9px"><span style="font: 900 52px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums; color: #FFC629; ">{{ d }}</span></div></div><div style="display: flex; gap: 17px"><button type="button" onClick="{{ compra0 }}" aria-label="Tamanho" style="{{ sv0 }}"><img src="img/broom.webp" alt="" style="width: 70px; height: 70px"><span style="font: 900 27px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums">{{ pr0 }}</span><span style="{{ st0 }}"><span style="display: block; height: 9px" class="barra"><i style="{{ sb0 }}"></i></span></span><span style="position: absolute; left: -7px; top: -9px; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #fff; color: #14264D; box-shadow: 0 0 0 3px #14264D; font: 900 22px/1 'Barlow Condensed'">1</span></button><button type="button" onClick="{{ compra1 }}" aria-label="Força" style="{{ sv1 }}"><img src="img/strength.webp" alt="" style="width: 70px; height: 70px"><span style="font: 900 27px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums">{{ pr1 }}</span><span style="{{ st1 }}"><span style="display: block; height: 9px" class="barra"><i style="{{ sb1 }}"></i></span></span><span style="position: absolute; left: -7px; top: -9px; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #fff; color: #14264D; box-shadow: 0 0 0 3px #14264D; font: 900 22px/1 'Barlow Condensed'">2</span></button><button type="button" onClick="{{ compra2 }}" aria-label="Velocidade" style="{{ sv2 }}"><img src="img/speed.webp" alt="" style="width: 70px; height: 70px"><span style="font: 900 27px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums">{{ pr2 }}</span><span style="{{ st2 }}"><span style="display: block; height: 9px" class="barra"><i style="{{ sb2 }}"></i></span></span><span style="position: absolute; left: -7px; top: -9px; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #fff; color: #14264D; box-shadow: 0 0 0 3px #14264D; font: 900 22px/1 'Barlow Condensed'">3</span></button><button type="button" onClick="{{ compra3 }}" aria-label="Mochila" style="{{ sv3 }}"><img src="img/backpack.webp" alt="" style="width: 70px; height: 70px"><span style="font: 900 27px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums">{{ pr3 }}</span><span style="{{ st3 }}"><span style="display: block; height: 9px" class="barra"><i style="{{ sb3 }}"></i></span></span><span style="position: absolute; left: -7px; top: -9px; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #fff; color: #14264D; box-shadow: 0 0 0 3px #14264D; font: 900 22px/1 'Barlow Condensed'">4</span></button></div></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 46px; display: flex; justify-content: center; pointer-events: none"><span style="display: flex; align-items: center; gap: 13px; padding: 10px 24px 10px 12px; border-radius: 14px; background: #F6F0E0; color: #14264D; box-shadow: 0 0 0 4px #14264D, 0 6px 0 rgba(11,25,55,.7); font: 700 25px/1 Barlow"><kbd style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 3px #14264D, 0 5px 0 #14264D; font: 800 21px/1 'Barlow Condensed'">{{ dk }}</kbd>{{ dt }}</span></div>
+<a href="Pausa.html" aria-label="Pausar" style="position: absolute; left: 36px; top: 30px; text-decoration: none; color: #14264D"><kbd style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 3px #14264D, 0 5px 0 #14264D; font: 800 21px/1 'Barlow Condensed'">Esc</kbd></a>
+</div>
+</x-dc>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 660214, d: 1284, m: 31, a: 71, pr: [1700, 1140, 915, 2040], q: 0, on: false }; this.cap = 48; }
+  componentDidMount() {
+    this.t = setInterval(() => this.passo(), 100);
+    this.k = (e) => { const i = '1234'.indexOf(e.key); if (e.key && i >= 0) this.compra(i); if (e.key === 'e' || e.key === 'E') this.vende(); };
+    this.up = () => this.state.on && this.setState({ on: false });
+    window.addEventListener('keydown', this.k); window.addEventListener('pointerup', this.up);
+  }
+  componentWillUnmount() { clearInterval(this.t); window.removeEventListener('keydown', this.k); window.removeEventListener('pointerup', this.up); }
+  passo() {
+    const s = this.state; if (!s.on) { if (s.q) this.setState({ q: Math.max(0, s.q - 1) }); return; }
+    this.c = (this.c || 0) + 1; const grande = this.c % 14 === 0;
+    this.setState({ n: Math.max(0, s.n - 87 - (grande ? 1600 : 0)), d: s.d + 2, m: Math.min(this.cap, s.m + (this.c % 5 === 0 ? 1 : 0)), a: Math.min(100, s.a + .06), q: grande ? 8 : Math.max(0, s.q - 1) });
+  }
+  compra(i) { const s = this.state; if (s.d < s.pr[i]) return; const pr = s.pr.slice(), d = s.d - pr[i]; pr[i] = Math.round(pr[i] * 1.6 / 10) * 10; if (i === 3) this.cap += 13; this.setState({ d, pr }); }
+  vende() { const s = this.state; if (s.m) this.setState({ d: s.d + s.m * 9, m: 0 }); }
+  renderVals() {
+    const s = this.state, f = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), cheia = s.m >= this.cap;
+    const r = { n: f(s.n), d: '$' + f(s.d), ap: Math.floor(s.a) + '%', sa: 'width:' + s.a + '%', mt: cheia ? 'CHEIA' : s.m + ' de ' + this.cap, sp: 'width:' + (100 * s.m / this.cap) + '%',
+      dk: cheia ? 'E' : 'Clique', dt: cheia ? 'Passe na caçamba' : 'Segure e ande', aperta: () => this.setState({ on: true }), vende: () => this.vende(),
+      sq: 'position:absolute;left:1010px;top:84px;white-space:nowrap;pointer-events:none;transition:opacity .2s;opacity:' + (s.q ? 1 : 0),
+      sm: 'position:absolute;left:36px;bottom:40px;border:0;cursor:pointer;box-sizing:border-box;border-radius:16px;color:#fff;display:flex;align-items:center;gap:12px;padding:11px 24px 12px 13px;box-shadow:0 0 0 4px #0E2C66,0 7px 0 rgba(11,35,80,.9),inset 0 0 0 3px #fff;background:' + (cheia ? '#D32F2F' : 'linear-gradient(170deg,#2459BC,#17479E 55%,#123A85)') };
+    s.pr.forEach((p, i) => { const ok = s.d >= p; r['compra' + i] = () => this.compra(i); r['pr' + i] = '$' + f(p); r['sb' + i] = 'width:' + Math.min(100, 100 * s.d / p) + '%'; r['st' + i] = 'width:84px;display:' + (ok ? 'none' : 'block');
+      r['sv' + i] = 'position:relative;box-sizing:border-box;width:108px;height:128px;padding:9px 0 0;border:0;cursor:pointer;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .18s;' + (ok ? 'background:#FFC629;color:#14264D;transform:translateY(-8px);box-shadow:0 0 0 4px #14264D,0 9px 0 rgba(11,25,55,.9)' : 'background:#14264D;color:#fff;box-shadow:0 0 0 4px #0E2C66,0 7px 0 rgba(11,25,55,.7)'); });
+    return r;
+  }
+}
+comeca(Component, 1600, 900);
+</script>
+</body>
+</html>

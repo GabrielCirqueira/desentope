@@ -1,536 +1,688 @@
-# Roadmap — Lote 6: terminar de verdade
+# Roadmap — Lote 7: Simulador de Gari
 
-> O histórico concluído vive em `docs/progresso/`. O lote 5 vai para `docs/roadmaps/lote-5.md`.
+> O histórico concluído vive em `docs/progresso/`. O lote 6 vai para `docs/roadmaps/lote-6.md`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · visual de referência: `art/prototipo-lodo/`
+> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · **design aprovado: [art/design/LEIA.md](art/design/LEIA.md)** · nome e textos: [docs/loja/METADADOS.md](docs/loja/METADADOS.md)
 
-**Numeração:** tópicos 101–116.
+**Numeração:** tópicos 121–140. Os números 117 a 120 não existem: o script de progresso separa os arquivos de 20 em 20, e assim o lote inteiro fica no `PROGRESSO_ROADMAP_7.md`.
 
-**Meta do lote:** pegar o jogo novo, que já funciona, e deixar **visto, sentido e aprovado**. Nada de sistema novo.
+**Meta do lote:** o jogo passa a se chamar **Simulador de Gari** e fica com a cara do design aprovado: UI, telas, ícone, nome e imagens. Tudo funcionando de verdade.
 
-**De onde veio:** o lote 5 fez 18 tópicos em um dia, e todos terminaram como "concluído em parte". O código existe. Falta olhar, medir, ouvir, equilibrar e fechar as pontas.
+**O que não muda:** regras, preços, ritmo, modelos e a praça. Isso é do lote 6.
 
-**Portões:** o dono joga e aprova depois do **108** e no **116**. Sem o sim, não siga.
+**Portões:** o dono olha e aprova no **130** (UI do jogo) e no **140** (tudo). Sem o sim, não siga.
 
 ## Situação de partida
 
 | | Hoje | Meta |
 |---|---|---|
-| Normal, na máquina do dono | 58 a 59 quadros | manter, com folga conhecida |
-| Alto | 41 (era 54) | 54 ou mais |
-| 1% piores | abaixo da meta | acima de 45 |
-| Metas de ritmo batidas | 12 de 20 | 20 de 20 |
-| **Tempo limpando** | **11 a 17%** | **40% ou mais** |
-| Maior espera entre compras | 7,8 min | 6 min |
-| Ferramentas | formas provisórias | 6 modelos, já no pacote |
+| Nome | "1 Bueiro, 10.000 Lixos" | Simulador de Gari, em todo lugar |
+| Fontes | o código pede duas que não existem; sai a do sistema | Barlow e Barlow Condensed, no pacote |
+| Visual | cinza, parece painel de aplicativo | placa de rua com lama, que o rodo limpa |
+| Seta, faixa e "área limpa" | no mesmo lugar | um lugar para cada coisa |
+| Dicas | com emoji | com a tecla desenhada |
+| Ícone e favicon | nenhum | prontos no pacote |
+| Tempo por quadro | medido no lote 6 | igual, com até 0,3 ms a mais da interface |
 
-**O maior problema é o tempo limpando.** O jogo se vende como "segure, ande e limpe", mas a pessoa passa mais de 80% do tempo fazendo outra coisa. É o tópico 105, e vale mais que todo o resto.
+## O que veio pronto no pacote
+
+| Pasta | Conteúdo | Tópico |
+|---|---|---|
+| `art/design/` | fotos, telas em HTML, CSS e textos. Consulta | todos |
+| `public/fonts/` | 7 fontes e a licença `OFL.txt` | 121 |
+| `public/ui/` | logo, lama, respingos, pingos, rodo e fotos das telas (1,2 MB) | 121 em diante |
+| `public/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `site.webmanifest`, `compartilhar.jpg` | página | 123 |
+| `desktop/icons/` | `icon.ico` (16 a 256) e `icon.png` | 123 |
+| `docs/loja/` | `METADADOS.md` e as imagens da Steam | 122, 138 |
 
 ## Regras do lote
 
-1. **Um tópico por vez, na ordem.** Pare no fim de cada um com foto, número e o que ficou de fora.
-2. **Mude o que já existe.** Antes de criar arquivo, procure o que faz algo parecido. Cada tópico lista os arquivos do lote 5 que ele altera.
-3. **"Concluído" agora exige ter visto.** Sem foto do efeito acontecendo, o status é "Feito, falta ver", e a caixa do checklist fica vazia.
-4. **Não abra janela na tela do dono.** Fotos e medições no Chrome sem janela, como já é.
-5. Mudou imagem? `make medir` antes e depois. Piorou mais de 1 ms por quadro, pare e peça o sim.
-6. Não mexa em driver nem no sistema.
-7. Continua sem testes unitários novos. Robô e script descartável valem.
-8. "Não entra aqui" é uma barreira. Ideia nova vai para o fim da resposta.
-9. Ao terminar: `make check`, checklist, `make progresso`, `docs/progresso/PROGRESSO_ROADMAP_6.md` e `make progresso-check`.
+1. **A foto manda.** Antes de cada tela, abra `art/design/fotos/<Nome>.jpg` e `art/design/telas/<Nome>.html`. Copie medida, cor, texto e ordem. Não "melhore" nem simplifique.
+2. **Diferença só com motivo.** Se o jogo não tem o dado, ou o design contradiz uma regra do jogo, pare e pergunte. Não invente número.
+3. **Medida do design × `--u`.** `padding: 9px` no design vira `calc(9 * var(--u))`. Nada de pixel solto.
+4. **Mude o que já existe.** Cada tópico lista os arquivos de hoje. Antes de criar um, procure o que faz algo parecido.
+5. **Um tópico por vez, na ordem.** No fim, foto do jogo ao lado da foto do design.
+6. **"Concluído" exige ter visto.** Sem a comparação, o status é "Feito, falta ver".
+7. Todo texto vai para `src/locales/pt-BR.ts`. Todo número de tempo ou limite vai para `src/config/`.
+8. **Interface leve.** Regras no tópico 139, mas valem desde o 125.
+9. Não abra janela na tela do dono. Não mexa em driver nem no sistema.
+10. Sem biblioteca nova.
+11. Ao terminar cada um: `make check`, checklist, `make progresso`, registro e `make progresso-check`.
 
-## Para onde foi cada pendência do lote 5
+## Um lugar para cada coisa
 
-| Pendência | Tópico |
+É a regra que conserta a bagunça de hoje. Veja `fotos/HudMapa.jpg`.
+
+| Lugar | O que aparece | Arquivo de hoje |
+|---|---|---|
+| Topo, centro | sujeira restante e, presa embaixo, a barra da área | `ui/hud/counter.ts`, `area-bar.ts` |
+| Logo abaixo | uma faixa por vez | `milestone.ts` |
+| Topo, direita | raro e conquista, até 2 cartões | `achievement-toast.ts` |
+| Centro | mira, anel e ação do alvo | `crosshair.ts`, `hold-ring.ts`, `target-label.ts` |
+| Borda esquerda ou direita | seta da caçamba | `compass-arrow.ts` |
+| Embaixo, esquerda | mochila | `backpack.ts` |
+| Embaixo, centro | uma dica por vez | `hints.ts` |
+| Embaixo, direita | dinheiro em cima das 4 melhorias | `money.ts`, `next-upgrade.ts` |
+
+**Cores com sentido:** amarelo é só "dá para fazer agora". Vermelho é só "mochila cheia". Laranja é a faixa do uniforme.
+
+## Para onde vai cada pendência do lote 6
+
+| Pendência | Onde fica |
 |---|---|
-| 81 apertar M no protótipo, medir | 102 |
-| 82 comparar com o protótipo; 85 fotos em 25, 50, 75 e 100% | 101 |
-| 83 metas da Intel; 85 custo do lodo abaixo de 1 ms; 99 Alto, 1% piores, 1280 × 800, sem placa, máquina gigante | 102 |
-| 84 aviso de partida antiga; 91 conversão com arquivo real; 99 fechar no ralo e com 97% | 113 |
-| 86 brilho molhado, tempo do clique, gesto em movimento | 104 |
-| 87 escovinha tirar 3.000 em 10 s, robô chegar a zero | 105 |
-| 88 tempos de 7, 25 e 45 s; 90 tempo vendendo; 98 todas as metas; 91 `priceMultiplier` | 105 |
-| 88 pessoa de fora; 89 jogar 10 min; 92 derrubar 5 montes e dizer o mais fraco; 98 partida do dono | 108 |
-| 89 contorno no que dá para puxar; 91 comprar com controle; 94 ícones, escala, resoluções | 112 |
-| 90 animação de venda na caçamba do norte | 106 |
-| 92 pausa, tombo, marca, objeto grande, pior quadro | 106 |
-| 93 brilho do ralo, água descendo, pedaço de cada área | 107 |
-| 95 onda não vista, flores, luminárias, mudança a cada 25%, céu | 109 |
-| 95 comparação de fotos no final, som dos raros | 110 |
-| 96 todas | 111 |
-| 97 ferramentas em 3D | 103 |
-| 99 apagar sobras, `docs/tecnico.md` | 114 |
-| 99 abertura, 3 horas de robô | 115 |
-| 100 jogar e decidir | 116 |
+| 101 olhar a página de fotos; 104 vídeos das ferramentas; 106, 107, 109 e 110 ver em movimento; 111 ouvir 15 minutos | com o dono, no 140 |
+| 108 o dono joga; 116 cinco pessoas jogam | 140. Assim o teste já é com a interface nova |
+| 110 botões do resultado abaixo da dobra | 135 |
+| 112 controle nunca testado, escala em 80 e 140%, tecla H | 137 |
+| 113 ver o aviso no menu | 135 |
+| Conquistas de pá, gancho, mangueira e sucção | 136 |
+| 114 apagar as sobras; 115 abrir e sair 50 vezes, níveis Leve e Alto, custo da praça viva | 139 |
+| 102 reflexo do Alto e bordas; 105 limpar em 37% e metas de ritmo; 114 metas do `CLAUDE.md` | decisão do dono. Fora deste lote |
 
 ## Índice
 
 | # | Tópico | Tipo |
 |---|---|---|
-| | **A. Ver e deixar liso** | |
-| 101 | Ver tudo que ainda não foi visto | conferir e corrigir |
-| 102 | Liso em todos os níveis | ajustar |
-| 103 | Ferramentas e placar em 3D | trocar |
-| 104 | O gesto de limpar | ajustar |
-| | **B. Equilibrar** | |
-| 105 | Limpar é o jogo | reequilibrar |
-| 106 | Montes, objetos grandes e caçamba | completar |
-| 107 | Ralo e água | completar |
-| 108 | O dono joga (portão) | decidir |
-| | **C. Dar vida** | |
-| 109 | Cada área e cada 25% | completar |
-| 110 | Raros e final | completar |
-| 111 | Sons e ambiente | completar |
-| 112 | Tela, controle e resoluções | completar |
+| | **A. Base** | |
+| 121 | Fontes, cores e peças | trocar |
+| 122 | O nome em todo lugar, sem perder a partida | trocar |
+| 123 | Ícone, favicon e metadados | criar |
+| 124 | Ver a tela ao lado do design | criar |
+| | **B. Durante o jogo** | |
+| 125 | Contador e barra da área | trocar |
+| 126 | Dinheiro e melhorias à vista | trocar |
+| 127 | Mochila e seta da caçamba | trocar |
+| 128 | Mira e ação | trocar |
+| 129 | Dicas, faixas e achados | trocar |
+| 130 | Cartões do E e a banca (portão) | trocar |
+| | **C. Telas** | |
+| 131 | Carregando, abertura e caminho entre telas | trocar |
+| 132 | Menu que se limpa e nova faxina | trocar |
+| 133 | Pausa e progresso | juntar |
+| 134 | Opções e como jogar | trocar |
+| 135 | Resultado, créditos e avisos | trocar |
 | | **D. Fechar** | |
-| 113 | Salvar e abrir | conferir |
-| 114 | Apagar o que sobrou | limpar |
-| 115 | Abrir rápido e aguentar horas | conferir |
-| 116 | Jogar e decidir (portão) | decidir |
+| 136 | Textos e conquistas | corrigir |
+| 137 | Teclado, controle e tamanhos | conferir |
+| 138 | Fotos da praça de verdade e capas | trocar |
+| 139 | Interface leve e sobras | conferir |
+| 140 | Conferir tudo e decidir (portão) | decidir |
 
 ## Checklist
 
-- [ ] **101. Ver tudo que ainda não foi visto**
-- [ ] **102. Liso em todos os níveis**
-- [ ] **103. Ferramentas e placar em 3D**
-- [ ] **104. O gesto de limpar**
-- [ ] **105. Limpar é o jogo**
-- [ ] **106. Montes, objetos grandes e caçamba**
-- [ ] **107. Ralo e água**
-- [ ] **108. O dono joga**
-- [ ] **109. Cada área e cada 25%**
-- [ ] **110. Raros e final**
-- [ ] **111. Sons e ambiente**
-- [ ] **112. Tela, controle e resoluções**
-- [ ] **113. Salvar e abrir**
-- [ ] **114. Apagar o que sobrou**
-- [ ] **115. Abrir rápido e aguentar horas**
-- [ ] **116. Jogar e decidir**
+- [ ] **121. Fontes, cores e peças**
+- [ ] **122. O nome em todo lugar, sem perder a partida**
+- [ ] **123. Ícone, favicon e metadados**
+- [ ] **124. Ver a tela ao lado do design**
+- [ ] **125. Contador e barra da área**
+- [ ] **126. Dinheiro e melhorias à vista**
+- [ ] **127. Mochila e seta da caçamba**
+- [ ] **128. Mira e ação**
+- [ ] **129. Dicas, faixas e achados**
+- [ ] **130. Cartões do E e a banca**
+- [ ] **131. Carregando, abertura e caminho entre telas**
+- [ ] **132. Menu que se limpa e nova faxina**
+- [ ] **133. Pausa e progresso**
+- [ ] **134. Opções e como jogar**
+- [ ] **135. Resultado, créditos e avisos**
+- [ ] **136. Textos e conquistas**
+- [ ] **137. Teclado, controle e tamanhos**
+- [ ] **138. Fotos da praça de verdade e capas**
+- [ ] **139. Interface leve e sobras**
+- [ ] **140. Conferir tudo e decidir**
 
 ## Detalhamento
 
-### Tópico 101 — Ver tudo que ainda não foi visto
+### Tópico 121 — Fontes, cores e peças
 
-**O que existe hoje:** o lodo só foi visto a 0%. A onda da área, o ralo, o desabamento e a praça limpa nunca apareceram numa foto.
+**O que existe hoje:** o código pede "Baloo 2" e Nunito, mas `public/fonts` está vazia. Cada tela tem o próprio cinza.
 
-**Por que importa:** não dá para ajustar o que ninguém viu.
-
-**O que precisa acontecer:** um jeito de pular para qualquer momento do jogo, só em desenvolvimento, e as fotos de todos eles.
+**Por que importa:** todas as outras telas usam estas peças. Certo aqui, o resto é montar.
 
 **Depende de:** nada.
 
-**Alterar:** `scripts/fotos.ts`, `src/app/session.ts`, `src/sim/state.ts`, `Makefile`
+**Alterar:** `src/ui/styles/base.css`, os `.css` que citam as fontes antigas, `art/LICENSES.md`
+**Criar:** `src/ui/styles/tokens.css`, `src/ui/styles/pecas.css`
 
 **Como fazer:**
-1. Parâmetros só no `make dev`: `?limpo=50`, `?areas=3`, `?tamanho=9`, `?forca=12`, `?dinheiro=5000`. Montam o estado pelas próprias regras, e não por atalho no desenho. Não podem existir no `make build`.
-2. `make fotos` em 0, 25, 50, 75 e 100%, no mesmo ponto do alto e no ponto de partida.
-3. Sequências de 6 fotos: monte desabando, objeto grande saindo, ralo abrindo com a água descendo, onda da área, troca de ferramenta.
-4. Comparar 0% e 100% com `art/prototipo-lodo/fotos/1-comeco.jpg` e `7-tudo.jpg`.
-5. **Corrigir aqui só erro visível:** cor errada, buraco, piscar, sombra solta. Efeito que falta tem tópico próprio.
-6. Montar uma página simples com as fotos, para o dono olhar de uma vez.
+1. Copiar `art/design/css/tokens.css` e `pecas.css` para `src/ui/styles/` e importar no mesmo lugar do `base.css`, antes dos outros.
+2. Conferir os caminhos `/fonts/` e `/ui/` no `make dev`, no `make build` e na janela do Electron. Se o jogo abrir por arquivo, e não por servidor, o `base` do Vite tem de ser `./`.
+3. Tirar "Baloo 2" e Nunito de todo o código.
+4. Esperar as fontes (`document.fonts.load` das 7) antes de mostrar a primeira tela, dentro do carregamento. Se falhar, segue com a do sistema e avisa no console.
+5. Hoje existe a opção "Tamanho da interface". Ligar a `--escala`: 80% vira `0.8`. Tirar a forma antiga de escalar, para não contar duas vezes.
+6. Classe com nome igual a uma que já existe? Renomear a **antiga**.
+7. Anotar as fontes e a licença SIL OFL 1.1 em `art/LICENSES.md`.
 
-**Precisa de você:** olhar a página e marcar o que está feio.
+**Não entra aqui:** mudar tela nenhuma.
 
-**Pronto quando:** existe foto de cada momento acima, e a lista de defeitos tem o tópico que resolve cada um.
+**Pronto quando:** `art/design/css/exemplo.html` e uma página montada com o CSS do jogo ficam iguais nos três estados, e "Ç", "Ã", "−" e "$" saem na fonte certa.
 
 ---
 
-### Tópico 102 — Liso em todos os níveis
+### Tópico 122 — O nome em todo lugar, sem perder a partida
 
-**O que existe hoje:** Normal e Leve empatam em 58 a 59 quadros. Alto caiu de 54 para 41. Os 1% piores estão abaixo de 45. Suavização nativa de 4 amostras nos três níveis.
+**O que existe hoje:** "1 Bueiro, 10.000 Lixos" no menu, na janela, no `package.json` e nos documentos.
 
-**Por que importa:** dois níveis empatados perto de 60 podem estar só batendo no limite do monitor. A folga real é desconhecida.
+**Por que importa:** no Electron, a pasta da partida salva **depende do nome do programa**. Trocar o nome sem cuidado faz a partida do dono sumir.
 
-**O que precisa acontecer:** saber quanto sobra em cada nível e tirar os engasgos.
+**Depende de:** 121.
 
-**Depende de:** 101.
-
-**Alterar:** `scripts/medir.ts`, `src/render/{renderer,adaptive-resolution,quality-manager,scene,water-reflection,layout-view,model-loader,sludge-view}.ts`, `src/sim/sludge.ts`, `src/config/quality.ts`
-
-**Referência:** `docs/pesquisa/otimizacao-threejs.md`, `OPT` e `target` em `art/prototipo-lodo/src/fast.js`
+**Alterar:** `package.json`, `package-lock.json`, `index.html`, `desktop/main.cjs`, `src/locales/pt-BR.ts`, `CLAUDE.md` (só o título), `README.md`, `docs/jogo.md`, `docs/tecnico.md`
 
 **Como fazer:**
-1. **Medir sem o limite de 60:** abrir o Chrome da medição com `--disable-gpu-vsync --disable-frame-rate-limit`. Gravar milissegundos do quadro do meio, dos 5% e dos 1% piores.
-2. Gravar também o **nome da placa** que o navegador usou. Se aparecer "llvmpipe" ou "SwiftShader", a medição não vale.
-3. **Bordas numa passada no fim**, em 8 bits. No protótipo, o quadro ficou de 30 a 46% mais rápido que com 4 amostras. Medir as duas na placa do dono e escolher: Leve usa a rápida; Normal usa a fina só se sobrarem 25% de folga; Alto usa a fina.
-4. Desenhar o que é opaco do mais perto para o mais longe, pelo centro de cada bloco de 14 m. Os blocos têm a mesma origem, então a ordem de hoje não vale.
-5. Não refazer o reflexo quando a água está fora da vista.
-6. Descobrir o que derrubou o Alto: testar um por vez reflexo de 1024, sombra de 4096, resolução de 1,5 e modelo normal a 25 m. Baixar o que mais pesa e menos aparece.
-7. **Engasgos:**
-   - preparar todos os materiais na tela de carregamento, na mesma saída em que são usados. `renderer.info.programs.length` não pode subir jogando
-   - nada de `new`, `clone`, `map` ou `filter` dentro do ciclo por quadro
-   - quando uma zona termina sozinha, `wipe` chega a 5,7 ms. Dividir esse trabalho em vários quadros
-8. Pior momento: máquina gigante correndo com um monte desabando ao lado.
-9. Medir em 1600 × 900, 1280 × 800 e sem placa. O lodo custa menos de 1 ms por quadro.
-10. Não tentar: passada só de profundidade e WebGPU.
+1. **Antes de trocar qualquer nome:** descobrir onde a partida está hoje (`app.getPath('userData')`) e escrever no registro. Fazer uma cópia dela.
+2. No `desktop/main.cjs`, fixar a pasta com `app.setPath('userData', ...)`, antes de criar a janela. Assim o nome nunca mais muda o lugar da partida.
+3. Pasta nova: `simulador-de-gari`. Se ela não existe e a antiga existe, copiar a antiga inteira, uma vez. Não apagar a antiga.
+4. **Não mudar as chaves do `localStorage`**, mesmo que tenham o nome velho.
+5. Trocar `name`, `productName` e `description` conforme `docs/loja/METADADOS.md`.
+6. Procurar "Bueiro" e "10.000 Lixos" em tudo que o jogador vê. Dentro da história, "bueiro" continua valendo: é o objeto. O que sai é o nome antigo do jogo.
+7. A pasta do projeto e o repositório continuam `bueiro`. Não renomear.
 
-**Precisa de você:** apertar **M** na "Praça bonita" e colar o resultado.
+**Não entra aqui:** `appId`, instalador e assinatura. Já estão anotados no `METADADOS.md` para o lançamento.
 
-**Pronto quando:** Normal com 25% de folga, Alto em 54 ou mais e 1% piores acima de 45 nos dois. Se o Alto não chegar, mostrar a tabela e perguntar o que cortar.
+**Precisa de você:** abrir o jogo e ver se o dinheiro e as melhorias continuam lá.
+
+**Pronto quando:** a partida de antes abre igual depois da troca, na janela e no navegador, e nenhum texto visível tem o nome antigo.
 
 ---
 
-### Tópico 103 — Ferramentas e placar em 3D
+### Tópico 123 — Ícone, favicon e metadados
 
-**O que existe hoje:** `tools/floor-tool.ts` desenha formas simples, e `scoreboard.ts` monta o placar no código. **Os modelos novos já estão no pacote.**
+**O que existe hoje:** a página só tem título. A janela usa o ícone do Electron.
 
-**Por que importa:** a ferramenta fica no meio da tela o jogo inteiro.
+**Depende de:** 122.
 
-**O que precisa acontecer:** trocar as formas provisórias pelos modelos.
-
-**Depende de:** 102.
-
-**Alterar:** `src/render/tools/floor-tool.ts`, `src/render/scoreboard.ts`, `src/config/{models,floor-tools}.ts`, `scripts/check-models.ts`, `art/make_light.py`, `docs/tecnico.md`
-
-| Níveis de Tamanho | Modelo | Largura do modelo | Triângulos |
-|---|---|---|---|
-| 0 | `tools/hand-brush` | 0,55 m | 1.636 |
-| 1 e 2 | `tools/push-broom` | 0,72 m | 1.524 |
-| 3 e 4 | `tools/mop` | 1,01 m | 2.716 |
-| 5 e 6 | `tools/squeegee` | 1,62 m | 804 |
-| 7 e 8 | `tools/floor-scrubber` | 2,48 m | 1.916 |
-| 9 | `tools/mega-scrubber` | 3,81 m | 2.816 |
-| — | `props/scoreboard` | 8,5 m | 1.350 |
+**Alterar:** `index.html`, `desktop/main.cjs`
 
 **Como fazer:**
-1. Origem no meio da borda que toca o chão. O lado que a pessoa vê é o **+Z**.
-2. As quatro primeiras têm a parte `handle`: cabo de 1 m, com origem no encaixe. Girar para o canto inferior direito da tela e esticar no comprimento. **Nunca esticar a cabeça na altura.**
-3. Largura da faixa manda: alargar só a cabeça em X, pela conta `largura do nível ÷ largura do modelo`.
-4. As duas máquinas têm guidão fixo e não têm `handle`. Ficam retas na direção do olhar.
-5. A máquina gigante precisa ir mais longe: 2,8 a 3,2 m à frente, com a câmera 10 cm mais alta. Mais perto, as pontas saem da tela.
-6. Placar: a parte `screen` recebe a textura com a porcentagem. São 7,9 × 3 m.
-7. Os arquivos em `models-light/` são iguais aos normais. Só existe uma ferramenta por vez na tela.
-8. Trocar de tipo: a antiga encolhe em 0,12 s e a nova entra girando em 0,3 s.
-9. Apagar as formas provisórias.
+1. Colar o bloco de `<head>` do `METADADOS.md`. Conferir que nenhum arquivo dá 404.
+2. No Electron:
+   - `icon`: `desktop/icons/icon.ico` no Windows e `icon.png` no Linux
+   - `title`: "Simulador de Gari". Se a janela de desenvolvimento mostra a placa de vídeo no título, manter depois do nome, só no desenvolvimento
+   - `backgroundColor: '#3B2413'` e mostrar a janela só no `ready-to-show`, para não piscar branco
+   - `app.setAppUserModelId`, para o Windows usar o ícone na barra. O valor é o `appId` do `METADADOS.md`. Enquanto o estúdio não tiver nome, usar `simulador-de-gari`
+3. O favicon pequeno é um desenho mais simples de propósito. Não reduzir o ícone grande.
+4. Anotar no L9 do `lancamento.md` a configuração do pacote: `productName`, `appId`, ícones e `copyright`.
 
-**Referência:** `docs/progresso/fotos/lote-6/ferramentas.png` e `ferramentas-dos-olhos.jpg`, vindas no pacote.
-
-**Pronto quando:** 10 fotos, uma por nível, mostram a ferramenta inteira e a faixa com a mesma largura dela.
+**Pronto quando:** a aba do navegador e a janela mostram o rodo e o nome certo, e a janela abre marrom, sem branco.
 
 ---
 
-### Tópico 104 — O gesto de limpar
+### Tópico 124 — Ver a tela ao lado do design
 
-**O que existe hoje:** funciona por script. Falta o brilho molhado, e ninguém sentiu em movimento.
+**O que existe hoje:** `make momentos` e os atalhos `?limpo=`, `?areas=`, `?tamanho=`, `?forca=` e `?dinheiro=`, só no desenvolvimento.
 
-**Por que importa:** é o que a pessoa faz o jogo inteiro.
+**Por que importa:** "ficou igual" tem de ser conferido, e não lembrado.
 
-**O que precisa acontecer:** limpar 2 minutos sem objetivo nenhum já é gostoso.
+**Depende de:** 123.
 
-**Depende de:** 103.
-
-**Alterar:** `src/render/tools/floor-tool.ts`, `src/render/{sludge-view,light-shader,particles}.ts`, `src/sim/floor-tool.ts`, `src/config/feel.ts`
+**Alterar:** `src/app/dev-jump.ts`, `scripts/momentos.ts`, `Makefile`
+**Criar:** `scripts/comparar.ts`
 
 **Como fazer:**
-1. **Brilho molhado:** a faixa recém-limpa brilha e seca em 1,5 s. Guardar numa segunda imagem de 256 × 256 com a hora em que limpou. Sem passada extra.
-2. Medir do clique até a primeira faixa: menos de 0,1 s.
-3. Resistência que se sente: no lodo grosso a ferramenta anda 15% mais devagar que o olhar e treme de leve. No limpo, desliza.
-4. Ferramenta acompanha a virada com atraso curto e inclina até 8 graus na curva.
-5. Respingos saem para os lados da passada, e não para o rosto.
-6. Correr limpando: conferir que não sobra risca suja, com a escovinha e com a gigante.
-7. Gravar 10 s de cada uma das 6 ferramentas.
+1. `?tela=<Nome>` abre qualquer tela da lista do `art/design/LEIA.md` já no estado da foto, com os mesmos números. Só no `make dev`; não pode existir no `make build`.
+2. `make comparar T=HudMonte` tira a foto do jogo em 1600 × 900, sem janela, e monta uma imagem: jogo à esquerda, design à direita. Sem `T`, faz todas.
+3. Salvar em `docs/progresso/fotos/lote-7/<tópico>/`, com um `index.html` para o dono olhar tudo de uma vez.
+4. A praça atrás é a do jogo e vai ser diferente. O que se compara é a interface: lugar, tamanho, cor, letra e texto.
+5. Tirar as fotos de "antes" agora, para guardar.
 
-**Precisa de você:** 2 minutos com a escovinha e 2 com o rodo. Nota de 0 a 10 para cada.
-
-**Pronto quando:** nota 7 ou mais nas duas.
+**Pronto quando:** `make comparar` gera a página com todas as telas, mesmo com as antigas ainda no lugar.
 
 ---
 
-### Tópico 105 — Limpar é o jogo
+### Tópico 125 — Contador e barra da área
 
-**O que existe hoje:** 12 de 20 metas. Limpar ocupa 11 a 17% do tempo.
+**Ver:** `HudInicio`, `HudMonte`, `Jogo`
 
-**Por que importa:** é a promessa do jogo. Se a pessoa passa o tempo andando e puxando, comprou outra coisa.
+**O que existe hoje:** o número solto no topo. A barra diz "Folhas: 40%", ou "Praça: 12%" fora das áreas.
 
-**O que precisa acontecer:** limpar vira pelo menos 40% da partida, sem deixar a partida mais longa que 2h15.
+**Depende de:** 124.
 
-**Depende de:** 104.
-
-**Alterar:** `tests/bot/*`, `src/config/{sludge,targets,areas,upgrades,balance-goals,floor-tools}.ts`, `src/sim/sludge.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo-lote-5.md` (criar o `ritmo-lote-6.md`)
+**Alterar:** `src/ui/hud/{counter,area-bar,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
 
 **Como fazer:**
+1. Placa azul com a faixa laranja "SUJEIRA RESTANTE", a linha prata e o número. Classes `.contador` e `.contador-placa`.
+2. A placa tem largura fixa. O número não pode empurrar nada enquanto cai.
+3. A barra da área fica **presa embaixo da placa** e desce de trás dela em 0,25 s ao entrar na área. Ao sair, sobe.
+4. Fora das áreas não aparece barra: "Praça: 12%" sai.
+5. Queda grande ("−1.600") aparece à direita da placa por 0,8 s. Se vier outra no meio, soma no mesmo texto em vez de empilhar.
+6. O número desce contando, como hoje. Não mudar a regra da contagem.
 
-1. **Primeiro descobrir para onde vai o tempo.** O robô separa em 6: limpando o sujo, passando no que já está limpo, puxando, andando sem usar, vendendo e parado. Por área e no total.
-2. Orçamento de uma partida de 95 minutos:
-
-| | Parte | Minutos |
-|---|---|---|
-| Limpar o sujo | 45% | 43 |
-| Puxar montes e grandes | 27% | 26 |
-| Andar e passar no limpo | 18% | 17 |
-| Vender | até 7% | 6 |
-| Ralos e final | 3% | 3 |
-
-3. Mexer nesta ordem, um por vez, rodando o robô entre eles:
-   1. **Conferir o robô.** Ele limpa em faixas enquanto vai de um monte ao outro? Uma pessoa limpa. Se ele anda sem segurar o botão, o número está errado, e não o jogo.
-   2. **Montes mais rápidos:** cada um leva de 8 a 15 s na Força esperada para a área.
-   3. **Lodo mais grosso** nas áreas 3 a 8: 2 passadas na Força esperada, 1 depois de melhorar.
-   4. **Pagamento:** o lodo rende pelo menos metade do dinheiro de cada área.
-   5. Lodo escondido embaixo dos montes, com a mesma espessura da área.
-4. **Não resolver aumentando a praça nem deixando a escovinha lenta.** Lodo que não sai parece defeito.
-5. Metas que já existem continuam, mais estas:
-   - 10 s de escovinha tiram 3.000 ou mais
-   - primeira faixa aos 7 s, primeira compra até 30 s, primeira ferramenta até 60 s
-   - espera máxima de 6 min
-   - vender até 10%
-   - rota direta para a área 8 termina no máximo 10% antes da normal
-   - o robô termina com 0 exato
-6. 20 sementes em 3 rotas, com 5% de folga.
-7. Tirar o `priceMultiplier` fixo em 1.
-
-**Pronto quando:** 20 de 20, com a tabela dos 6 tempos no relatório. Se limpar parar entre 30 e 40%, mostrar a tabela e perguntar antes de forçar.
+**Pronto quando:** entrar e sair de 3 áreas mostra e esconde a barra sem pular, e o número de 1.000.000 cabe na placa.
 
 ---
 
-### Tópico 106 — Montes, objetos grandes e caçamba
+### Tópico 126 — Dinheiro e melhorias à vista
 
-**O que existe hoje:** o monte solta levas e desaba. Faltam a pausa, o tombo e a marca. O objeto grande não mudou. A venda só tem animação no sul.
+**Ver:** `Jogo`, `HudMonte`, `HudPecas`
 
-**Depende de:** 105.
+**O que existe hoje:** dinheiro no alto à direita e "Próxima: Força. Faltam 18", ou "E: Tamanho $ 22".
 
-**Alterar:** `src/render/{targets-view,pull-effects,big-object-view,flying-pieces}.ts`, `src/sim/{targets,use,sludge}.ts`, `src/config/{targets,feel}.ts`
+**Por que importa:** a pessoa vê as 4 melhorias o tempo todo, e o que dá para comprar acende. Acaba a pergunta "o que eu faço com esse dinheiro?".
 
-**Como fazer:**
-1. A cada quarto, o monte **inclina e perde altura de um lado**, sempre o lado de quem puxa.
-2. No desabamento, 0,04 s de pausa na imagem. Zero se o tremor estiver em 0.
-3. Embaixo aparece a mancha de lodo com o formato do monte. A regra já protege o lodo; falta desenhar a borda mais escura.
-4. Objeto grande: treme, inclina com a água puxando, solta com tranco e voa ao caminhão, que balança. Queda de 25 peças no contador de uma vez.
-5. Venda com a mesma animação nas duas caçambas.
-6. Pior quadro no desabamento: até 25 ms na placa do dono.
+**Depende de:** 125.
 
-**Pronto quando:** as sequências de fotos do 101, refeitas, mostram o tombo e a marca.
-
----
-
-### Tópico 107 — Ralo e água
-
-**O que existe hoje:** as áreas estão abertas. O ralo liberado não acende, e ninguém viu a água descer.
-
-**Por que importa:** é o prêmio de cada área e o que nenhum outro jogo do tipo tem.
-
-**Depende de:** 106.
-
-**Alterar:** `src/render/{targets-view,water-view,sludge-view,scene}.ts`, `src/sim/{drains,areas}.ts`, `src/config/feel.ts`
+**Alterar:** `src/ui/hud/{money,next-upgrade,hud}.ts`, `src/app/quick-shop.ts`, `src/ui/format.ts`, `src/ui/styles/{hud,icons}.css`
 
 **Como fazer:**
-1. Ralo liberado: anel de luz pulsando e um feixe curto, visível de 20 m. Som baixo de água presa.
-2. Ao abrir: grade gira 90 graus e sai, redemoinho de 4 s, folhas e espuma rodam para dentro.
-3. **A água da praça inteira baixa 5 cm em 6 s**, à vista. Marca molhada na mureta mostra onde ela estava.
-4. Conferir o lodo quando a água passa abaixo do piso: a mesma imagem passa a valer para o chão, sem salto de cor.
-5. Conferir que, sem nenhuma melhoria, dá para limpar um pedaço de cada área e nenhum texto diz que não pode.
+1. Dinheiro embaixo à direita, em cima das 4 vagas: Tamanho, Força, Velocidade e Mochila, com as teclas 1 a 4. Classes `.bolso`, `.dinheiro`, `.vagas` e `.vaga`.
+2. Estados da vaga:
 
-**Pronto quando:** a sequência de fotos mostra a água mais baixa, e de longe dá para achar o ralo pronto.
-
----
-
-### Tópico 108 — O dono joga (portão)
-
-**O que existe hoje:** ninguém jogou a versão nova por mais que alguns segundos.
-
-**Depende de:** 107.
-
-**Criar:** `docs/progresso/relatorios/partida-do-dono-lote-6.md`
-
-**Como fazer:**
-1. Gravar a partida com `__playLog`: tempo por ação, compras, áreas e pausas.
-2. O dono joga 30 minutos do zero, com som, no Normal.
-3. Depois, uma pessoa que nunca viu joga 10 minutos sem explicação. Anotar em quanto tempo começou a limpar e o que falou ao ver a praça.
-4. Comparar com o robô. Diferença acima de 20%: corrigir o robô e voltar ao 105.
-5. O dono derruba 5 montes diferentes e diz qual ficou fraco.
-
-**Perguntas:**
-- Limpar é gostoso, de 0 a 10?
-- Em que minuto deu vontade de parar?
-- Qual compra não fez diferença?
-- Qual parte está feia?
-- Travou em algum momento?
-
-**Pronto quando:** o dono diz sim. Se a nota de limpar for menor que 7, refazer 104 e 105 antes de seguir.
-
----
-
-### Tópico 109 — Cada área e cada 25%
-
-**O que existe hoje:** onda de 3 s ao fechar a área, nunca vista. Fachadas clareiam. Faltam flores, luminárias, céu e a mudança a cada 25%.
-
-**Depende de:** 108 aprovado.
-
-**Alterar:** `src/render/{area-revival,scene,layout-view,sky,ambient-life}.ts`, `src/config/revival.ts`
-
-**Como fazer:**
-1. Ver a onda pelo `?areas=` e ajustar velocidade e cor.
-2. Por área: flores abrem, copas ficam verdes, luminária acende e o marco da área liga.
-3. Pelo total:
-
-| Limpo | O que muda |
+| Estado | Como fica |
 |---|---|
-| 25% | pássaros no céu, folhas novas |
-| 50% | céu mais azul, fachadas na metade |
-| 75% | fonte ligada, borboletas |
-| 100% | luz quente, luminárias acesas, placar pisca |
+| Juntando | azul-escura, preço e barra do quanto já tem |
+| Dá para comprar | sobe 8, fica amarela, sem barra (`.pode`) |
+| No máximo | azul-escura, "MÁX.", sem barra (`.maximo`) |
 
-4. Céu: duas imagens de cubo misturadas por um número. Não recalcular durante o jogo.
-5. A mudança leva 4 s, na frente da pessoa, com uma faixa curta: "Praça 50% limpa".
-6. Tudo sai do estado: abrir um jogo salvo em 60% já mostra os dois primeiros.
-7. Custo somado abaixo de 1 ms.
+3. **As teclas 1 a 4 compram direto, com os cartões fechados.** Com o cursor preso, a vaga não é clicável.
+4. Sem dinheiro, a vaga balança de leve e toca o som que já existe.
+5. Ao ganhar, "+$257" aparece à esquerda do dinheiro por 1 s e soma se vier mais. Ganho miúdo de lodo não mostra texto: só o número sobe.
+6. Formato: `$1.284`, sem espaço, com ponto no milhar. A partir de um milhão, `$1,2 mi`. Vale no jogo todo.
+7. Os ícones são os 3D de `public/icons/3d/upgrades/`. O de Tamanho é a ferramenta que está na mão, se houver ícone dela. Se não, a vassoura.
+8. Na primeira partida, o dinheiro e as vagas aparecem só no primeiro ganho, como em `HudInicio`. Partida continuada já mostra tudo.
 
-**Não entra aqui:** personagens.
-
-**Pronto quando:** as 5 fotos parecem 5 dias diferentes.
-
----
-
-### Tópico 110 — Raros e final
-
-**O que existe hoje:** raros funcionam, sem som de pista. O final não mostra o antes e depois.
-
-**Depende de:** 109.
-
-**Alterar:** `src/render/rare-view.ts`, `src/audio/*`, `src/ui/screens/{result,collection,plaza-map}.ts`, `src/app/session.ts`, `src/render/camera-rig.ts`
-
-**Como fazer:**
-1. Raro: som fraco a 4 m, com lado e distância, e brilho rápido no esconderijo.
-2. Ao fechar a área: "Raros 2 de 3".
-3. Final: tampão, redemoinho grande, a câmera sobe para o mesmo ponto do começo e o contador chega a 0.
-4. **Antes e depois:** desenhar a praça duas vezes do mesmo ponto, uma com o lodo a 100% e outra a 0%. Risco no meio que a pessoa arrasta. Não precisa guardar foto no arquivo salvo.
-5. Resultado: tempo, raros, montes derrubados. Botão para continuar andando na praça limpa.
-
-**Pronto quando:** com `?limpo=99`, o final roda inteiro e a comparação funciona.
+**Pronto quando:** dá para comprar as 4 sem abrir nada, e a vaga acende no instante em que o dinheiro alcança o preço.
 
 ---
 
-### Tópico 111 — Sons e ambiente
+### Tópico 127 — Mochila e seta da caçamba
 
-**O que existe hoje:** sons contínuos por ferramenta e prêmio a cada 1%. Os de puxar são os antigos, e o ambiente novo não entrou.
+**Ver:** `HudCheia`, `HudVenda`, `HudPecas`
 
-**Depende de:** 107. Pode andar junto com o 109.
+**O que existe hoje:** "Mochila: 3 de 20" e uma seta na mesma altura das faixas.
 
-**Alterar:** `src/config/sounds.ts`, `src/audio/*`, `src/app/audio.ts`, `scripts/check-audio.ts`, `public/audio/`, `public/audio/LICENSES.md`
+**Depende de:** 126.
+
+**Alterar:** `src/ui/hud/{backpack,compass-arrow,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
 
 **Como fazer:**
-1. Trocar puxar, desabar, arrancar, ralo, comprar e vender pelos de `sfx-novos/`, com variação sem repetir a última.
-2. Tom do contínuo varia até 4% com a velocidade. Entra em 0,06 s e sai em 0,2 s.
-3. Passos por superfície: lodo, calçada, água e grama. No lodo, som mais grudento e abafado.
-4. Ambiente de `ambiente-novo/`: começa abafado e abre conforme o total limpo. Cada área liga o som dela, conforme o `LEIA.md` da pasta.
-5. **Prêmio de 1%: são 100 na partida.** Volume baixo, e pelo menos 20 s entre dois. O de 25% é o especial.
-6. Acabou de mover? `sfx-novos/` e `ambiente-novo/` deixam de existir.
-7. Listar o que falta. O dono gera depois.
+1. Placa embaixo à esquerda: ícone, "31 de 48" e barra. Aparece na primeira peça recolhida.
+2. Cheia: a placa fica vermelha e diz "CHEIA". Um balanço curto ao encher, e só um.
+3. Seta na borda da tela, do lado em que a caçamba mais perto está, com a distância em metros. Classe `.seta`; à direita usa `.seta.direita`.
+4. A seta só aparece com a mochila cheia e a caçamba fora da vista, com a mesma espera de hoje. Caçamba atrás: escolher o lado do giro mais curto e não trocar de lado a cada quadro.
+5. A distância muda de metro em metro.
+6. Vendendo: a barra esvazia junto com as peças, e o "+$" do tópico 126 conta o ganho. **A venda é automática ao passar perto.** Não existe "E: vender".
 
-**Precisa de você:** 15 minutos com fone. Dizer o som que cansou primeiro.
-
-**Pronto quando:** 10 minutos com a mesma ferramenta não irritam.
+**Pronto quando:** girando em volta com a mochila cheia, a seta está sempre do lado certo e some ao ver a caçamba.
 
 ---
 
-### Tópico 112 — Tela, controle e resoluções
+### Tópico 128 — Mira e ação
 
-**O que existe hoje:** tela limpa feita. Faltam ícones 3D em três telas, escala, controle de videogame e conferir tamanhos.
+**Ver:** `HudMonte`, `HudGrande`, `HudRalo`, `HudCheia`, `HudPecas`
 
-**Depende de:** 109.
+**O que existe hoje:** mira, anel de força e o texto "Puxar", "Arrancar", "Abrir", "Mochila cheia" ou "Limpe mais 120".
 
-**Alterar:** `src/ui/hud/*`, `src/ui/screens/{collection,plaza-map,achievements,options}.ts`, `src/ui/styles/*`, `src/app/quick-shop.ts`, `src/input/gamepad.ts`, `src/config/{gamepad,settings}.ts`, `src/render/targets-view.ts`
+**Depende de:** 127.
+
+**Alterar:** `src/ui/hud/{crosshair,hold-ring,target-label}.ts`, `src/ui/styles/{crosshair,hold-ring}.css`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. Contorno claro no que dá para puxar, só na mira e a menos de 2,5 m.
-2. Ícones 3D na coleção, no mapa e nas conquistas.
-3. Escala da interface de 80 a 140%.
-4. Controle: gatilho limpa, um botão abre os cartões, direcional escolhe, outro compra. Jogar 5 minutos sem teclado.
-5. Fotos de todas as telas em 1280 × 720, 1280 × 800, 1600 × 900 e 2560 × 1440. Nada cortado e nada com rolagem.
-6. Nenhuma palavra "camada" e nenhuma frase com mais de 5 palavras durante o jogo.
-7. Tecla H esconde tudo, inclusive a mira, para gravar vídeo.
+1. A mira muda de **forma**, e não só de cor:
 
-**Pronto quando:** a página de fotos das telas não tem defeito nos 4 tamanhos.
+| Situação | Mira | Texto embaixo |
+|---|---|---|
+| Nada, ou limpando o chão | ponto branco | nenhum |
+| Monte | ponto; anel amarelo ao segurar | Puxar |
+| Objeto grande | ponto; anel amarelo com a força feita | Arrancar |
+| Ralo pronto | ponto; anel azul-claro | Abrir |
+| Tampão do final | ponto; anel amarelo | Arrancar o tampão |
+| Mochila cheia | mochila vermelha com "!" | nenhum: a mochila já diz CHEIA |
+| Ainda com lodo em volta | cadeado branco | Limpe em volta: 120 |
+| Banca | ponto | Melhorias, com E |
+| Prateleira | ponto | Coleção, com E |
+
+2. O texto usa `.acao`, com a tecla dentro. "Limpe em volta" não é uma ação: usa o fundo creme da `.dica`, no mesmo lugar.
+3. Desenhos prontos em `telas/HudPecas.html`. Um SVG só, trocando o que aparece. No `exemplo.html` o anel já usa `pathLength="100"`: basta mudar o `stroke-dasharray`.
+4. O texto só entra depois de 0,1 s no mesmo alvo, para não piscar ao passar por cima.
+5. A mira fica sempre no centro exato da tela.
+
+**Pronto quando:** as nove situações foram fotografadas pelo `?tela=`.
 
 ---
 
-### Tópico 113 — Salvar e abrir
+### Tópico 129 — Dicas, faixas e achados
 
-**O que existe hoje:** versão 6 converte, e salvar no meio de uma passada funciona.
+**Ver:** `HudInicio`, `HudRaro`, `HudArea`, `HudPecas`, `HudTextos`
 
-**Depende de:** 112.
+**O que existe hoje:** dicas com emoji. A faixa de porcentagem, a de área e a seta podem se sobrepor. Conquista à esquerda.
 
-**Alterar:** `src/platform/{migrations,save-schema}.ts`, `src/sim/snapshot.ts`, `src/ui/screens/menu.ts`, `src/locales/pt-BR.ts`
+**Depende de:** 128.
+
+**Alterar:** `src/ui/hud/{hints,milestone,achievement-toast,quality-notice,hud}.ts`, `src/sim/hints.ts`, `src/config/hud.ts`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. Aviso curto para partida antiga: "A praça mudou. Seu dinheiro e suas melhorias continuam." Uma vez só.
-2. Testar com um arquivo real de cada versão que o dono tiver. Pedir a ele a cópia.
-3. Fechar e abrir: no meio de um monte, de um objeto grande, do ralo, da onda, no final e com 97%.
-4. Fechar à força durante o salvamento: a partida anterior continua inteira.
+1. **Uma fila só para as faixas**, em `milestone.ts`. Uma por vez, 2,5 s cada, na ordem: área limpa, depois 25/50/75/100%. Com a fila maior que 2, cada uma dura 1,5 s.
+2. Faixas: "PRAÇA 25% LIMPA"; "ÁREA LIMPA!" com "Sacolas em 7:30, com 3 de 3 raros" embaixo. Saem "Agora: Sacolas" e "Raros 2 de 3" soltos: o dado já está na faixa.
+3. Achados no alto à direita, até 2 ao mesmo tempo, 4 s cada, os outros esperam. Raro: imagem 3D, "Raro achado", nome e "10 de 24". Conquista: selo amarelo, nome e "5 de 19".
+4. Dicas embaixo no centro, uma por vez, com a tecla desenhada:
 
-**Pronto quando:** a tabela dos 8 casos está no registro, todos com o resultado.
+| Hoje | Fica |
+|---|---|
+| 🧹 Segure e ande | `Clique` Segure e ande |
+| Shift: correr | `Shift` Correr |
+| ✋ Puxe o monte | `Clique` Puxe o monte |
+| ♻️ Passe na caçamba | Passe na caçamba |
+| 🛒 E: comprar | `1` a `4` Compre a melhoria amarela |
+| Segure para arrancar | `Clique` Segure para arrancar |
+| Segure para desentupir | `Clique` Segure para abrir o ralo |
+| Veja os raros | `Esc` Veja os raros em Progresso |
+| E: pular a cena | `E` Pular |
+
+5. A dica some quando a ação dela aparece na mira, para não dizer a mesma coisa duas vezes.
+6. O aviso de jogo pesado não flutua mais no jogo. Na hora, uma dica curta: "Jogo pesado. Veja em Opções". O aviso completo abre na próxima pausa (tópico 135).
+7. Cartões abertos com E: dicas e faixas esperam.
+
+**Pronto quando:** fechar a última área, bater 100% e ganhar uma conquista no mesmo segundo mostra tudo, sem nada em cima de nada.
 
 ---
 
-### Tópico 114 — Apagar o que sobrou
+### Tópico 130 — Cartões do E e a banca (portão)
 
-**O que existe hoje:** o lote 5 trocou quase tudo, e nada foi apagado.
+**Ver:** `HudCartoes`, `Melhorias`
 
-**Por que importa:** código morto confunde o próximo lote e aumenta o jogo.
+**O que existe hoje:** cartões cinza no E e uma tela de loja na banca.
 
-**Depende de:** 113.
+**Depende de:** 129.
+
+**Alterar:** `src/app/quick-shop.ts`, `src/ui/components/{upgrade-card,upgrade-card-model}.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/shop.css`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. Procurar o que ninguém usa: `layers.ts`, ações antigas, efeitos de tela inteira, ferramentas sem uso, sons provisórios, textos, estilos e ícones antigos, `art/prototipo/` do lote 4.
-2. **Mostrar a lista com o tamanho e esperar o sim.** Um commit por assunto.
-3. Modelos fora de uso saem de `public/`, mas o gerador continua em `art/`.
-4. Arquivo com mais de 300 linhas: dividir por assunto.
-5. Atualizar `docs/jogo.md`, `docs/tecnico.md` e as metas do `CLAUDE.md`. Se um documento contradiz o jogo, perguntar qual vale.
+1. **E em qualquer lugar:** os 4 cartões embaixo, sem pausar e sem escurecer. O jogo continua. As vagas somem enquanto isso, e o dinheiro fica no canto dos cartões.
+2. Cada cartão: ícone, nome, "Nível 5 de 9", o antes e o depois com a seta desenhada, e o botão com o preço, "Falta $159" ou "Nível máximo".
+3. **Na banca:** a tela `Melhorias`, com fundo escurecido, "Próxima ferramenta: lavadora, no Tamanho 7" e Fechar.
+4. O mesmo componente serve aos dois, com duas medidas. Não duplicar a conta de preço.
+5. "→" não existe na fonte. Usar o SVG de seta que está em `telas/HudCartoes.html`.
+6. Os números de exemplo do design não valem: usar os de `src/config/upgrades.ts`.
 
-**Não entra aqui:** mudar comportamento.
+**Portão:** o dono joga 5 minutos com a UI nova.
 
-**Pronto quando:** `make check` e `make fotos` dão o mesmo resultado de antes, e o tamanho final está anotado antes e depois.
+**Precisa de você:** olhar a página do `make comparar`, jogar 5 minutos e responder: o que ficou diferente do design? O que atrapalhou?
+
+**Pronto quando:** o dono disse sim. O que ele apontar é corrigido aqui, antes das telas.
 
 ---
 
-### Tópico 115 — Abrir rápido e aguentar horas
+### Tópico 131 — Carregando, abertura e caminho entre telas
 
-**Depende de:** 114.
+**Ver:** `Carregando`, `Abertura`, `Clique`
 
-**Alterar:** `src/app/main.ts`, `src/render/model-loader.ts`, `scripts/medir.ts`
+**O que existe hoje:** "Carregando a praça…", depois o menu, depois "Clique para jogar".
+
+**Por que importa:** hoje a pessoa clica duas vezes para entrar.
+
+**Depende de:** 130.
+
+**Alterar:** `src/ui/screens/{loading,click-to-play}.ts`, `src/app/{screens,flow,intro}.ts`, `src/ui/styles/screens.css`, `index.html`
 
 **Como fazer:**
-1. Abertura em até 6 s na máquina do dono. Carregar só o que a praça usa.
-2. Se passar, comprimir modelos com Meshopt. É biblioteca nova: pedir aprovação, com o ganho medido.
-3. Robô desenhado por 3 horas em tempo acelerado: memória, número de materiais e quadros estáveis do começo ao fim. O jogo do estádio recebe crítica por travar depois de 20 minutos.
-4. 50 vezes abrir, sair para o menu e abrir de novo.
-5. Medição final dos 3 níveis, com a coluna do lote 5 ao lado.
+1. Caminho novo:
 
-**Pronto quando:** a hora 3 tem os mesmos quadros da hora 0, com até 5% de diferença.
+```mermaid
+flowchart LR
+  Carregando --> Abertura --> Menu
+  Menu -->|Começar ou Continuar| Praca[Praça]
+  Menu -->|Nova faxina| Confirmar --> Praca
+  Praca -->|Esc| Pausa --> Praca
+  Praca -->|fim| Resultado --> Menu
+  Resultado -->|Passear| Praca
+```
+
+2. **Carregando:** o rodo atravessa a tela com o progresso **de verdade**, limpando a foto da praça. A barra nunca volta. Sem progresso falso.
+3. A primeira imagem aparece antes do resto do jogo: fundo `#3B2413` já no `index.html`, e só as 2 fotos, o rodo, os pingos e as fontes carregam primeiro.
+4. As três dicas do rodapé mudam a cada terço.
+5. **Abertura:** "Aperte qualquer tecla". Vale tecla, clique ou botão do controle. Esse toque libera o som no navegador. Aqui começa a música do menu.
+6. **Continuar entra direto na praça:** o próprio clique do menu prende o mouse. A tela `Clique` só aparece se o navegador recusar, por exemplo logo depois do Esc.
+7. Troca de tela em 0,2 s, com transparência. Quem pede menos movimento nas opções do sistema vê a troca seca.
+
+**Não entra aqui:** diminuir o tempo de abertura.
+
+**Pronto quando:** do ícone à praça são dois toques (qualquer tecla e Continuar), e recarregar 5 vezes nunca mostra tela branca nem letra errada.
 
 ---
 
-### Tópico 116 — Jogar e decidir (portão)
+### Tópico 132 — Menu que se limpa e nova faxina
 
-**O que precisa acontecer:** uma partida inteira do dono e 5 pessoas de fora, com respostas escritas. É o tópico 100 do lote 5.
+**Ver:** `Main`, `MenuPrimeira`, `NovaFaxina`
 
-**Depende de:** 115.
+**O que existe hoje:** painel no centro com o nome antigo.
 
-**Criar:** `docs/progresso/relatorios/teste-lote-6.md`
+**Depende de:** 131.
+
+**Alterar:** `src/ui/screens/menu.ts`, a confirmação de jogo novo, `src/ui/styles/screens.css`, `src/app/flow.ts`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. O dono joga do começo ao fim.
-2. Cinco pessoas jogam 20 minutos, sem explicação. Pelo menos duas em PC simples.
-3. Gravar o primeiro minuto de cada uma.
-4. Perguntas:
-   - O que você pensou ao ver a praça?
-   - Em uma frase, que jogo é esse?
-   - Limpar é gostoso, de 0 a 10?
-   - Teve compra que não fez diferença?
-   - Quando deu vontade de parar?
-   - Compraria por US$ 5?
-5. O dono grava 20 s do começo. Dá para entender sem narração?
-6. Corrigir só o que 2 ou mais pessoas disserem.
+1. O mouse passa o rodo e limpa a praça atrás do menu. A conta pronta está no fim de `telas/Main.html`: um `canvas` com a foto suja por cima da limpa, que o traço apaga.
+2. Guardar o que foi limpo ao abrir Opções e voltar. Só recomeça ao entrar no menu de novo.
+3. O traço não passa por baixo dos botões. No controle, o rodo passeia sozinho, devagar.
+4. **O 3D para de desenhar enquanto o menu cobre a tela.** Volta ao entrar na praça.
+5. Cada botão é uma placa suja: com o mouse ou o foco, a lama sai e a placa anda 16 para a direita. Som de menu que já existe.
+6. Com partida salva: Continuar ("Praça 34% limpa"), Nova faxina, Progresso, Como jogar, Opções, Sair. Sem partida: Começar, Como jogar, Opções, Sair.
+7. "Sair" só no programa. No navegador, não aparece.
+8. **Nova faxina** abre a confirmação. O foco começa em "Ficar com a minha". Sem partida salva, não há confirmação.
 
-**Continuar se:** limpar tem média 7 ou mais, 4 das 5 começam sozinhas em até 10 s e 4 das 5 querem jogar mais.
+**Pronto quando:** limpar a tela inteira do menu continua liso, e o menu do teclado percorre todas as placas.
 
-**Ajustar se:** a média ficar entre 5 e 7. Refazer 104 a 106.
+---
 
-**Parar se:** a maioria larga antes dos 10 minutos.
+### Tópico 133 — Pausa e progresso
+
+**Ver:** `Pausa`, `Progresso`, `Progresso-raros`, `Progresso-conquistas`
+
+**O que existe hoje:** pausa com mapa das áreas, e telas separadas de coleção e conquistas.
+
+**Depende de:** 132.
+
+**Alterar:** `src/ui/screens/{pause,plaza-map,collection,achievements}.ts`, `src/ui/styles/{collection,achievements,screens}.css`, `src/app/{screens,flow}.ts`
+
+**Como fazer:**
+1. Pausa: placas à esquerda, e à direita o cartão com a porcentagem da praça, a área em que a pessoa está, o tempo e os raros.
+2. **Uma tela só, Progresso, com 3 abas:** Áreas (era o mapa), Raros (era a coleção) e Conquistas. Abre do menu, da pausa e da prateleira, que já entra na aba Raros.
+3. Raro que falta: silhueta e "Falta achar". Usar `public/icons/3d/rares-locked/`, que já existe. Nada de "???".
+4. Conquista feita: fundo branco e selo. Falta: barra com o quanto já andou. A lista inteira cabe com rolagem dentro do quadro, na cor do design, e não a do navegador. O texto "Mais 7 conquistas" do design sai.
+5. Área com 0% fica no tom apagado.
+6. Tudo vem do estado do jogo. Se não existir o quanto falta de uma conquista, mostrar sem barra.
+7. "Salvar e sair" salva, espera gravar e vai ao menu.
+
+**Pronto quando:** as 3 abas batem com uma partida em 0%, uma em 34% e uma completa.
+
+---
+
+### Tópico 134 — Opções e como jogar
+
+**Ver:** `Opcoes` e as 4 abas, `Ajuda`, `Ajuda-controle`
+
+**O que existe hoje:** controles azuis do navegador, em duas colunas. Não há tela de ajuda.
+
+**Depende de:** 133.
+
+**Alterar:** `src/ui/screens/options.ts`, `src/config/settings.ts`, `src/app/settings-store.ts`, `src/app/loop.ts`, `src/ui/styles/screens.css`, `src/locales/pt-BR.ts`
+**Criar:** `src/ui/screens/help.ts`
+
+**Como fazer:**
+1. Cinco abas. **Opção que não faz nada não entra na tela.**
+
+| Aba | Opções | Situação |
+|---|---|---|
+| Som | geral, limpeza e lixo, som da praça, música | já existem |
+| Imagem | qualidade, campo de visão | já existem |
+| Imagem | tela cheia ou janela | já existe; "sem borda" não entra |
+| Imagem | limite de quadros: 30, 60, 120, sem limite | **criar**, em `loop.ts` |
+| Jogo | correr sempre, tamanho da interface | já existem |
+| Jogo | mostrar dicas | **criar** |
+| Jogo | idioma | só aparece quando houver um segundo idioma |
+| Controles | sensibilidade, inverter olhar vertical | já existem |
+| Acessibilidade | um clique liga e desliga, tremor da tela | já existem |
+| Acessibilidade | reduzir brilhos | **criar**: pisca do placar, feixe do ralo e clarões pela metade |
+| Acessibilidade | balanço, contorno nos raros | só se já existirem |
+
+2. A barra de arrastar também é um rodo: `input type="range"` por cima de uma `.barra`, como em `telas/Opcoes.html`.
+3. Vale na hora. "Restaurar padrão" vale só para a aba aberta.
+4. Opção nova tem valor padrão para quem já tem opções salvas.
+5. **Como jogar:** os 4 passos com foto e as abas "Teclado e mouse" e "Controle". A aba abre no que a pessoa está usando.
+6. O passo 3 diz que a mochila esvazia sozinha perto da caçamba. É a regra de verdade.
+
+**Pronto quando:** cada opção foi mudada, vista funcionando, e continua depois de fechar e abrir.
+
+---
+
+### Tópico 135 — Resultado, créditos e avisos
+
+**Ver:** `Final`, `Creditos`, `Avisos`
+
+**O que existe hoje:** "Bueiro desentupido!", com o antes e depois e os botões abaixo da dobra em 1280 × 720.
+
+**Depende de:** 134.
+
+**Alterar:** `src/ui/screens/{result,credits,menu,loading}.ts` (achar o nome certo dos créditos), `src/render/before-after.ts`, `src/ui/hud/quality-notice.ts`, `src/app/flow.ts`, `src/ui/styles/screens.css`
+
+**Como fazer:**
+1. Resultado em tela cheia: o antes e depois **da praça da pessoa**, que já existe, e o rodo no lugar do risco. As fotos de `public/ui/` não são usadas aqui.
+2. Embaixo, os números que o jogo já guarda: tempo, lixos, raros, montes, viagens, distância e melhorias. "novo recorde" só quando for.
+3. Botões: Passear na praça, Nova faxina, Menu. Tudo cabe sem rolagem em 1280 × 720.
+4. Créditos: nome do dono e do estúdio, ferramentas, fontes com a licença, sons e uso de IA. Conferir `art/LICENSES.md` e `public/audio/LICENSES.md`: o que pede crédito tem de aparecer.
+5. **Um aviso só, com 6 textos** (`Avisos`): praça mudou, partida antiga, partida quebrada, não carregou, jogo pesado e sem placa de vídeo. O foco começa no botão amarelo.
+6. Partida quebrada e antiga: a cópia de segurança continua igual ao lote 6.
+
+**Precisa de você:** seu nome e o nome do estúdio para os créditos.
+
+**Pronto quando:** os 6 avisos foram provocados de verdade ou pelo `?tela=`, e o resultado foi visto numa partida que acabou.
+
+---
+
+### Tópico 136 — Textos e conquistas
+
+**O que existe hoje:** sobraram textos do jogo antigo. Quatro conquistas são de ferramentas que saíram.
+
+**Depende de:** 135.
+
+**Alterar:** `src/locales/pt-BR.ts`, `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/platform/migrations.ts`, `docs/jogo.md`, `docs/tecnico.md`
+
+**Como fazer:**
+1. Conferir cada texto com `art/design/TEXTOS.md` e com a folha `HudTextos`. Listar o que ficou diferente e por quê.
+2. As 4 conquistas de ferramenta viram: usar a vassoura, o rodo largo, a lavadora e a máquina gigante. Continuam 19.
+3. Quem já tem uma antiga: na conversão, dar a nova se o nível de Tamanho já chegou nela. Ninguém perde conquista de lixo, área ou raros.
+4. Jeito de escrever: verbo curto, sem "precisa", sem "bloqueado", até 5 palavras durante o jogo.
+5. Apagar do arquivo de textos o que ninguém mais usa.
+6. Atualizar as tabelas de telas e de opções do `docs/tecnico.md` e o nome no `docs/jogo.md`.
+
+**Pronto quando:** não há texto sobrando nem faltando, e uma partida antiga abre com as conquistas certas.
+
+---
+
+### Tópico 137 — Teclado, controle e tamanhos
+
+**O que existe hoje:** o controle foi escrito e nunca testado. A escala em 80% e 140% e a tecla H nunca foram vistas.
+
+**Depende de:** 136.
+
+**Alterar:** `src/input/*`, `src/config/gamepad.ts`, `src/ui/styles/*`, `src/ui/ui-root.ts`
+
+**Como fazer:**
+1. Todas as telas funcionam só com teclado e só com controle: setas ou direcional andam, Enter ou A confirma, Esc ou B volta. LB e RB trocam de aba.
+2. O foco usa o mesmo visual do mouse: a lama sai. Sempre há um foco visível.
+3. A tecla desenhada muda conforme o que a pessoa usou por último: `Clique` vira `RT`, `E` vira `X`. As teclas `1` a `4` somem no controle.
+4. Fotos de todas as telas em 1280 × 720, 1280 × 800, 1600 × 900, 1920 × 1080, 2560 × 1440 e 2560 × 1080, com a conferência automática de corte que já existe.
+5. Os cantos do jogo ficam presos aos cantos da tela. As telas centralizam, e o fundo cobre tudo.
+6. Em 80%, 100%, 120% e 140%, a 1280 × 720. Acima de 120%:
+   - a dica sobe para cima da mochila e das vagas
+   - os achados descem para baixo do contador
+   - as telas não passam de 100%: só a UI do jogo cresce
+7. Tecla H esconde tudo e devolve tudo.
+
+**Precisa de você:** 5 minutos com um controle, se tiver um.
+
+**Pronto quando:** nada cortado nem sobreposto nos 6 tamanhos e nas 4 escalas. O que depender do controle físico fica como "falta ver".
+
+---
+
+### Tópico 138 — Fotos da praça de verdade e capas
+
+**O que existe hoje:** as fotos do menu, da ajuda e das capas são do protótipo. A praça do jogo tem diferenças.
+
+**Por que importa:** o menu tem de mostrar o jogo que a pessoa vai jogar. A capa também.
+
+**Depende de:** 137.
+
+**Alterar:** `scripts/momentos.ts`, `Makefile`, `public/ui/*`, `docs/loja/imagens/*`
+**Criar:** `scripts/capas.ts`
+
+**Como fazer:**
+1. `make fotos-ui` tira, no nível Alto, sem UI e sem ferramenta na mão, as fotos de `public/ui/`, com o mesmo nome, tamanho e enquadramento das atuais:
+
+| Arquivo | Foto |
+|---|---|
+| `menu-sujo` e `menu-limpo` | mesma câmera, com e sem lodo. **Têm de casar ponto a ponto** |
+| `menu-pronto` | mesma câmera, praça pronta |
+| `alto-sujo` e `alto-limpo` | do alto, mesma câmera |
+| `capa-alta` | do alto de uma calçada, com uma faixa limpa |
+| `ajuda-1` a `ajuda-4` | limpar, monte, caçamba, ralo |
+
+2. WebP com até 200 KB cada. A pasta inteira continua abaixo de 1,5 MB.
+3. Deixar espaço calmo à esquerda no menu, para as placas.
+4. `make capas` abre as telas `Capa*` de `art/design/telas/` com as fotos novas e salva em `docs/loja/imagens/`, nos mesmos nomes e tamanhos. A faixa da biblioteca sai em 3840 de largura.
+5. Trocar também a cópia em `art/design/telas/img/`, para o design não ficar velho.
+6. Guardar as antigas até o sim do dono.
+
+**Precisa de você:** escolher entre a foto nova e a antiga em cada uma.
+
+**Pronto quando:** o menu limpa sem "pulo" entre as duas fotos, e as capas foram vistas em tamanho pequeno, com o nome legível.
+
+---
+
+### Tópico 139 — Interface leve e sobras
+
+**O que existe hoje:** o jogo foi medido no lote 6. A interface nova tem mais imagem e mais contorno.
+
+**Depende de:** 138.
+
+**Alterar:** `src/ui/**`, `scripts/medir.ts`, e as listas de `relatorios/sobras-lote-6.md` e `getRareSheet`
+
+**Regras, desde o 125:**
+- Mudar só o texto que mudou (`textContent`), e só quando mudou. Nunca remontar o HTML da UI durante o jogo.
+- Mover com `transform` e `opacity`. Nunca com `left`, `top` ou `width` animados por quadro. A barra pode mudar a largura até 10 vezes por segundo.
+- Nada de `backdrop-filter`, nem sombra desfocada em cima do jogo.
+- Não ler tamanho de elemento dentro do ciclo do jogo.
+- Escondeu a tela? Tira do caminho com `display: none`.
+
+**Como fazer:**
+1. `make medir` com e sem a UI (tecla H), nos 3 níveis. Limpando, com o número caindo.
+2. Medir o menu: com o 3D parado, a placa de vídeo tem de ficar quase livre.
+3. Abrir, sair para o menu e abrir de novo, 50 vezes. Memória e número de elementos não crescem.
+4. Fechar o que o lote 6 deixou: níveis Leve e Alto depois da troca do carregamento, pior quadro no desabamento e custo da praça viva.
+5. Apagar o CSS, os textos e os arquivos da interface antiga. Listar antes.
+6. As sobras do lote 6 em `public/`: **só com o sim do dono**.
+
+**Pronto quando:** a UI custa até 0,3 ms por quadro no Normal, e a tabela está em `relatorios/desempenho-lote-7.md`.
+
+---
+
+### Tópico 140 — Conferir tudo e decidir (portão)
+
+**O que precisa acontecer:** a comparação final com o design e a partida que ficou devendo nos tópicos 108 e 116.
+
+**Depende de:** 139.
+
+**Criar:** `docs/progresso/relatorios/teste-lote-7.md`
+
+**Como fazer:**
+1. `make comparar` com todas as telas. Escrever cada diferença que sobrou e o motivo.
+2. Partida nova, do ícone até o resultado, sem atalho nenhum. Outra continuada de um arquivo antigo.
+3. O dono joga do começo ao fim e olha o que o lote 6 deixou para ver e ouvir (tabela no começo).
+4. Cinco pessoas jogam 20 minutos, sem explicação, com o roteiro de `teste-lote-6.md` e mais três perguntas:
+   - Sem apertar nada: o que cada coisa da tela quer dizer?
+   - Você soube quando dava para comprar?
+   - Pelo nome e pelo ícone, que jogo você esperava?
+5. Corrigir só o que 2 ou mais pessoas disserem.
+
+**Continuar se:** 4 das 5 compram uma melhoria sem ajuda, e vale a regra do 116 para o resto.
 
 **Pronto quando:** a decisão está escrita: seguir para `lancamento.md`, ajustar ou parar.
 
 ## Fora deste lote
 
-- Modo Live, com o chat sujando a praça.
-- Máquinas que limpam sozinhas.
-- `plaza-large`.
-- Nome final. "10.000 lixos" não combina mais com o contador de 1.000.000. Decidir antes da página da Steam.
+- Página na Steam, instalador, conquistas da Steam, nuvem e registro de marca. Estão no `lancamento.md`.
+- Inglês e espanhol. Os nomes nesses idiomas são só sugestão.
+- Toque na tela e ícones do Android.
+- Regras, preços e ritmo.
+- Música nova.

@@ -71,5 +71,6 @@ art/prototipo-lodo/www/*.json
 art/prototipo-lodo/www/app.js
 /lote-5.zip
 /lote-6.zip
+/lote-7.zip
 # Vídeos das gravações: pesam, e saem de novo com make momentos.
 docs/progresso/fotos/**/*.mp4

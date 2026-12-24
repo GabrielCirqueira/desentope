@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Peças em CSS: exemplo de uso</title>
+<!-- Mostra as classes de pecas.css montadas como na tela. Use este HTML como modelo da estrutura.
+     Teste: ?estado=monte, ?estado=cheia, ?estado=area -->
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="pecas.css"><link rel="stylesheet" href="../telas/fontes.css">
+<style>body{margin:0;height:100vh;overflow:hidden;background:#6B5A2C center/cover}.barra{background-image:url(../telas/img/lama.webp)}[data-so]{display:none}</style></head>
+<body><div class="hud">
+<div class="contador"><div class="contador-placa"><b>SUJEIRA RESTANTE</b><i></i><span id="n">871.420</span></div><div class="area" data-so="monte cheia"><p><span id="an">Folhas</span><span id="ap">40%</span></p><div class="barra"><i id="ab" style="width:40%"></i></div></div></div>
+<div data-so="monte"><svg class="mira" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="58" fill="none" stroke="#14264D" stroke-width="22"/><circle cx="80" cy="80" r="58" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="12"/><circle class="anel" cx="80" cy="80" r="58" fill="none" stroke="#FFC629" stroke-width="12" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 80 80)"/><circle cx="80" cy="80" r="8" fill="#fff" stroke="#14264D" stroke-width="5"/></svg></div><div class="acao" data-so="monte"><kbd class="tecla">Clique</kbd>Puxar</div>
+<div data-so="cheia"><div class="seta"><svg class="ponta" style="width:calc(40*var(--u));height:calc(52*var(--u))" viewBox="0 0 40 52"><path d="M33 6 8 26l25 20Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg style="width:calc(54*var(--u));height:calc(46*var(--u))" viewBox="0 0 54 46"><path d="M3 9h48l-5 28a4 4 0 0 1-4 3H12a4 4 0 0 1-4-3Z" fill="#FFC629" stroke="#14264D" stroke-width="5" stroke-linejoin="round"/><path d="M18 17v14M27 17v14M36 17v14" stroke="#14264D" stroke-width="5" stroke-linecap="round"/></svg>18 m</div></div>
+<div class="faixa" data-so="area">ÁREA LIMPA!<small>Sacolas em 7:30, com 3 de 3 raros</small></div>
+<div class="chapa mochila" id="m"><img src="../telas/img/backpack.webp" alt=""><div><strong id="mt">12<small> de 20</small></strong><div class="barra"><i id="mb" style="width:60%"></i></div></div></div>
+<div class="bolso"><div class="chapa dinheiro" id="d">$386</div><div class="vagas" id="v"><div class="vaga"><img src="../telas/img/broom.webp" alt="">$420<div class="barra"><i style="width:92%"></i></div><u>1</u></div><div class="vaga pode"><img src="../telas/img/strength.webp" alt="">$310<div class="barra"><i style="width:100%"></i></div><u>2</u></div><div class="vaga"><img src="../telas/img/speed.webp" alt="">$540<div class="barra"><i style="width:71%"></i></div><u>3</u></div><div class="vaga"><img src="../telas/img/backpack.webp" alt="">$600<div class="barra"><i style="width:64%"></i></div><u>4</u></div></div></div>
+</div>
+<script>
+const e=new URLSearchParams(location.search).get('estado')||'monte',$=(i)=>document.getElementById(i);
+document.querySelectorAll('[data-so]').forEach((x)=>{if(x.dataset.so.split(' ').includes(e))x.removeAttribute('data-so')});
+document.body.style.backgroundImage='url(../telas/img/hud-'+e+'.webp)';
+if(e==='cheia'){$('n').textContent='660.214';$('an').textContent='Sacolas';$('ap').textContent='71%';$('ab').style.width='71%';$('m').classList.add('cheia');$('mt').textContent='CHEIA';$('mb').style.width='100%'}
+if(e==='area')$('n').textContent='498.112';
+</script></body></html>

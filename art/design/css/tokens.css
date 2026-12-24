@@ -1,0 +1,28 @@
+/* Cores, letras e escala do Simulador de Gari. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: block; src: url(/fonts/barlow-condensed-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: block; src: url(/fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: block; src: url(/fonts/barlow-condensed-800.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 900; font-display: block; src: url(/fonts/barlow-condensed-900.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: block; src: url(/fonts/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: block; src: url(/fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: block; src: url(/fonts/barlow-700.woff2) format("woff2"); }
+
+:root {
+  --azul: #17479E;
+  --azul-escuro: #0E2C66;
+  --tinta: #14264D;      /* texto e contorno */
+  --amarelo: #FFC629;    /* só o que dá para fazer agora */
+  --laranja: #F26B1D;    /* uniforme do gari: contador e logo */
+  --vermelho: #D32F2F;   /* só mochila cheia */
+  --lama: #5F391B;
+  --agua: #4DB6C4;
+  --papel: #F6F0E0;
+  --placa: linear-gradient(170deg, #2459BC, #17479E 55%, #123A85);
+  --titulo: "Barlow Condensed", sans-serif;
+  --texto: "Barlow", sans-serif;
+
+  /* 1 pixel do design. O design foi feito em 1600 x 900.
+     --escala vem da opção "Tamanho da interface" (0.8 a 1.4). */
+  --escala: 1;
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--escala));
+}

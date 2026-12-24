@@ -11,6 +11,7 @@
 > - **Tópicos 61–80** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
 > - **Tópicos 81–100** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
 > - **Tópicos 101–120** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
+> - **Tópicos 121–140** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -130,3 +131,23 @@
 | 114 | Apagar o que sobrou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 115 | Abrir rápido e aguentar horas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 121 | Fontes, cores e peças | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 122 | O nome em todo lugar, sem perder a partida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 123 | Ícone, favicon e metadados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 124 | Ver a tela ao lado do design | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 125 | Contador e barra da área | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 126 | Dinheiro e melhorias à vista | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 127 | Mochila e seta da caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 128 | Mira e ação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 129 | Dicas, faixas e achados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 130 | Cartões do E e a banca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 131 | Carregando, abertura e caminho entre telas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 132 | Menu que se limpa e nova faxina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 133 | Pausa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 134 | Opções e como jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 135 | Resultado, créditos e avisos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 136 | Textos e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 137 | Teclado, controle e tamanhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 138 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 139 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
+| 140 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |

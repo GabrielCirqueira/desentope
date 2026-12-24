@@ -247,3 +247,7 @@
 - **Pendente**: você jogar uma partida inteira, 5 pessoas de fora jogarem 20 minutos e a decisão ficar escrita.
 - **Diferente do plano**: nada
 - **Arquivos**: `docs/progresso/relatorios/teste-lote-6.md`
+
+---
+
+> **Lote 7 (24/12/2026):** os tópicos 108 e 116 passam para o 140 do novo roadmap. Os registros acima ficam como estão.
