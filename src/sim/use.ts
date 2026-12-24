@@ -2,10 +2,11 @@ import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
-import { HANDS } from '../config/tools';
+import { GESTURES, HANDS } from '../config/tools';
 import { applyBigDamage } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
+import { comboStep, gesturePower, shovelFactor } from './gestures';
 import { useHands } from './hands';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
@@ -74,7 +75,7 @@ export function useTargetOnce(state: GameState, target: Target, events: GameEven
 
 const powerOf = (state: GameState): Power => {
   const { strength, capacity, reachMeters } = getStats(state.levels);
-  return { strength, capacity, reachMeters };
+  return gesturePower(state, { strength, capacity, reachMeters });
 };
 
 /** A ferramenta de chão passou no alvo: o solto é catado, a mancha gasta o tempo deste passo. */
@@ -96,8 +97,9 @@ export function useByTool(
   followFocus(state, target.area, target.damage);
 }
 
-function useOnce(state: GameState, target: Target | undefined, events: GameEvent[]) {
+function useOnce(state: GameState, target: Target | undefined, events: GameEvent[], factor = 1) {
   const power = powerOf(state);
+  power.strength *= factor;
   const from = events.length;
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
   if (collectRareInReach(state, events)) {
@@ -114,9 +116,37 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
   followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
 }
 
+/** Pá: segurar enche; soltar joga. Encheu e continua segurando, joga sozinha com o valor normal. */
+function updateShovel(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
+  const gesture = state.gesture;
+  const target = state.targets[state.aimTarget];
+  const ready = held && target !== undefined && state.finale.stage === 'none';
+  if (ready)
+    gesture.shovelCharge = Math.min(1, gesture.shovelCharge + dt / GESTURES.shovel.chargeSeconds);
+  const full = gesture.shovelCharge >= 1;
+  if (ready && !full) return;
+  if (gesture.shovelCharge > 0) {
+    const factor = full ? GESTURES.shovel.autoFactor : shovelFactor(gesture.shovelCharge);
+    useOnce(state, target, events, factor);
+  }
+  gesture.shovelCharge = 0;
+}
+
+/** Quantas puxadas por segundo: o pegador é mais rápido que a Velocidade. */
+const pullRate = (state: GameState): number =>
+  state.tools.held === 'grabber'
+    ? Math.max(GESTURES.grabber.pullsPerSecond, getStats(state.levels).pullsPerSecond)
+    : getStats(state.levels).pullsPerSecond;
+
 /** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
+  if (state.tools.held === 'shovel') {
+    updateShovel(state, held, dt, events);
+    return;
+  }
+  state.gesture.shovelCharge = 0;
+  if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
   if (!held) {
     state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
     return;
@@ -131,8 +161,10 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
     return;
   }
   if (!target && !rare) return;
+  const before = events.length;
   useOnce(state, target, events);
+  if (state.tools.held === 'grabber' && events.length > before) comboStep(state, true, 0, events);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  state.pullCooldownSeconds = 1 / getStats(state.levels).pullsPerSecond + carry;
+  state.pullCooldownSeconds = 1 / pullRate(state) + carry;
 }

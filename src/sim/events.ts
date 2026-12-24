@@ -26,4 +26,6 @@ export type GameEvent =
   /** Comprou a ferramenta (nível 1) ou subiu o nível dela. */
   | { type: 'toolBought'; tool: GariToolId; level: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */
-  | { type: 'wrongTool'; need: GariToolId };
+  | { type: 'wrongTool'; need: GariToolId }
+  /** Pegador: a peça de número `step` da sequência (a nota sobe). */
+  | { type: 'combo'; step: number };

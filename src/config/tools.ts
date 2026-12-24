@@ -98,3 +98,54 @@ export const HANDS = {
   /** O solto tem de estar à frente: cosseno mínimo do ângulo com o olhar (no chão). */
   minForwardDot: 0.5,
 } as const;
+
+/** O gesto de cada ferramenta (tópicos 149 a 154). Os números de nível ficam no tópico 155. */
+export const GESTURES = {
+  /** Alcance da mira com cada ferramenta, em metros (nunca menor que o da mira de sempre). */
+  reachMeters: { grabber: 3.5, hook: 6, hose: 8 },
+  rake: {
+    /** Andar para trás junta muito mais do que ficar parado. */
+    backwardFactor: 2.5,
+    standingFactor: 1,
+    /** Com o rastelo cheio, cada folha paga um pouco mais. */
+    fullBonus: 0.25,
+    baseLimit: 12,
+  },
+  hook: {
+    /** Força puxando andando para trás e parado: 100% contra 40%. */
+    backwardFactor: 1,
+    standingFactor: 0.4,
+  },
+  grabber: {
+    pullsPerSecond: 6,
+    /** Peças em sequência, sem intervalo maior que isto, tocam uma nota mais aguda. */
+    comboGapSeconds: 0.6,
+    comboLength: 10,
+    comboBonusPieces: 5,
+  },
+  shovel: {
+    chargeSeconds: 0.7,
+    /** Soltar nesta faixa (parte da carga) joga a pá cheia. */
+    goodFrom: 0.7,
+    goodTo: 0.88,
+    goodFactor: 2,
+    missFactor: 0.5,
+    /** Encheu e continuou segurando: joga sozinha, com o valor normal. */
+    autoFactor: 1,
+  },
+  /** Andar para trás: a parte do passo contra o olhar que conta como "para trás". */
+  backwardDot: -0.3,
+} as const;
+
+/** O que cada nível de ferramenta soma (tópico 155). Os marcos 5 e 10 mudam o jeito de usar. */
+export const TOOL_LEVELS = {
+  /** Cada nível acima do 1 aumenta a força da ferramenta nesta parte. */
+  strengthPerLevel: 0.12,
+  /** E o alcance dela, em metros. */
+  reachPerLevelMeters: 0.25,
+  /** Pegador: a partir destes níveis pega 2 e 3 peças por vez. */
+  grabberDoubleAt: 5,
+  grabberTripleAt: 10,
+  /** Marcos que a barraca anuncia. */
+  milestones: [5, 10],
+} as const;

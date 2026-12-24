@@ -1,0 +1,92 @@
+import { AIM } from '../config/interactions';
+import { GESTURES, TOOL_LEVELS } from '../config/tools';
+import type { GameEvent } from './events';
+import type { GameState } from './state';
+import type { Power } from './targets';
+
+/** O que cada gesto guarda entre um passo e outro. */
+export interface GestureState {
+  /** Pá: de 0 (vazia) a 1 (cheia). */
+  shovelCharge: number;
+  /** Pegador: peças seguidas e o tempo desde a última. */
+  combo: number;
+  comboSeconds: number;
+}
+
+export function createGesture(): GestureState {
+  return { shovelCharge: 0, combo: 0, comboSeconds: 0 };
+}
+
+/** A pessoa anda para trás em relação ao olhar neste passo? */
+export function isWalkingBackward(state: GameState): boolean {
+  const { player, previousPlayer } = state;
+  const dx = player.x - previousPlayer.x;
+  const dz = player.z - previousPlayer.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) return false;
+  const dot = (dx * -Math.sin(player.yaw) + dz * -Math.cos(player.yaw)) / length;
+  return dot <= GESTURES.backwardDot;
+}
+
+/** O alcance da mira com a ferramenta da mão. */
+export function reachOf(state: GameState): number {
+  const held = state.tools.held;
+  const extra =
+    held && held in GESTURES.reachMeters
+      ? GESTURES.reachMeters[held as keyof typeof GESTURES.reachMeters]
+      : 0;
+  const bonus = Math.max(0, toolLevel(state) - 1) * TOOL_LEVELS.reachPerLevelMeters;
+  return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0);
+}
+
+/** A força do gesto: o rastelo junta andando para trás, o gancho puxa mais assim. */
+export function gesturePower(state: GameState, base: Power): Power {
+  const backward = isWalkingBackward(state);
+  let factor = 1;
+  if (state.tools.held === 'rake') {
+    factor = backward ? GESTURES.rake.backwardFactor : GESTURES.rake.standingFactor;
+  } else if (state.tools.held === 'hook') {
+    factor = backward ? GESTURES.hook.backwardFactor : GESTURES.hook.standingFactor;
+  }
+  const level = toolLevel(state);
+  factor *= 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
+  if (state.tools.held === 'grabber') factor *= piecesAtOnce(level);
+  return { ...base, strength: base.strength * factor };
+}
+
+/** O nível da ferramenta na mão (1 se não tem nível, como as mãos). */
+export function toolLevel(state: GameState): number {
+  const held = state.tools.held;
+  return held ? (state.tools.levels[held] ?? 1) : 1;
+}
+
+/** Pegador: 1 peça por vez, 2 no nível 5 e 3 no 10. */
+function piecesAtOnce(level: number): number {
+  if (level >= TOOL_LEVELS.grabberTripleAt) return 3;
+  return level >= TOOL_LEVELS.grabberDoubleAt ? 2 : 1;
+}
+
+/** Pegador: cada peça em sequência sobe uma nota; no décimo, um brinde. */
+export function comboStep(
+  state: GameState,
+  took: boolean,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  const gesture = state.gesture;
+  gesture.comboSeconds += dtSeconds;
+  if (!took) {
+    if (gesture.comboSeconds > GESTURES.grabber.comboGapSeconds) gesture.combo = 0;
+    return;
+  }
+  gesture.combo = gesture.comboSeconds <= GESTURES.grabber.comboGapSeconds ? gesture.combo + 1 : 1;
+  gesture.comboSeconds = 0;
+  events.push({ type: 'combo', step: gesture.combo });
+  if (gesture.combo >= GESTURES.grabber.comboLength) gesture.combo = 0;
+}
+
+/** Fator da pá ao soltar: faixa clara joga cheia (o dobro), antes ou depois joga metade. */
+export function shovelFactor(charge: number): number {
+  const { goodFrom, goodTo, goodFactor, missFactor } = GESTURES.shovel;
+  return charge >= goodFrom && charge <= goodTo ? goodFactor : missFactor;
+}

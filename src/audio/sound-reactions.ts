@@ -59,6 +59,8 @@ function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): 
     audio.play('bigRelease');
     audio.play('truck', 1, AUDIO.truckDelaySeconds);
   }
+  if (event.type === 'combo')
+    audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
   if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {
     playPicks(audio, event.count);
     return true;

@@ -4,6 +4,7 @@ import { TARGET_RULES, type TargetKind } from '../config/targets';
 import type { GariToolId } from '../config/tools';
 import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
+import { reachOf } from './gestures';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { collectNearby } from './target-grid';
@@ -42,12 +43,12 @@ export function getTargetCenter(target: Target, out: Point): Point {
 }
 
 /** Ângulo, em radianos, entre o olhar e o alvo; infinito se está além do alcance. */
-function angleTo(target: Target): number {
+function angleTo(target: Target, reach: number): number {
   const dx = target.x - eye.x;
   const dy = target.y + AIM.centerHeightMeters[target.kind] - eye.y;
   const dz = target.z - eye.z;
   // O alcance conta no chão, a partir da pessoa: a altura dos olhos não encurta o braço.
-  if (Math.hypot(dx, dz) > AIM.reachMeters) return Number.POSITIVE_INFINITY;
+  if (Math.hypot(dx, dz) > reach) return Number.POSITIVE_INFINITY;
   const length = Math.hypot(dx, dy, dz);
   if (length < 1e-6) return 0;
   const cos = (dx * look.x + dy * look.y + dz * look.z) / length;
@@ -55,9 +56,9 @@ function angleTo(target: Target): number {
 }
 
 /** Segurando o botão, o alvo continua o mesmo até acabar, sair do alcance ou a mira virar. */
-function stillLocked(current: Target | undefined): boolean {
+function stillLocked(current: Target | undefined, reach: number): boolean {
   if (!current || current.piecesLeft === 0 || isCollapsed(current)) return false;
-  return angleTo(current) <= AIM.lockDegrees * RADIANS;
+  return angleTo(current, reach) <= AIM.lockDegrees * RADIANS;
 }
 
 /**
@@ -68,7 +69,8 @@ export function pickTarget(state: GameState, held: boolean): number {
   if (state.finished || state.finale.stage !== 'none') return -1;
   readEye(state);
   const current = state.targets[state.aimTarget];
-  if (held && stillLocked(current)) return state.aimTarget;
+  const reach = reachOf(state);
+  if (held && stillLocked(current, reach)) return state.aimTarget;
   collectNearby(state.targets, state.player.x, state.player.z, candidates);
   let best = -1;
   let bestScore = Number.POSITIVE_INFINITY;
@@ -77,10 +79,10 @@ export function pickTarget(state: GameState, held: boolean): number {
     // Solto e mancha não se miram: a ferramenta de chão pega ao passar.
     if (!target || target.piecesLeft === 0 || !PULLED.includes(target.kind) || isCollapsed(target))
       continue;
-    const angle = angleTo(target);
+    const angle = angleTo(target, reach);
     const cone = AIM.coneDegrees * RADIANS;
     if (angle > cone) continue;
-    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / AIM.reachMeters;
+    const distance = Math.hypot(target.x - eye.x, target.z - eye.z) / reach;
     let score = angle / cone + AIM.distanceWeight * distance;
     if (index === state.aimTarget) score -= AIM.currentBonus;
     if (score < bestScore) {

@@ -85,14 +85,14 @@
 - **Commits**: ver `git log` ("feat: mãos vazias catam o solto à frente")
 
 ### ⏳ Tópico 149 — Rastelo
-- **Status**: Pendente (o rastelo já tira folhas pela regra; o gesto de juntar não foi feito)
+- **Status**: Feito em parte (a força de juntar depende de andar para trás; o resto do gesto falta)
 - **Data**: 24/12/2026
-- **Implementação**: Nada novo além do que vale pelo 142/145: o rastelo é a única ferramenta que tira monte de folhas (`TAKEN_BY.leaves`), e o `rake` aparece na mão (144) e na barraca (146).
-- **Verificação**: `make check` passa. Não testei o rastelo no jogo.
-- **Diferente do plano**: O gesto do tópico (segurar e andar para trás, juntar até o limite, anel "14 juntas", 25% a mais com o rastelo cheio, soltar e as folhas rodopiarem para a mochila) **não foi implementado**: hoje o rastelo puxa o monte como qualquer outra ferramenta.
-- **Pendente**: Todo o gesto do rastelo (`sim/tools/rake.ts`, desenho das folhas arrastadas, som `varrer/rastelo`).
-- **Arquivos**: —
-- **Commits**: ver `git log` ("docs: tópico 149 segue pendente")
+- **Implementação**: `sim/gestures.ts` (`gesturePower`, `isWalkingBackward`): com o rastelo, segurar andando para trás puxa o monte de folhas com 2,5× a força, e parado com 1×. Vale pela regra do 145 (só o rastelo tira folhas).
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: Não existe o rastelo "cheio": as folhas não grudam nem formam um monte na frente, o anel "14 juntas", os 25% a mais, rodopiar para a mochila e o desenho de até 24 folhas arrastadas **não foram feitos**. A força andando para trás é a única parte do gesto.
+- **Pendente**: Juntar até o limite do nível, anel, bônus, soltar ensaca, folhas arrastadas no desenho, som `varrer/rastelo`.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
+- **Commits**: ver `git log` ("feat: rastelo puxa mais forte andando para trás")
 
 ### ⏳ Tópico 150 — Gancho
 - **Status**: Pendente (o gancho já tira pneu, metal, madeira e objeto grande pela regra; lançar e puxar não foram feitos)

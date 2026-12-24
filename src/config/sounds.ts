@@ -127,6 +127,9 @@ export const AUDIO = {
   hitVolume: 0.35,
   /** Quanto o som fica mais grave a cada estágio de rachadura. */
   crackPitchStep: 0.12,
+  /** Pegador: cada peça da sequência sobe um semitom a partir desta altura. */
+  comboPitchBase: 0.9,
+  comboPitchStep: 1.0595,
   /** Entrada e saída dos sons contínuos, para não estalar. */
   sustainInSeconds: 0.06,
   sustainOutSeconds: 0.2,

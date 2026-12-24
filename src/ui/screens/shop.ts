@@ -1,5 +1,5 @@
 import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
-import type { GariToolId } from '../../config/tools';
+import { type GariToolId, TOOL_LEVELS } from '../../config/tools';
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
 import { type TextKey, t } from '../../locales';
 import type { GameState } from '../../sim/state';
@@ -60,7 +60,9 @@ function createToolRow(screen: HTMLElement, onBuy: (tool: GariToolId) => void) {
       const cost = getToolCost(state, tool);
       const name = t(`tool.${tool}` as TextKey);
       const price = cost === null ? t('shop.max') : t('shop.buy', { value: formatMoney(cost) });
-      text.textContent = `${name} · ${level > 0 ? t('shop.toolLevel', { level }) : t('shop.toolNew')} · ${price}`;
+      const next = TOOL_LEVELS.milestones.find((mark) => mark > level);
+      const mark = next ? ` · ${t(`toolMilestone.${tool}.${next}` as TextKey)}` : '';
+      text.textContent = `${name} · ${level > 0 ? t('shop.toolLevel', { level }) : t('shop.toolNew')} · ${price}${mark}`;
       button.classList.toggle('apagado', cost === null || state.money < cost);
     }
   };

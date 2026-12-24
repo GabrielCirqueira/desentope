@@ -5,6 +5,7 @@ import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
 import { createFloorTool, type FloorToolState } from './floor-tool';
+import { createGesture, type GestureState } from './gestures';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -53,6 +54,8 @@ export interface GameState {
   floorTool: FloorToolState;
   /** A venda em andamento: segurar E na caçamba. */
   selling: SellingState;
+  /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
+  gesture: GestureState;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
   tools: ToolsState;
   /** Há quanto tempo a mira está no alvo de agora. */
@@ -110,6 +113,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     sludge: createSludge(targets),
     floorTool: createFloorTool(),
     selling: createSelling(),
+    gesture: createGesture(),
     tools: createTools(),
     aimSeconds: 0,
     aimTarget: -1,
