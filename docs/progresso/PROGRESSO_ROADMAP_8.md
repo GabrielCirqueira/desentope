@@ -118,7 +118,14 @@
 - **Commits**: ver `git log` ("feat: pegador com alcance, ritmo e sequência de notas")
 
 ### ⏳ Tópico 153 — Pá
-- **Status**: Pendente
+- **Status**: Feito em parte (encher e soltar na faixa clara na regra; sem barrinha na tela)
+- **Data**: 24/12/2026
+- **Implementação**: Pá: segurar enche em 0,7 s; soltar entre 70% e 88% joga a pá cheia com o dobro da força, antes ou depois joga metade (nunca zero); encheu e continuou segurando, joga sozinha com o valor normal (`updateShovel` em `sim/use.ts`). Concreto usa a pá, como pedido.
+- **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
+- **Diferente do plano**: A barrinha ao lado da mira (`shovel-meter.ts`), a lama voando pesada com som molhado, o buraco no monte e a opção "um clique liga e desliga" **não foram feitos**: sem a barrinha a pessoa não vê a faixa clara. O `hold-ring.ts` citado no tópico não existe e não foi criado.
+- **Pendente**: Barrinha da pá, desenho da lama voando, som, buraco no monte.
+- **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
+- **Commits**: ver `git log` ("feat: pá enche segurando e joga na faixa clara")
 
 ### ⏳ Tópico 154 — Mangueira
 - **Status**: Pendente
