@@ -1,6 +1,7 @@
 import { PLAYER } from '../config/player';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
+import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
 import { skipFinale, updateFinale } from './finale';
 import { GROUND } from './ground';
@@ -32,7 +33,13 @@ function updatePlayer(state: GameState, actions: readonly Action[], dt: number):
     if (action.type === 'move') {
       const stats = getStats(state.levels);
       const speed = action.run ? stats.runMetersPerSecond : stats.walkMetersPerSecond;
-      walkPlayer(state.player, action.x, action.y, speed * waterFactor(state) * dt);
+      walkPlayer(
+        state.player,
+        action.x,
+        action.y,
+        speed * waterFactor(state) * dt,
+        blocksAt(state),
+      );
       state.running ||= action.run === true;
     }
   }
@@ -57,6 +64,7 @@ export function step(
   // Segurar o botão olhando para outro lado não usa nada.
   state.aimTarget = pickTarget(state, held);
   updateUse(state, held, dtSeconds, events);
+  recoilBigObjects(state, held, dtSeconds);
   updateFinale(state, held, dtSeconds, events);
   for (const action of actions) {
     // Vender só vale diante da coleta.

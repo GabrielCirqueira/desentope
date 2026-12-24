@@ -62,6 +62,11 @@ export function createPullEffects(
         return;
       }
       pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
+      // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
+      if (event.toBackpack === false) {
+        shake.kick();
+        return;
+      }
       camera.updateMatrixWorld();
       // Com a sucção ligada, as peças vão para o bocal, não para a mochila.
       const suction = tool.getContinuous();
@@ -70,6 +75,11 @@ export function createPullEffects(
       camera.localToWorld(backpack.set(x, y, z));
       flying.launch(event.layerIndex, event.count, point, backpack);
       shake.kick();
+    },
+    /** O objeto grande pousa no caminhão: partículas do material dele. */
+    land(at: Vector3, area: number): void {
+      const { particle, glows } = getMaterial(AREAS[area]?.id);
+      (glows ? sparks : particles).emit(at, FEEL.big.landParticles, particle);
     },
     /** Faíscas douradas, quando um raro é pego. */
     burst(at: Vector3): void {

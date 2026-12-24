@@ -4,6 +4,7 @@ import { createBackpack } from './backpack';
 import { createCounter } from './counter';
 import { createElement } from './dom';
 import { createHints } from './hints';
+import { createHoldRing } from './hold-ring';
 import { createLayerBar } from './layer-bar';
 import { createMoney } from './money';
 import { createNextUpgrade } from './next-upgrade';
@@ -25,6 +26,7 @@ export function createHud(parent: HTMLElement): Hud {
     createNextUpgrade(root),
     createHints(root),
     createTargetLabel(root),
+    createHoldRing(root),
   ];
   return {
     update(state) {

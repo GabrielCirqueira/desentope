@@ -35,6 +35,20 @@ export const FEEL = {
     /** O estouro da última peça, em partículas, e quanto o chão treme. */
     burstParticles: 36,
   },
+  /** Objeto grande: três estágios (treme, inclina, solta) e o voo até o caminhão. */
+  big: {
+    /** Quanto ele treme em cada terço do progresso, em metros. */
+    trembleMeters: [0.015, 0.035, 0.05],
+    trembleWavesPerSecond: 26,
+    /** Quanto ele se inclina para quem puxa, em cada terço. */
+    tiltRadians: [0, 0.07, 0.16],
+    flightSeconds: 1.2,
+    /** Altura do arco, acima da reta entre o ponto de saída e o caminhão. */
+    arcMeters: 3,
+    /** Onde ele pousa, acima da origem do caminhão. */
+    landHeightMeters: 1.6,
+    landParticles: 30,
+  },
   shake: { radians: 0.008, seconds: 0.14, wavesPerSecond: 34 },
 };
 

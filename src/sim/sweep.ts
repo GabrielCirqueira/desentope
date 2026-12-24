@@ -1,4 +1,5 @@
 import { SWEEP } from '../config/loose';
+import { blocksAt } from './big-objects';
 import { GROUND } from './ground';
 import { canStandAt } from './player';
 import type { GameState } from './state';
@@ -12,8 +13,13 @@ const STEP_METERS = 0.25;
 const nearby: number[] = [];
 
 /** O solto pode ficar neste ponto? Chão existente, sem obstáculo e sem mudar de nível. */
-function canRest(target: Target, x: number, z: number): boolean {
-  if (!canStandAt(x, z)) return false;
+function canRest(
+  target: Target,
+  x: number,
+  z: number,
+  blocks: (x: number, z: number) => boolean,
+): boolean {
+  if (!canStandAt(x, z) || blocks(x, z)) return false;
   const ground = GROUND.heightAt(x, z);
   return ground !== null && Math.abs(ground - target.y) <= STEP_METERS;
 }
@@ -35,11 +41,12 @@ function follow(state: GameState, target: Target, dx: number, dz: number): void 
   const z = target.z + dz * SWEEP.followShare;
   const fromX = target.x;
   const fromZ = target.z;
-  if (canRest(target, x, z)) {
+  const blocks = blocksAt(state);
+  if (canRest(target, x, z, blocks)) {
     target.x = x;
     target.z = z;
-  } else if (canRest(target, x, target.z)) target.x = x;
-  else if (canRest(target, target.x, z)) target.z = z;
+  } else if (canRest(target, x, target.z, blocks)) target.x = x;
+  else if (canRest(target, target.x, z, blocks)) target.z = z;
   else return;
   keepAway(state, target);
   relocate(state.targets, target, fromX, fromZ);

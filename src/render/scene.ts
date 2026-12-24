@@ -10,6 +10,7 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { getTool } from '../sim/stats';
+import { createBigObjectView } from './big-object-view';
 import { createDumpsterView } from './dumpster-view';
 import { createConfetti } from './effects/confetti';
 import { getSwirl } from './effects/whirlpool';
@@ -93,6 +94,17 @@ function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
   };
 }
 
+/**
+ * Onde os objetos grandes pousam: o caminhão do mapa. Peça estática vai fundida na malha da praça,
+ * então a posição vem do mapa, não da cena.
+ */
+function findTruck(): Vector3 {
+  const item = PLAZA_BASE.items.find((candidate) => candidate.model.endsWith('vacuum-truck'));
+  if (!item) throw new Error('O mapa da praça não tem o caminhão');
+  const [x, y, z] = item.position;
+  return new Vector3(x, y, z);
+}
+
 function createDumpster(scene: Scene, models: ModelStore) {
   const model = scene.getObjectByName('dumpster');
   if (!model) throw new Error('A praça não tem a coleta');
@@ -162,6 +174,7 @@ export function createSceneView(
   const dumpster = createDumpster(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, ACTIVE_LAYERS);
 
+  const bigObjects = createBigObjectView(scene, models, findTruck(), effects.land);
   const rares = createRares(scene, camera, renderer, models);
   const finale = createEnding(scene, models);
 
@@ -195,6 +208,7 @@ export function createSceneView(
       overview = state.finale.stage === 'draining';
       effects.follow(state);
       effects.update(frameSeconds);
+      bigObjects.update(frameSeconds);
       dumpster.update(frameSeconds);
       const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
       if (sank || shadowLayer !== state.layerIndex) {
@@ -206,6 +220,7 @@ export function createSceneView(
     react(event, state) {
       rares.react(event, effects.burst);
       targets.react(event, state);
+      bigObjects.react(event, state);
       effects.react(event, state);
       dumpster.react(event, state);
       finale.react(event);

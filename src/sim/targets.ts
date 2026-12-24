@@ -80,7 +80,7 @@ export function pieceMoney(target: Target, priceMultiplier: number): number {
   return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor * priceMultiplier;
 }
 
-function warnTooWeak(state: GameState, area: number, events: GameEvent[]): void {
+export function warnTooWeak(state: GameState, area: number, events: GameEvent[]): void {
   if (state.playSeconds - state.lastTooWeakSeconds < TOO_WEAK_INTERVAL_SECONDS) return;
   state.lastTooWeakSeconds = state.playSeconds;
   events.push({ type: 'tooWeak', area });
@@ -94,7 +94,7 @@ function countBreakable(target: Target, damage: number, resistance: number, room
 }
 
 /** Acaba o alvo e, se foi a última peça da área, a área. */
-function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {
+export function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {
   events.push({ type: 'targetCleared', target: target.index });
   const area = state.areas[target.area];
   if (!area) return;

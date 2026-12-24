@@ -35,17 +35,27 @@ export function canStandAt(x: number, z: number): boolean {
 }
 
 /** A altura do chão, se de `fromY` dá para ir ao ponto andando; senão null. */
-export function stepHeight(x: number, z: number, fromY: number): number | null {
+export function stepHeight(
+  x: number,
+  z: number,
+  fromY: number,
+  blocked?: (x: number, z: number) => boolean,
+): number | null {
   const height = GROUND.heightAt(x, z);
-  if (height === null || OBSTACLES.hits(x, z)) return null;
+  if (height === null || OBSTACLES.hits(x, z) || blocked?.(x, z)) return null;
   const rise = height - fromY;
   // Desnível alto só se vence por escada ou rampa; descer pulando da calçada vale.
   if (rise > PLAYER.maxStepUpMeters || -rise > PLAYER.maxDropMeters) return null;
   return height;
 }
 
-function tryMove(pose: PlayerPose, x: number, z: number): boolean {
-  const height = stepHeight(x, z, pose.y);
+function tryMove(
+  pose: PlayerPose,
+  x: number,
+  z: number,
+  blocked?: (x: number, z: number) => boolean,
+): boolean {
+  const height = stepHeight(x, z, pose.y, blocked);
   if (height === null) return false;
   pose.x = x;
   pose.z = z;
@@ -54,14 +64,20 @@ function tryMove(pose: PlayerPose, x: number, z: number): boolean {
 }
 
 /** `right` e `forward` vão de -1 a 1. Na parede, desliza por um eixo de cada vez. */
-export function walkPlayer(pose: PlayerPose, right: number, forward: number, meters: number): void {
+export function walkPlayer(
+  pose: PlayerPose,
+  right: number,
+  forward: number,
+  meters: number,
+  blocked?: (x: number, z: number) => boolean,
+): void {
   // Na diagonal não se anda mais rápido.
   const length = Math.max(1, Math.hypot(right, forward));
   const sin = Math.sin(pose.yaw);
   const cos = Math.cos(pose.yaw);
   const dx = ((right * cos - forward * sin) / length) * meters;
   const dz = ((-right * sin - forward * cos) / length) * meters;
-  if (tryMove(pose, pose.x + dx, pose.z + dz)) return;
-  if (tryMove(pose, pose.x + dx, pose.z)) return;
-  tryMove(pose, pose.x, pose.z + dz);
+  if (tryMove(pose, pose.x + dx, pose.z + dz, blocked)) return;
+  if (tryMove(pose, pose.x + dx, pose.z, blocked)) return;
+  tryMove(pose, pose.x, pose.z + dz, blocked);
 }

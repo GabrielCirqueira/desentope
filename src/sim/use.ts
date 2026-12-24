@@ -1,7 +1,9 @@
 import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { PICK_UP } from '../config/loose';
+import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
+import { applyBigDamage } from './big-objects';
 import type { GameEvent } from './events';
 import { startFinale } from './finale';
 import { pickUp } from './pick-up';
@@ -18,7 +20,7 @@ const takenByArea: number[] = [];
  * vira um evento só por área, para a tela não tremer uma vez por peça.
  * TODO(tópicos 55, 58 e 59): cada um passa a ouvir os eventos novos, e a ponte sai.
  */
-function bridge(state: GameState, from: number, events: GameEvent[]): void {
+function bridge(state: GameState, from: number, events: GameEvent[], toBackpack: boolean): void {
   const end = events.length;
   let hit = -1;
   takenByArea.length = 0;
@@ -35,7 +37,7 @@ function bridge(state: GameState, from: number, events: GameEvent[]): void {
   for (const [area, count] of takenByArea.entries()) {
     if (!count) continue;
     took = true;
-    events.push({ type: 'pieceRemoved', layerIndex: area, count });
+    events.push({ type: 'pieceRemoved', layerIndex: area, count, toBackpack });
   }
   if (!took && hit >= 0) events.push({ type: 'pieceHit', layerIndex: hit });
 }
@@ -74,8 +76,9 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   const from = events.length;
   const power = { strength, capacity, priceMultiplier };
   if (target.kind === 'loose') pickUp(state, target.index, power, events);
+  else if (target.kind === 'big') applyBigDamage(state, target.index, power, events);
   else applyDamage(state, target.index, power, events);
-  bridge(state, from, events);
+  bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
   followFocus(state, target.area, target.damage);
   // Tudo limpo: abre o bueiro do meio. O final em si é refeito no tópico 58.
   if (allCleared(state)) startFinale(state);

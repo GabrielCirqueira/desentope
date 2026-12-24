@@ -70,7 +70,7 @@
 - [x] **47. Mira em qualquer alvo**
 - [x] **48. Catar e varrer**
 - [x] **49. Tirar do monte**
-- [ ] **50. Arrancar objetos grandes**
+- [x] **50. Arrancar objetos grandes**
 - [ ] **51. Lavar**
 - [ ] **52. Ralos, água e área limpa**
 - [ ] **53. Jogar e decidir**

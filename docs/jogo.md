@@ -116,6 +116,13 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 - **Catar:** um clique recolhe o solto mirado. Soltos juntos viram um **punhado**: com 6 ou mais a até 0,8 m do mirado, um clique recolhe todos os que couberem na mochila. Com a mochila cheia o clique só toca o som curto e o rótulo avisa.
 - **Varrer:** segurando o botão direito e andando, os soltos de um leque de 1,4 m à frente (60° para cada lado) andam junto, a 90% do que a pessoa andou, e se juntam à frente dela, sem passar por ela. Soltou o botão, eles ficam. Respeitam obstáculos e o nível do piso (não sobem degrau nem saem da praça baixa), mas podem trocar de área; a conta continua na área de origem.
 
+### Arrancar objetos grandes
+
+- Geladeira, sofá, fogão, pneu de trator e afins pedem **segurar o botão**. O progresso é o dano acumulado (um anel amarelo em volta da mira mostra quanto já cedeu); cada terço muda o jeito: **treme**, **inclina** para quem puxa e **solta**.
+- Soltando o botão, ele recua 15% do total por segundo, mas só até o último terço completo: quem parou não perde tudo.
+- Ao soltar, o dinheiro entra **na hora** (valor 1,5 por peça) e o objeto voa em arco até o caminhão, em 1,2 s, terminando com um baque. Não usa a mochila, então ela cheia não atrapalha.
+- Enquanto está preso, o objeto é obstáculo para a pessoa e para os soltos varridos. Ao soltar, o obstáculo some sem empurrar ninguém.
+
 ## Ferramentas e melhorias
 
 São 5 melhorias e 60 níveis no total. Todas ficam disponíveis desde o início, e o jogador escolhe a ordem.

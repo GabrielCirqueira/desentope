@@ -53,5 +53,13 @@ export const TARGET_RULES: Record<TargetKind, TargetRules> = {
   },
 };
 
+/** Objeto grande: o progresso é o dano acumulado; soltar o botão faz ele recuar. */
+export const BIG = {
+  /** Parte do total que se perde por segundo sem segurar. */
+  recoilPerSecond: 0.15,
+  /** O recuo para no último terço completo: quem para não perde tudo. */
+  stages: 3,
+} as const;
+
 /** No máximo um aviso de "fraco demais" por este tempo. */
 export const TOO_WEAK_INTERVAL_SECONDS = 1;

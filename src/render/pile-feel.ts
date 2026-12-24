@@ -8,6 +8,9 @@ export interface PileShape {
   lean: number;
   dirX: number;
   dirZ: number;
+  /** Tremor lateral, em metros (objeto grande). */
+  shakeX: number;
+  shakeZ: number;
 }
 
 interface Motion {
@@ -54,6 +57,8 @@ export function createPileFeel() {
       out.lean = motion.amp * Math.sin(motion.phase);
       out.dirX = motion.dirX;
       out.dirZ = motion.dirZ;
+      out.shakeX = 0;
+      out.shakeZ = 0;
       return true;
     },
     update(dtSeconds: number): void {

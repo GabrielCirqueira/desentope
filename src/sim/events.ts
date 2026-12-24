@@ -3,11 +3,14 @@ import type { ToolId } from '../config/tools';
 import type { UpgradeId } from '../config/upgrades';
 
 export type GameEvent =
-  | { type: 'pieceRemoved'; layerIndex: number; count: number }
+  /** `toBackpack: false` quando paga na hora (grande, sujeira, ralo): nada voa para a mochila. */
+  | { type: 'pieceRemoved'; layerIndex: number; count: number; toBackpack?: boolean }
   | { type: 'pieceHit'; layerIndex: number }
   | { type: 'targetHit'; target: number }
   | { type: 'pieceTaken'; target: number; area: number; count: number }
   | { type: 'targetCleared'; target: number }
+  /** O objeto grande se soltou: o desenho o leva voando até o caminhão. */
+  | { type: 'bigReleased'; target: number }
   | { type: 'areaCleared'; area: number }
   | { type: 'tooWeak'; area: number }
   | { type: 'layerCleared'; layerIndex: number }

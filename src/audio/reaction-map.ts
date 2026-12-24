@@ -12,6 +12,8 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   targetHit: 'material: puxar, e a ferramenta',
   pieceTaken: 'material: puxar e soltar, e a ferramenta',
   targetCleared: 'drop',
+  // O objeto grande solto reaproveita o baque do concreto. TODO(tópico 59): som próprio.
+  bigReleased: 'releaseConcrete',
   areaCleared: 'prizeLayer',
   tooWeak: 'backpackFull',
   backpackFull: 'backpackFull',

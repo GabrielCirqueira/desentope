@@ -27,6 +27,7 @@ import type { TargetKind } from '../config/targets';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
+import { bigShape } from './big-object-view';
 import { createInstancePool, type InstancePool } from './instance-pool';
 import type { ModelStore } from './model-loader';
 import { createPileFeel, type PileShape } from './pile-feel';
@@ -67,7 +68,8 @@ const standUp = new Quaternion();
 const sphere = new Sphere();
 const lean = new Quaternion();
 const leanAxis = new Vector3();
-const shapeNow: PileShape = { fraction: 1, lean: 0, dirX: 0, dirZ: 1 };
+const shake = new Vector3();
+const shapeNow: PileShape = { fraction: 1, lean: 0, dirX: 0, dirZ: 1, shakeX: 0, shakeZ: 0 };
 const UP = new Vector3(0, 1, 0);
 const RIGHT = new Vector3(1, 0, 0);
 
@@ -148,6 +150,8 @@ interface Tracking {
   /** Onde o solto foi escrito, para ele ser reescrito quando a varredura o move. */
   lastX: Float32Array;
   lastZ: Float32Array;
+  /** Segundos desde o começo, para o tremor dos objetos grandes. */
+  time: number;
   cursor: number;
 }
 
@@ -159,6 +163,7 @@ function track(targets: readonly Target[]): Tracking {
     wantNear: new Uint8Array(targets.length),
     lastPieces: new Int32Array(targets.length).fill(-1),
     lastWater: new Float32Array(targets.length).fill(Number.NaN),
+    time: 0,
     lastX: Float32Array.from(targets, (t) => t.x),
     lastZ: Float32Array.from(targets, (t) => t.z),
     cursor: 0,
@@ -196,6 +201,7 @@ function place(
   const width = shrinks ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : 1;
   const height = shrinks ? DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f : 1;
   position.set(target.x, target.floats ? Math.max(target.y, water) : target.y, target.z);
+  if (shape) position.add(shake.set(shape.shakeX, 0, shape.shakeZ));
   rotation.setFromAxisAngle(UP, target.rotationY);
   // O balanço inclina o monte para o lado da puxada, em volta de um eixo na horizontal.
   if (shape && shape.lean !== 0) {
@@ -253,6 +259,27 @@ function needsRefresh(
   return target.floats && Math.abs(water - written) > DRAW.waterStepMeters;
 }
 
+/** Monte puxado ou objeto grande cedendo: precisam ser escritos a cada quadro. */
+function isMoving(target: Target, feel: ReturnType<typeof createPileFeel>): boolean {
+  if (target.kind === 'big') return target.damage > 0 && target.piecesLeft > 0;
+  return target.kind === 'pile' && feel.active(target.index);
+}
+
+function shapeOf(
+  state: Tracking,
+  target: Target,
+  feel: ReturnType<typeof createPileFeel>,
+  camera: PerspectiveCamera,
+): PileShape | null {
+  if (target.kind === 'big') {
+    const moving = bigShape(target, camera.position.x, camera.position.z, state.time, shapeNow);
+    return moving ? shapeNow : null;
+  }
+  return feel.shape(target.index, remaining(state, target.index, target), shapeNow)
+    ? shapeNow
+    : null;
+}
+
 type Frame = {
   camera: PerspectiveCamera;
   preset: QualityPreset;
@@ -286,14 +313,13 @@ function updateTarget(state: Tracking, index: number, pair: Pools, frame: Frame)
   const { next, was } = chooseMode(state, index, target, pair, frame);
   const pool = pick(pair, next);
   if (!pool) return;
-  const moving = target.kind === 'pile' && feel.active(index);
+  const moving = isMoving(target, feel);
   if (next === was && !needsRefresh(state, index, target, water, moving)) return;
   state.lastPieces[index] = target.piecesLeft;
   state.lastWater[index] = water;
   state.lastX[index] = target.x;
   state.lastZ[index] = target.z;
-  const shape =
-    moving && feel.shape(index, remaining(state, index, target), shapeNow) ? shapeNow : null;
+  const shape = moving ? shapeOf(state, target, feel, frame.camera) : null;
   place(state, index, pool, water, shape);
 }
 
@@ -344,6 +370,7 @@ export function createTargetsView(
         const inSlice = index >= state.cursor && index < end;
         updateTarget(state, index, pair, { camera, preset, water, inSlice, feel });
       }
+      state.time += frameSeconds;
       feel.update(frameSeconds);
       state.cursor = end >= targets.length ? 0 : end;
       highlight(targets, aimedIndex);
