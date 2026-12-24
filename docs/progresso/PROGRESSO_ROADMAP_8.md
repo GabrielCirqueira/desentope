@@ -175,7 +175,14 @@
 - **Commits**: ver `git log` ("docs: tópico 157 segue pendente")
 
 ### ⏳ Tópico 158 — Ritmo e preços
-- **Status**: Pendente
+- **Status**: Feito em parte (o robô joga com as regras novas; preços e metas não foram calibrados)
+- **Data**: 24/12/2026
+- **Implementação**: `tests/bot/bot.ts`: o robô pega o Escovão para limpar, troca para a ferramenta que o alvo pede (0,5 s), vai à barraca para comprar (a ida e a volta contam), vende segurando E até esvaziar. `tests/helpers/stand.ts`: `standAtShop`. O robô começa dono de todas as ferramentas.
+- **Verificação**: `make balance` roda de novo: 10 de 20 testes passam (rotas fáceis e aleatórias ficam perto, mas as esperas passam de 360 s, limpar fica em 15 a 26% e a rota `expensive` leva 10.988 s contra 8.100 s). Não mexi em nenhum preço.
+- **Diferente do plano**: Os preços das ferramentas seguem provisórios (`TODO(158)`); a tabela de novidades por minuto, as metas novas (2h a 2h45, metade da sujeira em 60 min etc.) e `docs/jogo.md` **não foram atualizados**. O robô ganha as ferramentas sem comprar: a conta de dinheiro das ferramentas não está nas metas. `ritmo-lote-8.md` não foi escrito.
+- **Pendente**: Calibrar preços e metas, robô comprando ferramentas, atualizar `docs/jogo.md`, relatório de ritmo, partida do dono (141).
+- **Arquivos**: `tests/bot/bot.ts`, `tests/helpers/stand.ts`
+- **Commits**: ver `git log` ("test: robô usa barraca, troca de ferramenta e vende segurando E")
 
 ### ⏳ Tópico 159 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Pendente
