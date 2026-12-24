@@ -102,3 +102,17 @@ export const FLOOR_TOOL_VIEW = {
   sprayMeters: 0.06,
   sprayGravity: 9,
 } as const;
+
+/** O placar "praça limpa", na fachada do norte. */
+export const SCOREBOARD = {
+  x: 0,
+  y: 11.8,
+  z: -27.6,
+  widthMeters: 11,
+  heightMeters: 2.2,
+  widthPixels: 1024,
+  heightPixels: 204,
+  background: '#141a22',
+  color: '#ffd23f',
+  font: 'bold 120px sans-serif',
+} as const;

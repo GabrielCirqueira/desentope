@@ -1,6 +1,11 @@
 // Números das informações na tela.
 export const HUD = {
   /** Ao entrar em outra área, a barra espera isto antes de trocar, para não piscar na divisa. */
+  /** O contador alcança o valor novo em cerca deste tempo. */
+  counterSeconds: 0.1,
+  /** Queda deste tamanho de uma vez aparece embaixo do contador. */
+  bigDropPoints: 400,
+  dropSeconds: 1,
   areaSwitchSeconds: 0.5,
   /** A seta da caçamba só aparece se ela está mais de tantos graus fora da frente da pessoa. */
   arrowOffscreenDegrees: 40,

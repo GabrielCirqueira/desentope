@@ -1,4 +1,5 @@
 import { SETTINGS } from '../config/settings';
+import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
@@ -6,6 +7,7 @@ import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
 import { getCrosshair } from '../sim/aim-target';
 import { getNearbyInteraction } from '../sim/interactions';
+import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
 import { createAchievementToast } from '../ui/hud/achievement-toast';
 import { createCrosshair } from '../ui/hud/crosshair';
@@ -91,6 +93,11 @@ function createStepWatcher(game: Game, screens: Screens): () => void {
     if (!game.state.finished) resultShown = false;
     else if (!resultShown) resultShown = screens.go('result');
   };
+}
+
+function showScoreboard(view: SceneView, game: Game): void {
+  const value = getCleanPercent(game.state).toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+  view.setScoreboard(t('world.scoreboard', { value }));
 }
 
 function runLoop(loop: Loop): void {
@@ -183,6 +190,7 @@ export function startSession(options: SessionOptions): Game {
         }
         view.shake(frameSeconds);
       }
+      showScoreboard(view, game);
       view.render();
       crosshair.set(flow.screens.current() === 'playing' ? getCrosshair(game.state) : 'none');
       hud.update(game.state);

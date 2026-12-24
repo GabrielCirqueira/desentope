@@ -57,8 +57,13 @@
 - **Diferente do plano**: o brilho molhado de 1,5 s na faixa limpa não foi feito.
 - **Pendente**: medir o tempo do clique até a primeira faixa; ver o gesto em movimento.
 
-### ⏳ Tópico 87 — Contador de 1.000.000 e placar
-- **Status**: Pendente
+### ✅ Tópico 87 — Contador de 1.000.000 e placar
+- **Status**: Concluído em parte (falta o robô chegar a zero, tópico 98)
+- **Data**: 24/12/2026
+- **Implementação**: "Sujeira restante" começa em 1.000.000 (lodo 600.000, lixo 40 por peça), cai de forma contínua, mostra quedas grandes embaixo; placar "PRAÇA LIMPA %" no prédio do norte, redesenhado só quando o texto muda.
+- **Verificação**: `make check`; foto em `fotos/lote-5/87-contador.jpg`, sem erro no console.
+- **Arquivos**: `src/sim/progress.ts`, `src/config/{sludge,hud,feel}.ts`, `src/ui/hud/counter.ts`, `src/ui/styles/hud.css`, `src/render/{scoreboard,scene}.ts`, `src/app/session.ts`, `src/locales/pt-BR.ts`, `docs/jogo.md`
+- **Pendente**: conferir que 10 s de escovinha tiram 3.000 ou mais.
 
 ### ⏳ Tópico 88 — Os primeiros 30 segundos
 - **Status**: Pendente

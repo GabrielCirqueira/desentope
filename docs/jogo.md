@@ -58,7 +58,7 @@ Não há tempo limite, energia nem como perder. O jogo salva sozinho.
 
 ### O que aparece na tela
 
-- **Contador grande:** “Faltam 9.999”
+- **Contador grande:** “Sujeira restante”, começando em 1.000.000 (lodo vale 600.000 e cada um dos 10.000 lixos vale 40), e o placar “PRAÇA LIMPA %” no prédio do norte
 - Dinheiro atual
 - Mochila: quantos lixos e quantos cabem
 - Próxima melhoria e quanto falta para comprar

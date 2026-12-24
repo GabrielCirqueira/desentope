@@ -30,6 +30,13 @@
 .hud-counter {
   font-family: var(--font-title);
   font-size: var(--text-counter);
+  /* Números de largura fixa: o contador não treme ao cair. */
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-drop {
+  font-family: var(--font-title);
+  color: #ffd23f;
 }
 
 .hud-layer {

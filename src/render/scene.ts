@@ -24,6 +24,7 @@ import { renderRareSheet } from './model-thumbnails';
 import { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
+import { createScoreboard } from './scoreboard';
 import { createShelfView } from './shelf-view';
 import { addSky } from './sky';
 import { addSkyline } from './skyline';
@@ -55,6 +56,8 @@ export interface SceneView {
   setPulling(held: boolean): void;
   /** A sombra só é refeita quando algo grande muda. */
   invalidateShadows(): void;
+  /** O texto do placar na fachada: quem chama traduz. */
+  setScoreboard(text: string): void;
 }
 
 /** Tudo dos raros: os da pilha, os da prateleira e as miniaturas. */
@@ -172,6 +175,21 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
   return camera;
 }
 
+/** O que o lodo pede: a imagem dele, a ferramenta de chão e o placar. */
+function createCleaning(scene: Scene, camera: PerspectiveCamera) {
+  const sludge = createSludgeView();
+  const tool = createFloorToolView(scene, camera);
+  const board = createScoreboard(scene);
+  return {
+    isHeld: tool.isHeld,
+    setScoreboard: board.set,
+    update(state: GameState, dtSeconds: number): void {
+      sludge.update(state.sludge);
+      tool.update(state, dtSeconds);
+    },
+  };
+}
+
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
@@ -186,8 +204,7 @@ export function createSceneView(
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const locator = createLocator(scene);
-  const sludge = createSludgeView();
-  const floorTool = createFloorToolView(scene, camera);
+  const cleaning = createCleaning(scene, camera);
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const tool = createToolView(models);
@@ -219,7 +236,7 @@ export function createSceneView(
       renderer.clear();
       renderer.render(scene, camera);
       // Com a ferramenta de chão na mão, a mão vazia não aparece.
-      if (!overview && !floorTool.isHeld()) tool.render(renderer);
+      if (!overview && !cleaning.isHeld()) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {
       const water = waterOverride ?? getPlazaWaterMeters(state);
@@ -229,8 +246,7 @@ export function createSceneView(
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
       locator.update(state, frameSeconds);
-      sludge.update(state.sludge);
-      floorTool.update(state, frameSeconds);
+      cleaning.update(state, frameSeconds);
       rares.update(state, frameSeconds);
       finale.update(state, frameSeconds);
       overview = state.finale.stage === 'draining';
@@ -259,6 +275,7 @@ export function createSceneView(
     setHandSway: tool.setSway,
     setPulling: tool.setPulling,
     getRareSheet: rares.getSheet,
+    setScoreboard: cleaning.setScoreboard,
     invalidateShadows() {
       renderer.shadowMap.needsUpdate = true;
     },

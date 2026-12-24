@@ -32,3 +32,6 @@ export const SLUDGE = {
 
 /** As 8 áreas mais o resto da praça. */
 export const SLUDGE_ZONES = SLUDGE.thickness.length;
+
+/** O contador da tela: quanto vale o lodo todo e quanto vale o lixo todo. */
+export const DIRT_POINTS = { sludge: 600_000, trash: 400_000 } as const;
