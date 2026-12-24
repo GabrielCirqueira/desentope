@@ -144,7 +144,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 - [x] **95. A praça volta à vida**
 - [x] **96. Sons e ambiente**
 - [ ] **97. Ferramentas novas em 3D**
-- [ ] **98. Ritmo**
+- [x] **98. Ritmo**
 - [ ] **99. Desempenho, salvamento e limpeza**
 - [ ] **100. Jogar e decidir**
 

@@ -103,7 +103,7 @@ A praça baixa tem 8 áreas de 12 m, uma por material, com um ralo pequeno no ce
 | Sujeira | lama, limo, óleo | lavar com a mangueira | paga na hora |
 | Ralo | entupimento da área | desentupir | paga na hora |
 
-Os números por área. A Força mínima é o dano por puxada, abaixo do qual monte, objeto grande e ralo da área não se mexem. Solto e sujeira nunca travam: sem a Força, o solto paga como o das Folhas e a sujeira demora 3 vezes mais e também paga como a das Folhas; com a Força, pagam o valor cheio. A resistência e o valor são da peça de monte; cada tipo os multiplica (grande: resistência ×3 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
+Os números por área. Não há Força mínima: nada fica travado. A resistência e o valor são da peça de monte; cada tipo os multiplica (monte: resistência ×0,31; grande: ×0,75 e valor ×1,5; sujeira: ×0,5 e ×1,2; ralo: ×1,5 e ×1).
 
 | # | Área | Força mín. | Resistência | Valor | Montes | Soltos | Grandes | Sujeiras | Ralo | Peças | Alvos |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -152,10 +152,10 @@ Quatro melhorias, compradas em qualquer lugar (E abre os cartões, teclas 1 a 4)
 
 | Melhoria | Níveis | Começa | Por nível | Preço inicial | Aumento |
 |---|---|---|---|---|---|
-| Tamanho | 9 | faixa de 0,55 m | +24% | $10 | ×2,55 |
-| Força | 18 | dano 2 | +35% | $8 | ×1,86 |
-| Velocidade | 8 | 1,6 puxada/s, andar 4,2 m/s | +9% ao puxar, +4,5% ao andar | $16 | ×2,75 |
-| Mochila | 10 | 20 peças | +25% | $25 | ×1,85 |
+| Tamanho | 9 | faixa de 0,55 m | +24% | $22 | ×2,8 |
+| Força | 18 | dano 2 | +35% | $18 | ×2,05 |
+| Velocidade | 8 | 1,6 puxada/s, andar 4,2 m/s | +9% ao puxar, +4,5% ao andar | $36 | ×3,04 |
+| Mochila | 10 | 20 peças | +25% | $56 | ×2,04 |
 
 Tamanho troca a ferramenta: escovinha, vassoura (1–2), esfregão (3–4), rodo largo (5–6), lavadora (7–8) e máquina gigante (9).
 

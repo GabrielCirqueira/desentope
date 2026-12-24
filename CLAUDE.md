@@ -177,7 +177,7 @@ Medidor de quadros disponível em modo de desenvolvimento.
 ## Testes
 
 - Não há testes unitários: o dono do projeto confere jogando (decisão de 23/12/2026, tópico 43). Não crie testes novos sem pedido.
-- Ficam o jogador automático (`make balance`: tempo entre 1h40 e 2h30, primeira compra em até 2 minutos, nenhuma espera entre compras maior que 8 minutos) e a partida longa em `tests/soak/`.
+- Ficam o jogador automático (`make balance`: tempo entre 1h30 e 2h15, primeira compra em até 30 s, nenhuma espera maior que 6 minutos, limpar entre 40 e 60% do tempo, vender até 10%) e a partida longa em `tests/soak/`.
 - A tarefa está pronta quando `make check` passa e o jogo foi aberto e olhado.
 
 ## Registro

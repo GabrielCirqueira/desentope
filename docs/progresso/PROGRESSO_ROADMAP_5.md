@@ -143,8 +143,13 @@
 ### ⏳ Tópico 97 — Ferramentas novas em 3D
 - **Status**: Pendente
 
-### ⏳ Tópico 98 — Ritmo
-- **Status**: Pendente
+### ✅ Tópico 98 — Ritmo
+- **Status**: Concluído em parte (limpar e a maior espera fora da meta; sem partida de verdade)
+- **Data**: 24/12/2026
+- **Implementação**: o robô passa a ferramenta, puxa, vende e compra pelo `step`; preços, lodo, montes e objetos grandes ajustados.
+- **Verificação**: `make check`; `make balance` com 12 de 20 metas batidas. Relatório em `relatorios/ritmo-lote-5.md`.
+- **Arquivos**: `tests/bot/*`, `src/config/{balance-goals,upgrades,targets,sludge,floor-tools}.ts`, `docs/jogo.md`, `CLAUDE.md`
+- **Pendente**: limpar (11 a 17%, meta 40%); espera de até 7,8 min; 20 sementes; rota direta; partida do dono.
 
 ### ⏳ Tópico 99 — Desempenho, salvamento e limpeza
 - **Status**: Pendente

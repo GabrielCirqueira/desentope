@@ -41,7 +41,7 @@ export const FLOOR_TOOL = {
   scrubRadiansPerSecond: 9,
   scrubMeters: 0.16,
   /** Lodo que paga: por m² vezes a resistência da zona, mais um bônus por área. */
-  moneyPerResistanceMeter: 0.13,
+  moneyPerResistanceMeter: 0.24,
   areaBonus: 0.06,
   /** Resistência de cada zona (as 8 áreas e o resto), para o pagamento. */
   zoneResistance: [8, 15, 27, 48, 88, 161, 294, 535, 4],

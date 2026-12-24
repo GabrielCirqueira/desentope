@@ -1,175 +1,253 @@
-import { LAYERS } from '../../src/config/layers';
-import { TIMING } from '../../src/config/timing';
+// O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
+// compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
+import { FLOOR_TOOL } from '../../src/config/floor-tools';
+import { AREA_CENTERS, AREA_HALF_METERS } from '../../src/config/placement';
 import type { Action } from '../../src/sim/actions';
-import { getBackpackCount } from '../../src/sim/backpack';
-import type { GameEvent } from '../../src/sim/events';
+import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
+import { drainLeftToClean } from '../../src/sim/drains';
+import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
-import { getPlazaWaterMeters } from '../../src/sim/water';
 import { standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
-import { createRouter, type Route } from './routes';
+import { areaOrder, type Route } from './routes';
 import type { Strategy } from './strategies';
-import { TRIP_SECONDS } from './strategies';
 
 export interface Run {
   totalSeconds: number;
-  /** Momento em que cada camada acabou. */
-  layerEndSeconds: number[];
+  /** Momento em que cada área acabou. */
+  areaEndSeconds: number[];
   purchaseSeconds: number[];
-  /** Segundos gastos em cada tipo de alvo (e em andar, e em nada). */
+  /** Segundos em cada atividade: `clean`, `pile`, `big`, `drain`, `sell`, `walk`. */
   activitySeconds: Record<string, number>;
-  /** O mesmo, a cada 10 minutos de partida. */
-  windows: Array<Record<string, number>>;
+  /** O maior tempo seguido na mesma atividade (andar não interrompe). */
+  longestStreakSeconds: number;
   state: GameState;
 }
 
 const USE: readonly Action[] = [{ type: 'use' }];
-const SELL: readonly Action[] = [{ type: 'sell' }];
-/** Mirar num alvo novo leva este tempo. */
+/** Passo do robô: a ferramenta apaga em linha, então não precisa de 60 por segundo. */
+const TICK_SECONDS = 0.1;
+/** Mirar ou virar para o próximo ponto leva este tempo. */
 const AIM_SECONDS = 0.4;
-const WINDOW_SECONDS = 10 * 60;
-/** Em água funda (acima de 20 cm) a pessoa anda mais devagar. */
-const SLOW_WATER_FACTOR = 0.8;
-const SLOW_WATER_METERS = 0.2;
+/** Faixas entre um monte e outro: quem joga varia. */
+const LANES_BETWEEN_PULLS = 2;
+const LANE_OVERLAP = 0.9;
+const DONE_SHARE = 0.01;
+/** Olhando para o chão, a cabeça fica no ponto mais perto. */
+const LOOK_DOWN = -1.2;
+/** Um alvo que não se resolve neste tempo fica para depois. */
+const GIVE_UP_SECONDS = 90;
+const LIMIT_SECONDS = 6 * 3600;
 
 interface Session {
   state: GameState;
   run: Run;
-  events: GameEvent[];
-  pick: (state: GameState, skip: ReadonlySet<number>) => Target | null;
-  /** O alvo em que a pessoa estava, para só contar mira e caminhada ao trocar. */
-  last: number;
+  choose: Strategy;
+  streak: { name: string; seconds: number };
 }
 
-const targetsLeft = (state: GameState): number =>
-  state.targets.reduce((total, target) => total + target.piecesLeft, 0);
-
-/** Soma o tempo na atividade, no total e na janela de 10 minutos em que cai. */
-function spend(run: Run, activity: string, seconds: number): void {
+function spend(session: Session, activity: string, seconds: number): void {
+  const { run, streak } = session;
   run.activitySeconds[activity] = (run.activitySeconds[activity] ?? 0) + seconds;
-  const index = Math.floor(run.totalSeconds / WINDOW_SECONDS);
-  while (run.windows.length <= index) run.windows.push({});
-  const window = run.windows[index];
-  if (window) window[activity] = (window[activity] ?? 0) + seconds;
   run.totalSeconds += seconds;
+  if (activity === 'walk') return;
+  if (streak.name !== activity) Object.assign(streak, { name: activity, seconds: 0 });
+  streak.seconds += seconds;
+  run.longestStreakSeconds = Math.max(run.longestStreakSeconds, streak.seconds);
 }
 
-/** O esconderijo de um raro já à vista, se houver. */
-function nextRare(state: GameState): Target | undefined {
-  const id = getVisibleRares(state)[0];
-  return id ? getRareHideout(state, id) : undefined;
-}
-
-/** Andar até o alvo novo (correndo) e mirar nele. Quem fica no mesmo alvo não gasta nada. */
-function approach(session: Session, target: Target): void {
-  const { state, run, events } = session;
-  if (session.last === target.index) return;
-  const { runMetersPerSecond, reachMeters } = getStats(state.levels);
-  const slow = getPlazaWaterMeters(state) > SLOW_WATER_METERS ? SLOW_WATER_FACTOR : 1;
-  // Com Alcance, só anda até o alvo ficar ao alcance do braço.
-  const distance = Math.hypot(target.x - state.player.x, target.z + 1.2 - state.player.z);
-  const meters = Math.max(0, distance - reachMeters);
-  const seconds = meters / (runMetersPerSecond * slow) + AIM_SECONDS;
-  spend(run, 'walk', seconds);
-  step(state, [], seconds, events);
-  session.last = target.index;
-}
-
-/** Dá um uso e diz se rendeu algo; anota o fim de cada camada. */
-function useAndWatch({ state, run, events }: Session, wait: number): boolean {
-  let progress = false;
-  for (const event of step(state, USE, wait, events)) {
-    if (event.type === 'layerCleared') run.layerEndSeconds.push(run.totalSeconds);
-    const worked = event.type === 'targetHit' || event.type === 'pieceTaken';
-    if (worked || event.type === 'rareCollected') progress = true;
-  }
-  return progress;
-}
-
-/** Um uso no ritmo da Velocidade. Falso se não há mais o que usar agora. */
-function useOnce(session: Session, skip: Set<number>): boolean {
-  const { state, run } = session;
-  const finale = state.finale.stage !== 'none';
-  // Um raro à vista vem primeiro: o mesmo clique o recolhe, e a área não termina sem ele.
-  // No fim, o tampão sai segurando o botão, sem mirar nada.
-  const target = finale ? null : (nextRare(state) ?? session.pick(state, skip));
-  if (!target && !finale) return false;
-  if (target) {
-    approach(session, target);
-    standAtTarget(state, target);
-  } else standAtPlug(state);
-  // Avança direto até o próximo uso, em vez de 60 passos por segundo.
-  // No final não há ritmo de puxada: o tempo anda em passos, senão a cena nunca avança.
-  const wait = finale ? TIMING.stepSeconds : Math.max(state.pullCooldownSeconds, 0);
-  spend(run, target?.kind ?? 'finale', wait);
-  const progress = useAndWatch(session, wait);
-  // Um alvo que não rendeu nada (fraco demais, ou outro tomou a mira) fica de fora desta rodada.
-  if (target && !progress) skip.add(target.index);
-  return true;
-}
-
-/** Usa alvos, um depois do outro, até a mochila encher ou não haver o que usar. */
-function fillBackpack(session: Session): void {
-  const { state } = session;
-  const { capacity } = getStats(state.levels);
-  const skip = new Set<number>();
-  while (!state.finished && getBackpackCount(state) < capacity) {
-    if (!useOnce(session, skip)) return;
-  }
-}
-
-function visitStations(session: Session, choose: Strategy): void {
-  const { state, run, events } = session;
-  spend(run, 'trip', TRIP_SECONDS);
-  step(state, [], TRIP_SECONDS, events);
-  standAtDumpster(state);
-  session.last = -1;
-  step(state, SELL, 0, events);
+function buy(session: Session): void {
+  const { state, run, choose } = session;
   for (let upgrade = choose(state); upgrade; upgrade = choose(state)) {
-    step(state, [{ type: 'buyUpgrade', upgrade }], 0, events);
+    step(state, [{ type: 'buyUpgrade', upgrade }], 0);
     run.purchaseSeconds.push(run.totalSeconds);
   }
 }
 
-export function playGame(
-  choose: Strategy,
-  layerCount: number = LAYERS.length,
-  seed = 1,
-  route: Route = 'easy',
-): Run {
-  const session: Session = {
-    state: createInitialState(seed, layerCount),
-    run: {
-      totalSeconds: 0,
-      layerEndSeconds: [],
-      purchaseSeconds: [],
-      activitySeconds: {},
-      windows: [],
-    } as unknown as Run,
-    events: [],
-    pick: () => null,
-    last: -1,
-  };
-  const { run } = session;
-  session.pick = createRouter(
-    route,
-    seed,
-    () => run.windows[Math.floor(run.totalSeconds / WINDOW_SECONDS)] ?? {},
-  );
-  while (!session.state.finished) {
-    const before = targetsLeft(session.state) + session.run.purchaseSeconds.length;
-    fillBackpack(session);
-    if (!session.state.finished) visitStations(session, choose);
-    const after = targetsLeft(session.state) + session.run.purchaseSeconds.length;
-    // Sem alvo para usar e sem compra possível (quem não compra nada), o robô pararia de andar:
-    // devolve até onde chegou, em vez de girar para sempre.
-    if (after === before) break;
+/** Um passo segurando o botão, com o tempo contado. */
+function hold(session: Session, activity: string): void {
+  const { state, run } = session;
+  for (const event of step(state, USE, TICK_SECONDS)) {
+    if (event.type === 'areaCleared') run.areaEndSeconds.push(run.totalSeconds);
   }
-  session.run.state = session.state;
-  return session.run;
+  spend(session, activity, TICK_SECONDS);
+  buy(session);
+}
+
+function walk(session: Session, x: number, z: number): void {
+  const { state } = session;
+  const meters = Math.hypot(x - state.player.x, z - state.player.z);
+  const seconds = meters / getStats(state.levels).runMetersPerSecond + AIM_SECONDS;
+  step(state, [], seconds);
+  spend(session, 'walk', seconds);
+}
+
+const isFull = (state: GameState): boolean =>
+  getFreeSpace(state, getStats(state.levels).capacity) === 0;
+
+/** Vai à caçamba, vende e volta. */
+function sell(session: Session): void {
+  const { state } = session;
+  if (getBackpackCount(state) === 0) return;
+  const { x, z } = state.player;
+  const { runMetersPerSecond } = getStats(state.levels);
+  standAtDumpster(state);
+  const meters = 2 * Math.hypot(x - state.player.x, z - state.player.z);
+  const seconds = meters / runMetersPerSecond + AIM_SECONDS;
+  step(state, [], seconds);
+  spend(session, 'sell', seconds);
+  Object.assign(state.player, { x, z });
+  buy(session);
+}
+
+/** Puxa (ou arranca, ou desentope) um alvo mirado até ele acabar. */
+function pull(session: Session, target: Target): void {
+  const { state } = session;
+  walk(session, target.x, target.z);
+  for (let t = 0; t < GIVE_UP_SECONDS && target.piecesLeft > 0; t += TICK_SECONDS) {
+    if (target.kind === 'pile' && isFull(state)) sell(session);
+    // Monte desabado: o resto se cata passando a ferramenta.
+    if (target.kind === 'pile' && target.piecesLeft <= target.pieces / 4) return;
+    standAtTarget(state, target);
+    hold(session, target.kind);
+  }
+}
+
+/** A cabeça da ferramenta em (x, z), andando no sentido de +x ou -x. */
+function placeAt(state: GameState, x: number, z: number, direction: 1 | -1): void {
+  const reach = FLOOR_TOOL.nearMeters + getFloorTool(state).widthMeters * 0.12;
+  Object.assign(state.player, {
+    x: x - direction * reach,
+    z,
+    yaw: -direction * (Math.PI / 2),
+    pitch: LOOK_DOWN,
+  });
+  Object.assign(state.previousPlayer, state.player);
+}
+
+/** Uma faixa de um lado ao outro da área. */
+function lane(session: Session, area: number, z: number, direction: 1 | -1): void {
+  const { state } = session;
+  const center = AREA_CENTERS[area]?.[0] ?? 0;
+  const from = center - direction * AREA_HALF_METERS;
+  walk(session, from, z);
+  state.floorTool.wiping = false;
+  let done = 0;
+  while (done <= 2 * AREA_HALF_METERS) {
+    if (isFull(state)) sell(session);
+    placeAt(state, from + direction * done, z, direction);
+    hold(session, state.floorTool.equipped ? 'clean' : 'pile');
+    done += getStats(state.levels).walkMetersPerSecond * TICK_SECONDS;
+  }
+}
+
+/** O que se puxa nesta área agora. */
+function pullable(state: GameState, area: number): Target | undefined {
+  return state.targets.find((t) => {
+    if (t.area !== area || t.piecesLeft === 0) return false;
+    if (t.kind === 'pile') return t.piecesLeft > t.pieces / 4;
+    if (t.kind === 'drain') return drainLeftToClean(state, area) === 0;
+    return t.kind === 'big';
+  });
+}
+
+/** Sobrou solto, mancha ou monte caído: passa em cima de cada um. */
+function mopUp(session: Session, area: number): void {
+  const { state } = session;
+  for (const target of state.targets) {
+    if (target.area !== area || target.piecesLeft === 0 || target.kind === 'drain') continue;
+    if (isFull(state)) sell(session);
+    walk(session, target.x, target.z);
+    for (let t = 0; t < 8 && target.piecesLeft > 0; t += TICK_SECONDS) {
+      placeAt(state, target.x, target.z, 1);
+      hold(session, 'clean');
+    }
+  }
+}
+
+function collectRares(session: Session, area: number): void {
+  const { state } = session;
+  for (const id of getVisibleRares(state)) {
+    const hideout = getRareHideout(state, id);
+    if (hideout?.area !== area) continue;
+    walk(session, hideout.x, hideout.z);
+    standAtTarget(state, hideout);
+    hold(session, 'pile');
+  }
+}
+
+/** Quanto de lodo falta na área, de 0 a 1. */
+const sludgeLeft = (state: GameState, area: number): number =>
+  (state.sludge.left[area] ?? 0) / Math.max(1, state.sludge.total[area] ?? 1);
+
+interface Sweep {
+  area: number;
+  /** A próxima faixa, a partir do centro da área. */
+  z: number;
+  direction: 1 | -1;
+  /** O lodo que faltava no começo da volta. */
+  before: number;
+  dirty: boolean;
+}
+
+function nextLane(session: Session, sweep: Sweep): void {
+  const { state } = session;
+  const center = AREA_CENTERS[sweep.area]?.[1] ?? 0;
+  lane(session, sweep.area, center + sweep.z, sweep.direction);
+  sweep.direction = sweep.direction === 1 ? -1 : 1;
+  sweep.z += getFloorTool(state).widthMeters * LANE_OVERLAP;
+  if (sweep.z <= AREA_HALF_METERS) return;
+  // Fim de uma volta: se ela quase não tirou nada, o resto não sai por faixas.
+  const left = sludgeLeft(state, sweep.area);
+  sweep.dirty = left > DONE_SHARE && sweep.before - left > DONE_SHARE;
+  sweep.before = left;
+  sweep.z = -AREA_HALF_METERS;
+}
+
+/**
+ * Faixas e montes alternados. O último alvo de puxar fica para depois do lodo: a área pronta apaga
+ * o que sobrou, e quem quer o dinheiro limpa antes.
+ */
+function playArea(session: Session, area: number): void {
+  const { state, run } = session;
+  const sweep: Sweep = {
+    area,
+    z: -AREA_HALF_METERS,
+    direction: 1,
+    before: sludgeLeft(state, area),
+    dirty: true,
+  };
+  while (state.areas[area]?.targetsLeft !== 0 && run.totalSeconds < LIMIT_SECONDS) {
+    for (let i = 0; i < LANES_BETWEEN_PULLS && sweep.dirty; i++) nextLane(session, sweep);
+    const target = pullable(state, area);
+    const last = state.areas[area]?.targetsLeft === 1;
+    if (target && !(sweep.dirty && last)) pull(session, target);
+    collectRares(session, area);
+    if (!target && !sweep.dirty) mopUp(session, area);
+  }
+  sell(session);
+}
+
+export function playGame(choose: Strategy, seed = 1, route: Route = 'easy'): Run {
+  const state = createInitialState(seed);
+  const run: Run = {
+    totalSeconds: 0,
+    areaEndSeconds: [],
+    purchaseSeconds: [],
+    activitySeconds: {},
+    longestStreakSeconds: 0,
+    state,
+  };
+  const session: Session = { state, run, choose, streak: { name: '', seconds: 0 } };
+  for (const area of areaOrder(route, seed)) playArea(session, area);
+  while (!state.finished && run.totalSeconds < LIMIT_SECONDS) {
+    standAtPlug(state);
+    hold(session, 'finale');
+  }
+  return run;
 }
 
 export function getLongestWait(run: Run): number {
