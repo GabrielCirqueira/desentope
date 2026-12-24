@@ -1,24 +1,28 @@
 // Os cartões que abrem com E em qualquer lugar, por cima do jogo e sem pausar. Teclas 1 a 4.
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
+import { t } from '../../locales';
 import type { GameState } from '../../sim/state';
 import { createUpgradeCard } from '../components/upgrade-card';
 import { getCardModel } from '../components/upgrade-card-model';
 import '../styles/shop.css';
+import { createElement } from './dom';
 
 export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId) => void) {
-  const root = document.createElement('div');
-  root.className = 'quick-shop';
+  const root = createElement(parent, 'quick-shop');
   root.hidden = true;
-  parent.append(root);
-  const cards = UPGRADE_IDS.map((id) => ({
+  const close = createElement(root, 'shop-chip quick-close');
+  createElement(close, 'tecla', 'span').textContent = t('key.interact');
+  createElement(close, '', 'span').textContent = t('shop.close');
+  const row = createElement(root, 'quick-cards');
+  const cards = UPGRADE_IDS.map((id, index) => ({
     id,
-    card: createUpgradeCard(root, id, () => onBuy(id)),
+    card: createUpgradeCard(row, id, 'quick', index + 1, () => onBuy(id)),
   }));
   // Só o controle escolhe: o contorno aparece quando o direcional é usado.
   let chosen = -1;
   const mark = (): void => {
-    for (const [index, element] of [...root.children].entries()) {
-      element.classList.toggle('card-chosen', index === chosen);
+    for (const [index, element] of [...row.children].entries()) {
+      element.classList.toggle('carta-escolhida', index === chosen);
     }
   };
   return {

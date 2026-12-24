@@ -1,161 +1,287 @@
-.shop {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ui-veil);
-  color: var(--ui-text);
-}
-
-.shop[hidden] {
-  display: none;
-}
-
-.shop-panel {
-  width: min(150vh, 94vw);
-  max-height: 94vh;
-  overflow: auto;
-  padding: var(--space-large);
-  border-radius: var(--radius-large);
-  background: var(--ui-panel);
-  text-align: center;
-}
-
-.shop-title {
-  margin: 0;
-  color: var(--ui-yellow);
-  font-family: var(--font-title);
-  font-size: var(--text-title);
-}
-
-.shop-money {
-  font-size: var(--text-large);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.shop-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space);
-}
-
-.card {
+/* Os cartões e a banca (art/design/telas/HudCartoes.html e Melhorias.html). */
+.carta {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-small);
-  padding: var(--space);
-  border-radius: var(--radius);
-  background: var(--ui-dark);
-  border: var(--line) solid transparent;
-}
-
-.card[data-status="available"] {
-  border-color: var(--ui-yellow);
-}
-
-.card h2,
-.card p {
-  margin: 0;
-}
-
-.card-name {
-  font-size: var(--text-body);
-}
-
-.card-level {
-  opacity: 0.7;
-  font-size: var(--text-small);
-}
-
-.card-effect {
-  flex: 1;
-  font-size: var(--text-small);
-}
-
-.shop button,
-.quick-shop button {
-  padding: var(--space);
   border: 0;
-  border-radius: var(--radius);
-  background: var(--ui-yellow);
-  color: var(--ui-dark);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: 800;
-  cursor: pointer;
+  color: #fff;
+  font: 700 calc(22 * var(--u)) / 1.2 var(--texto);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
 }
 
-.shop button:disabled,
-.quick-shop button:disabled {
-  background: var(--ui-disabled);
-  color: var(--ui-text);
+.carta:disabled {
   cursor: default;
 }
 
-.card-bought {
-  animation: card-bought var(--fade) ease-out;
-}
-
-@keyframes card-bought {
-  30% {
-    transform: translateY(-10px) scale(1.04);
-  }
-}
-
-.shop-close {
-  min-width: 24vh;
-}
-
-.shop-tool {
-  font-size: var(--text-small);
-}
-
-.card-bars {
+.carta-topo,
+.carta-titulo {
   display: flex;
+}
+
+.carta-titulo {
   flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.carta-titulo strong {
+  font: 900 calc(34 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(0.5 * var(--u));
+  text-transform: uppercase;
+}
+
+.carta-nivel {
+  font: 700 calc(19 * var(--u)) / 1.2 var(--texto);
+  color: var(--amarelo);
+}
+
+.carta-efeito {
+  text-align: center;
+}
+
+.carta-efeito svg {
+  width: calc(26 * var(--u));
+  height: calc(18 * var(--u));
+  margin: 0 calc(9 * var(--u));
+}
+
+.carta-preco {
+  display: flex;
   align-items: center;
-  gap: var(--space-small);
+  justify-content: center;
+  height: calc(58 * var(--u));
+  border-radius: calc(11 * var(--u));
+  background: var(--amarelo);
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--tinta);
+  font: 900 calc(34 * var(--u)) / 1 var(--titulo);
 }
 
-.card-bars[hidden] {
-  display: none;
+.carta:not([data-status="available"]) .carta-preco {
+  background: var(--tinta);
+  color: #fff;
+  box-shadow: none;
+  font-size: calc(27 * var(--u));
 }
 
-.card-bar {
-  height: var(--space);
-  border-radius: var(--radius);
-  background: var(--ui-text);
-  opacity: 0.5;
+.carta-comprada {
+  animation: carta-comprada 0.3s ease-out;
 }
 
-.card-bar-next {
-  background: var(--ui-yellow);
-  opacity: 1;
+@keyframes carta-comprada {
+  30% {
+    transform: translateY(calc(-10 * var(--u))) scale(1.04);
+  }
 }
 
 /* Os cartões por cima do jogo: sem véu e sem pausar. */
 .quick-shop {
   position: fixed;
-  left: 50%;
-  bottom: 18vh;
+  inset: 0;
   z-index: 5;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space);
-  width: min(110vh, 90vw);
-  transform: translateX(-50%);
-  color: var(--ui-text);
-  text-align: center;
+  pointer-events: none;
 }
 
-.quick-shop[hidden] {
+.quick-shop[hidden],
+.shop[hidden] {
   display: none;
 }
 
-.card.card-chosen {
-  outline: var(--line) solid var(--ui-text);
-  outline-offset: 2px;
+.quick-cards {
+  position: absolute;
+  left: calc(82 * var(--u));
+  right: calc(82 * var(--u));
+  bottom: calc(46 * var(--u));
+  display: flex;
+  justify-content: space-between;
+}
+
+.quick-shop .carta {
+  justify-content: space-between;
+  width: calc(340 * var(--u));
+  height: calc(246 * var(--u));
+  padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--azul-escuro),
+    0 calc(7 * var(--u)) 0 rgba(11, 35, 80, 0.9),
+    inset 0 0 0 calc(3 * var(--u)) #fff;
+}
+
+.quick-shop .carta-topo {
+  align-items: center;
+  gap: calc(14 * var(--u));
+  text-align: left;
+}
+
+.quick-shop .carta img {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+}
+
+.quick-shop .carta u {
+  position: absolute;
+  left: calc(-9 * var(--u));
+  top: calc(-11 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  border-radius: calc(11 * var(--u));
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  font: 900 calc(27 * var(--u)) / 1 var(--titulo);
+  text-decoration: none;
+}
+
+.quick-shop .carta.carta-escolhida {
+  outline: calc(6 * var(--u)) solid var(--amarelo);
+  outline-offset: calc(6 * var(--u));
+}
+
+.quick-close {
+  position: absolute;
+  left: calc(82 * var(--u));
+  bottom: calc(338 * var(--u));
+}
+
+.shop-chip {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(9 * var(--u)) calc(20 * var(--u)) calc(9 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  font: 700 calc(23 * var(--u)) / 1 var(--texto);
+}
+
+/* A banca. */
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: rgba(14, 24, 50, 0.5);
+}
+
+.shop-title {
+  position: absolute;
+  left: calc(70 * var(--u));
+  top: calc(38 * var(--u));
+  width: calc(430 * var(--u));
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.shop-side {
+  position: absolute;
+  right: calc(70 * var(--u));
+  top: calc(50 * var(--u));
+  display: flex;
+  gap: calc(24 * var(--u));
+  align-items: center;
+}
+
+.shop-money {
+  padding: calc(10 * var(--u)) calc(24 * var(--u)) calc(9 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--amarelo);
+  color: var(--tinta);
+  font: 900 calc(44 * var(--u)) / 1 var(--titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-close.placa {
+  justify-content: center;
+  width: calc(190 * var(--u));
+  text-transform: uppercase;
+}
+
+.shop-cards {
+  position: absolute;
+  left: calc(70 * var(--u));
+  right: calc(70 * var(--u));
+  top: calc(206 * var(--u));
+  display: flex;
+  justify-content: space-between;
+}
+
+.shop .carta.placa {
+  align-items: center;
+  gap: calc(13 * var(--u));
+  width: calc(330 * var(--u));
+  height: calc(466 * var(--u));
+  padding: calc(32 * var(--u)) calc(26 * var(--u)) calc(28 * var(--u));
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.shop .carta > span {
+  position: relative;
+}
+
+.shop .carta-topo {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(13 * var(--u));
+}
+
+.shop .carta img {
+  width: calc(158 * var(--u));
+  height: calc(158 * var(--u));
+}
+
+.shop .carta-titulo {
+  align-items: center;
+  gap: calc(13 * var(--u));
+}
+
+.shop .carta-titulo strong {
+  font-size: calc(40 * var(--u));
+  letter-spacing: calc(1 * var(--u));
+}
+
+.shop .carta-nivel {
+  font-size: calc(20 * var(--u));
+}
+
+.shop .carta-efeito {
+  min-height: calc(52 * var(--u));
+  font: 600 calc(20 * var(--u)) / 1.3 var(--texto);
+}
+
+.shop .carta .barra {
+  width: 100%;
+}
+
+.shop .carta.placa .carta-preco {
+  width: 100%;
+  height: calc(62 * var(--u));
+  margin-top: auto;
+  font-size: calc(36 * var(--u));
+}
+
+.shop-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(70 * var(--u));
+  display: flex;
+  justify-content: center;
+  gap: calc(24 * var(--u));
+}
+
+.shop-tool {
+  display: flex;
+  align-items: center;
+  padding: calc(12 * var(--u)) calc(26 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(22 * var(--u)) / 1 var(--texto);
 }

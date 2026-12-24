@@ -50,7 +50,13 @@
 - **Arquivos**: `src/ui/hud/{milestone,achievement-toast,hints,hud}.ts`, `src/ui/styles/{hud,achievements}.css`, `src/app/{session,main,quality,achievements,dev-screens}.ts`, `src/sim/hints.ts`, `src/config/{hud,revival,interactions,timing,achievements}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 126 — Cartões do E e a banca
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: um cartão em duas medidas (rápido e da banca), com nível, antes e depois com a seta desenhada e botão com preço, "Falta $" ou "Nível máximo"; banca com título, dinheiro, Fechar, teclas 1 a 4 e a próxima ferramenta; o HUD some na banca.
+- **Verificação**: `make check`; `make comparar` (`fotos/lote-7/126/`): cartões e banca iguais ao design.
+- **Diferente do plano**: a Força diz "Lodo grosso sai em menos passadas" (o número muda por área).
+- **Pendente**: o portão: o dono jogar 5 minutos e dizer o que ficou diferente ou atrapalha.
+- **Arquivos**: `src/ui/components/{upgrade-card,upgrade-card-model}.ts`, `src/ui/hud/quick-shop.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/{shop,hud,icons}.css`, `src/app/{flow,dev-screens}.ts`, `src/locales/pt-BR.ts`
 
 ### ⏳ Tópico 127 — Carregando, abertura e caminho entre telas
 - **Status**: Pendente

@@ -1,5 +1,4 @@
 /* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
-.card-name::before,
 .achievements li::before {
   content: "";
   display: inline-block;
@@ -8,13 +7,6 @@
   margin-right: var(--space-small);
   vertical-align: -0.3em;
   background: var(--icon-url) center / contain no-repeat;
-}
-
-.card-name::before {
-  display: block;
-  width: var(--icon-large);
-  height: var(--icon-large);
-  margin: 0 auto;
 }
 
 .achievements li::before {
@@ -42,23 +34,6 @@
 }
 [data-tool="suction"] {
   --icon-url: url("/icons/tool-suction.svg");
-}
-
-.card-name::before {
-  background-image: var(--icon-url);
-}
-
-[data-upgrade="strength"] {
-  --icon-url: url("/icons/3d/upgrades/strength.webp");
-}
-[data-upgrade="speed"] {
-  --icon-url: url("/icons/3d/upgrades/speed.webp");
-}
-[data-upgrade="backpack"] {
-  --icon-url: url("/icons/3d/upgrades/backpack.webp");
-}
-[data-upgrade="size"] {
-  --icon-url: url("/icons/3d/upgrades/reach.webp");
 }
 
 [data-layer="leaves"] {

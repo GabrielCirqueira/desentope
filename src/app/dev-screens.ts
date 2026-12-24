@@ -132,7 +132,8 @@ const SCREENS: Record<string, (ctx: Ctx) => void> = {
     }),
   HudCartoes: (ctx) => {
     play(ctx, midRun(1541));
-    setTimeout(() => window.dispatchEvent(new CustomEvent('dev:cards')), 500);
+    // A mesma tecla que a pessoa apertaria.
+    setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })), 500);
   },
   HudRaro: (ctx) => {
     play(ctx, midRun(1284, 33));

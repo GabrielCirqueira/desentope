@@ -139,7 +139,7 @@ export function createFlow(deps: FlowDeps): Flow {
     deps.pause.set('menu', !playing);
     deps.controls().setMenuOpen(!playing);
     deps.view.setToolVisible(!screens.overMenu());
-    deps.hud.setVisible(playing || screen === 'shop');
+    deps.hud.setVisible(playing);
     // A câmera do menu mexe no campo de visão escolhido: repõe ao sair.
     setFieldOfView(deps.view.camera, deps.settings.get().fovDegrees);
   };
