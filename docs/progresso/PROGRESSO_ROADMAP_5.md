@@ -13,8 +13,14 @@
 - **Diferente do plano**: o dono mandou seguir sem parar e testar no final. O passo 5 (começar no Baixo até o 83) não foi feito, porque o 83 vem logo em seguida.
 - **Pendente**: medir; apertar M no protótipo (`python3 -m http.server 8130 --directory art/prototipo-lodo/www`).
 
-### ⏳ Tópico 82 — Luz gravada e material leve
-- **Status**: Pendente
+### ✅ Tópico 82 — Luz gravada e material leve
+- **Status**: Concluído em parte (não visto na tela nem medido)
+- **Data**: 24/12/2026
+- **Implementação**: material leve e luz gravada vieram da reforma (M15 e M16). Agora o cenário do mapa usa os modelos leves em todos os níveis, em blocos de 14 m, e o `make check` falha se o mapa mudou sem `make luz`.
+- **Verificação**: `make check` passou.
+- **Arquivos**: `src/render/{layout-view,model-loader}.ts`, `src/app/main.ts`, `src/config/layout.ts`, `scripts/check-light.ts`, `package.json`, `CLAUDE.md`
+- **Diferente do plano**: o material continua em `render/surface-material.ts` (não foi criado `lean-material.ts`) e o gravador em `art/bake_light.py`.
+- **Pendente**: comparar as fotos com o protótipo e medir na Intel.
 
 ### ⏳ Tópico 83 — Céu, água, sombra e níveis leves
 - **Status**: Pendente

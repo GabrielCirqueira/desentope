@@ -128,7 +128,7 @@ Tópico já concluído continua concluído. Para os que faltam:
 ## Checklist
 
 - [x] **81. Medir na placa Intel e guardar o ponto de volta**
-- [ ] **82. Luz gravada e material leve**
+- [x] **82. Luz gravada e material leve**
 - [ ] **83. Céu, água, sombra e níveis leves**
 - [ ] **84. Lodo nas regras**
 - [ ] **85. Lodo cobrindo a praça**
