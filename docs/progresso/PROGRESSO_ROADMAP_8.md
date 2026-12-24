@@ -165,7 +165,14 @@
 - **Commits**: ver `git log` ("feat: multiplicador sem parar na limpeza do lodo")
 
 ### ⏳ Tópico 157 — Montes que se reconhecem e recolher com prazer
-- **Status**: Pendente
+- **Status**: Pendente (nada feito além do cadastro dos modelos novos)
+- **Data**: 24/12/2026
+- **Implementação**: Nada novo. Os 24 lixos e 17 montes do lote 8 estão cadastrados (M18) mas não entram no sorteio da praça.
+- **Verificação**: —
+- **Diferente do plano**: Não fiz a lama só na base dos montes, a variação de giro, tamanho e cor, o arco e a nota subindo ao recolher, o pulinho da mochila, os sons de desabamento por material, nem o sorteio dos lixos e montes novos.
+- **Pendente**: Tudo do tópico e os passos 4 a 6 do `modelos-lote-8-PROMPT.md` (sorteio e partida salva).
+- **Arquivos**: —
+- **Commits**: ver `git log` ("docs: tópico 157 segue pendente")
 
 ### ⏳ Tópico 158 — Ritmo e preços
 - **Status**: Pendente
