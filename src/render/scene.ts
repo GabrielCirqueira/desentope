@@ -19,6 +19,7 @@ import { addLayout } from './layout-view';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { renderRareSheet } from './model-thumbnails';
+import { createPost } from './post';
 import { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { fitRenderer } from './renderer';
@@ -197,6 +198,7 @@ export function createSceneView(
   const finale = createEnding(scene, models);
   followWindowSize(renderer, camera, tool, preset.maxRenderPixels);
 
+  const post = createPost(renderer, scene, camera, preset);
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;
 
@@ -206,8 +208,7 @@ export function createSceneView(
     render() {
       renderer.info.reset();
       if (!overview) sky.reflect(scene, camera);
-      renderer.clear();
-      renderer.render(scene, camera);
+      post.render();
       if (!overview) tool.render(renderer);
     },
     update(state, frameSeconds, waterOverride) {

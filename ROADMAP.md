@@ -93,7 +93,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 - [x] **63. Céu, sol e sombra**
 - [x] **64. Piso, parede e vidro com detalhe**
 - [x] **65. Água com reflexo**
-- [ ] **66. Acabamento da imagem e os 4 níveis**
+- [x] **66. Acabamento da imagem e os 4 níveis**
 - [ ] **67. Cenário cheio**
 - [ ] **68. Correr, pular, subir e deslizar**
 - [ ] **69. Câmera e mão com peso**

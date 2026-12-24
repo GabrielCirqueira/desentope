@@ -54,8 +54,15 @@
 - **Arquivos**: `src/render/water-view.ts`, `src/render/water-reflection.ts`, `src/render/scene.ts`, `src/config/look.ts`, `src/config/quality.ts`
 - **Commits**: ver `git log` ("feat: água com reflexo, brilho do sol, espuma e poça")
 
-### ⏳ Tópico 66 — Acabamento da imagem e os 4 níveis
-- **Status**: Pendente
+### ✅ Tópico 66 — Acabamento da imagem e os 4 níveis
+- **Status**: Concluído em parte (acabamento feito e visto; faltam sombra de contato, troca na hora, opções avançadas e a tabela de medições)
+- **Data**: 23/12/2026
+- **Implementação**: `render/post.ts`: a cena passa por um compositor de efeitos: desenho em 16 bits, brilho leve nas luzes (Médio e Alto), tom do renderer, FXAA (Mínimo e Baixo), e a cor final (saturação, contraste e vinheta) em todos os níveis. Suavização por 4 amostras no Médio e no Alto. A interface em HTML não passa por isso, e a mão é desenhada depois, por cima. Os níveis (`config/quality.ts`) ganharam o campo `post` com brilho, FXAA e amostras. Números em `config/look.ts`.
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600 (Alto): 0 erros no console, 60 fps, 115 a 168 desenhos, 0,7 a 1,1 milhão de triângulos. Vi a foto contra o sol: bordas lisas, cores vivas, reflexo e janelas variadas.
+- **Diferente do plano**: (1) **Sombra de contato não foi feita**: o `GTAOPass` que o protótipo usa não existe no three 0.188 (o protótipo roda na 0.186); o three novo só tem isso em TSL/WebGPU. Seria preciso escrever um passe próprio ou usar outra biblioteca (precisa de aprovação). (2) **Trocar de nível na hora, sem reiniciar** não foi feito: continua valendo ao reiniciar. (3) **Opções avançadas** (sombra, reflexo, brilho e resolução separados, limite de quadros e sincronização vertical) não foram feitas: a tela de opções continua só com o nível. (4) **Modelo normal até 8 m e 14 m** na Mínima e na Baixa não: elas só carregam a pasta leve (regra de uma pasta por vez). (5) Resolução da Mínima em 75% e "até 1,5× em tela densa" no Alto não foram mexidas: continuam como estavam. (6) Reflexo em 1024 no Alto e meia resolução no Médio: os dois ficam em meia resolução. (7) **A tabela de quadros, 1% piores, triângulos e chamadas dos 4 níveis não foi feita**; só vi o Alto. (8) `docs/tecnico.md` não foi atualizado.
+- **Pendente**: sombra de contato; troca de nível na hora; opções avançadas; tabela de medição dos 4 níveis (com e sem placa); atualizar `docs/tecnico.md`; você olhar Alto e Baixo lado a lado.
+- **Arquivos**: `src/render/post.ts`, `src/render/scene.ts`, `src/config/quality.ts`, `src/config/look.ts`
+- **Commits**: ver `git log` ("feat: acabamento da imagem com brilho, suavização e cor final")
 
 ### ⏳ Tópico 67 — Cenário cheio
 - **Status**: Pendente

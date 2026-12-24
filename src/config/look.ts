@@ -23,6 +23,17 @@ export const LOOK = {
     normalBias: 0.06,
     radius: 2.2,
   },
+  /** Acabamento da imagem (tópico 66). */
+  post: {
+    bloomStrength: 0.16,
+    bloomRadius: 0.5,
+    /** Só o que passa deste brilho acende. */
+    bloomThreshold: 0.92,
+    saturation: 1.1,
+    contrast: 1.05,
+    vignette: 0.16,
+    msaaSamples: 4,
+  },
   /** Água (tópico 65). */
   water: {
     /** O reflexo é desenhado nesta fração do tamanho da imagem. */
