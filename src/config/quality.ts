@@ -20,6 +20,8 @@ export interface QualityPreset {
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   shadows: boolean;
+  /** A água reflete a cena de verdade (um segundo desenho em meia resolução). */
+  waterReflection: boolean;
   /** Quanto detalhe as superfícies têm: o material realista só nos níveis com placa. */
   surfaceDetail: 'basic' | 'full';
   /** Lado do mapa de sombra do sol, em pixels. */
@@ -35,6 +37,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
     antialias: false,
+    waterReflection: false,
     surfaceDetail: 'basic',
     shadows: true,
     shadowMapSize: 1_024,
@@ -46,6 +49,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 0,
     maxRenderPixels: 921_600,
     antialias: false,
+    waterReflection: false,
     surfaceDetail: 'basic',
     shadows: true,
     shadowMapSize: 1_024,
@@ -57,6 +61,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 25,
     maxRenderPixels: 2_073_600,
     antialias: true,
+    waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,
     shadowMapSize: 2_048,
@@ -68,6 +73,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     normalDrawMeters: 40,
     maxRenderPixels: 8_294_400,
     antialias: true,
+    waterReflection: true,
     surfaceDetail: 'full',
     shadows: true,
     shadowMapSize: 4_096,

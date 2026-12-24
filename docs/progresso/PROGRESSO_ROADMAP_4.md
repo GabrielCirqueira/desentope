@@ -44,8 +44,15 @@
 - **Arquivos**: `src/render/surface-material.ts`, `src/render/palette.ts`, `src/render/model-loader.ts`, `src/render/scene.ts`, `src/app/main.ts`, `src/config/look.ts`, `src/config/quality.ts`
 - **Commits**: ver `git log` ("feat: material único com placas no piso, reboco, janelas e molhado")
 
-### ⏳ Tópico 65 — Água com reflexo
-- **Status**: Pendente
+### ✅ Tópico 65 — Água com reflexo
+- **Status**: Concluído em parte (reflexo, brilho, espuma e poça feitos e vistos; faltam respingos e o balanço dos soltos)
+- **Data**: 23/12/2026
+- **Implementação**: `render/water-reflection.ts`: segunda câmera espelhada pela altura da água, desenhada em meia resolução (`HalfFloatType`, 2 amostras) com o plano da água como corte oblíquo; a água some durante esse desenho e a mão não entra (ela é desenhada à parte). `render/water-view.ts` reescrito: ondinha por ruído, Fresnel (de cima vê o fundo, de longe vê o reflexo), cor da água do clima em tom raso e fundo, brilho do sol, espuma na beirada da área baixa e poça com borda irregular até 5 cm. Médio e Alto usam o reflexo de verdade (`waterReflection` em `config/quality.ts`); Mínimo e Baixo refletem só as cores do céu, sem segundo desenho. O reflexo acompanha a altura da água do tópico 52.
+- **Verificação**: `make check` passa. Abri o jogo na RX 7600 (Alto): 0 erros, **60 fps, 168 desenhos, 1,1 milhão de triângulos**. Vi a foto "na água": dá para reconhecer a fachada dos prédios no reflexo e ver o piso perto do pé. Fotos em `docs/progresso/fotos/65-depois/`.
+- **Diferente do plano**: (1) **Anel de onda e respingo ao pisar, correr, cair e tirar algo da água** (`particles.ts`) não foi feito. (2) **Soltos leves boiando** (sobem, descem e giram) não foi feito: continuam só na altura da água. (3) Fotos com a água em 25 cm e 5 cm não foram tiradas (só a de 45 cm, no começo). (4) **Custo do reflexo no Médio e no Alto não foi medido por separado**; só o total no Alto (60 fps). O reflexo conta no número de desenhos, que subiu de 127 para 168. (5) `particles.ts` não foi mexido. (6) Sem placa (Mínimo/Baixo) não foi medido.
+- **Pendente**: respingos e anéis; soltos boiando; fotos a 25 e 5 cm; medir reflexo no Médio e Alto; medir Mínimo e Baixo sem placa.
+- **Arquivos**: `src/render/water-view.ts`, `src/render/water-reflection.ts`, `src/render/scene.ts`, `src/config/look.ts`, `src/config/quality.ts`
+- **Commits**: ver `git log` ("feat: água com reflexo, brilho do sol, espuma e poça")
 
 ### ⏳ Tópico 66 — Acabamento da imagem e os 4 níveis
 - **Status**: Pendente

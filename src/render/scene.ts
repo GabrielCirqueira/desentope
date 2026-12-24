@@ -84,7 +84,11 @@ function createSkyAndWater(
 ) {
   const sky = addSky(scene, renderer);
   const { ambient, sun } = addLights(scene, preset.shadowMapSize);
-  const water = createWaterView(getLowArea(PLAZA_BASE));
+  const water = createWaterView(
+    getLowArea(PLAZA_BASE),
+    sky,
+    preset.waterReflection ? renderer : null,
+  );
   scene.add(water.mesh);
   const weather = createWeatherView({
     scene,
@@ -96,9 +100,10 @@ function createSkyAndWater(
   });
   return {
     sunDirection: sky.sunDirection,
+    reflect: water.reflect,
     update(state: GameState, dtSeconds: number, waterOverride?: number): void {
       sky.tick(dtSeconds);
-      water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds);
+      water.update(waterOverride ?? getPlazaWaterMeters(state), dtSeconds, sky.sunDirection);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
@@ -200,6 +205,7 @@ export function createSceneView(
     camera,
     render() {
       renderer.info.reset();
+      if (!overview) sky.reflect(scene, camera);
       renderer.clear();
       renderer.render(scene, camera);
       if (!overview) tool.render(renderer);

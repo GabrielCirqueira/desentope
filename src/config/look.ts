@@ -23,6 +23,22 @@ export const LOOK = {
     normalBias: 0.06,
     radius: 2.2,
   },
+  /** Água (tópico 65). */
+  water: {
+    /** O reflexo é desenhado nesta fração do tamanho da imagem. */
+    reflectionScale: 0.5,
+    reflectionSamples: 2,
+    /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
+    clipOffsetMeters: 0.04,
+    rippleStrength: 0.035,
+    rippleScale: 0.55,
+    foamMeters: 0.16,
+    /** Até esta altura a água vira poça, com a borda irregular. */
+    puddleMeters: 0.05,
+    shallowFactor: 1.25,
+    deepFactor: 0.5,
+    visibleAboveMeters: 0.01,
+  },
   /** Detalhe das superfícies, feito no material (tópico 64): nenhuma textura em imagem. */
   surface: {
     /** O detalhe do piso some aos poucos entre estas duas distâncias, para não cintilar. */

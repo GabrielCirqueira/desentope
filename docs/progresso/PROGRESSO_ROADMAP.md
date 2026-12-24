@@ -76,7 +76,7 @@
 | 62 | Nada mais some da tela | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 63 | Céu, sol e sombra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 64 | Piso, parede e vidro com detalhe | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 65 | Água com reflexo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 65 | Água com reflexo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 66 | Acabamento da imagem e os 4 níveis | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 67 | Cenário cheio | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 68 | Correr, pular, subir e deslizar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
