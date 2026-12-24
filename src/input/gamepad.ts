@@ -12,6 +12,9 @@ export interface GamepadMap {
       number
     >
   >;
+  menu: Readonly<
+    Record<'confirm' | 'back' | 'up' | 'down' | 'left' | 'right' | 'prevTab' | 'nextTab', number>
+  >;
   axes: Readonly<Record<'moveX' | 'moveY' | 'lookX' | 'lookY', number>>;
 }
 

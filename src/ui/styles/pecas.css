@@ -487,7 +487,7 @@
 .faixa {
   position: absolute;
   left: 50%;
-  top: calc(222 * var(--u));
+  top: calc(244 * var(--u));
   transform: translateX(-50%);
   padding: calc(17 * var(--u)) calc(64 * var(--u)) calc(16 * var(--u));
   border-radius: calc(18 * var(--u));
@@ -546,4 +546,62 @@
 /* O atalho "font" zera isto. Fica por último para o número não tremer enquanto conta. */
 .hud :is(span, strong, small, p, div) {
   font-variant-numeric: tabular-nums;
+}
+
+/* Teclado ou controle: cada um vê as suas teclas. */
+.tecla.on-pad {
+  display: none;
+}
+
+:root[data-device="pad"] .tecla.on-pad {
+  display: inline-flex;
+}
+
+:root[data-device="pad"] .on-keyboard,
+:root[data-device="pad"] .vaga u,
+:root[data-device="pad"] .carta u {
+  display: none;
+}
+
+/* O foco do controle sempre aparece, como o do mouse. */
+:root[data-device="pad"] .screen :focus,
+:root[data-device="pad"] .notice :focus {
+  outline: calc(4 * var(--u)) solid var(--amarelo);
+  outline-offset: calc(4 * var(--u));
+}
+
+:root[data-device="pad"] .placa:focus .lama {
+  opacity: 0;
+}
+
+/* Interface acima de 120%: a dica sobe, os achados descem e as telas não crescem. */
+:root[data-big] .dica {
+  bottom: calc(170 * var(--u));
+}
+
+:root[data-big] .acao {
+  top: calc(50% + 40 * var(--u));
+}
+
+/* A ação já diz o que fazer: a dica espera. */
+:root[data-big] .hud:has(.acao:not([hidden])) .dica {
+  display: none;
+}
+
+:root[data-big] .achados {
+  top: calc(250 * var(--u));
+}
+
+.screen,
+.shop,
+.notice,
+.click-to-play,
+.title-screen,
+.loading {
+  --u: calc(min(100vw / 1600, 100vh / 900) * min(var(--escala), 1));
+}
+
+/* Os quatro cartões lado a lado não cabem acima de 120%. */
+.quick-shop {
+  --u: calc(min(100vw / 1600, 100vh / 900) * min(var(--escala), 1.2));
 }

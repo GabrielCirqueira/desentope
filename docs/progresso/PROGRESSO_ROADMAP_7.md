@@ -113,7 +113,13 @@
 - **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/app/achievements.ts`, `src/locales/pt-BR.ts`, `docs/{jogo,tecnico}.md`
 
 ### ⏳ Tópico 133 — Teclado, controle e tamanhos
-- **Status**: Pendente
+- **Status**: Feito, falta ver
+- **Data**: 24/12/2026
+- **Implementação**: direcional ou analógico andam, A confirma, B volta, LB e RB trocam de aba; setas também para os lados; a tecla desenhada vira a do controle (RT, X, LB, Menu) e os números 1 a 4 somem; correr passou para o LB; acima de 120% a dica sobe e os achados descem, e as telas não passam de 100%; `make tamanhos` procura corte e sobreposição.
+- **Verificação**: `make check`; `make tamanhos` com 26 telas em 6 tamanhos e 4 escalas: os problemas achados foram consertados; fotos a 140% em `fotos/lote-7/133/`.
+- **Diferente do plano**: o controle nas telas está em `input/menu-pad.ts` e `app/menu-pad.ts`; com a interface grande, a dica some enquanto a ação aparece; os cartões do E param em 120%.
+- **Pendente**: usar um controle de verdade; apertar H no jogo; andar pelas telas só com o teclado.
+- **Arquivos**: `src/input/{device,menu-pad,gamepad}.ts`, `src/app/{menu-pad,flow}.ts`, `src/config/gamepad.ts`, `src/ui/hud/{key,hints,target-label,quick-shop}.ts`, `src/ui/screens/{panel,shop}.ts`, `src/ui/styles/pecas.css`, `scripts/tamanhos.ts`, `Makefile`
 
 ### ⏳ Tópico 134 — Fotos da praça de verdade e capas
 - **Status**: Pendente

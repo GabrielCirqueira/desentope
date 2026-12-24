@@ -1,5 +1,6 @@
 import type { AudioEngine } from '../audio/audio-engine';
 import { REDUCED_GLOW, type SettingKey } from '../config/settings';
+import { getDevice } from '../input/device';
 import { t } from '../locales';
 import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
@@ -21,6 +22,7 @@ import { createTitle } from '../ui/screens/title';
 import type { AchievementList } from './achievements';
 import type { Controls } from './controls';
 import type { Game } from './game';
+import { startMenuPad } from './menu-pad';
 import type { Pause } from './pause';
 import { createScreens, type Screen, type Screens } from './screens';
 import type { SettingsStore } from './settings-store';
@@ -128,8 +130,6 @@ function createViews(deps: FlowDeps, screens: Screens) {
 
 type Views = ReturnType<typeof createViews>;
 
-const hasGamepad = (): boolean => navigator.getGamepads?.().some((pad) => pad) ?? false;
-
 /** As telas que o menu abre por cima dele. */
 const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
@@ -176,7 +176,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen):
   if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
   if (screen === 'options') views.options.show();
   if (screen === 'credits') views.credits.show();
-  if (screen === 'help') views.help.show(hasGamepad() ? 'pad' : 'keyboard');
+  if (screen === 'help') views.help.show(getDevice());
 }
 
 /** A aba pedida pela foto (`?tela=Progresso-raros`), só em desenvolvimento. */
@@ -219,6 +219,8 @@ export function createFlow(deps: FlowDeps): Flow {
     deps.view.setShakeScale(settings.shakePercent / 50);
     deps.view.setGlowScale(settings.reduceGlow ? REDUCED_GLOW : 1);
     deps.setHintsEnabled(settings.showHints);
+    // Acima de 120%, a dica e os achados mudam de lugar.
+    document.documentElement.toggleAttribute('data-big', settings.uiScalePercent > 120);
     // Na raiz: é lá que `--u` é calculado.
     document.documentElement.style.setProperty('--escala', String(settings.uiScalePercent / 100));
     deps.audio.setVolumes({
@@ -238,6 +240,7 @@ export function createFlow(deps: FlowDeps): Flow {
     else screens.back();
   });
   listenMenuArrows(deps.ui);
+  startMenuPad(deps.ui, screens);
   if (import.meta.env.DEV) listenDevTabs(views);
   apply('title', 'title');
   return { screens };

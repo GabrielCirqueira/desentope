@@ -19,8 +19,11 @@ export const GAMEPAD = {
     pull: 7,
     map: 8,
     pause: 9,
-    run: 10,
+    /** LB, como na tela "Como jogar". */
+    run: 4,
     collection: 12,
   },
+  /** Nas telas: A, B, o direcional e os botões de ombro. */
+  menu: { confirm: 0, back: 1, up: 12, down: 13, left: 14, right: 15, prevTab: 4, nextTab: 5 },
   axes: { moveX: 0, moveY: 1, lookX: 2, lookY: 3 },
 } as const;

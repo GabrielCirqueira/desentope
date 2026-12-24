@@ -4,6 +4,7 @@ import { getTargetHint } from '../../sim/aim-target';
 import { getNearbyInteraction } from '../../sim/interactions';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
+import { createKey } from './key';
 
 interface Action {
   /** A tecla desenhada; sem ela, é um aviso. */
@@ -29,7 +30,7 @@ function pickAction(state: GameState): Action | null {
 /** Embaixo da mira: a tecla e o que ela faz. */
 export function createTargetLabel(parent: HTMLElement) {
   const box = createElement(parent, 'acao');
-  const keycap = createElement(box, 'tecla', 'span');
+  const keycap = createElement(box, 'acao-tecla', 'span');
   const label = createElement(box, '', 'span');
   box.hidden = true;
   let shown = '';
@@ -45,7 +46,8 @@ export function createTargetLabel(parent: HTMLElement) {
         box.hidden = true;
         if (!action) return;
         keycap.hidden = !action.key;
-        keycap.textContent = action.key ? t(action.key) : '';
+        keycap.replaceChildren();
+        if (action.key) createKey(keycap, action.key);
         label.textContent = action.text;
         box.classList.toggle('aviso', !action.key);
       }

@@ -6,12 +6,13 @@ import { createUpgradeCard } from '../components/upgrade-card';
 import { getCardModel } from '../components/upgrade-card-model';
 import '../styles/shop.css';
 import { createElement } from './dom';
+import { createKey } from './key';
 
 export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId) => void) {
   const root = createElement(parent, 'quick-shop');
   root.hidden = true;
   const close = createElement(root, 'shop-chip quick-close');
-  createElement(close, 'tecla', 'span').textContent = t('key.interact');
+  createKey(close, 'key.interact');
   createElement(close, '', 'span').textContent = t('shop.close');
   const row = createElement(root, 'quick-cards');
   const cards = UPGRADE_IDS.map((id, index) => ({

@@ -4,6 +4,7 @@ import { type TextKey, t } from '../../locales';
 import { getActiveHint, getPrompt, type Hint } from '../../sim/hints';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
+import { createKey } from './key';
 
 /** As teclas de cada dica; duas viram "1 a 4". */
 const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
@@ -29,9 +30,11 @@ export function createHints(parent: HTMLElement) {
   const draw = (hint: keyof typeof KEYS): void => {
     box.replaceChildren();
     for (const [index, key] of KEYS[hint].entries()) {
-      if (index > 0) createElement(box, '', 'span').textContent = t('key.range');
-      createElement(box, 'tecla', 'span').textContent = t(key);
+      if (index > 0) createElement(box, 'on-keyboard', 'span').textContent = t('key.range');
+      createKey(box, key);
     }
+    // No controle, comprar começa abrindo os cartões.
+    if (hint === 'buy') createElement(box, 'tecla on-pad', 'span').textContent = t('pad.x');
     createElement(box, '', 'span').textContent = t(`hint.${hint}`);
   };
 

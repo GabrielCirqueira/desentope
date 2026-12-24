@@ -44,7 +44,7 @@ function createFooter(screen: HTMLElement): HTMLElement {
   const foot = createElement(screen, 'shop-foot');
   const keys = createElement(foot, 'shop-chip');
   for (const [index] of UPGRADE_IDS.entries()) {
-    createElement(keys, 'tecla', 'span').textContent = String(index + 1);
+    createElement(keys, 'tecla on-keyboard', 'span').textContent = String(index + 1);
   }
   createElement(keys, '', 'span').textContent = t('shop.keys');
   return createElement(foot, 'shop-tool');
