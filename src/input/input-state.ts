@@ -6,6 +6,8 @@ export interface InputState {
   look: { x: number; y: number };
   /** Contínuo: vale enquanto estiver segurado. */
   pull: boolean;
+  /** Contínuo: empurra os soltos à frente. */
+  sweep: boolean;
   run: boolean;
   /** Toques únicos: valem uma vez por aperto. */
   interact: boolean;
@@ -17,6 +19,7 @@ export function createInputState(): InputState {
     move: { x: 0, y: 0 },
     look: { x: 0, y: 0 },
     pull: false,
+    sweep: false,
     run: false,
     interact: false,
     pause: false,

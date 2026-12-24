@@ -9,6 +9,10 @@ export function listenKeyboardMouse(input: InputManager, isActive: () => boolean
   window.addEventListener('mousedown', (event) => {
     if (isActive()) input.press(`Mouse${event.button}`);
   });
+  // O botão direito é de varrer: o menu do navegador não pode abrir.
+  window.addEventListener('contextmenu', (event) => {
+    if (isActive()) event.preventDefault();
+  });
   window.addEventListener('mouseup', (event) => input.release(`Mouse${event.button}`));
   window.addEventListener('mousemove', (event) => {
     if (isActive()) input.moveLook(event.movementX, event.movementY);

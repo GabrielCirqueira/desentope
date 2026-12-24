@@ -136,6 +136,9 @@ interface Tracking {
   wantNear: Uint8Array;
   lastPieces: Int32Array;
   lastWater: Float32Array;
+  /** Onde o solto foi escrito, para ele ser reescrito quando a varredura o move. */
+  lastX: Float32Array;
+  lastZ: Float32Array;
   cursor: number;
 }
 
@@ -147,6 +150,8 @@ function track(targets: readonly Target[]): Tracking {
     wantNear: new Uint8Array(targets.length),
     lastPieces: new Int32Array(targets.length).fill(-1),
     lastWater: new Float32Array(targets.length).fill(Number.NaN),
+    lastX: Float32Array.from(targets, (t) => t.x),
+    lastZ: Float32Array.from(targets, (t) => t.z),
     cursor: 0,
   };
 }
@@ -211,6 +216,7 @@ function distanceTo(target: Target, camera: PerspectiveCamera): number {
 function needsRefresh(state: Tracking, index: number, target: Target, water: number): boolean {
   const written = state.lastWater[index] ?? Number.NaN;
   if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
+  if (target.x !== state.lastX[index] || target.z !== state.lastZ[index]) return true;
   return target.floats && Math.abs(water - written) > DRAW.waterStepMeters;
 }
 
@@ -240,6 +246,8 @@ function updateTarget(
   if (next === was && !needsRefresh(state, index, target, water)) return;
   state.lastPieces[index] = target.piecesLeft;
   state.lastWater[index] = water;
+  state.lastX[index] = target.x;
+  state.lastZ[index] = target.z;
   place(state, index, pool, water);
 }
 

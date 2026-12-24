@@ -11,6 +11,7 @@ import { recordRun } from './run-summary';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
+import { updateSweep } from './sweep';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
@@ -48,6 +49,10 @@ export function step(
   if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
+  updateSweep(
+    state,
+    actions.some((action) => action.type === 'sweep'),
+  );
   const held = actions.some((action) => action.type === 'use');
   // Segurar o botão olhando para outro lado não usa nada.
   state.aimTarget = pickTarget(state, held);

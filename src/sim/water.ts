@@ -2,6 +2,7 @@ import { FINALE } from '../config/finale';
 import { LAYERS } from '../config/layers';
 import { PLAZA_BASE } from '../config/layout';
 import { WORLD } from '../config/world';
+import { getPiecesLeft, getTotalPieces } from './areas';
 import type { GameState } from './state';
 
 /** Altura da água depois de tantas camadas limpas. A última deixa um resto para o final. */
@@ -23,8 +24,9 @@ export function getWaterLevel(state: GameState): number {
   }
   // Com todas as camadas, só a cena do fim tira o resto.
   if (stage === 'done' && state.layerCount === LAYERS.length) return 0;
-  const pieces = LAYERS[state.layerIndex]?.pieces ?? 1;
-  return levelAfter(state.layerIndex + 1 - state.piecesLeft / pieces);
+  // A ordem das áreas é livre: a água acompanha o quanto da praça já foi limpo.
+  const cleared = (1 - getPiecesLeft(state) / getTotalPieces()) * LAYERS.length;
+  return levelAfter(cleared);
 }
 
 /** Aproxima a altura usada no jogo da altura calculada, sem passar da velocidade máxima. */

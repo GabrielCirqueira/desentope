@@ -104,7 +104,12 @@ Entre parênteses, as peças do conjunto de montes, divididas em partes iguais; 
 - **Cone:** 12° em volta do olhar; os soltos, que são pequenos, têm 18°. A nota soma o ângulo e a distância, com vantagem para o alvo que já estava mirado, para a mira não pular entre dois.
 - **Segurando o botão**, o alvo fica preso até acabar, sair do alcance ou a mira virar mais de 35°.
 - **O que aparece:** o alvo mirado fica mais claro (só a cor da instância, sem contorno em tela cheia) e um rótulo curto diz o que dá para fazer: "Catar", "Segurar: tirar do monte", "Segurar: arrancar", "Segurar: lavar", "Segurar: desentupir", "Precisa de Força N" ou "Mochila cheia". A mira vira mão aberta quando dá para usar, e mochila vermelha quando está cheia.
-- **Ritmo:** usar acontece no ritmo da melhoria de Velocidade, como o puxar antigo.
+- **Ritmo:** usar acontece no ritmo da melhoria de Velocidade, como o puxar antigo. Catar um solto é a exceção: não segue a Velocidade e vai até 4 vezes por segundo, e segurar o botão repete nesse ritmo.
+
+### Catar e varrer
+
+- **Catar:** um clique recolhe o solto mirado. Soltos juntos viram um **punhado**: com 6 ou mais a até 0,8 m do mirado, um clique recolhe todos os que couberem na mochila. Com a mochila cheia o clique só toca o som curto e o rótulo avisa.
+- **Varrer:** segurando o botão direito e andando, os soltos de um leque de 1,4 m à frente (60° para cada lado) andam junto, a 90% do que a pessoa andou, e se juntam à frente dela, sem passar por ela. Soltou o botão, eles ficam. Respeitam obstáculos e o nível do piso (não sobem degrau nem saem da praça baixa), mas podem trocar de área; a conta continua na área de origem.
 
 ## Ferramentas e melhorias
 

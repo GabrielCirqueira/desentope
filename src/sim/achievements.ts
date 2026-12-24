@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, type AchievementCode, type Condition } from '../config/ac
 import { RARES } from '../config/rares';
 import { TOOLS } from '../config/tools';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
+import { isAreaCleared } from './areas';
 import type { GameEvent } from './events';
 import { getRemainingPieces, getTotalPieces } from './progress';
 import type { GameState } from './state';
@@ -16,11 +17,9 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   fastFinish: 'finaleEnded',
 };
 
+/** A ordem das áreas é livre: vale a área limpa, não o número da que está em foco. */
 function isLayerCleared(state: GameState, number: number): boolean {
-  const index = number - 1;
-  if (index < state.layerIndex) return true;
-  // A última camada não passa para uma próxima: quem diz é o final.
-  return index === state.layerIndex && state.finale.stage !== 'none';
+  return isAreaCleared(state, number - 1);
 }
 
 function hasTool(state: GameState, tool: string): boolean {
@@ -31,7 +30,7 @@ function hasTool(state: GameState, tool: string): boolean {
 function isMet(condition: Condition, state: GameState): boolean {
   switch (condition.kind) {
     case 'pieces':
-      return getTotalPieces(state.layerCount) - getRemainingPieces(state) >= condition.count;
+      return getTotalPieces() - getRemainingPieces(state) >= condition.count;
     case 'layer':
       return isLayerCleared(state, condition.number);
     case 'tool':

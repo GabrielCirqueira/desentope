@@ -43,6 +43,26 @@ export function collectNearby(
   }
 }
 
+/** Um solto andou: se mudou de casa, troca de lista. `fromX`/`fromZ` são a posição de antes. */
+export function relocate(
+  targets: readonly Target[],
+  target: Target,
+  fromX: number,
+  fromZ: number,
+): void {
+  const grid = grids.get(targets);
+  if (!grid) return;
+  const before = cellKey(Math.floor(fromX / CELL_METERS), Math.floor(fromZ / CELL_METERS));
+  const after = cellKey(Math.floor(target.x / CELL_METERS), Math.floor(target.z / CELL_METERS));
+  if (before === after) return;
+  const from = grid.get(before);
+  const at = from?.indexOf(target.index) ?? -1;
+  if (from && at >= 0) from.splice(at, 1);
+  const into = grid.get(after);
+  if (into) into.push(target.index);
+  else grid.set(after, [target.index]);
+}
+
 export function invalidate(targets: readonly Target[]): void {
   grids.delete(targets);
 }

@@ -32,7 +32,7 @@ export function createAmbience(audio: AudioEngine) {
   };
 
   return (state: GameState): void => {
-    const total = getTotalPieces(state.layerCount);
+    const total = getTotalPieces();
     const alive = 1 - getRemainingPieces(state) / total;
     const level = AUDIO.ambienceAtStart + (1 - AUDIO.ambienceAtStart) * alive;
     audio.sustain('ambience', true, level);

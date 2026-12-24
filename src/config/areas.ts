@@ -139,6 +139,16 @@ export const AREAS = [
 
 export const TOTAL_PIECES = 10_000;
 
+/** Peças de cada área ao começar (todos os tipos pesam 1 por peça). */
+export const AREA_TOTALS: readonly number[] = AREAS.map(
+  (area) =>
+    area.pilePieces +
+    area.looseCount +
+    area.bigCount * area.piecesPerBig +
+    area.dirtCount * area.piecesPerDirt +
+    area.piecesPerDrain,
+);
+
 /** Quantos alvos há na partida: o ralo, os grandes, os montes, as sujeiras e os soltos de cada área. */
 export const TARGET_COUNT = AREAS.reduce(
   (sum, area) => sum + 1 + area.bigCount + area.piles + area.dirtCount + area.looseCount,

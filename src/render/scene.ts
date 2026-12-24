@@ -87,7 +87,7 @@ function createSkyAndWater(scene: Scene, refreshShadows: () => void) {
       // A água nova é rasa e parada. As regras dela (e a descida) chegam no tópico 52.
       water.update(waterOverride ?? PLAZA_BASE.waterMeters, dtSeconds);
       water.setSwirl(getSwirl(state.finale));
-      const total = getTotalPieces(state.layerCount);
+      const total = getTotalPieces();
       weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
     },
   };
