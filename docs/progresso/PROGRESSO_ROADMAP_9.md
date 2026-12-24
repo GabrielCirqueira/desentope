@@ -15,7 +15,14 @@
 - **Commits**: ver `git log` ("docs: abre o lote 9 e guarda o ponto de volta (161)")
 
 ### ⏳ Tópico 162 — Consertos, lojas e chamados nas regras
-- **Status**: Pendente
+- **Status**: Feito, falta ver (regras prontas e ligadas ao passo; nada aparece na tela ainda)
+- **Data**: 24/12/2026
+- **Implementação**: Tabelas em `config/{repairs,shops,requests,residents}.ts`: 8 consertos, 8 lojas com vantagem e aluguel, 10 chamados, 4 moradores. Regras em `sim/{revival,repairs,shops,requests,residents,perks,revival-step}.ts`: conserto (sujo, pronto, feito), loja (fechada, liberada, aberta), um chamado por vez, aluguel que junta até 8 minutos, prêmio pelo ritmo dos últimos 5 minutos. As vantagens entram em `getStatsOf` (andar, mochila, Força) e na venda e na sequência da ferramenta de chão. Tudo vai para o arquivo da partida (versão 10; partida antiga abre com o estado padrão).
+- **Verificação**: `make check` passa. Não rodei o robô nem abri o jogo nestas regras.
+- **Diferente do plano**: O que o chamado `cida-watch` e `leo-dog` marcam são pontos fixos em `config/requests.ts`, sem peça nova na praça. O E de consertar/reabrir/aceitar reaproveita a ação `sellHold` (E segurado) e só vale fora da caçamba, da barraca e da prateleira.
+- **Pendente**: Robô conserta, reabre e cumpre um chamado só pelas regras; `stats.ts` e a tabela de preços foram calibrados à mão (a calibração é o tópico 178).
+- **Arquivos**: `src/config/{repairs,shops,requests,residents}.ts`, `src/sim/{revival,repairs,shops,requests,residents,perks,revival-step,stats,step,state,snapshot,selling,floor-tool,events}.ts`, `src/platform/{migrations,save-schema}.ts`
+- **Commits**: ver `git log` ("feat: consertos, lojas, chamados e moradores nas regras (162)")
 
 ### ⏳ Tópico 163 — A praça começa quebrada e fechada
 - **Status**: Pendente
