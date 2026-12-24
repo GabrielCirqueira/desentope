@@ -95,7 +95,14 @@
 - **Commits**: ver `git log` ("docs: tópico 149 segue pendente")
 
 ### ⏳ Tópico 150 — Gancho
-- **Status**: Pendente
+- **Status**: Pendente (o gancho já tira pneu, metal, madeira e objeto grande pela regra; lançar e puxar não foram feitos)
+- **Data**: 24/12/2026
+- **Implementação**: Nada novo além da regra do 142/145: o gancho tira pneus, metal, madeira e objeto grande, e aparece na mão e na barraca.
+- **Verificação**: `make check` passa. Não testei o gancho no jogo.
+- **Diferente do plano**: Lançar o gancho (6 m, 0,3 s), a corda, puxar andando para trás (100% contra 40%), o tranco do objeto grande e o gancho voltando **não foram implementados**.
+- **Pendente**: Todo o gesto do gancho, a corda e o tremor de câmera.
+- **Arquivos**: —
+- **Commits**: ver `git log` ("docs: tópico 150 segue pendente")
 
 ### ⏳ Tópico 151 — O dono joga 10 minutos
 - **Status**: Pendente
