@@ -195,4 +195,12 @@
 - **Commits**: ver `git log` ("feat: ferramentas entram no arquivo da partida e a partida antiga ganha as 5")
 
 ### ⏳ Tópico 160 — Jogar e decidir
-- **Status**: Pendente
+- **Status**: Pendente (o portão é do dono; deixei o roteiro escrito)
+- **Data**: 24/12/2026
+- **Implementação**: `docs/progresso/relatorios/teste-lote-8.md`: roteiro do teste, o que ainda falta antes de jogar e a decisão em branco.
+- **Verificação**: Não se aplica.
+- **Diferente do plano**: O teste não foi feito: o dono vai jogar só depois de o roadmap ficar completo.
+- **Pendente**: Jogar 60 minutos, três pessoas de fora, escrever a decisão.
+- **Arquivos**: `docs/progresso/relatorios/teste-lote-8.md`
+- **Commits**: ver `git log` ("docs: roteiro do teste do lote 8")
+
