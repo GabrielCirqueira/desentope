@@ -165,7 +165,7 @@
 - **Arquivos**: `src/locales/pt-BR.ts`, `src/ui/styles/hud.css`, `public/audio/LICENSES.md`
 - **Commits**: ver `git log` ("feat: camada vira área nos textos e a próxima melhoria sai do centro da tela")
 
-### ✅ Tópico 77 — Sons novos
+### ⏳ Tópico 77 — Sons novos
 - **Status**: Não feito (só a licença dos sons novos foi copiada para `public/audio/LICENSES.md`)
 - **Data**: 23/12/2026
 - **Implementação**: Nenhum som novo foi ligado ao jogo; `sfx-novos/` continua sem uso. Faltam: registro, variação sem repetir, superfícies (`surfaceAt`), passos no balanço, som com posição e a lista do que falta.
