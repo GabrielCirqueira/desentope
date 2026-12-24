@@ -51,7 +51,7 @@ function bridge(state: GameState, from: number, events: GameEvent[], toBackpack:
  * fração que falta da área, nas peças da camada de mesmo número, para a barra, os raros e a
  * música seguirem coerentes até os tópicos que os refazem.
  */
-function followFocus(state: GameState, area: number, damage: number): void {
+export function followFocus(state: GameState, area: number, damage: number): void {
   const left = state.areas[area]?.piecesLeft ?? 0;
   const layerPieces = LAYERS[area]?.pieces ?? 0;
   state.layerIndex = area;

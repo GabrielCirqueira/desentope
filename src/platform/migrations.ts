@@ -3,20 +3,13 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 // Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui e um teste com um
 // arquivo da versão anterior.
-export const MIGRATIONS: Migrations = {
-  // Os raros das camadas já passadas são devolvidos ao abrir a partida (sim/snapshot).
-  1: (data) => ({
-    ...data,
-    raresFound: [],
-    done: { ...(data.done as object), collection: false },
-  }),
-  2: (data) => ({ ...data, finaleStage: 'none' }),
-  3: (data) => ({ ...data, stats: { sales: 0, layerEndSeconds: [] } }),
-};
+// As versões 1 a 4 eram do jogo de um ponto só (camadas); não há equivalente na praça aberta, então
+// ninguém as converte: quem abre uma delas recebe `status: 'old'` (platform/save-game).
+export const MIGRATIONS: Migrations = {};
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */
 export function migrate(

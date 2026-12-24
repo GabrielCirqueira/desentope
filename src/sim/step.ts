@@ -3,13 +3,13 @@ import type { Action } from './actions';
 import { pickTarget } from './aim-target';
 import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
-import { skipFinale, updateFinale } from './finale';
+import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { copyPose, turnPlayer, walkPlayer } from './player';
 import { announceRares } from './rares';
-import { recordRun } from './run-summary';
+import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll } from './selling';
 import type { GameState } from './state';
 import { getStats } from './stats';
@@ -57,15 +57,17 @@ export function step(
   if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds);
+  recordMovement(state, dtSeconds);
   state.sweeping = actions.some((action) => action.type === 'sweep');
   updateSweep(state, state.sweeping);
   const held = actions.some((action) => action.type === 'use');
   // Segurar o botão olhando para outro lado não usa nada.
   state.aimTarget = pickTarget(state, held);
+  recordActivity(state, held, dtSeconds);
   updateUse(state, held, dtSeconds, events);
   recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);
-  updateFinale(state, held, dtSeconds, events);
+  updateFinale(state, held && isNearPlug(state), dtSeconds, events);
   for (const action of actions) {
     // Vender só vale diante da coleta.
     if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {

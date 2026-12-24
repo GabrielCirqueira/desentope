@@ -27,6 +27,8 @@ function getLines(state: GameState, { bestSeconds, isNew }: BestRecord): string[
     t('result.upgrades', { count: summary.upgrades }),
     t('result.trips', { count: summary.trips }),
     t('result.rares', { found: summary.rares, total: RARES.length }),
+    t('result.walked', { meters: Math.round(summary.walkedMeters) }),
+    summary.favorite ? t('result.favorite', { activity: t(`activity.${summary.favorite}`) }) : '',
     slowest
       ? t('result.slowest', {
           layer: t(`layer.${slowest.layer}`),

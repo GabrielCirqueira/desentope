@@ -1,5 +1,6 @@
 import { AREAS } from '../../src/config/areas';
 import { CAMERA } from '../../src/config/camera';
+import { FINALE_VIEW } from '../../src/config/finale';
 import { AIM, INTERACTIONS } from '../../src/config/interactions';
 import { TARGET_RULES } from '../../src/config/targets';
 import { getFreeSpace } from '../../src/sim/backpack';
@@ -51,6 +52,14 @@ export function nextTarget(state: GameState, skip: ReadonlySet<number>): Target 
     if (better) best = target;
   }
   return best;
+}
+
+/** Põe a pessoa ao lado do tampão do bueiro grande, no meio da praça. */
+export function standAtPlug(state: GameState): void {
+  const { x, z } = FINALE_VIEW.center;
+  const y = GROUND.heightAt(x, z + 1) ?? 0;
+  Object.assign(state.player, { x, y, z: z + 1, yaw: 0, pitch: 0 });
+  Object.assign(state.previousPlayer, state.player);
 }
 
 /** Põe a pessoa diante da coleta. */

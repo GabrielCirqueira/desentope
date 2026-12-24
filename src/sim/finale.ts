@@ -1,4 +1,4 @@
-import { FINALE } from '../config/finale';
+import { FINALE, FINALE_VIEW } from '../config/finale';
 import { LAYERS } from '../config/layers';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
@@ -24,6 +24,12 @@ function finish(state: GameState, events: GameEvent[]): void {
   state.finale = { stage: 'done', seconds: 0 };
   state.finished = true;
   events.push({ type: 'finaleEnded' });
+}
+
+/** O tampão fica no bueiro do meio; só se solta de perto dele. */
+export function isNearPlug({ player }: GameState): boolean {
+  const { x, z } = FINALE_VIEW.center;
+  return Math.hypot(player.x - x, player.z - z) <= FINALE.plugReachMeters;
 }
 
 export function updateFinale(

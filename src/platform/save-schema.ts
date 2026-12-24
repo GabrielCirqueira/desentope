@@ -3,10 +3,14 @@ import { migrate, SAVE_VERSION } from './migrations';
 
 /** Limites que vêm dos números do jogo; quem chama é que os conhece. */
 export interface SaveLimits {
-  layerPieces: readonly number[];
+  /** Peças de cada alvo no começo, na ordem do sorteio. */
+  targetPieces: readonly number[];
   maxLevels: Readonly<Record<string, number>>;
   backpackLayers: number;
+  areaCount: number;
   rareIds: readonly string[];
+  activityIds: readonly string[];
+  mapVersion: number;
 }
 
 type Fields = Record<string, unknown>;
@@ -18,10 +22,25 @@ const isNumber = (value: unknown): value is number =>
 const isCount = (value: unknown, max = Number.MAX_SAFE_INTEGER): value is number =>
   isNumber(value) && Number.isInteger(value) && value >= 0 && value <= max;
 
-function hasValidClog(data: Fields, limits: SaveLimits): boolean {
-  const { layerIndex, piecesLeft } = data;
-  if (!isCount(layerIndex, limits.layerPieces.length - 1)) return false;
-  return isCount(piecesLeft, limits.layerPieces[layerIndex]);
+function hasValidTargets({ targets, moved }: Fields, limits: SaveLimits): boolean {
+  if (!Array.isArray(targets) || !Array.isArray(moved)) return false;
+  if (targets.length !== limits.targetPieces.length) return false;
+  const targetsOk = targets.every(
+    (entry, index) =>
+      Array.isArray(entry) &&
+      entry.length === 2 &&
+      isCount(entry[0], limits.targetPieces[index]) &&
+      isNumber(entry[1]) &&
+      entry[1] >= 0,
+  );
+  const movedOk = moved.every(
+    (entry) =>
+      Array.isArray(entry) &&
+      entry.length === 4 &&
+      isCount(entry[0], limits.targetPieces.length - 1) &&
+      entry.slice(1).every(isNumber),
+  );
+  return targetsOk && movedOk;
 }
 
 function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
@@ -39,9 +58,19 @@ function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
   return raresFound.every((id) => limits.rareIds.includes(id as string));
 }
 
-function hasValidStats({ stats }: Fields): boolean {
+function hasValidStats({ stats }: Fields, limits: SaveLimits): boolean {
   if (!isObject(stats) || !Array.isArray(stats.layerEndSeconds)) return false;
-  return isCount(stats.sales) && stats.layerEndSeconds.every(isNumber);
+  const { areaSeconds, activitySeconds } = stats;
+  if (!Array.isArray(areaSeconds) || !isObject(activitySeconds)) return false;
+  return (
+    isCount(stats.sales) &&
+    isNumber(stats.walkedMeters) &&
+    stats.walkedMeters >= 0 &&
+    stats.layerEndSeconds.every(isNumber) &&
+    areaSeconds.length === limits.areaCount &&
+    areaSeconds.every(isNumber) &&
+    limits.activityIds.every((id) => isNumber(activitySeconds[id]))
+  );
 }
 
 /** Os códigos guardados; o que não for texto é ignorado. */
@@ -65,24 +94,23 @@ function hasValidPlayer({ player, done }: Fields): boolean {
   if (!isObject(player) || !isObject(done)) return false;
   return (
     ['x', 'y', 'z', 'yaw', 'pitch'].every((key) => isNumber(player[key])) &&
-    ['pull', 'sell', 'buy', 'collection'].every((key) => typeof done[key] === 'boolean')
+    Object.values(done).every((value) => typeof value === 'boolean')
   );
 }
 
 function isSnapshot(data: Fields, limits: SaveLimits): boolean {
-  const { seed, money, damage, playSeconds } = data;
+  const { seed, money, playSeconds } = data;
   return (
     isCount(seed) &&
+    data.mapVersion === limits.mapVersion &&
     isCount(money) &&
-    isNumber(damage) &&
-    damage >= 0 &&
     isNumber(playSeconds) &&
     playSeconds >= 0 &&
-    hasValidClog(data, limits) &&
+    hasValidTargets(data, limits) &&
     hasValidInventory(data, limits) &&
     hasValidRares(data, limits) &&
     ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
-    hasValidStats(data) &&
+    hasValidStats(data, limits) &&
     hasValidPlayer(data)
   );
 }

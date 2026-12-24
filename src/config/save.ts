@@ -1,8 +1,10 @@
 export const SAVE = {
-  /**
-   * TODO(tópico 58): o estado novo (alvos, áreas) ainda não entra no arquivo. Salvar fica desligado
-   * até lá, para não gravar partida pela metade.
-   */
-  enabled: false,
   minSecondsBetweenSaves: 1,
+  /**
+   * Sobe quando muda o sorteio do mapa ou as quantidades de alvos: um arquivo de outro mapa não
+   * serve, porque os alvos não estariam nos mesmos lugares.
+   */
+  mapVersion: 1,
+  /** O arquivo guarda cada alvo; passando disto, algo está errado. */
+  maxBytes: 20_000,
 } as const;

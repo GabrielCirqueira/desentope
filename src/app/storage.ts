@@ -1,20 +1,27 @@
-import { ACTIVE_LAYERS } from '../config/build';
+import { AREAS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { RARES } from '../config/rares';
+import { SAVE } from '../config/save';
+import { ACTIVITY_IDS } from '../config/targets';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
 import { type LoadedSave, loadGame } from '../platform/save-game';
 import { parseAchievements, parseBestSeconds, type SaveLimits } from '../platform/save-schema';
+import { createTargets } from '../sim/targets';
 import { ACHIEVEMENTS_KEY } from './achievements';
 
 const SETTINGS_KEY = 'settings';
-const BEST_KEY = 'best';
+// O melhor tempo antigo era de outro jogo: a chave nova o deixa para trás.
+const BEST_KEY = 'best.v5';
 
 const LIMITS: SaveLimits = {
   rareIds: RARES.map((rare) => rare.id),
-  layerPieces: LAYERS.slice(0, ACTIVE_LAYERS).map((layer) => layer.pieces),
+  targetPieces: createTargets().map((target) => target.piecesLeft),
   maxLevels: Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxLevel])),
   backpackLayers: LAYERS.length,
+  areaCount: AREAS.length,
+  activityIds: ACTIVITY_IDS,
+  mapVersion: SAVE.mapVersion,
 };
 
 export interface Stored {

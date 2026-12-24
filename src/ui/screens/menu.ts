@@ -11,7 +11,7 @@ export interface MenuHandlers {
 
 export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
   const panel = createPanel(parent, 'menu', t('game.title'));
-  const notice = panel.addText('screen-info', t('save.broken'));
+  const notice = panel.addText('screen-info', '');
   const resume = panel.addButton(t('menu.continue'), handlers.onContinue);
   panel.addButton(t('menu.newGame'), handlers.onNewGame);
   panel.addButton(t('menu.options'), handlers.onOptions);
@@ -19,9 +19,10 @@ export function createMenu(parent: HTMLElement, handlers: MenuHandlers) {
   panel.addButton(t('credits.title'), handlers.onCredits);
   return {
     hide: panel.hide,
-    show(canContinue: boolean, brokenSave: boolean): void {
+    show(canContinue: boolean, saveNotice: 'broken' | 'old' | null): void {
       resume.hidden = !canContinue;
-      notice.hidden = !brokenSave;
+      notice.hidden = saveNotice === null;
+      if (saveNotice) notice.textContent = t(`save.${saveNotice}`);
       panel.show();
     },
   };

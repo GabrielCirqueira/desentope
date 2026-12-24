@@ -1,4 +1,5 @@
 import type { Snapshot } from '../sim/snapshot';
+import { SAVE_VERSION } from './migrations';
 import { type Platform, readSafely, removeSafely, writeSafely } from './platform';
 import { parseSave, type SaveLimits, serializeSave } from './save-schema';
 
@@ -6,13 +7,36 @@ const SAVE_KEY = 'save';
 const BROKEN_KEY = 'save.broken';
 
 export type LoadedSave =
-  { status: 'empty' } | { status: 'ok'; snapshot: Snapshot } | { status: 'broken' };
+  | { status: 'empty' }
+  | { status: 'ok'; snapshot: Snapshot }
+  | { status: 'broken' }
+  /** Partida de uma versão anterior: não tem equivalente; a cópia fica guardada. */
+  | { status: 'old' };
+
+/** O número de versão do arquivo, se der para ler; senão null. */
+function readVersion(text: string): number | null {
+  try {
+    const raw: unknown = JSON.parse(text);
+    const version =
+      typeof raw === 'object' && raw !== null ? (raw as { version?: unknown }).version : null;
+    return typeof version === 'number' && Number.isInteger(version) ? version : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function loadGame(platform: Platform, limits: SaveLimits): Promise<LoadedSave> {
   const text = await readSafely(platform, SAVE_KEY);
   if (text === null) return { status: 'empty' };
   const snapshot = parseSave(text, limits);
   if (snapshot) return { status: 'ok', snapshot };
+  const version = readVersion(text);
+  if (version !== null && version < SAVE_VERSION) {
+    // Guarda a cópia com o número da versão, para ninguém perder o que jogou.
+    await platform.write(`${BROKEN_KEY}.v${version}`, text);
+    await removeSafely(platform, SAVE_KEY);
+    return { status: 'old' };
+  }
   // Arquivo quebrado nunca derruba o jogo: guarda uma cópia e começa novo.
   await platform.write(BROKEN_KEY, text);
   await removeSafely(platform, SAVE_KEY);

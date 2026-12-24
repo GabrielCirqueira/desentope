@@ -5,7 +5,7 @@ import { getBackpackCount } from '../../src/sim/backpack';
 import { createInitialState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { buyWell } from '../bot/strategies';
-import { nextTarget, standAtDumpster, standAtTarget } from '../helpers/stand';
+import { nextTarget, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 
 const TICK_MS = 50;
 /** Quanto tempo a praça livre fica na tela antes de começar outra partida. */
@@ -41,6 +41,7 @@ function playStep(game: Game): void {
     return;
   }
   if (target) standAtTarget(state, target);
+  else standAtPlug(state);
   game.dispatch({ type: 'use' });
   game.step(TIMING.stepSeconds);
 }

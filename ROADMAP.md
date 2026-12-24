@@ -78,7 +78,7 @@
 - [x] **55. Informações na tela e dicas**
 - [x] **56. Raros escondidos**
 - [x] **57. Jogador automático e ritmo**
-- [ ] **58. Final, resultado, conquistas e salvamento**
+- [x] **58. Final, resultado, conquistas e salvamento**
 - [ ] **59. Sons, efeitos e clima**
 - [ ] **60. Limpeza, desempenho e teste geral**
 

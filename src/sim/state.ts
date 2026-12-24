@@ -7,7 +7,7 @@ import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
-import type { RunStats } from './run-summary';
+import { createRunStats, type RunStats } from './run-summary';
 import { createTargets, type Target } from './targets';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
@@ -83,7 +83,7 @@ export function createInitialState(seed: number, layerCount: number = ACTIVE_LAY
     raresFound: [],
     raresAnnounced: [],
     finale: { stage: 'none', seconds: 0 },
-    stats: { sales: 0, layerEndSeconds: [] },
+    stats: createRunStats(),
     playSeconds: 0,
     done: {
       pull: false,

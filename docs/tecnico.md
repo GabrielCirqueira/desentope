@@ -466,8 +466,10 @@ O jogo sai em português, inglês e espanhol. Os textos são curtos: menus, 4 di
 ### Salvamento
 
 - Existe um único jogo salvo por jogador.
-- O jogo salva depois de cada venda, de cada compra, de cada camada e ao sair.
-- Guarda peças restantes, dinheiro, níveis, mochila, raros, tempo e opções.
+- O jogo salva depois de cada venda, de cada compra, de cada área limpa e ao sair.
+- Versão 5 do arquivo: guarda a semente, o que falta de cada alvo (peças e dano, na ordem do sorteio), os soltos que foram varridos (com posição), dinheiro, níveis, mochila, raros, posição, tempo e estatísticas. Opções, conquistas e o melhor tempo ficam em arquivos à parte.
+- Um número de versão do mapa vai junto: se o sorteio ou as quantidades mudarem, ele sobe e o arquivo antigo deixa de servir.
+- Partida das versões 1 a 4 (jogo de um ponto só) não tem equivalente: o jogo guarda uma cópia (`save.broken.vN`), começa novo e avisa no menu. Opções e conquistas continuam; o melhor tempo antigo não vale e sai.
 - “Novo jogo” pede confirmação antes de apagar o anterior.
 
 ### Desempenho

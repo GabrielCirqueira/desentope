@@ -1,4 +1,3 @@
-import { SAVE } from '../config/save';
 import type { Platform } from '../platform/platform';
 import { deleteGame } from '../platform/save-game';
 import { applyFinaleCamera, applyMenuCamera, applyPlayerCamera } from '../render/camera-rig';
@@ -110,8 +109,7 @@ export function startSession(options: SessionOptions): Game {
     controls?.input.read(out);
     applyLookSettings(out, settings.get());
   });
-  // TODO(tópico 58): enquanto o estado novo não é salvo, a partida antiga não volta.
-  if (SAVE.enabled && stored.save.status === 'ok') {
+  if (stored.save.status === 'ok') {
     game.load(restoreState(stored.save.snapshot));
   }
   game.bus.subscribe((event) => view.react(event, game.state));
@@ -140,7 +138,8 @@ export function startSession(options: SessionOptions): Game {
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     controls: getControls,
-    saveWasBroken: stored.save.status === 'broken',
+    saveNotice:
+      stored.save.status === 'broken' || stored.save.status === 'old' ? stored.save.status : null,
     onNewGame() {
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },

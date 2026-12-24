@@ -6,6 +6,8 @@ export const FINALE = {
   releaseRate: 0.5,
   drainSeconds: 15,
   skipAfterSeconds: 3,
+  /** Só vale segurar para soltar o tampão perto dele. */
+  plugReachMeters: 4,
   /** Água que sobra para a cena depois da última peça. */
   waterReserveMeters: 0.25,
 } as const;
@@ -20,9 +22,11 @@ export const FINALE_VIEW = {
   burstOutMeters: 4.5,
   burstUpMeters: 3.5,
   burstSpinRadians: 6,
+  /** O bueiro grande, no meio da praça: o tampão, o redemoinho e a câmera do final ficam nele. */
+  center: { x: 0, z: -4 },
   camera: {
-    position: [0, 15, 19],
-    target: [0, 0.5, 0],
+    position: [0, 28, 14],
+    target: [0, 0.5, -4],
     riseSeconds: 2.5,
     returnSeconds: 1.5,
   },

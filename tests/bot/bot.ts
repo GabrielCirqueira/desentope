@@ -9,7 +9,7 @@ import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
 import { getPlazaWaterMeters } from '../../src/sim/water';
-import { standAtDumpster, standAtTarget } from '../helpers/stand';
+import { standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 import { createRouter, type Route } from './routes';
 import type { Strategy } from './strategies';
 
@@ -99,7 +99,7 @@ function useOnce(session: Session, skip: Set<number>): boolean {
   if (target) {
     approach(session, target);
     standAtTarget(state, target);
-  }
+  } else standAtPlug(state);
   // Avança direto até o próximo uso, em vez de 60 passos por segundo.
   // No final não há ritmo de puxada: o tempo anda em passos, senão a cena nunca avança.
   const wait = finale ? TIMING.stepSeconds : Math.max(state.pullCooldownSeconds, 0);

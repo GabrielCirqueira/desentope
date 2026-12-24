@@ -13,7 +13,6 @@ export function createAutosave(game: Game, platform: Platform) {
     saveGame(platform, takeSnapshot(game.state)).catch((error: unknown) => console.warn(error));
   }, SAVE.minSecondsBetweenSaves * 1000);
 
-  if (!SAVE.enabled) return throttle;
   game.bus.subscribe(({ type }) => {
     if (type === 'sold' || type === 'upgradeBought' || type === 'layerCleared') throttle.request();
   });

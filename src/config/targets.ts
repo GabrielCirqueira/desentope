@@ -15,6 +15,10 @@ export interface TargetRules {
   respectsMinStrength: boolean;
 }
 
+/** As atividades que o resultado soma: os tipos de alvo e o varrer. */
+export const ACTIVITY_IDS = ['loose', 'pile', 'big', 'dirt', 'drain', 'sweep'] as const;
+export type ActivityId = (typeof ACTIVITY_IDS)[number];
+
 export const TARGET_RULES: Record<TargetKind, TargetRules> = {
   loose: {
     resistanceFactor: 0,

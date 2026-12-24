@@ -23,7 +23,8 @@ function createParts(plug: Object3D): Part[] {
 /** Três estágios de rachadura: os pedaços se abrem um pouco mais a cada um. */
 function crack(plug: Object3D, parts: Part[], progress: number, time: number): void {
   const stage = Math.floor(progress * FINALE_VIEW.crackStages);
-  plug.position.x = Math.sin(time * 50) * FINALE_VIEW.trembleMeters * progress;
+  plug.position.x =
+    FINALE_VIEW.center.x + Math.sin(time * 50) * FINALE_VIEW.trembleMeters * progress;
   for (const { object, home, out } of parts) {
     object.position.copy(home).addScaledVector(out, stage * FINALE_VIEW.splitMeters);
     const tilt = stage * FINALE_VIEW.splitRadians;
@@ -49,6 +50,7 @@ export function createFinaleView(scene: Scene, models: ModelStore) {
   const plug = models.getModel('final-plug').clone();
   castShadows(plug);
   plug.visible = false;
+  plug.position.set(FINALE_VIEW.center.x, 0, FINALE_VIEW.center.z);
   scene.add(plug);
   const parts = createParts(plug);
   let time = 0;

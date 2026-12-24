@@ -35,7 +35,8 @@ export interface FlowDeps {
   getRecord(): { bestSeconds: number | null; isNew: boolean };
   getAchievements(): AchievementList;
   /** O arquivo da partida estava quebrado. */
-  saveWasBroken: boolean;
+  /** Por que não há partida salva para continuar, se havia um arquivo. */
+  saveNotice: 'broken' | 'old' | null;
   /** Guarda já a partida que começa, por cima da anterior. */
   onNewGame(): void;
 }
@@ -108,7 +109,7 @@ type Views = ReturnType<typeof createViews>;
 
 function showScreen(screen: Screen, views: Views, deps: FlowDeps): void {
   const { state } = deps.game;
-  if (screen === 'menu') views.menu.show(hasRun(deps), deps.saveWasBroken && !hasRun(deps));
+  if (screen === 'menu') views.menu.show(hasRun(deps), hasRun(deps) ? null : deps.saveNotice);
   if (screen === 'paused') views.paused.show(state);
   if (screen === 'result') views.result.show(state, deps.getRecord());
   if (screen === 'shop') views.shop.open(state);

@@ -1,19 +1,27 @@
-import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
+import { SAVE } from '../config/save';
 import type { UpgradeLevels } from '../config/upgrades';
+import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
-import { getLayerRares } from './rares';
+import { getVisibleRares } from './rares';
 import type { RunStats } from './run-summary';
 import { createInitialState, type GameState } from './state';
+import { followFocus } from './use';
 import { getWaterLevel } from './water';
 
-/** Só o necessário para retomar a partida. O que é calculado não entra. */
+/** O que falta de cada alvo: peças e o dano da peça da vez. A ordem é a do sorteio. */
+export type SavedTarget = [piecesLeft: number, damage: number];
+/** Um solto que saiu do lugar (varrido): índice, x, y e z. */
+export type MovedTarget = [index: number, x: number, y: number, z: number];
+
+/** Só o necessário para retomar a partida. O que é calculado ou sorteado pela semente não entra. */
 export interface Snapshot {
   seed: number;
-  layerIndex: number;
-  piecesLeft: number;
-  damage: number;
+  /** Mapa em que a semente vale; outro mapa sorteia alvos em outros lugares. */
+  mapVersion: number;
+  targets: SavedTarget[];
+  moved: MovedTarget[];
   money: number;
   levels: UpgradeLevels;
   backpack: number[];
@@ -26,12 +34,26 @@ export interface Snapshot {
   done: GameState['done'];
 }
 
+const round = (value: number, places: number): number => {
+  const scale = 10 ** places;
+  return Math.round(value * scale) / scale;
+};
+
 export function takeSnapshot(state: GameState): Snapshot {
+  const start = createInitialState(state.seed).targets;
+  const moved: MovedTarget[] = [];
+  for (const target of state.targets) {
+    const origin = start[target.index];
+    if (target.kind !== 'loose' || !origin) continue;
+    if (origin.x !== target.x || origin.z !== target.z) {
+      moved.push([target.index, round(target.x, 2), round(target.y, 2), round(target.z, 2)]);
+    }
+  }
   return {
     seed: state.seed,
-    layerIndex: state.layerIndex,
-    piecesLeft: state.piecesLeft,
-    damage: state.damage,
+    mapVersion: SAVE.mapVersion,
+    targets: state.targets.map((target) => [target.piecesLeft, round(target.damage, 3)]),
+    moved,
     money: state.money,
     levels: { ...state.levels },
     backpack: [...state.backpack],
@@ -44,29 +66,45 @@ export function takeSnapshot(state: GameState): Snapshot {
   };
 }
 
-/** Tudo limpo e sem etapa: partida de antes de haver final, que ganha a cena. */
-function resumeFinale(state: GameState, cleared: boolean): void {
+/** Tudo limpo e sem etapa: partida salva antes de o final começar, que ganha a cena. */
+function resumeFinale(state: GameState): void {
+  const cleared =
+    state.areas.every((area) => area.targetsLeft === 0) && getVisibleRares(state).length === 0;
   if (cleared && state.finale.stage === 'none') startFinale(state);
   state.finished = state.finale.stage === 'done';
 }
 
+function applyTargets(state: GameState, snapshot: Snapshot): void {
+  for (const [index, [piecesLeft, damage]] of snapshot.targets.entries()) {
+    const target = state.targets[index];
+    if (target) Object.assign(target, { piecesLeft, damage });
+  }
+  for (const [index, x, y, z] of snapshot.moved) {
+    const target = state.targets[index];
+    if (target) Object.assign(target, { x, y, z });
+  }
+  state.areas = createAreas(state.targets);
+}
+
 export function restoreState(snapshot: Snapshot): GameState {
   const state = createInitialState(snapshot.seed);
-  const { finaleStage, ...saved } = structuredClone(snapshot);
+  const {
+    finaleStage,
+    done,
+    targets: _targets,
+    moved: _moved,
+    ...saved
+  } = structuredClone(snapshot);
   Object.assign(state, saved);
+  state.done = { ...state.done, ...done };
   state.finale = { stage: finaleStage, seconds: 0 };
-  // Camada passada só passa com os raros dela coletados (vale para partidas antigas).
-  const passed = LAYERS.slice(0, state.layerIndex).flatMap((_, index) => getLayerRares(index));
-  state.raresFound = [...new Set([...passed, ...state.raresFound])];
-  // TODO(tópico 58): os alvos entram no arquivo e os raros esperando voltam a valer.
-  const waiting = false;
-  // Partida terminada numa versão com menos camadas: segue para a próxima.
-  const next = LAYERS[state.layerIndex + 1];
-  if (state.piecesLeft === 0 && !waiting && next && state.layerIndex + 1 < state.layerCount) {
-    state.layerIndex += 1;
-    state.piecesLeft = next.pieces;
-  }
-  resumeFinale(state, state.piecesLeft === 0 && !waiting);
+  applyTargets(state, snapshot);
+  const first = Math.max(
+    0,
+    state.areas.findIndex((area) => area.targetsLeft > 0),
+  );
+  followFocus(state, first, 0);
+  resumeFinale(state);
   state.waterMeters = getWaterLevel(state);
   // Uma posição onde não dá para ficar volta ao ponto de partida.
   if (!canStandAt(state.player.x, state.player.z)) state.player = createPlayerPose();

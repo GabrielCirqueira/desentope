@@ -1,13 +1,34 @@
-import { LAYERS } from '../config/layers';
+import { AREAS } from '../config/areas';
+import { ACTIVITY_IDS, type ActivityId } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
+import { areaAtPoint } from './areas';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 
 export interface RunStats {
   /** Viagens à coleta que venderam alguma coisa. */
   sales: number;
-  /** Tempo jogado quando cada camada acabou. */
+  /** Tempo jogado quando cada área acabou. */
   layerEndSeconds: number[];
+  /** Metros andados pela pessoa. */
+  walkedMeters: number;
+  /** Segundos que a pessoa passou dentro de cada área. */
+  areaSeconds: number[];
+  /** Segundos usando cada tipo de alvo, e varrendo. */
+  activitySeconds: Record<ActivityId, number>;
+}
+
+export function createRunStats(): RunStats {
+  return {
+    sales: 0,
+    layerEndSeconds: [],
+    walkedMeters: 0,
+    areaSeconds: AREAS.map(() => 0),
+    activitySeconds: Object.fromEntries(ACTIVITY_IDS.map((id) => [id, 0])) as Record<
+      ActivityId,
+      number
+    >,
+  };
 }
 
 export function recordRun(state: GameState, events: readonly GameEvent[]): void {
@@ -17,23 +38,50 @@ export function recordRun(state: GameState, events: readonly GameEvent[]): void 
   }
 }
 
+/** Anda e fica: soma os metros e o tempo na área em que a pessoa está. */
+export function recordMovement(state: GameState, dtSeconds: number): void {
+  if (state.finished) return;
+  const { player, previousPlayer, stats } = state;
+  stats.walkedMeters += Math.hypot(player.x - previousPlayer.x, player.z - previousPlayer.z);
+  const area = areaAtPoint(player.x, player.z);
+  if (area >= 0) stats.areaSeconds[area] = (stats.areaSeconds[area] ?? 0) + dtSeconds;
+}
+
+/** O que a pessoa fazia neste passo: varrer, ou usar o alvo mirado. */
+export function recordActivity(state: GameState, held: boolean, dtSeconds: number): void {
+  if (state.finished) return;
+  const kind = state.sweeping ? 'sweep' : held ? state.targets[state.aimTarget]?.kind : undefined;
+  if (kind) state.stats.activitySeconds[kind] += dtSeconds;
+}
+
 export interface RunSummary {
   seconds: number;
   upgrades: number;
   trips: number;
   rares: number;
-  /** A camada que mais demorou, ou null se nenhuma foi medida. */
-  slowest: { layer: (typeof LAYERS)[number]['id']; seconds: number } | null;
+  walkedMeters: number;
+  /** A área em que a pessoa mais ficou, ou null se nenhuma foi medida. */
+  slowest: { layer: (typeof AREAS)[number]['id']; seconds: number } | null;
+  /** O que mais fez, ou null se não usou nada. */
+  favorite: ActivityId | null;
 }
 
-function getSlowest(ends: readonly number[]): RunSummary['slowest'] {
+function getSlowest(seconds: readonly number[]): RunSummary['slowest'] {
   let slowest: RunSummary['slowest'] = null;
-  for (const [index, end] of ends.entries()) {
-    const layer = LAYERS[index]?.id;
-    const seconds = end - (ends[index - 1] ?? 0);
-    if (layer && seconds > (slowest?.seconds ?? 0)) slowest = { layer, seconds };
+  for (const [index, spent] of seconds.entries()) {
+    const layer = AREAS[index]?.id;
+    if (layer && spent > (slowest?.seconds ?? 0)) slowest = { layer, seconds: spent };
   }
   return slowest;
+}
+
+function getFavorite(seconds: RunStats['activitySeconds']): ActivityId | null {
+  let favorite: ActivityId | null = null;
+  let most = 0;
+  for (const id of ACTIVITY_IDS) {
+    if (seconds[id] > most) [favorite, most] = [id, seconds[id]];
+  }
+  return favorite;
 }
 
 export function getRunSummary(state: GameState): RunSummary {
@@ -42,6 +90,8 @@ export function getRunSummary(state: GameState): RunSummary {
     upgrades: UPGRADE_IDS.reduce((total, id) => total + state.levels[id], 0),
     trips: state.stats.sales,
     rares: state.raresFound.length,
-    slowest: getSlowest(state.stats.layerEndSeconds),
+    walkedMeters: state.stats.walkedMeters,
+    slowest: getSlowest(state.stats.areaSeconds),
+    favorite: getFavorite(state.stats.activitySeconds),
   };
 }
