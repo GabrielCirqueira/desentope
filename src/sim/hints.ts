@@ -86,21 +86,3 @@ export function getCheapestUpgrade(state: GameState): UpgradeId | null {
   }
   return best;
 }
-
-export type Objective = 'collect' | 'sell' | 'buy' | 'pile';
-
-/**
- * A linha de objetivo do canto, uma por vez: catar até encher, vender, comprar e tirar o primeiro
- * monte. Some depois do primeiro ralo aberto.
- */
-export function getObjective(state: GameState): Objective | null {
-  const { done } = state;
-  if (done.drain) return null;
-  if (!done.sell) {
-    const full = getFreeSpace(state, getStats(state.levels).capacity) === 0;
-    return full ? 'sell' : 'collect';
-  }
-  if (!done.buy) return 'buy';
-  if (!done.pile) return 'pile';
-  return null;
-}

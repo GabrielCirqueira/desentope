@@ -9,7 +9,7 @@ import { createElement, createText } from './dom';
 
 /**
  * A barra de cima: mostra a área em que a pessoa está e quanto falta nela. Ao passar para outra,
- * espera meio segundo, para não piscar na divisa. No centro e na calçada, mostra a praça inteira.
+ * espera meio segundo, para não piscar na divisa. No centro e na calçada, mostra a praça inteira. Some depois de um tempo.
  */
 export function createAreaBar(parent: HTMLElement) {
   const box = createElement(parent, 'hud-layer');
@@ -20,6 +20,8 @@ export function createAreaBar(parent: HTMLElement) {
   let pending = -1;
   let pendingSince = 0;
   let last = '';
+  let named = -2;
+  let hideAt = 0;
 
   function pickArea(state: GameState): number {
     const here = areaAtPoint(state.player.x, state.player.z);
@@ -38,6 +40,12 @@ export function createAreaBar(parent: HTMLElement) {
   return {
     update(state: GameState): void {
       const area = pickArea(state);
+      // O nome da área aparece ao entrar e some; no mapa da pausa fica sempre.
+      if (area !== named) {
+        named = area;
+        hideAt = state.playSeconds + HUD.areaShownSeconds;
+      }
+      box.hidden = state.playSeconds > hideAt;
       const rules = AREAS[area];
       const total = getTotalPieces();
       const left = getRemainingPieces(state);

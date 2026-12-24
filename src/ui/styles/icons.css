@@ -1,7 +1,6 @@
 /* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
 .hud-money::before,
 .hud-backpack::before,
-.hud-tool::before,
 .hud-layer-name::before,
 .card-name::before,
 .achievements li::before {
@@ -60,16 +59,16 @@
 }
 
 [data-upgrade="strength"] {
-  --icon-url: url("/icons/upgrade-strength.svg");
+  --icon-url: url("/icons/3d/upgrades/strength.webp");
 }
 [data-upgrade="speed"] {
-  --icon-url: url("/icons/upgrade-speed.svg");
+  --icon-url: url("/icons/3d/upgrades/speed.webp");
 }
 [data-upgrade="backpack"] {
-  --icon-url: url("/icons/upgrade-backpack.svg");
+  --icon-url: url("/icons/3d/upgrades/backpack.webp");
 }
 [data-upgrade="size"] {
-  --icon-url: url("/icons/upgrade-reach.svg");
+  --icon-url: url("/icons/3d/upgrades/reach.webp");
 }
 
 [data-layer="leaves"] {

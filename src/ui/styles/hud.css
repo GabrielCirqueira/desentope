@@ -63,23 +63,13 @@
 }
 
 .hud-money,
-.hud-objective,
 .hud-backpack,
-.hud-tool,
 .hud-next,
 .hud-hint {
   position: absolute;
   padding: var(--space-small) var(--space-large);
   border-radius: var(--radius);
   background: var(--ui-panel-soft);
-}
-
-.hud-objective {
-  top: calc(var(--space-large) * 5);
-  left: var(--space-large);
-  max-width: 18em;
-  color: var(--ui-yellow);
-  font-size: 1.1em;
 }
 
 .hud-money {
@@ -97,11 +87,6 @@
 
 .hud-backpack-full {
   background: var(--ui-red);
-}
-
-.hud-tool {
-  right: var(--space-large);
-  bottom: var(--space-large);
 }
 
 .hud-next {
@@ -146,5 +131,24 @@
 }
 
 .hud-arrow[hidden] {
+  display: none;
+}
+
+/* O anel que enche até a próxima compra. */
+.hud-next::before {
+  content: "";
+  display: inline-block;
+  width: var(--icon);
+  height: var(--icon);
+  margin-right: var(--space-small);
+  vertical-align: -0.3em;
+  border-radius: 50%;
+  background: conic-gradient(var(--ui-yellow) var(--progress, 0%), var(--ui-shade) 0);
+  mask: radial-gradient(circle, transparent 45%, #000 47%);
+}
+
+/* Sem interface, para gravar vídeo: tecla H. */
+.photo .hud,
+.photo .crosshair {
   display: none;
 }

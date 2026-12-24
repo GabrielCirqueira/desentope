@@ -106,7 +106,7 @@
 | 91 | Quatro melhorias que aparecem | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 92 | Montes que desabam | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 93 | Áreas abertas, ralo e água | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
-| 94 | Tela limpa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 94 | Tela limpa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_5.md) |
 | 95 | A praça volta à vida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 96 | Sons e ambiente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 97 | Ferramentas novas em 3D | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |

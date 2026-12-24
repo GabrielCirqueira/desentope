@@ -19,6 +19,8 @@ export function createNextUpgrade(parent: HTMLElement) {
       }
       const cost = getUpgradeCost(id, state.levels[id]);
       const missing = cost - state.money;
+      const share = Math.min(1, state.money / cost);
+      text.element.style.setProperty('--progress', `${Math.round(share * 100)}%`);
       const name = t(`upgrade.${id}.name`);
       if (ready) {
         text.set(t('hud.buy', { name, value: formatMoney(cost) }));

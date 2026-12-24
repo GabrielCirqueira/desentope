@@ -9,7 +9,6 @@ import { createHints } from './hints';
 import { createHoldRing } from './hold-ring';
 import { createMoney } from './money';
 import { createNextUpgrade } from './next-upgrade';
-import { createObjective } from './objective';
 import { createTargetLabel } from './target-label';
 
 export interface Hud {
@@ -30,7 +29,6 @@ export function createHud(parent: HTMLElement): Hud {
     createMoney(root),
     createBackpack(root),
     createNextUpgrade(root),
-    createObjective(root),
     createHints(root),
     createTargetLabel(root),
     createHoldRing(root),

@@ -116,8 +116,13 @@
 - **Arquivos**: os do 92, `src/sim/{aim-target,areas,big-objects,drains,washing,state}.ts`, `src/ui/hud/{area-bar,target-label}.ts`, `src/locales/pt-BR.ts`, `tests/helpers/stand.ts`
 - **Pendente**: brilho no ralo liberado; conferir que a água desce visivelmente ao abrir; limpar um pedaço de cada área sem melhorias.
 
-### ⏳ Tópico 94 — Tela limpa
-- **Status**: Pendente
+### ✅ Tópico 94 — Tela limpa
+- **Status**: Concluído em parte (falta a escala de 80 a 140% e conferir outras resoluções)
+- **Data**: 24/12/2026
+- **Implementação**: saíram o objetivo do canto e o nome da ferramenta; o nome da área aparece 2 s ao entrar; anel enchendo na próxima melhoria; ícones 3D nas melhorias; textos curtos; tecla H esconde a interface.
+- **Verificação**: `make check`; foto em `fotos/lote-5/94-tela.jpg`, sem erro no console.
+- **Arquivos**: `src/ui/hud/*`, `src/ui/styles/{hud,icons}.css`, `src/sim/hints.ts`, `src/config/hud.ts`, `src/app/quick-shop.ts`, `src/locales/pt-BR.ts`
+- **Pendente**: ícones 3D na coleção, no mapa e nas conquistas; escala; 1280 × 800 e 2560 × 1440.
 
 ### ⏳ Tópico 95 — A praça volta à vida
 - **Status**: Pendente

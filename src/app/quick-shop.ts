@@ -9,6 +9,8 @@ export function startQuickShop(ui: HTMLElement, game: Game, isPlaying: () => boo
     game.dispatch({ type: 'buyUpgrade', upgrade });
   const shop = createQuickShop(ui, buy);
   window.addEventListener('keydown', (event) => {
+    // H esconde a interface, para gravar vídeo.
+    if (event.code === 'KeyH' && !event.repeat && isPlaying()) ui.classList.toggle('photo');
     if (!shop.isOpen() || event.repeat) return;
     const upgrade = UPGRADE_IDS[Number(event.key) - 1];
     if (upgrade) buy(upgrade);
