@@ -8,7 +8,7 @@
 
 - **Mapa:** praça de 36 × 36 m, 3 × 3 áreas de 12 m. As 8 áreas rodeiam o bueiro grande, no meio (0, −4). A caçamba, a loja e a prateleira ficam na calçada de baixo (z ≈ 14). É montada com o kit modular (`kit-modular.md`) a partir de `public/layouts/`; nenhum modelo tem a praça inteira.
 - **Seis atividades:** catar, varrer, tirar do monte, arrancar objetos grandes, lavar sujeira e desentupir ralos, mais procurar os 24 raros escondidos. Cada área só termina com tudo feito e os 3 raros dela coletados.
-- **Controles:** andar (WASD), correr (Shift), olhar (mouse), usar o alvo mirado (botão esquerdo), varrer (botão direito), vender e interagir (E). A ferramenta na mão muda sozinha conforme o alvo; a loja tem 6 melhorias (Força, Velocidade, Mochila, Preço, Botas e Alcance).
+- **Controles:** andar (WASD), correr (Shift), pular (Espaço), agachar e deslizar (Ctrl ou C), olhar (mouse), usar o alvo mirado (botão esquerdo), varrer (botão direito), vender e interagir (E). A ferramenta na mão muda sozinha conforme o alvo; a loja tem 6 melhorias (Força, Velocidade, Mochila, Preço, Botas e Alcance).
 - **Tela:** a barra de cima mostra a área em que a pessoa está (ou a praça inteira na calçada), com cadeado e a Força que falta nas trancadas; uma seta aponta a caçamba com a mochila cheia; a pausa mostra o mapa das 8 áreas com a porcentagem de cada uma. As dicas aparecem uma a uma, só quando a situação acontece.
 - **Final:** com as 8 áreas prontas, o tampão do bueiro do meio solta segurando o botão perto dele; a câmera sobe, a água vira um redemoinho no bueiro e a praça seca.
 - **Salvamento:** arquivo versão 5 (ver "Salvamento" abaixo).
@@ -226,7 +226,7 @@ O jogo inteiro usa poucos botões e funciona com teclado e mouse ou com controle
 | Confirmar | Clique ou Enter | A |
 | Voltar | Esc | B |
 
-Não há pulo nem agachar. Anda a 3,4 m/s e corre a 5,4 m/s, sem gastar nada; com a água acima de 20 cm sobre o chão, 20% mais devagar. As Botas multiplicam as duas velocidades. Ao correr, o campo de visão abre 4° (desligado quando o tremor da tela está em zero). Escada e rampa levam à calçada; a parede da borda não se sobe.
+Anda a 4,2 m/s, corre a 6,8 e agacha a 2,2, sem gastar nada; com a água acima de 20 cm sobre o chão, 8% mais devagar. As Botas multiplicam as velocidades, com teto de 9 m/s. A resposta é rápida (90% da velocidade em 0,18 s). Pulo de 0,93 m (gravidade 17), com 0,12 s de tolerância ao sair da borda e 0,13 s de pulo antecipado. Sobe-se qualquer degrau de até 0,75 m andando, então a calçada (0,6 m) não pede escada; descer é andar para fora. Agachar correndo desliza 8,6 m/s por 0,65 s (cerca de 4 m) e cata os soltos por onde passa, até encher a mochila. Ao correr, o campo de visão abre 4° (desligado quando o tremor da tela está em zero).
 
 Segurar o botão puxa no ritmo da melhoria de Velocidade. Clicar rápido não passa desse ritmo, para não cansar a mão nem estragar o equilíbrio.
 

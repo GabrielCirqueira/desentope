@@ -7,10 +7,12 @@ import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
-import { copyPose, turnPlayer, walkPlayer } from './player';
+import { type MoveInput, updateMotion } from './motion';
+import { copyPose, turnPlayer } from './player';
 import { announceRares } from './rares';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll } from './selling';
+import { collectWhileSliding } from './slide';
 import type { GameState } from './state';
 import { getStats } from './stats';
 import { updateSweep } from './sweep';
@@ -18,7 +20,7 @@ import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
 
-/** Com a água acima de 20 cm sobre o chão, a pessoa anda 20% mais devagar. */
+/** Com a água acima de 20 cm sobre o chão, a pessoa anda 8% mais devagar. */
 function waterFactor(state: GameState): number {
   const ground = GROUND.heightAt(state.player.x, state.player.z) ?? 0;
   return getPlazaWaterMeters(state) - ground > PLAYER.slowWaterDepthMeters
@@ -26,24 +28,41 @@ function waterFactor(state: GameState): number {
     : 1;
 }
 
-function updatePlayer(state: GameState, actions: readonly Action[], dt: number): void {
-  copyPose(state.player, state.previousPlayer);
-  state.running = false;
+const input: MoveInput = { right: 0, forward: 0, run: false, crouch: false, jump: false };
+
+/** O que a pessoa pediu neste passo: olhar vira na hora, o resto vai para o corpo. */
+function readInput(state: GameState, actions: readonly Action[]): MoveInput {
+  input.right = 0;
+  input.forward = 0;
+  input.run = false;
+  input.crouch = false;
+  input.jump = false;
   for (const action of actions) {
     if (action.type === 'look') turnPlayer(state.player, action.x, action.y);
-    if (action.type === 'move') {
-      const stats = getStats(state.levels);
-      const speed = action.run ? stats.runMetersPerSecond : stats.walkMetersPerSecond;
-      walkPlayer(
-        state.player,
-        action.x,
-        action.y,
-        speed * waterFactor(state) * dt,
-        blocksAt(state),
-      );
-      state.running ||= action.run === true;
-    }
+    if (action.type === 'jump') input.jump = true;
+    if (action.type !== 'move') continue;
+    input.right = action.x;
+    input.forward = action.y;
+    input.run = action.run === true;
+    input.crouch = action.crouch === true;
   }
+  return input;
+}
+
+function updatePlayer(
+  state: GameState,
+  actions: readonly Action[],
+  dt: number,
+  events: GameEvent[],
+): void {
+  copyPose(state.player, state.previousPlayer);
+  const wanted = readInput(state, actions);
+  const stats = getStats(state.levels);
+  const water = waterFactor(state);
+  const speeds = { walk: stats.walkMetersPerSecond * water, run: stats.runMetersPerSecond * water };
+  updateMotion(state.player, state.motion, wanted, speeds, dt, blocksAt(state));
+  state.running = wanted.run && (wanted.right !== 0 || wanted.forward !== 0);
+  collectWhileSliding(state, events);
 }
 
 /** Único lugar que muda o estado. `events` é esvaziada e devolvida, para ser reaproveitada. */
@@ -56,7 +75,7 @@ export function step(
   events.length = 0;
   if (!state.finished) state.playSeconds += dtSeconds;
   settleWater(state, dtSeconds);
-  updatePlayer(state, actions, dtSeconds);
+  updatePlayer(state, actions, dtSeconds, events);
   recordMovement(state, dtSeconds);
   state.sweeping = actions.some((action) => action.type === 'sweep');
   updateSweep(state, state.sweeping);

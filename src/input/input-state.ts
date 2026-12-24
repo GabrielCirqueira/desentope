@@ -9,8 +9,11 @@ export interface InputState {
   /** Contínuo: empurra os soltos à frente. */
   sweep: boolean;
   run: boolean;
+  /** Contínuo: agachar; correndo, vira deslize. */
+  crouch: boolean;
   /** Toques únicos: valem uma vez por aperto. */
   interact: boolean;
+  jump: boolean;
   pause: boolean;
 }
 
@@ -21,7 +24,9 @@ export function createInputState(): InputState {
     pull: false,
     sweep: false,
     run: false,
+    crouch: false,
     interact: false,
+    jump: false,
     pause: false,
   };
 }

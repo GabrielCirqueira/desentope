@@ -4,6 +4,7 @@ import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
 import type { Finale } from './finale';
+import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
 import { createRunStats, type RunStats } from './run-summary';
@@ -63,6 +64,8 @@ export interface GameState {
   sweeping: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
   previousPlayer: PlayerPose;
+  /** Velocidade, pulo e deslize: muda a cada passo e não é salvo. */
+  motion: PlayerMotion;
 }
 
 export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
@@ -106,5 +109,6 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     running: false,
     sweeping: false,
     previousPlayer: createPlayerPose(),
+    motion: createMotion(),
   };
 }

@@ -45,7 +45,7 @@ export function stepHeight(
   if (height === null || OBSTACLES.hits(x, z) || blocked?.(x, z)) return null;
   const rise = height - fromY;
   // Desnível alto só se vence por escada ou rampa; descer pulando da calçada vale.
-  if (rise > PLAYER.maxStepUpMeters || -rise > PLAYER.maxDropMeters) return null;
+  if (rise > PLAYER.reachStepUpMeters || -rise > PLAYER.reachDropMeters) return null;
   return height;
 }
 

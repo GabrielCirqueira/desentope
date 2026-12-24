@@ -79,7 +79,7 @@
 | 65 | Água com reflexo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 66 | Acabamento da imagem e os 4 níveis | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 67 | Cenário cheio | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 68 | Correr, pular, subir e deslizar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 68 | Correr, pular, subir e deslizar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 69 | Câmera e mão com peso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 70 | Controles e atalhos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 71 | Os primeiros dois minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

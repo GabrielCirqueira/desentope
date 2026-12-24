@@ -19,10 +19,7 @@ const box = (halfX: number, halfZ: number, x = 0, z = 0): Footprint => ({
 export const FOOTPRINTS: Partial<Record<ModelName, Footprint>> = {
   // O bueiro grande é um domo de 29 cm: alto demais para subir andando.
   drain: circle(2.98),
-  // A borda da calçada: a única passagem para a praça baixa é escada ou rampa.
-  'edge-wall': box(2, 0.23, 0, -0.18),
-  'edge-pipe': box(2, 0.255, 0, -0.155),
-  'edge-post': circle(0.35, 0, -0.17),
+  // A borda da calçada não é mais parede: sobe-se e desce-se andando ou pulando (tópico 68).
   dumpster: box(1.725, 1.4, 0.075, 0.23),
   shop: box(1.95, 1.325, 0, 0.195),
   shelf: box(1.85, 0.31),

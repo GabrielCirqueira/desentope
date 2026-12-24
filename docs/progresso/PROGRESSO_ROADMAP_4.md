@@ -75,8 +75,15 @@
 - **Arquivos**: `art/layout.py`, `src/config/layouts/plaza-base.json`, `src/config/models.ts`, `scripts/check-models.ts`, `src/config/placement.ts`, `src/config/footprints.ts`, `src/config/look.ts`, `src/render/skyline.ts`, `src/render/scene.ts`
 - **Commits**: ver `git log` ("feat: montes de lama, pneus e metal, enfeites nas calçadas e cidade ao longe")
 
-### ⏳ Tópico 68 — Correr, pular, subir e deslizar
-- **Status**: Pendente
+### ✅ Tópico 68 — Correr, pular, subir e deslizar
+- **Status**: Concluído em parte (movimento novo feito e conferido por script; falta ver e sentir no jogo)
+- **Data**: 23/12/2026
+- **Implementação**: Novo corpo em `sim/motion.ts` (velocidade, pulo, queda, deslize, olhos ao agachar), ligado ao passo da simulação (`sim/step.ts`): anda 4,2, corre 6,8, agacha 2,2 m/s (com Botas, teto de 9); 90% da velocidade em 0,18 s e o mesmo para parar; pulo de 0,93 m com gravidade 17, 0,12 s de tolerância ao sair da borda e 0,13 s de pulo antecipado; sobe degrau de até 0,75 m andando (a calçada não pede escada) e desce andando para fora; lentidão na água de 8%; agachar correndo desliza 8,6 m/s por 0,65 s e cata os soltos por onde passa (`sim/slide.ts`, chama `useTargetOnce`, novo em `sim/use.ts`). As paredes da borda da calçada saíram de `config/footprints.ts`. Entradas: Espaço pula, Ctrl esquerdo ou C agacha (`bindings`, `input-state`, `input-manager`, `app/game.ts`); a câmera desce ao agachar (`render/camera-rig.ts`). `docs/tecnico.md` atualizado. `PLAYER.maxStepUp/maxDrop` antigos viraram `reachStepUp/reachDrop`, só para o posicionamento dos alvos não mudar.
+- **Verificação**: `make check` passa. Rodei um script com **20 percursos aleatórios de 20 mil passos** (andar, correr, agachar, pular e girar ao acaso): **0 saídas do mapa, 0 quedas**, 8.093 pulos e 270 mil passos em cima da calçada. **Não abri o jogo para sentir o movimento.**
+- **Diferente do plano**: (1) **Passo fixo de 120 por segundo** para o movimento: não feito, continua 60 (a imagem já é interpolada). (2) **Ficar em cima de banco, caixa, carro e objeto grande**: não feito, eles continuam bloqueando (`obstacles.ts` só diz se bate, não a altura do topo). (3) Teclas do controle de videogame e do toque (pular, agachar) ficam para o tópico 70. (4) O robô (`tests/bot`) não usa pulo nem deslize, e `tests/helpers/stand.ts` não precisou mudar; **`make balance` não foi rodado depois da mudança de velocidade** (anda 24% mais rápido), então o ritmo da partida pode ter saído da faixa de 1h40 a 2h30. (5) Eu toquei em `sim/use.ts`, `sim/state.ts`, `sim/slide.ts`, `render/camera-rig.ts` e `app/game.ts`, que não estavam na lista do tópico. (6) Aviso de som de pulo, pouso e passos: tópico 77.
+- **Pendente**: sentir o movimento (corrida, pulo, deslize) numa volta pela praça; rodar `make balance`; passo de 120 Hz; subir em objetos.
+- **Arquivos**: `src/config/player.ts`, `src/sim/motion.ts`, `src/sim/slide.ts`, `src/sim/step.ts`, `src/sim/player.ts`, `src/sim/state.ts`, `src/sim/actions.ts`, `src/sim/use.ts`, `src/config/footprints.ts`, `src/input/bindings.ts`, `src/input/input-state.ts`, `src/input/input-manager.ts`, `src/app/game.ts`, `src/render/camera-rig.ts`, `docs/tecnico.md`
+- **Commits**: ver `git log` ("feat: correr, pular, subir a calçada andando e deslizar")
 
 ### ⏳ Tópico 69 — Câmera e mão com peso
 - **Status**: Pendente

@@ -50,6 +50,8 @@ export function createInputManager(
       out.pull = held.has('pull') || tapped.has('pull');
       out.sweep = held.has('sweep');
       out.run = held.has('run');
+      out.crouch = held.has('crouch');
+      out.jump = tapped.has('jump');
       out.interact = tapped.has('interact');
       out.pause = tapped.has('pause');
       tapped.clear();

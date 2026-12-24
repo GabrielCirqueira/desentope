@@ -95,7 +95,7 @@ Vídeo de 42 s e 2 capturas, `make dev`, RX 7600, 60 quadros por segundo.
 - [x] **65. Água com reflexo**
 - [x] **66. Acabamento da imagem e os 4 níveis**
 - [x] **67. Cenário cheio**
-- [ ] **68. Correr, pular, subir e deslizar**
+- [x] **68. Correr, pular, subir e deslizar**
 - [ ] **69. Câmera e mão com peso**
 - [ ] **70. Controles e atalhos**
 - [ ] **71. Os primeiros dois minutos**

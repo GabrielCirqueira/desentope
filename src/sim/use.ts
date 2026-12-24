@@ -76,6 +76,11 @@ function useTarget(state: GameState, target: Target, power: Power, events: GameE
   else applyDamage(state, index, power, events);
 }
 
+/** Usa um alvo uma vez, como o botão faria: o deslize cata os soltos por onde passa. */
+export function useTargetOnce(state: GameState, target: Target, events: GameEvent[]): void {
+  useOnce(state, target, false, events);
+}
+
 /** O que o botão faz agora: sugar (sem mirar), usar o alvo mirado, ou nada. */
 function useOnce(
   state: GameState,
