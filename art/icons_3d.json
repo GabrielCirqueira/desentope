@@ -1,0 +1,12 @@
+{
+ "padrao": {"giro": [0, 0, 28], "altura": 28},
+ "tools/hand": {"tela": -35},
+ "tools/hose": {"tela": 0},
+ "trash/gear": {"altura": 58}, "trash/hubcap": {"altura": 62}, "trash/tire-car": {"altura": 42}, "big/tractor-tire": {"altura": 42}, "trash/mud-slab": {"altura": 45},
+ "rares/garden-gnome": {"tela": 0}, "rares/glasses": {"tela": 0}, "rares/nest": {"altura": 40},
+ "trash/paper-cup": {"tela": 0}, "upgrades/strength": {"tela": 28, "altura": 20},
+ "areas": {
+  "leaves": ["trash/leaf-thin", "trash/leaf-wide"], "bags": ["trash/bag-white", "trash/bag-black"], "bottles": ["trash/can", "trash/bottle"], "mud": ["trash/mud-small", "trash/mud-big"],
+  "wood": ["trash/crate-broken", "trash/log"], "tires": ["trash/tire-motorcycle", "trash/tire-car"], "metal": ["trash/metal-pipe", "trash/gear"], "concrete": ["trash/stone", "trash/concrete-block"]
+ }
+}

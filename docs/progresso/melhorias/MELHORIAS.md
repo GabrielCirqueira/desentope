@@ -15,3 +15,4 @@
 | M6 | Modelos leves por nível de qualidade | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M7 | Importa o kit modular da praça (só guardar) | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
 | M8 | Tela cortada na janela e rua aberta sem prédios | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
+| M9 | Importa ambiente, sons e ícones 3D novos (só guardar) | ✅ Concluído | 23/12/2026 | [ver](MELHORIAS_1.md) |
