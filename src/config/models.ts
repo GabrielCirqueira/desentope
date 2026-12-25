@@ -324,6 +324,7 @@ const FOLDERS = {
       'market-scale',
       'grain-sacks',
       'shopping-trolley',
+      'bone',
     ],
     big: [
       'piano',

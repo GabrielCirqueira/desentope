@@ -55,7 +55,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [ ] F32 · A grama levanta
 - [ ] F33 · Plantar
 - [ ] F34 · Brinquedos de verdade
-- [ ] F35 · Gente no parque e os 5 pedidos
+- [x] F35 · Gente no parque e os 5 pedidos
 - [ ] F36 · O final
 - [ ] F37 · Sons que faltam ligar
 - [ ] F38 · Som preso

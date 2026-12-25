@@ -42,7 +42,6 @@ export const RESIDENTS_VIEW = {
   /** Sentado: pernas a -85 graus e o corpo mais baixo. */
   sitLegRadians: -1.48,
   sitDropMeters: 0.32,
-  sitters: ['jorge', 'cida'] as readonly string[],
   /** O sinal sobre quem tem um pedido sobe e desce. */
   marker: { bobMeters: 0.08, bobHertz: 1.2 },
 } as const;
@@ -65,6 +64,8 @@ export const COMPANY = [
 /** O cachorro e o gato na tela (F18). */
 export const PETS_VIEW = {
   stepHertz: 2.6,
+  /** O osso atravessado na boca, no sistema do cachorro, em metros. */
+  boneAt: [0, 0.56, 0.67],
   stepRadians: 0.6,
   wagHertz: 1.2,
   wagFastHertz: 5,

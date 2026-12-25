@@ -13,12 +13,16 @@ import { SHOPPING } from '../config/shoppers';
 import { dataOf } from './region-data';
 import { fishSellerPose, runnerPose, shoppingPose } from './shoppers';
 import type { GameState } from './state';
+import { circlingPose, seatedResident } from './visitors';
 
 export interface ResidentPose {
   /** Na roda da festa: vai direto para o lugar, sem vir andando. */
   party?: boolean;
   /** Passos mais ligeiros (o Léo na feira). */
   running?: boolean;
+  sitting?: boolean;
+  /** Assento mais alto que um banco comum, em metros. */
+  seatLift?: number;
   x: number;
   z: number;
   moving: boolean;
@@ -92,6 +96,13 @@ function atMarket(state: GameState, id: ResidentId, frozen: boolean): ResidentPo
   return null;
 }
 
+/** No parque o Seu Jorge e a Dona Cida sentam, e o Léo corre. */
+function atPark(state: GameState, id: ResidentId, frozen: boolean): ResidentPose | null {
+  if (state.region !== 'park') return null;
+  if (id !== 'leo') return seatedResident(state, id);
+  return frozen ? { ...circlingPose(0), moving: false } : circlingPose(state.playSeconds);
+}
+
 /** Os dois fregueses da feira. */
 export function customerPose(state: GameState, index: number): ResidentPose | null {
   const who = SHOPPING.customers[index];
@@ -113,7 +124,8 @@ export function residentPose(state: GameState, id: ResidentId): ResidentPose | n
   const stops = state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
   const { request } = state.revival;
   const frozen = request.stage !== 'none' && request.giver === id;
-  return atMarket(state, id, frozen) ?? pace(stops, frozen ? 0 : state.playSeconds + index * 17);
+  const special = atMarket(state, id, frozen) ?? atPark(state, id, frozen);
+  return special ?? pace(stops, frozen ? 0 : state.playSeconds + index * 17);
 }
 
 /** Quem veio passear na praça, se já há lojas abertas para isso. */

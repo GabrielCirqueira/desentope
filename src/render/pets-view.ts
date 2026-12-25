@@ -80,15 +80,28 @@ function place(animal: Animal, state: GameState, pet: Pet, clock: number): numbe
   return pet.moving ? Math.sin(clock * VIEW.stepHertz * Math.PI * 2) * VIEW.stepRadians : 0;
 }
 
+/** O osso preso à cabeça: acompanha o focinho quando ele levanta. */
+function createBone(dog: Animal, models: ModelStore): Object3D {
+  const bone = models.getLightModel('bone').clone();
+  const [x, y, z] = VIEW.boneAt;
+  bone.position.set(x, y, z);
+  if (dog.head) bone.position.sub(dog.head.position);
+  bone.visible = false;
+  (dog.head ?? dog.body).add(bone);
+  return bone;
+}
+
 export function createPetsView(scene: Object3D, models: ModelStore) {
   const dog = createAnimal(scene, models, 'dog');
   const cat = createAnimal(scene, models, 'cat');
+  const bone = createBone(dog, models);
   let clock = 0;
   return {
     update(state: GameState, seconds: number): void {
       clock += seconds;
       const { pets } = state;
       const dogSwing = place(dog, state, pets.dog, clock);
+      bone.visible = state.revival.boneFound === true;
       if (pets.dog.sitting) {
         // Sentado: o corpo empina e as patas de trás vão para a frente.
         dog.body.rotation.x = -VIEW.sit.tiltRadians;

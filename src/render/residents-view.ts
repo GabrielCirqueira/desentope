@@ -1,12 +1,14 @@
 import type { Object3D } from 'three';
 import type { ModelName } from '../config/models';
 import { PASSERS, RESIDENTS } from '../config/residents';
-import { COMPANY, RESIDENTS_VIEW as VIEW } from '../config/residents-view';
+import { COMPANY } from '../config/residents-view';
 import { SHOPPING } from '../config/shoppers';
+import { VISITORS } from '../config/visitors';
 import type { GameEvent } from '../sim/events';
 import { customerPose, passerPose, residentPose } from '../sim/residents';
 import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
+import { visitorPose } from '../sim/visitors';
 import { type Body, createCrowd } from './crowd';
 import type { ModelStore } from './model-loader';
 import { createPetsView } from './pets-view';
@@ -16,7 +18,7 @@ import { createPeople, type Townsfolk, type Wanted } from './townsfolk';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
 export function getResidentModels(): ModelName[] {
-  return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat', 'shopping-trolley'];
+  return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat', 'shopping-trolley', 'bone'];
 }
 
 /** Onde cada um quer estar: os quatro moradores, quem passeia e quem usa os consertos. */
@@ -27,13 +29,13 @@ function wanted(state: GameState, index: number): Wanted | null {
     // Morador não pisa em lodo: se o caminho sujou, ele para e espera.
     if (pose?.moving && state.region === 'plaza' && hasSludgeAt(state.sludge, pose.x, pose.z))
       return null;
-    // No parque, quem espera parado senta (tópico 194). Na feira todos ficam de pé.
-    const sitting = state.region === 'park' && VIEW.sitters.includes(rules.id);
     const { request } = state.revival;
     const calling = request.stage === 'offered' && request.giver === rules.id;
-    return pose && { ...pose, sitting, calling };
+    return pose && { ...pose, calling };
   }
   const extra = index - RESIDENTS.length;
+  const guest = extra - PASSERS.length - SHOPPING.customers.length;
+  if (guest >= 0) return visitorPose(state, guest);
   if (extra >= PASSERS.length) return customerPose(state, extra - PASSERS.length);
   const pose = passerPose(state, extra);
   return pose?.moving && hasSludgeAt(state.sludge, pose.x, pose.z) ? null : pose;
@@ -69,6 +71,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
     ...RESIDENTS.map((rules) => rules.model),
     ...PASSERS.map((rules) => rules.model),
     ...SHOPPING.customers.map((who) => who.model),
+    ...VISITORS.map((who) => who.model),
   ]);
   const trolley = createTrolley(scene, models);
   const pets = createPetsView(scene, models);

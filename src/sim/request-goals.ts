@@ -9,6 +9,7 @@ import type { ResidentId } from '../config/residents';
 import { SLUDGE } from '../config/sludge';
 import { areasToUnlock } from './area-lock';
 import { cartCapacity } from './cart';
+import { canWashPlaces, dirtyPlace, shadeTree, slideSpot } from './park-goals';
 import { dataOf } from './region-data';
 import { isCleanAround, repairStage } from './repairs';
 import { doorPoint } from './shops';
@@ -110,7 +111,14 @@ export function fullLoad(state: GameState, rules: RequestRules): number {
 }
 
 function hasEnough(state: GameState, rules: RequestRules): boolean {
+  const washable = (x: number, z: number, radius: number) => canClean(state, x, z, radius);
   switch (rules.goal) {
+    case 'plantTree':
+      return shadeTree(state, washable) !== null;
+    case 'slide':
+      return slideSpot(state, washable) !== null;
+    case 'cleanPlaces':
+      return canWashPlaces(state, rules, washable);
     case 'bigPull':
       return firstTarget(state, 'big', rules.model) >= 0;
     case 'pileClear':
@@ -140,7 +148,7 @@ export function isPossible(state: GameState, rules: RequestRules, giver: Residen
   if (rules.giver !== 'any' && rules.giver !== giver) return false;
   const areasDone = state.areas.filter((area) => area.done).length;
   if ((rules.minAreasDone ?? 0) > areasDone) return false;
-  if (rules.once && state.revival.dogFound) return false;
+  if (rules.once && (rules.bone ? state.revival.boneFound : state.revival.dogFound)) return false;
   if (rules.needsShop && !state.revival.shopOpen.some(Boolean)) return false;
   return hasEnough(state, rules);
 }
@@ -160,7 +168,17 @@ export function startGoal(state: GameState, rules: RequestRules, index: number):
   // O ponto do pedido anterior não vale para este.
   request.spotX = 0;
   request.spotZ = 0;
+  const washable = (x: number, z: number, radius: number) => canClean(state, x, z, radius);
   switch (rules.goal) {
+    case 'plantTree':
+      markSpot(state, shadeTree(state, washable));
+      break;
+    case 'slide':
+      markSpot(state, slideSpot(state, washable));
+      break;
+    case 'cleanPlaces':
+      markSpot(state, dirtyPlace(state, rules));
+      break;
     case 'bigPull':
       request.targetIndex = firstTarget(state, 'big', rules.model);
       break;

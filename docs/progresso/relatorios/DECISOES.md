@@ -72,3 +72,4 @@
 - F23: o minuto da tabela do 177 é o do anúncio (a dica); quem fizer antes, fez. O conserto da praça olha só o lixo da própria área e das anteriores, sem as manchas: o concreto da área 8 e as manchas ao lado do banco impediam o primeiro conserto.
 - F30: o Seu Jorge fica ao lado da barraca de peixe, e não atrás, porque atrás já há o vendedor desenhado pelo F25. Os fregueses param a 2 m da barraca para não entrar nos vendedores da fileira de baixo.
 - F31: os tomates se catam passando a até 1,1 m. O piano não sai em todo sorteio de objetos da feira (8 de 10 sementes); sem piano, o pedido não aparece. Não mexi no sorteio dos objetos, que é do F29.
+- F35: a árvore da Dona Cida é a mais perto dela que dá para limpar e pagar com o adubo; o pedido do escorregador só aparece com ele por montar. O osso vale uma vez por partida. O Seu Manoel passou a andar em z 6, fora do coreto.

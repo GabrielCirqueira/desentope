@@ -39,7 +39,7 @@ function markedSpot(state: GameState): { x: number; z: number; radius: number } 
   const rules = REQUESTS[request.rule];
   if (request.stage !== 'accepted' || !rules) return null;
   const target = state.targets[request.targetIndex];
-  const zone = rules.goal === 'cleanZone' || rules.goal === 'cleanDoor';
+  const zone = ['cleanZone', 'cleanDoor', 'cleanPlaces'].includes(rules.goal);
   if (!zone && target && request.targetIndex >= 0)
     return { x: target.x, z: target.z, radius: MARKS.ring.targetRadiusMeters };
   if (request.spotX === 0 && request.spotZ === 0) return null;

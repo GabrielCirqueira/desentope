@@ -11,7 +11,10 @@ export type GoalKind =
   | 'pileClear' // desmontar um monte
   | 'repairAny' // fazer um conserto
   | 'washStains' // lavar manchas
-  | 'tomatoes'; // catar os tomates que rolaram
+  | 'tomatoes' // catar os tomates que rolaram
+  | 'plantTree' // plantar a árvore mais perto de quem pede
+  | 'cleanPlaces' // limpar um ou dois móveis marcados
+  | 'slide'; // lavar o escorregador, montar e descer
 
 export interface RequestRules {
   id: string;
@@ -31,6 +34,10 @@ export interface RequestRules {
   model?: ModelName;
   /** O conserto pedido pode estar sujo: limpa-se o lugar e depois monta. */
   cleanFirst?: boolean;
+  /** Os móveis que o chamado manda lavar; `amount` é o raio em volta, em metros. */
+  places?: readonly (readonly [number, number])[];
+  /** O Caramelo late para o monte e sai com o osso. */
+  bone?: boolean;
   /** Acontece uma vez só. */
   once?: boolean;
   /** Prazo para o prêmio em dobro. */
@@ -130,7 +137,7 @@ export const REQUESTS: readonly RequestRules[] = [
     giver: 'cida',
     region: 'park',
     textKey: 'request.cidaShade',
-    goal: 'repairAny',
+    goal: 'plantTree',
     amount: 1,
   },
   {
@@ -138,24 +145,29 @@ export const REQUESTS: readonly RequestRules[] = [
     giver: 'jorge',
     region: 'park',
     textKey: 'request.jorgeChess',
-    goal: 'washStains',
-    amount: 1,
+    goal: 'cleanPlaces',
+    amount: 2,
+    places: [[-8.4, 4.4]],
   },
   {
     id: 'leo-slide',
     giver: 'leo',
     region: 'park',
     textKey: 'request.leoSlide',
-    goal: 'washStains',
-    amount: 2,
+    goal: 'slide',
+    amount: 1,
   },
   {
     id: 'manoel-picnic',
     giver: 'manoel',
     region: 'park',
     textKey: 'request.manoelPicnic',
-    goal: 'cleanZone',
-    amount: 5,
+    goal: 'cleanPlaces',
+    amount: 2,
+    places: [
+      [-12, -3],
+      [-16, 4],
+    ],
   },
   {
     id: 'leo-bone',
@@ -164,6 +176,8 @@ export const REQUESTS: readonly RequestRules[] = [
     textKey: 'request.leoBone',
     goal: 'pileClear',
     amount: 1,
+    bone: true,
+    once: true,
   },
 ];
 

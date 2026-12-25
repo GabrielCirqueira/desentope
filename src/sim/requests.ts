@@ -4,6 +4,7 @@ import { REQUEST, REQUESTS, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
 import { PERKS } from '../config/shops';
 import type { GameEvent } from './events';
+import { dirtyPlace, SLIDE_ID, treePlanted } from './park-goals';
 import { hasPerk } from './perks';
 import { isCleanAround } from './repairs';
 import { fullLoad, isPossible, startGoal } from './request-goals';
@@ -134,6 +135,17 @@ function placeDone(state: GameState, rules: RequestRules): boolean {
     case 'cleanDoor':
     case 'cleanZone':
       return isCleanAround(state, request.spotX, request.spotZ, rules.amount);
+    case 'plantTree':
+      return treePlanted(state);
+    case 'slide':
+      // Pelo que ficou marcado: o brinquedo é usado depois desta conferência, no mesmo passo.
+      return state.toys.used.includes(SLIDE_ID);
+    case 'cleanPlaces': {
+      // A marca passa para o próximo móvel sujo; sem nenhum, está feito.
+      const next = dirtyPlace(state, rules);
+      if (next) Object.assign(request, { spotX: next.x, spotZ: next.z });
+      return next === null;
+    }
     default:
       return false;
   }
@@ -157,7 +169,8 @@ export function updateRequest(state: GameState, events: GameEvent[]): void {
       : 1;
   const money = request.prizeDollars * bonus;
   state.money += money;
-  if (rules.once) state.revival.dogFound = true;
+  if (rules.bone) state.revival.boneFound = true;
+  else if (rules.once) state.revival.dogFound = true;
   state.revival.requestsDone += 1;
   request.lastRule = request.rule;
   request.stage = 'none';
@@ -167,7 +180,7 @@ export function updateRequest(state: GameState, events: GameEvent[]): void {
     ((state.revival.requestsDone * 37) % (REQUEST.maxGapSeconds - REQUEST.minGapSeconds));
   request.nextOfferSeconds = state.playSeconds + gap;
   events.push({ type: 'requestDone', rule: request.lastRule, money });
-  if (rules.once) events.push({ type: 'dogFound' });
+  if (rules.once && !rules.bone) events.push({ type: 'dogFound' });
 }
 
 /** Média móvel do que a pessoa ganha por segundo, para o prêmio acompanhar o ritmo dela. */

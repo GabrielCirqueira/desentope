@@ -1,7 +1,8 @@
 // Onde estão o cachorro e o gato e o que fazem (F18). Não são salvos: voltam sozinhos.
 import { CAT, DOG, PETS } from '../config/pets';
 import { PLAYER } from '../config/player';
-import { REQUEST } from '../config/requests';
+import { REQUEST, REQUESTS } from '../config/requests';
+import { PARK_LIFE } from '../config/visitors';
 import type { GameEvent } from './events';
 import { getHiddenRareNear } from './rare-hint';
 import { dataOf } from './region-data';
@@ -105,6 +106,30 @@ function point(state: GameState, dt: number, events: GameEvent[]): boolean {
   return true;
 }
 
+/** No pedido do osso ele vai até o monte, para e late olhando para ele. */
+function seekBone(state: GameState, dt: number, events: GameEvent[]): boolean {
+  const { dog } = state.pets;
+  const { request } = state.revival;
+  const pile = state.targets[request.targetIndex];
+  if (request.stage !== 'accepted' || !REQUESTS[request.rule]?.bone || !pile) return false;
+  const { standMeters, barkEverySeconds } = PARK_LIFE.bone;
+  const away = Math.hypot(pile.x - dog.x, pile.z - dog.z);
+  dog.sitting = false;
+  if (away > standMeters) {
+    const speed = DOG.trotMetersPerSecond * dt;
+    walkTo(state, dog, pile.x, pile.z, Math.min(speed, away - standMeters));
+    if (dog.moving) return true;
+  }
+  dog.moving = false;
+  dog.facing = Math.atan2(pile.x - dog.x, pile.z - dog.z);
+  dog.pointWait -= dt;
+  if (dog.pointWait <= 0) {
+    dog.pointWait = barkEverySeconds;
+    events.push({ type: 'dogBarked' });
+  }
+  return true;
+}
+
 function follow(state: GameState, dt: number, events: GameEvent[]): void {
   const { dog } = state.pets;
   const { player, motion } = state;
@@ -119,7 +144,7 @@ function follow(state: GameState, dt: number, events: GameEvent[]): void {
     dog.z = blocked ? player.z : z;
     return;
   }
-  if (point(state, dt, events)) return;
+  if (seekBone(state, dt, events) || point(state, dt, events)) return;
   const still = Math.hypot(motion.vx, motion.vz) < DOG.stillMetersPerSecond;
   // A folga evita que um resto de conta o deixe andando parado, sem nunca sentar.
   if (away <= DOG.followMeters + 0.1) {

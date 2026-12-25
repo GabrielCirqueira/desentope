@@ -30,6 +30,8 @@ export interface RequestState {
 }
 
 export interface RevivalState {
+  /** O Caramelo está com o osso na boca (parque). */
+  boneFound?: boolean;
   repaired: boolean[];
   shopOpen: boolean[];
   /** Tábuas já soltas de cada loja (0 a 3), e o quanto da porta já subiu. */
