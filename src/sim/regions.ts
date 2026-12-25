@@ -11,6 +11,7 @@ import {
   type RegionId,
 } from '../config/regions';
 import { type AreaState, createAreas } from './areas';
+import { cartAvailable, parkCartAtPlayer } from './cart';
 import type { GameEvent } from './events';
 import { placeTargets } from './placement';
 import { regionData } from './region-data';
@@ -199,6 +200,8 @@ export function enterRegion(state: GameState, id: RegionId, restoring = false): 
   state.region = id;
   // Ao reabrir o jogo a pessoa fica onde o arquivo diz, não no portão.
   if (!restoring) placeAtGate(state, id);
+  if (cartAvailable(state)) parkCartAtPlayer(state);
+  else state.cart.held = false;
   state.aimTarget = -1;
   state.aimSeconds = 0;
   return true;

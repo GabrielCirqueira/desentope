@@ -10,6 +10,7 @@ import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { type Comparison, captureComparison } from './before-after';
+import { createCartView } from './cart-view';
 import { getSwirl } from './effects/whirlpool';
 import { setGlow } from './glow';
 import { createHandTool } from './hand-tool';
@@ -203,6 +204,7 @@ export function createSceneView(
   const sky = createSkyAndWater(scene, renderer, preset, () => {
     renderer.shadowMap.needsUpdate = true;
   });
+  const cart = createCartView(scene, models);
   const outside = new Set(scene.children);
   const reopening = addPlaza(scene, models);
   addSkyline(scene);
@@ -240,6 +242,7 @@ export function createSceneView(
     prepareRegion: regions.prepare,
     update(state, frameSeconds, waterOverride) {
       regions.show(state.region);
+      cart.update(state, frameSeconds);
       if (impacts.holds(frameSeconds)) return;
       const water = impacts.waterMeters(state, frameSeconds, waterOverride);
       sky.update(state, frameSeconds, water);
@@ -248,7 +251,7 @@ export function createSceneView(
         state.region === 'plaza' ? water : REGION_VIEW.dryWaterMeters,
         sky.sunDirection,
       );
-      handShown = updateHand(state);
+      handShown = updateHand(state) && !state.cart.held;
       tool.update(frameSeconds);
       targets.update(state, camera, water, frameSeconds);
       revival.update(state, frameSeconds);

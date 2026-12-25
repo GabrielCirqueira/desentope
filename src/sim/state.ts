@@ -4,6 +4,7 @@ import type { RegionId } from '../config/regions';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
+import { type CartState, createCart } from './cart';
 import type { Finale } from './finale';
 import { createFloorTool, type FloorToolState } from './floor-tool';
 import { createGesture, type GestureState } from './gestures';
@@ -58,6 +59,8 @@ export interface GameState {
   floorTool: FloorToolState;
   /** A venda em andamento: segurar E na caçamba. */
   selling: SellingState;
+  /** O carrinho da feira (lote 10): não vai no arquivo salvo, volta ao lado da pessoa. */
+  cart: CartState;
   /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
   gesture: GestureState;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
@@ -127,6 +130,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     sludge: createSludge(regionData('plaza'), targets),
     floorTool: createFloorTool(),
     selling: createSelling(),
+    cart: createCart(LAYERS.length),
     gesture: createGesture(),
     tools: createTools(),
     revival: createRevival(regionData('plaza')),

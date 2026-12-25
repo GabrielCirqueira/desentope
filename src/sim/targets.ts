@@ -1,6 +1,7 @@
 import type { ModelName } from '../config/models';
 import { PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
+import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
 import { dataOf, type RegionData } from './region-data';
 import type { GameState } from './state';
@@ -125,7 +126,9 @@ export function applyDamage(
   const area = dataOf(state).areas[target?.area ?? -1];
   if (!target || !area || target.piecesLeft === 0) return 0;
   const rules = TARGET_RULES[target.kind];
-  const room = rules.usesBackpack ? getFreeSpace(state, power.capacity) : target.piecesLeft;
+  const room = rules.usesBackpack
+    ? getFreeSpace(state, power.capacity) + cartRoom(state)
+    : target.piecesLeft;
   if (room === 0) {
     events.push({ type: 'backpackFull' });
     return 0;
@@ -143,7 +146,7 @@ export function applyDamage(
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= count * rules.weight;
   if (rules.usesBackpack) {
-    addToBackpack(state, target.area, count);
+    storeCollected(state, target.area, count, (area, pieces) => addToBackpack(state, area, pieces));
   } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {

@@ -6,6 +6,7 @@ import type { Action } from './actions';
 import { pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
 import { blocksAt, recoilBigObjects } from './big-objects';
+import { cartSpeedShare, updateCart } from './cart';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { updateFloorTool } from './floor-tool';
@@ -68,7 +69,7 @@ function updatePlayer(
   const stats = getStatsOf(state);
   const water = waterFactor(state);
   // Vendendo, anda na metade da velocidade (tópico 147).
-  const slow = state.selling.seconds > 0 ? SELLING.walkShare : 1;
+  const slow = (state.selling.seconds > 0 ? SELLING.walkShare : 1) * cartSpeedShare(state);
   const speeds = {
     walk: stats.walkMetersPerSecond * water * slow,
     run: stats.runMetersPerSecond * water * slow,
@@ -107,41 +108,8 @@ function crossGate(state: GameState, region: RegionId, events: GameEvent[]): voi
   if (enterRegion(state, region)) events.push({ type: 'regionEntered', region });
 }
 
-export function step(
-  state: GameState,
-  actions: readonly Action[],
-  dtSeconds: number,
-  events: GameEvent[] = [],
-): GameEvent[] {
-  events.length = 0;
-  if (!state.finished) state.playSeconds += dtSeconds;
-  settleWater(state, dtSeconds);
-  updatePlayer(state, actions, dtSeconds, events);
-  recordMovement(state, dtSeconds);
-  const held = actions.some((action) => action.type === 'use');
-  // Segurar o botão olhando para outro lado não usa nada.
-  aim(state, held, dtSeconds);
-  recordActivity(state, held, dtSeconds);
-  // Só puxa com a mira firme; antes disso, o botão continua limpando.
-  updateUse(state, held && isSettled(state), dtSeconds, events);
-  updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
-  updateSelling(
-    state,
-    actions.some((action) => action.type === 'sellHold'),
-    dtSeconds,
-    events,
-  );
-  updateRevival(
-    state,
-    actions.some((action) => action.type === 'sellHold'),
-    dtSeconds,
-    events,
-  );
-  settleAreas(state, events);
-  cleanClearedAreas(state, events);
-  recoilBigObjects(state, held, dtSeconds);
-  announceRares(state, events);
-  updateFinale(state, held && isNearPlug(state), dtSeconds, events);
+/** As ações de um clique só: vender, comprar, trocar de ferramenta e passar o portão. */
+function runCommands(state: GameState, actions: readonly Action[], events: GameEvent[]): void {
   for (const action of actions) {
     // Vender só vale diante da coleta.
     if (action.type === 'sell' && getNearbyInteraction(state) === 'dumpster') {
@@ -153,6 +121,42 @@ export function step(
     if (action.type === 'selectTool') selectTool(state.tools, action.tool);
     if (action.type === 'enterRegion') crossGate(state, action.region, events);
   }
+}
+
+/** O E segurado: vende, conserta, abre portão e pega o carrinho; só um deles fica com ele. */
+function updateHoldE(state: GameState, holdE: boolean, dt: number, events: GameEvent[]): void {
+  updateSelling(state, holdE, dt, events);
+  updateRevival(state, holdE && !state.cart.usedPress, dt, events);
+}
+
+export function step(
+  state: GameState,
+  actions: readonly Action[],
+  dtSeconds: number,
+  events: GameEvent[] = [],
+): GameEvent[] {
+  events.length = 0;
+  if (!state.finished) state.playSeconds += dtSeconds;
+  settleWater(state, dtSeconds);
+  updatePlayer(state, actions, dtSeconds, events);
+  recordMovement(state, dtSeconds);
+  const holdE = actions.some((action) => action.type === 'sellHold');
+  updateCart(state, holdE, dtSeconds);
+  // Empurrando o carrinho, as mãos estão ocupadas.
+  const held = actions.some((action) => action.type === 'use') && !state.cart.held;
+  // Segurar o botão olhando para outro lado não usa nada.
+  aim(state, held, dtSeconds);
+  recordActivity(state, held, dtSeconds);
+  // Só puxa com a mira firme; antes disso, o botão continua limpando.
+  updateUse(state, held && isSettled(state), dtSeconds, events);
+  updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
+  updateHoldE(state, holdE, dtSeconds, events);
+  settleAreas(state, events);
+  cleanClearedAreas(state, events);
+  recoilBigObjects(state, held, dtSeconds);
+  announceRares(state, events);
+  updateFinale(state, held && isNearPlug(state), dtSeconds, events);
+  runCommands(state, actions, events);
   rememberActions(state, events);
   recordRun(state, events);
   return events;

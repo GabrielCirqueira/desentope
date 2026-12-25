@@ -65,7 +65,14 @@
 - **Commits**: ver `git log` ("feat: o robô limpa a feira inteira e a feira vende nas caçambas dela (186)")
 
 ### ⏳ Tópico 187 — O carrinho
-- **Status**: Pendente
+- **Status**: Feito, falta ver (regras e robô funcionam; faltam rampa, som, tela de ajuda e a visão do carrinho de perto)
+- **Data**: 24/12/2026
+- **Implementação**: O carrinho da feira (`sim/cart.ts`, `render/cart-view.ts`): ao entrar na feira ele fica ao lado da pessoa, de graça. E nas alças pega e solta; empurrado, anda 1,5 m à frente, as mãos ficam ocupadas (a ferramenta some e o botão de uso não age) e a velocidade cai para 85% vazio e 70% cheio. Parado a até 6 m, puxa o lixo recolhido: cabe 4 mochilas (`CART` em `config/interactions.ts`) e o que sobra vai à mochila. Segurar E diante da caçamba esvazia a mochila e depois o carrinho, 5 vezes mais depressa; carga cheia no carrinho paga 25% a mais. Segurar E 1 s longe de tudo traz o carrinho de volta se ele estiver a mais de 20 m. Depois da feira limpa o carrinho aparece nas outras regiões. O lixo dentro sobe em 4 alturas e balança cheio e empurrado.
+- **Verificação**: `make check` passa. Teste das regras no `step`: o carrinho nasce a 1,50 m; E perto do portão pega (o portão só vale sem o carrinho ao alcance); empurrou 3,2 m com ele sempre a 1,50 m; E longe do portão solta; chamar de volta de 30 m trouxe a 1,5 m; parado puxa a peça (carrinho 1, mochila 0) e a caçamba vende do carrinho. Robô na feira (semente 1): sem carrinho 1h31m e 252 s vendendo; com carrinho 1h29m e 139 s vendendo. A praça segue 2h02m57 e `scripts/regioes-regras.ts` TUDO OK. Foto na RX 7600 (`docs/progresso/fotos/lote10-187/`): o carrinho cheio aparece com a carga, 0 erros no console.
+- **Diferente do plano**: O carrinho não está no arquivo salvo: ao reabrir o jogo ele volta ao lado da pessoa, vazio de novo (a carga some). O modelo do carrinho é só um ponto no chão, sem colisão, por isso nenhum canto o prende.
+- **Pendente**: Não fiz: a rampa (o carrinho não desce mais depressa nem tem restrição de escada), o som (rodas, carga, virar na caçamba), a tela que explica o carrinho, o texto na mira ("Pegue o carrinho"), a virada com atraso, o anel de 1 s do chamado e os 200 passeios para provar que nenhum canto prende (como não tem colisão, não prende, mas não rodei). Na foto o carrinho aparece, mas não conferi o modelo de perto (a carga parece grande demais). A vantagem de 25% da carga cheia e a venda 5 vezes mais rápida são números provisórios; o ritmo é do 197. Medido só com o robô, que estaciona o carrinho ao lado a cada deslocamento.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: carrinho da feira que puxa o lixo, enche direto e vira na caçamba (187)")
 
 ### ⏳ Tópico 188 — Montar as barracas
 - **Status**: Pendente

@@ -5,6 +5,7 @@ import { SLUDGE } from '../../src/config/sludge';
 import { GARI_TOOL_IDS } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
+import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '../../src/sim/cart';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
@@ -76,6 +77,8 @@ interface Session {
   /** Se o robô conserta, reabre e atende (o jeito "faz tudo"). */
   revive: boolean;
   revivalSpent: { value: number };
+  /** Se o robô empurra o carrinho (só na feira). */
+  cart: boolean;
 }
 
 function spend(session: Session, activity: string, seconds: number): void {
@@ -168,15 +171,18 @@ function walk(session: Session, x: number, z: number): void {
   const seconds = meters / getStats(state.levels).runMetersPerSecond + AIM_SECONDS;
   step(state, [], seconds);
   spend(session, 'walk', seconds);
+  // Quem tem o carrinho o empurra junto: ele fica ao lado de onde a pessoa trabalha.
+  if (session.cart && cartAvailable(state)) parkCartAtPlayer(state);
 }
 
 const isFull = (state: GameState): boolean =>
-  getFreeSpace(state, getStats(state.levels).capacity) === 0;
+  getFreeSpace(state, getStats(state.levels).capacity) === 0 &&
+  (!cartAvailable(state) || cartRoom(state) === 0);
 
 /** Vai à caçamba, vende e volta. */
 function sell(session: Session): void {
   const { state } = session;
-  if (getBackpackCount(state) === 0) return;
+  if (getBackpackCount(state) + cartCount(state) === 0) return;
   const { x, z } = state.player;
   const { runMetersPerSecond } = getStats(state.levels);
   standAtDumpster(state);
@@ -185,7 +191,7 @@ function sell(session: Session): void {
   step(state, [], walking);
   // Segura E até a mochila esvaziar (tópico 147).
   let selling = 0;
-  while (getBackpackCount(state) > 0 && selling < SELL_GIVE_UP_SECONDS) {
+  while (getBackpackCount(state) + cartCount(state) > 0 && selling < SELL_GIVE_UP_SECONDS) {
     step(state, [{ type: 'sellHold' }], TICK_SECONDS);
     selling += TICK_SECONDS;
   }
@@ -353,6 +359,7 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revi
     area: 0,
     revive,
     revivalSpent: { value: 0 },
+    cart: false,
   };
   for (const area of areaOrder(route, seed)) playArea(session, area);
   while (!state.finished && run.totalSeconds < LIMIT_SECONDS) {
@@ -367,7 +374,7 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revi
  * A feira sozinha (tópico 186): a praça já está limpa e a feira aberta, e o robô limpa as 6 áreas
  * dela, vendendo nas caçambas dela. Serve para ver que a região se limpa inteira.
  */
-export function playMarket(choose: Strategy, seed = 1): Run {
+export function playMarket(choose: Strategy, seed = 1, withCart = true): Run {
   const state = createInitialState(seed);
   for (const area of state.areas) area.done = true;
   state.regionsOpen = ['market'];
@@ -393,7 +400,9 @@ export function playMarket(choose: Strategy, seed = 1): Run {
     area: 0,
     revive: false,
     revivalSpent: { value: 0 },
+    cart: withCart,
   };
+  parkCartAtPlayer(state);
   for (const area of state.areas.keys()) playArea(session, area);
   return run;
 }

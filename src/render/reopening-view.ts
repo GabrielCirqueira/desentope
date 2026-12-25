@@ -22,6 +22,7 @@ export function getReopeningModels(): ModelName[] {
     'shop-closed',
     'fence-gate',
     'cone',
+    'wheelbarrow',
     ...getResidentModels(),
     ...REPAIRS.flatMap((repair) => [repair.broken, repair.whole]),
     ...SHOPS.map((shop) => shop.open),

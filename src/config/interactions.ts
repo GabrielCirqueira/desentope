@@ -62,3 +62,27 @@ export const SALE_VIEW = {
   displayBackground: '#23262b',
   displayText: '#f5b52e',
 } as const;
+
+/** O carrinho da feira (lote 10, tópico 187): empurrado, enche direto, vira na caçamba. */
+export const CART = {
+  /** Cabe tantas mochilas. */
+  backpacks: 4,
+  /** Parado, puxa o lixo recolhido a esta distância. */
+  pullMeters: 6,
+  /** A distância para pegar nas alças. */
+  grabMeters: 2.2,
+  /** Empurrando, fica a esta distância à frente da pessoa. */
+  aheadMeters: 1.5,
+  /** Velocidade empurrando: vazio e cheio. */
+  speedEmptyShare: 0.85,
+  speedFullShare: 0.7,
+  /** Virar o carrinho na caçamba despeja mais depressa que a mochila. */
+  dumpRateFactor: 5,
+  /** Carga cheia no carrinho paga esta parte a mais. */
+  fullBonus: 0.25,
+  /** Segurar E sem alvo por este tempo chama o carrinho que está longe. */
+  recallSeconds: 1,
+  recallMeters: 20,
+  /** O lixo dentro sobe em tantas alturas. */
+  loadLevels: 4,
+} as const;

@@ -25,3 +25,16 @@ export const REOPENING_VIEW = {
   /** O chão de uma loja aberta mantém as tábuas caídas por este tempo. */
   plankStaySeconds: 6,
 } as const;
+
+/** O carrinho da feira (tópico 187): onde o lixo aparece dentro e como balança. */
+export const CART_VIEW = {
+  loadColor: 0x6b5a4a,
+  /** A caçamba do carrinho, como parte do tamanho do modelo. */
+  bedWidthShare: 0.7,
+  bedLengthShare: 0.5,
+  bedBaseShare: 0.5,
+  levelRiseShare: 0.14,
+  /** Cheio, o carrinho balança. */
+  wobbleRadians: 0.03,
+  wobbleHertz: 7,
+} as const;

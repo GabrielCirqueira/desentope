@@ -1,6 +1,8 @@
+import { CART } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { SELLING } from '../config/selling';
 import { getBackpackCount } from './backpack';
+import { cartAvailable, cartCapacity, cartCount } from './cart';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { perkFactors } from './perks';
@@ -33,10 +35,12 @@ export interface SellingState {
   pieces: number;
   /** A mochila estava cheia quando a venda começou: paga um pouco a mais. */
   full: boolean;
+  /** O carrinho estava cheio: paga 25% a mais. */
+  cartFull: boolean;
 }
 
 export function createSelling(): SellingState {
-  return { seconds: 0, carry: 0, money: 0, pieces: 0, full: false };
+  return { seconds: 0, carry: 0, money: 0, pieces: 0, full: false, cartFull: false };
 }
 
 /** Tira uma peça da mochila (a de menor área) e devolve o que ela paga; 0 se estiver vazia. */
@@ -44,6 +48,12 @@ function takeOnePiece(state: GameState): number {
   for (const [index, count] of state.backpack.entries()) {
     if (count <= 0) continue;
     state.backpack[index] = count - 1;
+    return LAYERS[index]?.moneyPerPiece ?? 0;
+  }
+  // O carrinho vira na caçamba depois da mochila.
+  for (const [index, count] of state.cart.load.entries()) {
+    if (count <= 0) continue;
+    state.cart.load[index] = count - 1;
     return LAYERS[index]?.moneyPerPiece ?? 0;
   }
   return 0;
@@ -68,19 +78,28 @@ export function updateSelling(
   events: GameEvent[],
 ): void {
   const sale = state.selling;
-  const ready = held && getNearbyInteraction(state) === 'dumpster' && getBackpackCount(state) > 0;
+  const cart = cartAvailable(state) ? cartCount(state) : 0;
+  const ready =
+    held && getNearbyInteraction(state) === 'dumpster' && getBackpackCount(state) + cart > 0;
   if (!ready) {
     if (sale.seconds > 0) endSelling(state, events);
     return;
   }
-  if (sale.seconds === 0) sale.full = getBackpackCount(state) >= getStatsOf(state).capacity;
+  if (sale.seconds === 0) {
+    sale.full = getBackpackCount(state) >= getStatsOf(state).capacity;
+    sale.cartFull = cart > 0 && cart >= cartCapacity(state);
+  }
   sale.seconds += dtSeconds;
   const ramp = Math.min(1, sale.seconds / SELLING.rampSeconds);
   const rate =
     SELLING.startPiecesPerSecond +
     (SELLING.endPiecesPerSecond - SELLING.startPiecesPerSecond) * ramp;
-  sale.carry += rate * dtSeconds;
-  const bonus = sale.full ? 1 + SELLING.fullBonus + perkFactors(state).fullLoadBonus : 1;
+  sale.carry += rate * dtSeconds * (cart > 0 ? CART.dumpRateFactor : 1);
+  const bonus = sale.full
+    ? 1 + SELLING.fullBonus + perkFactors(state).fullLoadBonus
+    : sale.cartFull
+      ? 1 + CART.fullBonus
+      : 1;
   for (; sale.carry >= 1; sale.carry -= 1) {
     const price = takeOnePiece(state);
     if (price === 0) break;
