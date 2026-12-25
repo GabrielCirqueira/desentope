@@ -60,3 +60,18 @@
 - **Commits**: ver `git log` ("fix: depois do final do bueiro...")
 
 ---
+
+### ✅ Melhoria 25 — Levantamento de todos os sons e do que falta
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: o `docs/sons-que-faltam.md` só tinha a lista do lote 10. Não dizia o que existe, o que o código toca e o que está parado.
+- **Como reproduzir**: abrir o documento antigo.
+- **Causa**: o documento foi escrito de passagem, sem conferir os arquivos de `public/audio/` contra o código.
+- **Solução**: reescrevi o documento com o que existe (248 arquivos), o que toca (144), o que o código cita e nunca toca (3), o que está no disco sem referência (101), os sons emprestados dos acontecimentos novos e a lista do que falta, em três prioridades, com duração e onde ligar. Inclui o que dá para ligar sem gerar som novo.
+- **Verificação**: contei com um script que lê `config/sounds.ts` e `config/music.ts` e compara com o disco. Conferi à mão os marcados como sem uso: o script errou na bicicleta (toca por `config/nature.ts`), corrigido. `make check` não rodou de novo porque só mudou texto. Não ouvi os arquivos: o que digo do conteúdo vem do nome e da pasta.
+- **Pendente**: gerar os sons da lista; nada foi gerado.
+- **Arquivos**: `docs/sons-que-faltam.md`
+- **Commits**: ver `git log` ("docs: levantamento de todos os sons")
+
+---
