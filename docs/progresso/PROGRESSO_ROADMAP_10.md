@@ -195,6 +195,7 @@
 - **Pendente**: Faltam: encadear as 3 regiões num robô só, "tudo 100%" (5h a 6h30), a maior espera entre compras, o maior tempo sem nada novo e o tempo limpando. `make balance` segue falhando.
 - **Arquivos**: docs/progresso/relatorios/ritmo-lote-10.md
 - **Commits**: ver `git log` ("balance: feira e parque mais longas e abrem mais tarde (197)")
+- **Cidade inteira no robô (25/12/2026)**: o robô `playCity` encadeia praça, feira e parque na mesma partida e encerra o jogo: só limpa 3h20, faz tudo 3h41 (semente 1). Isso mostrou e corrigiu um defeito real (M24: depois do final do bueiro não se puxava nem limpava nas outras regiões). O total ficou abaixo das 4h a 5h pretendidas, porque as melhorias da praça já valem nas outras regiões; não mexi em preço. Detalhes em `docs/progresso/relatorios/ritmo-lote-10.md`. Falta o "tudo 100%" de 5h a 6h30: o robô ainda não consegue consertar barracas e plantas.
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
 - **Status**: Em parte: ambiente próprio da feira e do parque; falta o resto das medidas
@@ -227,4 +228,4 @@
 - **Pendente**: Faltam: o robô de ponta a ponta com fotos a cada 5 minutos, a versão instalável do Linux e a tag `pronto-para-jogar` (não criada porque o lote não está pronto). As `PartidaComeco` e `PartidaPraca` não foram abertas na foto.
 - **Arquivos**: docs/progresso/relatorios/TESTE-FINAL.md
 - **Commits**: ver `git log` ("feat: 4 partidas prontas e abrir salvamento na feira ou no parque (200, parte)")
-
+- **Robô de ponta a ponta (25/12/2026)**: `playCity` vai da praça ao encerramento do jogo (3h20 só limpando, 3h41 fazendo tudo, semente 1). Não gerei fotos a cada 5 minutos, a versão instalável nem a tag; o robô não faz os consertos da feira e do parque.
