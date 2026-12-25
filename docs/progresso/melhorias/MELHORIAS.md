@@ -31,3 +31,4 @@
 | M21 | Importa os modelos dos lotes 9 e 10 (só guardar) | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_2.md) |
 | M22 | Pedido: sinal sobre quem pede, tecla J e progresso com consertos e lojas | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_2.md) |
 | M23 | O bolso não cobre mais a barra de ferramentas | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_2.md) |
+| M24 | Depois do final do bueiro, puxar e limpar voltam a funcionar nas outras regiões | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |

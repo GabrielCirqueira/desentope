@@ -3,7 +3,7 @@
 import { REPAIR } from '../../src/config/repairs';
 import { SHOP } from '../../src/config/shops';
 import { dataOf } from '../../src/sim/region-data';
-import { repairPrice, repairStage } from '../../src/sim/repairs';
+import { canPay, repairStage } from '../../src/sim/repairs';
 import { residentPose } from '../../src/sim/residents';
 import { doorPoint, shopStage } from '../../src/sim/shops';
 import type { GameState } from '../../src/sim/state';
@@ -50,17 +50,24 @@ function holdUntil(state: GameState, done: () => boolean): number {
   return seconds;
 }
 
+/** Conserto que o robô tentou e não conseguiu (por exemplo, falta a ferramenta): não repete. */
+const gaveUp = new WeakMap<GameState, Set<string>>();
+
 function repairOne(spender: Spender, index: number): boolean {
   const { state } = spender;
   const rules = dataOf(state).repairs[index];
   if (!rules || repairStage(state, index) !== 'ready') return false;
-  const price = repairPrice(state, index);
-  if (state.money < price) return false;
+  if (!canPay(state, index)) return false;
+  const key = `${state.region}:${index}`;
+  const failed = gaveUp.get(state) ?? new Set<string>();
+  gaveUp.set(state, failed);
+  if (failed.has(key)) return false;
   const before = state.money;
   visit(spender, rules.x, rules.z - REPAIR.reachMeters / 2, () =>
     holdUntil(state, () => state.revival.repaired[index] === true),
   );
   spender.revivalSpent.value += before - state.money;
+  if (state.revival.repaired[index] !== true) failed.add(key);
   return true;
 }
 

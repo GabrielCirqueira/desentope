@@ -6,7 +6,7 @@ import { areasMissing, gateStage, nearbyPortal } from './regions';
 import { canPay, nearbyRepair, repairPrice, repairStage } from './repairs';
 import { residentPose } from './residents';
 import { nearbyShop, shopStage } from './shops';
-import type { GameState } from './state';
+import { finaleBusy, type GameState } from './state';
 
 export type RevivalHint =
   | { kind: 'none' }
@@ -49,7 +49,7 @@ function shopHint(state: GameState, index: number): RevivalHint {
 
 /** O que mostrar na mira: conserto, porta de loja ou pedido de morador ao alcance. */
 export function getRevivalHint(state: GameState): RevivalHint {
-  if (getNearbyInteraction(state) !== null || state.finale.stage !== 'none') return NONE;
+  if (getNearbyInteraction(state) !== null || finaleBusy(state)) return NONE;
   if (acceptable(state)) return { kind: 'accept' };
   const repair = nearbyRepair(state);
   if (repair >= 0) return repairHint(state, repair);

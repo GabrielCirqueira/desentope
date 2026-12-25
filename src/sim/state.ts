@@ -155,3 +155,11 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     motion: createMotion(),
   };
 }
+
+/**
+ * O final do bueiro está acontecendo (tampão ou redemoinho)? Depois dele (`done`) o jogo segue nas
+ * outras regiões, então só nestas duas etapas se para de puxar, mirar e limpar.
+ */
+export function finaleBusy(state: GameState): boolean {
+  return state.finale.stage === 'plug' || state.finale.stage === 'draining';
+}

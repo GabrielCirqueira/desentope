@@ -10,7 +10,7 @@ import { comboStep, gesturePower, shovelFactor } from './gestures';
 import { useHands } from './hands';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
-import type { GameState } from './state';
+import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { applyDamage, type Power, type Target } from './targets';
 import { neededTool, toolTakes } from './tool-rules';
@@ -120,7 +120,7 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
 function updateShovel(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   const gesture = state.gesture;
   const target = state.targets[state.aimTarget];
-  const ready = held && target !== undefined && state.finale.stage === 'none';
+  const ready = held && target !== undefined && !finaleBusy(state);
   if (ready)
     gesture.shovelCharge = Math.min(1, gesture.shovelCharge + dt / GESTURES.shovel.chargeSeconds);
   const full = gesture.shovelCharge >= 1;
@@ -154,7 +154,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   if (state.pullCooldownSeconds > 1e-9) return;
   const target = state.targets[state.aimTarget];
   const rare = getVisibleRares(state).length > 0;
-  if (state.finale.stage !== 'none') return;
+  if (finaleBusy(state)) return;
   // Mãos vazias sem alvo de puxar: catam o solto mais perto, 4 por segundo.
   if (!target && !rare && state.tools.held === 'hands') {
     if (useHands(state, dt, events)) state.pullCooldownSeconds = 1 / HANDS.pullsPerSecond;

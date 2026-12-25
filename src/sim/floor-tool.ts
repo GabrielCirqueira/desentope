@@ -10,7 +10,7 @@ import { hasPerk } from './perks';
 import { dataOf } from './region-data';
 import { wipe } from './sludge';
 import { CELL_METERS } from './sludge-map';
-import type { GameState } from './state';
+import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectWithTool } from './tool-collect';
 
@@ -116,7 +116,7 @@ export function updateFloorTool(
   const aimed = state.aimSeconds >= AIM.dwellSeconds ? state.targets[state.aimTarget] : undefined;
   head.equipped =
     state.tools.held === 'scrubber' &&
-    state.finale.stage === 'none' &&
+    !finaleBusy(state) &&
     !(aimed && PULLED.includes(aimed.kind));
   head.removed = 0;
   const wiping = held && head.equipped;

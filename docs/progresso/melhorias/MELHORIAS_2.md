@@ -45,3 +45,18 @@
 - **Commits**: ver `git log` ("fix: o bolso não cobre mais a barra de ferramentas")
 
 ---
+
+### ✅ Melhoria 24 — Depois do final do bueiro, puxar e limpar voltam a funcionar nas outras regiões
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: depois de limpar a praça e tirar o tampão do bueiro, o jogo deixava de puxar, de limpar com o Escovão, de mirar nos alvos, de mostrar as dicas de conserto e de abrir a loja rápida (E e teclas 1 a 4) na feira e no parque. Quem seguisse para a outra região ficaria parado, sem poder fazer nada.
+- **Como reproduzir**: o robô da cidade inteira (`playCity` em `tests/bot/bot.ts`): a praça termina, ele entra na feira e passa 4 horas em "puxar" sem tirar nada (os 426 alvos continuam lá). Os robôs de feira e parque sozinhos não mostravam isso, porque começam sem o final da praça.
+- **Causa**: seis lugares (`sim/aim-target.ts`, `sim/use.ts` duas vezes, `sim/floor-tool.ts`, `sim/revival-hint.ts` e `app/quick-shop.ts`) paravam quando o final do bueiro não estava em `none`. No lote 10 o final deixou de encerrar o jogo e fica em `done` para sempre, então todos paravam.
+- **Solução**: nova função `finaleBusy` em `sim/state.ts`, verdadeira só nas etapas `plug` e `draining`. Os seis lugares usam ela. Também ajustei dois defeitos do robô: ele tentava consertar planta do parque achando que custa dinheiro (agora usa `canPay`) e repetia sem fim o conserto que não completava (agora desiste na primeira falha).
+- **Verificação**: `make check` passa. A praça segue idêntica (2h02m57 só limpando e 2h15m10 fazendo tudo). O robô da cidade inteira (`playCity`, semente 1) agora fecha: só limpa, 3h20 (praça 2h03, feira 47 min, parque 31 min); faz tudo, 3h41. Os dois encerram o jogo (`finished`). Não abri o jogo para ver.
+- **Pendente**: o robô "faz tudo" não consegue consertar as barracas e as plantas da feira e do parque (gasta 44 s nisso), então a conta de 3h41 não inclui esses consertos. As duas partidas somam menos que as 4h a 5h pretendidas porque as melhorias da praça já valem na feira e no parque: o ritmo é decisão do dono.
+- **Arquivos**: `src/sim/state.ts`, `src/sim/aim-target.ts`, `src/sim/use.ts`, `src/sim/floor-tool.ts`, `src/sim/revival-hint.ts`, `src/app/quick-shop.ts`, `tests/bot/bot.ts`, `tests/bot/revival.ts`
+- **Commits**: ver `git log` ("fix: depois do final do bueiro...")
+
+---

@@ -48,3 +48,15 @@ Robô, melhorias do zero e com carrinho: **feira 1h30 (90 min), parque 1h08 (68 
 **Ressalva:** o robô começa cada região com as melhorias do zero e compra 44 delas lá dentro, o que deixa a
 região mais rápida do que numa partida encadeada; o tempo real de uma pessoa é incerto. Não encadeei as três
 regiões num robô só, então "tudo 100%", maior espera e tempo limpando seguem sem medida.
+
+## A cidade inteira numa partida só (25/12/2026)
+
+O robô `playCity` (em `tests/bot/bot.ts`) joga a praça, abre e limpa a feira, abre e limpa o parque, tudo com o mesmo dinheiro e as mesmas melhorias, e termina com `settleCity`. Semente 1, rota fácil.
+
+| Robô | Praça | Feira aberta | Feira limpa | Parque limpo | Encerrou |
+|---|---|---|---|---|---|
+| só limpa | 2h03 | 2h03 | 2h50 | 3h21 | sim |
+| faz tudo | 2h15 | 2h15 | 3h08 | 3h41 | sim |
+
+A feira leva 47 min e o parque 31 min, bem menos que sozinhos (1h30 e 1h08), porque as melhorias da praça já estão no nível alto. Ficou abaixo das 4h a 5h pretendidas. Não mexi em nenhum preço: mudar isso é decisão do dono. O robô "faz tudo" não consegue consertar barracas e plantas das duas regiões, então esse número não inclui esses consertos.
+

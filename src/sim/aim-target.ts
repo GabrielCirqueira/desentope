@@ -5,7 +5,7 @@ import type { GariToolId } from '../config/tools';
 import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
 import { reachOf } from './gestures';
-import type { GameState } from './state';
+import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
@@ -66,7 +66,7 @@ function stillLocked(current: Target | undefined, reach: number): boolean {
  * `held`: o botão está segurado, e então o alvo fica preso.
  */
 export function pickTarget(state: GameState, held: boolean): number {
-  if (state.finished || state.finale.stage !== 'none') return -1;
+  if (state.finished || finaleBusy(state)) return -1;
   readEye(state);
   const current = state.targets[state.aimTarget];
   const reach = reachOf(state);

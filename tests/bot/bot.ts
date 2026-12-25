@@ -7,10 +7,11 @@ import type { Action } from '../../src/sim/actions';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '../../src/sim/cart';
 import { drainLeftToClean } from '../../src/sim/drains';
+import { settleCity } from '../../src/sim/finale';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { dataOf } from '../../src/sim/region-data';
-import { enterRegion } from '../../src/sim/regions';
+import { enterRegion, gateStage, openRegion } from '../../src/sim/regions';
 import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -411,6 +412,42 @@ export function playMarket(
   parkCartAtPlayer(state);
   for (const area of state.areas.keys()) playArea(session, area);
   return run;
+}
+
+/**
+ * A cidade inteira (tópico 197): a praça, depois a feira e o parque na mesma partida, com o mesmo
+ * dinheiro e as mesmas melhorias. Devolve também em que momento cada região abriu e fechou.
+ */
+export function playCity(choose: Strategy, seed = 1, revive = false): Run & { marks: string[] } {
+  const run = playGame(choose, seed, 'easy', revive);
+  const { state } = run;
+  const marks = [`praça ${Math.round(run.totalSeconds)}`];
+  const session: Session = {
+    state,
+    run,
+    choose,
+    streak: { name: '', seconds: 0 },
+    area: 0,
+    revive,
+    revivalSpent: { value: 0 },
+    cart: true,
+  };
+  for (const id of ['market', 'park'] as const) {
+    enterRegion(state, 'plaza');
+    if (!openRegion(state, id, [])) {
+      marks.push(`${id} não abriu: ${gateStage(state, id)}, $${Math.round(state.money)}`);
+      break;
+    }
+    marks.push(`${id} abriu ${Math.round(run.totalSeconds)}`);
+    enterRegion(state, id);
+    parkCartAtPlayer(state);
+    for (const area of state.areas.keys()) playArea(session, area);
+    marks.push(`${id} limpa ${Math.round(run.totalSeconds)}`);
+  }
+  enterRegion(state, 'plaza');
+  settleCity(state, []);
+  marks.push(`encerrou ${state.finished}`);
+  return { ...run, marks };
 }
 
 export function getLongestWait(run: Run): number {

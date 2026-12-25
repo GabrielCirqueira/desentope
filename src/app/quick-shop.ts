@@ -2,6 +2,7 @@
 import { TOOLBAR_SLOTS } from '../config/toolbar';
 import type { GariToolId } from '../config/tools';
 import type { UPGRADE_IDS } from '../config/upgrades';
+import { finaleBusy } from '../sim/state';
 import { canBuy } from '../sim/upgrades';
 import type { Hud } from '../ui/hud/hud';
 import { createQuickShop } from '../ui/hud/quick-shop';
@@ -35,7 +36,7 @@ export function startQuickShop(
     // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido (tópico 174).
     const hide = HIDE_KEYS[event.code];
     if (hide && !event.repeat && isPlaying()) ui.classList.toggle(hide);
-    if (!isPlaying() || event.repeat || game.state.finale.stage !== 'none') return;
+    if (!isPlaying() || event.repeat || finaleBusy(game.state)) return;
     const picked = TOOLBAR_SLOTS[Number(event.key) - 1];
     if (picked) pick(picked.tool);
     if (event.code === 'KeyX') pick(game.state.tools.held === 'hands' ? lastTool : 'hands');
