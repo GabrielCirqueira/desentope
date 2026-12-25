@@ -19,6 +19,8 @@ export type GameEvent =
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }
   | { type: 'finaleEnded' }
+  /** O aluguel de uma barraca da feira foi recebido. */
+  | { type: 'stallRent'; money: number }
   /** A feira ou o parque ficou limpo (todas as áreas). */
   | { type: 'regionCleaned'; region: string }
   /** A muda recém-plantada foi regada com a mangueira. */

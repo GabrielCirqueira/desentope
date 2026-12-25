@@ -25,3 +25,10 @@ export const TOY_RIDES: Record<
 };
 /** Quantas idas e vindas o balanço e a gangorra dão no tempo todo. */
 export const TOY_RIDE_CYCLES = 2;
+
+/** O aluguel das barracas da feira (tópico 188): junta até o limite e se recebe passando perto. */
+export const STALL_RENT = {
+  rentPerMinuteShare: 0.02,
+  maxMinutes: 8,
+  passMeters: 3,
+} as const;

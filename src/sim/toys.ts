@@ -1,4 +1,4 @@
-import { BENCH, TOY_IDS, TOYS } from '../config/toys';
+import { BENCH, STALL_RENT, TOY_IDS, TOYS } from '../config/toys';
 import type { GameEvent } from './events';
 import { dataOf } from './region-data';
 import { areasDone } from './regions';
@@ -10,9 +10,16 @@ export interface ToysState {
   wasHeld: boolean;
   /** Regiões cuja faixa de "limpa" já saiu nesta sessão. */
   announced: string[];
+  /** Segundos de aluguel guardados em cada barraca montada, pelo índice do conserto. */
+  stallRentSeconds: Record<number, number>;
 }
 
-export const createToys = (): ToysState => ({ used: [], wasHeld: false, announced: [] });
+export const createToys = (): ToysState => ({
+  used: [],
+  wasHeld: false,
+  announced: [],
+  stallRentSeconds: {},
+});
 
 /** Um banco consertado ao alcance: E senta. */
 function nearbyBench(state: GameState): string | null {
@@ -61,4 +68,24 @@ export function announceRegionClean(state: GameState, events: GameEvent[]): void
   if (areasDone(state, region) < dataOf(state).areas.length) return;
   state.toys.announced.push(region);
   events.push({ type: 'regionCleaned', region });
+}
+
+/** O aluguel das barracas montadas: junta com o tempo e cai na mão de quem passa perto. */
+export function updateStallRent(state: GameState, dtSeconds: number, events: GameEvent[]): void {
+  if (state.region === 'plaza') return;
+  const cap = STALL_RENT.maxMinutes * 60;
+  const { stallRentSeconds } = state.toys;
+  for (const [index, rule] of dataOf(state).repairs.entries()) {
+    if (!rule.assemble || rule.plant || rule.slotId?.startsWith('stall') !== true) continue;
+    if (!state.revival.repaired[index]) continue;
+    const saved = Math.min(cap, (stallRentSeconds[index] ?? 0) + dtSeconds);
+    stallRentSeconds[index] = saved;
+    if (Math.hypot(state.player.x - rule.x, state.player.z - rule.z) > STALL_RENT.passMeters)
+      continue;
+    const money = Math.floor((saved / 60) * rule.priceDollars * STALL_RENT.rentPerMinuteShare);
+    if (money <= 0) continue;
+    state.money += money;
+    stallRentSeconds[index] = 0;
+    events.push({ type: 'stallRent', money });
+  }
 }

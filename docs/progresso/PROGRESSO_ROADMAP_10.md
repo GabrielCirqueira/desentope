@@ -85,6 +85,7 @@
 - **Pendente**: Faltam: o aluguel, as etapas da montagem (pés, tampo, lona, frutas caindo), as caixas e a balança em volta (`crate-tomato`, `market-scale` com ponteiro tremendo), as bandeirinhas, gente em todas as barracas e o som de feira quando as 8 estiverem montadas. A foto da sequência de 1 montagem (0, 1 e 2 barracas) foi tirada mas só abri a das 8. O robô não monta barracas ainda. A feira agora paga muito mais barato do que o previsto (1h05), então o ritmo precisa de ajuste no 197. A dica "Arrancar o tampão" ainda aparece na feira.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: montar as 8 barracas da feira, com vantagem de preço e de andar (188)")
+- **Aluguel das barracas (25/12/2026)**: cada barraca montada na feira junta aluguel com o tempo (até 8 min) e paga a quem passa a 3 m: 2% do preço por minuto, com a faixa "Aluguel da barraca" (`updateStallRent` em `sim/toys.ts`, `STALL_RENT` em `config/toys.ts`). `make check` passa; a praça segue idêntica (2h02m57) e a feira do robô segue 1h30 com carrinho (ele não monta barracas). Não vi a faixa; o aluguel juntado não é salvo.
 
 ### ⏳ Tópico 189 — Objetos grandes novos
 - **Status**: Em parte: efeitos de dinheiro e de lavar em 7 dos 9 objetos novos

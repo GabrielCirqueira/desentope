@@ -354,6 +354,7 @@ export const ptBR = {
   'regionClean.market': 'RUA DA FEIRA LIMPA!',
   'regionClean.park': 'PARQUE LIMPO!',
   'result.thanks': 'Dona Cida: "Obrigada por devolver a nossa cidade!"',
+  'stall.rent': 'Aluguel da barraca',
   'plant.watered': 'Regou! Vai crescer mais.',
   'big.bonus': 'Tinha dinheiro dentro!',
   'toy.bench': 'Descansou um pouco.',
