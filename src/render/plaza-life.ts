@@ -13,6 +13,7 @@ import {
   SphereGeometry,
 } from 'three';
 import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
+import { PLAZA_PORTALS } from '../config/regions';
 import { REPAIRS } from '../config/repairs';
 import { SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
@@ -274,6 +275,12 @@ export function createPlazaLife(scene: Scene): PlazaLife {
       for (const effect of effects) effect.update(state, seconds);
     },
     react(event, state) {
+      if (event.type === 'regionOpened') {
+        // Papel colorido no portão que acabou de abrir (tópico 185).
+        const portal = PLAZA_PORTALS.find((item) => item.to === event.region);
+        if (portal) paper.burst(portal.x, 2.5, portal.z, true);
+        return;
+      }
       if (event.type !== 'shopOpened') return;
       const shop = SHOPS[event.index];
       if (!shop) return;

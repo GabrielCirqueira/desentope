@@ -54,6 +54,7 @@
 - **Pendente**: O vão entre os prédios não foi aberto: a grade está na calçada, diante de uma fachada, porque mexer no mapa pede rodar `art/layout.py` e refazer a luz da praça. Faltam o cenário curto da região atrás da grade e o papel colorido ao abrir. Não vi as fotos 2, 4 e 5. A volta da feira ao portão não tem desenho de grade na região de fora.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: portões da praça, abrir pagando e mapa da cidade (185)")
+- **Papel colorido no portão (25/12/2026)**: ao abrir a feira ou o parque, o papel colorido da festa cai sobre o portão que abriu (`react` em `render/plaza-life.ts`). `make check` passa. Não vi na tela.
 
 ### ⏳ Tópico 186 — A feira suja
 - **Status**: Feito, falta ver (robô limpa a feira; faltam os soltos próprios, a moeda antiga e a água)
