@@ -100,6 +100,7 @@ function createVoices(context: AudioContext) {
     pitch: number,
     priority: number,
     pan = 0,
+    spread: number = AUDIO.maxPitch - AUDIO.minPitch,
   ) => {
     if (voices.length >= AUDIO.maxVoices) {
       const victim = pickVictim(
@@ -115,8 +116,7 @@ function createVoices(context: AudioContext) {
     gain.gain.value = volume;
     if (pan === 0) source.connect(gain).connect(output);
     else source.connect(gain).connect(new StereoPannerNode(context, { pan })).connect(output);
-    const spread = AUDIO.maxPitch - AUDIO.minPitch;
-    source.playbackRate.value = (AUDIO.minPitch + Math.random() * spread) * pitch;
+    source.playbackRate.value = (1 - spread / 2 + Math.random() * spread) * pitch;
     const voice = { source, priority };
     source.onended = () => {
       const index = voices.indexOf(voice);
@@ -156,9 +156,19 @@ export function createAudioEngine(): AudioEngine {
       const index = pickVariation(variations.length, last.get(name) ?? -1, Math.random());
       last.set(name, index);
       const buffer = variations[index];
-      const { volume, priority } = SOUNDS[name];
-      const gain = volume * volumeScale;
-      if (buffer) start(output(name), buffer, gain, delaySeconds, pitch, priority, pan);
+      const sound: Sound = SOUNDS[name];
+      const gain = sound.volume * volumeScale;
+      if (buffer)
+        start(
+          output(name),
+          buffer,
+          gain,
+          delaySeconds,
+          pitch,
+          sound.priority,
+          pan,
+          sound.pitchSpread,
+        );
     },
     setMuffled(on) {
       const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;

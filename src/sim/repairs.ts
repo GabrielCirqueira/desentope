@@ -1,6 +1,7 @@
 import { REPAIR } from '../config/repairs';
 import { RESIDENTS } from '../config/residents';
 import { PERKS } from '../config/shops';
+import { TOYS } from '../config/toys';
 import { COMPOST } from '../config/watering';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
@@ -77,8 +78,16 @@ export function finishRepair(state: GameState, index: number, events: GameEvent[
   state.revival.repaired[index] = true;
   const tip = paysCompost(state, index) ? 0 : residentTip(state, index, price);
   state.money += tip;
-  events.push({ type: 'repairDone', index, tip });
+  events.push({ type: 'repairDone', index, tip, kind: repairKind(state, index) });
   return true;
+}
+
+/** O que foi feito, para o som: consertar, montar barraca, plantar ou erguer um brinquedo. */
+function repairKind(state: GameState, index: number): 'repair' | 'stall' | 'plant' | 'toy' {
+  const rule = dataOf(state).repairs[index];
+  if (rule?.plant) return 'plant';
+  if (rule?.slotId && (TOYS.slotIds as readonly string[]).includes(rule.slotId)) return 'toy';
+  return rule?.assemble ? 'stall' : 'repair';
 }
 
 /** A caixinha: com algum morador por perto, parte do preço volta (só nos consertos pagos em dinheiro). */

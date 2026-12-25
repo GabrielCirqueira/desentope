@@ -5,6 +5,7 @@ import type { TargetKind } from '../config/targets';
 import type { ToolId } from '../config/tools';
 import type { GameEvent } from '../sim/events';
 import type { AudioEngine } from './audio-engine';
+import { createLifeReactions } from './life-reactions';
 
 /** O evento de tirar a peça vem logo depois do de catar, no mesmo passo. */
 const PICK_SKIP_MS = 20;
@@ -24,21 +25,21 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   rareCollected: 'coin',
   plugPulled: 'bigRelease',
   finaleEnded: 'prizeCount',
-  cityCleaned: 'prizeCount',
-  toyUsed: 'prizeTool',
-  bigBonus: 'coin',
-  plantWatered: 'coin',
-  stallRent: 'coin',
-  regionCleaned: 'prizeCount',
-  repairDone: 'buy',
-  shopPlank: 'bigRelease',
-  shopOpened: 'shopOpen',
-  regionOpened: 'shopOpen',
-  rentPaid: 'coin',
-  requestOffered: 'bell',
-  requestAccepted: 'buy',
-  requestDone: 'prizeRare',
+  cityCleaned: 'cityClean',
+  bigBonus: 'coinsBounce',
+  plantWatered: 'water',
+  stallRent: 'rent',
+  regionCleaned: 'regionClean',
+  shopPlank: 'plank',
+  shopOpened: 'steelDoor',
+  regionOpened: 'steelDoor',
+  rentPaid: 'rent',
+  requestOffered: 'requestOffer',
+  requestAccepted: 'requestAccept',
+  requestDone: 'requestDone',
   dogFound: 'dog',
+  regionEnter: 'curtainDown',
+  regionEntered: 'curtainUp',
 };
 
 /** Mão, pá e gancho soam a cada puxada; mangueira e sucção soam enquanto ligadas. */
@@ -52,6 +53,11 @@ function playHit(audio: AudioEngine, layerIndex: number, damage: number): void {
   const stage = getCrackStage(material(layerIndex), damage / resistance);
   const pitch = 1 - stage * AUDIO.crackPitchStep;
   audio.play(material(layerIndex).sound, AUDIO.hitVolume, 0, pitch);
+}
+
+/** A peça cai na mochila de lona (ou é engolida pela sucção), baixinho, logo depois. */
+function playIntoBackpack(audio: AudioEngine, tool: ToolId, toBackpack: boolean): void {
+  if (toBackpack) audio.play(tool === 'suction' ? 'suctionIn' : 'backpackIn', 1, 0.12);
 }
 
 export interface Played {
@@ -78,6 +84,7 @@ function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): 
     audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
   if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {
     playPicks(audio, event.count);
+    audio.play('backpackIn', 1, 0.15);
     return true;
   }
   const info = 'target' in event ? played.describe(event.target) : null;
@@ -94,6 +101,7 @@ export function createSoundReactions(
   audio: AudioEngine,
   getPlayed: () => Played,
 ): (event: GameEvent) => void {
+  const life = createLifeReactions(audio);
   let lastRemovalMs = 0;
   let lastPickMs = Number.NEGATIVE_INFINITY;
   return (event) => {
@@ -106,12 +114,14 @@ export function createSoundReactions(
       const scale = Math.min(extra, AUDIO.maxVolumeScale);
       audio.play(material(event.layerIndex).sound, scale);
       playTool(audio, getPlayed().tool);
+      playIntoBackpack(audio, getPlayed().tool, event.toBackpack !== false);
     }
     const justRemoved = performance.now() - lastRemovalMs < AUDIO.hitMuteSeconds * 1000;
     if (event.type === 'pieceHit' && !justRemoved) {
       playHit(audio, event.layerIndex, getPlayed().damage);
       playTool(audio, getPlayed().tool);
     }
+    life(event);
     const simple = SIMPLE[event.type];
     if (simple) audio.play(simple);
     const prize = event.type === 'layerCleared' || event.type === 'rareRevealed';

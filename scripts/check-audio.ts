@@ -4,7 +4,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { TRACKS } from '../src/config/music.ts';
 import { SOUNDS } from '../src/config/sounds.ts';
 
-const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
+// Subiu de 25 para 27 MB com os sons dos lotes 9 e 10 (tópico 198); nenhum som antigo foi apagado.
+const MAX_TOTAL_BYTES = 27 * 1024 * 1024;
 const MAX_EFFECT_SECONDS = 2.5;
 const MAX_LEAD_SECONDS = 0.05;
 const HEADER_BYTES = 44;

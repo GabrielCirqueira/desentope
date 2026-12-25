@@ -5,14 +5,38 @@ export interface Sound {
   priority: 0 | 1 | 2 | 3;
   /** Sons da praça passam pelo volume "Ambiente". */
   bus?: 'ambience';
+  /** Quanto o tom varia a cada toque (largura total). Sem isto, `AUDIO` vale; 0 não varia (fala, fanfarra). */
+  pitchSpread?: number;
 }
 
+/** Sons novos (lotes 9 e 10) variam o tom em até 4%. */
+const SPREAD = 0.08;
 const PRIZE = 3;
 const SALE = 2;
 const PULL = 1;
 const AMBIENT = 0;
 
 const sfx = (path: string) => `audio/sfx/${path}.wav`;
+const ogg = (path: string) => `audio/sfx/${path}.ogg`;
+/** `name_1.ogg`, `name_2.ogg`… (os sons do lote 10). */
+const fresh = (
+  path: string,
+  count: number,
+  volume: number,
+  priority: Sound['priority'],
+): Sound => ({
+  files: Array.from({ length: count }, (_, i) => ogg(`${path}_${i + 1}`)),
+  volume,
+  priority,
+  pitchSpread: SPREAD,
+});
+/** Um arquivo só, sem variar o tom: fanfarras, falas e avisos. */
+const plain = (path: string, volume: number, priority: Sound['priority']): Sound => ({
+  files: [ogg(path)],
+  volume,
+  priority,
+  pitchSpread: 0,
+});
 const one = (path: string, volume: number, priority: Sound['priority']): Sound => ({
   files: [sfx(path)],
   volume,
@@ -34,6 +58,13 @@ const loop = (path: string, volume: number): Sound => ({
 /** Contínuos e toques do ambiente (`public/audio/ambient/LEIA.md`). */
 const nature = (name: string, volume: number): Sound => ({
   files: [`audio/ambient/loops/${name}_loop.ogg`],
+  volume,
+  priority: AMBIENT,
+  bus: 'ambience',
+});
+/** Os contínuos de cada região de fora (`public/audio/ambient/loops/feira.ogg`). */
+const region = (name: string, volume: number): Sound => ({
+  files: [`audio/ambient/loops/${name}.ogg`],
   volume,
   priority: AMBIENT,
   bus: 'ambience',
@@ -115,9 +146,64 @@ export const SOUNDS = {
   dog: life('cachorro', 3),
   bike: life('bicicleta', 3),
   bell: life('sino', 3),
+  // Lotes 9 e 10 (`docs/importados/sons-lote-10.md`).
+  curtainDown: plain('regiao/cortina_1', 0.7, SALE),
+  curtainUp: plain('regiao/cortina_2', 0.7, SALE),
+  cityClean: plain('festa/cidade_limpa', 0.9, PRIZE),
+  regionClean: plain('festa/regiao_limpa', 0.85, PRIZE),
+  fireworks: plain('festa/fogos', 0.6, PRIZE),
+  hammer: fresh('conserto/martelada', 4, 0.7, SALE),
+  stallBuild: fresh('conserto/barraca', 2, 0.7, SALE),
+  plank: fresh('loja/tabua', 4, 0.6, SALE),
+  steelDoor: fresh('loja/porta_aco', 2, 0.7, SALE),
+  coinsBounce: fresh('loja/moedas_saltando', 2, 0.6, SALE),
+  rent: fresh('loja/aluguel', 2, 0.6, SALE),
+  plant: fresh('plantio/plantar', 2, 0.7, SALE),
+  water: fresh('plantio/regar', 3, 0.6, SALE),
+  cartRoll: { files: [ogg('carrinho/rodando_loop')], volume: 0.5, priority: AMBIENT },
+  swing: fresh('brinquedos/balanco', 2, 0.6, SALE),
+  seesaw: fresh('brinquedos/gangorra', 2, 0.6, SALE),
+  slide: fresh('brinquedos/escorregador', 2, 0.6, SALE),
+  gazebo: plain('brinquedos/coreto', 0.6, SALE),
+  kidLaugh: fresh('brinquedos/crianca_ri', 2, 0.5, SALE),
+  requestOffer: plain('chamado/oferta', 0.6, SALE),
+  requestAccept: plain('chamado/aceitar', 0.6, SALE),
+  requestDone: plain('chamado/concluir', 0.7, PRIZE),
+  cardKey: plain('menu/cartao', 0.5, SALE),
+  vendor: {
+    files: ['laranja', 'pastel', 'peixe'].map((what) => ogg(`feira/vendedor_${what}`)),
+    volume: 0.7,
+    priority: AMBIENT,
+    pitchSpread: 0,
+  },
+  stepDirt: fresh('passos/terra', 4, 0.5, AMBIENT),
+  stepGrass: many('passos/grama', 4, 0.5, AMBIENT),
+  stepDeck: many('passos/deck', 4, 0.5, AMBIENT),
+  backpackIn: many('catar/mochila', 4, 0.25, PULL),
+  suctionIn: many('succao/entrou', 4, 0.4, PULL),
+  rakeLoop: loop('varrer/rastelo_loop', 0.4),
+  blowerLoop: loop('varrer/soprador_loop', 0.4),
+  marketAmbience: region('feira', 0.8),
+  parkAmbience: region('parque', 0.8),
 } as const satisfies Record<string, Sound>;
 
 export type SoundName = keyof typeof SOUNDS;
+
+/** Os sons de vida das regiões (lotes 9 e 10): tempos e distâncias. */
+export const SOUND_LIFE = {
+  /** O vendedor fala de vez em quando, só com barraca montada. */
+  vendorEverySeconds: [40, 90],
+  vendorHearMeters: 30,
+  vendorPanStrength: 0.8,
+  /** A criança ri uma vez ao aparecer e, no máximo, a cada tanto por brinquedo. */
+  kidGapSeconds: 60,
+  /** O carrinho: volume e tom seguem a velocidade; abaixo disto está parado. */
+  cartStopMetersPerSecond: 0.2,
+  cartMinLevel: 0.35,
+  cartPitchSpan: 0.25,
+  /** O passo no deck vale a esta distância de uma barraca montada ou do coreto. */
+  deckMeters: 2.2,
+} as const;
 
 export const AUDIO = {
   maxVoices: 24,

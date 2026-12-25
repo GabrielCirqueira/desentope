@@ -82,6 +82,8 @@ const LOOP_NAMES: readonly SoundName[] = [
   'chatter',
   'fountain',
   'crickets',
+  'marketAmbience',
+  'parkAmbience',
 ];
 
 /** Na feira e no parque só tocam os contínuos da região, mais fortes conforme ela é limpa. */

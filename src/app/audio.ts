@@ -105,6 +105,8 @@ export function createFrameSounds(audio: AudioEngine, game: Game) {
     const on = held && !game.state.finished;
     floor(on, dtSeconds);
     audio.sustain('suction', on && tool === 'suction');
+    const aimed = game.state.targets[game.state.aimTarget] !== undefined;
+    audio.sustain('rakeLoop', on && game.state.tools.held === 'rake' && aimed);
     audio.sustain('bigStrain', on && game.state.targets[game.state.aimTarget]?.kind === 'big');
     audio.setMuffled(screen === 'shop' || screen === 'collection');
     ambience(game.state, dtSeconds);

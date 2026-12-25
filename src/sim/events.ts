@@ -43,7 +43,7 @@ export type GameEvent =
   | { type: 'wrongTool'; need: GariToolId }
   /** Pegador: a peça de número `step` da sequência (a nota sobe). */
   | { type: 'combo'; step: number }
-  | { type: 'repairDone'; index: number; tip: number }
+  | { type: 'repairDone'; index: number; tip: number; kind: 'repair' | 'stall' | 'plant' | 'toy' }
   /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */
   | { type: 'shopPlank'; index: number; plank: number }
   | { type: 'shopOpened'; index: number }

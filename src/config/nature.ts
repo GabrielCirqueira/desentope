@@ -2,11 +2,13 @@
 /** O som de cada região de fora (tópico 198): volume de cada contínuo, do começo ao fim da limpeza. */
 export const REGION_AMBIENCE = {
   market: {
+    marketAmbience: { from: 0.8, to: 0.8 },
     chatter: { from: 0.35, to: 0.8 },
     city: { from: 0.6, to: 0.4 },
     wind: { from: 0.25, to: 0.25 },
   },
   park: {
+    parkAmbience: { from: 0.8, to: 0.8 },
     birdsong: { from: 0.5, to: 1 },
     wind: { from: 0.55, to: 0.4 },
     crickets: { from: 0, to: 0.5 },

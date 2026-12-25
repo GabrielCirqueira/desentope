@@ -8,8 +8,8 @@ export interface Track {
   loop: boolean;
 }
 
-const track = (name: string, volume: number, loop = true): Track => ({
-  file: `audio/music/${name}.wav`,
+const track = (name: string, volume: number, loop = true, ext = 'wav'): Track => ({
+  file: `audio/music/${name}.${ext}`,
   volume,
   loop,
 });
@@ -20,6 +20,9 @@ export const TRACKS = {
   percussion: track('game-percussion', 0.45),
   full: track('game-full', 0.45),
   finale: track('finale', 0.6, false),
+  // A feira e o parque têm a música deles (lote 10, `.ogg`, no mesmo compasso das outras).
+  market: track('feira', 0.45, true, 'ogg'),
+  park: track('parque', 0.45, true, 'ogg'),
 } as const;
 
 export type TrackName = keyof typeof TRACKS;

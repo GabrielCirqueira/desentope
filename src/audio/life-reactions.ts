@@ -1,0 +1,46 @@
+// Os sons dos lotes 9 e 10 que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
+import { SOUND_LIFE, type SoundName } from '../config/sounds';
+import type { GameEvent } from '../sim/events';
+import type { AudioEngine } from './audio-engine';
+
+/** O som de cada brinquedo (ou assento), pelo `id` do evento `toyUsed`. */
+const TOY_SOUND: Record<string, SoundName | undefined> = {
+  'swing-1': 'swing',
+  'swing-plaza': 'swing',
+  'seesaw-1': 'seesaw',
+  'slide-1': 'slide',
+  gazebo: 'gazebo',
+  bench: 'stepDeck',
+  cafe: 'stepDeck',
+};
+
+const REPAIR_SOUND = {
+  repair: 'hammer',
+  stall: 'stallBuild',
+  plant: 'plant',
+  toy: 'hammer',
+} as const;
+
+export function createLifeReactions(audio: AudioEngine): (event: GameEvent) => void {
+  const kidAt = new Map<string, number>();
+  const laugh = (id: string): void => {
+    const now = performance.now() / 1000;
+    if (now - (kidAt.get(id) ?? Number.NEGATIVE_INFINITY) < SOUND_LIFE.kidGapSeconds) return;
+    kidAt.set(id, now);
+    audio.play('kidLaugh');
+  };
+  const toyUsed = (id: string): void => {
+    const sound = TOY_SOUND[id];
+    if (!sound) return;
+    audio.play(sound);
+    if (sound === 'swing' || sound === 'seesaw' || sound === 'slide') laugh(id);
+  };
+  return (event) => {
+    if (event.type === 'repairDone') {
+      audio.play(REPAIR_SOUND[event.kind]);
+      // Uma criança aparece no brinquedo recém-erguido: ri uma vez.
+      if (event.kind === 'toy') laugh(`built-${event.index}`);
+    } else if (event.type === 'toyUsed') toyUsed(event.id);
+    else if (event.type === 'cityCleaned' && event.perfect) audio.play('fireworks');
+  };
+}
