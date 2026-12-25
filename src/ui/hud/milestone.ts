@@ -1,6 +1,7 @@
 // Uma fila só para as faixas: área limpa e os quartos da praça, uma de cada vez.
 import { HUD } from '../../config/hud';
 import type { LayerId } from '../../config/layers';
+import type { RegionId } from '../../config/regions';
 import { REVIVAL } from '../../config/revival';
 import { t } from '../../locales';
 import type { GameEvent } from '../../sim/events';
@@ -38,14 +39,18 @@ export function createMilestone(parent: HTMLElement, layers: readonly LayerId[])
   const queue: Banner[] = [];
   let left = 0;
   let reached = -1;
+  let region: RegionId | null = null;
 
   const watchShare = (state: GameState): void => {
+    // Cada região tem a sua conta: ao trocar, a primeira leitura só anota onde ela está.
+    if (state.region !== region) reached = -1;
+    region = state.region;
     const share = getCleanPercent(state) / 100;
     const count = REVIVAL.milestones.filter((at) => share >= at).length;
     // Jogo aberto já adiantado não repete a faixa: a primeira leitura só anota onde está.
     if (reached >= 0 && count > reached) {
       const percent = Math.round((REVIVAL.milestones[count - 1] ?? 1) * 100);
-      queue.push({ title: t('banner.milestone', { percent }), detail: '' });
+      queue.push({ title: t(`banner.milestone.${region}`, { percent }), detail: '' });
     }
     reached = count;
   };

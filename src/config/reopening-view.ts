@@ -57,6 +57,8 @@ export const TOMATOES = {
   color: 0xd8322a,
   /** Onde ficam, em volta do meio do tampo, em metros. */
   spreadMeters: 0.5,
+  /** A altura do tampo, em partes da altura da barraca. */
+  topShare: 0.42,
 } as const;
 
 /** O gramado que nasce em volta de cada planta do parque (tópico 192). */

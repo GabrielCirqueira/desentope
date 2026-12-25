@@ -25,6 +25,15 @@ function firstTarget(state: GameState, kind: 'big' | 'pile'): number {
   return state.targets.findIndex((target) => target.kind === kind && target.piecesLeft > 0);
 }
 
+/** A primeira loja fechada com sujeira diante da porta: sem isso o pedido se cumpriria sozinho. */
+function dirtyDoor(state: GameState, radius: number): number {
+  return state.revival.shopOpen.findIndex((open, index) => {
+    if (open) return false;
+    const door = doorPoint(dataOf(state), index);
+    return !isCleanAround(state, door.x, door.z, radius);
+  });
+}
+
 /** O que o chamado pede existe agora na praça? */
 function isPossible(state: GameState, rules: RequestRules, giver: ResidentId): boolean {
   if ((rules.region ?? 'plaza') !== state.region) return false;
@@ -40,7 +49,7 @@ function isPossible(state: GameState, rules: RequestRules, giver: ResidentId): b
     case 'repairAny':
       return state.revival.repaired.some((done) => !done);
     case 'cleanDoor':
-      return state.areas.some((area, index) => area.done && !state.revival.shopOpen[index]);
+      return dirtyDoor(state, rules.amount) >= 0;
     default:
       return true;
   }
@@ -73,8 +82,7 @@ function startGoal(state: GameState, rules: RequestRules, index: number): void {
       break;
     }
     case 'cleanDoor': {
-      const shop = state.areas.findIndex((area, i) => area.done && !state.revival.shopOpen[i]);
-      const door = doorPoint(dataOf(state), Math.max(0, shop));
+      const door = doorPoint(dataOf(state), Math.max(0, dirtyDoor(state, rules.amount)));
       request.spotX = door.x;
       request.spotZ = door.z;
       break;

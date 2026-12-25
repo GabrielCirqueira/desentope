@@ -54,6 +54,16 @@ export const SIDEWALK_LETTERS = '#T';
 /** Letras do mapa que a pessoa não pisa: rua e vazio. */
 export const BLOCKED_LETTERS = 'Rr ';
 
+/** A faixa de pedestres é o pedaço da rua que se pisa: por ela se chega à padaria. */
+export const CROSSWALK = {
+  model: 'road-crosswalk',
+  halfWidthMeters: 3.6,
+  halfDepthMeters: 4,
+  heightMeters: 0.45,
+  /** Até onde se vai sem entrar na fachada do outro lado. */
+  facadeGapMeters: 0.4,
+} as const;
+
 export interface Slope {
   /** Metade da largura, ao longo da linha da grade. */
   halfWidthMeters: number;

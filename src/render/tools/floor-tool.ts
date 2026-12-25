@@ -3,6 +3,7 @@ import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
 import { FLOOR_TOOLS, type FloorToolKind } from '../../config/floor-tools';
 import type { GameState } from '../../sim/state';
+import { isPrying } from '../hand-tool';
 import type { ModelStore } from '../model-loader';
 import { createFloorHeads, type FloorHead } from './floor-head';
 import { createSpray } from './spray';
@@ -81,12 +82,13 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
     },
     update(state: GameState, dtSeconds: number): void {
       const tool = state.floorTool;
-      held = tool.equipped;
+      // Abrindo uma loja, as mãos estão no pé de cabra.
+      held = tool.equipped && !isPrying(state);
       hideAll();
       spray.update(dtSeconds);
       const pose = swap(Math.min(FLOOR_TOOLS.length - 1, state.levels.size), dtSeconds);
       const part = heads.get(pose.kind);
-      if (!tool.equipped || !shown || !part) return;
+      if (!held || !shown || !part) return;
       const { head, handle, modelWidthMeters } = part;
       head.visible = true;
       if (handle) handle.visible = true;

@@ -1,5 +1,6 @@
 import {
   BLOCKED_LETTERS,
+  CROSSWALK,
   GROUND_LEVELS,
   SIDEWALK_LETTERS,
   SLOPES,
@@ -45,7 +46,21 @@ function stripHeight(strips: readonly Strip[], x: number, z: number): number | n
   return null;
 }
 
+/** As faixas de pedestres do mapa. Nenhuma está girada. */
+function onCrosswalk(crosswalks: readonly (readonly [number, number])[], x: number, z: number) {
+  const { halfWidthMeters, halfDepthMeters, facadeGapMeters } = CROSSWALK;
+  return crosswalks.some(
+    ([cx, cz]) =>
+      Math.abs(x - cx) <= halfWidthMeters &&
+      z >= cz - halfDepthMeters &&
+      z <= cz + halfDepthMeters - facadeGapMeters,
+  );
+}
+
 export function createGround(layout: Layout): Ground {
+  const crosswalks = layout.items
+    .filter((item) => item.model === CROSSWALK.model)
+    .map((item) => [item.position[0], item.position[2]] as const);
   const strips = findStrips(layout);
   const grid = layout.gridMeters;
   const rows = layout.map.length;
@@ -60,7 +75,9 @@ export function createGround(layout: Layout): Ground {
   return {
     heightAt(x, z) {
       const letter = letterAt(x, z);
-      if (BLOCKED_LETTERS.includes(letter)) return null;
+      if (BLOCKED_LETTERS.includes(letter)) {
+        return onCrosswalk(crosswalks, x, z) ? CROSSWALK.heightMeters : null;
+      }
       const slope = stripHeight(strips, x, z);
       if (slope !== null) return slope;
       return SIDEWALK_LETTERS.includes(letter)

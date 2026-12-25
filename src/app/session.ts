@@ -1,6 +1,5 @@
 import { AIM } from '../config/interactions';
 import type { RegionId } from '../config/regions';
-import { PLAZA_PORTALS, PORTAL } from '../config/regions';
 import { SETTINGS } from '../config/settings';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
@@ -33,6 +32,7 @@ import { createFrameGate, createLoop, type Loop } from './loop';
 import { createPause, type Pause } from './pause';
 import type { QualityWatch } from './quality';
 import { startQuickShop } from './quick-shop';
+import { createGatePreload, exposeRegionHook, goToRegion } from './region-travel';
 import type { Screens } from './screens';
 import { createSettingsStore, type SettingsStore } from './settings-store';
 import { type Stored, writeBest, writeSettings } from './storage';
@@ -53,6 +53,8 @@ export interface SessionOptions {
   water: number | undefined;
   /** Pula o menu, só em desenvolvimento. */
   skipMenu: boolean;
+  /** O palco de provas (`?palco`) anda o relógio à mão, só em desenvolvimento. */
+  manualClock: boolean;
   onFrame(frameSeconds: number): void;
   watchQuality: QualityWatch;
   platform: Platform;
@@ -193,47 +195,6 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
   requestAnimationFrame(tick);
 }
 
-/** Junta regras, desenho, som e telas e põe o jogo para andar. */
-/** Perto do portão de uma região aberta (15 m), baixa os modelos dela: a troca já não espera. */
-function createGatePreload(view: SceneView, game: Game): () => void {
-  const asked = new Set<RegionId>();
-  return () => {
-    const { state } = game;
-    if (state.region !== 'plaza') return;
-    for (const portal of PLAZA_PORTALS) {
-      if (asked.has(portal.to) || !state.regionsOpen.includes(portal.to)) continue;
-      if (Math.hypot(state.player.x - portal.x, state.player.z - portal.z) > PORTAL.preloadMeters)
-        continue;
-      asked.add(portal.to);
-      view.prepareRegion(portal.to).catch((error: unknown) => {
-        asked.delete(portal.to);
-        console.warn(error);
-      });
-    }
-  };
-}
-
-/** A troca de região, atrás da cortina: o portão e o mapa da cidade chamam isto. */
-function goToRegion(hud: Hud, game: Game, view: SceneView, region: RegionId): void {
-  hud.curtain.play(t(`region.${region}`), async () => {
-    await view.prepareRegion(region);
-    game.dispatch({ type: 'enterRegion', region });
-  });
-}
-
-function exposeRegionHook(hud: Hud, game: Game, view: SceneView): void {
-  game.bus.subscribe((event) => {
-    if (event.type === 'regionEnter') goToRegion(hud, game, view, event.region);
-    // O final termina na praça, com todo mundo em volta da fonte.
-    if (event.type === 'cityCleaned' && game.state.region !== 'plaza')
-      goToRegion(hud, game, view, 'plaza');
-  });
-  if (!import.meta.env.DEV) return;
-  Object.assign(window, {
-    __enterRegion: (region: RegionId) => goToRegion(hud, game, view, region),
-  });
-}
-
 function saveSettingsOnChange(settings: SettingsStore, game: Game, platform: Platform): void {
   settings.subscribe((current) => {
     game.setToggleClean(current.toggleClean);
@@ -241,7 +202,12 @@ function saveSettingsOnChange(settings: SettingsStore, game: Game, platform: Pla
   });
 }
 
-export function startSession(options: SessionOptions): { game: Game; screens: Screens } {
+/** Junta regras, desenho, som e telas e põe o jogo para andar. */
+export function startSession(options: SessionOptions): {
+  game: Game;
+  screens: Screens;
+  loop: Loop;
+} {
   const { root, canvas, view, platform, stored } = options;
   const settings = createSettingsStore(stored.settings);
   let controls: Controls | null = null;
@@ -329,6 +295,6 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   loop.setPaused(pause.isPaused());
   watchFocus(pause, autosave.now);
   if (options.skipMenu) flow.screens.go('playing');
-  runLoop(loop, settings);
-  return { game, screens: flow.screens };
+  if (!options.manualClock) runLoop(loop, settings);
+  return { game, screens: flow.screens, loop };
 }

@@ -75,7 +75,7 @@ function addTomatoes(model: Object3D, topMeters: number): void {
     const tomato = new Mesh(geometry, material);
     tomato.position.set(
       Math.cos(angle) * TOMATOES.spreadMeters * ring,
-      topMeters * 0.62,
+      topMeters * TOMATOES.topShare,
       Math.sin(angle) * TOMATOES.spreadMeters * ring,
     );
     model.add(tomato);

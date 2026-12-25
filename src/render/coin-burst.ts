@@ -1,4 +1,4 @@
-import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
+import { CylinderGeometry, InstancedMesh, MeshBasicMaterial, Object3D, type Scene } from 'three';
 import { COIN_BURST } from '../config/coin-burst';
 
 const dummy = new Object3D();
@@ -6,7 +6,12 @@ const dummy = new Object3D();
 /** Moedas que saltam e caem num ponto: uma conta só, sem guardar nada por moeda. */
 export function createCoinBurst(scene: Scene) {
   const mesh = new InstancedMesh(
-    new SphereGeometry(COIN_BURST.radiusMeters, 6, 4),
+    new CylinderGeometry(
+      COIN_BURST.radiusMeters,
+      COIN_BURST.radiusMeters,
+      COIN_BURST.thickMeters,
+      10,
+    ),
     new MeshBasicMaterial({ color: COIN_BURST.color }),
     COIN_BURST.count,
   );
@@ -31,12 +36,17 @@ export function createCoinBurst(scene: Scene) {
       for (let i = 0; i < COIN_BURST.count; i++) {
         const angle = i * 2.4;
         const reach = COIN_BURST.spreadMeters * ((i % 5) / 5 + 0.3) * time;
-        const up = COIN_BURST.upMetersPerSecond * time - 0.5 * COIN_BURST.gravity * time * time;
+        // Cada moeda sobe com uma força: juntas elas fazem um chafariz, e não uma placa.
+        const lift =
+          COIN_BURST.lowestLiftShare + (1 - COIN_BURST.lowestLiftShare) * ((i * 7) % 11) * 0.1;
+        const up =
+          COIN_BURST.upMetersPerSecond * lift * time - 0.5 * COIN_BURST.gravity * time * time;
         dummy.position.set(
           x + Math.cos(angle) * reach,
           Math.max(0.05, y + up),
           z + Math.sin(angle) * reach,
         );
+        dummy.rotation.set(time * COIN_BURST.spinRadiansPerSecond + i, angle, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       }

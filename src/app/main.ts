@@ -32,6 +32,7 @@ import { createSampler } from './samples';
 import type { Screens } from './screens';
 import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
+import type { StageDeps } from './stage';
 import { readSettings, readStored, type Stored } from './storage';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
@@ -43,6 +44,8 @@ function readDevParams() {
     water: water === null ? undefined : Number(water),
     /** Fotos e medições: sem aviso de desempenho na frente. */
     quiet: params.has('soak'),
+    /** O palco de provas: o relógio só anda quando o roteiro manda. */
+    stage: params.has('palco'),
     // A foto da abertura para nela.
     skipMenu:
       params.get('tela') !== 'Abertura' &&
@@ -59,7 +62,7 @@ const getFloorModels = (): ModelName[] => [
 
 /** O medidor de desenvolvimento, que não entra nas fotos das telas (`?tela=`). */
 function devOverlay(...args: Parameters<typeof createDebugOverlay>) {
-  if (!import.meta.env.DEV || window.location.search.includes('tela=')) return null;
+  if (!import.meta.env.DEV || /tela=|palco/.test(window.location.search)) return null;
   return createDebugOverlay(...args);
 }
 
@@ -128,6 +131,19 @@ async function openDevTela(
   (await import('./dev-screens')).openDevScreen(tela, game, screens);
 }
 
+/** Só em desenvolvimento: os atalhos de endereço, as telas prontas e o palco de provas. */
+async function openDevHooks(deps: StageDeps, stage: boolean): Promise<void> {
+  const { search } = window.location;
+  const { applyDevJump } = await import('./dev-jump');
+  applyDevJump(deps.game, search);
+  // `?tela=<Nome>`: a tela já no estado da foto do design.
+  const tela = new URLSearchParams(search).get('tela');
+  if (tela) await openDevTela(tela, deps);
+  if (stage) (await import('./stage')).openStage(deps);
+  // Só para a partida automática de `tests/soak`.
+  if (search.includes('soak')) Object.assign(window, { __game: deps.game });
+}
+
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   await loadFonts();
@@ -181,12 +197,13 @@ async function main(root: HTMLElement): Promise<void> {
   if (import.meta.env.DEV) exposeDebug(renderer, view, level, gpuName);
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
-  const { game, screens } = startSession({
+  const { game, screens, loop } = startSession({
     watchQuality: dev.quiet ? () => false : watchQuality,
     ...{ root, canvas: renderer.domElement, view, fixedView },
     ...{ platform, stored },
     water: dev.water,
     skipMenu: dev.skipMenu,
+    manualClock: dev.stage,
     onFrame(frameSeconds) {
       resolution.add(frameSeconds);
       overlay?.update(frameSeconds);
@@ -195,17 +212,7 @@ async function main(root: HTMLElement): Promise<void> {
     },
   });
   createSampler(platform, game);
-  if (import.meta.env.DEV) {
-    const { applyDevJump } = await import('./dev-jump');
-    applyDevJump(game, window.location.search);
-    // `?tela=<Nome>`: a tela já no estado da foto do design.
-    const tela = new URLSearchParams(window.location.search).get('tela');
-    if (tela) await openDevTela(tela, { view, game, screens });
-  }
-  // Só para a partida automática de `tests/soak`.
-  if (import.meta.env.DEV && window.location.search.includes('soak')) {
-    Object.assign(window, { __game: game });
-  }
+  if (import.meta.env.DEV) await openDevHooks({ view, game, screens, loop, platform }, dev.stage);
   // Só em desenvolvimento: o que a pessoa fez, para o relatório do tópico 53 (`window.__playLog`).
   if (import.meta.env.DEV) playLog = createPlayLog(game);
 }

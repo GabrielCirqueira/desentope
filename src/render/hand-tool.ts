@@ -18,11 +18,13 @@ const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
   sledgehammer: 'sledgehammer',
 };
 
+/** Segurando E na porta de uma loja fechada: o pé de cabra toma o lugar da ferramenta. */
+export const isPrying = (state: GameState): boolean =>
+  state.revival.holdKind === 'shop' && state.revival.held;
+
 /** Só a ferramenta da mão existe na cena. As luvas só aparecem quando há algo à vista. */
 function viewFor(state: GameState): ToolViewId | null {
-  // Segurar E na porta de uma loja fechada: o pé de cabra aparece, venha de onde vier a ferramenta.
-  const { holdKind, holdSeconds } = state.revival;
-  if (holdKind === 'shop' && holdSeconds > 0) return 'crowbar';
+  if (isPrying(state)) return 'crowbar';
   const held = state.tools.held;
   const view = held ? VIEW_OF[held] : undefined;
   if (!view) return null;

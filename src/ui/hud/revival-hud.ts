@@ -90,7 +90,7 @@ export function createRevivalHud(parent: HTMLElement) {
 
   const push = (title: string, detail: string, kind: string): void => {
     const element = createElement(toasts, `aviso-vida ${kind}`);
-    line(element, 'titulo', title);
+    line(element, 'aviso-titulo', title);
     if (detail) line(element, 'detalhe', detail);
     shown.push({ element, left: REVIVAL_HUD.toastSeconds });
     while (shown.length > REVIVAL_HUD.toastsShown) shown.shift()?.element.remove();
