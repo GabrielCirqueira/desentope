@@ -1,3 +1,5 @@
+import { Color } from 'three';
+import { GRASS_RISE, WET } from '../config/feel';
 import { PLAZA_BASE } from '../config/layout';
 import { COAT, LOOK } from '../config/look';
 import { AREA_CENTERS } from '../config/placement';
@@ -27,6 +29,12 @@ const between = (first: number, last: number): string =>
   `(vKind > ${glsl(first - 0.5)} && vKind < ${glsl(last + 0.5)})`;
 
 const AREA_AT = AREA_CENTERS.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
+/** Uma cor de config escrita no shader, já no espaço de cor em que ele calcula. */
+const vec3Of = (hex: number): string => {
+  const { r, g, b } = new Color(hex);
+  return `vec3(${glsl(r)}, ${glsl(g)}, ${glsl(b)})`;
+};
+
 const FOLIAGE_KIND = between(KIND.foliageFirst, KIND.foliageLast);
 
 export const VERTEX = /* glsl */ `
@@ -133,9 +141,15 @@ if (!up) {
     ambient *= 1. - .2 * uGrime;
   }
 }
-// Recém-limpo: mais escuro e com brilho de água, até secar.
+// Recém-limpo: mais escuro e com brilho de água, até secar. A grama ainda levanta depois.
 if (up && vW.y > -.05 && vW.y < .6) {
-  float fresh = wetAt(vW.xz);
+  float age = wetAt(vW.xz);
+  // A grama é o que é bem mais verde que o resto.
+  if (age > .01 && uGrass > .5 && vColor0.g > vColor0.r * 1.15 && vColor0.g > vColor0.b * 1.15) {
+    float wave = sin((uTime * ${glsl(GRASS_RISE.swayHertz)} + (vW.x + vW.z) * ${glsl(GRASS_RISE.wavesPerMeter)}) * 6.2832);
+    color = mix(color, GRASS_YELLOW, age) * (1. + wave * ${glsl(GRASS_RISE.swayShare)} * age);
+  }
+  float fresh = max(0., (age - ${glsl(1 - WET.shineSeconds / WET.drySeconds)}) / ${glsl(WET.shineSeconds / WET.drySeconds)});
   if (fresh > .01) {
     vec3 eye = normalize(cameraPosition - vW);
     float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
@@ -162,7 +176,8 @@ export const FRAGMENT = /* glsl */ `
 #include <clipping_planes_pars_fragment>
 uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
-uniform float uWater, uGrime;
+uniform float uWater, uGrime, uGrass, uTime;
+const vec3 GRASS_YELLOW = ${vec3Of(GRASS_RISE.color)};
 uniform float uAlive[8];
 const vec2 AREA_AT[8] = vec2[8](${AREA_AT});
 uniform vec3 uSun;

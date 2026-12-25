@@ -118,6 +118,7 @@ export function createCleaning(
     update(state: GameState, dtSeconds: number): void {
       const [r, g, b] = SLUDGE_TINT[state.region];
       SLUDGE_UNIFORMS.uSludgeTint.value.set(r, g, b);
+      SLUDGE_UNIFORMS.uGrass.value = state.region === 'park' ? 1 : 0;
       sludge.update(state.sludge, dtSeconds);
       tool.update(state, dtSeconds);
     },

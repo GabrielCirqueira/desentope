@@ -66,6 +66,8 @@ export const SLUDGE_UNIFORMS = {
   uGrime: { value: 0 },
   /** Cor do lodo da região: 1, 1, 1 na praça; a feira é mais escura e roxa. */
   uSludgeTint: { value: new Vector3(1, 1, 1) },
+  /** 1 onde há gramado que levanta depois de limpo (o parque). */
+  uGrass: { value: 0 },
 };
 
 /** Declaração e leitura do lodo nos materiais; quem usa já declara `uDetail`. */

@@ -158,9 +158,21 @@ export const SCOREBOARD = {
 
 /** O chão recém-limpo brilha molhado e seca. */
 export const WET = {
-  drySeconds: 1.5,
+  /** O brilho de água some neste tempo. */
+  shineSeconds: 1.5,
+  /** O valor guardado dura mais: na grama do parque ela leva este tempo para levantar. */
+  drySeconds: 4,
   /** A imagem é reenviada no máximo de quantos em quantos quadros enquanto seca. */
   everyFrames: 2,
   /** Só molha a casa de onde o lodo quase todo saiu. */
   cleanBelow: 64,
+} as const;
+
+/** A grama recém-limpa do parque (tópico 191): amarelada, e volta ao verde com um balanço leve. */
+export const GRASS_RISE = {
+  color: 0xb5a14e,
+  swayShare: 0.14,
+  swayHertz: 0.9,
+  /** Quantas ondas do balanço cabem num metro. */
+  wavesPerMeter: 0.7,
 } as const;
