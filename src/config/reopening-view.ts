@@ -31,6 +31,9 @@ export const REOPENING_VIEW = {
   mudSpreadShare: 0.08,
   /** O que sobra da porta de aço enrolada. */
   shutterRolledShare: 0.02,
+  /** Fazendo força a porta só ameaça subir; aberta, enrola no tempo do som da porta de aço. */
+  shutterHoldShare: 0.2,
+  shutterOpenSeconds: 2.2,
 } as const;
 
 /** O carrinho da feira (tópico 187): onde o lixo aparece dentro e como balança. */

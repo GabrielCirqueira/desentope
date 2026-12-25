@@ -158,8 +158,6 @@ function updateShop(
   const rising = planks >= SHOP.planks && holding;
   const rise = open ? 1 : rising ? Math.min(1, revival.holdSeconds / SHOP.shutterSeconds) : 0;
   updateShopDoor(view.door, planks, rise, settled, dt);
-  // Aberta, a porta enrolada some; as tábuas no chão ficam mais um pouco.
-  if (view.door.shutter) view.door.shutter.mesh.visible = !open;
 }
 
 /** O mapa da praça, sem as 8 fachadas que viram loja, mais as peças soltas dos consertos e portas. */

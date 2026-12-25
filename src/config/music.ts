@@ -36,6 +36,9 @@ export const MUSIC = {
   percussionFromAreas: 3,
   fullFromAreas: 6,
   fadeSeconds: 2,
+  /** Trocando de região, atrás da cortina: sem esperar o compasso. */
+  regionFadeSeconds: 1,
+  regionTracks: ['market', 'park'] as readonly string[],
   /** Depois deste tempo tocando, um descanso só com o som da praça. */
   playSeconds: 240,
   restSeconds: 45,

@@ -1,0 +1,73 @@
+ok  pieceRemoved: pullLeaves, hand, backpackIn
+ok  pieceHit: 
+ok  targetHit: piano
+ok  pieceTaken: pick, backpackIn
+ok  targetCleared: drainOpen, drainWhirl
+ok  bigReleased: bigRelease, truck, piano
+ok  areaCleared: 
+ok  pileFell: bigRelease
+ok  layerCleared: areaClean
+ok  backpackFull: backpackFull
+ok  plugPulled: bigRelease
+ok  finaleEnded: prizeCount
+ok  stallRent: rent
+ok  regionCleaned: regionClean
+ok  plantStrike: spade
+ok  plantWatered: water
+ok  bigBonus: coinsBounce
+ok  toyUsed swing-1: swing, kidLaugh
+ok  toyUsed seesaw-1: seesaw, kidLaugh
+ok  toyUsed slide-1: slide, kidLaugh
+ok  toyUsed gazebo: gazebo
+ok  cityCleaned: cityClean
+ok  cityParty: fireworks
+ok  rareRevealed watch: prizeRare
+ok  rareCollected watch: coin
+ok  sold: truck, sell
+ok  saleLanded: coin
+ok  upgradeBought: buy
+ok  toolChanged: prizeTool
+ok  regionEntered: curtainUp
+ok  toolBought: buy
+ok  wrongTool: backpackFull
+ok  targetLocked: backpackFull
+ok  hookThrown: hook
+ok  hookStuck: hook
+ok  shovelThrown: shovel, cleanStep
+ok  swingStruck: pullWood
+ok  crackRan: bigRelease
+ok  pileWashed: cleanStep
+ok  rakeReleased: pullLeaves, backpackIn, coin
+ok  combo: pick
+ok  repairDone: hammer, hammer
+ok  repairDone: stallBuild, hammer, hammer, hammer
+ok  repairDone: plant
+ok  repairDone: hammer, hammer, kidLaugh
+ok  shopStrain: pry
+ok  shopPlank: plank
+ok  shopOpened: steelDoor
+ok  regionOpened: steelDoor
+ok  regionEnter: curtainDown
+ok  rentPaid: rent
+ok  requestOffered: requestOffer
+ok  requestAccepted: requestAccept
+ok  tomatoPicked: coin
+ok  requestDone: requestDone
+ok  dogFound: dog
+ok  dogBarked: dog
+ok  petted: 
+Acontecimentos sem exemplo: nenhum
+
+som | toca | animação | dura
+steelDoor | 2.22 s | a porta de aço enrolando | 2.20 s
+stallBuild | 1.76 s | a barraca montando | 1.60 s
+plank | 0.20 s | a tábua caindo | 0.55 s
+hammer | 0.71 s | a troca do conserto | 0.50 s
+fireworks | 9.49 s | os fogos no céu | 10.00 s
+slide | 1.32 s | subir e escorregar | 2.20 s
+swing | 2.30 s | uma ida e volta do balanço | 2.40 s
+seesaw | 1.20 s | um sobe e desce | 2.40 s
+regionClean | 1.82 s | a foto da região | 7.00 s
+cityClean | 3.61 s | a festa na fonte | 10.00 s
+marteladas da barraca em 0.45, 0.8, 1.3 s; etapas em 0.45, 0.8, 1.3 s
+Sons: 27.5 MB de 28 MB

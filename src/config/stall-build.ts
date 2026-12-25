@@ -23,7 +23,8 @@ export const STALL_BUILD = {
   /** Acima de qualquer barraca: nada é cortado. */
   openMeters: 100,
   /** As marteladas, em segundos depois de começar. */
-  hammerSeconds: [0.15, 0.6, 1.05],
+  /** Cada uma no instante em que a etapa encaixa. */
+  hammerSeconds: [0.45, 0.8, 1.3],
 } as const;
 
 /** O ponteiro da balança ao lado da barraca. */

@@ -1,5 +1,6 @@
-import { AUDIO, SOUNDS, type Sound, type SoundName } from '../config/sounds';
+import { AUDIO, FANFARES, SOUNDS, type Sound, type SoundName } from '../config/sounds';
 import { decode } from './decode';
+import { createFanfareQueue } from './fanfare-queue';
 import { createMusicPlayer } from './music';
 import { pickVariation } from './variation';
 import { pickVictim } from './voices';
@@ -136,6 +137,16 @@ export function createAudioEngine(): AudioEngine {
   const output: Outputs = (name) =>
     (SOUNDS[name] as Sound).bus === 'ambience' ? buses.ambience : buses.effects;
 
+  const music = createMusicPlayer(context, buses.music);
+  const queue = createFanfareQueue();
+  /** A fanfarra entra na fila e a música abaixa enquanto ela toca. */
+  const fanfare = (name: SoundName, delay: number, seconds: number): number => {
+    if (!FANFARES.includes(name)) return delay;
+    const wait = queue(context.currentTime, delay, seconds);
+    music.duck(seconds, wait);
+    return wait;
+  };
+
   return {
     async load() {
       const names = Object.keys(SOUNDS) as SoundName[];
@@ -163,7 +174,7 @@ export function createAudioEngine(): AudioEngine {
           output(name),
           buffer,
           gain,
-          delaySeconds,
+          fanfare(name, delaySeconds, buffer.duration),
           pitch,
           sound.priority,
           pan,
@@ -174,7 +185,7 @@ export function createAudioEngine(): AudioEngine {
       const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;
       buses.muffle.frequency.setTargetAtTime(target, context.currentTime, 0.1);
     },
-    music: createMusicPlayer(context, buses.music),
+    music,
     sustain: createSustain(context, output, buffers),
     setAmbienceOpen(open) {
       const hertz =

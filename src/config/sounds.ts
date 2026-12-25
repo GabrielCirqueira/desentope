@@ -194,6 +194,18 @@ export const SOUNDS = {
 
 export type SoundName = keyof typeof SOUNDS;
 
+/** Uma de cada vez, em fila, com a música baixa. */
+export const FANFARES: readonly string[] = [
+  'areaClean',
+  'regionClean',
+  'cityClean',
+  'cleanQuarter',
+  'prizeRare',
+  'prizeAchievement',
+  'prizeCount',
+  'requestDone',
+];
+
 /** Os sons de vida das regiões (lotes 9 e 10): tempos e distâncias. */
 export const SOUND_LIFE = {
   /** O vendedor fala de vez em quando, só com barraca montada. */
@@ -206,6 +218,12 @@ export const SOUND_LIFE = {
   cartStopMetersPerSecond: 0.2,
   cartMinLevel: 0.35,
   cartPitchSpan: 0.25,
+  /** Na praça: os canteiros e as covas das árvores são grama; o café e a pipoca, deck de madeira. */
+  plazaGrass: {
+    models: ['kit/sidewalk-tree', 'props/flower-bed', 'props/planter-square'],
+    meters: 1.8,
+  },
+  plazaDeck: { models: ['props/cafe-table', 'props/popcorn-cart'], meters: 2.2 },
   /** O passo no deck vale a esta distância de uma barraca montada ou do coreto. */
   deckMeters: 2.2,
 } as const;

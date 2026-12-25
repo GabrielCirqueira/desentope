@@ -100,8 +100,15 @@ export function updateShopDoor(
   if (door.poster) flyPoster(door.poster, tick(door.poster, all, settled, dt));
   if (door.mud) slideMud(door.mud, tick(door.mud, all, settled, dt));
   if (!door.shutter) return;
+  const open = tick(door.shutter, rise >= 1, settled, dt);
+  const rolled = Math.max(0, Math.min(1, open / VIEW.shutterOpenSeconds));
+  const held = Math.min(1, rise) * VIEW.shutterHoldShare;
+  // Aberta, continua de onde a força a deixou até enrolar de todo.
+  const share = open < 0 ? held : VIEW.shutterHoldShare + (1 - VIEW.shutterHoldShare) * rolled;
   const { mesh, home } = door.shutter;
-  const scale = Math.max(VIEW.shutterRolledShare, 1 - rise);
+  // Enrolada de todo, some; as tábuas no chão ficam mais um pouco.
+  mesh.visible = open < VIEW.shutterOpenSeconds;
+  const scale = Math.max(VIEW.shutterRolledShare, 1 - share);
   mesh.scale.y = scale;
   // Enrola no alto: encolhe e sobe junto, para o vão abrir de baixo para cima.
   mesh.position.y = home.y + (door.shutterTop - home.y) * (1 - scale);

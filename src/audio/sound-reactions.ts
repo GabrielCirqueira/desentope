@@ -184,7 +184,5 @@ export function createSoundReactions(
     sale(event);
     const simple = SIMPLE[event.type];
     if (simple) audio.play(simple);
-    const prize = event.type === 'layerCleared' || event.type === 'rareRevealed';
-    if (prize) audio.music.duck();
   };
 }
