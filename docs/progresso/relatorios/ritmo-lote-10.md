@@ -56,7 +56,7 @@ O robô `playCity` (em `tests/bot/bot.ts`) joga a praça, abre e limpa a feira, 
 | Robô | Praça | Feira aberta | Feira limpa | Parque limpo | Encerrou |
 |---|---|---|---|---|---|
 | só limpa | 2h03 | 2h03 | 2h50 | 3h21 | sim |
-| faz tudo | 2h15 | 2h15 | 3h08 | 3h41 | sim |
+| faz tudo | 2h15 | 2h15 | 3h10 | 3h44 | sim |
 
-A feira leva 47 min e o parque 31 min, bem menos que sozinhos (1h30 e 1h08), porque as melhorias da praça já estão no nível alto. Ficou abaixo das 4h a 5h pretendidas. Não mexi em nenhum preço: mudar isso é decisão do dono. O robô "faz tudo" não consegue consertar barracas e plantas das duas regiões, então esse número não inclui esses consertos.
+A feira leva 47 min e o parque 31 min, bem menos que sozinhos (1h30 e 1h08), porque as melhorias da praça já estão no nível alto. Ficou abaixo das 4h a 5h pretendidas. Não mexi em nenhum preço: mudar isso é decisão do dono. O robô "faz tudo" agora limpa em volta e conserta as barracas e plantas: 6 das 8 barracas e cerca de 14 das 19 plantas e brinquedos do parque (o resto fica "pronto para consertar", sem que eu saiba por quê). Os consertos custaram só 127 s ao todo.
 

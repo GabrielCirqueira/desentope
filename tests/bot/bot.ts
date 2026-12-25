@@ -1,6 +1,7 @@
 // O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
 // compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
 
+import { REPAIR } from '../../src/config/repairs';
 import { SLUDGE } from '../../src/config/sludge';
 import { GARI_TOOL_IDS } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
@@ -12,6 +13,8 @@ import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { dataOf } from '../../src/sim/region-data';
 import { enterRegion, gateStage, openRegion } from '../../src/sim/regions';
+import { repairStage } from '../../src/sim/repairs';
+import { hasSludgeAt } from '../../src/sim/sludge';
 import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -315,6 +318,50 @@ function spotClean(session: Session, area: number): void {
   }
 }
 
+/** Esfrega o lodo que sobrou num círculo em volta de um conserto. */
+function scrubSludgeAround(session: Session, cx: number, cz: number): void {
+  const { state } = session;
+  const step = REPAIR.cleanRadiusMeters / 2;
+  for (let dx = -REPAIR.cleanRadiusMeters; dx <= REPAIR.cleanRadiusMeters; dx += step) {
+    for (let dz = -REPAIR.cleanRadiusMeters; dz <= REPAIR.cleanRadiusMeters; dz += step) {
+      const x = cx + dx;
+      const z = cz + dz;
+      if (!hasSludgeAt(state.sludge, x, z)) continue;
+      walk(session, x, z);
+      equipScrubber(session);
+      state.floorTool.wiping = false;
+      for (let t = 0; t < 3 && hasSludgeAt(state.sludge, x, z); t += TICK_SECONDS) {
+        placeAt(state, x, z, 1);
+        hold(session, 'clean');
+      }
+    }
+  }
+}
+
+/**
+ * Barracas e plantas só se consertam com tudo limpo em volta. A área "pronta" deixa até 1% de
+ * sujeira, então o robô limpa o que sobrou perto de cada conserto antes de pagar por ele.
+ */
+function cleanAroundRepairs(session: Session): void {
+  const { state } = session;
+  for (const [index, rules] of dataOf(state).repairs.entries()) {
+    for (let tries = 0; tries < 40 && repairStage(state, index) === 'dirty'; tries++) {
+      const left = state.targets.find(
+        (t) =>
+          t.piecesLeft > 0 &&
+          t.kind !== 'loose' &&
+          Math.hypot(t.x - rules.x, t.z - rules.z) <= REPAIR.cleanRadiusMeters + 0.6,
+      );
+      if (left && left.kind !== 'drain') {
+        pull(session, left);
+        mopUp(session, left.area);
+        continue;
+      }
+      scrubSludgeAround(session, rules.x, rules.z);
+    }
+  }
+}
+
 /** Faixas e montes alternados, até a área ficar pronta: sem alvo, sem raro e sem lodo. */
 function playArea(session: Session, area: number): void {
   const { state, run } = session;
@@ -442,6 +489,13 @@ export function playCity(choose: Strategy, seed = 1, revive = false): Run & { ma
     enterRegion(state, id);
     parkCartAtPlayer(state);
     for (const area of state.areas.keys()) playArea(session, area);
+    if (revive) cleanAroundRepairs(session);
+    if (revive)
+      reviveAll({
+        state,
+        spend: (what, seconds) => spend(session, what, seconds),
+        revivalSpent: session.revivalSpent,
+      });
     marks.push(`${id} limpa ${Math.round(run.totalSeconds)}`);
   }
   enterRegion(state, 'plaza');

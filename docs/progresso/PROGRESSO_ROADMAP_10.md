@@ -197,6 +197,7 @@
 - **Arquivos**: docs/progresso/relatorios/ritmo-lote-10.md
 - **Commits**: ver `git log` ("balance: feira e parque mais longas e abrem mais tarde (197)")
 - **Cidade inteira no robô (25/12/2026)**: o robô `playCity` encadeia praça, feira e parque na mesma partida e encerra o jogo: só limpa 3h20, faz tudo 3h41 (semente 1). Isso mostrou e corrigiu um defeito real (M24: depois do final do bueiro não se puxava nem limpava nas outras regiões). O total ficou abaixo das 4h a 5h pretendidas, porque as melhorias da praça já valem nas outras regiões; não mexi em preço. Detalhes em `docs/progresso/relatorios/ritmo-lote-10.md`. Falta o "tudo 100%" de 5h a 6h30: o robô ainda não consegue consertar barracas e plantas.
+- **Robô faz os consertos das regiões (25/12/2026)**: o robô "faz tudo" agora limpa o que sobra em volta de cada barraca e planta antes de consertar (`cleanAroundRepairs` em `tests/bot/bot.ts`). Na cidade inteira (semente 1) fecha em 3h10 (feira) e 3h44 (parque), com 6 de 8 barracas e cerca de 14 das 19 plantas e brinquedos do parque consertados; o resto fica pronto sem o robô conseguir (não investiguei). Tabela corrigida em `ritmo-lote-10.md`. Preços intactos.
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
 - **Status**: Em parte: ambiente próprio da feira e do parque; falta o resto das medidas
