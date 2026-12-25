@@ -19,6 +19,10 @@ LISTA = RAIZ / "docs/FALTA.md"
 PROVAS = RAIZ / "docs/progresso/provas"
 AJUSTES = RAIZ / ".claude/settings.json"
 PAUSA = RAIZ / ".claude/PAUSA"
+# Com duas IAs, cada cópia do projeto diz em `fila.local` (fora do git) quais itens são dela.
+FILA = RAIZ / "fila.local"
+# Daqui em diante os itens fecham o jogo todo: só com tudo o que vem antes já pronto.
+FINAL = 36
 CLAUDE_MD = RAIZ / "CLAUDE.md"
 MAX_TRAVADOS = 4
 LINHA = re.compile(r"^- \[(.)\] (F\d+) · (.+)$", re.M)
@@ -94,22 +98,33 @@ def marcar(item, sinal):
     LISTA.write_text(novo, encoding="utf-8")
 
 
+def minha(abertos):
+    """Os itens abertos desta cópia, na ordem da lista."""
+    if not FILA.is_file():
+        return abertos
+    donos = set(re.findall(r"F\d+", FILA.read_text(encoding="utf-8").upper()))
+    antes = any(int(i[1][1:]) < FINAL for i in abertos)
+    return [i for i in abertos if i[1] in donos and not (antes and int(i[1][1:]) >= FINAL)]
+
+
 def resumo():
     texto, itens, abertos, adiados = situacao()
     travados = [i for i in itens if i[0] == "!"]
     prontos = len(itens) - len(abertos) - len(adiados) - len(travados)
     linhas = [f"ABERTOS: {len(abertos) + len(adiados)}  PRONTOS: {prontos}/{len(itens)}  TRAVADOS: {len(travados)}"]
-    fila = abertos or adiados
+    fila = minha(abertos) or minha(adiados)
     if fila:
         volta = "" if abertos else " (segunda volta: tente um jeito novo)"
         linhas += ["", f"PRÓXIMO{volta}:", "", detalhe(texto, fila[0][1])]
     else:
-        linhas += ["Lista terminada."]
+        linhas += ["Lista terminada." if not abertos + adiados else
+                   "Nada seu aberto agora: os itens que faltam são da outra cópia (git pull)."]
     return "\n".join(linhas), fila
 
 
 def feito(item):
     texto, _, abertos, adiados = situacao()
+    abertos, adiados = minha(abertos), minha(adiados)
     fila = abertos or adiados
     if not fila or item not in [i[1] for i in fila]:
         return f"{item} não está aberto agora."

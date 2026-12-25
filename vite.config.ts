@@ -1,11 +1,12 @@
 import { defineConfig } from 'vitest/config';
+import { GAME_PORT, PREVIEW_PORT } from './scripts/porta.ts';
 
 export default defineConfig({
   // Caminhos relativos: o mesmo pacote abre no navegador, no Electron e no Capacitor.
   base: './',
   // Fora da porta padrão do Vite (5173), que outros projetos usam.
-  server: { port: 5280, strictPort: true },
-  preview: { port: 5281, strictPort: true },
+  server: { port: GAME_PORT, strictPort: true },
+  preview: { port: PREVIEW_PORT, strictPort: true },
   build: {
     target: 'es2022',
     sourcemap: true,

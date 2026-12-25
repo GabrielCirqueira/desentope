@@ -4,8 +4,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { BROWSER_PORT } from '../../scripts/porta.ts';
 
-const PORT = 9334;
+const PORT = BROWSER_PORT;
 const ATTEMPTS = 50;
 
 interface Reply {

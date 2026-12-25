@@ -77,3 +77,7 @@ docs/progresso/fotos/**/*.mp4
 lote-10.zip
 /terminar-o-jogo.zip
 /art/ensaios/
+
+# Próprios de cada cópia do projeto (ver docs/GUIA-SEGUNDA-IA.md)
+porta.local
+fila.local

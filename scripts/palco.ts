@@ -3,8 +3,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Receita } from '../src/app/stage.ts';
 import { openBrowser } from '../tests/soak/cdp.ts';
+import { GAME_PORT } from './porta.ts';
 
-const URL = 'http://localhost:5280/?nolock&soak&palco';
+const URL = `http://localhost:${GAME_PORT}/?nolock&soak&palco`;
 const SIZE = { width: 1280, height: 720 };
 const LOAD_ATTEMPTS = 300;
 

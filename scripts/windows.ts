@@ -3,8 +3,9 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { GAME_PORT } from './porta.ts';
 
-const SERVER = 'http://localhost:5280/';
+const SERVER = `http://localhost:${GAME_PORT}/`;
 const WINDOWS_CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 export const onWsl = process.platform === 'linux' && existsSync('/mnt/c/Windows');
@@ -18,9 +19,13 @@ const answers = (): Promise<boolean> =>
 /** Usa o jogo que já está no ar ou sobe um, que quem chamou fecha no fim. */
 export async function startServer(): Promise<ChildProcess | null> {
   if (process.platform === 'win32' || (await answers())) return null;
-  const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', '5280'], {
-    stdio: 'ignore',
-  });
+  const vite = spawn(
+    process.execPath,
+    ['node_modules/vite/bin/vite.js', '--port', String(GAME_PORT)],
+    {
+      stdio: 'ignore',
+    },
+  );
   for (let i = 0; i < 100 && !(await answers()); i++) await sleep(200);
   return vite;
 }
