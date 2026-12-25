@@ -1,4 +1,13 @@
-import { Box3, Mesh, MeshLambertMaterial, type Object3D, Vector3 } from 'three';
+import {
+  Box3,
+  BufferGeometry,
+  Matrix4,
+  Mesh,
+  MeshLambertMaterial,
+  type Object3D,
+  Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FINALE_VIEW } from '../config/finale';
 import { SHELF } from '../config/interactions';
 import { RARES, type RareId } from '../config/rares';
@@ -18,7 +27,7 @@ function createNiche(
   id: RareId,
   at: Vector3,
 ): { object: Object3D; niche: Niche } {
-  const object = models.getModel(id).clone();
+  const object = models.getLightModel(id).clone();
   const box = new Box3().setFromObject(object);
   const size = box.getSize(new Vector3());
   const scale = Math.min(SHELF.nicheWidthMeters / size.x, SHELF.nicheHeightMeters / size.y);
@@ -43,6 +52,22 @@ function createTrophy(shelf: Object3D, models: ModelStore): Object3D {
   return trophy;
 }
 
+/** As silhuetas dos que faltam, juntas numa chamada só (F42): têm todas a mesma cor. */
+function mergeSilhouettes(shelf: Object3D, meshes: readonly Mesh[]): BufferGeometry | null {
+  shelf.updateMatrixWorld(true);
+  const local = new Matrix4().copy(shelf.matrixWorld).invert();
+  const parts = meshes.map((mesh) => {
+    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    for (const name of Object.keys(geometry.attributes)) {
+      if (name !== 'position' && name !== 'normal') geometry.deleteAttribute(name);
+    }
+    return geometry.applyMatrix4(new Matrix4().multiplyMatrices(local, mesh.matrixWorld));
+  });
+  const merged = parts.length > 0 ? mergeGeometries(parts, false) : null;
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
 /** Os 24 nichos: o raro achado, ou a silhueta dele. A ordem é a de config/rares. */
 export function createShelfView(shelf: Object3D, models: ModelStore) {
   const slots = models.getSlots('shelf');
@@ -59,10 +84,13 @@ export function createShelfView(shelf: Object3D, models: ModelStore) {
   // Cidade 100%: o troféu em cima da prateleira (tópico 196).
   const trophy = createTrophy(shelf, models);
   let shown = -1;
+  const missing = new Mesh(new BufferGeometry(), silhouette);
+  shelf.add(missing);
   // A prateleira não se mexe: a posição no mundo é lida uma vez.
   const center = new Vector3();
   shelf.getWorldPosition(center);
-  const nearSquared = SHELF.drawDistanceMeters ** 2;
+  const reach = models.detailShadows ? SHELF.drawDistanceMeters : SHELF.lightDrawDistanceMeters;
+  const nearSquared = reach ** 2;
   let near = true;
 
   return {
@@ -74,15 +102,26 @@ export function createShelfView(shelf: Object3D, models: ModelStore) {
       if (isNear !== near) {
         near = isNear;
         for (const object of objects) object.visible = isNear;
+        missing.visible = isNear;
       }
       if (raresFound.length === shown) return;
       shown = raresFound.length;
+      const gone: Mesh[] = [];
       for (const { id, meshes, originals } of niches) {
         const found = raresFound.includes(id);
         meshes.forEach((mesh, index) => {
-          mesh.material = found ? (originals[index] ?? silhouette) : silhouette;
+          if (found) mesh.material = originals[index] ?? silhouette;
+          mesh.layers.set(0);
+          if (!found) {
+            gone.push(mesh);
+            mesh.layers.disableAll();
+          }
         });
       }
+      missing.geometry.dispose();
+      const merged = mergeSilhouettes(shelf, gone);
+      missing.geometry = merged ?? new BufferGeometry();
+      missing.visible = near && merged !== null;
     },
   };
 }

@@ -1,5 +1,6 @@
 import { type BufferGeometry, type Material, Matrix4, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DRAW } from '../config/draw-distance';
 import {
   LAYOUT_BLOCK_METERS,
   type Layout,
@@ -15,6 +16,25 @@ import { castShadows, freeze } from './static-object';
 const placement = new Matrix4();
 const isUngrouped = (model: ModelName): boolean =>
   (UNGROUPED_MODELS as readonly ModelName[]).includes(model);
+
+const isTall = (model: ModelName): boolean => /building|tree|palm/.test(model);
+
+/**
+ * No nível Leve o bloco se parte em quem faz sombra (prédio e árvore) e o resto, e nada dele
+ * aparece no reflexo da água, que fica com o céu e os prédios ao longe (F42, D6).
+ */
+function splitByDetail(
+  block: readonly LayoutItem[],
+  all: boolean,
+): { items: readonly LayoutItem[]; casts: boolean }[] {
+  if (all) return [{ items: block, casts: true }];
+  return [
+    { items: block.filter((item) => isTall(item.model)), casts: true },
+    { items: block.filter((item) => !isTall(item.model)), casts: false },
+  ];
+}
+
+const isFlat = (model: ModelName): boolean => model.includes('drain');
 
 function placeItem(item: LayoutItem, target: Matrix4): Matrix4 {
   const [x, y, z] = item.position;
@@ -100,6 +120,47 @@ function collectByMaterial(
   return byMaterial;
 }
 
+/** Um bloco do mapa: uma malha por material, separada em quem faz sombra e quem não faz. */
+function addBlock(
+  scene: Object3D,
+  models: ModelStore,
+  block: readonly LayoutItem[],
+  positions: ReadonlyMap<LayoutItem, number>,
+  region: RegionId,
+): void {
+  for (const { items, casts } of splitByDetail(block, models.detailShadows)) {
+    for (const [material, geometries] of collectByMaterial(models, items, positions, region)) {
+      const mesh = new Mesh(mergeStatic(geometries), material);
+      centerOnBlock(mesh);
+      if (casts) castShadows(mesh);
+      mesh.receiveShadow = true;
+      if (!models.detailShadows) mesh.layers.set(DRAW.unreflectedLayer);
+      freeze(mesh);
+      scene.add(mesh);
+    }
+  }
+}
+
+/** Um cenário parado montado peça a peça vira uma malha por material (F42). */
+export function addMerged(scene: Object3D, group: Object3D): void {
+  group.updateMatrixWorld(true);
+  const byMaterial = new Map<Material, BufferGeometry[]>();
+  group.traverse((child) => {
+    if (!(child instanceof Mesh) || Array.isArray(child.material)) return;
+    const geometry = child.geometry.clone().applyMatrix4(child.matrixWorld);
+    const list = byMaterial.get(child.material);
+    if (list) list.push(geometry);
+    else byMaterial.set(child.material, [geometry]);
+  });
+  for (const [material, geometries] of byMaterial) {
+    const mesh = new Mesh(mergeStatic(geometries), material);
+    centerOnBlock(mesh);
+    castShadows(mesh);
+    freeze(mesh);
+    scene.add(mesh);
+  }
+}
+
 /**
  * A praça inteira, montada pelo mapa. Nenhum modelo tem a praça toda.
  * O cenário usa os modelos leves em todos os níveis (quem chama carrega a versão leve deles).
@@ -116,13 +177,7 @@ export function addLayout(
 ): void {
   const positions = new Map(layout.items.map((item, index) => [item, index]));
   for (const block of groupByBlock(layout.items, skip).values()) {
-    for (const [material, geometries] of collectByMaterial(models, block, positions, region)) {
-      const mesh = new Mesh(mergeStatic(geometries), material);
-      centerOnBlock(mesh);
-      castShadows(mesh);
-      freeze(mesh);
-      scene.add(mesh);
-    }
+    addBlock(scene, models, block, positions, region);
   }
   // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
   for (const [index, item] of layout.items.entries()) {
@@ -138,7 +193,8 @@ export function addLayout(
     });
     object.position.set(...item.position);
     object.rotation.y = item.rotationY;
-    castShadows(object);
+    // Ralo é chapa no chão: a sombra dele não aparece e custa uma chamada (F42).
+    if (!isFlat(item.model)) castShadows(object);
     freeze(object);
     scene.add(object);
   }

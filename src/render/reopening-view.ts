@@ -1,4 +1,4 @@
-import { Group, type Object3D, type Scene } from 'three';
+import { Group, Mesh, type Object3D, type Scene } from 'three';
 import { PLAZA_BASE } from '../config/layout';
 import type { ModelName } from '../config/models';
 import { REOPENING_VIEW as VIEW } from '../config/reopening-view';
@@ -7,6 +7,7 @@ import { SHOP, SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import { batchRepeated, createBatch } from './batch-parts';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
 import { createOpenShops, type OpenShop } from './open-shop-view';
@@ -186,11 +187,27 @@ export interface ReopeningView {
   react(event: GameEvent, state: GameState): void;
 }
 
+/** Cada tipo de peça das portas fechadas vira uma chamada de desenho para as 8 lojas. */
+function batchDoors(scene: Scene, shops: readonly ShopView[]) {
+  const names = ['plank-1', 'plank-2', 'plank-3', 'poster', 'mud', 'shutter'];
+  const loose = names.map((name) => {
+    const parts = shops.map((shop) => shop.door.closed.getObjectByName(name));
+    return createBatch(
+      scene,
+      parts.filter((part): part is Mesh => part instanceof Mesh),
+    );
+  });
+  // Depois das soltas: o que sobra parado nas fachadas e nos batentes.
+  const still = shops.flatMap((shop) => [shop.facade, shop.door.closed]);
+  return [...loose, ...batchRepeated(scene, still)];
+}
+
 /** Os 8 consertos e as 8 portas de loja: peças soltas, fora dos blocos juntados do mapa. */
 export function createReopening(scene: Scene, models: ModelStore): ReopeningView {
   const repairs = buildRepairs(scene, models);
   const openShops = createOpenShops(models);
   const shops = buildShops(scene, models, openShops);
+  const batches = batchDoors(scene, shops);
   let first = true;
   return {
     update(state, dt) {
@@ -207,6 +224,7 @@ export function createReopening(scene: Scene, models: ModelStore): ReopeningView
         openShops.update(view.life, state.revival.shopOpen[index] === true, rent);
       }
       first = false;
+      for (const batch of batches) batch.update();
     },
     react() {},
   };

@@ -11,8 +11,8 @@ import { SHOPS } from '../config/shops';
 import { regionData } from '../sim/region-data';
 import { gateStage } from '../sim/regions';
 import type { GameState } from '../sim/state';
+import { addMerged } from './layout-view';
 import type { ModelStore } from './model-loader';
-import { castShadows, freeze } from './static-object';
 
 const GROUND = regionData('plaza').ground;
 
@@ -92,9 +92,7 @@ function buildBackdrop(scene: Scene, models: ModelStore, portal: Portal, y: numb
   for (const piece of [...region.floors, ...region.backFacade, ...region.pieces]) {
     addPiece(entry, models, piece);
   }
-  castShadows(entry);
-  freeze(entry);
-  scene.add(entry);
+  addMerged(scene, entry);
 }
 
 /** A grade gira na dobradiça até abrir e, na hora em que abre, os cones saltam uma vez. */

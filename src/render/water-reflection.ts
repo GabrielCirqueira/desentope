@@ -98,6 +98,8 @@ export function createReflection(
     texture: buffer.texture,
     matrix,
     render(scene, camera, waterMeters, water) {
+      // Quadro em que a sombra se refaz já é o mais caro: o reflexo fica para o seguinte (F42).
+      if (renderer.shadowMap.needsUpdate) return;
       // Nos quadros do meio fica a imagem anterior, com a matriz com que ela foi desenhada.
       if (frame++ % quality.everyFrames !== 0) return;
       fitSize();

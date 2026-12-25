@@ -62,7 +62,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F39 · O robô termina tudo
 - [x] F40 · Área 8 presa no começo
 - [x] F41 · Ritmo
-- [ ] F42 · Nível Leve para computador fraco
+- [x] F42 · Nível Leve para computador fraco
 - [ ] F43 · Praça cheia
 - [ ] F44 · Trocar de região
 - [ ] F45 · Horas seguidas

@@ -24,6 +24,8 @@ export class ModelLoadError extends Error {
 }
 
 export interface ModelStore {
+  /** Se as peças pequenas fazem sombra (nível de qualidade). */
+  readonly detailShadows: boolean;
   /** Só o que for pedido: cadastrar um modelo não faz o jogo carregar. */
   load(names: readonly ModelName[], onProgress: (ratio: number) => void): Promise<void>;
   /** O original. Quem precisa de cópia usa `clone()`, que divide a geometria. */
@@ -48,7 +50,7 @@ export interface ModelStore {
 }
 
 /** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
-export function createModelStore(modelsDir: ModelsDir): ModelStore {
+export function createModelStore(modelsDir: ModelsDir, detailShadows = true): ModelStore {
   const loader = new GLTFLoader();
   const palette = createPalette();
   const models = new Map<ModelName, Object3D>();
@@ -77,6 +79,7 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
   };
 
   return {
+    detailShadows,
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
     getLightModel: (name) => lights.get(name) ?? getModel(name),

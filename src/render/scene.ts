@@ -200,12 +200,13 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
 }
 
 /** A sombra é parada: só se redesenha quando a água ou a área mudam. */
-function createShadowRefresh(renderer: WebGLRenderer) {
+/** No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando (F42). */
+function createShadowRefresh(renderer: WebGLRenderer, follows: boolean) {
   let shadowLayer = -1;
   let shadowWater = 0;
   return (state: GameState): void => {
     const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
-    if (!sank && shadowLayer === state.layerIndex) return;
+    if (!follows || (!sank && shadowLayer === state.layerIndex)) return;
     shadowWater = state.waterMeters;
     shadowLayer = state.layerIndex;
     renderer.shadowMap.needsUpdate = true;
@@ -286,7 +287,7 @@ export function createSceneView(
   const tool = createToolView(models);
   takeOverRenderer(renderer, tool, camera);
   let overview = false; // câmera no alto: sem a ferramenta na mão
-  const refreshShadow = createShadowRefresh(renderer);
+  const refreshShadow = createShadowRefresh(renderer, preset.detailShadows);
   const impacts = createImpacts(everywhere, models);
   const effects = createPullEffects(everywhere, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);

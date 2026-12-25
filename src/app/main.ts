@@ -156,7 +156,7 @@ async function main(root: HTMLElement): Promise<void> {
   const level = await chooseLevel(platform, choice, gpuName, softwareRenderer);
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
-  const models = createModelStore(preset.modelsDir);
+  const models = createModelStore(preset.modelsDir, preset.detailShadows);
   try {
     const used = [
       ...getLayerModels(LAYERS.length),

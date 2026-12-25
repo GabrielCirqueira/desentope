@@ -19,6 +19,8 @@ export interface QualityPreset {
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   shadows: boolean;
+  /** Falso: só prédio e árvore fazem sombra (F42, decisão D6). */
+  detailShadows: boolean;
   /** Reflexo da água: largura da imagem e de quantos em quantos quadros ela é redesenhada. */
   reflection: { widthPixels: number; everyFrames: number };
   /** Lado do mapa de sombra do sol, em pixels. */
@@ -33,12 +35,13 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   light: {
     modelsDir: 'models',
     loosePieces: 60,
-    normalDrawMeters: 5,
+    normalDrawMeters: 2.5,
     maxPixelRatio: 1,
     maxRenderPixels: 2_073_600,
     antialias: true,
     reflection: { widthPixels: 384, everyFrames: 3 },
     shadows: true,
+    detailShadows: false,
     shadowMapSize: 1_024,
     maxScale: 0.85,
     minScale: 0.7,
@@ -52,6 +55,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     antialias: true,
     reflection: { widthPixels: 640, everyFrames: 2 },
     shadows: true,
+    detailShadows: true,
     shadowMapSize: 2_048,
     maxScale: 1,
     minScale: 0.7,
@@ -65,6 +69,7 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     antialias: true,
     reflection: { widthPixels: 1_024, everyFrames: 1 },
     shadows: true,
+    detailShadows: true,
     shadowMapSize: 4_096,
     maxScale: 1,
     minScale: 1,

@@ -101,8 +101,9 @@ function createPair(
   const source = lod ? models.getLightModel(name) : models.getModel(name);
   const pile = kind === 'pile';
   const look = {
-    castShadow: preset.shadows && (pile || kind === 'big'),
-    layer: kind === 'loose' || kind === 'dirt' ? DRAW.unreflectedLayer : 0,
+    castShadow: preset.shadows && preset.detailShadows && (pile || kind === 'big'),
+    // No nível Leve, nada pequeno entra no reflexo da água (F42).
+    layer: kind === 'loose' || kind === 'dirt' || !preset.detailShadows ? DRAW.unreflectedLayer : 0,
     coated: pile && coat !== undefined,
     material: pile ? coat : undefined,
   };

@@ -47,6 +47,8 @@ export const SHELF = {
   silhouetteColor: 0x2b2b33,
   /** Longe disto, os 24 raros da prateleira nem são desenhados (somam uns 17 mil triângulos). */
   drawDistanceMeters: 12,
+  /** No nível Leve: os raros só aparecem ao chegar na prateleira (F42). */
+  lightDrawDistanceMeters: 6,
 } as const;
 
 export const SALE_VIEW = {
