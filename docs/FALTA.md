@@ -37,7 +37,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F14 · Porta com o pé de cabra
 - [x] F15 · Loja aberta, moedas e aluguel
 - [x] F16 · Os 8 consertos em uso
-- [ ] F17 · Moradores
+- [x] F17 · Moradores
 - [ ] F18 · Caramelo e o gato
 - [ ] F19 · Pedidos completos
 - [ ] F20 · O robô cumpre os 10 pedidos da praça

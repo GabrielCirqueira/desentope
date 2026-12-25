@@ -175,7 +175,10 @@ export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
       life.update(state, dt);
       portals.update(state, dt);
     },
-    react: life.react,
+    react(event, state) {
+      life.react(event, state);
+      residents.react(event);
+    },
   };
 }
 

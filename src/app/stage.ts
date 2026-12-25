@@ -109,9 +109,11 @@ function press(code: string, down: boolean): void {
 
 /** O relógio da página passa a ser o do palco: os avisos da tela andam junto com o jogo. */
 function takeClock() {
-  let nowMs = performance.now();
+  const realNow = performance.now.bind(performance);
+  let nowMs = realNow();
   performance.now = () => nowMs;
   return {
+    realMs: realNow,
     seconds: () => nowMs / 1000,
     tick: () => {
       nowMs += STEP_MS;
@@ -138,6 +140,8 @@ export function openStage(deps: StageDeps): void {
     if (count === 0) loop.frame(clock.seconds());
   };
   const stage = {
+    /** O relógio de verdade, para medir o custo de desenhar. */
+    medirAgora: () => clock.realMs(),
     /** Grava uma partida de verdade e a abre pelo mesmo caminho de quem continua a jogar. */
     async montar(recipe: Receita = {}): Promise<void> {
       await saveGame(platform, takeSnapshot(buildState(recipe)));

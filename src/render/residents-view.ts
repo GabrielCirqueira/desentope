@@ -1,88 +1,56 @@
-import { Group, Mesh, MeshBasicMaterial, type Object3D, OctahedronGeometry } from 'three';
+import { Mesh, MeshBasicMaterial, type Object3D, OctahedronGeometry } from 'three';
 import type { ModelName } from '../config/models';
 import { REQUEST } from '../config/requests';
-import { RESIDENTS } from '../config/residents';
-import { RESIDENTS_VIEW as VIEW } from '../config/residents-view';
+import { PASSERS, RESIDENTS } from '../config/residents';
+import { COMPANY, RESIDENTS_VIEW as VIEW } from '../config/residents-view';
+import type { GameEvent } from '../sim/events';
 import type { Ground } from '../sim/ground';
 import { dataOf } from '../sim/region-data';
-import { residentPose } from '../sim/residents';
+import { passerPose, residentPose } from '../sim/residents';
+import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
+import { createCrowd } from './crowd';
 import type { ModelStore } from './model-loader';
+import { createPeople, type Townsfolk, type Wanted } from './townsfolk';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
 export function getResidentModels(): ModelName[] {
   return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat'];
 }
 
-interface Person {
-  group: Group;
-  limbs: { name: string; sign: number }[];
+interface Pet {
   model: Object3D;
 }
 
-const LIMBS = [
-  { name: 'arm-l', sign: 1 },
-  { name: 'arm-r', sign: -1 },
-  { name: 'leg-l', sign: -1 },
-  { name: 'leg-r', sign: 1 },
-] as const;
-
-function person(scene: Object3D, models: ModelStore, name: ModelName): Person {
-  const group = new Group();
+function pet(scene: Object3D, models: ModelStore, name: ModelName): Pet {
   const model = models.getLightModel(name).clone();
-  group.add(model);
-  group.visible = false;
-  scene.add(group);
-  return { group, limbs: [...LIMBS], model };
+  model.visible = false;
+  scene.add(model);
+  return { model };
 }
 
-function place(
-  item: Person,
-  at: { x: number; z: number; facing: number; bob: number },
-  ground: Ground,
-): void {
-  const { x, z, facing, bob } = at;
-  item.group.position.set(x, (ground.heightAt(x, z) ?? 0) + bob, z);
-  item.group.rotation.y = facing;
-}
-
-/** A altura do morador: anda reto, espera respirando e, fora da praça, alguns sentam. */
-function bobOf(state: GameState, id: string, moving: boolean, clock: number): number {
-  if (moving) return 0;
-  const breathe = Math.sin(clock * VIEW.idleBobHertz * Math.PI * 2) * VIEW.idleBobMeters;
-  const sitting = state.region !== 'plaza' && VIEW.sitters.includes(id);
-  return breathe - (sitting ? VIEW.sitDropMeters : 0);
-}
-
-function swing(item: Person, phase: number, amount: number): void {
-  for (const limb of item.limbs) {
-    const part = item.model.getObjectByName(limb.name);
-    if (part) part.rotation.x = Math.sin(phase) * VIEW.swingRadians * limb.sign * amount;
-  }
+function place(item: Pet, x: number, z: number, facing: number, ground: Ground): void {
+  item.model.position.set(x, ground.heightAt(x, z) ?? 0, z);
+  item.model.rotation.y = facing;
 }
 
 function placePets(
   state: GameState,
-  pets: { dog: Person; cat: Person },
+  pets: { dog: Pet; cat: Pet },
   spot: readonly [number, number],
 ): void {
   const { dog, cat } = pets;
-  const [spotX, spotZ] = spot;
   const ground = dataOf(state).ground;
   const leo = residentPose(state, 'leo');
-  dog.group.visible = leo !== null;
+  dog.model.visible = leo !== null;
   // Fora da praça não há ponto marcado para o cachorro: ele fica sempre ao lado do Léo.
   if (leo && (state.revival.dogFound || state.region !== 'plaza')) {
     const x = leo.x - Math.sin(leo.facing) * VIEW.dogFollowMeters;
     const z = leo.z - Math.cos(leo.facing) * VIEW.dogFollowMeters;
-    place(dog, { x, z, facing: leo.facing, bob: 0 }, ground);
-  } else if (leo) place(dog, { x: spotX, z: spotZ, facing: 0.8, bob: 0 }, ground);
-  cat.group.visible = state.revival.repaired.some(Boolean);
-  place(
-    cat,
-    { x: VIEW.catSpot.x, z: VIEW.catSpot.z, facing: VIEW.catSpot.rotationY, bob: 0 },
-    ground,
-  );
+    place(dog, x, z, leo.facing, ground);
+  } else if (leo) place(dog, spot[0], spot[1], 0.8, ground);
+  cat.model.visible = state.revival.repaired.some(Boolean);
+  place(cat, VIEW.catSpot.x, VIEW.catSpot.z, VIEW.catSpot.rotationY, ground);
 }
 
 function placeMarker(state: GameState, marker: Mesh, clock: number): void {
@@ -97,16 +65,36 @@ function placeMarker(state: GameState, marker: Mesh, clock: number): void {
   marker.rotation.y = clock * VIEW.marker.spinRadiansPerSecond;
 }
 
-export interface ResidentsView {
-  update(state: GameState, seconds: number): void;
+/** Onde cada um quer estar: os quatro moradores, quem passeia e quem usa os consertos. */
+function wanted(state: GameState, index: number): Wanted | null {
+  const rules = RESIDENTS[index];
+  if (rules) {
+    const pose = residentPose(state, rules.id);
+    // Morador não pisa em lodo: se o caminho sujou, ele para e espera.
+    if (pose?.moving && state.region === 'plaza' && hasSludgeAt(state.sludge, pose.x, pose.z))
+      return null;
+    // Fora da praça, quem espera parado senta (tópico 194).
+    const sitting = state.region !== 'plaza' && VIEW.sitters.includes(rules.id);
+    return pose && { ...pose, sitting };
+  }
+  const pose = passerPose(state, index - RESIDENTS.length);
+  return pose?.moving && hasSludgeAt(state.sludge, pose.x, pose.z) ? null : pose;
 }
 
-/** Quatro moradores, o cachorro e o gato: só aparecem quando a regra do jogo os traz. */
+export interface ResidentsView {
+  update(state: GameState, seconds: number): void;
+  react(event: GameEvent): void;
+}
+
+/** A gente da praça, o cachorro e o gato: só aparecem quando a regra do jogo os traz. */
 export function createResidents(scene: Object3D, models: ModelStore): ResidentsView {
-  const people = RESIDENTS.map((rules) => person(scene, models, rules.model));
-  const dog = person(scene, models, 'dog');
-  const cat = person(scene, models, 'cat');
-  const [spotX, spotZ] = REQUEST.spotXz[1] ?? [0, 0];
+  const crowd = createCrowd(scene, models, ['grandma', 'man', 'baker', 'kid']);
+  const walkers: Townsfolk = createPeople([
+    ...RESIDENTS.map((rules) => rules.model),
+    ...PASSERS.map((rules) => rules.model),
+  ]);
+  const pets = { dog: pet(scene, models, 'dog'), cat: pet(scene, models, 'cat') };
+  const spot = REQUEST.spotXz[1] ?? [0, 0];
   const marker = new Mesh(
     new OctahedronGeometry(VIEW.marker.sizeMeters),
     new MeshBasicMaterial({ color: VIEW.marker.color }),
@@ -117,18 +105,20 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
   return {
     update(state, seconds) {
       clock += seconds;
-      for (const [index, rules] of RESIDENTS.entries()) {
-        const item = people[index];
-        const pose = residentPose(state, rules.id);
-        if (!item) continue;
-        item.group.visible = pose !== null;
-        if (!pose) continue;
-        const bob = bobOf(state, rules.id, pose.moving, clock);
-        place(item, { x: pose.x, z: pose.z, facing: pose.facing, bob }, dataOf(state).ground);
-        swing(item, clock * VIEW.swingHertz * Math.PI * 2, pose.moving ? 1 : 0);
-      }
-      placePets(state, { dog, cat }, [spotX, spotZ]);
+      crowd.clear();
+      walkers.walk(crowd, state, (index) => wanted(state, index), seconds);
+      if (state.region === 'plaza') walkers.company(crowd, state, COMPANY, seconds);
+      crowd.commit();
+      placePets(state, pets, spot);
       placeMarker(state, marker, clock);
+    },
+    react(event) {
+      if (
+        event.type === 'areaCleared' ||
+        event.type === 'shopOpened' ||
+        event.type === 'repairDone'
+      )
+        walkers.celebrate();
     },
   };
 }

@@ -108,3 +108,43 @@ export const GATHER_OFFSETS: Record<ResidentId, readonly [number, number]> = {
   cida: [-1.2, 2.4],
   leo: [1.2, 2.4],
 };
+
+/** Quem vem passear quando as lojas reabrem (tópico 170): um a mais a cada duas lojas, até 8. */
+export const PASSERS: readonly {
+  model: ModelName;
+  shops: number;
+  stops: ResidentRules['stops'];
+}[] = [
+  {
+    model: 'man',
+    shops: 2,
+    stops: [
+      [-18, 17],
+      [-4, 15],
+    ],
+  },
+  {
+    model: 'grandma',
+    shops: 4,
+    stops: [
+      [6, 17],
+      [18, 16],
+    ],
+  },
+  {
+    model: 'kid',
+    shops: 6,
+    stops: [
+      [-8, -22],
+      [8, -22],
+    ],
+  },
+  {
+    model: 'baker',
+    shops: 8,
+    stops: [
+      [20, -6],
+      [20, -16],
+    ],
+  },
+];

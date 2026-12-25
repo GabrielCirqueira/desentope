@@ -64,3 +64,4 @@
 - F13: correção de um defeito achado na medição: com a mochila cheia e o carrinho com lugar, o Escovão não recolhia nada.
 - F15: moradores das 8 portas na ordem das lojas: padeiro, homem, avó, homem, avó, menino, avó, homem. O número de moedas que voam é o aluguel dividido por 20, entre 4 e 12.
 - F16: quem usa os consertos são moradores extras (avó no banco; homem e avó no café; homem e menino no ponto), para os quatro moradores seguirem o caminho deles. A praça não tem rua ao lado do ponto de ônibus: o carro passa na calçada em frente.
+- F17: os 8 moradores que andam são os 4 de nome e 4 que chegam com 2, 4, 6 e 8 lojas. Quem está no banco, no café e no ponto de ônibus é figurante à parte (até 13 pessoas na tela); o custo foi medido com todos.

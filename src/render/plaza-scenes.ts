@@ -1,4 +1,4 @@
-// Mais vida da praça (lote 9, tópico 165): quem usa os consertos, o café, o cheiro da pipoca, a árvore e o carro.
+// Mais vida da praça (lote 9, tópico 165): o café, o cheiro da pipoca, a árvore e o carro.
 import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
 import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
 import { REPAIRS } from '../config/repairs';
@@ -110,33 +110,11 @@ function passingCar(scene: Scene, models: ModelStore): Scenery {
   };
 }
 
-/** Quem vem usar o que foi consertado: senta no banco, toma café e espera no ponto. */
-function company(scene: Scene, models: ModelStore): Scenery {
-  const people = LIFE.company.map((who) => {
-    const body = models.getLightModel(who.model).clone();
-    const { x, z } = spot(who.repair);
-    body.position.set(x + who.dx, groundY(x, z) - (who.sit ? LIFE.sitDropMeters : 0), z + who.dz);
-    body.rotation.y = who.facing;
-    for (const leg of ['leg-l', 'leg-r']) {
-      const part = body.getObjectByName(leg);
-      if (part && who.sit) part.rotation.x = -Math.PI / 2;
-    }
-    scene.add(body);
-    return { body, repair: who.repair };
-  });
-  return {
-    update(state) {
-      for (const { body, repair } of people) body.visible = state.revival.repaired[repair] === true;
-    },
-  };
-}
-
 export function createPlazaScenery(scene: Scene, models: ModelStore): Scenery[] {
   return [
     steam(scene, CAFE, LIFE.coffee),
     steam(scene, POPCORN, LIFE.smell),
     growingTree(scene, models),
     passingCar(scene, models),
-    company(scene, models),
   ];
 }

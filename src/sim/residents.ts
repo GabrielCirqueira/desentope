@@ -1,8 +1,10 @@
 import {
   GATHER_OFFSETS,
+  PASSERS,
   RESIDENT,
   RESIDENTS,
   type ResidentId,
+  type ResidentRules,
   STOPS_BY_REGION,
 } from '../config/residents';
 import { REVIVAL } from '../config/revival';
@@ -33,14 +35,6 @@ export function residentArrived(state: GameState, id: ResidentId): boolean {
   }
 }
 
-const SEGMENT = (state: GameState, index: number) => {
-  const rules = RESIDENTS[index];
-  if (!rules) return { ax: 0, az: 0, bx: 0, bz: 0, length: 1 };
-  const [[ax, az], [bx, bz]] =
-    state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
-  return { ax, az, bx, bz, length: Math.max(0.1, Math.hypot(bx - ax, bz - az)) };
-};
-
 /** O final: parado em volta da fonte, olhando para ela. */
 function gathered(id: ResidentId): ResidentPose {
   const [dx, dz] = GATHER_OFFSETS[id];
@@ -48,37 +42,44 @@ function gathered(id: ResidentId): ResidentPose {
   return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz) };
 }
 
-/** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
-export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
-  if (state.finished && state.region === 'plaza') return gathered(id);
-  if (!residentArrived(state, id)) return null;
-  const index = RESIDENTS.findIndex((rules) => rules.id === id);
-  const { ax, az, bx, bz, length } = SEGMENT(state, index);
-  const walk = length / RESIDENT.walkMetersPerSecond;
-  const { request } = state.revival;
-  const frozen = request.stage !== 'none' && request.giver === id;
-  const cycle = 2 * (RESIDENT.pauseSeconds + walk);
-  const t = frozen ? 0 : (state.playSeconds + index * 17) % cycle;
-  let along: number;
-  let moving = false;
-  let forward = true;
-  if (t < RESIDENT.pauseSeconds) along = 0;
-  else if (t < RESIDENT.pauseSeconds + walk) {
-    along = (t - RESIDENT.pauseSeconds) / walk;
-    moving = true;
-  } else if (t < 2 * RESIDENT.pauseSeconds + walk) along = 1;
-  else {
-    along = 1 - (t - 2 * RESIDENT.pauseSeconds - walk) / walk;
-    moving = true;
-    forward = false;
-  }
+/** O vaivém entre duas paradas, esperando em cada uma. `t` é o tempo dentro do ciclo. */
+function pace(stops: ResidentRules['stops'], t: number): ResidentPose {
+  const [[ax, az], [bx, bz]] = stops;
+  const walk = Math.max(0.1, Math.hypot(bx - ax, bz - az)) / RESIDENT.walkMetersPerSecond;
+  const moment = t % (2 * (RESIDENT.pauseSeconds + walk));
+  const back = moment >= RESIDENT.pauseSeconds + walk;
+  const stretch = moment - (back ? RESIDENT.pauseSeconds + walk : 0);
+  const moving = stretch >= RESIDENT.pauseSeconds;
+  const share = moving ? (stretch - RESIDENT.pauseSeconds) / walk : 0;
+  const along = back ? 1 - share : share;
   const dir = Math.atan2(bx - ax, bz - az);
   return {
     x: ax + (bx - ax) * along,
     z: az + (bz - az) * along,
     moving,
-    facing: forward ? dir : dir + Math.PI,
+    facing: back ? dir + Math.PI : dir,
   };
+}
+
+/** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
+export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
+  if (state.finished && state.region === 'plaza') return gathered(id);
+  if (!residentArrived(state, id)) return null;
+  const index = RESIDENTS.findIndex((rules) => rules.id === id);
+  const rules = RESIDENTS[index];
+  if (!rules) return null;
+  const stops = state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
+  const { request } = state.revival;
+  const frozen = request.stage !== 'none' && request.giver === id;
+  return pace(stops, frozen ? 0 : state.playSeconds + index * 17);
+}
+
+/** Quem veio passear na praça, se já há lojas abertas para isso. */
+export function passerPose(state: GameState, index: number): ResidentPose | null {
+  const rules = PASSERS[index];
+  if (!rules || state.region !== 'plaza') return null;
+  if (state.revival.shopOpen.filter(Boolean).length < rules.shops) return null;
+  return pace(rules.stops, state.playSeconds + index * 29 + 11);
 }
 
 /** Quem está pedindo ou já pediu o chamado de agora. */

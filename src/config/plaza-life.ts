@@ -73,13 +73,4 @@ export const PLAZA_LIFE = {
     opacity: 0.28,
     color: 0xffe9b0,
   },
-  sitDropMeters: 0.27,
-  /** Quem aparece em cada conserto: `repair` é o índice em `REPAIRS`, a posição é em torno dele. */
-  company: [
-    { repair: 0, model: 'grandma', dx: -0.55, dz: 0.05, facing: 0, sit: true },
-    { repair: 1, model: 'man', dx: -0.85, dz: 0, facing: Math.PI / 2, sit: true },
-    { repair: 1, model: 'grandma', dx: 0.85, dz: 0, facing: -Math.PI / 2, sit: true },
-    { repair: 5, model: 'man', dx: -0.8, dz: -0.2, facing: Math.PI, sit: false },
-    { repair: 5, model: 'kid', dx: 0.5, dz: -0.1, facing: Math.PI, sit: false },
-  ],
 } as const;
