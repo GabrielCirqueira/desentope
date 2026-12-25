@@ -297,3 +297,13 @@
 .shop-tool.apagado {
   opacity: 0.55;
 }
+
+.shop-perks {
+  padding: 0 calc(24 * var(--u));
+  font-size: calc(20 * var(--u));
+  text-align: center;
+  color: var(--cream, #fff4dc);
+}
+.shop-perks[hidden] {
+  display: none;
+}

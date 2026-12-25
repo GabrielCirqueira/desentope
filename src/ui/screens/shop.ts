@@ -2,6 +2,7 @@ import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
 import { type GariToolId, TOOL_LEVEL_CAPS, TOOL_LEVELS } from '../../config/tools';
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
 import { type TextKey, t } from '../../locales';
+import { dataOf } from '../../sim/region-data';
 import type { GameState } from '../../sim/state';
 import { getToolCost } from '../../sim/tool-rules';
 import { createUpgradeCard } from '../components/upgrade-card';
@@ -47,6 +48,15 @@ function lockedText(state: GameState, level: number): string {
   return t(state.regionsOpen.includes('market') ? 'shop.openPark' : 'shop.openMarket');
 }
 
+/** As vantagens das lojas já reabertas, numa linha só (tópico 168). */
+function showPerks(box: HTMLElement, state: GameState): void {
+  const lines = dataOf(state)
+    .shops.filter((_, index) => state.revival.shopOpen[index])
+    .map((shop) => t(`perk.${shop.perk}` as TextKey));
+  box.textContent = lines.length > 0 ? `${t('shop.perks')}: ${lines.join(' · ')}` : '';
+  box.hidden = lines.length === 0;
+}
+
 /** Embaixo: as ferramentas que se compram e sobem de nível aqui. */
 function createToolRow(screen: HTMLElement, onBuy: (tool: GariToolId) => void) {
   const row = createElement(screen, 'shop-foot');
@@ -81,6 +91,7 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
   const screen = createElement(parent, 'shop');
   screen.hidden = true;
   const { money, close } = createHeader(screen, handlers.onClose);
+  const perks = createElement(screen, 'shop-perks');
   const list = createElement(screen, 'shop-cards');
   const cards = UPGRADE_IDS.map((id, index) => ({
     id,
@@ -91,6 +102,7 @@ export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
   const update = (state: GameState, bought?: UpgradeId): void => {
     money.textContent = t('hud.money', { value: formatMoney(state.money) });
     updateTools(state);
+    showPerks(perks, state);
     for (const { id, card } of cards) {
       card.update(getCardModel(state, id));
       if (id === bought) card.celebrate();

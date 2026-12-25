@@ -84,6 +84,7 @@
 - **Pendente**: Moedas, saquinho, linha na barraca e a medição pelo robô.
 - **Arquivos**: `src/ui/hud/revival-hud.ts`
 - **Commits**: ver `git log` ("feat: aviso do aluguel (168, em parte)")
+- **Vantagens na barraca (25/12/2026)**: a tela da barraca ganhou uma linha "Vantagens das lojas abertas" com a vantagem de cada loja já reaberta (`ui/screens/shop.ts`). Não vi a tela.
 
 ### ⏳ Tópico 169 — Moradores de pé e andando
 - **Status**: Feito, falta ver (aparecem e andam; não medi o custo)

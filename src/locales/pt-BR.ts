@@ -152,6 +152,7 @@ export const ptBR = {
   'shop.barber': 'Barbearia',
   'shop.pharmacy': 'Farmácia',
   'shop.bar': 'Bar do Zé',
+  'shop.perks': 'Vantagens das lojas abertas',
   'perk.pace': 'Você anda e corre 10% mais rápido',
   'perk.backpack': 'Mochila 15% maior',
   'perk.streakHold': 'Sem parar espera 0,8 s a mais',
