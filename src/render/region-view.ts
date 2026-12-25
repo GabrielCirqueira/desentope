@@ -1,8 +1,10 @@
 // O desenho de uma região fora da praça (lote 10, tópico 184): monta o mapa dela por inteiro e se
 // solta por inteiro. Modelos e materiais comuns ficam no carregador, então soltar só libera o que
 // este desenho criou: as malhas juntadas do mapa.
+
 import { Group, Mesh, type Scene } from 'three';
 import { getLayoutModels } from '../config/layout';
+import { STALL_PROPS } from '../config/market-life';
 import type { ModelName } from '../config/models';
 import type { RegionId } from '../config/regions';
 import { regionData } from '../sim/region-data';
@@ -23,7 +25,11 @@ export interface RegionView {
 export function getRegionModels(region: RegionId): ModelName[] {
   const data = regionData(region);
   return [
-    ...new Set([...getLayoutModels(data.layout), ...data.repairs.map((repair) => repair.whole)]),
+    ...new Set([
+      ...getLayoutModels(data.layout),
+      ...data.repairs.map((repair) => repair.whole),
+      ...(region === 'market' ? ([STALL_PROPS.crate, STALL_PROPS.scale] as ModelName[]) : []),
+    ]),
   ];
 }
 
@@ -37,7 +43,7 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
     region === 'park'
       ? createParkLife(group)
       : region === 'market'
-        ? createMarketLife(group)
+        ? createMarketLife(group, models)
         : null;
   scene.add(group);
   return {

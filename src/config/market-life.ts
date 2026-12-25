@@ -10,3 +10,12 @@ export const MARKET_LIFE = {
   /** Sobra além da primeira e da última barraca, em metros. */
   overhangMeters: 2,
 } as const;
+
+/** As caixas de tomate e a balança ao lado de cada barraca montada (tópico 188). */
+export const STALL_PROPS = {
+  crate: 'crate-tomato',
+  scale: 'market-scale',
+  /** Deslocamento em relação ao centro da barraca, em metros (x, z). */
+  crateOffset: [1.7, 0.6] as const,
+  scaleOffset: [-1.6, 0.5] as const,
+} as const;

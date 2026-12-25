@@ -8,15 +8,35 @@ import {
   MeshBasicMaterial,
   Object3D,
 } from 'three';
-import { MARKET_LIFE as LIFE } from '../config/market-life';
+import { MARKET_LIFE as LIFE, STALL_PROPS } from '../config/market-life';
+import type { ModelName } from '../config/models';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import type { ModelStore } from './model-loader';
 
 const dummy = new Object3D();
 const tint = new Color();
 
+/** Uma caixa ou a balança ao lado da barraca, escondida até ela ficar pronta. */
+function placeProp(
+  models: ModelStore,
+  name: ModelName,
+  x: number,
+  z: number,
+  offset: readonly [number, number],
+): Object3D {
+  const item = models.getLightModel(name).clone();
+  item.position.set(
+    x + offset[0],
+    regionData('market').ground.heightAt(x + offset[0], z + offset[1]) ?? 0,
+    z + offset[1],
+  );
+  item.visible = false;
+  return item;
+}
+
 /** Bandeirinhas esticadas sobre as barracas: aparecem quando as 8 estão montadas. */
-export function createMarketLife(group: Group) {
+export function createMarketLife(group: Group, models: ModelStore) {
   const stalls = regionData('market')
     .repairs.map((repair, index) => ({ repair, index }))
     .filter(({ repair }) => repair.assemble && !repair.plant);
@@ -47,9 +67,20 @@ export function createMarketLife(group: Group) {
     mesh.setMatrixAt(i, dummy.matrix);
   }
   group.add(mesh);
+  const props = stalls.map(({ repair, index }) => {
+    const items = [
+      placeProp(models, STALL_PROPS.crate, repair.x, repair.z, STALL_PROPS.crateOffset),
+      placeProp(models, STALL_PROPS.scale, repair.x, repair.z, STALL_PROPS.scaleOffset),
+    ];
+    group.add(...items);
+    return { index, items };
+  });
   return {
     update(state: GameState): void {
       mesh.visible = stalls.every(({ index }) => state.revival.repaired[index] === true);
+      for (const { index, items } of props) {
+        for (const item of items) item.visible = state.revival.repaired[index] === true;
+      }
     },
     dispose(): void {
       geometry.dispose();
