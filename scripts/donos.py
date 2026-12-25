@@ -12,7 +12,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-ITENS_B = [24, 25, 26, 27, 28, 29, 32, 33, 34]
+# A cópia B parou depois do F26 (25/12/2026): o resto passou para a A.
+ITENS_B = [24, 25, 26]
 ITENS_A = [n for n in range(1, 54) if n not in ITENS_B]
 
 # Só quem está na lista escreve. O que não está em nenhuma é dos dois.
