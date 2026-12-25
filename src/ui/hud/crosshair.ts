@@ -1,5 +1,8 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
 import { FINALE } from '../../config/finale';
+import { PORTAL } from '../../config/regions';
+import { REPAIR } from '../../config/repairs';
+import { SHOP } from '../../config/shops';
 import { getTargetHint } from '../../sim/aim-target';
 import { bigProgress } from '../../sim/big-objects';
 import type { GameState } from '../../sim/state';
@@ -32,8 +35,21 @@ function pickShape(state: GameState): Shape {
 }
 
 /** Quanto o que se segura já cedeu, de 0 a 100. */
+/** Segurar E para consertar, reabrir uma loja ou abrir um portão: o anel enche com o tempo. */
+function holdProgress(state: GameState): number {
+  const { holdKind, holdSeconds, holdIndex, shopPlanks } = state.revival;
+  if (holdSeconds <= 0) return 0;
+  if (holdKind === 'gate') return (holdSeconds / PORTAL.holdSeconds) * 100;
+  if (holdKind === 'repair') return (holdSeconds / REPAIR.holdSeconds) * 100;
+  if (holdKind !== 'shop') return 0;
+  const need = (shopPlanks[holdIndex] ?? 0) < SHOP.planks ? SHOP.plankSeconds : SHOP.shutterSeconds;
+  return (holdSeconds / need) * 100;
+}
+
 function pickProgress(state: GameState): number {
   if (state.finale.stage === 'plug') return (state.finale.seconds / FINALE.holdSeconds) * 100;
+  const hold = holdProgress(state);
+  if (hold > 0) return hold;
   if (getTargetHint(state).kind !== 'use') return 0;
   const target = state.targets[state.aimTarget];
   if (!target) return 0;

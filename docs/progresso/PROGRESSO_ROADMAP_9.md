@@ -43,6 +43,7 @@
 - **Pendente**: Anel de segurar, caixinha de 10% com "Valeu!" e o pó da troca.
 - **Arquivos**: `src/render/reopening-view.ts`, `src/sim/revival-hint.ts`, `src/ui/hud/target-label.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
+- **Anel ao segurar E (25/12/2026)**: ao segurar E para consertar, reabrir uma loja (tábua a tábua e a porta) ou abrir um portão, o anel da mira enche com o tempo (`holdProgress` em `ui/hud/crosshair.ts`). `make check` passa. Não vi na tela: o anel zera sozinho se eu forço o estado, e não consegui segurar E de verdade no Chrome sem janela. Continuam sem fazer a caixinha de 10% com "Valeu!" e o pó da troca.
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
 - **Status**: Feito em parte (fonte, pipoca, poste e sentar no banco; faltam café, árvore, balanço e carro)
