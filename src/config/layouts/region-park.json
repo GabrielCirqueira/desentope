@@ -4202,6 +4202,26 @@
     5.0
    ],
    "rotationY": 0
+  },
+  {
+   "id": "slide-1",
+   "model": "props/slide",
+   "position": [
+    10.0,
+    0,
+    4.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "id": "seesaw-1",
+   "model": "props/seesaw",
+   "position": [
+    -8.0,
+    0,
+    -4.0
+   ],
+   "rotationY": 0
   }
  ]
 }

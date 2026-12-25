@@ -137,6 +137,8 @@ export const ptBR = {
   'repair.busStop': 'ponto de ônibus',
   'repair.lampPost': 'poste',
   'repair.fountain': 'fonte',
+  'repair.slide': 'escorregador',
+  'repair.seesaw': 'gangorra',
   'repair.tree': 'árvore',
   'repair.flowers': 'canteiro',
   'repair.stallFruit': 'barraca de fruta',

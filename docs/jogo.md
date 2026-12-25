@@ -282,3 +282,15 @@ O dono jogou a praça aberta e decidiu **"muda"**: a praça aberta fica, e a apa
 - **Moradores (4) e pedidos (10):** Dona Cida chega no minuto 4, Seu Jorge no primeiro conserto, Seu Manoel quando a padaria abre e Léo com a área 2 limpa. Cada um pede coisas (E perto de quem pede aceita). O prêmio sai de 75 segundos de ganho, no mínimo $25.
 - **Partida salva:** versão 10; arquivo sem esses campos abre com tudo no começo.
 - O que não está pronto desta parte (usos dos consertos, festa das 8 lojas, mapa, calibração de preços) está em `docs/progresso/PROGRESSO_ROADMAP_9.md`.
+
+## A cidade inteira (lote 10)
+
+Além da praça há duas regiões, abertas pelos portões da praça (o leste leva à feira e o oeste ao parque):
+
+- **Feira:** abre com 4 áreas limpas na praça e $6.000. Tem 6 áreas, paga 1,5 vez o preço do material, e a pessoa pode usar o **carrinho de mão** (E perto do portão, puxa o que ela cata e cabe 4 mochilas). Tem 8 barracas para montar (fruta, peixe e pastel), cada uma com uma vantagem.
+- **Parque:** abre com a feira limpa. Tem 6 áreas, paga 2 vezes o preço do material e nasce sem árvore: dá para plantar 10 árvores, 8 canteiros, o balanço, o escorregador e a gangorra.
+- **Níveis:** abrir a feira libera os níveis 11 a 15 das ferramentas e abrir o parque libera 16 a 20; Força, Velocidade e Mochila ganham 5 níveis por região.
+- **Final:** o bueiro da praça é o primeiro final e não encerra o jogo. O jogo só encerra com as três regiões limpas, com a faixa "Cidade limpa!". Se tudo também foi consertado, vira "Cidade 100%!". Depois dá para continuar andando.
+- **Mapa da cidade:** a tecla M mostra as três regiões e leva a qualquer uma que esteja aberta.
+
+Preços e tempos dessas regiões são provisórios: o ritmo de verdade está em `docs/progresso/relatorios/ritmo-lote-10.md`.

@@ -222,6 +222,8 @@ function plantings(): Record<string, SlotAction> {
     };
   }
   out['swing-1'] = { action: 'assemble', nameKey: 'repair.swing', priceDollars: 6_000 };
+  out['slide-1'] = { action: 'assemble', nameKey: 'repair.slide', priceDollars: 7_000 };
+  out['seesaw-1'] = { action: 'assemble', nameKey: 'repair.seesaw', priceDollars: 5_500 };
   return out;
 }
 
