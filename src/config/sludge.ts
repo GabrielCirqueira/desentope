@@ -24,8 +24,12 @@ export const SLUDGE = {
   edgeMeters: 0.1,
   /** Abaixo disto a casa fica limpa de vez. */
   snapToCleanBelow: 14,
-  /** Faltando menos que esta fração numa zona, o resto sai sozinho: sem caça ao pontinho. */
-  autoCleanLeft: 0.03,
+  /**
+   * Faltando menos que esta fração numa zona, o resto sai sozinho: sem caça ao pontinho (F41).
+   * Uma por zona, na ordem dos materiais. Nos lodos pesados a fração é menor, para começar por
+   * eles continuar custando.
+   */
+  autoCleanLeft: [0.11, 0.11, 0.11, 0.11, 0.11, 0.043, 0.043, 0.043, 0.11],
   /** Níveis guardados no arquivo, além do limpo. */
   savedLevels: 7,
 } as const;

@@ -41,6 +41,13 @@ export interface Run {
   /** Momento em que cada área acabou. */
   areaEndSeconds: number[];
   purchaseSeconds: number[];
+  /** Quando apareceu algo novo: compra, área, região, conserto, loja ou pedido (F41). */
+  newsSeconds: number[];
+  /** Quantas dessas coisas já tinham acontecido na última olhada. */
+  newsCount: number;
+  /** Quando a pessoa pagou por algo: melhoria, ferramenta, conserto, loja ou portão. */
+  paidSeconds: number[];
+  paidCount: number;
   /** Segundos em cada atividade: `clean` (tirando lodo), `pass` (no limpo), `pile`, `big`, `drain`,
    * `sell`, `walk`, `finale`. */
   activitySeconds: Record<string, number>;
@@ -93,10 +100,38 @@ interface Session {
   toolOrder?: readonly GariToolId[] | undefined;
 }
 
+const sum = (values: (number | undefined)[]) =>
+  values.reduce<number>((total, value) => total + (value ?? 0), 0);
+
+/** Quantas coisas a pessoa já pagou: só cresce. */
+const countPaid = ({ levels, tools, regionsOpen, revival }: GameState): number =>
+  sum(Object.values(levels)) +
+  sum(Object.values(tools.levels)) +
+  regionsOpen.length +
+  revival.repaired.filter(Boolean).length +
+  revival.shopOpen.filter(Boolean).length;
+
+/** Tudo que a pessoa já ganhou de novo, somado: só cresce. */
+function countNews(state: GameState): number {
+  const { revival, regionProgress } = state;
+  return (
+    countPaid(state) +
+    sum(Object.values(regionProgress)) +
+    state.areas.filter((area) => area.done).length +
+    revival.requestsDone
+  );
+}
+
 function spend(session: Session, activity: string, seconds: number): void {
   const { run, streak } = session;
   run.activitySeconds[activity] = (run.activitySeconds[activity] ?? 0) + seconds;
   run.totalSeconds += seconds;
+  const count = countNews(session.state);
+  if (count > run.newsCount) run.newsSeconds.push(run.totalSeconds);
+  run.newsCount = count;
+  const paid = countPaid(session.state);
+  if (paid > run.paidCount) run.paidSeconds.push(run.totalSeconds);
+  run.paidCount = paid;
   const here = run.areaSeconds[session.area] ?? {};
   here[activity] = (here[activity] ?? 0) + seconds;
   run.areaSeconds[session.area] = here;
@@ -124,7 +159,8 @@ function buy(session: Session): void {
   const saving = toolPrice(session);
   const pick = (): ReturnType<Strategy> => {
     const next = choose(state);
-    if (!next || saving === null) return next;
+    // A primeira compra ninguém adia.
+    if (!next || saving === null || run.purchaseSeconds.length === 0) return next;
     return getUpgradeCost(next, state.levels[next]) <= saving * CHEAP_SHARE ? next : null;
   };
   let upgrade = pick();
@@ -154,11 +190,23 @@ const toolPrice = (session: Session): number | null => {
   return tool ? getToolCost(session.state, tool) : null;
 };
 
+/** Com todas na mão, um nível de ferramenta quando sai barato perto da próxima melhoria. */
+function toolLevel({ state, toolOrder, choose }: Session): GariToolId | undefined {
+  if (!toolOrder) return undefined;
+  const cost = (tool: GariToolId) => getToolCost(state, tool) ?? Number.POSITIVE_INFINITY;
+  const [cheapest] = [...toolOrder].sort((a, b) => cost(a) - cost(b));
+  const upgrade = choose(state);
+  const limit = upgrade
+    ? getUpgradeCost(upgrade, state.levels[upgrade]) * CHEAP_SHARE
+    : state.money;
+  return cheapest && cost(cheapest) <= limit ? cheapest : undefined;
+}
+
 /** Vai à barraca e compra a ferramenta da vez, contando a ida e a volta. */
 function buyNextTool(session: Session): void {
   const { state, run } = session;
-  const tool = nextTool(session);
-  const price = toolPrice(session);
+  const tool = nextTool(session) ?? toolLevel(session);
+  const price = tool ? getToolCost(state, tool) : null;
   if (!tool || price === null || state.money < price) return;
   const { x, z } = state.player;
   standAtShop(state);
@@ -484,6 +532,10 @@ export function playGame(
     totalSeconds: 0,
     areaEndSeconds: [],
     purchaseSeconds: [],
+    newsSeconds: [],
+    newsCount: 0,
+    paidSeconds: [],
+    paidCount: 0,
     activitySeconds: {},
     areaSeconds: [],
     sludgeMoney: 0,
@@ -538,6 +590,10 @@ export function playMarket(
     totalSeconds: 0,
     areaEndSeconds: [],
     purchaseSeconds: [],
+    newsSeconds: [],
+    newsCount: 0,
+    paidSeconds: [],
+    paidCount: 0,
     activitySeconds: {},
     areaSeconds: [],
     sludgeMoney: 0,
@@ -565,8 +621,13 @@ export function playMarket(
  * A cidade inteira (tópico 197): a praça, depois a feira e o parque na mesma partida, com o mesmo
  * dinheiro e as mesmas melhorias. Devolve também em que momento cada região abriu e fechou.
  */
-export function playCity(choose: Strategy, seed = 1, revive = false): Run & { marks: string[] } {
-  const run = playGame(choose, seed, 'easy', revive);
+export function playCity(
+  choose: Strategy,
+  seed = 1,
+  revive = false,
+  toolOrder?: readonly GariToolId[],
+): Run & { marks: string[] } {
+  const run = playGame(choose, seed, 'easy', revive, undefined, toolOrder);
   const { state } = run;
   const marks = [`praça ${Math.round(run.totalSeconds)}`];
   const session: Session = {
@@ -578,6 +639,7 @@ export function playCity(choose: Strategy, seed = 1, revive = false): Run & { ma
     revive,
     revivalSpent: { value: 0 },
     cart: true,
+    toolOrder,
   };
   for (const id of ['market', 'park'] as const) {
     enterRegion(state, 'plaza');
@@ -621,7 +683,13 @@ function finishRevival(session: Session): void {
   }
 }
 
-export function getLongestWait(run: Run): number {
-  const moments = [0, ...run.purchaseSeconds];
+const longestGap = (times: number[]): number => {
+  const moments = [0, ...times];
   return Math.max(0, ...moments.slice(1).map((time, index) => time - (moments[index] ?? 0)));
-}
+};
+
+/** A maior espera entre duas compras. */
+export const getLongestWait = (run: Run): number => longestGap(run.paidSeconds);
+
+/** O maior tempo sem nada novo. */
+export const getLongestDull = (run: Run): number => longestGap(run.newsSeconds);

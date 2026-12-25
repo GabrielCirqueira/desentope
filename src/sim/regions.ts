@@ -34,13 +34,24 @@ export function isRegionOpen(state: GameState, id: RegionId): boolean {
 
 export type GateStage = 'locked' | 'need' | 'ready' | 'enter';
 
+/**
+ * Quanto o portão cobra agora. Com a região anterior toda limpa não há mais de onde ganhar: ele
+ * fica com o que a pessoa tem, para ninguém ficar sem saída (F41).
+ */
+export function gatePrice(state: GameState, id: RegionId): number {
+  const rule = getRegion(id).open;
+  if (!rule) return 0;
+  const spent = areasDone(state, rule.from) >= getRegion(rule.from).areaCount;
+  return spent ? Math.min(rule.moneyDollars, Math.floor(state.money)) : rule.moneyDollars;
+}
+
 /** Em que pé está o portão: falta limpar, falta dinheiro, pode pagar ou já dá para entrar. */
 export function gateStage(state: GameState, id: RegionId): GateStage {
   if (isRegionOpen(state, id)) return 'enter';
   const rule = getRegion(id).open;
   if (!rule) return 'enter';
   if (areasDone(state, rule.from) < rule.areasDone) return 'locked';
-  return state.money >= rule.moneyDollars ? 'ready' : 'need';
+  return state.money >= gatePrice(state, id) ? 'ready' : 'need';
 }
 
 /** Quantas áreas faltam limpar para a região poder abrir. */
@@ -52,7 +63,7 @@ export function areasMissing(state: GameState, id: RegionId): number {
 /** Paga a abertura. Só vale com o portão pronto; o dinheiro sai uma vez. */
 export function openRegion(state: GameState, id: RegionId, events: GameEvent[]): boolean {
   if (gateStage(state, id) !== 'ready') return false;
-  state.money -= getRegion(id).open?.moneyDollars ?? 0;
+  state.money -= gatePrice(state, id);
   state.regionsOpen.push(id);
   events.push({ type: 'regionOpened', region: id });
   return true;

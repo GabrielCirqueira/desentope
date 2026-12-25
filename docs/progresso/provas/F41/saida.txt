@@ -1,0 +1,24 @@
+| Semente | Praça limpando | Praça tudo | Cidade limpando | Cidade 100% | Sem nada novo (min) | Entre compras (min) | Rota expensive |
+|---|---|---|---|---|---|---|---|
+| 1 | 2h16 | 2h20 | 3h26 | 3h40 | 4.5 | 5.5 | 1h40 |
+| 2 | 2h09 | 2h17 | 3h18 | 3h36 | 4.6 | 4.9 | 1h42 |
+| 3 | 2h11 | 2h20 | 3h24 | 3h39 | 5.4 | 5.4 | 1h42 |
+| 4 | 2h11 | 2h19 | 3h20 | 3h36 | 4.8 | 5.2 | 1h44 |
+| 5 | 2h13 | 2h25 | 3h22 | 3h42 | 6.3 | 7.3 | 1h43 |
+| 6 | 2h17 | 2h23 | 3h25 | 3h38 | 5.1 | 5.6 | 1h44 |
+| 7 | 2h12 | 2h21 | 3h20 | 3h35 | 5.3 | 6.1 | 1h45 |
+| 8 | 2h10 | 2h17 | 3h19 | 3h37 | 5.4 | 5.8 | 1h43 |
+| 9 | 2h13 | 2h19 | 3h23 | 3h40 | 7.0 | 7.3 | 1h45 |
+| 10 | 2h17 | 2h23 | 3h28 | 3h42 | 5.0 | 5.2 | 1h45 |
+FORA: []
+
+== make balance ==
+rota easy: 2h16m51s
+  compras: 93; 1ª 0h00m49s; maior espera 0h05m32s
+rota expensive: 1h40m23s
+  compras: 93; 1ª 0h00m20s; maior espera 0h05m31s
+rota random: 1h54m01s
+  compras: 93; 1ª 0h00m25s; maior espera 0h05m06s
+compra ao acaso: 2h17m23s
+  compras: 93; 1ª 0h00m49s; maior espera 0h05m53s
+      Tests  24 passed (24)

@@ -1,15 +1,15 @@
 // Quando uma área está pronta: sem alvo, sem raro esperando e com o lodo dela limpo. Ela apaga o
 // resto do lodo de uma vez, e a partida pronta solta o final.
-import { SLUDGE } from '../config/sludge';
 import type { GameEvent } from './events';
 import { settleCity, startFinale } from './finale';
 import { getVisibleRareItems, pendingRaresIn } from './rares';
+import { autoCleanAt } from './sludge';
 import type { GameState } from './state';
 
 export function isAreaReady(state: GameState, area: number): boolean {
   if (state.areas[area]?.targetsLeft !== 0 || pendingRaresIn(state, area) > 0) return false;
   const left = state.sludge.left[area] ?? 0;
-  return left <= (state.sludge.total[area] ?? 0) * SLUDGE.autoCleanLeft;
+  return left <= autoCleanAt(state.sludge, area);
 }
 
 export const allAreasDone = (state: GameState): boolean =>

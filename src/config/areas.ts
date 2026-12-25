@@ -25,7 +25,7 @@ export interface AreaRules {
 export const AREAS = [
   {
     id: 'leaves',
-    resistance: 8,
+    resistance: 7,
     moneyPerPiece: 1,
     pilePieces: 117,
     piles: 5,
@@ -38,7 +38,7 @@ export const AREAS = [
   },
   {
     id: 'bags',
-    resistance: 16,
+    resistance: 12,
     moneyPerPiece: 2,
     pilePieces: 280,
     piles: 6,
@@ -51,7 +51,7 @@ export const AREAS = [
   },
   {
     id: 'bottles',
-    resistance: 31,
+    resistance: 24,
     moneyPerPiece: 6,
     pilePieces: 560,
     piles: 6,
@@ -64,7 +64,7 @@ export const AREAS = [
   },
   {
     id: 'mud',
-    resistance: 59,
+    resistance: 47,
     moneyPerPiece: 14,
     pilePieces: 880,
     piles: 7,
@@ -77,7 +77,7 @@ export const AREAS = [
   },
   {
     id: 'wood',
-    resistance: 116,
+    resistance: 108,
     moneyPerPiece: 31,
     pilePieces: 1200,
     piles: 8,

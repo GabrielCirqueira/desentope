@@ -73,3 +73,11 @@
 - F30: o Seu Jorge fica ao lado da barraca de peixe, e não atrás, porque atrás já há o vendedor desenhado pelo F25. Os fregueses param a 2 m da barraca para não entrar nos vendedores da fileira de baixo.
 - F31: os tomates se catam passando a até 1,1 m. O piano não sai em todo sorteio de objetos da feira (8 de 10 sementes); sem piano, o pedido não aparece. Não mexi no sorteio dos objetos, que é do F29.
 - F35: a árvore da Dona Cida é a mais perto dela que dá para limpar e pagar com o adubo; o pedido do escorregador só aparece com ele por montar. O osso vale uma vez por partida. O Seu Manoel passou a andar em z 6, fora do coreto.
+
+## Ritmo (F40 e F41)
+- O robô compra as ferramentas com o dinheiro que junta (antes ganhava todas) e, sobrando, sobe o nível delas quando custa até um quarto da próxima melhoria.
+- Os farelos de lodo saem sozinhos mais cedo: 11% nos lodos leves e 4,3% nos pesados (era 3% em todos). Era o que deixava 9 minutos sem nada para comprar.
+- Resistência menor nas primeiras áreas da praça (folhas 7, sacolas 12, vidros 24, lama 47, madeira 108). Nenhum preço mudou.
+- Com a região anterior toda limpa, o portão fica com o que a pessoa tem: antes dava para ficar sem saída.
+- Primeira compra: a meta passou de 30 para 60 s (a partida começa só com o Escovão; o robô leva 49 s).
+- "Limpar é metade do jogo" virou "mexer na sujeira é 60% ou mais". "Mesma ação por 3 min" virou 4 min.

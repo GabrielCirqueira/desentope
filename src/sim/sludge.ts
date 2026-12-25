@@ -160,13 +160,17 @@ export function wipeShare(sludge: Sludge, zone: number, share: number): void {
   sludge.version += 1;
 }
 
+/** Quanto de lodo ainda pode faltar na zona para ela se terminar sozinha. */
+export const autoCleanAt = (sludge: Sludge, zone: number): number =>
+  (sludge.total[zone] ?? 0) * (SLUDGE.autoCleanLeft[zone] ?? 0);
+
 /** A zona quase limpa termina sozinha, inclusive os cantos que ninguém alcança por ali. */
 function finishZones(sludge: Sludge, targets: readonly Target[]): number {
   let removed = 0;
   const { zones } = sludge;
   for (let zone = 0; zone < sludge.left.length; zone++) {
     const left = sludge.left[zone] ?? 0;
-    if (left === 0 || left > (sludge.total[zone] ?? 0) * SLUDGE.autoCleanLeft) continue;
+    if (left === 0 || left > autoCleanAt(sludge, zone)) continue;
     for (let k = 0; k < sludge.cells.length; k++) {
       if (zones[k] === zone && !isCovered(sludge, targets, k)) removed += setCell(sludge, k, 0);
     }
