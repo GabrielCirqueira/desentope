@@ -197,6 +197,8 @@ Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/READM
 
 ## Jeito de trabalhar
 
+- Com duas IAs ao mesmo tempo, `docs/REGRAS-DUAS-IAS.md` diz de quem é cada arquivo e como fazer commit e envio. Leia antes do primeiro commit.
+
 - O trabalho segue o `ROADMAP.md`, um tópico por vez.
 - Mexa só nos arquivos listados no tópico, mais o registro dele. Precisou de outro, pare, explique e peça aprovação.
 - O que está em "Não entra aqui" não é feito, nem que pareça rápido.

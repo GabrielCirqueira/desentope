@@ -3,6 +3,8 @@
 # Confere a prova e o check, faz o commit, traz o que a outra cópia enviou, confere de novo e envia.
 set -e
 cd "$(dirname "$0")/.."
+# Antes de marcar o item: nada da outra cópia pode ir junto.
+python3 scripts/donos.py || { echo "NAO FECHOU"; exit 1; }
 saida=$(python3 scripts/falta.py feito "$1" 2>&1) || true
 echo "$saida" | tail -25
 echo "$saida" | grep -q "^$1 pronto" || { echo "NAO FECHOU"; exit 1; }

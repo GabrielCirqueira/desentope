@@ -12,7 +12,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 
 1. Confira que está na **sua** cópia (`desentope-2`), e não na pasta `desentope`. Nunca escreva na outra pasta.
 2. Confira que `porta.local` tem `10` e que `fila.local` tem os seus itens. Os dois ficam fora do git. Sem o `porta.local`, as suas fotos podem sair do jogo da outra IA.
-3. Leia, nesta ordem: `CLAUDE.md`, `docs/DECISOES-DO-DONO.md`, o começo de `docs/FALTA.md`, e o texto do seu item (`python3 scripts/falta.py` mostra o próximo). O tópico citado no item está em `ROADMAP.md` ou em `docs/roadmaps/`. Leia também.
+3. Leia, nesta ordem: `docs/REGRAS-DUAS-IAS.md` (commit, envio e arquivos em comum), `CLAUDE.md`, `docs/DECISOES-DO-DONO.md`, o começo de `docs/FALTA.md`, e o texto do seu item (`python3 scripts/falta.py` mostra o próximo). O tópico citado no item está em `ROADMAP.md` ou em `docs/roadmaps/`. Leia também.
 4. Onde os documentos divergem: `DECISOES-DO-DONO.md` vale mais, depois `FALTA.md`, depois o código de hoje. O `CLAUDE.md` vale para todo o resto.
 
 ## O ciclo de cada item
@@ -77,12 +77,9 @@ Cuidados que já custaram tempo:
 - Pegar peça olha só a mochila, e não o espaço do carrinho (`sim/pick-up.ts`, `sim/slide.ts`) (F26).
 - Carrinho, brinquedos e rega não são salvos. Isso é do F47, que não é seu: não mude o formato do salvamento sem precisar.
 
-## Onde não bater de frente
+## Commit, envio e arquivos em comum
 
-- Não mude `render/crowd.ts`, `townsfolk.ts`, `person-moves.ts`, `residents-view.ts`, `sim/residents.ts`, pedidos, mapa nem festa: são da outra IA.
-- Em arquivo que as duas usam (`locales/pt-BR.ts`, `config/sounds.ts`, `config/models.ts`), só acrescente, sem reordenar.
-- Decisão que você tomar vai em `docs/progresso/relatorios/DECISOES-SEGUNDA.md`, e não em `DECISOES.md`.
-- Conflito no `git pull`: guarde **os dois lados**. Em `docs/FALTA.md`, todas as marcas `x` das duas ficam. Nunca escolha "o meu" para se livrar.
+Está tudo em `docs/REGRAS-DUAS-IAS.md`, e vale para as duas IAs. Na dúvida, ele vence este guia.
 
 ## Se travar
 
