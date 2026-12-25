@@ -41,7 +41,7 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
   const residents = createResidents(group, models);
   const life =
     region === 'park'
-      ? createParkLife(group)
+      ? createParkLife(group, models)
       : region === 'market'
         ? createMarketLife(group, models)
         : null;

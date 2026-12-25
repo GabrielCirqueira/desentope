@@ -150,6 +150,7 @@
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: a mira ensina o carrinho e os brinquedos (193 e 187, parte)")
 - **Luzes do coreto (25/12/2026)**: na primeira vez que a pessoa sobe no coreto, 12 lâmpadas coloridas acendem em volta do telhado e pulsam (`render/park-life.ts`, `GAZEBO_LIGHTS` em `config/park-life.ts`). Foto na RX 7600 (`docs/progresso/fotos/lote10-192/3-coreto-aceso.jpg`): as lâmpadas rosa, amarelas, azuis e brancas em volta do telhado, 0 erros. Foi forçado pelo estado; a música do coreto não existe.
+- **Crianças nos brinquedos (25/12/2026)**: com cada brinquedo do parque consertado, uma criança aparece nele: sentada no balanço, na gangorra e ao pé do escorregador (`playgroundKids` em `render/park-life.ts`, `KIDS_AT_PLAY` em `config/park-life.ts`, modelo `kid`). `make check` passa. Tirei duas fotos do parque com os brinquedos forçados como prontos e **não consegui ver as crianças nelas**: a câmera mostrou a estrutura do escorregador, mas nenhuma criança. Não sei se aparecem, se estão na altura certa ou se ficam escondidas. Fica como "falta ver". Continuam sem fazer subir no escorregador e sentar na gangorra com o Léo.
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
 - **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)

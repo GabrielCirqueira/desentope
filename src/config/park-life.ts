@@ -33,3 +33,14 @@ export const PARK_WARMTH = {
   /** Quanto a luz anda por segundo em direção ao alvo, para não dar salto. */
   followPerSecond: 0.8,
 } as const;
+
+/** As crianças brincando nos brinquedos prontos (tópico 193): onde cada uma fica, em metros. */
+export const KIDS_AT_PLAY = {
+  model: 'kid',
+  /** Deslocamento (x, z), quanto a criança desce para parecer sentada e para onde olha. */
+  spots: {
+    'swing-1': { offset: [0, 0.2], dropMeters: 0.55, facing: 0 },
+    'seesaw-1': { offset: [1.5, 0], dropMeters: 0.5, facing: -Math.PI / 2 },
+    'slide-1': { offset: [0.9, 1.6], dropMeters: 0, facing: Math.PI },
+  } as Record<string, { offset: readonly [number, number]; dropMeters: number; facing: number }>,
+} as const;
