@@ -1,16 +1,17 @@
 // Tira as fotos do menu, da ajuda e das capas da praça de verdade, no nível Alto, sem interface
 // e sem ferramenta na mão. Uso: make fotos-ui [SO=menu,ajuda]
-import { type ChildProcess, spawn } from 'node:child_process';
 import { statSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../tests/soak/cdp.ts';
+import { onWsl, runOnWindows, startServer } from './windows.ts';
 
 const BASE = 'http://localhost:5280/?nolock&soak&camera=top&nivel=high';
 const OUT = 'public/ui';
 const DESIGN = 'art/design/telas/img';
 const BOOT_ATTEMPTS = 120;
 const SETTLE_MS = 7000;
-const MAX_BYTES = 200_000;
+/** As que enchem a tela pesam mais: comprimidas demais, mancham (M30). */
+const MAX_BYTES = { full: 900_000, small: 200_000 };
 
 type Vec = readonly [number, number, number];
 interface View {
@@ -31,11 +32,13 @@ interface Photo {
   designOnly?: boolean;
 }
 
-const MENU: View = { from: [-16, 3.6, 21.5], to: [-10, 1, -6], fov: 62 };
+/** Alto o bastante para o chão de perto, que é borrado, ficar fora do quadro. */
+const MENU: View = { from: [-16, 5.6, 22.5], to: [-9.5, 0.6, -6], fov: 58 };
 const HIGH: View = { from: [0, 34, 36], to: [0, 0, -4], fov: 52 };
 const COVER: View = { from: [-13, 6, 23], to: [-3, 0, -3], fov: 60 };
 const HELP = { width: 720, height: 430 };
-const FULL = { width: 1600, height: 900 };
+/** Maior que a maioria das telas, para nunca esticar. */
+const FULL = { width: 2560, height: 1440 };
 
 const PHOTOS: Photo[] = [
   { name: 'menu-sujo', ...FULL, view: MENU, percent: 34, sludge: 'dirty' },
@@ -131,6 +134,12 @@ const shoot = (photo: Photo) => `(async () => {
     const { previewSludge } = await import('/src/render/sludge-view.ts');
     previewSludge(photo.sludge === 'dirty');
   }
+  // Nas de tela cheia, a sombra do prédio cortaria o chão sujo em dois, metade quase preta.
+  if (photo.width > ${HELP.width}) {
+    view.scene.traverse((item) => {
+      if (item.isDirectionalLight) item.castShadow = false;
+    });
+  }
   await new Promise((done) => setTimeout(done, 1500));
   view.render();
   // Lido na mesma tarefa do desenho: depois dela a placa pode apagar a tela.
@@ -144,49 +153,51 @@ const shoot = (photo: Photo) => `(async () => {
   canvas.getContext('2d').drawImage(
     source, (photo.width - width) / 2, (photo.height - height) / 2, width, height);
   let data = '';
-  for (let quality = 0.86; quality > 0.3; quality -= 0.06) {
+  for (let quality = ${photo.width > HELP.width ? 0.94 : 0.86}; quality > 0.3; quality -= 0.06) {
     data = canvas.toDataURL('image/webp', quality);
-    if (data.length * 0.75 < ${MAX_BYTES}) break;
+    if (data.length * 0.75 < ${photo.width > HELP.width ? MAX_BYTES.full : MAX_BYTES.small}) break;
   }
   return data;
 })()`;
 
-const serverIsUp = (): Promise<boolean> =>
-  fetch(BASE).then(
-    () => true,
-    () => false,
-  );
+type Page = Awaited<ReturnType<typeof openBrowser>>;
 
-const server: ChildProcess | null = (await serverIsUp())
-  ? null
-  : spawn(process.execPath, ['node_modules/vite/bin/vite.js'], { stdio: 'ignore' });
-for (let i = 0; i < BOOT_ATTEMPTS && !(await serverIsUp()); i++) await sleep(500);
-const page = await openBrowser(BASE);
-try {
-  await page.send('Page.enable');
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    ...{ width: 1920, height: 1080 },
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  const only = process.env.SO?.split(',');
-  for (const photo of PHOTOS) {
-    if (only && !only.some((name) => photo.name.startsWith(name))) continue;
-    // Uma página nova por foto: a câmera e o lodo não herdam nada da anterior.
-    await page.run('delete window.__view');
-    await page.send('Page.navigate', { url: `${BASE}&foto=${photo.name}` });
-    for (let i = 0; i < BOOT_ATTEMPTS && !(await page.run('!!window.__view')); i++)
-      await sleep(300);
-    await sleep(SETTLE_MS);
-    const data = (await page.run(shoot(photo))) as string;
-    const bytes = Buffer.from(data.split(',')[1] ?? '', 'base64');
-    const files = [`${DESIGN}/${photo.name}.webp`];
-    if (!photo.designOnly) files.push(`${OUT}/${photo.name}.webp`);
-    for (const file of files) writeFileSync(file, bytes);
-    console.log(photo.name, `${Math.round(statSync(files[0] ?? '').size / 1000)} KB`);
-  }
-  console.log(`erros no console: ${page.errors.length}`, page.errors.slice(0, 3));
-} finally {
-  page.close();
-  server?.kill();
+/** Uma página nova por foto: a câmera e o lodo não herdam nada da anterior. */
+async function take(page: Page, photo: Photo): Promise<void> {
+  await page.run('delete window.__view');
+  await page.send('Page.navigate', { url: `${BASE}&foto=${photo.name}` });
+  for (let i = 0; i < BOOT_ATTEMPTS && !(await page.run('!!window.__view')); i++) await sleep(300);
+  await sleep(SETTLE_MS);
+  const data = await page.run(shoot(photo));
+  if (typeof data !== 'string') throw new Error(`${photo.name}: ${JSON.stringify(data)}`);
+  const bytes = Buffer.from(data.split(',')[1] ?? '', 'base64');
+  const files = [`${DESIGN}/${photo.name}.webp`];
+  if (!photo.designOnly) files.push(`${OUT}/${photo.name}.webp`);
+  for (const file of files) writeFileSync(file, bytes);
+  console.log(photo.name, `${Math.round(statSync(files[0] ?? '').size / 1000)} KB`);
 }
+
+async function shootAll(): Promise<number> {
+  const page = await openBrowser(BASE);
+  const only = process.env.SO?.split(',');
+  try {
+    await page.send('Page.enable');
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      ...{ width: 2560, height: 1440 },
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    for (const photo of PHOTOS) {
+      if (!only || only.some((name) => photo.name.startsWith(name))) await take(page, photo);
+    }
+    console.log(`erros no console: ${page.errors.length}`, page.errors.slice(0, 3));
+  } finally {
+    page.close();
+  }
+  return 0;
+}
+
+const server = await startServer();
+const code = onWsl ? runOnWindows('scripts/fotos-ui.ts', '', ['SO']) : await shootAll();
+server?.kill();
+process.exit(code);

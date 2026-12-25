@@ -135,3 +135,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 30 — Fundo do menu nítido
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: o fundo da tela inicial aparecia borrado e serrilhado, com metade do chão quase preto.
+- **Como reproduzir**: abrir o jogo em 1920 × 1009 e olhar o menu.
+- **Causa**: o fundo são fotos da praça, não o jogo ao vivo. Tinham 1600 × 900, esticadas na tela, e compressão para caber em 200 KB. A câmera ficava baixa, com o chão borrado em primeiro plano, e a sombra do prédio cortava o chão em dois.
+- **Solução**: as seis fotos de tela cheia (menu, carregamento, final e Como jogar) foram refeitas da praça de agora, em 2560 × 1440 e com menos compressão, sem a sombra do prédio. A câmera do menu subiu. A tela onde o rodo limpa também passou a 2560 × 1440. `make fotos-ui` agora usa a placa de vídeo no WSL.
+- **Verificação**: `npm run check` passa. Olhei as seis fotos e, no Chrome em 1280 × 720, o menu com o rodo passando, as Opções e o Como jogar. Foto em `docs/progresso/fotos/m30/`.
+- **Pendente**: o dono olhar na tela dele. As seis fotos juntas foram de cerca de 1 MB para 4,3 MB. Não olhei a tela de carregamento nem a do final com as fotos novas no lugar.
+- **Arquivos**: `scripts/fotos-ui.ts`, `src/ui/screens/menu-wipe.ts`, `public/ui/`, `art/design/telas/img/`
+- **Commits**: ver `git log`
+
+---

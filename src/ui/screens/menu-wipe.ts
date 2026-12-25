@@ -1,9 +1,10 @@
 // A praça suja por cima da limpa: o mouse passa o rodo e apaga (conta de telas/Main.html).
 import { createElement } from '../hud/dom';
 
-/** Tamanho das fotos do menu: o desenho por dentro é sempre este. */
+/** O desenho por dentro é sempre deste tamanho; a tela de pintar é maior, para a foto não borrar. */
 const WIDTH = 1600;
 const HEIGHT = 900;
+const SHARPNESS = 1.6;
 const STROKES = [
   [132, 0.5],
   [118, 1],
@@ -28,6 +29,8 @@ function toCanvas(x: number, y: number): Point {
 
 function createPainter(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
+  context?.scale(SHARPNESS, SHARPNESS);
+  if (context) context.imageSmoothingQuality = 'high';
   const dirty = new Image();
   const stroke = (from: Point, to: Point): void => {
     if (!context) return;
@@ -65,8 +68,8 @@ export function createMenuWipe(screen: HTMLElement) {
   photo.src = '/ui/menu-limpo.webp';
   photo.alt = '';
   const canvas = createElement(screen, 'menu-photo', 'canvas') as HTMLCanvasElement;
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.width = WIDTH * SHARPNESS;
+  canvas.height = HEIGHT * SHARPNESS;
   const squeegee = createElement(screen, 'menu-squeegee', 'img') as HTMLImageElement;
   squeegee.src = '/ui/rodo.webp';
   squeegee.alt = '';
