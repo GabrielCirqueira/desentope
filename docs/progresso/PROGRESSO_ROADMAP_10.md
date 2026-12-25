@@ -195,4 +195,12 @@
 - **Commits**: ver `git log` ("docs: registra o tópico 199")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
-- **Status**: Pendente
+- **Status**: Em parte: o roteiro está escrito; o resto do tópico não foi feito
+- **Data**: 24/12/2026
+- **Implementação**: `TESTE-FINAL.md` virou o roteiro de uma página com a ordem de jogo, as perguntas e o que falta.
+- **Verificação**: Nenhuma foto a cada 5 minutos nem versão instalável foram feitas.
+- **Diferente do plano**: O robô não joga do começo ao Cidade 100% ainda.
+- **Pendente**: Faltam: o robô de ponta a ponta com fotos a cada 5 minutos, a versão instalável do Linux, as 4 partidas prontas no menu de desenvolvimento e a tag `pronto-para-jogar`. Não criei a tag porque o lote não está pronto.
+- **Arquivos**: docs/progresso/relatorios/TESTE-FINAL.md
+- **Commits**: ver `git log` ("docs: roteiro de jogo em uma página (200, parte)")
+
