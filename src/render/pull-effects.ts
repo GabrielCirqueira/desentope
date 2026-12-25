@@ -4,10 +4,12 @@ import { FEEL } from '../config/feel';
 import { LAYERS } from '../config/layers';
 import { getMaterial } from '../config/materials';
 import { RARE_VIEW } from '../config/rares';
+import { SWING_VIEW } from '../config/swing-view';
 import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
+import { isSwingTool } from '../sim/swing';
 import { createCameraShake } from './camera-shake';
 import { createContinuousEffects } from './effects/continuous';
 import { createGestureViews } from './gesture-views';
@@ -15,6 +17,8 @@ import type { ModelStore } from './model-loader';
 import { createParticles } from './particles';
 import { createTakenPieces } from './taken-pieces';
 import type { ToolView } from './tool-view';
+
+type PullEvent = GameEvent & { type: 'pieceRemoved' | 'pieceHit' };
 
 const point = new Vector3();
 /** O estouro sai da altura do meio do monte. */
@@ -72,8 +76,12 @@ export function createPullEffects(
   const particles = createParticles(scene);
   const sparks = createParticles(scene, true);
   const taken = createTakenPieces(scene, camera, models, tool, layerCount);
-  const gestures = createGestureViews(scene, camera, models, tool);
   const shake = createCameraShake();
+  const gestures = createGestureViews(scene, camera, models, tool, (kind, at) => {
+    const { particle } = getMaterial(kind === 'axe' ? 'wood' : 'concrete');
+    particles.emit(at, SWING_VIEW.chips, particle);
+    shake.kick(SWING_VIEW.shake[kind]);
+  });
   const continuous = createContinuousEffects(scene, camera, tool, particles);
   const { clearedAt, fellAt } = createBursts(particles, sparks, shake);
   let aimed: GameState | null = null;
@@ -84,13 +92,22 @@ export function createPullEffects(
     if (removed) shake.kick();
   }
 
-  function pulled(
-    event: GameEvent & { type: 'pieceRemoved' | 'pieceHit' },
-    state: GameState,
-  ): void {
-    // O gancho puxa pela corda e a pá segue a barrinha: a puxada não mexe a mão.
-    if (state.tools.held !== 'hook' && state.tools.held !== 'shovel')
-      tool.kick(getStatsOf(state).pullsPerSecond);
+  /** As lascas do golpe saem da peça que quebra (render/swing-view); aqui, só o que voa. */
+  function swung(event: PullEvent, state: GameState): void {
+    getAimPoint(state, point);
+    if (event.type === 'pieceRemoved' && event.toBackpack !== false)
+      taken.launch(state, event.layerIndex, event.count, point);
+  }
+
+  function pulled(event: PullEvent, state: GameState): void {
+    const { held } = state.tools;
+    if (isSwingTool(held)) {
+      swung(event, state);
+      return;
+    }
+    // Estas têm o próprio movimento (corda, barrinha, golpe): a puxada não mexe a mão.
+    const moves = held === 'hook' || held === 'shovel';
+    if (!moves) tool.kick(getStatsOf(state).pullsPerSecond);
     // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
     getAimPoint(state, point);
     if (state.targets[state.aimTarget]?.kind === 'dirt') {
@@ -111,7 +128,7 @@ export function createPullEffects(
 
   return {
     react(event: GameEvent, state: GameState): void {
-      gestures.react(event);
+      gestures.react(event, state);
       if (event.type === 'bigReleased') shake.kick(FEEL.big.releaseShake);
       if (event.type === 'shopPlank') tool.kick(PRY_KICKS_PER_SECOND);
       else if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);

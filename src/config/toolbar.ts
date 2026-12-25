@@ -8,8 +8,8 @@ export const TOOLBAR_SLOTS: readonly { tool: GariToolId; key: string; icon: stri
   { tool: 'shovel', key: '4', icon: 'shovel' },
   { tool: 'hook', key: '5', icon: 'hook' },
   { tool: 'hose', key: '6', icon: 'hose' },
-  { tool: 'axe', key: '7', icon: null },
-  { tool: 'sledgehammer', key: '8', icon: null },
+  { tool: 'axe', key: '7', icon: 'axe' },
+  { tool: 'sledgehammer', key: '8', icon: 'sledgehammer' },
 ];
 
 export const TOOLBAR = {

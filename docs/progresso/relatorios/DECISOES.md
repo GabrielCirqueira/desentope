@@ -33,3 +33,7 @@
 - **F03, progresso do objeto grande:** não recua mais ao soltar o botão. O recuo de 15% por segundo saiu, porque o item pede que o progresso fique.
 - **F03, peças "uma por uma":** é o desenho que as mostra saindo em fila (até 4 por puxada). A conta continua tirando quantas a força paga, para não alongar o jogo (D1).
 - **F03, voo até o caminhão:** o objeto sobe antes de andar. Antes atravessava a câmera quando o caminhão estava atrás da pessoa.
+- **F05, machado e marreta à venda:** $3.000 e $6.000, seguindo a dobra das outras. São opcionais: o gancho e a pá continuam tirando madeira e concreto. O golpe rende um pouco mais que puxar no mesmo tempo (25% e 50%).
+- **F05, a peça que quebra:** o monte é um modelo só, então uma tora ou um bloco fica em pé na frente dele e é nela que se bate. Tomba ou risca conforme o dano da peça da vez e abre quando ela sai.
+- **F05, segurando o machado:** as machadadas se repetem, para quem não pode clicar muitas vezes.
+- **F05, dinheiro e melhorias no canto de cima:** embaixo, à direita, eles cobriam a ferramenta.

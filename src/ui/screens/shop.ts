@@ -25,10 +25,7 @@ export interface Shop {
 }
 
 /** As ferramentas à venda: as que têm preço e ícone. */
-const SHOP_TOOLS = TOOLBAR_SLOTS.filter(
-  (slot) =>
-    slot.icon && slot.tool !== 'scrubber' && slot.tool !== 'axe' && slot.tool !== 'sledgehammer',
-);
+const SHOP_TOOLS = TOOLBAR_SLOTS.filter((slot) => slot.icon && slot.tool !== 'scrubber');
 
 /** No alto: o título de um lado, o dinheiro e o Fechar do outro. */
 function createHeader(screen: HTMLElement, onClose: () => void) {

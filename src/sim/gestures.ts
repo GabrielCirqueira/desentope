@@ -2,6 +2,7 @@ import { AIM } from '../config/interactions';
 import { GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
+import { createSwing, type SwingState } from './swing';
 import type { Power } from './targets';
 
 /** O que cada gesto guarda entre um passo e outro. */
@@ -11,10 +12,12 @@ export interface GestureState {
   /** Pegador: peças seguidas e o tempo desde a última. */
   combo: number;
   comboSeconds: number;
+  /** Machado e marreta: o golpe no ar. */
+  swing: SwingState;
 }
 
 export function createGesture(): GestureState {
-  return { shovelCharge: 0, combo: 0, comboSeconds: 0 };
+  return { shovelCharge: 0, combo: 0, comboSeconds: 0, swing: createSwing() };
 }
 
 /** A pessoa anda para trás em relação ao olhar neste passo? */

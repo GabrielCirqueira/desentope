@@ -54,8 +54,8 @@ export const AREA_MATERIALS: readonly Material[] = [
 ];
 
 /**
- * Quem tira cada material. Madeira e concreto usam o gancho e a pá enquanto o machado e a marreta
- * não entram (tópico 153). Ralo e tampão abrem com qualquer uma, inclusive as mãos.
+ * Quem tira cada material. Madeira e concreto saem com o gancho e a pá, e mais depressa com o
+ * machado e a marreta (tópico 153). Ralo e tampão abrem com qualquer uma, inclusive as mãos.
  */
 export const TAKEN_BY: Record<Material, readonly GariToolId[]> = {
   sludge: ['scrubber'],
@@ -92,6 +92,9 @@ export const GARI_TOOL_COST: Partial<Record<GariToolId, { baseCost: number; cost
     shovel: { baseCost: 300, costGrowth: 1.9 },
     hook: { baseCost: 700, costGrowth: 1.9 },
     hose: { baseCost: 1500, costGrowth: 1.9 },
+    // Opcionais: o gancho e a pá também tiram madeira e concreto, mais devagar.
+    axe: { baseCost: 3000, costGrowth: 1.9 },
+    sledgehammer: { baseCost: 6000, costGrowth: 1.9 },
   };
 
 /** As mãos vazias (tópico 148): catam o solto mirado de perto, clicando ou segurando. */
@@ -148,6 +151,18 @@ export const GESTURES = {
     missFactor: 0.5,
     /** Encheu e continuou segurando: joga sozinha, com o valor normal. */
     autoFactor: 1,
+  },
+  axe: {
+    /** Uma machadada inteira, e a parte dela em que a lâmina encosta. */
+    swingSeconds: 0.45,
+    hitShare: 0.55,
+    /** Rende isto a mais do que puxar no mesmo tempo. */
+    powerFactor: 1.25,
+  },
+  sledgehammer: {
+    liftSeconds: 0.6,
+    dropSeconds: 0.15,
+    powerFactor: 1.5,
   },
   /** Andar para trás: a parte do passo contra o olhar que conta como "para trás". */
   backwardDot: -0.3,

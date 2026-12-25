@@ -1,4 +1,4 @@
-// O canto de baixo à direita: o dinheiro em cima das quatro melhorias.
+// O canto de cima à direita: o dinheiro em cima das quatro melhorias.
 
 import { UPGRADE_IDS } from '../../config/upgrades';
 import { t } from '../../locales';

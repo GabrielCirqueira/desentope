@@ -81,6 +81,7 @@
 
 /* Com os cartões abertos, o dinheiro sobe e o que está embaixo sai. */
 .bolso.com-cartoes {
+  top: auto;
   right: calc(82 * var(--u));
   bottom: calc(332 * var(--u));
 }

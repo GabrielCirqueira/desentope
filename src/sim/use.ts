@@ -13,6 +13,7 @@ import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
+import { isSwingTool, resetSwing, updateSwing } from './swing';
 import { applyDamage, type Power, type Target } from './targets';
 import { neededTool, toolTakes } from './tool-rules';
 import { applyWash } from './washing';
@@ -164,6 +165,19 @@ function updateShovel(state: GameState, held: boolean, dt: number, events: GameE
   gesture.shovelCharge = 0;
 }
 
+/** Machado e marreta: o golpe sobe, desce e só tira quando encosta. */
+function updateSwingUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
+  const { held: tool } = state.tools;
+  const pulls = updateSwing(state, held && !finaleBusy(state), dt);
+  if (pulls === 0 || !isSwingTool(tool)) return;
+  const target = state.targets[state.aimTarget];
+  const before = target?.piecesLeft ?? 0;
+  useOnce(state, target, events, pulls);
+  if (!target || !toolTakes(tool, target)) return;
+  const pieces = before - target.piecesLeft;
+  events.push({ type: 'swingStruck', tool, target: target.index, pieces });
+}
+
 /** Quantas puxadas por segundo: o pegador é mais rápido que a Velocidade. */
 const pullRate = (state: GameState): number =>
   state.tools.held === 'grabber'
@@ -184,6 +198,11 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
     return;
   }
   state.gesture.shovelCharge = 0;
+  if (isSwingTool(state.tools.held)) {
+    updateSwingUse(state, held, dt, events);
+    return;
+  }
+  resetSwing(state.gesture.swing);
   if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
   const connected = isConnected(state, held, dt, events);
   if (!held) {

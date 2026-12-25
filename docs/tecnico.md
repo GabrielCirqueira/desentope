@@ -164,7 +164,7 @@ A confirmação de nova faxina e o aviso aparecem por cima.
 | Lado | Seta para a caçamba, com a mochila cheia |
 | Embaixo, à esquerda | Mochila |
 | Embaixo, no centro | Uma dica por vez, com a tecla desenhada |
-| Embaixo, à direita | Dinheiro e as 4 melhorias (teclas 1 a 4) |
+| Em cima, à direita | Dinheiro e as 4 melhorias; embaixo, à direita, fica só a ferramenta |
 
 ## Opções
 
