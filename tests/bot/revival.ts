@@ -1,0 +1,111 @@
+// O robô do lote 9: conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
+// aparecem, contando a ida, a volta e o tempo de segurar o E (tópico 178).
+import { REPAIR, REPAIRS } from '../../src/config/repairs';
+import { SHOP, SHOPS } from '../../src/config/shops';
+import { repairPrice, repairStage } from '../../src/sim/repairs';
+import { residentPose } from '../../src/sim/residents';
+import { doorPoint, shopStage } from '../../src/sim/shops';
+import type { GameState } from '../../src/sim/state';
+import { getStats } from '../../src/sim/stats';
+import { step } from '../../src/sim/step';
+import { placeAt } from '../helpers/stand';
+
+const HOLD: readonly { type: 'sellHold' }[] = [{ type: 'sellHold' }];
+const TICK_SECONDS = 0.1;
+const AIM_SECONDS = 0.4;
+/** Segurar o E por tanto tempo e desistir. */
+const GIVE_UP_SECONDS = 8;
+
+export interface Spender {
+  state: GameState;
+  /** Conta o tempo de uma atividade na partida do robô. */
+  spend(activity: string, seconds: number): void;
+  /** Dinheiro gasto em consertos e lojas. */
+  revivalSpent: { value: number };
+}
+
+/** Vai até o ponto, faz o que for, e volta ao lugar de antes, contando a ida e a volta. */
+function visit(spender: Spender, x: number, z: number, act: () => number): void {
+  const { state } = spender;
+  const from = { x: state.player.x, z: state.player.z };
+  const meters = 2 * Math.hypot(from.x - x, from.z - z);
+  const walking = meters / getStats(state.levels).runMetersPerSecond + AIM_SECONDS;
+  step(state, [], walking);
+  placeAt(state, x, z, 1);
+  const held = act();
+  Object.assign(state.player, from);
+  spender.spend('walk', walking);
+  spender.spend('revival', held);
+}
+
+function holdUntil(state: GameState, done: () => boolean): number {
+  let seconds = 0;
+  step(state, [], TICK_SECONDS);
+  while (!done() && seconds < GIVE_UP_SECONDS) {
+    step(state, HOLD, TICK_SECONDS);
+    seconds += TICK_SECONDS;
+  }
+  step(state, [], TICK_SECONDS);
+  return seconds;
+}
+
+function repairOne(spender: Spender, index: number): boolean {
+  const { state } = spender;
+  const rules = REPAIRS[index];
+  if (!rules || repairStage(state, index) !== 'ready') return false;
+  const price = repairPrice(state, index);
+  if (state.money < price) return false;
+  const before = state.money;
+  visit(spender, rules.x, rules.z - REPAIR.reachMeters / 2, () =>
+    holdUntil(state, () => state.revival.repaired[index] === true),
+  );
+  spender.revivalSpent.value += before - state.money;
+  return true;
+}
+
+function reopenOne(spender: Spender, index: number): boolean {
+  const { state } = spender;
+  const rules = SHOPS[index];
+  if (!rules || shopStage(state, index) !== 'freed') return false;
+  const paid = state.revival.shopPaid[index] === true;
+  if (!paid && state.money < rules.priceDollars) return false;
+  const door = doorPoint(index);
+  const before = state.money;
+  visit(spender, door.x, door.z, () =>
+    holdUntil(state, () => state.revival.shopOpen[index] === true),
+  );
+  spender.revivalSpent.value += before - state.money;
+  return true;
+}
+
+function acceptRequest(spender: Spender): boolean {
+  const { state } = spender;
+  const { request } = state.revival;
+  if (request.stage !== 'offered' || !request.giver) return false;
+  const pose = residentPose(state, request.giver);
+  if (!pose) return false;
+  visit(spender, pose.x, pose.z, () => {
+    step(state, [], TICK_SECONDS);
+    step(state, HOLD, TICK_SECONDS);
+    step(state, [], TICK_SECONDS);
+    return 3 * TICK_SECONDS;
+  });
+  return request.stage !== 'offered';
+}
+
+/** Faz uma coisa do lote 9 que esteja ao alcance; devolve se fez. */
+export function reviveOnce(spender: Spender): boolean {
+  if (acceptRequest(spender)) return true;
+  for (const [index] of SHOPS.entries()) if (reopenOne(spender, index)) return true;
+  for (const [index] of REPAIRS.entries()) if (repairOne(spender, index)) return true;
+  return false;
+}
+
+/** Tudo que o robô consegue fazer agora, um depois do outro. */
+export function reviveAll(spender: Spender): void {
+  for (let guard = 0; guard < REPAIRS.length + SHOPS.length + 2; guard++) {
+    if (!reviveOnce(spender)) return;
+  }
+}
+
+export const SHOP_PLANKS = SHOP.planks;

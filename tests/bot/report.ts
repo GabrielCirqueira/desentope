@@ -31,6 +31,7 @@ export function formatReport(name: string, run: Run): string {
     `  maior tempo na mesma ação: ${formatTime(run.longestStreakSeconds)}`,
     `  dinheiro do lodo: ${run.sludgeMoney} (no bolso ao fim: ${run.state.money})`,
     ...run.areaSeconds.map((seconds, area) => formatArea(area, seconds)),
+    `  consertos ${run.state.revival.repaired.filter(Boolean).length}/8, lojas ${run.state.revival.shopOpen.filter(Boolean).length}/8, pedidos ${run.state.revival.requestsDone}, gasto em consertos e lojas ${run.revivalSpent} (${Math.round((100 * run.revivalSpent) / Math.max(1, run.revivalSpent + run.purchaseSpent))}% do gasto)`,
     `  níveis no fim: ${levels}`,
   ].join('\n');
 }

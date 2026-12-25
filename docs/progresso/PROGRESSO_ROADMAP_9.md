@@ -161,7 +161,14 @@
 - **Commits**: ver `git log` ("feat: dicas dos consertos, da loja e do pedido (177, em parte)")
 
 ### ⏳ Tópico 178 — Ritmo e preços
-- **Status**: Pendente
+- **Status**: Feito em parte (o robô conserta, reabre e aceita; as metas não fecham)
+- **Data**: 24/12/2026
+- **Implementação**: O robô do `tests/bot/` ganhou o jeito "faz tudo" (`tests/bot/revival.ts`): conserta, reabre lojas e aceita pedidos, contando a ida, a volta e o E segurado. O relatório mostra consertos, lojas, pedidos e o gasto. Os números estão em `docs/progresso/relatorios/ritmo-lote-9.md`.
+- **Verificação**: `make check` passa. Rodei 4 partidas do robô (rota fácil só limpando e fazendo tudo, rota cara e rota ao acaso): só limpando 2h03; fazendo tudo 2h15, 3h08 e 2h07. `make balance` seguiu com 10 de 20 testes falhando, como antes.
+- **Diferente do plano**: As metas não fecham: a maior espera sem comprar fica em 10 a 49 minutos (meta 6), o tempo limpando em 17 a 26% (meta 35 a 45), os pedidos cumpridos em 1 a 5 (meta 25 a 35). Não mudei nenhum preço, só rodei uma semente por partida e não fiz as 20 sementes.
+- **Pendente**: Calibrar preços, 20 sementes, robô que cumpre pedidos de lugar e a espera sem compra.
+- **Arquivos**: `tests/bot/{bot,report,revival}.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo-lote-9.md`
+- **Commits**: ver `git log` ("balance: robô que conserta, reabre e atende, e relatório de ritmo (178)")
 
 ### ⏳ Tópico 179 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Pendente

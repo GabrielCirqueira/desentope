@@ -22,6 +22,7 @@ import {
   standAtShop,
   standAtTarget,
 } from '../helpers/stand';
+import { reviveAll } from './revival';
 import { areaOrder, type Route } from './routes';
 import type { Strategy } from './strategies';
 
@@ -37,6 +38,10 @@ export interface Run {
   areaSeconds: Record<string, number>[];
   /** Quanto do dinheiro veio do lodo. */
   sludgeMoney: number;
+  /** Dinheiro gasto em consertos e lojas. */
+  revivalSpent: number;
+  /** Dinheiro gasto em melhorias. */
+  purchaseSpent: number;
   /** O maior tempo seguido na mesma atividade (andar não interrompe). */
   longestStreakSeconds: number;
   state: GameState;
@@ -67,6 +72,9 @@ interface Session {
   streak: { name: string; seconds: number };
   /** A área em que o robô está. */
   area: number;
+  /** Se o robô conserta, reabre e atende (o jeito "faz tudo"). */
+  revive: boolean;
+  revivalSpent: { value: number };
 }
 
 function spend(session: Session, activity: string, seconds: number): void {
@@ -83,7 +91,17 @@ function spend(session: Session, activity: string, seconds: number): void {
 }
 
 /** Vai à barraca, compra o que a estratégia escolhe e volta, contando a ida e a volta. */
+function revive(session: Session): void {
+  if (!session.revive) return;
+  reviveAll({
+    state: session.state,
+    spend: (activity, seconds) => spend(session, activity, seconds),
+    revivalSpent: session.revivalSpent,
+  });
+}
+
 function buy(session: Session): void {
+  revive(session);
   const { state, run, choose } = session;
   let upgrade = choose(state);
   if (!upgrade) return;
@@ -95,7 +113,9 @@ function buy(session: Session): void {
   step(state, [], seconds);
   spend(session, 'walk', seconds);
   for (; upgrade; upgrade = choose(state)) {
+    const before = state.money;
     step(state, [{ type: 'buyUpgrade', upgrade }], 0);
+    run.purchaseSpent += before - state.money;
     run.purchaseSeconds.push(run.totalSeconds);
   }
   Object.assign(state.player, { x, z });
@@ -310,7 +330,7 @@ function playArea(session: Session, area: number): void {
   sell(session);
 }
 
-export function playGame(choose: Strategy, seed = 1, route: Route = 'easy'): Run {
+export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revive = false): Run {
   const state = createInitialState(seed);
   const run: Run = {
     totalSeconds: 0,
@@ -319,15 +339,26 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy'): Run
     activitySeconds: {},
     areaSeconds: [],
     sludgeMoney: 0,
+    revivalSpent: 0,
+    purchaseSpent: 0,
     longestStreakSeconds: 0,
     state,
   };
-  const session: Session = { state, run, choose, streak: { name: '', seconds: 0 }, area: 0 };
+  const session: Session = {
+    state,
+    run,
+    choose,
+    streak: { name: '', seconds: 0 },
+    area: 0,
+    revive,
+    revivalSpent: { value: 0 },
+  };
   for (const area of areaOrder(route, seed)) playArea(session, area);
   while (!state.finished && run.totalSeconds < LIMIT_SECONDS) {
     standAtPlug(state);
     hold(session, 'finale');
   }
+  run.revivalSpent = session.revivalSpent.value;
   return run;
 }
 
