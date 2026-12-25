@@ -2,6 +2,7 @@ import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { FINALE_VIEW } from '../config/finale';
 import { PLAZA_BASE } from '../config/layout';
 import { SLUDGE_TINT } from '../config/regions';
+import { REVIVAL } from '../config/revival';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { createLocator, createWave } from './area-revival';
@@ -48,12 +49,22 @@ export function createEnding(scene: Scene, models: ModelStore) {
   const plug = createFinaleView(scene, models);
   const confetti = createConfetti(scene);
   // Cidade 100%: fogos (rajadas de confete) por alguns segundos (tópico 196).
+  const trophy = models.getModel('trophy').clone();
+  trophy.position.set(
+    REVIVAL.fountain.x + FINALE_VIEW.trophy.dx,
+    REVIVAL.fountain.y,
+    REVIVAL.fountain.z + FINALE_VIEW.trophy.dz,
+  );
+  trophy.scale.setScalar(FINALE_VIEW.trophy.scale);
+  trophy.visible = false;
+  scene.add(trophy);
   let fireworksLeft = 0;
   let nextBurst = 0;
   return {
     update(state: GameState, dtSeconds: number): void {
       plug.update(state, dtSeconds);
       confetti.update(dtSeconds);
+      trophy.visible = state.cityPerfect && state.region === 'plaza';
       if (fireworksLeft <= 0) return;
       fireworksLeft -= dtSeconds;
       nextBurst -= dtSeconds;

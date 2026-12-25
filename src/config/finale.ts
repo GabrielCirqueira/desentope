@@ -16,6 +16,8 @@ export const FINALE_VIEW = {
   crackStages: 3,
   /** Cidade 100%: rajadas de confete durante estes segundos, uma a cada tanto. */
   fireworksSeconds: 10,
+  /** O troféu do Cidade 100%, ao lado da fonte da praça (tópico 196). */
+  trophy: { dx: 3.2, dz: 0.6, scale: 2.2 },
   fireworksEverySeconds: 0.7,
   trembleMeters: 0.04,
   /** Quanto cada pedaço se afasta a cada estágio de rachadura. */
