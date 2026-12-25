@@ -182,3 +182,11 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
 |---|---|---|---|---|---|---|---|---|
 | normal | 4.2 | 5.4 | 6.3 | 238.1 | 775548 | 290 | 55→59 | 1600×900 |
+
+## sem rótulo (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 5.6 | 7.5 | 8.7 | 178.6 | 860061 | 359 | 55→59 | 1600×900 |

@@ -67,3 +67,4 @@
 - F17: os 8 moradores que andam são os 4 de nome e 4 que chegam com 2, 4, 6 e 8 lojas. Quem está no banco, no café e no ponto de ônibus é figurante à parte (até 13 pessoas na tela); o custo foi medido com todos.
 - F18: o gato dorme em 4 lugares fixos por região, o primeiro limpo. Sem som próprio de miado nem de carinho (não há arquivo): o carinho é o coração e o rabo. Antes de achado, o Caramelo fica onde se perdeu.
 - F19: o retrato é um rosto desenhado por código. "Ir embora" é chegar a 2,5 m de quem pede e depois passar de 6 m. O "!" aparece por cima de árvore e parede e cresce de longe.
+- Medição depois do F20 (praça, Normal): 5,6/7,5/8,7 ms, 860 mil triângulos, 359 chamadas (antes, no F10: 4,2/5,4/6,3 ms, 776 mil, 290). Contando a cena (`node scripts/prova.ts F20`), o que pesa é o cenário atrás dos portões do F24, um objeto por prédio e ralo (só `building-a-blank`, 92 chamadas). O arquivo é do F24; fica para o F42/F43 juntar as peças iguais.
