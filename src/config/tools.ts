@@ -154,6 +154,17 @@ export const TOOL_LEVELS = {
   grabberSixAt: 20,
   /** Marcos que a barraca anuncia. */
   milestones: [5, 10, 15, 20],
-  /** Os marcos 15 e 20 que já mudam o uso: só o Pegador por enquanto (TODO(195): os outros 7). */
-  upperMilestoneTools: ['grabber'] as readonly GariToolId[],
+  /** Os marcos 15 e 20 anunciados pela barraca: o Pegador pega mais por vez, os outros ganham força. */
+  upperMilestoneTools: [
+    'scrubber',
+    'rake',
+    'grabber',
+    'shovel',
+    'hook',
+    'hose',
+    'axe',
+    'sledgehammer',
+  ] as readonly GariToolId[],
+  /** Nos níveis 15 e 20, estas ferramentas ganham esta força a mais cada vez (TODO(195): o jeito novo de usar de cada uma). */
+  upperPowerShare: 0.3,
 } as const;

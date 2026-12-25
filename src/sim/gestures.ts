@@ -51,6 +51,7 @@ export function gesturePower(state: GameState, base: Power): Power {
   const level = toolLevel(state);
   factor *= 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
   if (state.tools.held === 'grabber') factor *= piecesAtOnce(level);
+  else factor *= upperPower(level);
   return { ...base, strength: base.strength * factor };
 }
 
@@ -58,6 +59,12 @@ export function gesturePower(state: GameState, base: Power): Power {
 export function toolLevel(state: GameState): number {
   const held = state.tools.held;
   return held ? (state.tools.levels[held] ?? 1) : 1;
+}
+
+/** Nos níveis 15 e 20 as outras ferramentas ganham força a mais, a cada marco. */
+function upperPower(level: number): number {
+  const marks = TOOL_LEVELS.milestones.filter((mark) => mark > 10 && level >= mark).length;
+  return (1 + TOOL_LEVELS.upperPowerShare) ** marks;
 }
 
 /** Pegador: 1 peça por vez, 2 no nível 5, 3 no 10, 4 no 15 e 6 no 20. */

@@ -157,6 +157,7 @@
 - **Pendente**: Faltam os marcos 15 e 20 das outras 7 ferramentas (espuma do Escovão, junta a 3 m do Rastelo, arremesso da Pá, 4 peças do Gancho, jato do Mangueira que limpa lodo, 2 e 1 batida do Machado, abalo da Marreta), a cor do cabo mudando no 15 e no 20 e a conferência de que o robô no nível 20 não termina uma área em menos de 3 minutos. Não vi a barraca com o texto novo.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: níveis 11 a 20 liberados pela feira e pelo parque (195)")
+- **Marcos 15 e 20 das outras ferramentas (25/12/2026)**: nos níveis 15 e 20, as oito ferramentas (menos o Pegador, que já pega 4 e 6) ganham 30% de força a cada marco (`upperPower` em `sim/gestures.ts`, `TOOL_LEVELS.upperPowerShare`), e a barraca anuncia "No nível 15: 30% mais força" e "No nível 20: mais 30% de força". `make check` passa e a praça segue idêntica (2h02m57). **Não é o jeito novo de usar da tabela do roadmap** (espuma, redemoinho, arremesso, dois objetos juntos): é só força, com TODO(195). Não vi a barraca.
 
 ### ⏳ Tópico 196 — O final de verdade
 - **Status**: Em parte: final em duas etapas com faixas, tela final, fogos, gente em volta da fonte e troféu; faltam fotos por região
