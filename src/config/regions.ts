@@ -62,7 +62,7 @@ export const SLUDGE_TINT: Record<RegionId, readonly [number, number, number]> = 
 export const REGION_ENTRY = { stepMeters: 1.5 } as const;
 
 /** O portão da praça para cada região: perto dele, o E abre (paga) ou entra. */
-export const PORTAL = { reachMeters: 3, holdSeconds: 1.2 } as const;
+export const PORTAL = { reachMeters: 3, holdSeconds: 1.2, preloadMeters: 15 } as const;
 
 export interface Portal {
   to: RegionId;

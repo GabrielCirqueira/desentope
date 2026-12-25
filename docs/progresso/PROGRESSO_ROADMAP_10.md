@@ -43,6 +43,7 @@
 - **Pendente**: 
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: desenho por região, troca com cortina e salvamento de regiões (184, passos 3 e 4)")
+- **Passo 5, baixar a outra região perto do portão (25/12/2026)**: a 15 m do portão de uma região aberta, o jogo já baixa os modelos dela, uma vez (`createGatePreload` em `app/session.ts`, `PORTAL.preloadMeters` em `config/regions.ts`). `make check` passa. Não medi o tempo da troca com e sem isso nem vi no Chrome, então não sei quanto ganha dos 1,5 s da meta.
 
 ### ⏳ Tópico 185 — O portão e o mapa da cidade
 - **Status**: Feito, falta ver (portão, textos, abrir pagando e mapa; faltam os vãos nos prédios e o papel colorido)

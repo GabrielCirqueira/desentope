@@ -1,4 +1,5 @@
 import type { RegionId } from '../config/regions';
+import { PLAZA_PORTALS, PORTAL } from '../config/regions';
 import { SETTINGS } from '../config/settings';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
@@ -88,9 +89,10 @@ function trackBestTime(game: Game, platform: Platform, saved: number | null) {
 }
 
 /** Depois de cada passo: o que faz a tela mudar. */
-function createStepWatcher(game: Game, screens: Screens): () => void {
+function createStepWatcher(game: Game, screens: Screens, onStep: () => void): () => void {
   let resultShown = false;
   return () => {
+    onStep();
     const nearby = game.input.interact ? getNearbyInteraction(game.state) : null;
     if (nearby === 'shop') screens.go('shop');
     if (nearby === 'shelf') screens.go('collection');
@@ -161,6 +163,25 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
 }
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
+/** Perto do portão de uma região aberta (15 m), baixa os modelos dela: a troca já não espera. */
+function createGatePreload(view: SceneView, game: Game): () => void {
+  const asked = new Set<RegionId>();
+  return () => {
+    const { state } = game;
+    if (state.region !== 'plaza') return;
+    for (const portal of PLAZA_PORTALS) {
+      if (asked.has(portal.to) || !state.regionsOpen.includes(portal.to)) continue;
+      if (Math.hypot(state.player.x - portal.x, state.player.z - portal.z) > PORTAL.preloadMeters)
+        continue;
+      asked.add(portal.to);
+      view.prepareRegion(portal.to).catch((error: unknown) => {
+        asked.delete(portal.to);
+        console.warn(error);
+      });
+    }
+  };
+}
+
 /** A troca de região, atrás da cortina: o portão e o mapa da cidade chamam isto. */
 function goToRegion(hud: Hud, game: Game, view: SceneView, region: RegionId): void {
   hud.curtain.play(t(`region.${region}`), async () => {
@@ -237,7 +258,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   saveSettingsOnChange(settings, game, platform);
   const sounds = createFrameSounds(audio, game);
   const feel = createPlayerFeel();
-  const afterStep = createStepWatcher(game, flow.screens);
+  const afterStep = createStepWatcher(game, flow.screens, createGatePreload(view, game));
   const followPlayer = createPlayerCamera(view, game, settings, feel);
   const playing = () => flow.screens.current() === 'playing';
   const quickShop = startQuickShop(ui, game, playing, hud, () => audio.play('noMoney'));
