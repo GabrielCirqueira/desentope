@@ -174,8 +174,8 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
   );
 }
 
-/** O maior nível de uma ferramenta de gari (o mesmo de `config/tools.ts`). */
-const MAX_TOOL_LEVEL = 10;
+/** O maior nível de uma ferramenta de gari (o `TOOL_LEVEL_CAPS.park` de `config/tools.ts`). */
+const MAX_TOOL_LEVEL = 20;
 
 export function serializeSave(snapshot: Snapshot): string {
   return JSON.stringify({ version: SAVE_VERSION, ...snapshot });

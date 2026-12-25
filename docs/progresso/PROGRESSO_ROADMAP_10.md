@@ -185,14 +185,14 @@
 - **Commits**: ver `git log` ("feat: ambiente próprio da feira e do parque (198, parte)")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Em parte: conquistas novas e as linhas da feira e do parque no Como jogar
+- **Status**: Em parte: conquistas novas, linhas da ajuda e salvamento conferido por ida e volta do arquivo
 - **Data**: 24/12/2026
-- **Implementação**: Quatro conquistas novas: abrir a rua da feira, abrir o parque, Cidade limpa e Cidade 100% (`config/achievements.ts`, `sim/achievements.ts`, o estado guarda `cityPerfect`). O Como jogar ganhou uma linha da feira e uma do parque, que só aparecem depois de abrir cada rua (`ui/screens/help.ts`). `docs/jogo.md` descreve a cidade inteira.
-- **Verificação**: `make check` passa. Não vi as conquistas nem a ajuda na tela.
-- **Diferente do plano**: As conquistas de 8 barracas, 18 plantas, 4 brinquedos e carrinho cheio não foram feitas, porque esses contadores não existem no estado; as de abrir as regiões e as de cidade existem. As linhas do Como jogar são texto, sem foto.
-- **Pendente**: Faltam: abrir de verdade as partidas dos lotes 7, 8 e 9; salvar no meio do carrinho cheio, do plantio e da troca; o controle (carrinho, brinquedos e mapa); as conquistas de barracas, plantas, brinquedos e carrinho; a limpeza do que ficou sem uso; `docs/tecnico.md` e o `README.md`.
+- **Implementação**: Quatro conquistas novas (abrir a feira, abrir o parque, Cidade limpa, Cidade 100%) e as linhas da feira e do parque no Como jogar. Achei e corrigi um defeito do 195: o salvamento só aceitava ferramenta até o nível 10 (`MAX_TOOL_LEVEL` em `platform/save-schema.ts`), então uma partida com nível 11 a 20 abriria como arquivo quebrado. Agora aceita até 20.
+- **Verificação**: `make check` passa. Conferi com o código de gravar e abrir arquivo (não com o jogo aberto): praça, feira (com conserto e velocidade 9), parque (3 plantas), níveis altos (Força 26, Mochila 18, Rastelo 14) e uma partida antiga sem os campos de região abrem e voltam com o mesmo dinheiro, níveis e região. A partida antiga abre na praça.
+- **Diferente do plano**: Não abri um arquivo dos lotes 7, 8 e 9 de verdade: simulei o formato antigo tirando os campos de região do arquivo novo. O carrinho cheio não é salvo (decisão do 187).
+- **Pendente**: Faltam: o controle (carrinho, brinquedos e mapa), as conquistas de barracas, plantas, brinquedos e carrinho cheio, a limpeza do que ficou sem uso, `docs/tecnico.md` e o `README.md`.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: conquistas das regiões e da cidade e linhas da feira e do parque na ajuda (199, parte)")
+- **Commits**: ver `git log` ("fix: o salvamento aceita ferramentas até o nível 20 (199, parte)")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
 - **Status**: Em parte: o roteiro está escrito; o resto do tópico não foi feito
