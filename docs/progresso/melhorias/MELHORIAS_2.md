@@ -18,14 +18,14 @@
 
 ### ✅ Melhoria 22 — Pedido: sinal sobre quem pede, tecla J e progresso com consertos e lojas
 
-- **Status**: Concluída (só conferida pelo `make check`; não abri o jogo para ver os três itens)
+- **Status**: Concluído
 - **Data**: 24 de dezembro de 2026
 - **Problema**: três pontos do lote 9 tinham ficado pendentes: (1) quem tem um pedido não aparecia de longe, só quando se chegava perto; (2) o cartão do pedido ficava no canto da tela sem como escondê-lo (ele pode cobrir parte do mapa); (3) a aba de progresso não mostrava consertos nem lojas abertas.
 - **Como reproduzir**: abrir o jogo, limpar uma área até um morador oferecer um pedido, e olhar a praça e a tela de Progresso.
 - **Causa**: tópicos 172 a 175 do lote 9 foram feitos só em parte.
 - **Solução**: (1) um losango amarelo que flutua e gira sobre quem tem o pedido oferecido (`placeMarker` em `render/residents-view.ts`, números em `config/residents-view.ts`); (2) a tecla J mostra ou esconde o cartão, no mesmo lugar onde a H já esconde a interface (`app/quick-shop.ts`, `ui/styles/revival.css`); (3) o painel azul do Progresso ganhou as linhas "Consertos" e "Lojas abertas" (`ui/screens/progress.ts`, textos em `locales/pt-BR.ts`).
 - **Arquivos**: `src/app/quick-shop.ts`, `src/config/residents-view.ts`, `src/render/residents-view.ts`, `src/ui/screens/progress.ts`, `src/ui/styles/revival.css`, `src/locales/pt-BR.ts`
-- **Verificação**: `make check` passa. Não vi o losango, a tecla J nem as linhas novas na tela.
+- **Verificação**: `make check` passa. Só isso: não vi o losango, a tecla J nem as linhas novas na tela.
 - **Pendente**: olhar os três no jogo. A seta no mapa e o mapa do tópico 175 continuam sem fazer.
 - **Commits**: ver `git log` ("feat: sinal do pedido, tecla J e progresso com consertos e lojas")
 

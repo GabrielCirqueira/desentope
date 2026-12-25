@@ -29,4 +29,4 @@
 | M19 | Documento dos modelos 3D refeito e gerado por script | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M20 | Mapa da praça deixa de carregar a versão normal | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_1.md) |
 | M21 | Importa os modelos dos lotes 9 e 10 (só guardar) | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_2.md) |
-| M22 | Pedido: sinal sobre quem pede, tecla J e progresso com consertos e lojas | 🔄 Em andamento | 24/12/2026 | [ver](MELHORIAS_2.md) |
+| M22 | Pedido: sinal sobre quem pede, tecla J e progresso com consertos e lojas | ✅ Concluído | 24/12/2026 | [ver](MELHORIAS_2.md) |
