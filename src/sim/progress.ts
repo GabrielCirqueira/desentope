@@ -1,5 +1,6 @@
 import { DIRT_POINTS } from '../config/sludge';
 import { getPiecesLeft, getTotalPieces } from './areas';
+import { dataOf } from './region-data';
 import { getSludgeCleared } from './sludge';
 import type { GameState } from './state';
 
@@ -17,7 +18,9 @@ export function getRemainingPieces(state: GameState): number {
 export function getDirtLeft(state: GameState): number {
   if (state.finished) return 0;
   const sludge = Math.ceil(DIRT_POINTS.sludge * (1 - getSludgeCleared(state.sludge)));
-  const pieces = (getPiecesLeft(state) * DIRT_POINTS.trash) / getTotalPieces();
+  // Cada região tem as peças dela: a conta é sobre o total da região em que a pessoa está.
+  const total = dataOf(state).areaTotals.reduce((sum, value) => sum + value, 0) || getTotalPieces();
+  const pieces = (getPiecesLeft(state) * DIRT_POINTS.trash) / total;
   return sludge + Math.round(pieces);
 }
 

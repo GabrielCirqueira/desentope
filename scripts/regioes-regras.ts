@@ -41,7 +41,7 @@ open(a);
 const before = key(a);
 const savedKept = kept(a);
 check(enterRegion(a, 'market'), 'entra na feira');
-check(a.areas.length === 0, 'a feira nasce sem áreas');
+check(a.areas.length === 6, 'a feira nasce com as 6 áreas');
 check(enterRegion(a, 'plaza'), 'volta para a praça');
 check(key(a) === before, 'areas, targets, sludge e revival voltam idênticos');
 
