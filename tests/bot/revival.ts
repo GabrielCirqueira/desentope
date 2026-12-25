@@ -86,7 +86,7 @@ function reopenOne(spender: Spender, index: number): boolean {
   return true;
 }
 
-function acceptRequest(spender: Spender): boolean {
+export function acceptRequest(spender: Spender): boolean {
   const { state } = spender;
   const { request } = state.revival;
   if (request.stage !== 'offered' || !request.giver) return false;

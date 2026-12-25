@@ -1,0 +1,14 @@
+1. cida-door (cida, $25, 2 áreas limpas): cumprido
+2. cida-watch (cida, $25, 2 áreas limpas): cumprido
+3. jorge-fridge (jorge, $25, 2 áreas limpas): cumprido
+4. jorge-tires (jorge, $25, 2 áreas limpas): cumprido
+5. manoel-curb (manoel, $25, 2 áreas limpas): cumprido
+6. manoel-sell (manoel, $25, 2 áreas limpas): cumprido
+7. leo-ball (leo, $25, 2 áreas limpas): cumprido
+8. leo-dog (leo, $25, 2 áreas limpas): cumprido
+9. any-bench (cida, $25, 8 áreas limpas): cumprido
+10. any-wall (jorge, $25, 2 áreas limpas): cumprido
+cumpridos: 10 de 10
+
+sorteios: 200, com pedido: 200, impossíveis: 0
+any-wall 30, manoel-curb 30, cida-door 37, jorge-fridge 5, leo-dog 12, cida-watch 21, jorge-tires 28, manoel-sell 29, leo-ball 8

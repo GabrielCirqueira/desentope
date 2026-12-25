@@ -25,6 +25,7 @@ DE_A = [
     "src/sim/pets.ts", "src/config/pets.ts", "src/render/pets-view.ts",
     "src/config/request-card.ts", "src/ui/hud/request-card.ts", "src/ui/hud/portrait.ts",
     "src/render/request-marks.ts",
+    "src/sim/request-goals.ts", "tests/bot/requests.ts", "scripts/pedidos.ts",
     "scripts/falta.py", "scripts/fechar.sh", "scripts/donos.py", "scripts/porta.ts",
     "scripts/palco.ts", "scripts/prova.ts", "scripts/windows.ts", "tests/soak/cdp.ts",
     "vite.config.ts", "package.json", "package-lock.json", "CLAUDE.md",

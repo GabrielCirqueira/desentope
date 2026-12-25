@@ -5,55 +5,17 @@ import { PERKS } from '../config/shops';
 import { cartCapacity } from './cart';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
-import { dataOf } from './region-data';
 import { isCleanAround } from './repairs';
+import { isPossible, startGoal } from './request-goals';
 import { residentArrived, residentPose } from './residents';
-import { doorPoint } from './shops';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
 
 const GIVERS: readonly ResidentId[] = ['cida', 'jorge', 'manoel', 'leo'];
 
-const areasDone = (state: GameState): number => state.areas.filter((area) => area.done).length;
-
 /** Os moradores na praça, na ordem em que chegaram. */
 function present(state: GameState): ResidentId[] {
   return GIVERS.filter((id) => residentArrived(state, id));
-}
-
-/** O primeiro alvo vivo de um tipo, que o chamado vai marcar. */
-function firstTarget(state: GameState, kind: 'big' | 'pile'): number {
-  return state.targets.findIndex((target) => target.kind === kind && target.piecesLeft > 0);
-}
-
-/** A primeira loja fechada com sujeira diante da porta: sem isso o pedido se cumpriria sozinho. */
-function dirtyDoor(state: GameState, radius: number): number {
-  return state.revival.shopOpen.findIndex((open, index) => {
-    if (open) return false;
-    const door = doorPoint(dataOf(state), index);
-    return !isCleanAround(state, door.x, door.z, radius);
-  });
-}
-
-/** O que o chamado pede existe agora na praça? */
-function isPossible(state: GameState, rules: RequestRules, giver: ResidentId): boolean {
-  if ((rules.region ?? 'plaza') !== state.region) return false;
-  if (rules.giver !== 'any' && rules.giver !== giver) return false;
-  if ((rules.minAreasDone ?? 0) > areasDone(state)) return false;
-  if (rules.once && state.revival.dogFound) return false;
-  if (rules.needsShop && !state.revival.shopOpen.some(Boolean)) return false;
-  switch (rules.goal) {
-    case 'bigPull':
-      return firstTarget(state, 'big') >= 0;
-    case 'pileClear':
-      return firstTarget(state, 'pile') >= 0;
-    case 'repairAny':
-      return state.revival.repaired.some((done) => !done);
-    case 'cleanDoor':
-      return dirtyDoor(state, rules.amount) >= 0;
-    default:
-      return true;
-  }
 }
 
 /** O que a pessoa ganharia em `prizeSeconds` jogando normal, medido nos últimos 5 minutos. */
@@ -63,47 +25,6 @@ function prizeFor(state: GameState): number {
     Math.round(state.revival.incomeRate * REQUEST.prizeSeconds),
   );
   return hasPerk(state, 'requestPay') ? Math.round(prize * PERKS.requestPayFactor) : prize;
-}
-
-function startGoal(state: GameState, rules: RequestRules, index: number): void {
-  const request = state.revival.request;
-  request.progress = 0;
-  request.targetIndex = -1;
-  // O ponto do pedido anterior não vale para este.
-  request.spotX = 0;
-  request.spotZ = 0;
-  switch (rules.goal) {
-    case 'bigPull':
-      request.targetIndex = firstTarget(state, 'big');
-      break;
-    case 'pileClear':
-      request.targetIndex = firstTarget(state, 'pile');
-      break;
-    case 'findSpot': {
-      const spot = REQUEST.spotXz[index === 1 ? 0 : 1] ?? REQUEST.spotXz[0];
-      request.spotX = spot[0];
-      request.spotZ = spot[1];
-      break;
-    }
-    case 'cleanDoor': {
-      const door = doorPoint(dataOf(state), Math.max(0, dirtyDoor(state, rules.amount)));
-      request.spotX = door.x;
-      request.spotZ = door.z;
-      break;
-    }
-    case 'cleanZone': {
-      const area = Math.max(
-        0,
-        state.areas.findIndex((a) => !a.done),
-      );
-      request.spotX = state.player.x;
-      request.spotZ = state.player.z;
-      request.targetIndex = area;
-      break;
-    }
-    default:
-      break;
-  }
 }
 
 /** Oferece um chamado, de tempos em tempos, a quem está na praça. */

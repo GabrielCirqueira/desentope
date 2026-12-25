@@ -1,0 +1,154 @@
+// O que cada chamado exige para poder ser oferecido, e o lugar ou o alvo que ele marca (tópico 172:
+// só se pede o que dá para fazer agora, com a ferramenta que a pessoa tem e um lugar ainda sujo).
+import { TARGET_RADIUS_METERS } from '../config/placement';
+import { REQUEST, type RequestRules } from '../config/requests';
+import type { ResidentId } from '../config/residents';
+import { SLUDGE } from '../config/sludge';
+import { areasToUnlock } from './area-lock';
+import { dataOf } from './region-data';
+import { isCleanAround, repairStage } from './repairs';
+import { doorPoint } from './shops';
+import { cellX, cellZ } from './sludge-map';
+import type { GameState } from './state';
+import { getStatsOf } from './stats';
+import type { Target } from './targets';
+import { materialOf, neededTool, ownsTool } from './tool-rules';
+
+/** A ferramenta é dela e o alvo não está travado (o concreto espera outras áreas). */
+const takeable = (state: GameState, target: Target): boolean =>
+  // Solto se cata com as mãos ou passando a ferramenta de chão, seja qual for o material.
+  target.kind === 'loose' ||
+  (ownsTool(state.tools, neededTool(target, state.tools)) && areasToUnlock(state, target) === 0);
+
+const alive = (target: Target): boolean => target.piecesLeft > 0;
+
+/** O primeiro alvo vivo de um tipo que a ferramenta da pessoa tira. */
+function firstTarget(state: GameState, kind: 'big' | 'pile'): number {
+  return state.targets.findIndex((t) => t.kind === kind && alive(t) && takeable(state, t));
+}
+
+/**
+ * Dá para deixar este círculo limpo com o que a pessoa tem? Um monte de fora também conta, se o
+ * tamanho dele cobre a beirada. O ralo depende da área, e fica fora.
+ */
+function canClean(state: GameState, x: number, z: number, radius: number): boolean {
+  return state.targets.every((target) => {
+    if (!alive(target) || target.kind === 'loose') return true;
+    if (Math.hypot(target.x - x, target.z - z) > radius + TARGET_RADIUS_METERS.pile) return true;
+    return target.kind !== 'drain' && takeable(state, target);
+  });
+}
+
+/** A primeira loja fechada com sujeira diante da porta: sem isso o pedido se cumpriria sozinho. */
+function dirtyDoor(state: GameState, radius: number): { x: number; z: number } | null {
+  for (const [index, open] of state.revival.shopOpen.entries()) {
+    if (open) continue;
+    const door = doorPoint(dataOf(state), index);
+    if (isCleanAround(state, door.x, door.z, radius)) continue;
+    if (canClean(state, door.x, door.z, radius)) return door;
+  }
+  return null;
+}
+
+/** O pedaço de chão com lodo mais perto da pessoa, que ela consiga limpar. */
+function dirtyZone(state: GameState, radius: number): { x: number; z: number } | null {
+  const { cells } = state.sludge;
+  const found: { x: number; z: number; away: number }[] = [];
+  for (const [k, value] of cells.entries()) {
+    if (value <= 0) continue;
+    const x = cellX(k % SLUDGE.gridSize);
+    const z = cellZ(Math.floor(k / SLUDGE.gridSize));
+    found.push({ x, z, away: Math.hypot(x - state.player.x, z - state.player.z) });
+  }
+  found.sort((a, b) => a.away - b.away);
+  return found.find((cell) => canClean(state, cell.x, cell.z, radius)) ?? null;
+}
+
+/** Quantas peças soltas e de monte a pessoa ainda consegue tirar. */
+function piecesWithinReach(state: GameState): number {
+  let sum = 0;
+  for (const target of state.targets) {
+    const fills = target.kind === 'loose' || target.kind === 'pile';
+    if (fills && takeable(state, target)) sum += target.piecesLeft;
+  }
+  return sum;
+}
+
+function canWash(state: GameState, amount: number): boolean {
+  const stains = state.targets.filter(
+    (t) => alive(t) && materialOf(t) === 'stain' && takeable(state, t),
+  );
+  return stains.length >= amount;
+}
+
+function hasEnough(state: GameState, rules: RequestRules): boolean {
+  switch (rules.goal) {
+    case 'bigPull':
+      return firstTarget(state, 'big') >= 0;
+    case 'pileClear':
+      return firstTarget(state, 'pile') >= 0;
+    case 'repairAny':
+      // Pela tabela da região: a lista de feitos tem buracos, e `some` os pularia.
+      return dataOf(state).repairs.some((_, index) => repairStage(state, index) === 'ready');
+    case 'cleanDoor':
+      return dirtyDoor(state, rules.amount) !== null;
+    case 'cleanZone':
+      return dirtyZone(state, rules.amount) !== null;
+    case 'washStains':
+      return canWash(state, rules.amount);
+    case 'material':
+      return piecesWithinReach(state) >= rules.amount;
+    case 'sellFull':
+      return piecesWithinReach(state) >= getStatsOf(state).capacity;
+    default:
+      return true;
+  }
+}
+
+/** O que o chamado pede existe agora na praça? */
+export function isPossible(state: GameState, rules: RequestRules, giver: ResidentId): boolean {
+  if ((rules.region ?? 'plaza') !== state.region) return false;
+  if (rules.giver !== 'any' && rules.giver !== giver) return false;
+  const areasDone = state.areas.filter((area) => area.done).length;
+  if ((rules.minAreasDone ?? 0) > areasDone) return false;
+  if (rules.once && state.revival.dogFound) return false;
+  if (rules.needsShop && !state.revival.shopOpen.some(Boolean)) return false;
+  return hasEnough(state, rules);
+}
+
+function markSpot(state: GameState, spot: { x: number; z: number } | null): void {
+  if (!spot) return;
+  state.revival.request.spotX = spot.x;
+  state.revival.request.spotZ = spot.z;
+}
+
+/** Guarda o alvo ou o lugar que o chamado marca. */
+export function startGoal(state: GameState, rules: RequestRules, index: number): void {
+  const request = state.revival.request;
+  request.progress = 0;
+  request.targetIndex = -1;
+  // O ponto do pedido anterior não vale para este.
+  request.spotX = 0;
+  request.spotZ = 0;
+  switch (rules.goal) {
+    case 'bigPull':
+      request.targetIndex = firstTarget(state, 'big');
+      break;
+    case 'pileClear':
+      request.targetIndex = firstTarget(state, 'pile');
+      break;
+    case 'findSpot': {
+      const [x, z] = REQUEST.spotXz[index === 1 ? 0 : 1] ?? REQUEST.spotXz[0];
+      markSpot(state, { x, z });
+      break;
+    }
+    case 'cleanDoor':
+      markSpot(state, dirtyDoor(state, rules.amount));
+      break;
+    case 'cleanZone':
+      markSpot(state, dirtyZone(state, rules.amount));
+      break;
+    default:
+      break;
+  }
+}

@@ -1,0 +1,155 @@
+// O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem (F20, tópico 173).
+import { CAMERA } from '../../src/config/camera';
+import { TARGET_RADIUS_METERS } from '../../src/config/placement';
+import { REQUESTS } from '../../src/config/requests';
+import { TAKEN_BY } from '../../src/config/tools';
+import type { Action } from '../../src/sim/actions';
+import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
+import { rakeCount, rakeRoom } from '../../src/sim/rake';
+import { dataOf } from '../../src/sim/region-data';
+import { hasSludgeAt } from '../../src/sim/sludge';
+import type { GameState } from '../../src/sim/state';
+import { getStats } from '../../src/sim/stats';
+import { step } from '../../src/sim/step';
+import type { Target } from '../../src/sim/targets';
+import { materialOf, ownsTool } from '../../src/sim/tool-rules';
+import { placeAt, standAtDumpster, standAtTarget } from '../helpers/stand';
+import { reviveOnce } from './revival';
+
+const USE: readonly Action[] = [{ type: 'use' }];
+const SELL: readonly Action[] = [{ type: 'sellHold' }];
+const TICK_SECONDS = 0.1;
+/** Desiste de um alvo depois deste tempo. */
+const GIVE_UP_SECONDS = 420;
+const SPOT_GIVE_UP_SECONDS = 20;
+const JET_STAND_METERS = 1.8;
+/** Sem a mancha sair, tenta de outro lado. */
+const SIDE_TICKS = 100;
+
+const open = (state: GameState): boolean => state.revival.request.stage === 'accepted';
+
+function sell(state: GameState): void {
+  standAtDumpster(state);
+  step(state, [], TICK_SECONDS);
+  for (let t = 0; t < 10 && getBackpackCount(state) > 0; t += TICK_SECONDS)
+    step(state, SELL, TICK_SECONDS);
+  step(state, [], TICK_SECONDS);
+}
+
+const isFull = (state: GameState): boolean =>
+  getFreeSpace(state, getStats(state.levels).capacity) === 0;
+
+/** Pega uma ferramenta que a pessoa tem e que tira o alvo; o solto sai com o Escovão. */
+function equip(state: GameState, target: Target): boolean {
+  const options = target.kind === 'loose' ? (['scrubber'] as const) : TAKEN_BY[materialOf(target)];
+  const tool = options.find((option) => ownsTool(state.tools, option));
+  if (!tool) return false;
+  step(state, [{ type: 'selectTool', tool }], 0);
+  step(state, [], 0.5);
+  return true;
+}
+
+/** O jato lava onde a água bate: mira-se a mancha, de um dos quatro lados. */
+function aimJet(state: GameState, target: Target, side: number): void {
+  const yaw = (side * Math.PI) / 2;
+  const x = target.x + Math.sin(yaw) * JET_STAND_METERS;
+  const z = target.z + Math.cos(yaw) * JET_STAND_METERS;
+  const y = dataOf(state).ground.heightAt(x, z) ?? target.y;
+  const pitch = Math.atan2(target.y - y - CAMERA.eyeHeightMeters, JET_STAND_METERS);
+  Object.assign(state.player, { x, y, z, yaw, pitch });
+  Object.assign(state.previousPlayer, state.player);
+}
+
+/** O que sobra de um monte caído se cata passando o Escovão. */
+const fallen = (target: Target): boolean =>
+  target.kind === 'pile' && target.piecesLeft <= target.pieces / 4;
+
+function aim(state: GameState, target: Target, tick: number): void {
+  if (target.kind === 'dirt') aimJet(state, target, Math.floor(tick / SIDE_TICKS) % 4);
+  else if (target.kind === 'loose' || fallen(target)) placeAt(state, target.x, target.z, 1);
+  else standAtTarget(state, target);
+}
+
+/** Usa a ferramenta no alvo até ele acabar ou o pedido se cumprir. */
+function clear(state: GameState, target: Target): void {
+  if (!equip(state, target)) return;
+  const ticks = GIVE_UP_SECONDS / TICK_SECONDS;
+  for (let i = 0; i < ticks && target.piecesLeft > 0 && open(state); i++) {
+    if (isFull(state)) sell(state);
+    if (fallen(target)) step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
+    aim(state, target, i);
+    // Solta quando o rastelo enche e quando a marreta chega ao alto: é soltando que ela bate.
+    const raised = state.tools.held === 'sledgehammer' && state.gesture.swing.lift >= 1;
+    const release = raised || (rakeCount(state) > 0 && rakeRoom(state) === 0);
+    step(state, release ? [] : USE, TICK_SECONDS);
+  }
+}
+
+/** Limpa um círculo: primeiro o que está em cima, depois o lodo, nos pontos em que o jogo olha. */
+function cleanCircle(state: GameState, x: number, z: number, radius: number): void {
+  clearWhile(
+    state,
+    (t) =>
+      t.kind !== 'loose' &&
+      t.kind !== 'drain' &&
+      Math.hypot(t.x - x, t.z - z) <= radius + TARGET_RADIUS_METERS.pile,
+  );
+  step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
+  step(state, [], 0.5);
+  for (let dx = -radius; dx <= radius; dx += radius / 2) {
+    for (let dz = -radius; dz <= radius; dz += radius / 2) {
+      for (let t = 0; t < SPOT_GIVE_UP_SECONDS && open(state); t += TICK_SECONDS) {
+        if (!hasSludgeAt(state.sludge, x + dx, z + dz)) break;
+        if (isFull(state)) sell(state);
+        placeAt(state, x + dx, z + dz, 1);
+        step(state, USE, TICK_SECONDS);
+      }
+    }
+  }
+}
+
+/** Tira alvos, um a um, até o pedido se cumprir. */
+function clearWhile(state: GameState, wanted: (target: Target) => boolean): void {
+  // Primeiro as áreas moles, como quem joga.
+  const easiest = [...state.targets].sort((a, b) => a.area - b.area);
+  for (const target of easiest) {
+    if (!open(state)) return;
+    if (target.piecesLeft > 0 && wanted(target)) clear(state, target);
+  }
+}
+
+function fillAndSell(state: GameState): void {
+  for (const target of state.targets) {
+    if (!open(state)) return;
+    if (target.kind !== 'drain' && target.kind !== 'big') clear(state, target);
+    if (isFull(state)) sell(state);
+  }
+}
+
+/** Reabre e conserta o que estiver liberado, até o conserto do pedido acontecer. */
+function repair(state: GameState): void {
+  const limit = dataOf(state).repairs.length + dataOf(state).shops.length;
+  const spender = { state, spend: () => {}, revivalSpent: { value: 0 } };
+  for (let i = 0; i < limit && open(state); i++) {
+    if (!reviveOnce(spender)) return;
+  }
+}
+
+/** Faz o que o pedido aceito pede. Devolve se ele foi cumprido. */
+export function fulfill(state: GameState): boolean {
+  const { request } = state.revival;
+  const rules = REQUESTS[request.rule];
+  if (!rules || !open(state)) return false;
+  const before = state.revival.requestsDone;
+  const target = state.targets[request.targetIndex];
+  if (rules.goal === 'findSpot') placeAt(state, request.spotX, request.spotZ, 1);
+  if (rules.goal === 'cleanDoor' || rules.goal === 'cleanZone')
+    cleanCircle(state, request.spotX, request.spotZ, rules.amount);
+  if ((rules.goal === 'bigPull' || rules.goal === 'pileClear') && target) clear(state, target);
+  if (rules.goal === 'material') clearWhile(state, (t) => t.kind !== 'drain' && t.kind !== 'big');
+  if (rules.goal === 'washStains') clearWhile(state, (t) => materialOf(t) === 'stain');
+  if (rules.goal === 'sellFull') fillAndSell(state);
+  if (rules.goal === 'repairAny') repair(state);
+  step(state, [], TICK_SECONDS);
+  return state.revival.requestsDone > before;
+}
