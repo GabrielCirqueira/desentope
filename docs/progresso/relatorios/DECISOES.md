@@ -81,3 +81,7 @@
 - Com a região anterior toda limpa, o portão fica com o que a pessoa tem: antes dava para ficar sem saída.
 - Primeira compra: a meta passou de 30 para 60 s (a partida começa só com o Escovão; o robô leva 49 s).
 - "Limpar é metade do jogo" virou "mexer na sujeira é 60% ou mais". "Mesma ação por 3 min" virou 4 min.
+
+## Partidas longas (F45 e F52)
+
+O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço depois, apenas termine de codar o jogo". A partida de 4 horas e as 24 fotos da partida inteira não foram feitas. Ficam marcadas com `!` no `docs/FALTA.md`, e não como prontas.

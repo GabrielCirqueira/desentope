@@ -18,6 +18,9 @@ export interface InputState {
   /** Controle: direcional muda o cartão escolhido (-1 ou 1) e um botão compra. */
   choose: number;
   confirm: boolean;
+  /** Controle: LB e RB trocam de ferramenta (-1 ou 1), e outro botão abre o mapa. */
+  tool: number;
+  map: boolean;
 }
 
 export function createInputState(): InputState {
@@ -33,5 +36,7 @@ export function createInputState(): InputState {
     pause: false,
     choose: 0,
     confirm: false,
+    tool: 0,
+    map: false,
   };
 }

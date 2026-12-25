@@ -19,8 +19,11 @@ export const GAMEPAD = {
     pull: 7,
     map: 8,
     pause: 9,
-    /** LB, como na tela "Como jogar". */
-    run: 4,
+    /** Apertar a alavanca esquerda. */
+    run: 10,
+    /** LB e RB andam pelas ferramentas, como a rodinha do mouse. */
+    previousTool: 4,
+    nextTool: 5,
     collection: 12,
   },
   /** Nas telas: A, B, o direcional e os botões de ombro. */

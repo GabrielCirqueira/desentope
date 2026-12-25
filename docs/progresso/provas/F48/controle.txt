@@ -1,0 +1,18 @@
+ok  alavanca esquerda anda
+ok  alavanca direita olha
+ok  RB troca (scrubber para rake)
+ok  LB volta
+ok  Y põe as mãos
+ok  RT usa a ferramenta
+ok  Exibir abre o mapa
+ok  B fecha o mapa
+ok  Menu pausa
+ok  B volta ao jogo
+ok  X abre a barraca
+ok  B fecha a barraca
+ok  segurar X conserta
+ok  X pega o carrinho
+ok  X solta o carrinho
+ok  X senta no balanço
+ok  sem abrir a feira e o parque, só duas páginas
+erros 0

@@ -37,6 +37,12 @@ export function createToolbar(parent: HTMLElement) {
   add('hands', TOOLBAR.handsKey, TOOLBAR.handsIcon);
   bar.append(document.createElement('hr'));
   for (const slot of TOOLBAR_SLOTS) add(slot.tool, slot.key, slot.icon);
+  for (const key of ['pad.lb', 'pad.rb'] as const)
+    createElement(
+      bar,
+      `tecla on-pad ${key === 'pad.lb' ? 'antes' : 'depois'}`,
+      'span',
+    ).textContent = t(key);
   let shown: GariToolId | null | undefined;
   let hideAt = 0;
   let shaking: GariToolId | null = null;

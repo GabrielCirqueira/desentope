@@ -126,15 +126,22 @@ function createAfterStep(
   });
 }
 
+/** Os botões que abrem uma tela: E na barraca e na prateleira; no controle, o mapa e a pausa. */
+function openByInput({ input, state }: Game, screens: Screens): void {
+  if (input.map) screens.go('map');
+  if (input.pause) screens.go('paused');
+  const nearby = input.interact ? getNearbyInteraction(state) : null;
+  if (nearby === 'shop') screens.go('shop');
+  if (nearby === 'shelf') screens.go('collection');
+}
+
 /** Depois de cada passo: o que faz a tela mudar. */
 function createStepWatcher(game: Game, screens: Screens, onStep: () => void): () => void {
   let resultShown = false;
   let celebrated = false;
   return () => {
     onStep();
-    const nearby = game.input.interact ? getNearbyInteraction(game.state) : null;
-    if (nearby === 'shop') screens.go('shop');
-    if (nearby === 'shelf') screens.go('collection');
+    openByInput(game, screens);
     if (!game.state.finished) {
       resultShown = false;
       celebrated = false;

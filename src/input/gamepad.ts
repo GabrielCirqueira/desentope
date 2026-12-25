@@ -8,7 +8,18 @@ export interface GamepadMap {
   maxFrameSeconds: number;
   buttons: Readonly<
     Record<
-      'jump' | 'crouch' | 'interact' | 'pull' | 'pause' | 'run' | 'previous' | 'next' | 'confirm',
+      | 'jump'
+      | 'crouch'
+      | 'interact'
+      | 'pull'
+      | 'pause'
+      | 'run'
+      | 'previous'
+      | 'next'
+      | 'confirm'
+      | 'previousTool'
+      | 'nextTool'
+      | 'map',
       number
     >
   >;
@@ -75,6 +86,9 @@ export function createGamepad(map: GamepadMap): GamepadReader {
       out.pause ||= pressedNow(pad, buttons.pause);
       out.choose +=
         Number(pressedNow(pad, buttons.next)) - Number(pressedNow(pad, buttons.previous));
+      out.tool +=
+        Number(pressedNow(pad, buttons.nextTool)) - Number(pressedNow(pad, buttons.previousTool));
+      out.map ||= pressedNow(pad, buttons.map);
       out.confirm ||= pressedNow(pad, buttons.confirm);
     },
   };

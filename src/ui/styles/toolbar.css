@@ -113,3 +113,22 @@
 .dica {
   bottom: calc(166 * var(--u));
 }
+
+/* No controle, LB e RB nas pontas no lugar dos números. */
+.ferramentas .tecla.antes,
+.ferramentas .tecla.depois {
+  position: absolute;
+  bottom: calc(100% + 14 * var(--u));
+}
+
+.ferramentas .tecla.antes {
+  left: 0;
+}
+
+.ferramentas .tecla.depois {
+  right: 0;
+}
+
+:root[data-device="pad"] .ferramentas .espaco u {
+  display: none;
+}

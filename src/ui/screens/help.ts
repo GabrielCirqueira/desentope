@@ -1,11 +1,26 @@
-// Como jogar: quatro passos com foto e os botões (art/design/telas/Ajuda.html).
+// Como jogar: quatro páginas com quatro passos cada, e os botões (art/design/telas/Ajuda.html).
 import { type TextKey, t } from '../../locales';
 import { createElement } from '../hud/dom';
 import '../styles/options.css';
 
 export type HelpTab = 'keyboard' | 'pad';
 
-const STEPS = [1, 2, 3, 4] as const;
+const PAGES = ['clean', 'plaza', 'market', 'park'] as const;
+type HelpPage = (typeof PAGES)[number];
+
+/** Os passos de cada página: a foto `ajuda-<n>` e os textos `help.step<n>`. */
+const STEPS = {
+  clean: [1, 2, 3, 4],
+  plaza: [5, 6, 7, 8],
+  market: [9, 10, 11, 12],
+  park: [13, 14, 15, 16],
+} as const;
+
+/** O nome do botão de cada aparelho dentro dos textos. */
+const NAMES: Record<HelpTab, Record<'use' | 'click' | 'map', TextKey>> = {
+  keyboard: { use: 'key.interact', click: 'key.click', map: 'key.map' },
+  pad: { use: 'pad.x', click: 'pad.rt', map: 'pad.view' },
+};
 
 const BUTTONS: Record<HelpTab, readonly (readonly [readonly TextKey[], TextKey])[]> = {
   keyboard: [
@@ -15,8 +30,8 @@ const BUTTONS: Record<HelpTab, readonly (readonly [readonly TextKey[], TextKey])
     [['key.crouch', 'key.ctrl'], 'help.slide'],
     [['key.click'], 'help.clean'],
     [['key.interact'], 'help.upgrades'],
-    [['key.buy'], 'help.buy'],
-    [['key.hide'], 'help.hide'],
+    [['key.tools'], 'help.toolsKeys'],
+    [['key.map'], 'help.map'],
     [['key.pause'], 'help.pause'],
   ],
   pad: [
@@ -25,40 +40,28 @@ const BUTTONS: Record<HelpTab, readonly (readonly [readonly TextKey[], TextKey])
     [['pad.rt'], 'help.clean'],
     [['pad.a'], 'help.jump'],
     [['pad.b'], 'help.slide'],
-    [['pad.lb'], 'help.run'],
+    [['pad.l3'], 'help.run'],
     [['pad.x'], 'help.upgrades'],
-    [['pad.dpad'], 'help.pick'],
+    [['pad.lb', 'pad.rb'], 'help.toolsKeys'],
+    [['pad.view'], 'help.map'],
     [['pad.menu'], 'help.pause'],
   ],
 };
 
-function createSteps(screen: HTMLElement): void {
-  const row = createElement(screen, 'help-steps');
-  for (const step of STEPS) {
+function drawSteps(row: HTMLElement, page: HelpPage, device: HelpTab): void {
+  row.replaceChildren();
+  const names = NAMES[device];
+  const words = { use: t(names.use), click: t(names.click), map: t(names.map) };
+  for (const [index, step] of STEPS[page].entries()) {
     const card = createElement(row, 'help-step');
     const photo = createElement(card, '', 'img') as HTMLImageElement;
     photo.src = `/ui/ajuda-${step}.webp`;
     photo.alt = '';
     const head = createElement(card, 'help-step-head');
-    createElement(head, 'help-step-number', 'span').textContent = String(step);
+    createElement(head, 'help-step-number', 'span').textContent = String(index + 1);
     createElement(head, '', 'h2').textContent = t(`help.step${step}`);
-    createElement(card, '', 'p').textContent = t(`help.step${step}Text`);
+    createElement(card, '', 'p').textContent = t(`help.step${step}Text`, words);
   }
-}
-
-/** Uma linha para a feira e outra para o parque, que só aparecem depois de abrir cada rua. */
-function createRegionNotes(screen: HTMLElement) {
-  const notes = createElement(screen, 'help-notes');
-  createElement(notes, '', 'p').textContent = t('help.tools');
-  createElement(notes, '', 'p').textContent = t('help.revival');
-  const market = createElement(notes, '', 'p');
-  market.textContent = t('help.market');
-  const park = createElement(notes, '', 'p');
-  park.textContent = t('help.park');
-  return (open: readonly string[]): void => {
-    market.hidden = !open.includes('market');
-    park.hidden = !open.includes('park');
-  };
 }
 
 function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
@@ -74,12 +77,27 @@ export function createHelp(parent: HTMLElement, onBack: () => void) {
   createElement(screen, 'titulo screen-title', 'h1').textContent = t('menu.help');
   const back = createButton(screen, 'placa fixa centro screen-back', t('screen.back'));
   back.addEventListener('click', onBack);
-  createSteps(screen);
-  const updateNotes = createRegionNotes(screen);
+  let device: HelpTab = 'keyboard';
+  let page: HelpPage = 'clean';
+  const pageTabs = createElement(screen, 'options-tabs help-pages');
+  const row = createElement(screen, 'help-steps');
   const tabs = createElement(screen, 'options-tabs help-tabs');
   const body = createElement(screen, 'quadro com-abas help-body');
 
+  const pages = PAGES.map((id) => {
+    const button = createButton(pageTabs, 'aba', t(`help.page.${id}`));
+    button.addEventListener('click', () => turn(id));
+    return { id, button };
+  });
+  const turn = (id: HelpPage): void => {
+    page = id;
+    drawSteps(row, page, device);
+    for (const item of pages) item.button.setAttribute('aria-selected', String(item.id === id));
+  };
+
   const pick = (id: HelpTab): void => {
+    device = id;
+    turn(page);
     body.replaceChildren();
     for (const [keys, label] of BUTTONS[id]) {
       const item = createElement(body, 'help-button');
@@ -89,7 +107,7 @@ export function createHelp(parent: HTMLElement, onBack: () => void) {
     for (const item of buttons) item.button.setAttribute('aria-selected', String(item.id === id));
   };
   const buttons = (['keyboard', 'pad'] as const).map((id) => {
-    const button = createButton(tabs, 'aba', t(`help.tab.${id}`));
+    const button = createButton(tabs, 'aparelho', t(`help.tab.${id}`));
     button.addEventListener('click', () => pick(id));
     return { id, button };
   });
@@ -97,8 +115,11 @@ export function createHelp(parent: HTMLElement, onBack: () => void) {
   return {
     pick,
     show(tab: HelpTab, regionsOpen: readonly string[] = []): void {
+      page = 'clean';
       pick(tab);
-      updateNotes(regionsOpen);
+      // A feira e o parque só entram na ajuda depois de abertos.
+      for (const { id, button } of pages)
+        button.hidden = (id === 'market' || id === 'park') && !regionsOpen.includes(id);
       screen.hidden = false;
       back.focus();
     },

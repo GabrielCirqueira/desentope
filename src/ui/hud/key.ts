@@ -6,7 +6,7 @@ const PAD: Partial<Record<TextKey, TextKey>> = {
   'key.click': 'pad.rt',
   'key.interact': 'pad.x',
   'key.pause': 'pad.menu',
-  'key.run': 'pad.lb',
+  'key.run': 'pad.l3',
 };
 
 export function createKey(parent: HTMLElement, key: TextKey): void {

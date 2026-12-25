@@ -104,7 +104,7 @@
 
 .help-steps {
   position: absolute;
-  top: calc(166 * var(--u));
+  top: calc(232 * var(--u));
   left: calc(70 * var(--u));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -162,12 +162,12 @@
 }
 
 .options-tabs.help-tabs {
-  top: calc(532 * var(--u));
+  top: calc(596 * var(--u));
 }
 
 .help-body {
   position: absolute;
-  top: calc(586 * var(--u));
+  top: calc(648 * var(--u));
   left: calc(70 * var(--u));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -185,19 +185,21 @@
   font: 700 calc(19 * var(--u)) / 1.15 var(--texto);
 }
 
-/* Embaixo da aba de teclas; o texto é curto e cabe em até 4 linhas. */
-.help-notes {
-  position: absolute;
-  top: calc(786 * var(--u));
-  left: calc(70 * var(--u));
-  width: calc(1460 * var(--u));
-  display: grid;
-  gap: calc(6 * var(--u));
-  padding: 0 calc(24 * var(--u));
-  font-size: calc(18 * var(--u));
-  color: var(--cream, #fff4dc);
-  text-align: center;
-}
-.help-notes p[hidden] {
+.help-pages .aba[hidden] {
   display: none;
+}
+
+.help-tabs .aparelho {
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 0;
+  border-radius: calc(10 * var(--u));
+  background: rgba(14, 24, 50, 0.7);
+  color: #fff;
+  font: 800 calc(20 * var(--u)) / 1.1 var(--titulo);
+  cursor: pointer;
+}
+
+.help-tabs .aparelho[aria-selected="true"] {
+  background: var(--amarelo);
+  color: var(--tinta);
 }

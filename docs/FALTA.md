@@ -65,14 +65,14 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F42 · Nível Leve para computador fraco
 - [x] F43 · Praça cheia
 - [x] F44 · Trocar de região
-- [ ] F45 · Horas seguidas
-- [ ] F46 · Partidas antigas
+- [!] F45 · Horas seguidas (com o dono)
+- [x] F46 · Partidas antigas
 - [ ] F47 · Salvar no meio
 - [ ] F48 · Como jogar e controle
 - [ ] F49 · Pacote enxuto
 - [ ] F50 · Versão instalável do Linux
 - [ ] F51 · Quatro partidas prontas
-- [ ] F52 · A partida inteira, olhada
+- [!] F52 · A partida inteira, olhada (com o dono)
 - [ ] F53 · Fechar
 
 ## Itens
@@ -504,6 +504,8 @@ Tópico: 184 · Prova: saída
 **Pronto quando:** os números na prova.
 
 ### F45 · Horas seguidas
+**Com o dono (25/12/2026):** ele vai jogar. O roteiro automático está pronto em `scripts/horas.ts`, mas não chegou a completar nenhuma hora.
+
 Tópico: 180 e 198 · Prova: saída
 
 4 horas de jogo **aceleradas**: 20 passos de regra por quadro, desenhando, trocando de região a cada 10 minutos de jogo. Cabe em uns 15 minutos de relógio.
@@ -561,6 +563,8 @@ Começo, praça na metade, feira recém-aberta e parque recém-aberto, no menu d
 **Pronto quando:** uma foto de cada, aberta.
 
 ### F52 · A partida inteira, olhada
+**Com o dono (25/12/2026):** ele vai jogar a partida inteira e dizer o que está estranho.
+
 Tópico: 180 e 200 · Prova: fotos 24
 
 O robô joga do começo à Cidade 100% no palco, com uma foto a cada 10 minutos de jogo. Abra **todas**. Liste o que está estranho (flutuando, enterrado, branco, preto, texto cortado, coisa por cima de coisa) e conserte. Tire de novo as que tinham defeito.

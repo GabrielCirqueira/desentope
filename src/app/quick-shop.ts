@@ -43,17 +43,21 @@ export function startQuickShop(
     if (!isPlaying() || event.repeat || finaleBusy(game.state)) return;
     const picked = TOOLBAR_SLOTS[Number(event.key) - 1];
     if (picked) pick(picked.tool);
-    if (event.code === 'KeyX') pick(game.state.tools.held === 'hands' ? lastTool : 'hands');
+    if (event.code === 'KeyX') toggleHands();
   });
-  // A rodinha anda pelas ferramentas que a pessoa tem; as que faltam comprar ficam de fora.
+  /** Anda pelas ferramentas que a pessoa tem; as que faltam comprar ficam de fora. */
+  const cycle = (step: number): void => {
+    const owned = TOOLBAR_SLOTS.filter((slot) => (game.state.tools.levels[slot.tool] ?? 0) > 0);
+    const at = owned.findIndex((slot) => slot.tool === game.state.tools.held);
+    const next = owned[(at + step + owned.length) % owned.length];
+    if (next) pick(next.tool);
+  };
+  const toggleHands = (): void => pick(game.state.tools.held === 'hands' ? lastTool : 'hands');
   window.addEventListener(
     'wheel',
     (event) => {
       if (!isPlaying() || event.deltaY === 0) return;
-      const owned = TOOLBAR_SLOTS.filter((slot) => (game.state.tools.levels[slot.tool] ?? 0) > 0);
-      const at = owned.findIndex((slot) => slot.tool === game.state.tools.held);
-      const next = owned[(at + Math.sign(event.deltaY) + owned.length) % owned.length];
-      if (next) pick(next.tool);
+      cycle(Math.sign(event.deltaY));
     },
     { passive: true },
   );
@@ -63,6 +67,11 @@ export function startQuickShop(
   return {
     /** Chamada depois de cada passo. */
     step(): void {
+      const { input } = game;
+      const free = isPlaying() && !finaleBusy(game.state);
+      if (free && input.tool !== 0) cycle(Math.sign(input.tool));
+      // Com os cartões fechados, o botão de comprar alterna entre as mãos e a ferramenta.
+      if (free && input.confirm && !shop.isOpen()) toggleHands();
       if (!shop.isOpen()) return;
       if (game.input.choose !== 0) shop.move(Math.sign(game.input.choose));
       if (game.input.confirm) shop.buyChosen();

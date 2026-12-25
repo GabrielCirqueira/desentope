@@ -59,6 +59,8 @@ export function createInputManager(
       out.pause = tapped.has('pause');
       out.choose = 0;
       out.confirm = false;
+      out.tool = 0;
+      out.map = false;
       gamepad.read(out);
       tapped.clear();
       look.x = 0;

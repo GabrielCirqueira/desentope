@@ -36,7 +36,7 @@ export function clickBack(scope: HTMLElement): boolean {
 }
 
 export function switchTab(scope: HTMLElement, step: number): void {
-  const tabs = [...scope.querySelectorAll<HTMLElement>('.aba')];
+  const tabs = [...scope.querySelectorAll<HTMLElement>('.aba:not([hidden])')];
   const index = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
   const next = tabs[(index + step + tabs.length) % tabs.length];
   next?.click();
