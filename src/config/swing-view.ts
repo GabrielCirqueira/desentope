@@ -4,11 +4,12 @@ import type { PoseOffset } from './shovel-view';
 const POSES: Record<'axe' | 'sledgehammer', { raised: PoseOffset; struck: PoseOffset }> = {
   axe: {
     raised: { move: [0.05, 0.27, 0.02], tilt: [0.62, 0, -0.15] },
-    struck: { move: [-0.09, 0.03, -0.24], tilt: [-0.22, 0, 0.1] },
+    // O cabo não passa da linha das mãos: a cabeça vai para a frente e para baixo.
+    struck: { move: [-0.17, -0.03, -0.26], tilt: [0.06, 0, 0.1] },
   },
   sledgehammer: {
     raised: { move: [0.05, 0.28, 0.02], tilt: [0.65, 0, -0.1] },
-    struck: { move: [-0.08, 0, -0.26], tilt: [-0.25, 0, 0.05] },
+    struck: { move: [-0.16, -0.05, -0.28], tilt: [0.06, 0, 0.05] },
   },
 };
 

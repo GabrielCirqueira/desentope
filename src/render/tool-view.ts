@@ -1,4 +1,4 @@
-import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { Group, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
 import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
 import { LEVEL_RINGS } from '../config/tool-milestones';
@@ -65,6 +65,13 @@ function shapeOf(id: ToolViewId, model: Object3D, models: ModelStore): Object3D 
   return id === 'shovel' ? loadShovel(model, models) : model;
 }
 
+/** Gira o modelo em volta do cabo, por dentro: o gesto continua somando na ferramenta inteira. */
+function rolled(model: Object3D, rollRadians: number | undefined): Object3D {
+  if (!rollRadians) return model;
+  model.rotation.y += rollRadians;
+  return new Group().add(model);
+}
+
 export function createToolView(models: ModelStore): ToolView {
   const scene = new Scene();
   addLights(scene);
@@ -83,7 +90,8 @@ export function createToolView(models: ModelStore): ToolView {
     if (!tool) {
       const model = models.getModel(feel.model);
       const part = feel.part ? model.getObjectByName(feel.part) : undefined;
-      tool = createTool(shapeOf(id, part ?? model, models), feel, CURVES[id]);
+      const shape = rolled(shapeOf(id, part ?? model, models), feel.rollRadians);
+      tool = createTool(shape, feel, CURVES[id]);
       const height = LEVEL_RINGS.heightMeters[id];
       if (height) rings.set(id, addLevelRings(tool.object, height));
     }

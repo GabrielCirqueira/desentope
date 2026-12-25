@@ -12,6 +12,8 @@ export interface ToolFeel {
   position: readonly [number, number, number];
   rotation: readonly [number, number, number];
   scale: number;
+  /** Giro em volta do cabo: aponta para o alvo o lado que bate. */
+  rollRadians?: number;
   pull: { seconds: number; reachMeters: number; dipMeters: number; tiltRadians: number };
   /** Com o botão segurado a ferramenta vai para esta posição, neste tempo. */
   hold?: {
@@ -60,6 +62,8 @@ const AXE: ToolFeel = {
   position: [0.244, -0.133, -0.965],
   rotation: [1.604, -0.09, -0.087],
   scale: 0.95,
+  // No modelo o fio aponta para a direita; aqui ele desce, um pouco virado para o centro da tela.
+  rollRadians: -1.95,
   // Levanta e racha o que está na frente.
   pull: { seconds: 0.6, reachMeters: 0.3, dipMeters: 0.14, tiltRadians: 0.5 },
 };
@@ -68,6 +72,8 @@ const SLEDGEHAMMER: ToolFeel = {
   position: [0.246, -0.133, -0.971],
   rotation: [1.603, -0.086, -0.083],
   scale: 0.95,
+  // No modelo as faces ficam de lado; aqui a que bate olha para baixo.
+  rollRadians: -1.95,
   // Mais lenta e mais pesada que o machado.
   pull: { seconds: 0.85, reachMeters: 0.34, dipMeters: 0.18, tiltRadians: 0.6 },
 };

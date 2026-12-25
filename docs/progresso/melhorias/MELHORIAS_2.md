@@ -120,3 +120,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 29 — Machado e marreta batem com o lado certo
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: o machado ficava com a lâmina virada para a direita e batia na madeira com o lado errado.
+- **Como reproduzir**: comprar o machado e bater num monte de madeira.
+- **Causa**: o modelo tem o fio para o lado, e a posição na mão não o girava para o alvo. Na batida, o cabo ainda subia acima da cabeça da ferramenta. A marreta tinha os dois defeitos.
+- **Solução**: `rollRadians` em `config/tool-feel.ts` gira a ferramenta em volta do cabo, com o fio do machado e a face da marreta para baixo. A posição da batida em `config/swing-view.ts` leva a cabeça para a frente e mantém o cabo embaixo. O tempo e a força do golpe não mudaram.
+- **Verificação**: `npm run check` passa. No Chrome, olhei seis momentos do golpe de cada ferramenta (parada, levantada, descendo, batendo e voltando), no nível 5. Fotos em `docs/progresso/fotos/m29/`.
+- **Pendente**: o dono ver o golpe em movimento; conferi por fotos paradas.
+- **Arquivos**: `src/config/tool-feel.ts`, `src/config/swing-view.ts`, `src/render/tool-view.ts`
+- **Commits**: ver `git log`
+
+---
