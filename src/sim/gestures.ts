@@ -1,5 +1,5 @@
 import { AIM } from '../config/interactions';
-import { GESTURES, TOOL_LEVELS } from '../config/tools';
+import { GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { Power } from './targets';
@@ -36,7 +36,14 @@ export function reachOf(state: GameState): number {
       ? GESTURES.reachMeters[held as keyof typeof GESTURES.reachMeters]
       : 0;
   const bonus = Math.max(0, toolLevel(state) - 1) * TOOL_LEVELS.reachPerLevelMeters;
-  return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0);
+  const upper = held ? (UPPER_USES.reachMeters[held] ?? 0) * upperMarks(state) : 0;
+  return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0) + upper;
+}
+
+/** Quantos marcos acima do 10 (15 e 20) a ferramenta da mão já passou. */
+export function upperMarks(state: GameState): number {
+  const level = toolLevel(state);
+  return TOOL_LEVELS.milestones.filter((mark) => mark > 10 && level >= mark).length;
 }
 
 /** A força do gesto: o rastelo junta andando para trás, o gancho puxa mais assim. */
@@ -52,6 +59,7 @@ export function gesturePower(state: GameState, base: Power): Power {
   factor *= 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
   if (state.tools.held === 'grabber') factor *= piecesAtOnce(level);
   else factor *= upperPower(level);
+  if (state.tools.held === 'axe') factor *= UPPER_USES.axeStrengthPerMark ** upperMarks(state);
   return { ...base, strength: base.strength * factor };
 }
 

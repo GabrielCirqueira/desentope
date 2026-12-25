@@ -174,6 +174,7 @@
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: níveis 11 a 20 liberados pela feira e pelo parque (195)")
 - **Marcos 15 e 20 das outras ferramentas (25/12/2026)**: nos níveis 15 e 20, as oito ferramentas (menos o Pegador, que já pega 4 e 6) ganham 30% de força a cada marco (`upperPower` em `sim/gestures.ts`, `TOOL_LEVELS.upperPowerShare`), e a barraca anuncia "No nível 15: 30% mais força" e "No nível 20: mais 30% de força". `make check` passa e a praça segue idêntica (2h02m57). **Não é o jeito novo de usar da tabela do roadmap** (espuma, redemoinho, arremesso, dois objetos juntos): é só força, com TODO(195). Não vi a barraca.
+- **Jeito novo nos marcos 15 e 20 (25/12/2026)**: rastelo, pá, gancho e mangueira alcançam mais a cada marco (`UPPER_USES.reachMeters`); o machado fica 1,8 vez mais forte por marco (duas batidas e depois uma); a marreta abala montes e objetos grandes vizinhos, num raio de 2 m por marco, com metade da força (`splashNeighbors` em `sim/use.ts`). `make check` passa e a praça segue idêntica (2h02m57). Não vi na tela nem medi se a marreta quebra montes demais. Ainda sem o jeito novo: espuma do Escovão, correr limpando, mirar num monte de garrafas e esvaziar, mangueira limpando lodo e o gancho puxando dois objetos juntos. A cor do cabo no 15 e no 20 também falta.
 
 ### ⏳ Tópico 196 — O final de verdade
 - **Status**: Em parte: final em duas etapas com faixas, tela final, fogos, gente em volta da fonte e troféu; faltam fotos por região

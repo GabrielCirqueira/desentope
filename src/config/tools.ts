@@ -168,3 +168,15 @@ export const TOOL_LEVELS = {
   /** Nos níveis 15 e 20, estas ferramentas ganham esta força a mais cada vez (TODO(195): o jeito novo de usar de cada uma). */
   upperPowerShare: 0.3,
 } as const;
+
+/** O jeito novo de usar de cada ferramenta nos marcos 15 e 20 (tópico 195), a cada marco. */
+export const UPPER_USES = {
+  /** Alcance a mais, em metros: o rastelo junta de longe, a pá arremessa, o gancho e a mangueira alcançam mais. */
+  reachMeters: { rake: 1.5, shovel: 1.5, hook: 1, hose: 1 } as Partial<Record<GariToolId, number>>,
+  /** Machado: duas batidas no 15 e uma só no 20, contadas como força a mais por marco. */
+  axeStrengthPerMark: 1.8,
+  /** Marreta: a batida abala os montes e objetos grandes vizinhos, neste raio por marco. */
+  sledgeSplashMeters: 2,
+  /** E eles levam esta parte da força da batida. */
+  sledgeSplashShare: 0.5,
+} as const;

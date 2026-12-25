@@ -2,11 +2,11 @@ import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
-import { GESTURES, HANDS } from '../config/tools';
+import { GESTURES, HANDS, UPPER_USES } from '../config/tools';
 import { applyBigDamage } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
-import { comboStep, gesturePower, shovelFactor } from './gestures';
+import { comboStep, gesturePower, shovelFactor, upperMarks } from './gestures';
 import { useHands } from './hands';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
@@ -112,8 +112,23 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
     return;
   }
   if (target) useTarget(state, target, power, events);
+  if (target) splashNeighbors(state, target, power, events);
   bridge(state, from, events, target ? TARGET_RULES[target.kind].usesBackpack : true);
   followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
+}
+
+/** Marreta nos marcos 15 e 20: a batida abala os montes e objetos grandes por perto. */
+function splashNeighbors(state: GameState, hit: Target, power: Power, events: GameEvent[]): void {
+  const marks = state.tools.held === 'sledgehammer' ? upperMarks(state) : 0;
+  if (marks === 0) return;
+  const radius = UPPER_USES.sledgeSplashMeters * marks;
+  const share = { ...power, strength: power.strength * UPPER_USES.sledgeSplashShare };
+  for (const other of state.targets) {
+    if (other === hit || other.piecesLeft === 0) continue;
+    if (other.kind !== 'pile' && other.kind !== 'big') continue;
+    if (Math.hypot(other.x - hit.x, other.z - hit.z) > radius) continue;
+    useTarget(state, other, share, events);
+  }
 }
 
 /** Pá: segurar enche; soltar joga. Encheu e continua segurando, joga sozinha com o valor normal. */
