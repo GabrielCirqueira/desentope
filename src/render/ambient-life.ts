@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { type LayoutItem, PLAZA_BASE } from '../config/layout';
 import { AREA_CENTERS } from '../config/placement';
+import { REPAIRS } from '../config/repairs';
 import { REVIVAL as R } from '../config/revival';
 import { isAreaCleared } from '../sim/areas';
 import { getCleanPercent } from '../sim/progress';
@@ -112,6 +113,8 @@ function createFlowers(scene: Scene) {
 }
 
 /** O brilho em cada poste, aceso quando a área dele está pronta (ou a praça toda). */
+const LAMP_REPAIR = REPAIRS.findIndex((item) => item.whole === 'lamp-post');
+
 function createLamps(scene: Scene) {
   const l = R.lamps;
   const lamps = PLAZA_BASE.items.filter((item) => named(item, [l.model]));
@@ -128,13 +131,17 @@ function createLamps(scene: Scene) {
     lamps.length,
   );
   let written = -1;
-  return (alive: Float32Array, finished: number): void => {
-    const sum = alive.reduce((total, value) => total + value, finished * 100);
+  const post = REPAIRS.find((item) => item.whole === l.model) ?? { x: 0, z: 0 };
+  return (alive: Float32Array, finished: number, mended: boolean): void => {
+    const sum = alive.reduce((total, value) => total + value, finished * 100 + (mended ? 1000 : 0));
     if (sum === written) return;
     written = sum;
     for (const [i, lamp] of lamps.entries()) {
       const [x, y, z] = lamp.position;
-      scale.setScalar(Math.max(finished, alive[areaOf(x, z)] ?? 0));
+      const lit = Math.max(finished, alive[areaOf(x, z)] ?? 0);
+      // O poste consertado acende os da área dele, mais fortes (tópico 165).
+      const boosted = mended && areaOf(x, z) === areaOf(post.x, post.z);
+      scale.setScalar(boosted ? Math.max(1, lit) * l.boost : lit);
       mesh.setMatrixAt(
         i,
         matrix.compose(position.set(x, y + l.headMeters, z), turn.identity(), scale),
@@ -277,7 +284,7 @@ export function createAmbientLife(scene: Scene, models: ModelStore) {
     REVIVAL_UNIFORMS.uAlive.value.set(areas.value);
     const [wing = 0, water = 0, finished = 0] = total.value;
     flowers(areas.value);
-    lamps(areas.value, finished);
+    lamps(areas.value, finished, state.revival.repaired[LAMP_REPAIR] === true);
     birds(wing, time);
     butterflies(water, time);
     fountain(water, time);

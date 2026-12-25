@@ -1,6 +1,7 @@
 // A praça começa abafada e quase vazia, e ganha um som a cada área limpa.
 import { NATURE as N, REGION_AMBIENCE } from '../config/nature';
 import { AREA_CENTERS } from '../config/placement';
+import { REPAIRS } from '../config/repairs';
 import { REVIVAL } from '../config/revival';
 import type { SoundName } from '../config/sounds';
 import { isAreaCleared } from '../sim/areas';
@@ -43,8 +44,11 @@ function loops(audio: AudioEngine, state: GameState, cleared: boolean[]): void {
   const birds = finale ? N.birdsong.finale : mix(N.birdsong.from, N.birdsong.to, share);
   hold('birdsong', cleared[N.areas.leaves] ? birds : 0);
   hold('chatter', cleared[N.areas.wood] ? nearAreaCenter(state, N.areas.wood) : 0);
-  const fountain = near(state, REVIVAL.fountain.x, REVIVAL.fountain.z);
-  hold('fountain', cleared[N.areas.concrete] ? fountain : 0);
+  const plaza = cleared[N.areas.concrete] ? near(state, REVIVAL.fountain.x, REVIVAL.fountain.z) : 0;
+  const mended = REPAIRS.findIndex((item) => item.whole === 'fountain');
+  const spot = REPAIRS[mended];
+  const own = spot && state.revival.repaired[mended] ? near(state, spot.x, spot.z) : 0;
+  hold('fountain', Math.max(plaza, own));
   hold('crickets', finale ? 1 : 0);
 }
 

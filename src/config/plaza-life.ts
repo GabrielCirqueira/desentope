@@ -54,25 +54,32 @@ export const PLAZA_LIFE = {
     riseSeconds: 2.2,
     sizeMeters: 0.07,
     heightMeters: 0.95,
+    wanderMeters: 0.06,
+    opacity: 0.5,
     color: 0xf2f2f2,
   },
-  /** A muda do canteiro cresce até a árvore, em segundos desde o conserto. */
-  sapling: {
-    growSeconds: 90,
-    fromScale: 0.25,
-    trunkMeters: 1.1,
-    crownMeters: 0.9,
-    trunkColor: 0x7a5230,
-    crownColor: 0x3f8f3a,
+  /** A árvore do canteiro cresce em 1,5 s. */
+  sapling: { growSeconds: 1.5, fromShare: 0.2, fullScale: 0.85, baseMeters: 0.35 },
+  /** O carro que passa pelo ponto de ônibus consertado. */
+  car: { everySeconds: 240, driveSeconds: 7, laneMeters: -4.6, fromX: 23, toX: -23 },
+  /** O cheiro da pipoca no ar. */
+  smell: {
+    puffs: 6,
+    riseMeters: 1.1,
+    riseSeconds: 2.6,
+    sizeMeters: 0.09,
+    heightMeters: 2.1,
+    wanderMeters: 0.2,
+    opacity: 0.28,
+    color: 0xffe9b0,
   },
-  /** O ônibus que chega ao ponto consertado, para uma vez e espera. */
-  bus: {
-    lengthMeters: 7,
-    widthMeters: 2.4,
-    heightMeters: 2.8,
-    arriveSeconds: 6,
-    startOffsetMeters: 30,
-    color: 0xe0a31a,
-    stripeColor: 0x2f6fe4,
-  },
+  sitDropMeters: 0.27,
+  /** Quem aparece em cada conserto: `repair` é o índice em `REPAIRS`, a posição é em torno dele. */
+  company: [
+    { repair: 0, model: 'grandma', dx: -0.55, dz: 0.05, facing: 0, sit: true },
+    { repair: 1, model: 'man', dx: -0.85, dz: 0, facing: Math.PI / 2, sit: true },
+    { repair: 1, model: 'grandma', dx: 0.85, dz: 0, facing: -Math.PI / 2, sit: true },
+    { repair: 5, model: 'man', dx: -0.8, dz: -0.2, facing: Math.PI, sit: false },
+    { repair: 5, model: 'kid', dx: 0.5, dz: -0.1, facing: Math.PI, sit: false },
+  ],
 } as const;

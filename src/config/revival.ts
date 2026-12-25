@@ -57,6 +57,8 @@ export const REVIVAL = {
     radiusMeters: 0.42,
     color: 0xffdf8a,
     opacity: 0.75,
+    /** O poste consertado deixa os da área dele assim. */
+    boost: 1.5,
   },
   birds: {
     count: 14,

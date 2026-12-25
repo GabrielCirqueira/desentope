@@ -19,6 +19,7 @@ import { SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import type { ModelStore } from './model-loader';
 import { createPlazaScenery } from './plaza-scenes';
 
 /** Estas peças só existem na praça. */
@@ -261,7 +262,7 @@ export interface PlazaLife {
 }
 
 /** O que dá vida à praça depois de cada conserto e de cada loja aberta. */
-export function createPlazaLife(scene: Scene): PlazaLife {
+export function createPlazaLife(scene: Scene, models: ModelStore): PlazaLife {
   const paper = confetti(scene);
   const effects: Effect[] = [
     fountainJet(scene),
@@ -269,7 +270,7 @@ export function createPlazaLife(scene: Scene): PlazaLife {
     lampGlow(scene),
     shopWindows(scene),
     bunting(scene),
-    ...createPlazaScenery(scene),
+    ...createPlazaScenery(scene, models),
     paper,
   ];
   return {

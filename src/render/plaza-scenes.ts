@@ -1,23 +1,14 @@
-// Mais vida da praça (lote 9, tópico 165): o vapor do café, a muda que vira árvore e o ônibus no ponto.
-import {
-  BoxGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  Group,
-  InstancedMesh,
-  Mesh,
-  MeshBasicMaterial,
-  Object3D,
-  type Scene,
-  SphereGeometry,
-} from 'three';
+// Mais vida da praça (lote 9, tópico 165): quem usa os consertos, o café, o cheiro da pipoca, a árvore e o carro.
+import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
 import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
 import { REPAIRS } from '../config/repairs';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import type { ModelStore } from './model-loader';
 
 const GROUND = regionData('plaza').ground;
 const CAFE = 1;
+const POPCORN = 2;
 const PLANTER = 3;
 const BUS_STOP = 5;
 const dummy = new Object3D();
@@ -34,13 +25,15 @@ export interface Scenery {
   update(state: GameState, seconds: number): void;
 }
 
-function coffeeSteam(scene: Scene): Scenery {
-  const { x, z } = spot(CAFE);
-  const C = LIFE.coffee;
+type Puff = typeof LIFE.coffee | typeof LIFE.smell;
+
+/** Fumacinha que sobe: o vapor do café e o cheiro da pipoca. */
+function steam(scene: Scene, repair: number, P: Puff): Scenery {
+  const { x, z } = spot(repair);
   const puffs = new InstancedMesh(
-    new SphereGeometry(C.sizeMeters, 6, 4),
-    flat(C.color, 0.5),
-    C.puffs,
+    new SphereGeometry(P.sizeMeters, 6, 4),
+    flat(P.color, P.opacity),
+    P.puffs,
   );
   puffs.frustumCulled = false;
   puffs.visible = false;
@@ -48,17 +41,17 @@ function coffeeSteam(scene: Scene): Scenery {
   let clock = 0;
   return {
     update(state, seconds) {
-      const on = state.revival.repaired[CAFE] === true;
+      const on = state.revival.repaired[repair] === true;
       puffs.visible = on;
       if (!on) return;
       clock += seconds;
-      const base = groundY(x, z) + C.heightMeters;
-      for (let i = 0; i < C.puffs; i++) {
-        const t = (clock / C.riseSeconds + i / C.puffs) % 1;
+      const base = groundY(x, z) + P.heightMeters;
+      for (let i = 0; i < P.puffs; i++) {
+        const t = (clock / P.riseSeconds + i / P.puffs) % 1;
         dummy.position.set(
-          x + Math.sin(i * 2.3 + clock) * 0.06,
-          base + C.riseMeters * t,
-          z + Math.cos(i * 1.9) * 0.06,
+          x + Math.sin(i * 2.3 + clock) * P.wanderMeters,
+          base + P.riseMeters * t,
+          z + Math.cos(i * 1.9) * P.wanderMeters,
         );
         dummy.scale.setScalar(1 + t);
         dummy.updateMatrix();
@@ -69,67 +62,81 @@ function coffeeSteam(scene: Scene): Scenery {
   };
 }
 
-function growingSapling(scene: Scene): Scenery {
+/** A árvore do canteiro cresce logo depois do plantio, na frente da pessoa. */
+function growingTree(scene: Scene, models: ModelStore): Scenery {
   const { x, z } = spot(PLANTER);
   const S = LIFE.sapling;
-  const tree = new Group();
-  const trunk = new Mesh(new CylinderGeometry(0.08, 0.12, S.trunkMeters, 6), flat(S.trunkColor));
-  trunk.position.y = S.trunkMeters / 2;
-  const crown = new Mesh(new ConeGeometry(S.crownMeters, S.crownMeters * 2, 8), flat(S.crownColor));
-  crown.position.y = S.trunkMeters + S.crownMeters * 0.8;
-  tree.add(trunk, crown);
-  tree.position.set(x, groundY(x, z) + 0.4, z);
+  const tree = models.getLightModel('tree').clone();
+  tree.position.set(x, groundY(x, z) + S.baseMeters, z);
   tree.visible = false;
   scene.add(tree);
-  let grown = 0;
+  let grown: number | null = null;
   return {
     update(state, seconds) {
       const on = state.revival.repaired[PLANTER] === true;
       tree.visible = on;
-      if (!on) {
-        grown = 0;
-        return;
-      }
-      grown = Math.min(S.growSeconds, grown + seconds);
-      tree.scale.setScalar(S.fromScale + (1 - S.fromScale) * (grown / S.growSeconds));
+      // Numa partida carregada ela já está grande.
+      if (grown === null) grown = on ? S.growSeconds : 0;
+      else grown = on ? Math.min(S.growSeconds, grown + seconds) : 0;
+      const t = grown / S.growSeconds;
+      tree.scale.setScalar(S.fullScale * (S.fromShare + (1 - S.fromShare) * t * (2 - t)));
     },
   };
 }
 
-function arrivingBus(scene: Scene): Scenery {
-  const { x, z } = spot(BUS_STOP);
-  const B = LIFE.bus;
-  const bus = new Group();
-  const body = new Mesh(
-    new BoxGeometry(B.widthMeters, B.heightMeters, B.lengthMeters),
-    flat(B.color),
-  );
-  body.position.y = B.heightMeters / 2 + 0.3;
-  const stripe = new Mesh(
-    new BoxGeometry(B.widthMeters + 0.02, 0.3, B.lengthMeters + 0.02),
-    flat(B.stripeColor),
-  );
-  stripe.position.y = B.heightMeters * 0.55;
-  bus.add(body, stripe);
-  bus.visible = false;
-  scene.add(bus);
+/** Um carro passa pelo ponto consertado logo depois do conserto e a cada poucos minutos. */
+function passingCar(scene: Scene, models: ModelStore): Scenery {
+  const { z } = spot(BUS_STOP);
+  const C = LIFE.car;
+  const car = models.getLightModel('car').clone();
+  // Passa na frente do ponto, andando para -x.
+  car.rotation.y = -Math.PI / 2;
+  car.visible = false;
+  scene.add(car);
   let clock = 0;
   return {
     update(state, seconds) {
-      const on = state.revival.repaired[BUS_STOP] === true;
-      bus.visible = on;
-      if (!on) {
+      if (state.revival.repaired[BUS_STOP] !== true) {
+        car.visible = false;
         clock = 0;
         return;
       }
-      clock = Math.min(B.arriveSeconds, clock + seconds);
-      const left = 1 - clock / B.arriveSeconds;
-      // Chega pela rua ao lado do ponto e para devagar.
-      bus.position.set(x + 4.5, groundY(x, z), z + B.startOffsetMeters * left * left);
+      clock += seconds;
+      const t = (clock % C.everySeconds) / C.driveSeconds;
+      car.visible = t < 1;
+      const at = C.fromX + (C.toX - C.fromX) * t;
+      car.position.set(at, groundY(at, z + C.laneMeters), z + C.laneMeters);
     },
   };
 }
 
-export function createPlazaScenery(scene: Scene): Scenery[] {
-  return [coffeeSteam(scene), growingSapling(scene), arrivingBus(scene)];
+/** Quem vem usar o que foi consertado: senta no banco, toma café e espera no ponto. */
+function company(scene: Scene, models: ModelStore): Scenery {
+  const people = LIFE.company.map((who) => {
+    const body = models.getLightModel(who.model).clone();
+    const { x, z } = spot(who.repair);
+    body.position.set(x + who.dx, groundY(x, z) - (who.sit ? LIFE.sitDropMeters : 0), z + who.dz);
+    body.rotation.y = who.facing;
+    for (const leg of ['leg-l', 'leg-r']) {
+      const part = body.getObjectByName(leg);
+      if (part && who.sit) part.rotation.x = -Math.PI / 2;
+    }
+    scene.add(body);
+    return { body, repair: who.repair };
+  });
+  return {
+    update(state) {
+      for (const { body, repair } of people) body.visible = state.revival.repaired[repair] === true;
+    },
+  };
+}
+
+export function createPlazaScenery(scene: Scene, models: ModelStore): Scenery[] {
+  return [
+    steam(scene, CAFE, LIFE.coffee),
+    steam(scene, POPCORN, LIFE.smell),
+    growingTree(scene, models),
+    passingCar(scene, models),
+    company(scene, models),
+  ];
 }

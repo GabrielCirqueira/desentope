@@ -35,6 +35,19 @@ function nearbyBench(state: GameState): string | null {
   return null;
 }
 
+/** Onde a câmera se senta: o assento consertado mais perto com este `id`. */
+export function seatOf(state: GameState, id: string): { x: number; z: number } | null {
+  const model = SEATS.find((item) => item.id === id)?.model;
+  if (!model) return null;
+  const { player } = state;
+  const mine = dataOf(state).repairs.filter(
+    (rule, index) => rule.whole === model && state.revival.repaired[index],
+  );
+  const far = (rule: { x: number; z: number }) => Math.hypot(player.x - rule.x, player.z - rule.z);
+  const nearest = [...mine].sort((a, b) => far(a) - far(b))[0];
+  return nearest ? { x: nearest.x, z: nearest.z } : null;
+}
+
 /** O brinquedo ao alcance: um dos montados ou o coreto. Só no parque. */
 export function nearbyToy(state: GameState): string | null {
   const { player } = state;

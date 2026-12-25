@@ -27,6 +27,11 @@ export function getReopeningModels(): ModelName[] {
     'wheelbarrow',
     ...getResidentModels(),
     ...REPAIRS.flatMap((repair) => [repair.broken, repair.whole]),
+    'tree',
+    'car',
+    'man',
+    'grandma',
+    'kid',
     ...SHOPS.map((shop) => shop.open),
   ];
 }
@@ -161,7 +166,7 @@ export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
   addLayout(scene, models, PLAZA_BASE, new Set(shopFacadeItems()));
   const reopening = createReopening(scene, models);
   const residents = createResidents(scene, models);
-  const life = createPlazaLife(scene);
+  const life = createPlazaLife(scene, models);
   const portals = createPortals(scene, models);
   return {
     update(state, dt) {

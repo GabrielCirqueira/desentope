@@ -18,6 +18,7 @@ import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
 import { canBeWashed, neededTool, toolTakes } from '../sim/tool-rules';
+import { seatOf } from '../sim/toys';
 import { createHud, type Hud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
@@ -157,7 +158,8 @@ function createPlayerCamera(
 ) {
   const ride = createToyRide();
   game.bus.subscribe((event) => {
-    if (event.type === 'toyUsed') ride.start(event.id);
+    if (event.type !== 'toyUsed') return;
+    ride.start(event.id, seatOf(game.state, event.id), game.state.player);
   });
   return (alpha: number, frameSeconds: number): void => {
     applyPlayerCamera(view.camera, game.state, alpha);
@@ -166,7 +168,7 @@ function createPlayerCamera(
     const scale = shakePercent / SETTINGS.shakePercent.default;
     const sway = feel.update(view.camera, game.state, fovDegrees, scale, frameSeconds);
     view.setHandSway(sway.x, sway.y, sway.z);
-    ride.apply(view.camera, frameSeconds, scale);
+    ride.apply(view.camera, frameSeconds, scale, game.state.player);
     applyFinaleCamera(view.camera, game.state);
   };
 }
