@@ -14,6 +14,9 @@ export const FINALE = {
 
 export const FINALE_VIEW = {
   crackStages: 3,
+  /** Cidade 100%: rajadas de confete durante estes segundos, uma a cada tanto. */
+  fireworksSeconds: 10,
+  fireworksEverySeconds: 0.7,
   trembleMeters: 0.04,
   /** Quanto cada pedaço se afasta a cada estágio de rachadura. */
   splitMeters: 0.07,

@@ -82,13 +82,14 @@ export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
   const screen = createElement(parent, 'screen result-screen');
   screen.hidden = true;
   const compare = createCompare(screen);
-  createElement(screen, 'titulo result-title', 'h1').textContent = t('result.title');
+  const title = createElement(screen, 'titulo result-title', 'h1');
   const card = createElement(screen, 'quadro result-card');
   const list = createElement(card, 'result-stats', 'dl');
   const walk = createButtons(card, handlers);
   return {
     show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
       compare(images);
+      title.textContent = t(state.cityPerfect ? 'result.titlePerfect' : 'result.titleCity');
       list.replaceChildren();
       for (const [value, label] of getStats(state, record)) {
         const item = createElement(list, '');

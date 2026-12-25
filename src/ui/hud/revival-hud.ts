@@ -44,6 +44,8 @@ function eventToast(event: GameEvent, data: RegionData): ToastText | null {
         detail: '',
         kind: 'loja',
       };
+    case 'finaleEnded':
+      return { title: t('city.plaza'), detail: t('city.plazaDetail'), kind: 'loja' };
     case 'cityCleaned':
       return {
         title: t(event.perfect ? 'city.perfect' : 'city.cleaned'),

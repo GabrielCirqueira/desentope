@@ -155,14 +155,14 @@
 - **Commits**: ver `git log` ("feat: níveis 11 a 20 liberados pela feira e pelo parque (195)")
 
 ### ⏳ Tópico 196 — O final de verdade
-- **Status**: Em parte: a regra do final em duas etapas e a faixa; faltam a festa, o fim da foto e o troféu
+- **Status**: Em parte: final em duas etapas, faixas, título da tela final e fogos do Cidade 100%
 - **Data**: 24/12/2026
-- **Implementação**: O bueiro da praça deixou de encerrar o jogo: ele abre, a faixa e os confetes saem como antes e a partida continua (`sim/finale.ts`). O jogo só encerra quando as três regiões têm todas as áreas prontas (`settleCity`, chamado por `settleAreas`): sai a faixa "CIDADE LIMPA!" e, se tudo em todas as regiões também foi consertado, "CIDADE 100%!" com o agradecimento (`cityCleaned`, `ui/hud/revival-hud.ts`). Depois do final dá para continuar andando. Uma partida antiga já terminada abre sem encerrar, e o jogo segue para a feira e o parque. O robô da praça e o da partida longa passam a parar quando o bueiro abre.
-- **Verificação**: `make check` passa. A praça segue idêntica (robô 2h02m57 só limpando e 2h15m10 fazendo tudo). Teste das regras: com só a praça limpa o jogo não encerra; com as 3 regiões limpas encerra uma vez, com o evento certo (`perfect` falso quando há conserto faltando). `scripts/regioes-regras.ts` TUDO OK.
-- **Diferente do plano**: O "Cidade 100%" conta só os consertos (tudo consertado, reaberto, montado e plantado), não os brinquedos nem os 18 itens separados. A tela final ainda se chama "Praça limpa!" e mostra o antes e depois da praça.
-- **Pendente**: Faltam: moradores juntos na praça com bandeirinhas e música, a tela final com tempo, lodo, lixo, chamados, moedas e raros e as 3 fotos de antes e depois, a faixa e a foto próprias de cada região, o troféu na prateleira, os fogos de 10 s e uma foto das duas faixas. Não vi nenhuma das faixas na tela.
+- **Implementação**: O bueiro da praça mostra "PRAÇA LIMPA!" e a partida continua; o jogo só encerra com as três regiões limpas, com a faixa "CIDADE LIMPA!" ou, se tudo foi consertado, "CIDADE 100%!" com fogos de 10 s (rajadas de confete, `FINALE_VIEW.fireworksSeconds`). A tela final troca o título por "Cidade limpa!" ou "Cidade 100%!". Depois dá para continuar andando.
+- **Verificação**: `make check` passa. Regra conferida por simulação (só a praça limpa não encerra; as três limpas encerram uma vez). Não vi as faixas, os fogos nem a tela na imagem.
+- **Diferente do plano**: O "Cidade 100%" conta só os consertos e montagens (inclui as plantas), não os brinquedos. Os fogos são o confete que já existe, repetido.
+- **Pendente**: Faltam: os moradores juntos na praça com bandeirinhas e música, as três fotos de antes e depois por região, a faixa e a foto de cada região limpa, o troféu na prateleira e o agradecimento da Dona Cida na tela.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: o final da praça não encerra o jogo; encerra com as três regiões limpas (196)")
+- **Commits**: ver `git log` ("feat: faixa da praça, título da cidade e fogos do Cidade 100% (196, parte)")
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
 - **Status**: Em parte: ritmo calibrado por região; falta encadear as 3 e medir as outras metas

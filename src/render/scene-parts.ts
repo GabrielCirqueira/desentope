@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { FINALE_VIEW } from '../config/finale';
 import { PLAZA_BASE } from '../config/layout';
 import { SLUDGE_TINT } from '../config/regions';
 import type { GameEvent } from '../sim/events';
@@ -46,13 +47,25 @@ function findTruck(): Vector3 {
 export function createEnding(scene: Scene, models: ModelStore) {
   const plug = createFinaleView(scene, models);
   const confetti = createConfetti(scene);
+  // Cidade 100%: fogos (rajadas de confete) por alguns segundos (tópico 196).
+  let fireworksLeft = 0;
+  let nextBurst = 0;
   return {
     update(state: GameState, dtSeconds: number): void {
       plug.update(state, dtSeconds);
       confetti.update(dtSeconds);
+      if (fireworksLeft <= 0) return;
+      fireworksLeft -= dtSeconds;
+      nextBurst -= dtSeconds;
+      if (nextBurst > 0) return;
+      confetti.burst();
+      nextBurst = FINALE_VIEW.fireworksEverySeconds;
     },
     react(event: GameEvent): void {
       if (event.type === 'finaleEnded') confetti.burst();
+      if (event.type !== 'cityCleaned') return;
+      confetti.burst();
+      if (event.perfect) fireworksLeft = FINALE_VIEW.fireworksSeconds;
     },
   };
 }
