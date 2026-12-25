@@ -1,5 +1,6 @@
 // As barracas da feira (tópico 188): um retângulo pintado no chão onde falta montar; montada, ela
 // cresce de baixo para cima. Fica no grupo da região, que se solta ao sair dela.
+
 import {
   Box3,
   type Group,
@@ -12,6 +13,7 @@ import {
 import type { RegionId } from '../config/regions';
 import { STALL_PERK } from '../config/regions';
 import { STALL_VIEW } from '../config/reopening-view';
+import { WATERING } from '../config/watering';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
@@ -60,7 +62,8 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
         if (plants[index]) {
           const k = stall.grow;
           const over = 1 + Math.sin(k * Math.PI) * STALL_VIEW.plantOvershoot;
-          stall.model.scale.setScalar(Math.max(0.001, k * over));
+          const bigger = state.watering.watered[index] ? 1 + WATERING.growthShare : 1;
+          stall.model.scale.setScalar(Math.max(0.001, k * over * bigger));
         } else stall.model.scale.y = Math.max(0.001, stall.grow);
         // A marca no chão some quando a barraca termina de crescer.
         stall.mark.visible = stall.grow < 1;

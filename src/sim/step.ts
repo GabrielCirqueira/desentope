@@ -2,6 +2,7 @@ import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
 import type { RegionId } from '../config/regions';
 import { SELLING } from '../config/selling';
+import { GESTURES } from '../config/tools';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
@@ -30,6 +31,7 @@ import { updateToys } from './toys';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
+import { updateWatering } from './watering';
 
 /** Com a água acima de 20 cm sobre o chão, a pessoa anda 8% mais devagar. */
 function waterFactor(state: GameState): number {
@@ -155,6 +157,7 @@ export function step(
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
   updateToys(state, holdE, events);
+  updateWatering(state, held && state.tools.held === 'hose', GESTURES.reachMeters.hose, events);
   settleAreas(state, events);
   cleanClearedAreas(state, events);
   recoilBigObjects(state, held, dtSeconds);

@@ -19,6 +19,8 @@ export type GameEvent =
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }
   | { type: 'finaleEnded' }
+  /** A muda recém-plantada foi regada com a mangueira. */
+  | { type: 'plantWatered'; index: number; money: number }
   /** O objeto grande guardava dinheiro. */
   | { type: 'bigBonus'; money: number }
   /** Usou um brinquedo do parque (`id`: o lugar do mapa ou o coreto). */

@@ -337,6 +337,7 @@ export const ptBR = {
   'toy.swing-1': 'Balançou!',
   'toy.slide-1': 'Wheee!',
   'toy.seesaw-1': 'Sobe e desce!',
+  'plant.watered': 'Regou! Vai crescer mais.',
   'big.bonus': 'Tinha dinheiro dentro!',
   'toy.bench': 'Descansou um pouco.',
   'toy.gazebo': 'No coreto!',

@@ -125,6 +125,7 @@
 - **Pendente**: Faltam: o adubo (folhas e lama vendidas no parque), a pá cravando e as folhinhas caindo, as 4 m de grama mais verde com flores em volta, regar com a mangueira (15% maior e prêmio), passarinhos, borboletas e a luz mais quente com as 18 plantadas. Os triângulos com as 18 plantadas (494 mil) passam da meta de 350 mil do PC simples: precisa de medida nos 3 níveis e, se for o caso, versão leve ou menos árvores no nível mínimo.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: plantar as 10 árvores, 8 canteiros e o balanço do parque (192)")
+- **Regar (25/12/2026)**: com a mangueira, o jato na muda recém-plantada, em até 60 s, rega: a árvore fica 15% maior e paga $120, com a faixa "Regou! Vai crescer mais." (`sim/watering.ts`, `config/watering.ts`, `render/market-stalls.ts`). Teste das regras no parque: com a muda plantada e a pessoa de frente a 4 m com a mangueira, o aperto rega, paga os $120 e dá o evento. A praça segue idêntica (2h02m57). Não vi o jato nem a árvore maior na tela; o estado de regado não é salvo.
 
 ### ⏳ Tópico 193 — Brinquedos
 - **Status**: Em parte: os 4 brinquedos se usam, têm mira, dão a conquista e movem a câmera; faltam as luzes, o Léo e as crianças

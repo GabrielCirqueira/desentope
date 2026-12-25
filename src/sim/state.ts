@@ -20,6 +20,7 @@ import { createSludge, type Sludge } from './sludge';
 import { createTargets, type Target } from './targets';
 import { createTools, type ToolsState } from './tool-rules';
 import { createToys, type ToysState } from './toys';
+import { createWatering, type WateringState } from './watering';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type DoneFlag =
@@ -75,6 +76,7 @@ export interface GameState {
   /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
   cityPerfect: boolean;
   toys: ToysState;
+  watering: WateringState;
   /** As regiões que a pessoa já pagou para abrir; a praça nunca está aqui. */
   regionsOpen: RegionId[];
   /** As regiões que não estão carregadas, com o que é de cada uma (tópico 184). */
@@ -142,6 +144,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     regionProgress: {},
     cityPerfect: false,
     toys: createToys(),
+    watering: createWatering(),
     regionsOpen: [],
     regionSlots: {},
     aimSeconds: 0,
