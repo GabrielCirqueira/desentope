@@ -38,6 +38,8 @@ export function createWaterJet(scene: Scene): WaterJet {
   const mesh = new Mesh(geometry, material);
   mesh.visible = false;
   mesh.frustumCulled = false;
+  // Depois da água da praça, que é transparente e senão o cobriria.
+  mesh.renderOrder = 3;
   scene.add(mesh);
 
   return {

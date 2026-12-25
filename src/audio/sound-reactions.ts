@@ -79,6 +79,7 @@ function reactToGesture(audio: AudioEngine, event: GameEvent): void {
   if (event.type === 'hookThrown')
     audio.play('hook', AUDIO.hookThrowVolume, 0, AUDIO.hookThrowPitch);
   if (event.type === 'hookStuck') audio.play('hook');
+  if (event.type === 'pileWashed') audio.play('cleanStep');
   if (event.type === 'swingStruck') {
     if (event.tool === 'axe') audio.play('pullWood');
     else audio.play('pullConcrete', 1, 0, AUDIO.sledgePitch);

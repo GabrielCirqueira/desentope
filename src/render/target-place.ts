@@ -1,6 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { DRAW } from '../config/draw-distance';
 import { FEEL } from '../config/feel';
+import { COAT } from '../config/look';
 import type { QualityPreset } from '../config/quality';
 import { PILE } from '../config/targets';
 import type { RegionData } from '../sim/region-data';
@@ -37,6 +38,8 @@ export interface Tracking {
   wantNear: Uint8Array;
   lastPieces: Int32Array;
   lastWater: Float32Array;
+  /** Quanto do monte já aparecia lavado. */
+  lastWash: Float32Array;
   /** Onde o solto foi escrito, para ele ser reescrito quando a varredura o move. */
   lastX: Float32Array;
   lastZ: Float32Array;
@@ -59,6 +62,7 @@ export function track(data: RegionData, targets: readonly Target[]): Tracking {
     wantNear: new Uint8Array(targets.length),
     lastPieces: new Int32Array(targets.length).fill(-1),
     lastWater: new Float32Array(targets.length).fill(Number.NaN),
+    lastWash: new Float32Array(targets.length),
     towardX: new Float32Array(targets.length),
     towardZ: new Float32Array(targets.length),
     time: 0,
@@ -104,6 +108,12 @@ function tiltByQuarter(track: Tracking, index: number, fraction: number): void {
   rotation.premultiply(lean);
 }
 
+/** Até onde a lama ainda cobre o monte: desce do topo ao chão enquanto se lava. */
+const coatMeters = (target: Target, topMeters: number): number =>
+  target.wash === 0
+    ? COAT.fullMeters
+    : Math.max(0, topMeters * (1 - target.wash) - (target.wash >= 1 ? 1 : 0));
+
 export function place(
   track: Tracking,
   index: number,
@@ -136,4 +146,6 @@ export function place(
   if (target.upright) rotation.multiply(standUp);
   scale.set(width, height, width);
   pool.put(index, matrix.compose(position, rotation, scale));
+  if (pile) pool.setCoat(index, coatMeters(target, pool.heightMeters * height));
+  track.lastWash[index] = target.wash;
 }

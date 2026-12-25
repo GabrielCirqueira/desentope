@@ -80,3 +80,14 @@ export const LOOK = {
     swaySpeed: 1.3,
   },
 } as const;
+
+/** A lama sobre os montes (F06). */
+export const COAT = {
+  /** Altura de lama quando nada foi lavado: passa de qualquer monte. */
+  fullMeters: 2.5,
+  /** Quanto ela cobre em cima e dos lados: o material ainda se reconhece. */
+  topShare: 0.75,
+  sideShare: 0.4,
+  /** Lavado, o material fica este tanto mais claro: é a cor dele sem poeira. */
+  washedShine: 0.7,
+} as const;

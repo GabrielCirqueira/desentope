@@ -30,6 +30,10 @@ export function materialOf(target: Target): Material {
   return AREA_MATERIALS[target.area] ?? 'leaves';
 }
 
+/** Um monte que a mangueira lava. O de lama é lama até o fim: não há o que mostrar embaixo. */
+export const canBeWashed = (target: Target): boolean =>
+  target.kind === 'pile' && target.piecesLeft > 0 && materialOf(target) !== 'mud';
+
 /**
  * Esta ferramenta tira este alvo? As mãos catam qualquer solto e nada além. Os outros alvos pedem
  * a ferramenta do material.

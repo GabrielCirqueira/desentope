@@ -87,7 +87,7 @@ const HOSE: ToolFeel = {
   rotation: [1.609, -0.107, -0.103],
   scale: 0.95,
   pull: { seconds: 0.2, reachMeters: 0.05, dipMeters: 0, tiltRadians: -0.08 },
-  continuous: { kind: 'water', mouth: [0.34, -0.42, -1.05], vibrationMeters: 0.006 },
+  continuous: { kind: 'water', mouth: [0.4, -0.23, -1.05], vibrationMeters: 0.006 },
 };
 const BROOM: ToolFeel = {
   model: 'broom',

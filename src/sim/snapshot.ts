@@ -12,12 +12,13 @@ import type { RevivalState } from './revival';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
 import { createInitialState, createPlacedTargets, type GameState } from './state';
+import type { Target } from './targets';
 import type { ToolsState } from './tool-rules';
 import { followFocus } from './use';
 import { getWaterLevel } from './water';
 
-/** O que falta de cada alvo: peças e o dano da peça da vez. A ordem é a do sorteio. */
-export type SavedTarget = [piecesLeft: number, damage: number];
+/** O que falta de cada alvo: peças, o dano da peça da vez e, no monte lavado, o quanto. */
+export type SavedTarget = [piecesLeft: number, damage: number, wash?: number];
 /** Um solto que saiu do lugar (varrido): índice, x, y e z. */
 export type MovedTarget = [index: number, x: number, y: number, z: number];
 
@@ -58,6 +59,11 @@ const round = (value: number, places: number): number => {
   return Math.round(value * scale) / scale;
 };
 
+function saveTarget({ piecesLeft, damage, wash }: Target): SavedTarget {
+  const kept = round(damage, 3);
+  return wash > 0 ? [piecesLeft, kept, round(wash, 2)] : [piecesLeft, kept];
+}
+
 export function takeSnapshot(state: GameState): Snapshot {
   const start = createPlacedTargets(state.seed);
   const moved: MovedTarget[] = [];
@@ -77,7 +83,7 @@ export function takeSnapshot(state: GameState): Snapshot {
   return {
     seed: state.seed,
     mapVersion: SAVE.mapVersion,
-    targets: plaza.targets.map((target) => [target.piecesLeft, round(target.damage, 3)]),
+    targets: plaza.targets.map(saveTarget),
     moved,
     sludge: encodeSludge(plaza.sludge),
     money: state.money,
@@ -104,9 +110,9 @@ function resumeFinale(state: GameState): void {
 }
 
 function applyTargets(state: GameState, snapshot: Snapshot): void {
-  for (const [index, [piecesLeft, damage]] of snapshot.targets.entries()) {
+  for (const [index, [piecesLeft, damage, wash = 0]] of snapshot.targets.entries()) {
     const target = state.targets[index];
-    if (target) Object.assign(target, { piecesLeft, damage });
+    if (target) Object.assign(target, { piecesLeft, damage, wash });
   }
   for (const [index, x, y, z] of snapshot.moved) {
     const target = state.targets[index];

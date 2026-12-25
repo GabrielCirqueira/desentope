@@ -9,6 +9,7 @@ import type { Finale } from './finale';
 import { createFloorTool, type FloorToolState } from './floor-tool';
 import { createGesture, type GestureState } from './gestures';
 import { createHook, type HookState } from './hook';
+import { createJet, type JetState } from './jet';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -69,6 +70,8 @@ export interface GameState {
   gesture: GestureState;
   /** O gancho no ar, preso ou voltando. */
   hook: HookState;
+  /** O jato da mangueira. */
+  jet: JetState;
   /** As folhas presas no rastelo, até soltar o botão. */
   rakeLoad: RakeLoad;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
@@ -145,6 +148,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     cart: createCart(LAYERS.length),
     gesture: createGesture(),
     hook: createHook(),
+    jet: createJet(),
     rakeLoad: createRakeLoad(),
     tools: createTools(),
     revival: createRevival(regionData('plaza')),

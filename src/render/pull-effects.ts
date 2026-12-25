@@ -62,6 +62,13 @@ function createBursts(
   return { clearedAt, fellAt };
 }
 
+/** Onde o jato bate, ou o alvo mirado para as outras. */
+function streamEnd(state: GameState): Vector3 | null {
+  const { jet } = state;
+  if (state.tools.held === 'hose') return jet.on ? point.set(jet.x, jet.y, jet.z) : null;
+  return getAimPoint(state, point) ? point : null;
+}
+
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
 /** O pé de cabra dá um tranco a cada tábua que solta. */
 const PRY_KICKS_PER_SECOND = 2;
@@ -152,7 +159,7 @@ export function createPullEffects(
       aimed = state;
     },
     update(dtSeconds: number): void {
-      const target = aimed && !aimed.finished && getAimPoint(aimed, point) ? point : null;
+      const target = aimed && !aimed.finished ? streamEnd(aimed) : null;
       const color = getMaterial(LAYERS[aimed?.layerIndex ?? 0]?.id).particle.color;
       continuous.update(dtSeconds, target, color);
       particles.update(dtSeconds);

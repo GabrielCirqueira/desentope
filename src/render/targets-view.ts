@@ -71,6 +71,7 @@ function needsRefresh(
   if (moving) return true;
   const written = state.lastWater[index] ?? Number.NaN;
   if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
+  if (target.wash !== state.lastWash[index]) return true;
   if (target.x !== state.lastX[index] || target.z !== state.lastZ[index]) return true;
   return (target.floats || isLeafPile(target)) && Math.abs(water - written) > DRAW.waterStepMeters;
 }

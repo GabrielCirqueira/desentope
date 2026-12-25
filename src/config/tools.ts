@@ -164,6 +164,23 @@ export const GESTURES = {
     dropSeconds: 0.15,
     powerFactor: 1.5,
   },
+  hose: {
+    /** Um monte inteiro, no nível 1. */
+    washSeconds: 2,
+    /** Peça de monte lavado paga isto a mais. */
+    washedBonus: 0.2,
+    pushMetersPerSecond: 2,
+    /** O que está a até este tanto de onde a água bate. */
+    splashMeters: 0.7,
+    /** O risco no lodo, e a força dele em relação à da pessoa. */
+    lineMeters: 0.4,
+    sludgeFactor: 4,
+    /** De quanto em quanto o jato procura chão, monte ou parede. */
+    stepMeters: 0.2,
+    wallTopMeters: 2.6,
+    pileTopMeters: 1,
+    pileHitMeters: 0.5,
+  },
   /** Andar para trás: a parte do passo contra o olhar que conta como "para trás". */
   backwardDot: -0.3,
 } as const;

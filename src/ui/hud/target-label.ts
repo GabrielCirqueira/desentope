@@ -87,13 +87,18 @@ function rakeAction(state: GameState): Action | null {
   return { key: null, text: t(key, { count }), live: true };
 }
 
-function pickAction(state: GameState): Action | null {
-  const finale = finaleAction(state);
-  if (finale !== undefined) return finale;
-  const rake = rakeAction(state);
-  if (rake) return rake;
+/** O que dizer do alvo mirado; `undefined` sem alvo. */
+function targetAction(state: GameState): Action | null | undefined {
   const hint = getTargetHint(state);
-  if (hint.kind === 'use') return { key: 'key.click', text: t(`target.use.${hint.target}`) };
+  if (hint.kind === 'use') {
+    const use = t(`target.use.${hint.target}`);
+    const text = hint.washed ? `${use} · ${t('target.washed')}` : use;
+    return { key: 'key.click', text };
+  }
+  if (hint.kind === 'wash')
+    return hint.done
+      ? { key: null, text: t('target.washed') }
+      : { key: 'key.click', text: t('target.wash') };
   if (hint.kind === 'wrong') {
     const tool = t(`tool.${hint.need}` as TextKey);
     return hint.owned
@@ -103,6 +108,16 @@ function pickAction(state: GameState): Action | null {
   if (hint.kind === 'locked') return { key: null, text: t('target.locked', { count: hint.left }) };
   // A mochila cheia já diz CHEIA na plaquinha dela.
   if (hint.kind === 'full') return null;
+  return undefined;
+}
+
+function pickAction(state: GameState): Action | null {
+  const finale = finaleAction(state);
+  if (finale !== undefined) return finale;
+  const rake = rakeAction(state);
+  if (rake) return rake;
+  const target = targetAction(state);
+  if (target !== undefined) return target;
   const revival = revivalAction(state);
   if (revival) return revival;
   const cart = cartPrompt(state);

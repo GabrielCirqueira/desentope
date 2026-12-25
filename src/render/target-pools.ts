@@ -1,4 +1,4 @@
-import { type Material, Mesh, type Object3D, type Scene } from 'three';
+import { type Material, Mesh, type Object3D, type Scene, ShaderMaterial } from 'three';
 import { AREAS } from '../config/areas';
 import { DRAW } from '../config/draw-distance';
 import { MARKET_AREAS } from '../config/market-areas';
@@ -57,20 +57,62 @@ function modelsByKind(): Array<[TargetKind, ModelName]> {
   return found;
 }
 
-/** Sujeira cola no piso: o material próprio a puxa para a frente, sem pisca. */
-function dirtMaterial(source: Object3D): Material | undefined {
+/** Uma cópia do material do modelo, para mudar só a dela. */
+function copyMaterial(source: Object3D): Material | undefined {
   let material: Material | undefined;
   source.traverse((child) => {
     if (material || !(child instanceof Mesh)) return;
     const first = Array.isArray(child.material) ? child.material[0] : child.material;
     material = first?.clone();
   });
+  return material;
+}
+
+/** Sujeira cola no piso: o material próprio a puxa para a frente, sem pisca. */
+function dirtMaterial(source: Object3D): Material | undefined {
+  const material = copyMaterial(source);
   if (material) {
     material.polygonOffset = true;
     material.polygonOffsetFactor = DRAW.dirtPolygonOffsetFactor;
     material.polygonOffsetUnits = DRAW.dirtPolygonOffsetUnits;
   }
   return material;
+}
+
+/** O monte coberto de lama, que a mangueira tira: um material só para todos. */
+function coatedMaterial(source: Object3D): Material | undefined {
+  const material = copyMaterial(source);
+  if (!(material instanceof ShaderMaterial)) return undefined;
+  material.defines = { ...material.defines, COATED: '' };
+  return material;
+}
+
+/** As reservas de um modelo: a leve e, onde o nível pede, a normal. */
+function createPair(
+  scene: Scene,
+  models: ModelStore,
+  [kind, name]: [TargetKind, ModelName],
+  preset: QualityPreset,
+  owners: number,
+  coat: Material | undefined,
+): Pools {
+  const capacity = KIND_TOTALS[kind];
+  const lod = LOD_KINDS.includes(kind);
+  const source = lod ? models.getLightModel(name) : models.getModel(name);
+  const pile = kind === 'pile';
+  const look = {
+    castShadow: preset.shadows && (pile || kind === 'big'),
+    layer: kind === 'loose' || kind === 'dirt' ? DRAW.unreflectedLayer : 0,
+    coated: pile && coat !== undefined,
+    material: pile ? coat : undefined,
+  };
+  const material = kind === 'dirt' ? dirtMaterial(source) : look.material;
+  const far = createInstancePool(scene, source, capacity, owners, { ...look, material });
+  const near =
+    lod && preset.normalDrawMeters > 0
+      ? createInstancePool(scene, models.getModel(name), capacity, owners, look)
+      : null;
+  return { far, near };
 }
 
 export function createPools(
@@ -80,20 +122,10 @@ export function createPools(
   owners: number,
 ): Map<string, Pools> {
   const pools = new Map<string, Pools>();
-  for (const [kind, name] of modelsByKind()) {
-    const capacity = KIND_TOTALS[kind];
-    const lod = LOD_KINDS.includes(kind);
-    const source = lod ? models.getLightModel(name) : models.getModel(name);
-    const castShadow = preset.shadows && (kind === 'pile' || kind === 'big');
-    const material = kind === 'dirt' ? dirtMaterial(source) : undefined;
-    const layer = kind === 'loose' || kind === 'dirt' ? DRAW.unreflectedLayer : 0;
-    const look = { castShadow, layer };
-    const far = createInstancePool(scene, source, capacity, owners, { ...look, material });
-    const near =
-      lod && preset.normalDrawMeters > 0
-        ? createInstancePool(scene, models.getModel(name), capacity, owners, look)
-        : null;
-    pools.set(`${kind}:${name}`, { far, near });
+  const coat = coatedMaterial(models.getLightModel('mixed'));
+  for (const entry of modelsByKind()) {
+    const pair = createPair(scene, models, entry, preset, owners, coat);
+    pools.set(`${entry[0]}:${entry[1]}`, pair);
   }
   return pools;
 }

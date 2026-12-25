@@ -26,7 +26,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F03 · Gancho
 - [x] F04 · Pá
 - [x] F05 · Machado e marreta
-- [ ] F06 · Mangueira
+- [x] F06 · Mangueira
 - [ ] F07 · A mira explica
 - [ ] F08 · Vender com gosto
 - [ ] F09 · Barraca: antes e depois

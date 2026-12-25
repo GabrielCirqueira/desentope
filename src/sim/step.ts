@@ -13,6 +13,7 @@ import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { updateFloorTool } from './floor-tool';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
+import { updateJet } from './jet';
 import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
 import { releaseRake, updateRake } from './rake';
@@ -158,6 +159,7 @@ export function step(
   // Só puxa com a mira firme; antes disso, o botão continua limpando.
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateRake(state, held, events);
+  updateJet(state, held, dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
   updateToys(state, holdE, events);

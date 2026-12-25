@@ -143,6 +143,8 @@ export const ptBR = {
   'target.use.drain': 'Abrir',
   'target.rakeLoad': '{count} juntas',
   'target.rakeFull': '{count} juntas: solte!',
+  'target.wash': 'Lavar',
+  'target.washed': 'Lavado +20%',
   'target.pick': 'Pegue: {tool}',
   'target.buyTool': '{tool}: na barraca',
   'target.locked': 'Limpe em volta: {count}',

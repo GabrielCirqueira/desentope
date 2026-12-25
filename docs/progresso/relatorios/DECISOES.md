@@ -37,3 +37,5 @@
 - **F05, a peça que quebra:** o monte é um modelo só, então uma tora ou um bloco fica em pé na frente dele e é nela que se bate. Tomba ou risca conforme o dano da peça da vez e abre quando ela sai.
 - **F05, segurando o machado:** as machadadas se repetem, para quem não pode clicar muitas vezes.
 - **F05, dinheiro e melhorias no canto de cima:** embaixo, à direita, eles cobriam a ferramenta.
+- **F06, os 20% do monte lavado:** entram em dinheiro na hora em que a peça sai, como o prêmio do rastelo cheio. A mochila junta peças lavadas e sujas da mesma área, então na venda não daria para separar.
+- **F06, monte de lama não se lava:** embaixo da lama não há outra cor para mostrar.

@@ -15,7 +15,7 @@ import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { isSwingTool, resetSwing, updateSwing } from './swing';
 import { applyDamage, type Power, type Target } from './targets';
-import { neededTool, toolTakes } from './tool-rules';
+import { canBeWashed, neededTool, toolTakes } from './tool-rules';
 import { applyWash } from './washing';
 
 const takenByArea: number[] = [];
@@ -190,19 +190,34 @@ function isConnected(state: GameState, held: boolean, dt: number, events: GameEv
   return stuck || state.tools.held !== 'hook';
 }
 
-/** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
-export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
-  state.pullCooldownSeconds -= dt;
+/** Pá, machado e marreta têm o próprio tempo. Devolve verdadeiro se é uma delas na mão. */
+function useWithOwnTiming(
+  state: GameState,
+  held: boolean,
+  dt: number,
+  events: GameEvent[],
+): boolean {
   if (state.tools.held === 'shovel') {
     updateShovel(state, held, dt, events);
-    return;
+    return true;
   }
   state.gesture.shovelCharge = 0;
   if (isSwingTool(state.tools.held)) {
     updateSwingUse(state, held, dt, events);
-    return;
+    return true;
   }
   resetSwing(state.gesture.swing);
+  return false;
+}
+
+/** Lavar é com o jato (sim/jet), não com puxadas. */
+const isWashing = (state: GameState, target: Target): boolean =>
+  state.tools.held === 'hose' && canBeWashed(target);
+
+/** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
+export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
+  state.pullCooldownSeconds -= dt;
+  if (useWithOwnTiming(state, held, dt, events)) return;
   if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
   const connected = isConnected(state, held, dt, events);
   if (!held) {
@@ -218,7 +233,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
     if (useHands(state, dt, events)) state.pullCooldownSeconds = 1 / HANDS.pullsPerSecond;
     return;
   }
-  if (!rare && (!target || !connected)) return;
+  if (!rare && (!target || !connected || isWashing(state, target))) return;
   const before = events.length;
   useOnce(state, target, events);
   if (state.tools.held === 'grabber' && events.length > before) comboStep(state, true, 0, events);

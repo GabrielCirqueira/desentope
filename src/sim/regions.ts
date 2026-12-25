@@ -180,7 +180,8 @@ export function loadRegions(
   state.regionProgress = { ...saved.regionProgress };
   state.regionsOpen = [...(saved.regionsOpen ?? [])];
   for (const [id, region] of Object.entries(saved.regions ?? {}) as [RegionId, SavedRegion][]) {
-    const targets = structuredClone(region.targets);
+    // Partida de antes da mangueira lavar montes não tem `wash`.
+    const targets = region.targets.map((target) => ({ ...target, wash: target.wash ?? 0 }));
     state.regionSlots[id] = {
       areas: structuredClone(region.areas),
       targets,

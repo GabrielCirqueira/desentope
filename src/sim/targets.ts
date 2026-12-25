@@ -1,10 +1,13 @@
 import type { ModelName } from '../config/models';
 import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '../config/targets';
+import { GESTURES } from '../config/tools';
 import { addToBackpack, getFreeSpace } from './backpack';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
+import { payCents } from './floor-tool';
 import { addToRake, rakeRoom } from './rake';
 import { dataOf, type RegionData } from './region-data';
+import { pieceValue } from './selling';
 import { clearCircle } from './sludge';
 import type { GameState } from './state';
 
@@ -31,6 +34,8 @@ export interface Target {
   pieces: number;
   /** Dano já feito na peça da vez. A sobra nunca passa para outro alvo. */
   damage: number;
+  /** Quanto a mangueira já lavou do monte, de 0 a 1. */
+  wash: number;
 }
 
 export interface Power {
@@ -54,6 +59,7 @@ const emptyTarget = (index: number, kind: TargetKind, area: number, pieces: numb
   piecesLeft: pieces,
   pieces,
   damage: 0,
+  wash: 0,
 });
 
 /** Divide `total` em `parts` partes, as primeiras com uma peça a mais se não fechar. */
@@ -177,6 +183,8 @@ export function applyDamage(
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= count * rules.weight;
   keepPieces(state, target, count, raking);
+  if (target.wash >= 1)
+    payCents(state, count * pieceValue(state, target.area) * GESTURES.hose.washedBonus);
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {
     events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });

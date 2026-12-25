@@ -8,7 +8,7 @@ import { PULLED } from './aim-target';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
 import { dataOf } from './region-data';
-import { wipe } from './sludge';
+import { type Stroke, wipe } from './sludge';
 import { CELL_METERS } from './sludge-map';
 import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
@@ -96,14 +96,29 @@ function pay(state: GameState, leftBefore: readonly number[]): void {
     money += (out / SLUDGE.full) * cellArea * resistance * bonus;
   }
   const head = state.floorTool;
-  head.moneyCarry += money * FLOOR_TOOL.moneyPerResistanceMeter * head.streak;
-  const whole = Math.floor(head.moneyCarry);
-  head.moneyCarry -= whole;
-  state.money += whole;
+  payCents(state, money * FLOOR_TOOL.moneyPerResistanceMeter * head.streak);
 }
 
 /** Reaproveitada a cada quadro; ganha o tamanho das zonas da região de agora. */
 const before: number[] = [];
+
+/** Apaga o lodo num trecho e paga por ele. Devolve quanto saiu. */
+export function washLine(state: GameState, stroke: Stroke): number {
+  before.length = state.sludge.left.length;
+  for (let zone = 0; zone < before.length; zone++) before[zone] = state.sludge.left[zone] ?? 0;
+  const removed = wipe(state.sludge, state.targets, stroke);
+  if (removed > 0) pay(state, before);
+  return removed;
+}
+
+/** Junta centavos até virarem dinheiro inteiro. */
+export function payCents(state: GameState, money: number): void {
+  const head = state.floorTool;
+  head.moneyCarry += money;
+  const whole = Math.floor(head.moneyCarry);
+  head.moneyCarry -= whole;
+  state.money += whole;
+}
 
 export function updateFloorTool(
   state: GameState,
@@ -127,9 +142,7 @@ export function updateFloorTool(
   placeHead(state, tool, waterMeters);
   // O primeiro passo do traço não liga o ponto de antes: a pessoa pode ter andado longe.
   if (wiping) {
-    before.length = state.sludge.left.length;
-    for (let zone = 0; zone < before.length; zone++) before[zone] = state.sludge.left[zone] ?? 0;
-    head.removed = wipe(state.sludge, state.targets, {
+    head.removed = washLine(state, {
       fromX: head.wiping ? fromX : head.x,
       fromZ: head.wiping ? fromZ : head.z,
       toX: head.x,
@@ -138,7 +151,6 @@ export function updateFloorTool(
       strength: getStatsOf(state).strength,
       dtSeconds,
     });
-    if (head.removed > 0) pay(state, before);
     collectWithTool(state, tool.widthMeters, dtSeconds, events);
   }
   updateStreak(head, dtSeconds, streakGrace(state));

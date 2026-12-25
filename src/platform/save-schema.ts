@@ -30,7 +30,7 @@ function hasValidTargets({ targets, moved }: Fields, limits: SaveLimits): boolea
   const targetsOk = targets.every(
     (entry, index) =>
       Array.isArray(entry) &&
-      entry.length === 2 &&
+      (entry.length === 2 || (entry.length === 3 && isNumber(entry[2]))) &&
       isCount(entry[0], limits.targetPieces[index]) &&
       isNumber(entry[1]) &&
       entry[1] >= 0,

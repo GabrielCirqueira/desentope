@@ -1,4 +1,5 @@
 import {
+  Box3,
   Color,
   InstancedMesh,
   type Material,
@@ -7,6 +8,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three';
+import { COAT } from '../config/look';
 
 export interface InstancePoolOptions {
   castShadow: boolean;
@@ -14,6 +16,8 @@ export interface InstancePoolOptions {
   layer?: number | undefined;
   /** Material próprio (a sujeira usa um com deslocamento de profundidade). */
   material?: Material | undefined;
+  /** Monte: a cor da instância guarda o realce e a altura da lama, não uma cor. */
+  coated?: boolean;
 }
 
 /**
@@ -28,6 +32,10 @@ export interface InstancePool {
   remove(owner: number): void;
   /** Clareia a instância do dono (e volta ao normal a anterior). `-1` apaga o realce. */
   setLit(owner: number, brightness: number): void;
+  /** Até que altura, em metros, o dono está coberto de lama. */
+  setCoat(owner: number, meters: number): void;
+  /** A altura do modelo, em metros. */
+  readonly heightMeters: number;
   clear(): void;
   dispose(): void;
 }
@@ -66,9 +74,19 @@ function writeSlot(meshes: InstancedMesh[], parts: Matrix4[], slot: number, matr
   }
 }
 
-function paintSlot(meshes: InstancedMesh[], slot: number, brightness: number): void {
+/** Muda o realce; no monte, a altura da lama continua. */
+function paintSlot(
+  meshes: InstancedMesh[],
+  slot: number,
+  brightness: number,
+  coated: boolean,
+): void {
   for (const mesh of meshes) {
-    mesh.setColorAt(slot, tint.setScalar(brightness));
+    if (coated) {
+      mesh.getColorAt(slot, tint);
+      tint.r = brightness;
+    } else tint.setScalar(brightness);
+    mesh.setColorAt(slot, tint);
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
 }
@@ -98,8 +116,10 @@ export function createInstancePool(
   for (const mesh of meshes) scene.add(mesh);
 
   const write = (slot: number, matrix: Matrix4): void => writeSlot(meshes, parts, slot, matrix);
-  const paint = (slot: number, brightness: number): void => paintSlot(meshes, slot, brightness);
+  const paint = (slot: number, brightness: number): void =>
+    paintSlot(meshes, slot, brightness, options.coated ?? false);
   const copySlot = (from: number, to: number): void => copyMeshSlot(meshes, from, to);
+  const heightMeters = new Box3().setFromObject(source).max.y;
   let lit = -1;
   const publish = (): void => {
     for (const mesh of meshes) {
@@ -124,6 +144,17 @@ export function createInstancePool(
       }
       write(slot, matrix);
       publish();
+    },
+    heightMeters,
+    setCoat(owner, meters) {
+      const slot = slotOf[owner] ?? -1;
+      if (slot < 0) return;
+      for (const mesh of meshes) {
+        mesh.getColorAt(slot, tint);
+        tint.g = Math.min(1, meters / COAT.fullMeters);
+        mesh.setColorAt(slot, tint);
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
     },
     setLit(owner, brightness) {
       const slot = owner >= 0 ? (slotOf[owner] ?? -1) : -1;

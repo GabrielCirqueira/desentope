@@ -10,7 +10,7 @@ import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
-import { neededTool, toolTakes } from './tool-rules';
+import { canBeWashed, neededTool, toolTakes } from './tool-rules';
 
 export interface Point {
   x: number;
@@ -110,7 +110,9 @@ export function getAimPoint(state: GameState, out: Point): boolean {
 
 export type TargetHint =
   | { kind: 'none' | 'full' }
-  | { kind: 'use'; target: PulledKind }
+  | { kind: 'use'; target: PulledKind; washed: boolean }
+  /** A mangueira num monte ainda sujo, ou já lavado. */
+  | { kind: 'wash'; done: boolean }
   /** O ralo ainda não liberou: faltam estas peças da área. */
   | { kind: 'locked'; left: number }
   /** A ferramenta da mão não tira este alvo: `need` é a certa e `owned`, se já é da pessoa. */
@@ -124,6 +126,8 @@ export function getTargetHint(state: GameState): TargetHint {
   const stats = getStatsOf(state);
   const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
   if (left > 0) return { kind: 'locked', left };
+  if (state.tools.held === 'hose' && canBeWashed(target))
+    return { kind: 'wash', done: target.wash >= 1 };
   const raking = state.tools.held === 'rake' && rakeCount(state) > 0;
   if (rules.usesBackpack && !raking && getFreeSpace(state, stats.capacity) === 0)
     return { kind: 'full' };
@@ -132,5 +136,5 @@ export function getTargetHint(state: GameState): TargetHint {
     return { kind: 'wrong', need, owned: (state.tools.levels[need] ?? 0) > 0 };
   }
   // A mira só escolhe alvos que se puxam.
-  return { kind: 'use', target: target.kind as PulledKind };
+  return { kind: 'use', target: target.kind as PulledKind, washed: target.wash >= 1 };
 }

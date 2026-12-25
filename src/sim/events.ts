@@ -48,6 +48,8 @@ export type GameEvent =
   | { type: 'shovelThrown'; quality: 'good' | 'miss' | 'auto'; charge: number; pieces: number }
   /** O machado ou a marreta encostou no alvo; `pieces` é quantas saíram. */
   | { type: 'swingStruck'; tool: 'axe' | 'sledgehammer'; target: number; pieces: number }
+  /** A mangueira terminou de lavar um monte. */
+  | { type: 'pileWashed'; target: number }
   /** Rastelo solto: quantas folhas entraram na mochila, quantas caíram e o extra por estar cheio. */
   | { type: 'rakeReleased'; stored: number; spilled: number; money: number }
   /** Pegador: a peça de número `step` da sequência (a nota sobe). */

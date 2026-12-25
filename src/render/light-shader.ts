@@ -1,5 +1,5 @@
 import { PLAZA_BASE } from '../config/layout';
-import { LOOK } from '../config/look';
+import { COAT, LOOK } from '../config/look';
 import { AREA_CENTERS } from '../config/placement';
 import { SLUDGE_GLSL } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
@@ -39,6 +39,9 @@ uniform vec3 uColor, uEmissive;
 uniform float uTime;
 varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind;
+#ifdef COATED
+varying float vCoat;
+#endif
 void main(){
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
@@ -63,7 +66,11 @@ void main(){
   vW = world.xyz;
   vN = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz);
   vec3 base = uColor * textureLod(uPalette, uv, 0.).rgb;
-  #ifdef USE_INSTANCING_COLOR
+  #ifdef COATED
+  // No monte, a cor da instância leva o realce (r) e até que altura há lama (g, metade em metros).
+  base *= instanceColor.r;
+  vCoat = instanceColor.g * ${glsl(COAT.fullMeters)} - (world.y - instanceMatrix[3].y);
+  #elif defined(USE_INSTANCING_COLOR)
   base *= instanceColor;
   #endif
   vColor0 = base;
@@ -159,6 +166,9 @@ uniform vec3 uSun;
 ${SLUDGE_GLSL}
 varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind;
+#ifdef COATED
+varying float vCoat;
+#endif
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   float face = gl_FrontFacing ? 1. : -1.;
@@ -171,6 +181,14 @@ void main(){
   ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.ambientScale)});
   #endif
   vec2 wall = abs(n.x) > abs(n.z) ? vW.zy : vW.xy;
+  #ifdef COATED
+  // A lama escorre em faixas; a mangueira a tira de cima para baixo.
+  float washed = 1. - smoothstep(-.05, .06, vCoat);
+  float drip = texture2D(uDetail, wall * vec2(.35, .08)).g;
+  float coat = smoothstep(-.05, .06, vCoat + (drip - .5) * .3);
+  color *= 1. + ${glsl(COAT.washedShine)} * washed;
+  color = mix(color, sludgeColor(), coat * mix(${glsl(COAT.sideShare)}, ${glsl(COAT.topShare)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
+  #endif
   // O que está na mão não é cenário: não leva lodo nem os detalhes de parede e piso.
   #if !defined(USE_INSTANCING) && !defined(HELD)
   ${FLOOR}
@@ -182,6 +200,9 @@ void main(){
   #endif
   #ifdef DETAIL_FULL
   float wet = 1. - smoothstep(0., ${glsl(S.wetHeightMeters)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);
+  #ifdef COATED
+  wet *= 1. - washed;
+  #endif
   color *= mix(1., ${glsl(S.wetDarken)}, wet);
   // A marca na mureta mostra até onde a água chegava antes dos ralos.
   if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(PLAZA_BASE.waterMeters)}) {
