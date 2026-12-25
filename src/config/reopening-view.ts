@@ -48,3 +48,13 @@ export const STALL_VIEW = {
   markShare: 0.9,
   markLiftMeters: 0.03,
 } as const;
+
+/** Os tomates de código sobre a barraca de frutas da feira (tópico 190). */
+export const TOMATOES = {
+  slotId: 'stall-1',
+  count: 7,
+  radiusMeters: 0.1,
+  color: 0xd8322a,
+  /** Onde ficam, em volta do meio do tampo, em metros. */
+  spreadMeters: 0.5,
+} as const;

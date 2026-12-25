@@ -8,11 +8,12 @@ import {
   MeshBasicMaterial,
   type Object3D,
   PlaneGeometry,
+  SphereGeometry,
   Vector3,
 } from 'three';
 import type { RegionId } from '../config/regions';
 import { STALL_PERK } from '../config/regions';
-import { STALL_VIEW } from '../config/reopening-view';
+import { STALL_VIEW, TOMATOES } from '../config/reopening-view';
 import { WATERING } from '../config/watering';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
@@ -26,6 +27,23 @@ interface Stall {
 }
 
 const size = new Vector3();
+
+/** Algumas esferas vermelhas sobre o tampo: crescem junto com a barraca, por serem filhas dela. */
+function addTomatoes(model: Object3D, topMeters: number): void {
+  const geometry = new SphereGeometry(TOMATOES.radiusMeters, 8, 6);
+  const material = new MeshBasicMaterial({ color: TOMATOES.color });
+  for (let i = 0; i < TOMATOES.count; i++) {
+    const angle = (i / TOMATOES.count) * Math.PI * 2;
+    const ring = i % 2 === 0 ? 1 : 0.5;
+    const tomato = new Mesh(geometry, material);
+    tomato.position.set(
+      Math.cos(angle) * TOMATOES.spreadMeters * ring,
+      topMeters * 0.62,
+      Math.sin(angle) * TOMATOES.spreadMeters * ring,
+    );
+    model.add(tomato);
+  }
+}
 
 export function createStallsView(group: Group, models: ModelStore, region: RegionId) {
   const rules = regionData(region).repairs.filter((repair) => repair.assemble);
@@ -46,6 +64,7 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
     mark.rotation.z = rule.rotationY;
     mark.scale.set(size.x * STALL_VIEW.markShare, size.z * STALL_VIEW.markShare, 1);
     mark.position.set(rule.x, y + STALL_VIEW.markLiftMeters, rule.z);
+    if (rule.slotId === TOMATOES.slotId) addTomatoes(model, size.y);
     group.add(model, mark);
     return { model, mark, grow: 0 };
   });
