@@ -178,7 +178,14 @@
 - **Commits**: ver `git log` ("balance: robô que conserta, reabre e atende, e relatório de ritmo (178)")
 
 ### ⏳ Tópico 179 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Pendente
+- **Status**: Feito em parte (5 conquistas novas; partida antiga abre por construção)
+- **Data**: 24/12/2026
+- **Implementação**: Cinco conquistas novas em `config/achievements.ts` e `sim/achievements.ts`: primeiro conserto, primeira loja, 8 lojas, achar o Caramelo e 20 pedidos, com o texto em `locales`. A loja liberada e o conserto pronto vêm da própria regra (área limpa), então uma partida antiga já abre com eles no ponto certo; o formato salvo continua na versão 10.
+- **Verificação**: `make check` passa. Não abri nenhuma partida guardada dos lotes 7 e 8 e não vi as conquistas na tela.
+- **Diferente do plano**: Faltam a página nova do Como jogar (Limpe em volta, Conserte, Reabra, Atenda: o desenho de `help.ts` tem 4 colunas fixas e não conferi como ficam mais cartões), o X do controle segurando tudo que é E, o direcional para baixo escondendo o cartão e a limpeza do que ficou sem uso.
+- **Pendente**: Página de ajuda, X segurando E, esconder o cartão e abrir os salvamentos antigos.
+- **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: cinco conquistas do lote 9 (179, em parte)")
 
 ### ⏳ Tópico 180 — Jogar com o robô e fechar
 - **Status**: Pendente
