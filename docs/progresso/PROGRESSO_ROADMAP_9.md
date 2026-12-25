@@ -188,6 +188,7 @@
 - **Pendente**: Página de ajuda, X segurando E, esconder o cartão e abrir os salvamentos antigos.
 - **Arquivos**: `src/config/achievements.ts`, `src/sim/achievements.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: cinco conquistas do lote 9 (179, em parte)")
+- **Como jogar atualizado (25/12/2026)**: o passo 3 agora diz "Segure E perto da caçamba" (antes dizia que a mochila esvaziava sozinha, o que deixou de valer no lote 8), e há duas linhas novas: ferramentas (teclas 1 a 8, X, rodinha) e praça viva (E para consertar, reabrir e aceitar pedido, J esconde o cartão, M abre o mapa). Encolhi as fotos dos 4 passos (214 para 130) e subi as abas para as notas caberem embaixo (`options.css`). Foto na RX 7600 (`docs/progresso/fotos/lote9-179/2-ajuda-ajustada.jpg`), 0 erros: nada se sobrepõe. Falta a página dedicada que o tópico pedia e testar a tela com o controle.
 
 ### ⏳ Tópico 180 — Jogar com o robô e fechar
 - **Status**: Feito em parte (relatório e fotos; a partida de 2 horas não foi rodada)

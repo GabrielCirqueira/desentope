@@ -444,9 +444,13 @@ export const ptBR = {
   'help.step2': 'Puxe',
   'help.step2Text': 'Mire num monte ou objeto grande e continue segurando até desabar.',
   'help.step3': 'Venda',
-  'help.step3Text': 'Passe perto da caçamba. A mochila esvazia sozinha.',
+  'help.step3Text': 'Segure E perto da caçamba: a mochila esvazia peça por peça.',
   'help.step4': 'Abra o ralo',
   'help.step4Text': 'Área limpa? Abra o ralo e veja a água da praça descer.',
+  'help.tools':
+    'Ferramentas: teclas 1 a 8, X para as mãos e a rodinha do mouse. Cada material pede a sua; a mira diz qual pegar e a barraca vende as outras.',
+  'help.revival':
+    'Praça viva: segure E para consertar o que está quebrado, reabrir as lojas e aceitar o pedido de quem tem um sinal amarelo. J esconde o cartão do pedido, M abre o mapa da cidade.',
   'help.market':
     'Feira: pegue o carrinho com E perto do portão, monte as barracas e venda o carrinho cheio na caçamba.',
   'help.park':

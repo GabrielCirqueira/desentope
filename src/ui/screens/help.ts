@@ -49,6 +49,8 @@ function createSteps(screen: HTMLElement): void {
 /** Uma linha para a feira e outra para o parque, que só aparecem depois de abrir cada rua. */
 function createRegionNotes(screen: HTMLElement) {
   const notes = createElement(screen, 'help-notes');
+  createElement(notes, '', 'p').textContent = t('help.tools');
+  createElement(notes, '', 'p').textContent = t('help.revival');
   const market = createElement(notes, '', 'p');
   market.textContent = t('help.market');
   const park = createElement(notes, '', 'p');

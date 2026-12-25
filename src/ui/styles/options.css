@@ -125,7 +125,7 @@
 .help-step img {
   display: block;
   width: 100%;
-  height: calc(214 * var(--u));
+  height: calc(130 * var(--u));
   object-fit: cover;
 }
 
@@ -162,12 +162,12 @@
 }
 
 .options-tabs.help-tabs {
-  top: calc(616 * var(--u));
+  top: calc(532 * var(--u));
 }
 
 .help-body {
   position: absolute;
-  top: calc(670 * var(--u));
+  top: calc(586 * var(--u));
   left: calc(70 * var(--u));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -185,11 +185,16 @@
   font: 700 calc(19 * var(--u)) / 1.15 var(--texto);
 }
 
+/* Embaixo da aba de teclas; o texto é curto e cabe em até 4 linhas. */
 .help-notes {
+  position: absolute;
+  top: calc(786 * var(--u));
+  left: calc(70 * var(--u));
+  width: calc(1460 * var(--u));
   display: grid;
-  gap: calc(8 * var(--u));
+  gap: calc(6 * var(--u));
   padding: 0 calc(24 * var(--u));
-  font-size: calc(22 * var(--u));
+  font-size: calc(18 * var(--u));
   color: var(--cream, #fff4dc);
   text-align: center;
 }
