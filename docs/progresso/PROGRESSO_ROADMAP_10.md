@@ -144,7 +144,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
-- **Status**: Pendente
+- **Status**: Em parte: só a medição; nenhum preço foi mudado
+- **Data**: 24/12/2026
+- **Implementação**: O robô ganhou `playMarket(choose, seed, withCart, region)` e mede a feira e o parque sozinhos. O relatório `docs/progresso/relatorios/ritmo-lote-10.md` guarda o que foi medido e o que as metas pedem.
+- **Verificação**: Praça 2h02m57 e 2h15m10 (iguais). Feira 1h05, parque 45 minutos (melhorias do zero, com carrinho). A 4ª área da praça fica pronta aos 36m39, então a feira já pode abrir aos 37 minutos, contra a meta de 1h10 a 1h40.
+- **Diferente do plano**: Não calibrei: o final da praça ainda encerra o jogo (tópico 196) e os níveis 11 a 20 (195) não existem, e são eles que decidem o tempo total. Mexer em preço antes disso seria chutar.
+- **Pendente**: Falta tudo o que é calibração: encadear as 3 regiões no robô, subir o preço de abertura da feira, ajustar os preços da feira e do parque, e conferir as 7 metas da tabela. `make balance` continua falhando como desde o lote 8.
+- **Arquivos**: docs/progresso/relatorios/ritmo-lote-10.md
+- **Commits**: ver `git log` ("docs: relatório parcial de ritmo do lote 10 (197, parte)")
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
 - **Status**: Pendente
