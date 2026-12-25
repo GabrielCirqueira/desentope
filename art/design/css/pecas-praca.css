@@ -1,0 +1,27 @@
+/* Praça viva e regiões, lotes 9 e 10. Junte ao pecas.css e ao pecas-barra.css. Ver fotos/PracaPecas.jpg. */
+.retrato{position:relative;flex:none;width:78px;height:78px;border-radius:50%;background:#9FC4F2;box-shadow:0 0 0 4px var(--tinta)}
+.retrato.grande{width:124px;height:124px}
+.fala{position:absolute;left:40px;top:400px;box-sizing:border-box;width:740px;padding:24px 28px 24px 26px;border-radius:20px;background:var(--papel);color:var(--tinta);box-shadow:0 0 0 5px var(--tinta),0 9px 0 rgba(11,25,55,.8);display:flex;align-items:center;gap:28px}
+.fala .corpo{flex:1;display:flex;flex-direction:column;gap:16px}
+.fala b{font:900 32px/1 var(--titulo)}
+.fala p{margin:0;font:700 27px/1.28 var(--texto)}
+.fala .pe{display:flex;justify-content:space-between;align-items:center}
+.premio{padding:7px 14px;border-radius:10px;background:var(--tinta);color:var(--amarelo);font:900 34px/1 var(--titulo)}
+.tarefa{position:absolute;left:40px;top:34px;box-sizing:border-box;width:430px;padding:15px 24px 15px 18px;display:flex;align-items:center;gap:22px;border-radius:16px;color:#fff;background:linear-gradient(170deg,#2459BC,#17479E 55%,#123A85);box-shadow:0 0 0 4px var(--azul-escuro),0 7px 0 rgba(11,35,80,.9),inset 0 0 0 3px #fff}
+.tarefa.pronta{background:#1E8E4E}
+.tarefa .corpo{flex:1;display:flex;flex-direction:column;gap:11px;font:900 30px/1 var(--titulo)}
+.tarefa .linha{display:flex;align-items:center;gap:14px}
+.tarefa .linha .barra{flex:1;height:16px}
+.tarefa .linha span{font:900 27px/1 var(--titulo);color:var(--amarelo)}
+.seta-alvo{position:absolute;top:410px;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:var(--amarelo);color:var(--tinta);box-shadow:0 0 0 4px var(--tinta),0 6px 0 rgba(11,25,55,.8);font:900 36px/1 var(--titulo)}
+.preco{margin-left:6px;padding:5px 12px;border-radius:9px;background:var(--tinta);color:var(--amarelo);font:900 30px/1 var(--titulo)}
+.preco.falta{color:#fff}
+.regiao{box-sizing:border-box;width:460px;height:600px;padding:26px;border-radius:20px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(170deg,#2459BC,#17479E 55%,#123A85);box-shadow:0 0 0 5px var(--azul-escuro),0 12px 0 rgba(11,25,55,.85),inset 0 0 0 4px #fff}
+.regiao h2{margin:0;font:900 40px/1 var(--titulo)}
+.regiao img{display:block;width:100%;height:250px;object-fit:cover;border-radius:12px;box-shadow:0 0 0 4px var(--tinta)}
+.regiao.fechada img{filter:grayscale(1) brightness(.55)}
+.regiao button{border:0;height:66px;border-radius:12px;background:var(--amarelo);color:var(--tinta);box-shadow:0 0 0 4px var(--tinta);font:900 32px/1 var(--titulo)}
+.regiao button:disabled{background:var(--tinta);color:#fff;box-shadow:none}
+.vantagem{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:0 0 0 4px var(--tinta);font:700 20px/1.2 var(--texto)}
+.vantagem img{width:92px;height:92px}
+.vantagem b{display:block;margin-bottom:7px;font:900 25px/1 var(--titulo)}

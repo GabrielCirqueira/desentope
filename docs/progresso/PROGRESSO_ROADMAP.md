@@ -14,6 +14,7 @@
 > - **Lote 7, tópicos 117–136** → [PROGRESSO_ROADMAP_7.md](PROGRESSO_ROADMAP_7.md)
 > - **Lote 8, tópicos 141–160** → [PROGRESSO_ROADMAP_8.md](PROGRESSO_ROADMAP_8.md)
 > - **Lote 9, tópicos 161–180** → [PROGRESSO_ROADMAP_9.md](PROGRESSO_ROADMAP_9.md)
+> - **Lote 10, tópicos 181–200** → [PROGRESSO_ROADMAP_10.md](PROGRESSO_ROADMAP_10.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -193,3 +194,23 @@
 | 178 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 179 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 180 | Jogar com o robô e fechar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 181 | Fechar o lote 9 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 182 | Regiões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 183 | Mapas, colisão e luz das regiões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 184 | Trocar de região | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 185 | O portão e o mapa da cidade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 186 | A feira suja | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 187 | O carrinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 188 | Montar as barracas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 189 | Objetos grandes novos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 190 | Gente e chamados da feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 191 | O parque sujo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 192 | Plantar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 193 | Brinquedos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 194 | Gente e chamados do parque | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 195 | Níveis 11 a 20 | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 196 | O final de verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 197 | Ritmo e preços do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 198 | Som, desempenho e horas seguidas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 199 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 200 | Tudo pronto para o dono jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |

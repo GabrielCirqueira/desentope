@@ -1,596 +1,584 @@
-# Roadmap — Lote 9: A praça volta a viver
+# Roadmap — Lote 10: Rua da feira e parque
 
-> O histórico concluído vive em `docs/progresso/`. O lote 8 vai para `docs/roadmaps/lote-8.md`.
+> O histórico concluído vive em `docs/progresso/`. O lote 9 vai para `docs/roadmaps/lote-9.md`.
 > Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · design: [art/design/LEIA-PRACA.md](art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](docs/importados/modelos-lotes-9-e-10.md)
 
-**Tópicos:** 161–180, no `PROGRESSO_ROADMAP_9.md`.
+**Tópicos:** 181–200, no `PROGRESSO_ROADMAP_10.md`.
 
-**Meta do lote:** o "mais um nível de coisa" que o dono pediu. Até aqui a pessoa limpa, vende e melhora. Agora ela também **conserta, reabre lojas e atende os moradores**, e vê a praça encher de gente.
+**Meta do lote:** o jogo cresce. Duas regiões novas, cada uma com **um jeito próprio de jogar**, mais níveis de ferramenta e um final que junta tudo. O dono pediu praça maior e mais melhorias; aqui chegam as duas coisas.
 
-**O dono só joga quando os lotes 8, 9 e 10 estiverem prontos.** Não há portão aqui. Leia "Modo direto".
+**No fim deste lote o dono joga.** O tópico 200 prepara essa hora.
 
-## O ciclo novo
+## As três regiões
 
-```
-limpar → vender → melhorar a ferramenta
-   ↓         ↘
-limpou em volta → consertar o que quebrou → morador aparece → chamado → prêmio
-   ↓
-limpou a área → reabrir a loja → vantagem nova e um dinheirinho sempre
-```
+| | Praça | Rua da feira | Parque |
+|---|---|---|---|
+| Abre quando | começo | 4 áreas da praça limpas e $6.000 | 3 áreas da feira limpas e $24.000 |
+| Áreas | 8 | 6 | 6 |
+| Sujeira | 1.000.000 | 800.000 | 800.000 |
+| Só aqui | reabrir lojas | **carrinho** e **montar barracas** | **plantar** e **brinquedos** |
+| Tempo | 2h30 a 3h15 | 1h a 1h20 | 1h a 1h20 |
+
+Preços de abertura são ponto de partida. O 197 acerta.
+
+Dá para ir e voltar quando quiser. A feira abre com a praça pela metade, **de propósito**: quem cansar de uma vai para a outra.
+
+## A decisão técnica que segura o desempenho
+
+**Cada região é um lugar separado, com o próprio mapa.** Só uma fica carregada. Passar pelo portão troca de lugar em até 1,5 s, com uma cortina curta.
+
+- O lodo continua numa grade de 512 × 512, igual hoje. Uma por região.
+- O custo por quadro de cada região tem o mesmo teto da praça.
+- Nada de mundo contínuo, nada de carregar pedaço enquanto anda.
 
 ## Modo direto
 
 1. Um tópico por vez, na ordem, **sem parar entre eles**. Um commit por tópico, com o número no texto.
-2. Confira tudo sozinho: robô, foto sem janela, `make check` e `make medir`. O que só dá para saber jogando vai para `docs/progresso/relatorios/TESTE-FINAL.md`, com o que olhar e onde.
+2. Confira tudo sozinho: robô, foto sem janela, `make check` e `make medir`. O que só dá para saber jogando vai para `docs/progresso/relatorios/TESTE-FINAL.md`.
 3. "Concluído" exige ter visto funcionando em foto ou pelo robô. Sem isso, "Feito, falta ver", e segue.
 4. Dúvida pequena: escolha o mais simples, anote em `docs/progresso/relatorios/DECISOES.md` e siga.
 5. **Pare e me chame só se:** a partida antiga deixar de abrir; `make check` não passar depois de 3 tentativas; o tempo por quadro piorar mais de 10% sem jeito de recuperar; faltar arquivo do pacote; ou algo pedir para apagar trabalho meu.
 
 ## Regras do lote
 
-1. **Mude o que já existe.** Os nomes em "Alterar" vêm dos lotes anteriores. Se mudou, use o atual e anote.
-2. **A foto manda na interface.** Compare com `make comparar`. As fotos deste lote chegam em outro zip, em `art/design/`. Se ainda não chegaram quando o tópico pedir "Ver", monte com as peças prontas dos lotes 7 e 8 e deixe "Feito, falta ver". Medida do design vira `calc(N * var(--u))`.
+1. **Mude o que já existe.** Se um arquivo de "Alterar" mudou de nome, use o atual e anote.
+2. **A foto manda na interface.** `make comparar`, como nos lotes anteriores.
 3. Texto em `src/locales/pt-BR.ts`. Número em `src/config/`.
-4. Conserto, loja, chamado e morador são **linhas de tabela**. O lote 10 põe mais, sem código novo.
-5. Nada disso é obrigatório para terminar a limpeza. Quem só quer limpar, limpa.
-6. Nenhum chamado falha, nenhum morador reclama, nada tem prazo que tire dinheiro.
-7. **Um aviso por vez na tela.** Chamado, conserto, loja, raro e conquista entram na mesma fila.
-8. **Desempenho igual ao do lote 8.** Medir no fim do 166, 170 e 176, nos 3 níveis.
-9. Não abra janela na tela do dono. Não mexa em driver nem no sistema. Sem biblioteca nova.
-10. Ao terminar cada um: `make check`, checklist, `make progresso`, registro e `make progresso-check`.
-
-## O que cada área ganha
-
-Uma loja e um conserto por área. Os 8 consertos usam as peças `-broken` do pacote.
-
-| Área | Conserto | Loja | Vantagem, para sempre |
-|---|---|---|---|
-| 1 Sul, folhas | banco | **Padaria** | andar e correr 10% mais rápido |
-| 2 Sudoeste, sacolas | mesa de café | **Mercado** | mochila 15% maior |
-| 3 Sudeste, garrafas | carrinho de pipoca | **Sorveteria** | "Sem parar" espera 0,8 s a mais antes de cair |
-| 4 Oeste, lama | canteiro | **Floricultura** | consertos 15% mais baratos |
-| 5 Leste, madeira | balanço | **Livraria** | os raros que faltam aparecem no mapa, por área |
-| 6 Nordeste, pneus | ponto de ônibus | **Barbearia** | chamados pagam 25% a mais |
-| 7 Noroeste, metal | poste | **Farmácia** | Força 10% maior |
-| 8 Norte, concreto | fonte | **Bar do Zé** | carga cheia paga 20% a mais, no lugar de 10% |
-
-Os modelos são `shop-bakery`, `-market`, `-icecream`, `-florist`, `-bookstore`, `-barber`, `-pharmacy` e `-bar`.
+4. **Região é dado:** mapa, áreas, lugares, moradores, chamados, preço e som ficam em `src/config/regions.ts`. Nenhum `if` com nome de região fora dali.
+5. Só 40 modelos novos, os do pacote. O resto do que aparece nas regiões já existe no projeto. Não crie substituto.
+6. **Desempenho por região igual ao da praça.** Medir no fim do 184, 190, 194 e 198, nos 3 níveis.
+7. Um aviso por vez na tela, na mesma fila do lote 9.
+8. Não abra janela na tela do dono. Não mexa em driver nem no sistema. Sem biblioteca nova.
+9. Ao terminar cada um: `make check`, checklist, `make progresso`, registro e `make progresso-check`.
 
 ## Índice
 
 | # | Tópico | Tipo |
 |---|---|---|
 | | **A. Base** | |
-| 161 | Fechar o lote 8 e guardar o ponto de volta | conferir |
-| 162 | Consertos, lojas e chamados nas regras | criar |
-| 163 | A praça começa quebrada e fechada | trocar |
-| | **B. Consertar** | |
-| 164 | Consertar com E | criar |
-| 165 | Os 8 consertos em uso | criar |
-| | **C. Reabrir** | |
-| 166 | Abrir a porta com o pé de cabra | criar |
-| 167 | A loja aberta | criar |
-| 168 | Vantagens e aluguel | criar |
-| | **D. Gente** | |
-| 169 | Moradores de pé e andando | criar |
-| 170 | A praça enche aos poucos | criar |
-| 171 | Cachorro Caramelo e o gato | criar |
-| | **E. Chamados** | |
-| 172 | Pedir, aceitar e entregar | criar |
-| 173 | Os 10 chamados | criar |
-| 174 | O cartão e a seta | criar |
-| | **F. Juntar** | |
-| 175 | Mapa e progresso | trocar |
-| 176 | Som e festa | melhorar |
-| 177 | Os primeiros 15 minutos | ajustar |
-| 178 | Ritmo e preços | ajustar |
-| 179 | Partida antiga, controle, ajuda e conquistas | corrigir |
-| 180 | Jogar com o robô e fechar | conferir |
+| 181 | Fechar o lote 9 e guardar o ponto de volta | conferir |
+| 182 | Regiões nas regras | trocar |
+| 183 | Mapas, colisão e luz das regiões | criar |
+| 184 | Trocar de região | criar |
+| 185 | O portão e o mapa da cidade | criar |
+| | **B. Rua da feira** | |
+| 186 | A feira suja | criar |
+| 187 | O carrinho | criar |
+| 188 | Montar as barracas | criar |
+| 189 | Objetos grandes novos | criar |
+| 190 | Gente e chamados da feira | criar |
+| | **C. Parque** | |
+| 191 | O parque sujo | criar |
+| 192 | Plantar | criar |
+| 193 | Brinquedos | criar |
+| 194 | Gente e chamados do parque | criar |
+| | **D. Crescer** | |
+| 195 | Níveis 11 a 20 | criar |
+| 196 | O final de verdade | trocar |
+| | **E. Fechar** | |
+| 197 | Ritmo e preços do jogo inteiro | ajustar |
+| 198 | Som, desempenho e horas seguidas | conferir |
+| 199 | Partida antiga, controle, ajuda e conquistas | corrigir |
+| 200 | Tudo pronto para o dono jogar | conferir |
 
 ## Checklist
 
-- [ ] **161. Fechar o lote 8 e guardar o ponto de volta**
-- [ ] **162. Consertos, lojas e chamados nas regras**
-- [ ] **163. A praça começa quebrada e fechada**
-- [ ] **164. Consertar com E**
-- [ ] **165. Os 8 consertos em uso**
-- [ ] **166. Abrir a porta com o pé de cabra**
-- [ ] **167. A loja aberta**
-- [ ] **168. Vantagens e aluguel**
-- [ ] **169. Moradores de pé e andando**
-- [ ] **170. A praça enche aos poucos**
-- [ ] **171. Cachorro Caramelo e o gato**
-- [ ] **172. Pedir, aceitar e entregar**
-- [ ] **173. Os 10 chamados**
-- [ ] **174. O cartão e a seta**
-- [ ] **175. Mapa e progresso**
-- [ ] **176. Som e festa**
-- [ ] **177. Os primeiros 15 minutos**
-- [ ] **178. Ritmo e preços**
-- [ ] **179. Partida antiga, controle, ajuda e conquistas**
-- [ ] **180. Jogar com o robô e fechar**
+- [ ] **181. Fechar o lote 9 e guardar o ponto de volta**
+- [ ] **182. Regiões nas regras**
+- [ ] **183. Mapas, colisão e luz das regiões**
+- [ ] **184. Trocar de região**
+- [ ] **185. O portão e o mapa da cidade**
+- [ ] **186. A feira suja**
+- [ ] **187. O carrinho**
+- [ ] **188. Montar as barracas**
+- [ ] **189. Objetos grandes novos**
+- [ ] **190. Gente e chamados da feira**
+- [ ] **191. O parque sujo**
+- [ ] **192. Plantar**
+- [ ] **193. Brinquedos**
+- [ ] **194. Gente e chamados do parque**
+- [ ] **195. Níveis 11 a 20**
+- [ ] **196. O final de verdade**
+- [ ] **197. Ritmo e preços do jogo inteiro**
+- [ ] **198. Som, desempenho e horas seguidas**
+- [ ] **199. Partida antiga, controle, ajuda e conquistas**
+- [ ] **200. Tudo pronto para o dono jogar**
 
 ## Detalhamento
 
-### Tópico 161 — Fechar o lote 8 e guardar o ponto de volta
+### Tópico 181 — Fechar o lote 9 e guardar o ponto de volta
 
-**Por que importa:** este lote apoia tudo em ferramenta, barraca e E. Se algo ali está torto, aqui fica pior.
-
-**Depende de:** lote 8 até o 159, e o 160 fechado no modo direto.
-
-**Criar:** `docs/progresso/relatorios/{TESTE-FINAL,DECISOES}.md`, se ainda não existirem
+**Depende de:** 180.
 
 **Como fazer:**
-1. Listar o que ficou em "Feito, falta ver" no lote 8. O que der para ver por foto ou robô, ver agora.
-2. Conferir que machado, marreta, montes e lixos novos do `modelos-lote-8.zip` estão encaixados, e os 40 dos lotes 9 e 10 estão registrados e fora do carregamento.
-3. Rodar o robô do começo ao fim e guardar o tempo e os quadros como número de partida.
-4. Criar a tag `antes-do-lote-9`.
+1. Ver agora, por foto ou robô, o que ficou em "Feito, falta ver" no lote 9.
+2. Se as telas do lote 9 foram feitas antes de este pacote chegar, comparar com `art/design/fotos/` e acertar.
+3. Guardar os números de hoje: tempo por quadro nos 3 níveis, memória, tempo de abertura e duração da partida.
+4. Tag `antes-do-lote-10`.
 
-**Pronto quando:** o robô termina a partida e os números estão escritos.
+**Pronto quando:** as telas do lote 9 batem com as fotos e os números estão escritos.
 
 ---
 
-### Tópico 162 — Consertos, lojas e chamados nas regras
+### Tópico 182 — Regiões nas regras
 
-**O que existe hoje:** áreas, alvos, ferramentas e melhorias. Nada sabe o que é uma loja.
+**O que existe hoje:** tudo supõe um lugar só: uma lista de áreas, uma grade de lodo, um total de sujeira.
 
-**Por que importa:** é a base do lote. Sem desenho nem tela ainda.
+**Por que importa:** é o tópico com mais risco do lote. Feito com calma, o resto é preencher tabela.
 
-**Depende de:** 161.
+**Depende de:** 181.
 
-**Criar:** `src/config/{repairs,shops,requests,residents}.ts`, `src/sim/{repairs,shops,requests}.ts`
-**Alterar:** `src/sim/{state,step,actions,interactions,stats,snapshot}.ts`, `src/platform/save-schema.ts`
+**Criar:** `src/config/regions.ts`, `src/sim/regions.ts`
+**Alterar:** `src/sim/{state,step,sludge,areas,progress,targets,interactions,snapshot}.ts`, `src/config/{areas,targets,repairs,shops,requests,residents}.ts`, `src/platform/{save-schema,migrations}.ts`
 
 **Como fazer:**
-1. Uma tabela para cada coisa:
+1. Separar o estado em dois:
 
-| Tabela | Campos |
+| Da pessoa, vale em todo lugar | De cada região |
 |---|---|
-| `repairs` | id, área, modelo quebrado, modelo inteiro, posição, preço, raio a limpar |
-| `shops` | id, área, modelo, posição, giro, preço, vantagem, aluguel por minuto |
-| `requests` | id, quem pede, texto, condição para aparecer, meta, prêmio |
-| `residents` | id, modelo, altura, quando chega, onde fica |
+| dinheiro, mochila, ferramentas, níveis, conquistas, tempo | lodo, alvos, áreas, consertos, lojas, chamado, moradores, raros |
 
-2. Estados de um conserto: `sujo` (falta limpar em volta), `pronto` (dá para pagar) e `feito`.
-3. Estados de uma loja: `fechada`, `liberada` (área limpa) e `aberta`.
-4. Um chamado por vez: `nenhum`, `oferecido`, `aceito` ou `cumprido`.
-5. A vantagem entra em `stats.ts` como multiplicador, junto com as melhorias. Um lugar só calcula o valor final.
-6. Tudo vai para o arquivo da partida, com valor padrão para partida antiga.
+2. Primeiro **só reorganizar**, com a praça como única região. O robô tem de dar exatamente o mesmo resultado de antes, com a mesma semente. Commit.
+3. Depois incluir `market` e `park` na tabela, fechadas.
+4. A região parada não roda. Só o aluguel das lojas dela continua, por conta de tempo.
+5. A grade de lodo da região parada fica guardada comprimida, do mesmo jeito que vai para o arquivo.
+6. O número grande da tela é a sujeira **da região atual**.
+7. Partida antiga vira praça, com as outras fechadas.
 
-**Pronto quando:** o robô conserta, reabre e cumpre um chamado só pelas regras, sem tela.
+**Pronto quando:** o robô repete a partida do 181 com o mesmo resultado, e a partida do dono abre.
 
 ---
 
-### Tópico 163 — A praça começa quebrada e fechada
+### Tópico 183 — Mapas, colisão e luz das regiões
 
-**O que existe hoje:** bancos, postes e fachadas inteiros desde o começo.
+**O que existe hoje:** `plaza-base.json`, com colisão e luz gravadas.
 
-**Por que importa:** só tem graça consertar o que a pessoa viu quebrado.
+**Depende de:** 182.
 
-**Depende de:** 162.
-
-**Alterar:** `src/config/layouts/plaza-base.json` ou `art/layout.py`, `src/config/models.ts`, `src/render/{layout-view,scene}.ts`, `art/bake.py`
-
-**Como fazer:**
-1. Pôr os 8 consertos perto do ralo da área de cada um, a pelo menos 3 m dele. Banco, mesa, carrinho, canteiro, ponto e poste já estão no mapa: troque **um** de cada pela versão `-broken`. Fonte e balanço são novos no mapa.
-2. O poste quebrado é um só. Os outros continuam, apagados até a área ficar limpa, como hoje.
-3. **Lojas:** escolher a fachada `building-shop-*` mais perto de cada área. A área 1 usa a mais perto da caçamba. Em todas as 8, pôr `kit/shop-closed` na mesma posição e no mesmo giro.
-4. As outras fachadas de loja ficam como estão, sem porta de aço: são só cenário.
-5. O que muda durante a partida (8 consertos e 8 lojas) **sai dos blocos juntados** e vira peça solta. O resto continua junto.
-6. Refazer a luz gravada. A sombra embaixo da peça quebrada serve para a inteira.
-7. O mapa de colisão tem de aceitar a troca. O lodo embaixo da peça conta como inalcançável nos dois estados.
-
-**Pronto quando:** foto do alto com as 16 coisas marcadas, e `make medir` com no máximo 24 chamadas de desenho a mais.
-
----
-
-### Tópico 164 — Consertar com E
-
-**Ver:** `Consertar`, `PracaPecas`
-
-**Depende de:** 163.
-
-**Alterar:** `src/sim/interactions.ts`, `src/config/{interactions,feel,sounds}.ts`, `src/render/{impacts,targets-view}.ts`, `src/ui/hud/{target-label,crosshair}.ts`
+**Alterar:** `art/{layout,bake}.py`, `scripts/`, `src/config/models.ts`, `Makefile`
+**Criar:** `src/config/layouts/{region-market,region-park}.json`, a partir de `public/layouts/` deste pacote
 
 **Como fazer:**
+1. Os dois mapas já vêm prontos, feitos por `art/gari_regions_layout.py` no mesmo formato da praça, com a mesma grade de 4 m. Veja `art/design/mapas/`.
+2. Além de `items` e `areas`, eles trazem:
 
-| Situação | O que aparece ao chegar a 2,5 m |
+| Campo | O que é |
 |---|---|
-| Falta limpar em volta | "Limpe em volta" e a porcentagem |
-| Limpo, sem dinheiro | "Consertar o banco" e "Falta $120" |
-| Pode | "Segure para consertar", tecla E e o preço em amarelo |
+| `gate` | onde a pessoa chega e por onde volta |
+| `slots` | lugares que nascem vazios: 8 barracas na feira; 10 árvores, 8 canteiros e 1 balanço no parque |
 
-1. Raio a limpar: 2,5 m. Vale lodo e monte.
-2. Segurar 1,2 s. O anel enche, com três marteladas.
-3. O dinheiro sai **no fim**. Soltou antes, nada acontece.
-4. A troca: a peça quebrada treme, encolhe até 0,9 e some numa nuvem de pó; a inteira nasce de 0,8 até 1,05 e assenta em 1. Tudo em 0,5 s.
-5. Um pedaço do dinheiro volta como caixinha: 10%, com "Valeu!" de um morador, se houver um a menos de 12 m.
-6. Os pedaços caídos ao lado somem junto com a peça.
+3. `items` é desenhado desde o começo. **`slots` não:** só aparece quando a pessoa monta ou planta. A colisão deles também liga só aí.
+4. Rodar o mesmo processo da praça: blocos de 14 m, sombra gravada, mapa de colisão e o que é alcançável pelo lodo.
+5. O chão embaixo dos lugares vazios **conta** como lodo.
+6. Conferir que ninguém fica preso e que toda área é alcançável andando do portão.
+7. Só carrega os modelos que a região usa.
 
-**Não entra aqui:** o uso da peça consertada.
-
-**Pronto quando:** os 8 consertos foram vistos trocando, em sequência de 6 fotos cada um.
+**Pronto quando:** foto do alto das duas, limpas, igual às de `art/design/mapas/`, e o robô anda por todas as áreas.
 
 ---
 
-### Tópico 165 — Os 8 consertos em uso
+### Tópico 184 — Trocar de região
 
-**Por que importa:** conserto que só muda a foto cansa no terceiro.
+**Depende de:** 183.
 
-**Depende de:** 164.
-
-**Alterar:** `src/render/{layout-view,lights,water,ambient-life}.ts`, `src/sim/interactions.ts`, `src/config/repairs.ts`
+**Alterar:** `src/app/{flow,session}.ts`, `src/render/{scene,layout-view,sludge-view,targets-view,model-loader}.ts`, `src/audio/audio-engine.ts`
 
 **Como fazer:**
+1. Cortina: a placa azul da marca desce em 0,3 s, com o nome da região; sobe em 0,3 s quando estiver pronta.
+2. Por baixo: soltar a região velha, montar a nova e desenhar um quadro escondido antes de subir a cortina. Assim não engasga na entrada.
+3. **Soltar de verdade:** geometria, textura e lista de alvos. Material e paleta são os mesmos e ficam.
+4. O jogo pausa durante a troca. Salva antes de trocar.
+5. A pessoa chega de costas para o portão, com a mesma ferramenta na mão.
+6. Se a próxima região já está aberta, os modelos dela são baixados em segundo plano quando a pessoa chega a 15 m do portão.
 
-| Conserto | O que ganha vida |
+**Pronto quando:** 50 trocas seguidas pelo robô terminam com a mesma memória da 5ª, e a troca leva até 1,5 s no Normal.
+
+---
+
+### Tópico 185 — O portão e o mapa da cidade
+
+**Ver:** `RegiaoPortao`, `Mapa`
+
+**Depende de:** 184.
+
+**Alterar:** `src/ui/screens/plaza-map.ts`, `src/sim/{regions,interactions,hints}.ts`, `src/config/layouts/plaza-base.json`, `src/render/layout-view.ts`, `src/locales/pt-BR.ts`
+
+**Como fazer:**
+1. Na praça, abrir dois vãos entre os prédios: a **feira a leste** e o **parque a oeste**. Tirar a fachada comum daquele módulo e pôr `kit/fence-gate` com dois `scenery/cone`. **Não usar** o módulo de nenhuma das 8 lojas.
+2. Atrás da grade, um cenário curto da região: 3 peças dela e a fachada do fundo. Não é a região de verdade.
+3. Situações, a 3 m do portão:
+
+| Situação | Texto |
 |---|---|
-| Banco | morador senta. A pessoa também: E senta, qualquer tecla levanta |
-| Mesa de café | dois moradores tomam café |
-| Carrinho de pipoca | pipoca pulando e cheiro no ar, com poucas peças |
-| Canteiro | a árvore cresce em 1,5 s |
-| Balanço | E balança. A câmera vai e volta de leve, e o tremor respeita a opção |
-| Ponto de ônibus | gente esperando. A cada 4 min passa um carro, com o modelo que já existe |
-| Poste | acende. Os da área dele ficam mais fortes |
-| Fonte | jato de água no alto, com o som. É a maior mudança da praça |
+| Falta limpar | nome da região e "Limpe mais 2 áreas" |
+| Falta dinheiro | "Abrir" e "Falta $1.200" |
+| Pode | "Segure para abrir" e o preço |
+| Aberta | "Entrar", com E |
 
-1. Sentar e balançar não travam nada: a partida continua, e apertar andar sai.
-2. A água da fonte é uma malha girando com o material da água, mais até 24 gotas. Nada de partícula nova.
+4. Ao pagar: os cones saltam, a grade abre girando, papel colorido, e a faixa "RUA DA FEIRA ABERTA!".
+5. O mapa da cidade abre com M e mostra as três. **"Ir para lá" funciona de qualquer lugar**, sem precisar andar até o portão.
+6. "Ver as áreas" abre o mapa da região, como já existe.
 
-**Pronto quando:** cada um tem um vídeo de 3 s em `docs/progresso/relatorios/`, ou 6 fotos em sequência.
+**Pronto quando:** as 4 situações batem com a foto e dá para ir e voltar pelo mapa.
 
 ---
 
-### Tópico 166 — Abrir a porta com o pé de cabra
+### Tópico 186 — A feira suja
 
-**Ver:** `LojaReaberta`
+**Depende de:** 185.
 
-**O gesto:** é o melhor momento do lote. A pessoa arranca as tábuas uma a uma, a porta sobe e a loja está lá.
-
-**Depende de:** 165.
-
-**Alterar:** `src/sim/{shops,interactions}.ts`, `src/render/{hand-tool,layout-view,impacts}.ts`, `src/config/{shops,tool-view,feel,sounds}.ts`
-**Criar:** `src/render/shop-door.ts`
+**Alterar:** `src/config/{regions,areas,targets,rares}.ts`, `src/sim/targets.ts`
 
 **Como fazer:**
-1. Área limpa: a loja dela fica `liberada`. A seta da borda aponta para ela uma vez, em azul.
-2. Perto da porta, "Segure para reabrir", E e o preço.
-3. Pagou no primeiro toque. O pé de cabra (`tools/crowbar`) entra na mão sozinho e sai no fim. Não ocupa espaço na barra.
-4. `kit/shop-closed` tem as partes `plank-1`, `plank-2`, `plank-3`, `poster`, `mud` e `shutter`. A cada 0,6 s segurando:
-   - uma tábua solta com estalo, gira e cai no chão;
-   - na terceira, o cartaz voa e a lama escorre para baixo do piso.
-5. Depois, a porta sobe em 0,9 s: `shutter` diminui em altura a partir do topo, com barulho de aço, e bate no fim.
-6. A fachada comum vira a loja de verdade **enquanto a porta ainda cobre a frente**. Ninguém vê a troca.
-7. Soltou no meio: as tábuas que já saíram continuam fora. O pagamento não se repete.
-8. As tábuas do chão somem em 6 s. A moldura da porta fica até o fim e sai junto.
 
-**Pronto quando:** sequência de 10 fotos da padaria, sem piscar e sem buraco na parede. Medir o quadro da troca.
+| Área | Lixo principal | Segundo |
+|---|---|---|
+| Noroeste | sacolas | garrafas |
+| Norte | madeira: caixotes e paletes | sacolas |
+| Nordeste | lama | madeira |
+| Sudoeste | garrafas | madeira |
+| Sul | madeira | metal |
+| Sudeste | metal | concreto |
+
+1. Cada área tem o material principal em 70% e o segundo em 30%. **Toda área pede duas ferramentas.**
+2. Soltos da feira, só com o que já existe: `fruit-net`, `banana-peel`, `apple-core`, `fish-bone`, `egg-carton`, `cardboard-box`, `crate-broken` e `milk-carton`.
+3. Montes: preferir `wood-pallets`, `bottles-crates` e `bags-long`.
+4. Por área: 6 a 8 montes, 4 objetos grandes, 4 a 8 manchas, 1 ralo.
+5. O lodo da feira é mais escuro e puxado para o roxo, feito com o mesmo material e outra cor. De longe, já é outro lugar.
+6. Água como na praça: baixa a cada ralo aberto.
+7. Os 24 raros continuam na praça. Nas regiões, cada área esconde uma **moeda antiga** (`rares/old-coin`), que vale dinheiro.
+
+**Pronto quando:** o robô limpa a feira inteira, e duas fotos lado a lado mostram que não é a praça.
 
 ---
 
-### Tópico 167 — A loja aberta
+### Tópico 187 — O carrinho
 
-**Depende de:** 166.
+**O gesto:** é a novidade da feira. A pessoa empurra um carrinho e enche ele direto, sem ir e voltar com a mochila.
 
-**Alterar:** `src/render/{lights,ambient-life,layout-view}.ts`, `src/config/shops.ts`, `src/ui/hud/hud.ts`
+**Depende de:** 186.
+
+**Criar:** `src/sim/cart.ts`, `src/render/cart-view.ts`
+**Alterar:** `src/sim/{use,selling,interactions,movement}.ts`, `src/config/{interactions,feel,tool-view,sounds}.ts`
 
 **Como fazer:**
-1. Luz quente na vitrine: um plano claro no vidro, sem luz nova na cena.
-2. Faixa "PADARIA REABERTA!" com a vantagem embaixo, como em `LojaReaberta`. Uma por vez, na fila de avisos.
-3. O chão até 3 m da porta ganha o brilho de limpo, e folhas de papel colorido caem por 3 s: até 60 pedaços, desenhados de uma vez.
-4. Um morador fica na porta: padeiro na padaria; os outros três se revezam nas demais.
-5. De longe, dá para contar as lojas abertas pela luz.
+1. Modelo que já existe: `tools/wheelbarrow`. Na feira, espera perto do portão, de graça.
+2. E pega nas alças; E de novo solta onde estiver. Empurrando, as mãos estão ocupadas e a ferramenta some. A pessoa para, solta, limpa em volta e segue.
+3. **Parado, o carrinho puxa:** com ele a menos de 6 m, o lixo recolhido vai para ele, e não para a mochila. Cabe 4 mochilas.
+4. O lixo aparece dentro, subindo em 4 alturas. Cheio, balança mais.
+5. Empurrar: 85% da velocidade vazio, 70% cheio. Vira com um pequeno atraso. Desce rampa mais rápido, e não sobe escada: a rampa do portão e a do lado servem.
+6. Na caçamba, segurar E vira o carrinho: tudo escorrega de uma vez, em até 3 s. "Carga cheia" vale para ele também, com 25%.
+7. Chamar de volta: segurar E em qualquer lugar por 1 s, sem alvo, traz o carrinho para perto se ele estiver a mais de 20 m.
+8. Depois da feira limpa, o carrinho fica liberado nas outras regiões.
 
-**Pronto quando:** foto da rua com 0, 4 e 8 lojas abertas, e a diferença salta aos olhos.
+**Pronto quando:** o robô vende mais por viagem com ele, e nenhum canto do mapa prende o carrinho em 200 voltas.
 
 ---
 
-### Tópico 168 — Vantagens e aluguel
+### Tópico 188 — Montar as barracas
 
-**Depende de:** 167.
+**Depende de:** 187.
 
-**Alterar:** `src/sim/{stats,shops,selling,washing,step}.ts`, `src/config/shops.ts`, `src/ui/screens/shop.ts`, `src/ui/hud/money.ts`
-
-**Como fazer:**
-1. Ligar as 8 vantagens da tabela "O que cada área ganha".
-2. **Aluguel:** cada loja aberta junta dinheiro, até 8 minutos. Quem passa a menos de 3 m da porta recebe na hora: moedas voam e aparece "+$180". Sem apertar nada.
-3. Loja cheia mostra um saquinho de moedas em cima da porta, visível de longe.
-4. As 8 juntas rendem de 8 a 12% do dinheiro da partida. É mimo, não o jogo.
-5. Só junta com a partida aberta e sem pausa.
-6. Na barraca, embaixo de "Você", uma linha com as vantagens ligadas e o ícone de cada loja.
-
-**Pronto quando:** cada vantagem foi medida pelo robô, com e sem a loja.
-
----
-
-### Tópico 169 — Moradores de pé e andando
-
-**Depende de:** 168.
-
-**Criar:** `src/render/residents-view.ts`, `src/sim/residents.ts`
-**Alterar:** `src/config/{residents,quality}.ts`, `src/render/scene.ts`
+**Alterar:** `src/config/{regions,repairs}.ts`, `src/sim/repairs.ts`, `src/render/layout-view.ts`
 
 **Como fazer:**
-1. Quatro modelos em `models/people/`: `grandma`, `man`, `baker` e `kid`. As partes `head`, `arm-l`, `arm-r`, `leg-l` e `leg-r` giram no eixo X, no próprio encaixe.
-2. Movimentos por conta, sem animação gravada:
+1. Os 8 `slots` de `region-market.json` são **consertos sem peça quebrada**: antes de montar, há só um retângulo pintado no chão, que aparece quando o lodo sai.
+2. Limpou 2 m em volta: "Segure para montar" e o preço. Usa as mesmas regras do 164.
+3. A montagem tem etapas, em 1,6 s: pés, tampo, lona abrindo, frutas caindo no lugar. Se dividir o modelo der trabalho, crescer de baixo para cima com um corte horizontal.
+4. Modelos: `stall-fruit`, `stall-fish` e `stall-pastel`. Em volta, `crate-tomato`, `crate-wood`, `grain-sacks` e `market-scale`. O ponteiro `needle` da balança treme.
+5. Cada barraca montada paga aluguel, como as lojas, e melhora **o preço de venda de um material**:
 
-| Movimento | Como |
+| Barracas | Vantagem |
 |---|---|
-| Andar | braços e pernas opostos, 28 graus, no ritmo do passo; o corpo sobe 2 cm |
-| Parado | respira: 1% de altura, devagar |
-| Acenar | `arm-r` a −150 graus, balançando 15 |
-| Comemorar | dois braços para cima e pulinho |
-| Olhar para a pessoa | cabeça gira até 50 graus, a menos de 5 m |
-| Sentar | pernas a −85 graus e corpo mais baixo |
+| 3 de fruta | madeira e folhas pagam 8% a mais cada uma |
+| 3 de peixe | garrafas e metal pagam 8% a mais cada uma |
+| 2 de pastel | andar 5% mais rápido cada uma |
 
-3. Caminhos: pontos na calçada e no que já está limpo. Reta entre pontos, com desvio simples. **Morador não pisa em lodo:** se o caminho sujou, ele para e espera.
-4. Ninguém empurra ninguém: a pessoa atravessa morador, que dá um passo para o lado.
-5. Até 8 moradores ao mesmo tempo no Alto, 6 no Normal, 4 no Leve. Todos do mesmo modelo saem numa chamada por parte.
-6. Para não parecer cópia: tamanho de 95 a 105% e 3 tons de roupa por modelo.
-7. A mais de 25 m, movimento a 10 vezes por segundo. Fora da câmera, só a posição anda.
+6. As 8 montadas: a feira abre. Bandeirinhas, gente em todas e som de feira.
 
-**Pronto quando:** 8 moradores custam até 0,4 ms no Normal, e os 6 movimentos foram vistos em foto.
+**Pronto quando:** sequência de fotos de uma montagem e da feira com 0, 4 e 8 barracas.
 
 ---
 
-### Tópico 170 — A praça enche aos poucos
+### Tópico 189 — Objetos grandes novos
 
-**Depende de:** 169.
+**Depende de:** 188.
 
-**Alterar:** `src/config/residents.ts`, `src/render/{ambient-life,area-revival}.ts`, `src/sim/residents.ts`
+**Alterar:** `src/config/{big-objects,targets,regions,sounds}.ts`, `src/sim/big-objects.ts`, `src/render/{big-object-view,impacts}.ts`
+
+**Como fazer:**
+1. Nove novos em `models/big/`. Cada um faz **uma coisa** ao soltar:
+
+| Objeto | Onde | Ao soltar |
+|---|---|---|
+| `piano` | feira | notas desafinadas a cada tranco |
+| `vending-machine` | feira | cospe 5 latinhas para catar |
+| `pool-table` | feira | as bolas rolam para fora |
+| `filing-cabinet` | feira | papéis voam |
+| `concrete-mixer` | feira | o tambor dá uma volta |
+| `arcade` | feira | a tela acende e toca um jingle |
+| `rowboat` | parque | sai arrastando de lado |
+| `kiddie-pool` | parque | esvazia com barulho de borracha |
+| `water-tank` | parque | derrama e lava 3 m em volta |
+
+2. Os 11 antigos também entram nas regiões. Nenhum objeto aparece 3 vezes na mesma região.
+3. As latinhas, bolas e papéis são poucos: até 8 peças. Somem em 6 s, menos as latinhas.
+4. Na praça, trocar 3 dos repetidos por novos. Só em partida nova.
+
+**Pronto quando:** os 9 foram vistos soltando.
+
+---
+
+### Tópico 190 — Gente e chamados da feira
+
+**Depende de:** 189.
+
+**Alterar:** `src/config/{residents,requests,regions}.ts`, `src/sim/{residents,requests}.ts`, `src/locales/pt-BR.ts`
+
+**Como fazer:**
+1. Seu Manoel vira o dono da feira. Seu Jorge vende peixe. Dona Cida faz compras com `shopping-trolley`. Léo corre entre as barracas. O Caramelo vem junto.
+2. Quem compra: anda de barraca em barraca, para 8 s, segue.
+3. Chamados novos, com as regras do 172:
+
+| Quem | Fala | Meta |
+|---|---|---|
+| Seu Manoel | "Preciso de espaço para mais uma barraca." | limpar um lugar e montar |
+| Seu Jorge | "Fugiu tudo do caixote!" | catar 12 tomates espalhados |
+| Seu Jorge | "O carrinho cheio até em cima, você consegue?" | vender um carrinho cheio |
+| Dona Cida | "O chão está escorregando." | limpar o corredor marcado |
+| Léo | "Aposto que você não tira aquele piano!" | arrancar o objeto marcado |
+
+4. Os tomates usam a esfera vermelha do `crate-tomato` como peça solta, feita por código com a cor da paleta. Sem modelo novo.
+
+**Pronto quando:** os 5 foram cumpridos pelo robô, e a feira cheia fica no limite de tempo por quadro.
+
+---
+
+### Tópico 191 — O parque sujo
+
+**Depende de:** 190.
+
+**Alterar:** `src/config/{regions,areas,targets}.ts`, `src/render/{sludge-view,layout-view}.ts`
 
 **Como fazer:**
 
-| Quando | Quem chega |
+| Área | Lixo principal | Segundo |
+|---|---|---|
+| Noroeste | folhas | lama |
+| Norte | lama | folhas |
+| Nordeste | madeira | folhas |
+| Sudoeste | garrafas | sacolas |
+| Sul, deck | pneus | madeira |
+| Sudeste | folhas | metal |
+
+1. Limpar grama: o lodo sai e a grama aparece **amassada e amarelada**. Em 4 s ela levanta e fica verde. Só cor e um leve balanço no material, sem mato de verdade.
+2. O parque começa **sem nenhuma árvore no gramado**, só as da calçada. É o contraste do 192.
+3. Coreto, mesas e brinquedos já estão no mapa, com lama por cima, como os montes.
+4. O lodo daqui é esverdeado.
+
+**Pronto quando:** a passada na grama ficou diferente da passada no piso, e agrada em vídeo.
+
+---
+
+### Tópico 192 — Plantar
+
+**O gesto:** segurar E num canteiro limpo e ver a árvore crescer inteira.
+
+**Depende de:** 191.
+
+**Alterar:** `src/sim/repairs.ts`, `src/config/{regions,feel,sounds}.ts`, `src/render/{layout-view,area-revival}.ts`
+
+**Como fazer:**
+1. Lugares prontos em `region-park.json`: 10 árvores e 8 canteiros. São consertos, com as regras do 164. Antes de plantar, um montinho de terra (`kit/floor-dirt` em tamanho pequeno ou um círculo na cor da terra).
+2. **A muda não custa dinheiro: custa folha.** Folhas e lama vendidas no parque viram adubo, com um contador ao lado do dinheiro. Só aparece no parque.
+3. Segurar 1 s: a pá crava, a muda aparece.
+4. A árvore cresce em 2 s: tronco primeiro, copa depois, passa um pouco do tamanho e volta. Folhinhas caem.
+5. Em volta da árvore, 4 m de grama ficam mais verdes, com flores.
+6. **Regar vale mais:** jato da mangueira na muda, em até 60 s, faz a árvore 15% maior e paga um prêmio.
+7. As 18 plantadas: passarinhos, borboletas (até 12 pontos coloridos) e a luz do parque fica mais quente.
+
+**Pronto quando:** foto do parque com 0, 6 e 18, e o crescimento em sequência de 8 fotos.
+
+---
+
+### Tópico 193 — Brinquedos
+
+**Depende de:** 192.
+
+**Alterar:** `src/sim/interactions.ts`, `src/render/{layout-view,camera-rig}.ts`, `src/config/{interactions,feel}.ts`
+
+**Como fazer:**
+
+| Brinquedo | Com E |
 |---|---|
-| Minuto 4 | Dona Cida (`grandma`), na calçada perto da barraca |
-| Primeiro conserto | Seu Jorge (`man`) |
-| Padaria aberta | o padeiro, Seu Manoel |
-| Área 2 limpa | Léo (`kid`) |
-| Cada loja depois | mais um passando |
-| 8 lojas | todos os 8, com festa no 176 |
+| Escorregador | sobe em 1 s e desce em 1,2 s, saindo com impulso |
+| Balanço (o lugar vazio do mapa) | montar primeiro, depois balançar, como no 165 |
+| Gangorra | senta; se o Léo estiver perto, ele vai do outro lado |
+| Coreto | subir acende as luzes e toca a música tema baixinho |
 
-1. Chegam andando, do canto da rua. Ninguém aparece do nada.
-2. Fazem alguma coisa: sentam no banco consertado, olham a fonte, conversam de dois em dois. Ficam de 20 a 40 s em cada lugar.
-3. Ao ver a pessoa limpando perto, às vezes acenam. No máximo um aceno a cada 30 s.
-4. Balão de fala só nos chamados. Fora deles, silêncio.
+1. Tudo sai com qualquer tecla de andar. O balanço da câmera respeita a opção de movimento.
+2. Usar os 4 dá uma conquista.
+3. Com o parque a 50%, crianças (`kid`) usam os brinquedos.
 
-**Pronto quando:** fotos do mesmo lugar nos minutos 5, 30, 60 e no fim contam a história sozinhas.
+**Pronto quando:** os 4 foram vistos, sem a câmera atravessar nada.
 
 ---
 
-### Tópico 171 — Cachorro Caramelo e o gato
+### Tópico 194 — Gente e chamados do parque
 
-**Depende de:** 170.
+**Depende de:** 193.
 
-**Alterar:** `src/render/residents-view.ts`, `src/sim/{residents,rares}.ts`, `src/config/residents.ts`
-
-**Como fazer:**
-1. **Caramelo** (`people/dog`): some no começo. Um chamado pede para achá-lo (173). Depois segue a pessoa a 3 m, corre quando ela corre e senta quando ela para.
-2. **Ele ajuda:** a até 10 m de um raro que ainda falta, para, late duas vezes e olha para o lugar. Uma vez a cada 40 s. Ajuda quem não acha os últimos.
-3. E perto dele faz carinho: rabo rápido e coração. Não vale nada, e é o que todo mundo vai fazer.
-4. **O gato** (`people/cat`) dorme em lugar limpo, muda a cada 5 minutos e foge se a pessoa corre. Carinho também vale.
-5. Partes: `head`, `tail`, `leg-fl`, `leg-fr`, `leg-bl`, `leg-br`.
-6. Opção no menu: "Cachorro acompanha", ligada.
-
-**Pronto quando:** o Caramelo aponta um raro de verdade e não atravessa parede no caminho.
-
----
-
-### Tópico 172 — Pedir, aceitar e entregar
-
-**Ver:** `ChamadoFala`
-
-**Depende de:** 171.
-
-**Alterar:** `src/sim/{requests,interactions,step}.ts`, `src/config/requests.ts`, `src/ui/hud/hud.ts`
-**Criar:** `src/ui/hud/request-card.ts`
-
-**Como fazer:**
-1. Quem quer pedir algo para, acena e ganha um **"!" amarelo** na cabeça, visível a 30 m.
-2. A menos de 2,5 m, abre o cartão de fala embaixo: retrato, nome, uma frase, o prêmio e "Aceitar" com E. **A partida não para.** Ir embora é recusar, e o morador pede de novo depois.
-3. Aceitou: o cartão some e entra o aviso pequeno do 174.
-4. Cumpriu: o prêmio cai **na hora**, sem precisar voltar. O morador comemora, onde estiver.
-5. Primeiro no minuto 5. Depois, um novo de 3 a 5 minutos depois de terminar o anterior.
-6. Só oferece o que dá para fazer agora: a ferramenta já comprada e o lugar ainda sujo.
-7. Não repete o mesmo tipo duas vezes seguidas.
-
-**Pronto quando:** dá para ignorar todos os chamados sem perder nada, e aceitar o primeiro sem ler instrução.
-
----
-
-### Tópico 173 — Os 10 chamados
-
-**Depende de:** 172.
-
-**Alterar:** `src/config/requests.ts`, `src/sim/requests.ts`, `src/locales/pt-BR.ts`
+**Alterar:** `src/config/{residents,requests,regions}.ts`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
 
 | Quem | Fala | Meta |
 |---|---|---|
-| Dona Cida | "Não consigo chegar na padaria. Me ajuda com esse lodo?" | limpar 4 m em volta da porta |
-| Dona Cida | "Perdi meu relógio por aqui!" | achar um brilho novo, com seta para o pedaço da praça |
-| Seu Jorge | "Tem uma geladeira no meio do caminho." | arrancar o objeto grande marcado |
-| Seu Jorge | "Tá sobrando pneu nessa praça." | recolher 25 do material da área |
-| Seu Manoel | "Preciso da calçada brilhando até abrir!" | limpar o trecho marcado. Em até 90 s, prêmio em dobro |
-| Seu Manoel | "Leva esse lixo todo, por favor?" | vender uma mochila cheia |
-| Léo | "Minha bola caiu no monte!" | desmontar o monte marcado; a bola pula para fora |
-| Léo | "Meu cachorro sumiu. O nome dele é Caramelo." | achar o Caramelo atrás de um monte. **Acontece uma vez**, depois da área 2 |
-| Qualquer um | "Um banco aqui ia cair bem." | fazer um conserto liberado |
-| Qualquer um | "Essa parede tá um nojo." | lavar 3 manchas com a mangueira |
+| Dona Cida | "Sinto falta de uma sombra aqui." | plantar uma árvore perto dela |
+| Seu Jorge | "Quer jogar xadrez? A mesa está imunda." | lavar a mesa |
+| Léo | "O escorregador tá grudando!" | lavar o escorregador e descer |
+| Seu Manoel | "Vamos fazer um piquenique?" | limpar as duas mesas |
+| Caramelo | late olhando para um monte | desmontar; tem um osso, e ele fica com ele na boca |
 
-1. Prêmio: o que a pessoa ganharia em 60 a 90 s jogando normal, medido nos últimos 5 minutos dela. Assim serve no começo e no fim.
-2. O lugar marcado ganha um contorno pontilhado amarelo no chão. O alvo marcado ganha um contorno amarelo.
-3. Se a pessoa cumprir sem querer enquanto o chamado está aceito, vale.
-4. Tudo que o chamado marca já existia na praça. Só o relógio, a bola e o Caramelo são colocados na hora.
+1. Fora dos chamados: gente senta nas mesas e no coreto, joga xadrez, corre.
 
-**Pronto quando:** o robô cumpriu os 10, e nenhum pede algo impossível em 200 sorteios.
+**Pronto quando:** os 5 foram cumpridos e o parque cheio fica no limite de tempo por quadro.
 
 ---
 
-### Tópico 174 — O cartão e a seta
+### Tópico 195 — Níveis 11 a 20
 
-**Ver:** `ChamadoAndando`, `PracaPecas` · CSS em `art/design/css/pecas-praca.css`
+**O que existe hoje:** as ferramentas param no 10. Com três regiões, a pessoa chega ao máximo cedo.
 
-**Depende de:** 173.
+**Depende de:** 194.
 
-**Alterar:** `src/ui/hud/{request-card,compass-arrow,hud}.ts`, `src/ui/styles/hud.css`, `src/config/hud.ts`
+**Alterar:** `src/config/{tools,upgrades,floor-tools}.ts`, `src/sim/{stats,upgrades}.ts`, `src/ui/components/upgrade-card-model.ts`
 
 **Como fazer:**
-1. Cartão em cima, à esquerda: retrato, a tarefa em até 5 palavras, a barra e o prêmio.
-2. Seta amarela na borda quando o alvo está fora da tela. A vermelha da caçamba tem preferência: com a mochila cheia, a amarela espera.
-3. Prazo de 90 s, quando existe: um anel em volta do retrato. Acabou, o anel some e o chamado continua, com o prêmio normal.
-4. Cumpriu: o cartão fica verde, mostra "+$420" e sai em 2 s.
-5. J esconde e mostra o cartão.
+1. Abrir a feira libera os níveis 11 a 15. Abrir o parque, 16 a 20. Antes disso, a barraca mostra "Abra a rua da feira".
+2. Todo nível muda pelo menos 8% no que é dele. O 15 e o 20 **mudam o uso**:
 
-**Pronto quando:** nada se sobrepõe a 1280 × 720, em 80, 100 e 140%.
+| Ferramenta | Nível 15 | Nível 20 |
+|---|---|---|
+| Escovão | espuma: a faixa limpa cresce sozinha 30 cm | limpa também correndo, sem perder força |
+| Rastelo | junta o que estiver a 3 m | solta e o monte inteiro vem |
+| Pegador | recolhe o que está atrás também | mirar num monte de garrafas o esvazia sozinho |
+| Pá | pá cheia dá para arremessar longe | crava e abre o monte ao meio |
+| Gancho | arrasta 4 peças | puxa dois objetos grandes juntos |
+| Mangueira | lava monte e chão ao mesmo tempo | o jato limpa lodo como o Escovão |
+| Machado | 2 batidas | uma |
+| Marreta | a batida abala os montes vizinhos | rachadura corre 4 m no chão |
+
+3. Força, Velocidade e Mochila ganham 5 níveis por região. Velocidade tem teto: a corrida não passa de 9 m/s.
+4. A cor do cabo muda no 15 e no 20, com a paleta. Sem modelo novo.
+
+**Pronto quando:** os 16 marcos foram vistos, e o robô no nível 20 não termina uma área em menos de 3 minutos.
 
 ---
 
-### Tópico 175 — Mapa e progresso
+### Tópico 196 — O final de verdade
 
-**Ver:** `Mapa` (a parte da praça; as outras regiões chegam no lote 10)
+**Depende de:** 195.
 
-**Depende de:** 174.
-
-**Alterar:** `src/ui/screens/{plaza-map,progress}.ts`, `src/ui/styles/*`, `src/locales/pt-BR.ts`
+**Alterar:** `src/ui/screens/ending.ts`, `src/app/flow.ts`, `src/sim/{progress,regions}.ts`, `src/render/ambient-life.ts`, `src/locales/pt-BR.ts`
 
 **Como fazer:**
-1. O mapa mostra, além da sujeira: loja (fechada, liberada, aberta), conserto (falta ou feito), quem está pedindo algo e onde você está.
-2. Embaixo, três contadores: limpeza, consertos de 8, lojas de 8.
-3. Passar o mouse na loja mostra o que falta e a vantagem dela.
-4. Com a Livraria aberta, cada área mostra "faltam 2 raros".
-5. **Praça 100%** passa a ser limpeza, 8 consertos e 8 lojas. O final da limpeza continua no bueiro, como hoje.
+1. O bueiro da praça continua especial: faixa "PRAÇA LIMPA!" e o antes e depois, **sem encerrar o jogo**.
+2. Cada região limpa tem a própria faixa e a própria foto de antes e depois.
+3. **O final:** as três limpas. Todos os moradores se juntam na praça, com bandeirinhas, música e as lojas acesas. Dona Cida agradece em uma frase. Vem a tela final, com os números do jogo inteiro.
+4. Quem também consertou, reabriu, montou e plantou tudo ganha **"Cidade 100%"**, um troféu na prateleira e fogos por 10 s.
+5. Depois, dá para continuar andando na cidade limpa.
+6. Na tela final: tempo, lodo, lixo, chamados, moedas, raros. Três fotos de antes e depois.
 
-**Pronto quando:** abrir o mapa responde "o que eu faço agora?".
+**Pronto quando:** os dois finais foram vistos em sequência de fotos.
 
 ---
 
-### Tópico 176 — Som e festa
+### Tópico 197 — Ritmo e preços do jogo inteiro
 
-**Depende de:** 175.
+**Depende de:** 196.
 
-**Alterar:** `src/audio/{audio-engine,sound-reactions}.ts`, `src/config/{sounds,revival}.ts`, `src/render/ambient-life.ts`
-
-**Como fazer:**
-1. Usar o que já existe em `public/audio/`. O que faltar entra em `docs/sons-que-faltam.md`, com nome, duração e quando toca, e usa o mais parecido por enquanto.
-
-| Momento | Som |
-|---|---|
-| Consertar | três marteladas e um "pronto" |
-| Tábua | estalo de madeira |
-| Porta | aço subindo e batida |
-| Loja aberta | sininho de porta e conversa baixa ao passar perto |
-| Chamado | dois toques curtos; ao cumprir, os mesmos, subindo |
-| Caramelo | latido curto |
-| Fonte | água, em volta dela |
-
-2. Conforme as lojas abrem, o ambiente troca de vazio para rua viva: passarinho, conversa, louça.
-3. **Festa das 8 lojas:** bandeirinhas na rua, todos os moradores na fonte, papel colorido por 10 s e a faixa "A PRAÇA VOLTOU!". Uma vez só. Dá para continuar limpando durante a festa.
-4. As bandeirinhas são triângulos desenhados de uma vez, com as cores da paleta. Ficam até o fim da partida.
-
-**Pronto quando:** a festa roda sem quadro acima do limite do lote 6.
-
----
-
-### Tópico 177 — Os primeiros 15 minutos
-
-**Por que importa:** são eles que dizem se a pessoa fica. Tudo que é novo precisa aparecer aqui, um de cada vez.
-
-**Depende de:** 176.
-
-**Alterar:** `src/sim/hints.ts`, `src/config/{repairs,shops,requests,balance-goals}.ts`, `src/locales/pt-BR.ts`
+**Alterar:** `src/config/*`, `tests/bot/*`, `docs/jogo.md`
+**Criar:** `docs/progresso/relatorios/ritmo-lote-10.md`
 
 **Como fazer:**
-
-| Minuto | Acontece |
-|---|---|
-| 0 | faixa limpa na primeira passada |
-| 1 | primeira venda com E |
-| 3 | rastelo |
-| 4 | Dona Cida chega |
-| 5 | primeiro chamado, a menos de 15 m |
-| 7 | primeiro conserto, o banco |
-| 9 | gancho |
-| 11 a 13 | área 1 limpa, padaria liberada |
-| 13 a 15 | **padaria reaberta** |
-
-1. Uma dica por novidade, com até 5 palavras, que some depois de feita.
-2. Duas novidades nunca a menos de 60 s uma da outra. Se coincidir, a menor espera.
-3. O primeiro conserto custa pouco de propósito.
-
-**Pronto quando:** o robô passa por todos na ordem, em 20 sementes, com até 2 minutos de diferença.
-
----
-
-### Tópico 178 — Ritmo e preços
-
-**Depende de:** 177.
-
-**Alterar:** `src/config/{repairs,shops,requests,upgrades,balance-goals}.ts`, `tests/bot/*`, `docs/jogo.md`
-**Criar:** `docs/progresso/relatorios/ritmo-lote-9.md`
-
-**Como fazer:**
-1. O robô aprende a consertar, reabrir e atender. Três jeitos de jogar: faz tudo, só limpa, só melhora.
-2. Metas:
 
 | Meta | Valor |
 |---|---|
-| Praça completa, fazendo tudo | 2h30 a 3h15 |
-| Praça só na limpeza | 2h a 2h45, como no lote 8 |
-| Dinheiro gasto em consertos e lojas | 25 a 35% |
-| Maior tempo sem nada novo | até 6 minutos |
+| Três regiões, só limpando | 4h a 5h |
+| Tudo 100% | 5h a 6h30 |
+| Feira abre | entre 1h10 e 1h40 |
+| Parque abre | entre 2h30 e 3h15 |
+| Maior tempo sem nada novo | até 7 minutos |
+| Maior espera entre compras | até 7 minutos |
 | Tempo limpando | 35 a 45% |
-| Chamados numa partida | 25 a 35 |
-| Quem faz tudo, comparado a quem só limpa | nunca mais pobre depois da 3ª loja |
+| Tempo indo e voltando | até 12%, com o carrinho |
 
-3. Preço da loja: de 4 a 6 minutos de ganho da área em que ela abre. Conserto: de 1 a 2 minutos.
-4. **Não encarecer as ferramentas** para compensar.
+1. Quatro jeitos de jogar no robô: uma região de cada vez, alternando, faz tudo, só limpa.
+2. **Não alongar deixando lento.** Se faltar tempo, sobra jogo: não encher de preço.
+3. O começo da feira não pode ser fácil nem travado com ferramentas no nível 6 a 8.
 
 **Pronto quando:** as metas batem em 20 sementes, ou o que faltou está escrito com o motivo.
 
 ---
 
-### Tópico 179 — Partida antiga, controle, ajuda e conquistas
+### Tópico 198 — Som, desempenho e horas seguidas
 
-**Depende de:** 178.
+**Depende de:** 197.
 
-**Alterar:** `src/platform/{migrations,save-schema}.ts`, `src/config/{achievements,gamepad}.ts`, `src/ui/screens/{help,settings}.ts`, `docs/{jogo,tecnico}.md`, `src/locales/pt-BR.ts`
+**Alterar:** `src/audio/*`, `src/config/{sounds,quality}.ts`, `docs/sons-que-faltam.md`
 
 **Como fazer:**
-1. **Partida antiga:** área já limpa começa com a loja `liberada`, e consertos com `pronto`. Nada é dado de graça e nada some.
-2. Salvar e abrir no meio: tábuas pela metade, chamado aceito, Caramelo seguindo, aluguel guardado.
-3. Controle: X segura tudo que é E; direcional para baixo esconde o cartão.
-4. Como jogar ganha uma página: Limpe em volta, Conserte, Reabra, Atenda.
-5. Cinco conquistas novas: primeiro conserto, primeira loja, 8 lojas, achar o Caramelo, 20 chamados. As antigas continuam.
-6. Listar e apagar o que ficou sem uso.
+1. Cada região tem o próprio ambiente: feira com conversa e louça; parque com passarinho e vento. Usar o que existe; anotar o que falta com nome, duração e quando toca.
+2. `make medir` nas 3 regiões, nos 3 níveis, sujas e cheias de gente. Escrever a tabela.
+3. Quatro horas do robô, trocando de região a cada 10 minutos, sem vazamento.
+4. Abrir o jogo direto no parque não demora mais que abrir na praça.
+5. Tamanho final do pacote do jogo, e o que mais pesa.
 
-**Pronto quando:** as partidas guardadas dos lotes 7 e 8 abrem e terminam.
+**Pronto quando:** as 3 regiões ficam a até 5% da praça do 181.
 
 ---
 
-### Tópico 180 — Jogar com o robô e fechar
+### Tópico 199 — Partida antiga, controle, ajuda e conquistas
 
-**Depende de:** 179.
+**Depende de:** 198.
 
-**Criar:** `docs/progresso/relatorios/teste-lote-9.md`
+**Alterar:** `src/platform/{migrations,save-schema}.ts`, `src/config/{achievements,gamepad}.ts`, `src/ui/screens/{help,settings}.ts`, `src/locales/pt-BR.ts`, `docs/{jogo,tecnico}.md`, `README.md`
 
 **Como fazer:**
-1. Partida inteira do robô, fazendo tudo, com foto a cada 5 minutos. Olhar as fotos uma por uma e listar o que está estranho. Consertar.
-2. Duas horas seguidas sem vazamento de memória.
-3. `make medir` nos 3 níveis, na praça cheia: 8 lojas, 8 moradores, fonte ligada.
-4. `make comparar` com as telas do pacote.
-5. Atualizar o `TESTE-FINAL.md` com tudo que só o dono pode dizer.
-6. Commit, tag `lote-9` e **seguir direto para o lote 10**.
+1. As partidas guardadas dos lotes 7, 8 e 9 abrem, continuam e terminam.
+2. Salvar e abrir no meio: empurrando o carrinho cheio, plantando, dentro da troca de região.
+3. Controle: o carrinho, os brinquedos e o mapa da cidade funcionam inteiros nele.
+4. Como jogar: uma página da feira e uma do parque, que só aparecem depois de abrir.
+5. Conquistas novas: abrir cada região, 8 barracas, 18 plantas, 4 brinquedos, carrinho cheio, cidade limpa, Cidade 100%. As antigas continuam.
+6. Reescrever `docs/jogo.md` com o jogo como ele é hoje. Listar e apagar o que ficou sem uso.
 
-**Pronto quando:** a partida inteira roda sem erro e o relatório tem as fotos.
+**Pronto quando:** tudo acima foi conferido com arquivo de verdade.
+
+---
+
+### Tópico 200 — Tudo pronto para o dono jogar
+
+**Depende de:** 199.
+
+**Alterar:** `docs/progresso/relatorios/TESTE-FINAL.md`
+
+**Como fazer:**
+1. O robô joga do começo ao Cidade 100%, com uma foto a cada 5 minutos. Olhar todas e consertar o que estiver estranho.
+2. Gerar a versão instalável para Linux e conferir que abre, salva e fecha. **Não abrir na tela do dono:** conferir sem janela e deixar o arquivo pronto.
+3. Guardar 4 partidas prontas, com atalho no menu de desenvolvimento: começo, praça na metade, feira recém-aberta, parque recém-aberto.
+4. Reescrever o `TESTE-FINAL.md` num roteiro de até uma página: o que jogar, em que ordem, e as perguntas abaixo, com espaço para nota.
+   - Em que minuto você cansou, e do quê?
+   - Nota de 0 a 10: cada ferramenta, vender, a barraca, consertar, reabrir loja, chamados, carrinho, montar barraca, plantar.
+   - O que você ia tirar? O que queria mais?
+   - Travou? Onde, e fazendo o quê?
+5. Juntar as `DECISOES.md` numa lista curta, com o que o dono pode querer trocar.
+6. Tag `pronto-para-jogar`. **Aqui sim: pare e me chame.**
+
+**Pronto quando:** o dono abre o jogo, lê uma página e começa.
 
 ## Fora deste lote
 
-- Rua da feira e parque: lote 10.
-- Entrar nas lojas.
-- Dar nome ou roupa ao jogador.
+- Mais regiões. O formato em tabela permite, depois do teste.
 - Outra pessoa jogando junto.
-- Página na Steam e Android.
+- Página na Steam, Android e tradução.
