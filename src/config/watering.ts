@@ -9,3 +9,11 @@ export const WATERING = {
   /** O prêmio de regar, em dólares. */
   prizeDollars: 120,
 } as const;
+
+/** O adubo do parque (tópico 192): folha e lama vendidas viram adubo, e a muda custa adubo. */
+export const COMPOST = {
+  /** Os materiais que dão adubo ao vender uma peça (1 por peça). */
+  materials: ['leaves', 'mud'],
+  /** A muda custa o preço em dólares dividido por isto, em unidades de adubo. */
+  dollarsPerUnit: 20,
+} as const;

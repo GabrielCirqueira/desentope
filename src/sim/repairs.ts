@@ -1,5 +1,6 @@
 import { REPAIR } from '../config/repairs';
 import { PERKS } from '../config/shops';
+import { COMPOST } from '../config/watering';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
 import { dataOf } from './region-data';
@@ -30,8 +31,27 @@ export function repairStage(state: GameState, index: number): RepairStage {
   return isCleanAround(state, rules.x, rules.z, REPAIR.cleanRadiusMeters) ? 'ready' : 'dirty';
 }
 
+/** A muda do parque custa adubo, e não dinheiro. */
+export const paysCompost = (state: GameState, index: number): boolean =>
+  state.region === 'park' && dataOf(state).repairs[index]?.plant === true;
+
+export const compostOf = (state: GameState): number => state.revival.compost ?? 0;
+
+/** Guarda adubo quando uma peça de folha ou lama é vendida no parque. */
+export function earnCompost(state: GameState, areaIndex: number): void {
+  if (state.region !== 'park') return;
+  const material = dataOf(state).areas[areaIndex]?.id;
+  if (!material || !(COMPOST.materials as readonly string[]).includes(material)) return;
+  state.revival.compost = compostOf(state) + 1;
+}
+
+/** Quanto custa (em dólares ou, para as mudas do parque, em adubo) e se a pessoa tem. */
+export const canPay = (state: GameState, index: number): boolean =>
+  (paysCompost(state, index) ? compostOf(state) : state.money) >= repairPrice(state, index);
+
 export function repairPrice(state: GameState, index: number): number {
   const base = dataOf(state).repairs[index]?.priceDollars ?? 0;
+  if (paysCompost(state, index)) return Math.ceil(base / COMPOST.dollarsPerUnit);
   return Math.round(hasPerk(state, 'cheapRepairs') ? base * (1 - PERKS.repairDiscount) : base);
 }
 
@@ -49,8 +69,9 @@ export function nearbyRepair(state: GameState): number {
 export function finishRepair(state: GameState, index: number, events: GameEvent[]): boolean {
   if (repairStage(state, index) !== 'ready') return false;
   const price = repairPrice(state, index);
-  if (state.money < price) return false;
-  state.money -= price;
+  if (!canPay(state, index)) return false;
+  if (paysCompost(state, index)) state.revival.compost = compostOf(state) - price;
+  else state.money -= price;
   state.revival.repaired[index] = true;
   events.push({ type: 'repairDone', index });
   return true;

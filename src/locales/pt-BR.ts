@@ -355,6 +355,8 @@ export const ptBR = {
   'regionClean.park': 'PARQUE LIMPO!',
   'result.thanks': 'Dona Cida: "Obrigada por devolver a nossa cidade!"',
   'stall.rent': 'Aluguel da barraca',
+  'target.compostUnits': '{count} de adubo',
+  'hud.compost': 'Adubo: {count}',
   'plant.watered': 'Regou! Vai crescer mais.',
   'big.bonus': 'Tinha dinheiro dentro!',
   'toy.bench': 'Descansou um pouco.',

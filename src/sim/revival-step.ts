@@ -3,7 +3,7 @@ import { REPAIR } from '../config/repairs';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { gateStage, nearbyPortal, openRegion } from './regions';
-import { finishRepair, nearbyRepair, repairPrice, repairStage } from './repairs';
+import { canPay, finishRepair, nearbyRepair, repairStage } from './repairs';
 import { acceptRequest, offerRequest, trackIncome, updateRequest } from './requests';
 import { holdShop, nearbyShop, updateRent } from './shops';
 import type { GameState } from './state';
@@ -38,7 +38,7 @@ function holdGate(state: GameState, dt: number, pressed: boolean, events: GameEv
 
 function holdRepair(state: GameState, index: number, dt: number, events: GameEvent[]): void {
   const revival = state.revival;
-  const ready = repairStage(state, index) === 'ready' && state.money >= repairPrice(state, index);
+  const ready = repairStage(state, index) === 'ready' && canPay(state, index);
   if (!ready) {
     revival.holdSeconds = 0;
     return;

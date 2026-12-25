@@ -90,3 +90,17 @@
 .hud.com-cartoes .seta {
   display: none;
 }
+
+.adubo {
+  align-self: flex-end;
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(12 * var(--u));
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  color: #fff4dc;
+  background: #6b4a2b;
+  box-shadow: 0 calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.3);
+}
+.adubo[hidden] {
+  display: none;
+}

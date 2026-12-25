@@ -1,5 +1,8 @@
 // O canto de baixo à direita: o dinheiro em cima das quatro melhorias.
+
 import { UPGRADE_IDS } from '../../config/upgrades';
+import { t } from '../../locales';
+import { compostOf } from '../../sim/repairs';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import { createMoney } from './money';
@@ -8,6 +11,8 @@ import { createSlots } from './next-upgrade';
 export function createPocket(parent: HTMLElement) {
   const box = createElement(parent, 'bolso');
   const money = createMoney(box);
+  const compost = createElement(box, 'adubo');
+  compost.hidden = true;
   const slots = createSlots(box);
   return {
     gain: money.gain,
@@ -24,6 +29,11 @@ export function createPocket(parent: HTMLElement) {
       box.hidden = !earned;
       if (!earned) return;
       money.update(state);
+      // O adubo só existe no parque.
+      compost.hidden = state.region !== 'park';
+      if (!compost.hidden) {
+        compost.textContent = t('hud.compost', { count: compostOf(state) });
+      }
       slots.update(state);
     },
   };

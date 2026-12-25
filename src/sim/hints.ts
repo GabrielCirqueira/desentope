@@ -6,7 +6,7 @@ import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
 import { dataOf } from './region-data';
-import { repairPrice, repairStage } from './repairs';
+import { canPay, repairStage } from './repairs';
 import { shopStage } from './shops';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
@@ -71,7 +71,7 @@ function revivalHint(state: GameState): Hint | null {
   const firstShopFree = dataOf(state).shops.some((_, index) => shopStage(state, index) === 'freed');
   if (firstShopFree && !revival.shopOpen.some(Boolean)) return 'shop';
   const repairReady = dataOf(state).repairs.some(
-    (_, index) => repairStage(state, index) === 'ready' && state.money >= repairPrice(state, index),
+    (_, index) => repairStage(state, index) === 'ready' && canPay(state, index),
   );
   return repairReady && !revival.repaired.some(Boolean) ? 'repair' : null;
 }

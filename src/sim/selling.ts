@@ -9,6 +9,7 @@ import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { perkFactors } from './perks';
 import { dataOf } from './region-data';
+import { earnCompost } from './repairs';
 import { sellFactor } from './stalls';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
@@ -38,6 +39,9 @@ export function sellAll(state: GameState, events: GameEvent[]): void {
   if (pieces === 0) return;
   const money = getBackpackValue(state);
   state.money += money;
+  for (const [index, count] of state.backpack.entries()) {
+    for (let i = 0; i < count; i++) earnCompost(state, index);
+  }
   state.backpack.fill(0);
   events.push({ type: 'sold', money, pieces });
 }
@@ -63,12 +67,14 @@ function takeOnePiece(state: GameState): number {
   for (const [index, count] of state.backpack.entries()) {
     if (count <= 0) continue;
     state.backpack[index] = count - 1;
+    earnCompost(state, index);
     return pieceValue(state, index);
   }
   // O carrinho vira na caçamba depois da mochila.
   for (const [index, count] of state.cart.load.entries()) {
     if (count <= 0) continue;
     state.cart.load[index] = count - 1;
+    earnCompost(state, index);
     return pieceValue(state, index);
   }
   return 0;

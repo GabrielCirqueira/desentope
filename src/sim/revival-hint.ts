@@ -3,7 +3,7 @@ import { REQUEST } from '../config/requests';
 import { getNearbyInteraction } from './interactions';
 import { dataOf } from './region-data';
 import { areasMissing, gateStage, nearbyPortal } from './regions';
-import { nearbyRepair, repairPrice, repairStage } from './repairs';
+import { canPay, nearbyRepair, repairPrice, repairStage } from './repairs';
 import { residentPose } from './residents';
 import { nearbyShop, shopStage } from './shops';
 import type { GameState } from './state';
@@ -35,7 +35,7 @@ function repairHint(state: GameState, index: number): RevivalHint {
   const price = repairPrice(state, index);
   if (repairStage(state, index) === 'dirty')
     return { kind: 'repair', index, stage: 'dirty', price };
-  const stage = state.money >= price ? 'ready' : 'need';
+  const stage = canPay(state, index) ? 'ready' : 'need';
   return { kind: 'repair', index, stage, price };
 }
 

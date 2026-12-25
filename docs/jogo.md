@@ -293,6 +293,7 @@ Além da praça há duas regiões, abertas pelos portões da praça (o leste lev
 - **Final:** o bueiro da praça é o primeiro final e não encerra o jogo. O jogo só encerra com as três regiões limpas, com a faixa "Cidade limpa!". Se tudo também foi consertado, vira "Cidade 100%!". Depois dá para continuar andando.
 - **Mapa da cidade:** a tecla M mostra as três regiões e leva a qualquer uma que esteja aberta.
 - **Aluguel das barracas:** cada barraca montada na feira junta aluguel (até 8 minutos, 2% do preço por minuto) e paga a quem passa a 3 m dela.
+- **Adubo:** no parque, folha e lama vendidas viram adubo (1 por peça) e a muda custa adubo (o preço em dólares dividido por 20), não dinheiro.
 - **Regar:** a muda plantada no parque, regada com a mangueira em até 60 s, fica 15% maior e paga $120.
 - **Brinquedos e banco:** com E no balanço, no escorregador, na gangorra e no coreto (já montados) a pessoa os usa; no banco consertado ela senta. A câmera faz um passeio curto em cada um. Usar os 4 brinquedos dá a conquista "Brincou de tudo".
 - **Objetos grandes que guardam dinheiro:** a máquina de lanche, o fliperama, a mesa de sinuca, o piano e o barco soltam dinheiro ao sair; a caixa-d'água e a piscininha lavam em volta.

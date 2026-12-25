@@ -45,6 +45,8 @@ export interface RevivalState {
   /** Média do dinheiro ganho por segundo nos últimos 5 minutos. */
   incomeRate: number;
   lastMoney: number;
+  /** Adubo guardado (só o parque usa). Salvamentos antigos não têm o campo: lê-se como 0. */
+  compost?: number;
 }
 
 export function createRequest(): RequestState {
@@ -79,5 +81,6 @@ export function createRevival(data: RegionData): RevivalState {
     dogFound: false,
     incomeRate: 0,
     lastMoney: 0,
+    compost: 0,
   };
 }

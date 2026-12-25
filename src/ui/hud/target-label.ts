@@ -45,7 +45,8 @@ function gateAction(
 function repairAction(state: GameState, hint: Extract<RevivalHint, { kind: 'repair' }>): Action {
   const rules = dataOf(state).repairs[hint.index];
   const name = t((rules?.nameKey ?? 'repair.bench') as TextKey);
-  const price = money(hint.price);
+  const compost = rules?.plant === true && state.region === 'park';
+  const price = compost ? t('target.compostUnits', { count: hint.price }) : money(hint.price);
   const kind = rules?.plant ? 'plant' : rules?.assemble ? 'assemble' : 'repair';
   if (hint.stage === 'dirty') return { key: null, text: t('target.repairDirty') };
   if (hint.stage === 'need') return { key: null, text: t(`target.${kind}Need`, { name, price }) };
