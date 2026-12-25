@@ -175,7 +175,14 @@
 - **Commits**: ver `git log` ("docs: relatório parcial de ritmo do lote 10 (197, parte)")
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
-- **Status**: Pendente
+- **Status**: Em parte: só os números de foto; nada de som novo nem medição completa
+- **Data**: 24/12/2026
+- **Implementação**: Escrevi `docs/sons-que-faltam.md` (o que cada região precisa, com duração e quando toca) e `desempenho-lote-10.md` com as amostras que existem.
+- **Verificação**: Feira e parque dão 60 fps nas fotos (130 e 216 chamadas de desenho). O parque com as 18 plantas tem 494 mil triângulos.
+- **Diferente do plano**: Nenhum som novo foi ligado: o ambiente das regiões de fora é o da praça.
+- **Pendente**: Faltam `make medir` nos 3 níveis, as 4 horas do robô trocando de região, abrir direto no parque, o tamanho do pacote e os sons por região. As 3 regiões não foram conferidas a até 5% da praça.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("docs: registra o tópico 198")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Pendente
