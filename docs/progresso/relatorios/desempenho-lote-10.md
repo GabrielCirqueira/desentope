@@ -36,5 +36,5 @@ Colunas: mediana, 99% e pior quadro em ms; quadros por segundo sem teto; triâng
 
 - **Tempo por quadro:** o pior quadro de todas as linhas é 7,1 ms, folgado para os 16,7 ms de 60 fps nesta placa.
 - **Metas do `CLAUDE.md`:** as chamadas de desenho passam de 200 só na praça (253 a 285) e no parque em alto (217). Os triângulos passam de 350 mil em todas as linhas (de 516 mil a 1,1 milhão). Isso só pesa em PC fraco, e eu não medi nenhum.
-- **Pacote:** `make size` não mostrou o total (`dist`), só as maiores pastas: `models/piles` 7,9 MB, `audio/music` 7,8 MB, `models/scenery` 5,9 MB.
+- **Pacote:** a pasta `dist` tem 101 MB no total (`make size`). As maiores: `models/piles` 7,9 MB, `audio/music` 7,8 MB, `models/scenery` 5,9 MB.
 
