@@ -1,0 +1,64 @@
+# Decisões do dono (25/12/2026)
+
+Valem mais que qualquer roadmap, `CLAUDE.md` ou documento antigo que diga outra coisa. **Nada aqui precisa de nova aprovação.** Se faltar um detalhe, escolha o mais simples, escreva uma linha em `docs/progresso/relatorios/DECISOES.md` e siga.
+
+## As que estavam abertas
+
+| # | Assunto | Decisão |
+|---|---|---|
+| D1 | Ritmo da cidade | **Não alongar o jogo.** As metas antigas de 4h a 6h30 saem. Valem as da tabela abaixo |
+| D2 | Preços | Pode **baixar** qualquer preço em até 25% para fechar uma meta. **Nunca subir** preço nem resistência |
+| D3 | Versão instalável | **Sem biblioteca nova.** Montar na mão com o Electron que já está no projeto (item F50) |
+| D4 | Limite dos sons | Fica em **28 MB** |
+| D5 | Os 101 sons sem uso | Ficam no projeto e **não entram no pacote do jogo**. Vale para modelo sem uso também |
+| D6 | Triângulos e chamadas | A meta de 350 mil sai. Valem os tetos abaixo |
+| D7 | Cor do cabo | Sem material novo. Nível 15 ganha **um anel azul** no cabo, nível 20 **um anel dourado**, feitos por código com a paleta que já existe |
+| D8 | Rota `expensive` | A área 8 tem os montes e objetos grandes presos até a pessoa limpar **4 áreas**. A mira mostra "Limpe mais 2 áreas". O lodo dela sai a qualquer hora. Quem já mexeu nela numa partida antiga continua com ela livre |
+
+### Metas de ritmo que valem agora (robô, 10 sementes)
+
+| Meta | Valor |
+|---|---|
+| Praça só limpando | 1h50 a 2h20 |
+| Praça fazendo tudo | 2h05 a 2h35 |
+| Cidade só limpando | 3h a 3h50 |
+| Cidade 100% | 3h30 a 5h |
+| Maior tempo sem nada novo | até 8 minutos |
+| Maior espera entre compras | até 8 minutos |
+| Rota `expensive`, praça | pelo menos 1h40 |
+
+O robô não olha em volta nem se perde. Uma pessoa demora mais que ele, então não precisa esticar.
+
+### Tetos de desenho que valem agora
+
+| Nível | Triângulos na tela | Chamadas | 1% piores na RX 7600, 1600×900 |
+|---|---|---|---|
+| Leve | 450 mil | 220 | 8 ms |
+| Normal | 900 mil | 300 | 10 ms |
+| Alta | 1,4 milhão | 340 | 12 ms |
+
+## Saem da lista, não fazer
+
+- Limpar `config/layers.ts`. Não muda nada para quem joga.
+- Soprador como ferramenta. O som fica cadastrado.
+- A partida de 30 minutos do dono para calibrar o robô (141) e os portões 151 e 160. O dono joga **no fim**, com tudo pronto.
+- Rodar `art/layout.py` ou refazer a luz gravada da praça.
+- As 20 sementes: 10 bastam.
+- Passar horas de relógio em teste. Teste de horas é **acelerado** (F45).
+
+## Como resolver o que parecia impossível
+
+| Problema | Saída |
+|---|---|
+| Foto mostra o estado zerado, ou a câmera olha para o lado errado | Item F01, o palco. Fazer primeiro |
+| Não tenho partidas antigas de verdade | As tags `antes-do-lote-8`, `antes-do-lote-9` e `antes-do-lote-10` existem. Abra cada uma num `git worktree`, rode o robô de lá e guarde a partida que ele salvar |
+| Não tenho controle | Simular pelo `navigator.getGamepads` no palco |
+| Não sei onde a praça tem grama | Os pisos `kit/floor-grass` e `kit/floor-deck` do layout dizem. Cada um cobre 4 × 4 m em volta da posição dele |
+| Não tenho osso, música do final, som do pé de cabra, piano, fliperama nem piscina | Vieram neste pacote (ver o fim do `FALTA.md`) |
+| A sensação só o dono julga | Anote em `TESTE-FINAL.md` e siga. Não é motivo para deixar o item aberto |
+
+## Trocas de regra durante este trabalho
+
+1. O `CLAUDE.md` diz "pare e pergunte" quando código e documento discordam. Aqui: **vale esta página, depois o `FALTA.md`, depois o código de hoje.** Corrija o documento e siga.
+2. "Feito em parte" e "falta ver" **não existem** nesta lista. Ou o item está pronto e provado, ou está aberto.
+3. Continua proibido: biblioteca nova, abrir janela na tela do dono, mexer em driver ou no sistema, apagar modelo ou som, e apagar trabalho do dono.
