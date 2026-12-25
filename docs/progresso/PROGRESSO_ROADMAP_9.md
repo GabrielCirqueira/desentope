@@ -45,14 +45,14 @@
 - **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
-- **Status**: Feito em parte (a troca do conserto existe; os usos de cada um não)
+- **Status**: Feito em parte (fonte, pipoca e poste vivos; sentar e balançar ficam de fora)
 - **Data**: 24/12/2026
-- **Implementação**: Cada conserto troca a peça quebrada pela inteira com o balanço de 0,5 s do tópico 164. Nada mais por conserto.
-- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
-- **Diferente do plano**: Não fiz sentar no banco, café na mesa, pipoca, árvore que cresce, balanço com a câmera, carro no ponto de ônibus, poste que acende nem jato da fonte. Os moradores e o gato já aparecem depois do primeiro conserto.
-- **Pendente**: Os 8 usos em `render/ambient-life.ts`, `lights.ts` e `water.ts`; E para sentar e balançar em `sim/interactions.ts`.
-- **Arquivos**: `src/render/reopening-view.ts`
-- **Commits**: ver `git log` ("feat: troca do conserto (165, em parte)")
+- **Implementação**: Depois do conserto: a fonte ganha o jato e 24 gotas (`render/plaza-life.ts`, `config/plaza-life.ts`), o carrinho de pipoca solta 14 pedaços saltando e o poste acende uma bola quente no alto. A troca do conserto segue como no 164.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-165/` (60 fps, 0 erros): o jato da fonte com as gotas aparece depois do conserto.
+- **Diferente do plano**: Sem sentar no banco, café na mesa, árvore que cresce no canteiro, balanço com a câmera e carro no ponto de ônibus. Não fiz o som da fonte.
+- **Pendente**: Os 5 usos que faltam e os vídeos ou fotos em sequência de cada um.
+- **Arquivos**: `src/render/plaza-life.ts`, `src/config/plaza-life.ts`, `src/render/{reopening-view,scene}.ts`
+- **Commits**: ver `git log` ("feat: fonte, pipoca e poste ganham vida (165, em parte)")
 
 ### ⏳ Tópico 166 — Abrir a porta com o pé de cabra
 - **Status**: Feito em parte (porta e tábuas animadas; falta o pé de cabra na mão)

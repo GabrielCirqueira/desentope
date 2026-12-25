@@ -158,8 +158,7 @@ export function createSceneView(
   const tool = createToolView(models);
   tool.setAspect(camera.aspect);
   takeOverRenderer(renderer);
-  // Com a câmera no alto, a ferramenta na mão sobraria na tela.
-  let overview = false;
+  let overview = false; // câmera no alto: sem a ferramenta na mão
   const refreshShadow = createShadowRefresh(renderer);
   const impacts = createImpacts(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
@@ -209,6 +208,7 @@ export function createSceneView(
     react(event, state) {
       rares.react(event, effects.burst);
       revival.react(event, state);
+      reopening.react(event, state);
       targets.react(event, state);
       bigObjects.react(event, state);
       effects.react(event, state);

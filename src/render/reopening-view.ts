@@ -9,6 +9,7 @@ import { GROUND } from '../sim/ground';
 import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
+import { createPlazaLife } from './plaza-life';
 import { createResidents, getResidentModels } from './residents-view';
 
 /** Os modelos que este desenho pede, para a carga da abertura. */
@@ -175,18 +176,20 @@ export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
   addLayout(scene, models, PLAZA_BASE, new Set(shopFacadeItems()));
   const reopening = createReopening(scene, models);
   const residents = createResidents(scene, models);
+  const life = createPlazaLife(scene);
   return {
     update(state, dt) {
       reopening.update(state, dt);
       residents.update(state, dt);
+      life.update(state, dt);
     },
-    react: reopening.react,
+    react: life.react,
   };
 }
 
 export interface ReopeningView {
   update(state: GameState, dtSeconds: number): void;
-  react(event: GameEvent): void;
+  react(event: GameEvent, state: GameState): void;
 }
 
 /** Os 8 consertos e as 8 portas de loja: peças soltas, fora dos blocos juntados do mapa. */
