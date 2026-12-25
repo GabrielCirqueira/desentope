@@ -35,7 +35,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F12 · Níveis 15
 - [x] F13 · Níveis 20
 - [x] F14 · Porta com o pé de cabra
-- [ ] F15 · Loja aberta, moedas e aluguel
+- [x] F15 · Loja aberta, moedas e aluguel
 - [ ] F16 · Os 8 consertos em uso
 - [ ] F17 · Moradores
 - [ ] F18 · Caramelo e o gato

@@ -14,6 +14,7 @@ import type { createImpacts } from './impacts';
 import type { ModelStore } from './model-loader';
 import type { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
+import { createRentView } from './rent-view';
 import { createSalesView } from './sales-view';
 import { createScoreboard } from './scoreboard';
 import { createShelfView } from './shelf-view';
@@ -133,14 +134,17 @@ export function createBigObjects(
 /** O dinheiro que se vê: as moedas do objeto grande e a venda na caçamba. */
 export function createMoneyView(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
   const coins = createCoinBurst(scene);
+  const rent = createRentView(scene, camera);
   const sales = createSalesView(scene, camera, models);
   return {
     react(event: GameEvent, state: GameState): void {
       if (event.type === 'bigBonus') coins.burst(event.x, 0, event.z);
       sales.react(event, state);
+      rent.react(event, state);
     },
     update(state: GameState, dtSeconds: number): void {
       coins.update(dtSeconds);
+      rent.update(dtSeconds);
       sales.update(state, dtSeconds);
     },
   };

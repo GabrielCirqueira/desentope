@@ -9,6 +9,7 @@ import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
+import { createOpenShops, type OpenShop } from './open-shop-view';
 import { createPlazaLife } from './plaza-life';
 import { createPortals } from './portal-view';
 import { createResidents, getResidentModels } from './residents-view';
@@ -66,6 +67,7 @@ interface ShopView extends Slot {
   facade: Object3D;
   open: Object3D;
   door: ShopDoor;
+  life: OpenShop;
 }
 
 function buildRepairs(scene: Scene, models: ModelStore): RepairView[] {
@@ -81,7 +83,11 @@ function buildRepairs(scene: Scene, models: ModelStore): RepairView[] {
   });
 }
 
-function buildShops(scene: Scene, models: ModelStore): ShopView[] {
+function buildShops(
+  scene: Scene,
+  models: ModelStore,
+  openShops: ReturnType<typeof createOpenShops>,
+): ShopView[] {
   const facades = shopFacadeItems();
   return SHOPS.map((rules, index) => {
     const group = put(new Group(), rules.x, rules.y, rules.z, rules.rotationY);
@@ -95,7 +101,8 @@ function buildShops(scene: Scene, models: ModelStore): ShopView[] {
     open.visible = false;
     group.add(facade, closed, open);
     scene.add(group);
-    return { group, facade, open, door: createShopDoor(closed) };
+    const life = openShops.build(group, index);
+    return { group, facade, open, door: createShopDoor(closed), life };
   });
 }
 
@@ -175,7 +182,8 @@ export interface ReopeningView {
 /** Os 8 consertos e as 8 portas de loja: peças soltas, fora dos blocos juntados do mapa. */
 export function createReopening(scene: Scene, models: ModelStore): ReopeningView {
   const repairs = buildRepairs(scene, models);
-  const shops = buildShops(scene, models);
+  const openShops = createOpenShops(models);
+  const shops = buildShops(scene, models, openShops);
   let first = true;
   return {
     update(state, dt) {
@@ -185,7 +193,12 @@ export function createReopening(scene: Scene, models: ModelStore): ReopeningView
         if (first) settleRepair(view, done);
         showRepair(view, done, dt);
       }
-      for (const [index, view] of shops.entries()) updateShop(view, state, index, first, dt);
+      openShops.tick(dt);
+      for (const [index, view] of shops.entries()) {
+        updateShop(view, state, index, first, dt);
+        const rent = state.revival.rentSeconds[index] ?? 0;
+        openShops.update(view.life, state.revival.shopOpen[index] === true, rent);
+      }
       first = false;
     },
     react() {},

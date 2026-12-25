@@ -79,3 +79,41 @@ export const LAWN = {
   flowerColors: [0xffd23f, 0xff7aa8, 0xffffff],
   flowerRadiusMeters: 0.08,
 } as const;
+
+/** A loja aberta (F15). Medidas no modelo da loja: a frente é +z. */
+export const OPEN_SHOP = {
+  /** A luz quente da vitrine: um plano claro por cima do vidro, sem luz nova na cena. */
+  glow: {
+    widthMeters: 3.3,
+    heightMeters: 1.9,
+    centerMeters: 1.2,
+    outMeters: 1.14,
+    color: 0xffb45a,
+    opacity: 0.22,
+  },
+  /** Quem fica na porta de cada loja, na ordem de `SHOPS`: o padeiro na padaria. */
+  keepers: ['baker', 'man', 'grandma', 'man', 'grandma', 'kid', 'grandma', 'man'],
+  keeperSpot: [1.35, 0, 1.55],
+  keeperBreathMeters: 0.012,
+  /** O saquinho de moedas do aluguel cheio, acima do toldo. */
+  bag: {
+    radiusMeters: 0.52,
+    heightMeters: 3.75,
+    outMeters: 1.2,
+    bobMeters: 0.08,
+    color: 0xffc83d,
+    glowColor: 0x6b4a00,
+    tieColor: 0x7a3b1e,
+  },
+  /** As moedas do aluguel. `counterScreen` é o contador na tela, de -1 a 1. */
+  rent: {
+    minCoins: 4,
+    maxCoins: 12,
+    gapSeconds: 0.05,
+    flightSeconds: 0.8,
+    arcMeters: 0.9,
+    fromMeters: 1.6,
+    counterScreen: [0.88, 0.86],
+    counterMeters: 1.4,
+  },
+} as const;

@@ -62,3 +62,4 @@
 - F13: a rachadura da marreta 20 tem 1 m de largura, corre 4 m a partir do monte batido, na direção do olhar, e quebra inclusive ele.
 - F13: o tempo "por área no nível 20" foi medido no parque, que é onde o nível 20 se compra, com as melhorias que o robô tem ao chegar lá (sementes 1, 2 e 3). Para a 1ª área passar de 2 min, os montes dela são 4 vezes maiores.
 - F13: correção de um defeito achado na medição: com a mochila cheia e o carrinho com lugar, o Escovão não recolhia nada.
+- F15: moradores das 8 portas na ordem das lojas: padeiro, homem, avó, homem, avó, menino, avó, homem. O número de moedas que voam é o aluguel dividido por 20, entre 4 e 12.
