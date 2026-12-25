@@ -125,14 +125,14 @@
 - **Commits**: ver `git log` ("feat: plantar as 10 árvores, 8 canteiros e o balanço do parque (192)")
 
 ### ⏳ Tópico 193 — Brinquedos
-- **Status**: Em parte: escorregador e gangorra entram como lugares a montar; falta usá-los
+- **Status**: Em parte: os 4 brinquedos se usam com E e dão a conquista; falta o movimento
 - **Data**: 24/12/2026
-- **Implementação**: O parque ganhou o escorregador (`slide-1`, $7.000) e a gangorra (`seesaw-1`, $5.500) como lugares vazios do mapa, que se montam como o balanço (segurar E, com as regras do 164). Entram nos consertos do parque e na conta do Cidade 100%.
-- **Verificação**: `make check` passa; as 21 peças do parque saem na conta (10 árvores, 8 canteiros, balanço, escorregador e gangorra).
-- **Diferente do plano**: Ainda sem foto dos dois novos.
-- **Pendente**: Faltam todos os usos: subir e descer o escorregador, sentar na gangorra com o Léo, subir no coreto e acender as luzes, o balanço da câmera, a conquista dos 4 brinquedos e as crianças usando os brinquedos com o parque a 50%.
+- **Implementação**: No parque, E perto do balanço, do escorregador ou da gangorra já montados, ou do coreto, usa o brinquedo uma vez por aperto: sai uma faixa ("Balançou!", "Wheee!", "Sobe e desce!", "No coreto!"), toca um som e a conquista "Brincou de tudo" sai ao usar os 4 (`sim/toys.ts`, `config/toys.ts`).
+- **Verificação**: `make check` passa; a praça segue idêntica (2h02m57). Teste das regras no parque: o aperto de E em cada um dos 4 lugares registra o uso, 4 de 4.
+- **Diferente do plano**: A conquista conta os usos da sessão: o que já foi usado não é salvo no arquivo.
+- **Pendente**: Faltam: o movimento de cada um (subir e descer o escorregador, o balanço da câmera, sentar na gangorra com o Léo), as luzes e a música do coreto e as crianças usando os brinquedos com o parque a 50%. Não vi nada disso na tela.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("docs: registra o tópico 193")
+- **Commits**: ver `git log` ("feat: usar o balanço, o escorregador, a gangorra e o coreto do parque (193, parte)")
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
 - **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)

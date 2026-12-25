@@ -12,6 +12,7 @@ export type Condition =
   | { kind: 'shops'; count: number }
   | { kind: 'dog' }
   | { kind: 'requests'; count: number }
+  | { kind: 'toys'; count: number }
   | { kind: 'stalls'; count: number }
   | { kind: 'plants'; count: number }
   | { kind: 'regionOpen'; region: 'market' | 'park' }
@@ -60,6 +61,7 @@ export const ACHIEVEMENTS = [
   { code: 'ALL_SHOPS', condition: { kind: 'shops', count: 8 } },
   { code: 'DOG_FOUND', condition: { kind: 'dog' } },
   { code: 'REQUESTS_20', condition: { kind: 'requests', count: 20 } },
+  { code: 'ALL_TOYS', condition: { kind: 'toys', count: 4 } },
   { code: 'ALL_STALLS', condition: { kind: 'stalls', count: 8 } },
   { code: 'PLANTS_18', condition: { kind: 'plants', count: 18 } },
   { code: 'OPEN_MARKET', condition: { kind: 'regionOpen', region: 'market' } },

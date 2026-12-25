@@ -26,6 +26,7 @@ import { walkFactor } from './stalls';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
 import { buyTool, selectTool } from './tool-rules';
+import { updateToys } from './toys';
 import { buyUpgrade } from './upgrades';
 import { updateUse } from './use';
 import { getPlazaWaterMeters, settleWater } from './water';
@@ -153,6 +154,7 @@ export function step(
   updateUse(state, held && isSettled(state), dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
+  updateToys(state, holdE, events);
   settleAreas(state, events);
   cleanClearedAreas(state, events);
   recoilBigObjects(state, held, dtSeconds);

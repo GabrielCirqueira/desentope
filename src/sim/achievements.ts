@@ -21,6 +21,7 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   shops: 'shopOpened',
   dog: 'dogFound',
   requests: 'requestDone',
+  toys: 'toyUsed',
   stalls: 'repairDone',
   plants: 'repairDone',
   regionOpen: 'regionOpened',
@@ -69,6 +70,8 @@ function isMet(condition: Condition, state: GameState): boolean {
       return state.revival.dogFound;
     case 'requests':
       return state.revival.requestsDone >= condition.count;
+    case 'toys':
+      return state.toys.used.length >= condition.count;
     case 'stalls':
       return placedIn(state, 'market', false) >= condition.count;
     case 'plants':
@@ -121,6 +124,8 @@ export function getAchievementShare(condition: Condition, state: GameState): num
       return state.revival.dogFound ? 1 : 0;
     case 'requests':
       return share(state.revival.requestsDone, condition.count);
+    case 'toys':
+      return share(state.toys.used.length, condition.count);
     case 'stalls':
       return share(placedIn(state, 'market', false), condition.count);
     case 'plants':

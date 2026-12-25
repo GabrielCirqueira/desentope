@@ -19,6 +19,8 @@ export type GameEvent =
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }
   | { type: 'finaleEnded' }
+  /** Usou um brinquedo do parque (`id`: o lugar do mapa ou o coreto). */
+  | { type: 'toyUsed'; id: string }
   /** As três regiões estão limpas: a cidade toda. `perfect`: e tudo consertado, aberto e plantado. */
   | { type: 'cityCleaned'; perfect: boolean }
   | { type: 'rareRevealed'; id: RareId }

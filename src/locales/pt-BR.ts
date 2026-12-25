@@ -282,6 +282,7 @@ export const ptBR = {
   'achievement.FIRST_REPAIR': 'Primeiro conserto',
   'achievement.FIRST_SHOP': 'Primeira loja reaberta',
   'achievement.ALL_SHOPS': 'Rua viva: 8 lojas',
+  'achievement.ALL_TOYS': 'Brincou de tudo',
   'achievement.ALL_STALLS': 'Feira montada',
   'achievement.PLANTS_18': 'Parque florido',
   'achievement.OPEN_MARKET': 'Abriu a rua da feira',
@@ -325,6 +326,10 @@ export const ptBR = {
   'credits.ai': 'Uso de IA',
   'credits.aiText':
     'Partes do código, dos modelos, da arte e dos sons foram feitas com ajuda de inteligência artificial.',
+  'toy.swing-1': 'Balançou!',
+  'toy.slide-1': 'Wheee!',
+  'toy.seesaw-1': 'Sobe e desce!',
+  'toy.gazebo': 'No coreto!',
   'city.plaza': 'PRAÇA LIMPA!',
   'city.plazaDetail': 'Agora tem rua e parque esperando.',
   'city.cleaned': 'CIDADE LIMPA!',
