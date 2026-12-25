@@ -53,6 +53,7 @@
 - **Pendente**: Cadeado/X na mira, gesto com 3 usos, balanço do espaço, opção de trocar sozinho, regra para solto/mancha/lodo (148).
 - **Arquivos**: `src/sim/{use,aim-target,tool-rules,events}.ts`, `src/ui/hud/target-label.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: ferramenta errada não tira nada e a mira diz qual pegar")
+- **Trocar de ferramenta sozinho (25/12/2026)**: nova opção em Opções > Jogo (`autoTool`, desligada de fábrica). Ligada, mirar num alvo que pede outra ferramenta que você já comprou a põe na mão (`createAutoTool` em `app/session.ts`, depois do tempo de mira). `make check` passa e a praça segue idêntica. Não abri a tela de opções nem testei jogando. Falta o cadeado na mira para a ferramenta que ainda não foi comprada.
 
 ### ⏳ Tópico 146 — A barraca com E
 - **Status**: Feito, falta ver (compra de ferramentas na barraca; falta a tela nova do design)

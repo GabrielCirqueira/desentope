@@ -1,3 +1,4 @@
+import { AIM } from '../config/interactions';
 import type { RegionId } from '../config/regions';
 import { PLAZA_PORTALS, PORTAL } from '../config/regions';
 import { SETTINGS } from '../config/settings';
@@ -17,6 +18,7 @@ import { createToyRide } from '../render/toy-ride';
 import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
+import { neededTool, toolTakes } from '../sim/tool-rules';
 import { createHud, type Hud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
@@ -86,6 +88,35 @@ function trackBestTime(game: Game, platform: Platform, saved: number | null) {
     writeBest(platform, seconds);
   });
   return () => record;
+}
+
+/** Com a opção ligada, mirar num alvo que pede outra ferramenta (já comprada) a põe na mão. */
+function createAutoTool(game: Game, settings: SettingsStore): () => void {
+  return () => {
+    if (!settings.get().autoTool) return;
+    const { state } = game;
+    const target = state.targets[state.aimTarget];
+    if (!target || state.aimSeconds < AIM.dwellSeconds || toolTakes(state.tools.held, target))
+      return;
+    const need = neededTool(target);
+    if (state.tools.levels[need] === undefined) return;
+    game.dispatch({ type: 'selectTool', tool: need });
+  };
+}
+
+/** O que roda depois de cada passo do jogo: a carga perto do portão, a troca de ferramenta e as telas. */
+function createAfterStep(
+  game: Game,
+  screens: Screens,
+  view: SceneView,
+  settings: SettingsStore,
+): () => void {
+  const autoTool = createAutoTool(game, settings);
+  const preloadGate = createGatePreload(view, game);
+  return createStepWatcher(game, screens, () => {
+    preloadGate();
+    autoTool();
+  });
 }
 
 /** Depois de cada passo: o que faz a tela mudar. */
@@ -258,7 +289,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   saveSettingsOnChange(settings, game, platform);
   const sounds = createFrameSounds(audio, game);
   const feel = createPlayerFeel();
-  const afterStep = createStepWatcher(game, flow.screens, createGatePreload(view, game));
+  const afterStep = createAfterStep(game, flow.screens, view, settings);
   const followPlayer = createPlayerCamera(view, game, settings, feel);
   const playing = () => flow.screens.current() === 'playing';
   const quickShop = startQuickShop(ui, game, playing, hud, () => audio.play('noMoney'));

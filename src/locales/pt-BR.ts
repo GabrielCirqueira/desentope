@@ -424,6 +424,7 @@ export const ptBR = {
   'options.effectsVolume': 'Limpeza e lixo',
   'options.ambienceVolume': 'Som da praça',
   'options.showHints': 'Mostrar dicas',
+  'options.autoTool': 'Trocar de ferramenta sozinho',
   'options.alwaysRun': 'Correr sempre',
   'options.uiScalePercent': 'Tamanho da interface',
   'options.invertY': 'Inverter olhar vertical',

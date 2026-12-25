@@ -51,6 +51,8 @@ export const SETTINGS = {
   fullscreen: toggle(false, ['options.fullscreen.on', 'options.fullscreen.off']),
   frameLimit: choice(['30', '60', '120', 'none'], 'none'),
   showHints: toggle(true),
+  // Mirou num alvo que pede outra ferramenta que você já tem: o jogo a pega para você (tópico 145).
+  autoTool: toggle(false),
   // Pisca do placar, feixe do ralo e clarões pela metade.
   reduceGlow: toggle(false),
   masterVolume: slider(0, 100, 80, 5),
@@ -77,7 +79,7 @@ export type Settings = { [K in SettingKey]: ValueOf<(typeof SETTINGS)[K]> };
 export const SETTING_TABS = [
   { id: 'audio', keys: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
   { id: 'video', keys: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees'] },
-  { id: 'game', keys: ['showHints', 'alwaysRun', 'uiScalePercent'] },
+  { id: 'game', keys: ['showHints', 'autoTool', 'alwaysRun', 'uiScalePercent'] },
   { id: 'controls', keys: ['sensitivity', 'invertY'] },
   { id: 'accessibility', keys: ['toggleClean', 'shakePercent', 'reduceGlow'] },
 ] as const satisfies readonly { id: string; keys: readonly SettingKey[] }[];
