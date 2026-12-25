@@ -63,6 +63,7 @@
 - **Pendente**: Não entraram os soltos próprios da feira (`fruit-net`, `fish-bone`...), os montes `wood-pallets`, `bottles-crates` e `bags-long` e a moeda antiga de cada área. A água não baixa na feira e a dica "Arrancar o tampão" ainda aparece. O robô da feira começa com as melhorias do zero, então 1h31 é um teto; o ritmo real fica para o 197. A área 2 (27 min) e a 6 (32 min) são bem mais longas que as outras: calibrar. Não tirei a foto da praça ao lado para comparar.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: o robô limpa a feira inteira e a feira vende nas caçambas dela (186)")
+- **Dica do tampão (25/12/2026)**: "Arrancar o tampão" e o fim do ralo só aparecem na praça; na feira e no parque a mira não os mostra mais (`finaleAction` em `ui/hud/target-label.ts`). `make check` passa; não vi na tela.
 
 ### ⏳ Tópico 187 — O carrinho
 - **Status**: Feito, falta ver (regras e robô funcionam; faltam rampa, som, tela de ajuda e a visão do carrinho de perto)

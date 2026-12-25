@@ -68,10 +68,16 @@ function revivalAction(state: GameState): Action | null {
   return null;
 }
 
+/** O tampão e o ralo do final são só da praça (tópico 186): `undefined` quando o final não manda. */
+function finaleAction(state: GameState): Action | null | undefined {
+  if (state.region !== 'plaza') return undefined;
+  if (state.finale.stage === 'plug') return { key: 'key.click', text: t('target.plug') };
+  return state.finale.stage === 'draining' ? null : undefined;
+}
+
 function pickAction(state: GameState): Action | null {
-  const { stage } = state.finale;
-  if (stage === 'plug') return { key: 'key.click', text: t('target.plug') };
-  if (stage === 'draining') return null;
+  const finale = finaleAction(state);
+  if (finale !== undefined) return finale;
   const hint = getTargetHint(state);
   if (hint.kind === 'use') return { key: 'key.click', text: t(`target.use.${hint.target}`) };
   if (hint.kind === 'wrong') {
