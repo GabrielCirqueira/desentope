@@ -20,3 +20,12 @@ Decisão do lote 8: continua / muda (o quê) / para.
 
 ## Lote 9 e 10
 (Preenchido conforme os tópicos forem feitos.)
+
+## Lote 9: o que olhar
+
+- A praça começa com 8 peças quebradas e 8 portas fechadas? Conserta com E (segurar 1,2 s)? A troca parece boa?
+- A padaria: pagar, tábuas, porta de enrolar, loja de verdade. O momento é bom? O pé de cabra na mão ainda não existe.
+- Moradores: aparecem no tempo certo (Dona Cida no minuto 4)? Os pedidos aparecem no canto e dá para cumpri-los? O cartão atrapalha o canto direito?
+- As três dicas novas aparecem na hora certa ("Fale com quem pede", "Reabra a loja", "Segure para consertar")?
+- Os sons e a festa das 8 lojas **não existem**: só a faixa "A PRAÇA VOLTOU!".
+- Quanto tempo leva para as lojas valerem a pena? O robô diz que fazer tudo custa de 23 a 37% do gasto e deixa até 49 minutos sem comprar na rota cara primeiro.

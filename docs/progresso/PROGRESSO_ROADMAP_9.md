@@ -188,4 +188,12 @@
 - **Commits**: ver `git log` ("feat: cinco conquistas do lote 9 (179, em parte)")
 
 ### ⏳ Tópico 180 — Jogar com o robô e fechar
-- **Status**: Pendente
+- **Status**: Feito em parte (relatório e fotos; a partida de 2 horas não foi rodada)
+- **Data**: 24/12/2026
+- **Implementação**: `docs/progresso/relatorios/teste-lote-9.md` com o que foi e o que não foi rodado, `TESTE-FINAL.md` com o que olhar no lote 9 e fotos em `docs/progresso/fotos/lote9-180/`. Tag `lote-9-parcial` no commit.
+- **Verificação**: `make check` passa; fotos com 0 erros e 60 fps na RX 7600; `make medir` nos 3 níveis; quatro partidas do robô.
+- **Diferente do plano**: Não rodei a partida de 2 horas sem vazamento, o `make medir` com a praça cheia, o `make comparar`, nem as fotos de 5 em 5 minutos (o robô não tem tela). Por isso não marquei o lote como completo e não segui para o lote 10, cujo roteiro ainda não chegou.
+- **Pendente**: Partida de 2 horas, medição da praça cheia, comparar com o design e fechar 165 a 168, 172 a 176 e 178.
+- **Arquivos**: `docs/progresso/relatorios/{teste-lote-9,TESTE-FINAL}.md`
+- **Commits**: ver `git log` ("docs: relatório de teste do lote 9 (180, em parte)")
+
