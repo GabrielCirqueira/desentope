@@ -11,7 +11,7 @@ import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
 import { createOpenShops, type OpenShop } from './open-shop-view';
 import { createPlazaLife } from './plaza-life';
-import { createPortals } from './portal-view';
+import { createPortals, getPortalModels, portalHiddenItems } from './portal-view';
 import { createResidents, getResidentModels } from './residents-view';
 import { createShopDoor, type ShopDoor, updateShopDoor } from './shop-door-view';
 
@@ -33,6 +33,7 @@ export function getReopeningModels(): ModelName[] {
     'grandma',
     'kid',
     ...SHOPS.map((shop) => shop.open),
+    ...getPortalModels(),
   ];
 }
 
@@ -163,7 +164,7 @@ function updateShop(
 
 /** O mapa da praça, sem as 8 fachadas que viram loja, mais as peças soltas dos consertos e portas. */
 export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
-  addLayout(scene, models, PLAZA_BASE, new Set(shopFacadeItems()));
+  addLayout(scene, models, PLAZA_BASE, new Set([...shopFacadeItems(), ...portalHiddenItems()]));
   const reopening = createReopening(scene, models);
   const residents = createResidents(scene, models);
   const life = createPlazaLife(scene, models);

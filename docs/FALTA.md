@@ -44,7 +44,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [ ] F21 · Mapa
 - [ ] F22 · Festa das 8 lojas
 - [ ] F23 · Os primeiros 15 minutos
-- [ ] F24 · Os portões
+- [x] F24 · Os portões
 - [ ] F25 · A feira com cara de feira
 - [ ] F26 · Carrinho
 - [ ] F27 · Montar a barraca em etapas
