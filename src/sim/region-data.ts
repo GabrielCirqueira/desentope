@@ -3,7 +3,7 @@
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 import { AREA_TOTALS, AREAS, type AreaRules } from '../config/areas';
 import { INTERACTIONS, STATION_USE } from '../config/interactions';
-import { getLowArea, type Layout, PLAZA_BASE } from '../config/layout';
+import { getLowArea, type Layout, modelOfPath, PLAZA_BASE } from '../config/layout';
 import { MARKET_AREA_TOTALS, MARKET_AREAS } from '../config/market-areas';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
 import {
@@ -13,6 +13,7 @@ import {
   REGION_IDS,
   type RegionId,
   type RegionLayout,
+  SLOT_ACTIONS,
 } from '../config/regions';
 import { REPAIRS, type RepairRules } from '../config/repairs';
 import { SHOPS, type ShopRules } from '../config/shops';
@@ -96,6 +97,28 @@ function plaza(): RegionData {
   };
 }
 
+/** Os lugares vazios do mapa com ação `assemble` viram consertos sem peça quebrada. */
+function stallsOf(layout: RegionLayout): RepairRules[] {
+  const out: RepairRules[] = [];
+  for (const slot of layout.slots) {
+    const action = SLOT_ACTIONS[slot.id];
+    if (!action) continue;
+    const whole = modelOfPath(slot.model) ?? 'stall-fruit';
+    out.push({
+      broken: whole,
+      whole,
+      nameKey: action.nameKey,
+      x: slot.position[0],
+      z: slot.position[2],
+      rotationY: slot.rotationY,
+      priceDollars: action.priceDollars,
+      assemble: true,
+      slotId: slot.id,
+    });
+  }
+  return out;
+}
+
 /** Uma região de fora: o chão e as paredes vêm do mapa; o conteúdo entra nos tópicos 186 e 191. */
 function outside(
   id: RegionId,
@@ -119,7 +142,7 @@ function outside(
     areaTotals: content.totals,
     sludgeZones: grid.length + 1,
     sludgeThickness: [...grid.map((_, i) => content.thickness[i] ?? 1), REST_THICKNESS],
-    repairs: [],
+    repairs: stallsOf(layout),
     shops: [],
     stations: stationsOf(layout),
   };

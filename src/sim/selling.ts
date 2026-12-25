@@ -1,19 +1,33 @@
 import { CART } from '../config/interactions';
 import { LAYERS } from '../config/layers';
+import { MARKET_MONEY_FACTOR } from '../config/market-areas';
 import { SELLING } from '../config/selling';
 import { getBackpackCount } from './backpack';
 import { cartAvailable, cartCapacity, cartCount } from './cart';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { perkFactors } from './perks';
+import { dataOf } from './region-data';
+import { sellFactor } from './stalls';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
 
+/**
+ * O que uma peça da área paga aqui: o preço do material, mais caro na feira, com a vantagem das
+ * barracas montadas. O preço de venda vem das camadas; o das áreas é o de quem paga sem mochila.
+ */
+function pieceValue(state: GameState, index: number): number {
+  const data = dataOf(state);
+  const area = data.areas[index];
+  if (!area) return LAYERS[index]?.moneyPerPiece ?? 0;
+  const base = LAYERS.find((layer) => layer.id === area.id)?.moneyPerPiece ?? 0;
+  const region = data.id === 'plaza' ? 1 : MARKET_MONEY_FACTOR;
+  return base * region * sellFactor(state, area.id);
+}
+
 export function getBackpackValue(state: GameState): number {
   let value = 0;
-  for (const [index, count] of state.backpack.entries()) {
-    value += count * (LAYERS[index]?.moneyPerPiece ?? 0);
-  }
+  for (const [index, count] of state.backpack.entries()) value += count * pieceValue(state, index);
   // Arredonda uma vez por venda, nunca por peça.
   return Math.round(value);
 }
@@ -48,13 +62,13 @@ function takeOnePiece(state: GameState): number {
   for (const [index, count] of state.backpack.entries()) {
     if (count <= 0) continue;
     state.backpack[index] = count - 1;
-    return LAYERS[index]?.moneyPerPiece ?? 0;
+    return pieceValue(state, index);
   }
   // O carrinho vira na caçamba depois da mochila.
   for (const [index, count] of state.cart.load.entries()) {
     if (count <= 0) continue;
     state.cart.load[index] = count - 1;
-    return LAYERS[index]?.moneyPerPiece ?? 0;
+    return pieceValue(state, index);
   }
   return 0;
 }

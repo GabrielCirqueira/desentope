@@ -6,24 +6,32 @@ import { getLayoutModels } from '../config/layout';
 import type { ModelName } from '../config/models';
 import type { RegionId } from '../config/regions';
 import { regionData } from '../sim/region-data';
+import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
+import { createStallsView } from './market-stalls';
 import type { ModelStore } from './model-loader';
 
 export interface RegionView {
+  update(state: GameState, dtSeconds: number): void;
   dispose(): void;
 }
 
 /** Os modelos que o mapa da região pede. */
 export function getRegionModels(region: RegionId): ModelName[] {
-  return getLayoutModels(regionData(region).layout);
+  const data = regionData(region);
+  return [
+    ...new Set([...getLayoutModels(data.layout), ...data.repairs.map((repair) => repair.whole)]),
+  ];
 }
 
 export function createRegionView(scene: Scene, models: ModelStore, region: RegionId): RegionView {
   const group = new Group();
   group.name = `regiao-${region}`;
   addLayout(group, models, regionData(region).layout, new Set(), region);
+  const stalls = createStallsView(group, models, region);
   scene.add(group);
   return {
+    update: stalls.update,
     dispose() {
       scene.remove(group);
       group.traverse((object) => {

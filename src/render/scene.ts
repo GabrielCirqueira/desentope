@@ -242,6 +242,7 @@ export function createSceneView(
     prepareRegion: regions.prepare,
     update(state, frameSeconds, waterOverride) {
       regions.show(state.region);
+      regions.update(state, frameSeconds);
       cart.update(state, frameSeconds);
       if (impacts.holds(frameSeconds)) return;
       const water = impacts.waterMeters(state, frameSeconds, waterOverride);

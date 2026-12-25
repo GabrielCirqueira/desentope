@@ -75,7 +75,14 @@
 - **Commits**: ver `git log` ("feat: carrinho da feira que puxa o lixo, enche direto e vira na caçamba (187)")
 
 ### ⏳ Tópico 188 — Montar as barracas
-- **Status**: Pendente
+- **Status**: Feito, falta ver (montar e as vantagens funcionam; faltam aluguel, as etapas da montagem, bandeirinhas, gente e som)
+- **Data**: 24/12/2026
+- **Implementação**: As 8 barracas da feira são lugares vazios do mapa (`slots` de `region-market.json`) com a ação por `id` numa tabela em `config/regions.ts` (`SLOT_ACTIONS`): 3 de fruta, 3 de peixe e 2 de pastel, de $400 a $2.600. Entram como consertos sem peça quebrada (`stallsOf` em `sim/region-data.ts`), então valem as regras do 164: limpar 2,5 m em volta, segurar E e pagar. A mira diz "Montar barraca de fruta: falta $X" e "Segure para montar barraca de fruta ($X)". Antes de montar há um retângulo escuro no chão; montada, a barraca cresce de baixo para cima em 1,6 s (`render/market-stalls.ts`). Vantagens, em qualquer região (`sim/stalls.ts`): cada barraca de fruta paga 8% a mais por madeira e folhas, cada uma de peixe 8% a mais por garrafas e metal, cada uma de pastel faz andar 5% mais depressa. A venda passou a pagar pelo material e pela região: o preço do material, ×1,5 na feira (antes a feira pagava pelo número da área, o que estava errado).
+- **Verificação**: `make check` passa. A praça segue idêntica: robô 2h02m57 e 2h15m10; `scripts/regioes-regras.ts` TUDO OK. Teste das regras: 8 barracas com os modelos e preços certos; perto da primeira a dica é "dirty" (lodo em volta); com 2 de fruta, 1 de peixe e 1 de pastel montadas: madeira e folhas 1,16, garrafas 1,08, sacolas 1,00 e andar 1,05; na praça os mesmos valores. Fotos na RX 7600 (`docs/progresso/fotos/lote10-188/`): a feira com as 8 barracas montadas e as marcas no chão; 0 erros no console. Robô na feira com os preços certos: 1h06 sem carrinho e 1h05 com.
+- **Diferente do plano**: O aluguel das barracas não foi feito: elas só dão a vantagem, não pagam como as lojas (o aluguel mora em `shops`, e as barracas são consertos). A tabela por `id` só tem a ação `assemble`; plantar e balanço entram no 191.
+- **Pendente**: Faltam: o aluguel, as etapas da montagem (pés, tampo, lona, frutas caindo), as caixas e a balança em volta (`crate-tomato`, `market-scale` com ponteiro tremendo), as bandeirinhas, gente em todas as barracas e o som de feira quando as 8 estiverem montadas. A foto da sequência de 1 montagem (0, 1 e 2 barracas) foi tirada mas só abri a das 8. O robô não monta barracas ainda. A feira agora paga muito mais barato do que o previsto (1h05), então o ritmo precisa de ajuste no 197. A dica "Arrancar o tampão" ainda aparece na feira.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: montar as 8 barracas da feira, com vantagem de preço e de andar (188)")
 
 ### ⏳ Tópico 189 — Objetos grandes novos
 - **Status**: Pendente

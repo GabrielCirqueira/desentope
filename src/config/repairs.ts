@@ -11,6 +11,10 @@ export interface RepairRules {
   z: number;
   rotationY: number;
   priceDollars: number;
+  /** Montar uma peça nova em vez de consertar uma quebrada (as barracas da feira). */
+  assemble?: boolean;
+  /** O `id` do lugar no mapa, quando a peça nasce de um (tópico 183). */
+  slotId?: string;
 }
 
 export const REPAIRS: readonly RepairRules[] = [

@@ -185,3 +185,41 @@ export function parseRegionLayout(raw: unknown): RegionLayout {
 
 export const MARKET_LAYOUT: RegionLayout = parseRegionLayout(marketJson);
 export const PARK_LAYOUT: RegionLayout = parseRegionLayout(parkJson);
+
+/** O que se faz em cada lugar vazio, pelo `id` dele no mapa (tópico 183). Não se deduz do modelo. */
+export interface SlotAction {
+  action: 'assemble';
+  /** Chave de `locales` do nome mostrado na mira. */
+  nameKey: string;
+  priceDollars: number;
+  /** A vantagem de ter montado: preço de venda de materiais, ou andar mais depressa. */
+  perk: { kind: 'sell'; materials: readonly string[] } | { kind: 'walk' };
+}
+
+const FRUIT = { kind: 'sell', materials: ['wood', 'leaves'] } as const;
+const FISH = { kind: 'sell', materials: ['bottles', 'metal'] } as const;
+const PASTEL = { kind: 'walk' } as const;
+
+export const SLOT_ACTIONS: Readonly<Record<string, SlotAction>> = {
+  'stall-1': { action: 'assemble', nameKey: 'repair.stallFruit', priceDollars: 400, perk: FRUIT },
+  'stall-2': { action: 'assemble', nameKey: 'repair.stallFish', priceDollars: 500, perk: FISH },
+  'stall-3': { action: 'assemble', nameKey: 'repair.stallPastel', priceDollars: 700, perk: PASTEL },
+  'stall-4': { action: 'assemble', nameKey: 'repair.stallFruit', priceDollars: 900, perk: FRUIT },
+  'stall-5': { action: 'assemble', nameKey: 'repair.stallFish', priceDollars: 1_200, perk: FISH },
+  'stall-6': {
+    action: 'assemble',
+    nameKey: 'repair.stallPastel',
+    priceDollars: 1_500,
+    perk: PASTEL,
+  },
+  'stall-7': { action: 'assemble', nameKey: 'repair.stallFruit', priceDollars: 2_000, perk: FRUIT },
+  'stall-8': { action: 'assemble', nameKey: 'repair.stallFish', priceDollars: 2_600, perk: FISH },
+};
+
+/** O quanto cada barraca montada ajuda. */
+export const STALL_PERK = {
+  sellBonusShare: 0.08,
+  walkBonusShare: 0.05,
+  /** A barraca cresce de baixo para cima neste tempo. */
+  growSeconds: 1.6,
+} as const;

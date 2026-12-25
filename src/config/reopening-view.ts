@@ -38,3 +38,10 @@ export const CART_VIEW = {
   wobbleRadians: 0.03,
   wobbleHertz: 7,
 } as const;
+
+/** A marca no chão onde a barraca será montada (tópico 188). */
+export const STALL_VIEW = {
+  markColor: 0x2a2f45,
+  markShare: 0.9,
+  markLiftMeters: 0.03,
+} as const;

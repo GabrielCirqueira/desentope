@@ -70,6 +70,9 @@ export function parseLayout(raw: unknown): Layout {
   return { gridMeters, waterMeters, map: map as string[], items: items.map(parseItem) };
 }
 
+/** O nome do modelo a partir do caminho dele no arquivo do mapa (`props/stall-fruit`). */
+export const modelOfPath = (path: string): ModelName | undefined => MODEL_BY_PATH.get(path);
+
 export const PLAZA_BASE: Layout = parseLayout(plazaBaseJson);
 
 /** Os modelos que o mapa pede, sem repetir: é o que a abertura precisa carregar. */

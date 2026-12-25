@@ -22,6 +22,7 @@ import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll, updateSelling } from './selling';
 import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
+import { walkFactor } from './stalls';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
 import { buyTool, selectTool } from './tool-rules';
@@ -68,11 +69,12 @@ function updatePlayer(
   const wanted = readInput(state, actions);
   const stats = getStatsOf(state);
   const water = waterFactor(state);
+  const stalls = walkFactor(state);
   // Vendendo, anda na metade da velocidade (tópico 147).
   const slow = (state.selling.seconds > 0 ? SELLING.walkShare : 1) * cartSpeedShare(state);
   const speeds = {
-    walk: stats.walkMetersPerSecond * water * slow,
-    run: stats.runMetersPerSecond * water * slow,
+    walk: stats.walkMetersPerSecond * water * slow * stalls,
+    run: stats.runMetersPerSecond * water * slow * stalls,
   };
   updateMotion(dataOf(state), state.player, state.motion, wanted, speeds, dt, blocksAt(state));
   state.running = wanted.run && (wanted.right !== 0 || wanted.forward !== 0);

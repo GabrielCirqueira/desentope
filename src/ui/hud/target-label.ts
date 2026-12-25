@@ -4,7 +4,7 @@ import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
 import { getNearbyInteraction } from '../../sim/interactions';
 import { dataOf } from '../../sim/region-data';
-import { getRevivalHint } from '../../sim/revival-hint';
+import { getRevivalHint, type RevivalHint } from '../../sim/revival-hint';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import { createKey } from './key';
@@ -40,17 +40,21 @@ function gateAction(
   return { key: 'key.interact', text: t('target.gateEnter', { name }) };
 }
 
+function repairAction(state: GameState, hint: Extract<RevivalHint, { kind: 'repair' }>): Action {
+  const rules = dataOf(state).repairs[hint.index];
+  const name = t((rules?.nameKey ?? 'repair.bench') as TextKey);
+  const price = money(hint.price);
+  const kind = rules?.assemble ? 'assemble' : 'repair';
+  if (hint.stage === 'dirty') return { key: null, text: t('target.repairDirty') };
+  if (hint.stage === 'need') return { key: null, text: t(`target.${kind}Need`, { name, price }) };
+  return { key: 'key.interact', text: t(`target.${kind}Ready`, { name, price }) };
+}
+
 /** Conserto, porta de loja e pedido de morador (lote 9). */
 function revivalAction(state: GameState): Action | null {
   const hint = getRevivalHint(state);
   if (hint.kind === 'accept') return { key: 'key.interact', text: t('target.accept') };
-  if (hint.kind === 'repair') {
-    const name = t((dataOf(state).repairs[hint.index]?.nameKey ?? 'repair.bench') as TextKey);
-    const price = money(hint.price);
-    if (hint.stage === 'dirty') return { key: null, text: t('target.repairDirty') };
-    if (hint.stage === 'need') return { key: null, text: t('target.repairNeed', { name, price }) };
-    return { key: 'key.interact', text: t('target.repairReady', { name, price }) };
-  }
+  if (hint.kind === 'repair') return repairAction(state, hint);
   if (hint.kind === 'shop') {
     const name = t((dataOf(state).shops[hint.index]?.nameKey ?? 'shop.bakery') as TextKey);
     const price = money(hint.price);
