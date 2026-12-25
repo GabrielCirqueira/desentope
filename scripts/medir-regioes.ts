@@ -32,6 +32,8 @@ const last = await heap();
 const ok = where.every((r, i) => r === (i % 2 === 0 ? 'market' : 'plaza'));
 console.log(`trocas: ${SWITCHES}, ordem certa: ${ok}, em ${(Date.now() - t0) / 1000}s`);
 console.log(`memória: 5ª troca ${atFifth.toFixed(1)} MB, última ${last.toFixed(1)} MB`);
-console.log(`dinheiro: ${await page.run('window.__game.state.money')}, areas: ${await page.run('window.__game.state.areas.length')}`);
+console.log(
+  `dinheiro: ${await page.run('window.__game.state.money')}, areas: ${await page.run('window.__game.state.areas.length')}`,
+);
 console.log(`erros no console: ${page.errors.length}`);
 page.close();
