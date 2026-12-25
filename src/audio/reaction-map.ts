@@ -28,6 +28,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   finaleEnded: 'prizeCount',
   cityCleaned: 'prizeCount',
   toyUsed: 'prizeTool',
+  bigBonus: 'coin',
   // Lote 9: sons provisórios, os mais parecidos que já existem (docs/sons-que-faltam.md).
   regionOpened: 'shopOpen',
   regionEnter: 'nenhum (a cortina cobre a troca)',

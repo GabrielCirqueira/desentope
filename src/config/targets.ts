@@ -82,4 +82,14 @@ export const PILE = {
 export const BIG_EFFECTS = {
   /** A caixa-d'água derrama e lava este raio em volta. */
   waterTankWashMeters: 3,
+  /** A piscininha derrama menos. */
+  kiddiePoolWashMeters: 2,
+  /** Quem tinha dinheiro dentro: ao arrancar, cai este tanto, em dólares (tópico 189). */
+  coinsDollars: {
+    'vending-machine': 60,
+    arcade: 90,
+    'pool-table': 120,
+    piano: 150,
+    rowboat: 100,
+  } as Record<string, number>,
 } as const;

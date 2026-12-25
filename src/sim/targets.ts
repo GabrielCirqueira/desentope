@@ -106,11 +106,22 @@ function countBreakable(target: Target, damage: number, resistance: number, room
 }
 
 /** Acaba o alvo e, se foi a última peça da área, a área. */
+/** O que cada objeto grande faz ao sair: lava em volta ou solta o dinheiro que guardava. */
+function applyBigEffect(state: GameState, target: Target, events: GameEvent[]): void {
+  if (target.model === 'water-tank') {
+    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.waterTankWashMeters);
+  } else if (target.model === 'kiddie-pool') {
+    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.kiddiePoolWashMeters);
+  }
+  const coins = BIG_EFFECTS.coinsDollars[target.model ?? ''] ?? 0;
+  if (coins <= 0) return;
+  state.money += coins;
+  events.push({ type: 'bigBonus', money: coins });
+}
+
 export function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {
   events.push({ type: 'targetCleared', target: target.index });
-  if (target.kind === 'big' && target.model === 'water-tank') {
-    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.waterTankWashMeters);
-  }
+  if (target.kind === 'big') applyBigEffect(state, target, events);
   const area = state.areas[target.area];
   if (!area) return;
   area.targetsLeft -= 1;
