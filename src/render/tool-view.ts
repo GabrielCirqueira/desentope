@@ -9,9 +9,11 @@ import { grabberCurve } from './tools/grabber';
 import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
 import { hoseCurve } from './tools/hose';
+import { pryCurve } from './tools/pry';
 import { rakeCurve } from './tools/rake';
 import { shovelCurve } from './tools/shovel';
 import { suctionCurve } from './tools/suction';
+import { swingCurve } from './tools/swing';
 import { type Curve, createTool, type ToolBehavior } from './tools/tool-behavior';
 
 const CURVES: Record<ToolViewId, Curve> = {
@@ -24,6 +26,9 @@ const CURVES: Record<ToolViewId, Curve> = {
   hook: hookCurve,
   hose: hoseCurve,
   suction: suctionCurve,
+  axe: swingCurve,
+  sledgehammer: swingCurve,
+  crowbar: pryCurve,
 };
 
 export interface ToolView {

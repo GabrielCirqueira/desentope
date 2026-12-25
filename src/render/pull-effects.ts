@@ -59,6 +59,9 @@ function createBursts(
 }
 
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
+/** O pé de cabra dá um tranco a cada tábua que solta. */
+const PRY_KICKS_PER_SECOND = 2;
+
 export function createPullEffects(
   scene: Scene,
   camera: PerspectiveCamera,
@@ -115,7 +118,8 @@ export function createPullEffects(
 
   return {
     react(event: GameEvent, state: GameState): void {
-      if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);
+      if (event.type === 'shopPlank') tool.kick(PRY_KICKS_PER_SECOND);
+      else if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);
       else if (event.type === 'targetCleared') {
         clearedAt(state, event.target);
       } else if (event.type === 'pieceRemoved' || event.type === 'pieceHit') {

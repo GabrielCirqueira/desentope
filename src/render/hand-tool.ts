@@ -14,10 +14,15 @@ const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
   shovel: 'shovel',
   hook: 'hook',
   hose: 'hose',
+  axe: 'axe',
+  sledgehammer: 'sledgehammer',
 };
 
 /** Só a ferramenta da mão existe na cena. As luvas só aparecem quando há algo à vista. */
 function viewFor(state: GameState): ToolViewId | null {
+  // Segurar E na porta de uma loja fechada: o pé de cabra aparece, venha de onde vier a ferramenta.
+  const { holdKind, holdSeconds } = state.revival;
+  if (holdKind === 'shop' && holdSeconds > 0) return 'crowbar';
   const held = state.tools.held;
   const view = held ? VIEW_OF[held] : undefined;
   if (!view) return null;

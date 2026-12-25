@@ -63,6 +63,7 @@
 - **Data**: 24/12/2026
 - **Implementação**: Segurar E diante da porta paga na primeira vez, solta as 3 tábuas (uma a cada 0,6 s, caem e giram), o cartaz some e a lama afunda; a porta de enrolar sobe em 0,9 s e a loja aparece atrás. As tábuas e a porta saem do `render/reopening-view.ts`.
 - **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console). Fotos da padaria fechada, com tábuas, com a porta subindo e aberta.
+- **Pé de cabra na mão (25/12/2026)**: segurar E na porta de uma loja fechada põe o pé de cabra (`tools/crowbar`) na mão, e ele dá um tranco a cada tábua solta (`render/tools/pry.ts`). O machado e a marreta também ganharam desenho na mão (`render/tools/swing.ts`), com golpe de levantar e bater. `make check` passa. Foto na RX 7600 (`docs/progresso/fotos/lote9-166/1-machado.jpg`), 0 erros: vi o machado, baixo no canto direito. **Não vi o pé de cabra**: a foto forçando o estado é zerada a cada passo do jogo, e não consegui segurar E de verdade na porta. Faltam os sons de estalo e de aço e a seta azul na borda.
 - **Diferente do plano**: O pé de cabra (`tools/crowbar`) não entra na mão, não há som de estalo e de aço, a seta azul da borda não existe e as tábuas do chão não sobem em 6 s: elas ficam fora do jogo no fim da queda.
 - **Pendente**: Pé de cabra na mão, sons, seta e medir o quadro da troca.
 - **Arquivos**: `src/render/reopening-view.ts`

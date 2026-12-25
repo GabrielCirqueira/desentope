@@ -2,7 +2,8 @@ import type { ModelName } from './models';
 import type { ToolId } from './tools';
 
 /** O que se vê na mão: as ferramentas do jogo e a vassoura, que só aparece ao esfregar. */
-export type ToolViewId = ToolId | 'broom' | 'grabber' | 'rake' | 'blower';
+export type ToolViewId =
+  ToolId | 'broom' | 'grabber' | 'rake' | 'blower' | 'axe' | 'sledgehammer' | 'crowbar';
 
 /** Posição, tempos e força do movimento de cada ferramenta. */
 export interface ToolFeel {
@@ -46,6 +47,31 @@ const HOOK: ToolFeel = {
   scale: 0.9,
   // Crava na frente e puxa para trás.
   pull: { seconds: 0.45, reachMeters: 0.32, dipMeters: 0.08, tiltRadians: 0.22 },
+};
+
+const AXE: ToolFeel = {
+  model: 'axe',
+  position: [0.3, -0.36, -1.15],
+  rotation: [1.3, 0.2, 0],
+  scale: 0.9,
+  // Levanta e racha o que está na frente.
+  pull: { seconds: 0.6, reachMeters: 0.3, dipMeters: 0.14, tiltRadians: 0.5 },
+};
+const SLEDGEHAMMER: ToolFeel = {
+  model: 'sledgehammer',
+  position: [0.3, -0.38, -1.2],
+  rotation: [1.3, 0.2, 0],
+  scale: 0.85,
+  // Mais lenta e mais pesada que o machado.
+  pull: { seconds: 0.85, reachMeters: 0.34, dipMeters: 0.18, tiltRadians: 0.6 },
+};
+const CROWBAR: ToolFeel = {
+  model: 'crowbar',
+  position: [0.28, -0.34, -1.0],
+  rotation: [1.3, 0.2, 0],
+  scale: 0.9,
+  // Enfia a ponta e faz força para o lado, sem parar enquanto o E está segurado.
+  pull: { seconds: 0.5, reachMeters: 0.18, dipMeters: 0.04, tiltRadians: 0.3 },
 };
 
 const HOSE: ToolFeel = {
@@ -111,6 +137,9 @@ export const TOOL_FEEL: Record<ToolViewId, ToolFeel> = {
   hook: HOOK,
   hose: HOSE,
   suction: SUCTION,
+  axe: AXE,
+  sledgehammer: SLEDGEHAMMER,
+  crowbar: CROWBAR,
 };
 
 export const JET = {
