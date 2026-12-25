@@ -22,6 +22,8 @@ export interface RequestRules {
   minAreasDone?: number;
   /** Só oferece se uma loja já foi aberta. */
   needsShop?: boolean;
+  /** A região em que o chamado acontece; sem isto, é a praça. */
+  region?: 'plaza' | 'market';
   /** Acontece uma vez só. */
   once?: boolean;
   /** Prazo para o prêmio em dobro. */
@@ -72,6 +74,47 @@ export const REQUESTS: readonly RequestRules[] = [
   },
   { id: 'any-bench', giver: 'any', textKey: 'request.anyBench', goal: 'repairAny', amount: 1 },
   { id: 'any-wall', giver: 'any', textKey: 'request.anyWall', goal: 'washStains', amount: 3 },
+  // A feira (tópico 190): cada um pede a seu jeito.
+  {
+    id: 'manoel-space',
+    giver: 'manoel',
+    region: 'market',
+    textKey: 'request.manoelSpace',
+    goal: 'repairAny',
+    amount: 1,
+  },
+  {
+    id: 'jorge-tomatoes',
+    giver: 'jorge',
+    region: 'market',
+    textKey: 'request.jorgeTomatoes',
+    goal: 'material',
+    amount: 12,
+  },
+  {
+    id: 'jorge-cart',
+    giver: 'jorge',
+    region: 'market',
+    textKey: 'request.jorgeCart',
+    goal: 'sellFull',
+    amount: 1,
+  },
+  {
+    id: 'cida-floor',
+    giver: 'cida',
+    region: 'market',
+    textKey: 'request.cidaFloor',
+    goal: 'cleanZone',
+    amount: 5,
+  },
+  {
+    id: 'leo-piano',
+    giver: 'leo',
+    region: 'market',
+    textKey: 'request.leoPiano',
+    goal: 'bigPull',
+    amount: 1,
+  },
 ];
 
 export const REQUEST = {

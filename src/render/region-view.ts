@@ -10,6 +10,7 @@ import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import { createStallsView } from './market-stalls';
 import type { ModelStore } from './model-loader';
+import { createResidents } from './residents-view';
 
 export interface RegionView {
   update(state: GameState, dtSeconds: number): void;
@@ -29,9 +30,13 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
   group.name = `regiao-${region}`;
   addLayout(group, models, regionData(region).layout, new Set(), region);
   const stalls = createStallsView(group, models, region);
+  const residents = createResidents(group, models);
   scene.add(group);
   return {
-    update: stalls.update,
+    update(state, dt) {
+      stalls.update(state, dt);
+      residents.update(state, dt);
+    },
     dispose() {
       scene.remove(group);
       group.traverse((object) => {

@@ -95,7 +95,14 @@
 - **Commits**: ver `git log` ("feat: objetos grandes novos nascem na feira, sem repetir mais de 2 vezes; a caixa-d'água lava em volta (189)")
 
 ### ⏳ Tópico 190 — Gente e chamados da feira
-- **Status**: Pendente
+- **Status**: Feito, falta ver (gente e os 5 chamados existem; faltam o carrinho de compras, quem compra de barraca em barraca e o Caramelo)
+- **Data**: 24/12/2026
+- **Implementação**: Os 4 moradores aparecem na feira quando a primeira barraca é montada e andam por corredores entre as barracas (`MARKET_STOPS`, `sim/residents.ts`); o desenho deles agora é por região (`render/residents-view.ts` usa o chão da região e é criado no desenho da feira). Os chamados ganharam o campo `region` (`config/requests.ts`): os da praça só valem na praça e os 5 novos só na feira: Seu Manoel pede espaço para mais uma barraca (montar uma), Seu Jorge pede para catar 12 peças e para vender uma carga cheia, Dona Cida pede para limpar o corredor e Léo desafia a arrancar um objeto grande. Os textos estão em `locales/pt-BR.ts`.
+- **Verificação**: `make check` passa. A praça segue idêntica (robô 2h15m10 faz tudo) e `scripts/regioes-regras.ts` TUDO OK. Teste das regras na feira: sem barraca montada ninguém aparece; com uma montada o Seu Manoel anda a 0,1 m/s no corredor; em 4.000 s os 5 chamados novos foram todos oferecidos. Foto na RX 7600 (`docs/progresso/fotos/lote10-190/`): um morador andando entre as barracas, os objetos grandes novos (fliperama, máquina) visíveis, 0 erros no console.
+- **Diferente do plano**: Os tomates viraram "catar 12 peças do material da área" (o goal `material` que já existia), e o "carrinho cheio" usa o `sellFull` da mochila, não o do carrinho: os dois são aproximações. O goal próprio para tomate e para carrinho cheio fica para uma próxima rodada.
+- **Pendente**: Faltam: Dona Cida com o `shopping-trolley`, quem compra andando de barraca em barraca e parando 8 s, o Caramelo vindo junto, os tomates como esfera vermelha de código, a seta/marcador do chamado na feira e o chamado "vender um carrinho cheio" de verdade (hoje conta a mochila cheia). O robô não cumpre os 5 chamados (só confirmei que eles são oferecidos) e não medi o custo da feira cheia no tempo de quadro (a foto marcou 60 fps com 130 draws).
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: gente e 5 chamados na feira; o jogo volta a abrir com os modelos do parque (190)")
 
 ### ⏳ Tópico 191 — O parque sujo
 - **Status**: Pendente

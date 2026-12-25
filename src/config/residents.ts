@@ -57,3 +57,23 @@ export const RESIDENT = {
   /** Fica parado em cada ponta antes de ir à outra. */
   pauseSeconds: 25,
 } as const;
+
+/** Na feira cada um anda por um corredor entre as barracas (lote 10, tópico 190). */
+export const MARKET_STOPS: Record<ResidentId, ResidentRules['stops']> = {
+  manoel: [
+    [-8, -4],
+    [8, -4],
+  ],
+  jorge: [
+    [-14, -4],
+    [-4, -4],
+  ],
+  cida: [
+    [10, 8],
+    [-10, 8],
+  ],
+  leo: [
+    [14, -4],
+    [4, -4],
+  ],
+};

@@ -1,4 +1,4 @@
-import { RESIDENT, RESIDENTS, type ResidentId } from '../config/residents';
+import { MARKET_STOPS, RESIDENT, RESIDENTS, type ResidentId } from '../config/residents';
 import type { GameState } from './state';
 
 export interface ResidentPose {
@@ -12,6 +12,8 @@ export interface ResidentPose {
 /** Quem já chegou à praça, pela regra de cada um (tópico 170). */
 export function residentArrived(state: GameState, id: ResidentId): boolean {
   const { revival } = state;
+  // Na feira todos vêm quando a primeira barraca é montada.
+  if (state.region !== 'plaza') return revival.repaired.some(Boolean);
   switch (id) {
     case 'cida':
       return state.playSeconds >= RESIDENT.cidaArrivalSeconds;
@@ -24,10 +26,10 @@ export function residentArrived(state: GameState, id: ResidentId): boolean {
   }
 }
 
-const SEGMENT = (index: number) => {
+const SEGMENT = (state: GameState, index: number) => {
   const rules = RESIDENTS[index];
   if (!rules) return { ax: 0, az: 0, bx: 0, bz: 0, length: 1 };
-  const [[ax, az], [bx, bz]] = rules.stops;
+  const [[ax, az], [bx, bz]] = state.region === 'plaza' ? rules.stops : MARKET_STOPS[rules.id];
   return { ax, az, bx, bz, length: Math.max(0.1, Math.hypot(bx - ax, bz - az)) };
 };
 
@@ -35,7 +37,7 @@ const SEGMENT = (index: number) => {
 export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
   if (!residentArrived(state, id)) return null;
   const index = RESIDENTS.findIndex((rules) => rules.id === id);
-  const { ax, az, bx, bz, length } = SEGMENT(index);
+  const { ax, az, bx, bz, length } = SEGMENT(state, index);
   const walk = length / RESIDENT.walkMetersPerSecond;
   const { request } = state.revival;
   const frozen = request.stage !== 'none' && request.giver === id;

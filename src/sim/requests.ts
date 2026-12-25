@@ -26,6 +26,7 @@ function firstTarget(state: GameState, kind: 'big' | 'pile'): number {
 
 /** O que o chamado pede existe agora na praça? */
 function isPossible(state: GameState, rules: RequestRules, giver: ResidentId): boolean {
+  if ((rules.region ?? 'plaza') !== state.region) return false;
   if (rules.giver !== 'any' && rules.giver !== giver) return false;
   if ((rules.minAreasDone ?? 0) > areasDone(state)) return false;
   if (rules.once && state.revival.dogFound) return false;
