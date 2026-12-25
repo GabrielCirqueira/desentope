@@ -1,0 +1,39 @@
+.barra-pa {
+  position: absolute;
+  left: calc(50% + 92 * var(--u));
+  top: 50%;
+  width: calc(26 * var(--u));
+  height: calc(150 * var(--u));
+  margin-top: calc(-75 * var(--u));
+  overflow: hidden;
+  background: rgba(20, 38, 77, 0.8);
+  border: calc(4 * var(--u)) solid #14264d;
+  border-radius: calc(13 * var(--u));
+  pointer-events: none;
+}
+
+.barra-pa .zona,
+.barra-pa .carga {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.barra-pa .zona {
+  background: #fff4dc;
+}
+
+.barra-pa .carga {
+  bottom: 0;
+  background: var(--amarelo);
+  opacity: 0.85;
+}
+
+.barra-pa.na-faixa .carga,
+.barra-pa[data-resultado="good"] .carga {
+  background: #5fd35f;
+}
+
+.barra-pa[data-resultado="miss"] .carga {
+  background: #d32f2f;
+}

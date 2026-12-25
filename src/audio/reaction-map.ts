@@ -23,6 +23,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   wrongTool: 'backpackFull (som seco)',
   hookThrown: 'hook, mais agudo',
   hookStuck: 'hook',
+  shovelThrown: 'shovel; cleanStep junto, se foi na faixa',
   rakeReleased: 'pullLeaves e backpackIn; coin, se estava cheio',
   combo: 'pick, subindo de tom a cada peça da sequência',
   rareRevealed: 'prizeRare',

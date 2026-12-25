@@ -88,8 +88,9 @@ export function createPullEffects(
     event: GameEvent & { type: 'pieceRemoved' | 'pieceHit' },
     state: GameState,
   ): void {
-    // O gancho puxa pela corda: a mão só se mexe ao lançar.
-    if (state.tools.held !== 'hook') tool.kick(getStatsOf(state).pullsPerSecond);
+    // O gancho puxa pela corda e a pá segue a barrinha: a puxada não mexe a mão.
+    if (state.tools.held !== 'hook' && state.tools.held !== 'shovel')
+      tool.kick(getStatsOf(state).pullsPerSecond);
     // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
     getAimPoint(state, point);
     if (state.targets[state.aimTarget]?.kind === 'dirt') {

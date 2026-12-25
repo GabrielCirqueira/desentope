@@ -79,6 +79,10 @@ function reactToGesture(audio: AudioEngine, event: GameEvent): void {
   if (event.type === 'hookThrown')
     audio.play('hook', AUDIO.hookThrowVolume, 0, AUDIO.hookThrowPitch);
   if (event.type === 'hookStuck') audio.play('hook');
+  if (event.type === 'shovelThrown') {
+    audio.play('shovel');
+    if (event.quality === 'good') audio.play('cleanStep');
+  }
   if (event.type === 'rakeReleased') {
     audio.play('pullLeaves');
     if (event.stored > 0) audio.play('backpackIn', 1, AUDIO.rakeLandSeconds);

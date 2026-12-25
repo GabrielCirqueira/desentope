@@ -78,7 +78,8 @@ export function createHookView(
       const out = stage !== 'idle' && state.tools.held === 'hook';
       claw.visible = out;
       rope.setVisible(out);
-      tool.setPart('claw', !out);
+      const inHand = tool.part('claw');
+      if (inHand) inHand.visible = !out;
       if (!out) return;
       time += dtSeconds;
       camera.updateMatrixWorld();

@@ -24,7 +24,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F01 · Palco de provas
 - [x] F02 · Rastelo
 - [x] F03 · Gancho
-- [ ] F04 · Pá
+- [x] F04 · Pá
 - [ ] F05 · Machado e marreta
 - [ ] F06 · Mangueira
 - [ ] F07 · A mira explica

@@ -35,6 +35,8 @@ export function createTakenPieces(
 
   return {
     launch(state: GameState, layerIndex: number, count: number, from: Vector3): void {
+      // Na pá, o que voa é o torrão (render/shovel-view).
+      if (state.tools.held === 'shovel') return;
       const layer = LAYERS[layerIndex]?.id;
       if (state.tools.held !== 'hook' || !layer || !ROLLING.includes(layer)) {
         fly(layerIndex, count, from);

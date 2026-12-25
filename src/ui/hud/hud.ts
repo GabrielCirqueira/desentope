@@ -17,6 +17,7 @@ import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
 import { createRequestArrow } from './request-arrow';
 import { createRevivalHud } from './revival-hud';
+import { createShovelGauge } from './shovel-gauge';
 import { createTargetLabel } from './target-label';
 import { createToolbar } from './toolbar';
 
@@ -52,6 +53,8 @@ export function createHud(parent: HTMLElement): Hud {
     createCrosshair(root),
     createToolbar(root),
   ];
+  const gauge = createShovelGauge(root);
+  parts.push(gauge);
   const hints = createHints(root);
   const banner = createMilestone(
     root,
@@ -78,6 +81,7 @@ export function createHud(parent: HTMLElement): Hud {
       if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
       if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
       if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
+      gauge.react(event);
       banner.react(event, state);
       revival.react(event, state);
     },

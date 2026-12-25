@@ -134,6 +134,21 @@ function splashNeighbors(state: GameState, hit: Target, power: Power, events: Ga
   }
 }
 
+function throwShovel(
+  state: GameState,
+  target: Target | undefined,
+  full: boolean,
+  events: GameEvent[],
+): void {
+  const charge = state.gesture.shovelCharge;
+  const factor = full ? GESTURES.shovel.autoFactor : shovelFactor(charge);
+  const quality = full ? 'auto' : factor === GESTURES.shovel.goodFactor ? 'good' : 'miss';
+  const before = target?.piecesLeft ?? 0;
+  useOnce(state, target, events, factor);
+  const pieces = before - (target?.piecesLeft ?? 0);
+  events.push({ type: 'shovelThrown', quality, charge, pieces });
+}
+
 /** Pá: segurar enche; soltar joga. Encheu e continua segurando, joga sozinha com o valor normal. */
 function updateShovel(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   const gesture = state.gesture;
@@ -144,8 +159,7 @@ function updateShovel(state: GameState, held: boolean, dt: number, events: GameE
   const full = gesture.shovelCharge >= 1;
   if (ready && !full) return;
   if (gesture.shovelCharge > 0) {
-    const factor = full ? GESTURES.shovel.autoFactor : shovelFactor(gesture.shovelCharge);
-    useOnce(state, target, events, factor);
+    throwShovel(state, target, full, events);
   }
   gesture.shovelCharge = 0;
 }
