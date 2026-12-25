@@ -1,4 +1,11 @@
-import { Group, type Object3D, type Scene } from 'three';
+import {
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  type Object3D,
+  OctahedronGeometry,
+  type Scene,
+} from 'three';
 import type { ModelName } from '../config/models';
 import { REQUEST } from '../config/requests';
 import { RESIDENTS } from '../config/residents';
@@ -59,6 +66,18 @@ function placePets(state: GameState, dog: Person, cat: Person, spotX: number, sp
   place(cat, VIEW.catSpot.x, VIEW.catSpot.z, VIEW.catSpot.rotationY, 0);
 }
 
+function placeMarker(state: GameState, marker: Mesh, clock: number): void {
+  const { request } = state.revival;
+  const pose =
+    request.stage === 'offered' && request.giver ? residentPose(state, request.giver) : null;
+  marker.visible = pose !== null;
+  if (!pose) return;
+  const bob = Math.sin(clock * VIEW.marker.bobHertz * Math.PI * 2) * VIEW.marker.bobMeters;
+  const y = (GROUND.heightAt(pose.x, pose.z) ?? 0) + VIEW.marker.heightMeters + bob;
+  marker.position.set(pose.x, y, pose.z);
+  marker.rotation.y = clock * VIEW.marker.spinRadiansPerSecond;
+}
+
 export interface ResidentsView {
   update(state: GameState, seconds: number): void;
 }
@@ -69,6 +88,12 @@ export function createResidents(scene: Scene, models: ModelStore): ResidentsView
   const dog = person(scene, models, 'dog');
   const cat = person(scene, models, 'cat');
   const [spotX, spotZ] = REQUEST.spotXz[1] ?? [0, 0];
+  const marker = new Mesh(
+    new OctahedronGeometry(VIEW.marker.sizeMeters),
+    new MeshBasicMaterial({ color: VIEW.marker.color }),
+  );
+  marker.visible = false;
+  scene.add(marker);
   let clock = 0;
   return {
     update(state, seconds) {
@@ -86,6 +111,7 @@ export function createResidents(scene: Scene, models: ModelStore): ResidentsView
         swing(item, clock * VIEW.swingHertz * Math.PI * 2, pose.moving ? 1 : 0);
       }
       placePets(state, dog, cat, spotX, spotZ);
+      placeMarker(state, marker, clock);
     },
   };
 }

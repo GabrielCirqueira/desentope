@@ -231,6 +231,8 @@ export const ptBR = {
   'progress.time': 'Tempo de jogo',
   'progress.pieces': 'Lixos tirados',
   'progress.areas': 'Áreas limpas',
+  'progress.repairs': 'Consertos',
+  'progress.shops': 'Lojas abertas',
   'progress.rares': 'Raros',
   'progress.tabAreas': 'Áreas',
   'progress.tabRares': 'Raros {done}/{total}',

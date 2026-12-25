@@ -10,4 +10,13 @@ export const RESIDENTS_VIEW = {
   dogFollowMeters: 1.1,
   /** O gato dorme no canto; aparece depois do primeiro conserto. */
   catSpot: { x: -15.5, z: 9.5, rotationY: 2.2 },
+  /** O sinal amarelo sobre quem tem um pedido para a pessoa. */
+  marker: {
+    heightMeters: 2.2,
+    sizeMeters: 0.16,
+    bobMeters: 0.08,
+    bobHertz: 1.2,
+    spinRadiansPerSecond: 2,
+    color: 0xffc629,
+  },
 } as const;

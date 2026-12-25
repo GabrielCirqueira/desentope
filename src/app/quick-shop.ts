@@ -7,6 +7,9 @@ import type { Hud } from '../ui/hud/hud';
 import { createQuickShop } from '../ui/hud/quick-shop';
 import type { Game } from './game';
 
+/** Teclas que escondem partes da tela, e a classe que cada uma liga. */
+const HIDE_KEYS: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
+
 export function startQuickShop(
   ui: HTMLElement,
   game: Game,
@@ -29,8 +32,9 @@ export function startQuickShop(
   };
   const shop = createQuickShop(ui, buy);
   window.addEventListener('keydown', (event) => {
-    // H esconde a interface, para gravar vídeo.
-    if (event.code === 'KeyH' && !event.repeat && isPlaying()) ui.classList.toggle('photo');
+    // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido (tópico 174).
+    const hide = HIDE_KEYS[event.code];
+    if (hide && !event.repeat && isPlaying()) ui.classList.toggle(hide);
     if (!isPlaying() || event.repeat || game.state.finale.stage !== 'none') return;
     const picked = TOOLBAR_SLOTS[Number(event.key) - 1];
     if (picked) pick(picked.tool);

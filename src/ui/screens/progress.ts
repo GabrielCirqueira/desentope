@@ -3,6 +3,8 @@ import type { AchievementCode } from '../../config/achievements';
 import { AREAS } from '../../config/areas';
 import type { LayerId } from '../../config/layers';
 import { RARES } from '../../config/rares';
+import { REPAIRS } from '../../config/repairs';
+import { SHOPS } from '../../config/shops';
 import { t } from '../../locales';
 import { getAreaPercent, getTotalPieces } from '../../sim/areas';
 import { getCleanPercent, getDirtLeft, getRemainingPieces } from '../../sim/progress';
@@ -95,6 +97,17 @@ function drawSummary(side: HTMLElement, state: GameState): void {
     ['progress.pieces', formatCount(getTotalPieces() - getRemainingPieces(state))],
     ['progress.areas', t('find.count', { done: clean, total: AREAS.length })],
     ['progress.rares', t('find.count', { done: state.raresFound.length, total: RARES.length })],
+    [
+      'progress.repairs',
+      t('find.count', {
+        done: state.revival.repaired.filter(Boolean).length,
+        total: REPAIRS.length,
+      }),
+    ],
+    [
+      'progress.shops',
+      t('find.count', { done: state.revival.shopOpen.filter(Boolean).length, total: SHOPS.length }),
+    ],
   ] as const;
   for (const [label, value] of rows) {
     createElement(list, '', 'dt').textContent = t(label);

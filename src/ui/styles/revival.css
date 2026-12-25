@@ -90,3 +90,7 @@
   color: #8a5a00;
   font-weight: 700;
 }
+
+.sem-pedido .cartao-pedido {
+  display: none;
+}
