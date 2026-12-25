@@ -14,6 +14,7 @@ import { createElement } from './dom';
 import { createHints } from './hints';
 import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
+import { createRevivalHud } from './revival-hud';
 import { createTargetLabel } from './target-label';
 import { createToolbar } from './toolbar';
 
@@ -52,6 +53,7 @@ export function createHud(parent: HTMLElement): Hud {
     LAYERS.map(({ id }) => id),
   );
   const finds = createFinds(root);
+  const revival = createRevivalHud(root);
   let last = performance.now();
   let cards = false;
   return {
@@ -69,6 +71,7 @@ export function createHud(parent: HTMLElement): Hud {
       if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
       if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
       banner.react(event, state);
+      revival.react(event, state);
     },
     update(state) {
       for (const part of parts) part.update(state);
@@ -79,6 +82,7 @@ export function createHud(parent: HTMLElement): Hud {
       hints.update(state, seconds);
       banner.update(state, cards ? 0 : seconds);
       finds.update(seconds);
+      revival.update(state, seconds);
     },
     setVisible(visible) {
       root.hidden = !visible;

@@ -9,11 +9,13 @@ import { GROUND } from '../sim/ground';
 import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
+import { createResidents, getResidentModels } from './residents-view';
 
 /** Os modelos que este desenho pede, para a carga da abertura. */
 export function getReopeningModels(): ModelName[] {
   return [
     'shop-closed',
+    ...getResidentModels(),
     ...REPAIRS.flatMap((repair) => [repair.broken, repair.whole]),
     ...SHOPS.map((shop) => shop.open),
   ];
@@ -171,7 +173,15 @@ function updateShop(view: ShopView, state: GameState, index: number, dt: number)
 /** O mapa da praça, sem as 8 fachadas que viram loja, mais as peças soltas dos consertos e portas. */
 export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
   addLayout(scene, models, PLAZA_BASE, new Set(shopFacadeItems()));
-  return createReopening(scene, models);
+  const reopening = createReopening(scene, models);
+  const residents = createResidents(scene, models);
+  return {
+    update(state, dt) {
+      reopening.update(state, dt);
+      residents.update(state, dt);
+    },
+    react: reopening.react,
+  };
 }
 
 export interface ReopeningView {

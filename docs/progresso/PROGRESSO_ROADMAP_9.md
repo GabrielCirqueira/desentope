@@ -45,7 +45,14 @@
 - **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
-- **Status**: Pendente
+- **Status**: Feito em parte (a troca do conserto existe; os usos de cada um não)
+- **Data**: 24/12/2026
+- **Implementação**: Cada conserto troca a peça quebrada pela inteira com o balanço de 0,5 s do tópico 164. Nada mais por conserto.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
+- **Diferente do plano**: Não fiz sentar no banco, café na mesa, pipoca, árvore que cresce, balanço com a câmera, carro no ponto de ônibus, poste que acende nem jato da fonte. Os moradores e o gato já aparecem depois do primeiro conserto.
+- **Pendente**: Os 8 usos em `render/ambient-life.ts`, `lights.ts` e `water.ts`; E para sentar e balançar em `sim/interactions.ts`.
+- **Arquivos**: `src/render/reopening-view.ts`
+- **Commits**: ver `git log` ("feat: troca do conserto (165, em parte)")
 
 ### ⏳ Tópico 166 — Abrir a porta com o pé de cabra
 - **Status**: Pendente

@@ -83,5 +83,15 @@ await revival(page, 'r.shopOpen.fill(true); r.shopPlanks.fill(3);');
 await look(page, 0, 8, 0, -30);
 await sleep(SETTLE_MS);
 await shot(page, '9-praca-8-lojas');
+// Moradores e avisos.
+await revival(page, 'r.shopOpen.fill(true); r.shopPlanks.fill(3);');
+await page.run('window.__game.state.playSeconds = 300; window.__game.step(1 / 60);');
+await look(page, -8, 22, -8, 17);
+await sleep(SETTLE_MS);
+await shot(page, '10-dona-cida');
+await look(page, -2.5, 20, -2.5, 26.5);
+await revival(page, 'r.repaired.fill(true);');
+await sleep(SETTLE_MS);
+await shot(page, '11-padeiro-na-porta');
 console.log(`${OUT}: erros no console: ${page.errors.length}`);
 page.close();
