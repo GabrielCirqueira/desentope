@@ -150,6 +150,7 @@
 
 ### ⏳ Tópico 175 — Mapa e progresso
 - **Status**: Pendente
+- **Contadores no mapa (25/12/2026)**: cada região aberta no mapa da cidade (tecla M) mostra "Consertos X/N" e, na praça, "Lojas abertas X/N" (`revivalLine` em `ui/screens/plaza-map.ts`; a região atual lê o estado vivo e as outras, o guardado). Foto na RX 7600 (`docs/progresso/fotos/lote9-175/1-mapa.jpg`), 0 erros: a praça mostra "Consertos 0/8 · Lojas abertas 0/8". Só vi a praça com contagem zero. Não há contador de pedidos nem as 8 lojas marcadas no mapa da praça.
 
 ### ⏳ Tópico 176 — Som e festa
 - **Status**: Feito em parte (faixa, bandeirinhas e a festa de papel colorido)

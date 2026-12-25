@@ -3,6 +3,7 @@
 import { getRegion, REGIONS, type RegionId } from '../../config/regions';
 import { t } from '../../locales';
 import { getCleanPercent } from '../../sim/progress';
+import { regionData } from '../../sim/region-data';
 import { areasDone, areasMissing, gateStage } from '../../sim/regions';
 import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
@@ -24,6 +25,19 @@ function createButton(parent: HTMLElement, className: string, label: string): HT
 
 const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
 
+/** Quantos consertos e lojas da região já voltaram (a região atual lê o estado vivo). */
+function revivalLine(state: GameState, id: RegionId): string {
+  const revival = id === state.region ? state.revival : state.regionSlots[id]?.revival;
+  const data = regionData(id);
+  const repaired = revival?.repaired.filter(Boolean).length ?? 0;
+  const parts = [t('map.repairs', { done: repaired, total: data.repairs.length })];
+  if (data.shops.length > 0) {
+    const open = revival?.shopOpen.filter(Boolean).length ?? 0;
+    parts.push(t('map.shops', { done: open, total: data.shops.length }));
+  }
+  return parts.join(' · ');
+}
+
 function fillCard(card: HTMLElement, state: GameState, id: RegionId, handlers: MapHandlers): void {
   const rules = getRegion(id);
   const here = state.region === id;
@@ -37,6 +51,8 @@ function fillCard(card: HTMLElement, state: GameState, id: RegionId, handlers: M
   const bar = createElement(createElement(card, 'barra'), '', 'i');
   bar.style.width = `${percent}%`;
   createElement(card, 'mapa-numeros', 'span').textContent = `${done} / ${rules.areaCount}`;
+  if (stage === 'enter')
+    createElement(card, 'mapa-aviso', 'p').textContent = revivalLine(state, id);
   if (stage !== 'enter') {
     const price = money(rules.open?.moneyDollars ?? 0);
     const text =

@@ -234,6 +234,8 @@ export const ptBR = {
   'target.gateEnter': 'Entrar: {name}',
   'region.opened': '{name} ABERTA!',
   'map.title': 'Mapa',
+  'map.repairs': 'Consertos {done}/{total}',
+  'map.shops': 'Lojas abertas {done}/{total}',
   'map.here': 'Você está aqui',
   'map.go': 'Ir para lá',
   'map.areas': 'Ver as áreas',
