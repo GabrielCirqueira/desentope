@@ -75,7 +75,14 @@
 - **Commits**: ver `git log` ("feat: faixa de loja reaberta (167, em parte)")
 
 ### ⏳ Tópico 168 — Vantagens e aluguel
-- **Status**: Pendente
+- **Status**: Feito em parte (vantagens e aluguel nas regras, aviso do aluguel na tela)
+- **Data**: 24/12/2026
+- **Implementação**: As 8 vantagens e o aluguel já valem pelas regras do tópico 162. Agora o aluguel recebido ao passar perto da porta mostra "+$N" na fila de avisos.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
+- **Diferente do plano**: Sem as moedas voando, o saquinho em cima da porta e a linha de vantagens na barraca. Nenhuma vantagem foi medida pelo robô, com e sem a loja.
+- **Pendente**: Moedas, saquinho, linha na barraca e a medição pelo robô.
+- **Arquivos**: `src/ui/hud/revival-hud.ts`
+- **Commits**: ver `git log` ("feat: aviso do aluguel (168, em parte)")
 
 ### ⏳ Tópico 169 — Moradores de pé e andando
 - **Status**: Pendente
