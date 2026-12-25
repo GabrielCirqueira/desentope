@@ -46,6 +46,14 @@ function place(
   item.group.rotation.y = facing;
 }
 
+/** A altura do morador: anda reto, espera respirando e, fora da praça, alguns sentam. */
+function bobOf(state: GameState, id: string, moving: boolean, clock: number): number {
+  if (moving) return 0;
+  const breathe = Math.sin(clock * VIEW.idleBobHertz * Math.PI * 2) * VIEW.idleBobMeters;
+  const sitting = state.region !== 'plaza' && VIEW.sitters.includes(id);
+  return breathe - (sitting ? VIEW.sitDropMeters : 0);
+}
+
 function swing(item: Person, phase: number, amount: number): void {
   for (const limb of item.limbs) {
     const part = item.model.getObjectByName(limb.name);
@@ -114,9 +122,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
         if (!item) continue;
         item.group.visible = pose !== null;
         if (!pose) continue;
-        const bob = pose.moving
-          ? 0
-          : Math.sin(clock * VIEW.idleBobHertz * Math.PI * 2) * VIEW.idleBobMeters;
+        const bob = bobOf(state, rules.id, pose.moving, clock);
         place(item, { x: pose.x, z: pose.z, facing: pose.facing, bob }, dataOf(state).ground);
         swing(item, clock * VIEW.swingHertz * Math.PI * 2, pose.moving ? 1 : 0);
       }

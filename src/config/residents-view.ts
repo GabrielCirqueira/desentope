@@ -6,6 +6,9 @@ export const RESIDENTS_VIEW = {
   /** Quem espera respira: sobe e desce de leve. */
   idleBobMeters: 0.012,
   idleBobHertz: 0.5,
+  /** Fora da praça, quem espera parado e senta (tópico 194): quanto desce, e quem faz isso. */
+  sitDropMeters: 0.4,
+  sitters: ['jorge', 'cida'] as readonly string[],
   /** Caramelo anda atrás do Léo a esta distância depois de achado. */
   dogFollowMeters: 1.1,
   /** O gato dorme no canto; aparece depois do primeiro conserto. */

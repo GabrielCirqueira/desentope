@@ -154,6 +154,7 @@
 - **Pendente**: Faltam: o Caramelo como personagem com o osso na boca, a gente sentada nas mesas e no coreto, jogando xadrez e correndo, os goals exatos (a mesa e o escorregador marcados) e a conferência pelo robô de que os 5 se cumprem. Não olhei o parque com gente; só a feira.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: gente e 5 chamados no parque (194)")
+- **Gente sentada (25/12/2026)**: fora da praça, o Seu Jorge e a Dona Cida descem 40 cm quando esperam parados nas paradas, como se sentassem (`bobOf` em `render/residents-view.ts`, `sitters` e `sitDropMeters` em `config/residents-view.ts`). `make check` passa e a praça segue idêntica (2h02m57). Não vi isso na tela: é só uma descida, sem animação de sentar.
 
 ### ⏳ Tópico 195 — Níveis 11 a 20
 - **Status**: Em parte: os níveis 11 a 20 existem e se abrem com a feira e o parque; só o Pegador ganhou marco novo
