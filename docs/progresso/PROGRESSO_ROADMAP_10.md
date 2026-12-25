@@ -125,7 +125,14 @@
 - **Commits**: ver `git log` ("feat: plantar as 10 árvores, 8 canteiros e o balanço do parque (192)")
 
 ### ⏳ Tópico 193 — Brinquedos
-- **Status**: Pendente
+- **Status**: Em parte: escorregador e gangorra entram como lugares a montar; falta usá-los
+- **Data**: 24/12/2026
+- **Implementação**: O parque ganhou o escorregador (`slide-1`, $7.000) e a gangorra (`seesaw-1`, $5.500) como lugares vazios do mapa, que se montam como o balanço (segurar E, com as regras do 164). Entram nos consertos do parque e na conta do Cidade 100%.
+- **Verificação**: `make check` passa; as 21 peças do parque saem na conta (10 árvores, 8 canteiros, balanço, escorregador e gangorra).
+- **Diferente do plano**: Ainda sem foto dos dois novos.
+- **Pendente**: Faltam todos os usos: subir e descer o escorregador, sentar na gangorra com o Léo, subir no coreto e acender as luzes, o balanço da câmera, a conquista dos 4 brinquedos e as crianças usando os brinquedos com o parque a 50%.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("docs: registra o tópico 193")
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
 - **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)

@@ -1,31 +1,32 @@
-# TESTE-FINAL: o que olhar quando você jogar
+# Roteiro para jogar (uma página)
 
-O dono só joga quando os lotes 8, 9 e 10 estiverem prontos. Este arquivo junta, por lote, o que eu **não consegui ver** (só o jogo aberto e a mão no controle mostram). Preencha as notas e as decisões no fim.
+Abra com `make dev`. Jogue uns 40 minutos na praça e depois abra a feira e o parque. Foi tudo feito por robô e
+por fotos: **ninguém jogou**. As partes que o robô não cumpre estão em "Falta" no fim.
 
-Como abrir: `make dev`. Fotos de referência: `docs/progresso/fotos/lote8-final/`.
+## O que jogar, em ordem
+1. **Começo (10 min):** catar solto com as mãos, pegar o Escovão, limpar o lodo, vender com E na caçamba.
+2. **Barraca:** comprar o Rastelo, o Pegador e a Pá. Trocar de ferramenta com 1 a 8, X e a rodinha.
+3. **Consertar e reabrir:** consertar um banco, reabrir a padaria (segurar E), ver os moradores e um pedido.
+4. **Praça limpa:** abrir o bueiro (o jogo continua depois da faixa).
+5. **Feira:** abrir o portão a leste ($6.000), pegar o carrinho, montar uma barraca, vender.
+6. **Parque:** abrir o portão a oeste, plantar árvores, montar o balanço, o escorregador e a gangorra.
+7. **Cidade limpa:** limpar as 3 regiões e ver a faixa final. Tecla M abre o mapa da cidade.
 
-## Lote 8: ferramentas de gari
+## Perguntas
+- Em que minuto você cansou, e do quê?
+- Nota de 0 a 10: cada ferramenta (Escovão, Rastelo, Pegador, Pá, Gancho, Mangueira), vender, a barraca,
+  consertar, reabrir loja, chamados, carrinho, montar barraca, plantar. ____
+- O que você ia tirar? O que queria mais?
+- Travou? Onde, e fazendo o quê?
 
-Olhe, nesta ordem:
-1. **Barra de ferramentas** (embaixo): teclas 1 a 8, X para as mãos, rodinha do mouse. A ferramenta errada não tira nada e a mira diz qual pegar.
-2. **Barraca** (E perto dela): compra das 5 ferramentas, preço e nível. O preço é **provisório** (`TODO(158)`).
-3. **Vender** segurando E na caçamba: sai peça a peça, cada vez mais rápido. Falta o anel e o som subindo.
-4. **Mãos** catam solto à frente; **Rastelo** e **Gancho** puxam mais andando para trás. **O gesto completo do rastelo (juntar) e do gancho (lançar com corda) não existe ainda.**
-5. **Pá**: segurar e soltar na faixa clara (a barrinha ainda não aparece). **Mangueira**: não lava ainda.
-6. **Ritmo** (`make balance`): 10 de 20 testes. As esperas ficaram longas (10 a 28 minutos) e as rotas fora da faixa. Diga se a partida parece curta, longa ou cansativa.
+## Falta (o que ninguém viu funcionando)
+- Os gestos de rastelo, gancho, pá, mangueira, machado e marreta (lote 8); sentar, balançar e descer o
+  escorregador (lote 9 e 193); sons novos; ambiente por região; fogos e troféu do final.
+- Preços e tempos da feira e do parque: o robô limpa a feira em 1h05 e o parque em 45 min, bem abaixo do
+  que se pretende (4h a 5h as três). Veja `ritmo-lote-10.md`.
+- `make balance` falha desde o lote 8; a partida longa do navegador não foi rodada neste lote.
+- Parque com as 18 plantas: 494 mil triângulos (meta de 350 mil).
 
-Notas de 0 a 10: mãos __ rastelo __ gancho __ pá __ pegador __ mangueira __
-
-Decisão do lote 8: continua / muda (o quê) / para.
-
-## Lote 9 e 10
-(Preenchido conforme os tópicos forem feitos.)
-
-## Lote 9: o que olhar
-
-- A praça começa com 8 peças quebradas e 8 portas fechadas? Conserta com E (segurar 1,2 s)? A troca parece boa?
-- A padaria: pagar, tábuas, porta de enrolar, loja de verdade. O momento é bom? O pé de cabra na mão ainda não existe.
-- Moradores: aparecem no tempo certo (Dona Cida no minuto 4)? Os pedidos aparecem no canto e dá para cumpri-los? O cartão atrapalha o canto direito?
-- As três dicas novas aparecem na hora certa ("Fale com quem pede", "Reabra a loja", "Segure para consertar")?
-- Os sons e a festa das 8 lojas **não existem**: só a faixa "A PRAÇA VOLTOU!".
-- Quanto tempo leva para as lojas valerem a pena? O robô diz que fazer tudo custa de 23 a 37% do gasto e deixa até 49 minutos sem comprar na rota cara primeiro.
+## Decisões que você pode querer trocar
+Ver `DECISOES.md`. As principais: o preço do parque é 2 vezes o do material e o da feira 1,5; a feira abre com 4
+áreas e $6.000 (cedo demais para a meta); o carrinho não é salvo; o Cidade 100% conta só os consertos.
