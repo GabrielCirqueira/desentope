@@ -35,15 +35,20 @@ export const PLAZA_LIFE = {
     partyPieces: 120,
     fallMeters: 4,
     spreadMeters: 2.5,
-    sizeMeters: 0.12,
+    sizeMeters: 0.18,
     colors: [0xff5a4d, 0xffc629, 0x2f6fe4, 0x4cc36b, 0xf5f0e0],
   },
   bunting: {
     flags: 24,
     heightMeters: 4.6,
     sagMeters: 0.6,
-    spanMeters: 34,
-    z: 24.8,
+    /** Os fios: o da rua e dois em volta da fonte, onde é a festa. */
+    lines: [
+      { x: 0, z: 24.8, spanMeters: 34 },
+      { x: 15.5, z: 7.5, spanMeters: 12 },
+      { x: 15.5, z: 15.5, spanMeters: 12 },
+    ],
+    stringColor: 0x4a3a2a,
     flagMeters: 0.45,
     colors: [0xff5a4d, 0xffc629, 0x2f6fe4, 0x4cc36b],
   },

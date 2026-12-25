@@ -148,3 +148,12 @@ export const PASSERS: readonly {
     ],
   },
 ];
+
+/** A festa das 8 lojas: todos em roda na fonte consertada, e a faixa na tela. */
+export const PARTY = {
+  gatherSeconds: 40,
+  bannerSeconds: 10,
+  radiusMeters: 3.1,
+  /** A linha do conserto da fonte em `REPAIRS`. */
+  fountainRepair: 7,
+} as const;

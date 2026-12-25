@@ -1,5 +1,6 @@
 import {
   GATHER_OFFSETS,
+  PARTY,
   PASSERS,
   RESIDENT,
   RESIDENTS,
@@ -8,9 +9,12 @@ import {
   STOPS_BY_REGION,
 } from '../config/residents';
 import { REVIVAL } from '../config/revival';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 
 export interface ResidentPose {
+  /** Na roda da festa: vai direto para o lugar, sem vir andando. */
+  party?: boolean;
   x: number;
   z: number;
   moving: boolean;
@@ -42,6 +46,19 @@ function gathered(id: ResidentId): ResidentPose {
   return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz) };
 }
 
+const partying = (state: GameState): boolean =>
+  state.region === 'plaza' && (state.revival.partySeconds ?? 0) > 0;
+
+/** Na festa, os quatro moradores e quem passeia fazem uma roda em volta da fonte. */
+function inParty(state: GameState, seat: number): ResidentPose {
+  const fountain = dataOf(state).repairs[PARTY.fountainRepair];
+  const { x, z } = fountain ?? REVIVAL.fountain;
+  const angle = (seat / (RESIDENTS.length + PASSERS.length)) * Math.PI * 2;
+  const dx = Math.sin(angle) * PARTY.radiusMeters;
+  const dz = Math.cos(angle) * PARTY.radiusMeters;
+  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz), party: true };
+}
+
 /** O vaivém entre duas paradas, esperando em cada uma. `t` é o tempo dentro do ciclo. */
 function pace(stops: ResidentRules['stops'], t: number): ResidentPose {
   const [[ax, az], [bx, bz]] = stops;
@@ -64,6 +81,11 @@ function pace(stops: ResidentRules['stops'], t: number): ResidentPose {
 /** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
 export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
   if (state.finished && state.region === 'plaza') return gathered(id);
+  if (partying(state))
+    return inParty(
+      state,
+      RESIDENTS.findIndex((rules) => rules.id === id),
+    );
   if (!residentArrived(state, id)) return null;
   const index = RESIDENTS.findIndex((rules) => rules.id === id);
   const rules = RESIDENTS[index];
@@ -78,6 +100,7 @@ export function residentPose(state: GameState, id: ResidentId): ResidentPose | n
 export function passerPose(state: GameState, index: number): ResidentPose | null {
   const rules = PASSERS[index];
   if (!rules || state.region !== 'plaza') return null;
+  if (partying(state)) return inParty(state, RESIDENTS.length + index);
   if (state.revival.shopOpen.filter(Boolean).length < rules.shops) return null;
   return pace(rules.stops, state.playSeconds + index * 29 + 11);
 }

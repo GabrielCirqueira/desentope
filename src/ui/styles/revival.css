@@ -151,3 +151,29 @@
   text-transform: uppercase;
   color: #fff6dc;
 }
+
+/* A faixa da festa das 8 lojas. */
+.faixa-festa {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 56px;
+  background: #e5362b;
+  color: #fff;
+  border: 5px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px #14264d;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.faixa-festa[hidden] {
+  display: none;
+}
+.faixa-festa .faixa-titulo {
+  font-size: 2.6rem;
+  font-weight: 900;
+}

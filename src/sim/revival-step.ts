@@ -66,6 +66,7 @@ export function updateRevival(
   const pressed = holdE && !revival.held;
   revival.held = holdE;
   trackIncome(state, dtSeconds);
+  revival.partySeconds = Math.max(0, (revival.partySeconds ?? 0) - dtSeconds);
   updateRent(state, dtSeconds, events);
   offerRequest(state, events);
   declineRequest(state);

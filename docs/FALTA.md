@@ -42,7 +42,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F19 · Pedidos completos
 - [x] F20 · O robô cumpre os 10 pedidos da praça
 - [x] F21 · Mapa
-- [ ] F22 · Festa das 8 lojas
+- [x] F22 · Festa das 8 lojas
 - [ ] F23 · Os primeiros 15 minutos
 - [x] F24 · Os portões
 - [x] F25 · A feira com cara de feira

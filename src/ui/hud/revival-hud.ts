@@ -1,3 +1,4 @@
+import { PARTY } from '../../config/residents';
 import { REVIVAL_HUD } from '../../config/revival-hud';
 import { type TextKey, t } from '../../locales';
 import type { GameEvent } from '../../sim/events';
@@ -84,6 +85,10 @@ export function createRevivalHud(parent: HTMLElement) {
   const toasts = createElement(parent, 'avisos-vida');
   toasts.setAttribute('role', 'status');
   const card = createRequestCard(parent);
+  const banner = createElement(parent, 'faixa-festa');
+  line(banner, 'faixa-titulo', t('party.title'));
+  line(banner, 'detalhe', t('party.text'));
+  banner.hidden = true;
   const shown: Toast[] = [];
 
   const push = (title: string, detail: string, kind: string): void => {
@@ -98,9 +103,6 @@ export function createRevivalHud(parent: HTMLElement) {
     react(event: GameEvent, state: GameState): void {
       const text = eventToast(event, dataOf(state));
       if (text) push(text.title, text.detail, text.kind);
-      if (event.type === 'shopOpened' && state.revival.shopOpen.every(Boolean)) {
-        push(t('party.title'), t('party.text'), 'loja');
-      }
       card.react(event);
     },
     update(state: GameState, seconds: number): void {
@@ -111,6 +113,9 @@ export function createRevivalHud(parent: HTMLElement) {
         shown.splice(index, 1);
       }
       card.update(state, seconds);
+      // A faixa fica nos primeiros segundos da festa; a roda na fonte dura mais.
+      const left = state.revival.partySeconds ?? 0;
+      banner.hidden = left <= PARTY.gatherSeconds - PARTY.bannerSeconds;
     },
   };
 }

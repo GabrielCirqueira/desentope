@@ -1,3 +1,4 @@
+import { PARTY } from '../config/residents';
 import { SHOP } from '../config/shops';
 import { isAreaCleared } from './areas';
 import type { GameEvent } from './events';
@@ -60,6 +61,10 @@ export function holdShop(
     revival.shopOpen[index] = true;
     revival.holdSeconds = 0;
     events.push({ type: 'shopOpened', index });
+    // A festa é da última porta: cada porta abre uma vez só, e a festa também.
+    if (dataOf(state).shops.every((_, i) => revival.shopOpen[i])) {
+      revival.partySeconds = PARTY.gatherSeconds;
+    }
   }
 }
 

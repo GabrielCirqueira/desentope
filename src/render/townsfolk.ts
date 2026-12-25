@@ -59,6 +59,7 @@ function arrive(item: Person, pose: ResidentPose, state: GameState, seconds: num
 /** Leva a pessoa até onde a regra a quer; sem lugar (lodo no caminho), ela fica parada. */
 function follow(item: Person, pose: Wanted, state: GameState, seconds: number): void {
   const { body, mood } = item;
+  if (pose.party) item.arriving = false;
   mood.moving = pose.moving || item.arriving;
   if (item.arriving) arrive(item, pose, state, seconds);
   else {

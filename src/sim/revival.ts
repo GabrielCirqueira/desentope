@@ -43,6 +43,8 @@ export interface RevivalState {
   held: boolean;
   request: RequestState;
   requestsDone: number;
+  /** Quanto ainda dura a festa das 8 lojas; não vai para o salvamento. */
+  partySeconds?: number;
   dogFound: boolean;
   /** Média do dinheiro ganho por segundo nos últimos 5 minutos. */
   incomeRate: number;

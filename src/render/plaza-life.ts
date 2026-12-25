@@ -4,7 +4,10 @@ import {
   ConeGeometry,
   DoubleSide,
   Float32BufferAttribute,
+  Group,
   InstancedMesh,
+  LineBasicMaterial,
+  LineSegments,
   Mesh,
   MeshBasicMaterial,
   Object3D,
@@ -37,7 +40,8 @@ const basic = (hex: number, opacity = 1): MeshBasicMaterial =>
     transparent: opacity < 1,
     opacity,
     side: DoubleSide,
-    depthWrite: false,
+    // Só o transparente deixa de gravar profundidade; senão o prédio de trás pinta por cima.
+    depthWrite: opacity >= 1,
   });
 
 const groundY = (x: number, z: number): number => GROUND.heightAt(x, z) ?? 0;
@@ -235,23 +239,38 @@ function bunting(scene: Scene): Effect {
     'position',
     new Float32BufferAttribute([-half, 0, 0, half, 0, 0, 0, -B.flagMeters, 0], 3),
   );
-  const mesh = new InstancedMesh(geometry, basic(0xffffff), B.flags);
+  const total = B.flags * B.lines.length;
+  const mesh = new InstancedMesh(geometry, basic(0xffffff), total);
   mesh.frustumCulled = false;
-  mesh.visible = false;
-  for (let i = 0; i < B.flags; i++)
+  const strings: number[] = [];
+  const heightAt = (share: number): number =>
+    B.heightMeters - B.sagMeters * 4 * share * (1 - share);
+  for (let i = 0; i < total; i++) {
+    const line = B.lines[Math.floor(i / B.flags)] ?? B.lines[0];
+    const share = (i % B.flags) / (B.flags - 1);
+    const x = line.x + (share - 0.5) * line.spanMeters;
     mesh.setColorAt(i, tint.setHex(B.colors[i % B.colors.length] ?? 0xffffff));
-  for (let i = 0; i < B.flags; i++) {
-    const share = i / (B.flags - 1);
-    const x = (share - 0.5) * B.spanMeters;
-    dummy.position.set(x, B.heightMeters - B.sagMeters * 4 * share * (1 - share), B.z);
+    dummy.position.set(x, heightAt(share), line.z);
     dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
+    // O fio liga cada bandeirinha à seguinte.
+    const next = (i % B.flags) + 1;
+    if (next >= B.flags) continue;
+    const nextShare = next / (B.flags - 1);
+    strings.push(x, heightAt(share), line.z);
+    strings.push(line.x + (nextShare - 0.5) * line.spanMeters, heightAt(nextShare), line.z);
   }
-  scene.add(mesh);
+  const wire = new BufferGeometry();
+  wire.setAttribute('position', new Float32BufferAttribute(strings, 3));
+  const wires = new LineSegments(wire, new LineBasicMaterial({ color: B.stringColor }));
+  const all = new Group();
+  all.add(mesh, wires);
+  all.visible = false;
+  scene.add(all);
   return {
     update(state) {
-      mesh.visible = state.revival.shopOpen.every(Boolean);
+      all.visible = state.revival.shopOpen.every(Boolean);
     },
   };
 }
@@ -290,7 +309,8 @@ export function createPlazaLife(scene: Scene, models: ModelStore): PlazaLife {
       paper.burst(shop.x, shop.y + 2.5, shop.z + 1, false);
       if (state.revival.shopOpen.every(Boolean)) {
         const fountain = at(FOUNTAIN);
-        paper.burst(fountain.x, 3, fountain.z, true);
+        // Cai do alto até a altura da borda da fonte.
+        paper.burst(fountain.x, 1.2, fountain.z, true);
       }
     },
   };
