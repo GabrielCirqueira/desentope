@@ -11,6 +11,8 @@ export interface SaveLimits {
   rareIds: readonly string[];
   activityIds: readonly string[];
   mapVersion: number;
+  /** As regiões do jogo, com a praça primeiro. */
+  regionIds: readonly string[];
 }
 
 type Fields = Record<string, unknown>;
@@ -77,6 +79,26 @@ function hasValidRevival({ revival }: Fields): boolean {
   );
 }
 
+/** A região atual e as guardadas: ausentes (partida antiga) valem; presentes, têm o formato. */
+function hasValidRegions({ region, regionProgress, regions }: Fields, limits: SaveLimits): boolean {
+  if (region !== undefined && !limits.regionIds.includes(region as string)) return false;
+  if (regionProgress !== undefined) {
+    if (!isObject(regionProgress)) return false;
+    if (!Object.values(regionProgress).every((value) => isCount(value))) return false;
+  }
+  if (regions === undefined) return true;
+  if (!isObject(regions)) return false;
+  return Object.entries(regions).every(
+    ([id, slot]) =>
+      limits.regionIds.includes(id) &&
+      isObject(slot) &&
+      Array.isArray(slot.areas) &&
+      Array.isArray(slot.targets) &&
+      typeof slot.sludge === 'string' &&
+      hasValidRevival({ revival: slot.revival }),
+  );
+}
+
 function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
   if (!Array.isArray(raresFound)) return false;
   return raresFound.every((id) => limits.rareIds.includes(id as string));
@@ -135,6 +157,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     hasValidInventory(data, limits) &&
     hasValidTools(data) &&
     hasValidRevival(data) &&
+    hasValidRegions(data, limits) &&
     hasValidRares(data, limits) &&
     ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
     hasValidStats(data, limits) &&

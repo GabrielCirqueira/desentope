@@ -112,3 +112,15 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | light | 4.5 | 6.3 | 7.3 | 222.2 | 599840 | 240 | 42→49 | 1360×765 |
 
 Leitura (lote 9, tópicos 163 a 174): na RX 7600 a mediana é de 4,5 a 5,9 ms por quadro e os 1% piores ficam em 7,3 a 9,1 ms, ou seja, bem dentro dos 16,7 ms de 60 quadros. Chamadas de desenho (240 a 304) e triângulos (600 mil a 1,14 milhão) estão acima das metas do `CLAUDE.md` para "PC simples" (200 chamadas e 350 mil triângulos); essas metas não foram medidas num computador fraco nem sem placa de vídeo. As tabelas acima, de antes do lote 9, usam outra imagem (1120 × 630) e outra unidade de leitura, por isso não dá para subtrair o custo dos moradores, das portas e dos avisos: ele não foi isolado. Não rodei a partida com consertos, lojas e pedidos em andamento, só a volta fixa de 30 s com a praça no estado de início.
+
+## lote10-184 (24/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.0 | 6.4 | 7.1 | 200.0 | 1108985 | 288 | 50→55 | 1600×900 |
+| normal | 3.9 | 5.2 | 5.9 | 256.4 | 757277 | 283 | 46→55 | 1600×900 |
+| light | 3.5 | 4.8 | 5.4 | 285.7 | 603636 | 240 | 46→53 | 1360×765 |
+
+Praça, depois do 184 (o 181 media normal em 5,0 ms, 1% em 8,0 ms e 251 chamadas): o tempo por quadro não piorou. As chamadas subiram de 251 para 283 por causa do que o lote 9 acrescentou à praça, não do grupo novo.

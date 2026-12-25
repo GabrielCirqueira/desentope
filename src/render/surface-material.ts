@@ -19,6 +19,8 @@ export interface Surface {
   material: ShaderMaterial;
   /** Segundos para o vento e altura da água para o molhado. */
   update(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
+  /** A sombra de contato do chão da região em que a pessoa está. */
+  setFloor(baked: BakedLight): void;
   dispose(): void;
 }
 
@@ -77,6 +79,10 @@ export function createSurface(source: MeshStandardMaterial, baked: BakedLight | 
       values.uTime.value += frameSeconds;
       values.uWater.value = waterMeters;
       values.uSun.value.copy(sunDirection);
+    },
+    setFloor(floor) {
+      values.uFloor.value = floor.floor;
+      values.uFloorArea.value.copy(floor.floorArea);
     },
     dispose() {
       for (const texture of owned) texture.dispose();

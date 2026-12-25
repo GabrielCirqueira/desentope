@@ -2,6 +2,7 @@ import { AREAS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { QUALITY, QUALITY_LEVELS, type QualityLevel } from '../config/quality';
 import { RARES } from '../config/rares';
+import { REGION_IDS } from '../config/regions';
 import { SAVE } from '../config/save';
 import { ACTIVITY_IDS } from '../config/targets';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
@@ -17,7 +18,7 @@ const AUTO_QUALITY_KEY = 'quality.auto';
 // O melhor tempo antigo era de outro jogo: a chave nova o deixa para trás.
 const BEST_KEY = 'best.v5';
 
-const LIMITS: SaveLimits = {
+export const LIMITS: SaveLimits = {
   rareIds: RARES.map((rare) => rare.id),
   targetPieces: createTargets(regionData('plaza')).map((target) => target.piecesLeft),
   maxLevels: Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxLevel])),
@@ -25,6 +26,7 @@ const LIMITS: SaveLimits = {
   areaCount: AREAS.length,
   activityIds: ACTIVITY_IDS,
   mapVersion: SAVE.mapVersion,
+  regionIds: REGION_IDS,
 };
 
 export interface Stored {

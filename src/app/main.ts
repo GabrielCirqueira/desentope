@@ -141,6 +141,7 @@ async function main(root: HTMLElement): Promise<void> {
       __quality: { level, gpuName },
       __view: view,
       __programs: () => renderer.info.programs?.length ?? 0,
+      __memory: () => ({ ...renderer.info.memory }),
       // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
       __sync: () => {
         const gl = renderer.getContext();

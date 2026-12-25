@@ -16,6 +16,8 @@ export interface Palette {
   apply(model: Object3D, baked: BakedLight): void;
   /** Vento, molhado e luz do sol nas superfícies. */
   update(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
+  /** Troca a sombra de contato do chão de todas as superfícies. */
+  setFloor(baked: BakedLight): void;
   dispose(): void;
 }
 
@@ -78,6 +80,9 @@ export function createPalette(): Palette {
   return {
     update(frameSeconds, waterMeters, sunDirection) {
       for (const surface of surfaces) surface.update(frameSeconds, waterMeters, sunDirection);
+    },
+    setFloor(baked) {
+      for (const surface of surfaces) surface.setFloor(baked);
     },
     apply(model, baked) {
       model.traverse((object) => {

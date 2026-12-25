@@ -5,6 +5,7 @@ import { AREA_TOTALS, AREAS, type AreaRules } from '../config/areas';
 import { getLowArea, type Layout, PLAZA_BASE } from '../config/layout';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
 import {
+  type Gate,
   MARKET_LAYOUT,
   PARK_LAYOUT,
   REGION_IDS,
@@ -20,6 +21,8 @@ import { createObstacles, type Obstacles } from './obstacles';
 export interface RegionData {
   id: RegionId;
   layout: Layout;
+  /** Por onde se entra na região; a praça ainda não tem portão (tópico 185). */
+  gate: Gate | null;
   ground: Ground;
   obstacles: Obstacles;
   /** O que cada área rende e quanto tem de cada alvo. */
@@ -44,6 +47,7 @@ function plaza(): RegionData {
   return {
     id: 'plaza',
     layout: PLAZA_BASE,
+    gate: null,
     ground: createGround(PLAZA_BASE),
     obstacles: createObstacles(PLAZA_BASE),
     areas: AREAS,
@@ -63,6 +67,7 @@ function outside(id: RegionId, layout: RegionLayout): RegionData {
   return {
     id,
     layout,
+    gate: layout.gate,
     ground: createGround(layout),
     obstacles: createObstacles(layout),
     areas: [],

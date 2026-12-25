@@ -3,7 +3,7 @@ export type Migrations = Readonly<
   Record<number, (data: Record<string, unknown>) => Record<string, unknown>>
 >;
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 /** Da 5 em diante há conversão; antes disso o jogo era outro. */
 export const OLDEST_CONVERTIBLE = 5;
 
@@ -56,6 +56,8 @@ export const MIGRATIONS: Migrations = {
   // 10: chegaram consertos, lojas e chamados (lote 9). Quem já limpou uma área encontra a loja
   // liberada e os consertos prontos, e nada é dado de graça: o estado novo nasce do padrão.
   9: (data) => data,
+  // 11: chegaram as regiões (lote 10). Sem os campos novos a partida abre na praça, sem perder nada.
+  10: (data) => data,
 };
 
 /** Leva os dados até a versão atual, ou null se não houver caminho. */

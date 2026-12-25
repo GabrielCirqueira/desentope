@@ -2,6 +2,7 @@ import { Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MODELS, type ModelName } from '../config/models';
 import type { ModelsDir } from '../config/quality';
+import type { RegionId } from '../config/regions';
 import { type BakedLight, loadBakedLight, setOcclusion } from './baked-light';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';
@@ -36,7 +37,11 @@ export interface ModelStore {
   /** A versão leve; se não foi carregada, a do nível. */
   getLightModel(name: ModelName): Object3D;
   /** A sombra de contato gravada da peça do mapa (versão leve) nesta posição da lista. */
-  getItemLight(index: number): Uint8Array[];
+  getItemLight(index: number, region?: RegionId): Uint8Array[];
+  /** Carrega os modelos leves e a luz gravada de uma região; sem nada para fazer se já veio. */
+  loadRegion(region: RegionId, names: readonly ModelName[]): Promise<void>;
+  /** Põe a sombra do chão da região no lugar; a luz da praça é a de sempre. */
+  useRegionFloor(region: RegionId): void;
   /** Vento, molhado e sol nas superfícies, uma vez por quadro. */
   updateSurfaces(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
   dispose(): void;
@@ -50,6 +55,7 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
   const lights = new Map<ModelName, Object3D>();
 
   let baked: BakedLight | null = null;
+  const regionBaked = new Map<RegionId, BakedLight>();
   let pending: Promise<BakedLight> | null = null;
 
   /** Põe no modelo o material comum e a sombra de contato gravada dele. */
@@ -74,7 +80,21 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
     getModel,
     getSlots: (name) => getSlots(getModel(name)),
     getLightModel: (name) => lights.get(name) ?? getModel(name),
-    getItemLight: (index) => baked?.item(LIGHT_DIR, index) ?? [],
+    getItemLight: (index, region = 'plaza') =>
+      (region === 'plaza' ? baked : regionBaked.get(region))?.item(LIGHT_DIR, index) ?? [],
+    async loadRegion(region, names) {
+      if (region === 'plaza') return;
+      // Nos níveis leves a pasta do nível já é a leve: carrega-se pelo caminho de sempre.
+      const own = modelsDir === LIGHT_DIR;
+      const missing = names.filter((name) => !(own ? models : lights).has(name));
+      if (missing.length > 0) await (own ? this.load : this.loadLight)(missing, () => undefined);
+      if (!regionBaked.has(region))
+        regionBaked.set(region, await loadBakedLight(`light-${region}`));
+    },
+    useRegionFloor(region) {
+      const floor = region === 'plaza' ? baked : regionBaked.get(region);
+      if (floor) palette.setFloor(floor);
+    },
     updateSurfaces: palette.update,
     async loadLight(names, onProgress) {
       if (modelsDir === LIGHT_DIR) return;
@@ -119,6 +139,8 @@ export function createModelStore(modelsDir: ModelsDir): ModelStore {
       lights.clear();
       palette.dispose();
       baked?.floor.dispose();
+      for (const light of regionBaked.values()) light.floor.dispose();
+      regionBaked.clear();
     },
   };
 }

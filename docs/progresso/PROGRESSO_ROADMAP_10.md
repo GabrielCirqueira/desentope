@@ -35,14 +35,14 @@
 - **Commits**: ver `git log` ("feat: os mapas da feira e do parque entram (183, em parte)")
 
 ### ⏳ Tópico 184 — Trocar de região
-- **Status**: Feito em parte (passos 1 e 2 de 5)
+- **Status**: Feito, falta ver (passos 1 a 4; o 5 depende do 185)
 - **Data**: 24/12/2026
-- **Implementação**: Passo 1: `src/sim/region-data.ts` guarda, por região, o chão, os obstáculos, as áreas, os centros, as zonas e a espessura do lodo, os consertos e as lojas. A praça recebe os valores de hoje; as regras (`areas`, `targets`, `sludge`, `revival`, movimento, dicas, perks, pausa, barra de área) leem pela região do estado (`dataOf(state)`), sem variável global que muda. O lodo guarda as zonas e a espessura da região dele. Passo 2: `art/bake_light.py` aceita a região (`python art/bake_light.py market|park`) e grava `public/baked/light-market` e `light-park` (0,7 MB cada, cenário e chão). O lixo solto e a mão ficam só no arquivo da praça. Chão e paredes da feira e do parque saem do mapa de cada uma pelo mesmo gerador da praça.
-- **Verificação**: `make check` passa. O robô repete 2h02m57 (só limpa) e 2h15m10 (faz tudo), semente 1, igual ao antes do passo 1. A luz da feira e do parque foi gravada sem erro, em 9 e 13 s.
-- **Diferente do plano**: As feiras e o parque ainda não usam a luz gravada no jogo: ela só é lida quando o desenho da região for montado (passo 3). O ambiente do `make luz` usa Python 3.10 e versões livres de numpy, scipy e embreex, porque as versões fixadas em `art/requirements-light.txt` não existem para ele.
-- **Pendente**: Passo 3 (montar e soltar o desenho da região inteiro), passo 4 (a troca real com cortina, falha volta para a antiga e salvar a região atual e as guardadas no arquivo), passo 5 (baixar modelos a 15 m do portão). Medir a troca (até 1,5 s), 50 trocas com GC forçado e o quadro da praça (não piorar mais de 10%). O robô andar na feira e no parque sem atravessar parede. Fotos das três regiões.
+- **Implementação**: Passo 1: áreas, lodo, chão, consertos e lojas são dados de cada região (`sim/region-data.ts`). Passo 2: luz gravada da feira e do parque (`art/bake_light.py market|park`). Passo 3: o mapa de uma região de fora se monta e se solta inteiro (`render/region-view.ts`); a praça fica num grupo escondido (`render/region-host.ts`) e a sombra do chão troca junto. Passo 4: a pessoa aparece no portão da região (`REGION_ENTRY`), a cortina espera o que a região pede, e o arquivo salvo leva a região atual e as guardadas (versão 11; partida antiga abre na praça). `scripts/regioes.ts` e `scripts/regioes-regras.ts` conferem tudo.
+- **Verificação**: `make check` passa. `scripts/regioes-regras.ts`: praça → feira → praça devolve áreas, alvos, lodo e consertos idênticos; salvar na feira e reabrir volta na feira, no mesmo ponto; partida antiga abre na praça; 6000 passos nas três regiões sem sair do chão (andou 477, 589 e 589 m). `scripts/regioes.ts` na RX 7600: troca de 0,42 a 0,50 s (limite 1,5 s); 50 trocas com o coletor de lixo forçado: geometrias 362 = 362, texturas 17 = 17, heap 67,2 → 67,7 MB (limite +2 MB); 0 erros. Foto da feira e do parque em `docs/progresso/fotos/lote10-184/`. `make medir`: normal 3,9 ms contra 5,0 antes (1%: 5,9 contra 8,0).
+- **Diferente do plano**: A praça não solta a memória ao sair: fica escondida (decisão em DECISOES). Feira e parque ainda não têm lodo, alvos nem alagamento (186 e 191). Passo 5 (baixar os modelos a 15 m do portão) não foi feito: a praça só ganha portões no 185; hoje o carregamento acontece atrás da cortina e levou menos de 0,5 s. A luz gravada da feira e do parque só tem o cenário: as árvores e os brinquedos dos `slots` entram nos tópicos 186 e 191.
+- **Pendente**: 
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: luz gravada da feira e do parque (184, passo 2)")
+- **Commits**: ver `git log` ("feat: desenho por região, troca com cortina e salvamento de regiões (184, passos 3 e 4)")
 
 ### ⏳ Tópico 185 — O portão e o mapa da cidade
 - **Status**: Pendente

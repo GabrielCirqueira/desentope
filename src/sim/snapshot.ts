@@ -6,6 +6,7 @@ import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
 import { dataOf } from './region-data';
+import { loadRegions, type SavedRegions, saveRegions, slotOf } from './regions';
 import type { RevivalState } from './revival';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
@@ -42,6 +43,10 @@ export interface Snapshot {
   player: PlayerPose;
   playSeconds: number;
   done: GameState['done'];
+  /** A região de agora e as outras; partida antiga não tem e abre na praça. */
+  region?: SavedRegions['region'];
+  regionProgress?: SavedRegions['regionProgress'];
+  regions?: SavedRegions['regions'];
 }
 
 const round = (value: number, places: number): number => {
@@ -52,7 +57,13 @@ const round = (value: number, places: number): number => {
 export function takeSnapshot(state: GameState): Snapshot {
   const start = createPlacedTargets(state.seed);
   const moved: MovedTarget[] = [];
-  for (const target of state.targets) {
+  // A praça vai nos campos de sempre, esteja a pessoa nela ou em outra região.
+  const plaza = slotOf(state, 'plaza') ?? {
+    targets: state.targets,
+    sludge: state.sludge,
+    revival: state.revival,
+  };
+  for (const target of plaza.targets) {
     const origin = start[target.index];
     if (target.kind !== 'loose' || !origin) continue;
     if (origin.x !== target.x || origin.z !== target.z) {
@@ -62,13 +73,13 @@ export function takeSnapshot(state: GameState): Snapshot {
   return {
     seed: state.seed,
     mapVersion: SAVE.mapVersion,
-    targets: state.targets.map((target) => [target.piecesLeft, round(target.damage, 3)]),
+    targets: plaza.targets.map((target) => [target.piecesLeft, round(target.damage, 3)]),
     moved,
-    sludge: encodeSludge(state.sludge),
+    sludge: encodeSludge(plaza.sludge),
     money: state.money,
     levels: { ...state.levels },
     tools: structuredClone(state.tools),
-    revival: structuredClone(state.revival),
+    revival: structuredClone(plaza.revival),
     backpack: [...state.backpack],
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,
@@ -76,6 +87,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     player: { ...state.player },
     playSeconds: state.playSeconds,
     done: { ...state.done },
+    ...saveRegions(state),
   };
 }
 
@@ -106,6 +118,9 @@ export function restoreState(snapshot: Snapshot): GameState {
     targets: _targets,
     moved: _moved,
     sludge,
+    region,
+    regionProgress,
+    regions,
     ...saved
   } = structuredClone(snapshot);
   Object.assign(state, saved);
@@ -120,6 +135,7 @@ export function restoreState(snapshot: Snapshot): GameState {
   followFocus(state, first, 0);
   resumeFinale(state);
   state.waterMeters = getWaterLevel(state);
+  loadRegions(state, { region, regionProgress, regions });
   // Uma posição onde não dá para ficar volta ao ponto de partida.
   if (!canStandAt(dataOf(state), state.player.x, state.player.z)) state.player = createPlayerPose();
   state.previousPlayer = { ...state.player };

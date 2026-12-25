@@ -36,10 +36,10 @@ async function fetchFile(url: string): Promise<Response> {
 }
 
 /** O que `make luz` gravou em public/baked. */
-export async function loadBakedLight(): Promise<BakedLight> {
+export async function loadBakedLight(name = 'light'): Promise<BakedLight> {
   const [index, data] = await Promise.all([
-    fetchFile('baked/light.json').then((r) => r.json() as Promise<Index>),
-    fetchFile('baked/light.bin').then((r) => r.arrayBuffer()),
+    fetchFile(`baked/${name}.json`).then((r) => r.json() as Promise<Index>),
+    fetchFile(`baked/${name}.bin`).then((r) => r.arrayBuffer()),
   ]);
   const slice = ([start, length]: [number, number]) => new Uint8Array(data, start, length);
   const { offset, size, minX, minZ, meters } = index.floor;

@@ -1,4 +1,4 @@
-import { type BufferGeometry, type Material, Matrix4, Mesh, type Scene } from 'three';
+import { type BufferGeometry, type Material, Matrix4, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   LAYOUT_BLOCK_METERS,
@@ -7,6 +7,7 @@ import {
   UNGROUPED_MODELS,
 } from '../config/layout';
 import type { ModelName } from '../config/models';
+import type { RegionId } from '../config/regions';
 import { setOcclusion } from './baked-light';
 import type { ModelStore } from './model-loader';
 import { castShadows, freeze } from './static-object';
@@ -77,12 +78,13 @@ function collectByMaterial(
   models: ModelStore,
   items: readonly LayoutItem[],
   positions: ReadonlyMap<LayoutItem, number>,
+  region: RegionId,
 ): Map<Material, BufferGeometry[]> {
   const byMaterial = new Map<Material, BufferGeometry[]>();
   for (const item of items) {
     const model = models.getLightModel(item.model);
     model.updateMatrixWorld(true);
-    const light = models.getItemLight(positions.get(item) ?? -1);
+    const light = models.getItemLight(positions.get(item) ?? -1, region);
     let mesh = 0;
     model.traverse((child) => {
       if (!(child instanceof Mesh) || Array.isArray(child.material)) return;
@@ -106,14 +108,15 @@ function collectByMaterial(
  * O bloco deixa a câmera descartar o que está atrás dela.
  */
 export function addLayout(
-  scene: Scene,
+  scene: Object3D,
   models: ModelStore,
   layout: Layout,
   skip: ReadonlySet<LayoutItem> = new Set(),
+  region: RegionId = 'plaza',
 ): void {
   const positions = new Map(layout.items.map((item, index) => [item, index]));
   for (const block of groupByBlock(layout.items, skip).values()) {
-    for (const [material, geometries] of collectByMaterial(models, block, positions)) {
+    for (const [material, geometries] of collectByMaterial(models, block, positions, region)) {
       const mesh = new Mesh(mergeStatic(geometries), material);
       centerOnBlock(mesh);
       castShadows(mesh);
@@ -126,7 +129,7 @@ export function addLayout(
     if (!isUngrouped(item.model) || skip.has(item)) continue;
     const object = models.getLightModel(item.model).clone();
     object.name = item.model;
-    const light = models.getItemLight(index);
+    const light = models.getItemLight(index, region);
     let mesh = 0;
     object.traverse((child) => {
       if (!(child instanceof Mesh)) return;

@@ -156,11 +156,14 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
 /** TODO(185): o portão do mapa chama isto; por enquanto só o desenvolvimento troca de região. */
-function exposeRegionHook(hud: Hud, game: Game): void {
+function exposeRegionHook(hud: Hud, game: Game, view: SceneView): void {
   if (!import.meta.env.DEV) return;
   Object.assign(window, {
     __enterRegion: (region: RegionId) =>
-      hud.curtain.play(t(`region.${region}`), () => game.dispatch({ type: 'enterRegion', region })),
+      hud.curtain.play(t(`region.${region}`), async () => {
+        await view.prepareRegion(region);
+        game.dispatch({ type: 'enterRegion', region });
+      }),
   });
 }
 
@@ -180,7 +183,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
   const audio = startAudio(game);
   const ui = createUiRoot(root);
   const hud = createHud(ui);
-  exposeRegionHook(hud, game);
+  exposeRegionHook(hud, game, view);
   // O menu já pausa antes de o ciclo existir.
   let loop: Loop | null = null;
   const pause = createPause((paused) => loop?.setPaused(paused));

@@ -5,3 +5,21 @@
 - **183, lugares vazios: aprovado.** Vale o arquivo: `slots` com `id` e `model`. O `id` é a chave no arquivo salvo. O que se faz em cada lugar (montar, plantar, consertar) fica numa tabela por `id` em `src/config/regions.ts`; não se deduz pelo nome do modelo.
 - **184, desenho e chão por região: muda, e se faz antes do 185.** Passos, um commit por passo: (1) `AREAS`, `SLUDGE_ZONES`, `REPAIRS`, `SHOPS`, `GROUND` e `AREA_CENTERS` viram campos dos dados de cada região; a praça recebe os valores de hoje; as regras leem pela região do estado, sem variável global que muda; o robô tem que repetir 2h02m57 e 2h15m10. (2) Chão, paredes e luz gravada da feira e do parque. (3) O desenho da região se monta e se solta inteiro. (4) Na troca: pausar, salvar, descer a cortina, soltar a antiga, montar a nova, pôr a pessoa no portão, subir a cortina; se a nova falhar, volta para a antiga com aviso. (5) Baixar os modelos da outra região a 15 m do portão. Pronto quando: uma foto em cada região mostra o mapa certo e o robô anda nas três sem atravessar parede; a troca leva até 1,5 s; fechar e abrir na feira volta na feira; 50 trocas com o coletor de lixo forçado: entre a 5ª e a 50ª as geometrias e texturas de `renderer.info.memory` ficam iguais e a memória do JavaScript sobe no máximo 2 MB; o tempo por quadro da praça não piora mais de 10%.
 - **Ordem:** terminar o 184 e fazer o 185; voltar e fechar o lote 9 (165 a 180), com os sons; seguir do 186 ao 200.
+
+### Decisões pequenas tomadas no 184 (24/12/2026)
+
+- **Praça escondida, não solta.** Os objetos da praça (mapa, alvos, consertos, água) ficam num grupo
+  que se esconde fora dela. O mapa da feira e do parque se monta ao entrar e se solta ao sair.
+  Soltar e remontar a praça também custaria mais que o 1,5 s da troca; se a memória pesar, vira melhoria.
+- **Esconder pelo grupo.** Várias partes ligam o próprio `visible` a cada quadro (água, distância);
+  só esconder o grupo que as guarda vale.
+- **Luz gravada por região.** `art/bake_light.py market|park` grava só cenário e chão; o lixo solto
+  e a mão ficam no arquivo da praça. O chão da região troca junto com ela.
+- **Seco fora da praça.** Sem alagamento na feira e no parque até o 186 e o 191: o brilho de molhado
+  usa um nível seco e o lodo da região nasce limpo.
+- **Portão do parque.** O arquivo diz `to: plaza` também no parque, e eu segui o arquivo. A volta é
+  sempre para a praça (a pessoa reaparece no começo dela até o 185 pôr os portões).
+- **Passo 5 (baixar a 15 m do portão) fica para o 185,** que é quando a praça ganha os portões.
+  Hoje o desenvolvimento carrega a região antes de entrar, atrás da cortina.
+- **Python do `make luz`.** O ambiente daqui é Python 3.10; as versões fixadas em
+  `art/requirements-light.txt` não existem para ele. Usei versões livres só dentro de `art/light/.venv`.

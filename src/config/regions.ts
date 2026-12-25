@@ -48,6 +48,12 @@ export const getRegion = (id: RegionId): RegionRules =>
   REGIONS.find((region) => region.id === id) ?? (REGIONS[0] as RegionRules);
 
 /** Onde a pessoa chega e por onde volta. */
+/** Fora da praça ainda não há alagamento (186 e 191): o chão não fica molhado nem escuro. */
+export const REGION_VIEW = { dryWaterMeters: -10 } as const;
+
+/** Onde a pessoa nasce ao entrar numa região: a esta distância do portão, para dentro do mapa. */
+export const REGION_ENTRY = { stepMeters: 1.5 } as const;
+
 export interface Gate {
   to: RegionId;
   position: readonly [number, number, number];

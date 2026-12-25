@@ -3,7 +3,7 @@ import { createElement } from './dom';
 
 export interface Curtain {
   /** Desce, avisa que está coberta, espera um instante e sobe. */
-  play(title: string, onCovered: () => void): void;
+  play(title: string, onCovered: () => void | Promise<void>): void;
 }
 
 const wait = (seconds: number): Promise<void> =>
@@ -23,7 +23,7 @@ export function createCurtain(parent: HTMLElement): Curtain {
       curtain.classList.add('desce');
       void (async () => {
         await wait(CURTAIN.downSeconds);
-        onCovered();
+        await onCovered();
         await wait(CURTAIN.holdSeconds);
         curtain.classList.remove('desce');
         await wait(CURTAIN.upSeconds);

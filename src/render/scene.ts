@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { TARGET_COUNT } from '../config/areas';
 import { CAMERA } from '../config/camera';
 import { DRAW } from '../config/draw-distance';
@@ -6,6 +6,7 @@ import { LAYERS } from '../config/layers';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import type { QualityPreset } from '../config/quality';
+import { REGION_VIEW, type RegionId } from '../config/regions';
 import type { GameEvent } from '../sim/events';
 import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
@@ -17,6 +18,7 @@ import { createImpacts } from './impacts';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { createPullEffects } from './pull-effects';
+import { createRegionHost } from './region-host';
 import { fitRenderer } from './renderer';
 import { addPlaza } from './reopening-view';
 import {
@@ -58,6 +60,8 @@ export interface SceneView {
   setScoreboard(text: string): void;
   /** As duas imagens do antes e depois. */
   compare(state: GameState): Comparison;
+  /** Carrega o que a região pede, antes de a pessoa entrar nela. */
+  prepareRegion(region: RegionId): Promise<void>;
 }
 
 /** Céu, luzes e água, que mudam juntos conforme a partida anda. */
@@ -80,6 +84,7 @@ function createSkyAndWater(
     refreshShadows,
   });
   return {
+    waterMesh: water.mesh,
     sunDirection: sky.sunDirection,
     reflect: water.reflect,
     update(state: GameState, dtSeconds: number, waterMeters: number): void {
@@ -109,7 +114,12 @@ function followWindowSize(
   }).observe(parent);
 }
 
-function takeOverRenderer(renderer: WebGLRenderer): void {
+function takeOverRenderer(
+  renderer: WebGLRenderer,
+  tool: ToolView,
+  camera: PerspectiveCamera,
+): void {
+  tool.setAspect(camera.aspect);
   // A sombra só é refeita quando algo grande muda.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -140,6 +150,50 @@ function createShadowRefresh(renderer: WebGLRenderer) {
   };
 }
 
+/** Tudo que a praça pôs na cena some junto com a água quando a pessoa está em outra região. */
+function hostRegions(
+  scene: Scene,
+  models: ModelStore,
+  outside: ReadonlySet<Object3D>,
+  water: Object3D,
+) {
+  const plaza = scene.children.filter((object) => !outside.has(object));
+  return createRegionHost(scene, models, [...plaza, water]);
+}
+
+/** Os ajustes que as opções e as telas fazem na cena; nada aqui lê o estado. */
+function createControls(
+  scene: Scene,
+  renderer: WebGLRenderer,
+  parts: {
+    effects: ReturnType<typeof createPullEffects>;
+    impacts: ReturnType<typeof createImpacts>;
+    tool: ToolView;
+    cleaning: ReturnType<typeof createCleaning>;
+  },
+) {
+  const { effects, impacts, tool, cleaning } = parts;
+  return {
+    setGlowScale(scale: number) {
+      setGlow(scene, scale);
+    },
+    setShakeScale(scale: number) {
+      effects.setShakeScale(scale);
+      impacts.setShakeScale(scale);
+    },
+    setToolVisible(visible: boolean) {
+      tool.setVisible(visible);
+      cleaning.setToolVisible(visible);
+    },
+    setHandSway: tool.setSway,
+    setPulling: tool.setPulling,
+    setScoreboard: cleaning.setScoreboard,
+    invalidateShadows() {
+      renderer.shadowMap.needsUpdate = true;
+    },
+  };
+}
+
 export function createSceneView(
   renderer: WebGLRenderer,
   models: ModelStore,
@@ -150,14 +204,14 @@ export function createSceneView(
   const sky = createSkyAndWater(scene, renderer, preset, () => {
     renderer.shadowMap.needsUpdate = true;
   });
+  const outside = new Set(scene.children);
   const reopening = addPlaza(scene, models);
   addSkyline(scene);
   const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
   const revival = createRevival(scene);
   const cleaning = createCleaning(scene, camera, models);
   const tool = createToolView(models);
-  tool.setAspect(camera.aspect);
-  takeOverRenderer(renderer);
+  takeOverRenderer(renderer, tool, camera);
   let overview = false; // câmera no alto: sem a ferramenta na mão
   const refreshShadow = createShadowRefresh(renderer);
   const impacts = createImpacts(scene, models);
@@ -168,10 +222,9 @@ export function createSceneView(
   const rares = createRares(scene, camera, models);
   const finale = createEnding(scene, models);
   followWindowSize(renderer, camera, tool, preset);
-
+  const regions = hostRegions(scene, models, outside, sky.waterMesh);
   warmUp(renderer, scene, camera);
   renderer.shadowMap.needsUpdate = true;
-
   return {
     scene,
     camera,
@@ -185,11 +238,17 @@ export function createSceneView(
       // Com a ferramenta de chão na mão, a mão vazia não aparece.
       if (!overview && handShown && !cleaning.isHeld()) tool.render(renderer);
     },
+    prepareRegion: regions.prepare,
     update(state, frameSeconds, waterOverride) {
+      regions.show(state.region);
       if (impacts.holds(frameSeconds)) return;
       const water = impacts.waterMeters(state, frameSeconds, waterOverride);
       sky.update(state, frameSeconds, water);
-      models.updateSurfaces(frameSeconds, water, sky.sunDirection);
+      models.updateSurfaces(
+        frameSeconds,
+        state.region === 'plaza' ? water : REGION_VIEW.dryWaterMeters,
+        sky.sunDirection,
+      );
       handShown = updateHand(state);
       tool.update(frameSeconds);
       targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
@@ -216,22 +275,6 @@ export function createSceneView(
       finale.react(event);
     },
     shake: effects.shake,
-    setGlowScale(scale) {
-      setGlow(scene, scale);
-    },
-    setShakeScale(scale) {
-      effects.setShakeScale(scale);
-      impacts.setShakeScale(scale);
-    },
-    setToolVisible(visible) {
-      tool.setVisible(visible);
-      cleaning.setToolVisible(visible);
-    },
-    setHandSway: tool.setSway,
-    setPulling: tool.setPulling,
-    setScoreboard: cleaning.setScoreboard,
-    invalidateShadows() {
-      renderer.shadowMap.needsUpdate = true;
-    },
+    ...createControls(scene, renderer, { effects, impacts, tool, cleaning }),
   };
 }
