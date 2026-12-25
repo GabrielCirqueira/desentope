@@ -184,12 +184,22 @@ function createSaveNotice(deps: FlowDeps, newGame: () => void): () => void {
   };
 }
 
+/** A tela abre na hora; os três pares entram quando as regiões terminam de carregar. */
+function showResult(views: Views, deps: FlowDeps): void {
+  const { state } = deps.game;
+  views.result.show(state, deps.getRecord(), deps.view.compare(state));
+  deps.view
+    .compareCity(state)
+    .then(views.result.photos)
+    .catch((error: unknown) => console.error('Fotos do antes e depois falharam', error));
+}
+
 function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen): void {
   const { state } = deps.game;
   if (screen === 'title') views.title.show();
   if (screen === 'menu') showMenu(views, deps, from);
   if (screen === 'paused') views.paused.show(state);
-  if (screen === 'result') views.result.show(state, deps.getRecord(), deps.view.compare(state));
+  if (screen === 'result') showResult(views, deps);
   if (screen === 'shop') views.shop.open(state);
   if (screen === 'collection') {
     deps.game.perform({ type: 'openCollection' });

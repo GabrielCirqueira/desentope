@@ -166,7 +166,7 @@ function shopWindows(scene: Scene): Effect {
   return {
     update(state) {
       for (const [index, pane] of panes.entries())
-        pane.visible = state.revival.shopOpen[index] === true;
+        pane.visible = state.finished || state.revival.shopOpen[index] === true;
     },
   };
 }
@@ -270,7 +270,7 @@ function bunting(scene: Scene): Effect {
   scene.add(all);
   return {
     update(state) {
-      all.visible = state.revival.shopOpen.every(Boolean);
+      all.visible = state.finished || state.revival.shopOpen.every(Boolean);
     },
   };
 }

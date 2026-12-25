@@ -21,6 +21,7 @@ import { restoreState } from '../sim/snapshot';
 import { canBeWashed, neededTool, toolTakes } from '../sim/tool-rules';
 import { seatOf } from '../sim/toys';
 import { createHud, type Hud } from '../ui/hud/hud';
+import { createRegionPhoto } from '../ui/hud/region-photo';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
 import { createFrameSounds, listenButtons, startAudio } from './audio';
@@ -128,14 +129,32 @@ function createAfterStep(
 /** Depois de cada passo: o que faz a tela mudar. */
 function createStepWatcher(game: Game, screens: Screens, onStep: () => void): () => void {
   let resultShown = false;
+  let celebrated = false;
   return () => {
     onStep();
     const nearby = game.input.interact ? getNearbyInteraction(game.state) : null;
     if (nearby === 'shop') screens.go('shop');
     if (nearby === 'shelf') screens.go('collection');
-    if (!game.state.finished) resultShown = false;
-    else if (!resultShown) resultShown = screens.go('result');
+    if (!game.state.finished) {
+      resultShown = false;
+      celebrated = false;
+    } else if (!celebrated) {
+      celebrated = true;
+      game.perform({ type: 'celebrate' });
+    } else if (!resultShown && (game.state.revival.partySeconds ?? 0) <= 0) {
+      resultShown = screens.go('result');
+    }
   };
+}
+
+/** Cada região limpa mostra o antes e depois dela; a última vai direto para a festa. */
+function showRegionPhotos(ui: HTMLElement, game: Game, view: SceneView): void {
+  const show = createRegionPhoto(ui);
+  game.bus.subscribe((event) => {
+    const plaza = event.type === 'finaleEnded';
+    if (!plaza && event.type !== 'regionCleaned') return;
+    if (!game.state.finished) show(view.compare(game.state));
+  });
 }
 
 /** Câmera de conferência (só em desenvolvimento): sem névoa e sem nada na mão. */
@@ -267,6 +286,7 @@ export function startSession(options: SessionOptions): {
   const playing = () => flow.screens.current() === 'playing';
   const quickShop = startQuickShop(ui, game, playing, hud, (sound) => audio.play(sound));
   game.bus.subscribe((event) => hud.react(event, game.state));
+  showRegionPhotos(ui, game, view);
   let drawn = false;
   loop = createLoop({
     step(dtSeconds) {

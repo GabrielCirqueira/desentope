@@ -24,6 +24,8 @@ function finish(state: GameState, events: GameEvent[]): void {
   // O bueiro da praça é o primeiro final, não o último: o jogo só encerra com as três regiões limpas.
   state.finale = { stage: 'done', seconds: 0 };
   events.push({ type: 'finaleEnded' });
+  // Se o bueiro foi o que faltava (as outras regiões já limpas), a cidade fecha aqui.
+  settleCity(state, events);
 }
 
 /** Cada região com todas as áreas prontas (a da praça conta pelo bueiro aberto). */

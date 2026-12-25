@@ -8,7 +8,7 @@ import { LOOK } from '../config/look';
 import { PARK_WARMTH } from '../config/park-life';
 import { PLANTING } from '../config/planting';
 import type { QualityPreset } from '../config/quality';
-import { REGION_VIEW, type RegionId } from '../config/regions';
+import { REGION_IDS, REGION_VIEW, type RegionId } from '../config/regions';
 import type { GameEvent } from '../sim/events';
 import { getCleanPercent, getRemainingPieces, getTotalPieces } from '../sim/progress';
 import { regionLowArea } from '../sim/region-data';
@@ -23,6 +23,7 @@ import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { parkPlantShare } from './park-life';
 import { createPullEffects } from './pull-effects';
+import type { RegionHost } from './region-host';
 import { createRegionHost } from './region-host';
 import { fitRenderer } from './renderer';
 import { addPlaza } from './reopening-view';
@@ -66,8 +67,43 @@ export interface SceneView {
   setScoreboard(text: string): void;
   /** As duas imagens do antes e depois. */
   compare(state: GameState): Comparison;
+  /** O antes e depois das três regiões, para a tela final. */
+  compareCity(state: GameState): Promise<RegionComparison[]>;
   /** Carrega o que a região pede, antes de a pessoa entrar nela. */
   prepareRegion(region: RegionId): Promise<void>;
+}
+
+export interface RegionComparison {
+  region: RegionId;
+  images: Comparison;
+}
+
+/** As fotos do antes e depois: da região em que se está, ou das três. */
+function createPhotos(
+  renderer: WebGLRenderer,
+  scene: Scene,
+  sky: ReturnType<typeof createSkyAndWater>,
+  regions: RegionHost,
+) {
+  const compare = (state: GameState): Comparison => {
+    const setWater = (meters: number): void => sky.update(state, 0, meters);
+    return captureComparison(renderer, scene, setWater, sky.reflect, state.region);
+  };
+  return {
+    compare,
+    async compareCity(state: GameState): Promise<RegionComparison[]> {
+      // Carrega tudo antes: depois as fotos saem de uma vez, sem um quadro no meio.
+      await Promise.all(REGION_IDS.map((id) => regions.prepare(id)));
+      const shots = REGION_IDS.map((region) => {
+        regions.show(region);
+        const there = { ...state, ...state.regionSlots[region], region };
+        regions.update(there, 0);
+        return { region, images: compare(there) };
+      });
+      regions.show(state.region);
+      return shots;
+    },
+  };
 }
 
 /** Céu, luzes e água, que mudam juntos conforme a partida anda. */
@@ -264,8 +300,7 @@ export function createSceneView(
   return {
     scene,
     camera,
-    compare: (state) =>
-      captureComparison(renderer, scene, (meters) => sky.update(state, 0, meters), sky.reflect),
+    ...createPhotos(renderer, scene, sky, regions),
     render() {
       renderer.info.reset();
       if (!overview) sky.reflect(scene, camera);

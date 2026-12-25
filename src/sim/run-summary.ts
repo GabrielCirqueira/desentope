@@ -1,4 +1,5 @@
 import { AREAS } from '../config/areas';
+import { SLUDGE } from '../config/sludge';
 import { ACTIVITY_IDS, type ActivityId } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
 import { areaAtPoint } from './areas';
@@ -98,5 +99,42 @@ export function getRunSummary(state: GameState): RunSummary {
     walkedMeters: state.stats.walkedMeters,
     slowest: getSlowest(state.stats.areaSeconds),
     favorite: getFavorite(state.stats.activitySeconds),
+  };
+}
+
+export interface CitySummary {
+  seconds: number;
+  /** Metros quadrados de lodo que saíram. */
+  sludgeSquareMeters: number;
+  pieces: number;
+  requests: number;
+  /** Moedas antigas achadas na feira e no parque. */
+  coins: number;
+  rares: number;
+}
+
+/** O que a pessoa fez nas três regiões: a de agora e as guardadas. */
+export function getCitySummary(state: GameState): CitySummary {
+  const regions = [state, ...Object.values(state.regionSlots)];
+  const cellMeters = SLUDGE.meters / SLUDGE.gridSize;
+  let cells = 0;
+  let pieces = 0;
+  let requests = 0;
+  let coins = 0;
+  for (const region of regions) {
+    const { total, left } = region.sludge;
+    for (const [zone, amount] of total.entries())
+      cells += (amount - (left[zone] ?? 0)) / SLUDGE.full;
+    for (const target of region.targets) pieces += target.pieces - target.piecesLeft;
+    requests += region.revival.requestsDone;
+    coins += region.revival.coinsFound?.filter(Boolean).length ?? 0;
+  }
+  return {
+    seconds: state.playSeconds,
+    sludgeSquareMeters: Math.round(cells * cellMeters * cellMeters),
+    pieces,
+    requests,
+    coins,
+    rares: state.raresFound.length,
   };
 }

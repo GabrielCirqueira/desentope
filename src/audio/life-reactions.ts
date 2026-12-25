@@ -49,6 +49,6 @@ export function createLifeReactions(audio: AudioEngine): (event: GameEvent) => v
     if (event.type === 'repairDone') {
       repaired(event);
     } else if (event.type === 'toyUsed') toyUsed(event.id);
-    else if (event.type === 'cityCleaned' && event.perfect) audio.play('fireworks');
+    else if (event.type === 'cityParty' && event.perfect) audio.play('fireworks');
   };
 }

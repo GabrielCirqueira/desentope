@@ -162,3 +162,76 @@
   margin: 0 0 calc(4 * var(--u));
   font: 900 calc(34 * var(--u)) / 1 var(--titulo);
 }
+
+.result-pairs {
+  position: absolute;
+  top: calc(168 * var(--u));
+  left: 50%;
+  display: flex;
+  gap: calc(24 * var(--u));
+  transform: translateX(-50%);
+}
+
+.result-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(4 * var(--u));
+  padding: calc(8 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(20 * var(--u)) / 1.4 var(--texto);
+  cursor: pointer;
+}
+
+.result-pair img {
+  width: calc(200 * var(--u));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.result-pair span {
+  grid-column: 1 / -1;
+}
+
+/* O painel do fim cobre a tela: o arrasto do rodo fica abaixo dos pares. */
+.result-screen .result-slider {
+  top: 38%;
+  height: 32%;
+}
+
+.faixa-foto {
+  position: absolute;
+  top: calc(330 * var(--u));
+  left: 50%;
+  padding: calc(14 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  text-align: center;
+  font: 700 calc(30 * var(--u)) / 1.6 var(--texto);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.faixa-foto[hidden] {
+  display: none;
+}
+
+.faixa-foto-par {
+  display: flex;
+  gap: calc(10 * var(--u));
+}
+
+.faixa-foto figure {
+  margin: 0;
+  font-size: calc(20 * var(--u));
+}
+
+.faixa-foto img {
+  display: block;
+  width: calc(400 * var(--u));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}

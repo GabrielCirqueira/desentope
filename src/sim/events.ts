@@ -32,6 +32,7 @@ export type GameEvent =
   | { type: 'toyUsed'; id: string }
   /** As três regiões estão limpas: a cidade toda. `perfect`: e tudo consertado, aberto e plantado. */
   | { type: 'cityCleaned'; perfect: boolean }
+  | { type: 'cityParty'; perfect: boolean }
   | { type: 'rareRevealed'; id: RareId }
   | { type: 'rareCollected'; id: RareId; money: number; key?: string }
   /** Acabou ou parou uma venda. `bonus`: a parte a mais por vir com a mochila ou o carrinho cheio. */

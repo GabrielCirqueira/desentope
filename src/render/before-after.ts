@@ -1,11 +1,13 @@
 // Antes e depois: a praça desenhada duas vezes do ponto do começo, com todo o lodo e sem nenhum.
 // Não guarda foto em lugar nenhum: desenha na hora de mostrar o resultado.
+
 import { PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { INTRO } from '../config/camera';
 import { PLAZA_BASE } from '../config/layout';
+import { type RegionId, SLUDGE_TINT } from '../config/regions';
 import { WORLD } from '../config/world';
 import { REVIVAL_UNIFORMS } from './revival-uniforms';
-import { previewSludge } from './sludge-view';
+import { previewSludge, SLUDGE_UNIFORMS } from './sludge-view';
 
 export interface Comparison {
   before: string;
@@ -17,6 +19,7 @@ export function captureComparison(
   scene: Scene,
   setWater: (meters: number) => void,
   reflect: (scene: Scene, camera: PerspectiveCamera) => void,
+  region: RegionId,
 ): Comparison {
   const canvas = renderer.domElement;
   const camera = new PerspectiveCamera(42, canvas.width / canvas.height, 0.5, 500);
@@ -26,14 +29,19 @@ export function captureComparison(
 
   const shot = (dirty: boolean): string => {
     const restore = previewSludge(dirty);
+    const tint = SLUDGE_UNIFORMS.uSludgeTint.value;
+    const shown = [tint.x, tint.y, tint.z] as const;
+    tint.set(...SLUDGE_TINT[region]);
     REVIVAL_UNIFORMS.uAlive.value.fill(dirty ? 0 : 1);
-    setWater(dirty ? PLAZA_BASE.waterMeters : WORLD.plazaFinalWaterMeters);
+    const water = dirty ? PLAZA_BASE.waterMeters : WORLD.plazaFinalWaterMeters;
+    setWater(region === 'park' ? 0 : water);
     reflect(scene, camera);
     renderer.clear();
     renderer.render(scene, camera);
     // Lido na mesma tarefa do desenho: depois dela a placa pode apagar a tela.
     const image = canvas.toDataURL('image/jpeg', 0.85);
     restore();
+    tint.set(...shown);
     return image;
   };
 

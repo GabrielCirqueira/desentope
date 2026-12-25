@@ -1,5 +1,4 @@
 import {
-  GATHER_OFFSETS,
   PARTY,
   PASSERS,
   RESIDENT,
@@ -45,13 +44,6 @@ export function residentArrived(state: GameState, id: ResidentId): boolean {
     case 'leo':
       return state.areas[1]?.done === true;
   }
-}
-
-/** O final: parado em volta da fonte, olhando para ela. */
-function gathered(id: ResidentId): ResidentPose {
-  const [dx, dz] = GATHER_OFFSETS[id];
-  const { x, z } = REVIVAL.fountain;
-  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz), party: true };
 }
 
 const partying = (state: GameState): boolean =>
@@ -112,8 +104,8 @@ export function customerPose(state: GameState, index: number): ResidentPose | nu
 
 /** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
 export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
-  if (state.finished && state.region === 'plaza') return gathered(id);
-  if (partying(state))
+  // Cidade limpa: todos ficam na roda, mesmo depois que a festa acaba.
+  if ((state.finished && state.region === 'plaza') || partying(state))
     return inParty(
       state,
       RESIDENTS.findIndex((rules) => rules.id === id),

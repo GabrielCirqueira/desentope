@@ -10,6 +10,7 @@ import { createBigExtras } from './big-extras';
 import { createBigObjectView } from './big-object-view';
 import { createCoinBurst } from './coin-burst';
 import { createConfetti } from './effects/confetti';
+import { createFireworks } from './effects/fireworks';
 import { createFinaleView } from './finale-view';
 import type { createImpacts } from './impacts';
 import type { ModelStore } from './model-loader';
@@ -52,7 +53,8 @@ function findTruck(): Vector3 {
 export function createEnding(scene: Scene, models: ModelStore) {
   const plug = createFinaleView(scene, models);
   const confetti = createConfetti(scene);
-  // Cidade 100%: fogos (rajadas de confete) por alguns segundos (tópico 196).
+  const fireworks = createFireworks(scene);
+  // O troféu do Cidade 100% (tópico 196).
   const trophy = models.getModel('trophy').clone();
   trophy.position.set(
     REVIVAL.fountain.x + FINALE_VIEW.trophy.dx,
@@ -62,25 +64,18 @@ export function createEnding(scene: Scene, models: ModelStore) {
   trophy.scale.setScalar(FINALE_VIEW.trophy.scale);
   trophy.visible = false;
   scene.add(trophy);
-  let fireworksLeft = 0;
-  let nextBurst = 0;
   return {
     update(state: GameState, dtSeconds: number): void {
       plug.update(state, dtSeconds);
       confetti.update(dtSeconds);
       trophy.visible = state.cityPerfect && state.region === 'plaza';
-      if (fireworksLeft <= 0) return;
-      fireworksLeft -= dtSeconds;
-      nextBurst -= dtSeconds;
-      if (nextBurst > 0) return;
-      confetti.burst();
-      nextBurst = FINALE_VIEW.fireworksEverySeconds;
+      fireworks.update(dtSeconds);
     },
     react(event: GameEvent): void {
-      if (event.type === 'finaleEnded') confetti.burst();
-      if (event.type !== 'cityCleaned') return;
-      confetti.burst();
-      if (event.perfect) fireworksLeft = FINALE_VIEW.fireworksSeconds;
+      if (event.type === 'finaleEnded' || event.type === 'cityParty') confetti.burst();
+      if (event.type === 'cityParty' && event.perfect) {
+        fireworks.start(FINALE_VIEW.fireworksSeconds);
+      }
     },
   };
 }

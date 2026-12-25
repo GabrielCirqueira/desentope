@@ -1,10 +1,10 @@
-// Praça limpa: o antes e depois da praça da pessoa e os números (art/design/telas/Final.html).
+// Cidade limpa: o antes e depois de cada região e os números (art/design/telas/Final.html).
 import { RARES } from '../../config/rares';
+import type { RegionId } from '../../config/regions';
 import { type TextKey, t } from '../../locales';
-import { getTotalPieces } from '../../sim/areas';
-import { getRunSummary } from '../../sim/run-summary';
+import { getCitySummary } from '../../sim/run-summary';
 import type { GameState } from '../../sim/state';
-import { formatCount, formatDecimal, formatDuration } from '../format';
+import { formatCount, formatDuration } from '../format';
 import { createElement } from '../hud/dom';
 import '../styles/screens.css';
 import '../styles/ending.css';
@@ -21,22 +21,45 @@ export interface BestRecord {
   isNew: boolean;
 }
 
-const METERS_PER_KM = 1000;
-
 type Stat = readonly [value: string, label: TextKey];
 
 function getStats(state: GameState, { isNew }: BestRecord): readonly Stat[] {
-  const summary = getRunSummary(state);
-  const walked = formatDecimal(summary.walkedMeters / METERS_PER_KM);
+  const summary = getCitySummary(state);
   return [
     [formatDuration(summary.seconds), isNew ? 'result.timeRecord' : 'result.time'],
-    [formatCount(getTotalPieces()), 'result.pieces'],
+    [t('result.squareMeters', { value: formatCount(summary.sludgeSquareMeters) }), 'result.sludge'],
+    [formatCount(summary.pieces), 'result.pieces'],
+    [formatCount(summary.requests), 'result.requests'],
+    [formatCount(summary.coins), 'result.coins'],
     [t('find.count', { done: summary.rares, total: RARES.length }), 'result.rares'],
-    [formatCount(summary.piles), 'result.piles'],
-    [formatCount(summary.trips), 'result.trips'],
-    [t('result.km', { value: walked }), 'result.walked'],
-    [formatCount(summary.upgrades), 'result.upgrades'],
   ];
+}
+
+export interface RegionPhotos {
+  region: RegionId;
+  images: { before: string; after: string };
+}
+
+/** Os três pares, pequenos: tocar em um põe o dele no fundo, com o rodo. */
+function createPairs(screen: HTMLElement, pick: (images: RegionPhotos['images']) => void) {
+  const row = createElement(screen, 'result-pairs');
+  return (pairs: readonly RegionPhotos[]): void => {
+    row.replaceChildren();
+    for (const { region, images } of pairs) {
+      const button = createElement(row, 'result-pair', 'button') as HTMLButtonElement;
+      button.type = 'button';
+      for (const [source, label] of [
+        [images.before, 'result.before'],
+        [images.after, 'result.after'],
+      ] as const) {
+        const image = createElement(button, '', 'img') as HTMLImageElement;
+        image.src = source;
+        image.alt = t(label);
+      }
+      createElement(button, '', 'span').textContent = t(`region.${region}`);
+      button.addEventListener('click', () => pick(images));
+    }
+  };
 }
 
 /** As duas fotos, o rodo no lugar do corte e o controle invisível por cima. */
@@ -82,12 +105,16 @@ export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
   const screen = createElement(parent, 'screen result-screen');
   screen.hidden = true;
   const compare = createCompare(screen);
+  const pairs = createPairs(screen, compare);
   const title = createElement(screen, 'titulo result-title', 'h1');
   const thanks = createElement(screen, 'result-thanks', 'p');
   const card = createElement(screen, 'quadro result-card');
   const list = createElement(card, 'result-stats', 'dl');
   const walk = createButtons(card, handlers);
   return {
+    photos(all: readonly RegionPhotos[]): void {
+      pairs(all);
+    },
     show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
       compare(images);
       title.textContent = t(state.cityPerfect ? 'result.titlePerfect' : 'result.titleCity');

@@ -1,6 +1,9 @@
+import { FINALE } from '../config/finale';
 import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
 import type { RegionId } from '../config/regions';
+import { PARTY } from '../config/residents';
+import { REVIVAL } from '../config/revival';
 import { SELLING } from '../config/selling';
 import { GESTURES } from '../config/tools';
 import type { Action } from './actions';
@@ -125,6 +128,18 @@ function crossGate(state: GameState, region: RegionId, events: GameEvent[]): voi
   if (enterRegion(state, region)) events.push({ type: 'regionEntered', region });
 }
 
+/** Todos na fonte da praça, onde quer que a última peça tenha saído. */
+function celebrate(state: GameState, events: GameEvent[]): void {
+  if (!state.finished) return;
+  if (state.region !== 'plaza') crossGate(state, 'plaza', events);
+  const { x, z } = dataOf(state).repairs[PARTY.fountainRepair] ?? REVIVAL.fountain;
+  const spot = { x, z: z + FINALE.celebrateBackMeters, yaw: 0, pitch: 0 };
+  Object.assign(state.player, spot);
+  Object.assign(state.previousPlayer, spot);
+  state.revival.partySeconds = FINALE.celebrateSeconds;
+  events.push({ type: 'cityParty', perfect: state.cityPerfect });
+}
+
 /** As ações de um clique só: vender, comprar, trocar de ferramenta e passar o portão. */
 function runCommands(state: GameState, actions: readonly Action[], events: GameEvent[]): void {
   for (const action of actions) {
@@ -137,6 +152,7 @@ function runCommands(state: GameState, actions: readonly Action[], events: GameE
     if (action.type === 'skipFinale') skipFinale(state, events);
     if (action.type === 'selectTool') selectTool(state.tools, action.tool);
     if (action.type === 'enterRegion') crossGate(state, action.region, events);
+    if (action.type === 'celebrate') celebrate(state, events);
   }
 }
 

@@ -23,6 +23,8 @@ export type Action =
   | { type: 'selectTool'; tool: GariToolId | null }
   /** Passa pelo portão para outra região (lote 10); só vale se ela estiver aberta. */
   | { type: 'enterRegion'; region: RegionId }
+  /** A cidade ficou limpa: a festa na fonte. */
+  | { type: 'celebrate' }
   /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */
   | { type: 'buyTool'; tool: GariToolId }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

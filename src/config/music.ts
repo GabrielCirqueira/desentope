@@ -25,6 +25,8 @@ export const TRACKS = {
   park: track('parque', 0.45, true, 'ogg'),
   /** No coreto, a música da festa, baixa (F34). */
   party: track('festa', 0.25, true, 'ogg'),
+  /** A mesma, alta, na festa da cidade limpa. */
+  festival: track('festa', 0.55, true, 'ogg'),
 } as const;
 
 export type TrackName = keyof typeof TRACKS;
