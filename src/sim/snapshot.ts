@@ -4,6 +4,7 @@ import type { UpgradeLevels } from '../config/upgrades';
 import { allAreasDone, isAreaReady } from './area-done';
 import { wasTouched } from './area-lock';
 import { createAreas } from './areas';
+import type { CartState } from './cart';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
 import type { RakeLoad } from './rake';
@@ -44,6 +45,8 @@ export interface Snapshot {
   backpack: number[];
   /** As folhas presas no rastelo; partida antiga não tem. */
   rakeLoad?: RakeLoad;
+  /** O carrinho da feira com o que leva; partida antiga não tem. */
+  cart?: Pick<CartState, 'x' | 'z' | 'yaw' | 'load'>;
   raresFound: RareId[];
   /** Só a etapa: fechar no meio volta ao começo dela. */
   finaleStage: FinaleStage;
@@ -67,6 +70,13 @@ function saveTarget({ piecesLeft, damage, wash }: Target): SavedTarget {
   const kept = round(damage, 3);
   return wash > 0 ? [piecesLeft, kept, round(wash, 2)] : [piecesLeft, kept];
 }
+
+const saveCart = ({ x, z, yaw, load }: CartState): NonNullable<Snapshot['cart']> => ({
+  x: round(x, 2),
+  z: round(z, 2),
+  yaw: round(yaw, 3),
+  load: [...load],
+});
 
 export function takeSnapshot(state: GameState): Snapshot {
   const start = createPlacedTargets(state.seed);
@@ -98,6 +108,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     revival: structuredClone(plaza.revival),
     backpack: [...state.backpack],
     rakeLoad: structuredClone(state.rakeLoad),
+    cart: saveCart(state.cart),
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,
     stats: structuredClone(state.stats),
@@ -148,9 +159,11 @@ export function restoreState(snapshot: Snapshot): GameState {
     regionProgress,
     regionsOpen,
     regions,
+    cart,
     ...saved
   } = structuredClone(snapshot);
   Object.assign(state, saved);
+  Object.assign(state.cart, cart);
   state.done = { ...state.done, ...done };
   state.finale = { stage: finaleStage, seconds: 0 };
   applyTargets(state, snapshot);

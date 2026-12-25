@@ -1,0 +1,25 @@
+nível  mediana  5%  1%(ms)  quadros  triângulos  chamadas  programas  imagem
+== praça cheia
+high  5.8  8.3  11.1  172.4  534108  307  68→68  1600×900
+normal  4.9  7.4  9.6  204.1  365921  202  68→68  1600×900
+light  4.5  6.6  8.8  222.2  222480  150  54→56  1360×765
+erros no console: 0
+== feira cheia
+high  5.2  7.1  8.8  192.3  364982  200  64→64  1600×900
+normal  5.3  6.7  7.5  188.7  364982  200  57→58  1600×900
+light  4.8  5.9  6.5  208.3  193578  132  52→53  1360×765
+erros no console: 0
+== parque cheio
+high  4.7  5.5  6.2  212.8  274491  182  59→59  1600×900
+normal  5.1  6.7  8.6  196.1  274491  182  40→40  1600×900
+light  5.1  6.6  8.4  196.1  175739  192  39→39  1360×765
+erros no console: 0
+== abrir a partida salva (mediana de 5)
+abrir em plaza: 3.69 s (1.00× a praça)
+abrir em market: 3.97 s (1.07× a praça)
+abrir em park: 4.12 s (1.12× a praça)
+erros no console: 0
+== refeitas com o computador livre (na primeira volta outro trabalho rodava junto)
+praça, light  4.4  5.4  6.6  227.3  222480  150  54→56  1360×765
+parque, light  4.7  5.7  6.5  212.8  175739  192  49→49  1360×765
+praça, high  5.6  7.2  9.2  178.6  534108  307  68→68  1600×900

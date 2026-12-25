@@ -19,6 +19,7 @@ import {
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
 import { resolveLevel } from '../render/quality-manager';
+import { getRegionModels } from '../render/region-view';
 import { createRenderer } from '../render/renderer';
 import { getReopeningModels } from '../render/reopening-view';
 import { createSceneView, type SceneView } from '../render/scene';
@@ -114,6 +115,12 @@ function exposeDebug(
 }
 
 /** Uma partida salva na feira ou no parque precisa dos modelos da região antes de abrir. */
+/** Os modelos da região salva, para virem junto com os da praça (F43). */
+function savedRegionModels(stored: Stored) {
+  const region = stored.save.status === 'ok' ? stored.save.snapshot.region : undefined;
+  return region && region !== 'plaza' ? getRegionModels(region) : [];
+}
+
 async function prepareSavedRegion(view: SceneView, stored: Stored): Promise<void> {
   const region = stored.save.status === 'ok' ? stored.save.snapshot.region : undefined;
   if (region && region !== 'plaza') await view.prepareRegion(region);
@@ -157,6 +164,8 @@ async function main(root: HTMLElement): Promise<void> {
   const preset = QUALITY_PRESETS[level];
   const renderer = createRenderer(root, level);
   const models = createModelStore(preset.modelsDir, preset.detailShadows);
+  const stored = await readStored(platform);
+  const ahead = savedRegionModels(stored);
   try {
     const used = [
       ...getLayerModels(LAYERS.length),
@@ -165,10 +174,13 @@ async function main(root: HTMLElement): Promise<void> {
       ...getTargetModels(),
       ...getFloorModels(),
     ];
+    // No nível Leve a região salva usa a mesma pasta; nos outros, a leve, logo abaixo.
+    if (preset.modelsDir === 'models-light') used.push(...ahead);
     await models.load(used, (ratio) => loading.setProgress(ratio * 0.8));
     // O mapa da praça só existe na versão leve (a normal dele nunca é desenhada); os alvos usam a
     // leve de longe e a normal de perto.
     const light = [...getDetailedTargetModels(), ...getPlazaModels(), ...getReopeningModels()];
+    light.push(...ahead);
     await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
   } catch (error) {
     console.error(error);
@@ -178,7 +190,6 @@ async function main(root: HTMLElement): Promise<void> {
   }
   // A foto do carregamento para nele.
   const view = createSceneView(renderer, models, preset);
-  const stored = await readStored(platform);
   await prepareSavedRegion(view, stored);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);

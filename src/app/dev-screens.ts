@@ -4,6 +4,7 @@ import { INTERACTIONS } from '../config/interactions';
 import { t } from '../locales';
 import { drainLeftToClean } from '../sim/drains';
 import { jumpTo } from '../sim/jump';
+import { regionData } from '../sim/region-data';
 import { enterRegion } from '../sim/regions';
 import { createInitialState, type GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
@@ -11,6 +12,7 @@ import type { Target } from '../sim/targets';
 import { createNotice } from '../ui/hud/quality-notice';
 import type { Game } from './game';
 import type { Screens } from './screens';
+import { buildState } from './stage';
 
 interface Ctx {
   game: Game;
@@ -120,7 +122,28 @@ function readyRun(region: 'market' | 'park'): GameState {
   return state;
 }
 
+/** Tudo consertado, aberto e plantado: o pior caso de desenho de cada região (F43). */
+function fullRun(region: 'plaza' | 'market' | 'park'): GameState {
+  const all = (count: number) => Array.from({ length: count }, (_, index) => index);
+  return buildState({
+    regiao: region,
+    // Um resto de sujeira: a última região limpa abre a tela do fim por cima do jogo.
+    limpo: region === 'plaza' ? 100 : 99,
+    dinheiro: 40_000,
+    consertos: all(regionData(region).repairs.length),
+    lojas: all(regionData(region).shops.length),
+    // A festa leva a pessoa para a praça: só a partida dela pode ter terminado.
+    ajuste: (state) => {
+      state.finale = { stage: 'done', seconds: 0 };
+      state.finished = region === 'plaza';
+    },
+  });
+}
+
 const SCREENS: Record<string, (ctx: Ctx) => void> = {
+  PartidaPracaCheia: (ctx) => play(ctx, fullRun('plaza'), () => {}),
+  PartidaFeiraCheia: (ctx) => play(ctx, fullRun('market'), () => {}),
+  PartidaParqueCheio: (ctx) => play(ctx, fullRun('park'), () => {}),
   PartidaComeco: (ctx) => play(ctx, createInitialState(1), () => {}),
   PartidaPraca: (ctx) => play(ctx, midRun(1284, 31, 50)),
   PartidaFeira: (ctx) => play(ctx, readyRun('market'), () => {}),

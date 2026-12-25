@@ -1,0 +1,7 @@
+troca | geometrias | texturas | memória MB
+5ª | 394 | 17 | 19.9
+49ª | 394 | 17 | 20.5
+memória a mais: 0.68 MB (até 2)
+troca mais lenta: 0.52 s (até 1.5)
+DENTRO
+trocas: 50; erros no console: 0

@@ -199,8 +199,10 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
   return camera;
 }
 
-/** A sombra é parada: só se redesenha quando a água ou a área mudam. */
-/** No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando (F42). */
+/**
+ * A sombra é parada: só se redesenha quando a água ou a área mudam.
+ * No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando (F42).
+ */
 function createShadowRefresh(renderer: WebGLRenderer, follows: boolean) {
   let shadowLayer = -1;
   let shadowWater = 0;

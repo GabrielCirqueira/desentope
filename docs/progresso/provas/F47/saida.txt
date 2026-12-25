@@ -1,0 +1,12 @@
+caso | antes | depois de abrir | diferenças ao abrir | diferenças 3 s depois
+rastelo carregado | 7 folhas | 0 folhas | nenhuma | nenhuma
+pá cheia | 10000 peças no chão | 10000 peças no chão | nenhuma | nenhuma
+gancho preso | 10000 peças no chão | 10000 peças no chão | nenhuma | nenhuma
+tábuas pela metade | 2 tábuas soltas, paga: true | 2 tábuas soltas, paga: true | nenhuma | nenhuma
+pedido aceito | accepted, regra 1, de cida | accepted, regra 1, de cida | nenhuma | nenhuma
+Caramelo seguindo | achado: true, a menos de 4 m | achado: true, a menos de 4 m | nenhuma | nenhuma
+aluguel guardado | 90 s de aluguel | 90 s de aluguel | nenhuma | nenhuma
+carrinho cheio | 112 peças no carrinho | 112 peças no carrinho | nenhuma | nenhuma
+plantando | 50 de adubo, 0 plantadas | 50 de adubo, 0 plantadas | nenhuma | nenhuma
+na feira | market, áreas 111000 | market, áreas 111000 | nenhuma | nenhuma
+os 10 certos

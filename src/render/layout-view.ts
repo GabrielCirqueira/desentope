@@ -10,6 +10,7 @@ import {
 import type { ModelName } from '../config/models';
 import type { RegionId } from '../config/regions';
 import { setOcclusion } from './baked-light';
+import { batchRepeated } from './batch-parts';
 import type { ModelStore } from './model-loader';
 import { castShadows, freeze } from './static-object';
 
@@ -180,6 +181,7 @@ export function addLayout(
     addBlock(scene, models, block, positions, region);
   }
   // Os que têm parte móvel, ou que outras partes do jogo procuram, ficam como objetos.
+  const flat: Object3D[] = [];
   for (const [index, item] of layout.items.entries()) {
     if (!isUngrouped(item.model) || skip.has(item)) continue;
     const object = models.getLightModel(item.model).clone();
@@ -188,6 +190,8 @@ export function addLayout(
     let mesh = 0;
     object.traverse((child) => {
       if (!(child instanceof Mesh)) return;
+      // Ralo é chapa no chão: sem luz gravada própria, para os iguais dividirem a geometria.
+      if (isFlat(item.model)) return;
       child.geometry = child.geometry.clone();
       setOcclusion(child.geometry, light[mesh++]);
     });
@@ -197,5 +201,8 @@ export function addLayout(
     if (!isFlat(item.model)) castShadows(object);
     freeze(object);
     scene.add(object);
+    if (isFlat(item.model)) flat.push(object);
   }
+  // Parados: copia o lugar uma vez.
+  for (const batch of batchRepeated(scene, flat)) batch.update();
 }

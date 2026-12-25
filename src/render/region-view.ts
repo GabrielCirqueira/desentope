@@ -9,6 +9,7 @@ import type { ModelName } from '../config/models';
 import type { RegionId } from '../config/regions';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import { batchRepeated, keepOutOfReflection } from './batch-parts';
 import { addLayout } from './layout-view';
 import { createMarketLife } from './market-life';
 import { createStallsView } from './market-stalls';
@@ -46,11 +47,15 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
         ? createMarketLife(group, models)
         : null;
   scene.add(group);
+  // Barracas, balanças, caixotes e vendedores iguais saem numa chamada só (F43).
+  const batches = batchRepeated(group, [group]);
+  if (!models.detailShadows) keepOutOfReflection(group);
   return {
     update(state, dt) {
       stalls.update(state, dt);
       residents.update(state, dt);
       life?.update(state, dt);
+      for (const batch of batches) batch.update();
     },
     dispose() {
       life?.dispose();

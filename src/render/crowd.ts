@@ -9,6 +9,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
+import { DRAW } from '../config/draw-distance';
 import type { ModelName } from '../config/models';
 import { CROWD } from '../config/residents-view';
 import type { ModelStore } from './model-loader';
@@ -74,6 +75,8 @@ function createKind(group: Group, models: ModelStore, name: ModelName): Kind {
     const mesh = new InstancedMesh(source.geometry, source.material, CROWD.seats);
     mesh.frustumCulled = false;
     mesh.count = 0;
+    // Gente não aparece na água suja: o reflexo dela custava uma chamada por parte (F43).
+    mesh.layers.set(DRAW.unreflectedLayer);
     group.add(mesh);
     parts.push({ source, mesh });
   });

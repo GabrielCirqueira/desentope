@@ -1,0 +1,11 @@
+partida | versão | dinheiro antes → agora | áreas antes → agora | terminou no robô
+lote-8-comeco | 8 | 191 → 191 | 1 → 1 | sim, mais 118 min
+lote-8-meio | 8 | 960 → 960 | 4 → 4 | sim, mais 90 min
+lote-8-quase-fim | 8 | 28831 → 28831 | 7 → 7 | sim, mais 24 min
+lote-9-comeco | 9 | 41 → 41 | 1 → 1 | sim, mais 112 min
+lote-9-meio | 9 | 1819 → 1819 | 4 → 4 | sim, mais 87 min
+lote-9-quase-fim | 9 | 60488 → 60488 | 7 → 7 | sim, mais 24 min
+lote-10-comeco | 10 | 41 → 41 | 1 → 1 | sim, mais 113 min
+lote-10-meio | 10 | 1949 → 1949 | 4 → 4 | sim, mais 90 min
+lote-10-quase-fim | 10 | 60236 → 60236 | 7 → 7 | sim, mais 25 min
+as 9 certas

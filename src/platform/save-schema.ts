@@ -52,6 +52,17 @@ function hasValidRakeLoad({ rakeLoad }: Fields): boolean {
   return rakeLoad.pieces.every((count) => isCount(count));
 }
 
+/** O carrinho da feira: ausente (partida antiga) vale. */
+function hasValidCart({ cart }: Fields, limits: SaveLimits): boolean {
+  if (cart === undefined) return true;
+  if (!isObject(cart) || !Array.isArray(cart.load)) return false;
+  return (
+    [cart.x, cart.z, cart.yaw].every(isNumber) &&
+    cart.load.length === limits.backpackLayers &&
+    cart.load.every((count) => isCount(count))
+  );
+}
+
 function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
   const { levels, backpack } = data;
   if (!isObject(levels) || !Array.isArray(backpack)) return false;
@@ -59,7 +70,8 @@ function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
     Object.entries(limits.maxLevels).every(([id, max]) => isCount(levels[id], max)) &&
     backpack.length === limits.backpackLayers &&
     backpack.every((count) => isCount(count)) &&
-    hasValidRakeLoad(data)
+    hasValidRakeLoad(data) &&
+    hasValidCart(data, limits)
   );
 }
 

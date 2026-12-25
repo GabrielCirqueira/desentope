@@ -532,3 +532,60 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | high | 4.4 | 5.6 | 6.4 | 227.3 | 495729 | 158 | 59→59 | 1600×900 |
 | normal | 4.6 | 5.8 | 6.6 | 217.4 | 433434 | 145 | 42→42 | 1600×900 |
 | light | 4.3 | 5.4 | 6.2 | 232.6 | 283121 | 118 | 39→39 | 1360×765 |
+
+
+
+
+## F43 praça cheia (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.8 | 8.3 | 11.1 | 172.4 | 534108 | 307 | 68→68 | 1600×900 |
+| normal | 4.9 | 7.4 | 9.6 | 204.1 | 365921 | 202 | 68→68 | 1600×900 |
+| light | 4.5 | 6.6 | 8.8 | 222.2 | 222480 | 150 | 54→56 | 1360×765 |
+
+## F43 feira cheia (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.2 | 7.1 | 8.8 | 192.3 | 364982 | 200 | 64→64 | 1600×900 |
+| normal | 5.3 | 6.7 | 7.5 | 188.7 | 364982 | 200 | 57→58 | 1600×900 |
+| light | 4.8 | 5.9 | 6.5 | 208.3 | 193578 | 132 | 52→53 | 1360×765 |
+
+## F43 parque cheio (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 4.7 | 5.5 | 6.2 | 212.8 | 274491 | 182 | 59→59 | 1600×900 |
+| normal | 5.1 | 6.7 | 8.6 | 196.1 | 274491 | 182 | 40→40 | 1600×900 |
+| light | 5.1 | 6.6 | 8.4 | 196.1 | 175739 | 192 | 39→39 | 1360×765 |
+
+## F43 praça cheia, Leve de novo (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| light | 4.4 | 5.4 | 6.6 | 227.3 | 222480 | 150 | 54→56 | 1360×765 |
+
+## F43 parque cheio, Leve de novo (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| light | 4.7 | 5.7 | 6.5 | 212.8 | 175739 | 192 | 49→49 | 1360×765 |
+
+## F43 praça cheia, Alta de novo (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.6 | 7.2 | 9.2 | 178.6 | 534108 | 307 | 68→68 | 1600×900 |

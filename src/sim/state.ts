@@ -73,7 +73,7 @@ export interface GameState {
   floorTool: FloorToolState;
   /** A venda em andamento: segurar E na caçamba. */
   selling: SellingState;
-  /** O carrinho da feira (lote 10): não vai no arquivo salvo, volta ao lado da pessoa. */
+  /** O carrinho da feira (lote 10): o arquivo salvo guarda o lugar e o que ele leva. */
   cart: CartState;
   /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
   gesture: GestureState;

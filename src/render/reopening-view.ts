@@ -197,9 +197,14 @@ function batchDoors(scene: Scene, shops: readonly ShopView[]) {
       parts.filter((part): part is Mesh => part instanceof Mesh),
     );
   });
-  // Depois das soltas: o que sobra parado nas fachadas e nos batentes.
-  const still = shops.flatMap((shop) => [shop.facade, shop.door.closed]);
-  return [...loose, ...batchRepeated(scene, still)];
+  // Depois das soltas: o que se repete nas fachadas, nos batentes e nas lojas abertas.
+  return [
+    ...loose,
+    ...batchRepeated(
+      scene,
+      shops.map((shop) => shop.group),
+    ),
+  ];
 }
 
 /** Os 8 consertos e as 8 portas de loja: peças soltas, fora dos blocos juntados do mapa. */

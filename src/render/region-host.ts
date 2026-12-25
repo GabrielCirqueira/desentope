@@ -3,6 +3,7 @@
 import { Group, type Object3D, type Scene } from 'three';
 import type { RegionId } from '../config/regions';
 import type { GameState } from '../sim/state';
+import { keepOutOfReflection } from './batch-parts';
 import type { ModelStore } from './model-loader';
 import { createRegionView, getRegionModels, type RegionView } from './region-view';
 
@@ -26,6 +27,7 @@ export function createRegionHost(
   root.name = 'praca';
   root.add(...plaza);
   scene.add(root);
+  if (!models.detailShadows) keepOutOfReflection(root);
   let shown: RegionId = 'plaza';
   let view: RegionView | null = null;
   return {

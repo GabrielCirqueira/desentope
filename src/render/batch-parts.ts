@@ -1,6 +1,7 @@
 // Peças iguais que se mexem cada uma por si (as tábuas das 8 lojas): desenhadas numa chamada só.
 // Quem anima continua mexendo na peça de sempre; aqui só se copia onde ela está (F42).
 import { InstancedMesh, Matrix4, Mesh, type Object3D } from 'three';
+import { DRAW } from '../config/draw-distance';
 
 const hidden = new Matrix4().makeScale(0, 0, 0);
 
@@ -44,7 +45,8 @@ export function batchRepeated(scene: Object3D, roots: readonly Object3D[]): Batc
   const groups = new Map<string, Mesh[]>();
   for (const root of roots) {
     root.traverse((child) => {
-      if (!(child instanceof Mesh) || Array.isArray(child.material) || !child.layers.mask) return;
+      if (!(child instanceof Mesh) || child instanceof InstancedMesh) return;
+      if (Array.isArray(child.material) || !child.layers.mask) return;
       const key = `${child.geometry.uuid} ${child.material.uuid}`;
       const group = groups.get(key);
       if (group) group.push(child);
@@ -54,4 +56,12 @@ export function batchRepeated(scene: Object3D, roots: readonly Object3D[]): Batc
   return [...groups.values()]
     .filter((parts) => parts.length > 1)
     .map((parts) => createBatch(scene, parts));
+}
+
+/** No nível Leve a água só reflete o céu: nada do cenário se desenha duas vezes (F43). */
+export function keepOutOfReflection(root: Object3D): void {
+  root.traverse((object) => {
+    if (object instanceof Mesh && object.layers.mask === 1)
+      object.layers.set(DRAW.unreflectedLayer);
+  });
 }

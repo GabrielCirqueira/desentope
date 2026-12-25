@@ -54,7 +54,7 @@ const STEP_MS = TIMING.stepSeconds * 1000;
 const SETTLE_STEPS = 360;
 
 /** As regiões antes da pedida ficam limpas e abertas, como em quem chegou lá jogando. */
-function buildState(recipe: Receita): GameState {
+export function buildState(recipe: Receita): GameState {
   const state = createInitialState(recipe.semente ?? 1);
   const region = recipe.regiao ?? 'plaza';
   const levels = Object.fromEntries(
