@@ -85,6 +85,14 @@ export function cartSpeedShare(state: GameState): number {
   return CART.speedEmptyShare + (CART.speedFullShare - CART.speedEmptyShare) * cartFill(state);
 }
 
+/** O que o E faz com o carrinho agora: pegar (está ao alcance), soltar (está nas mãos) ou nada. */
+export function cartPrompt(state: GameState): 'grab' | 'drop' | null {
+  if (!cartAvailable(state)) return null;
+  const busy = getNearbyInteraction(state) !== null;
+  if (state.cart.held) return busy || nearbyPortal(state) !== null ? null : 'drop';
+  return !busy && distanceTo(state) <= CART.grabMeters ? 'grab' : null;
+}
+
 /** Pegar, soltar e chamar o carrinho com o E; e levar ele à frente quando está nas alças. */
 export function updateCart(state: GameState, holdE: boolean, dtSeconds: number): void {
   const { cart, player } = state;

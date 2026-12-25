@@ -23,7 +23,7 @@ function nearbyBench(state: GameState): string | null {
 }
 
 /** O brinquedo ao alcance: um dos montados ou o coreto. Só no parque. */
-function nearbyToy(state: GameState): string | null {
+export function nearbyToy(state: GameState): string | null {
   const { player } = state;
   const bench = nearbyBench(state);
   if (bench) return bench;

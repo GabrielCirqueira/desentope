@@ -2,10 +2,12 @@ import { HUD } from '../../config/hud';
 import type { RegionId } from '../../config/regions';
 import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
+import { cartPrompt } from '../../sim/cart';
 import { getNearbyInteraction } from '../../sim/interactions';
 import { dataOf } from '../../sim/region-data';
 import { getRevivalHint, type RevivalHint } from '../../sim/revival-hint';
 import type { GameState } from '../../sim/state';
+import { nearbyToy } from '../../sim/toys';
 import { createElement } from './dom';
 import { createKey } from './key';
 
@@ -83,6 +85,14 @@ function pickAction(state: GameState): Action | null {
   if (hint.kind === 'full') return null;
   const revival = revivalAction(state);
   if (revival) return revival;
+  const cart = cartPrompt(state);
+  if (cart)
+    return {
+      key: 'key.interact',
+      text: t(cart === 'grab' ? 'target.cartGrab' : 'target.cartDrop'),
+    };
+  const toy = nearbyToy(state);
+  if (toy) return { key: 'key.interact', text: t(`target.toy.${toy}` as TextKey) };
   const nearby = getNearbyInteraction(state);
   if (nearby === 'shop') return { key: 'key.interact', text: t('target.shop') };
   if (nearby === 'shelf') return { key: 'key.interact', text: t('target.shelf') };

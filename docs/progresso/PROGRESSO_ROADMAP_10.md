@@ -73,6 +73,7 @@
 - **Pendente**: Não fiz: a rampa (o carrinho não desce mais depressa nem tem restrição de escada), o som (rodas, carga, virar na caçamba), a tela que explica o carrinho, o texto na mira ("Pegue o carrinho"), a virada com atraso, o anel de 1 s do chamado e os 200 passeios para provar que nenhum canto prende (como não tem colisão, não prende, mas não rodei). Na foto o carrinho aparece, mas não conferi o modelo de perto (a carga parece grande demais). A vantagem de 25% da carga cheia e a venda 5 vezes mais rápida são números provisórios; o ritmo é do 197. Medido só com o robô, que estaciona o carrinho ao lado a cada deslocamento.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: carrinho da feira que puxa o lixo, enche direto e vira na caçamba (187)")
+- **Mira do carrinho (25/12/2026)**: perto do carrinho a mira diz "Pegar o carrinho" e, com ele nas mãos, "Soltar o carrinho" (`cartPrompt` em `sim/cart.ts`, `ui/hud/target-label.ts`).
 
 ### ⏳ Tópico 188 — Montar as barracas
 - **Status**: Feito, falta ver (montar e as vantagens funcionam; faltam aluguel, as etapas da montagem, bandeirinhas, gente e som)
@@ -125,14 +126,14 @@
 - **Commits**: ver `git log` ("feat: plantar as 10 árvores, 8 canteiros e o balanço do parque (192)")
 
 ### ⏳ Tópico 193 — Brinquedos
-- **Status**: Em parte: os 4 brinquedos se usam, dão a conquista e movem a câmera; faltam as luzes, o Léo e as crianças
+- **Status**: Em parte: os 4 brinquedos se usam, têm mira, dão a conquista e movem a câmera; faltam as luzes, o Léo e as crianças
 - **Data**: 24/12/2026
-- **Implementação**: No parque, E perto do balanço, do escorregador ou da gangorra já montados, ou do coreto, usa o brinquedo: sai uma faixa, toca um som, a câmera faz o passeio de cada um (balança, desce uns 1,5 m com uma inclinação, sobe e volta; `render/toy-ride.ts`, respeita o balanço de câmera das opções, que a 0 desliga) e a conquista "Brincou de tudo" sai ao usar os 4.
-- **Verificação**: `make check` passa; a praça segue idêntica (2h02m57). Teste das regras no parque: o aperto de E em cada um dos 4 lugares registra o uso, 4 de 4. Não vi o passeio da câmera na tela.
-- **Diferente do plano**: A conquista conta os usos da sessão: o que já foi usado não é salvo no arquivo. A câmera não atravessa nada porque só muda a altura e a inclinação, sem tirar a pessoa do lugar.
+- **Implementação**: No parque, E perto do balanço, do escorregador ou da gangorra já montados, ou do coreto, usa o brinquedo. A mira diz o que fazer ("Balançar", "Escorregar", "Gangorra", "Subir no coreto"), sai uma faixa, toca um som, a câmera faz o passeio de cada um (balança, desce uns 1,5 m com uma inclinação, sobe e volta; `render/toy-ride.ts`, respeita o balanço de câmera das opções, que a 0 desliga) e a conquista "Brincou de tudo" sai ao usar os 4.
+- **Verificação**: `make check` passa; a praça segue idêntica (2h02m57). Teste das regras no parque: o aperto de E em cada um dos 4 lugares registra o uso, 4 de 4. Foto na RX 7600 (`docs/progresso/fotos/lote10-193/`): dentro do coreto, com a mira "Subir no coreto", 0 erros. Não vi o passeio da câmera em movimento.
+- **Diferente do plano**: A conquista conta os usos da sessão: o que já foi usado não é salvo no arquivo. A câmera só muda a altura e a inclinação, sem tirar a pessoa do lugar, então não atravessa nada.
 - **Pendente**: Faltam: sentar na gangorra com o Léo do outro lado, acender as luzes e a música do coreto e as crianças usando os brinquedos com o parque a 50%.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: passeio de câmera nos brinquedos do parque (193)")
+- **Commits**: ver `git log` ("feat: a mira ensina o carrinho e os brinquedos (193 e 187, parte)")
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
 - **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)
