@@ -58,3 +58,15 @@ export const TOMATOES = {
   /** Onde ficam, em volta do meio do tampo, em metros. */
   spreadMeters: 0.5,
 } as const;
+
+/** O gramado que nasce em volta de cada planta do parque (tópico 192). */
+export const LAWN = {
+  radiusMeters: 2,
+  color: 0x6cbf4a,
+  opacity: 0.55,
+  liftMeters: 0.045,
+  /** Pontinhos de flor sobre o gramado. */
+  flowers: 5,
+  flowerColors: [0xffd23f, 0xff7aa8, 0xffffff],
+  flowerRadiusMeters: 0.08,
+} as const;

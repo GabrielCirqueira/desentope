@@ -3,7 +3,8 @@
 
 import {
   Box3,
-  type Group,
+  CircleGeometry,
+  Group,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -13,7 +14,7 @@ import {
 } from 'three';
 import type { RegionId } from '../config/regions';
 import { STALL_PERK } from '../config/regions';
-import { STALL_VIEW, TOMATOES } from '../config/reopening-view';
+import { LAWN, STALL_VIEW, TOMATOES } from '../config/reopening-view';
 import { WATERING } from '../config/watering';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
@@ -22,11 +23,47 @@ import type { ModelStore } from './model-loader';
 interface Stall {
   model: Object3D;
   mark: Object3D;
+  /** O gramado em volta das plantas: cresce quando elas ficam prontas. */
+  lawn: Object3D | null;
   /** 0 (sem montar) a 1 (montada). */
   grow: number;
 }
 
 const size = new Vector3();
+
+/** Um disco verde com pontinhos de flor no chão, em volta de uma planta. */
+function addLawn(group: Group, x: number, y: number, z: number): Object3D {
+  const lawn = new Group();
+  lawn.position.set(x, y + LAWN.liftMeters, z);
+  const disc = new Mesh(
+    new CircleGeometry(LAWN.radiusMeters, 20),
+    new MeshBasicMaterial({
+      color: LAWN.color,
+      transparent: true,
+      opacity: LAWN.opacity,
+      depthWrite: false,
+    }),
+  );
+  disc.rotation.x = -Math.PI / 2;
+  lawn.add(disc);
+  const bud = new SphereGeometry(LAWN.flowerRadiusMeters, 6, 4);
+  for (let i = 0; i < LAWN.flowers; i++) {
+    const angle = (i / LAWN.flowers) * Math.PI * 2 + x;
+    const flower = new Mesh(
+      bud,
+      new MeshBasicMaterial({ color: LAWN.flowerColors[i % LAWN.flowerColors.length] ?? 0xffffff }),
+    );
+    flower.position.set(
+      Math.cos(angle) * LAWN.radiusMeters * 0.6,
+      0.05,
+      Math.sin(angle) * LAWN.radiusMeters * 0.6,
+    );
+    lawn.add(flower);
+  }
+  lawn.visible = false;
+  group.add(lawn);
+  return lawn;
+}
 
 /** Algumas esferas vermelhas sobre o tampo: crescem junto com a barraca, por serem filhas dela. */
 function addTomatoes(model: Object3D, topMeters: number): void {
@@ -43,6 +80,24 @@ function addTomatoes(model: Object3D, topMeters: number): void {
     );
     model.add(tomato);
   }
+}
+
+/** O gramado nasce junto com a planta. */
+function showLawn(stall: Stall): void {
+  if (!stall.lawn) return;
+  stall.lawn.visible = stall.grow > 0;
+  stall.lawn.scale.setScalar(Math.max(0.001, stall.grow));
+}
+
+/** Plantas crescem inteiras e passam um pouco do tamanho; barracas crescem de baixo para cima. */
+function showGrowth(stall: Stall, plant: boolean, watered: boolean): void {
+  if (!plant) {
+    stall.model.scale.y = Math.max(0.001, stall.grow);
+    return;
+  }
+  const over = 1 + Math.sin(stall.grow * Math.PI) * STALL_VIEW.plantOvershoot;
+  const bigger = watered ? 1 + WATERING.growthShare : 1;
+  stall.model.scale.setScalar(Math.max(0.001, stall.grow * over * bigger));
 }
 
 export function createStallsView(group: Group, models: ModelStore, region: RegionId) {
@@ -66,7 +121,8 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
     mark.position.set(rule.x, y + STALL_VIEW.markLiftMeters, rule.z);
     if (rule.slotId === TOMATOES.slotId) addTomatoes(model, size.y);
     group.add(model, mark);
-    return { model, mark, grow: 0 };
+    const lawn = rule.plant ? addLawn(group, rule.x, y, rule.z) : null;
+    return { model, mark, lawn, grow: 0 };
   });
   return {
     update(state: GameState, dt: number): void {
@@ -77,13 +133,8 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
           Math.max(0, stall.grow + ((done ? 1 : -1) * dt) / STALL_PERK.growSeconds),
         );
         stall.model.visible = stall.grow > 0;
-        // Plantas crescem inteiras e passam um pouco do tamanho; barracas crescem de baixo para cima.
-        if (plants[index]) {
-          const k = stall.grow;
-          const over = 1 + Math.sin(k * Math.PI) * STALL_VIEW.plantOvershoot;
-          const bigger = state.watering.watered[index] ? 1 + WATERING.growthShare : 1;
-          stall.model.scale.setScalar(Math.max(0.001, k * over * bigger));
-        } else stall.model.scale.y = Math.max(0.001, stall.grow);
+        showLawn(stall);
+        showGrowth(stall, plants[index] === true, state.watering.watered[index] === true);
         // A marca no chão some quando a barraca termina de crescer.
         stall.mark.visible = stall.grow < 1;
       }
