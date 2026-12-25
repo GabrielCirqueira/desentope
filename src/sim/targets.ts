@@ -116,7 +116,7 @@ function applyBigEffect(state: GameState, target: Target, events: GameEvent[]): 
   const coins = BIG_EFFECTS.coinsDollars[target.model ?? ''] ?? 0;
   if (coins <= 0) return;
   state.money += coins;
-  events.push({ type: 'bigBonus', money: coins });
+  events.push({ type: 'bigBonus', money: coins, x: target.x, z: target.z });
 }
 
 export function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {

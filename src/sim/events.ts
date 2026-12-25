@@ -26,7 +26,7 @@ export type GameEvent =
   /** A muda recém-plantada foi regada com a mangueira. */
   | { type: 'plantWatered'; index: number; money: number }
   /** O objeto grande guardava dinheiro. */
-  | { type: 'bigBonus'; money: number }
+  | { type: 'bigBonus'; money: number; x: number; z: number }
   /** Usou um brinquedo do parque (`id`: o lugar do mapa ou o coreto). */
   | { type: 'toyUsed'; id: string }
   /** As três regiões estão limpas: a cidade toda. `perfect`: e tudo consertado, aberto e plantado. */

@@ -96,6 +96,7 @@
 - **Pendente**: Faltam: o desenho de notas, latinhas, bolas, papéis e tambor, o jingle do fliperama e a troca de 3 repetidos na praça.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: dinheiro e lavagem dos objetos grandes novos (189, parte)")
+- **Moedas saltando (25/12/2026)**: quando um objeto grande que guardava dinheiro sai, 18 moedas douradas saltam e caem no lugar dele por 1,1 s (`render/coin-burst.ts`, `config/coin-burst.ts`; o evento `bigBonus` agora leva a posição). `make check` passa. Tirei uma foto 0,35 s depois do disparo forçado e **não consegui ver as moedas nela**, então não sei se aparecem: fica como "falta ver". Continuam sem desenho as notas, latinhas, bolas, papéis e o tambor.
 
 ### ⏳ Tópico 190 — Gente e chamados da feira
 - **Status**: Feito, falta ver (gente e os 5 chamados existem; faltam o carrinho de compras, quem compra de barraca em barraca e o Caramelo)
