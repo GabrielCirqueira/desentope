@@ -144,3 +144,33 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | high | 5.1 | 7.3 | 8.3 | 196.1 | 725768 | 195 | 53→53 | 1600×900 |
 | normal | 4.4 | 6.6 | 7.2 | 227.3 | 597658 | 191 | 40→40 | 1600×900 |
 | light | 4.0 | 5.6 | 6.8 | 250.0 | 551409 | 179 | 40→40 | 1360×765 |
+
+## lote10-PartidaPraca (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 4.7 | 6.1 | 6.9 | 212.8 | 1101282 | 278 | 54→57 | 1600×900 |
+| normal | 4.3 | 5.8 | 7.1 | 232.6 | 825224 | 285 | 55→57 | 1600×900 |
+| light | 4.1 | 5.7 | 6.6 | 243.9 | 572378 | 253 | 55→57 | 1360×765 |
+
+## lote10-PartidaFeira (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 4.0 | 5.4 | 6.1 | 250.0 | 713195 | 192 | 53→53 | 1600×900 |
+| normal | 3.5 | 4.7 | 5.3 | 285.7 | 553694 | 177 | 40→40 | 1600×900 |
+| light | 3.2 | 4.4 | 5.2 | 312.5 | 515587 | 162 | 40→40 | 1360×765 |
+
+## lote10-PartidaParque (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 4.2 | 5.5 | 6.4 | 238.1 | 680859 | 217 | 53→53 | 1600×900 |
+| normal | 3.8 | 5.2 | 5.9 | 263.2 | 592028 | 193 | 41→41 | 1600×900 |
+| light | 3.5 | 4.6 | 5.3 | 285.7 | 568997 | 198 | 41→41 | 1360×765 |

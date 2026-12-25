@@ -204,6 +204,7 @@
 - **Data**: 24/12/2026
 - **Implementação**: Na feira tocam só a conversa, a cidade e o vento, mais fortes quanto mais área limpa; no parque, só o passarinho, o vento e os grilos no fim (`REGION_AMBIENCE` em `config/nature.ts`, `regionLoops` em `audio/nature.ts`). Antes os contínuos da praça disparavam pela contagem de áreas da praça, o que na feira e no parque tocava o som errado. Usei só os sons que já existem. Os que não existem estão em `docs/sons-que-faltam.md`.
 - **Verificação**: `make check` e `make audio` passam (22,3 MB de 25 MB). Não ouvi nada.
+- **Medição nos três níveis (25/12/2026)**: `make medir` na praça, na feira e no parque, em alto, normal e leve, na RX 7600, 0 erros. O pior quadro de todas as 9 linhas é 7,1 ms (60 fps pedem até 16,7). As chamadas de desenho passam de 200 na praça (253 a 285) e no parque em alto (217); os triângulos passam de 350 mil em todas (516 mil a 1,1 milhão). Tabela em `docs/progresso/relatorios/desempenho-lote-10.md`. Não medi PC fraco nem sem placa. Pastas maiores do pacote: `models/piles` 7,9 MB, `audio/music` 7,8 MB.
 - **Diferente do plano**: A conversa e o passarinho usam os contínuos da praça (`conversa_loop`, `passaros_loop`) e não têm mixagem por distância.
 - **Pendente**: Faltam `make medir` nos 3 níveis, as 4 horas do robô, abrir direto no parque, o tamanho do pacote e os sons que não existem (martelada, pá cravando, carrinho, cortina, fanfarra final).
 - **Arquivos**: 
