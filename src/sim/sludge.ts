@@ -1,7 +1,8 @@
 // Regras do lodo: passar a ferramenta apaga a grade; o que está embaixo de monte, objeto grande e
 // mancha fica protegido até aquilo sair.
 import { TARGET_RADIUS_METERS } from '../config/placement';
-import { SLUDGE, SLUDGE_ZONES } from '../config/sludge';
+import { SLUDGE } from '../config/sludge';
+import type { RegionData } from './region-data';
 import { CELL_METERS, cellX, cellZ, getZones, NO_ZONE } from './sludge-map';
 import type { Target } from './targets';
 
@@ -14,6 +15,9 @@ export interface Sludge {
   cover: Int16Array;
   /** Sobe a cada mudança: o desenho só reenvia a imagem quando muda. */
   version: number;
+  /** A zona de cada casa e quanto custa limpar cada zona: vêm dos dados da região. */
+  zones: Int8Array;
+  thickness: readonly number[];
 }
 
 const COVERING: readonly Target['kind'][] = ['pile', 'big', 'dirt'];
@@ -50,7 +54,7 @@ function coverCells(targets: readonly Target[]): Int16Array {
 
 /** Refaz as somas depois de a grade ser escrita de uma vez. */
 export function recount(sludge: Sludge): void {
-  const zones = getZones();
+  const { zones } = sludge;
   sludge.left.fill(0);
   sludge.total.fill(0);
   for (let k = 0; k < sludge.cells.length; k++) {
@@ -61,23 +65,25 @@ export function recount(sludge: Sludge): void {
   }
 }
 
-export function createSludge(targets: readonly Target[]): Sludge {
+export function createSludge(data: RegionData, targets: readonly Target[]): Sludge {
   const sludge: Sludge = {
     cells: new Uint8Array(SLUDGE.gridSize * SLUDGE.gridSize).fill(SLUDGE.full),
-    left: new Array<number>(SLUDGE_ZONES).fill(0),
-    total: new Array<number>(SLUDGE_ZONES).fill(0),
+    left: new Array<number>(data.sludgeZones).fill(0),
+    total: new Array<number>(data.sludgeZones).fill(0),
     cover: coverCells(targets),
     version: 1,
+    zones: getZones(data),
+    thickness: data.sludgeThickness,
   };
   recount(sludge);
   return sludge;
 }
 
 /** A grossura do lodo num ponto da praça; o desenho usa para a ferramenta pesar. */
-export function getThicknessAt(x: number, z: number): number {
+export function getThicknessAt(sludge: Sludge, x: number, z: number): number {
   const [i, , j] = bounds(x, x, z, z);
-  const zone = getZones()[j * SLUDGE.gridSize + i] ?? NO_ZONE;
-  return SLUDGE.thickness[zone === NO_ZONE ? SLUDGE_ZONES - 1 : zone] ?? 1;
+  const zone = sludge.zones[j * SLUDGE.gridSize + i] ?? NO_ZONE;
+  return sludge.thickness[zone === NO_ZONE ? sludge.left.length - 1 : zone] ?? 1;
 }
 
 /** Há lodo debaixo deste ponto? */
@@ -93,7 +99,7 @@ export function hasSludgeAt(sludge: Sludge, x: number, z: number): boolean {
 export function getSludgeCleared(sludge: Sludge): number {
   let left = 0;
   let total = 0;
-  for (let zone = 0; zone < SLUDGE_ZONES; zone++) {
+  for (let zone = 0; zone < sludge.left.length; zone++) {
     left += sludge.left[zone] ?? 0;
     total += sludge.total[zone] ?? 0;
   }
@@ -108,7 +114,7 @@ function isCovered(sludge: Sludge, targets: readonly Target[], k: number): boole
 function setCell(sludge: Sludge, k: number, value: number): number {
   const before = sludge.cells[k] ?? 0;
   sludge.cells[k] = value;
-  const zone = getZones()[k] ?? NO_ZONE;
+  const zone = sludge.zones[k] ?? NO_ZONE;
   if (zone === NO_ZONE) return 0;
   sludge.left[zone] = (sludge.left[zone] ?? 0) - (before - value);
   return before - value;
@@ -116,7 +122,7 @@ function setCell(sludge: Sludge, k: number, value: number): number {
 
 /** A área acabou: o resto do lodo dela sai de uma vez. */
 export function clearZone(sludge: Sludge, zone: number): void {
-  const zones = getZones();
+  const { zones } = sludge;
   for (let k = 0; k < sludge.cells.length; k++) {
     if (zones[k] === zone) setCell(sludge, k, 0);
   }
@@ -125,7 +131,7 @@ export function clearZone(sludge: Sludge, zone: number): void {
 
 /** Limpa uma parte (0 a 1) das casas de uma zona, em faixas. Usado para pular no desenvolvimento. */
 export function wipeShare(sludge: Sludge, zone: number, share: number): void {
-  const zones = getZones();
+  const { zones } = sludge;
   const limit = (sludge.total[zone] ?? 0) / SLUDGE.full;
   let done = 0;
   for (let k = 0; k < sludge.cells.length && done < limit * share; k++) {
@@ -139,8 +145,8 @@ export function wipeShare(sludge: Sludge, zone: number, share: number): void {
 /** A zona quase limpa termina sozinha, inclusive os cantos que ninguém alcança por ali. */
 function finishZones(sludge: Sludge, targets: readonly Target[]): number {
   let removed = 0;
-  const zones = getZones();
-  for (let zone = 0; zone < SLUDGE_ZONES; zone++) {
+  const { zones } = sludge;
+  for (let zone = 0; zone < sludge.left.length; zone++) {
     const left = sludge.left[zone] ?? 0;
     if (left === 0 || left > (sludge.total[zone] ?? 0) * SLUDGE.autoCleanLeft) continue;
     for (let k = 0; k < sludge.cells.length; k++) {
@@ -161,8 +167,8 @@ export interface Stroke {
 }
 
 /** Quanto uma casa perde neste traço, para a zona dela. */
-function removal(stroke: Stroke, zone: number, passes: number): number {
-  const thickness = SLUDGE.thickness[zone === NO_ZONE ? SLUDGE_ZONES - 1 : zone] ?? 1;
+function removal(sludge: Sludge, stroke: Stroke, zone: number, passes: number): number {
+  const thickness = sludge.thickness[zone === NO_ZONE ? sludge.left.length - 1 : zone] ?? 1;
   const power = Math.max(SLUDGE.minPassFraction, Math.min(1, stroke.strength / thickness));
   return SLUDGE.full * power * passes;
 }
@@ -191,7 +197,7 @@ function eraseCell(
   const inside = stroke.widthMeters / 2 - distance(stroke, cellX(i), cellZ(j));
   const soft = inside / SLUDGE.edgeMeters + 0.5;
   if (soft <= 0 || isCovered(sludge, targets, k)) return null;
-  const amount = removal(stroke, getZones()[k] ?? NO_ZONE, passes) * Math.min(1, soft);
+  const amount = removal(sludge, stroke, sludge.zones[k] ?? NO_ZONE, passes) * Math.min(1, soft);
   // Menos de um ponto por passo não pode virar nada: a fração vira chance, por uma conta que se
   // repete igual (a casa e a vez), e não por sorteio.
   const turn = (k * 0.618_034 + sludge.version * 0.754_877_7) % 1;

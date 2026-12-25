@@ -1,10 +1,7 @@
 // Uma tela só, com três abas (art/design/telas/Progresso.html).
 import type { AchievementCode } from '../../config/achievements';
-import { AREAS } from '../../config/areas';
 import type { LayerId } from '../../config/layers';
 import { RARES } from '../../config/rares';
-import { REPAIRS } from '../../config/repairs';
-import { SHOPS } from '../../config/shops';
 import { t } from '../../locales';
 import { getAreaPercent, getTotalPieces } from '../../sim/areas';
 import { getCleanPercent, getDirtLeft, getRemainingPieces } from '../../sim/progress';
@@ -13,6 +10,7 @@ import type { GameState } from '../../sim/state';
 import { formatCount, formatTime } from '../format';
 import { createElement } from '../hud/dom';
 import '../styles/progress.css';
+import { dataOf } from '../../sim/region-data';
 
 export interface AchievementItem {
   code: AchievementCode;
@@ -42,7 +40,7 @@ const found = (state: GameState, rares: readonly string[]): number =>
 
 function drawAreas(body: HTMLElement, state: GameState): void {
   const grid = createElement(body, 'progress-areas');
-  for (const [index, { id }] of AREAS.entries()) {
+  for (const [index, { id }] of dataOf(state).areas.entries()) {
     const percent = getAreaPercent(state, index);
     const card = createElement(grid, percent > 0 ? 'progress-area' : 'progress-area off');
     image(card, `/icons/3d/areas/${id}.webp`);
@@ -95,18 +93,21 @@ function drawSummary(side: HTMLElement, state: GameState): void {
   const rows = [
     ['progress.time', formatTime(state.playSeconds)],
     ['progress.pieces', formatCount(getTotalPieces() - getRemainingPieces(state))],
-    ['progress.areas', t('find.count', { done: clean, total: AREAS.length })],
+    ['progress.areas', t('find.count', { done: clean, total: dataOf(state).areas.length })],
     ['progress.rares', t('find.count', { done: state.raresFound.length, total: RARES.length })],
     [
       'progress.repairs',
       t('find.count', {
         done: state.revival.repaired.filter(Boolean).length,
-        total: REPAIRS.length,
+        total: dataOf(state).repairs.length,
       }),
     ],
     [
       'progress.shops',
-      t('find.count', { done: state.revival.shopOpen.filter(Boolean).length, total: SHOPS.length }),
+      t('find.count', {
+        done: state.revival.shopOpen.filter(Boolean).length,
+        total: dataOf(state).shops.length,
+      }),
     ],
   ] as const;
   for (const [label, value] of rows) {

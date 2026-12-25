@@ -9,7 +9,7 @@ import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
-import { cellX, cellZ, getZones } from '../../src/sim/sludge-map';
+import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
@@ -292,7 +292,7 @@ function nextLane(session: Session, sweep: Sweep): void {
 /** O que as faixas não alcançam: vai até uma casa suja e esfrega ali. */
 function spotClean(session: Session, area: number): void {
   const { state } = session;
-  const zones = getZones();
+  const zones = state.sludge.zones;
   const k = state.sludge.cells.findIndex((value, index) => value > 0 && zones[index] === area);
   if (k < 0) return;
   const x = cellX(k % SLUDGE.gridSize);

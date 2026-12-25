@@ -3,6 +3,7 @@ import { ACTIVITY_IDS, type ActivityId } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
 import { areaAtPoint } from './areas';
 import type { GameEvent } from './events';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 
 export interface RunStats {
@@ -43,7 +44,7 @@ export function recordMovement(state: GameState, dtSeconds: number): void {
   if (state.finished) return;
   const { player, previousPlayer, stats } = state;
   stats.walkedMeters += Math.hypot(player.x - previousPlayer.x, player.z - previousPlayer.z);
-  const area = areaAtPoint(player.x, player.z);
+  const area = areaAtPoint(dataOf(state), player.x, player.z);
   if (area >= 0) stats.areaSeconds[area] = (stats.areaSeconds[area] ?? 0) + dtSeconds;
 }
 

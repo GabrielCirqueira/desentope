@@ -3,6 +3,7 @@ import type { ResidentId } from '../config/residents';
 import { PERKS } from '../config/shops';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
+import { dataOf } from './region-data';
 import { isCleanAround } from './repairs';
 import { residentArrived, residentPose } from './residents';
 import { doorPoint } from './shops';
@@ -71,7 +72,7 @@ function startGoal(state: GameState, rules: RequestRules, index: number): void {
     }
     case 'cleanDoor': {
       const shop = state.areas.findIndex((area, i) => area.done && !state.revival.shopOpen[i]);
-      const door = doorPoint(Math.max(0, shop));
+      const door = doorPoint(dataOf(state), Math.max(0, shop));
       request.spotX = door.x;
       request.spotZ = door.z;
       break;

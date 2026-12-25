@@ -3,6 +3,7 @@
 // mas o estado delas (lodo, alvos, áreas) ainda não nasce (tópicos 186 e 191).
 import { getRegion, REGIONS, type RegionId } from '../config/regions';
 import type { AreaState } from './areas';
+import { regionData } from './region-data';
 import { createRevival, type RevivalState } from './revival';
 import { createSludge, type Sludge } from './sludge';
 import type { GameState } from './state';
@@ -40,11 +41,11 @@ const takeSlot = (state: GameState): RegionSlot => ({
 });
 
 /** Região que ninguém visitou: sem alvos nem lodo até os tópicos 186 e 191 a encherem. */
-const createEmptySlot = (): RegionSlot => ({
+const createEmptySlot = (id: RegionId): RegionSlot => ({
   areas: [],
   targets: [],
-  sludge: createSludge([]),
-  revival: createRevival(),
+  sludge: createSludge(regionData(id), []),
+  revival: createRevival(regionData(id)),
 });
 
 /**
@@ -55,7 +56,7 @@ export function enterRegion(state: GameState, id: RegionId): boolean {
   if (id === state.region || !isRegionOpen(state, id)) return false;
   state.regionProgress[state.region] = areasDone(state, state.region);
   state.regionSlots[state.region] = takeSlot(state);
-  Object.assign(state, state.regionSlots[id] ?? createEmptySlot());
+  Object.assign(state, state.regionSlots[id] ?? createEmptySlot(id));
   delete state.regionSlots[id];
   state.region = id;
   state.aimTarget = -1;

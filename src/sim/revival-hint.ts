@@ -1,6 +1,6 @@
 import { REQUEST } from '../config/requests';
-import { SHOPS } from '../config/shops';
 import { getNearbyInteraction } from './interactions';
+import { dataOf } from './region-data';
 import { nearbyRepair, repairPrice, repairStage } from './repairs';
 import { residentPose } from './residents';
 import { nearbyShop, shopStage } from './shops';
@@ -31,7 +31,7 @@ function repairHint(state: GameState, index: number): RevivalHint {
 }
 
 function shopHint(state: GameState, index: number): RevivalHint {
-  const price = SHOPS[index]?.priceDollars ?? 0;
+  const price = dataOf(state).shops[index]?.priceDollars ?? 0;
   if (shopStage(state, index) === 'closed') return { kind: 'shop', index, stage: 'closed', price };
   const paid = state.revival.shopPaid[index] === true;
   const stage = paid || state.money >= price ? 'ready' : 'need';

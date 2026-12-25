@@ -2,10 +2,14 @@ import { type Object3D, type Scene, Vector3 } from 'three';
 import { FEEL } from '../config/feel';
 import { bigProgress } from '../sim/big-objects';
 import type { GameEvent } from '../sim/events';
+import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
 import type { ModelStore } from './model-loader';
 import type { PileShape } from './pile-feel';
+
+// TODO(186): estes alvos só existem na praça por enquanto.
+const PLAZA = regionData('plaza');
 
 const STAGES = FEEL.big.trembleMeters.length;
 
@@ -26,7 +30,7 @@ export function bigShape(
   out: PileShape,
 ): boolean {
   if (target.damage <= 0) return false;
-  const stage = stageOf(bigProgress(target));
+  const stage = stageOf(bigProgress(PLAZA, target));
   const wave = Math.sin(timeSeconds * FEEL.big.trembleWavesPerSecond * Math.PI * 2);
   const amplitude = FEEL.big.trembleMeters[stage] ?? 0;
   const dx = target.x - fromX;

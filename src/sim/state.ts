@@ -10,6 +10,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
+import { regionData } from './region-data';
 import type { RegionSlot } from './regions';
 import { createRevival, type RevivalState } from './revival';
 import { createRunStats, type RunStats } from './run-summary';
@@ -84,7 +85,7 @@ export interface GameState {
 
 /** Os alvos onde a semente os põe, antes de qualquer jogada. */
 export function createPlacedTargets(seed: number): Target[] {
-  const targets = createTargets();
+  const targets = createTargets(regionData('plaza'));
   placeTargets(targets, seed);
   return targets;
 }
@@ -119,14 +120,14 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
       drain: false,
     },
     waterMeters: WORLD.initialWaterMeters,
-    areas: createAreas(targets),
+    areas: createAreas(regionData('plaza'), targets),
     targets,
-    sludge: createSludge(targets),
+    sludge: createSludge(regionData('plaza'), targets),
     floorTool: createFloorTool(),
     selling: createSelling(),
     gesture: createGesture(),
     tools: createTools(),
-    revival: createRevival(),
+    revival: createRevival(regionData('plaza')),
     region: 'plaza',
     regionProgress: {},
     regionSlots: {},

@@ -5,12 +5,15 @@ import { REOPENING_VIEW as VIEW } from '../config/reopening-view';
 import { REPAIR, REPAIRS } from '../config/repairs';
 import { SHOP, SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
-import { GROUND } from '../sim/ground';
+import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
 import { createPlazaLife } from './plaza-life';
 import { createResidents, getResidentModels } from './residents-view';
+
+/** Estas peças só existem na praça. */
+const GROUND = regionData('plaza').ground;
 
 /** Os modelos que este desenho pede, para a carga da abertura. */
 export function getReopeningModels(): ModelName[] {

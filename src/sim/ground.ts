@@ -5,7 +5,7 @@ import {
   SLOPES,
   type Slope,
 } from '../config/footprints';
-import { type Layout, PLAZA_BASE } from '../config/layout';
+import type { Layout } from '../config/layout';
 
 interface Strip extends Slope {
   x: number;
@@ -69,5 +69,3 @@ export function createGround(layout: Layout): Ground {
     },
   };
 }
-
-export const GROUND: Ground = createGround(PLAZA_BASE);

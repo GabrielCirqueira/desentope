@@ -1,7 +1,8 @@
 // O robô do lote 9: conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
 // aparecem, contando a ida, a volta e o tempo de segurar o E (tópico 178).
-import { REPAIR, REPAIRS } from '../../src/config/repairs';
-import { SHOP, SHOPS } from '../../src/config/shops';
+import { REPAIR } from '../../src/config/repairs';
+import { SHOP } from '../../src/config/shops';
+import { dataOf } from '../../src/sim/region-data';
 import { repairPrice, repairStage } from '../../src/sim/repairs';
 import { residentPose } from '../../src/sim/residents';
 import { doorPoint, shopStage } from '../../src/sim/shops';
@@ -51,7 +52,7 @@ function holdUntil(state: GameState, done: () => boolean): number {
 
 function repairOne(spender: Spender, index: number): boolean {
   const { state } = spender;
-  const rules = REPAIRS[index];
+  const rules = dataOf(state).repairs[index];
   if (!rules || repairStage(state, index) !== 'ready') return false;
   const price = repairPrice(state, index);
   if (state.money < price) return false;
@@ -65,11 +66,11 @@ function repairOne(spender: Spender, index: number): boolean {
 
 function reopenOne(spender: Spender, index: number): boolean {
   const { state } = spender;
-  const rules = SHOPS[index];
+  const rules = dataOf(state).shops[index];
   if (!rules || shopStage(state, index) !== 'freed') return false;
   const paid = state.revival.shopPaid[index] === true;
   if (!paid && state.money < rules.priceDollars) return false;
-  const door = doorPoint(index);
+  const door = doorPoint(dataOf(state), index);
   const before = state.money;
   visit(spender, door.x, door.z, () =>
     holdUntil(state, () => state.revival.shopOpen[index] === true),
@@ -96,14 +97,16 @@ function acceptRequest(spender: Spender): boolean {
 /** Faz uma coisa do lote 9 que esteja ao alcance; devolve se fez. */
 export function reviveOnce(spender: Spender): boolean {
   if (acceptRequest(spender)) return true;
-  for (const [index] of SHOPS.entries()) if (reopenOne(spender, index)) return true;
-  for (const [index] of REPAIRS.entries()) if (repairOne(spender, index)) return true;
+  const data = dataOf(spender.state);
+  for (const [index] of data.shops.entries()) if (reopenOne(spender, index)) return true;
+  for (const [index] of data.repairs.entries()) if (repairOne(spender, index)) return true;
   return false;
 }
 
 /** Tudo que o robô consegue fazer agora, um depois do outro. */
 export function reviveAll(spender: Spender): void {
-  for (let guard = 0; guard < REPAIRS.length + SHOPS.length + 2; guard++) {
+  const data = dataOf(spender.state);
+  for (let guard = 0; guard < data.repairs.length + data.shops.length + 2; guard++) {
     if (!reviveOnce(spender)) return;
   }
 }

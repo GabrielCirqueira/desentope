@@ -1,8 +1,7 @@
 // O estado do lote 9: consertos, lojas, chamados e moradores (tópico 162).
-import { REPAIRS } from '../config/repairs';
 import { REQUEST } from '../config/requests';
 import type { ResidentId } from '../config/residents';
-import { SHOPS } from '../config/shops';
+import type { RegionData } from './region-data';
 
 export type RequestStage = 'none' | 'offered' | 'accepted';
 
@@ -64,13 +63,13 @@ export function createRequest(): RequestState {
   };
 }
 
-export function createRevival(): RevivalState {
+export function createRevival(data: RegionData): RevivalState {
   return {
-    repaired: REPAIRS.map(() => false),
-    shopOpen: SHOPS.map(() => false),
-    shopPlanks: SHOPS.map(() => 0),
-    shopPaid: SHOPS.map(() => false),
-    rentSeconds: SHOPS.map(() => 0),
+    repaired: data.repairs.map(() => false),
+    shopOpen: data.shops.map(() => false),
+    shopPlanks: data.shops.map(() => 0),
+    shopPaid: data.shops.map(() => false),
+    rentSeconds: data.shops.map(() => 0),
     holdKind: 'none',
     holdIndex: -1,
     holdSeconds: 0,

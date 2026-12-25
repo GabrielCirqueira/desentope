@@ -1,9 +1,12 @@
-import { PERKS, type PerkId, SHOPS } from '../config/shops';
+import { PERKS, type PerkId } from '../config/shops';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 
 /** A loja que dá a vantagem está aberta? */
 export function hasPerk(state: GameState, perk: PerkId): boolean {
-  return SHOPS.some((shop, index) => shop.perk === perk && state.revival.shopOpen[index] === true);
+  return dataOf(state).shops.some(
+    (shop, index) => shop.perk === perk && state.revival.shopOpen[index] === true,
+  );
 }
 
 /** Os multiplicadores das lojas abertas, para `getStats`. Sem loja aberta, tudo 1. */

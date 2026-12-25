@@ -9,6 +9,10 @@ import {
 } from '../config/placement';
 import { PLAYER_START } from '../config/player';
 import { stepHeight } from './player';
+import { regionData } from './region-data';
+
+// TODO(186): o sorteio dos alvos ainda é só da praça; a feira e o parque ganham o deles nos tópicos 186 e 191.
+const PLAZA = regionData('plaza');
 
 export interface Point {
   x: number;
@@ -47,7 +51,7 @@ function floodReachable(): Set<string> {
     ] as const) {
       const next: [number, number] = [at[0] + di, at[1] + dj];
       if (heights.has(key(...next))) continue;
-      const height = stepHeight(next[0] * CELL_METERS, next[1] * CELL_METERS, from);
+      const height = stepHeight(PLAZA, next[0] * CELL_METERS, next[1] * CELL_METERS, from);
       if (height === null) continue;
       heights.set(key(...next), height);
       queue.push(next);

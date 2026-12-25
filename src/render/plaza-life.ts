@@ -16,8 +16,11 @@ import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
 import { REPAIRS } from '../config/repairs';
 import { SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
-import { GROUND } from '../sim/ground';
+import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+
+/** Estas peças só existem na praça. */
+const GROUND = regionData('plaza').ground;
 
 const FOUNTAIN = 7;
 const POPCORN = 2;

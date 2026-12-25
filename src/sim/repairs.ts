@@ -1,7 +1,8 @@
-import { REPAIR, REPAIRS } from '../config/repairs';
+import { REPAIR } from '../config/repairs';
 import { PERKS } from '../config/shops';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
+import { dataOf } from './region-data';
 import { hasSludgeAt } from './sludge';
 import type { GameState } from './state';
 
@@ -24,20 +25,20 @@ export function isCleanAround(state: GameState, x: number, z: number, radius: nu
 }
 
 export function repairStage(state: GameState, index: number): RepairStage {
-  const rules = REPAIRS[index];
+  const rules = dataOf(state).repairs[index];
   if (!rules || state.revival.repaired[index]) return 'done';
   return isCleanAround(state, rules.x, rules.z, REPAIR.cleanRadiusMeters) ? 'ready' : 'dirty';
 }
 
 export function repairPrice(state: GameState, index: number): number {
-  const base = REPAIRS[index]?.priceDollars ?? 0;
+  const base = dataOf(state).repairs[index]?.priceDollars ?? 0;
   return Math.round(hasPerk(state, 'cheapRepairs') ? base * (1 - PERKS.repairDiscount) : base);
 }
 
 /** O conserto ao alcance, ou -1. */
 export function nearbyRepair(state: GameState): number {
   const { player } = state;
-  return REPAIRS.findIndex(
+  return dataOf(state).repairs.findIndex(
     (rules, index) =>
       !state.revival.repaired[index] &&
       Math.hypot(player.x - rules.x, player.z - rules.z) <= REPAIR.reachMeters,

@@ -1,11 +1,11 @@
-import { REPAIR, REPAIRS } from '../../config/repairs';
+import { REPAIR } from '../../config/repairs';
 import { REQUESTS } from '../../config/requests';
 import { REVIVAL_HUD } from '../../config/revival-hud';
-import { SHOPS } from '../../config/shops';
 import { type TextKey, t } from '../../locales';
 import type { GameEvent } from '../../sim/events';
 import type { GameState } from '../../sim/state';
 import '../styles/revival.css';
+import { dataOf, type RegionData } from '../../sim/region-data';
 import { createElement } from './dom';
 
 const money = (value: number): string => `$${Math.round(value).toLocaleString('pt-BR')}`;
@@ -26,10 +26,10 @@ interface ToastText {
 }
 
 /** O aviso que cada evento do lote 9 mostra, se mostrar algum. */
-function eventToast(event: GameEvent): ToastText | null {
+function eventToast(event: GameEvent, data: RegionData): ToastText | null {
   switch (event.type) {
     case 'shopOpened': {
-      const shop = SHOPS[event.index];
+      const shop = data.shops[event.index];
       if (!shop) return null;
       const name = t(shop.nameKey as TextKey).toUpperCase();
       return {
@@ -41,7 +41,7 @@ function eventToast(event: GameEvent): ToastText | null {
     case 'rentPaid':
       return { title: `+${money(event.money)}`, detail: t('shop.rent'), kind: 'aluguel' };
     case 'repairDone': {
-      const price = REPAIRS[event.index]?.priceDollars ?? 0;
+      const price = data.repairs[event.index]?.priceDollars ?? 0;
       return {
         title: t('repair.thanks'),
         detail: `+${money(price * REPAIR.refundShare)}`,
@@ -97,7 +97,7 @@ export function createRevivalHud(parent: HTMLElement) {
 
   return {
     react(event: GameEvent, state: GameState): void {
-      const text = eventToast(event);
+      const text = eventToast(event, dataOf(state));
       if (text) push(text.title, text.detail, text.kind);
       if (event.type === 'shopOpened' && state.revival.shopOpen.every(Boolean)) {
         push(t('party.title'), t('party.text'), 'loja');

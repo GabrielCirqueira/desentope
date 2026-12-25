@@ -1,5 +1,5 @@
 import { FOOTPRINTS } from '../config/footprints';
-import { type Layout, PLAZA_BASE } from '../config/layout';
+import type { Layout } from '../config/layout';
 import { PLAYER } from '../config/player';
 
 interface Circle {
@@ -94,5 +94,3 @@ export function createObstacles(layout: Layout): Obstacles {
     },
   };
 }
-
-export const OBSTACLES: Obstacles = createObstacles(PLAZA_BASE);

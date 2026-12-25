@@ -5,6 +5,7 @@ import { bigProgress } from '../../sim/big-objects';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import '../styles/crosshair.css';
+import { dataOf } from '../../sim/region-data';
 
 // Muda só quando o anel anda este tanto (de 0 a 100): escrever a cada quadro custa caro.
 const RING_STEP = 1;
@@ -36,7 +37,7 @@ function pickProgress(state: GameState): number {
   if (getTargetHint(state).kind !== 'use') return 0;
   const target = state.targets[state.aimTarget];
   if (!target) return 0;
-  if (target.kind === 'big') return bigProgress(target) * 100;
+  if (target.kind === 'big') return bigProgress(dataOf(state), target) * 100;
   return (1 - target.piecesLeft / target.pieces) * 100;
 }
 

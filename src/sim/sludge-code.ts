@@ -1,5 +1,6 @@
 // O lodo no arquivo: poucos níveis por casa, comprimidos por repetição.
 import { SLUDGE } from '../config/sludge';
+import type { RegionData } from './region-data';
 import { createSludge, recount, type Sludge } from './sludge';
 import type { Target } from './targets';
 
@@ -26,8 +27,8 @@ export function encodeSludge(sludge: Sludge): string {
 }
 
 /** Um texto vazio ou que não fecha a grade deixa a praça toda suja. */
-export function decodeSludge(text: string, targets: readonly Target[]): Sludge {
-  const sludge = createSludge(targets);
+export function decodeSludge(data: RegionData, text: string, targets: readonly Target[]): Sludge {
+  const sludge = createSludge(data, targets);
   const cells = new Uint8Array(sludge.cells.length);
   let at = 0;
   for (const part of text.split('.')) {

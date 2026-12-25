@@ -1,6 +1,6 @@
-import { AREA_TOTALS, AREAS, TOTAL_PIECES } from '../config/areas';
-import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
+import { TOTAL_PIECES } from '../config/areas';
 import { TARGET_RULES } from '../config/targets';
+import { dataOf, type RegionData } from './region-data';
 import type { GameState } from './state';
 import type { Target } from './targets';
 
@@ -14,8 +14,12 @@ export interface AreaState {
 }
 
 /** Os totais de cada área, calculados uma vez; depois só diminuem. */
-export function createAreas(targets: readonly Target[]): AreaState[] {
-  const areas: AreaState[] = AREAS.map(() => ({ piecesLeft: 0, targetsLeft: 0, done: false }));
+export function createAreas(data: RegionData, targets: readonly Target[]): AreaState[] {
+  const areas: AreaState[] = data.areaCenters.map(() => ({
+    piecesLeft: 0,
+    targetsLeft: 0,
+    done: false,
+  }));
   for (const target of targets) {
     const area = areas[target.area];
     if (!area) continue;
@@ -37,15 +41,16 @@ export function getPiecesLeft(state: GameState): number {
 export const getTotalPieces = (): number => TOTAL_PIECES;
 
 /** Em que área da praça baixa está o ponto; -1 no centro, na calçada ou fora. */
-export function areaAtPoint(x: number, z: number): number {
-  return AREA_CENTERS.findIndex(
-    ([cx, cz]) => Math.abs(x - cx) <= AREA_HALF_METERS && Math.abs(z - cz) <= AREA_HALF_METERS,
+export function areaAtPoint(data: RegionData, x: number, z: number): number {
+  const half = data.areaHalfMeters;
+  return data.areaCenters.findIndex(
+    ([cx, cz]) => Math.abs(x - cx) <= half && Math.abs(z - cz) <= half,
   );
 }
 
 /** De 0 a 100: quanto da área já foi limpo. */
 export function getAreaPercent(state: GameState, area: number): number {
-  const total = AREA_TOTALS[area] ?? 1;
+  const total = dataOf(state).areaTotals[area] ?? 1;
   const left = state.areas[area]?.piecesLeft ?? total;
   return Math.floor((1 - left / total) * 100);
 }

@@ -1,7 +1,6 @@
 import { PLAYER } from '../config/player';
-import { GROUND } from './ground';
-import { OBSTACLES } from './obstacles';
 import type { PlayerPose } from './player';
+import type { RegionData } from './region-data';
 
 /** O que o corpo está fazendo além de onde está: velocidade, pulo, deslize. Não é salvo. */
 export interface PlayerMotion {
@@ -102,26 +101,39 @@ function steer(motion: PlayerMotion, wanted: number, dt: number): void {
 }
 
 /** Dá para entrar neste ponto? Chão que existe, nada na frente e um degrau que se sobe. */
-function canEnter(pose: PlayerPose, motion: PlayerMotion, x: number, z: number, blocked?: Blocked) {
-  const ground = GROUND.heightAt(x, z);
-  if (ground === null || OBSTACLES.hits(x, z) || blocked?.(x, z)) return false;
+function canEnter(
+  data: RegionData,
+  pose: PlayerPose,
+  motion: PlayerMotion,
+  x: number,
+  z: number,
+  blocked?: Blocked,
+) {
+  const ground = data.ground.heightAt(x, z);
+  if (ground === null || data.obstacles.hits(x, z) || blocked?.(x, z)) return false;
   const reach = motion.grounded ? PLAYER.maxStepUpMeters : PLAYER.groundToleranceMeters;
   return ground <= pose.y + reach;
 }
 
 /** Anda pelo que a velocidade pede; na parede, desliza por um eixo de cada vez. */
-function moveHorizontal(pose: PlayerPose, motion: PlayerMotion, dt: number, blocked?: Blocked) {
+function moveHorizontal(
+  data: RegionData,
+  pose: PlayerPose,
+  motion: PlayerMotion,
+  dt: number,
+  blocked?: Blocked,
+) {
   const x = pose.x + motion.vx * dt;
   const z = pose.z + motion.vz * dt;
-  if (canEnter(pose, motion, x, z, blocked)) {
+  if (canEnter(data, pose, motion, x, z, blocked)) {
     pose.x = x;
     pose.z = z;
     return;
   }
-  if (canEnter(pose, motion, x, pose.z, blocked)) {
+  if (canEnter(data, pose, motion, x, pose.z, blocked)) {
     pose.x = x;
     motion.vz = 0;
-  } else if (canEnter(pose, motion, pose.x, z, blocked)) {
+  } else if (canEnter(data, pose, motion, pose.x, z, blocked)) {
     pose.z = z;
     motion.vx = 0;
   } else {
@@ -145,8 +157,13 @@ function jump(motion: PlayerMotion, input: MoveInput, dt: number): void {
 }
 
 /** No chão acompanha o piso; sem chão embaixo, cai com a gravidade e pousa. */
-function updateVertical(pose: PlayerPose, motion: PlayerMotion, dt: number): void {
-  const ground = GROUND.heightAt(pose.x, pose.z) ?? pose.y;
+function updateVertical(
+  data: RegionData,
+  pose: PlayerPose,
+  motion: PlayerMotion,
+  dt: number,
+): void {
+  const ground = data.ground.heightAt(pose.x, pose.z) ?? pose.y;
   if (motion.grounded) {
     if (pose.y - ground <= PLAYER.groundToleranceMeters) {
       pose.y = ground;
@@ -170,6 +187,7 @@ function updateEyes(motion: PlayerMotion, dt: number): void {
 
 /** Um passo do corpo: velocidade, deslize, pulo, queda e pouso. */
 export function updateMotion(
+  data: RegionData,
   pose: PlayerPose,
   motion: PlayerMotion,
   input: MoveInput,
@@ -182,8 +200,8 @@ export function updateMotion(
   if (motion.slideSeconds > 0) slideVelocity(motion, dt);
   else steer(motion, targetSpeed(input, speeds), dt);
   motion.crouching = input.crouch;
-  moveHorizontal(pose, motion, dt, blocked);
+  moveHorizontal(data, pose, motion, dt, blocked);
   jump(motion, input, dt);
-  updateVertical(pose, motion, dt);
+  updateVertical(data, pose, motion, dt);
   updateEyes(motion, dt);
 }

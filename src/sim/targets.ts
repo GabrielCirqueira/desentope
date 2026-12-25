@@ -1,8 +1,8 @@
-import { AREAS } from '../config/areas';
 import type { ModelName } from '../config/models';
 import { PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
+import { dataOf, type RegionData } from './region-data';
 import type { GameState } from './state';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
@@ -62,12 +62,12 @@ function split(total: number, parts: number): number[] {
 }
 
 /** Todos os alvos da partida, na ordem: por área, ralo, grandes, montes, sujeiras, soltos. */
-export function createTargets(): Target[] {
+export function createTargets(data: RegionData): Target[] {
   const targets: Target[] = [];
   const add = (kind: TargetKind, area: number, pieces: number): void => {
     targets.push(emptyTarget(targets.length, kind, area, pieces));
   };
-  for (const [area, rules] of AREAS.entries()) {
+  for (const [area, rules] of data.areas.entries()) {
     add('drain', area, rules.piecesPerDrain);
     for (let i = 0; i < rules.bigCount; i++) add('big', area, rules.piecesPerBig);
     for (const pieces of split(rules.pilePieces, rules.piles)) add('pile', area, pieces);
@@ -78,8 +78,8 @@ export function createTargets(): Target[] {
 }
 
 /** Quanto vale cada peça deste alvo, já com a melhoria de Preço. */
-export function pieceMoney(target: Target): number {
-  const area = AREAS[target.area];
+export function pieceMoney(data: RegionData, target: Target): number {
+  const area = data.areas[target.area];
   if (!area) return 0;
   return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor;
 }
@@ -122,7 +122,7 @@ export function applyDamage(
   events: GameEvent[],
 ): number {
   const target = state.targets[index];
-  const area = AREAS[target?.area ?? -1];
+  const area = dataOf(state).areas[target?.area ?? -1];
   if (!target || !area || target.piecesLeft === 0) return 0;
   const rules = TARGET_RULES[target.kind];
   const room = rules.usesBackpack ? getFreeSpace(state, power.capacity) : target.piecesLeft;
@@ -144,7 +144,7 @@ export function applyDamage(
   if (areaState) areaState.piecesLeft -= count * rules.weight;
   if (rules.usesBackpack) {
     addToBackpack(state, target.area, count);
-  } else state.money += Math.round(count * pieceMoney(target));
+  } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {
     events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });
@@ -164,7 +164,7 @@ export function payWhole(state: GameState, target: Target, events: GameEvent[]):
   const pieces = target.piecesLeft;
   target.piecesLeft = 0;
   target.damage = 0;
-  state.money += Math.round(pieces * pieceMoney(target));
+  state.money += Math.round(pieces * pieceMoney(dataOf(state), target));
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES[target.kind].weight;
   events.push({ type: 'pieceTaken', target: target.index, area: target.area, count: pieces });

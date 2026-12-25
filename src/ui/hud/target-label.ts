@@ -1,9 +1,8 @@
 import { HUD } from '../../config/hud';
-import { REPAIRS } from '../../config/repairs';
-import { SHOPS } from '../../config/shops';
 import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
 import { getNearbyInteraction } from '../../sim/interactions';
+import { dataOf } from '../../sim/region-data';
 import { getRevivalHint } from '../../sim/revival-hint';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
@@ -22,14 +21,14 @@ function revivalAction(state: GameState): Action | null {
   const hint = getRevivalHint(state);
   if (hint.kind === 'accept') return { key: 'key.interact', text: t('target.accept') };
   if (hint.kind === 'repair') {
-    const name = t((REPAIRS[hint.index]?.nameKey ?? 'repair.bench') as TextKey);
+    const name = t((dataOf(state).repairs[hint.index]?.nameKey ?? 'repair.bench') as TextKey);
     const price = money(hint.price);
     if (hint.stage === 'dirty') return { key: null, text: t('target.repairDirty') };
     if (hint.stage === 'need') return { key: null, text: t('target.repairNeed', { name, price }) };
     return { key: 'key.interact', text: t('target.repairReady', { name, price }) };
   }
   if (hint.kind === 'shop') {
-    const name = t((SHOPS[hint.index]?.nameKey ?? 'shop.bakery') as TextKey);
+    const name = t((dataOf(state).shops[hint.index]?.nameKey ?? 'shop.bakery') as TextKey);
     const price = money(hint.price);
     if (hint.stage === 'closed') return { key: null, text: t('target.shopClosed', { name }) };
     if (hint.stage === 'need') return { key: null, text: t('target.shopNeed', { name, price }) };

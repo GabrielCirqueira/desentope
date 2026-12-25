@@ -5,7 +5,7 @@ import { TIMING } from '../../src/config/timing';
 import { getBackpackCount } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
-import { cellX, cellZ, getZones } from '../../src/sim/sludge-map';
+import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import type { Target } from '../../src/sim/targets';
@@ -57,7 +57,7 @@ let dirtyCell = -1;
 function cleanSpot(game: Game): boolean {
   const { state } = game;
   if ((state.sludge.cells[dirtyCell] ?? 0) === 0) {
-    const zones = getZones();
+    const zones = state.sludge.zones;
     const open = (zone: number) => state.areas[zone]?.done === false;
     dirtyCell = state.sludge.cells.findIndex((value, k) => value > 0 && open(zones[k] ?? -1));
   }

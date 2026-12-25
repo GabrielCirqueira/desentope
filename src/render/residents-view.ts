@@ -10,10 +10,13 @@ import type { ModelName } from '../config/models';
 import { REQUEST } from '../config/requests';
 import { RESIDENTS } from '../config/residents';
 import { RESIDENTS_VIEW as VIEW } from '../config/residents-view';
-import { GROUND } from '../sim/ground';
+import { regionData } from '../sim/region-data';
 import { residentPose } from '../sim/residents';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
+
+/** Estas peças só existem na praça. */
+const GROUND = regionData('plaza').ground;
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
 export function getResidentModels(): ModelName[] {

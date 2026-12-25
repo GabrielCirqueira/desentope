@@ -1,6 +1,6 @@
-import { AREA_TOTALS, AREAS } from '../config/areas';
 import { DRAIN } from '../config/targets';
 import type { GameEvent } from './events';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 import { applyDamage, type Power, type Target } from './targets';
 
@@ -15,12 +15,13 @@ function drainOf(state: GameState, area: number): Target | undefined {
  * perdido não trava ninguém.
  */
 export function drainLeftToClean(state: GameState, area: number): number {
-  const rules = AREAS[area];
+  const data = dataOf(state);
+  const rules = data.areas[area];
   const areaState = state.areas[area];
   const drain = drainOf(state, area);
   if (!rules || !areaState || !drain) return 0;
   const others = areaState.piecesLeft - drain.piecesLeft;
-  const total = (AREA_TOTALS[area] ?? 0) - rules.piecesPerDrain;
+  const total = (data.areaTotals[area] ?? 0) - rules.piecesPerDrain;
   return Math.max(0, others - Math.floor(total * DRAIN.openAtLeftShare));
 }
 

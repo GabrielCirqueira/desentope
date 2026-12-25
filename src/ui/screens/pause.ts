@@ -1,5 +1,4 @@
 // A pausa: placas à esquerda e o cartão da praça à direita (art/design/telas/Pausa.html).
-import { AREAS } from '../../config/areas';
 import type { LayerId } from '../../config/layers';
 import { type TextKey, t } from '../../locales';
 import { areaAtPoint, getAreaPercent } from '../../sim/areas';
@@ -7,6 +6,7 @@ import { getCleanPercent } from '../../sim/progress';
 import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 import '../styles/menu.css';
+import { dataOf } from '../../sim/region-data';
 import { PLAY_ICON } from './menu';
 
 export interface PauseHandlers {
@@ -53,8 +53,8 @@ function drawCard(card: HTMLElement, state: GameState): void {
   createElement(head, 'pause-percent', 'span').textContent = t('hud.percent', { percent: clean });
   createElement(head, '', 'span').textContent = t('pause.clean');
   bar(card, clean);
-  const area = areaAtPoint(state.player.x, state.player.z);
-  const rules = AREAS[area];
+  const area = areaAtPoint(dataOf(state), state.player.x, state.player.z);
+  const rules = dataOf(state).areas[area];
   if (rules) {
     const row = createElement(card, 'pause-area');
     const icon = createElement(row, '', 'img') as HTMLImageElement;

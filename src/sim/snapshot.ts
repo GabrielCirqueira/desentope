@@ -5,6 +5,7 @@ import { allAreasDone, isAreaReady } from './area-done';
 import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
+import { dataOf } from './region-data';
 import type { RevivalState } from './revival';
 import type { RunStats } from './run-summary';
 import { decodeSludge, encodeSludge } from './sludge-code';
@@ -94,7 +95,7 @@ function applyTargets(state: GameState, snapshot: Snapshot): void {
     const target = state.targets[index];
     if (target) Object.assign(target, { x, y, z });
   }
-  state.areas = createAreas(state.targets);
+  state.areas = createAreas(dataOf(state), state.targets);
 }
 
 export function restoreState(snapshot: Snapshot): GameState {
@@ -111,7 +112,7 @@ export function restoreState(snapshot: Snapshot): GameState {
   state.done = { ...state.done, ...done };
   state.finale = { stage: finaleStage, seconds: 0 };
   applyTargets(state, snapshot);
-  state.sludge = decodeSludge(sludge, state.targets);
+  state.sludge = decodeSludge(dataOf(state), sludge, state.targets);
   const first = Math.max(
     0,
     state.areas.findIndex((area) => !area.done),
@@ -120,7 +121,7 @@ export function restoreState(snapshot: Snapshot): GameState {
   resumeFinale(state);
   state.waterMeters = getWaterLevel(state);
   // Uma posição onde não dá para ficar volta ao ponto de partida.
-  if (!canStandAt(state.player.x, state.player.z)) state.player = createPlayerPose();
+  if (!canStandAt(dataOf(state), state.player.x, state.player.z)) state.player = createPlayerPose();
   state.previousPlayer = { ...state.player };
   return state;
 }

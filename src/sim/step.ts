@@ -9,12 +9,12 @@ import { blocksAt, recoilBigObjects } from './big-objects';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { updateFloorTool } from './floor-tool';
-import { GROUND } from './ground';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
 import { announceRares } from './rares';
+import { dataOf } from './region-data';
 import { enterRegion } from './regions';
 import { updateRevival } from './revival-step';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
@@ -30,7 +30,7 @@ import { getPlazaWaterMeters, settleWater } from './water';
 
 /** Com a água acima de 20 cm sobre o chão, a pessoa anda 8% mais devagar. */
 function waterFactor(state: GameState): number {
-  const ground = GROUND.heightAt(state.player.x, state.player.z) ?? 0;
+  const ground = dataOf(state).ground.heightAt(state.player.x, state.player.z) ?? 0;
   return getPlazaWaterMeters(state) - ground > PLAYER.slowWaterDepthMeters
     ? PLAYER.waterSpeedFactor
     : 1;
@@ -73,7 +73,7 @@ function updatePlayer(
     walk: stats.walkMetersPerSecond * water * slow,
     run: stats.runMetersPerSecond * water * slow,
   };
-  updateMotion(state.player, state.motion, wanted, speeds, dt, blocksAt(state));
+  updateMotion(dataOf(state), state.player, state.motion, wanted, speeds, dt, blocksAt(state));
   state.running = wanted.run && (wanted.right !== 0 || wanted.forward !== 0);
   collectWhileSliding(state, events);
 }

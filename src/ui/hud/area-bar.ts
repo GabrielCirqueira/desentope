@@ -1,8 +1,8 @@
-import { AREAS } from '../../config/areas';
 import { HUD } from '../../config/hud';
 import type { LayerId } from '../../config/layers';
 import { t } from '../../locales';
 import { areaAtPoint, getAreaPercent } from '../../sim/areas';
+import { dataOf } from '../../sim/region-data';
 import type { GameState } from '../../sim/state';
 import { createElement, createText } from './dom';
 
@@ -23,7 +23,7 @@ export function createAreaBar(parent: HTMLElement) {
   let last = '';
 
   function pickArea(state: GameState): number {
-    const here = areaAtPoint(state.player.x, state.player.z);
+    const here = areaAtPoint(dataOf(state), state.player.x, state.player.z);
     if (here === shown) {
       pending = shown;
       return shown;
@@ -41,7 +41,7 @@ export function createAreaBar(parent: HTMLElement) {
   return {
     update(state: GameState): void {
       const area = pickArea(state);
-      const rules = AREAS[area];
+      const rules = dataOf(state).areas[area];
       box.hidden = !rules;
       // Ao sair, a barra sobe com o que tinha.
       if (!rules) return;

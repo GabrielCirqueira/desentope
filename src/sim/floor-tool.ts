@@ -2,12 +2,12 @@
 import { FLOOR_TOOL, FLOOR_TOOLS, type FloorTool } from '../config/floor-tools';
 import { AIM } from '../config/interactions';
 import { PERKS } from '../config/shops';
-import { SLUDGE, SLUDGE_ZONES } from '../config/sludge';
+import { SLUDGE } from '../config/sludge';
 import { STREAK } from '../config/streak';
 import { PULLED } from './aim-target';
 import type { GameEvent } from './events';
-import { GROUND } from './ground';
 import { hasPerk } from './perks';
+import { dataOf } from './region-data';
 import { wipe } from './sludge';
 import { CELL_METERS } from './sludge-map';
 import type { GameState } from './state';
@@ -80,17 +80,18 @@ function placeHead(state: GameState, tool: FloorTool, waterMeters: number): void
     : 0;
   head.x = x - Math.sin(yaw) * forward + Math.cos(yaw) * side;
   head.z = z - Math.cos(yaw) * forward - Math.sin(yaw) * side;
-  head.y = Math.max(GROUND.heightAt(head.x, head.z) ?? state.player.y, waterMeters);
+  head.y = Math.max(dataOf(state).ground.heightAt(head.x, head.z) ?? state.player.y, waterMeters);
 }
 
 /** Lodo paga na hora, sem passar pela mochila. */
 function pay(state: GameState, leftBefore: readonly number[]): void {
   const cellArea = CELL_METERS * CELL_METERS;
   let money = 0;
-  for (let zone = 0; zone < SLUDGE_ZONES; zone++) {
+  const zones = state.sludge.left.length;
+  for (let zone = 0; zone < zones; zone++) {
     const out = (leftBefore[zone] ?? 0) - (state.sludge.left[zone] ?? 0);
     if (out <= 0) continue;
-    const bonus = zone === SLUDGE_ZONES - 1 ? 1 : 1 + FLOOR_TOOL.areaBonus * zone;
+    const bonus = zone === zones - 1 ? 1 : 1 + FLOOR_TOOL.areaBonus * zone;
     const resistance = FLOOR_TOOL.zoneResistance[zone] ?? 0;
     money += (out / SLUDGE.full) * cellArea * resistance * bonus;
   }
@@ -101,7 +102,8 @@ function pay(state: GameState, leftBefore: readonly number[]): void {
   state.money += whole;
 }
 
-const before = new Array<number>(SLUDGE_ZONES).fill(0);
+/** Reaproveitada a cada quadro; ganha o tamanho das zonas da região de agora. */
+const before: number[] = [];
 
 export function updateFloorTool(
   state: GameState,
@@ -125,7 +127,8 @@ export function updateFloorTool(
   placeHead(state, tool, waterMeters);
   // O primeiro passo do traço não liga o ponto de antes: a pessoa pode ter andado longe.
   if (wiping) {
-    for (let zone = 0; zone < SLUDGE_ZONES; zone++) before[zone] = state.sludge.left[zone] ?? 0;
+    before.length = state.sludge.left.length;
+    for (let zone = 0; zone < before.length; zone++) before[zone] = state.sludge.left[zone] ?? 0;
     head.removed = wipe(state.sludge, state.targets, {
       fromX: head.wiping ? fromX : head.x,
       fromZ: head.wiping ? fromZ : head.z,

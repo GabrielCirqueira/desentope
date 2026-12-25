@@ -12,7 +12,8 @@ export function createToolLag() {
   /** Põe a cabeça no lugar dela; `spin` é o giro da troca de ferramenta. */
   return (head: Object3D, state: GameState, spin: number, dtSeconds: number): void => {
     const { player, floorTool: tool } = state;
-    const thick = tool.wiping && getThicknessAt(tool.x, tool.z) > getStatsOf(state).strength;
+    const thick =
+      tool.wiping && getThicknessAt(state.sludge, tool.x, tool.z) > getStatsOf(state).strength;
     const follow = VIEW.turnFollowPerSecond * (thick ? VIEW.thickFollowFactor : 1);
     shownYaw ??= player.yaw;
     shownYaw += turn(player.yaw - shownYaw) * Math.min(1, follow * dtSeconds);

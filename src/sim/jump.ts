@@ -1,8 +1,8 @@
 // Pula a partida para um ponto qualquer, pelas próprias regras. Só o modo de desenvolvimento
 // importa este arquivo (app/dev-jump), então ele não entra na versão final.
-import { AREAS } from '../config/areas';
 import { UPGRADES, type UpgradeId } from '../config/upgrades';
 import type { GameEvent } from './events';
+import { dataOf } from './region-data';
 import { clearZone, wipeShare } from './sludge';
 import type { GameState } from './state';
 import { finishTarget, payWhole, type Target } from './targets';
@@ -42,13 +42,14 @@ export function jumpTo(state: GameState, jump: Jump): void {
   }
   const money = state.money;
   const percent = Math.max(0, Math.min(100, jump.cleanPercent ?? 0));
-  const areas = jump.areas ?? (percent / 100) * AREAS.length;
-  for (let area = 0; area < AREAS.length; area++) {
+  const count = dataOf(state).areas.length;
+  const areas = jump.areas ?? (percent / 100) * count;
+  for (let area = 0; area < count; area++) {
     const share = Math.max(0, Math.min(1, areas - area));
     if (share > 0) clearArea(state, area, share, events);
   }
   // O resto da praça (calçada e centro) é a zona depois das áreas.
-  wipeShare(state.sludge, AREAS.length, percent / 100);
+  wipeShare(state.sludge, count, percent / 100);
   // O pulo não dá dinheiro: só o que foi pedido.
   state.money = money;
 }

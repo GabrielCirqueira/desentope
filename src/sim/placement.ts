@@ -17,11 +17,15 @@ import {
 } from '../config/placement';
 import { PLAYER_START } from '../config/player';
 import type { TargetKind } from '../config/targets';
-import { GROUND } from './ground';
-import { OBSTACLES } from './obstacles';
 import { accessPoints, findSpots, isReachable, type Point, type Spot } from './placement-spots';
 import { randomAt } from './random';
+import { regionData } from './region-data';
 import type { Target } from './targets';
+
+// TODO(186): o sorteio dos alvos ainda é só da praça; a feira e o parque ganham o deles nos tópicos 186 e 191.
+const PLAZA = regionData('plaza');
+const GROUND = PLAZA.ground;
+const OBSTACLES = PLAZA.obstacles;
 
 function createRng(seed: number): () => number {
   let index = 0;

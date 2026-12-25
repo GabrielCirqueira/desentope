@@ -2,8 +2,8 @@ import { DRAIN_VIEW } from '../config/drain-view';
 import { RARE_HINT } from '../config/rares';
 import { AUDIO, type SoundName } from '../config/sounds';
 import { drainLeftToClean } from '../sim/drains';
-import { GROUND } from '../sim/ground';
 import { getHiddenRareNear } from '../sim/rare-hint';
+import { dataOf } from '../sim/region-data';
 import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
@@ -13,7 +13,7 @@ import { createNature } from './nature';
 /** Água rasa, lodo debaixo do pé, ou pedra. */
 function stepSound(state: GameState): SoundName {
   const { player } = state;
-  const ground = GROUND.heightAt(player.x, player.z) ?? 0;
+  const ground = dataOf(state).ground.heightAt(player.x, player.z) ?? 0;
   if (getPlazaWaterMeters(state) - ground > AUDIO.shallowWaterMeters) return 'stepWater';
   return hasSludgeAt(state.sludge, player.x, player.z) ? 'stepSludge' : 'stepStone';
 }

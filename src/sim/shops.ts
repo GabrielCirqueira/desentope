@@ -1,6 +1,7 @@
-import { SHOP, SHOPS } from '../config/shops';
+import { SHOP } from '../config/shops';
 import { isAreaCleared } from './areas';
 import type { GameEvent } from './events';
+import { dataOf, type RegionData } from './region-data';
 import type { GameState } from './state';
 
 export type ShopStage = 'closed' | 'freed' | 'open';
@@ -11,8 +12,8 @@ export function shopStage(state: GameState, index: number): ShopStage {
 }
 
 /** O ponto em frente à porta, do lado da praça. */
-export function doorPoint(index: number): { x: number; z: number } {
-  const shop = SHOPS[index];
+export function doorPoint(data: RegionData, index: number): { x: number; z: number } {
+  const shop = data.shops[index];
   if (!shop) return { x: 0, z: 0 };
   return {
     x: shop.x + Math.sin(shop.rotationY) * SHOP.doorOffsetMeters,
@@ -23,9 +24,9 @@ export function doorPoint(index: number): { x: number; z: number } {
 /** A loja fechada ao alcance da porta, ou -1. */
 export function nearbyShop(state: GameState): number {
   const { player } = state;
-  return SHOPS.findIndex((_, index) => {
+  return dataOf(state).shops.findIndex((_, index) => {
     if (state.revival.shopOpen[index]) return false;
-    const door = doorPoint(index);
+    const door = doorPoint(dataOf(state), index);
     return Math.hypot(player.x - door.x, player.z - door.z) <= SHOP.reachMeters;
   });
 }
@@ -38,7 +39,7 @@ export function holdShop(
   events: GameEvent[],
 ): void {
   const revival = state.revival;
-  const shop = SHOPS[index];
+  const shop = dataOf(state).shops[index];
   if (!shop || shopStage(state, index) !== 'freed') return;
   if (!revival.shopPaid[index]) {
     if (state.money < shop.priceDollars) return;
@@ -64,11 +65,11 @@ export function holdShop(
 export function updateRent(state: GameState, dtSeconds: number, events: GameEvent[]): void {
   const revival = state.revival;
   const cap = SHOP.rentMaxMinutes * 60;
-  for (const [index, shop] of SHOPS.entries()) {
+  for (const [index, shop] of dataOf(state).shops.entries()) {
     if (!revival.shopOpen[index]) continue;
     const saved = Math.min(cap, (revival.rentSeconds[index] ?? 0) + dtSeconds);
     revival.rentSeconds[index] = saved;
-    const door = doorPoint(index);
+    const door = doorPoint(dataOf(state), index);
     if (Math.hypot(state.player.x - door.x, state.player.z - door.z) > SHOP.rentPassMeters)
       continue;
     const money = Math.floor((saved / 60) * shop.priceDollars * SHOP.rentPerMinuteShare);

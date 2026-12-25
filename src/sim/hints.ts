@@ -1,12 +1,11 @@
 import { AIM } from '../config/interactions';
-import { REPAIRS } from '../config/repairs';
-import { SHOPS } from '../config/shops';
 import type { TargetKind } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
 import { getBackpackCount, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
+import { dataOf } from './region-data';
 import { repairPrice, repairStage } from './repairs';
 import { shopStage } from './shops';
 import type { GameState } from './state';
@@ -69,9 +68,9 @@ function nearbyHint(state: GameState): Hint | null {
 function revivalHint(state: GameState): Hint | null {
   const { revival } = state;
   if (revival.request.stage === 'offered') return 'request';
-  const firstShopFree = SHOPS.some((_, index) => shopStage(state, index) === 'freed');
+  const firstShopFree = dataOf(state).shops.some((_, index) => shopStage(state, index) === 'freed');
   if (firstShopFree && !revival.shopOpen.some(Boolean)) return 'shop';
-  const repairReady = REPAIRS.some(
+  const repairReady = dataOf(state).repairs.some(
     (_, index) => repairStage(state, index) === 'ready' && state.money >= repairPrice(state, index),
   );
   return repairReady && !revival.repaired.some(Boolean) ? 'repair' : null;

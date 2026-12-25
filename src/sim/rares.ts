@@ -1,10 +1,10 @@
-import { AREAS } from '../config/areas';
 import { CAMERA } from '../config/camera';
 import { AIM } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { RARE, RARES, type RareId } from '../config/rares';
 import type { GameEvent } from './events';
 import { randomAt } from './random';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 import type { Target } from './targets';
 
@@ -41,7 +41,7 @@ function hideoutsOf(state: GameState): Map<RareId, Hideout> {
   const cached = hideouts.get(state.targets);
   if (cached) return cached;
   const map = new Map<RareId, Hideout>();
-  for (const [area, rules] of AREAS.entries()) {
+  for (const [area, rules] of dataOf(state).areas.entries()) {
     const ids = getLayerRares(area);
     const slots: Array<Target | undefined> = [
       drawFrom(state, ['pile'], area, area * RARE.perLayer),

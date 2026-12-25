@@ -5,11 +5,13 @@ import { AIM, INTERACTIONS } from '../../src/config/interactions';
 import { TARGET_RULES } from '../../src/config/targets';
 import { getFreeSpace } from '../../src/sim/backpack';
 import { getFloorTool } from '../../src/sim/floor-tool';
-import { GROUND } from '../../src/sim/ground';
+import { regionData } from '../../src/sim/region-data';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
+
+const GROUND = regionData('plaza').ground;
 
 const DISTANCE_METERS = 1.2;
 
