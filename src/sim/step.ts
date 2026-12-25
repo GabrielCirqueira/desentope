@@ -1,5 +1,6 @@
 import { AIM } from '../config/interactions';
 import { PLAYER } from '../config/player';
+import type { RegionId } from '../config/regions';
 import { SELLING } from '../config/selling';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
@@ -14,6 +15,7 @@ import { getNearbyInteraction } from './interactions';
 import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
 import { announceRares } from './rares';
+import { enterRegion } from './regions';
 import { updateRevival } from './revival-step';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll, updateSelling } from './selling';
@@ -101,6 +103,10 @@ function buyAtShop(state: GameState, action: Action, events: GameEvent[]): void 
   if (action.type === 'buyTool') buyTool(state, action.tool, events);
 }
 
+function crossGate(state: GameState, region: RegionId, events: GameEvent[]): void {
+  if (enterRegion(state, region)) events.push({ type: 'regionEntered', region });
+}
+
 export function step(
   state: GameState,
   actions: readonly Action[],
@@ -145,6 +151,7 @@ export function step(
     if (action.type === 'openCollection') state.done.collection = true;
     if (action.type === 'skipFinale') skipFinale(state, events);
     if (action.type === 'selectTool') selectTool(state.tools, action.tool);
+    if (action.type === 'enterRegion') crossGate(state, action.region, events);
   }
   rememberActions(state, events);
   recordRun(state, events);

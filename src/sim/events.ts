@@ -1,4 +1,5 @@
 import type { RareId } from '../config/rares';
+import type { RegionId } from '../config/regions';
 import type { GariToolId, ToolId } from '../config/tools';
 import type { UpgradeId } from '../config/upgrades';
 
@@ -23,6 +24,7 @@ export type GameEvent =
   | { type: 'sold'; money: number; pieces: number }
   | { type: 'upgradeBought'; upgrade: UpgradeId; level: number }
   | { type: 'toolChanged'; tool: ToolId }
+  | { type: 'regionEntered'; region: RegionId }
   /** Comprou a ferramenta (nível 1) ou subiu o nível dela. */
   | { type: 'toolBought'; tool: GariToolId; level: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */

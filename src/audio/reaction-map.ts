@@ -35,4 +35,6 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   requestAccepted: 'buy',
   requestDone: 'prizeRare',
   dogFound: 'prizeRare',
+  // Lote 10: o som da troca de região vem com o tópico 198.
+  regionEntered: 'prizeLayer',
 };

@@ -1,3 +1,4 @@
+import type { RegionId } from '../config/regions';
 import type { GariToolId } from '../config/tools';
 import type { UpgradeId } from '../config/upgrades';
 
@@ -18,6 +19,8 @@ export type Action =
   | { type: 'skipFinale' }
   /** Passa a ferramenta para a mão (ou nenhuma). */
   | { type: 'selectTool'; tool: GariToolId | null }
+  /** Passa pelo portão para outra região (lote 10); só vale se ela estiver aberta. */
+  | { type: 'enterRegion'; region: RegionId }
   /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */
   | { type: 'buyTool'; tool: GariToolId }
   | { type: 'buyUpgrade'; upgrade: UpgradeId };

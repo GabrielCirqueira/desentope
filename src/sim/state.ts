@@ -10,6 +10,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
+import type { RegionSlot } from './regions';
 import { createRevival, type RevivalState } from './revival';
 import { createRunStats, type RunStats } from './run-summary';
 import { createSelling, type SellingState } from './selling';
@@ -66,6 +67,8 @@ export interface GameState {
   region: RegionId;
   /** Áreas prontas das regiões que não estão carregadas; a atual lê de `areas`. */
   regionProgress: Partial<Record<RegionId, number>>;
+  /** As regiões que não estão carregadas, com o que é de cada uma (tópico 184). */
+  regionSlots: Partial<Record<RegionId, RegionSlot>>;
   /** Há quanto tempo a mira está no alvo de agora. */
   aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
@@ -126,6 +129,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     revival: createRevival(),
     region: 'plaza',
     regionProgress: {},
+    regionSlots: {},
     aimSeconds: 0,
     aimTarget: -1,
     player: createPlayerPose(),

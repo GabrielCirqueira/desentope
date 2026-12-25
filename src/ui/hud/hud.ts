@@ -10,6 +10,7 @@ import { createBackpack } from './backpack';
 import { createCompassArrow } from './compass-arrow';
 import { createCounter } from './counter';
 import { createCrosshair } from './crosshair';
+import { type Curtain, createCurtain } from './curtain';
 import { createElement } from './dom';
 import { createHints } from './hints';
 import { createMilestone } from './milestone';
@@ -19,6 +20,8 @@ import { createTargetLabel } from './target-label';
 import { createToolbar } from './toolbar';
 
 export interface Hud {
+  /** A cortina da troca de região. */
+  curtain: Curtain;
   update(state: GameState): void;
   setVisible(visible: boolean): void;
   /** O que as peças mostram por um tempo: venda, raro achado, área limpa. */
@@ -54,9 +57,11 @@ export function createHud(parent: HTMLElement): Hud {
   );
   const finds = createFinds(root);
   const revival = createRevivalHud(root);
+  const curtain = createCurtain(root);
   let last = performance.now();
   let cards = false;
   return {
+    curtain,
     achievement: finds.achievement,
     warnSlow: hints.warnSlow,
     setHintsEnabled: hints.setEnabled,

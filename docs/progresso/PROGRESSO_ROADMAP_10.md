@@ -35,7 +35,14 @@
 - **Commits**: ver `git log` ("feat: os mapas da feira e do parque entram (183, em parte)")
 
 ### ⏳ Tópico 184 — Trocar de região
-- **Status**: Pendente
+- **Status**: Feito em parte (estado por região e cortina; o desenho e o chão ainda não trocam)
+- **Data**: 24/12/2026
+- **Implementação**: A ação `enterRegion` guarda áreas, alvos, lodo e consertos da região de agora e põe os da outra no lugar; dinheiro, mochila, ferramentas e níveis não saem do lugar (`sim/regions.ts`, `RegionSlot` em `sim/state.ts`). A cortina azul com o nome da região desce em 0,3 s, segura 0,25 s e sobe em 0,3 s (`ui/hud/curtain.ts`, números em `config/curtain.ts`). Só o desenvolvimento chama a troca: `window.__enterRegion('market')`.
+- **Verificação**: `make check` passa. `scripts/medir-regioes.ts` no Chrome com a RX 7600: 50 trocas seguidas entre praça e feira, na ordem certa, o dinheiro e as 8 áreas da praça voltando iguais, 0 erros no console. Memória: 68,9 MB na 5ª troca e 73,7 MB na última (+4,8 MB, sem forçar o coletor de lixo, então não provei que seja só isso). Foto da cortina em `docs/progresso/fotos/lote10-184/cortina.jpg`.
+- **Diferente do plano**: A troca só mexe no estado e na cortina. O desenho continua o da praça, o chão e a colisão também (motivo em `DECISOES.md`), então a pessoa não vê a feira nem anda nela. Não salvei a região no arquivo. Não medi o tempo da troca com o desenho novo (não existe ainda), nem baixei modelos a 15 m do portão. Não pausa o jogo nem salva antes de trocar. A pessoa não chega de costas para o portão.
+- **Pendente**: Desenho por região (céu, água, mapa, alvos) soltando o anterior, chão e colisão por região, pausar e salvar antes, modelos em segundo plano perto do portão, e provar a memória estável com o desenho novo.
+- **Arquivos**: `src/sim/{regions,state,actions,events,step}.ts`, `src/config/curtain.ts`, `src/ui/hud/{curtain,hud}.ts`, `src/ui/styles/revival.css`, `src/app/session.ts`, `src/audio/reaction-map.ts`, `scripts/medir-regioes.ts`
+- **Commits**: ver `git log` ("feat: troca de região nas regras e cortina (184, em parte)")
 
 ### ⏳ Tópico 185 — O portão e o mapa da cidade
 - **Status**: Pendente

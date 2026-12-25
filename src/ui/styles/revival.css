@@ -94,3 +94,27 @@
 .sem-pedido .cartao-pedido {
   display: none;
 }
+
+/* A cortina da troca de região (tópico 184). */
+.cortina {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: #17479e;
+  transform: translateY(-100%);
+  transition: transform var(--cortina-sobe, 0.3s) ease-in;
+  pointer-events: none;
+}
+.cortina.desce {
+  transform: translateY(0);
+  transition-duration: var(--cortina-desce, 0.3s);
+  pointer-events: auto;
+}
+.cortina-placa {
+  font: 700 56px / 1 var(--fonte-titulo, "Barlow Condensed", sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff6dc;
+}

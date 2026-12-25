@@ -1,3 +1,4 @@
+import type { RegionId } from '../config/regions';
 import { SETTINGS } from '../config/settings';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
@@ -154,6 +155,15 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
 }
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
+/** TODO(185): o portão do mapa chama isto; por enquanto só o desenvolvimento troca de região. */
+function exposeRegionHook(hud: Hud, game: Game): void {
+  if (!import.meta.env.DEV) return;
+  Object.assign(window, {
+    __enterRegion: (region: RegionId) =>
+      hud.curtain.play(t(`region.${region}`), () => game.dispatch({ type: 'enterRegion', region })),
+  });
+}
+
 export function startSession(options: SessionOptions): { game: Game; screens: Screens } {
   const { root, canvas, view, platform, stored } = options;
   const settings = createSettingsStore(stored.settings);
@@ -164,14 +174,13 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
     applyLookSettings(out, settings.get());
     intro.mute(out);
   });
-  if (stored.save.status === 'ok') {
-    game.load(restoreState(stored.save.snapshot));
-  }
+  if (stored.save.status === 'ok') game.load(restoreState(stored.save.snapshot));
   game.bus.subscribe((event) => view.react(event, game.state));
   const autosave = createAutosave(game, platform);
   const audio = startAudio(game);
   const ui = createUiRoot(root);
   const hud = createHud(ui);
+  exposeRegionHook(hud, game);
   // O menu já pausa antes de o ciclo existir.
   let loop: Loop | null = null;
   const pause = createPause((paused) => loop?.setPaused(paused));
