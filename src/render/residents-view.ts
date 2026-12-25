@@ -2,11 +2,12 @@ import type { Object3D } from 'three';
 import type { ModelName } from '../config/models';
 import { PASSERS, RESIDENTS } from '../config/residents';
 import { COMPANY, RESIDENTS_VIEW as VIEW } from '../config/residents-view';
+import { SHOPPING } from '../config/shoppers';
 import type { GameEvent } from '../sim/events';
-import { passerPose, residentPose } from '../sim/residents';
+import { customerPose, passerPose, residentPose } from '../sim/residents';
 import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
-import { createCrowd } from './crowd';
+import { type Body, createCrowd } from './crowd';
 import type { ModelStore } from './model-loader';
 import { createPetsView } from './pets-view';
 import { createRequestMarks } from './request-marks';
@@ -14,7 +15,7 @@ import { createPeople, type Townsfolk, type Wanted } from './townsfolk';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
 export function getResidentModels(): ModelName[] {
-  return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat'];
+  return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat', 'shopping-trolley'];
 }
 
 /** Onde cada um quer estar: os quatro moradores, quem passeia e quem usa os consertos. */
@@ -25,14 +26,34 @@ function wanted(state: GameState, index: number): Wanted | null {
     // Morador não pisa em lodo: se o caminho sujou, ele para e espera.
     if (pose?.moving && state.region === 'plaza' && hasSludgeAt(state.sludge, pose.x, pose.z))
       return null;
-    // Fora da praça, quem espera parado senta (tópico 194).
-    const sitting = state.region !== 'plaza' && VIEW.sitters.includes(rules.id);
+    // No parque, quem espera parado senta (tópico 194). Na feira todos ficam de pé.
+    const sitting = state.region === 'park' && VIEW.sitters.includes(rules.id);
     const { request } = state.revival;
     const calling = request.stage === 'offered' && request.giver === rules.id;
     return pose && { ...pose, sitting, calling };
   }
-  const pose = passerPose(state, index - RESIDENTS.length);
+  const extra = index - RESIDENTS.length;
+  if (extra >= PASSERS.length) return customerPose(state, extra - PASSERS.length);
+  const pose = passerPose(state, extra);
   return pose?.moving && hasSludgeAt(state.sludge, pose.x, pose.z) ? null : pose;
+}
+
+const CIDA = RESIDENTS.findIndex((rules) => rules.id === 'cida');
+
+/** O carrinho de compras vai na frente da Dona Cida. */
+function createTrolley(scene: Object3D, models: ModelStore) {
+  const trolley = models.getLightModel('shopping-trolley').clone();
+  trolley.visible = false;
+  scene.add(trolley);
+  return (body: Body | null): void => {
+    trolley.visible = body !== null;
+    if (!body) return;
+    const ahead = SHOPPING.trolleyAheadMeters;
+    const x = body.x + Math.sin(body.facing) * ahead;
+    const z = body.z + Math.cos(body.facing) * ahead;
+    trolley.position.set(x, body.y, z);
+    trolley.rotation.y = body.facing;
+  };
 }
 
 export interface ResidentsView {
@@ -46,7 +67,9 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
   const walkers: Townsfolk = createPeople([
     ...RESIDENTS.map((rules) => rules.model),
     ...PASSERS.map((rules) => rules.model),
+    ...SHOPPING.customers.map((who) => who.model),
   ]);
+  const trolley = createTrolley(scene, models);
   const pets = createPetsView(scene, models);
   const marks = createRequestMarks(scene);
   return {
@@ -55,6 +78,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
       walkers.walk(crowd, state, (index) => wanted(state, index), seconds);
       if (state.region === 'plaza') walkers.company(crowd, state, COMPANY, seconds);
       crowd.commit();
+      trolley(state.region === 'market' ? walkers.bodyOf(CIDA) : null);
       pets.update(state, seconds);
       marks.update(state, seconds);
     },

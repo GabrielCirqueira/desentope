@@ -24,7 +24,7 @@ DE_A = [
     "src/render/plaza-scenes.ts", "src/config/plaza-life.ts",
     "src/sim/pets.ts", "src/config/pets.ts", "src/render/pets-view.ts",
     "src/config/request-card.ts", "src/ui/hud/request-card.ts", "src/ui/hud/portrait.ts",
-    "src/render/request-marks.ts", "src/config/novelty.ts", "src/sim/novelty.ts",
+    "src/render/request-marks.ts", "src/config/novelty.ts", "src/config/shoppers.ts", "src/sim/shoppers.ts", "src/sim/novelty.ts",
     "src/sim/novelty-prices.ts", "scripts/primeiros.ts", "src/config/map-board.ts",
     "src/ui/screens/map-board.ts",
     "src/sim/request-goals.ts", "tests/bot/requests.ts", "scripts/pedidos.ts",

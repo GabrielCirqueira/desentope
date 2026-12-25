@@ -37,7 +37,8 @@ function arrive(item: Person, pose: ResidentPose, state: GameState, seconds: num
   const dx = pose.x - body.x;
   const dz = pose.z - body.z;
   const left = Math.hypot(dx, dz);
-  const step = VIEW.arrival.metersPerSecond * seconds;
+  const speed = pose.running ? VIEW.arrival.runMetersPerSecond : VIEW.arrival.metersPerSecond;
+  const step = speed * seconds;
   if (left <= step) {
     item.arriving = false;
     return;
@@ -59,7 +60,9 @@ function arrive(item: Person, pose: ResidentPose, state: GameState, seconds: num
 /** Leva a pessoa até onde a regra a quer; sem lugar (lodo no caminho), ela fica parada. */
 function follow(item: Person, pose: Wanted, state: GameState, seconds: number): void {
   const { body, mood } = item;
+  const jump = Math.hypot(pose.x - body.x, pose.z - body.z);
   if (pose.party) item.arriving = false;
+  else if (jump > VIEW.arrival.jumpMeters) item.arriving = true;
   mood.moving = pose.moving || item.arriving;
   if (item.arriving) arrive(item, pose, state, seconds);
   else {
@@ -107,6 +110,15 @@ export function createPeople(models: readonly ModelName[]) {
     else greet(item, state);
   }
 
+  /** Partida aberta agora: ninguém está no meio de um aceno nem de uma festa. */
+  function reset(): void {
+    waveIn = 0;
+    for (const item of people) {
+      item.shown = false;
+      item.mood.waving = item.mood.cheering = 0;
+    }
+  }
+
   return {
     walk(
       crowd: Crowd,
@@ -117,21 +129,15 @@ export function createPeople(models: readonly ModelName[]) {
       clock += seconds;
       waveIn -= seconds;
       const late = loaded === state.targets;
-      // Partida aberta agora: ninguém está no meio de um aceno nem de uma festa.
-      if (!late) {
-        waveIn = 0;
-        for (const item of people) {
-          item.shown = false;
-          item.mood.waving = item.mood.cheering = 0;
-        }
-      }
+      if (!late) reset();
       loaded = state.targets;
       for (const [index, item] of people.entries()) {
         const pose = poseOf(index);
         if (pose && !item.shown) enter(item, pose, late);
         if (!item.shown) continue;
         step(item, pose, state, seconds);
-        move(item.body, item.mood, clock + index);
+        const pace = pose?.running ? VIEW.runSwingFaster : 1;
+        move(item.body, item.mood, clock * pace + index);
         lookAtPlayer(item.body, state.player);
         crowd.add(item.body);
       }
@@ -154,6 +160,8 @@ export function createPeople(models: readonly ModelName[]) {
         crowd.add(body);
       }
     },
+    /** O corpo de quem está na tela, para o que ele leva junto. */
+    bodyOf: (index: number): Body | null => (people[index]?.shown ? people[index].body : null),
     celebrate(): void {
       for (const item of [...people, ...guests.values()]) item.mood.cheering = VIEW.cheer.seconds;
     },

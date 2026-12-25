@@ -9,12 +9,16 @@ import {
   STOPS_BY_REGION,
 } from '../config/residents';
 import { REVIVAL } from '../config/revival';
+import { SHOPPING } from '../config/shoppers';
 import { dataOf } from './region-data';
+import { fishSellerPose, runnerPose, shoppingPose } from './shoppers';
 import type { GameState } from './state';
 
 export interface ResidentPose {
   /** Na roda da festa: vai direto para o lugar, sem vir andando. */
   party?: boolean;
+  /** Passos mais ligeiros (o Léo na feira). */
+  running?: boolean;
   x: number;
   z: number;
   moving: boolean;
@@ -43,7 +47,7 @@ export function residentArrived(state: GameState, id: ResidentId): boolean {
 function gathered(id: ResidentId): ResidentPose {
   const [dx, dz] = GATHER_OFFSETS[id];
   const { x, z } = REVIVAL.fountain;
-  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz) };
+  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz), party: true };
 }
 
 const partying = (state: GameState): boolean =>
@@ -78,6 +82,22 @@ function pace(stops: ResidentRules['stops'], t: number): ResidentPose {
   };
 }
 
+/** Na feira quem compra, atende ou corre não fica no vaivém. `null` = segue o vaivém. */
+function atMarket(state: GameState, id: ResidentId, frozen: boolean): ResidentPose | null {
+  if (state.region !== 'market') return null;
+  const seconds = frozen ? 0 : state.playSeconds;
+  if (id === 'cida') return shoppingPose(state, SHOPPING.cida, seconds);
+  if (id === 'jorge') return fishSellerPose(state);
+  if (id === 'leo') return frozen ? { ...runnerPose(0), moving: false } : runnerPose(seconds);
+  return null;
+}
+
+/** Os dois fregueses da feira. */
+export function customerPose(state: GameState, index: number): ResidentPose | null {
+  const who = SHOPPING.customers[index];
+  return who && state.region === 'market' ? shoppingPose(state, who) : null;
+}
+
 /** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
 export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
   if (state.finished && state.region === 'plaza') return gathered(id);
@@ -93,7 +113,7 @@ export function residentPose(state: GameState, id: ResidentId): ResidentPose | n
   const stops = state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
   const { request } = state.revival;
   const frozen = request.stage !== 'none' && request.giver === id;
-  return pace(stops, frozen ? 0 : state.playSeconds + index * 17);
+  return atMarket(state, id, frozen) ?? pace(stops, frozen ? 0 : state.playSeconds + index * 17);
 }
 
 /** Quem veio passear na praça, se já há lojas abertas para isso. */

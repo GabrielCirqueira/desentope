@@ -29,7 +29,16 @@ export const RESIDENTS_VIEW = {
     meters: 40,
   },
   /** Quem chega vem andando desde o canto da rua. */
-  arrival: { cornerX: 21, cornerZ: 21, metersPerSecond: 1.6 },
+  arrival: {
+    cornerX: 21,
+    cornerZ: 21,
+    metersPerSecond: 1.6,
+    runMetersPerSecond: 5,
+    /** A regra mudou o lugar de repente mais que isto: a pessoa vai andando. */
+    jumpMeters: 1.5,
+  },
+  /** Quem corre mexe as pernas tantas vezes mais depressa. */
+  runSwingFaster: 1.8,
   /** Sentado: pernas a -85 graus e o corpo mais baixo. */
   sitLegRadians: -1.48,
   sitDropMeters: 0.32,
