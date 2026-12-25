@@ -175,14 +175,14 @@
 - **Commits**: ver `git log` ("balance: feira e parque mais longas e abrem mais tarde (197)")
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
-- **Status**: Em parte: só os números de foto; nada de som novo nem medição completa
+- **Status**: Em parte: ambiente próprio da feira e do parque; falta o resto das medidas
 - **Data**: 24/12/2026
-- **Implementação**: Escrevi `docs/sons-que-faltam.md` (o que cada região precisa, com duração e quando toca) e `desempenho-lote-10.md` com as amostras que existem.
-- **Verificação**: Feira e parque dão 60 fps nas fotos (130 e 216 chamadas de desenho). O parque com as 18 plantas tem 494 mil triângulos.
-- **Diferente do plano**: Nenhum som novo foi ligado: o ambiente das regiões de fora é o da praça.
-- **Pendente**: Faltam `make medir` nos 3 níveis, as 4 horas do robô trocando de região, abrir direto no parque, o tamanho do pacote e os sons por região. As 3 regiões não foram conferidas a até 5% da praça.
+- **Implementação**: Na feira tocam só a conversa, a cidade e o vento, mais fortes quanto mais área limpa; no parque, só o passarinho, o vento e os grilos no fim (`REGION_AMBIENCE` em `config/nature.ts`, `regionLoops` em `audio/nature.ts`). Antes os contínuos da praça disparavam pela contagem de áreas da praça, o que na feira e no parque tocava o som errado. Usei só os sons que já existem. Os que não existem estão em `docs/sons-que-faltam.md`.
+- **Verificação**: `make check` e `make audio` passam (22,3 MB de 25 MB). Não ouvi nada.
+- **Diferente do plano**: A conversa e o passarinho usam os contínuos da praça (`conversa_loop`, `passaros_loop`) e não têm mixagem por distância.
+- **Pendente**: Faltam `make medir` nos 3 níveis, as 4 horas do robô, abrir direto no parque, o tamanho do pacote e os sons que não existem (martelada, pá cravando, carrinho, cortina, fanfarra final).
 - **Arquivos**: 
-- **Commits**: ver `git log` ("docs: registra o tópico 198")
+- **Commits**: ver `git log` ("feat: ambiente próprio da feira e do parque (198, parte)")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Em parte: só os documentos

@@ -1,5 +1,5 @@
 // A praça começa abafada e quase vazia, e ganha um som a cada área limpa.
-import { NATURE as N } from '../config/nature';
+import { NATURE as N, REGION_AMBIENCE } from '../config/nature';
 import { AREA_CENTERS } from '../config/placement';
 import { REVIVAL } from '../config/revival';
 import type { SoundName } from '../config/sounds';
@@ -73,10 +73,42 @@ function createLife(audio: AudioEngine) {
   };
 }
 
+const LOOP_NAMES: readonly SoundName[] = [
+  'wind',
+  'city',
+  'stillWater',
+  'runningWater',
+  'birdsong',
+  'chatter',
+  'fountain',
+  'crickets',
+];
+
+/** Na feira e no parque só tocam os contínuos da região, mais fortes conforme ela é limpa. */
+function regionLoops(audio: AudioEngine, state: GameState, share: number): void {
+  const mixes: Partial<Record<SoundName, { from: number; to: number }>> =
+    REGION_AMBIENCE[state.region as 'market' | 'park'];
+  for (const name of LOOP_NAMES) {
+    const range = mixes[name];
+    const level = range ? mix(range.from, range.to, share) : 0;
+    audio.sustain(name, level > 0, level);
+  }
+}
+
 export function createNature(audio: AudioEngine) {
   const life = createLife(audio);
   let before: boolean[] | null = null;
   return (state: GameState, dtSeconds: number): void => {
+    if (state.region !== 'plaza') {
+      before = null;
+      audio.setAmbienceOpen(1);
+      regionLoops(
+        audio,
+        state,
+        state.areas.filter((area) => area.done).length / state.areas.length,
+      );
+      return;
+    }
     const cleared = state.areas.map((_, area) => isAreaCleared(state, area));
     for (const name of Object.keys(N.life) as Life[]) {
       const { area } = N.life[name];

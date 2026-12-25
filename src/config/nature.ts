@@ -1,4 +1,18 @@
 /** O som da praça voltando à vida (`public/audio/ambient/LEIA.md`). Áreas na ordem de `AREAS`. */
+/** O som de cada região de fora (tópico 198): volume de cada contínuo, do começo ao fim da limpeza. */
+export const REGION_AMBIENCE = {
+  market: {
+    chatter: { from: 0.35, to: 0.8 },
+    city: { from: 0.6, to: 0.4 },
+    wind: { from: 0.25, to: 0.25 },
+  },
+  park: {
+    birdsong: { from: 0.5, to: 1 },
+    wind: { from: 0.55, to: 0.4 },
+    crickets: { from: 0, to: 0.5 },
+  },
+} as const;
+
 export const NATURE = {
   areas: { leaves: 0, bags: 1, bottles: 2, mud: 3, wood: 4, tires: 5, metal: 6, concrete: 7 },
   /** A área acabou de ficar limpa: o som dela toca uma vez, depois do de área limpa. */
