@@ -105,6 +105,9 @@ import.meta.hot?.accept((next) => {
 export const FLOOR_TOOL_VIEW = {
   /** Onde o cabo sai da tela, no espaço da câmera. */
   grip: { x: 0.42, y: -0.5, z: -0.62 },
+  /** Trocando de ferramenta, a cabeça some para os pés da pessoa e volta de lá. */
+  stowedShare: 0.1,
+  stowedMeters: 0.5,
   hoverMeters: 0.1,
   liftMeters: 0.22,
   liftPerSecond: 6,

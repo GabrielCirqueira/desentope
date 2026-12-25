@@ -1,10 +1,4 @@
-import {
-  DirectionalLight,
-  type Object3D,
-  PerspectiveCamera,
-  Scene,
-  type WebGLRenderer,
-} from 'three';
+import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
 import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
 import { addLights } from './lights';
@@ -40,8 +34,8 @@ const CURVES: Record<ToolViewId, Curve> = {
 };
 
 export interface ToolView {
-  /** `quick`: troca por mudar de alvo (0,2 s); sem ele, ferramenta nova ganha (0,8 s). */
-  setTool(tool: ToolViewId, quick?: boolean): void;
+  /** Nulo: a mão fica sem nada (o Escovão tem desenho próprio). */
+  setTool(tool: ToolViewId | null): void;
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
@@ -61,15 +55,6 @@ export interface ToolView {
   render(renderer: WebGLRenderer): void;
 }
 
-/** A luz extra só existe durante a troca, para a ferramenta nova brilhar. */
-function addGlow(scene: Scene): DirectionalLight {
-  addLights(scene);
-  const glow = new DirectionalLight(0xffe6a0, 0);
-  glow.position.set(0, 1, 2);
-  scene.add(glow);
-  return glow;
-}
-
 /** O gancho se divide em cabo e garra, e a pá ganha o torrão; as outras são o modelo. */
 function shapeOf(id: ToolViewId, model: Object3D, models: ModelStore): Object3D {
   if (id === 'hook') return splitHook(model);
@@ -78,11 +63,10 @@ function shapeOf(id: ToolViewId, model: Object3D, models: ModelStore): Object3D 
 
 export function createToolView(models: ModelStore): ToolView {
   const scene = new Scene();
-  const glow = addGlow(scene);
+  addLights(scene);
   const camera = new PerspectiveCamera(TOOL_VIEW.fovDegrees, 1, CAMERA.nearMeters, 10);
   const tools = new Map<ToolViewId, ToolBehavior>();
   let shown: ToolViewId | null = null;
-  let swapTotal: number = TOOL_VIEW.swapSeconds;
   let previous: ToolBehavior | null = null;
   let current: ToolBehavior | null = null;
   let swapLeft = 0;
@@ -103,14 +87,13 @@ export function createToolView(models: ModelStore): ToolView {
 
   const animateSwap = (dtSeconds: number): void => {
     swapLeft = Math.max(0, swapLeft - dtSeconds);
-    const progress = 1 - swapLeft / swapTotal;
+    const progress = 1 - swapLeft / TOOL_VIEW.swapSeconds;
     // Primeira metade: a antiga desce. Segunda: a nova sobe.
     const leaving = progress < 0.5;
     if (previous) previous.object.visible = leaving;
     if (current) current.object.visible = !leaving;
     const lower = Math.abs(leaving ? progress : 1 - progress) * 2 * TOOL_VIEW.swapDropMeters;
     (leaving ? previous : current)?.update(dtSeconds, lower);
-    glow.intensity = leaving ? 0 : Math.sin(Math.PI * progress) * TOOL_VIEW.swapGlow;
     if (swapLeft > 0 || !previous) return;
     scene.remove(previous.object);
     previous = null;
@@ -120,17 +103,15 @@ export function createToolView(models: ModelStore): ToolView {
     setVisible(visible) {
       scene.visible = visible;
     },
-    setTool(id, quick = false) {
+    setTool(id) {
       if (id === shown) return;
       // Se uma troca ainda estava no meio, a ferramenta de antes sai já.
       if (previous) scene.remove(previous.object);
       previous = current;
+      current = id ? build(id) : null;
       shown = id;
-      current = build(id);
-      // Mudar de alvo troca depressa; ganhar ferramenta nova mostra o brilho de sempre.
-      swapTotal = quick ? TOOL_VIEW.quickSwapSeconds : TOOL_VIEW.swapSeconds;
-      swapLeft = previous ? swapTotal : 0;
-      current.object.visible = !previous;
+      swapLeft = TOOL_VIEW.swapSeconds;
+      if (current) current.object.visible = false;
     },
     setSway(x, y, z) {
       camera.position.set(-x, -y, -z);
@@ -157,6 +138,7 @@ export function createToolView(models: ModelStore): ToolView {
       return ready && shown ? (TOOL_FEEL[shown].continuous ?? null) : null;
     },
     render(renderer) {
+      if (!current && !previous) return;
       renderer.clearDepth();
       renderer.render(scene, camera);
     },

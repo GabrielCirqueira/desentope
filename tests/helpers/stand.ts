@@ -1,10 +1,9 @@
 import { CAMERA } from '../../src/config/camera';
 import { FINALE_VIEW } from '../../src/config/finale';
-import { FLOOR_TOOL } from '../../src/config/floor-tools';
 import { AIM } from '../../src/config/interactions';
 import { TARGET_RULES } from '../../src/config/targets';
 import { getFreeSpace } from '../../src/sim/backpack';
-import { getFloorTool } from '../../src/sim/floor-tool';
+import { getFloorTool, headDistance } from '../../src/sim/floor-tool';
 import { dataOf, regionData, type Station } from '../../src/sim/region-data';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -96,7 +95,7 @@ const LOOK_DOWN = -1.2;
 
 /** A cabeça da ferramenta em (x, z), andando no sentido de +x ou -x. */
 export function placeAt(state: GameState, x: number, z: number, direction: 1 | -1): void {
-  const reach = FLOOR_TOOL.nearMeters + getFloorTool(state).widthMeters * 0.12;
+  const reach = headDistance(LOOK_DOWN, getFloorTool(state));
   Object.assign(state.player, {
     x: x - direction * reach,
     z,

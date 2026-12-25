@@ -2,10 +2,10 @@
 // Uso: make medir [T=rótulo]. Roda num Chrome sem janela, para não atrapalhar quem está usando o
 // computador; o resultado vai para docs/progresso/relatorios/desempenho-lote-7.md.
 // `SEMUI=1` esconde a interface com a tecla H; o botão fica segurado, com o contador caindo.
-import { type ChildProcess, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../tests/soak/cdp.ts';
+import { onWsl, runOnWindows, startServer } from './windows.ts';
 
 const PORT = 5280;
 // `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `app/dev-screens.ts`).
@@ -77,12 +77,6 @@ interface Perf {
   maxTriangles: number;
 }
 
-const serverIsUp = (): Promise<boolean> =>
-  fetch(GAME_URL).then(
-    () => true,
-    () => false,
-  );
-
 async function measure(
   page: Awaited<ReturnType<typeof openBrowser>>,
   level: string,
@@ -113,30 +107,35 @@ async function measure(
   return `| ${cells.join(' | ')} |`;
 }
 
-const server: ChildProcess | null = (await serverIsUp())
-  ? null
-  : spawn('npm', ['run', 'dev'], { stdio: 'ignore', detached: true });
-for (let i = 0; i < LOAD_ATTEMPTS && !(await serverIsUp()); i++) await sleep(500);
-const page = await openBrowser(GAME_URL, CAPPED ? [] : UNCAPPED);
+async function runHere(): Promise<void> {
+  const page = await openBrowser(GAME_URL, CAPPED ? [] : UNCAPPED);
+  try {
+    await page.send('Page.enable');
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: WIDTH,
+      height: HEIGHT,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const rows: string[] = [];
+    for (const level of LEVELS) rows.push(await measure(page, level));
+    const gpu = await page.run("window.__quality?.gpuName ?? '?'");
+    if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 7\n');
+    appendFileSync(
+      REPORT,
+      `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+    );
+    console.log(`erros no console: ${page.errors.length}`);
+  } finally {
+    page.close();
+  }
+}
+
+const server = await startServer();
 try {
-  await page.send('Page.enable');
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    width: WIDTH,
-    height: HEIGHT,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  const rows: string[] = [];
-  for (const level of LEVELS) rows.push(await measure(page, level));
-  const gpu = await page.run("window.__quality?.gpuName ?? '?'");
-  if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 7\n');
-  appendFileSync(
-    REPORT,
-    `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
-  );
-  console.log(`erros no console: ${page.errors.length}`);
+  const passed = ['NIVEIS', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI'];
+  if (onWsl) process.exitCode = runOnWindows('scripts/medir.ts', LABEL, passed);
+  else await runHere();
 } finally {
-  page.close();
-  // O npm abre o Vite como filho: o grupo inteiro fecha junto.
-  if (server?.pid) process.kill(-server.pid);
+  server?.kill();
 }

@@ -48,3 +48,5 @@
 - **F08, a tampa:** o modelo da caçamba não tem uma. É meia tampa montada por código (`src/render/dumpster-lid.ts`), com a cor e o material dele, do lado que não cobre o visor.
 - **F09, o Escovão na barraca:** ele sobe pela melhoria de Tamanho; na barraca aparece como nível 1 a 10 do Escovão, com o próximo tipo (vassoura, esfregão, rodo) no lugar do marco.
 - **F09, o número de cada ferramenta:** faixa em metros (Escovão), folhas (Rastelo), alcance (Pegador, Gancho, Mangueira) e força em porcentagem (Pá, Machado, Marreta), porque peças por golpe mudam com o material.
+- **F10, a máquina do Escovão no máximo:** ficou mais baixa (35% da altura do modelo) e chega perto quando se olha para baixo, para o alto dela ficar sempre abaixo da mira. Olhando para os próprios pés ela aparece no centro, porque é ali que está limpando.
+- **F10, `make medir`:** no WSL passa o trabalho ao Chrome do Windows, como o `prova.ts` já fazia (`scripts/windows.ts`).

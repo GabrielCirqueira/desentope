@@ -173,12 +173,9 @@ export const TOOL_VIEW = {
   fovDegrees: 55,
   /** A mão e as ferramentas ocupam 62% do tamanho de antes. */
   sizeFactor: 0.62,
-  /** Troca: a antiga desce e a nova sobe, brilhando. */
-  swapSeconds: 0.8,
-  /** Trocar de ferramenta por mudar de alvo é rápido: a pessoa olha e já faz. */
-  quickSwapSeconds: 0.2,
+  /** Troca: na primeira metade a antiga desce, na segunda a nova sobe. */
+  swapSeconds: 0.25,
   swapDropMeters: 0.7,
-  swapGlow: 2.5,
   /** Com Velocidade alta, o movimento encurta para caber entre duas puxadas. */
   maxPullShare: 0.85,
 } as const;

@@ -5,7 +5,7 @@ import type { ToolView } from './tool-view';
 
 /**
  * O modelo de cada ferramenta na mão. O Escovão é desenhado pela ferramenta de chão (cabeça no
- * piso), e o machado e a marreta ainda não têm modelo ligado (tópicos 153 e 155).
+ * piso).
  */
 const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
   hands: 'hand',
@@ -24,6 +24,8 @@ export const isPrying = (state: GameState): boolean =>
 
 /** Só a ferramenta da mão existe na cena. As luvas só aparecem quando há algo à vista. */
 function viewFor(state: GameState): ToolViewId | null {
+  // Empurrando o carrinho, as mãos estão ocupadas.
+  if (state.cart.held) return null;
   if (isPrying(state)) return 'crowbar';
   const held = state.tools.held;
   const view = held ? VIEW_OF[held] : undefined;
@@ -32,14 +34,8 @@ function viewFor(state: GameState): ToolViewId | null {
   return view;
 }
 
-/**
- * Põe na mão a ferramenta escolhida na barra. Devolve se há algo para desenhar: sem ferramenta
- * (ou com o Escovão, que tem desenho próprio) a tela fica limpa.
- */
-export function createHandTool(view: ToolView): (state: GameState) => boolean {
-  return (state) => {
-    const id = viewFor(state);
-    if (id) view.setTool(id, true);
-    return id !== null;
-  };
-}
+/** Põe na mão a ferramenta escolhida na barra. */
+export const createHandTool =
+  (view: ToolView) =>
+  (state: GameState): void =>
+    view.setTool(viewFor(state));

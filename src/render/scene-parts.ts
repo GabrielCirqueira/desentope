@@ -106,7 +106,6 @@ export function createCleaning(scene: Scene, camera: PerspectiveCamera, models: 
   const tool = createFloorToolView(scene, camera, models);
   const board = createScoreboard(scene, models);
   return {
-    isHeld: tool.isHeld,
     setToolVisible: tool.setVisible,
     setScoreboard: board.set,
     update(state: GameState, dtSeconds: number): void {

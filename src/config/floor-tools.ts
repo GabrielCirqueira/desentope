@@ -47,8 +47,23 @@ export const FLOOR_TOOL = {
   /** A cabeça fica entre estas distâncias à frente, conforme a altura do olhar. */
   nearMeters: 1.3,
   farMeters: 2.6,
-  /** A gigante fica mais longe, para caber na vista, e a pessoa sobe um pouco. */
-  giant: { nearMeters: 2.8, farMeters: 3.2, eyeLiftMeters: 0.1 },
+  /**
+   * A gigante fica mais longe, para caber na vista, e a pessoa sobe um pouco. Ela nunca cobre a
+   * mira: baixou o olhar, vem para perto o bastante para o alto dela ficar abaixo do centro.
+   */
+  giant: {
+    nearMeters: 1.1,
+    farMeters: 3.2,
+    eyeLiftMeters: 0.1,
+    /** O corpo é achatado nesta parte e quase não sai do chão: o alto fica a esta altura. */
+    liftMeters: 0.06,
+    heightShare: 0.35,
+    topMeters: 0.6,
+    /** Do meio até a borda da frente. */
+    frontMeters: 0.63,
+    /** A folga entre o alto dela e a mira. */
+    clearRadians: 0.15,
+  },
   eyeHeightMeters: 1.6,
   scrubRadiansPerSecond: 9,
   scrubMeters: 0.16,

@@ -233,7 +233,6 @@ export function createSceneView(
   const impacts = createImpacts(scene, models);
   const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
-  let handShown = false;
   const bigObjects = createBigObjects(scene, models, impacts, effects);
   const rares = createRares(scene, camera, models);
   const finale = createEnding(scene, models);
@@ -251,8 +250,7 @@ export function createSceneView(
       if (!overview) sky.reflect(scene, camera);
       renderer.clear();
       renderer.render(scene, camera);
-      // Com a ferramenta de chão na mão, a mão vazia não aparece.
-      if (!overview && handShown && !cleaning.isHeld()) tool.render(renderer);
+      if (!overview) tool.render(renderer);
     },
     prepareRegion: regions.prepare,
     update(state, frameSeconds, waterOverride) {
@@ -267,7 +265,7 @@ export function createSceneView(
         state.region === 'plaza' ? water : REGION_VIEW.dryWaterMeters,
         sky.sunDirection,
       );
-      handShown = updateHand(state) && !state.cart.held;
+      updateHand(state);
       tool.update(frameSeconds);
       targets.update(state, camera, water, frameSeconds);
       revival.update(state, frameSeconds);
