@@ -108,6 +108,20 @@ function touchTargets(state: GameState, dt: number, events: GameEvent[], done?: 
   }
 }
 
+/** O lodo que a água leva, de um ponto a outro. */
+function washFloor(
+  state: GameState,
+  fromX: number,
+  fromZ: number,
+  toX: number,
+  toZ: number,
+  widthMeters: number,
+  dtSeconds: number,
+): void {
+  const strength = getStatsOf(state).strength * RULES.sludgeFactor;
+  washLine(state, { fromX, fromZ, toX, toZ, widthMeters, strength, dtSeconds });
+}
+
 export function updateJet(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   const { jet } = state;
   const wasOn = jet.on;
@@ -120,19 +134,14 @@ export function updateJet(state: GameState, held: boolean, dt: number, events: G
     jet.y = Math.max(jet.y, aimed.y + RULES.pileHitMeters);
     washPile(state, aimed, dt, events);
     if (levelOf(state, 'hose') >= MILESTONES.hose.aroundAt) touchTargets(state, dt, events, aimed);
+    if (levelOf(state, 'hose') >= MILESTONES.hose.floorAt)
+      washFloor(state, aimed.x, aimed.z, aimed.x, aimed.z, MILESTONES.hose.floorMeters, dt);
     return;
   }
   touchTargets(state, dt, events);
   const ground = dataOf(state).ground.heightAt(jet.x, jet.z);
   const floor = Math.max(ground ?? 0, getPlazaWaterMeters(state));
   if (ground === null || jet.y > floor + RULES.stepMeters) return;
-  washLine(state, {
-    fromX: wasOn ? fromX : jet.x,
-    fromZ: wasOn ? fromZ : jet.z,
-    toX: jet.x,
-    toZ: jet.z,
-    widthMeters: atLevel(MILESTONES.hose.lineMeters, levelOf(state, 'hose')),
-    strength: getStatsOf(state).strength * RULES.sludgeFactor,
-    dtSeconds: dt,
-  });
+  const width = atLevel(MILESTONES.hose.lineMeters, levelOf(state, 'hose'));
+  washFloor(state, wasOn ? fromX : jet.x, wasOn ? fromZ : jet.z, jet.x, jet.z, width, dt);
 }

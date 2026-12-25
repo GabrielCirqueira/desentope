@@ -22,7 +22,7 @@ Nove fotos, uma por ferramenta. Tirei cada foto com e sem a ferramenta e medi, n
 | Marreta | 197 |
 | Pé de cabra | 287 |
 
-Todas aparecem inteiras. A mangueira sai pelo canto de baixo, porque continua até a pessoa, e a máquina do Escovão, de 7 m de largura, encosta nos dois lados.
+Todas aparecem inteiras. A mangueira sai pelo canto de baixo, porque continua até a pessoa, e a máquina do Escovão, de 3,8 m de largura, encosta nos dois lados.
 
 A troca, vista quadro a quadro do Escovão para o gancho e de volta: aos 5 quadros a velha está descendo, aos 11 a nova aparece embaixo e aos 16 está no lugar.
 

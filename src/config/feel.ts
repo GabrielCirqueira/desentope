@@ -106,6 +106,14 @@ export const FLOOR_TOOL_VIEW = {
   /** Onde o cabo sai da tela, no espaço da câmera. */
   grip: { x: 0.42, y: -0.5, z: -0.62 },
   /** Trocando de ferramenta, a cabeça some para os pés da pessoa e volta de lá. */
+  /** Nível 15: a espuma nas duas bordas da faixa. Bolhas por lado, tamanho e o quanto fervem. */
+  foam: {
+    perSide: 14,
+    lengthMeters: 0.75,
+    bubbleMeters: 0.13,
+    boilRadiansPerSecond: 11,
+    color: 0xf4fbff,
+  },
   stowedShare: 0.1,
   stowedMeters: 0.5,
   hoverMeters: 0.1,

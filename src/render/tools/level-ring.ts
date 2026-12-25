@@ -51,21 +51,38 @@ function paint(geometry: BufferGeometry, cell: number): void {
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));
 }
 
-/** Prende os anéis em `model`. Devolve quem mostra o do nível de agora. */
+/** Um anel por marco no cabo de `model`, a esta altura. Devolve quem mostra o do nível de agora. */
 export function addLevelRings(model: Object3D, heightMeters: number): (level: number) => void {
+  const { x, z, radius } = sliceAt(model, heightMeters);
+  const wide = Math.max(RINGS.minRadiusMeters, radius * RINGS.radiusFactor);
+  return addBands(model, new Vector3(x, heightMeters, z), wide, RINGS.bandMeters, 0);
+}
+
+/** O anel da máquina do Escovão fica no meio do guidão, que é deitado. */
+export function addBarRings(model: Object3D): (level: number) => void {
+  const { center, radiusMeters, lengthMeters } = RINGS.machineBar;
+  return addBands(model, new Vector3(...center), radiusMeters, lengthMeters, Math.PI / 2);
+}
+
+function addBands(
+  model: Object3D,
+  center: Vector3,
+  radius: number,
+  lengthMeters: number,
+  tiltRadians: number,
+): (level: number) => void {
   let source: Mesh | null = null;
   model.traverse((child) => {
     if (!source && child instanceof Mesh) source = child;
   });
   const body = source as Mesh | null;
   if (!body) return () => {};
-  const { x, z, radius } = sliceAt(model, heightMeters);
-  const wide = Math.max(RINGS.minRadiusMeters, radius * RINGS.radiusFactor);
   const group = new Group();
   group.name = 'level-rings';
-  group.position.set(x, heightMeters, z);
+  group.position.copy(center);
+  group.rotation.z = tiltRadians;
   const rings = RINGS.marks.map(({ level, cell }) => {
-    const geometry = new CylinderGeometry(wide, wide, RINGS.bandMeters, RINGS.sides);
+    const geometry = new CylinderGeometry(radius, radius, lengthMeters, RINGS.sides);
     paint(geometry, cell);
     const mesh = new Mesh(geometry, body.material);
     mesh.visible = false;

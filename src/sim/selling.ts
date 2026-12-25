@@ -46,6 +46,19 @@ export function sellAll(state: GameState, events: GameEvent[]): void {
   events.push({ type: 'sold', money, pieces, bonus: 0, load: 'part' });
 }
 
+/** Peças jogadas direto na caçamba: pagam o preço de sempre, sem o extra da carga cheia. */
+export function sellPieces(
+  state: GameState,
+  area: number,
+  pieces: number,
+  events: GameEvent[],
+): void {
+  const money = Math.round(pieces * pieceValue(state, area));
+  state.money += money;
+  for (let i = 0; i < pieces; i++) earnCompost(state, area);
+  events.push({ type: 'sold', money, pieces, bonus: 0, load: 'part' });
+}
+
 /** O que já caiu na caçamba nesta venda. `seconds` > 0 enquanto segura. */
 export interface SellingState {
   seconds: number;

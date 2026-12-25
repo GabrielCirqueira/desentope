@@ -59,6 +59,8 @@ export function createShovelView(
   let thrown: number = SHOVEL_VIEW.throwSeconds;
   let flight: number = SHOVEL_VIEW.flightSeconds;
   let flown = 1;
+  let tossed = false;
+  const dumpster = new Vector3();
 
   function pose(charge: number, out: HandOffset): void {
     const { diveShare, dive, lifted, throwSeconds, throwUpShare } = SHOVEL_VIEW;
@@ -78,12 +80,18 @@ export function createShovelView(
     if (!object || t >= 1) return;
     camera.updateMatrixWorld();
     camera.localToWorld(from.set(...SHOVEL_VIEW.flightFrom));
-    const [x = 0, y = 0, z = 0] = FEEL.flying.backpackOffset;
-    camera.localToWorld(to.set(x, y, z));
-    object.position.lerpVectors(from, to, t * t);
-    object.position.y += Math.sin(Math.PI * t) * SHOVEL_VIEW.flightArcMeters;
+    if (tossed) to.copy(dumpster);
+    else {
+      const [x = 0, y = 0, z = 0] = FEEL.flying.backpackOffset;
+      camera.localToWorld(to.set(x, y, z));
+    }
+    // Para a mochila, cai cada vez mais depressa; para a caçamba, é um arremesso.
+    object.position.lerpVectors(from, to, tossed ? t : t * t);
+    const arc = tossed ? SHOVEL_VIEW.tossArcMeters : SHOVEL_VIEW.flightArcMeters;
+    object.position.y += Math.sin(Math.PI * t) * arc;
     object.rotation.set(t * SHOVEL_VIEW.flightSpinRadians, 0, t);
-    const { flightScale, flightEndScale } = SHOVEL_VIEW;
+    const { flightScale } = SHOVEL_VIEW;
+    const flightEndScale = tossed ? flightScale : SHOVEL_VIEW.flightEndScale;
     object.scale.setScalar(flown * (flightScale + (flightEndScale - flightScale) * t));
   }
 
@@ -108,6 +116,9 @@ export function createShovelView(
       if (event.pieces === 0) return;
       flight = 0;
       flown = Math.max(0.5, event.charge);
+      tossed = event.dumpster !== null;
+      if (event.dumpster)
+        dumpster.set(event.dumpster.x, SHOVEL_VIEW.tossHeightMeters, event.dumpster.z);
     },
     update(state: GameState, dtSeconds: number): void {
       thrown += dtSeconds;

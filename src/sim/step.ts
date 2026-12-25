@@ -23,6 +23,7 @@ import { enterRegion } from './regions';
 import { updateRevival } from './revival-step';
 import { recordActivity, recordMovement, recordRun } from './run-summary';
 import { sellAll, updateSelling } from './selling';
+import { carriesLoad } from './shovel';
 import { collectWhileSliding } from './slide';
 import { clearZone } from './sludge';
 import { walkFactor } from './stalls';
@@ -158,7 +159,7 @@ export function step(
   aim(state, held, dtSeconds);
   recordActivity(state, held, dtSeconds);
   // Só puxa com a mira firme; antes disso, o botão continua limpando.
-  updateUse(state, held && isSettled(state), dtSeconds, events);
+  updateUse(state, held && (isSettled(state) || carriesLoad(state)), dtSeconds, events);
   updateRake(state, held, dtSeconds, events);
   updateJet(state, held, dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);

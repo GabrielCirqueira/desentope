@@ -19,6 +19,9 @@ export const SHOVEL_VIEW = {
   flightSeconds: 0.55,
   flightFrom: [0.3, -0.12, -1.25],
   flightArcMeters: 0.75,
+  /** Direto na caçamba (nível 15): o arco e a altura da boca. */
+  tossArcMeters: 1.6,
+  tossHeightMeters: 1.6,
   flightScale: 0.62,
   flightEndScale: 0.35,
   flightSpinRadians: 3,

@@ -2,6 +2,7 @@
 import { Box3, type Material, Mesh, type Object3D, type Scene, type ShaderMaterial } from 'three';
 import { FLOOR_MODELS, FLOOR_TOOLS, type FloorToolKind } from '../../config/floor-tools';
 import type { ModelStore } from '../model-loader';
+import { addBarRings } from './level-ring';
 
 export interface FloorHead {
   head: Object3D;
@@ -10,6 +11,8 @@ export interface FloorHead {
   /** Onde o cabo encaixa, no espaço da cabeça. */
   socket: Object3D['position'];
   modelWidthMeters: number;
+  /** Mostra o anel do marco deste nível. */
+  setLevel(level: number): void;
 }
 
 /** A mesma paleta, sem lodo nem detalhe de cenário: a ferramenta está na mão. */
@@ -47,7 +50,8 @@ export function createFloorHeads(scene: Scene, models: ModelStore): Map<FloorToo
       handle.visible = false;
       scene.add(handle);
     }
-    return { head: root, handle, socket, modelWidthMeters: widthMeters };
+    const setLevel = kind === 'machine' ? addBarRings(root) : () => {};
+    return { head: root, handle, socket, modelWidthMeters: widthMeters, setLevel };
   };
   const kinds = [...new Set(FLOOR_TOOLS.map((tool) => tool.kind))];
   return new Map(kinds.map((kind) => [kind, build(kind)]));

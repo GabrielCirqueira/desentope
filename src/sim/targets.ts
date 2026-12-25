@@ -8,7 +8,7 @@ import type { GameEvent } from './events';
 import { payCents } from './floor-tool';
 import { addToRake, rakeRoom } from './rake';
 import { dataOf, type RegionData } from './region-data';
-import { pieceValue } from './selling';
+import { pieceValue, sellPieces } from './selling';
 import { clearCircle } from './sludge';
 import type { GameState } from './state';
 
@@ -48,6 +48,8 @@ export interface Power {
   capacity: number;
   /** As peças saem juntas, neste número (o pegador e o gancho com nível). */
   atOnce?: number;
+  /** Vai direto para a caçamba, vendido, sem passar pela mochila. */
+  toDumpster?: boolean;
 }
 
 const emptyTarget = (
@@ -156,10 +158,16 @@ export function finishTarget(state: GameState, target: Target, events: GameEvent
 }
 
 /** Quantas peças ainda cabem: no rastelo, na mochila (com o carrinho) ou, sem mochila, todas. */
-function roomFor(state: GameState, target: Target, capacity: number, raking: boolean): number {
+function roomFor(state: GameState, target: Target, power: Power, raking: boolean): number {
   if (raking) return rakeRoom(state);
-  if (!TARGET_RULES[target.kind].usesBackpack) return target.piecesLeft;
-  return getFreeSpace(state, capacity) + cartRoom(state);
+  if (power.toDumpster || !TARGET_RULES[target.kind].usesBackpack) return target.piecesLeft;
+  return getFreeSpace(state, power.capacity) + cartRoom(state);
+}
+
+/** Peça de monte lavado paga um pouco mais, na hora. */
+function payWashed(state: GameState, target: Target, count: number): void {
+  if (target.wash < 1) return;
+  payCents(state, count * pieceValue(state, target.area) * GESTURES.hose.washedBonus);
 }
 
 /** Para onde vão as peças que saíram: o rastelo, a mochila ou, sem mochila, direto em dinheiro. */
@@ -186,7 +194,7 @@ export function applyDamage(
   const rules = TARGET_RULES[target.kind];
   // Com o rastelo, as folhas grudam nele e só vão para a mochila ao soltar.
   const raking = state.tools.held === 'rake' && rules.usesBackpack;
-  const room = roomFor(state, target, power.capacity, raking);
+  const room = roomFor(state, target, power, raking);
   if (room === 0) {
     if (!raking) events.push({ type: 'backpackFull' });
     return 0;
@@ -203,9 +211,9 @@ export function applyDamage(
   target.piecesLeft -= count;
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= count * rules.weight;
-  keepPieces(state, target, count, raking);
-  if (target.wash >= 1)
-    payCents(state, count * pieceValue(state, target.area) * GESTURES.hose.washedBonus);
+  if (power.toDumpster) sellPieces(state, target.area, count, events);
+  else keepPieces(state, target, count, raking);
+  payWashed(state, target, count);
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {
     events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });

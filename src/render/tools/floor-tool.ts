@@ -6,6 +6,7 @@ import { TOOL_VIEW } from '../../config/tool-feel';
 import type { GameState } from '../../sim/state';
 import { isPrying } from '../hand-tool';
 import type { ModelStore } from '../model-loader';
+import { createEdgeFoam } from './edge-foam';
 import { createFloorHeads, type FloorHead } from './floor-head';
 import { createSpray } from './spray';
 import { createToolLag } from './tool-lag';
@@ -97,6 +98,7 @@ function stow(head: Object3D, { player }: GameState, ready: number): void {
 export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
   const heads = createFloorHeads(scene, models);
   const spray = createSpray(scene);
+  const foam = createEdgeFoam(scene);
   const swap = createSwap();
   const place = createToolLag();
   let lift = 1;
@@ -120,6 +122,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
       const held = tool.equipped && !isPrying(state);
       const ready = readyShare(held, dtSeconds);
       hideAll();
+      foam.hide();
       spray.update(dtSeconds);
       const pose = swap(Math.min(FLOOR_TOOLS.length - 1, state.levels.size), dtSeconds);
       const part = heads.get(pose.kind);
@@ -134,6 +137,8 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
       head.position.y = tool.y + hover(pose.kind, lift);
       if (ready < 1) stow(head, state, ready);
       aimHandle(part, camera);
+      part.setLevel(state.levels.size + 1);
+      foam.update(state, dtSeconds);
       if (tool.removed <= 0) return;
       for (let i = 0; i < VIEW.sprayPerFrame; i++) {
         spray.emit(tool.x, tool.y, tool.z, pose.widthMeters, state.player.yaw);

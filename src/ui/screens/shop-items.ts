@@ -80,9 +80,8 @@ function nextFloor(level: number): string | null {
 }
 
 function toolMilestone(tool: GariToolId, level: number): string | null {
-  if (tool === 'scrubber') return nextFloor(level);
   const mark = TOOL_LEVELS.milestones.find((candidate) => {
-    const known = candidate > 10 || !['axe', 'sledgehammer'].includes(tool);
+    const known = candidate > 10 || !['axe', 'sledgehammer', 'scrubber'].includes(tool);
     return candidate > level && known;
   });
   return mark ? t(`toolMilestone.${tool}.${mark}` as TextKey) : null;
@@ -103,8 +102,8 @@ function scrubberItem(state: GameState): ShopItem {
     cost: level >= maxLevel ? null : getUpgradeCost('size', level - 1),
     now: value?.(level) ?? '',
     next: level >= maxLevel ? null : (value?.(level + 1) ?? null),
-    milestone: nextFloor(level),
-    limit: limitText(state, false),
+    milestone: nextFloor(level) ?? toolMilestone('scrubber', level),
+    limit: limitText(state, level < TOOL_LEVEL_CAPS.park),
   };
 }
 

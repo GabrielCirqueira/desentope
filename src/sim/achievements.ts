@@ -2,12 +2,13 @@ import { ACHIEVEMENTS, type AchievementCode, type Condition } from '../config/ac
 import { FLOOR_TOOLS, type FloorToolKind } from '../config/floor-tools';
 import { RARES } from '../config/rares';
 import type { RegionId } from '../config/regions';
-import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
+import { UPGRADE_IDS } from '../config/upgrades';
 import { getAreaPercent, isAreaCleared } from './areas';
 import type { GameEvent } from './events';
 import { getRemainingPieces, getTotalPieces } from './progress';
 import { regionData } from './region-data';
 import type { GameState } from './state';
+import { plazaCap } from './upgrades';
 
 /** Que acontecimento pode cumprir cada tipo de conquista. */
 const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
@@ -59,7 +60,7 @@ function isMet(condition: Condition, state: GameState): boolean {
     case 'allRares':
       return state.raresFound.length === RARES.length;
     case 'maxUpgrade':
-      return UPGRADE_IDS.some((id) => state.levels[id] >= UPGRADES[id].maxLevel);
+      return UPGRADE_IDS.some((id) => state.levels[id] >= plazaCap(id));
     case 'fastFinish':
       return state.finished && state.playSeconds < condition.underSeconds;
     case 'repairs':
@@ -113,7 +114,7 @@ export function getAchievementShare(condition: Condition, state: GameState): num
     case 'allRares':
       return share(state.raresFound.length, RARES.length);
     case 'maxUpgrade':
-      return Math.max(...UPGRADE_IDS.map((id) => state.levels[id] / UPGRADES[id].maxLevel));
+      return Math.max(...UPGRADE_IDS.map((id) => state.levels[id] / plazaCap(id)));
     case 'fastFinish':
       return 0;
     case 'repairs':

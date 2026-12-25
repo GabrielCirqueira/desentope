@@ -1,5 +1,5 @@
 import { AIM } from '../config/interactions';
-import { type GariToolId, GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
+import { type GariToolId, GESTURES, TOOL_LEVELS } from '../config/tools';
 import type { GameEvent } from './events';
 import { hookPieces, shovelBand } from './milestones';
 import type { GameState } from './state';
@@ -10,6 +10,8 @@ import type { Power } from './targets';
 export interface GestureState {
   /** Pá: de 0 (vazia) a 1 (cheia). */
   shovelCharge: number;
+  /** Pá: o alvo de onde veio a carga, ou -1. */
+  shovelTarget: number;
   /** Pegador: peças seguidas e o tempo desde a última. */
   combo: number;
   comboSeconds: number;
@@ -18,7 +20,7 @@ export interface GestureState {
 }
 
 export function createGesture(): GestureState {
-  return { shovelCharge: 0, combo: 0, comboSeconds: 0, swing: createSwing() };
+  return { shovelCharge: 0, shovelTarget: -1, combo: 0, comboSeconds: 0, swing: createSwing() };
 }
 
 /** A pessoa anda para trás em relação ao olhar neste passo? */
@@ -39,8 +41,7 @@ export function reachAt(tool: GariToolId | null, level: number): number {
       ? GESTURES.reachMeters[tool as keyof typeof GESTURES.reachMeters]
       : 0;
   const bonus = Math.max(0, level - 1) * TOOL_LEVELS.reachPerLevelMeters;
-  const upper = tool ? (UPPER_USES.reachMeters[tool] ?? 0) * marksAbove(level) : 0;
-  return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0) + upper;
+  return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0);
 }
 
 /** O alcance da mira com a ferramenta da mão. */
@@ -61,13 +62,11 @@ export function levelPower(tool: GariToolId | null, level: number): number {
   const base = 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
   if (tool === 'grabber') return base * piecesAtOnce(level);
   if (tool === 'hook') return base * hookPieces(level);
-  const marks = marksAbove(level);
-  const upper = base * (1 + TOOL_LEVELS.upperPowerShare) ** marks;
-  return tool === 'axe' ? upper * UPPER_USES.axeStrengthPerMark ** marks : upper;
+  return base;
 }
 
 /** Quantas peças saem juntas com a ferramenta da mão. */
-function atOnceOf({ tools }: GameState): number {
+export function atOnceOf({ tools }: GameState): number {
   if (tools.held === 'grabber') return piecesAtOnce(tools.levels.grabber ?? 1);
   return tools.held === 'hook' ? hookPieces(tools.levels.hook ?? 1) : 1;
 }

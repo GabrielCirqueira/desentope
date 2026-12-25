@@ -56,7 +56,14 @@ export type GameEvent =
   | { type: 'hookThrown'; target: number }
   | { type: 'hookStuck'; target: number }
   /** A pá jogou: na faixa (o dobro), fora dela (metade) ou sozinha, no fim. */
-  | { type: 'shovelThrown'; quality: 'good' | 'miss' | 'auto'; charge: number; pieces: number }
+  | {
+      type: 'shovelThrown';
+      quality: 'good' | 'miss' | 'auto';
+      charge: number;
+      pieces: number;
+      /** Foi direto para esta caçamba (nível 15). */
+      dumpster: { x: number; z: number } | null;
+    }
   /** O machado ou a marreta encostou no alvo; `pieces` é quantas saíram. */
   | { type: 'swingStruck'; tool: 'axe' | 'sledgehammer'; target: number; pieces: number }
   /** A mangueira terminou de lavar um monte. */

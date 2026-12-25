@@ -10,7 +10,10 @@ export const MILESTONES = {
     mixAt: 5,
     mix: ['bottles', 'bags'] as readonly LayerId[],
     /** Folha solta neste raio vem sozinha, em redemoinho. */
-    pullMeters: [[10, 1.6]] as ByLevel,
+    pullMeters: [
+      [10, 1.6],
+      [15, 3],
+    ] as ByLevel,
     pullMetersPerSecond: 4.5,
     /** O quanto ela gira em volta do rastelo enquanto chega, em relação ao que anda para ele. */
     swirlShare: 1.4,
@@ -23,12 +26,17 @@ export const MILESTONES = {
     ] as ByLevel,
     /** Cheia, derruba no mínimo esta parte do monte. */
     pileShare: [[10, 0.25]] as ByLevel,
+    /** Cheia na faixa certa, vai direto para a caçamba que estiver na mira. */
+    tossAt: 15,
+    tossMeters: 8,
+    tossDegrees: 15,
   },
   hook: {
     /** Quantas peças prende. */
     pieces: [
       [1, 1],
       [5, 2],
+      [15, 4],
     ] as ByLevel,
     /** Preso num objeto grande, recuar por este tempo o arranca de uma vez. */
     yankAt: 10,
@@ -50,6 +58,26 @@ export const MILESTONES = {
     ] as ByLevel,
     /** A partir daqui, os montes em volta são lavados junto. */
     aroundAt: 10,
+    /** Lavando um monte, o lodo em volta dele sai junto, nesta largura. */
+    floorAt: 15,
+    floorMeters: 2.6,
+  },
+  grabber: {
+    /** A abertura, para cada lado, em que o solto conta como sob a mira. */
+    aimDegrees: 14,
+    /** Também recolhe o que está atrás da pessoa. */
+    behindAt: 15,
+    behindMeters: 2,
+  },
+  axe: {
+    /** Cada golpe derruba no mínimo esta parte do monte de madeira. */
+    pileShare: [[15, 0.5]] as ByLevel,
+  },
+  scrubber: {
+    /** Limpando, a faixa cresce sozinha para os dois lados. */
+    spreadAt: 15,
+    spreadMeters: 0.3,
+    spreadSeconds: 0.5,
   },
 } as const;
 
@@ -72,6 +100,8 @@ export const LEVEL_RINGS = {
     axe: 0.42,
     sledgehammer: 0.42,
   } as Partial<Record<string, number>>,
+  /** Na máquina do Escovão, no guidão. Ela aparece achatada: por isso o anel é grosso. */
+  machineBar: { center: [0, 1.05, 0.6], radiusMeters: 0.07, lengthMeters: 0.2 },
   /** Mais largo que o cabo, e a grossura da cinta. */
   radiusFactor: 1.5,
   minRadiusMeters: 0.024,

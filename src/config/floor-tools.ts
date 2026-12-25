@@ -1,11 +1,11 @@
 // A ferramenta de chão: cresce com o nível de Tamanho. A cabeça fica à frente da pessoa e apaga
 // uma faixa da largura dela (tópicos 86 e 91).
 
-import { UPGRADES } from './upgrades';
+import { LATE_SIZE, UPGRADES } from './upgrades';
 
 export type FloorToolKind = 'brush' | 'broom' | 'mop' | 'squeegee' | 'washer' | 'machine';
 
-/** A ferramenta de cada nível de Tamanho, do 0 ao 9. */
+/** A ferramenta de cada nível de Tamanho; do 9 em diante é sempre a máquina. */
 const KINDS: readonly FloorToolKind[] = [
   'brush',
   'broom',
@@ -23,6 +23,8 @@ const { baseValue, effectPerLevel } = UPGRADES.size;
 export interface FloorTool {
   kind: FloorToolKind;
   widthMeters: number;
+  /** O quanto limpa mais fundo que a força da pessoa. */
+  strengthFactor: number;
   /** Esfrega de um lado para o outro; os outros empurram reto. */
   scrubs: boolean;
 }
@@ -37,9 +39,21 @@ export const FLOOR_MODELS = {
   machine: { model: 'mega-scrubber', widthMeters: 3.81 },
 } as const;
 
-export const FLOOR_TOOLS: readonly FloorTool[] = KINDS.map((kind, level) => ({
+/** Quantos níveis além do último tipo. */
+const lateOf = (level: number): number => Math.max(0, level - LATE_SIZE.afterLevel);
+
+const LEVELS = Array.from({ length: UPGRADES.size.maxLevel + 1 }, (_, level) => ({
+  level,
+  kind: KINDS[Math.min(level, KINDS.length - 1)] ?? 'machine',
+}));
+
+export const FLOOR_TOOLS: readonly FloorTool[] = LEVELS.map(({ kind, level }) => ({
   kind,
-  widthMeters: baseValue * (1 + effectPerLevel) ** level,
+  widthMeters:
+    baseValue *
+    (1 + effectPerLevel) ** (level - lateOf(level)) *
+    (1 + LATE_SIZE.effectPerLevel) ** lateOf(level),
+  strengthFactor: 1 + LATE_SIZE.strengthPerLevel * lateOf(level),
   scrubs: kind === 'brush' || kind === 'broom' || kind === 'mop',
 }));
 

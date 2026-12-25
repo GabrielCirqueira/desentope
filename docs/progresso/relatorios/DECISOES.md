@@ -53,3 +53,7 @@
 - **F11, pegar 2 ou 3 por vez:** as peças saem sempre juntas nesse número (ou mais, se a força der); com pouca força o punhado demora um pouco mais, em vez de sair uma a uma.
 - **F11, cor do cabo:** todos os marcos usam um anel: branco no 5, laranja no 10, azul no 15 e dourado no 20 (os dois últimos por D7).
 - **F11, Gancho 10:** preso num objeto grande, recuar 0,35 s sem parar o arranca, seja qual for a Força.
+- F12: o Escovão ganhou os níveis 11 a 20 (Tamanho até 19): a máquina cresce 3% por nível, limpa 12% mais fundo, e o preço sobe 1,3 vez por nível depois do 9. O teto da praça continua 9.
+- F12: o pegador passou a recolher o solto sob a mira (o texto do jogo já prometia); no 15 também o de trás.
+- F12: a pá no 15 guarda a carga enquanto a pessoa se vira, para poder mirar a caçamba antes de soltar.
+- F12: machado no 15 derruba no mínimo metade do monte por golpe; o bônus antigo de força e alcance dos marcos 15 e 20 saiu, para cada marco ter só o efeito dele.

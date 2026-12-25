@@ -4,6 +4,7 @@ import { AIM } from '../config/interactions';
 import { PERKS } from '../config/shops';
 import { SLUDGE } from '../config/sludge';
 import { STREAK } from '../config/streak';
+import { MILESTONES } from '../config/tool-milestones';
 import { PULLED } from './aim-target';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
@@ -25,6 +26,8 @@ export interface FloorToolState {
   x: number;
   y: number;
   z: number;
+  /** Nível 15: o quanto a faixa já cresceu para os lados, de 0 a 1. */
+  spread: number;
   /** Quanto saiu neste passo, em unidades da grade. */
   removed: number;
   scrubSeconds: number;
@@ -44,6 +47,7 @@ export function createFloorTool(): FloorToolState {
     x: 0,
     y: 0,
     z: 0,
+    spread: 0,
     removed: 0,
     scrubSeconds: 0,
     streak: 1,
@@ -57,6 +61,19 @@ export function getFloorTool(state: GameState): FloorTool {
   const last = FLOOR_TOOLS.length - 1;
   return FLOOR_TOOLS[Math.min(last, state.levels.size)] as FloorTool;
 }
+
+/** Do nível 15 em diante a faixa cresce sozinha para os dois lados enquanto se limpa. */
+function updateSpread(state: GameState, wiping: boolean, dtSeconds: number): void {
+  const { spreadAt, spreadSeconds } = MILESTONES.scrubber;
+  const head = state.floorTool;
+  const grows = wiping && state.levels.size + 1 >= spreadAt;
+  const change = dtSeconds / spreadSeconds;
+  head.spread = Math.min(1, Math.max(0, head.spread + (grows ? change : -change)));
+}
+
+/** A largura que sai limpa agora: a da cabeça e, no nível 15, a espuma dos lados. */
+export const scrubWidth = (state: GameState): number =>
+  getFloorTool(state).widthMeters + 2 * MILESTONES.scrubber.spreadMeters * state.floorTool.spread;
 
 /** A gigante chega mais perto quanto mais se olha para baixo, para nunca ficar na frente da mira. */
 function giantDistance(down: number): number {
@@ -146,6 +163,8 @@ export function updateFloorTool(
   const fromX = head.x;
   const fromZ = head.z;
   placeHead(state, tool, waterMeters);
+  updateSpread(state, wiping, dtSeconds);
+  const widthMeters = scrubWidth(state);
   // O primeiro passo do traço não liga o ponto de antes: a pessoa pode ter andado longe.
   if (wiping) {
     head.removed = washLine(state, {
@@ -153,11 +172,11 @@ export function updateFloorTool(
       fromZ: head.wiping ? fromZ : head.z,
       toX: head.x,
       toZ: head.z,
-      widthMeters: tool.widthMeters,
-      strength: getStatsOf(state).strength,
+      widthMeters,
+      strength: getStatsOf(state).strength * tool.strengthFactor,
       dtSeconds,
     });
-    collectWithTool(state, tool.widthMeters, dtSeconds, events);
+    collectWithTool(state, widthMeters, dtSeconds, events);
   }
   updateStreak(head, dtSeconds, streakGrace(state));
   head.wiping = wiping;
