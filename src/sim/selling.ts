@@ -4,7 +4,7 @@ import { MARKET_MONEY_FACTOR } from '../config/market-areas';
 import { PARK_MONEY_FACTOR } from '../config/park-areas';
 import { SELLING } from '../config/selling';
 import { getBackpackCount } from './backpack';
-import { cartAvailable, cartCapacity, cartCount } from './cart';
+import { cartCapacity, cartCount, cartNearPlayer } from './cart';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { perkFactors } from './perks';
@@ -125,12 +125,12 @@ function endSelling(state: GameState, events: GameEvent[]): void {
 function beginSelling(state: GameState, pieces: number, cart: number): void {
   const sale = state.selling;
   sale.total = pieces;
-  if (getBackpackCount(state) >= getStatsOf(state).capacity) {
+  if (cart > 0 && cart >= cartCapacity(state)) {
+    sale.load = 'cart';
+    sale.bonus = CART.fullBonus + perkFactors(state).fullLoadBonus;
+  } else if (getBackpackCount(state) >= getStatsOf(state).capacity) {
     sale.load = 'backpack';
     sale.bonus = SELLING.fullBonus + perkFactors(state).fullLoadBonus;
-  } else if (cart > 0 && cart >= cartCapacity(state)) {
-    sale.load = 'cart';
-    sale.bonus = CART.fullBonus;
   }
 }
 
@@ -145,7 +145,7 @@ export function updateSelling(
   events: GameEvent[],
 ): void {
   const sale = state.selling;
-  const cart = cartAvailable(state) ? cartCount(state) : 0;
+  const cart = cartNearPlayer(state) ? cartCount(state) : 0;
   const left = getBackpackCount(state) + cart;
   if (!held || left === 0 || getNearbyInteraction(state) !== 'dumpster') {
     if (sale.seconds > 0) endSelling(state, events);

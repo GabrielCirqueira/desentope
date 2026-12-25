@@ -142,11 +142,15 @@ function pickAction(state: GameState): Action | null {
   const revival = revivalAction(state);
   if (revival) return revival;
   const cart = cartPrompt(state);
-  if (cart)
-    return {
-      key: 'key.interact',
-      text: t(cart === 'grab' ? 'target.cartGrab' : 'target.cartDrop'),
-    };
+  if (cart) {
+    const key =
+      cart === 'grab'
+        ? 'target.cartGrab'
+        : cart === 'drop'
+          ? 'target.cartDrop'
+          : 'target.cartRecall';
+    return { key: 'key.interact', text: t(key), live: cart === 'recall' };
+  }
   const toy = nearbyToy(state);
   if (toy) return { key: 'key.interact', text: t(`target.toy.${toy}` as TextKey) };
   const nearby = getNearbyInteraction(state);

@@ -1,5 +1,6 @@
 import { PICK_UP } from '../config/loose';
 import { getFreeSpace } from './backpack';
+import { cartRoom } from './cart';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 import { collectNearby } from './target-grid';
@@ -32,7 +33,7 @@ function gather(state: GameState, index: number, radiusMeters: number): number[]
  * peças saíram. Com a mochila cheia, avisa uma vez e não tira nada.
  */
 export function pickUp(state: GameState, index: number, power: Power, events: GameEvent[]): number {
-  let room = getFreeSpace(state, power.capacity);
+  let room = getFreeSpace(state, power.capacity) + cartRoom(state);
   if (room === 0) {
     events.push({ type: 'backpackFull' });
     return 0;

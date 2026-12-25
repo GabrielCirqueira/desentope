@@ -7,7 +7,7 @@ import type { Action } from './actions';
 import { pickFarTarget, pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
 import { blocksAt } from './big-objects';
-import { cartSpeedShare, updateCart } from './cart';
+import { cartBlocksStep, cartSpeedShare, updateCart } from './cart';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
 import { updateFloorTool } from './floor-tool';
@@ -74,6 +74,7 @@ function updatePlayer(
 ): void {
   copyPose(state.player, state.previousPlayer);
   const wanted = readInput(state, actions);
+  if (state.cart.held) wanted.jump = false;
   const stats = getStatsOf(state);
   const water = waterFactor(state);
   const stalls = walkFactor(state);
@@ -83,7 +84,10 @@ function updatePlayer(
     walk: stats.walkMetersPerSecond * water * slow * stalls,
     run: stats.runMetersPerSecond * water * slow * stalls,
   };
-  updateMotion(dataOf(state), state.player, state.motion, wanted, speeds, dt, blocksAt(state));
+  const bigBlocked = blocksAt(state);
+  const blocked = (x: number, z: number): boolean =>
+    bigBlocked(x, z) || cartBlocksStep(state, x, z);
+  updateMotion(dataOf(state), state.player, state.motion, wanted, speeds, dt, blocked);
   state.running = wanted.run && (wanted.right !== 0 || wanted.forward !== 0);
   collectWhileSliding(state, events);
 }

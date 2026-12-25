@@ -1,35 +1,66 @@
-// O carrinho da feira (tópico 187): o modelo `wheelbarrow` e o lixo dentro, subindo em 4 alturas.
-import { Box3, BoxGeometry, Group, Mesh, MeshLambertMaterial, type Scene, Vector3 } from 'three';
+// O carrinho da feira (F26, tópico 187): `wheelbarrow` com as alças viradas para a pessoa,
+// carga visível em 4 alturas distintas e caçamba que vira sobre a roda ao descarregar.
+import { BoxGeometry, Group, Mesh, MeshLambertMaterial, type Scene } from 'three';
 import { CART } from '../config/interactions';
+import { CART_LOAD_VIEW } from '../config/market-cart';
 import { CART_VIEW } from '../config/reopening-view';
-import { cartAvailable, cartFill } from '../sim/cart';
+import { cartAvailable, cartCount, cartFill, cartNearPlayer } from '../sim/cart';
 import { dataOf } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
-
-const size = new Vector3();
 
 export interface CartView {
   update(state: GameState, dtSeconds: number): void;
   dispose(): void;
 }
 
+function nextDumpState(state: GameState, active: boolean): boolean {
+  const { selling } = state;
+  if (selling.seconds === 0) return false;
+  if (active) return true;
+  return cartNearPlayer(state) && (cartCount(state) > 0 || selling.load === 'cart');
+}
+
+function advanceDump(dump: number, active: boolean, dt: number): number {
+  const speed = active ? CART_LOAD_VIEW.dumpUpPerSecond : -CART_LOAD_VIEW.dumpDownPerSecond;
+  return Math.min(1, Math.max(0, dump + dt * speed));
+}
+
 export function createCartView(scene: Scene, models: ModelStore): CartView {
   const group = new Group();
+  const pivot = new Group();
+  pivot.position.set(0, CART_LOAD_VIEW.wheelAxleY, CART_LOAD_VIEW.wheelAxleZ);
+  group.add(pivot);
+
+  const carrier = new Group();
+  carrier.position.set(0, -CART_LOAD_VIEW.wheelAxleY, -CART_LOAD_VIEW.wheelAxleZ);
+  pivot.add(carrier);
+
   const body = models.getLightModel('wheelbarrow').clone();
-  group.add(body);
-  const box = new Box3().setFromObject(body);
-  box.getSize(size);
-  const geometry = new BoxGeometry(1, 1, 1);
-  const material = new MeshLambertMaterial({ color: CART_VIEW.loadColor });
-  const load = new Mesh(geometry, material);
-  const width = size.x * CART_VIEW.bedWidthShare;
-  const length = size.z * CART_VIEW.bedLengthShare;
-  const rise = size.y * CART_VIEW.levelRiseShare;
-  group.add(load);
+  // No .glb as alças apontam para -z e a roda para +z; girado meia volta, as alças ficam na mão (+z).
+  body.rotation.y = Math.PI;
+  carrier.add(body);
+
+  const geometries: BoxGeometry[] = [];
+  const materials: MeshLambertMaterial[] = [];
+  const tiers = CART_LOAD_VIEW.tiers.map((tier, index) => {
+    const geometry = new BoxGeometry(tier.w, tier.h, tier.d);
+    const material = new MeshLambertMaterial({ color: tier.color });
+    const mesh = new Mesh(geometry, material);
+    mesh.position.set((index % 2 === 0 ? -1 : 1) * 0.02, tier.y, tier.z);
+    mesh.rotation.y = (index % 2 === 0 ? 1 : -1) * 0.08;
+    mesh.visible = false;
+    carrier.add(mesh);
+    geometries.push(geometry);
+    materials.push(material);
+    return mesh;
+  });
+
   group.visible = false;
   scene.add(group);
   let time = 0;
+  let dump = 0;
+  let dumpingCart = false;
   return {
     update(state, dt) {
       const show = cartAvailable(state);
@@ -38,11 +69,13 @@ export function createCartView(scene: Scene, models: ModelStore): CartView {
       time += dt;
       const { cart } = state;
       const fill = cartFill(state);
-      // Quatro alturas: o lixo sobe aos saltos, não de pouco em pouco.
-      const level = Math.ceil(fill * CART.loadLevels - 1e-6);
-      load.visible = level > 0;
-      load.scale.set(width, rise * level, length);
-      load.position.set(0, size.y * CART_VIEW.bedBaseShare + (rise * level) / 2, 0);
+      const level = fill <= 0 ? 0 : Math.min(CART.loadLevels, Math.ceil(fill * CART.loadLevels));
+      for (const [index, mesh] of tiers.entries()) mesh.visible = index < level;
+
+      dumpingCart = nextDumpState(state, dumpingCart);
+      dump = advanceDump(dump, dumpingCart, dt);
+      pivot.rotation.x = -dump * CART_LOAD_VIEW.dumpRadians;
+
       const ground = dataOf(state).ground.heightAt(cart.x, cart.z) ?? 0;
       group.position.set(cart.x, ground, cart.z);
       group.rotation.y = cart.yaw;
@@ -53,8 +86,8 @@ export function createCartView(scene: Scene, models: ModelStore): CartView {
     },
     dispose() {
       scene.remove(group);
-      geometry.dispose();
-      material.dispose();
+      for (const geometry of geometries) geometry.dispose();
+      for (const material of materials) material.dispose();
     },
   };
 }

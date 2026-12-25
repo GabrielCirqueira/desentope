@@ -1,5 +1,6 @@
 import { PLAYER } from '../config/player';
 import { getFreeSpace } from './backpack';
+import { cartRoom } from './cart';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
@@ -15,7 +16,7 @@ export function collectWhileSliding(state: GameState, events: GameEvent[]): void
   const { capacity } = getStatsOf(state);
   collectNearby(targets, player.x, player.z, nearby);
   for (const index of nearby) {
-    if (getFreeSpace(state, capacity) === 0) return;
+    if (getFreeSpace(state, capacity) + cartRoom(state) === 0) return;
     const target = targets[index];
     if (target?.kind !== 'loose' || target.piecesLeft === 0) continue;
     const reach = Math.hypot(target.x - player.x, target.z - player.z);

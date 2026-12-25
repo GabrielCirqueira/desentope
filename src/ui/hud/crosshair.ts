@@ -1,5 +1,6 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
 import { FINALE } from '../../config/finale';
+import { CART } from '../../config/interactions';
 import { PORTAL } from '../../config/regions';
 import { REPAIR } from '../../config/repairs';
 import { SHOP } from '../../config/shops';
@@ -42,6 +43,9 @@ function pickShape(state: GameState): Shape {
 /** Quanto o que se segura já cedeu, de 0 a 100. */
 /** Segurar E para consertar, reabrir uma loja ou abrir um portão: o anel enche com o tempo. */
 function holdProgress(state: GameState): number {
+  if (state.cart.recallSeconds > 0) {
+    return (state.cart.recallSeconds / CART.recallSeconds) * 100;
+  }
   const { holdKind, holdSeconds, holdIndex, shopPlanks } = state.revival;
   if (holdSeconds <= 0) return 0;
   if (holdKind === 'gate') return (holdSeconds / PORTAL.holdSeconds) * 100;

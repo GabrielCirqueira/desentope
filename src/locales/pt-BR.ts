@@ -237,6 +237,7 @@ export const ptBR = {
   'target.plantReady': 'Segure para plantar {name} ({price})',
   'target.cartGrab': 'Pegar o carrinho',
   'target.cartDrop': 'Soltar o carrinho',
+  'target.cartRecall': 'Chamar o carrinho',
   'target.toy.swing-1': 'Balançar',
   'target.toy.slide-1': 'Escorregar',
   'target.toy.seesaw-1': 'Gangorra',
