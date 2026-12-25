@@ -1,5 +1,5 @@
 import { AIM } from '../config/interactions';
-import { GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
+import { type GariToolId, GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 import { createSwing, type SwingState } from './swing';
@@ -31,22 +31,37 @@ export function isWalkingBackward(state: GameState): boolean {
   return dot <= GESTURES.backwardDot;
 }
 
-/** O alcance da mira com a ferramenta da mão. */
-export function reachOf(state: GameState): number {
-  const held = state.tools.held;
+/** O alcance da mira com esta ferramenta, neste nível. */
+export function reachAt(tool: GariToolId | null, level: number): number {
   const extra =
-    held && held in GESTURES.reachMeters
-      ? GESTURES.reachMeters[held as keyof typeof GESTURES.reachMeters]
+    tool && tool in GESTURES.reachMeters
+      ? GESTURES.reachMeters[tool as keyof typeof GESTURES.reachMeters]
       : 0;
-  const bonus = Math.max(0, toolLevel(state) - 1) * TOOL_LEVELS.reachPerLevelMeters;
-  const upper = held ? (UPPER_USES.reachMeters[held] ?? 0) * upperMarks(state) : 0;
+  const bonus = Math.max(0, level - 1) * TOOL_LEVELS.reachPerLevelMeters;
+  const upper = tool ? (UPPER_USES.reachMeters[tool] ?? 0) * marksAbove(level) : 0;
   return Math.max(AIM.reachMeters, extra) + (extra > 0 ? bonus : 0) + upper;
 }
 
-/** Quantos marcos acima do 10 (15 e 20) a ferramenta da mão já passou. */
-export function upperMarks(state: GameState): number {
-  const level = toolLevel(state);
-  return TOOL_LEVELS.milestones.filter((mark) => mark > 10 && level >= mark).length;
+/** O alcance da mira com a ferramenta da mão. */
+export const reachOf = (state: GameState): number => reachAt(state.tools.held, toolLevel(state));
+
+/** Quantos marcos acima do 10 (15 e 20) este nível já passou. */
+function marksAbove(level: number): number {
+  let marks = 0;
+  for (const mark of TOOL_LEVELS.milestones) if (mark > 10 && level >= mark) marks += 1;
+  return marks;
+}
+
+/** Os marcos acima do 10 que a ferramenta da mão já passou. */
+export const upperMarks = (state: GameState): number => marksAbove(toolLevel(state));
+
+/** Quantas vezes a força da pessoa esta ferramenta rende neste nível, sem contar o gesto. */
+export function levelPower(tool: GariToolId | null, level: number): number {
+  const base = 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
+  if (tool === 'grabber') return base * piecesAtOnce(level);
+  const marks = marksAbove(level);
+  const upper = base * (1 + TOOL_LEVELS.upperPowerShare) ** marks;
+  return tool === 'axe' ? upper * UPPER_USES.axeStrengthPerMark ** marks : upper;
 }
 
 /** A força do gesto: o rastelo junta andando para trás, o gancho puxa mais assim. */
@@ -58,11 +73,7 @@ export function gesturePower(state: GameState, base: Power): Power {
   } else if (state.tools.held === 'hook') {
     factor = backward ? GESTURES.hook.backwardFactor : GESTURES.hook.standingFactor;
   }
-  const level = toolLevel(state);
-  factor *= 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
-  if (state.tools.held === 'grabber') factor *= piecesAtOnce(level);
-  else factor *= upperPower(level);
-  if (state.tools.held === 'axe') factor *= UPPER_USES.axeStrengthPerMark ** upperMarks(state);
+  factor *= levelPower(state.tools.held, toolLevel(state));
   return { ...base, strength: base.strength * factor };
 }
 
@@ -70,12 +81,6 @@ export function gesturePower(state: GameState, base: Power): Power {
 export function toolLevel(state: GameState): number {
   const held = state.tools.held;
   return held ? (state.tools.levels[held] ?? 1) : 1;
-}
-
-/** Nos níveis 15 e 20 as outras ferramentas ganham força a mais, a cada marco. */
-function upperPower(level: number): number {
-  const marks = TOOL_LEVELS.milestones.filter((mark) => mark > 10 && level >= mark).length;
-  return (1 + TOOL_LEVELS.upperPowerShare) ** marks;
 }
 
 /** Pegador: 1 peça por vez, 2 no nível 5, 3 no 10, 4 no 15 e 6 no 20. */

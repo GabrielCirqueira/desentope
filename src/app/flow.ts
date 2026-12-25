@@ -140,7 +140,11 @@ function createViews(deps: FlowDeps, screens: Screens) {
         const first = (game.state.tools.levels[tool] ?? 0) === 0;
         game.perform({ type: 'buyTool', tool });
         // Ferramenta nova vai para a mão e a loja fecha logo: a pessoa já experimenta.
-        if (first && game.state.tools.held === tool) setTimeout(resume, SHOP.closeAfterBuyMs);
+        if (first && game.state.tools.held === tool) {
+          setTimeout(() => {
+            if (screens.current() === 'shop') resume();
+          }, SHOP.closeAfterBuyMs);
+        }
       },
       onClose: resume,
     }),
@@ -251,7 +255,8 @@ export function createFlow(deps: FlowDeps): Flow {
     });
   });
   deps.game.bus.subscribe((event) => {
-    if (event.type === 'upgradeBought') views.shop.update(deps.game.state, event.upgrade);
+    const bought = event.type === 'upgradeBought' || event.type === 'toolBought';
+    if (bought) views.shop.update(deps.game.state);
   });
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyM' && !event.repeat) {

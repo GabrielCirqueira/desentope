@@ -29,7 +29,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F06 · Mangueira
 - [x] F07 · A mira explica
 - [x] F08 · Vender com gosto
-- [ ] F09 · Barraca: antes e depois
+- [x] F09 · Barraca: antes e depois
 - [ ] F10 · Todas as ferramentas na mão
 - [ ] F11 · Níveis 5 e 10
 - [ ] F12 · Níveis 15

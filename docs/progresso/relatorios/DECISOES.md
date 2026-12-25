@@ -46,3 +46,5 @@
 - **F08, quando a peça paga:** só quando cai na caçamba. Até lá conta como dentro da mochila, então soltar ou fechar o jogo no meio não perde nada; o que estava no ar volta.
 - **F08, tempo da venda:** 0,35 s mais 0,012 s por peça, até 2 s, e mais 0,45 s do voo da primeira. Mochila cheia de qualquer nível: até 2,5 s. O carrinho cheio cabe no mesmo tempo.
 - **F08, a tampa:** o modelo da caçamba não tem uma. É meia tampa montada por código (`src/render/dumpster-lid.ts`), com a cor e o material dele, do lado que não cobre o visor.
+- **F09, o Escovão na barraca:** ele sobe pela melhoria de Tamanho; na barraca aparece como nível 1 a 10 do Escovão, com o próximo tipo (vassoura, esfregão, rodo) no lugar do marco.
+- **F09, o número de cada ferramenta:** faixa em metros (Escovão), folhas (Rastelo), alcance (Pegador, Gancho, Mangueira) e força em porcentagem (Pá, Machado, Marreta), porque peças por golpe mudam com o material.

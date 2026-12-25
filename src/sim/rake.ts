@@ -26,9 +26,10 @@ export function rakeCount(state: GameState): number {
 }
 
 /** Quantas folhas cabem no rastelo: cresce com o nível. */
-export function rakeLimit(state: GameState): number {
+export const rakeLimit = (state: GameState): number => rakeLimitAt(state.tools.levels.rake ?? 1);
+
+export function rakeLimitAt(level: number): number {
   const { baseLimit, limitPerLevel } = GESTURES.rake;
-  const level = state.tools.levels.rake ?? 1;
   return baseLimit + (level - 1) * limitPerLevel;
 }
 

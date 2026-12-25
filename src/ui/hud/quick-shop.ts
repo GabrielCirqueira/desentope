@@ -17,7 +17,7 @@ export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId)
   const row = createElement(root, 'quick-cards');
   const cards = UPGRADE_IDS.map((id, index) => ({
     id,
-    card: createUpgradeCard(row, id, 'quick', index + 1, () => onBuy(id)),
+    card: createUpgradeCard(row, id, index + 1, () => onBuy(id)),
   }));
   // Só o controle escolhe: o contorno aparece quando o direcional é usado.
   let chosen = -1;
