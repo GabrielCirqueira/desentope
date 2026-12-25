@@ -30,6 +30,7 @@ function viewFor(state: GameState): ToolViewId | null {
   if (state.cart.held) return null;
   if (isPrying(state)) return 'crowbar';
   if (isPlanting(state)) return 'shovel';
+  if (state.toys.ride) return null;
   const held = state.tools.held;
   const view = held ? VIEW_OF[held] : undefined;
   if (!view) return null;

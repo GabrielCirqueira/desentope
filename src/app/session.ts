@@ -11,6 +11,7 @@ import {
   applyMenuCamera,
   applyPlayerCamera,
 } from '../render/camera-rig';
+import { applyParkRide } from '../render/park-ride';
 import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
 import { createToyRide } from '../render/toy-ride';
@@ -169,6 +170,7 @@ function createPlayerCamera(
     const sway = feel.update(view.camera, game.state, fovDegrees, scale, frameSeconds);
     view.setHandSway(sway.x, sway.y, sway.z);
     ride.apply(view.camera, frameSeconds, scale, game.state.player);
+    applyParkRide(view.camera, game.state, scale);
     applyFinaleCamera(view.camera, game.state);
   };
 }

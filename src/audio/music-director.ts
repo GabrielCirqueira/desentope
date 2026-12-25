@@ -1,10 +1,12 @@
 import { MUSIC, MUSIC_BAR_SECONDS, type TrackName } from '../config/music';
+import { TOYS } from '../config/toys';
 import type { GameState } from '../sim/state';
 
 /** O que toca agora; `null` é descanso, só com o som da praça. */
 export function pickTrack(state: GameState, inMenu: boolean): TrackName | null {
   if (inMenu) return 'menu';
   if (state.finale.stage === 'draining' || state.finale.stage === 'done') return 'finale';
+  if (state.toys.ride?.id === TOYS.gazebo.id) return 'party';
   // O descanso conta pelo tempo jogado, que para na pausa: voltar não pula a faixa.
   if (state.playSeconds % (MUSIC.playSeconds + MUSIC.restSeconds) >= MUSIC.playSeconds) return null;
   if (state.region === 'market') return 'market';

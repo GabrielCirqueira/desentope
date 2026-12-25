@@ -1,10 +1,14 @@
-import { BENCH, SEATS, STALL_RENT, TOY_IDS, TOYS } from '../config/toys';
+import { TOY_MOTION } from '../config/toy-motion';
+import { BENCH, SEATING, SEATS, STALL_RENT, TOY_IDS, TOYS } from '../config/toys';
 import type { GameEvent } from './events';
 import { dataOf } from './region-data';
 import { areasDone } from './regions';
 import type { GameState } from './state';
+import { toyRule, toyWorld, toyYaw } from './toy-motion';
 
 export interface ToysState {
+  /** O brinquedo em que a pessoa está agora. */
+  ride?: ToyRiding | undefined;
   /** Quais já foram usados nesta sessão (a conquista dos 4 conta daqui). */
   used: string[];
   wasHeld: boolean;
@@ -12,6 +16,62 @@ export interface ToysState {
   announced: string[];
   /** Segundos de aluguel guardados em cada barraca montada, pelo índice do conserto. */
   stallRentSeconds: Record<number, number>;
+}
+
+export interface ToyRiding {
+  id: string;
+  seconds: number;
+  /** Onde a pessoa estava ao subir: andar sai do brinquedo. */
+  fromX: number;
+  fromZ: number;
+  /** Na gangorra: o Léo vem para a outra ponta. */
+  partner: boolean;
+}
+
+/** Começa o passeio: vira a pessoa para o lado do brinquedo. */
+function mount(state: GameState, id: string): void {
+  const { player } = state;
+  if (id !== TOYS.gazebo.id) {
+    player.yaw = toyYaw(id);
+    state.previousPlayer.yaw = player.yaw;
+    player.pitch = 0;
+  }
+  const rule = toyRule(id);
+  const partner =
+    id === TOY_MOTION.seesaw.id &&
+    rule !== null &&
+    Math.hypot(rule.x - TOYS.gazebo.x, rule.z - TOYS.gazebo.z) <= TOY_MOTION.seesaw.partnerMeters;
+  state.toys.ride = { id, seconds: 0, fromX: player.x, fromZ: player.z, partner };
+}
+
+/** Sai quem andou; do coreto, quem se afastou; o escorregador acaba sozinho, lá embaixo. */
+function rideOn(state: GameState, dtSeconds: number): void {
+  const { ride } = state.toys;
+  if (!ride) return;
+  ride.seconds += dtSeconds;
+  const { player } = state;
+  const { gazebo } = TOYS;
+  const left =
+    ride.id === gazebo.id
+      ? Math.hypot(player.x - gazebo.x, player.z - gazebo.z) > gazebo.reachMeters
+      : Math.hypot(player.x - ride.fromX, player.z - ride.fromZ) > SEATING.standMeters;
+  const { climbSeconds, downSeconds } = TOY_MOTION.slide;
+  if (left) state.toys.ride = undefined;
+  else if (ride.id === TOY_MOTION.slide.id && ride.seconds >= climbSeconds + downSeconds) {
+    slideOut(state);
+  }
+}
+
+/** Sai pela ponta da rampa, ainda com embalo. */
+function slideOut(state: GameState): void {
+  const { id, exitMeters, exitMetersPerSecond } = TOY_MOTION.slide;
+  const exit = toyWorld(id, { x: 0, y: 0, z: exitMeters });
+  const ahead = toyWorld(id, { x: 0, y: 0, z: exitMeters + 1 });
+  Object.assign(state.player, { x: exit.x, z: exit.z });
+  Object.assign(state.previousPlayer, { x: exit.x, z: exit.z });
+  state.motion.vx = (ahead.x - exit.x) * exitMetersPerSecond;
+  state.motion.vz = (ahead.z - exit.z) * exitMetersPerSecond;
+  state.toys.ride = undefined;
 }
 
 export const createToys = (): ToysState => ({
@@ -50,6 +110,8 @@ export function seatOf(state: GameState, id: string): { x: number; z: number } |
 
 /** O brinquedo ao alcance: um dos montados ou o coreto. Só no parque. */
 export function nearbyToy(state: GameState): string | null {
+  // No brinquedo não há outro para oferecer (o coreto conta: já se está nele).
+  if (state.toys.ride) return null;
   const { player } = state;
   const bench = nearbyBench(state);
   if (bench) return bench;
@@ -66,14 +128,21 @@ export function nearbyToy(state: GameState): string | null {
 }
 
 /** Aperta E perto de um brinquedo: usa, uma vez por aperto. */
-export function updateToys(state: GameState, holdE: boolean, events: GameEvent[]): void {
+export function updateToys(
+  state: GameState,
+  holdE: boolean,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  rideOn(state, dtSeconds);
   const press = holdE && !state.toys.wasHeld;
   state.toys.wasHeld = holdE;
-  if (!press) return;
+  if (!press || state.toys.ride) return;
   const id = nearbyToy(state);
   if (!id) return;
   const toy = (TOY_IDS as readonly string[]).includes(id);
   if (toy && !state.toys.used.includes(id)) state.toys.used.push(id);
+  if (toy) mount(state, id);
   events.push({ type: 'toyUsed', id });
 }
 

@@ -1,8 +1,11 @@
 // Onde está quem senta ou corre no parque.
+
+import { TOY_MOTION } from '../config/toy-motion';
 import { PARK_LIFE, PARK_SEATS, type Seat, VISITORS } from '../config/visitors';
 import { isCleanAround } from './repairs';
 import type { ResidentPose } from './residents';
 import type { GameState } from './state';
+import { seesawLift, toyRule, toyWorld } from './toy-motion';
 
 function seated(state: GameState, seat: Seat): ResidentPose | null {
   if (!isCleanAround(state, seat.table[0], seat.table[1], PARK_LIFE.cleanMeters)) return null;
@@ -21,6 +24,22 @@ export function visitorPose(state: GameState, index: number): ResidentPose | nul
   const visitor = VISITORS[index];
   if (!visitor || state.region !== 'park' || !state.revival.repaired.some(Boolean)) return null;
   return seated(state, visitor.seat);
+}
+
+/** Com a pessoa na gangorra, o Léo senta na outra ponta e sobe quando ela desce. */
+export function seesawPartner(state: GameState): ResidentPose | null {
+  const { ride } = state.toys;
+  if (ride?.id !== TOY_MOTION.seesaw.id || !ride.partner) return null;
+  const { id, seatX, partnerSeatMeters } = TOY_MOTION.seesaw;
+  const seat = toyWorld(id, { x: -seatX, y: 0, z: 0 });
+  return {
+    x: seat.x,
+    z: seat.z,
+    moving: false,
+    sitting: true,
+    seatLift: partnerSeatMeters - seesawLift(ride.seconds),
+    facing: (toyRule(id)?.rotationY ?? 0) + Math.PI / 2,
+  };
 }
 
 /** O Léo dá voltas correndo no coreto. */

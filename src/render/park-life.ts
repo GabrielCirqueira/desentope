@@ -6,32 +6,15 @@ import {
   Object3D,
   SphereGeometry,
 } from 'three';
-import { GAZEBO_LIGHTS, KIDS_AT_PLAY, PARK_LIFE } from '../config/park-life';
+import { GAZEBO_LIGHTS, PARK_LIFE } from '../config/park-life';
 import { TOYS } from '../config/toys';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
+import { createParkKids } from './park-kids';
 
 const dummy = new Object3D();
 const tint = new Color();
-
-/** Uma criança em cada brinquedo montado: some até o brinquedo ficar pronto. */
-function playgroundKids(group: Group, models: ModelStore) {
-  const out: { index: number; model: Object3D }[] = [];
-  for (const [index, rule] of regionData('park').repairs.entries()) {
-    const spot = rule.slotId ? KIDS_AT_PLAY.spots[rule.slotId] : undefined;
-    if (!spot) continue;
-    const model = models.getLightModel(KIDS_AT_PLAY.model).clone();
-    const x = rule.x + spot.offset[0];
-    const z = rule.z + spot.offset[1];
-    model.position.set(x, (regionData('park').ground.heightAt(x, z) ?? 0) - spot.dropMeters, z);
-    model.rotation.y = spot.facing;
-    model.visible = false;
-    group.add(model);
-    out.push({ index, model });
-  }
-  return out;
-}
 
 /** Borboletas e passarinhos que aparecem à medida que as plantas do parque crescem. */
 export function createParkLife(group: Group, models: ModelStore) {
@@ -70,14 +53,14 @@ export function createParkLife(group: Group, models: ModelStore) {
     );
   }
   group.add(bulbs);
-  const kids = playgroundKids(group, models);
+  const kids = createParkKids(group, models);
   let clock = 0;
   return {
     update(state: GameState, seconds: number): void {
       clock += seconds;
-      for (const kid of kids) kid.model.visible = state.revival.repaired[kid.index] === true;
-      // Acesas desde a primeira subida; piscam em ondas, uma depois da outra.
-      bulbs.visible = state.toys.used.includes(TOYS.gazebo.id);
+      kids(state, clock);
+      // Acesas enquanto a pessoa está no coreto; piscam em ondas.
+      bulbs.visible = state.toys.ride?.id === TOYS.gazebo.id;
       if (bulbs.visible) {
         const phase = (clock / GAZEBO_LIGHTS.blinkSeconds) * Math.PI * 2;
         bulbs.scale.setScalar(1 + Math.sin(phase) * 0.12);

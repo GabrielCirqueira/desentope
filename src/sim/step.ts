@@ -171,7 +171,7 @@ export function step(
   updateJet(state, held, dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
-  updateToys(state, holdE, events);
+  updateToys(state, holdE, dtSeconds, events);
   updatePets(state, holdE, dtSeconds, events);
   announceRegionClean(state, events);
   updateStallRent(state, dtSeconds, events);

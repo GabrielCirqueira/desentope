@@ -37,10 +37,13 @@ export const PARK_WARMTH = {
 /** As crianças brincando nos brinquedos prontos (tópico 193): onde cada uma fica, em metros. */
 export const KIDS_AT_PLAY = {
   model: 'kid',
-  /** Deslocamento (x, z), quanto a criança desce para parecer sentada e para onde olha. */
-  spots: {
-    'swing-1': { offset: [0, 0.2], dropMeters: 0.55, facing: 0 },
-    'seesaw-1': { offset: [1.5, 0], dropMeters: 0.5, facing: -Math.PI / 2 },
-    'slide-1': { offset: [0.9, 1.6], dropMeters: 0, facing: Math.PI },
-  } as Record<string, { offset: readonly [number, number]; dropMeters: number; facing: number }>,
+  /** Vêm quando esta parte das áreas do parque está limpa. */
+  fromCleanShare: 0.5,
+  /** A criança do escorregador recomeça de tanto em tanto, com os pés abaixo dos olhos. */
+  slideEverySeconds: 3.2,
+  slideFeetMeters: 1,
+  slideSitDropMeters: 1.5,
+  /** A altura do quadril da criança no modelo e do assento da gangorra em repouso. */
+  hipMeters: 0.5,
+  seesawSeatMeters: 0.65,
 } as const;

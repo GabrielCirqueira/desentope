@@ -121,7 +121,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
     update(state: GameState, dtSeconds: number): void {
       const tool = state.floorTool;
       // Abrindo uma loja, as mãos estão no pé de cabra.
-      const held = tool.equipped && !isPrying(state) && !isPlanting(state);
+      const held = tool.equipped && !isPrying(state) && !isPlanting(state) && !state.toys.ride;
       const ready = readyShare(held, dtSeconds);
       hideAll();
       foam.hide();

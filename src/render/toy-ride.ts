@@ -1,6 +1,6 @@
 // O passeio de câmera nos brinquedos e assentos: balança, desce, sobe e volta, ou fica sentado.
 import type { PerspectiveCamera } from 'three';
-import { SEATING, TOY_RIDE_CYCLES, TOY_RIDES } from '../config/toys';
+import { SEATING, TOY_IDS, TOY_RIDE_CYCLES, TOY_RIDES } from '../config/toys';
 
 interface Spot {
   x: number;
@@ -43,7 +43,8 @@ export function createToyRide() {
 
   return {
     start(toy: string, at: Spot | null, player: Spot): void {
-      if (!TOY_RIDES[toy]) return;
+      // Os do parque são movidos pelo estado da partida (`park-ride.ts`).
+      if (!TOY_RIDES[toy] || (TOY_IDS as readonly string[]).includes(toy)) return;
       id = toy;
       elapsed = 0;
       seat = at;

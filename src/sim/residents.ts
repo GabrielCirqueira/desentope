@@ -13,7 +13,7 @@ import { SHOPPING } from '../config/shoppers';
 import { dataOf } from './region-data';
 import { fishSellerPose, runnerPose, shoppingPose } from './shoppers';
 import type { GameState } from './state';
-import { circlingPose, seatedResident } from './visitors';
+import { circlingPose, seatedResident, seesawPartner } from './visitors';
 
 export interface ResidentPose {
   /** Na roda da festa: vai direto para o lugar, sem vir andando. */
@@ -100,7 +100,8 @@ function atMarket(state: GameState, id: ResidentId, frozen: boolean): ResidentPo
 function atPark(state: GameState, id: ResidentId, frozen: boolean): ResidentPose | null {
   if (state.region !== 'park') return null;
   if (id !== 'leo') return seatedResident(state, id);
-  return frozen ? { ...circlingPose(0), moving: false } : circlingPose(state.playSeconds);
+  if (frozen) return { ...circlingPose(0), moving: false };
+  return seesawPartner(state) ?? circlingPose(state.playSeconds);
 }
 
 /** Os dois fregueses da feira. */

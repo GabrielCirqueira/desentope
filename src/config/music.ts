@@ -23,6 +23,8 @@ export const TRACKS = {
   // A feira e o parque têm a música deles (lote 10, `.ogg`, no mesmo compasso das outras).
   market: track('feira', 0.45, true, 'ogg'),
   park: track('parque', 0.45, true, 'ogg'),
+  /** No coreto, a música da festa, baixa (F34). */
+  party: track('festa', 0.25, true, 'ogg'),
 } as const;
 
 export type TrackName = keyof typeof TRACKS;
