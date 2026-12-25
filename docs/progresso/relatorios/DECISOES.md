@@ -30,3 +30,6 @@
 - **F02, os 25% a mais:** entram em dinheiro ao soltar o rastelo cheio, só pelas folhas que couberam. A folha na mochila continua valendo o de sempre, então a mochila não precisa lembrar quais vieram de rastelo cheio.
 - **F02, folha que não cabe:** cai no lugar de um solto da mesma área que já tinha sido catado (a lista de alvos não cresce e a partida salva já guarda a posição). Sem lugar para reaproveitar, ou com a área já pronta, ela fica no rastelo até haver espaço.
 - **F02, recuar:** com o botão segurado, o monte continua preso até 2,4 m além do alcance. Sem isso ele escapava em meio segundo andando para trás.
+- **F03, progresso do objeto grande:** não recua mais ao soltar o botão. O recuo de 15% por segundo saiu, porque o item pede que o progresso fique.
+- **F03, peças "uma por uma":** é o desenho que as mostra saindo em fila (até 4 por puxada). A conta continua tirando quantas a força paga, para não alongar o jogo (D1).
+- **F03, voo até o caminhão:** o objeto sobe antes de andar. Antes atravessava a câmera quando o caminhão estava atrás da pessoa.

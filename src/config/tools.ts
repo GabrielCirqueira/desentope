@@ -127,6 +127,10 @@ export const GESTURES = {
     /** Força puxando andando para trás e parado: 100% contra 40%. */
     backwardFactor: 1,
     standingFactor: 0.4,
+    /** Ir até o alvo e, na volta, até a mão. */
+    flightSeconds: 0.3,
+    /** Preso, a corda estica este tanto além do alcance antes de soltar. */
+    dragMeters: 4,
   },
   grabber: {
     pullsPerSecond: 6,

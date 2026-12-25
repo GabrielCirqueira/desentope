@@ -8,6 +8,7 @@ import { applyDrain } from './drains';
 import type { GameEvent } from './events';
 import { comboStep, gesturePower, shovelFactor, upperMarks } from './gestures';
 import { useHands } from './hands';
+import { updateHook } from './hook';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
 import { finaleBusy, type GameState } from './state';
@@ -155,6 +156,12 @@ const pullRate = (state: GameState): number =>
     ? Math.max(GESTURES.grabber.pullsPerSecond, getStatsOf(state).pullsPerSecond)
     : getStatsOf(state).pullsPerSecond;
 
+/** O gancho só puxa depois de prender; as outras ferramentas puxam direto. */
+function isConnected(state: GameState, held: boolean, dt: number, events: GameEvent[]): boolean {
+  const stuck = updateHook(state, held && !finaleBusy(state), dt, events);
+  return stuck || state.tools.held !== 'hook';
+}
+
 /** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
   state.pullCooldownSeconds -= dt;
@@ -164,6 +171,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   }
   state.gesture.shovelCharge = 0;
   if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
+  const connected = isConnected(state, held, dt, events);
   if (!held) {
     state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
     return;
@@ -177,7 +185,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
     if (useHands(state, dt, events)) state.pullCooldownSeconds = 1 / HANDS.pullsPerSecond;
     return;
   }
-  if (!target && !rare) return;
+  if (!rare && (!target || !connected)) return;
   const before = events.length;
   useOnce(state, target, events);
   if (state.tools.held === 'grabber' && events.length > before) comboStep(state, true, 0, events);

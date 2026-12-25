@@ -10,16 +10,15 @@ import type { GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
 import { createCameraShake } from './camera-shake';
 import { createContinuousEffects } from './effects/continuous';
-import { createFlyingPieces } from './flying-pieces';
+import { createGestureViews } from './gesture-views';
 import type { ModelStore } from './model-loader';
 import { createParticles } from './particles';
-import { createRakeHeap } from './rake-heap';
+import { createTakenPieces } from './taken-pieces';
 import type { ToolView } from './tool-view';
 
 const point = new Vector3();
 /** O estouro sai da altura do meio do monte. */
 const BURST_HEIGHT_METERS = 0.5;
-const backpack = new Vector3();
 
 /** Os estouros de alvo: acabou, ou uma leva do monte caiu. */
 function createBursts(
@@ -72,8 +71,8 @@ export function createPullEffects(
 ) {
   const particles = createParticles(scene);
   const sparks = createParticles(scene, true);
-  const flying = createFlyingPieces(scene, models, layerCount);
-  const rakeHeap = createRakeHeap(scene, camera, models);
+  const taken = createTakenPieces(scene, camera, models, tool, layerCount);
+  const gestures = createGestureViews(scene, camera, models, tool);
   const shake = createCameraShake();
   const continuous = createContinuousEffects(scene, camera, tool, particles);
   const { clearedAt, fellAt } = createBursts(particles, sparks, shake);
@@ -85,21 +84,12 @@ export function createPullEffects(
     if (removed) shake.kick();
   }
 
-  /** As peças que saíram voam até a mochila (ou ao bocal da sucção). */
-  function flyToBackpack(layerIndex: number, count: number): void {
-    camera.updateMatrixWorld();
-    const suction = tool.getContinuous();
-    const offset = suction?.kind === 'air' ? suction.mouth : FEEL.flying.backpackOffset;
-    const [x = 0, y = 0, z = 0] = offset;
-    camera.localToWorld(backpack.set(x, y, z));
-    flying.launch(layerIndex, count, point, backpack);
-  }
-
   function pulled(
     event: GameEvent & { type: 'pieceRemoved' | 'pieceHit' },
     state: GameState,
   ): void {
-    tool.kick(getStatsOf(state).pullsPerSecond);
+    // O gancho puxa pela corda: a mão só se mexe ao lançar.
+    if (state.tools.held !== 'hook') tool.kick(getStatsOf(state).pullsPerSecond);
     // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
     getAimPoint(state, point);
     if (state.targets[state.aimTarget]?.kind === 'dirt') {
@@ -114,13 +104,14 @@ export function createPullEffects(
     }
     pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
     // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
-    if (event.toBackpack !== false) flyToBackpack(event.layerIndex, event.count);
+    if (event.toBackpack !== false) taken.launch(state, event.layerIndex, event.count, point);
     shake.kick();
   }
 
   return {
     react(event: GameEvent, state: GameState): void {
-      rakeHeap.react(event);
+      gestures.react(event);
+      if (event.type === 'bigReleased') shake.kick(FEEL.big.releaseShake);
       if (event.type === 'shopPlank') tool.kick(PRY_KICKS_PER_SECOND);
       else if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);
       else if (event.type === 'targetCleared') {
@@ -148,8 +139,8 @@ export function createPullEffects(
       continuous.update(dtSeconds, target, color);
       particles.update(dtSeconds);
       sparks.update(dtSeconds);
-      flying.update(dtSeconds);
-      if (aimed) rakeHeap.update(aimed, dtSeconds);
+      taken.update(dtSeconds);
+      if (aimed) gestures.update(aimed, dtSeconds);
     },
     shake: (dtSeconds: number) => shake.apply(camera, dtSeconds),
     setShakeScale: shake.setScale,

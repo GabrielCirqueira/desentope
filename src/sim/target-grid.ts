@@ -18,14 +18,14 @@ function build(targets: readonly Target[]): Map<number, number[]> {
 }
 
 /**
- * Junta em `out` os alvos das nove casas em volta do ponto. Serve para qualquer alcance até
- * 4 m. Enquanto os alvos não mudam de lugar a grade vale; quem os mover refaz com `invalidate`.
+ * Junta em `out` os alvos das casas em volta do ponto, até onde o alcance pedir. Enquanto os alvos não mudam de lugar a grade vale; quem os mover refaz com `invalidate`.
  */
 export function collectNearby(
   targets: readonly Target[],
   x: number,
   z: number,
   out: number[],
+  reachMeters: number = CELL_METERS,
 ): void {
   let grid = grids.get(targets);
   if (!grid) {
@@ -35,8 +35,9 @@ export function collectNearby(
   out.length = 0;
   const column = Math.floor(x / CELL_METERS);
   const row = Math.floor(z / CELL_METERS);
-  for (let dc = -1; dc <= 1; dc++) {
-    for (let dr = -1; dr <= 1; dr++) {
+  const cells = Math.ceil(reachMeters / CELL_METERS);
+  for (let dc = -cells; dc <= cells; dc++) {
+    for (let dr = -cells; dr <= cells; dr++) {
       const cell = grid.get(cellKey(column + dc, row + dr));
       if (cell) for (const index of cell) out.push(index);
     }

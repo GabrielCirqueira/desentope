@@ -115,8 +115,9 @@ O monte cai em 4 levas, uma a cada quarto. No último quarto desaba: as peças q
 
 ### Arrancar objetos grandes
 
-- Geladeira, sofá, fogão, pneu de trator e afins pedem **segurar o botão**. O progresso é o dano acumulado (um anel amarelo em volta da mira mostra quanto já cedeu); cada terço muda o jeito: **treme**, **inclina** para quem puxa e **solta**.
-- Soltando o botão, ele recua 15% do total por segundo, mas só até o último terço completo: quem parou não perde tudo.
+- Geladeira, sofá, fogão, pneu de trator e afins pedem **segurar o botão**. O progresso é o dano acumulado (um anel amarelo em volta da mira mostra quanto já cedeu); ele **treme**, vai **inclinando** até 12 graus para quem puxa e **solta** com um tranco.
+- Clicar **lança o gancho**: ele voa até 6 m (mais a cada nível) em 0,3 s e prende; se errar, volta vazio. Recuando com o botão segurado a corda estica e a força é de 100%; parado, 40%.
+- Soltando o botão, o gancho volta para a mão e o progresso fica.
 - Ao soltar, o dinheiro entra **na hora** (valor 1,5 por peça) e o objeto voa em arco até o caminhão, em 1,2 s, terminando com um baque. Não usa a mochila, então ela cheia não atrapalha.
 - Enquanto está preso, o objeto é obstáculo para a pessoa e para os soltos varridos. Ao soltar, o obstáculo some sem empurrar ninguém.
 

@@ -62,14 +62,6 @@ export const WASH = {
   vanishSeconds: 0.3,
 } as const;
 
-/** Objeto grande: o progresso é o dano acumulado; soltar o botão faz ele recuar. */
-export const BIG = {
-  /** Parte do total que se perde por segundo sem segurar. */
-  recoilPerSecond: 0.15,
-  /** O recuo para no último terço completo: quem para não perde tudo. */
-  stages: 3,
-} as const;
-
 /** O monte desaba em levas; no último quarto as peças ficam soltas no chão. */
 export const PILE = {
   falls: 4,

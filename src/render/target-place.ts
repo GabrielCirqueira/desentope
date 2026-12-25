@@ -3,6 +3,7 @@ import { DRAW } from '../config/draw-distance';
 import { FEEL } from '../config/feel';
 import type { QualityPreset } from '../config/quality';
 import { PILE } from '../config/targets';
+import type { RegionData } from '../sim/region-data';
 import type { Target } from '../sim/targets';
 import { isCollapsed } from '../sim/targets';
 import { createDirtFade, type DirtFade, dirtScale } from './dirt-view';
@@ -28,6 +29,7 @@ const standUp = new Quaternion().setFromAxisAngle(RIGHT, Math.PI / 2);
 
 /** O que se sabe de cada alvo desde o último quadro. */
 export interface Tracking {
+  data: RegionData;
   targets: readonly Target[];
   /** Peças que o alvo tinha ao começar, para o monte murchar. */
   total: Int32Array;
@@ -48,10 +50,11 @@ export interface Tracking {
   cursor: number;
 }
 
-export function track(targets: readonly Target[]): Tracking {
+export function track(data: RegionData, targets: readonly Target[]): Tracking {
   return {
+    data,
     targets,
-    total: Int32Array.from(targets, (t) => t.piecesLeft),
+    total: Int32Array.from(targets, (t) => t.pieces),
     mode: new Uint8Array(targets.length),
     wantNear: new Uint8Array(targets.length),
     lastPieces: new Int32Array(targets.length).fill(-1),

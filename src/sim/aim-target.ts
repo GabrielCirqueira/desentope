@@ -56,6 +56,12 @@ function angleTo(target: Target, reach: number): number {
   return Math.acos(Math.max(-1, Math.min(1, cos)));
 }
 
+/** Cravado, o rastelo e o gancho seguem presos ao alvo enquanto a pessoa recua. */
+function dragOf(state: GameState): number {
+  if (state.tools.held === 'rake') return GESTURES.rake.dragMeters;
+  return state.tools.held === 'hook' && state.hook.stage === 'stuck' ? GESTURES.hook.dragMeters : 0;
+}
+
 /** Segurando o botão, o alvo continua o mesmo até acabar, sair do alcance ou a mira virar. */
 function stillLocked(current: Target | undefined, reach: number): boolean {
   if (!current || current.piecesLeft === 0 || isCollapsed(current)) return false;
@@ -71,10 +77,8 @@ export function pickTarget(state: GameState, held: boolean): number {
   readEye(state);
   const current = state.targets[state.aimTarget];
   const reach = reachOf(state);
-  // Cravado, o rastelo segue preso ao monte enquanto a pessoa recua.
-  const drag = state.tools.held === 'rake' ? GESTURES.rake.dragMeters : 0;
-  if (held && stillLocked(current, reach + drag)) return state.aimTarget;
-  collectNearby(state.targets, state.player.x, state.player.z, candidates);
+  if (held && stillLocked(current, reach + dragOf(state))) return state.aimTarget;
+  collectNearby(state.targets, state.player.x, state.player.z, candidates, reach);
   let best = -1;
   let bestScore = Number.POSITIVE_INFINITY;
   for (const index of candidates) {

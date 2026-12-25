@@ -41,6 +41,9 @@ export type GameEvent =
   | { type: 'toolBought'; tool: GariToolId; level: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */
   | { type: 'wrongTool'; need: GariToolId }
+  /** O gancho saiu da mão (`target` -1: para o vazio) e o gancho prendeu. */
+  | { type: 'hookThrown'; target: number }
+  | { type: 'hookStuck'; target: number }
   /** Rastelo solto: quantas folhas entraram na mochila, quantas caíram e o extra por estar cheio. */
   | { type: 'rakeReleased'; stored: number; spilled: number; money: number }
   /** Pegador: a peça de número `step` da sequência (a nota sobe). */

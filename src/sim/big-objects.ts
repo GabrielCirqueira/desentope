@@ -1,11 +1,9 @@
 import { TARGET_RADIUS_METERS } from '../config/placement';
-import { BIG, TARGET_RULES } from '../config/targets';
+import { TARGET_RULES } from '../config/targets';
 import type { GameEvent } from './events';
 import { dataOf, type RegionData } from './region-data';
 import type { GameState } from './state';
 import { finishTarget, type Power, payWhole, type Target } from './targets';
-
-const EPSILON = 1e-6;
 
 /** Dano total que solta o objeto: a resistência de cada peça, para todas as peças. */
 export function bigTotal(data: RegionData, target: Target): number {
@@ -39,22 +37,6 @@ export function applyBigDamage(
   events.push({ type: 'bigReleased', target: index });
   finishTarget(state, target, events);
   return pieces;
-}
-
-/** Sem segurar, o objeto recua, mas nunca abaixo do último terço completo. */
-function recoil(data: RegionData, target: Target, dtSeconds: number): void {
-  const total = bigTotal(data, target);
-  const floor = (Math.floor((target.damage / total) * BIG.stages + EPSILON) / BIG.stages) * total;
-  target.damage = Math.max(floor, target.damage - total * BIG.recoilPerSecond * dtSeconds);
-}
-
-/** Todo objeto grande que não está sendo usado agora cede um pouco de volta. */
-export function recoilBigObjects(state: GameState, held: boolean, dtSeconds: number): void {
-  for (const target of state.targets) {
-    if (target.kind !== 'big' || target.piecesLeft === 0 || target.damage <= 0) continue;
-    if (held && target.index === state.aimTarget) continue;
-    recoil(dataOf(state), target, dtSeconds);
-  }
 }
 
 const blockers = new WeakMap<readonly Target[], (x: number, z: number) => boolean>();

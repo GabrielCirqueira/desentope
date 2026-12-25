@@ -9,8 +9,10 @@ import type { Platform } from '../platform/platform';
 import { loadGame, saveGame } from '../platform/save-game';
 import type { SceneView } from '../render/scene';
 import { settleAreas } from '../sim/area-done';
+import { bigProgress } from '../sim/big-objects';
 import { jumpTo } from '../sim/jump';
 import { getVisibleRares } from '../sim/rares';
+import { dataOf } from '../sim/region-data';
 import { enterRegion } from '../sim/regions';
 import { restoreState, takeSnapshot } from '../sim/snapshot';
 import { createInitialState, type GameState } from '../sim/state';
@@ -171,6 +173,11 @@ export function openStage(deps: StageDeps): void {
     foto(name: string): string {
       passo(0);
       return name;
+    },
+    /** De 0 a 1: quanto o objeto grande já cedeu. */
+    fracao(index: number): number {
+      const target = game.state.targets[index];
+      return target ? bigProgress(dataOf(game.state), target) : 0;
     },
     get estado() {
       return game.state;

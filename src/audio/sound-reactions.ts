@@ -74,17 +74,25 @@ function playPicks(audio: AudioEngine, count: number): void {
   }
 }
 
+/** O gancho que sai e prende, e as folhas que o rastelo entrega. */
+function reactToGesture(audio: AudioEngine, event: GameEvent): void {
+  if (event.type === 'hookThrown')
+    audio.play('hook', AUDIO.hookThrowVolume, 0, AUDIO.hookThrowPitch);
+  if (event.type === 'hookStuck') audio.play('hook');
+  if (event.type === 'rakeReleased') {
+    audio.play('pullLeaves');
+    if (event.stored > 0) audio.play('backpackIn', 1, AUDIO.rakeLandSeconds);
+    if (event.money > 0) audio.play('coin', 1, AUDIO.rakeLandSeconds);
+  }
+}
+
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
 function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): boolean {
   if (event.type === 'bigReleased') {
     audio.play('bigRelease');
     audio.play('truck', 1, AUDIO.truckDelaySeconds);
   }
-  if (event.type === 'rakeReleased') {
-    audio.play('pullLeaves');
-    if (event.stored > 0) audio.play('backpackIn', 1, AUDIO.rakeLandSeconds);
-    if (event.money > 0) audio.play('coin', 1, AUDIO.rakeLandSeconds);
-  }
+  reactToGesture(audio, event);
   if (event.type === 'combo')
     audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
   if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {

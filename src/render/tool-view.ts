@@ -8,6 +8,7 @@ import { broomCurve } from './tools/broom';
 import { grabberCurve } from './tools/grabber';
 import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
+import { splitHook } from './tools/hook-parts';
 import { hoseCurve } from './tools/hose';
 import { pryCurve } from './tools/pry';
 import { rakeCurve } from './tools/rake';
@@ -43,6 +44,8 @@ export interface ToolView {
   kick(pullsPerSecond: number): void;
   update(dtSeconds: number): void;
   setPulling(held: boolean): void;
+  /** Mostra ou esconde uma parte da ferramenta da mão (a garra, enquanto está no ar). */
+  setPart(name: string, visible: boolean): void;
   /** O efeito contínuo ligado agora, se houver. */
   getContinuous(): NonNullable<ToolFeel['continuous']> | null;
   /** Desenha por cima do mundo, para a ferramenta nunca entrar numa parede. */
@@ -76,7 +79,8 @@ export function createToolView(models: ModelStore): ToolView {
     if (!tool) {
       const model = models.getModel(feel.model);
       const part = feel.part ? model.getObjectByName(feel.part) : undefined;
-      tool = createTool(part ?? model, feel, CURVES[id]);
+      const shape = id === 'hook' ? splitHook(model) : (part ?? model);
+      tool = createTool(shape, feel, CURVES[id]);
     }
     tools.set(id, tool);
     scene.add(tool.object);
@@ -131,6 +135,10 @@ export function createToolView(models: ModelStore): ToolView {
     },
     setPulling(value) {
       held = value;
+    },
+    setPart(name, visible) {
+      const part = current?.object.getObjectByName(name);
+      if (part) part.visible = visible;
     },
     getContinuous() {
       const ready = held && scene.visible && swapLeft === 0 && shown !== null;

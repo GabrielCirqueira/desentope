@@ -63,6 +63,11 @@ export async function abrirPalco(folder: string, query = '') {
     segurar: (code: string) => chamar('segurar', code),
     soltar: (code: string) => chamar('soltar', code),
     olharPara: (id: unknown, meters: number, side = 0) => chamar('olharPara', id, meters, side),
+    /** Passa quadros, sem ir e voltar até a página, até a condição valer. Devolve se valeu. */
+    ate: (condition: string, maxSteps = 6000) =>
+      rodar(
+        `((s) => { for (let i = 0; i < ${maxSteps}; i++) { if (${condition}) return true; window.__palco.passo(1); } return false; })(window.__palco.estado)`,
+      ),
     /** Lê do estado: `estado('s.money')`. */
     estado: (code: string) => rodar(`((s) => (${code}))(window.__palco.estado)`),
     async foto(name: string): Promise<void> {

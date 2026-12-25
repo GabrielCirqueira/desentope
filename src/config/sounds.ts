@@ -227,6 +227,9 @@ export const AUDIO = {
   sludgeStepPitch: 0.72,
   /** O redemoinho do ralo vem logo depois da grade. */
   drainWhirlDelaySeconds: 0.6,
+  /** O gancho saindo da mão: o som dele, mais baixo e mais agudo que o de prender. */
+  hookThrowVolume: 0.5,
+  hookThrowPitch: 1.5,
   /** As folhas do rastelo chegam à mochila este tempo depois de soltar. */
   rakeLandSeconds: 0.45,
   /** O filtro do ambiente no começo (abafado) e com a praça toda limpa. */

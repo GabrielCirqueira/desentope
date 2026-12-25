@@ -6,7 +6,7 @@ import { GESTURES } from '../config/tools';
 import type { Action } from './actions';
 import { pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
-import { blocksAt, recoilBigObjects } from './big-objects';
+import { blocksAt } from './big-objects';
 import { cartSpeedShare, updateCart } from './cart';
 import type { GameEvent } from './events';
 import { isNearPlug, skipFinale, updateFinale } from './finale';
@@ -166,7 +166,6 @@ export function step(
   updateWatering(state, held && state.tools.held === 'hose', GESTURES.reachMeters.hose, events);
   settleAreas(state, events);
   cleanClearedAreas(state, events);
-  recoilBigObjects(state, held, dtSeconds);
   announceRares(state, events);
   updateFinale(state, held && isNearPlug(state), dtSeconds, events);
   runCommands(state, actions, events);

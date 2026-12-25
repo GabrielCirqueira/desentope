@@ -74,11 +74,15 @@ export const FEEL = {
     /** Quanto ele treme em cada terço do progresso, em metros. */
     trembleMeters: [0.015, 0.035, 0.05],
     trembleWavesPerSecond: 26,
-    /** Quanto ele se inclina para quem puxa, em cada terço. */
-    tiltRadians: [0, 0.07, 0.16],
+    /** Quanto ele se inclina para quem puxa, na hora em que solta: 12 graus. */
+    maxTiltRadians: 0.21,
+    /** O tranco na câmera quando ele solta, em relação ao de uma puxada. */
+    releaseShake: 2.5,
     flightSeconds: 1.2,
     /** Altura do arco, acima da reta entre o ponto de saída e o caminhão. */
-    arcMeters: 3,
+    arcMeters: 4.5,
+    /** Abaixo de 1, o arco sobe mais depressa do que desce. */
+    arcPower: 0.75,
     /** Onde ele pousa, acima da origem do caminhão. */
     landHeightMeters: 1.6,
     landParticles: 30,

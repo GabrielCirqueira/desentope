@@ -4,6 +4,7 @@ import { AIM } from '../config/interactions';
 import { TARGET_RADIUS_METERS } from '../config/placement';
 import type { QualityPreset } from '../config/quality';
 import type { GameEvent } from '../sim/events';
+import type { RegionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
 import { bigShape } from './big-object-view';
@@ -93,7 +94,14 @@ function shapeOf(
   camera: PerspectiveCamera,
 ): PileShape | null {
   if (target.kind === 'big') {
-    const moving = bigShape(target, camera.position.x, camera.position.z, state.time, shapeNow);
+    const moving = bigShape(
+      state.data,
+      target,
+      camera.position.x,
+      camera.position.z,
+      state.time,
+      shapeNow,
+    );
     return moving ? shapeNow : null;
   }
   return feel.shape(target.index, remaining(state, target.index, target), shapeNow)
@@ -149,6 +157,7 @@ export function createTargetsView(
   models: ModelStore,
   preset: QualityPreset,
   owners: number,
+  data: RegionData,
 ): TargetsView {
   const pools = createPools(scene, models, preset, owners);
   let state: Tracking | null = null;
@@ -163,7 +172,7 @@ export function createTargetsView(
     }
     feel.clear();
     state?.fade.clear();
-    return track(targets);
+    return track(data, targets);
   }
 
   /** Só o alvo mirado é clareado; o anterior volta ao normal. */

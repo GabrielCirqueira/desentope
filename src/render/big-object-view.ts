@@ -2,14 +2,11 @@ import { type Object3D, type Scene, Vector3 } from 'three';
 import { FEEL } from '../config/feel';
 import { bigProgress } from '../sim/big-objects';
 import type { GameEvent } from '../sim/events';
-import { regionData } from '../sim/region-data';
+import type { RegionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
 import type { ModelStore } from './model-loader';
 import type { PileShape } from './pile-feel';
-
-// TODO(186): estes alvos só existem na praça por enquanto.
-const PLAZA = regionData('plaza');
 
 const STAGES = FEEL.big.trembleMeters.length;
 
@@ -23,6 +20,7 @@ function stageOf(progress: number): number {
  * para quem puxa. Escreve em `out`; falso se ele está parado.
  */
 export function bigShape(
+  data: RegionData,
   target: Target,
   fromX: number,
   fromZ: number,
@@ -30,14 +28,15 @@ export function bigShape(
   out: PileShape,
 ): boolean {
   if (target.damage <= 0) return false;
-  const stage = stageOf(bigProgress(PLAZA, target));
+  const progress = Math.min(1, bigProgress(data, target));
+  const stage = stageOf(progress);
   const wave = Math.sin(timeSeconds * FEEL.big.trembleWavesPerSecond * Math.PI * 2);
   const amplitude = FEEL.big.trembleMeters[stage] ?? 0;
   const dx = target.x - fromX;
   const dz = target.z - fromZ;
   const length = Math.hypot(dx, dz) || 1;
   out.fraction = 1;
-  out.lean = FEEL.big.tiltRadians[stage] ?? 0;
+  out.lean = -FEEL.big.maxTiltRadians * progress;
   out.dirX = dx / length;
   out.dirZ = dz / length;
   // O tremor vai de lado, perpendicular a quem puxa.
@@ -108,9 +107,9 @@ export function createBigObjectView(
         if (!flight) continue;
         flight.seconds += dtSeconds;
         const t = Math.min(1, flight.seconds / FEEL.big.flightSeconds);
-        flight.object.position.lerpVectors(flight.from, to, t);
-        // Arco: sobe até o meio e desce.
-        flight.object.position.y += Math.sin(Math.PI * t) * FEEL.big.arcMeters;
+        // Sobe primeiro e só depois anda: o caminhão pode estar atrás de quem puxa.
+        flight.object.position.lerpVectors(flight.from, to, t * t);
+        flight.object.position.y += Math.sin(Math.PI * t ** FEEL.big.arcPower) * FEEL.big.arcMeters;
         flight.object.rotation.z = t * 0.9;
         const pop = Math.min(1, flight.seconds / FEEL.big.popSeconds);
         flight.object.scale.setScalar(1 + Math.sin(Math.PI * pop) * FEEL.big.popScale);
