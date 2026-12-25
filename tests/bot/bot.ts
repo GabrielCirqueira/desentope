@@ -374,12 +374,18 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revi
  * A feira sozinha (tópico 186): a praça já está limpa e a feira aberta, e o robô limpa as 6 áreas
  * dela, vendendo nas caçambas dela. Serve para ver que a região se limpa inteira.
  */
-export function playMarket(choose: Strategy, seed = 1, withCart = true): Run {
+export function playMarket(
+  choose: Strategy,
+  seed = 1,
+  withCart = true,
+  region: 'market' | 'park' = 'market',
+): Run {
   const state = createInitialState(seed);
   for (const area of state.areas) area.done = true;
-  state.regionsOpen = ['market'];
+  state.regionsOpen = ['market', 'park'];
+  state.regionProgress.market = 6;
   state.money = 6000;
-  enterRegion(state, 'market');
+  enterRegion(state, region);
   const run: Run = {
     totalSeconds: 0,
     areaEndSeconds: [],

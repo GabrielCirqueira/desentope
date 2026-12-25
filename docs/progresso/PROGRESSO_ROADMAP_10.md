@@ -105,7 +105,14 @@
 - **Commits**: ver `git log` ("feat: gente e 5 chamados na feira; o jogo volta a abrir com os modelos do parque (190)")
 
 ### ⏳ Tópico 191 — O parque sujo
-- **Status**: Pendente
+- **Status**: Feito, falta ver (o parque tem lodo, alvos e áreas; falta a grama amassada que levanta)
+- **Data**: 24/12/2026
+- **Implementação**: O parque ganhou as 6 áreas do mapa (`config/park-areas.ts`, materiais como na tabela do roteiro: folhas/lama, lama/folhas, madeira/folhas, garrafas/sacolas, pneus/madeira e folhas/metal), cada uma com 6 a 8 montes, 3 a 5 objetos grandes, 6 a 8 manchas, soltos e 1 ralo. A região nasce com alvos e lodo (verde, `SLUDGE_TINT`), os objetos grandes vêm da tabela do parque (barco, piscininha e caixa-d'água junto dos antigos) e o preço é 2 vezes o do material (`PARK_MONEY_FACTOR`, provisório). O parque começa sem árvore no gramado: as árvores são lugares vazios do mapa, que só aparecem plantadas (tópico 192). Coreto, mesas e brinquedos já estão no mapa.
+- **Verificação**: `make check` passa; a praça segue idêntica (robô 2h02m57) e `scripts/regioes-regras.ts` TUDO OK. Robô no parque (praça e feira prontas, melhorias do zero): as 6 áreas ficam prontas em 2m, 16m, 25m, 28m, 42m e 44m, total 45m, com 358 alvos. Foto na RX 7600 (`docs/progresso/fotos/lote10-191/`): gramado com montes de lama esverdeada, coreto ao fundo, mesas, sem árvores no gramado, 0 erros no console.
+- **Diferente do plano**: O preço do parque (2 vezes) e a quantidade de cada alvo são provisórios; o ritmo é do 197.
+- **Pendente**: Falta o efeito da grama: depois da passada ela deve aparecer amassada e amarelada e levantar em 4 s (shader de `sludge-view.ts`), e o lodo do parque está só com cor verde. A foto é do parque sujo; não tirei a de depois da passada. O parque ainda mostra a dica "Arrancar o tampão" da praça.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: o parque ganha alvos, áreas e lodo verde (191)")
 
 ### ⏳ Tópico 192 — Plantar
 - **Status**: Pendente

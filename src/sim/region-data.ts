@@ -5,6 +5,7 @@ import { AREA_TOTALS, AREAS, type AreaRules } from '../config/areas';
 import { INTERACTIONS, STATION_USE } from '../config/interactions';
 import { getLowArea, type Layout, modelOfPath, PLAZA_BASE } from '../config/layout';
 import { MARKET_AREA_TOTALS, MARKET_AREAS } from '../config/market-areas';
+import { PARK_AREA_TOTALS, PARK_AREAS } from '../config/park-areas';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
 import {
   type Gate,
@@ -157,7 +158,13 @@ const DATA: Readonly<Record<RegionId, RegionData>> = {
       (rules) => SLUDGE.thickness[AREAS.findIndex((a) => a.id === rules.id)] ?? 1,
     ),
   }),
-  park: outside('park', PARK_LAYOUT),
+  park: outside('park', PARK_LAYOUT, {
+    areas: PARK_AREAS,
+    totals: PARK_AREA_TOTALS,
+    thickness: PARK_AREAS.map(
+      (rules) => SLUDGE.thickness[AREAS.findIndex((a) => a.id === rules.id)] ?? 1,
+    ),
+  }),
 };
 
 export const regionData = (id: RegionId): RegionData => DATA[id];

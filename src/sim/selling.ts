@@ -1,6 +1,7 @@
 import { CART } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { MARKET_MONEY_FACTOR } from '../config/market-areas';
+import { PARK_MONEY_FACTOR } from '../config/park-areas';
 import { SELLING } from '../config/selling';
 import { getBackpackCount } from './backpack';
 import { cartAvailable, cartCapacity, cartCount } from './cart';
@@ -21,7 +22,7 @@ function pieceValue(state: GameState, index: number): number {
   const area = data.areas[index];
   if (!area) return LAYERS[index]?.moneyPerPiece ?? 0;
   const base = LAYERS.find((layer) => layer.id === area.id)?.moneyPerPiece ?? 0;
-  const region = data.id === 'plaza' ? 1 : MARKET_MONEY_FACTOR;
+  const region = { plaza: 1, market: MARKET_MONEY_FACTOR, park: PARK_MONEY_FACTOR }[data.id];
   return base * region * sellFactor(state, area.id);
 }
 

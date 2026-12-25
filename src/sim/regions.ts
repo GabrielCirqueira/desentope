@@ -112,7 +112,7 @@ function createSlot(id: RegionId, seed: number): RegionSlot {
   const targets = createTargets(data);
   placeTargets(data, targets, seed);
   const sludge = createSludge(data, targets);
-  // TODO(191): o parque nasce sem lodo nem alvos até ganhar o dele.
+  // Uma região sem áreas nasce limpa.
   if (data.areas.length === 0) {
     sludge.cells.fill(0);
     recount(sludge);
