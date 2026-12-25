@@ -8,6 +8,7 @@ import type { RegionId } from '../config/regions';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
+import { createMarketLife } from './market-life';
 import { createStallsView } from './market-stalls';
 import type { ModelStore } from './model-loader';
 import { createParkLife } from './park-life';
@@ -32,7 +33,12 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
   addLayout(group, models, regionData(region).layout, new Set(), region);
   const stalls = createStallsView(group, models, region);
   const residents = createResidents(group, models);
-  const life = region === 'park' ? createParkLife(group) : null;
+  const life =
+    region === 'park'
+      ? createParkLife(group)
+      : region === 'market'
+        ? createMarketLife(group)
+        : null;
   scene.add(group);
   return {
     update(state, dt) {

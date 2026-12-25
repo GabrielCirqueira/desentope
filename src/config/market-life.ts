@@ -1,0 +1,12 @@
+// As bandeirinhas da feira, que sobem quando as 8 barracas estão montadas (lote 10, tópico 188).
+export const MARKET_LIFE = {
+  flags: 28,
+  flagMeters: 0.5,
+  heightMeters: 3.4,
+  sagMeters: 0.8,
+  colors: [0xff5a5f, 0xffd23f, 0x3bb273, 0x4d9de0, 0xe15554, 0xf8f4e3],
+  /** A linha passa por trás das barracas, neste deslocamento em z, em metros. */
+  behindMeters: 2.5,
+  /** Sobra além da primeira e da última barraca, em metros. */
+  overhangMeters: 2,
+} as const;
