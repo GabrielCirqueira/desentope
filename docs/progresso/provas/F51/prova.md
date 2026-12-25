@@ -9,4 +9,4 @@ F8, em desenvolvimento, abre um menu com as quatro partidas: Começo, Praça na 
 3. Feira: recém-aberta, lodo roxo, $146.982, 2 horas de jogo.
 4. Parque: recém-aberto, grama amassada, adubo em 0, $316.715, 3 horas de jogo.
 5. O menu do F8 aberto.
-Na foto 4 o aviso de conquista encostava nos cartões de melhoria, porque o adubo os empurra: desci o aviso depois da foto.
+Na primeira foto do parque o aviso de conquista tapava os cartões de melhoria, porque o adubo os empurra. Desci o aviso e refiz as fotos.

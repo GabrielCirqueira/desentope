@@ -25,6 +25,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make luz` | grava a luz da praça parada em `public/baked/` (refazer quando o mapa ou um modelo mudar) |
 | `make models` | confere limites e paleta dos modelos 3D |
 | `make audio` | confere se os sons existem, duram pouco e cabem no tamanho (`scripts/check-audio.ts`) |
+| `make pacote-linux` | monta o jogo para instalar no Linux, em `dist-linux/` |
 | `make progresso` | sincroniza `docs/progresso/` com o checklist do `ROADMAP.md` |
 | `make progresso-check` | aponta o que foi concluído sem registro |
 | `make melhoria T="título"` | abre o registro da próxima melhoria |

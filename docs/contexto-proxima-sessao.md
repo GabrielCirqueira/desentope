@@ -1,5 +1,7 @@
 # Contexto para a próxima sessão
 
+> **25/12/2026, fim do dia:** o código está terminado (tag `pronto-para-jogar`). 51 dos 53 itens de `FALTA.md` estão prontos; o F45 (horas seguidas) e o F52 (partida inteira olhada) ficaram com o dono, que vai jogar. O roteiro dele é `progresso/relatorios/TESTE-FINAL.md`. O próximo trabalho é o que ele anotar lá. O que vem abaixo é histórico.
+
 Leia isto primeiro, depois o `CLAUDE.md` e o `docs/o-que-falta.md`. Aqui está como o dono quer que se trabalhe neste projeto e o que já deu errado.
 
 ## 1. O projeto em uma frase

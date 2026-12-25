@@ -1,0 +1,45 @@
+== check
+> simulador-de-gari@0.1.0 check
+> npm run types && npm run lint && npm run luz:check
+> simulador-de-gari@0.1.0 types
+> tsc -p tsconfig.json && tsc -p tsconfig.node.json
+> simulador-de-gari@0.1.0 lint
+> biome check --error-on-warnings .
+Checked 532 files in 228ms. No fixes applied.
+> simulador-de-gari@0.1.0 luz:check
+> node scripts/check-light.ts
+saida 0
+== models
+npm run models:check
+> simulador-de-gari@0.1.0 models:check
+> node scripts/check-models.ts
+models: 319 modelos, 925.872 triângulos.
+models-light: 319 modelos, 375.387 triângulos.
+Tudo certo com os modelos.
+saida 0
+== audio
+npm run audio:check
+> simulador-de-gari@0.1.0 audio:check
+> node scripts/check-audio.ts
+Sons: 27.5 MB de 28 MB
+saida 0
+== balance
+  área 4: 0h16m09s (%: walk 22, clean 17, pass 7, swap 1, big 7, pile 32, sell 13, drain 1)
+  área 5: 0h20m57s (%: walk 19, clean 14, pass 9, swap 1, big 11, pile 35, sell 9, drain 1)
+  área 6: 0h25m57s (%: walk 20, clean 26, swap 1, big 11, pile 30, sell 7, drain 1, pass 5)
+  área 7: 0h20m12s (%: walk 20, clean 24, swap 1, big 9, pile 28, sell 6, drain 3, pass 10)
+  área 8: 0h21m11s (%: walk 16, clean 22, swap 1, big 9, pile 36, sell 4, drain 3, pass 9)
+  consertos 0/8, lojas 0/8, pedidos 0, gasto em consertos e lojas 0 (0% do gasto)
+  níveis no fim: size 9, strength 13, speed 6, backpack 10
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  20:09:50
+   Duration  132.73s (import 99%, transform 1%)
+saida 0
+== prog
+> simulador-de-gari@0.1.0 progresso:check
+> python3 docs/progresso/update_roadmap.py --check
+Registro completo: nada faltando.
+saida 0
+== tag
+pronto-para-jogar, criada no commit deste item e enviada para o origin

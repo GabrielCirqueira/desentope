@@ -73,7 +73,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F50 · Versão instalável do Linux
 - [x] F51 · Quatro partidas prontas
 - [!] F52 · A partida inteira, olhada (com o dono)
-- [ ] F53 · Fechar
+- [x] F53 · Fechar
 
 ## Itens
 
