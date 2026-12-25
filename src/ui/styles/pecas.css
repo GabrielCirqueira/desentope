@@ -594,16 +594,11 @@
   top: calc(250 * var(--u));
 }
 
-.screen,
-.shop,
-.notice,
-.click-to-play,
-.title-screen,
-.loading {
-  --u: calc(min(100vw / 1600, 100vh / 900) * min(var(--escala), 1));
+/* Só o que aparece jogando muda de tamanho; menus e telas ficam como no design. */
+.hud {
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
 }
 
-/* Os quatro cartões lado a lado não cabem acima de 120%. */
 .quick-shop {
-  --u: calc(min(100vw / 1600, 100vh / 900) * min(var(--escala), 1.2));
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
 }

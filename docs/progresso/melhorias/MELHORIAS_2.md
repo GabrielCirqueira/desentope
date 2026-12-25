@@ -75,3 +75,18 @@
 - **Commits**: ver `git log` ("docs: levantamento de todos os sons")
 
 ---
+
+### ✅ Melhoria 26 — Interface do jogo menor na tela
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: o contador, o dinheiro, as melhorias, a mochila e a barra de ferramentas tapavam boa parte da praça.
+- **Como reproduzir**: abrir uma partida em 1920 × 1009, como no print do dono.
+- **Causa**: a interface do jogo usava a mesma medida dos menus (`--u`), feita para encher uma tela de 1600 × 900. O cartão do pedido e os avisos dos moradores usavam pixels fixos e não acompanhavam a tela.
+- **Solução**: o que aparece jogando (`.hud` e `.quick-shop`) tem medida própria, 75% da antiga (`--tamanho-jogo` em `tokens.css`). Os menus ficam como eram. Em `revival.css` os pixels fixos viraram medida que acompanha a tela; o cartão do pedido fica quase do tamanho de antes em 1080p, porque já era pequeno. O aviso "Pedido cumprido!" caía sobre a barra da área e desceu para baixo dela.
+- **Verificação**: `npm run check` passa. No Chrome, em 1280 × 720, olhei a partida pronta da praça, a faixa de área limpa, as conquistas, o cartão do pedido e o aviso: nada se sobrepõe. Fotos em `docs/progresso/fotos/m26-m27/`.
+- **Pendente**: o dono conferir na tela dele se 75% é o tamanho certo. Não olhei o aviso e a faixa de área limpa juntos, nem outras proporções de tela.
+- **Arquivos**: `src/ui/styles/tokens.css`, `src/ui/styles/pecas.css`, `src/ui/styles/revival.css`
+- **Commits**: ver `git log`
+
+---

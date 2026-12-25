@@ -57,7 +57,11 @@
   --texto: "Barlow", sans-serif;
 
   /* 1 pixel do design. O design foi feito em 1600 x 900.
-     --escala vem da opção "Tamanho da interface" (0.8 a 1.4). */
+     Os menus usam esta medida, sempre inteira. */
+  --u: calc(min(100vw / 1600, 100vh / 900));
+
+  /* O que fica por cima do jogo é menor que no design, para não tapar a praça (M26).
+     --escala vem da opção "Tamanho da interface" (0.5 a 1.4). */
   --escala: 1;
-  --u: calc(min(100vw / 1600, 100vh / 900) * var(--escala));
+  --tamanho-jogo: calc(0.75 * var(--escala));
 }
