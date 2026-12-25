@@ -65,7 +65,14 @@
 - **Commits**: ver `git log` ("feat: porta da loja abre com tábuas caindo (166, em parte)")
 
 ### ⏳ Tópico 167 — A loja aberta
-- **Status**: Pendente
+- **Status**: Feito em parte (faixa de loja reaberta; faltam luz, papel colorido e morador na porta)
+- **Data**: 24/12/2026
+- **Implementação**: A faixa "PADARIA REABERTA!" com a vantagem embaixo sai na fila de avisos (`ui/hud/revival-hud.ts`, textos em `locales`). O morador de cada loja aparece pela regra de chegada.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
+- **Diferente do plano**: Não fiz a luz quente na vitrine, o papel colorido, o brilho de limpo na calçada nem o morador parado na porta (Manoel anda na calçada em frente à padaria).
+- **Pendente**: Luz na vitrine, papel colorido e foto com 0, 4 e 8 lojas.
+- **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/ui/hud/hud.ts`, `src/config/revival-hud.ts`, `src/ui/styles/revival.css`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: faixa de loja reaberta (167, em parte)")
 
 ### ⏳ Tópico 168 — Vantagens e aluguel
 - **Status**: Pendente
