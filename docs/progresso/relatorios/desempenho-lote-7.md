@@ -100,3 +100,15 @@ O custo da praça viva (bichos, flores, fontes) sozinho.
 - **CSS e textos:** a busca não achou classe nem texto sem uso.
 - **Fica, à espera do sim do dono** (já na lista de `sobras-lote-6.md`): os 33 ícones SVG da interface antiga e o resto daquela lista.
 - **Também sem uso:** `public/ui/pingos.webp`, que veio com o design.
+
+## lote9-169 (24/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.9 | 7.7 | 9.1 | 169.5 | 1143783 | 304 | 46→51 | 1600×900 |
+| normal | 5.0 | 7.0 | 8.0 | 200.0 | 790002 | 251 | 42→51 | 1600×900 |
+| light | 4.5 | 6.3 | 7.3 | 222.2 | 599840 | 240 | 42→49 | 1360×765 |
+
+Leitura (lote 9, tópicos 163 a 174): na RX 7600 a mediana é de 4,5 a 5,9 ms por quadro e os 1% piores ficam em 7,3 a 9,1 ms, ou seja, bem dentro dos 16,7 ms de 60 quadros. Chamadas de desenho (240 a 304) e triângulos (600 mil a 1,14 milhão) estão acima das metas do `CLAUDE.md` para "PC simples" (200 chamadas e 350 mil triângulos); essas metas não foram medidas num computador fraco nem sem placa de vídeo. As tabelas acima, de antes do lote 9, usam outra imagem (1120 × 630) e outra unidade de leitura, por isso não dá para subtrair o custo dos moradores, das portas e dos avisos: ele não foi isolado. Não rodei a partida com consertos, lojas e pedidos em andamento, só a volta fixa de 30 s com a praça no estado de início.
