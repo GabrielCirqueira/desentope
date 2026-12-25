@@ -2,8 +2,16 @@
 // Por enquanto só a praça existe como lugar jogável; as outras duas têm mapa e regras de abertura,
 // mas o estado delas (lodo, alvos, áreas) ainda não nasce (tópicos 186 e 191).
 import { PLAYER_START } from '../config/player';
-import { getRegion, REGION_ENTRY, REGIONS, type RegionId } from '../config/regions';
+import {
+  getRegion,
+  PLAZA_PORTALS,
+  PORTAL,
+  REGION_ENTRY,
+  REGIONS,
+  type RegionId,
+} from '../config/regions';
 import type { AreaState } from './areas';
+import type { GameEvent } from './events';
 import { regionData } from './region-data';
 import { createRevival, type RevivalState } from './revival';
 import { createSludge, recount, type Sludge } from './sludge';
@@ -17,11 +25,48 @@ export function areasDone(state: GameState, id: RegionId): number {
   return state.areas.filter((area) => area.done).length;
 }
 
-/** A região abre quando a anterior tem áreas prontas o bastante e o dinheiro cobre a abertura. */
+/** A região está aberta quando a pessoa já pagou a abertura (a praça abre no começo). */
 export function isRegionOpen(state: GameState, id: RegionId): boolean {
+  return getRegion(id).open === null || state.regionsOpen.includes(id);
+}
+
+export type GateStage = 'locked' | 'need' | 'ready' | 'enter';
+
+/** Em que pé está o portão: falta limpar, falta dinheiro, pode pagar ou já dá para entrar. */
+export function gateStage(state: GameState, id: RegionId): GateStage {
+  if (isRegionOpen(state, id)) return 'enter';
   const rule = getRegion(id).open;
-  if (!rule) return true;
-  return areasDone(state, rule.from) >= rule.areasDone && state.money >= rule.moneyDollars;
+  if (!rule) return 'enter';
+  if (areasDone(state, rule.from) < rule.areasDone) return 'locked';
+  return state.money >= rule.moneyDollars ? 'ready' : 'need';
+}
+
+/** Quantas áreas faltam limpar para a região poder abrir. */
+export function areasMissing(state: GameState, id: RegionId): number {
+  const rule = getRegion(id).open;
+  return rule ? Math.max(0, rule.areasDone - areasDone(state, rule.from)) : 0;
+}
+
+/** Paga a abertura. Só vale com o portão pronto; o dinheiro sai uma vez. */
+export function openRegion(state: GameState, id: RegionId, events: GameEvent[]): boolean {
+  if (gateStage(state, id) !== 'ready') return false;
+  state.money -= getRegion(id).open?.moneyDollars ?? 0;
+  state.regionsOpen.push(id);
+  events.push({ type: 'regionOpened', region: id });
+  return true;
+}
+
+/** O portão ao alcance e para onde ele leva: na praça, os dois; fora dela, a volta. */
+export function nearbyPortal(state: GameState): RegionId | null {
+  const { player } = state;
+  const near = (x: number, z: number): boolean =>
+    Math.hypot(player.x - x, player.z - z) <= PORTAL.reachMeters;
+  if (state.region === 'plaza') {
+    return PLAZA_PORTALS.find((portal) => near(portal.x, portal.z))?.to ?? null;
+  }
+  const { gate } = regionData(state.region);
+  if (gate === null) return null;
+  return near(gate.position[0], gate.position[2]) ? gate.to : null;
 }
 
 export const openRegions = (state: GameState): RegionId[] =>
@@ -48,6 +93,7 @@ export interface SavedRegion {
 export interface SavedRegions {
   region: RegionId;
   regionProgress: Partial<Record<RegionId, number>>;
+  regionsOpen: RegionId[];
   regions: Partial<Record<RegionId, SavedRegion>>;
 }
 
@@ -111,7 +157,12 @@ export function saveRegions(state: GameState): SavedRegions {
       revival: structuredClone(slot.revival),
     };
   }
-  return { region: state.region, regionProgress: { ...state.regionProgress }, regions };
+  return {
+    region: state.region,
+    regionProgress: { ...state.regionProgress },
+    regionsOpen: [...state.regionsOpen],
+    regions,
+  };
 }
 
 /** Devolve ao estado as regiões do arquivo e põe a pessoa de volta onde estava. */
@@ -120,6 +171,7 @@ export function loadRegions(
   saved: { [K in keyof SavedRegions]?: SavedRegions[K] | undefined },
 ): void {
   state.regionProgress = { ...saved.regionProgress };
+  state.regionsOpen = [...(saved.regionsOpen ?? [])];
   for (const [id, region] of Object.entries(saved.regions ?? {}) as [RegionId, SavedRegion][]) {
     const targets = structuredClone(region.targets);
     state.regionSlots[id] = {

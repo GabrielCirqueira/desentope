@@ -80,7 +80,16 @@ function hasValidRevival({ revival }: Fields): boolean {
 }
 
 /** A região atual e as guardadas: ausentes (partida antiga) valem; presentes, têm o formato. */
-function hasValidRegions({ region, regionProgress, regions }: Fields, limits: SaveLimits): boolean {
+function hasValidRegions(data: Fields, limits: SaveLimits): boolean {
+  const { region, regionProgress, regionsOpen, regions } = data;
+  if (
+    regionsOpen !== undefined &&
+    !(
+      Array.isArray(regionsOpen) &&
+      regionsOpen.every((id) => limits.regionIds.includes(id as string))
+    )
+  )
+    return false;
   if (region !== undefined && !limits.regionIds.includes(region as string)) return false;
   if (regionProgress !== undefined) {
     if (!isObject(regionProgress)) return false;

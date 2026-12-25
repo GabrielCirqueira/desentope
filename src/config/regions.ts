@@ -54,6 +54,23 @@ export const REGION_VIEW = { dryWaterMeters: -10 } as const;
 /** Onde a pessoa nasce ao entrar numa região: a esta distância do portão, para dentro do mapa. */
 export const REGION_ENTRY = { stepMeters: 1.5 } as const;
 
+/** O portão da praça para cada região: perto dele, o E abre (paga) ou entra. */
+export const PORTAL = { reachMeters: 3, holdSeconds: 1.2 } as const;
+
+export interface Portal {
+  to: RegionId;
+  x: number;
+  z: number;
+  /** Para onde a grade olha: para fora da praça. */
+  rotationY: number;
+}
+
+/** A feira fica a leste e o parque a oeste (tópico 185), no meio de cada calçada. */
+export const PLAZA_PORTALS: readonly Portal[] = [
+  { to: 'market', x: 23.5, z: 0, rotationY: Math.PI / 2 },
+  { to: 'park', x: -23.5, z: 0, rotationY: -Math.PI / 2 },
+];
+
 export interface Gate {
   to: RegionId;
   position: readonly [number, number, number];

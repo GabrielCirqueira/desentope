@@ -6,6 +6,7 @@ export type Screen =
   | 'options'
   | 'confirm'
   | 'shop'
+  | 'map'
   | 'collection'
   | 'achievements'
   | 'credits'
@@ -16,11 +17,12 @@ export type Screen =
 export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
   title: ['menu', 'playing'],
   menu: ['playing', 'options', 'confirm', 'achievements', 'credits', 'help'],
-  playing: ['paused', 'shop', 'collection', 'result'],
+  playing: ['paused', 'shop', 'collection', 'map', 'result'],
   paused: ['playing', 'options', 'menu', 'achievements', 'help'],
   options: ['menu', 'paused'],
   confirm: ['menu', 'playing', 'result'],
   shop: ['playing'],
+  map: ['playing', 'achievements'],
   achievements: ['menu', 'paused'],
   collection: ['playing'],
   credits: ['menu'],
@@ -33,7 +35,8 @@ const OVERLAYS: readonly Screen[] = ['options', 'confirm', 'achievements', 'cred
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function backTarget(current: Screen, previous: Screen): Screen | null {
-  if (current === 'paused' || current === 'shop' || current === 'collection') return 'playing';
+  if (current === 'paused' || current === 'shop' || current === 'collection' || current === 'map')
+    return 'playing';
   return OVERLAYS.includes(current) ? previous : null;
 }
 

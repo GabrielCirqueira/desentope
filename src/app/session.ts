@@ -155,15 +155,28 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
 }
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
-/** TODO(185): o portão do mapa chama isto; por enquanto só o desenvolvimento troca de região. */
+/** A troca de região, atrás da cortina: o portão e o mapa da cidade chamam isto. */
+function goToRegion(hud: Hud, game: Game, view: SceneView, region: RegionId): void {
+  hud.curtain.play(t(`region.${region}`), async () => {
+    await view.prepareRegion(region);
+    game.dispatch({ type: 'enterRegion', region });
+  });
+}
+
 function exposeRegionHook(hud: Hud, game: Game, view: SceneView): void {
+  game.bus.subscribe((event) => {
+    if (event.type === 'regionEnter') goToRegion(hud, game, view, event.region);
+  });
   if (!import.meta.env.DEV) return;
   Object.assign(window, {
-    __enterRegion: (region: RegionId) =>
-      hud.curtain.play(t(`region.${region}`), async () => {
-        await view.prepareRegion(region);
-        game.dispatch({ type: 'enterRegion', region });
-      }),
+    __enterRegion: (region: RegionId) => goToRegion(hud, game, view, region),
+  });
+}
+
+function saveSettingsOnChange(settings: SettingsStore, game: Game, platform: Platform): void {
+  settings.subscribe((current) => {
+    game.setToggleClean(current.toggleClean);
+    writeSettings(platform, current);
   });
 }
 
@@ -204,6 +217,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
     getAchievements: achievements.list,
     ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
     setHintsEnabled: (enabled: boolean) => hud.setHintsEnabled(enabled),
+    goToRegion: (region: RegionId) => goToRegion(hud, game, view, region),
     controls: getControls,
     saveNotice: noticeFor(stored.save),
     onNewGame() {
@@ -211,10 +225,7 @@ export function startSession(options: SessionOptions): { game: Game; screens: Sc
       deleteGame(platform).catch((error: unknown) => console.warn(error));
     },
   });
-  settings.subscribe((current) => {
-    game.setToggleClean(current.toggleClean);
-    writeSettings(platform, current);
-  });
+  saveSettingsOnChange(settings, game, platform);
   const sounds = createFrameSounds(audio, game);
   const feel = createPlayerFeel();
   const afterStep = createStepWatcher(game, flow.screens);

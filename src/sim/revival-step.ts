@@ -1,18 +1,39 @@
+import { PORTAL } from '../config/regions';
 import { REPAIR } from '../config/repairs';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
+import { gateStage, nearbyPortal, openRegion } from './regions';
 import { finishRepair, nearbyRepair, repairPrice, repairStage } from './repairs';
 import { acceptRequest, offerRequest, trackIncome, updateRequest } from './requests';
 import { holdShop, nearbyShop, updateRent } from './shops';
 import type { GameState } from './state';
 
 /** Para o que o E segurado serve agora: conserto, porta de loja ou nada. */
-function holdTarget(state: GameState): { kind: 'repair' | 'shop' | 'none'; index: number } {
+function holdTarget(state: GameState): {
+  kind: 'repair' | 'shop' | 'gate' | 'none';
+  index: number;
+} {
   const repair = nearbyRepair(state);
   if (repair >= 0) return { kind: 'repair', index: repair };
   const shop = nearbyShop(state);
   if (shop >= 0) return { kind: 'shop', index: shop };
   return { kind: 'none', index: -1 };
+}
+
+/** O portão: segurar paga a abertura; com a região aberta, o E só entra. */
+function holdGate(state: GameState, dt: number, pressed: boolean, events: GameEvent[]): void {
+  const to = nearbyPortal(state);
+  if (to === null) return;
+  const stage = gateStage(state, to);
+  if (stage === 'enter' && pressed) events.push({ type: 'regionEnter', region: to });
+  if (stage !== 'ready') {
+    state.revival.holdSeconds = 0;
+    return;
+  }
+  state.revival.holdSeconds += dt;
+  if (state.revival.holdSeconds < PORTAL.holdSeconds) return;
+  state.revival.holdSeconds = 0;
+  openRegion(state, to, events);
 }
 
 function holdRepair(state: GameState, index: number, dt: number, events: GameEvent[]): void {
@@ -43,6 +64,15 @@ export function updateRevival(
   offerRequest(state, events);
   // Diante da caçamba, da barraca ou da prateleira o E é deles.
   const free = getNearbyInteraction(state) === null;
+  if (free && (holdE || pressed)) {
+    const gate = nearbyPortal(state);
+    if (gate !== null) {
+      holdGate(state, dtSeconds, pressed, events);
+      revival.holdKind = 'gate';
+      updateRequest(state, events);
+      return;
+    }
+  }
   const target = free && holdE ? holdTarget(state) : { kind: 'none' as const, index: -1 };
   if (pressed && free) acceptRequest(state, events);
   if (target.kind !== revival.holdKind || target.index !== revival.holdIndex) {

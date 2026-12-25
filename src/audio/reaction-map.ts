@@ -27,6 +27,8 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   plugPulled: 'releaseConcrete',
   finaleEnded: 'prizeCount',
   // Lote 9: sons provisórios, os mais parecidos que já existem (docs/sons-que-faltam.md).
+  regionOpened: 'prizeLayer',
+  regionEnter: 'nenhum (a cortina cobre a troca)',
   repairDone: 'prizeTool',
   shopPlank: 'bigRelease',
   shopOpened: 'prizeLayer',

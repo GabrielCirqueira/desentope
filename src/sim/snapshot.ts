@@ -46,6 +46,7 @@ export interface Snapshot {
   /** A região de agora e as outras; partida antiga não tem e abre na praça. */
   region?: SavedRegions['region'];
   regionProgress?: SavedRegions['regionProgress'];
+  regionsOpen?: SavedRegions['regionsOpen'];
   regions?: SavedRegions['regions'];
 }
 
@@ -120,6 +121,7 @@ export function restoreState(snapshot: Snapshot): GameState {
     sludge,
     region,
     regionProgress,
+    regionsOpen,
     regions,
     ...saved
   } = structuredClone(snapshot);
@@ -135,7 +137,7 @@ export function restoreState(snapshot: Snapshot): GameState {
   followFocus(state, first, 0);
   resumeFinale(state);
   state.waterMeters = getWaterLevel(state);
-  loadRegions(state, { region, regionProgress, regions });
+  loadRegions(state, { region, regionProgress, regionsOpen, regions });
   // Uma posição onde não dá para ficar volta ao ponto de partida.
   if (!canStandAt(dataOf(state), state.player.x, state.player.z)) state.player = createPlayerPose();
   state.previousPlayer = { ...state.player };

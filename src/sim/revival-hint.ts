@@ -1,6 +1,8 @@
+import { getRegion, type RegionId } from '../config/regions';
 import { REQUEST } from '../config/requests';
 import { getNearbyInteraction } from './interactions';
 import { dataOf } from './region-data';
+import { areasMissing, gateStage, nearbyPortal } from './regions';
 import { nearbyRepair, repairPrice, repairStage } from './repairs';
 import { residentPose } from './residents';
 import { nearbyShop, shopStage } from './shops';
@@ -10,7 +12,14 @@ export type RevivalHint =
   | { kind: 'none' }
   | { kind: 'repair'; index: number; stage: 'dirty' | 'need' | 'ready'; price: number }
   | { kind: 'shop'; index: number; stage: 'closed' | 'need' | 'ready'; price: number }
-  | { kind: 'accept' };
+  | { kind: 'accept' }
+  | {
+      kind: 'gate';
+      to: RegionId;
+      stage: 'locked' | 'need' | 'ready' | 'enter';
+      price: number;
+      missing: number;
+    };
 
 const NONE: RevivalHint = { kind: 'none' };
 
@@ -45,5 +54,9 @@ export function getRevivalHint(state: GameState): RevivalHint {
   const repair = nearbyRepair(state);
   if (repair >= 0) return repairHint(state, repair);
   const shop = nearbyShop(state);
-  return shop >= 0 ? shopHint(state, shop) : NONE;
+  if (shop >= 0) return shopHint(state, shop);
+  const to = nearbyPortal(state);
+  if (to === null) return NONE;
+  const price = getRegion(to).open?.moneyDollars ?? 0;
+  return { kind: 'gate', to, stage: gateStage(state, to), price, missing: areasMissing(state, to) };
 }

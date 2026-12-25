@@ -51,7 +51,7 @@ console.log(`região: ${await page.run('window.__game.state.region')}`);
 await shot('1-feira');
 // O parque abre com 3 áreas prontas da feira: como a feira ainda não tem áreas, faltam de mentira.
 await page.run(
-  'window.__game.state.areas = window.__plazaAreas.slice(0, 3); window.__game.state.money = 1e6',
+  'window.__game.state.areas = window.__plazaAreas.slice(0, 3); window.__game.state.money = 1e6; window.__game.state.regionsOpen = ["market", "park"]',
 );
 console.log(`parque entrou em ${await enter('park')} ms`);
 await sleep(CURTAIN_MS + SETTLE_MS);

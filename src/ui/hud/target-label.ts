@@ -1,4 +1,5 @@
 import { HUD } from '../../config/hud';
+import type { RegionId } from '../../config/regions';
 import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
 import { getNearbyInteraction } from '../../sim/interactions';
@@ -15,6 +16,29 @@ interface Action {
 }
 
 const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
+
+function gateAction(
+  hint: {
+    to: RegionId;
+    stage: 'locked' | 'need' | 'ready' | 'enter';
+    price: number;
+    missing: number;
+  },
+  state: GameState,
+): Action {
+  const name = t(`region.${hint.to}`);
+  if (hint.stage === 'locked')
+    return { key: null, text: t('target.gateLocked', { name, count: hint.missing }) };
+  if (hint.stage === 'need') {
+    return {
+      key: null,
+      text: t('target.gateNeed', { price: money(Math.max(0, hint.price - state.money)) }),
+    };
+  }
+  if (hint.stage === 'ready')
+    return { key: 'key.interact', text: t('target.gateReady', { price: money(hint.price) }) };
+  return { key: 'key.interact', text: t('target.gateEnter', { name }) };
+}
 
 /** Conserto, porta de loja e pedido de morador (lote 9). */
 function revivalAction(state: GameState): Action | null {
@@ -34,6 +58,7 @@ function revivalAction(state: GameState): Action | null {
     if (hint.stage === 'need') return { key: null, text: t('target.shopNeed', { name, price }) };
     return { key: 'key.interact', text: t('target.shopReady', { name, price }) };
   }
+  if (hint.kind === 'gate') return gateAction(hint, state);
   return null;
 }
 

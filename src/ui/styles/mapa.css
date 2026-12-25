@@ -1,0 +1,61 @@
+/* O mapa da cidade (tópico 185). `--u` é 1/1600 da tela: sempre `calc(N * var(--u))`. */
+.mapa-screen {
+  display: block;
+}
+.mapa-screen > h1.titulo {
+  width: calc(330 * var(--u));
+  text-align: center;
+  position: absolute;
+  top: calc(40 * var(--u));
+  left: calc(70 * var(--u));
+  margin: 0;
+}
+.mapa-cartoes {
+  position: absolute;
+  left: calc(70 * var(--u));
+  right: calc(70 * var(--u));
+  top: calc(180 * var(--u));
+  display: flex;
+  gap: calc(34 * var(--u));
+  align-items: stretch;
+}
+.mapa-cartao {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+  padding: calc(28 * var(--u));
+  border-radius: calc(26 * var(--u));
+  background: #1b4aa8;
+  border: calc(5 * var(--u)) solid #fff;
+  color: #fff;
+  min-height: calc(560 * var(--u));
+}
+.mapa-cartao h2 {
+  margin: 0;
+  font-size: calc(44 * var(--u));
+  text-transform: uppercase;
+}
+.mapa-aqui {
+  align-self: flex-start;
+  padding: calc(6 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #ffc629;
+  color: #10285c;
+  font-weight: 700;
+  font-size: calc(26 * var(--u));
+}
+.mapa-numeros {
+  font-size: calc(30 * var(--u));
+  font-weight: 700;
+}
+.mapa-aviso {
+  margin: 0;
+  font-size: calc(28 * var(--u));
+  line-height: 1.3;
+}
+.mapa-cartao .placa {
+  margin-top: auto;
+}

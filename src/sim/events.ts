@@ -35,6 +35,8 @@ export type GameEvent =
   /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */
   | { type: 'shopPlank'; index: number; plank: number }
   | { type: 'shopOpened'; index: number }
+  | { type: 'regionOpened'; region: RegionId }
+  | { type: 'regionEnter'; region: RegionId }
   | { type: 'rentPaid'; index: number; money: number }
   | { type: 'requestOffered'; rule: number }
   | { type: 'requestAccepted'; rule: number }

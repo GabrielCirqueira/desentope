@@ -1,0 +1,72 @@
+// O mapa da cidade (tópico 185, art/design/telas/Mapa.html): as três regiões, onde se está e como
+// ir. "Ir para lá" vale de qualquer lugar; a região fechada diz o que falta para abrir.
+import { getRegion, REGIONS, type RegionId } from '../../config/regions';
+import { t } from '../../locales';
+import { getCleanPercent } from '../../sim/progress';
+import { areasDone, areasMissing, gateStage } from '../../sim/regions';
+import type { GameState } from '../../sim/state';
+import { createElement } from '../hud/dom';
+import '../styles/mapa.css';
+import '../styles/progress.css';
+
+export interface MapHandlers {
+  onGo(region: RegionId): void;
+  onAreas(): void;
+  onClose(): void;
+}
+
+function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
+  const button = createElement(parent, className, 'button') as HTMLButtonElement;
+  button.type = 'button';
+  button.textContent = label;
+  return button;
+}
+
+const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
+
+function fillCard(card: HTMLElement, state: GameState, id: RegionId, handlers: MapHandlers): void {
+  const rules = getRegion(id);
+  const here = state.region === id;
+  const stage = gateStage(state, id);
+  createElement(card, 'titulo', 'h2').textContent = t(`region.${id}`);
+  if (here) createElement(card, 'mapa-aqui', 'span').textContent = t('map.here');
+  const done = areasDone(state, id);
+  const percent = here
+    ? Math.floor(getCleanPercent(state))
+    : Math.floor((done / rules.areaCount) * 100);
+  const bar = createElement(createElement(card, 'barra'), '', 'i');
+  bar.style.width = `${percent}%`;
+  createElement(card, 'mapa-numeros', 'span').textContent = `${done} / ${rules.areaCount}`;
+  if (stage !== 'enter') {
+    const price = money(rules.open?.moneyDollars ?? 0);
+    const text =
+      stage === 'locked'
+        ? t('map.locked', { count: areasMissing(state, id), price })
+        : t('map.openHere');
+    createElement(card, 'mapa-aviso', 'p').textContent = text;
+    return;
+  }
+  const go = createButton(card, 'placa amarela', t(here ? 'map.areas' : 'map.go'));
+  go.addEventListener('click', () => (here ? handlers.onAreas() : handlers.onGo(id)));
+}
+
+export function createPlazaMap(parent: HTMLElement, handlers: MapHandlers) {
+  const screen = createElement(parent, 'screen mapa-screen');
+  screen.hidden = true;
+  createElement(screen, 'titulo', 'h1').textContent = t('map.title');
+  const close = createButton(screen, 'placa fixa centro screen-back', t('map.close'));
+  close.addEventListener('click', handlers.onClose);
+  const row = createElement(screen, 'mapa-cartoes');
+  return {
+    show(state: GameState): void {
+      row.replaceChildren();
+      for (const { id } of REGIONS)
+        fillCard(createElement(row, 'mapa-cartao'), state, id, handlers);
+      screen.hidden = false;
+      close.focus();
+    },
+    hide(): void {
+      screen.hidden = true;
+    },
+  };
+}

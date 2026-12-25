@@ -29,6 +29,7 @@ const kept = (s: GameState): string =>
 
 const open = (state: GameState): void => {
   state.money = 1e6;
+  state.regionsOpen = ['market', 'park'];
   for (const area of state.areas) area.done = true;
 };
 

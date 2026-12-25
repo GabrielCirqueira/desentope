@@ -45,7 +45,14 @@
 - **Commits**: ver `git log` ("feat: desenho por região, troca com cortina e salvamento de regiões (184, passos 3 e 4)")
 
 ### ⏳ Tópico 185 — O portão e o mapa da cidade
-- **Status**: Pendente
+- **Status**: Feito, falta ver (portão, textos, abrir pagando e mapa; faltam os vãos nos prédios e o papel colorido)
+- **Data**: 24/12/2026
+- **Implementação**: Dois portões na praça, a leste (feira) e a oeste (parque): grade `fence-gate` e dois cones (`render/portal-view.ts`, dados em `PLAZA_PORTALS`). A 3 m, a mira diz uma de quatro coisas: "{região}: limpe mais N áreas", "Abrir: falta $X", "Segure para abrir $X" e "Entrar: {região}". Segurar o E paga a abertura uma vez (`state.regionsOpen`, salvo no arquivo); depois o E entra, atrás da cortina. A grade abre girando e os cones saltam, e sai a faixa "RUA DA FEIRA ABERTA!". M abre o mapa da cidade com as três regiões e "Ir para lá", que vale de qualquer lugar; "Ver as áreas" abre o Progresso. A volta é pelo portão da região.
+- **Verificação**: `make check` passa. `scripts/regioes-regras.ts` segue TUDO OK. `scripts/portao.ts` na RX 7600, 0 erros: fotos das 4 situações em `docs/progresso/fotos/lote10-185/` (falta limpar, falta dinheiro, pode abrir, aberta), do parque fechado e do mapa. Vi a de falta limpar, a de pode abrir e o mapa.
+- **Diferente do plano**: O arquivo salvo ganhou `regionsOpen` (sem subir a versão: ausente vale como nenhuma aberta).
+- **Pendente**: O vão entre os prédios não foi aberto: a grade está na calçada, diante de uma fachada, porque mexer no mapa pede rodar `art/layout.py` e refazer a luz da praça. Faltam o cenário curto da região atrás da grade e o papel colorido ao abrir. Não vi as fotos 2, 4 e 5. A volta da feira ao portão não tem desenho de grade na região de fora.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: portões da praça, abrir pagando e mapa da cidade (185)")
 
 ### ⏳ Tópico 186 — A feira suja
 - **Status**: Pendente

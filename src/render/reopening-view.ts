@@ -10,6 +10,7 @@ import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import type { ModelStore } from './model-loader';
 import { createPlazaLife } from './plaza-life';
+import { createPortals } from './portal-view';
 import { createResidents, getResidentModels } from './residents-view';
 
 /** Estas peças só existem na praça. */
@@ -19,6 +20,8 @@ const GROUND = regionData('plaza').ground;
 export function getReopeningModels(): ModelName[] {
   return [
     'shop-closed',
+    'fence-gate',
+    'cone',
     ...getResidentModels(),
     ...REPAIRS.flatMap((repair) => [repair.broken, repair.whole]),
     ...SHOPS.map((shop) => shop.open),
@@ -180,11 +183,13 @@ export function addPlaza(scene: Scene, models: ModelStore): ReopeningView {
   const reopening = createReopening(scene, models);
   const residents = createResidents(scene, models);
   const life = createPlazaLife(scene);
+  const portals = createPortals(scene, models);
   return {
     update(state, dt) {
       reopening.update(state, dt);
       residents.update(state, dt);
       life.update(state, dt);
+      portals.update(state, dt);
     },
     react: life.react,
   };

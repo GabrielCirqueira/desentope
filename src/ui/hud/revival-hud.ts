@@ -38,6 +38,12 @@ function eventToast(event: GameEvent, data: RegionData): ToastText | null {
         kind: 'loja',
       };
     }
+    case 'regionOpened':
+      return {
+        title: t('region.opened', { name: t(`region.${event.region}`).toUpperCase() }),
+        detail: '',
+        kind: 'loja',
+      };
     case 'rentPaid':
       return { title: `+${money(event.money)}`, detail: t('shop.rent'), kind: 'aluguel' };
     case 'repairDone': {

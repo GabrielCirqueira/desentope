@@ -1,5 +1,6 @@
 import type { AudioEngine } from '../audio/audio-engine';
 import { SHOP } from '../config/hud';
+import type { RegionId } from '../config/regions';
 import { REDUCED_GLOW, type SettingKey } from '../config/settings';
 import { getDevice } from '../input/device';
 import { t } from '../locales';
@@ -16,6 +17,7 @@ import { createMenu } from '../ui/screens/menu';
 import { createOptions } from '../ui/screens/options';
 import { listenMenuArrows } from '../ui/screens/panel';
 import { createPauseScreen } from '../ui/screens/pause';
+import { createPlazaMap } from '../ui/screens/plaza-map';
 import { createProgress } from '../ui/screens/progress';
 import { createResult } from '../ui/screens/result';
 import { createShop } from '../ui/screens/shop';
@@ -45,6 +47,8 @@ export interface FlowDeps {
   /** Por que não há partida salva para continuar, se havia um arquivo. */
   saveNotice: SaveNotice;
   setHintsEnabled(enabled: boolean): void;
+  /** Troca de região atrás da cortina (o mapa da cidade usa). */
+  goToRegion(region: RegionId): void;
   /** Grava a partida e espera terminar. */
   save(): Promise<void>;
   /** Fecha o programa; nulo no navegador. */
@@ -120,6 +124,14 @@ function createViews(deps: FlowDeps, screens: Screens) {
       onBack: () => screens.back(),
     }),
     progress: createProgress(ui, () => screens.back()),
+    map: createPlazaMap(ui, {
+      onGo(region) {
+        screens.go('playing');
+        deps.goToRegion(region);
+      },
+      onAreas: () => screens.go('achievements'),
+      onClose: () => screens.go('playing'),
+    }),
     help: createHelp(ui, () => screens.back()),
     credits: createCredits(ui, () => screens.back()),
     shop: createShop(ui, {
@@ -179,6 +191,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen):
     deps.game.perform({ type: 'openCollection' });
     views.progress.show(state, deps.getAchievements(), 'rares');
   }
+  if (screen === 'map') views.map.show(state);
   if (screen === 'confirm') views.confirm.show(Math.floor(getCleanPercent(state)));
   if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
   if (screen === 'options') views.options.show();
@@ -241,6 +254,12 @@ export function createFlow(deps: FlowDeps): Flow {
     if (event.type === 'upgradeBought') views.shop.update(deps.game.state, event.upgrade);
   });
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyM' && !event.repeat) {
+      // M abre o mapa da cidade jogando e fecha com a mesma tecla.
+      if (screens.current() === 'playing') screens.go('map');
+      else if (screens.current() === 'map') screens.back();
+      return;
+    }
     if (event.code !== 'Escape' || event.repeat) return;
     // Jogando, o Esc pausa; nas telas, volta um passo.
     if (screens.current() === 'playing') screens.go('paused');

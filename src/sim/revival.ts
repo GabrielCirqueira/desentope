@@ -34,7 +34,7 @@ export interface RevivalState {
   /** Segundos de aluguel guardados em cada loja. */
   rentSeconds: number[];
   /** O que está sendo segurado com E, para o desenho mostrar o anel. */
-  holdKind: 'none' | 'repair' | 'shop';
+  holdKind: 'none' | 'repair' | 'shop' | 'gate';
   holdIndex: number;
   holdSeconds: number;
   /** E estava segurado no passo anterior: aceitar um chamado vale só ao apertar. */
