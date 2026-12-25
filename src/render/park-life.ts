@@ -6,7 +6,8 @@ import {
   Object3D,
   SphereGeometry,
 } from 'three';
-import { PARK_LIFE } from '../config/park-life';
+import { GAZEBO_LIGHTS, PARK_LIFE } from '../config/park-life';
+import { TOYS } from '../config/toys';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 
@@ -28,9 +29,38 @@ export function createParkLife(group: Group) {
   }
   mesh.count = 0;
   group.add(mesh);
+  const bulbs = new InstancedMesh(
+    new SphereGeometry(GAZEBO_LIGHTS.bulbMeters, 6, 4),
+    new MeshBasicMaterial({ color: 0xffffff }),
+    GAZEBO_LIGHTS.count,
+  );
+  bulbs.frustumCulled = false;
+  bulbs.visible = false;
+  for (let i = 0; i < GAZEBO_LIGHTS.count; i++) {
+    const angle = (i / GAZEBO_LIGHTS.count) * Math.PI * 2;
+    dummy.position.set(
+      TOYS.gazebo.x + Math.cos(angle) * GAZEBO_LIGHTS.radiusMeters,
+      GAZEBO_LIGHTS.heightMeters,
+      TOYS.gazebo.z + Math.sin(angle) * GAZEBO_LIGHTS.radiusMeters,
+    );
+    dummy.updateMatrix();
+    bulbs.setMatrixAt(i, dummy.matrix);
+    bulbs.setColorAt(
+      i,
+      tint.setHex(GAZEBO_LIGHTS.colors[i % GAZEBO_LIGHTS.colors.length] ?? 0xffffff),
+    );
+  }
+  group.add(bulbs);
   let clock = 0;
   return {
     update(state: GameState, seconds: number): void {
+      clock += seconds;
+      // Acesas desde a primeira subida; piscam em ondas, uma depois da outra.
+      bulbs.visible = state.toys.used.includes(TOYS.gazebo.id);
+      if (bulbs.visible) {
+        const phase = (clock / GAZEBO_LIGHTS.blinkSeconds) * Math.PI * 2;
+        bulbs.scale.setScalar(1 + Math.sin(phase) * 0.12);
+      }
       const placed = plants.filter((_, i) => state.revival.repaired[plantIndex(i)]).length;
       const count = Math.min(
         PARK_LIFE.maxCritters,
@@ -38,7 +68,6 @@ export function createParkLife(group: Group) {
       );
       mesh.count = count;
       if (count === 0) return;
-      clock += seconds;
       for (let i = 0; i < count; i++) {
         const plant = plants[(i * 3) % Math.max(1, plants.length)];
         if (!plant) continue;
@@ -59,6 +88,9 @@ export function createParkLife(group: Group) {
       mesh.geometry.dispose();
       material.dispose();
       mesh.dispose();
+      bulbs.geometry.dispose();
+      (bulbs.material as MeshBasicMaterial).dispose();
+      bulbs.dispose();
     },
   };
 }

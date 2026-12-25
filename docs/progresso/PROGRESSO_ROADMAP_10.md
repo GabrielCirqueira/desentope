@@ -137,6 +137,7 @@
 - **Pendente**: Faltam: sentar na gangorra com o Léo do outro lado, acender as luzes e a música do coreto e as crianças usando os brinquedos com o parque a 50%.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: a mira ensina o carrinho e os brinquedos (193 e 187, parte)")
+- **Luzes do coreto (25/12/2026)**: na primeira vez que a pessoa sobe no coreto, 12 lâmpadas coloridas acendem em volta do telhado e pulsam (`render/park-life.ts`, `GAZEBO_LIGHTS` em `config/park-life.ts`). Foto na RX 7600 (`docs/progresso/fotos/lote10-192/3-coreto-aceso.jpg`): as lâmpadas rosa, amarelas, azuis e brancas em volta do telhado, 0 erros. Foi forçado pelo estado; a música do coreto não existe.
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
 - **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)

@@ -13,3 +13,14 @@ export const PARK_LIFE = {
   turnsPerSecond: 0.12,
   colors: [0xffd23f, 0xff7aa8, 0x8fd3ff, 0xffffff, 0xff9f40, 0xc7a3ff],
 } as const;
+
+/** As lâmpadas do coreto, que acendem na primeira vez que a pessoa sobe nele (tópico 193). */
+export const GAZEBO_LIGHTS = {
+  count: 12,
+  radiusMeters: 3.2,
+  heightMeters: 3.1,
+  bulbMeters: 0.16,
+  colors: [0xffd23f, 0xff7aa8, 0x8fd3ff, 0xffffff],
+  /** Quanto tempo o pisca de cada lâmpada leva, em segundos. */
+  blinkSeconds: 1.2,
+} as const;
