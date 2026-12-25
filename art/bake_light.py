@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import struct
+import sys
 import time
 from pathlib import Path
 
@@ -20,7 +21,13 @@ from embreex.mesh_construction import TriangleMesh
 from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parent.parent
-MAP_FILE = ROOT / "src/config/layouts/plaza-base.json"
+LAYOUTS = ROOT / "src/config/layouts"
+# Cada região tem o mapa dela. A praça grava também o lixo solto e a mão; as outras reaproveitam.
+REGION_MAPS = {
+    "plaza": ("plaza-base.json", "light"),
+    "market": ("region-market.json", "light-market"),
+    "park": ("region-park.json", "light-park"),
+}
 OUT = ROOT / "public/baked"
 FOLDERS = ("models", "models-light")
 
@@ -240,7 +247,9 @@ def bake_floor(layout, scene, blob):
 
 def main():
     start = time.time()
-    source = MAP_FILE.read_bytes()
+    region = sys.argv[1] if len(sys.argv) > 1 else "plaza"
+    map_name, out_name = REGION_MAPS[region]
+    source = (LAYOUTS / map_name).read_bytes()
     layout = json.loads(source)
     blob = Blob()
     index = {"version": 1, "mapSha256": hashlib.sha256(source).hexdigest()}
@@ -250,12 +259,15 @@ def main():
     for folder in FOLDERS:
         index["items"][folder], scenes[folder] = bake_scenery(folder, layout["items"], blob)
         print(f"{folder}: cenário pronto, {time.time() - start:.0f} s", flush=True)
-        index["models"][folder] = bake_loose(folder, blob)
-        print(f"{folder}: lixo pronto, {time.time() - start:.0f} s", flush=True)
+        if region == "plaza":
+            index["models"][folder] = bake_loose(folder, blob)
+            print(f"{folder}: lixo pronto, {time.time() - start:.0f} s", flush=True)
+        else:
+            index["models"][folder] = {}
     index["floor"] = bake_floor(layout, scenes["models-light"], blob)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "light.bin").write_bytes(blob.data)
-    (OUT / "light.json").write_text(json.dumps(index, separators=(",", ":")))
+    (OUT / f"{out_name}.bin").write_bytes(blob.data)
+    (OUT / f"{out_name}.json").write_text(json.dumps(index, separators=(",", ":")))
     print(f"{len(blob.data) / 1e6:.1f} MB em public/baked, {time.time() - start:.0f} s")
 
 
