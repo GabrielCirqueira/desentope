@@ -37,12 +37,12 @@ export function createFinds(parent: HTMLElement) {
   const waiting: Find[] = [];
   const shown: { card: HTMLElement; left: number }[] = [];
   return {
-    rare(id: RareId, found: number): void {
+    rare(id: RareId, found: number, total: number = RARES.length): void {
       waiting.push({
         picture: `/icons/3d/rares/${id}.webp`,
         kind: t('find.rare'),
         name: t(`rare.${id}`),
-        count: t('find.count', { done: found, total: RARES.length }),
+        count: t('find.count', { done: found, total }),
       });
     },
     achievement(code: AchievementCode, done: number): void {

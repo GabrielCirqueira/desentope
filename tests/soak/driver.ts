@@ -4,7 +4,7 @@ import { SLUDGE } from '../../src/config/sludge';
 import { TIMING } from '../../src/config/timing';
 import { getBackpackCount } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
-import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { getVisibleRareItems } from '../../src/sim/rares';
 import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -46,8 +46,7 @@ function lockedDrains(state: GameState): Set<number> {
 
 /** Um raro à vista vem primeiro: a área só termina com ele coletado. */
 function nextRare(state: GameState): Target | undefined {
-  const id = getVisibleRares(state)[0];
-  return id ? getRareHideout(state, id) : undefined;
+  return getVisibleRareItems(state)[0]?.target;
 }
 
 /** A casa suja que se está esfregando: fica até limpar, para não procurar a cada passo. */

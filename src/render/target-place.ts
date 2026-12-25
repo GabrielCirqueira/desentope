@@ -127,7 +127,8 @@ export function place(
   const f = shape ? shape.fraction : remaining(track, index, target);
   const pile = target.kind === 'pile';
   // A sujeira encolhe das bordas para o centro; a que acabou de sair some em 0,3 s.
-  const wash = target.kind === 'dirt' ? (track.fade.scale(index) ?? dirtScale(target)) : 1;
+  const wash =
+    target.kind === 'dirt' ? (track.fade.scale(index) ?? dirtScale(target, track.data)) : 1;
   const width = pile ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : wash;
   // Desabado: o que sobrou fica espalhado, baixo.
   const flat = isCollapsed(target) ? FEEL.pile.collapsedHeight : 1;

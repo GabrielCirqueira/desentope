@@ -94,6 +94,7 @@ export interface WaterView {
   readonly mesh: Mesh;
   /** Cor da água, para o clima mudar. */
   readonly color: Color;
+  setArea(area: LowArea): void;
   update(heightMeters: number, frameSeconds: number, sunDirection: Vector3): void;
   /** Força do redemoinho, de 0 a 1. */
   setSwirl(strength: number): void;
@@ -137,6 +138,10 @@ export function createWaterView(
   const swirl = { value: 0 };
   const height = { value: 0 };
   const sun = { value: new Vector3(0, 1, 0) };
+  const baseWidth = area.widthMeters;
+  const baseDepth = area.depthMeters;
+  const center = new Vector2(area.centerX, area.centerZ);
+  const half = new Vector2(area.widthMeters / 2, area.depthMeters / 2);
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -151,8 +156,8 @@ export function createWaterView(
       uSun: sun,
       uSkyTop: { value: sky.top },
       uSkyHorizon: { value: sky.horizon },
-      uCenter: { value: new Vector2(area.centerX, area.centerZ) },
-      uHalf: { value: new Vector2(area.widthMeters / 2, area.depthMeters / 2) },
+      uCenter: { value: center },
+      uHalf: { value: half },
       ...reflectionUniforms(reflection),
       ...SLUDGE_UNIFORMS,
     },
@@ -171,6 +176,13 @@ export function createWaterView(
   return {
     mesh,
     color: (material.uniforms.uColor as { value: Color }).value,
+    setArea(next) {
+      mesh.position.x = next.centerX;
+      mesh.position.z = next.centerZ;
+      mesh.scale.set(next.widthMeters / baseWidth, 1, next.depthMeters / baseDepth);
+      center.set(next.centerX, next.centerZ);
+      half.set(next.widthMeters / 2, next.depthMeters / 2);
+    },
     update(heightMeters, frameSeconds, sunDirection) {
       mesh.position.y = heightMeters;
       height.value = heightMeters;

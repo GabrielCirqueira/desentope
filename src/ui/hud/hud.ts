@@ -84,7 +84,13 @@ export function createHud(parent: HTMLElement): Hud {
       sale.react(event);
       if (event.type === 'rareCollected') pocket.gain(event.money);
       if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
-      if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
+      if (event.type === 'rareCollected') {
+        if (state.region === 'plaza') finds.rare(event.id, state.raresFound.length);
+        else {
+          const coins = state.revival.coinsFound?.filter(Boolean).length ?? 0;
+          finds.rare(event.id, coins, state.areas.length);
+        }
+      }
       gauge.react(event);
       toolbar.react(event);
       banner.react(event, state);

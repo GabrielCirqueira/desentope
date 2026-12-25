@@ -1,14 +1,13 @@
 import { WASH } from '../config/targets';
-import { regionData } from '../sim/region-data';
+import { type RegionData, regionData } from '../sim/region-data';
 import type { Target } from '../sim/targets';
 import { washProgress } from '../sim/washing';
 
-// TODO(186): estes alvos só existem na praça por enquanto.
 const PLAZA = regionData('plaza');
 
 /** O tamanho da mancha: encolhe das bordas para o centro, até `minScale`, enquanto sai. */
-export function dirtScale(target: Target): number {
-  return 1 - (1 - WASH.minScale) * Math.min(1, washProgress(PLAZA, target));
+export function dirtScale(target: Target, data: RegionData = PLAZA): number {
+  return 1 - (1 - WASH.minScale) * Math.min(1, washProgress(data, target));
 }
 
 /** Manchas que acabaram de sair: somem em `vanishSeconds`, saindo do tamanho em que ficaram. */

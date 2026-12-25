@@ -11,7 +11,7 @@ import { drainLeftToClean } from '../../src/sim/drains';
 import { settleCity } from '../../src/sim/finale';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { rakeCount, rakeRoom } from '../../src/sim/rake';
-import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { getVisibleRareItems } from '../../src/sim/rares';
 import { dataOf } from '../../src/sim/region-data';
 import { enterRegion, gateStage, openRegion } from '../../src/sim/regions';
 import { repairStage } from '../../src/sim/repairs';
@@ -275,9 +275,9 @@ function mopUp(session: Session, area: number): void {
 
 function collectRares(session: Session, area: number): void {
   const { state } = session;
-  for (const id of getVisibleRares(state)) {
-    const hideout = getRareHideout(state, id);
-    if (hideout?.area !== area) continue;
+  for (const item of getVisibleRareItems(state)) {
+    const hideout = item.target;
+    if (hideout.area !== area) continue;
     walk(session, hideout.x, hideout.z);
     standAtTarget(state, hideout);
     hold(session, 'pile');

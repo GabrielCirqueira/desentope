@@ -4,11 +4,13 @@ import { DRAW } from '../config/draw-distance';
 import { LAYERS } from '../config/layers';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
+import { LOOK } from '../config/look';
 import { PARK_WARMTH } from '../config/park-life';
 import type { QualityPreset } from '../config/quality';
 import { REGION_VIEW, type RegionId } from '../config/regions';
 import type { GameEvent } from '../sim/events';
-import { getRemainingPieces, getTotalPieces } from '../sim/progress';
+import { getCleanPercent, getRemainingPieces, getTotalPieces } from '../sim/progress';
+import { regionLowArea } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import { type Comparison, captureComparison } from './before-after';
 import { createCartView } from './cart-view';
@@ -96,17 +98,26 @@ function createSkyAndWater(
     water: water.color,
     refreshShadows,
   });
+  let waterRegion: RegionId = 'plaza';
   return {
     waterMesh: water.mesh,
     sunDirection: sky.sunDirection,
     reflect: water.reflect,
     update(state: GameState, dtSeconds: number, waterMeters: number): void {
+      if (state.region !== waterRegion) {
+        waterRegion = state.region;
+        water.setArea(regionLowArea(waterRegion));
+      }
       sky.tick(dtSeconds);
       warmPark(state, dtSeconds);
       water.update(waterMeters, dtSeconds, sky.sunDirection);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();
-      weather.update(1 - getRemainingPieces(state) / total, dtSeconds);
+      const progress =
+        state.region === 'plaza'
+          ? 1 - getRemainingPieces(state) / total
+          : getCleanPercent(state) / 100;
+      weather.update(progress, dtSeconds);
     },
   };
 }
@@ -164,15 +175,15 @@ function createShadowRefresh(renderer: WebGLRenderer) {
   };
 }
 
-/** Tudo que a praça pôs na cena some junto com a água quando a pessoa está em outra região. */
+/** Tudo que a praça pôs na cena some quando a pessoa está em outra região; a água serve à feira também. */
 function hostRegions(
   scene: Scene,
   models: ModelStore,
   outside: ReadonlySet<Object3D>,
-  water: Object3D,
+  _water: Object3D,
 ) {
   const plaza = scene.children.filter((object) => !outside.has(object));
-  return createRegionHost(scene, models, [...plaza, water]);
+  return createRegionHost(scene, models, plaza);
 }
 
 /** Os ajustes que as opções e as telas fazem na cena; nada aqui lê o estado. */
@@ -260,11 +271,11 @@ export function createSceneView(
       if (impacts.holds(frameSeconds)) return;
       const water = impacts.waterMeters(state, frameSeconds, waterOverride);
       sky.update(state, frameSeconds, water);
-      models.updateSurfaces(
-        frameSeconds,
-        state.region === 'plaza' ? water : REGION_VIEW.dryWaterMeters,
-        sky.sunDirection,
-      );
+      const wet =
+        state.region === 'park' || water <= LOOK.water.visibleAboveMeters
+          ? REGION_VIEW.dryWaterMeters
+          : water;
+      models.updateSurfaces(frameSeconds, wet, sky.sunDirection);
       updateHand(state);
       tool.update(frameSeconds);
       targets.update(state, camera, water, frameSeconds);

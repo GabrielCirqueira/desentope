@@ -199,11 +199,16 @@ export function loadRegions(
 
 export function enterRegion(state: GameState, id: RegionId, restoring = false): boolean {
   if (id === state.region || !(restoring || isRegionOpen(state, id))) return false;
+  const previousRate = state.revival.incomeRate;
   state.regionProgress[state.region] = areasDone(state, state.region);
   state.regionSlots[state.region] = takeSlot(state);
   Object.assign(state, state.regionSlots[id] ?? createSlot(id, state.seed));
   delete state.regionSlots[id];
   state.region = id;
+  if (!restoring) {
+    state.revival.lastMoney = state.money;
+    if (state.revival.incomeRate === 0) state.revival.incomeRate = previousRate;
+  }
   // Ao reabrir o jogo a pessoa fica onde o arquivo diz, não no portão.
   if (!restoring) placeAtGate(state, id);
   if (cartAvailable(state)) parkCartAtPlayer(state);

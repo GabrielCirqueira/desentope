@@ -12,6 +12,7 @@ import { settleAreas } from '../sim/area-done';
 import { bigProgress } from '../sim/big-objects';
 import { jumpTo } from '../sim/jump';
 import { getVisibleRares } from '../sim/rares';
+import { collectAllVisibleRegionCoins } from '../sim/region-coins';
 import { dataOf } from '../sim/region-data';
 import { enterRegion } from '../sim/regions';
 import { restoreState, takeSnapshot } from '../sim/snapshot';
@@ -68,6 +69,7 @@ function buildState(recipe: Receita): GameState {
     jumpTo(state, id === region ? jump : { cleanPercent: 100, levels });
     // Quem limpou também catou os raros; sem isso a área não fica pronta.
     state.raresFound.push(...getVisibleRares(state));
+    collectAllVisibleRegionCoins(state);
     settleAreas(state, []);
     if (id === region) break;
   }

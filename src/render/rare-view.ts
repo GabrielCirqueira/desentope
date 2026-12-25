@@ -13,7 +13,8 @@ import {
 import { RARE_HINT, RARE_VIEW, type RareId } from '../config/rares';
 import type { GameEvent } from '../sim/events';
 import { getHiddenRareNear } from '../sim/rare-hint';
-import { getRareHideout, getVisibleRares } from '../sim/rares';
+import { getVisibleRareItems } from '../sim/rares';
+import type { VisibleRareItem } from '../sim/region-coins';
 import type { GameState } from '../sim/state';
 import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
@@ -85,12 +86,11 @@ export function createRareView(
   camera: PerspectiveCamera,
   models: ModelStore,
 ): RareView {
-  const shown = new Map<RareId, Shown>();
+  const shown = new Map<string, Shown>();
   let time = 0;
 
-  const add = (id: RareId, state: GameState): void => {
-    const hideout = getRareHideout(state, id);
-    if (!hideout) return;
+  const add = (item: VisibleRareItem): void => {
+    const { key, id, target: hideout } = item;
     const root = new Group();
     const model = sizedModel(models, id);
     const halo = createHalo();
@@ -99,17 +99,17 @@ export function createRareView(
     root.position.set(hideout.x, hideout.y, hideout.z);
     scene.add(root);
     const base = hideout.y + RARE_VIEW.aboveGroundMeters;
-    shown.set(id, { root, halo, model, age: 0, flight: null, from: new Vector3(), base });
+    shown.set(key, { root, halo, model, age: 0, flight: null, from: new Vector3(), base });
   };
 
-  const remove = (id: RareId, rare: Shown): void => {
+  const remove = (key: string, rare: Shown): void => {
     scene.remove(rare.root);
     rare.halo.geometry.dispose();
     (rare.halo.material as ShaderMaterial).dispose();
-    shown.delete(id);
+    shown.delete(key);
   };
 
-  const animate = (id: RareId, rare: Shown, dt: number): void => {
+  const animate = (key: string, rare: Shown, dt: number): void => {
     rare.age += dt;
     rare.model.rotation.y += dt * RARE_VIEW.spinRadiansPerSecond;
     rare.halo.quaternion.copy(camera.quaternion);
@@ -123,7 +123,7 @@ export function createRareView(
     const progress = Math.min(1, rare.flight / RARE_VIEW.flySeconds);
     rare.root.position.lerpVectors(rare.from, camera.position, progress * progress);
     rare.root.scale.setScalar(1 - progress);
-    if (progress === 1) remove(id, rare);
+    if (progress === 1) remove(key, rare);
   };
 
   const flash = createHalo();
@@ -145,17 +145,18 @@ export function createRareView(
     update(state, dtSeconds) {
       time += dtSeconds;
       hint(state);
-      const pending = getVisibleRares(state);
-      for (const id of pending) if (!shown.has(id)) add(id, state);
-      for (const [id, rare] of shown) {
+      const pending = getVisibleRareItems(state);
+      const keys = new Set(pending.map((item) => item.key));
+      for (const item of pending) if (!shown.has(item.key)) add(item);
+      for (const [key, rare] of shown) {
         // Partida trocada: o que não espera mais nem está voando sai.
-        if (rare.flight === null && !pending.includes(id)) remove(id, rare);
-        else animate(id, rare, dtSeconds);
+        if (rare.flight === null && !keys.has(key)) remove(key, rare);
+        else animate(key, rare, dtSeconds);
       }
     },
     react(event, burst) {
       if (event.type !== 'rareCollected') return;
-      const rare = shown.get(event.id);
+      const rare = shown.get(event.key ?? event.id);
       if (!rare) return;
       rare.flight = 0;
       rare.from.copy(rare.root.position);

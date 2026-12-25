@@ -1,7 +1,7 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { AREAS } from '../config/areas';
 import { FEEL } from '../config/feel';
-import { LAYERS } from '../config/layers';
+import { LAYERS, type LayerId } from '../config/layers';
 import { getMaterial } from '../config/materials';
 import { RARE_VIEW } from '../config/rares';
 import { SWING_VIEW } from '../config/swing-view';
@@ -9,9 +9,11 @@ import { MILESTONES } from '../config/tool-milestones';
 import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
 import { atLevel, levelOf } from '../sim/milestones';
+import { dataOf } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
 import { isSwingTool } from '../sim/swing';
+import type { Target } from '../sim/targets';
 import { createCameraShake } from './camera-shake';
 import { createContinuousEffects } from './effects/continuous';
 import { createGestureViews } from './gesture-views';
@@ -26,6 +28,24 @@ const point = new Vector3();
 /** O estouro sai da altura do meio do monte. */
 const BURST_HEIGHT_METERS = 0.5;
 
+/** Material real do alvo ou da área na região atual, convertido para o índice de `LAYERS`. */
+function materialIdOf(state: GameState, area: number, target?: Target): LayerId {
+  return target?.material ?? dataOf(state).areas[area]?.id ?? AREAS[area]?.id ?? 'leaves';
+}
+
+const layerIndexOf = (id: LayerId): number =>
+  Math.max(
+    0,
+    LAYERS.findIndex((layer) => layer.id === id),
+  );
+
+function aimColor(state: GameState | null): number {
+  const matId = state
+    ? materialIdOf(state, state.layerIndex, state.targets[state.aimTarget])
+    : LAYERS[0]?.id;
+  return getMaterial(matId).particle.color;
+}
+
 /** Os estouros de alvo: acabou, ou uma leva do monte caiu. */
 function createBursts(
   particles: ReturnType<typeof createParticles>,
@@ -36,7 +56,7 @@ function createBursts(
   function clearedAt(state: GameState, index: number): void {
     const target = state.targets[index];
     if (target?.kind === 'pile') {
-      const { particle, glows } = getMaterial(AREAS[target.area]?.id);
+      const { particle, glows } = getMaterial(materialIdOf(state, target.area, target));
       point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
       (glows ? sparks : particles).emit(point, FEEL.pile.burstParticles, particle);
       shake.kick();
@@ -54,7 +74,7 @@ function createBursts(
   function fellAt(state: GameState, index: number, collapsed: boolean): void {
     const target = state.targets[index];
     if (!target) return;
-    const { particle, glows } = getMaterial(AREAS[target.area]?.id);
+    const { particle, glows } = getMaterial(materialIdOf(state, target.area, target));
     point.set(target.x, target.y + BURST_HEIGHT_METERS, target.z);
     const amount = collapsed ? FEEL.pile.burstParticles : FEEL.pile.fallParticles;
     (glows ? sparks : particles).emit(point, amount, particle);
@@ -117,8 +137,9 @@ export function createPullEffects(
   /** As lascas do golpe saem da peça que quebra (render/swing-view); aqui, só o que voa. */
   function swung(event: PullEvent, state: GameState): void {
     getAimPoint(state, point);
+    const mat = layerIndexOf(materialIdOf(state, event.layerIndex, state.targets[state.aimTarget]));
     if (event.type === 'pieceRemoved' && event.toBackpack !== false)
-      taken.launch(state, event.layerIndex, event.count, point);
+      taken.launch(state, mat, event.count, point);
   }
 
   function pulled(event: PullEvent, state: GameState): void {
@@ -132,19 +153,18 @@ export function createPullEffects(
     if (!moves) tool.kick(getStatsOf(state).pullsPerSecond);
     // A última peça de uma camada já não está mais sob a mira: usa o ponto anterior.
     getAimPoint(state, point);
-    if (state.targets[state.aimTarget]?.kind === 'dirt') {
+    const aimedTarget = state.targets[state.aimTarget];
+    if (aimedTarget?.kind === 'dirt') {
       foamAt(event.type === 'pieceRemoved');
       return;
     }
-    const { particle, glows, particleShare = 1 } = getMaterial(LAYERS[event.layerIndex]?.id);
-    const pool = glows ? sparks : particles;
-    if (event.type === 'pieceHit') {
-      pool.emit(point, Math.ceil(FEEL.particles.perHit * particleShare), particle);
-      return;
-    }
-    pool.emit(point, Math.ceil(FEEL.particles.perPull * particleShare), particle);
+    const matId = materialIdOf(state, event.layerIndex, aimedTarget);
+    const { particle, glows, particleShare = 1 } = getMaterial(matId);
+    const base = event.type === 'pieceHit' ? FEEL.particles.perHit : FEEL.particles.perPull;
+    (glows ? sparks : particles).emit(point, Math.ceil(base * particleShare), particle);
+    if (event.type === 'pieceHit') return;
     // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
-    if (event.toBackpack !== false) taken.launch(state, event.layerIndex, event.count, point);
+    if (event.toBackpack !== false) taken.launch(state, layerIndexOf(matId), event.count, point);
     shake.kick();
   }
 
@@ -165,7 +185,8 @@ export function createPullEffects(
     },
     /** O objeto grande pousa no caminhão: partículas do material dele. */
     land(at: Vector3, area: number): void {
-      const { particle, glows } = getMaterial(AREAS[area]?.id);
+      const matId = aimed ? materialIdOf(aimed, area) : AREAS[area]?.id;
+      const { particle, glows } = getMaterial(matId);
       (glows ? sparks : particles).emit(at, FEEL.big.landParticles, particle);
     },
     /** Faíscas douradas, quando um raro é pego. */
@@ -178,8 +199,7 @@ export function createPullEffects(
     },
     update(dtSeconds: number): void {
       const target = aimed && !aimed.finished ? streamEnd(aimed) : null;
-      const color = getMaterial(LAYERS[aimed?.layerIndex ?? 0]?.id).particle.color;
-      continuous.update(dtSeconds, target, color, waterOf(aimed));
+      continuous.update(dtSeconds, target, aimColor(aimed), waterOf(aimed));
       particles.update(dtSeconds);
       sparks.update(dtSeconds);
       taken.update(dtSeconds);

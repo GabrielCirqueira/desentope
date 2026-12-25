@@ -1,4 +1,5 @@
 import { AREAS } from '../config/areas';
+import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '../config/market-areas';
 import type { ModelName } from '../config/models';
 import {
   BIG_MODELS,
@@ -241,7 +242,8 @@ function placeHeavies(ctx: Context, group: AreaTargets, area: number): void {
     ctx.heavy.push(p);
     // O monte misto entra uma vez por área, a partir da terceira.
     const mixed = i === 0 && !ctx.data.gate && area >= PLACEMENT.mixedFromArea;
-    const model = mixed ? 'mixed' : pickModel(PILE_MODELS, ctx, pile);
+    const piles = ctx.data.id === 'market' ? MARKET_PILE_MODELS : PILE_MODELS;
+    const model = mixed ? 'mixed' : pickModel(piles, ctx, pile);
     setTarget(ctx.data, pile, p, model, ctx.rng);
   }
 }
@@ -272,11 +274,12 @@ function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: reado
   const onSpots = usableSpots(ctx.data, spots, 'loose');
   const withSpot = onSpots.length > 0 ? Math.floor(group.loose.length * PLACEMENT.spotShare) : 0;
   const pathCount = !ctx.data.gate && area === START_PATH.area ? START_PATH.count : 0;
+  const looses = ctx.data.id === 'market' ? MARKET_LOOSE_MODELS : LOOSE_MODELS;
   for (const [i, target] of group.loose.entries()) {
     if (i < pathCount) {
       const p = startPathPoint(i, ctx.rng);
       ctx.placed.push(p);
-      setTarget(ctx.data, target, p, pickModel(LOOSE_MODELS, ctx, target), ctx.rng);
+      setTarget(ctx.data, target, p, pickModel(looses, ctx, target), ctx.rng);
       continue;
     }
     const spot = i < withSpot ? pick(onSpots, ctx.rng) : null;
@@ -285,7 +288,7 @@ function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: reado
       ? { x: spot.x + (ctx.rng() - 0.5) * 0.8, z: spot.z + (ctx.rng() - 0.5) * 0.8 }
       : placeLight(ctx, 'loose');
     ctx.placed.push(p);
-    const model = pickModel(LOOSE_MODELS, ctx, target);
+    const model = pickModel(looses, ctx, target);
     setTarget(ctx.data, target, p, model, ctx.rng, spot ? { y: spot.y } : {});
   }
 }

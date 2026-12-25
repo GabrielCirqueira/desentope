@@ -1,7 +1,7 @@
 import { type Material, Mesh, type Object3D, type Scene, ShaderMaterial } from 'three';
 import { AREAS } from '../config/areas';
 import { DRAW } from '../config/draw-distance';
-import { MARKET_AREAS } from '../config/market-areas';
+import { MARKET_AREAS, MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '../config/market-areas';
 import type { ModelName } from '../config/models';
 import {
   BIG_MODELS,
@@ -43,8 +43,8 @@ const KIND_TOTALS: Record<TargetKind, number> = {
 /** Cada modelo que algum alvo pode usar, com o tipo dele. */
 function modelsByKind(): Array<[TargetKind, ModelName]> {
   const lists: Array<[TargetKind, readonly (readonly ModelName[])[]]> = [
-    ['loose', LOOSE_MODELS],
-    ['pile', PILE_MODELS],
+    ['loose', [...LOOSE_MODELS, ...MARKET_LOOSE_MODELS]],
+    ['pile', [...PILE_MODELS, ...MARKET_PILE_MODELS]],
     ['big', [...BIG_MODELS, ...MARKET_BIG_MODELS, ...PARK_BIG_MODELS]],
     ['dirt', DIRT_MODELS],
   ];

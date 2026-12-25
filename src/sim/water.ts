@@ -1,6 +1,7 @@
 import { FINALE } from '../config/finale';
 import { LAYERS } from '../config/layers';
 import { PLAZA_BASE } from '../config/layout';
+import { MARKET_LAYOUT } from '../config/regions';
 import { WORLD } from '../config/world';
 import { getPiecesLeft, getTotalPieces } from './areas';
 import type { GameState } from './state';
@@ -41,11 +42,7 @@ export function settleWater(state: GameState, dtSeconds: number): void {
  * para 5 cm com os 8. O desenho desce o degrau devagar; o que sobra de 5 cm só sai na cena do fim.
  */
 export function getPlazaWaterMeters(state: GameState): number {
-  const full = PLAZA_BASE.waterMeters;
-  const last = WORLD.plazaFinalWaterMeters;
-  const reserve = FINALE.waterReserveMeters;
-  const level = state.waterMeters;
-  if (level < reserve) return (last * level) / reserve;
+  if (state.region === 'park') return 0;
   let drains = 0;
   let open = 0;
   for (const target of state.targets) {
@@ -53,5 +50,13 @@ export function getPlazaWaterMeters(state: GameState): number {
     drains++;
     if (target.piecesLeft === 0) open++;
   }
+  if (state.region === 'market') {
+    return drains === 0 ? 0 : (MARKET_LAYOUT.waterMeters * (drains - open)) / drains;
+  }
+  const full = PLAZA_BASE.waterMeters;
+  const last = WORLD.plazaFinalWaterMeters;
+  const reserve = FINALE.waterReserveMeters;
+  const level = state.waterMeters;
+  if (level < reserve) return (last * level) / reserve;
   return drains === 0 ? full : full - ((full - last) * open) / drains;
 }

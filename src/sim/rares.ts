@@ -4,6 +4,13 @@ import { LAYERS } from '../config/layers';
 import { RARE, RARES, type RareId } from '../config/rares';
 import type { GameEvent } from './events';
 import { randomAt } from './random';
+import {
+  announceRegionCoins,
+  collectRegionCoinInReach,
+  getVisibleRegionCoins,
+  pendingRegionCoinsIn,
+  type VisibleRareItem,
+} from './region-coins';
 import { dataOf } from './region-data';
 import type { GameState } from './state';
 import type { Target } from './targets';
@@ -72,15 +79,28 @@ function isRevealed(state: GameState, id: RareId): boolean {
   return target.piecesLeft === 0;
 }
 
-/** Os que já apareceram e esperam a coleta. */
+/** Os que já apareceram e esperam a coleta (os 24 raros existem só na praça). */
 export function getVisibleRares(state: GameState): RareId[] {
+  if (state.region !== 'plaza') return [];
   return RARES.filter(({ id }) => !state.raresFound.includes(id) && isRevealed(state, id)).map(
     ({ id }) => id,
   );
 }
 
+/** Raros da praça ou moedas antigas da região que já apareceram e esperam a coleta. */
+export function getVisibleRareItems(state: GameState): VisibleRareItem[] {
+  if (state.region !== 'plaza') return getVisibleRegionCoins(state);
+  const out: VisibleRareItem[] = [];
+  for (const id of getVisibleRares(state)) {
+    const target = getRareHideout(state, id);
+    if (target) out.push({ key: id, id, area: target.area, target });
+  }
+  return out;
+}
+
 /** Quantos raros visíveis esperam na área. Enquanto houver, a área não termina. */
 export function pendingRaresIn(state: GameState, area: number): number {
+  if (state.region !== 'plaza') return pendingRegionCoinsIn(state, area);
   return getLayerRares(area).filter((id) => getVisibleRares(state).includes(id)).length;
 }
 
@@ -93,6 +113,10 @@ export function getRareReward(layerIndex: number): number {
 
 /** Avisa os que acabaram de aparecer, uma vez cada. */
 export function announceRares(state: GameState, events: GameEvent[]): void {
+  if (state.region !== 'plaza') {
+    announceRegionCoins(state, events);
+    return;
+  }
   for (const id of getVisibleRares(state)) {
     if (state.raresAnnounced.includes(id)) continue;
     state.raresAnnounced.push(id);
@@ -120,6 +144,7 @@ function rareInReach(state: GameState): RareId | undefined {
 
 /** Paga na hora, sem ocupar a mochila, o raro que a pessoa olha. Verdadeiro se pegou um. */
 export function collectRareInReach(state: GameState, events: GameEvent[]): boolean {
+  if (state.region !== 'plaza') return collectRegionCoinInReach(state, events);
   const id = rareInReach(state);
   const target = id ? getRareHideout(state, id) : undefined;
   if (!id || !target) return false;

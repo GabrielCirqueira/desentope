@@ -54,8 +54,8 @@ export const REGION_VIEW = { dryWaterMeters: -10 } as const;
 /** O quanto o lodo de cada região escurece e puxa de cor: a feira é roxa (tópico 186). */
 export const SLUDGE_TINT: Record<RegionId, readonly [number, number, number]> = {
   plaza: [1, 1, 1],
-  market: [0.62, 0.5, 1.5],
-  park: [0.8, 1.1, 0.7],
+  market: [0.82, 0.54, 2.65],
+  park: [0.82, 1.38, 0.8],
 };
 
 /** Onde a pessoa nasce ao entrar numa região: a esta distância do portão, para dentro do mapa. */

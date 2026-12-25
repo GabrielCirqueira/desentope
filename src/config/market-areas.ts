@@ -3,12 +3,43 @@
 // muda aqui é a quantidade de montes, de objetos grandes e de sujeira, e o preço, que é maior.
 import { AREAS, type AreaRules } from './areas';
 import type { LayerId } from './layers';
+import type { ModelName } from './models';
 
 /** A feira paga mais por peça que a praça (o tópico 197 acerta os preços). */
 export const MARKET_MONEY_FACTOR = 1.5;
 
 /** Peças a mais em cada monte da feira: alonga a região sem pedir mais lugar no mapa (tópico 197). */
 export const MARKET_PILE_FACTOR = 5;
+
+/** A moeda antiga escondida em cada área da feira e do parque: paga 90 s de ganho (F25). */
+export const REGION_COIN = {
+  incomeSeconds: 90,
+  minDollars: 250,
+} as const;
+
+/** Montes próprios da feira por índice de material da praça: paletes, engradados e sacos compridos. */
+export const MARKET_PILE_MODELS: readonly (readonly ModelName[])[] = [
+  ['leaves-large', 'leaves-medium'],
+  ['bags-long'],
+  ['bottles-crates'],
+  ['mud'],
+  ['wood-pallets'],
+  ['tires'],
+  ['metal'],
+  ['rubble'],
+];
+
+/** Os 8 soltos próprios da feira (F25, tópico 186), distribuídos pelos materiais das áreas. */
+export const MARKET_LOOSE_MODELS: readonly (readonly ModelName[])[] = [
+  ['apple-core', 'banana-peel', 'fruit-net'],
+  ['fruit-net', 'banana-peel', 'apple-core', 'egg-carton'],
+  ['milk-carton', 'egg-carton', 'fruit-net'],
+  ['fish-bone', 'banana-peel', 'apple-core'],
+  ['crate-broken', 'cardboard-box', 'egg-carton'],
+  ['cardboard-box', 'crate-broken'],
+  ['fish-bone', 'milk-carton', 'crate-broken'],
+  ['crate-broken', 'cardboard-box'],
+];
 
 interface MarketArea {
   material: LayerId;

@@ -163,6 +163,8 @@ export const FLOATING_MODELS: readonly ModelName[] = [
   'cardboard-box',
   'egg-carton',
   'pizza-box',
+  'fruit-net',
+  'milk-carton',
 ];
 
 export interface PropSpot {

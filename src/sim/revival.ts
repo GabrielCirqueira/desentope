@@ -49,6 +49,9 @@ export interface RevivalState {
   lastMoney: number;
   /** Adubo guardado (só o parque usa). Salvamentos antigos não têm o campo: lê-se como 0. */
   compost?: number;
+  /** Moeda antiga por área da feira e do parque (F25). Ausente em partidas antigas. */
+  coinsFound?: boolean[];
+  coinsAnnounced?: boolean[];
 }
 
 export function createRequest(): RequestState {
@@ -84,5 +87,7 @@ export function createRevival(data: RegionData): RevivalState {
     incomeRate: 0,
     lastMoney: 0,
     compost: 0,
+    coinsFound: data.gate ? data.areas.map(() => false) : [],
+    coinsAnnounced: data.gate ? data.areas.map(() => false) : [],
   };
 }

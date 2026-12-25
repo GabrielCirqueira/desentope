@@ -3,7 +3,7 @@
 import { SLUDGE } from '../config/sludge';
 import type { GameEvent } from './events';
 import { settleCity, startFinale } from './finale';
-import { getVisibleRares, pendingRaresIn } from './rares';
+import { getVisibleRareItems, pendingRaresIn } from './rares';
 import type { GameState } from './state';
 
 export function isAreaReady(state: GameState, area: number): boolean {
@@ -13,7 +13,7 @@ export function isAreaReady(state: GameState, area: number): boolean {
 }
 
 export const allAreasDone = (state: GameState): boolean =>
-  state.areas.every((area) => area.done) && getVisibleRares(state).length === 0;
+  state.areas.every((area) => area.done) && getVisibleRareItems(state).length === 0;
 
 /** Dá por prontas as áreas que acabaram de ficar, uma vez cada. */
 export function settleAreas(state: GameState, events: GameEvent[]): void {

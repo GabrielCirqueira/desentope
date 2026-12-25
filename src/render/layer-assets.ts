@@ -1,5 +1,6 @@
 import { LAYERS } from '../config/layers';
 import { getLayoutModels, PLAZA_BASE } from '../config/layout';
+import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '../config/market-areas';
 import type { ModelName } from '../config/models';
 import {
   BIG_MODELS,
@@ -36,7 +37,9 @@ export function getPlazaModels(): ModelName[] {
 export function getTargetModels(): ModelName[] {
   const lists = [
     LOOSE_MODELS,
+    MARKET_LOOSE_MODELS,
     PILE_MODELS,
+    MARKET_PILE_MODELS,
     BIG_MODELS,
     MARKET_BIG_MODELS,
     PARK_BIG_MODELS,
@@ -47,6 +50,14 @@ export function getTargetModels(): ModelName[] {
 
 /** Os que têm versão leve e normal: soltos, montes e objetos grandes. */
 export function getDetailedTargetModels(): ModelName[] {
-  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS, MARKET_BIG_MODELS, PARK_BIG_MODELS];
+  const lists = [
+    LOOSE_MODELS,
+    MARKET_LOOSE_MODELS,
+    PILE_MODELS,
+    MARKET_PILE_MODELS,
+    BIG_MODELS,
+    MARKET_BIG_MODELS,
+    PARK_BIG_MODELS,
+  ];
   return [...new Set([...lists.flatMap((list) => list.flat()), 'mixed' as const])];
 }

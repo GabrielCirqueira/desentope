@@ -12,7 +12,7 @@ import { grabLoose, useHands } from './hands';
 import { updateHook, yanked } from './hook';
 import { atLevel, levelOf } from './milestones';
 import { pickUp } from './pick-up';
-import { collectRareInReach, getVisibleRares } from './rares';
+import { collectRareInReach, getVisibleRareItems } from './rares';
 import { dataOf } from './region-data';
 import { updateShovel } from './shovel';
 import { finaleBusy, type GameState } from './state';
@@ -259,7 +259,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   }
   if (state.pullCooldownSeconds > 1e-9) return;
   const target = state.targets[state.aimTarget];
-  const rare = getVisibleRares(state).length > 0;
+  const rare = getVisibleRareItems(state).length > 0;
   if (finaleBusy(state)) return;
   if (!rare && pickLoose(state, target, dt, events)) return;
   if (!rare && (!target || !connected || isWashing(state, target))) return;
