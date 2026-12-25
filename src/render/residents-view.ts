@@ -1,56 +1,20 @@
 import { Mesh, MeshBasicMaterial, type Object3D, OctahedronGeometry } from 'three';
 import type { ModelName } from '../config/models';
-import { REQUEST } from '../config/requests';
 import { PASSERS, RESIDENTS } from '../config/residents';
 import { COMPANY, RESIDENTS_VIEW as VIEW } from '../config/residents-view';
 import type { GameEvent } from '../sim/events';
-import type { Ground } from '../sim/ground';
 import { dataOf } from '../sim/region-data';
 import { passerPose, residentPose } from '../sim/residents';
 import { hasSludgeAt } from '../sim/sludge';
 import type { GameState } from '../sim/state';
 import { createCrowd } from './crowd';
 import type { ModelStore } from './model-loader';
+import { createPetsView } from './pets-view';
 import { createPeople, type Townsfolk, type Wanted } from './townsfolk';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
 export function getResidentModels(): ModelName[] {
   return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat'];
-}
-
-interface Pet {
-  model: Object3D;
-}
-
-function pet(scene: Object3D, models: ModelStore, name: ModelName): Pet {
-  const model = models.getLightModel(name).clone();
-  model.visible = false;
-  scene.add(model);
-  return { model };
-}
-
-function place(item: Pet, x: number, z: number, facing: number, ground: Ground): void {
-  item.model.position.set(x, ground.heightAt(x, z) ?? 0, z);
-  item.model.rotation.y = facing;
-}
-
-function placePets(
-  state: GameState,
-  pets: { dog: Pet; cat: Pet },
-  spot: readonly [number, number],
-): void {
-  const { dog, cat } = pets;
-  const ground = dataOf(state).ground;
-  const leo = residentPose(state, 'leo');
-  dog.model.visible = leo !== null;
-  // Fora da praça não há ponto marcado para o cachorro: ele fica sempre ao lado do Léo.
-  if (leo && (state.revival.dogFound || state.region !== 'plaza')) {
-    const x = leo.x - Math.sin(leo.facing) * VIEW.dogFollowMeters;
-    const z = leo.z - Math.cos(leo.facing) * VIEW.dogFollowMeters;
-    place(dog, x, z, leo.facing, ground);
-  } else if (leo) place(dog, spot[0], spot[1], 0.8, ground);
-  cat.model.visible = state.revival.repaired.some(Boolean);
-  place(cat, VIEW.catSpot.x, VIEW.catSpot.z, VIEW.catSpot.rotationY, ground);
 }
 
 function placeMarker(state: GameState, marker: Mesh, clock: number): void {
@@ -93,8 +57,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
     ...RESIDENTS.map((rules) => rules.model),
     ...PASSERS.map((rules) => rules.model),
   ]);
-  const pets = { dog: pet(scene, models, 'dog'), cat: pet(scene, models, 'cat') };
-  const spot = REQUEST.spotXz[1] ?? [0, 0];
+  const pets = createPetsView(scene, models);
   const marker = new Mesh(
     new OctahedronGeometry(VIEW.marker.sizeMeters),
     new MeshBasicMaterial({ color: VIEW.marker.color }),
@@ -109,7 +72,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
       walkers.walk(crowd, state, (index) => wanted(state, index), seconds);
       if (state.region === 'plaza') walkers.company(crowd, state, COMPANY, seconds);
       crowd.commit();
-      placePets(state, pets, spot);
+      pets.update(state, seconds);
       placeMarker(state, marker, clock);
     },
     react(event) {

@@ -22,6 +22,7 @@ DE_A = [
     "src/sim/requests.ts", "src/config/requests.ts", "src/ui/hud/request-arrow.ts",
     "src/ui/screens/plaza-map.ts", "src/ui/styles/mapa.css", "src/render/plaza-life.ts",
     "src/render/plaza-scenes.ts", "src/config/plaza-life.ts",
+    "src/sim/pets.ts", "src/config/pets.ts", "src/render/pets-view.ts",
     "scripts/falta.py", "scripts/fechar.sh", "scripts/donos.py", "scripts/porta.ts",
     "scripts/palco.ts", "scripts/prova.ts", "scripts/windows.ts", "tests/soak/cdp.ts",
     "vite.config.ts", "package.json", "package-lock.json", "CLAUDE.md",

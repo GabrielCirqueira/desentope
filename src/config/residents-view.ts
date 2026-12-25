@@ -34,10 +34,6 @@ export const RESIDENTS_VIEW = {
   sitLegRadians: -1.48,
   sitDropMeters: 0.32,
   sitters: ['jorge', 'cida'] as readonly string[],
-  /** Caramelo anda atrás do Léo a esta distância depois de achado. */
-  dogFollowMeters: 1.1,
-  /** O gato dorme no canto; aparece depois do primeiro conserto. */
-  catSpot: { x: -15.5, z: 9.5, rotationY: 2.2 },
   /** O sinal amarelo sobre quem tem um pedido para a pessoa. */
   marker: {
     heightMeters: 2.2,
@@ -63,3 +59,17 @@ export const COMPANY = [
   { repair: 5, model: 'man', dx: -0.8, dz: -0.2, facing: Math.PI, sit: false },
   { repair: 5, model: 'kid', dx: 0.5, dz: -0.1, facing: Math.PI, sit: false },
 ] as const;
+
+/** O cachorro e o gato na tela (F18). */
+export const PETS_VIEW = {
+  stepHertz: 2.6,
+  stepRadians: 0.6,
+  wagHertz: 1.2,
+  wagFastHertz: 5,
+  wagRadians: 0.7,
+  sit: { tiltRadians: 0.55, backRadians: -0.9, liftMeters: -0.04 },
+  sleep: { dropMeters: 0.19, legRadians: 1.45, headRadians: 0.55 },
+  /** Apontando, o focinho sobe. */
+  pointHeadRadians: -0.35,
+  heart: { color: 0xe8384f, sizeMeters: 0.07, heightMeters: 1.05, bobMeters: 0.06, beatHertz: 1.4 },
+} as const;

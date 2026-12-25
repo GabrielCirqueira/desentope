@@ -15,6 +15,7 @@ import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { updateJet } from './jet';
 import { type MoveInput, updateMotion } from './motion';
+import { updatePets } from './pets';
 import { copyPose, turnPlayer } from './player';
 import { releaseRake, updateRake } from './rake';
 import { announceRares } from './rares';
@@ -151,6 +152,7 @@ export function step(
   settleWater(state, dtSeconds);
   updatePlayer(state, actions, dtSeconds, events);
   recordMovement(state, dtSeconds);
+  state.pets.companion = !actions.some((action) => action.type === 'dogStays');
   const holdE = actions.some((action) => action.type === 'sellHold');
   updateCart(state, holdE, dtSeconds);
   // Empurrando o carrinho, as mãos estão ocupadas.
@@ -165,6 +167,7 @@ export function step(
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
   updateToys(state, holdE, events);
+  updatePets(state, holdE, dtSeconds, events);
   announceRegionClean(state, events);
   updateStallRent(state, dtSeconds, events);
   updateWatering(state, held && state.tools.held === 'hose', GESTURES.reachMeters.hose, events);

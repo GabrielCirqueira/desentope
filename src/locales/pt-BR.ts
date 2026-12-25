@@ -487,6 +487,7 @@ export const ptBR = {
   'options.toggleClean.hold': 'Segurando o botão',
   'options.toggleClean.click': 'Um clique liga e desliga',
   'options.reduceGlow': 'Reduzir brilhos',
+  'options.dogCompanion': 'Cachorro acompanha',
   'options.yes': 'Sim',
   'options.no': 'Não',
   'options.unit.degrees': '{value}°',

@@ -202,6 +202,7 @@ function runLoop(loop: Loop, settings: SettingsStore): void {
 function saveSettingsOnChange(settings: SettingsStore, game: Game, platform: Platform): void {
   settings.subscribe((current) => {
     game.setToggleClean(current.toggleClean);
+    game.setDogCompanion(current.dogCompanion);
     writeSettings(platform, current);
   });
 }

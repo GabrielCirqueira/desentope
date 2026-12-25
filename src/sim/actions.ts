@@ -14,6 +14,8 @@ export type Action =
   | { type: 'sell' }
   /** E segurado: vende diante da caçamba, aos poucos. */
   | { type: 'sellHold' }
+  /** A opção "Cachorro acompanha" está desligada. */
+  | { type: 'dogStays' }
   /** A tela de coleção foi aberta. */
   | { type: 'openCollection' }
   | { type: 'skipFinale' }

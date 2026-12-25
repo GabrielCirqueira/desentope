@@ -41,6 +41,7 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   requestAccepted: 'requestAccept',
   requestDone: 'requestDone',
   dogFound: 'dog',
+  dogBarked: 'dog',
   regionEnter: 'curtainDown',
   regionEntered: 'curtainUp',
 };

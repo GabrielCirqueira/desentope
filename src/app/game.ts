@@ -18,6 +18,7 @@ export interface Game {
   load(state: GameState): void;
   step(dtSeconds: number): void;
   /** Um clique liga a limpeza e outro desliga, em vez de segurar. */
+  setDogCompanion(on: boolean): void;
   setToggleClean(on: boolean): void;
 }
 
@@ -36,6 +37,8 @@ function pushInput(
   if (interactHeld) actions.push({ type: 'sellHold' });
 }
 
+const DOG_STAYS: Action = { type: 'dogStays' };
+
 export function createGame(seed: number, readInput?: (out: InputState) => void): Game {
   const input = createInputState();
   const state = createInitialState(seed);
@@ -43,6 +46,7 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
   const actions: Action[] = [];
   const events: GameEvent[] = [];
   let toggleClean = false;
+  let dogStays = false;
   let latched = false;
   let wasPulling = false;
   /** No modo de ligar e desligar, o botão vale pelo clique, não por ficar segurado. */
@@ -69,6 +73,9 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       actions.length = 0;
       Object.assign(state, next);
     },
+    setDogCompanion(on) {
+      dogStays = !on;
+    },
     setToggleClean(on) {
       toggleClean = on;
       latched = false;
@@ -77,6 +84,7 @@ export function createGame(seed: number, readInput?: (out: InputState) => void):
       readInput?.(input);
       applyToggle();
       pushInput(input, actions);
+      if (dogStays) actions.push(DOG_STAYS);
       if (input.interact && state.finale.stage === 'draining') actions.push({ type: 'skipFinale' });
       step(state, actions, dtSeconds, events);
       actions.length = 0;

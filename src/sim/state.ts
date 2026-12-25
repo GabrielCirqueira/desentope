@@ -11,6 +11,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createHook, type HookState } from './hook';
 import { createJet, type JetState } from './jet';
 import { createMotion, type PlayerMotion } from './motion';
+import { createPets, type PetsState } from './pets';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
 import { createRakeLoad, type RakeLoad } from './rake';
@@ -89,6 +90,7 @@ export interface GameState {
   /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
   cityPerfect: boolean;
   toys: ToysState;
+  pets: PetsState;
   watering: WateringState;
   /** As regiões que a pessoa já pagou para abrir; a praça nunca está aqui. */
   regionsOpen: RegionId[];
@@ -160,6 +162,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     regionProgress: {},
     cityPerfect: false,
     toys: createToys(),
+    pets: createPets(),
     watering: createWatering(),
     regionsOpen: [],
     regionSlots: {},

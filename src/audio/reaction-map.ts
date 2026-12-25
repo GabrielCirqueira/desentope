@@ -53,5 +53,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   requestAccepted: 'requestAccept',
   requestDone: 'requestDone',
   dogFound: 'dog',
+  dogBarked: 'dog',
+  petted: 'o coração na tela; sem som próprio',
   regionEntered: 'curtainUp',
 };

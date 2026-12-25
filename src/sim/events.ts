@@ -86,4 +86,6 @@ export type GameEvent =
   | { type: 'requestOffered'; rule: number }
   | { type: 'requestAccepted'; rule: number }
   | { type: 'requestDone'; rule: number; money: number }
-  | { type: 'dogFound' };
+  | { type: 'dogFound' }
+  | { type: 'dogBarked' }
+  | { type: 'petted'; pet: 'dog' | 'cat' };

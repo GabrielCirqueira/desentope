@@ -13,7 +13,11 @@ export interface HiddenRare {
 }
 
 /** O raro ainda escondido mais perto, até `meters` de distância; ou null. */
-export function getHiddenRareNear(state: GameState, meters: number): HiddenRare | null {
+export function getHiddenRareNear(
+  state: GameState,
+  meters: number,
+  from: { x: number; z: number } = state.player,
+): HiddenRare | null {
   const { player, raresFound } = state;
   const visible = getVisibleRares(state);
   let best: HiddenRare | null = null;
@@ -21,8 +25,8 @@ export function getHiddenRareNear(state: GameState, meters: number): HiddenRare 
     if (raresFound.includes(id) || visible.includes(id)) continue;
     const target = getRareHideout(state, id);
     if (!target) continue;
-    const dx = target.x - player.x;
-    const dz = target.z - player.z;
+    const dx = target.x - from.x;
+    const dz = target.z - from.z;
     const distance = Math.hypot(dx, dz);
     if (distance > (best?.distance ?? meters)) continue;
     const length = distance || 1;
