@@ -41,7 +41,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F18 · Caramelo e o gato
 - [x] F19 · Pedidos completos
 - [x] F20 · O robô cumpre os 10 pedidos da praça
-- [ ] F21 · Mapa
+- [x] F21 · Mapa
 - [ ] F22 · Festa das 8 lojas
 - [ ] F23 · Os primeiros 15 minutos
 - [x] F24 · Os portões

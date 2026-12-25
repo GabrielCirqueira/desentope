@@ -8,6 +8,7 @@ import { areasDone, areasMissing, gateStage } from '../../sim/regions';
 import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 import '../styles/mapa.css';
+import { createMapBoard } from './map-board';
 import '../styles/progress.css';
 
 export interface MapHandlers {
@@ -55,10 +56,9 @@ function fillCard(card: HTMLElement, state: GameState, id: RegionId, handlers: M
     createElement(card, 'mapa-aviso', 'p').textContent = revivalLine(state, id);
   if (stage !== 'enter') {
     const price = money(rules.open?.moneyDollars ?? 0);
-    const text =
-      stage === 'locked'
-        ? t('map.locked', { count: areasMissing(state, id), price })
-        : t('map.openHere');
+    const missing = areasMissing(state, id);
+    const locked = missing === 1 ? 'map.lockedOne' : 'map.locked';
+    const text = stage === 'locked' ? t(locked, { count: missing, price }) : t('map.openHere');
     createElement(card, 'mapa-aviso', 'p').textContent = text;
     return;
   }
@@ -72,9 +72,11 @@ export function createPlazaMap(parent: HTMLElement, handlers: MapHandlers) {
   createElement(screen, 'titulo', 'h1').textContent = t('map.title');
   const close = createButton(screen, 'placa fixa centro screen-back', t('map.close'));
   close.addEventListener('click', handlers.onClose);
+  const board = createMapBoard(screen);
   const row = createElement(screen, 'mapa-cartoes');
   return {
     show(state: GameState): void {
+      board.show(state, Math.floor(getCleanPercent(state)));
       row.replaceChildren();
       for (const { id } of REGIONS)
         fillCard(createElement(row, 'mapa-cartao'), state, id, handlers);
