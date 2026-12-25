@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config';
+import { packOnlyUsed } from './scripts/pacote-enxuto.ts';
 import { GAME_PORT, PREVIEW_PORT } from './scripts/porta.ts';
 
 export default defineConfig({
   // Caminhos relativos: o mesmo pacote abre no navegador, no Electron e no Capacitor.
   base: './',
+  plugins: [packOnlyUsed()],
   // Fora da porta padrão do Vite (5173), que outros projetos usam.
   server: { port: GAME_PORT, strictPort: true },
   preview: { port: PREVIEW_PORT, strictPort: true },

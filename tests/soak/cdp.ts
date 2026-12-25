@@ -16,10 +16,10 @@ interface Reply {
   params?: { exceptionDetails?: { exception?: { description?: string } } };
 }
 
-async function findPage(): Promise<string> {
+async function findPage(port: number): Promise<string> {
   for (let i = 0; i < ATTEMPTS; i++) {
     await sleep(200);
-    const list = await fetch(`http://127.0.0.1:${PORT}/json/list`)
+    const list = await fetch(`http://127.0.0.1:${port}/json/list`)
       .then(
         (response) => response.json() as Promise<{ type: string; webSocketDebuggerUrl: string }[]>,
       )
@@ -47,7 +47,26 @@ export async function openBrowser(url: string, flags: readonly string[] = []) {
     ],
     { stdio: 'ignore' },
   );
-  const socket = new WebSocket(await findPage());
+  const page = await connect();
+  await page.send('Page.navigate', { url });
+  const close = () => {
+    // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.
+    chrome.on('exit', () => {
+      try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      } catch (error) {
+        // Sobra uma pasta temporária; não vale derrubar a medição por isso.
+        console.warn(`Perfil temporário não apagado: ${profile}`, error);
+      }
+    });
+    chrome.kill();
+  };
+  return { ...page, close };
+}
+
+/** Liga na página de um navegador que já está aberto com a porta de comando. */
+export async function connect(port = PORT) {
+  const socket = new WebSocket(await findPage(port));
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
     socket.onerror = reject;
@@ -75,18 +94,5 @@ export async function openBrowser(url: string, flags: readonly string[] = []) {
     return (reply.result as { value?: unknown } | undefined)?.value;
   };
   await send('Runtime.enable');
-  await send('Page.navigate', { url });
-  const close = () => {
-    // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.
-    chrome.on('exit', () => {
-      try {
-        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-      } catch (error) {
-        // Sobra uma pasta temporária; não vale derrubar a medição por isso.
-        console.warn(`Perfil temporário não apagado: ${profile}`, error);
-      }
-    });
-    chrome.kill();
-  };
-  return { send, run, errors, close };
+  return { send, run, errors };
 }

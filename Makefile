@@ -128,6 +128,10 @@ $(LIGHT_PY):
 	python3 -m venv art/light/.venv
 	$(LIGHT_PY) -m pip install -q -r art/requirements-light.txt
 
+pacote-linux: ## Monta o jogo para instalar no Linux, em dist-linux/
+	npm run build
+	node scripts/pacote-linux.ts
+
 luz: $(LIGHT_PY) ## Grava a luz da praça parada em public/baked (refazer quando o mapa mudar)
 	$(LIGHT_PY) art/bake_light.py
 

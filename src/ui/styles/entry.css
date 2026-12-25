@@ -205,3 +205,8 @@
     animation: none;
   }
 }
+
+/* Quem joga no controle não precisa do mouse preso. */
+:root[data-device="pad"] .click-to-play {
+  display: none;
+}

@@ -517,6 +517,9 @@ function playArea(session: Session, area: number): void {
   sell(session);
 }
 
+/** Avisa quem quer guardar a partida no caminho: quantas áreas prontas, ou a região que abriu. */
+export type Watch = (moment: string, state: GameState) => void;
+
 export function playGame(
   choose: Strategy,
   seed = 1,
@@ -525,6 +528,7 @@ export function playGame(
   /** Deixa a partida começar já avançada, para medir um ponto dela. */
   prepare?: (state: GameState) => void,
   toolOrder?: readonly GariToolId[],
+  watch?: Watch,
 ): Run {
   const state = createInitialState(seed);
   prepare?.(state);
@@ -558,7 +562,11 @@ export function playGame(
   // Área que espera ferramenta fica para a volta seguinte.
   const order = areaOrder(route, seed);
   while (order.some((area) => !state.areas[area]?.done) && run.totalSeconds < LIMIT_SECONDS) {
-    for (const area of order) if (!state.areas[area]?.done) playArea(session, area);
+    for (const area of order) {
+      if (state.areas[area]?.done) continue;
+      playArea(session, area);
+      watch?.(`praça ${state.areas.filter((item) => item.done).length}`, state);
+    }
   }
   while (state.finale.stage !== 'done' && run.totalSeconds < LIMIT_SECONDS) {
     standAtPlug(state);
@@ -626,8 +634,9 @@ export function playCity(
   seed = 1,
   revive = false,
   toolOrder?: readonly GariToolId[],
+  watch?: Watch,
 ): Run & { marks: string[] } {
-  const run = playGame(choose, seed, 'easy', revive, undefined, toolOrder);
+  const run = playGame(choose, seed, 'easy', revive, undefined, toolOrder, watch);
   const { state } = run;
   const marks = [`praça ${Math.round(run.totalSeconds)}`];
   const session: Session = {
@@ -650,6 +659,7 @@ export function playCity(
     marks.push(`${id} abriu ${Math.round(run.totalSeconds)}`);
     enterRegion(state, id);
     parkCartAtPlayer(state);
+    watch?.(`${id} aberta`, state);
     for (const area of state.areas.keys()) playArea(session, area);
     if (revive) cleanAroundRepairs(session);
     if (revive)

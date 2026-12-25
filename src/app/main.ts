@@ -1,27 +1,15 @@
 import type { WebGLRenderer } from 'three';
-import { FLOOR_MODELS } from '../config/floor-tools';
-import { LAYERS } from '../config/layers';
-import type { ModelName } from '../config/models';
 import { QUALITY_PRESETS } from '../config/quality';
 import type { Platform } from '../platform/platform';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';
 import { createDebugOverlay } from '../render/debug-overlay';
 import { isSoftwareRenderer, probeGpuName } from '../render/gpu-info';
-import {
-  getDetailedTargetModels,
-  getLayerModels,
-  getPlazaModels,
-  getRareModels,
-  getTargetModels,
-  getToolModels,
-} from '../render/layer-assets';
 import { createModelStore, ModelLoadError } from '../render/model-loader';
 import { createPerfRecorder } from '../render/perf-recorder';
 import { resolveLevel } from '../render/quality-manager';
 import { getRegionModels } from '../render/region-view';
 import { createRenderer } from '../render/renderer';
-import { getReopeningModels } from '../render/reopening-view';
 import { createSceneView, type SceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
@@ -35,6 +23,7 @@ import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
 import type { StageDeps } from './stage';
 import { readSettings, readStored, type Stored } from './storage';
+import { lightModels, mainModels } from './used-models';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
 function readDevParams() {
@@ -53,13 +42,6 @@ function readDevParams() {
       (params.has('nolock') || params.has('camera') || params.has('water')),
   };
 }
-
-/** As ferramentas de chão e o placar. */
-const getFloorModels = (): ModelName[] => [
-  ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
-  'scoreboard',
-  'fountain',
-];
 
 /** O medidor de desenvolvimento, que não entra nas fotos das telas (`?tela=`). */
 function devOverlay(...args: Parameters<typeof createDebugOverlay>) {
@@ -114,13 +96,13 @@ function exposeDebug(
   });
 }
 
-/** Uma partida salva na feira ou no parque precisa dos modelos da região antes de abrir. */
 /** Os modelos da região salva, para virem junto com os da praça (F43). */
 function savedRegionModels(stored: Stored) {
   const region = stored.save.status === 'ok' ? stored.save.snapshot.region : undefined;
   return region && region !== 'plaza' ? getRegionModels(region) : [];
 }
 
+/** Uma partida salva na feira ou no parque precisa dos modelos da região antes de abrir. */
 async function prepareSavedRegion(view: SceneView, stored: Stored): Promise<void> {
   const region = stored.save.status === 'ok' ? stored.save.snapshot.region : undefined;
   if (region && region !== 'plaza') await view.prepareRegion(region);
@@ -155,7 +137,8 @@ async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   await loadFonts();
   if (holdsLoadingShot(loading)) return;
-  const platform = createWebPlatform();
+  const ready = import.meta.env.DEV ? await (await import('./dev-games')).openReadyGame() : null;
+  const platform = ready ?? createWebPlatform();
   // O antialias só vale na criação do desenho: o nível sai antes dele.
   const choice = sanitizeSettings(await readSettings(platform)).quality;
   const gpuName = probeGpuName();
@@ -167,21 +150,13 @@ async function main(root: HTMLElement): Promise<void> {
   const stored = await readStored(platform);
   const ahead = savedRegionModels(stored);
   try {
-    const used = [
-      ...getLayerModels(LAYERS.length),
-      ...getToolModels(),
-      ...getRareModels(),
-      ...getTargetModels(),
-      ...getFloorModels(),
-    ];
+    const used = mainModels();
     // No nível Leve a região salva usa a mesma pasta; nos outros, a leve, logo abaixo.
     if (preset.modelsDir === 'models-light') used.push(...ahead);
     await models.load(used, (ratio) => loading.setProgress(ratio * 0.8));
-    // O mapa da praça só existe na versão leve (a normal dele nunca é desenhada); os alvos usam a
-    // leve de longe e a normal de perto.
-    const light = [...getDetailedTargetModels(), ...getPlazaModels(), ...getReopeningModels()];
-    light.push(...ahead);
-    await models.loadLight(light, (ratio) => loading.setProgress(0.8 + ratio * 0.2));
+    await models.loadLight([...lightModels(), ...ahead], (ratio) =>
+      loading.setProgress(0.8 + ratio * 0.2),
+    );
   } catch (error) {
     console.error(error);
     const file = error instanceof ModelLoadError ? error.file : String(error);

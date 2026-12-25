@@ -457,7 +457,7 @@
   position: absolute;
   right: calc(40 * var(--u));
   /* Embaixo do dinheiro e das melhorias, que não podem sumir (F48). */
-  top: calc(276 * var(--u));
+  top: calc(340 * var(--u));
   display: flex;
   flex-direction: column;
   gap: calc(26 * var(--u));

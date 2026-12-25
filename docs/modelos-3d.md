@@ -13,10 +13,10 @@ Gerado por `scripts/models-doc.ts` em 2026-12-24. Para refazer: `npx vite-node s
 
 | O quê | Quantidade |
 |---|---|
-| Arquivos em `public/models/` | 318 |
-| Arquivos em `public/models-light/` | 318 |
-| Modelos no registro (`config/models.ts`) | 318 |
-| Com as duas versões | 318 |
+| Arquivos em `public/models/` | 319 |
+| Arquivos em `public/models-light/` | 319 |
+| Modelos no registro (`config/models.ts`) | 319 |
+| Com as duas versões | 319 |
 | Carregados no jogo (normal) | 109 |
 | Carregados no jogo (leve) | 111 |
 | Cadastrados e guardados, sem carga (reserva) | 156 |
@@ -415,7 +415,7 @@ Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `co
 
 - Arquivos sem registro: nenhum.
 - Registrados sem arquivo, ou sem uma das versões: nenhum.
-- As duas pastas têm a mesma quantidade de arquivos (318 e 318).
+- As duas pastas têm a mesma quantidade de arquivos (319 e 319).
 
 ### 2. Carga × desenho
 

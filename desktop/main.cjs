@@ -1,10 +1,16 @@
-// Janela de desenvolvimento: abre o jogo servido pelo Vite, que atualiza a cada mudança.
-// O programa de PC de verdade (Steam) é o tópico 22 do roadmap e ainda não existe.
+// A janela do jogo no PC. Em desenvolvimento abre o que o Vite serve, que atualiza a cada mudança;
+// no pacote pronto (`make pacote-linux`) abre os arquivos que vêm junto, em `dist/`.
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow } = require('electron');
+const { pathToFileURL } = require('node:url');
+const { app, BrowserWindow, net, protocol } = require('electron');
 
-const URL = process.env.DEV_URL ?? 'http://localhost:5280/';
+// Endereço próprio em vez de `file://`: com ele o jogo lê os arquivos e salva como num site.
+const SCHEME = 'jogo';
+const GAME_FOLDER = path.join(__dirname, '..', 'dist');
+const START_URL = app.isPackaged
+  ? `${SCHEME}://app/index.html`
+  : (process.env.DEV_URL ?? 'http://localhost:5280/');
 const RETRY_MS = 1000;
 const TITLE_DELAY_MS = 3000;
 const TITLE = 'Simulador de Gari';
@@ -35,10 +41,27 @@ function useSaveFolder() {
 }
 
 useSaveFolder();
+protocol.registerSchemesAsPrivileged([
+  { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
+
+/** Entrega um arquivo do jogo, e nada de fora da pasta dele. */
+function serveGame() {
+  protocol.handle(SCHEME, (request) => {
+    const file = path.normalize(
+      path.join(GAME_FOLDER, decodeURIComponent(new URL(request.url).pathname)),
+    );
+    if (!file.startsWith(GAME_FOLDER + path.sep) || !fs.existsSync(file)) {
+      console.error('Arquivo não encontrado no pacote:', request.url);
+      return new Response(null, { status: 404 });
+    }
+    return net.fetch(pathToFileURL(file).toString());
+  });
+}
 app.setAppUserModelId(APP_ID);
 
 function load(window) {
-  window.loadURL(URL).catch(() => setTimeout(() => load(window), RETRY_MS));
+  window.loadURL(START_URL).catch(() => setTimeout(() => load(window), RETRY_MS));
 }
 
 function showGpuInTitle(window) {
@@ -53,6 +76,7 @@ function showGpuInTitle(window) {
 }
 
 app.whenReady().then(() => {
+  if (app.isPackaged) serveGame();
   const window = new BrowserWindow({
     width: 1600,
     height: 900,
@@ -67,7 +91,7 @@ app.whenReady().then(() => {
   window.once('ready-to-show', () => window.show());
   window.webContents.on('page-title-updated', (event) => event.preventDefault());
   if (process.env.DEVTOOLS === '1') window.webContents.openDevTools({ mode: 'detach' });
-  showGpuInTitle(window);
+  if (!app.isPackaged) showGpuInTitle(window);
   load(window);
 });
 

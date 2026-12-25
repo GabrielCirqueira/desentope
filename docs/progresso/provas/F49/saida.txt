@@ -1,0 +1,11 @@
+== npm run build
+pacote: 1241 arquivos e 102.1 MB antes
+pacote: 788 arquivos e 57.3 MB depois
+figuras sem uso: icons/3d/LEIA.md, icons/3d/shops/bakery.webp, icons/3d/shops/barber.webp, icons/3d/shops/bookstore.webp, icons/3d/shops/florist.webp, icons/3d/shops/icecream.webp, icons/3d/shops/pharmacy.webp, icons/3d/upgrades/sell-price.webp, icons/cross-full.svg, icons/cross-none.svg, icons/cross-pull.svg, icons/ui-backpack.svg, icons/ui-check.svg, icons/ui-exit.svg, icons/ui-gear.svg, icons/ui-money.svg, icons/ui-sound.svg, icons/upgrade-backpack.svg, icons/upgrade-boots.svg, icons/upgrade-price.svg, icons/upgrade-reach.svg, icons/upgrade-speed.svg, icons/upgrade-strength.svg, layouts/region-market.json, layouts/region-park.json
+== node scripts/versao-final.ts regioes
+praça: abriu | arquivos que faltaram: 0 | erros: 0
+feira: abriu | arquivos que faltaram: 0 | erros: 0
+parque: abriu | arquivos que faltaram: 0 | erros: 0
+  Error: Falta no pacote um arquivo que o jogo usa:
+  audio/music/festa.ogg
+      at PluginContextImpl.closeBundle (file:///home/gabriel/dev/desentope/node_modules/.vite-temp/vite.config.ts.timestamp-1798239854962-7c9673fa5f22.mjs:58:34)
