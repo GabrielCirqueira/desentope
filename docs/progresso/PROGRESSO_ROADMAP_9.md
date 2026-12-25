@@ -55,7 +55,14 @@
 - **Commits**: ver `git log` ("feat: troca do conserto (165, em parte)")
 
 ### ⏳ Tópico 166 — Abrir a porta com o pé de cabra
-- **Status**: Pendente
+- **Status**: Feito em parte (porta e tábuas animadas; falta o pé de cabra na mão)
+- **Data**: 24/12/2026
+- **Implementação**: Segurar E diante da porta paga na primeira vez, solta as 3 tábuas (uma a cada 0,6 s, caem e giram), o cartaz some e a lama afunda; a porta de enrolar sobe em 0,9 s e a loja aparece atrás. As tábuas e a porta saem do `render/reopening-view.ts`.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console). Fotos da padaria fechada, com tábuas, com a porta subindo e aberta.
+- **Diferente do plano**: O pé de cabra (`tools/crowbar`) não entra na mão, não há som de estalo e de aço, a seta azul da borda não existe e as tábuas do chão não sobem em 6 s: elas ficam fora do jogo no fim da queda.
+- **Pendente**: Pé de cabra na mão, sons, seta e medir o quadro da troca.
+- **Arquivos**: `src/render/reopening-view.ts`
+- **Commits**: ver `git log` ("feat: porta da loja abre com tábuas caindo (166, em parte)")
 
 ### ⏳ Tópico 167 — A loja aberta
 - **Status**: Pendente
