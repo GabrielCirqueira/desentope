@@ -4,7 +4,7 @@ import type { RegionId } from '../config/regions';
 import { SELLING } from '../config/selling';
 import { GESTURES } from '../config/tools';
 import type { Action } from './actions';
-import { pickTarget } from './aim-target';
+import { pickFarTarget, pickTarget } from './aim-target';
 import { settleAreas } from './area-done';
 import { blocksAt } from './big-objects';
 import { cartSpeedShare, updateCart } from './cart';
@@ -91,6 +91,7 @@ function aim(state: GameState, held: boolean, dtSeconds: number): void {
   const same = target >= 0 && target === state.aimTarget;
   state.aimSeconds = same ? state.aimSeconds + dtSeconds : 0;
   state.aimTarget = target;
+  state.farTarget = pickFarTarget(state);
 }
 
 const isSettled = (state: GameState): boolean =>

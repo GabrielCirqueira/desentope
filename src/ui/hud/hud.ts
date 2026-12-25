@@ -42,6 +42,7 @@ export function createHud(parent: HTMLElement): Hud {
   const root = createElement(parent, 'hud');
   const counter = createCounter(root);
   const pocket = createPocket(root);
+  const toolbar = createToolbar(root);
   const parts = [
     counter,
     createAreaBar(counter.box),
@@ -51,7 +52,7 @@ export function createHud(parent: HTMLElement): Hud {
     createBackpack(root),
     createTargetLabel(root),
     createCrosshair(root),
-    createToolbar(root),
+    toolbar,
   ];
   const gauge = createShovelGauge(root);
   parts.push(gauge);
@@ -82,6 +83,7 @@ export function createHud(parent: HTMLElement): Hud {
       if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
       if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
       gauge.react(event);
+      toolbar.react(event);
       banner.react(event, state);
       revival.react(event, state);
     },

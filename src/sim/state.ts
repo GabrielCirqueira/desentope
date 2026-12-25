@@ -58,6 +58,10 @@ export interface GameState {
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
   areas: AreaState[];
   targets: Target[];
+  /** O concreto já nasce livre: partida antiga em que a pessoa tinha mexido nele. */
+  lockLifted: boolean;
+  /** Um monte ou objeto grande na mira, mas longe demais; -1 se não há. */
+  farTarget: number;
   /** O lodo que cobre a praça. */
   sludge: Sludge;
   /** A ferramenta de chão. */
@@ -161,6 +165,8 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     regionSlots: {},
     aimSeconds: 0,
     aimTarget: -1,
+    farTarget: -1,
+    lockLifted: false,
     player: createPlayerPose(),
     running: false,
     previousPlayer: createPlayerPose(),

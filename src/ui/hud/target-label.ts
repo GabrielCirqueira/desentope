@@ -1,5 +1,7 @@
 import { HUD } from '../../config/hud';
 import type { RegionId } from '../../config/regions';
+import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
+import type { GariToolId } from '../../config/tools';
 import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
 import { cartPrompt } from '../../sim/cart';
@@ -16,6 +18,12 @@ interface Action {
   /** A tecla desenhada; sem ela, é um aviso. */
   key: TextKey | null;
   text: string;
+  /** A tecla escrita direto (a do espaço da ferramenta). */
+  slotKey?: string;
+  /** O desenho da ferramenta de que se fala. */
+  icon?: string | null;
+  /** Com cadeado: ainda não dá. */
+  locked?: boolean;
   /** Muda a todo instante: aparece na hora, sem esperar a mira firmar. */
   live?: boolean;
 }
@@ -87,6 +95,15 @@ function rakeAction(state: GameState): Action | null {
   return { key: null, text: t(key, { count }), live: true };
 }
 
+/** Qual ferramenta tira o alvo: a tecla dela, se já é da pessoa, ou onde se compra. */
+function toolAction(need: GariToolId, owned: boolean): Action {
+  const slot = TOOLBAR_SLOTS.find(({ tool }) => tool === need);
+  const icon = need === 'hands' ? TOOLBAR.handsIcon : (slot?.icon ?? null);
+  if (!owned) return { key: null, text: t('target.atShop'), icon, locked: true };
+  const slotKey = need === 'hands' ? TOOLBAR.handsKey : (slot?.key ?? '');
+  return { key: null, slotKey, text: t(`tool.${need}` as TextKey), icon };
+}
+
 /** O que dizer do alvo mirado; `undefined` sem alvo. */
 function targetAction(state: GameState): Action | null | undefined {
   const hint = getTargetHint(state);
@@ -100,10 +117,14 @@ function targetAction(state: GameState): Action | null | undefined {
       ? { key: null, text: t('target.washed') }
       : { key: 'key.click', text: t('target.wash') };
   if (hint.kind === 'wrong') {
-    const tool = t(`tool.${hint.need}` as TextKey);
-    return hint.owned
-      ? { key: null, text: t('target.pick', { tool }) }
-      : { key: null, text: t('target.buyTool', { tool }) };
+    return toolAction(hint.need, hint.owned);
+  }
+  if (hint.kind === 'far') return { key: null, text: t('target.far') };
+  if (hint.kind === 'areaLocked') {
+    const text = t(hint.missing === 1 ? 'target.areaLockedOne' : 'target.areaLocked', {
+      count: hint.missing,
+    });
+    return { key: null, text, locked: true };
   }
   if (hint.kind === 'locked') return { key: null, text: t('target.locked', { count: hint.left }) };
   // A mochila cheia já diz CHEIA na plaquinha dela.
@@ -138,25 +159,39 @@ function pickAction(state: GameState): Action | null {
 export function createTargetLabel(parent: HTMLElement) {
   const box = createElement(parent, 'acao');
   const keycap = createElement(box, 'acao-tecla', 'span');
+  const lock = createElement(box, 'acao-cadeado', 'img') as HTMLImageElement;
+  lock.src = 'icons/ui-lock.svg';
+  lock.alt = '';
+  const icon = createElement(box, 'acao-icone', 'img') as HTMLImageElement;
+  icon.alt = '';
   const label = createElement(box, '', 'span');
   box.hidden = true;
+  /** Escreve a faixa inteira: a tecla, o cadeado, o desenho e o texto. */
+  function draw(action: Action): void {
+    keycap.hidden = !action.key && !action.slotKey;
+    keycap.replaceChildren();
+    if (action.key) createKey(keycap, action.key);
+    if (action.slotKey) createElement(keycap, 'tecla', 'span').textContent = action.slotKey;
+    lock.hidden = !action.locked;
+    icon.hidden = !action.icon;
+    if (action.icon) icon.src = `${TOOLBAR.iconFolder}/${action.icon}.webp`;
+    label.textContent = action.text;
+    box.classList.toggle('aviso', !action.key && !action.slotKey);
+  }
+
   let shown = '';
   let since = 0;
   return {
     update(state: GameState): void {
       const action = pickAction(state);
-      const next = action ? `${action.key}|${action.text}` : '';
+      const next = action ? `${action.key}|${action.icon}|${action.text}` : '';
       const now = performance.now() / 1000;
       if (next !== shown) {
         shown = next;
         since = now;
         box.hidden = true;
         if (!action) return;
-        keycap.hidden = !action.key;
-        keycap.replaceChildren();
-        if (action.key) createKey(keycap, action.key);
-        label.textContent = action.text;
-        box.classList.toggle('aviso', !action.key);
+        draw(action);
       }
       // Só entra depois de um instante no mesmo alvo, para não piscar ao passar por cima.
       if (action) box.hidden = !action.live && now - since < HUD.actionDelaySeconds;

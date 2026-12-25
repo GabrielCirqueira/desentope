@@ -24,6 +24,8 @@ export const AIM = {
   /** O alvo mirado só se destaca mais perto que isto. */
   outlineMeters: 2.5,
   coneDegrees: 12,
+  /** O aviso de longe só vale bem no meio da mira. */
+  farConeDegrees: 5,
   /** A mira precisa ficar este tempo no alvo para puxar: passar os olhos não troca de ação. */
   dwellSeconds: 0.12,
   /** Segurando o botão, o alvo fica preso até a mira virar mais que isto. */

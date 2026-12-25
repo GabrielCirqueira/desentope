@@ -1,6 +1,7 @@
 import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
 import type { GariToolId } from '../../config/tools';
 import { type TextKey, t } from '../../locales';
+import type { GameEvent } from '../../sim/events';
 import type { GameState } from '../../sim/state';
 import type { Target } from '../../sim/targets';
 import { toolTakes } from '../../sim/tool-rules';
@@ -38,10 +39,22 @@ export function createToolbar(parent: HTMLElement) {
   for (const slot of TOOLBAR_SLOTS) add(slot.tool, slot.key, slot.icon);
   let shown: GariToolId | null | undefined;
   let hideAt = 0;
+  let shaking: GariToolId | null = null;
+  let shakeUntil = 0;
   return {
+    /** Clicou com a ferramenta errada: o espaço da certa balança. */
+    react(event: GameEvent): void {
+      if (event.type !== 'wrongTool') return;
+      shaking = event.need;
+      shakeUntil = performance.now() + TOOLBAR.shakeSeconds * 1000;
+    },
     update(state: GameState): void {
       const aimed = state.targets[state.aimTarget];
-      for (const [tool, element] of slots) element.className = slotClass(state, tool, aimed);
+      for (const [tool, element] of slots) {
+        const shake = tool === shaking && performance.now() < shakeUntil;
+        const next = slotClass(state, tool, aimed) + (shake ? ' balanca' : '');
+        if (element.className !== next) element.className = next;
+      }
       if (state.tools.held !== shown) {
         shown = state.tools.held;
         hideAt = performance.now() + TOOLBAR.nameSeconds * 1000;

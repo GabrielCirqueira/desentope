@@ -41,18 +41,6 @@ export type Material =
   | 'stain'
   | 'drain';
 
-/** O material do monte e do solto de cada área, na ordem de `areas.ts`. */
-export const AREA_MATERIALS: readonly Material[] = [
-  'leaves',
-  'bags',
-  'bottles',
-  'mud',
-  'wood',
-  'tires',
-  'metal',
-  'concrete',
-];
-
 /**
  * Quem tira cada material. Madeira e concreto saem com o gancho e a pá, e mais depressa com o
  * machado e a marreta (tópico 153). Ralo e tampão abrem com qualquer uma, inclusive as mãos.

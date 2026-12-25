@@ -72,6 +72,8 @@ function streamEnd(state: GameState): Vector3 | null {
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
 /** O pé de cabra dá um tranco a cada tábua que solta. */
 const PRY_KICKS_PER_SECOND = 2;
+/** E a batida no que não sai é curta. */
+const DRY_KICKS_PER_SECOND = 5;
 
 export function createPullEffects(
   scene: Scene,
@@ -136,6 +138,9 @@ export function createPullEffects(
   return {
     react(event: GameEvent, state: GameState): void {
       gestures.react(event, state);
+      // Batida seca: a ferramenta bate e nada sai.
+      if (event.type === 'wrongTool' || event.type === 'targetLocked')
+        tool.kick(DRY_KICKS_PER_SECOND);
       if (event.type === 'bigReleased') shake.kick(FEEL.big.releaseShake);
       if (event.type === 'shopPlank') tool.kick(PRY_KICKS_PER_SECOND);
       else if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);

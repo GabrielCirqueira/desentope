@@ -41,6 +41,8 @@ export type GameEvent =
   | { type: 'toolBought'; tool: GariToolId; level: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */
   | { type: 'wrongTool'; need: GariToolId }
+  /** Clicou num monte do concreto antes da hora (D8). */
+  | { type: 'targetLocked'; target: number }
   /** O gancho saiu da mão (`target` -1: para o vazio) e o gancho prendeu. */
   | { type: 'hookThrown'; target: number }
   | { type: 'hookStuck'; target: number }

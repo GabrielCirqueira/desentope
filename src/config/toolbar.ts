@@ -17,4 +17,5 @@ export const TOOLBAR = {
   handsIcon: 'hand',
   iconFolder: 'icons/3d/tools',
   nameSeconds: 1.2,
+  shakeSeconds: 0.6,
 } as const;

@@ -1,5 +1,4 @@
 import {
-  AREA_MATERIALS,
   GARI_TOOL_COST,
   type GariToolId,
   type Material,
@@ -22,12 +21,16 @@ export function createTools(): ToolsState {
   return { levels: { [STARTING_TOOL]: 1 }, held: STARTING_TOOL };
 }
 
+/** As mãos são de todo mundo; as outras, de quem comprou. */
+export const ownsTool = (tools: ToolsState | undefined, tool: GariToolId): boolean =>
+  tool === 'hands' || (tools?.levels[tool] ?? 0) > 0;
+
 /** O material do alvo. O lodo não é alvo: ele tem o próprio material, `sludge`. */
 export function materialOf(target: Target): Material {
   if (target.kind === 'drain') return 'drain';
   if (target.kind === 'big') return 'big';
   if (target.kind === 'dirt') return 'stain';
-  return AREA_MATERIALS[target.area] ?? 'leaves';
+  return target.material;
 }
 
 /** Um monte que a mangueira lava. O de lama é lama até o fim: não há o que mostrar embaixo. */
@@ -53,9 +56,11 @@ export function selectTool(tools: ToolsState, tool: GariToolId | null): void {
   if (tool === null || tool === 'hands' || (tools.levels[tool] ?? 0) > 0) tools.held = tool;
 }
 
-/** A primeira ferramenta que tira este alvo: a que a mira manda pegar. */
-export function neededTool(target: Target): GariToolId {
-  return TAKEN_BY[materialOf(target)][0] ?? 'hands';
+/** A ferramenta que a mira manda pegar: a primeira que a pessoa já tem, ou a primeira de todas. */
+export function neededTool(target: Target, tools?: ToolsState): GariToolId {
+  const options = TAKEN_BY[materialOf(target)];
+  const owned = options.find((tool) => ownsTool(tools, tool));
+  return owned ?? options[0] ?? 'hands';
 }
 
 /** O nível mais alto que a pessoa pode comprar agora: abrir a feira e o parque libera mais. */

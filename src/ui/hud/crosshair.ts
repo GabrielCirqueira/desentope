@@ -24,15 +24,19 @@ const SHAPES = `<svg viewBox="0 0 160 160" aria-hidden="true">
 <path d="M25 16v-5a11 11 0 0 1 22 0v5" fill="none" stroke="#14264D" stroke-width="6"/>
 <path d="M36 29v15" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="36" cy="55" r="4" fill="#fff"/></g>
 <g class="cadeado" transform="translate(46 40)"><rect x="8" y="34" width="52" height="42" rx="9" fill="#fff" stroke="#14264D" stroke-width="6"/>
-<path d="M19 34V23a15 15 0 0 1 30 0v11" fill="none" stroke="#14264D" stroke-width="7"/></g></svg>`;
+<path d="M19 34V23a15 15 0 0 1 30 0v11" fill="none" stroke="#14264D" stroke-width="7"/></g>
+<g class="xis"><path d="M62 62l36 36M98 62l-36 36" stroke="#14264D" stroke-width="18" stroke-linecap="round"/>
+<path d="M62 62l36 36M98 62l-36 36" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g></svg>`;
 
-type Shape = 'ponto' | 'cheia' | 'cadeado' | 'nada';
+type Shape = 'ponto' | 'cheia' | 'cadeado' | 'xis' | 'nada';
 
 function pickShape(state: GameState): Shape {
   if (state.finale.stage === 'draining') return 'nada';
-  const { kind } = getTargetHint(state);
-  if (kind === 'full') return 'cheia';
-  return kind === 'locked' ? 'cadeado' : 'ponto';
+  const hint = getTargetHint(state);
+  if (hint.kind === 'full') return 'cheia';
+  if (hint.kind === 'far') return 'xis';
+  const locked = hint.kind === 'locked' || hint.kind === 'areaLocked';
+  return locked || (hint.kind === 'wrong' && !hint.owned) ? 'cadeado' : 'ponto';
 }
 
 /** Quanto o que se segura já cedeu, de 0 a 100. */

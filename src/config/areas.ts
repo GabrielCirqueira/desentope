@@ -146,3 +146,6 @@ export const TARGET_COUNT = AREAS.reduce(
   (sum, area) => sum + 1 + area.bigCount + area.piles + area.dirtCount + area.looseCount,
   0,
 );
+
+/** O concreto rende muito: os montes e objetos grandes dele esperam estas áreas prontas (D8). */
+export const AREA_LOCK = { area: 7, areasNeeded: 4 } as const;

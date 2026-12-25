@@ -145,8 +145,10 @@ export const ptBR = {
   'target.rakeFull': '{count} juntas: solte!',
   'target.wash': 'Lavar',
   'target.washed': 'Lavado +20%',
-  'target.pick': 'Pegue: {tool}',
-  'target.buyTool': '{tool}: na barraca',
+  'target.atShop': 'Na barraca',
+  'target.far': 'Chegue perto',
+  'target.areaLocked': 'Limpe mais {count} áreas',
+  'target.areaLockedOne': 'Limpe mais 1 área',
   'target.locked': 'Limpe em volta: {count}',
   // Lote 9: consertos, lojas, chamados e moradores.
   'repair.bench': 'banco',

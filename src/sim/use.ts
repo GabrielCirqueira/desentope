@@ -3,6 +3,7 @@ import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
 import { GESTURES, HANDS, UPPER_USES } from '../config/tools';
+import { areasToUnlock } from './area-lock';
 import { applyBigDamage } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
@@ -110,7 +111,11 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
   }
   // Ferramenta errada não tira nada: o jogo avisa, e a mira ensina qual pegar.
   if (target && !toolTakes(state.tools.held, target)) {
-    events.push({ type: 'wrongTool', need: neededTool(target) });
+    events.push({ type: 'wrongTool', need: neededTool(target, state.tools) });
+    return;
+  }
+  if (target && areasToUnlock(state, target) > 0) {
+    events.push({ type: 'targetLocked', target: target.index });
     return;
   }
   if (target) useTarget(state, target, power, events);
@@ -131,6 +136,7 @@ function splashNeighbors(state: GameState, hit: Target, power: Power, events: Ga
     if (other === hit || other.piecesLeft === 0) continue;
     if (other.kind !== 'pile' && other.kind !== 'big') continue;
     if (Math.hypot(other.x - hit.x, other.z - hit.z) > radius) continue;
+    if (areasToUnlock(state, other) > 0) continue;
     useTarget(state, other, share, events);
   }
 }
@@ -146,6 +152,8 @@ function throwShovel(
   const quality = full ? 'auto' : factor === GESTURES.shovel.goodFactor ? 'good' : 'miss';
   const before = target?.piecesLeft ?? 0;
   useOnce(state, target, events, factor);
+  // Ferramenta errada ou área presa: a pá bate seco e não joga torrão.
+  if (target && (!toolTakes('shovel', target) || areasToUnlock(state, target) > 0)) return;
   const pieces = before - (target?.piecesLeft ?? 0);
   events.push({ type: 'shovelThrown', quality, charge, pieces });
 }

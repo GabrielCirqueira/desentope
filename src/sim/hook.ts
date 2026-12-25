@@ -1,8 +1,9 @@
 // O gancho (F03): o clique o lança, ele prende no alvo e puxa pela corda enquanto se segura.
 import { GESTURES } from '../config/tools';
+import { areasToUnlock } from './area-lock';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
-import { toolTakes } from './tool-rules';
+import { neededTool, toolTakes } from './tool-rules';
 
 export type HookStage = 'idle' | 'flying' | 'stuck' | 'returning';
 
@@ -45,7 +46,13 @@ function launch(state: GameState, events: GameEvent[]): void {
 function land(state: GameState, held: boolean, events: GameEvent[]): void {
   const { hook } = state;
   const target = state.targets[hook.target];
-  const hits = target !== undefined && target.piecesLeft > 0 && toolTakes('hook', target);
+  const there = target !== undefined && target.piecesLeft > 0;
+  const locked = there && areasToUnlock(state, target) > 0;
+  const hits = there && !locked && toolTakes('hook', target);
+  // Bateu no que ele não tira: a batida seca de sempre, e a mira ensina qual pegar.
+  if (locked) events.push({ type: 'targetLocked', target: hook.target });
+  else if (there && !hits)
+    events.push({ type: 'wrongTool', need: neededTool(target, state.tools) });
   if (hits && held && state.aimTarget === hook.target) {
     enter(hook, 'stuck');
     events.push({ type: 'hookStuck', target: hook.target });

@@ -39,3 +39,7 @@
 - **F05, dinheiro e melhorias no canto de cima:** embaixo, à direita, eles cobriam a ferramenta.
 - **F06, os 20% do monte lavado:** entram em dinheiro na hora em que a peça sai, como o prêmio do rastelo cheio. A mochila junta peças lavadas e sujas da mesma área, então na venda não daria para separar.
 - **F06, monte de lama não se lava:** embaixo da lama não há outra cor para mostrar.
+- **F07, "Chegue perto":** só aparece para monte ou objeto grande bem no meio da mira, até duas vezes o alcance, e quando a ferramenta da mão serve. Para solto e mancha encheria a tela de aviso.
+- **F07, qual ferramenta a mira pede:** a primeira que a pessoa já tem entre as que servem; sem nenhuma, a primeira da lista. Assim quem comprou só a marreta não é mandado à barraca.
+- **F07, área 8 presa (D8):** a regra entrou aqui, porque a mira precisava dela. Bater ali dá batida seca. Partida antiga em que já se mexeu no concreto abre com ele livre.
+- **F07, material na feira e no parque:** a mira pedia a ferramenta pelo número da área, com a tabela da praça. Agora cada alvo sabe do que é feito.

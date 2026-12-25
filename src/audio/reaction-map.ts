@@ -21,6 +21,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   toolChanged: 'prizeTool',
   toolBought: 'buy',
   wrongTool: 'backpackFull (som seco)',
+  targetLocked: 'backpackFull (som seco)',
   hookThrown: 'hook, mais agudo',
   hookStuck: 'hook',
   pileWashed: 'cleanStep',

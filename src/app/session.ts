@@ -17,7 +17,7 @@ import { createToyRide } from '../render/toy-ride';
 import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
-import { neededTool, toolTakes } from '../sim/tool-rules';
+import { canBeWashed, neededTool, toolTakes } from '../sim/tool-rules';
 import { createHud, type Hud } from '../ui/hud/hud';
 import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
@@ -100,7 +100,9 @@ function createAutoTool(game: Game, settings: SettingsStore): () => void {
     const target = state.targets[state.aimTarget];
     if (!target || state.aimSeconds < AIM.dwellSeconds || toolTakes(state.tools.held, target))
       return;
-    const need = neededTool(target);
+    // Lavando um monte, a mangueira fica na mão.
+    if (state.tools.held === 'hose' && canBeWashed(target)) return;
+    const need = neededTool(target, state.tools);
     if (state.tools.levels[need] === undefined) return;
     game.dispatch({ type: 'selectTool', tool: need });
   };

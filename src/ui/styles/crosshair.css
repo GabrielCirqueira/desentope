@@ -11,6 +11,8 @@
 .mira .anel,
 .mira .cheia,
 .mira .cadeado,
+.mira .xis,
+.mira[data-forma="xis"] .ponto,
 .mira[data-forma="cheia"] .ponto,
 .mira[data-forma="cadeado"] .ponto,
 .mira[data-forma="nada"] {
@@ -19,6 +21,7 @@
 
 .mira[data-forma="cheia"] .cheia,
 .mira[data-forma="cadeado"] .cadeado,
+.mira[data-forma="xis"] .xis,
 .mira.com-anel .anel {
   display: inline;
 }
@@ -35,4 +38,41 @@
 .acao.aviso {
   padding-left: calc(24 * var(--u));
   background: var(--papel);
+}
+
+/* A ferramenta que falta: o desenho dela dentro da faixa. */
+.acao .acao-icone {
+  width: calc(52 * var(--u));
+  height: calc(52 * var(--u));
+  margin: calc(-6 * var(--u)) 0;
+}
+
+.acao .acao-icone[hidden] {
+  display: none;
+}
+
+.acao .acao-cadeado {
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+}
+
+.acao .acao-cadeado[hidden] {
+  display: none;
+}
+
+/* Clicou com a errada: o espaço da certa balança. */
+.espaco.balanca {
+  animation: balanca 0.6s;
+}
+
+@keyframes balanca {
+  20% {
+    transform: translate(calc(-9 * var(--u)), calc(-12 * var(--u))) rotate(-7deg);
+  }
+  45% {
+    transform: translate(calc(9 * var(--u)), calc(-12 * var(--u))) rotate(7deg);
+  }
+  70% {
+    transform: translate(calc(-5 * var(--u)), calc(-12 * var(--u))) rotate(-4deg);
+  }
 }

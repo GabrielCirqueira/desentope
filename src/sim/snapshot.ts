@@ -2,6 +2,7 @@ import type { RareId } from '../config/rares';
 import { SAVE } from '../config/save';
 import type { UpgradeLevels } from '../config/upgrades';
 import { allAreasDone, isAreaReady } from './area-done';
+import { wasTouched } from './area-lock';
 import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
@@ -119,6 +120,7 @@ function applyTargets(state: GameState, snapshot: Snapshot): void {
     if (target) Object.assign(target, { x, y, z });
   }
   state.areas = createAreas(dataOf(state), state.targets);
+  state.lockLifted = wasTouched(state.targets);
 }
 
 export function restoreState(snapshot: Snapshot): GameState {

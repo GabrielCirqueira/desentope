@@ -40,9 +40,9 @@ function createRng(seed: number): () => number {
  * O objeto grande da vez. Nas regiões de fora nenhum aparece mais de `bigMaxPerRegion` vezes:
  * passou do limite, sorteia entre os que ainda cabem. A praça sorteia como sempre.
  */
-function pickBig(ctx: Context): ModelName {
+function pickBig(ctx: Context, target: Target): ModelName {
   const table = bigTable(ctx.data.id);
-  const picked = pickModel(table, ctx);
+  const picked = pickModel(table, ctx, target);
   if (!ctx.data.gate) return picked;
   const used = ctx.bigUsed;
   const open = [...new Set(table.flat())].filter(
@@ -60,9 +60,12 @@ function bigTable(region: RegionId): readonly (readonly ModelName[])[] {
   return BIG_MODELS;
 }
 
-function pickModel<T>(table: readonly (readonly T[])[], ctx: Context): T {
+/** Sorteia o modelo e anota no alvo o material dele: o da área ou o segundo dela. */
+function pickModel<T>(table: readonly (readonly T[])[], ctx: Context, target: Target): T {
   const second = ctx.second !== null && ctx.rng() < PLACEMENT.secondMaterialShare;
-  return pick(table[second ? (ctx.second ?? 0) : ctx.material] ?? [], ctx.rng);
+  const material = second ? (ctx.second ?? 0) : ctx.material;
+  target.material = AREAS[material]?.id ?? target.material;
+  return pick(table[material] ?? [], ctx.rng);
 }
 
 const pick = <T>(list: readonly T[], rng: () => number): T =>
@@ -231,14 +234,14 @@ function placeHeavies(ctx: Context, group: AreaTargets, area: number): void {
   for (const big of group.big) {
     const p = placeHeavy(ctx, 'big');
     ctx.heavy.push(p);
-    setTarget(ctx.data, big, p, pickBig(ctx), ctx.rng);
+    setTarget(ctx.data, big, p, pickBig(ctx, big), ctx.rng);
   }
   for (const [i, pile] of group.pile.entries()) {
     const p = placeHeavy(ctx, 'pile');
     ctx.heavy.push(p);
     // O monte misto entra uma vez por área, a partir da terceira.
     const mixed = i === 0 && !ctx.data.gate && area >= PLACEMENT.mixedFromArea;
-    const model = mixed ? 'mixed' : pickModel(PILE_MODELS, ctx);
+    const model = mixed ? 'mixed' : pickModel(PILE_MODELS, ctx, pile);
     setTarget(ctx.data, pile, p, model, ctx.rng);
   }
 }
@@ -250,7 +253,7 @@ function placeDirt(ctx: Context, group: AreaTargets, spots: readonly Spot[]): vo
     const spot = upright[i];
     const p = spot ?? placeLight(ctx, 'dirt');
     ctx.placed.push(p);
-    const model = pickModel(DIRT_MODELS, ctx);
+    const model = pickModel(DIRT_MODELS, ctx, dirt);
     const extra = spot ? { y: spot.y, rotationY: spot.rotationY ?? 0, upright: true } : {};
     setTarget(ctx.data, dirt, p, model, ctx.rng, extra);
   }
@@ -273,7 +276,7 @@ function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: reado
     if (i < pathCount) {
       const p = startPathPoint(i, ctx.rng);
       ctx.placed.push(p);
-      setTarget(ctx.data, target, p, pickModel(LOOSE_MODELS, ctx), ctx.rng);
+      setTarget(ctx.data, target, p, pickModel(LOOSE_MODELS, ctx, target), ctx.rng);
       continue;
     }
     const spot = i < withSpot ? pick(onSpots, ctx.rng) : null;
@@ -282,7 +285,7 @@ function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: reado
       ? { x: spot.x + (ctx.rng() - 0.5) * 0.8, z: spot.z + (ctx.rng() - 0.5) * 0.8 }
       : placeLight(ctx, 'loose');
     ctx.placed.push(p);
-    const model = pickModel(LOOSE_MODELS, ctx);
+    const model = pickModel(LOOSE_MODELS, ctx, target);
     setTarget(ctx.data, target, p, model, ctx.rng, spot ? { y: spot.y } : {});
   }
 }

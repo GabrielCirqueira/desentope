@@ -2,6 +2,7 @@ import { CAMERA } from '../config/camera';
 import { AIM } from '../config/interactions';
 import { TARGET_RULES, type TargetKind } from '../config/targets';
 import { type GariToolId, GESTURES } from '../config/tools';
+import { areasToUnlock } from './area-lock';
 import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
 import { reachOf } from './gestures';
@@ -10,7 +11,7 @@ import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
 import { isCollapsed, type Target } from './targets';
-import { canBeWashed, neededTool, toolTakes } from './tool-rules';
+import { canBeWashed, neededTool, ownsTool, toolTakes } from './tool-rules';
 
 export interface Point {
   x: number;
@@ -100,6 +101,29 @@ export function pickTarget(state: GameState, held: boolean): number {
   return best;
 }
 
+/**
+ * Sem nada ao alcance: um monte ou objeto grande bem no meio da mira, um pouco mais longe, que a
+ * ferramenta da mão tiraria. A mira diz para chegar perto.
+ */
+export function pickFarTarget(state: GameState): number {
+  if (state.aimTarget >= 0 || state.finished || finaleBusy(state)) return -1;
+  readEye(state);
+  const reach = reachOf(state) * AIM.hintReachShare;
+  collectNearby(state.targets, state.player.x, state.player.z, candidates, reach);
+  let best = -1;
+  let bestAngle = AIM.farConeDegrees * RADIANS;
+  for (const index of candidates) {
+    const target = state.targets[index];
+    if (!target || target.piecesLeft === 0 || isCollapsed(target)) continue;
+    if (target.kind !== 'pile' && target.kind !== 'big') continue;
+    const angle = angleTo(target, reach);
+    if (angle > bestAngle || !toolTakes(state.tools.held, target)) continue;
+    bestAngle = angle;
+    best = index;
+  }
+  return best;
+}
+
 /** O ponto mirado, para os efeitos e o realce. Falso se não há alvo. */
 export function getAimPoint(state: GameState, out: Point): boolean {
   const target = state.targets[state.aimTarget];
@@ -115,13 +139,19 @@ export type TargetHint =
   | { kind: 'wash'; done: boolean }
   /** O ralo ainda não liberou: faltam estas peças da área. */
   | { kind: 'locked'; left: number }
+  /** O concreto espera: faltam estas áreas limpas (D8). */
+  | { kind: 'areaLocked'; missing: number }
+  /** Há um alvo na mira, mas longe demais. */
+  | { kind: 'far' }
   /** A ferramenta da mão não tira este alvo: `need` é a certa e `owned`, se já é da pessoa. */
   | { kind: 'wrong'; need: GariToolId; owned: boolean };
 
 /** O que dizer sobre o alvo mirado: o verbo do tipo ou mochila cheia. */
 export function getTargetHint(state: GameState): TargetHint {
   const target = state.targets[state.aimTarget];
-  if (!target || target.piecesLeft === 0) return { kind: 'none' };
+  if (!target || target.piecesLeft === 0) return { kind: state.farTarget >= 0 ? 'far' : 'none' };
+  const missing = areasToUnlock(state, target);
+  if (missing > 0) return { kind: 'areaLocked', missing };
   const rules = TARGET_RULES[target.kind];
   const stats = getStatsOf(state);
   const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
@@ -132,8 +162,8 @@ export function getTargetHint(state: GameState): TargetHint {
   if (rules.usesBackpack && !raking && getFreeSpace(state, stats.capacity) === 0)
     return { kind: 'full' };
   if (!toolTakes(state.tools.held, target)) {
-    const need = neededTool(target);
-    return { kind: 'wrong', need, owned: (state.tools.levels[need] ?? 0) > 0 };
+    const need = neededTool(target, state.tools);
+    return { kind: 'wrong', need, owned: ownsTool(state.tools, need) };
   }
   // A mira só escolhe alvos que se puxam.
   return { kind: 'use', target: target.kind as PulledKind, washed: target.wash >= 1 };

@@ -180,8 +180,13 @@ export function loadRegions(
   state.regionProgress = { ...saved.regionProgress };
   state.regionsOpen = [...(saved.regionsOpen ?? [])];
   for (const [id, region] of Object.entries(saved.regions ?? {}) as [RegionId, SavedRegion][]) {
-    // Partida de antes da mangueira lavar montes não tem `wash`.
-    const targets = region.targets.map((target) => ({ ...target, wash: target.wash ?? 0 }));
+    // Partida antiga não tem `wash` nem `material`: o material volta do mesmo sorteio.
+    const fresh = createSlot(id, state.seed).targets;
+    const targets = region.targets.map((target) => ({
+      ...target,
+      wash: target.wash ?? 0,
+      material: target.material ?? fresh[target.index]?.material ?? 'leaves',
+    }));
     state.regionSlots[id] = {
       areas: structuredClone(region.areas),
       targets,

@@ -1,3 +1,4 @@
+import type { LayerId } from '../config/layers';
 import type { ModelName } from '../config/models';
 import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { GESTURES } from '../config/tools';
@@ -19,6 +20,8 @@ export interface Target {
   index: number;
   kind: TargetKind;
   area: number;
+  /** Do que é feito: na feira e no parque, 30% dos alvos são do segundo material da área. */
+  material: LayerId;
   /** Vem do sorteio do tópico 45; até lá, nulo. */
   model: ModelName | null;
   x: number;
@@ -45,10 +48,17 @@ export interface Power {
   capacity: number;
 }
 
-const emptyTarget = (index: number, kind: TargetKind, area: number, pieces: number): Target => ({
+const emptyTarget = (
+  index: number,
+  kind: TargetKind,
+  area: number,
+  material: LayerId,
+  pieces: number,
+): Target => ({
   index,
   kind,
   area,
+  material,
   model: null,
   x: 0,
   y: 0,
@@ -74,7 +84,8 @@ function split(total: number, parts: number): number[] {
 export function createTargets(data: RegionData): Target[] {
   const targets: Target[] = [];
   const add = (kind: TargetKind, area: number, pieces: number): void => {
-    targets.push(emptyTarget(targets.length, kind, area, pieces));
+    const material = data.areas[area]?.id ?? 'leaves';
+    targets.push(emptyTarget(targets.length, kind, area, material, pieces));
   };
   for (const [area, rules] of data.areas.entries()) {
     add('drain', area, rules.piecesPerDrain);
