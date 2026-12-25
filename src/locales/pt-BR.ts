@@ -141,6 +141,8 @@ export const ptBR = {
   'target.use.pile': 'Puxar',
   'target.use.big': 'Arrancar',
   'target.use.drain': 'Abrir',
+  'target.rakeLoad': '{count} juntas',
+  'target.rakeFull': '{count} juntas: solte!',
   'target.pick': 'Pegue: {tool}',
   'target.buyTool': '{tool}: na barraca',
   'target.locked': 'Limpe em volta: {count}',

@@ -13,6 +13,7 @@ import { createContinuousEffects } from './effects/continuous';
 import { createFlyingPieces } from './flying-pieces';
 import type { ModelStore } from './model-loader';
 import { createParticles } from './particles';
+import { createRakeHeap } from './rake-heap';
 import type { ToolView } from './tool-view';
 
 const point = new Vector3();
@@ -72,6 +73,7 @@ export function createPullEffects(
   const particles = createParticles(scene);
   const sparks = createParticles(scene, true);
   const flying = createFlyingPieces(scene, models, layerCount);
+  const rakeHeap = createRakeHeap(scene, camera, models);
   const shake = createCameraShake();
   const continuous = createContinuousEffects(scene, camera, tool, particles);
   const { clearedAt, fellAt } = createBursts(particles, sparks, shake);
@@ -118,6 +120,7 @@ export function createPullEffects(
 
   return {
     react(event: GameEvent, state: GameState): void {
+      rakeHeap.react(event);
       if (event.type === 'shopPlank') tool.kick(PRY_KICKS_PER_SECOND);
       else if (event.type === 'pileFell') fellAt(state, event.target, event.collapsed);
       else if (event.type === 'targetCleared') {
@@ -146,6 +149,7 @@ export function createPullEffects(
       particles.update(dtSeconds);
       sparks.update(dtSeconds);
       flying.update(dtSeconds);
+      if (aimed) rakeHeap.update(aimed, dtSeconds);
     },
     shake: (dtSeconds: number) => shake.apply(camera, dtSeconds),
     setShakeScale: shake.setScale,

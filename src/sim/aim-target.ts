@@ -1,10 +1,11 @@
 import { CAMERA } from '../config/camera';
 import { AIM } from '../config/interactions';
 import { TARGET_RULES, type TargetKind } from '../config/targets';
-import type { GariToolId } from '../config/tools';
+import { type GariToolId, GESTURES } from '../config/tools';
 import { getFreeSpace } from './backpack';
 import { drainLeftToClean } from './drains';
 import { reachOf } from './gestures';
+import { rakeCount } from './rake';
 import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby } from './target-grid';
@@ -70,7 +71,9 @@ export function pickTarget(state: GameState, held: boolean): number {
   readEye(state);
   const current = state.targets[state.aimTarget];
   const reach = reachOf(state);
-  if (held && stillLocked(current, reach)) return state.aimTarget;
+  // Cravado, o rastelo segue preso ao monte enquanto a pessoa recua.
+  const drag = state.tools.held === 'rake' ? GESTURES.rake.dragMeters : 0;
+  if (held && stillLocked(current, reach + drag)) return state.aimTarget;
   collectNearby(state.targets, state.player.x, state.player.z, candidates);
   let best = -1;
   let bestScore = Number.POSITIVE_INFINITY;
@@ -117,7 +120,9 @@ export function getTargetHint(state: GameState): TargetHint {
   const stats = getStatsOf(state);
   const left = target.kind === 'drain' ? drainLeftToClean(state, target.area) : 0;
   if (left > 0) return { kind: 'locked', left };
-  if (rules.usesBackpack && getFreeSpace(state, stats.capacity) === 0) return { kind: 'full' };
+  const raking = state.tools.held === 'rake' && rakeCount(state) > 0;
+  if (rules.usesBackpack && !raking && getFreeSpace(state, stats.capacity) === 0)
+    return { kind: 'full' };
   if (!toolTakes(state.tools.held, target)) {
     const need = neededTool(target);
     return { kind: 'wrong', need, owned: (state.tools.levels[need] ?? 0) > 0 };

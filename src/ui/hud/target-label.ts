@@ -4,6 +4,7 @@ import { type TextKey, t } from '../../locales';
 import { getTargetHint } from '../../sim/aim-target';
 import { cartPrompt } from '../../sim/cart';
 import { getNearbyInteraction } from '../../sim/interactions';
+import { rakeCount, rakeRoom } from '../../sim/rake';
 import { dataOf } from '../../sim/region-data';
 import { getRevivalHint, type RevivalHint } from '../../sim/revival-hint';
 import type { GameState } from '../../sim/state';
@@ -15,6 +16,8 @@ interface Action {
   /** A tecla desenhada; sem ela, é um aviso. */
   key: TextKey | null;
   text: string;
+  /** Muda a todo instante: aparece na hora, sem esperar a mira firmar. */
+  live?: boolean;
 }
 
 const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
@@ -76,9 +79,19 @@ function finaleAction(state: GameState): Action | null | undefined {
   return state.finale.stage === 'draining' ? null : undefined;
 }
 
+/** Quantas folhas estão no rastelo, enquanto ele junta. */
+function rakeAction(state: GameState): Action | null {
+  const count = rakeCount(state);
+  if (count === 0) return null;
+  const key = rakeRoom(state) === 0 ? 'target.rakeFull' : 'target.rakeLoad';
+  return { key: null, text: t(key, { count }), live: true };
+}
+
 function pickAction(state: GameState): Action | null {
   const finale = finaleAction(state);
   if (finale !== undefined) return finale;
+  const rake = rakeAction(state);
+  if (rake) return rake;
   const hint = getTargetHint(state);
   if (hint.kind === 'use') return { key: 'key.click', text: t(`target.use.${hint.target}`) };
   if (hint.kind === 'wrong') {
@@ -131,7 +144,7 @@ export function createTargetLabel(parent: HTMLElement) {
         box.classList.toggle('aviso', !action.key);
       }
       // Só entra depois de um instante no mesmo alvo, para não piscar ao passar por cima.
-      if (action) box.hidden = now - since < HUD.actionDelaySeconds;
+      if (action) box.hidden = !action.live && now - since < HUD.actionDelaySeconds;
     },
   };
 }

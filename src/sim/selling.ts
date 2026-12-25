@@ -18,7 +18,7 @@ import { getStatsOf } from './stats';
  * O que uma peça da área paga aqui: o preço do material, mais caro na feira, com a vantagem das
  * barracas montadas. O preço de venda vem das camadas; o das áreas é o de quem paga sem mochila.
  */
-function pieceValue(state: GameState, index: number): number {
+export function pieceValue(state: GameState, index: number): number {
   const data = dataOf(state);
   const area = data.areas[index];
   if (!area) return LAYERS[index]?.moneyPerPiece ?? 0;

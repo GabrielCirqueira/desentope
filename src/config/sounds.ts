@@ -227,6 +227,8 @@ export const AUDIO = {
   sludgeStepPitch: 0.72,
   /** O redemoinho do ralo vem logo depois da grade. */
   drainWhirlDelaySeconds: 0.6,
+  /** As folhas do rastelo chegam à mochila este tempo depois de soltar. */
+  rakeLandSeconds: 0.45,
   /** O filtro do ambiente no começo (abafado) e com a praça toda limpa. */
   ambienceClosedHertz: 1600,
   /** Quanto o volume cresce por peça a mais numa mesma puxada, e o teto. */

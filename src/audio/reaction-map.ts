@@ -21,6 +21,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   toolChanged: 'prizeTool',
   toolBought: 'buy',
   wrongTool: 'backpackFull (som seco)',
+  rakeReleased: 'pullLeaves e backpackIn; coin, se estava cheio',
   combo: 'pick, subindo de tom a cada peça da sequência',
   rareRevealed: 'prizeRare',
   rareCollected: 'coin',

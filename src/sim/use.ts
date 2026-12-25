@@ -113,7 +113,9 @@ function useOnce(state: GameState, target: Target | undefined, events: GameEvent
   }
   if (target) useTarget(state, target, power, events);
   if (target) splashNeighbors(state, target, power, events);
-  bridge(state, from, events, target ? TARGET_RULES[target.kind].usesBackpack : true);
+  const raking = state.tools.held === 'rake';
+  const toBackpack = !raking && (!target || TARGET_RULES[target.kind].usesBackpack);
+  bridge(state, from, events, toBackpack);
   followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
 }
 

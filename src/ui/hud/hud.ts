@@ -76,6 +76,7 @@ export function createHud(parent: HTMLElement): Hud {
     },
     react(event, state) {
       if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
+      if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
       if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
       banner.react(event, state);
       revival.react(event, state);

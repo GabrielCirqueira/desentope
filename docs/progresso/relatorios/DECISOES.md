@@ -23,3 +23,10 @@
   Hoje o desenvolvimento carrega a região antes de entrar, atrás da cortina.
 - **Python do `make luz`.** O ambiente daqui é Python 3.10; as versões fixadas em
   `art/requirements-light.txt` não existem para ele. Usei versões livres só dentro de `art/light/.venv`.
+
+## Terminar o jogo (`docs/FALTA.md`), decisões pequenas
+
+- **F02, limite do rastelo:** 12 folhas no nível 1 e mais 2 por nível (50 no nível 20).
+- **F02, os 25% a mais:** entram em dinheiro ao soltar o rastelo cheio, só pelas folhas que couberam. A folha na mochila continua valendo o de sempre, então a mochila não precisa lembrar quais vieram de rastelo cheio.
+- **F02, folha que não cabe:** cai no lugar de um solto da mesma área que já tinha sido catado (a lista de alvos não cresce e a partida salva já guarda a posição). Sem lugar para reaproveitar, ou com a área já pronta, ela fica no rastelo até haver espaço.
+- **F02, recuar:** com o botão segurado, o monte continua preso até 2,4 m além do alcance. Sem isso ele escapava em meio segundo andando para trás.

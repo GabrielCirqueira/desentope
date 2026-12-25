@@ -11,6 +11,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createMotion, type PlayerMotion } from './motion';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
+import { createRakeLoad, type RakeLoad } from './rake';
 import { regionData } from './region-data';
 import type { RegionSlot } from './regions';
 import { createRevival, type RevivalState } from './revival';
@@ -65,6 +66,8 @@ export interface GameState {
   cart: CartState;
   /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
   gesture: GestureState;
+  /** As folhas presas no rastelo, até soltar o botão. */
+  rakeLoad: RakeLoad;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
   tools: ToolsState;
   /** Consertos, lojas, chamados e moradores (lote 9). */
@@ -138,6 +141,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     selling: createSelling(),
     cart: createCart(LAYERS.length),
     gesture: createGesture(),
+    rakeLoad: createRakeLoad(),
     tools: createTools(),
     revival: createRevival(regionData('plaza')),
     region: 'plaza',

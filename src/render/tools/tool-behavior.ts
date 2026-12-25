@@ -26,10 +26,19 @@ export function createTool(model: Object3D, feel: ToolFeel, curve: Curve): ToolB
   const motion: Motion = { reach: 0, dip: 0, tilt: 0 };
   let duration = feel.pull.seconds;
   let left = 0;
+  /** De 0 (posição de sempre) a 1 (posição de segurar). */
+  let holding = 0;
+  const { hold } = feel;
+  const mix = (from: number, to: number | undefined): number =>
+    to === undefined ? from : from + (to - from) * holding;
 
   const place = (lowerMeters: number): void => {
-    const [x, y, z] = feel.position;
-    const [rx, ry, rz] = feel.rotation;
+    const x = mix(feel.position[0], hold?.position[0]);
+    const y = mix(feel.position[1], hold?.position[1]);
+    const z = mix(feel.position[2], hold?.position[2]);
+    const rx = mix(feel.rotation[0], hold?.rotation[0]);
+    const ry = mix(feel.rotation[1], hold?.rotation[1]);
+    const rz = mix(feel.rotation[2], hold?.rotation[2]);
     const { reachMeters, dipMeters, tiltRadians } = feel.pull;
     object.position.set(
       x,
@@ -56,6 +65,10 @@ export function createTool(model: Object3D, feel: ToolFeel, curve: Curve): ToolB
     },
     update(dtSeconds, lowerMeters, held = false) {
       left = Math.max(0, left - dtSeconds);
+      if (hold) {
+        const change = dtSeconds / hold.seconds;
+        holding = Math.min(1, Math.max(0, holding + (held ? change : -change)));
+      }
       motion.reach = 0;
       motion.dip = 0;
       motion.tilt = 0;

@@ -80,6 +80,11 @@ function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): 
     audio.play('bigRelease');
     audio.play('truck', 1, AUDIO.truckDelaySeconds);
   }
+  if (event.type === 'rakeReleased') {
+    audio.play('pullLeaves');
+    if (event.stored > 0) audio.play('backpackIn', 1, AUDIO.rakeLandSeconds);
+    if (event.money > 0) audio.play('coin', 1, AUDIO.rakeLandSeconds);
+  }
   if (event.type === 'combo')
     audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
   if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {

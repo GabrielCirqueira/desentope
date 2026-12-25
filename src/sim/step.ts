@@ -15,6 +15,7 @@ import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { type MoveInput, updateMotion } from './motion';
 import { copyPose, turnPlayer } from './player';
+import { releaseRake, updateRake } from './rake';
 import { announceRares } from './rares';
 import { dataOf } from './region-data';
 import { enterRegion } from './regions';
@@ -110,6 +111,8 @@ function buyAtShop(state: GameState, action: Action, events: GameEvent[]): void 
 }
 
 function crossGate(state: GameState, region: RegionId, events: GameEvent[]): void {
+  // A carga do rastelo é da região de agora: entra na mochila antes de passar.
+  releaseRake(state, events);
   if (enterRegion(state, region)) events.push({ type: 'regionEntered', region });
 }
 
@@ -154,6 +157,7 @@ export function step(
   recordActivity(state, held, dtSeconds);
   // Só puxa com a mira firme; antes disso, o botão continua limpando.
   updateUse(state, held && isSettled(state), dtSeconds, events);
+  updateRake(state, held, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);
   updateToys(state, holdE, events);

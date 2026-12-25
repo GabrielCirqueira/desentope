@@ -10,6 +10,7 @@ import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '../../src/
 import { drainLeftToClean } from '../../src/sim/drains';
 import { settleCity } from '../../src/sim/finale';
 import { getFloorTool } from '../../src/sim/floor-tool';
+import { rakeCount, rakeRoom } from '../../src/sim/rake';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
 import { dataOf } from '../../src/sim/region-data';
 import { enterRegion, gateStage, openRegion } from '../../src/sim/regions';
@@ -205,6 +206,16 @@ function sell(session: Session): void {
   buy(session);
 }
 
+/** Rastelo cheio, ou com o que a mochila ainda aguenta: solta o botão um instante. */
+function unloadRake(session: Session): void {
+  const { state } = session;
+  const load = rakeCount(state);
+  const free = getFreeSpace(state, getStats(state.levels).capacity) + cartRoom(state);
+  if (load === 0 || (rakeRoom(state) > 0 && load < free)) return;
+  step(state, [], TICK_SECONDS);
+  spend(session, 'pile', TICK_SECONDS);
+}
+
 /** Puxa (ou arranca, ou desentope) um alvo mirado até ele acabar. */
 function pull(session: Session, target: Target): void {
   const { state } = session;
@@ -215,6 +226,7 @@ function pull(session: Session, target: Target): void {
     // Monte desabado: o resto se cata passando a ferramenta.
     if (target.kind === 'pile' && target.piecesLeft <= target.pieces / 4) return;
     standAtTarget(state, target);
+    unloadRake(session);
     hold(session, target.kind);
   }
 }

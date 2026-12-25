@@ -3,6 +3,7 @@ import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '../config/targ
 import { addToBackpack, getFreeSpace } from './backpack';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
+import { addToRake, rakeRoom } from './rake';
 import { dataOf, type RegionData } from './region-data';
 import { clearCircle } from './sludge';
 import type { GameState } from './state';
@@ -127,6 +128,21 @@ export function finishTarget(state: GameState, target: Target, events: GameEvent
   area.targetsLeft -= 1;
 }
 
+/** Quantas peças ainda cabem: no rastelo, na mochila (com o carrinho) ou, sem mochila, todas. */
+function roomFor(state: GameState, target: Target, capacity: number, raking: boolean): number {
+  if (raking) return rakeRoom(state);
+  if (!TARGET_RULES[target.kind].usesBackpack) return target.piecesLeft;
+  return getFreeSpace(state, capacity) + cartRoom(state);
+}
+
+/** Para onde vão as peças que saíram: o rastelo, a mochila ou, sem mochila, direto em dinheiro. */
+function keepPieces(state: GameState, target: Target, count: number, raking: boolean): void {
+  if (raking) addToRake(state, target.area, count);
+  else if (TARGET_RULES[target.kind].usesBackpack) {
+    storeCollected(state, target.area, count, (area, pieces) => addToBackpack(state, area, pieces));
+  } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
+}
+
 /**
  * Único lugar onde um alvo leva dano. Tira o que o dano paga e cabe na mochila; a sobra de dano
  * fica no próprio alvo. Devolve quantas peças saíram.
@@ -141,11 +157,11 @@ export function applyDamage(
   const area = dataOf(state).areas[target?.area ?? -1];
   if (!target || !area || target.piecesLeft === 0) return 0;
   const rules = TARGET_RULES[target.kind];
-  const room = rules.usesBackpack
-    ? getFreeSpace(state, power.capacity) + cartRoom(state)
-    : target.piecesLeft;
+  // Com o rastelo, as folhas grudam nele e só vão para a mochila ao soltar.
+  const raking = state.tools.held === 'rake' && rules.usesBackpack;
+  const room = roomFor(state, target, power.capacity, raking);
   if (room === 0) {
-    events.push({ type: 'backpackFull' });
+    if (!raking) events.push({ type: 'backpackFull' });
     return 0;
   }
   // Desabado, as peças estão soltas: saem sem dano.
@@ -160,9 +176,7 @@ export function applyDamage(
   target.piecesLeft -= count;
   const areaState = state.areas[target.area];
   if (areaState) areaState.piecesLeft -= count * rules.weight;
-  if (rules.usesBackpack) {
-    storeCollected(state, target.area, count, (area, pieces) => addToBackpack(state, area, pieces));
-  } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
+  keepPieces(state, target, count, raking);
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
   if (fallsOf(target) > fallen) {
     events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });

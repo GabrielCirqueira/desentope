@@ -5,6 +5,7 @@ import { REPAIR } from '../../config/repairs';
 import { SHOP } from '../../config/shops';
 import { getTargetHint } from '../../sim/aim-target';
 import { bigProgress } from '../../sim/big-objects';
+import { rakeCount, rakeLimit } from '../../sim/rake';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import '../styles/crosshair.css';
@@ -48,6 +49,8 @@ function holdProgress(state: GameState): number {
 
 function pickProgress(state: GameState): number {
   if (state.finale.stage === 'plug') return (state.finale.seconds / FINALE.holdSeconds) * 100;
+  const raked = rakeCount(state);
+  if (raked > 0) return (raked / rakeLimit(state)) * 100;
   const hold = holdProgress(state);
   if (hold > 0) return hold;
   if (getTargetHint(state).kind !== 'use') return 0;

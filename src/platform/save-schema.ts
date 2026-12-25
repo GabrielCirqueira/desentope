@@ -45,13 +45,21 @@ function hasValidTargets({ targets, moved }: Fields, limits: SaveLimits): boolea
   return targetsOk && movedOk;
 }
 
+/** As folhas no rastelo: ausente (partida antiga) vale. */
+function hasValidRakeLoad({ rakeLoad }: Fields): boolean {
+  if (rakeLoad === undefined) return true;
+  if (!isObject(rakeLoad) || !Array.isArray(rakeLoad.pieces)) return false;
+  return rakeLoad.pieces.every((count) => isCount(count));
+}
+
 function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
   const { levels, backpack } = data;
   if (!isObject(levels) || !Array.isArray(backpack)) return false;
   return (
     Object.entries(limits.maxLevels).every(([id, max]) => isCount(levels[id], max)) &&
     backpack.length === limits.backpackLayers &&
-    backpack.every((count) => isCount(count))
+    backpack.every((count) => isCount(count)) &&
+    hasValidRakeLoad(data)
   );
 }
 

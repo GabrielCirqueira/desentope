@@ -113,6 +113,15 @@ export const GESTURES = {
     /** Com o rastelo cheio, cada folha paga um pouco mais. */
     fullBonus: 0.25,
     baseLimit: 12,
+    limitPerLevel: 2,
+    /** Recuando com o botão segurado, o monte continua preso até este tanto além do alcance. */
+    dragMeters: 2.4,
+    /** Onde os dentes tocam o chão, à frente da pessoa, e o quanto pegam em volta. */
+    headMeters: 1.5,
+    sweepMeters: 0.7,
+    /** O que não cabe na mochila cai espalhado neste raio, em espiral. */
+    spillMeters: 0.8,
+    goldenAngleRadians: 2.4,
   },
   hook: {
     /** Força puxando andando para trás e parado: 100% contra 40%. */

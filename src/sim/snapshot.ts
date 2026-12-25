@@ -5,6 +5,7 @@ import { allAreasDone, isAreaReady } from './area-done';
 import { createAreas } from './areas';
 import { type FinaleStage, startFinale } from './finale';
 import { canStandAt, createPlayerPose, type PlayerPose } from './player';
+import type { RakeLoad } from './rake';
 import { dataOf } from './region-data';
 import { loadRegions, type SavedRegions, saveRegions, slotOf } from './regions';
 import type { RevivalState } from './revival';
@@ -36,6 +37,8 @@ export interface Snapshot {
   /** Consertos, lojas, chamado em andamento e Caramelo. */
   revival: RevivalState;
   backpack: number[];
+  /** As folhas presas no rastelo; partida antiga não tem. */
+  rakeLoad?: RakeLoad;
   raresFound: RareId[];
   /** Só a etapa: fechar no meio volta ao começo dela. */
   finaleStage: FinaleStage;
@@ -82,6 +85,7 @@ export function takeSnapshot(state: GameState): Snapshot {
     tools: structuredClone(state.tools),
     revival: structuredClone(plaza.revival),
     backpack: [...state.backpack],
+    rakeLoad: structuredClone(state.rakeLoad),
     raresFound: [...state.raresFound],
     finaleStage: state.finale.stage,
     stats: structuredClone(state.stats),

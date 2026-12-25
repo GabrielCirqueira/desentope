@@ -1,0 +1,136 @@
+// O rastelo (F02): segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
+import { TARGET_RULES } from '../config/targets';
+import { GESTURES } from '../config/tools';
+import { addToBackpack, getFreeSpace } from './backpack';
+import { cartRoom, storeCollected } from './cart';
+import type { GameEvent } from './events';
+import { dataOf } from './region-data';
+import { pieceValue } from './selling';
+import { finaleBusy, type GameState } from './state';
+import { getStatsOf } from './stats';
+import { collectNearby, relocate } from './target-grid';
+import { applyDamage, type Target } from './targets';
+import { toolTakes } from './tool-rules';
+
+/** As folhas presas no rastelo. A área diz o material e o preço, como na mochila. */
+export interface RakeLoad {
+  pieces: number[];
+}
+
+export const createRakeLoad = (): RakeLoad => ({ pieces: [] });
+
+export function rakeCount(state: GameState): number {
+  let total = 0;
+  for (const count of state.rakeLoad.pieces) total += count ?? 0;
+  return total;
+}
+
+/** Quantas folhas cabem no rastelo: cresce com o nível. */
+export function rakeLimit(state: GameState): number {
+  const { baseLimit, limitPerLevel } = GESTURES.rake;
+  const level = state.tools.levels.rake ?? 1;
+  return baseLimit + (level - 1) * limitPerLevel;
+}
+
+export const rakeRoom = (state: GameState): number =>
+  Math.max(0, rakeLimit(state) - rakeCount(state));
+
+export function addToRake(state: GameState, area: number, count: number): void {
+  const { pieces } = state.rakeLoad;
+  while (pieces.length <= area) pieces.push(0);
+  pieces[area] = (pieces[area] ?? 0) + count;
+}
+
+const nearby: number[] = [];
+
+/** Onde o rastelo toca o chão: um passo à frente da pessoa. */
+function headOf(state: GameState): { x: number; z: number } {
+  const { x, z, yaw } = state.player;
+  head.x = x - Math.sin(yaw) * GESTURES.rake.headMeters;
+  head.z = z - Math.cos(yaw) * GESTURES.rake.headMeters;
+  return head;
+}
+const head = { x: 0, z: 0 };
+
+/** Folha solta por onde o rastelo passa também gruda. */
+function sweepLoose(state: GameState, events: GameEvent[]): void {
+  const { x, z } = headOf(state);
+  collectNearby(state.targets, x, z, nearby);
+  const { capacity, reachMeters } = getStatsOf(state);
+  for (const index of nearby) {
+    if (rakeRoom(state) === 0) return;
+    const target = state.targets[index];
+    if (target?.kind !== 'loose' || target.piecesLeft === 0 || !toolTakes('rake', target)) continue;
+    if (Math.hypot(target.x - x, target.z - z) > GESTURES.rake.sweepMeters) continue;
+    applyDamage(state, index, { strength: 0, capacity, reachMeters }, events);
+  }
+}
+
+/** Põe uma folha de volta no chão, num solto da mesma área que já tinha sido catado. */
+function dropAt(state: GameState, target: Target, turn: number): void {
+  const { x, z } = headOf(state);
+  const { goldenAngleRadians, spillMeters } = GESTURES.rake;
+  const angle = turn * goldenAngleRadians;
+  const radius = spillMeters * Math.sqrt((turn % 12) / 12);
+  const [fromX, fromZ] = [target.x, target.z];
+  const toX = x + Math.cos(angle) * radius;
+  const toZ = z + Math.sin(angle) * radius;
+  const y = dataOf(state).ground.heightAt(toX, toZ);
+  // Fora do chão (parede, borda), cai aos pés da pessoa.
+  target.x = y === null ? state.player.x : toX;
+  target.z = y === null ? state.player.z : toZ;
+  target.y = y ?? state.player.y;
+  target.piecesLeft = 1;
+  relocate(state.targets, target, fromX, fromZ);
+  const area = state.areas[target.area];
+  if (!area) return;
+  area.targetsLeft += 1;
+  area.piecesLeft += TARGET_RULES.loose.weight;
+}
+
+/**
+ * O que não cabe na mochila cai no chão, solto. Área já dada por pronta não volta a ficar suja, e
+ * sem solto catado para reaproveitar a folha não tem onde cair: nos dois casos ela fica no rastelo.
+ */
+function spill(state: GameState, area: number, count: number): number {
+  if (state.areas[area]?.done !== false) return 0;
+  let dropped = 0;
+  for (const target of state.targets) {
+    if (dropped === count) break;
+    if (target.kind !== 'loose' || target.area !== area || target.piecesLeft > 0) continue;
+    dropAt(state, target, dropped);
+    dropped += 1;
+  }
+  return dropped;
+}
+
+/** Soltou: o que cabe vai para a mochila (ou o carrinho) e o resto cai. */
+export function releaseRake(state: GameState, events: GameEvent[]): void {
+  if (rakeCount(state) === 0) return;
+  const full = rakeRoom(state) === 0;
+  const { capacity } = getStatsOf(state);
+  let stored = 0;
+  let spilled = 0;
+  let bonus = 0;
+  for (const [area, count] of state.rakeLoad.pieces.entries()) {
+    const fits = Math.min(count, getFreeSpace(state, capacity) + cartRoom(state));
+    if (fits > 0) storeCollected(state, area, fits, (to, some) => addToBackpack(state, to, some));
+    stored += fits;
+    if (full) bonus += fits * pieceValue(state, area) * GESTURES.rake.fullBonus;
+    const fell = spill(state, area, count - fits);
+    spilled += fell;
+    state.rakeLoad.pieces[area] = count - fits - fell;
+  }
+  if (stored + spilled === 0) return;
+  // Rastelo cheio paga mais por folha: a diferença entra na hora.
+  const money = Math.round(bonus);
+  state.money += money;
+  events.push({ type: 'rakeReleased', stored, spilled, money });
+  if (spilled > 0) events.push({ type: 'backpackFull' });
+}
+
+/** A cada passo: segurando com o rastelo, varre o que está solto; senão, entrega a carga. */
+export function updateRake(state: GameState, held: boolean, events: GameEvent[]): void {
+  if (held && state.tools.held === 'rake' && !finaleBusy(state)) sweepLoose(state, events);
+  else releaseRake(state, events);
+}
