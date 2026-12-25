@@ -16,7 +16,8 @@ interface Evaluated {
 
 export type Palco = Awaited<ReturnType<typeof abrirPalco>>;
 
-export async function abrirPalco(folder: string, query = '') {
+/** `inicio`: código que roda na página antes do jogo, a cada abertura. */
+export async function abrirPalco(folder: string, query = '', inicio = '') {
   mkdirSync(folder, { recursive: true });
   const page = await openBrowser('about:blank');
   await page.send('Emulation.setDeviceMetricsOverride', {
@@ -24,6 +25,10 @@ export async function abrirPalco(folder: string, query = '') {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  if (inicio) {
+    await page.send('Page.enable', {});
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: inicio });
+  }
   /** Roda na página e estoura aqui se estourar lá. */
   const rodar = async (code: string): Promise<unknown> => {
     const reply = (await page.send('Runtime.evaluate', {

@@ -10,10 +10,11 @@ async function runHere(): Promise<number> {
   const script = (await import(`./provas/${item}.ts`)) as {
     default: (palco: Palco) => Promise<void>;
     consulta?: string;
+    inicio?: string;
   };
   // `F01b` e outros com letra são ensaios: as fotos ficam fora da prova.
   const pasta = /\d$/.test(item) ? `docs/progresso/provas/${item}` : `art/ensaios/${item}`;
-  const palco = await abrirPalco(pasta, script.consulta);
+  const palco = await abrirPalco(pasta, script.consulta, script.inicio);
   try {
     await script.default(palco);
   } catch (error) {

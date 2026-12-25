@@ -1,0 +1,37 @@
+
+plaza: minuto | abertas | em laço | criadas até aqui | contexto
+plaza: 1 | 6 | 6 | 98 | running
+plaza: 2 | 6 | 6 | 190 | running
+plaza: 3 | 5 | 5 | 296 | running
+plaza: 4 | 4 | 4 | 400 | running
+plaza: 5 | 6 | 6 | 509 | running
+plaza: 6 | 6 | 6 | 615 | running
+plaza: 7 | 6 | 6 | 710 | running
+plaza: 8 | 6 | 6 | 826 | running
+plaza: 9 | 5 | 5 | 912 | running
+plaza: 10 | 6 | 6 | 997 | running
+
+market: minuto | abertas | em laço | criadas até aqui | contexto
+market: 1 | 5 | 4 | 1092 | running
+market: 2 | 5 | 4 | 1213 | running
+market: 3 | 5 | 4 | 1321 | running
+market: 4 | 5 | 4 | 1425 | running
+market: 5 | 5 | 4 | 1504 | running
+market: 6 | 5 | 4 | 1585 | running
+market: 7 | 4 | 4 | 1684 | running
+market: 8 | 4 | 4 | 1777 | running
+market: 9 | 4 | 4 | 1875 | running
+market: 10 | 4 | 4 | 1971 | running
+
+park: minuto | abertas | em laço | criadas até aqui | contexto
+park: 1 | 4 | 4 | 2067 | running
+park: 2 | 4 | 4 | 2157 | running
+park: 3 | 4 | 4 | 2252 | running
+park: 4 | 4 | 4 | 2340 | running
+park: 5 | 4 | 4 | 2429 | running
+park: 6 | 4 | 4 | 2522 | running
+park: 7 | 4 | 4 | 2604 | running
+park: 8 | 4 | 4 | 2695 | running
+park: 9 | 4 | 4 | 2794 | running
+park: 10 | 4 | 4 | 2878 | running
+erros 0 []
