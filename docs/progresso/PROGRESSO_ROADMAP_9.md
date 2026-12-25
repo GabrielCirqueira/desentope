@@ -95,7 +95,14 @@
 - **Commits**: ver `git log` ("feat: os moradores aparecem na praça (169)")
 
 ### ⏳ Tópico 170 — A praça enche aos poucos
-- **Status**: Pendente
+- **Status**: Feito, falta ver (as chegadas valem pelas regras e aparecem)
+- **Data**: 24/12/2026
+- **Implementação**: Cida no minuto 4, Jorge ao primeiro conserto, Manoel quando a padaria abre e Léo na área 2 limpa, como em `config/residents.ts`. Os desenhos de 169 mostram quem já chegou.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
+- **Diferente do plano**: Não joguei a sequência inteira; vi só Cida e Manoel. Pessoas sentadas, no café e esperando o ônibus dependem do 165.
+- **Pendente**: Conferir as quatro chegadas jogando.
+- **Arquivos**: `src/render/residents-view.ts`
+- **Commits**: ver `git log` ("feat: moradores chegam pelas regras (170)")
 
 ### ⏳ Tópico 171 — Cachorro Caramelo e o gato
 - **Status**: Pendente
