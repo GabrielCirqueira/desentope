@@ -23,7 +23,7 @@ export interface RequestRules {
   /** Só oferece se uma loja já foi aberta. */
   needsShop?: boolean;
   /** A região em que o chamado acontece; sem isto, é a praça. */
-  region?: 'plaza' | 'market';
+  region?: 'plaza' | 'market' | 'park';
   /** Acontece uma vez só. */
   once?: boolean;
   /** Prazo para o prêmio em dobro. */
@@ -113,6 +113,47 @@ export const REQUESTS: readonly RequestRules[] = [
     region: 'market',
     textKey: 'request.leoPiano',
     goal: 'bigPull',
+    amount: 1,
+  },
+  // O parque (tópico 194).
+  {
+    id: 'cida-shade',
+    giver: 'cida',
+    region: 'park',
+    textKey: 'request.cidaShade',
+    goal: 'repairAny',
+    amount: 1,
+  },
+  {
+    id: 'jorge-chess',
+    giver: 'jorge',
+    region: 'park',
+    textKey: 'request.jorgeChess',
+    goal: 'washStains',
+    amount: 1,
+  },
+  {
+    id: 'leo-slide',
+    giver: 'leo',
+    region: 'park',
+    textKey: 'request.leoSlide',
+    goal: 'washStains',
+    amount: 2,
+  },
+  {
+    id: 'manoel-picnic',
+    giver: 'manoel',
+    region: 'park',
+    textKey: 'request.manoelPicnic',
+    goal: 'cleanZone',
+    amount: 5,
+  },
+  {
+    id: 'leo-bone',
+    giver: 'leo',
+    region: 'park',
+    textKey: 'request.leoBone',
+    goal: 'pileClear',
     amount: 1,
   },
 ];

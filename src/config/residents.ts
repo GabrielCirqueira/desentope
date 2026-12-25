@@ -77,3 +77,26 @@ export const MARKET_STOPS: Record<ResidentId, ResidentRules['stops']> = {
     [4, -4],
   ],
 };
+
+/** No parque eles andam pelos caminhos de pedra entre o coreto e as mesas (tópico 194). */
+export const PARK_STOPS: Record<ResidentId, ResidentRules['stops']> = {
+  manoel: [
+    [-6, 2],
+    [6, 2],
+  ],
+  jorge: [
+    [-10, -3],
+    [-10, 5],
+  ],
+  cida: [
+    [8, 6],
+    [8, -2],
+  ],
+  leo: [
+    [-14, 0],
+    [14, 0],
+  ],
+};
+
+/** Os moradores de uma região de fora, pelas paradas dela. */
+export const STOPS_BY_REGION = { market: MARKET_STOPS, park: PARK_STOPS } as const;

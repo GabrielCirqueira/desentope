@@ -1,4 +1,4 @@
-import { MARKET_STOPS, RESIDENT, RESIDENTS, type ResidentId } from '../config/residents';
+import { RESIDENT, RESIDENTS, type ResidentId, STOPS_BY_REGION } from '../config/residents';
 import type { GameState } from './state';
 
 export interface ResidentPose {
@@ -29,7 +29,8 @@ export function residentArrived(state: GameState, id: ResidentId): boolean {
 const SEGMENT = (state: GameState, index: number) => {
   const rules = RESIDENTS[index];
   if (!rules) return { ax: 0, az: 0, bx: 0, bz: 0, length: 1 };
-  const [[ax, az], [bx, bz]] = state.region === 'plaza' ? rules.stops : MARKET_STOPS[rules.id];
+  const [[ax, az], [bx, bz]] =
+    state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
   return { ax, az, bx, bz, length: Math.max(0.1, Math.hypot(bx - ax, bz - az)) };
 };
 

@@ -128,7 +128,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 194 — Gente e chamados do parque
-- **Status**: Pendente
+- **Status**: Feito, falta ver (gente e os 5 chamados do parque são oferecidos; falta o Caramelo com o osso e a gente sentada)
+- **Data**: 24/12/2026
+- **Implementação**: Os 4 moradores aparecem no parque quando a primeira planta cresce e andam por caminhos entre o coreto e as mesas (`PARK_STOPS`, `STOPS_BY_REGION`). O campo `region` dos chamados ganhou o parque, e os 5 novos só valem lá: Dona Cida sente falta de uma sombra (plantar uma planta), Seu Jorge pede para lavar a mesa de xadrez, Léo pede para lavar o escorregador (2 manchas), Seu Manoel quer um piquenique (limpar em volta das mesas) e o Caramelo late olhando para um monte (desmontar um). Textos em `locales/pt-BR.ts`.
+- **Verificação**: `make check` passa; a praça segue idêntica (robô 2h15m10 faz tudo) e `scripts/regioes-regras.ts` TUDO OK. Teste das regras no parque: sem planta ninguém aparece; com uma, o Seu Manoel anda no caminho; em 4.000 s os 5 chamados do parque foram oferecidos.
+- **Diferente do plano**: As metas são aproximações dos goals que já existiam: "plantar perto dela" vale qualquer planta, "lavar a mesa" e "lavar o escorregador" contam manchas em qualquer lugar, "limpar as duas mesas" limpa um trecho do tamanho do da praça. O Caramelo é fala de Léo, não um personagem próprio.
+- **Pendente**: Faltam: o Caramelo como personagem com o osso na boca, a gente sentada nas mesas e no coreto, jogando xadrez e correndo, os goals exatos (a mesa e o escorregador marcados) e a conferência pelo robô de que os 5 se cumprem. Não olhei o parque com gente; só a feira.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: gente e 5 chamados no parque (194)")
 
 ### ⏳ Tópico 195 — Níveis 11 a 20
 - **Status**: Pendente
