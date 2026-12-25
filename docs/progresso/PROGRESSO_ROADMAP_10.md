@@ -185,7 +185,14 @@
 - **Commits**: ver `git log` ("docs: registra o tópico 198")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Pendente
+- **Status**: Em parte: só os documentos
+- **Data**: 24/12/2026
+- **Implementação**: `docs/jogo.md` ganhou a seção da cidade inteira (feira, parque, níveis, final e mapa).
+- **Verificação**: Só leitura do texto; nenhum teste com arquivo salvo de verdade.
+- **Diferente do plano**: Conquistas, páginas da ajuda e salvamentos dos lotes 7 e 8 não foram tocados.
+- **Pendente**: Faltam: abrir de verdade as partidas dos lotes 7, 8 e 9; salvar no meio do carrinho cheio, do plantio e da troca de região; o controle (carrinho, brinquedos e mapa); as páginas da feira e do parque no Como jogar; as conquistas novas; a limpeza do que ficou sem uso; `docs/tecnico.md` e o `README.md`.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("docs: registra o tópico 199")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
 - **Status**: Pendente
