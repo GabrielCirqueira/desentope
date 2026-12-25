@@ -1,11 +1,11 @@
 import { CAMERA } from '../../src/config/camera';
 import { FINALE_VIEW } from '../../src/config/finale';
 import { FLOOR_TOOL } from '../../src/config/floor-tools';
-import { AIM, INTERACTIONS } from '../../src/config/interactions';
+import { AIM } from '../../src/config/interactions';
 import { TARGET_RULES } from '../../src/config/targets';
 import { getFreeSpace } from '../../src/sim/backpack';
 import { getFloorTool } from '../../src/sim/floor-tool';
-import { regionData } from '../../src/sim/region-data';
+import { dataOf, regionData, type Station } from '../../src/sim/region-data';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
@@ -64,15 +64,24 @@ export function standAtPlug(state: GameState): void {
 
 /** Põe a pessoa diante da coleta. */
 /** Põe a pessoa diante da barraca. */
+/** A estação: a primeira da praça (a de sempre); nas outras regiões, a mais perto. */
+function stationFor(state: GameState, kind: Station['kind']): Station {
+  const data = dataOf(state);
+  const list = data.stations.filter((station) => station.kind === kind);
+  const away = (s: Station): number => Math.hypot(s.x - state.player.x, s.z - state.player.z);
+  const near = list.reduce((best, s) => (away(s) < away(best) ? s : best), list[0] as Station);
+  return data.gate ? near : (list[0] as Station);
+}
+
 export function standAtShop(state: GameState): GameState {
-  const { x, z } = INTERACTIONS.shop;
+  const { x, z } = stationFor(state, 'shop');
   Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });
   Object.assign(state.previousPlayer, state.player);
   return state;
 }
 
 export function standAtDumpster(state: GameState): GameState {
-  const { x, z } = INTERACTIONS.dumpster;
+  const { x, z } = stationFor(state, 'dumpster');
   Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });
   Object.assign(state.previousPlayer, state.player);
   return state;

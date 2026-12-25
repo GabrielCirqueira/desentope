@@ -1,7 +1,6 @@
 // O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
 // compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
 
-import { AREA_CENTERS, AREA_HALF_METERS } from '../../src/config/placement';
 import { SLUDGE } from '../../src/config/sludge';
 import { GARI_TOOL_IDS } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
@@ -9,6 +8,8 @@ import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { getFloorTool } from '../../src/sim/floor-tool';
 import { getRareHideout, getVisibleRares } from '../../src/sim/rares';
+import { dataOf } from '../../src/sim/region-data';
+import { enterRegion } from '../../src/sim/regions';
 import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
@@ -211,13 +212,13 @@ function pull(session: Session, target: Target): void {
 /** Uma faixa de um lado ao outro da área. */
 function lane(session: Session, area: number, z: number, direction: 1 | -1): void {
   const { state } = session;
-  const center = AREA_CENTERS[area]?.[0] ?? 0;
-  const from = center - direction * AREA_HALF_METERS;
+  const center = dataOf(session.state).areaCenters[area]?.[0] ?? 0;
+  const from = center - direction * dataOf(session.state).areaHalfMeters;
   walk(session, from, z);
   equipScrubber(session);
   state.floorTool.wiping = false;
   let done = 0;
-  while (done <= 2 * AREA_HALF_METERS) {
+  while (done <= 2 * dataOf(session.state).areaHalfMeters) {
     if (isFull(state)) sell(session);
     placeAt(state, from + direction * done, z, direction);
     hold(session, state.floorTool.equipped ? 'clean' : 'pile');
@@ -277,16 +278,16 @@ interface Sweep {
 
 function nextLane(session: Session, sweep: Sweep): void {
   const { state } = session;
-  const center = AREA_CENTERS[sweep.area]?.[1] ?? 0;
+  const center = dataOf(session.state).areaCenters[sweep.area]?.[1] ?? 0;
   lane(session, sweep.area, center + sweep.z, sweep.direction);
   sweep.direction = sweep.direction === 1 ? -1 : 1;
   sweep.z += getFloorTool(state).widthMeters * LANE_OVERLAP;
-  if (sweep.z <= AREA_HALF_METERS) return;
+  if (sweep.z <= dataOf(session.state).areaHalfMeters) return;
   // Fim de uma volta: se ela quase não tirou nada, o resto não sai por faixas.
   const left = sludgeLeft(state, sweep.area);
   sweep.dirty = left > DONE_SHARE && sweep.before - left > DONE_SHARE;
   sweep.before = left;
-  sweep.z = -AREA_HALF_METERS;
+  sweep.z = -dataOf(session.state).areaHalfMeters;
 }
 
 /** O que as faixas não alcançam: vai até uma casa suja e esfrega ali. */
@@ -313,7 +314,7 @@ function playArea(session: Session, area: number): void {
   session.area = area;
   const sweep: Sweep = {
     area,
-    z: -AREA_HALF_METERS,
+    z: -dataOf(session.state).areaHalfMeters,
     direction: 1,
     before: sludgeLeft(state, area),
     dirty: true,
@@ -359,6 +360,41 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revi
     hold(session, 'finale');
   }
   run.revivalSpent = session.revivalSpent.value;
+  return run;
+}
+
+/**
+ * A feira sozinha (tópico 186): a praça já está limpa e a feira aberta, e o robô limpa as 6 áreas
+ * dela, vendendo nas caçambas dela. Serve para ver que a região se limpa inteira.
+ */
+export function playMarket(choose: Strategy, seed = 1): Run {
+  const state = createInitialState(seed);
+  for (const area of state.areas) area.done = true;
+  state.regionsOpen = ['market'];
+  state.money = 6000;
+  enterRegion(state, 'market');
+  const run: Run = {
+    totalSeconds: 0,
+    areaEndSeconds: [],
+    purchaseSeconds: [],
+    activitySeconds: {},
+    areaSeconds: [],
+    sludgeMoney: 0,
+    revivalSpent: 0,
+    purchaseSpent: 0,
+    longestStreakSeconds: 0,
+    state,
+  };
+  const session: Session = {
+    state,
+    run,
+    choose,
+    streak: { name: '', seconds: 0 },
+    area: 0,
+    revive: false,
+    revivalSpent: { value: 0 },
+  };
+  for (const area of state.areas.keys()) playArea(session, area);
   return run;
 }
 

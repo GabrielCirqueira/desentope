@@ -55,14 +55,14 @@
 - **Commits**: ver `git log` ("feat: portões da praça, abrir pagando e mapa da cidade (185)")
 
 ### ⏳ Tópico 186 — A feira suja
-- **Status**: Feito em parte (alvos, áreas, lodo roxo e desenho; faltam o robô, os soltos da feira, a moeda antiga e o contador)
+- **Status**: Feito, falta ver (robô limpa a feira; faltam os soltos próprios, a moeda antiga e a água)
 - **Data**: 24/12/2026
-- **Implementação**: A feira tem 6 áreas com material principal e segundo (`config/market-areas.ts`): noroeste sacolas/garrafas, norte madeira/sacolas, nordeste lama/madeira, sudoeste garrafas/madeira, sul madeira/metal, sudeste metal/concreto. Cada uma tem 6 a 8 montes, 4 objetos grandes, 4 a 8 manchas, soltos e 1 ralo; 30% dos modelos vêm do segundo material. O sorteio dos alvos passou a receber os dados da região (`sim/placement.ts`, `placement-spots.ts`): a praça sorteia exatamente como antes (conferi com um hash de 4 sementes). A região nasce com alvos, áreas e lodo (`createSlot` em `sim/regions.ts`), com a grossura do lodo do material de cada área. O lodo da feira é mais escuro e roxo (`SLUDGE_TINT`) e a reserva de alvos é refeita ao trocar de região (`render/targets-host.ts`).
-- **Verificação**: `make check` passa. `scripts/regioes-regras.ts` TUDO OK. Foto da feira na RX 7600 (`docs/progresso/fotos/lote10-186/`): chão roxo, sofás, caixas e entulho espalhados, 0 erros no console, 426 alvos e 6 áreas.
-- **Diferente do plano**: O arquivo salvo da feira guarda a lista inteira de alvos (cabe no JSON); a versão do arquivo não mudou.
-- **Pendente**: O robô ainda não limpa a feira (ele só conhece a praça). Os soltos próprios da feira (`fruit-net`, `fish-bone` etc.) e os montes `wood-pallets`, `bottles-crates` e `bags-long` não entraram: a feira usa os modelos do material de cada área. A moeda antiga de cada área não existe. O contador SUJEIRA RESTANTE e a dica "Arrancar o tampão" ainda são os da praça. A água não baixa na feira. Não tirei a foto da praça ao lado para comparar. As ferramentas exigidas por área seguem o material principal.
+- **Implementação**: A feira tem 6 áreas com material principal e segundo (`config/market-areas.ts`), cada uma com 6 a 8 montes, 4 objetos grandes, 5 a 8 manchas, soltos e 1 ralo; 30% dos modelos vêm do segundo material. O sorteio dos alvos recebe os dados da região (`sim/placement.ts`, `placement-spots.ts`) e a praça sorteia exatamente como antes (hash de 4 sementes igual). A região nasce com alvos, áreas e lodo (`createSlot`). O lodo da feira é roxo e escuro (`SLUDGE_TINT`). Caçamba, barraca e prateleira passaram a ser dados de cada região (`RegionData.stations`): a feira vende e compra nas dela, e a seta da caçamba aponta para a mais próxima. O contador de sujeira é da região em que se está. O robô ganhou `playMarket` e anda e vende na feira.
+- **Verificação**: `make check` passa. A praça segue idêntica: o robô dá 2h02m57 (só limpa) e 2h15m10 (faz tudo). `playMarket` (semente 1, praça limpa e feira aberta, melhorias do zero): as 6 áreas ficam prontas em 4m45, 32m10, 41m49, 46m15, 59m24 e 1h31m22; maior espera 13m44; 37 compras. `scripts/regioes-regras.ts` TUDO OK (a feira nasce com 6 áreas). Foto da feira na RX 7600 em `docs/progresso/fotos/lote10-186/`: lodo roxo, sofás, caixas e entulho, 0 erros.
+- **Diferente do plano**: O arquivo salvo da feira guarda a lista de alvos inteira; a versão do arquivo não mudou.
+- **Pendente**: Não entraram os soltos próprios da feira (`fruit-net`, `fish-bone`...), os montes `wood-pallets`, `bottles-crates` e `bags-long` e a moeda antiga de cada área. A água não baixa na feira e a dica "Arrancar o tampão" ainda aparece. O robô da feira começa com as melhorias do zero, então 1h31 é um teto; o ritmo real fica para o 197. A área 2 (27 min) e a 6 (32 min) são bem mais longas que as outras: calibrar. Não tirei a foto da praça ao lado para comparar.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: a feira ganha alvos, áreas e lodo roxo (186, parte)")
+- **Commits**: ver `git log` ("feat: o robô limpa a feira inteira e a feira vende nas caçambas dela (186)")
 
 ### ⏳ Tópico 187 — O carrinho
 - **Status**: Pendente
