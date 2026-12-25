@@ -71,7 +71,8 @@ function placePets(
   const ground = dataOf(state).ground;
   const leo = residentPose(state, 'leo');
   dog.group.visible = leo !== null;
-  if (leo && state.revival.dogFound) {
+  // Fora da praça não há ponto marcado para o cachorro: ele fica sempre ao lado do Léo.
+  if (leo && (state.revival.dogFound || state.region !== 'plaza')) {
     const x = leo.x - Math.sin(leo.facing) * VIEW.dogFollowMeters;
     const z = leo.z - Math.cos(leo.facing) * VIEW.dogFollowMeters;
     place(dog, { x, z, facing: leo.facing, bob: 0 }, ground);

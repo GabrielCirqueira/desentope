@@ -114,6 +114,7 @@
 - **Commits**: ver `git log` ("feat: gente e 5 chamados na feira; o jogo volta a abrir com os modelos do parque (190)")
 - **Carrinho cheio de verdade (25/12/2026)**: o chamado do Seu Jorge "vender um carrinho cheio" agora só conta quando uma venda leva as peças do carrinho todo, e não só da mochila (`fullLoad` em `sim/requests.ts`). `make check` passa e a praça segue idêntica (2h02m57). Não rodei o chamado com o robô.
 - **Tomates (25/12/2026)**: 7 esferas vermelhas aparecem sobre a barraca de frutas da feira e crescem junto com ela (`addTomatoes` em `render/market-stalls.ts`, `TOMATOES` em `config/reopening-view.ts`). Foto na RX 7600 (`docs/progresso/fotos/lote10-190/1-tomates.jpg`): pontos vermelhos sobre a barraca da esquerda, 0 erros. Não conferi se estão na altura certa do tampo.
+- **Caramelo fora da praça (25/12/2026)**: o cachorro usava o ponto da praça mesmo na feira e no parque, o que o poria fora do mapa. Agora, fora da praça, ele fica sempre ao lado do Léo (`placePets` em `render/residents-view.ts`). `make check` passa e a praça segue idêntica (2h02m57). Não vi na tela. O osso não existe: não há modelo de osso (`fish-bone` é de peixe).
 
 ### ⏳ Tópico 191 — O parque sujo
 - **Status**: Feito, falta ver (o parque tem lodo, alvos e áreas; falta a grama amassada que levanta)
