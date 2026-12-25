@@ -1,8 +1,10 @@
+import { VENDING_CANS } from '../config/big-show';
 import type { LayerId } from '../config/layers';
 import type { ModelName } from '../config/models';
 import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { GESTURES } from '../config/tools';
 import { addToBackpack, getFreeSpace } from './backpack';
+import { spillCans } from './cans';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
 import { payCents } from './floor-tool';
@@ -147,6 +149,7 @@ function applyBigEffect(state: GameState, target: Target, events: GameEvent[]): 
   } else if (target.model === 'kiddie-pool') {
     clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.kiddiePoolWashMeters);
   }
+  if (target.model === VENDING_CANS.machine) spillCans(state, target);
   const coins = BIG_EFFECTS.coinsDollars[target.model ?? ''] ?? 0;
   if (coins <= 0) return;
   state.money += coins;

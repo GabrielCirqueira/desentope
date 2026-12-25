@@ -186,6 +186,14 @@ function hostRegions(
   return createRegionHost(scene, models, plaza);
 }
 
+/** O que acompanha quem limpa não é da praça: continua visível na feira e no parque. */
+function addEverywhere(scene: Scene, outside: Set<Object3D>): Scene {
+  const everywhere = new Scene();
+  scene.add(everywhere);
+  outside.add(everywhere);
+  return everywhere;
+}
+
 /** Os ajustes que as opções e as telas fazem na cena; nada aqui lê o estado. */
 function createControls(
   scene: Scene,
@@ -236,15 +244,16 @@ export function createSceneView(
   addSkyline(scene);
   const targets = createTargetsHost(scene, models, preset);
   const revival = createRevival(scene);
-  const cleaning = createCleaning(scene, camera, models);
+  const everywhere = addEverywhere(scene, outside);
+  const cleaning = createCleaning(scene, everywhere, camera, models);
   const tool = createToolView(models);
   takeOverRenderer(renderer, tool, camera);
   let overview = false; // câmera no alto: sem a ferramenta na mão
   const refreshShadow = createShadowRefresh(renderer);
-  const impacts = createImpacts(scene, models);
-  const effects = createPullEffects(scene, camera, models, tool, LAYERS.length);
+  const impacts = createImpacts(everywhere, models);
+  const effects = createPullEffects(everywhere, camera, models, tool, LAYERS.length);
   const updateHand = createHandTool(tool);
-  const bigObjects = createBigObjects(scene, models, impacts, effects);
+  const bigObjects = createBigObjects(everywhere, models, impacts, effects);
   const rares = createRares(scene, camera, models);
   const finale = createEnding(scene, models);
   followWindowSize(renderer, camera, tool, preset);

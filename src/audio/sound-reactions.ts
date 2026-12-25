@@ -1,6 +1,7 @@
 import { SALE_VIEW } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { getCrackStage, getMaterial } from '../config/materials';
+import type { ModelName } from '../config/models';
 import { AUDIO, type SoundName } from '../config/sounds';
 import type { TargetKind } from '../config/targets';
 import type { ToolId } from '../config/tools';
@@ -68,7 +69,7 @@ function playIntoBackpack(audio: AudioEngine, tool: ToolId, toBackpack: boolean)
 export interface Played {
   damage: number;
   tool: ToolId;
-  describe(target: number): { kind: TargetKind } | null;
+  describe(target: number): { kind: TargetKind; model: ModelName | null } | null;
 }
 
 /** Catar vários de uma vez: no máximo 3 sons, cada um mais agudo que o anterior. */
@@ -118,6 +119,14 @@ function createSaleSound(audio: AudioEngine): (event: GameEvent) => void {
   };
 }
 
+/** O piano desafina a cada tranco; o fliperama apita ao sair. */
+function reactToBig(audio: AudioEngine, played: Played, event: GameEvent): void {
+  if (event.type !== 'bigReleased' && event.type !== 'targetHit') return;
+  const model = played.describe(event.target)?.model;
+  if (model === 'piano') audio.play('piano');
+  if (model === 'arcade' && event.type === 'bigReleased') audio.play('arcade');
+}
+
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
 function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): boolean {
   if (event.type === 'bigReleased') {
@@ -125,6 +134,7 @@ function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): 
     audio.play('truck', 1, AUDIO.truckDelaySeconds);
   }
   reactToGesture(audio, event);
+  reactToBig(audio, played, event);
   if (event.type === 'combo')
     audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
   if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {

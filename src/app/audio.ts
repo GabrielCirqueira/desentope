@@ -26,7 +26,7 @@ export function startAudio(game: Game): AudioEngine {
     describe(index) {
       const target = game.state.targets[index];
       if (!target) return null;
-      return { kind: target.kind };
+      return { kind: target.kind, model: target.model };
     },
   });
   game.bus.subscribe(createSoundReactions(audio, played));

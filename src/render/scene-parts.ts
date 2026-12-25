@@ -6,6 +6,7 @@ import { REVIVAL } from '../config/revival';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { createLocator, createWave } from './area-revival';
+import { createBigExtras } from './big-extras';
 import { createBigObjectView } from './big-object-view';
 import { createCoinBurst } from './coin-burst';
 import { createConfetti } from './effects/confetti';
@@ -102,9 +103,14 @@ export function createRevival(scene: Scene) {
 }
 
 /** O que o lodo pede: a imagem dele, a ferramenta de chão e o placar. */
-export function createCleaning(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
+export function createCleaning(
+  scene: Scene,
+  everywhere: Scene,
+  camera: PerspectiveCamera,
+  models: ModelStore,
+) {
   const sludge = createSludgeView();
-  const tool = createFloorToolView(scene, camera, models);
+  const tool = createFloorToolView(everywhere, camera, models);
   const board = createScoreboard(scene, models);
   return {
     setToolVisible: tool.setVisible,
@@ -125,10 +131,25 @@ export function createBigObjects(
   impacts: ReturnType<typeof createImpacts>,
   effects: ReturnType<typeof createPullEffects>,
 ) {
-  return createBigObjectView(scene, models, findTruck(), (at, area) => {
+  const flights = createBigObjectView(scene, models, findTruck(), (at, area) => {
     impacts.truckHit();
     effects.land(at, area);
   });
+  const extras = createBigExtras(scene);
+  return {
+    react(event: GameEvent, state: GameState): void {
+      flights.react(event, state);
+      extras.react(event, state);
+    },
+    update(dtSeconds: number): void {
+      flights.update(dtSeconds);
+      extras.update(dtSeconds);
+    },
+    dispose(): void {
+      flights.dispose();
+      extras.dispose();
+    },
+  };
 }
 
 /** O dinheiro que se vê: as moedas do objeto grande e a venda na caçamba. */

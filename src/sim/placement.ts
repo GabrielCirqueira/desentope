@@ -19,6 +19,7 @@ import {
 import { PLAYER_START } from '../config/player';
 import type { RegionId } from '../config/regions';
 import type { TargetKind } from '../config/targets';
+import { addDormantCans } from './cans';
 import {
   accessPoints,
   entryPoint,
@@ -327,4 +328,5 @@ export function placeTargets(data: RegionData, targets: Target[], seed: number):
   for (const area of data.areas.keys()) {
     placeArea(data, targets, area, spots[area] ?? [], rng, bigUsed);
   }
+  addDormantCans(targets);
 }

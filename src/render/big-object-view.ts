@@ -1,4 +1,5 @@
-import { type Object3D, type Scene, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, type Object3D, PlaneGeometry, type Scene, Vector3 } from 'three';
+import { BIG_SHOW } from '../config/big-show';
 import { FEEL } from '../config/feel';
 import { bigProgress } from '../sim/big-objects';
 import type { GameEvent } from '../sim/events';
@@ -49,11 +50,26 @@ interface Flight {
   object: Object3D;
   model: string;
   from: Vector3;
+  /** Começa negativo nos que fazem algo no lugar antes de voar. */
   seconds: number;
+  rotationY: number;
   area: number;
 }
 
 const to = new Vector3();
+
+/** O tambor não é peça separada: o objeto inteiro gira um pouco e volta. */
+function shakeDrum(flight: Flight): void {
+  const share = 1 + flight.seconds / (BIG_SHOW.holdSeconds[flight.model] ?? 1);
+  flight.object.rotation.y = flight.rotationY + Math.sin(share * Math.PI) * BIG_SHOW.mixerRadians;
+}
+
+/** Antes de voar, faz o que faz no lugar. */
+function waiting(flight: Flight): boolean {
+  if (flight.seconds >= 0) return false;
+  if (flight.model === 'concrete-mixer') shakeDrum(flight);
+  return true;
+}
 
 /**
  * O objeto grande que se soltou voa em arco até o caminhão, em 1,2 s, e termina com um baque.
@@ -69,6 +85,12 @@ export function createBigObjectView(
   // Os que já pousaram esperam aqui, por modelo, para o próximo voo não criar objeto de novo.
   const spare = new Map<string, Object3D[]>();
   const landing = new Vector3();
+  const { screen } = BIG_SHOW;
+  const glass = new Mesh(
+    new PlaneGeometry(screen.widthMeters, screen.heightMeters),
+    new MeshBasicMaterial({ color: screen.color }),
+  );
+  glass.position.set(0, screen.upMeters, screen.outMeters);
 
   function take(name: string): Object3D {
     const free = spare.get(name)?.pop();
@@ -91,11 +113,13 @@ export function createBigObjectView(
       object.rotation.set(0, target.rotationY, 0);
       object.visible = true;
       scene.add(object);
+      if (target.model === 'arcade') object.add(glass);
       flights.push({
         object,
         model: target.model,
         from: new Vector3(target.x, target.y, target.z),
-        seconds: 0,
+        seconds: -(BIG_SHOW.holdSeconds[target.model] ?? 0),
+        rotationY: target.rotationY,
         area: target.area,
       });
     },
@@ -106,6 +130,7 @@ export function createBigObjectView(
         const flight = flights[i];
         if (!flight) continue;
         flight.seconds += dtSeconds;
+        if (waiting(flight)) continue;
         const t = Math.min(1, flight.seconds / FEEL.big.flightSeconds);
         // Sobe primeiro e só depois anda: o caminhão pode estar atrás de quem puxa.
         flight.object.position.lerpVectors(flight.from, to, t * t);
@@ -115,6 +140,7 @@ export function createBigObjectView(
         flight.object.scale.setScalar(1 + Math.sin(Math.PI * pop) * FEEL.big.popScale);
         if (t < 1) continue;
         scene.remove(flight.object);
+        flight.object.remove(glass);
         landing.copy(to);
         onLand(landing, flight.area);
         const list = spare.get(flight.model) ?? [];
@@ -126,6 +152,9 @@ export function createBigObjectView(
     dispose(): void {
       for (const flight of flights) scene.remove(flight.object);
       flights.length = 0;
+      glass.removeFromParent();
+      glass.geometry.dispose();
+      glass.material.dispose();
       spare.clear();
     },
   };
