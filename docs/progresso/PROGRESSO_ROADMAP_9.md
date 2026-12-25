@@ -105,7 +105,14 @@
 - **Commits**: ver `git log` ("feat: moradores chegam pelas regras (170)")
 
 ### ⏳ Tópico 171 — Cachorro Caramelo e o gato
-- **Status**: Pendente
+- **Status**: Feito em parte (Caramelo e o gato aparecem)
+- **Data**: 24/12/2026
+- **Implementação**: Caramelo fica no ponto marcado do pedido do Léo e, achado, anda atrás dele; o gato dorme no canto depois do primeiro conserto.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
+- **Diferente do plano**: Os bichos ficam parados, sem animação, sem latido nem miado, e o gato não foge.
+- **Pendente**: Animar, som e o encontro do cachorro.
+- **Arquivos**: `src/render/residents-view.ts`
+- **Commits**: ver `git log` ("feat: Caramelo e o gato (171, em parte)")
 
 ### ⏳ Tópico 172 — Pedir, aceitar e entregar
 - **Status**: Pendente
