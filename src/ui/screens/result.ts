@@ -83,6 +83,7 @@ export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
   screen.hidden = true;
   const compare = createCompare(screen);
   const title = createElement(screen, 'titulo result-title', 'h1');
+  const thanks = createElement(screen, 'result-thanks', 'p');
   const card = createElement(screen, 'quadro result-card');
   const list = createElement(card, 'result-stats', 'dl');
   const walk = createButtons(card, handlers);
@@ -90,6 +91,8 @@ export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
     show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
       compare(images);
       title.textContent = t(state.cityPerfect ? 'result.titlePerfect' : 'result.titleCity');
+      thanks.textContent = state.cityPerfect ? t('result.thanks') : '';
+      thanks.hidden = !state.cityPerfect;
       list.replaceChildren();
       for (const [value, label] of getStats(state, record)) {
         const item = createElement(list, '');

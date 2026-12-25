@@ -44,6 +44,8 @@ function eventToast(event: GameEvent, data: RegionData): ToastText | null {
         detail: '',
         kind: 'loja',
       };
+    case 'regionCleaned':
+      return { title: t(`regionClean.${event.region}` as TextKey), detail: '', kind: 'aluguel' };
     case 'plantWatered':
       return { title: t('plant.watered'), detail: `+${money(event.money)}`, kind: 'aluguel' };
     case 'bigBonus':

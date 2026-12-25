@@ -19,6 +19,8 @@ export type GameEvent =
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }
   | { type: 'finaleEnded' }
+  /** A feira ou o parque ficou limpo (todas as áreas). */
+  | { type: 'regionCleaned'; region: string }
   /** A muda recém-plantada foi regada com a mangueira. */
   | { type: 'plantWatered'; index: number; money: number }
   /** O objeto grande guardava dinheiro. */

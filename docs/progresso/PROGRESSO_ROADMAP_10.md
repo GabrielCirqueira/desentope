@@ -169,6 +169,7 @@
 - **Pendente**: Faltam: as 3 fotos de antes e depois (uma por região) e a faixa própria de cada região limpa, o agradecimento da Dona Cida em frase na tela e a música do final.
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: troféu do Cidade 100% ao lado da fonte (196)")
+- **Faixa por região e agradecimento (25/12/2026)**: ao terminar a última área da feira ou do parque sai "RUA DA FEIRA LIMPA!" ou "PARQUE LIMPO!" (uma vez por sessão, `announceRegionClean` em `sim/toys.ts`), e a tela final do "Cidade 100%!" traz a frase "Dona Cida: Obrigada por devolver a nossa cidade!". `make check` passa, a praça segue idêntica (2h02m57) e `regioes-regras.ts` dá TUDO OK. Não vi as faixas nem a frase na tela.
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
 - **Status**: Em parte: ritmo calibrado por região; falta encadear as 3 e medir as outras metas
