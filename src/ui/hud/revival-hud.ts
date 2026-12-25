@@ -1,4 +1,3 @@
-import { REPAIR } from '../../config/repairs';
 import { REQUESTS } from '../../config/requests';
 import { REVIVAL_HUD } from '../../config/revival-hud';
 import { type TextKey, t } from '../../locales';
@@ -65,10 +64,9 @@ function eventToast(event: GameEvent, data: RegionData): ToastText | null {
     case 'rentPaid':
       return { title: `+${money(event.money)}`, detail: t('shop.rent'), kind: 'aluguel' };
     case 'repairDone': {
-      const price = data.repairs[event.index]?.priceDollars ?? 0;
       return {
         title: t('repair.thanks'),
-        detail: `+${money(price * REPAIR.refundShare)}`,
+        detail: event.tip > 0 ? `+${money(event.tip)}` : '',
         kind: 'conserto',
       };
     }

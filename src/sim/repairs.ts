@@ -1,9 +1,11 @@
 import { REPAIR } from '../config/repairs';
+import { RESIDENTS } from '../config/residents';
 import { PERKS } from '../config/shops';
 import { COMPOST } from '../config/watering';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
 import { dataOf } from './region-data';
+import { residentPose } from './residents';
 import { hasSludgeAt } from './sludge';
 import type { GameState } from './state';
 
@@ -73,6 +75,21 @@ export function finishRepair(state: GameState, index: number, events: GameEvent[
   if (paysCompost(state, index)) state.revival.compost = compostOf(state) - price;
   else state.money -= price;
   state.revival.repaired[index] = true;
-  events.push({ type: 'repairDone', index });
+  const tip = paysCompost(state, index) ? 0 : residentTip(state, index, price);
+  state.money += tip;
+  events.push({ type: 'repairDone', index, tip });
   return true;
+}
+
+/** A caixinha: com algum morador por perto, parte do preço volta (só nos consertos pagos em dinheiro). */
+function residentTip(state: GameState, index: number, price: number): number {
+  const rules = dataOf(state).repairs[index];
+  if (!rules) return 0;
+  const watched = RESIDENTS.some((resident) => {
+    const pose = residentPose(state, resident.id);
+    return (
+      pose !== null && Math.hypot(pose.x - rules.x, pose.z - rules.z) <= REPAIR.residentThanksMeters
+    );
+  });
+  return watched ? Math.round(price * REPAIR.refundShare) : 0;
 }

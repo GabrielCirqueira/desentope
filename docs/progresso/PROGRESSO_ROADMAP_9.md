@@ -44,6 +44,7 @@
 - **Arquivos**: `src/render/reopening-view.ts`, `src/sim/revival-hint.ts`, `src/ui/hud/target-label.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
 - **Anel ao segurar E (25/12/2026)**: ao segurar E para consertar, reabrir uma loja (tábua a tábua e a porta) ou abrir um portão, o anel da mira enche com o tempo (`holdProgress` em `ui/hud/crosshair.ts`). `make check` passa. Não vi na tela: o anel zera sozinho se eu forço o estado, e não consegui segurar E de verdade no Chrome sem janela. Continuam sem fazer a caixinha de 10% com "Valeu!" e o pó da troca.
+- **Caixinha de verdade (25/12/2026)**: o aviso do conserto já mostrava "Valeu! +$" (10% do preço), mas a regra nunca devolvia esse dinheiro. Agora, com algum morador a até 12 m, 10% do preço volta ao bolso nos consertos pagos em dinheiro (`residentTip` em `sim/repairs.ts`; o evento `repairDone` leva `tip`, e o aviso mostra o valor real, ou nada sem morador por perto). `make check` passa; a praça só limpando segue em 2h02m57 e fazendo tudo foi de 2h15m10 para 2h15m09. Não vi na tela. Falta o pó da troca.
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
 - **Status**: Feito em parte (fonte, pipoca, poste e sentar no banco; faltam café, árvore, balanço e carro)
