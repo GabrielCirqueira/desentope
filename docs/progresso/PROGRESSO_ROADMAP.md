@@ -157,60 +157,60 @@
 | 141 | Medir a partida de verdade e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 142 | Ferramentas nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 143 | Barra de ferramentas na tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 144 | A ferramenta na mão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 145 | A mira que ensina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 146 | A barraca com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 147 | Vender com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 144 | A ferramenta na mão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 145 | A mira que ensina | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 146 | A barraca com E | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 147 | Vender com E | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 148 | Mãos vazias e sacolas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 149 | Rastelo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 150 | Gancho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 149 | Rastelo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 150 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 151 | O dono joga 10 minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 152 | Pegador | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 153 | Pá | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 154 | Mangueira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 155 | Melhorias de cada ferramenta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 153 | Pá | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 154 | Mangueira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 155 | Melhorias de cada ferramenta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 156 | A passada que dá gosto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 157 | Montes que se reconhecem e recolher com prazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 158 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 159 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 159 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 160 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 161 | Fechar o lote 8 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 162 | Consertos, lojas e chamados nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 163 | A praça começa quebrada e fechada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 164 | Consertar com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 165 | Os 8 consertos em uso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 166 | Abrir a porta com o pé de cabra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 167 | A loja aberta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 168 | Vantagens e aluguel | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 169 | Moradores de pé e andando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 170 | A praça enche aos poucos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 171 | Cachorro Caramelo e o gato | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 172 | Pedir, aceitar e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 173 | Os 10 chamados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 174 | O cartão e a seta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 175 | Mapa e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 176 | Som e festa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 177 | Os primeiros 15 minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 178 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 179 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 165 | Os 8 consertos em uso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 166 | Abrir a porta com o pé de cabra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 167 | A loja aberta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 168 | Vantagens e aluguel | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 169 | Moradores de pé e andando | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 170 | A praça enche aos poucos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 171 | Cachorro Caramelo e o gato | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 172 | Pedir, aceitar e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 173 | Os 10 chamados | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 174 | O cartão e a seta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 175 | Mapa e progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 176 | Som e festa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 177 | Os primeiros 15 minutos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 178 | Ritmo e preços | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 179 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 180 | Jogar com o robô e fechar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
 | 181 | Fechar o lote 9 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
 | 182 | Regiões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
 | 183 | Mapas, colisão e luz das regiões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 184 | Trocar de região | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 185 | O portão e o mapa da cidade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 186 | A feira suja | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 187 | O carrinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 188 | Montar as barracas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 189 | Objetos grandes novos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 190 | Gente e chamados da feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 191 | O parque sujo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 192 | Plantar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 193 | Brinquedos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 194 | Gente e chamados do parque | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 195 | Níveis 11 a 20 | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 196 | O final de verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 197 | Ritmo e preços do jogo inteiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 184 | Trocar de região | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 185 | O portão e o mapa da cidade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 186 | A feira suja | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 187 | O carrinho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 188 | Montar as barracas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 189 | Objetos grandes novos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 190 | Gente e chamados da feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 191 | O parque sujo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 192 | Plantar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 193 | Brinquedos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 194 | Gente e chamados do parque | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 195 | Níveis 11 a 20 | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 196 | O final de verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 197 | Ritmo e preços do jogo inteiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 198 | Som, desempenho e horas seguidas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 199 | Partida antiga, controle, ajuda e conquistas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 199 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 200 | Tudo pronto para o dono jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |

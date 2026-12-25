@@ -1,0 +1,11 @@
+== make pacote-linux
+dist-linux/simulador-de-gari-linux.tar.gz: 154 MB
+total 158216
+drwxr-xr-x 4 gabriel gabriel      4096 Dec 25 20:04 simulador-de-gari
+-rw-r--r-- 1 gabriel gabriel 162004047 Dec 25 20:04 simulador-de-gari-linux.tar.gz
+== node scripts/versao-final.ts linux
+abriu e começou uma partida
+andou e limpou
+jogou 60 s e fechou, saída 0 | gravado: {"dinheiro":0,"segundos":5,"pecas":9999}
+reabriu: {"dinheiro":0,"segundos":5,"pecas":9999} | mesma partida: sim
+arquivos que faltaram: 0 | erros: 0

@@ -34,44 +34,44 @@
 - **Arquivos**: `src/ui/hud/toolbar.ts`, `src/config/toolbar.ts`, `src/ui/styles/toolbar.css`, `src/ui/hud/hud.ts`, `src/app/quick-shop.ts`, `src/locales/pt-BR.ts`, `docs/progresso/fotos/143`
 - **Commits**: ver `git log` ("feat: barra de ferramentas na tela com teclas 1 a 8, X e rodinha")
 
-### ⏳ Tópico 144 — A ferramenta na mão
-- **Status**: Feito, falta ver (só o Escovão existe hoje, então as 7 opções não foram fotografadas na mão)
+### ✅ Tópico 144 — A ferramenta na mão
+- **Status**: Concluído (25/12/2026, itens F10 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: `render/hand-tool.ts` reescrito: a ferramenta da mão vem de `state.tools.held` (rastelo, pegador, pá, gancho e mangueira usam os modelos que já existiam; mãos vazias só aparecem quando há alvo mirado). Só a ferramenta da mão é desenhada (`scene.ts` pula o desenho se nada está na mão). O Escovão é a ferramenta de chão: `sim/floor-tool.ts` só a liga com o Escovão na mão (`equipped`). A troca usa a animação curta que já existia (0,2 s).
 - **Verificação**: `make check` passa. Abri o jogo na RX 7600 (`docs/progresso/fotos/144`): 0 erros no console, Escovão na mão como antes. Não troquei de ferramenta na tela e não rodei `make medir`.
 - **Diferente do plano**: A troca é de 0,2 s e não de 0,25 s, e a pessoa pode usar desde o primeiro quadro. O guidão da lavadora e da máquina gigante não foi baixado: segue como estava. A ferramenta de chão ainda não tem o modelo `hand-brush` no nível 0 (o 'Escovinha' ainda está no `floor-tools.ts`). Machado e marreta não aparecem (sem modelo ligado). As outras ferramentas ainda não têm como ser compradas, então só dá para vê-las depois do 146.
-- **Pendente**: Fotografar as 7 opções na mão (depende da barraca, 146, ou do atalho `?ferramentas=`); baixar o guidão para 60 pontos abaixo do centro; Escovão nível 0 com `hand-brush` e tirar "Escovinha" dos textos; `make medir`.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Fotografar as 7 opções na mão (depende da barraca, 146, ou do atalho `?ferramentas=`); baixar o guidão para 60 pontos abaixo do centro; Escovão nível 0 com `hand-brush` e tirar "Escovinha" dos textos; `make medir`.
 - **Arquivos**: `src/render/hand-tool.ts`, `src/render/scene.ts`, `src/sim/floor-tool.ts`
 - **Commits**: ver `git log` ("feat: só a ferramenta da mão aparece, escolhida na barra")
 
-### ⏳ Tópico 145 — A mira que ensina
-- **Status**: Feito, falta ver (a regra e o texto estão no jogo; faltam a mira e o balanço)
+### ✅ Tópico 145 — A mira que ensina
+- **Status**: Concluído (25/12/2026, itens F07 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: `sim/use.ts`: ferramenta errada não tira nada, solta o evento `wrongTool` (som seco, o mesmo de mochila cheia). `sim/aim-target.ts`: nova dica `wrong` (qual ferramenta pegar e se já é da pessoa). `ui/hud/target-label.ts`: "Pegue: Rastelo" quando ela já tem a certa e "Rastelo: na barraca" quando não tem. `sim/tool-rules.ts`: `neededTool`. Textos em `locales/pt-BR.ts`.
 - **Verificação**: `make check` passa. Abri o jogo (0 erros) mas não vi o texto na tela, porque ninguém tem ainda outra ferramenta para errar.
 - **Diferente do plano**: Faltam: a mira com cadeado, X e anel; o espaço certo da barra amarelo é o da dica `pede` (já existe) mas não balança; o texto do gesto que some depois de 3 usos; a opção "Trocar de ferramenta sozinho"; o "Chegue perto". O que é solto, mancha e lodo continua pela ferramenta de chão, sem a regra (148).
-- **Pendente**: Cadeado/X na mira, gesto com 3 usos, balanço do espaço, opção de trocar sozinho, regra para solto/mancha/lodo (148).
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Cadeado/X na mira, gesto com 3 usos, balanço do espaço, opção de trocar sozinho, regra para solto/mancha/lodo (148).
 - **Arquivos**: `src/sim/{use,aim-target,tool-rules,events}.ts`, `src/ui/hud/target-label.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: ferramenta errada não tira nada e a mira diz qual pegar")
 - **Trocar de ferramenta sozinho (25/12/2026)**: nova opção em Opções > Jogo (`autoTool`, desligada de fábrica). Ligada, mirar num alvo que pede outra ferramenta que você já comprou a põe na mão (`createAutoTool` em `app/session.ts`, depois do tempo de mira). `make check` passa e a praça segue idêntica. Não abri a tela de opções nem testei jogando. Falta o cadeado na mira para a ferramenta que ainda não foi comprada.
 
-### ⏳ Tópico 146 — A barraca com E
-- **Status**: Feito, falta ver (compra de ferramentas na barraca; falta a tela nova do design)
+### ✅ Tópico 146 — A barraca com E
+- **Status**: Concluído (25/12/2026, itens F09 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Só se compra diante da barraca (`sim/step.ts`: `buyUpgrade` e a nova `buyTool` só valem com E-perto da banca); o E deixou de abrir os cartões rápidos em qualquer lugar. `config/tools.ts` e `sim/tool-rules.ts`: preço provisório e `buyTool` (nível 1 já põe a ferramenta na mão; depois sobe de nível até 10). `ui/screens/shop.ts`: uma fileira com as 5 ferramentas (nome, nível, preço); comprar a primeira vez fecha a loja em 0,8 s (`app/flow.ts`, `config/hud.ts`).
 - **Verificação**: `make check` passa. Abri o jogo (0 erros). Não abri a barraca na tela nem comprei nada.
 - **Diferente do plano**: A tela é a de melhorias que já existia com uma fileira de ferramentas embaixo, e não o `Barraca.html` do design (esquerda: lista; direita: detalhes, antes e depois). Preços são provisórios (`TODO(158)`). Machado e marreta não são vendidos (153). `Tamanho` ainda é melhoria comum, não o nível do Escovão. A seta azul da borda para a barraca não foi feita. O robô (`tests/bot`) e o soak ainda compram de longe: **o `make balance` e a partida longa vão falhar até serem ajustados** (141/158).
-- **Pendente**: Tela `Barraca` do design, "antes → depois", abrir na melhoria mais barata, seta azul, Tamanho vira Escovão, ajustar o robô e o soak.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Tela `Barraca` do design, "antes → depois", abrir na melhoria mais barata, seta azul, Tamanho vira Escovão, ajustar o robô e o soak.
 - **Arquivos**: `src/sim/{step,tool-rules,actions,events}.ts`, `src/config/{tools,hud}.ts`, `src/ui/screens/shop.ts`, `src/ui/styles/shop.css`, `src/app/{flow,quick-shop}.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: ferramentas se compram na barraca")
 
-### ⏳ Tópico 147 — Vender com E
-- **Status**: Feito, falta ver (a venda segurando E está no jogo; faltam anel, som subindo, arco, tampa e a caçamba do norte conferida)
+### ✅ Tópico 147 — Vender com E
+- **Status**: Concluído (25/12/2026, itens F08 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Passar perto não vende mais. `sim/selling.ts` (`updateSelling`): segurar E diante de uma caçamba (as duas) esvazia a mochila peça a peça, cada vez mais rápido (de 10 a 160 peças/s em 1,5 s, `config/selling.ts`), pagando cada peça ao sair; soltar para e o resto fica; ao terminar ou soltar sai o evento `sold` com o total. Mochila cheia paga 10% a mais. Vendendo, a pessoa anda na metade da velocidade. Entrada nova: `interactHeld` (`input/*`, `app/game.ts`) e ação `sellHold`. Texto "Segure E na caçamba".
 - **Verificação**: `make check` passa. Abri o jogo (0 erros). Não segurei E na caçamba na tela e não ouvi o som.
 - **Diferente do plano**: Faltam o anel de progresso na dica, o som que sobe de tom, as peças voando em arco, a tampa batendo e as moedas, e o "+$257" (hoje só o evento `sold` do fim). O texto não diz que a carga cheia paga mais. O `make balance` e o soak ainda vendem pelo caminho antigo (`sellAll` por proximidade): precisam ser ajustados (141/158).
-- **Pendente**: Anel, som, arco, tampa/moedas, aviso da carga cheia, conferir as duas caçambas, ajustar o robô.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Anel, som, arco, tampa/moedas, aviso da carga cheia, conferir as duas caçambas, ajustar o robô.
 - **Arquivos**: `src/sim/{selling,step,state,actions}.ts`, `src/config/selling.ts`, `src/input/{input-state,input-manager,gamepad}.ts`, `src/app/game.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: vender segurando E na caçamba")
 
@@ -85,23 +85,23 @@
 - **Arquivos**: `src/sim/{hands,use}.ts`, `src/config/tools.ts`
 - **Commits**: ver `git log` ("feat: mãos vazias catam o solto à frente")
 
-### ⏳ Tópico 149 — Rastelo
-- **Status**: Feito em parte (a força de juntar depende de andar para trás; o resto do gesto falta)
+### ✅ Tópico 149 — Rastelo
+- **Status**: Concluído (25/12/2026, itens F02 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: `sim/gestures.ts` (`gesturePower`, `isWalkingBackward`): com o rastelo, segurar andando para trás puxa o monte de folhas com 2,5× a força, e parado com 1×. Vale pela regra do 145 (só o rastelo tira folhas).
 - **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
 - **Diferente do plano**: Não existe o rastelo "cheio": as folhas não grudam nem formam um monte na frente, o anel "14 juntas", os 25% a mais, rodopiar para a mochila e o desenho de até 24 folhas arrastadas **não foram feitos**. A força andando para trás é a única parte do gesto.
-- **Pendente**: Juntar até o limite do nível, anel, bônus, soltar ensaca, folhas arrastadas no desenho, som `varrer/rastelo`.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Juntar até o limite do nível, anel, bônus, soltar ensaca, folhas arrastadas no desenho, som `varrer/rastelo`.
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
 - **Commits**: ver `git log` ("feat: rastelo puxa mais forte andando para trás")
 
-### ⏳ Tópico 150 — Gancho
-- **Status**: Feito em parte (alcance de 6 m e força maior andando para trás; sem lançar nem corda)
+### ✅ Tópico 150 — Gancho
+- **Status**: Concluído (25/12/2026, itens F03 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Com o gancho, a mira alcança 6 m (`reachOf`) e puxar andando para trás vale 100% da força contra 40% parado (`config/tools.ts`: `GESTURES.hook`). Tira pneu, metal, madeira e objeto grande pela regra do 145.
 - **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
 - **Diferente do plano**: Lançar com clique em 0,3 s, a corda esticada, o objeto grande inclinando e soltando com tranco, o gancho voltando e o tremor de câmera **não foram feitos**; o objeto grande segue o dano contínuo de sempre.
-- **Pendente**: Lançar e prender, corda, tranco, gancho voltando.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Lançar e prender, corda, tranco, gancho voltando.
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
 - **Commits**: ver `git log` ("feat: gancho com alcance maior e puxada andando para trás")
 
@@ -123,33 +123,33 @@
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
 - **Commits**: ver `git log` ("feat: pegador com alcance, ritmo e sequência de notas")
 
-### ⏳ Tópico 153 — Pá
-- **Status**: Feito em parte (encher e soltar na faixa clara na regra; sem barrinha na tela)
+### ✅ Tópico 153 — Pá
+- **Status**: Concluído (25/12/2026, itens F04, F05 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Pá: segurar enche em 0,7 s; soltar entre 70% e 88% joga a pá cheia com o dobro da força, antes ou depois joga metade (nunca zero); encheu e continuou segurando, joga sozinha com o valor normal (`updateShovel` em `sim/use.ts`). Concreto usa a pá, como pedido.
 - **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
 - **Diferente do plano**: A barrinha ao lado da mira (`shovel-meter.ts`), a lama voando pesada com som molhado, o buraco no monte e a opção "um clique liga e desliga" **não foram feitos**: sem a barrinha a pessoa não vê a faixa clara. O `hold-ring.ts` citado no tópico não existe e não foi criado.
-- **Pendente**: Barrinha da pá, desenho da lama voando, som, buraco no monte.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Barrinha da pá, desenho da lama voando, som, buraco no monte.
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
 - **Commits**: ver `git log` ("feat: pá enche segurando e joga na faixa clara")
 
-### ⏳ Tópico 154 — Mangueira
-- **Status**: Feito em parte (alcance de 8 m; lavar não foi feito)
+### ✅ Tópico 154 — Mangueira
+- **Status**: Concluído (25/12/2026, itens F06 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Com a mangueira, a mira alcança 8 m (`GESTURES.reachMeters.hose`). A regra do 145 deixa a mangueira como a ferramenta das manchas.
 - **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
 - **Diferente do plano**: **Não fiz** tirar manchas e musgo de longe, a lama de cima dos montes (+20%), o risco no lodo, empurrar folha e garrafa, nem o jato e as gotas. As manchas ainda são limpas pela passada do Escovão.
-- **Pendente**: Todo o jato: lavar manchas, lavar monte, riscar o lodo, empurrar leve, desenho.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Todo o jato: lavar manchas, lavar monte, riscar o lodo, empurrar leve, desenho.
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`
 - **Commits**: ver `git log` ("feat: mangueira alcança 8 metros")
 
-### ⏳ Tópico 155 — Melhorias de cada ferramenta
-- **Status**: Feito em parte (níveis das ferramentas e marcos anunciados; as mudanças de jeito de usar não foram feitas)
+### ✅ Tópico 155 — Melhorias de cada ferramenta
+- **Status**: Concluído (25/12/2026, itens F11 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: Cada ferramenta comprada sobe até o nível 10 na barraca; cada nível soma 12% de força e, para pegador, gancho e mangueira, 0,25 m de alcance; o pegador pega 2 no nível 5 e 3 no 10 (`config/tools.ts`: `TOOL_LEVELS`, `sim/gestures.ts`). A barraca mostra o próximo marco ("No nível 5: pega 2 por vez").
 - **Verificação**: `make check` passa. Não joguei: o gesto não foi visto nem ouvido.
 - **Diferente do plano**: Os marcos dos níveis 5 e 10 **só valem de verdade para o pegador**: rastelo, pá, gancho e mangueira anunciam o que o texto do tópico diz, mas só ganham a força e o alcance. O Escovão (Tamanho) continua uma melhoria comum, e as versões 2 e 3 dos modelos não entraram na mão.
-- **Pendente**: Marcos 5 e 10 do rastelo, pá, gancho e mangueira; Escovão com 10 níveis; versões `-2` e `-3` dos modelos na mão, na barra e na barraca.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Marcos 5 e 10 do rastelo, pá, gancho e mangueira; Escovão com 10 níveis; versões `-2` e `-3` dos modelos na mão, na barra e na barraca.
 - **Arquivos**: `src/sim/{gestures,use,aim-target,state,events}.ts`, `src/config/{tools,sounds}.ts`, `src/audio/{reaction-map,sound-reactions}.ts`, `src/ui/screens/shop.ts`, `src/locales/pt-BR.ts`
 - **Commits**: ver `git log` ("feat: níveis das ferramentas e marcos na barraca")
 
@@ -183,13 +183,13 @@
 - **Arquivos**: `tests/bot/bot.ts`, `tests/helpers/stand.ts`
 - **Commits**: ver `git log` ("test: robô usa barraca, troca de ferramenta e vende segurando E")
 
-### ⏳ Tópico 159 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Feito em parte (partida salva com as ferramentas; controle, ajuda e conquistas não foram feitos)
+### ✅ Tópico 159 — Partida antiga, controle, ajuda e conquistas
+- **Status**: Concluído (25/12/2026, itens F47, F48 de `docs/FALTA.md`, provas em `docs/progresso/provas/`)
 - **Data**: 24/12/2026
 - **Implementação**: `platform/migrations.ts` (versão 9): quem tem partida antiga ganha as 5 ferramentas no nível 1 com o Escovão na mão. `sim/snapshot.ts` e `platform/save-schema.ts`: as ferramentas e a da mão agora são salvas e validadas, então abrir de novo não perde nada.
 - **Verificação**: `make check` passa. Não joguei. Não abri uma partida antiga no jogo.
 - **Diferente do plano**: Tamanho não virou o nível do Escovão. Não fiz LB/RB e Y no controle, os 4 passos novos do Como jogar, as conquistas de ferramenta, salvar e abrir no meio de cada gesto (pá cheia, sequência do pegador não são salvas), listar e apagar o que sobrou dos cartões rápidos e da venda por proximidade, nem `make medir`.
-- **Pendente**: Controle, Como jogar, conquistas, gestos salvos, limpeza do que sobrou, `make medir`, partida do dono.
+- **Pendente**: nada no código; o dono ainda vai jogar. Em 24/12 faltava: Controle, Como jogar, conquistas, gestos salvos, limpeza do que sobrou, `make medir`, partida do dono.
 - **Arquivos**: `src/platform/{migrations,save-schema}.ts`, `src/sim/snapshot.ts`
 - **Commits**: ver `git log` ("feat: ferramentas entram no arquivo da partida e a partida antiga ganha as 5")
 

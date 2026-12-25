@@ -1,32 +1,32 @@
 # Roteiro para jogar (uma página)
 
-Abra com `make dev`. Jogue uns 40 minutos na praça e depois abra a feira e o parque. Foi tudo feito por robô e
-por fotos: **ninguém jogou**. As partes que o robô não cumpre estão em "Falta" no fim.
+Abra com `make dev`. **F8** mostra quatro partidas prontas: começo, praça na metade, feira e parque recém-abertos. Elas não mexem na sua partida.
+
+O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pessoa jogou**. A partida de várias horas seguidas também ficou com você.
 
 ## O que jogar, em ordem
-1. **Começo (10 min):** catar solto com as mãos, pegar o Escovão, limpar o lodo, vender com E na caçamba.
-2. **Barraca:** comprar o Rastelo, o Pegador e a Pá. Trocar de ferramenta com 1 a 8, X e a rodinha.
-3. **Consertar e reabrir:** consertar um banco, reabrir a padaria (segurar E), ver os moradores e um pedido.
-4. **Praça limpa:** abrir o bueiro (o jogo continua depois da faixa).
-5. **Feira:** abrir o portão a leste ($6.000), pegar o carrinho, montar uma barraca, vender.
-6. **Parque:** abrir o portão a oeste, plantar árvores, montar o balanço, o escorregador e a gangorra.
-7. **Cidade limpa:** limpar as 3 regiões e ver a faixa final. Tecla M abre o mapa da cidade.
+
+| # | Onde | O que fazer | Nota (0 a 10) |
+|---|---|---|---|
+| 1 | Começo, 15 min | Limpar o lodo, vender com E, comprar o Rastelo, consertar o banco | ____ |
+| 2 | Praça na metade | Usar cada ferramenta: Pegador, Pá, Gancho, Mangueira, Machado, Marreta | ____ |
+| 3 | Praça na metade | Reabrir uma loja, aceitar um pedido, seguir o Caramelo | ____ |
+| 4 | Feira | Pegar o carrinho, montar uma barraca, arrancar o piano | ____ |
+| 5 | Parque | Ver a grama levantar, plantar e regar, usar os brinquedos | ____ |
+| 6 | Sua partida | Jogar até o bueiro da praça e, se der vontade, até a Cidade limpa | ____ |
 
 ## Perguntas
-- Em que minuto você cansou, e do quê?
-- Nota de 0 a 10: cada ferramenta (Escovão, Rastelo, Pegador, Pá, Gancho, Mangueira), vender, a barraca,
-  consertar, reabrir loja, chamados, carrinho, montar barraca, plantar. ____
-- O que você ia tirar? O que queria mais?
-- Travou? Onde, e fazendo o quê?
 
-## Falta (o que ninguém viu funcionando)
-- Os gestos de rastelo, gancho, pá, mangueira, machado e marreta (lote 8); sentar, balançar e descer o
-  escorregador (lote 9 e 193); sons novos; ambiente por região; fogos e troféu do final.
-- Preços e tempos da feira e do parque: o robô limpa a feira em 1h05 e o parque em 45 min, bem abaixo do
-  que se pretende (4h a 5h as três). Veja `ritmo-lote-10.md`.
-- `make balance` falha desde o lote 8; a partida longa do navegador não foi rodada neste lote.
-- Parque com as 18 plantas: 494 mil triângulos (meta de 350 mil).
+- Em que minuto você cansou, e do quê? ____
+- O que você tiraria? O que queria mais? ____
+- Alguma ferramenta pareceu igual a outra? ____
+- Alguma vez você não soube o que fazer? Onde? ____
+- Travou ou ficou lento? Onde, e fazendo o quê? ____
+- O som cansou em algum momento? ____
 
-## Decisões que você pode querer trocar
-Ver `DECISOES.md`. As principais: o preço do parque é 2 vezes o do material e o da feira 1,5; a feira abre com 4
-áreas e $6.000 (cedo demais para a meta); o carrinho não é salvo; o Cidade 100% conta só os consertos.
+## Preste atenção nisto
+
+- O pedido do piano não aparece em 2 de cada 10 partidas, porque nelas não há piano na feira.
+- "Reabra a loja" e "Fale com quem pede" podem aparecer uma por cima da outra.
+- Depois de uma hora ou mais, veja se o jogo fica mais lento: a medição de 4 horas não foi feita.
+- Com um controle de verdade: a conferência usou um simulado.

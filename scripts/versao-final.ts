@@ -16,7 +16,7 @@ const PROGRAM_PORT = BROWSER_PORT + 100;
 /** A conferência roda onde não há placa de vídeo: o desenho sai pelo processador. */
 const SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 /** Sem placa, só uma imagem pequena chega a andar. */
-const SMALL = { width: 480, height: 270, deviceScaleFactor: 1, mobile: false };
+const SMALL = { width: 240, height: 135, deviceScaleFactor: 1, mobile: false };
 const PHOTOS = 'art/ensaios/versao-final';
 const SAVE_KEY = 'bueiro.save';
 
@@ -166,6 +166,9 @@ async function linux(): Promise<void> {
   const home = mkdtempSync(join(tmpdir(), 'gari-'));
   const first = await openProgram(home);
   await enter(first.page, 'começar');
+  // Qualquer tecla pula o voo do começo.
+  await sleep(1500);
+  await first.page.run("window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))");
   console.log('abriu e começou uma partida');
   await walk(first.page, PLAY_SECONDS);
   console.log('andou e limpou');
