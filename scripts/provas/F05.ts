@@ -1,7 +1,12 @@
 import type { Palco } from '../palco.ts';
 
 /** Fica de frente para um monte da área e devolve o índice dele. */
-async function deFrente(p: Palco, area: number, mao: string, strength: number): Promise<void> {
+async function deFrente(
+  p: Palco,
+  area: number,
+  mao: 'axe' | 'sledgehammer',
+  strength: number,
+): Promise<void> {
   await p.montar({
     limpo: 0,
     ferramentas: { axe: 1, sledgehammer: 1 },
