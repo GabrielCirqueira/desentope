@@ -77,3 +77,9 @@ export const PILE = {
   /** O monte desabado é recolhido até esta distância a mais do centro. */
   looseRadiusMeters: 0.6,
 } as const;
+
+/** O que alguns objetos grandes fazem ao soltar (lote 10, tópico 189). */
+export const BIG_EFFECTS = {
+  /** A caixa-d'água derrama e lava este raio em volta. */
+  waterTankWashMeters: 3,
+} as const;

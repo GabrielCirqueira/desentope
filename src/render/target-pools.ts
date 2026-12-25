@@ -8,6 +8,8 @@ import {
   DIRT_MODELS,
   DRAIN_MODEL,
   LOOSE_MODELS,
+  MARKET_BIG_MODELS,
+  PARK_BIG_MODELS,
   PILE_MODELS,
 } from '../config/placement';
 import type { QualityPreset } from '../config/quality';
@@ -43,7 +45,7 @@ function modelsByKind(): Array<[TargetKind, ModelName]> {
   const lists: Array<[TargetKind, readonly (readonly ModelName[])[]]> = [
     ['loose', LOOSE_MODELS],
     ['pile', PILE_MODELS],
-    ['big', BIG_MODELS],
+    ['big', [...BIG_MODELS, ...MARKET_BIG_MODELS, ...PARK_BIG_MODELS]],
     ['dirt', DIRT_MODELS],
   ];
   const found: Array<[TargetKind, ModelName]> = [];

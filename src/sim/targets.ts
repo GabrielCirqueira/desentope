@@ -1,9 +1,10 @@
 import type { ModelName } from '../config/models';
-import { PILE, TARGET_RULES, type TargetKind } from '../config/targets';
+import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '../config/targets';
 import { addToBackpack, getFreeSpace } from './backpack';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
 import { dataOf, type RegionData } from './region-data';
+import { clearCircle } from './sludge';
 import type { GameState } from './state';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
@@ -107,6 +108,9 @@ function countBreakable(target: Target, damage: number, resistance: number, room
 /** Acaba o alvo e, se foi a última peça da área, a área. */
 export function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {
   events.push({ type: 'targetCleared', target: target.index });
+  if (target.kind === 'big' && target.model === 'water-tank') {
+    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.waterTankWashMeters);
+  }
   const area = state.areas[target.area];
   if (!area) return;
   area.targetsLeft -= 1;

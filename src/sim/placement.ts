@@ -7,6 +7,8 @@ import {
   EDGE_MARGIN_METERS,
   FLOATING_MODELS,
   LOOSE_MODELS,
+  MARKET_BIG_MODELS,
+  PARK_BIG_MODELS,
   PILE_MODELS,
   PLACEMENT,
   START_CLEAR,
@@ -14,6 +16,7 @@ import {
   TARGET_RADIUS_METERS,
 } from '../config/placement';
 import { PLAYER_START } from '../config/player';
+import type { RegionId } from '../config/regions';
 import type { TargetKind } from '../config/targets';
 import {
   accessPoints,
@@ -33,6 +36,30 @@ function createRng(seed: number): () => number {
 }
 
 /** O modelo de uma tabela por material: o principal, ou o segundo em parte dos casos. */
+/**
+ * O objeto grande da vez. Nas regiões de fora nenhum aparece mais de `bigMaxPerRegion` vezes:
+ * passou do limite, sorteia entre os que ainda cabem. A praça sorteia como sempre.
+ */
+function pickBig(ctx: Context): ModelName {
+  const table = bigTable(ctx.data.id);
+  const picked = pickModel(table, ctx);
+  if (!ctx.data.gate) return picked;
+  const used = ctx.bigUsed;
+  const open = [...new Set(table.flat())].filter(
+    (model) => (used.get(model) ?? 0) < PLACEMENT.bigMaxPerRegion,
+  );
+  const chosen = (used.get(picked) ?? 0) < PLACEMENT.bigMaxPerRegion ? picked : pick(open, ctx.rng);
+  used.set(chosen, (used.get(chosen) ?? 0) + 1);
+  return chosen;
+}
+
+/** A tabela de objetos grandes da região: a praça tem a dela. */
+function bigTable(region: RegionId): readonly (readonly ModelName[])[] {
+  if (region === 'market') return MARKET_BIG_MODELS;
+  if (region === 'park') return PARK_BIG_MODELS;
+  return BIG_MODELS;
+}
+
 function pickModel<T>(table: readonly (readonly T[])[], ctx: Context): T {
   const second = ctx.second !== null && ctx.rng() < PLACEMENT.secondMaterialShare;
   return pick(table[second ? (ctx.second ?? 0) : ctx.material] ?? [], ctx.rng);
@@ -69,6 +96,8 @@ interface Context {
   /** O segundo material da área (30% dos modelos), ou nulo. */
   second: number | null;
   rng: () => number;
+  /** Quantas vezes cada objeto grande já apareceu na região. */
+  bigUsed: Map<ModelName, number>;
   center: Point;
   drain: Point;
   /** Montes e objetos grandes já postos, que pedem distância uns dos outros. */
@@ -167,7 +196,12 @@ function usableSpots(data: RegionData, spots: readonly Spot[], kind: Spot['kind'
   return spots.filter((spot) => spot.kind === kind && isReachable(data, spot));
 }
 
-function createContext(data: RegionData, area: number, rng: () => number): Context {
+function createContext(
+  data: RegionData,
+  area: number,
+  rng: () => number,
+  bigUsed: Map<ModelName, number>,
+): Context {
   const [cx, cz] = data.areaCenters[area] ?? [0, 0];
   const center = { x: cx, z: cz };
   const from = accessPoints(data).reduce(
@@ -181,6 +215,7 @@ function createContext(data: RegionData, area: number, rng: () => number): Conte
     material: Math.max(0, materialOf(rules?.id)),
     second: rules?.second ? materialOf(rules.second) : null,
     rng,
+    bigUsed,
     center,
     drain: center,
     heavy: [],
@@ -196,7 +231,7 @@ function placeHeavies(ctx: Context, group: AreaTargets, area: number): void {
   for (const big of group.big) {
     const p = placeHeavy(ctx, 'big');
     ctx.heavy.push(p);
-    setTarget(ctx.data, big, p, pickModel(BIG_MODELS, ctx), ctx.rng);
+    setTarget(ctx.data, big, p, pickBig(ctx), ctx.rng);
   }
   for (const [i, pile] of group.pile.entries()) {
     const p = placeHeavy(ctx, 'pile');
@@ -266,8 +301,9 @@ function placeArea(
   area: number,
   spots: readonly Spot[],
   rng: () => number,
+  bigUsed: Map<ModelName, number>,
 ): void {
-  const ctx = createContext(data, area, rng);
+  const ctx = createContext(data, area, rng, bigUsed);
   const group = groupByKind(targets, area);
   for (const drain of group.drain) {
     setTarget(data, drain, ctx.center, DRAIN_MODEL, rng, { rotationY: 0 });
@@ -281,5 +317,8 @@ function placeArea(
 export function placeTargets(data: RegionData, targets: Target[], seed: number): void {
   const rng = createRng(seed);
   const spots = findSpots(data);
-  for (const area of data.areas.keys()) placeArea(data, targets, area, spots[area] ?? [], rng);
+  const bigUsed = new Map<ModelName, number>();
+  for (const area of data.areas.keys()) {
+    placeArea(data, targets, area, spots[area] ?? [], rng, bigUsed);
+  }
 }

@@ -85,7 +85,14 @@
 - **Commits**: ver `git log` ("feat: montar as 8 barracas da feira, com vantagem de preço e de andar (188)")
 
 ### ⏳ Tópico 189 — Objetos grandes novos
-- **Status**: Pendente
+- **Status**: Feito, falta ver (os objetos novos nascem na feira; só a caixa-d'água tem efeito ao soltar)
+- **Data**: 24/12/2026
+- **Implementação**: Os 6 objetos grandes novos da feira (piano, máquina de refrigerante, mesa de sinuca, arquivo, betoneira e fliperama) entram numa tabela própria por material (`MARKET_BIG_MODELS` em `config/placement.ts`), junto dos 11 antigos; a do parque (`PARK_BIG_MODELS`: barco, piscininha e caixa-d'água) fica pronta para o tópico 191. Nas regiões de fora nenhum objeto grande aparece mais de 2 vezes (`bigMaxPerRegion`): passou do limite, sorteia entre os que ainda cabem. A praça sorteia como antes. A caixa-d'água, ao soltar, lava 3 m de lodo em volta (`clearCircle`, `BIG_EFFECTS`).
+- **Verificação**: `make check` passa. A praça segue idêntica (robô 2h02m57) e `scripts/regioes-regras.ts` TUDO OK. A feira nasce com 24 objetos grandes: confira a contagem por modelo no relatório abaixo.
+- **Diferente do plano**: O item 4 (trocar 3 repetidos da praça por novos em partida nova) não foi feito: mexer na tabela da praça mudaria o sorteio e o ritmo que o robô mede, e fica para o 197.
+- **Pendente**: Faltam os efeitos de 8 dos 9 objetos: notas do piano a cada tranco, 5 latinhas da máquina, bolas da sinuca, papéis do arquivo, volta do tambor da betoneira, jingle do fliperama, barco arrastando e piscininha esvaziando. Também faltam os sons. Nenhum dos 9 foi visto soltando; só confirmei por contagem que nascem na feira. O parque ainda não tem áreas, então os 3 objetos dele não aparecem.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: objetos grandes novos nascem na feira, sem repetir mais de 2 vezes; a caixa-d'água lava em volta (189)")
 
 ### ⏳ Tópico 190 — Gente e chamados da feira
 - **Status**: Pendente

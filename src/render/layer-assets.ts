@@ -6,6 +6,7 @@ import {
   DIRT_MODELS,
   DRAIN_MODEL,
   LOOSE_MODELS,
+  MARKET_BIG_MODELS,
   PILE_MODELS,
 } from '../config/placement';
 import { RARES } from '../config/rares';
@@ -32,12 +33,12 @@ export function getPlazaModels(): ModelName[] {
 
 /** Todo modelo que um alvo pode usar, para carregar na abertura. */
 export function getTargetModels(): ModelName[] {
-  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS, DIRT_MODELS];
+  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS, MARKET_BIG_MODELS, DIRT_MODELS];
   return [...new Set([...lists.flatMap((list) => list.flat()), DRAIN_MODEL, 'mixed' as const])];
 }
 
 /** Os que têm versão leve e normal: soltos, montes e objetos grandes. */
 export function getDetailedTargetModels(): ModelName[] {
-  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS];
+  const lists = [LOOSE_MODELS, PILE_MODELS, BIG_MODELS, MARKET_BIG_MODELS];
   return [...new Set([...lists.flatMap((list) => list.flat()), 'mixed' as const])];
 }

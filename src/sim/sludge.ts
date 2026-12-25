@@ -120,6 +120,24 @@ function setCell(sludge: Sludge, k: number, value: number): number {
   return before - value;
 }
 
+/** Lava tudo o que há num círculo (a caixa-d'água derramando): as casas dentro dele ficam limpas. */
+export function clearCircle(sludge: Sludge, x: number, z: number, radiusMeters: number): void {
+  const [i0, i1, j0, j1] = bounds(
+    x - radiusMeters,
+    x + radiusMeters,
+    z - radiusMeters,
+    z + radiusMeters,
+  );
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      if (Math.hypot(cellX(i) - x, cellZ(j) - z) > radiusMeters) continue;
+      const k = j * SLUDGE.gridSize + i;
+      if ((sludge.cells[k] ?? 0) > 0) setCell(sludge, k, 0);
+    }
+  }
+  sludge.version += 1;
+}
+
 /** A área acabou: o resto do lodo dela sai de uma vez. */
 export function clearZone(sludge: Sludge, zone: number): void {
   const { zones } = sludge;

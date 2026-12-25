@@ -67,6 +67,8 @@ export const PLACEMENT = {
   spotShare: 0.2,
   /** Nas regiões de fora, esta parte dos modelos de cada área vem do segundo material. */
   secondMaterialShare: 0.3,
+  /** Nas regiões de fora, nenhum objeto grande aparece mais vezes que isto. */
+  bigMaxPerRegion: 2,
 } as const;
 
 /** Montes por material: um modelo próprio para cada área. */
@@ -101,6 +103,34 @@ export const BIG_MODELS: readonly (readonly ModelName[])[] = [
   ['tractor-tire'],
   ['fridge', 'washing-machine', 'stove'],
   ['bathtub', 'toilet', 'fridge', 'wardrobe'],
+];
+
+/**
+ * Os objetos grandes da feira (lote 10, tópico 189), por material como a tabela da praça: os
+ * novos (piano, máquina de refrigerante, mesa de sinuca, arquivo, betoneira, fliperama) entram
+ * junto dos antigos. A praça fica como era.
+ */
+export const MARKET_BIG_MODELS: readonly (readonly ModelName[])[] = [
+  ['shopping-cart'],
+  ['vending-machine', 'mattress'],
+  ['arcade', 'old-tv', 'sofa'],
+  ['concrete-mixer', 'toilet', 'bathtub'],
+  ['piano', 'pool-table', 'wardrobe', 'sofa'],
+  ['tractor-tire'],
+  ['filing-cabinet', 'fridge', 'washing-machine', 'stove'],
+  ['concrete-mixer', 'bathtub', 'fridge', 'wardrobe'],
+];
+
+/** Os do parque (tópico 191): o barco, a piscininha e a caixa-d'água. */
+export const PARK_BIG_MODELS: readonly (readonly ModelName[])[] = [
+  ['rowboat', 'shopping-cart'],
+  ['kiddie-pool', 'mattress'],
+  ['water-tank', 'old-tv'],
+  ['rowboat', 'toilet', 'bathtub'],
+  ['water-tank', 'wardrobe', 'sofa'],
+  ['kiddie-pool', 'tractor-tire'],
+  ['water-tank', 'fridge', 'stove'],
+  ['rowboat', 'bathtub', 'fridge', 'wardrobe'],
 ];
 
 export const DIRT_MODELS: readonly (readonly ModelName[])[] = [
