@@ -85,7 +85,14 @@
 - **Commits**: ver `git log` ("feat: aviso do aluguel (168, em parte)")
 
 ### ⏳ Tópico 169 — Moradores de pé e andando
-- **Status**: Pendente
+- **Status**: Feito, falta ver (aparecem e andam; não medi o custo)
+- **Data**: 24/12/2026
+- **Implementação**: Dona Cida, Seu Jorge, Seu Manoel e Léo aparecem com os modelos `people/*` quando a regra de chegada deixa, andam entre as duas paradas, balançam braços e pernas e respiram parados. Tudo em `render/residents-view.ts`, com `config/residents-view.ts`.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console). Vi a Dona Cida na calçada e o padeiro diante da padaria.
+- **Diferente do plano**: Não medi o tempo de quadro (a meta era ≤0,4 ms) e não há limite por nível de qualidade (são só 4 moradores). Quando falam, ainda não viram para quem pede.
+- **Pendente**: Medir o custo e virar o morador para a pessoa.
+- **Arquivos**: `src/render/residents-view.ts`, `src/render/reopening-view.ts`, `src/config/residents-view.ts`
+- **Commits**: ver `git log` ("feat: os moradores aparecem na praça (169)")
 
 ### ⏳ Tópico 170 — A praça enche aos poucos
 - **Status**: Pendente
