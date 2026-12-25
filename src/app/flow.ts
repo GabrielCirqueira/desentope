@@ -196,7 +196,7 @@ function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen):
   if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
   if (screen === 'options') views.options.show();
   if (screen === 'credits') views.credits.show();
-  if (screen === 'help') views.help.show(getDevice());
+  if (screen === 'help') views.help.show(getDevice(), state.regionsOpen);
 }
 
 /** A aba pedida pela foto (`?tela=Progresso-raros`), só em desenvolvimento. */

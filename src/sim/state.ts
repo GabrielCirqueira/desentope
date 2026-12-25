@@ -71,6 +71,8 @@ export interface GameState {
   region: RegionId;
   /** Áreas prontas das regiões que não estão carregadas; a atual lê de `areas`. */
   regionProgress: Partial<Record<RegionId, number>>;
+  /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
+  cityPerfect: boolean;
   /** As regiões que a pessoa já pagou para abrir; a praça nunca está aqui. */
   regionsOpen: RegionId[];
   /** As regiões que não estão carregadas, com o que é de cada uma (tópico 184). */
@@ -136,6 +138,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     revival: createRevival(regionData('plaza')),
     region: 'plaza',
     regionProgress: {},
+    cityPerfect: false,
     regionsOpen: [],
     regionSlots: {},
     aimSeconds: 0,

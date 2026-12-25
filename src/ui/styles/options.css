@@ -184,3 +184,15 @@
   gap: calc(8 * var(--u));
   font: 700 calc(19 * var(--u)) / 1.15 var(--texto);
 }
+
+.help-notes {
+  display: grid;
+  gap: calc(8 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  font-size: calc(22 * var(--u));
+  color: var(--cream, #fff4dc);
+  text-align: center;
+}
+.help-notes p[hidden] {
+  display: none;
+}

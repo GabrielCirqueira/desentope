@@ -185,14 +185,14 @@
 - **Commits**: ver `git log` ("feat: ambiente próprio da feira e do parque (198, parte)")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Em parte: só os documentos
+- **Status**: Em parte: conquistas novas e as linhas da feira e do parque no Como jogar
 - **Data**: 24/12/2026
-- **Implementação**: `docs/jogo.md` ganhou a seção da cidade inteira (feira, parque, níveis, final e mapa).
-- **Verificação**: Só leitura do texto; nenhum teste com arquivo salvo de verdade.
-- **Diferente do plano**: Conquistas, páginas da ajuda e salvamentos dos lotes 7 e 8 não foram tocados.
-- **Pendente**: Faltam: abrir de verdade as partidas dos lotes 7, 8 e 9; salvar no meio do carrinho cheio, do plantio e da troca de região; o controle (carrinho, brinquedos e mapa); as páginas da feira e do parque no Como jogar; as conquistas novas; a limpeza do que ficou sem uso; `docs/tecnico.md` e o `README.md`.
+- **Implementação**: Quatro conquistas novas: abrir a rua da feira, abrir o parque, Cidade limpa e Cidade 100% (`config/achievements.ts`, `sim/achievements.ts`, o estado guarda `cityPerfect`). O Como jogar ganhou uma linha da feira e uma do parque, que só aparecem depois de abrir cada rua (`ui/screens/help.ts`). `docs/jogo.md` descreve a cidade inteira.
+- **Verificação**: `make check` passa. Não vi as conquistas nem a ajuda na tela.
+- **Diferente do plano**: As conquistas de 8 barracas, 18 plantas, 4 brinquedos e carrinho cheio não foram feitas, porque esses contadores não existem no estado; as de abrir as regiões e as de cidade existem. As linhas do Como jogar são texto, sem foto.
+- **Pendente**: Faltam: abrir de verdade as partidas dos lotes 7, 8 e 9; salvar no meio do carrinho cheio, do plantio e da troca; o controle (carrinho, brinquedos e mapa); as conquistas de barracas, plantas, brinquedos e carrinho; a limpeza do que ficou sem uso; `docs/tecnico.md` e o `README.md`.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("docs: registra o tópico 199")
+- **Commits**: ver `git log` ("feat: conquistas das regiões e da cidade e linhas da feira e do parque na ajuda (199, parte)")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
 - **Status**: Em parte: o roteiro está escrito; o resto do tópico não foi feito

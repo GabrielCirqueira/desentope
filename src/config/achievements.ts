@@ -11,7 +11,9 @@ export type Condition =
   | { kind: 'repairs'; count: number }
   | { kind: 'shops'; count: number }
   | { kind: 'dog' }
-  | { kind: 'requests'; count: number };
+  | { kind: 'requests'; count: number }
+  | { kind: 'regionOpen'; region: 'market' | 'park' }
+  | { kind: 'cityClean'; perfect: boolean };
 
 export interface Achievement {
   code: string;
@@ -56,6 +58,10 @@ export const ACHIEVEMENTS = [
   { code: 'ALL_SHOPS', condition: { kind: 'shops', count: 8 } },
   { code: 'DOG_FOUND', condition: { kind: 'dog' } },
   { code: 'REQUESTS_20', condition: { kind: 'requests', count: 20 } },
+  { code: 'OPEN_MARKET', condition: { kind: 'regionOpen', region: 'market' } },
+  { code: 'OPEN_PARK', condition: { kind: 'regionOpen', region: 'park' } },
+  { code: 'CITY_CLEAN', condition: { kind: 'cityClean', perfect: false } },
+  { code: 'CITY_PERFECT', condition: { kind: 'cityClean', perfect: true } },
 ] as const satisfies readonly Achievement[];
 
 export type AchievementCode = (typeof ACHIEVEMENTS)[number]['code'];

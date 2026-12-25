@@ -46,6 +46,19 @@ function createSteps(screen: HTMLElement): void {
   }
 }
 
+/** Uma linha para a feira e outra para o parque, que só aparecem depois de abrir cada rua. */
+function createRegionNotes(screen: HTMLElement) {
+  const notes = createElement(screen, 'help-notes');
+  const market = createElement(notes, '', 'p');
+  market.textContent = t('help.market');
+  const park = createElement(notes, '', 'p');
+  park.textContent = t('help.park');
+  return (open: readonly string[]): void => {
+    market.hidden = !open.includes('market');
+    park.hidden = !open.includes('park');
+  };
+}
+
 function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
   const button = createElement(parent, className, 'button') as HTMLButtonElement;
   button.type = 'button';
@@ -60,6 +73,7 @@ export function createHelp(parent: HTMLElement, onBack: () => void) {
   const back = createButton(screen, 'placa fixa centro screen-back', t('screen.back'));
   back.addEventListener('click', onBack);
   createSteps(screen);
+  const updateNotes = createRegionNotes(screen);
   const tabs = createElement(screen, 'options-tabs help-tabs');
   const body = createElement(screen, 'quadro com-abas help-body');
 
@@ -80,8 +94,9 @@ export function createHelp(parent: HTMLElement, onBack: () => void) {
 
   return {
     pick,
-    show(tab: HelpTab): void {
+    show(tab: HelpTab, regionsOpen: readonly string[] = []): void {
       pick(tab);
+      updateNotes(regionsOpen);
       screen.hidden = false;
       back.focus();
     },

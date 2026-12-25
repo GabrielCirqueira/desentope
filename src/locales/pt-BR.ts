@@ -282,6 +282,10 @@ export const ptBR = {
   'achievement.FIRST_REPAIR': 'Primeiro conserto',
   'achievement.FIRST_SHOP': 'Primeira loja reaberta',
   'achievement.ALL_SHOPS': 'Rua viva: 8 lojas',
+  'achievement.OPEN_MARKET': 'Abriu a rua da feira',
+  'achievement.OPEN_PARK': 'Abriu o parque',
+  'achievement.CITY_CLEAN': 'Cidade limpa',
+  'achievement.CITY_PERFECT': 'Cidade 100%',
   'achievement.DOG_FOUND': 'Achou o Caramelo',
   'achievement.REQUESTS_20': '20 pedidos atendidos',
   'achievement.TRASH_100': '100 lixos',
@@ -401,6 +405,10 @@ export const ptBR = {
   'help.step3Text': 'Passe perto da caçamba. A mochila esvazia sozinha.',
   'help.step4': 'Abra o ralo',
   'help.step4Text': 'Área limpa? Abra o ralo e veja a água da praça descer.',
+  'help.market':
+    'Feira: pegue o carrinho com E perto do portão, monte as barracas e venda o carrinho cheio na caçamba.',
+  'help.park':
+    'Parque: plante árvores e canteiros segurando E, e monte o balanço, o escorregador e a gangorra.',
   'help.tab.keyboard': 'Teclado e mouse',
   'help.tab.pad': 'Controle',
   'help.walk': 'Andar',

@@ -44,7 +44,8 @@ function cityPerfect(state: GameState): boolean {
 export function settleCity(state: GameState, events: GameEvent[]): void {
   if (state.finished || !regionsClean(state)) return;
   state.finished = true;
-  events.push({ type: 'cityCleaned', perfect: cityPerfect(state) });
+  state.cityPerfect = cityPerfect(state);
+  events.push({ type: 'cityCleaned', perfect: state.cityPerfect });
 }
 
 /** O tampão fica no bueiro do meio; só se solta de perto dele. */

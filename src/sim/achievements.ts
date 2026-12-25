@@ -19,6 +19,8 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   shops: 'shopOpened',
   dog: 'dogFound',
   requests: 'requestDone',
+  regionOpen: 'regionOpened',
+  cityClean: 'cityCleaned',
 };
 
 /** A ordem das áreas é livre: vale a área limpa, não o número da que está em foco. */
@@ -53,6 +55,10 @@ function isMet(condition: Condition, state: GameState): boolean {
       return state.revival.dogFound;
     case 'requests':
       return state.revival.requestsDone >= condition.count;
+    case 'regionOpen':
+      return state.regionsOpen.includes(condition.region);
+    case 'cityClean':
+      return state.finished && (!condition.perfect || state.cityPerfect);
   }
 }
 
@@ -97,5 +103,9 @@ export function getAchievementShare(condition: Condition, state: GameState): num
       return state.revival.dogFound ? 1 : 0;
     case 'requests':
       return share(state.revival.requestsDone, condition.count);
+    case 'regionOpen':
+      return state.regionsOpen.includes(condition.region) ? 1 : 0;
+    case 'cityClean':
+      return state.finished && (!condition.perfect || state.cityPerfect) ? 1 : 0;
   }
 }
