@@ -10,7 +10,7 @@
 - **Ação:** um botão. Segurando e andando, a ferramenta de chão (6 tipos, pelo Tamanho) limpa lodo, manchas e lixo solto; com a mira num monte, objeto grande ou ralo, puxa. Mais 24 raros escondidos.
 - **Melhorias:** Tamanho, Força, Velocidade e Mochila, em cartões (E) em qualquer lugar.
 - **Controles:** andar, correr, pular, agachar e deslizar, olhar, botão esquerdo, E, H e Esc; há suporte a controle.
-- **Tela:** contador de sujeira, nome e % da área, dinheiro, próxima melhoria, mochila, uma dica por vez, faixas de marco; mapa das 8 áreas na pausa; tamanho da interface de 80 a 140%.
+- **Tela:** contador de sujeira, nome e % da área, dinheiro, próxima melhoria, mochila, uma dica por vez, faixas de marco; mapa das 8 áreas na pausa; tamanho da interface do jogo de 50 a 140% (os menus não mudam).
 - **Vida:** a praça ganha cor, flores, fontes, bichos e luzes conforme limpa.
 - **Final:** com as 8 áreas prontas, o tampão do meio solta; câmera no alto, redemoinho, resultado com antes e depois.
 - **Salvamento:** arquivo versão 8; partidas das versões 5 a 7 são convertidas.
@@ -178,7 +178,7 @@ Abrem pelo menu ou pela pausa e valem na hora. “Restaurar padrão” vale só 
 | Imagem | Limite de quadros | 30, 60, 120, sem limite | Sem limite |
 | Imagem | Campo de visão | 60 a 100 graus | 75 |
 | Jogo | Mostrar dicas, correr sempre | Sim, não | Sim, não |
-| Jogo | Tamanho da interface | 80 a 140% | 100% |
+| Imagem | Tamanho da interface (só o que aparece jogando) | 50 a 140% | 100% |
 | Controles | Sensibilidade | 1 a 10 | 5 |
 | Controles | Inverter olhar vertical | Sim, não | Não |
 | Acessibilidade | Limpar | Segurando o botão, um clique liga e desliga | Segurando |

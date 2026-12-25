@@ -90,3 +90,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 27 — Opção de aumentar e diminuir a interface
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: a opção "Tamanho da interface" existia, mas ficava na aba Jogo, só diminuía até 80% e mexia também nos menus.
+- **Como reproduzir**: Opções, aba Jogo, na versão anterior.
+- **Causa**: a opção mudava a medida de tudo, e a faixa era de 80 a 140%.
+- **Solução**: a opção foi para **Opções > Imagem**, vai de 50 a 140% de 10 em 10 e muda só o que aparece jogando; 100% é o tamanho novo da M26. O máximo é 140% porque acima disso o contador e as melhorias se cobrem. Em 140% a mochila sobe para cima da barra (`UI_BIG_PERCENT`). A mira não encolhe abaixo do padrão, para não sumir.
+- **Verificação**: `npm run check` passa. No Chrome, mexi na barra das Opções para 50, 80, 130 e 140% e voltei ao jogo em cada uma: um script não achou sobreposição nem corte entre as peças da tela, e olhei as fotos. O título das Opções ficou com a mesma largura em todas. Com 70% escolhido, fechei e reabri o jogo: continuou em 70%.
+- **Pendente**: quem usava mais de 100% vê a interface menor que antes, porque 140% de agora equivale a 105% da antiga. Em 50% as letras pequenas ficam difíceis de ler em telas menores.
+- **Arquivos**: `src/config/settings.ts`, `src/app/flow.ts`, `src/ui/styles/pecas.css`, `scripts/tamanhos.ts`, `docs/tecnico.md`
+- **Commits**: ver `git log`
+
+---

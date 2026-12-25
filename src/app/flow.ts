@@ -1,7 +1,7 @@
 import type { AudioEngine } from '../audio/audio-engine';
 import { SHOP } from '../config/hud';
 import type { RegionId } from '../config/regions';
-import { REDUCED_GLOW, type SettingKey } from '../config/settings';
+import { REDUCED_GLOW, type SettingKey, UI_BIG_PERCENT } from '../config/settings';
 import { getDevice } from '../input/device';
 import { t } from '../locales';
 import { setFieldOfView } from '../render/camera-rig';
@@ -253,9 +253,8 @@ export function createFlow(deps: FlowDeps): Flow {
     deps.view.setShakeScale(settings.shakePercent / 50);
     deps.view.setGlowScale(settings.reduceGlow ? REDUCED_GLOW : 1);
     deps.setHintsEnabled(settings.showHints);
-    // Acima de 120%, a dica e os achados mudam de lugar.
-    document.documentElement.toggleAttribute('data-big', settings.uiScalePercent > 120);
-    // Na raiz: é lá que `--u` é calculado.
+    document.documentElement.toggleAttribute('data-big', settings.uiScalePercent > UI_BIG_PERCENT);
+    // Na raiz: é lá que `--tamanho-jogo` é calculado.
     document.documentElement.style.setProperty('--escala', String(settings.uiScalePercent / 100));
     deps.audio.setVolumes({
       master: settings.masterVolume / 100,

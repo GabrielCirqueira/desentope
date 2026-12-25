@@ -576,22 +576,9 @@
   opacity: 0;
 }
 
-/* Interface acima de 120%: a dica sobe, os achados descem e as telas não crescem. */
-:root[data-big] .dica {
-  bottom: calc(170 * var(--u));
-}
-
-:root[data-big] .acao {
-  top: calc(50% + 40 * var(--u));
-}
-
-/* A ação já diz o que fazer: a dica espera. */
-:root[data-big] .hud:has(.acao:not([hidden])) .dica {
-  display: none;
-}
-
-:root[data-big] .achados {
-  top: calc(250 * var(--u));
+/* No maior tamanho (UI_BIG_PERCENT) a mochila não cabe ao lado das ferramentas: fica acima delas. */
+:root[data-big] .mochila {
+  bottom: calc(160 * var(--u));
 }
 
 /* Só o que aparece jogando muda de tamanho; menus e telas ficam como no design. */
@@ -601,4 +588,9 @@
 
 .quick-shop {
   --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
+}
+
+/* A mira não encolhe abaixo do padrão: menor que isso, some no meio da praça. */
+.mira {
+  --u: calc(min(100vw / 1600, 100vh / 900) * max(var(--tamanho-jogo), 0.75));
 }

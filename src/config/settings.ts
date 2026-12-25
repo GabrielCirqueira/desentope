@@ -68,7 +68,8 @@ export const SETTINGS = {
   // Um clique liga a limpeza, outro desliga: para não cansar a mão.
   toggleClean: toggle(false, ['options.toggleClean.hold', 'options.toggleClean.click'], false),
   shakePercent: slider(0, 100, 50, 10),
-  uiScalePercent: slider(80, 140, 100, 10),
+  // Só o que aparece jogando: contador, dinheiro, ferramentas, avisos. Os menus não mudam.
+  uiScalePercent: slider(50, 140, 100, 10),
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;
@@ -79,11 +80,14 @@ export type Settings = { [K in SettingKey]: ValueOf<(typeof SETTINGS)[K]> };
 
 export const SETTING_TABS = [
   { id: 'audio', keys: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
-  { id: 'video', keys: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees'] },
-  { id: 'game', keys: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion', 'uiScalePercent'] },
+  { id: 'video', keys: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'] },
+  { id: 'game', keys: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion'] },
   { id: 'controls', keys: ['sensitivity', 'invertY'] },
   { id: 'accessibility', keys: ['toggleClean', 'shakePercent', 'reduceGlow'] },
 ] as const satisfies readonly { id: string; keys: readonly SettingKey[] }[];
+
+/** Acima disto a mochila não cabe ao lado da barra de ferramentas e sobe. */
+export const UI_BIG_PERCENT = 130;
 
 /** Com "reduzir brilhos", quanto sobra de cada brilho. */
 export const REDUCED_GLOW = 0.5;

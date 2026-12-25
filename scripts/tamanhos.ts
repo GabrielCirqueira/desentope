@@ -18,7 +18,7 @@ const SIZES = [
   [2560, 1080],
 ] as const;
 /** As escalas são conferidas no menor tamanho. */
-const SCALES = [0.8, 1.2, 1.4];
+const SCALES = [0.5, 1.2, 1.4];
 const SCREENS = [
   'Main',
   'MenuPrimeira',
@@ -127,7 +127,7 @@ try {
     await resize(...SIZES[0]);
     for (const scale of SCALES) {
       await page.run(`document.documentElement.style.setProperty('--escala', '${scale}');
-        document.documentElement.toggleAttribute('data-big', ${scale > 1.2});`);
+        document.documentElement.toggleAttribute('data-big', ${scale > 1.3});`);
       await sleep(400);
       await check(`${name} escala ${scale}`);
       if (process.env.FOTOS && scale === 1.4) {

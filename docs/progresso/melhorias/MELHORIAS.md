@@ -34,3 +34,4 @@
 | M24 | Depois do final do bueiro, puxar e limpar voltam a funcionar nas outras regiões | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
 | M25 | Levantamento de todos os sons e do que falta | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
 | M26 | Interface do jogo menor na tela | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
+| M27 | Opção de aumentar e diminuir a interface | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
