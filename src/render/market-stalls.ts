@@ -29,7 +29,9 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
   const rules = regionData(region).repairs.filter((repair) => repair.assemble);
   const geometry = new PlaneGeometry(1, 1);
   const material = new MeshBasicMaterial({ color: STALL_VIEW.markColor });
+  const dirt = new MeshBasicMaterial({ color: STALL_VIEW.dirtColor });
   const ground = regionData(region).ground;
+  const plants = rules.map((rule) => rule.plant === true);
   const stalls: Stall[] = rules.map((rule) => {
     const model = models.getLightModel(rule.whole).clone();
     const y = ground.heightAt(rule.x, rule.z) ?? 0;
@@ -37,7 +39,7 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
     model.rotation.y = rule.rotationY;
     model.visible = false;
     new Box3().setFromObject(model).getSize(size);
-    const mark = new Mesh(geometry, material);
+    const mark = new Mesh(geometry, rule.plant ? dirt : material);
     mark.rotation.x = -Math.PI / 2;
     mark.rotation.z = rule.rotationY;
     mark.scale.set(size.x * STALL_VIEW.markShare, size.z * STALL_VIEW.markShare, 1);
@@ -54,7 +56,12 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
           Math.max(0, stall.grow + ((done ? 1 : -1) * dt) / STALL_PERK.growSeconds),
         );
         stall.model.visible = stall.grow > 0;
-        stall.model.scale.y = Math.max(0.001, stall.grow);
+        // Plantas crescem inteiras e passam um pouco do tamanho; barracas crescem de baixo para cima.
+        if (plants[index]) {
+          const k = stall.grow;
+          const over = 1 + Math.sin(k * Math.PI) * STALL_VIEW.plantOvershoot;
+          stall.model.scale.setScalar(Math.max(0.001, k * over));
+        } else stall.model.scale.y = Math.max(0.001, stall.grow);
         // A marca no chão some quando a barraca termina de crescer.
         stall.mark.visible = stall.grow < 1;
       }

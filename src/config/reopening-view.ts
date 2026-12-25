@@ -42,6 +42,9 @@ export const CART_VIEW = {
 /** A marca no chão onde a barraca será montada (tópico 188). */
 export const STALL_VIEW = {
   markColor: 0x2a2f45,
+  dirtColor: 0x4a3524,
+  /** A árvore passa um pouco do tamanho e volta. */
+  plantOvershoot: 0.12,
   markShare: 0.9,
   markLiftMeters: 0.03,
 } as const;

@@ -193,14 +193,40 @@ export interface SlotAction {
   nameKey: string;
   priceDollars: number;
   /** A vantagem de ter montado: preço de venda de materiais, ou andar mais depressa. */
-  perk: { kind: 'sell'; materials: readonly string[] } | { kind: 'walk' };
+  perk?: { kind: 'sell'; materials: readonly string[] } | { kind: 'walk' };
+  /** Plantar em vez de montar: texto e cor da marca no chão (terra). */
+  plant?: boolean;
 }
 
 const FRUIT = { kind: 'sell', materials: ['wood', 'leaves'] } as const;
 const FISH = { kind: 'sell', materials: ['bottles', 'metal'] } as const;
 const PASTEL = { kind: 'walk' } as const;
 
+/** As 10 árvores, os 8 canteiros e o balanço do parque (tópico 192): do mais barato ao mais caro. */
+function plantings(): Record<string, SlotAction> {
+  const out: Record<string, SlotAction> = {};
+  for (let i = 0; i < 10; i++) {
+    out[`tree-${i + 1}`] = {
+      action: 'assemble',
+      plant: true,
+      nameKey: 'repair.tree',
+      priceDollars: 800 + i * 400,
+    };
+  }
+  for (let i = 0; i < 8; i++) {
+    out[`flowers-${i + 1}`] = {
+      action: 'assemble',
+      plant: true,
+      nameKey: 'repair.flowers',
+      priceDollars: 500 + i * 250,
+    };
+  }
+  out['swing-1'] = { action: 'assemble', nameKey: 'repair.swing', priceDollars: 6_000 };
+  return out;
+}
+
 export const SLOT_ACTIONS: Readonly<Record<string, SlotAction>> = {
+  ...plantings(),
   'stall-1': { action: 'assemble', nameKey: 'repair.stallFruit', priceDollars: 400, perk: FRUIT },
   'stall-2': { action: 'assemble', nameKey: 'repair.stallFish', priceDollars: 500, perk: FISH },
   'stall-3': { action: 'assemble', nameKey: 'repair.stallPastel', priceDollars: 700, perk: PASTEL },

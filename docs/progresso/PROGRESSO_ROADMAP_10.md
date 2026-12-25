@@ -115,7 +115,14 @@
 - **Commits**: ver `git log` ("feat: o parque ganha alvos, áreas e lodo verde (191)")
 
 ### ⏳ Tópico 192 — Plantar
-- **Status**: Pendente
+- **Status**: Feito, falta ver (as 18 plantas existem e crescem; faltam adubo, regar, flores em volta e a vida do parque)
+- **Data**: 24/12/2026
+- **Implementação**: As 10 árvores, os 8 canteiros e o balanço do parque são lugares vazios do mapa com ação por `id` (`SLOT_ACTIONS` em `config/regions.ts`) e entram como consertos sem peça quebrada, com as regras do 164: limpar 2,5 m em volta, segurar E e pagar. A mira diz "Plantar árvore: falta $X" e "Segure para plantar árvore ($X)". Antes há um montinho de terra no chão; plantada, a árvore cresce inteira em 1,6 s e passa 12% do tamanho antes de voltar (`render/market-stalls.ts`, que agora serve a feira e o parque). Preços provisórios em dólar: árvores de $800 a $4.400, canteiros de $500 a $2.250 e o balanço $6.000.
+- **Verificação**: `make check` passa. Teste das regras no parque: 19 lugares com os modelos certos (árvore, árvore grande, palmeira, arbusto, canteiro, balanço). Fotos na RX 7600 (`docs/progresso/fotos/lote10-192/`): sem plantas, crescendo, 6 plantadas e as 18 plantadas (o gramado cheio de árvores), 0 erros no console. Na foto das 18 o quadro marcou 60 fps com 216 chamadas de desenho e 494 mil triângulos.
+- **Diferente do plano**: A muda deveria custar folha (adubo), não dinheiro, mas isso exige um contador novo no estado e no arquivo salvo; fica em dólar até uma rodada que mexa no salvamento. A árvore cresce inteira (não tronco primeiro e copa depois) porque o modelo é um só.
+- **Pendente**: Faltam: o adubo (folhas e lama vendidas no parque), a pá cravando e as folhinhas caindo, as 4 m de grama mais verde com flores em volta, regar com a mangueira (15% maior e prêmio), passarinhos, borboletas e a luz mais quente com as 18 plantadas. Os triângulos com as 18 plantadas (494 mil) passam da meta de 350 mil do PC simples: precisa de medida nos 3 níveis e, se for o caso, versão leve ou menos árvores no nível mínimo.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: plantar as 10 árvores, 8 canteiros e o balanço do parque (192)")
 
 ### ⏳ Tópico 193 — Brinquedos
 - **Status**: Pendente

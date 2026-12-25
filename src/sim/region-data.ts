@@ -114,6 +114,7 @@ function stallsOf(layout: RegionLayout): RepairRules[] {
       rotationY: slot.rotationY,
       priceDollars: action.priceDollars,
       assemble: true,
+      plant: action.plant === true,
       slotId: slot.id,
     });
   }

@@ -44,7 +44,7 @@ function repairAction(state: GameState, hint: Extract<RevivalHint, { kind: 'repa
   const rules = dataOf(state).repairs[hint.index];
   const name = t((rules?.nameKey ?? 'repair.bench') as TextKey);
   const price = money(hint.price);
-  const kind = rules?.assemble ? 'assemble' : 'repair';
+  const kind = rules?.plant ? 'plant' : rules?.assemble ? 'assemble' : 'repair';
   if (hint.stage === 'dirty') return { key: null, text: t('target.repairDirty') };
   if (hint.stage === 'need') return { key: null, text: t(`target.${kind}Need`, { name, price }) };
   return { key: 'key.interact', text: t(`target.${kind}Ready`, { name, price }) };
