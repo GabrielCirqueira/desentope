@@ -115,7 +115,14 @@
 - **Commits**: ver `git log` ("feat: Caramelo e o gato (171, em parte)")
 
 ### ⏳ Tópico 172 — Pedir, aceitar e entregar
-- **Status**: Pendente
+- **Status**: Feito em parte (cartão no canto com fala, meta, barra e prêmio)
+- **Data**: 24/12/2026
+- **Implementação**: O morador que pede aparece no canto com o nome, a fala, a tecla E para aceitar e, depois, a meta curta, a barra de progresso e o prêmio (`ui/hud/revival-hud.ts`). O texto de cada pedido está em `locales/pt-BR.ts`.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console). Vi o cartão do Seu Jorge com "E: aceitar".
+- **Diferente do plano**: Sem o "!" amarelo sobre o morador, a seta amarela no mapa, o balão de fala flutuante e a tecla J para esconder o cartão.
+- **Pendente**: Sinal sobre o morador, seta e J.
+- **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/ui/styles/revival.css`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: cartão do pedido (172, em parte)")
 
 ### ⏳ Tópico 173 — Os 10 chamados
 - **Status**: Pendente
