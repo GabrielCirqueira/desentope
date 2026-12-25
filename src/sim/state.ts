@@ -1,5 +1,6 @@
 import { LAYERS } from '../config/layers';
 import type { RareId } from '../config/rares';
+import type { RegionId } from '../config/regions';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
@@ -61,6 +62,10 @@ export interface GameState {
   tools: ToolsState;
   /** Consertos, lojas, chamados e moradores (lote 9). */
   revival: RevivalState;
+  /** Em que região a pessoa está (lote 10). Só a praça é jogável por enquanto. */
+  region: RegionId;
+  /** Áreas prontas das regiões que não estão carregadas; a atual lê de `areas`. */
+  regionProgress: Partial<Record<RegionId, number>>;
   /** Há quanto tempo a mira está no alvo de agora. */
   aimSeconds: number;
   /** O alvo que a mira escolheu, ou -1. */
@@ -119,6 +124,8 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     gesture: createGesture(),
     tools: createTools(),
     revival: createRevival(),
+    region: 'plaza',
+    regionProgress: {},
     aimSeconds: 0,
     aimTarget: -1,
     player: createPlayerPose(),

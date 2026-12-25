@@ -15,7 +15,14 @@
 - **Commits**: ver `git log` ("docs: abre o lote 10 e guarda o ponto de volta (181)")
 
 ### ⏳ Tópico 182 — Regiões nas regras
-- **Status**: Pendente
+- **Status**: Feito em parte (a tabela das regiões e a regra de abertura; o estado por região ainda não foi separado)
+- **Data**: 24/12/2026
+- **Implementação**: `config/regions.ts` guarda as 3 regiões (praça, rua da feira, parque), com número de áreas, sujeira e a regra de abertura (4 áreas da praça e $6.000; 3 da feira e $24.000). `sim/regions.ts` diz em que região a pessoa está e quando as outras abrem. O estado ganhou `region` (sempre a praça por enquanto) e `regionProgress`.
+- **Verificação**: `make check` passa. O robô repetiu a partida do 181 com o mesmo resultado, semente 1: só limpando 2h02m57 e fazendo tudo 2h15m10, iguais ao antes.
+- **Diferente do plano**: Não separei o estado da pessoa do estado da região (a região atual segue nos campos de sempre, ver `DECISOES.md`), as regiões novas ainda não têm lodo, alvos nem áreas, nada guarda a região parada comprimida e o arquivo salvo não leva a região. O número grande da tela segue sendo o da praça.
+- **Pendente**: Guardar e trocar o estado de cada região, salvar a região e criar o estado das duas novas.
+- **Arquivos**: `src/config/regions.ts`, `src/sim/{regions,state}.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: as três regiões nas regras (182, em parte)")
 
 ### ⏳ Tópico 183 — Mapas, colisão e luz das regiões
 - **Status**: Pendente
