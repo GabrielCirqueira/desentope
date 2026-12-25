@@ -9,6 +9,13 @@ export const INTERACTIONS = {
   shelf: { x: 10, z: 14.5, radiusMeters: 2.8 },
 } as const;
 
+/** Nas regiões de fora, o ponto de uso nasce da estação do mapa: a pessoa fica a esta distância dela. */
+export const STATION_USE = {
+  standMeters: 1.5,
+  dumpsterRadiusMeters: 3.4,
+  shopRadiusMeters: 2.8,
+} as const;
+
 /** A mira: o que a pessoa quer usar quando segura o botão. */
 export const AIM = {
   /** A dica de um alvo aparece a tantas vezes o alcance. */

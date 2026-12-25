@@ -2,6 +2,7 @@
 // vez de constantes da praça. A praça recebe exatamente os valores de sempre; a feira e o parque
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 import { AREA_TOTALS, AREAS, type AreaRules } from '../config/areas';
+import { INTERACTIONS, STATION_USE } from '../config/interactions';
 import { getLowArea, type Layout, PLAZA_BASE } from '../config/layout';
 import { MARKET_AREA_TOTALS, MARKET_AREAS } from '../config/market-areas';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
@@ -39,6 +40,33 @@ export interface RegionData {
   sludgeThickness: readonly number[];
   repairs: readonly RepairRules[];
   shops: readonly ShopRules[];
+  /** Onde se vende, se compra e se olha a prateleira nesta região. */
+  stations: readonly Station[];
+}
+
+export interface Station {
+  kind: 'dumpster' | 'shop' | 'shelf';
+  x: number;
+  z: number;
+  radiusMeters: number;
+}
+
+/** Caçamba e barraca do mapa de uma região de fora, com o ponto onde a pessoa fica de frente. */
+function stationsOf(layout: Layout): Station[] {
+  const out: Station[] = [];
+  for (const item of layout.items) {
+    const name: string = item.model;
+    const kind = name.endsWith('dumpster') ? 'dumpster' : name.endsWith('shop') ? 'shop' : null;
+    if (kind === null) continue;
+    out.push({
+      kind,
+      x: item.position[0] + Math.sin(item.rotationY) * STATION_USE.standMeters,
+      z: item.position[2] + Math.cos(item.rotationY) * STATION_USE.standMeters,
+      radiusMeters:
+        kind === 'dumpster' ? STATION_USE.dumpsterRadiusMeters : STATION_USE.shopRadiusMeters,
+    });
+  }
+  return out;
 }
 
 /** O resto da região (calçada, centro) limpa com a mesma força em todas. */
@@ -59,6 +87,12 @@ function plaza(): RegionData {
     sludgeThickness: SLUDGE.thickness,
     repairs: REPAIRS,
     shops: SHOPS,
+    stations: [
+      { kind: 'dumpster', ...INTERACTIONS.dumpster },
+      { kind: 'dumpster', ...INTERACTIONS.dumpsterNorth },
+      { kind: 'shop', ...INTERACTIONS.shop },
+      { kind: 'shelf', ...INTERACTIONS.shelf },
+    ],
   };
 }
 
@@ -87,6 +121,7 @@ function outside(
     sludgeThickness: [...grid.map((_, i) => content.thickness[i] ?? 1), REST_THICKNESS],
     repairs: [],
     shops: [],
+    stations: stationsOf(layout),
   };
 }
 

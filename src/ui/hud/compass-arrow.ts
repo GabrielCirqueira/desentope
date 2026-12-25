@@ -1,7 +1,7 @@
 import { HUD } from '../../config/hud';
-import { INTERACTIONS } from '../../config/interactions';
 import { t } from '../../locales';
 import { getFreeSpace } from '../../sim/backpack';
+import { dataOf } from '../../sim/region-data';
 import type { GameState } from '../../sim/state';
 import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
@@ -15,10 +15,11 @@ const BIN =
   '<svg class="cacamba" viewBox="0 0 54 46" aria-hidden="true"><path d="M3 9h48l-5 28a4 4 0 0 1-4 3H12a4 4 0 0 1-4-3Z" fill="#FFC629" stroke="#14264D" stroke-width="5" stroke-linejoin="round"/><path d="M18 17v14M27 17v14M36 17v14" stroke="#14264D" stroke-width="5" stroke-linecap="round"/></svg>';
 
 /** Onde está a caçamba mais perto: a distância e o ângulo (positivo à esquerda). */
-function toBin({ player }: GameState): { meters: number; degrees: number } {
-  const { dumpster, dumpsterNorth } = INTERACTIONS;
+function toBin(state: GameState): { meters: number; degrees: number } {
+  const { player } = state;
   const away = (spot: { x: number; z: number }) => Math.hypot(spot.x - player.x, spot.z - player.z);
-  const spot = away(dumpster) < away(dumpsterNorth) ? dumpster : dumpsterNorth;
+  const bins = dataOf(state).stations.filter((station) => station.kind === 'dumpster');
+  const spot = bins.reduce((best, bin) => (away(bin) < away(best) ? bin : best), bins[0] ?? player);
   // O yaw 0 olha para -Z.
   const toward = Math.atan2(player.x - spot.x, player.z - spot.z);
   const turn = (toward - player.yaw) * DEGREES;

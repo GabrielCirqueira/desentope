@@ -1,14 +1,13 @@
-import { INTERACTIONS } from '../config/interactions';
+import { dataOf } from './region-data';
 import type { GameState } from './state';
 
 export type Interaction = 'dumpster' | 'shop' | 'shelf';
 
-/** O ponto de uso ao alcance, ou null. */
-export function getNearbyInteraction({ player }: GameState): Interaction | null {
-  for (const name of ['dumpster', 'dumpsterNorth', 'shop', 'shelf'] as const) {
-    const spot = INTERACTIONS[name];
-    if (Math.hypot(player.x - spot.x, player.z - spot.z) <= spot.radiusMeters)
-      return name === 'dumpsterNorth' ? 'dumpster' : name;
+/** O ponto de uso ao alcance, ou null. Cada região tem os seus (caçamba, barraca, prateleira). */
+export function getNearbyInteraction(state: GameState): Interaction | null {
+  const { player } = state;
+  for (const spot of dataOf(state).stations) {
+    if (Math.hypot(player.x - spot.x, player.z - spot.z) <= spot.radiusMeters) return spot.kind;
   }
   return null;
 }
