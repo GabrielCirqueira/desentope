@@ -65,14 +65,14 @@
 - **Commits**: ver `git log` ("feat: porta da loja abre com tábuas caindo (166, em parte)")
 
 ### ⏳ Tópico 167 — A loja aberta
-- **Status**: Feito em parte (faixa de loja reaberta; faltam luz, papel colorido e morador na porta)
+- **Status**: Feito em parte (faixa, luz da vitrine e papel colorido)
 - **Data**: 24/12/2026
-- **Implementação**: A faixa "PADARIA REABERTA!" com a vantagem embaixo sai na fila de avisos (`ui/hud/revival-hud.ts`, textos em `locales`). O morador de cada loja aparece pela regra de chegada.
-- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console).
-- **Diferente do plano**: Não fiz a luz quente na vitrine, o papel colorido, o brilho de limpo na calçada nem o morador parado na porta (Manoel anda na calçada em frente à padaria).
-- **Pendente**: Luz na vitrine, papel colorido e foto com 0, 4 e 8 lojas.
-- **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/ui/hud/hud.ts`, `src/config/revival-hud.ts`, `src/ui/styles/revival.css`, `src/locales/pt-BR.ts`
-- **Commits**: ver `git log` ("feat: faixa de loja reaberta (167, em parte)")
+- **Implementação**: A faixa de reabertura (167 anterior) ganhou a luz quente na vitrine de cada loja aberta (um plano claro no vidro, sem luz nova) e o papel colorido caindo por 3 s sobre a porta (60 pedaços numa chamada só).
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-165/` (60 fps, 0 erros): o jato da fonte com as gotas aparece depois do conserto.
+- **Diferente do plano**: Falta o brilho de limpo na calçada até 3 m da porta e o morador parado na porta de cada loja.
+- **Pendente**: Brilho de limpo, morador na porta e a foto com 0, 4 e 8 lojas.
+- **Arquivos**: `src/render/plaza-life.ts`
+- **Commits**: ver `git log` ("feat: luz da vitrine e papel colorido (167, em parte)")
 
 ### ⏳ Tópico 168 — Vantagens e aluguel
 - **Status**: Feito em parte (vantagens e aluguel nas regras, aviso do aluguel na tela)
