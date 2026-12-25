@@ -1,5 +1,6 @@
 // Os sons dos lotes 9 e 10 que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
 import { SOUND_LIFE, type SoundName } from '../config/sounds';
+import { STALL_BUILD } from '../config/stall-build';
 import type { GameEvent } from '../sim/events';
 import type { AudioEngine } from './audio-engine';
 
@@ -35,11 +36,18 @@ export function createLifeReactions(audio: AudioEngine): (event: GameEvent) => v
     audio.play(sound);
     if (sound === 'swing' || sound === 'seesaw' || sound === 'slide') laugh(id);
   };
+  const repaired = (event: Extract<GameEvent, { type: 'repairDone' }>): void => {
+    audio.play(REPAIR_SOUND[event.kind]);
+    // Na montagem, as marteladas no ritmo das etapas.
+    if (event.kind === 'stall') {
+      for (const delay of STALL_BUILD.hammerSeconds) audio.play('hammer', 1, delay);
+    }
+    // Uma criança aparece no brinquedo recém-erguido: ri uma vez.
+    if (event.kind === 'toy') laugh(`built-${event.index}`);
+  };
   return (event) => {
     if (event.type === 'repairDone') {
-      audio.play(REPAIR_SOUND[event.kind]);
-      // Uma criança aparece no brinquedo recém-erguido: ri uma vez.
-      if (event.kind === 'toy') laugh(`built-${event.index}`);
+      repaired(event);
     } else if (event.type === 'toyUsed') toyUsed(event.id);
     else if (event.type === 'cityCleaned' && event.perfect) audio.play('fireworks');
   };

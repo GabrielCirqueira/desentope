@@ -61,6 +61,7 @@ export function createSurface(source: MeshStandardMaterial, baked: BakedLight | 
     side: source.side,
     lights: true,
     fog: true,
+    clipping: true,
     defines: { DETAIL_FULL: '' },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,

@@ -33,6 +33,7 @@ export const VERTEX = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
+#include <clipping_planes_pars_vertex>
 attribute float occlusion;
 uniform sampler2D uPalette, uGlow;
 uniform vec3 uColor, uEmissive;
@@ -60,6 +61,7 @@ void main(){
   }
   #endif
   #include <project_vertex>
+  #include <clipping_planes_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
   #include <fog_vertex>
@@ -157,6 +159,7 @@ export const FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
+#include <clipping_planes_pars_fragment>
 uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
 uniform float uWater, uGrime;
@@ -171,6 +174,8 @@ varying float vCoat;
 #endif
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
+  // Só a barraca em montagem tem plano de corte (F27).
+  #include <clipping_planes_fragment>
   float face = gl_FrontFacing ? 1. : -1.;
   vec3 n = vN * face;
   vec3 color = vColor0, glow = vGlow;

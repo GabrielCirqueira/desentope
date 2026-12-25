@@ -13,12 +13,13 @@ import {
   Vector3,
 } from 'three';
 import type { RegionId } from '../config/regions';
-import { STALL_PERK } from '../config/regions';
-import { LAWN, STALL_VIEW, TOMATOES } from '../config/reopening-view';
+import { LAWN, STALL_VIEW } from '../config/reopening-view';
+import { STALL_BUILD } from '../config/stall-build';
 import { WATERING } from '../config/watering';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
+import { createStallBuild, type StallBuild } from './stall-build';
 
 interface Stall {
   model: Object3D;
@@ -27,6 +28,8 @@ interface Stall {
   lawn: Object3D | null;
   /** 0 (sem montar) a 1 (montada). */
   grow: number;
+  /** Só as barracas: a montagem em etapas. As plantas crescem de outro jeito. */
+  build: StallBuild | null;
 }
 
 const size = new Vector3();
@@ -65,23 +68,6 @@ function addLawn(group: Group, x: number, y: number, z: number): Object3D {
   return lawn;
 }
 
-/** Algumas esferas vermelhas sobre o tampo: crescem junto com a barraca, por serem filhas dela. */
-function addTomatoes(model: Object3D, topMeters: number): void {
-  const geometry = new SphereGeometry(TOMATOES.radiusMeters, 8, 6);
-  const material = new MeshBasicMaterial({ color: TOMATOES.color });
-  for (let i = 0; i < TOMATOES.count; i++) {
-    const angle = (i / TOMATOES.count) * Math.PI * 2;
-    const ring = i % 2 === 0 ? 1 : 0.5;
-    const tomato = new Mesh(geometry, material);
-    tomato.position.set(
-      Math.cos(angle) * TOMATOES.spreadMeters * ring,
-      topMeters * TOMATOES.topShare,
-      Math.sin(angle) * TOMATOES.spreadMeters * ring,
-    );
-    model.add(tomato);
-  }
-}
-
 /** O gramado nasce junto com a planta. */
 function showLawn(stall: Stall): void {
   if (!stall.lawn) return;
@@ -89,10 +75,10 @@ function showLawn(stall: Stall): void {
   stall.lawn.scale.setScalar(Math.max(0.001, stall.grow));
 }
 
-/** Plantas crescem inteiras e passam um pouco do tamanho; barracas crescem de baixo para cima. */
-function showGrowth(stall: Stall, plant: boolean, watered: boolean): void {
-  if (!plant) {
-    stall.model.scale.y = Math.max(0.001, stall.grow);
+/** Plantas crescem inteiras e passam um pouco do tamanho; barracas sobem em etapas. */
+function showGrowth(stall: Stall, watered: boolean): void {
+  if (stall.build) {
+    stall.build.pose(stall.grow * STALL_BUILD.seconds);
     return;
   }
   const over = 1 + Math.sin(stall.grow * Math.PI) * STALL_VIEW.plantOvershoot;
@@ -106,7 +92,6 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
   const material = new MeshBasicMaterial({ color: STALL_VIEW.markColor });
   const dirt = new MeshBasicMaterial({ color: STALL_VIEW.dirtColor });
   const ground = regionData(region).ground;
-  const plants = rules.map((rule) => rule.plant === true);
   const stalls: Stall[] = rules.map((rule) => {
     const model = models.getLightModel(rule.whole).clone();
     const y = ground.heightAt(rule.x, rule.z) ?? 0;
@@ -119,22 +104,27 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
     mark.rotation.z = rule.rotationY;
     mark.scale.set(size.x * STALL_VIEW.markShare, size.z * STALL_VIEW.markShare, 1);
     mark.position.set(rule.x, y + STALL_VIEW.markLiftMeters, rule.z);
-    if (rule.slotId === TOMATOES.slotId) addTomatoes(model, size.y);
+    const build = rule.plant ? null : createStallBuild(model, rule.whole, y);
     group.add(model, mark);
     const lawn = rule.plant ? addLawn(group, rule.x, y, rule.z) : null;
-    return { model, mark, lawn, grow: 0 };
+    return { model, mark, lawn, grow: 0, build };
   });
+  // Cada partida aberta traz uma lista de alvos nova: o que já está montado não se monta de novo.
+  let loaded: GameState['targets'] | null = null;
   return {
+    dispose(): void {
+      for (const stall of stalls) stall.build?.dispose();
+    },
     update(state: GameState, dt: number): void {
+      const fresh = loaded !== state.targets;
+      loaded = state.targets;
       for (const [index, stall] of stalls.entries()) {
         const done = state.revival.repaired[index] === true;
-        stall.grow = Math.min(
-          1,
-          Math.max(0, stall.grow + ((done ? 1 : -1) * dt) / STALL_PERK.growSeconds),
-        );
+        const step = ((done ? 1 : -1) * dt) / STALL_BUILD.seconds;
+        stall.grow = fresh ? Number(done) : Math.min(1, Math.max(0, stall.grow + step));
         stall.model.visible = stall.grow > 0;
         showLawn(stall);
-        showGrowth(stall, plants[index] === true, state.watering.watered[index] === true);
+        showGrowth(stall, state.watering.watered[index] === true);
         // A marca no chão some quando a barraca termina de crescer.
         stall.mark.visible = stall.grow < 1;
       }

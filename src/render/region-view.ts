@@ -54,6 +54,7 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
     },
     dispose() {
       life?.dispose();
+      stalls.dispose();
       scene.remove(group);
       group.traverse((object) => {
         if (object instanceof Mesh) object.geometry.dispose();

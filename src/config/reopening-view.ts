@@ -56,18 +56,6 @@ export const STALL_VIEW = {
   markLiftMeters: 0.03,
 } as const;
 
-/** Os tomates de código sobre a barraca de frutas da feira (tópico 190). */
-export const TOMATOES = {
-  slotId: 'stall-1',
-  count: 7,
-  radiusMeters: 0.1,
-  color: 0xd8322a,
-  /** Onde ficam, em volta do meio do tampo, em metros. */
-  spreadMeters: 0.5,
-  /** A altura do tampo, em partes da altura da barraca. */
-  topShare: 0.42,
-} as const;
-
 /** O gramado que nasce em volta de cada planta do parque (tópico 192). */
 export const LAWN = {
   radiusMeters: 2,

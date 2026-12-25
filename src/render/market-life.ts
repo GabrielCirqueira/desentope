@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { MARKET_LIFE as LIFE, STALL_PROPS } from '../config/market-life';
 import type { ModelName } from '../config/models';
+import { SCALE_NEEDLE } from '../config/stall-build';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
@@ -83,10 +84,18 @@ export function createMarketLife(group: Group, models: ModelStore) {
       ),
     ];
     group.add(...items);
-    return { index, items };
+    const needle = items[1]?.getObjectByName('needle');
+    return { index, items, needle };
   });
+  let clock = 0;
   return {
-    update(state: GameState): void {
+    update(state: GameState, seconds: number): void {
+      clock += seconds;
+      // O ponteiro da balança treme.
+      const wave = Math.sin(clock * SCALE_NEEDLE.hertz * Math.PI * 2);
+      for (const [index, { needle }] of props.entries()) {
+        if (needle) needle.rotation.z = wave * SCALE_NEEDLE.radians * (index % 2 ? 1 : -0.6);
+      }
       mesh.visible = stalls.every(({ index }) => state.revival.repaired[index] === true);
       for (const { index, items } of props) {
         for (const item of items) item.visible = state.revival.repaired[index] === true;

@@ -35,6 +35,8 @@ export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLR
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.enabled = preset.shadows;
+  // A barraca da feira é montada com um corte que sobe (tópico 188).
+  renderer.localClippingEnabled = true;
   installTone(renderer);
   renderer.shadowMap.type = PCFShadowMap;
   fitRenderer(renderer, parent, preset);
