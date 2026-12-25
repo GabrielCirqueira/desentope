@@ -3,9 +3,11 @@
 
 import { REPAIR } from '../../src/config/repairs';
 import { SLUDGE } from '../../src/config/sludge';
-import { GARI_TOOL_IDS } from '../../src/config/tools';
+import { GARI_TOOL_IDS, type GariToolId } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
+import { areasToUnlock } from '../../src/sim/area-lock';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
+import { bigTotal } from '../../src/sim/big-objects';
 import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '../../src/sim/cart';
 import { drainLeftToClean } from '../../src/sim/drains';
 import { settleCity } from '../../src/sim/finale';
@@ -21,7 +23,8 @@ import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
 import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
-import { neededTool, toolTakes } from '../../src/sim/tool-rules';
+import { getToolCost, neededTool, ownsTool, toolTakes } from '../../src/sim/tool-rules';
+import { getUpgradeCost } from '../../src/sim/upgrades';
 import {
   placeAt,
   standAtDumpster,
@@ -61,6 +64,8 @@ const TICK_SECONDS = 0.1;
 const AIM_SECONDS = 0.4;
 /** Faixas entre um monte e outro: quem joga varia. */
 const LANES_BETWEEN_PULLS = 2;
+/** Juntando para uma ferramenta, a melhoria tem de custar no máximo esta parte dela. */
+const CHEAP_SHARE = 0.25;
 const LANE_OVERLAP = 0.9;
 const DONE_SHARE = 0.01;
 /** Olhando para o chão, a cabeça fica no ponto mais perto. */
@@ -84,6 +89,8 @@ interface Session {
   revivalSpent: { value: number };
   /** Se o robô empurra o carrinho (só na feira). */
   cart: boolean;
+  /** Compra as ferramentas nesta ordem; sem isto, já começa com todas. */
+  toolOrder?: readonly GariToolId[] | undefined;
 }
 
 function spend(session: Session, activity: string, seconds: number): void {
@@ -111,8 +118,16 @@ function revive(session: Session): void {
 
 function buy(session: Session): void {
   revive(session);
+  buyNextTool(session);
   const { state, run, choose } = session;
-  let upgrade = choose(state);
+  // Juntando para uma ferramenta, só compra o que custa bem menos que ela.
+  const saving = toolPrice(session);
+  const pick = (): ReturnType<Strategy> => {
+    const next = choose(state);
+    if (!next || saving === null) return next;
+    return getUpgradeCost(next, state.levels[next]) <= saving * CHEAP_SHARE ? next : null;
+  };
+  let upgrade = pick();
   if (!upgrade) return;
   const { x, z } = state.player;
   const { runMetersPerSecond } = getStats(state.levels);
@@ -121,7 +136,7 @@ function buy(session: Session): void {
   const seconds = meters / runMetersPerSecond + AIM_SECONDS;
   step(state, [], seconds);
   spend(session, 'walk', seconds);
-  for (; upgrade; upgrade = choose(state)) {
+  for (; upgrade; upgrade = pick()) {
     const before = state.money;
     step(state, [{ type: 'buyUpgrade', upgrade }], 0);
     run.purchaseSpent += before - state.money;
@@ -129,6 +144,50 @@ function buy(session: Session): void {
   }
   Object.assign(state.player, { x, z });
 }
+
+/** A próxima ferramenta da ordem que ainda falta. */
+const nextTool = ({ state, toolOrder }: Session): GariToolId | undefined =>
+  toolOrder?.find((tool) => !ownsTool(state.tools, tool));
+
+const toolPrice = (session: Session): number | null => {
+  const tool = nextTool(session);
+  return tool ? getToolCost(session.state, tool) : null;
+};
+
+/** Vai à barraca e compra a ferramenta da vez, contando a ida e a volta. */
+function buyNextTool(session: Session): void {
+  const { state, run } = session;
+  const tool = nextTool(session);
+  const price = toolPrice(session);
+  if (!tool || price === null || state.money < price) return;
+  const { x, z } = state.player;
+  standAtShop(state);
+  const meters = 2 * Math.hypot(x - state.player.x, z - state.player.z);
+  const seconds = meters / getStats(state.levels).runMetersPerSecond + AIM_SECONDS;
+  step(state, [], seconds);
+  spend(session, 'walk', seconds);
+  step(state, [{ type: 'buyTool', tool }], 0);
+  run.purchaseSpent += price;
+  run.purchaseSeconds.push(run.totalSeconds);
+  Object.assign(state.player, { x, z });
+}
+
+/** Objeto grande duro demais para a força de agora: a pessoa volta mais tarde. */
+function tooHard(state: GameState, target: Target): boolean {
+  if (target.kind !== 'big') return false;
+  const { strength, pullsPerSecond } = getStats(state.levels);
+  const left = bigTotal(dataOf(state), target) - target.damage;
+  return left > strength * pullsPerSecond * GIVE_UP_SECONDS;
+}
+
+/** O alvo sai com o que a pessoa tem (o solto sai passando o Escovão). */
+const canTake = (session: Session, target: Target): boolean =>
+  !session.toolOrder ||
+  // O concreto ainda preso (D8) espera como o que pede ferramenta.
+  (areasToUnlock(session.state, target) === 0 &&
+    (target.kind === 'loose' ||
+      (ownsTool(session.state.tools, neededTool(target, session.state.tools)) &&
+        !tooHard(session.state, target))));
 
 /** O robô é dono de todas as ferramentas (a compra delas ainda não entra na conta, tópico 158). */
 function ownAllTools(state: GameState): void {
@@ -138,9 +197,9 @@ function ownAllTools(state: GameState): void {
 /** Troca para a ferramenta que tira o alvo, contando o tempo da troca. */
 function equipFor(session: Session, target: Target): void {
   const { state } = session;
-  ownAllTools(state);
+  if (!session.toolOrder) ownAllTools(state);
   if (toolTakes(state.tools.held, target)) return;
-  step(state, [{ type: 'selectTool', tool: neededTool(target) }], 0);
+  step(state, [{ type: 'selectTool', tool: neededTool(target, state.tools) }], 0);
   step(state, [], TOOL_SWAP_SECONDS);
   spend(session, 'swap', TOOL_SWAP_SECONDS);
 }
@@ -148,7 +207,7 @@ function equipFor(session: Session, target: Target): void {
 /** Pega o Escovão (limpar lodo e catar solto passando), contando a troca. */
 function equipScrubber(session: Session): void {
   const { state } = session;
-  ownAllTools(state);
+  if (!session.toolOrder) ownAllTools(state);
   if (state.tools.held === 'scrubber') return;
   step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
   step(state, [], TOOL_SWAP_SECONDS);
@@ -227,6 +286,8 @@ function pull(session: Session, target: Target): void {
     if (target.kind === 'pile' && target.piecesLeft <= target.pieces / 4) return;
     standAtTarget(state, target);
     unloadRake(session);
+    // Gancho gasto: a pessoa solta o botão antes de jogar de novo.
+    if (state.hook.spent) step(state, [], TICK_SECONDS);
     hold(session, target.kind);
   }
 }
@@ -249,9 +310,10 @@ function lane(session: Session, area: number, z: number, direction: 1 | -1): voi
 }
 
 /** O que se puxa nesta área agora. */
-function pullable(state: GameState, area: number): Target | undefined {
+function pullable(session: Session, area: number): Target | undefined {
+  const { state } = session;
   return state.targets.find((t) => {
-    if (t.area !== area || t.piecesLeft === 0) return false;
+    if (t.area !== area || t.piecesLeft === 0 || !canTake(session, t)) return false;
     if (t.kind === 'pile') return t.piecesLeft > t.pieces / 4;
     if (t.kind === 'drain') return drainLeftToClean(state, area) === 0;
     return t.kind === 'big';
@@ -263,6 +325,8 @@ function mopUp(session: Session, area: number): void {
   const { state } = session;
   for (const target of state.targets) {
     if (target.area !== area || target.piecesLeft === 0 || target.kind === 'drain') continue;
+    // O monte caído se cata passando o Escovão; o resto pede a ferramenta.
+    if (target.kind !== 'pile' && !canTake(session, target)) continue;
     if (isFull(state)) sell(session);
     walk(session, target.x, target.z);
     equipScrubber(session);
@@ -374,6 +438,13 @@ function cleanAroundRepairs(session: Session): void {
   }
 }
 
+/** Nesta área sobra o que pede ferramenta ainda não comprada: volta depois. */
+function waitingForTool(session: Session, area: number): boolean {
+  return session.state.targets.some(
+    (t) => t.area === area && t.piecesLeft > 0 && !canTake(session, t),
+  );
+}
+
 /** Faixas e montes alternados, até a área ficar pronta: sem alvo, sem raro e sem lodo. */
 function playArea(session: Session, area: number): void {
   const { state, run } = session;
@@ -387,12 +458,13 @@ function playArea(session: Session, area: number): void {
   };
   while (!state.areas[area]?.done && run.totalSeconds < LIMIT_SECONDS) {
     for (let i = 0; i < LANES_BETWEEN_PULLS && sweep.dirty; i++) nextLane(session, sweep);
-    const target = pullable(state, area);
+    const target = pullable(session, area);
     if (target) pull(session, target);
     collectRares(session, area);
     if (target || sweep.dirty) continue;
     mopUp(session, area);
     spotClean(session, area);
+    if (waitingForTool(session, area)) break;
   }
   sell(session);
 }
@@ -404,6 +476,7 @@ export function playGame(
   revive = false,
   /** Deixa a partida começar já avançada, para medir um ponto dela. */
   prepare?: (state: GameState) => void,
+  toolOrder?: readonly GariToolId[],
 ): Run {
   const state = createInitialState(seed);
   prepare?.(state);
@@ -428,8 +501,13 @@ export function playGame(
     revive,
     revivalSpent: { value: 0 },
     cart: false,
+    toolOrder,
   };
-  for (const area of areaOrder(route, seed)) playArea(session, area);
+  // Área que espera ferramenta fica para a volta seguinte.
+  const order = areaOrder(route, seed);
+  while (order.some((area) => !state.areas[area]?.done) && run.totalSeconds < LIMIT_SECONDS) {
+    for (const area of order) if (!state.areas[area]?.done) playArea(session, area);
+  }
   while (state.finale.stage !== 'done' && run.totalSeconds < LIMIT_SECONDS) {
     standAtPlug(state);
     hold(session, 'finale');
