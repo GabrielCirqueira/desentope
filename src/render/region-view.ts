@@ -10,6 +10,7 @@ import type { GameState } from '../sim/state';
 import { addLayout } from './layout-view';
 import { createStallsView } from './market-stalls';
 import type { ModelStore } from './model-loader';
+import { createParkLife } from './park-life';
 import { createResidents } from './residents-view';
 
 export interface RegionView {
@@ -31,13 +32,16 @@ export function createRegionView(scene: Scene, models: ModelStore, region: Regio
   addLayout(group, models, regionData(region).layout, new Set(), region);
   const stalls = createStallsView(group, models, region);
   const residents = createResidents(group, models);
+  const life = region === 'park' ? createParkLife(group) : null;
   scene.add(group);
   return {
     update(state, dt) {
       stalls.update(state, dt);
       residents.update(state, dt);
+      life?.update(state, dt);
     },
     dispose() {
+      life?.dispose();
       scene.remove(group);
       group.traverse((object) => {
         if (object instanceof Mesh) object.geometry.dispose();
