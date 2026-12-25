@@ -1,6 +1,17 @@
 /** O monte de folhas que o rastelo arrasta (F02). */
 export const RAKE_VIEW = {
   leafModel: 'leaf-wide',
+  /** Do nível 5 em diante, a garrafa e o papel soltos aparecem no meio das folhas. */
+  bottleModel: 'bottle',
+  /** Do 10 em diante, um funil de folhas gira em cima dos dentes. */
+  whirl: {
+    fromLevel: 10,
+    heightMeters: 0.55,
+    footMeters: 0.12,
+    topMeters: 0.42,
+    turnsPerSecond: 0.9,
+    riseSeconds: 1.4,
+  },
   heapModel: 'leaves-small',
   /** Folhas soltas desenhadas, no máximo, todas numa malha só. */
   maxLeaves: 24,

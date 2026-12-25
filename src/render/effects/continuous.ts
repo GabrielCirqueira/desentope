@@ -7,6 +7,7 @@ import { createSuctionStream } from './suction-stream';
 import { createWaterJet } from './water-jet';
 
 const mouth = new Vector3();
+const drop = new Vector3();
 
 /** O que as ferramentas de efeito contínuo mostram enquanto o botão está segurado. */
 export function createContinuousEffects(
@@ -25,17 +26,32 @@ export function createContinuousEffects(
     return camera.localToWorld(mouth.set(...offset));
   };
 
+  /** Nível 10: a água espirra em roda, e se vê até onde ela lava. */
+  function splashAround(target: Vector3, meters: number): void {
+    for (let i = 0; i < JET.aroundDrops; i++) {
+      const angle = ((i + Math.random()) / JET.aroundDrops) * Math.PI * 2;
+      drop.set(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(meters);
+      particles.emit(drop.add(target), JET.perDrop, JET.spray);
+    }
+  }
+
   return {
-    /** `target` é o ponto mirado; null quando não se mira a pilha. */
-    update(dtSeconds: number, target: Vector3 | null, color: number): void {
+    /** `target` é o ponto mirado, ou null. `water` diz o leque do jato e até onde ele espirra. */
+    update(
+      dtSeconds: number,
+      target: Vector3 | null,
+      color: number,
+      water: { fanMeters: number; aroundMeters: number },
+    ): void {
       const active = target ? tool.getContinuous() : null;
       const at = active ? locate(active.mouth) : null;
-      jet.update(dtSeconds, active?.kind === 'water' ? at : null, target ?? mouth);
+      jet.update(dtSeconds, active?.kind === 'water' ? at : null, target ?? mouth, water.fanMeters);
       stream.update(dtSeconds, active?.kind === 'air' ? at : null, target ?? mouth, color);
       sinceSpray += dtSeconds;
       if (active?.kind !== 'water' || !target || sinceSpray < JET.spraySeconds) return;
       sinceSpray = 0;
       particles.emit(target, FEEL.particles.perHit, JET.spray);
+      if (water.aroundMeters > 0) splashAround(target, water.aroundMeters);
     },
   };
 }

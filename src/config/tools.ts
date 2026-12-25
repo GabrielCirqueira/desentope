@@ -158,10 +158,7 @@ export const GESTURES = {
     /** Peça de monte lavado paga isto a mais. */
     washedBonus: 0.2,
     pushMetersPerSecond: 2,
-    /** O que está a até este tanto de onde a água bate. */
-    splashMeters: 0.7,
-    /** O risco no lodo, e a força dele em relação à da pessoa. */
-    lineMeters: 0.4,
+    /** A força do risco no lodo, em relação à da pessoa. */
     sludgeFactor: 4,
     /** De quanto em quanto o jato procura chão, monte ou parede. */
     stepMeters: 0.2,

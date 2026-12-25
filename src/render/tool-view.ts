@@ -1,6 +1,7 @@
 import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
 import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
+import { LEVEL_RINGS } from '../config/tool-milestones';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { loadShovel } from './shovel-view';
@@ -11,6 +12,7 @@ import { handCurve } from './tools/hand';
 import { hookCurve } from './tools/hook';
 import { splitHook } from './tools/hook-parts';
 import { hoseCurve } from './tools/hose';
+import { addLevelRings } from './tools/level-ring';
 import { pryCurve } from './tools/pry';
 import { rakeCurve } from './tools/rake';
 import { shovelCurve } from './tools/shovel';
@@ -36,6 +38,8 @@ const CURVES: Record<ToolViewId, Curve> = {
 export interface ToolView {
   /** Nulo: a mão fica sem nada (o Escovão tem desenho próprio). */
   setTool(tool: ToolViewId | null): void;
+  /** O nível da ferramenta da mão: o anel do cabo mostra o marco. */
+  setLevel(level: number): void;
   /** No menu a ferramenta não aparece. */
   setVisible(visible: boolean): void;
   setAspect(aspect: number): void;
@@ -66,6 +70,7 @@ export function createToolView(models: ModelStore): ToolView {
   addLights(scene);
   const camera = new PerspectiveCamera(TOOL_VIEW.fovDegrees, 1, CAMERA.nearMeters, 10);
   const tools = new Map<ToolViewId, ToolBehavior>();
+  const rings = new Map<ToolViewId, (level: number) => void>();
   let shown: ToolViewId | null = null;
   let previous: ToolBehavior | null = null;
   let current: ToolBehavior | null = null;
@@ -79,6 +84,8 @@ export function createToolView(models: ModelStore): ToolView {
       const model = models.getModel(feel.model);
       const part = feel.part ? model.getObjectByName(feel.part) : undefined;
       tool = createTool(shapeOf(id, part ?? model, models), feel, CURVES[id]);
+      const height = LEVEL_RINGS.heightMeters[id];
+      if (height) rings.set(id, addLevelRings(tool.object, height));
     }
     tools.set(id, tool);
     scene.add(tool.object);
@@ -112,6 +119,9 @@ export function createToolView(models: ModelStore): ToolView {
       shown = id;
       swapLeft = TOOL_VIEW.swapSeconds;
       if (current) current.object.visible = false;
+    },
+    setLevel(level) {
+      if (shown) rings.get(shown)?.(level);
     },
     setSway(x, y, z) {
       camera.position.set(-x, -y, -z);

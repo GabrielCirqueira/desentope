@@ -159,7 +159,7 @@ export function step(
   recordActivity(state, held, dtSeconds);
   // Só puxa com a mira firme; antes disso, o botão continua limpando.
   updateUse(state, held && isSettled(state), dtSeconds, events);
-  updateRake(state, held, events);
+  updateRake(state, held, dtSeconds, events);
   updateJet(state, held, dtSeconds, events);
   updateFloorTool(state, held, dtSeconds, getPlazaWaterMeters(state), events);
   updateHoldE(state, holdE, dtSeconds, events);

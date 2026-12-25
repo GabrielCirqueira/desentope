@@ -6,6 +6,7 @@ import { TOOL_FEEL } from '../config/tool-feel';
 import { GESTURES } from '../config/tools';
 import { getTargetCenter } from '../sim/aim-target';
 import { isWalkingBackward, reachOf } from '../sim/gestures';
+import { hookPieces, levelOf } from '../sim/milestones';
 import { dataOf } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
@@ -39,10 +40,15 @@ export function createHookView(
   models: ModelStore,
   tool: ToolView,
 ) {
-  const claw = splitHook(models.getModel(TOOL_FEEL.hook.model)).getObjectByName('claw') as Object3D;
-  claw.scale.setScalar(HOOK_VIEW.clawScale);
-  claw.visible = false;
-  scene.add(claw);
+  const source = splitHook(models.getModel(TOOL_FEEL.hook.model)).getObjectByName('claw');
+  // Uma garra por peça que o gancho prende.
+  const claws = Array.from({ length: HOOK_VIEW.maxClaws }, () => {
+    const claw = (source as Object3D).clone();
+    claw.scale.setScalar(HOOK_VIEW.clawScale);
+    claw.visible = false;
+    scene.add(claw);
+    return claw;
+  });
   const rope = createRope(scene);
   let slack = 1;
   let time = 0;
@@ -72,11 +78,30 @@ export function createHookView(
     rope.refresh();
   }
 
+  /** Lado a lado na ponta da corda, abrindo no voo. O cabo de cada uma aponta para a mão. */
+  function placeClaws(count: number, spread: number): void {
+    const near = rope.points[rope.points.length - 2] ?? from;
+    back.subVectors(near, end);
+    const aims = back.lengthSq() > 1e-6;
+    if (aims) back.normalize();
+    for (const [i, claw] of claws.entries()) {
+      const side = (i - (count - 1) / 2) * HOOK_VIEW.clawGapMeters * spread;
+      claw.position.copy(end).addScaledVector(across, side);
+      if (aims) claw.quaternion.setFromUnitVectors(UP, back);
+    }
+  }
+
+  function showClaws(state: GameState, out: boolean): number {
+    const count = Math.min(claws.length, hookPieces(levelOf(state, 'hook')));
+    for (const [i, claw] of claws.entries()) claw.visible = out && i < count;
+    return count;
+  }
+
   return {
     update(state: GameState, dtSeconds: number): void {
       const { stage, seconds } = state.hook;
       const out = stage !== 'idle' && state.tools.held === 'hook';
-      claw.visible = out;
+      const count = showClaws(state, out);
       rope.setVisible(out);
       const inHand = tool.part('claw');
       if (inHand) inHand.visible = !out;
@@ -91,11 +116,7 @@ export function createHookView(
       end.lerpVectors(from, goal, stage === 'flying' ? t : stage === 'returning' ? 1 - t : 1);
       settleSlack(state, dtSeconds);
       drawRope();
-      claw.position.copy(end);
-      // O cabo da garra aponta para a mão, na direção em que a corda chega.
-      const near = rope.points[rope.points.length - 2] ?? from;
-      back.subVectors(near, end);
-      if (back.lengthSq() > 1e-6) claw.quaternion.setFromUnitVectors(UP, back.normalize());
+      placeClaws(count, stage === 'flying' ? t : 1);
     },
   };
 }

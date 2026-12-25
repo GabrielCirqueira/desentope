@@ -1,5 +1,6 @@
 import type { ToolViewId } from '../config/tool-feel';
 import type { GariToolId } from '../config/tools';
+import { toolLevel } from '../sim/gestures';
 import type { GameState } from '../sim/state';
 import type { ToolView } from './tool-view';
 
@@ -37,5 +38,7 @@ function viewFor(state: GameState): ToolViewId | null {
 /** Põe na mão a ferramenta escolhida na barra. */
 export const createHandTool =
   (view: ToolView) =>
-  (state: GameState): void =>
+  (state: GameState): void => {
     view.setTool(viewFor(state));
+    view.setLevel(toolLevel(state));
+  };

@@ -31,7 +31,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F08 · Vender com gosto
 - [x] F09 · Barraca: antes e depois
 - [x] F10 · Todas as ferramentas na mão
-- [ ] F11 · Níveis 5 e 10
+- [x] F11 · Níveis 5 e 10
 - [ ] F12 · Níveis 15
 - [ ] F13 · Níveis 20
 - [ ] F14 · Porta com o pé de cabra

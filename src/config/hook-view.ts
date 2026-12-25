@@ -3,6 +3,9 @@ export const HOOK_VIEW = {
   /** Abaixo desta altura do modelo é a garra; acima, o cabo que fica na mão. */
   clawTopMeters: 0.42,
   clawScale: 1.25,
+  /** Presas várias peças, as garras ficam lado a lado, a esta distância. */
+  maxClaws: 4,
+  clawGapMeters: 0.22,
   /** De onde a corda sai, em relação aos olhos: a ponta do cabo como aparece na tela. */
   rodTip: [0.4, -0.22, -1],
   /** A corda: uma linha de 12 pontos. */

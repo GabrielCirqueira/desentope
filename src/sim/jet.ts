@@ -1,10 +1,12 @@
 // O jato da mangueira (F06): lava o monte, empurra o que é leve e abre um risco no lodo.
 import { CAMERA } from '../config/camera';
 import { TARGET_RADIUS_METERS } from '../config/placement';
+import { MILESTONES } from '../config/tool-milestones';
 import { GESTURES, TOOL_LEVELS } from '../config/tools';
 import type { GameEvent } from './events';
 import { washLine } from './floor-tool';
 import { reachOf } from './gestures';
+import { atLevel, levelOf } from './milestones';
 import { canStandAt } from './player';
 import { pushLoose } from './push';
 import { dataOf } from './region-data';
@@ -89,13 +91,18 @@ function pushLight(state: GameState, target: Target, dt: number): void {
   );
 }
 
-function touchTargets(state: GameState, dt: number, events: GameEvent[]): void {
+/** Tudo que está em volta de onde a água bate; `done` já recebeu a água neste passo. */
+function touchTargets(state: GameState, dt: number, events: GameEvent[], done?: Target): void {
   const { jet } = state;
+  const level = levelOf(state, 'hose');
+  const splash = atLevel(MILESTONES.hose.splashMeters, level);
+  const around = level >= MILESTONES.hose.aroundAt;
   collectNearby(state.targets, jet.x, jet.z, nearby);
   for (const index of nearby) {
     const target = state.targets[index];
-    if (!target || target.piecesLeft === 0) continue;
-    if (Math.hypot(target.x - jet.x, target.z - jet.z) > RULES.splashMeters) continue;
+    if (!target || target === done || target.piecesLeft === 0) continue;
+    if (Math.hypot(target.x - jet.x, target.z - jet.z) > splash) continue;
+    if (around && canBeWashed(target)) washPile(state, target, dt, events);
     if (target.kind === 'loose') pushLight(state, target, dt);
     if (target.kind === 'dirt') useByTool(state, target, dt, events);
   }
@@ -112,6 +119,7 @@ export function updateJet(state: GameState, held: boolean, dt: number, events: G
   if (aimed && canBeWashed(aimed)) {
     jet.y = Math.max(jet.y, aimed.y + RULES.pileHitMeters);
     washPile(state, aimed, dt, events);
+    if (levelOf(state, 'hose') >= MILESTONES.hose.aroundAt) touchTargets(state, dt, events, aimed);
     return;
   }
   touchTargets(state, dt, events);
@@ -123,7 +131,7 @@ export function updateJet(state: GameState, held: boolean, dt: number, events: G
     fromZ: wasOn ? fromZ : jet.z,
     toX: jet.x,
     toZ: jet.z,
-    widthMeters: RULES.lineMeters,
+    widthMeters: atLevel(MILESTONES.hose.lineMeters, levelOf(state, 'hose')),
     strength: getStatsOf(state).strength * RULES.sludgeFactor,
     dtSeconds: dt,
   });

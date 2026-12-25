@@ -1,6 +1,7 @@
 import { AIM } from '../config/interactions';
 import { type GariToolId, GESTURES, TOOL_LEVELS, UPPER_USES } from '../config/tools';
 import type { GameEvent } from './events';
+import { hookPieces, shovelBand } from './milestones';
 import type { GameState } from './state';
 import { createSwing, type SwingState } from './swing';
 import type { Power } from './targets';
@@ -59,9 +60,16 @@ export const upperMarks = (state: GameState): number => marksAbove(toolLevel(sta
 export function levelPower(tool: GariToolId | null, level: number): number {
   const base = 1 + Math.max(0, level - 1) * TOOL_LEVELS.strengthPerLevel;
   if (tool === 'grabber') return base * piecesAtOnce(level);
+  if (tool === 'hook') return base * hookPieces(level);
   const marks = marksAbove(level);
   const upper = base * (1 + TOOL_LEVELS.upperPowerShare) ** marks;
   return tool === 'axe' ? upper * UPPER_USES.axeStrengthPerMark ** marks : upper;
+}
+
+/** Quantas peças saem juntas com a ferramenta da mão. */
+function atOnceOf({ tools }: GameState): number {
+  if (tools.held === 'grabber') return piecesAtOnce(tools.levels.grabber ?? 1);
+  return tools.held === 'hook' ? hookPieces(tools.levels.hook ?? 1) : 1;
 }
 
 /** A força do gesto: o rastelo junta andando para trás, o gancho puxa mais assim. */
@@ -74,7 +82,7 @@ export function gesturePower(state: GameState, base: Power): Power {
     factor = backward ? GESTURES.hook.backwardFactor : GESTURES.hook.standingFactor;
   }
   factor *= levelPower(state.tools.held, toolLevel(state));
-  return { ...base, strength: base.strength * factor };
+  return { ...base, strength: base.strength * factor, atOnce: atOnceOf(state) };
 }
 
 /** O nível da ferramenta na mão (1 se não tem nível, como as mãos). */
@@ -111,7 +119,8 @@ export function comboStep(
 }
 
 /** Fator da pá ao soltar: faixa clara joga cheia (o dobro), antes ou depois joga metade. */
-export function shovelFactor(charge: number): number {
-  const { goodFrom, goodTo, goodFactor, missFactor } = GESTURES.shovel;
-  return charge >= goodFrom && charge <= goodTo ? goodFactor : missFactor;
+export function shovelFactor(charge: number, level: number): number {
+  const { goodFactor, missFactor } = GESTURES.shovel;
+  const { from, to } = shovelBand(level);
+  return charge >= from && charge <= to ? goodFactor : missFactor;
 }

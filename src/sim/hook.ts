@@ -1,7 +1,10 @@
 // O gancho (F03): o clique o lança, ele prende no alvo e puxa pela corda enquanto se segura.
+import { MILESTONES } from '../config/tool-milestones';
 import { GESTURES } from '../config/tools';
 import { areasToUnlock } from './area-lock';
 import type { GameEvent } from './events';
+import { isWalkingBackward } from './gestures';
+import { levelOf } from './milestones';
 import type { GameState } from './state';
 import { neededTool, toolTakes } from './tool-rules';
 
@@ -13,6 +16,8 @@ export interface HookState {
   seconds: number;
   /** O alvo para onde foi lançado, ou -1. */
   target: number;
+  /** Preso num objeto grande: há quanto tempo a pessoa recua sem parar. */
+  yankSeconds: number;
   /** Já lançou neste clique: segurando, só sai de novo se houver outro alvo na mira. */
   spent: boolean;
 }
@@ -21,12 +26,14 @@ export const createHook = (): HookState => ({
   stage: 'idle',
   seconds: 0,
   target: -1,
+  yankSeconds: 0,
   spent: false,
 });
 
 function enter(hook: HookState, stage: HookStage): void {
   hook.stage = stage;
   hook.seconds = 0;
+  hook.yankSeconds = 0;
 }
 
 function canLaunch(state: GameState): boolean {
@@ -88,4 +95,14 @@ export function updateHook(
     if (!held || free) enter(hook, 'returning');
   }
   return hook.stage === 'stuck';
+}
+
+/** Nível 10: preso num objeto grande, recuar com força o arranca de uma vez. Verdadeiro no tranco. */
+export function yanked(state: GameState, dtSeconds: number): boolean {
+  const { hook } = state;
+  const { yankAt, yankSeconds } = MILESTONES.hook;
+  const big = state.targets[hook.target]?.kind === 'big';
+  if (hook.stage !== 'stuck' || !big || levelOf(state, 'hook') < yankAt) return false;
+  hook.yankSeconds = isWalkingBackward(state) ? hook.yankSeconds + dtSeconds : 0;
+  return hook.yankSeconds >= yankSeconds;
 }

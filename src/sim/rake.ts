@@ -1,16 +1,18 @@
 // O rastelo (F02): segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
 import { TARGET_RULES } from '../config/targets';
+import { MILESTONES } from '../config/tool-milestones';
 import { GESTURES } from '../config/tools';
 import { addToBackpack, getFreeSpace } from './backpack';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
+import { atLevel, levelOf, rakeSweeps } from './milestones';
+import { pushLoose } from './push';
 import { dataOf } from './region-data';
 import { pieceValue } from './selling';
 import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby, relocate } from './target-grid';
 import { applyDamage, type Target } from './targets';
-import { toolTakes } from './tool-rules';
 
 /** As folhas presas no rastelo. A área diz o material e o preço, como na mochila. */
 export interface RakeLoad {
@@ -53,17 +55,40 @@ function headOf(state: GameState): { x: number; z: number } {
 }
 const head = { x: 0, z: 0 };
 
-/** Folha solta por onde o rastelo passa também gruda. */
-function sweepLoose(state: GameState, events: GameEvent[]): void {
-  const { x, z } = headOf(state);
-  collectNearby(state.targets, x, z, nearby);
+/** Gruda no rastelo o solto que está debaixo dos dentes. */
+function take(state: GameState, target: Target, events: GameEvent[]): void {
   const { capacity, reachMeters } = getStatsOf(state);
+  applyDamage(state, target.index, { strength: 0, capacity, reachMeters }, events);
+}
+
+/** Nível 10: a folha anda até os dentes, girando em volta deles. */
+function whirl(state: GameState, target: Target, dt: number): void {
+  const { x, z } = head;
+  const { pullMetersPerSecond, swirlShare } = MILESTONES.rake;
+  const dx = x - target.x;
+  const dz = z - target.z;
+  const step = (pullMetersPerSecond * dt) / (Math.hypot(dx, dz) || 1);
+  pushLoose(
+    state,
+    target,
+    target.x + (dx - dz * swirlShare) * step,
+    target.z + (dz + dx * swirlShare) * step,
+  );
+}
+
+/** Folha solta por onde o rastelo passa também gruda; de mais longe, vem até ele. */
+function sweepLoose(state: GameState, dt: number, events: GameEvent[]): void {
+  const { x, z } = headOf(state);
+  const level = levelOf(state, 'rake');
+  const pull = atLevel(MILESTONES.rake.pullMeters, level);
+  collectNearby(state.targets, x, z, nearby);
   for (const index of nearby) {
     if (rakeRoom(state) === 0) return;
     const target = state.targets[index];
-    if (target?.kind !== 'loose' || target.piecesLeft === 0 || !toolTakes('rake', target)) continue;
-    if (Math.hypot(target.x - x, target.z - z) > GESTURES.rake.sweepMeters) continue;
-    applyDamage(state, index, { strength: 0, capacity, reachMeters }, events);
+    if (!target || target.piecesLeft === 0 || !rakeSweeps(level, target)) continue;
+    const meters = Math.hypot(target.x - x, target.z - z);
+    if (meters <= GESTURES.rake.sweepMeters) take(state, target, events);
+    else if (meters <= pull) whirl(state, target, dt);
   }
 }
 
@@ -131,7 +156,13 @@ export function releaseRake(state: GameState, events: GameEvent[]): void {
 }
 
 /** A cada passo: segurando com o rastelo, varre o que está solto; senão, entrega a carga. */
-export function updateRake(state: GameState, held: boolean, events: GameEvent[]): void {
-  if (held && state.tools.held === 'rake' && !finaleBusy(state)) sweepLoose(state, events);
+export function updateRake(
+  state: GameState,
+  held: boolean,
+  dtSeconds: number,
+  events: GameEvent[],
+): void {
+  if (held && state.tools.held === 'rake' && !finaleBusy(state))
+    sweepLoose(state, dtSeconds, events);
   else releaseRake(state, events);
 }

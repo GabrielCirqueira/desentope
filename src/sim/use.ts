@@ -2,16 +2,19 @@ import { AREA_TOTALS } from '../config/areas';
 import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
+import { MILESTONES } from '../config/tool-milestones';
 import { GESTURES, HANDS, UPPER_USES } from '../config/tools';
 import { areasToUnlock } from './area-lock';
-import { applyBigDamage } from './big-objects';
+import { applyBigDamage, bigTotal } from './big-objects';
 import { applyDrain } from './drains';
 import type { GameEvent } from './events';
 import { comboStep, gesturePower, shovelFactor, upperMarks } from './gestures';
 import { useHands } from './hands';
-import { updateHook } from './hook';
+import { updateHook, yanked } from './hook';
+import { atLevel, levelOf } from './milestones';
 import { pickUp } from './pick-up';
 import { collectRareInReach, getVisibleRares } from './rares';
+import { dataOf } from './region-data';
 import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { isSwingTool, resetSwing, updateSwing } from './swing';
@@ -100,9 +103,16 @@ export function useByTool(
   followFocus(state, target.area, target.damage);
 }
 
-function useOnce(state: GameState, target: Target | undefined, events: GameEvent[], factor = 1) {
+/** Uma puxada. `least` é a força mínima dela, seja qual for a da pessoa. */
+function useOnce(
+  state: GameState,
+  target: Target | undefined,
+  events: GameEvent[],
+  factor = 1,
+  least = 0,
+): void {
   const power = powerOf(state);
-  power.strength *= factor;
+  power.strength = Math.max(power.strength * factor, least);
   const from = events.length;
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
   if (collectRareInReach(state, events)) {
@@ -141,6 +151,14 @@ function splashNeighbors(state: GameState, hit: Target, power: Power, events: Ga
   }
 }
 
+/** Nível 10: a pá cheia derruba no mínimo esta parte do monte. */
+function shovelLeast(state: GameState, target: Target | undefined): number {
+  const area = dataOf(state).areas[target?.area ?? -1];
+  if (target?.kind !== 'pile' || !area) return 0;
+  const share = atLevel(MILESTONES.shovel.pileShare, levelOf(state, 'shovel'));
+  return Math.ceil(target.pieces * share) * area.resistance * TARGET_RULES.pile.resistanceFactor;
+}
+
 function throwShovel(
   state: GameState,
   target: Target | undefined,
@@ -148,10 +166,10 @@ function throwShovel(
   events: GameEvent[],
 ): void {
   const charge = state.gesture.shovelCharge;
-  const factor = full ? GESTURES.shovel.autoFactor : shovelFactor(charge);
+  const factor = full ? GESTURES.shovel.autoFactor : shovelFactor(charge, levelOf(state, 'shovel'));
   const quality = full ? 'auto' : factor === GESTURES.shovel.goodFactor ? 'good' : 'miss';
   const before = target?.piecesLeft ?? 0;
-  useOnce(state, target, events, factor);
+  useOnce(state, target, events, factor, quality === 'good' ? shovelLeast(state, target) : 0);
   // Ferramenta errada ou área presa: a pá bate seco e não joga torrão.
   if (target && (!toolTakes('shovel', target) || areasToUnlock(state, target) > 0)) return;
   const pieces = before - (target?.piecesLeft ?? 0);
@@ -218,6 +236,14 @@ function useWithOwnTiming(
   return false;
 }
 
+/** O tranco do gancho no objeto grande: solta de uma vez. Verdadeiro se soltou. */
+function yank(state: GameState, dt: number, events: GameEvent[]): boolean {
+  const target = state.targets[state.hook.target];
+  if (!target || !yanked(state, dt)) return false;
+  useOnce(state, target, events, 1, bigTotal(dataOf(state), target));
+  return true;
+}
+
 /** Lavar é com o jato (sim/jet), não com puxadas. */
 const isWashing = (state: GameState, target: Target): boolean =>
   state.tools.held === 'hose' && canBeWashed(target);
@@ -228,6 +254,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   if (useWithOwnTiming(state, held, dt, events)) return;
   if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
   const connected = isConnected(state, held, dt, events);
+  if (yank(state, dt, events)) return;
   if (!held) {
     state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
     return;

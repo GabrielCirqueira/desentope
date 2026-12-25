@@ -46,6 +46,8 @@ export interface Power {
   reachMeters: number;
   strength: number;
   capacity: number;
+  /** As peças saem juntas, neste número (o pegador e o gancho com nível). */
+  atOnce?: number;
 }
 
 const emptyTarget = (
@@ -117,10 +119,18 @@ function fallsOf(target: Target): number {
 }
 
 /** Quantas peças o dano paga e o lugar na mochila comporta. */
-function countBreakable(target: Target, damage: number, resistance: number, room: number): number {
+function countBreakable(
+  target: Target,
+  damage: number,
+  resistance: number,
+  room: number,
+  atOnce = 1,
+): number {
   const breakable =
     resistance === 0 ? target.piecesLeft : Math.floor(damage / resistance + EPSILON);
-  return Math.min(breakable, room, target.piecesLeft);
+  const most = Math.min(room, target.piecesLeft);
+  // Ainda não dá para o punhado todo: o dano espera, e elas saem juntas.
+  return breakable < Math.min(atOnce, most) ? 0 : Math.min(breakable, most);
 }
 
 /** Acaba o alvo e, se foi a última peça da área, a área. */
@@ -184,7 +194,7 @@ export function applyDamage(
   // Desabado, as peças estão soltas: saem sem dano.
   const resistance = isCollapsed(target) ? 0 : area.resistance * rules.resistanceFactor;
   const damage = target.damage + power.strength;
-  const count = countBreakable(target, damage, resistance, room);
+  const count = countBreakable(target, damage, resistance, room, power.atOnce);
   events.push({ type: 'targetHit', target: index });
   // Parado por falta de lugar na mochila: o dano não se acumula além da peça da vez.
   target.damage = count > 0 ? Math.max(0, damage - count * resistance) : damage;

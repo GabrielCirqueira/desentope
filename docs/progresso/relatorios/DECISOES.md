@@ -50,3 +50,6 @@
 - **F09, o número de cada ferramenta:** faixa em metros (Escovão), folhas (Rastelo), alcance (Pegador, Gancho, Mangueira) e força em porcentagem (Pá, Machado, Marreta), porque peças por golpe mudam com o material.
 - **F10, a máquina do Escovão no máximo:** ficou mais baixa (35% da altura do modelo) e chega perto quando se olha para baixo, para o alto dela ficar sempre abaixo da mira. Olhando para os próprios pés ela aparece no centro, porque é ali que está limpando.
 - **F10, `make medir`:** no WSL passa o trabalho ao Chrome do Windows, como o `prova.ts` já fazia (`scripts/windows.ts`).
+- **F11, pegar 2 ou 3 por vez:** as peças saem sempre juntas nesse número (ou mais, se a força der); com pouca força o punhado demora um pouco mais, em vez de sair uma a uma.
+- **F11, cor do cabo:** todos os marcos usam um anel: branco no 5, laranja no 10, azul no 15 e dourado no 20 (os dois últimos por D7).
+- **F11, Gancho 10:** preso num objeto grande, recuar 0,35 s sem parar o arranca, seja qual for a Força.

@@ -152,7 +152,11 @@ export const TOOL_FEEL: Record<ToolViewId, ToolFeel> = {
 
 export const JET = {
   radiusMeters: 0.07,
+  /** Do nível 5 em diante o jato abre em leque: a boca fica desta altura e a ponta, da largura do risco. */
+  fanHeightMeters: 0.06,
   spraySeconds: 0.08,
+  aroundDrops: 8,
+  perDrop: 2,
   spray: {
     color: 0xcdeaf5,
     shape: [0.6, 0.9, 0.6],

@@ -5,8 +5,10 @@ import { LAYERS } from '../config/layers';
 import { getMaterial } from '../config/materials';
 import { RARE_VIEW } from '../config/rares';
 import { SWING_VIEW } from '../config/swing-view';
+import { MILESTONES } from '../config/tool-milestones';
 import { getAimPoint } from '../sim/aim-target';
 import type { GameEvent } from '../sim/events';
+import { atLevel, levelOf } from '../sim/milestones';
 import type { GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
 import { isSwingTool } from '../sim/swing';
@@ -67,6 +69,17 @@ function streamEnd(state: GameState): Vector3 | null {
   const { jet } = state;
   if (state.tools.held === 'hose') return jet.on ? point.set(jet.x, jet.y, jet.z) : null;
   return getAimPoint(state, point) ? point : null;
+}
+
+const water = { fanMeters: 0, aroundMeters: 0 };
+
+/** O que o nível da mangueira mostra: o leque e a roda de respingos. */
+function waterOf(state: GameState | null): typeof water {
+  const level = state ? levelOf(state, 'hose') : 1;
+  const { lineMeters, splashMeters, aroundAt } = MILESTONES.hose;
+  water.fanMeters = level >= MILESTONES.hose.fanAt ? atLevel(lineMeters, level) : 0;
+  water.aroundMeters = level >= aroundAt ? atLevel(splashMeters, level) : 0;
+  return water;
 }
 
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
@@ -166,7 +179,7 @@ export function createPullEffects(
     update(dtSeconds: number): void {
       const target = aimed && !aimed.finished ? streamEnd(aimed) : null;
       const color = getMaterial(LAYERS[aimed?.layerIndex ?? 0]?.id).particle.color;
-      continuous.update(dtSeconds, target, color);
+      continuous.update(dtSeconds, target, color, waterOf(aimed));
       particles.update(dtSeconds);
       sparks.update(dtSeconds);
       taken.update(dtSeconds);

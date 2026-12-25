@@ -1,6 +1,6 @@
 // Ao lado da mira: a barrinha da pá, com a faixa clara onde vale soltar.
-import { GESTURES } from '../../config/tools';
 import type { GameEvent } from '../../sim/events';
+import { levelOf, shovelBand } from '../../sim/milestones';
 import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import '../styles/shovel-gauge.css';
@@ -13,9 +13,6 @@ export function createShovelGauge(parent: HTMLElement) {
   const box = createElement(parent, 'barra-pa');
   const good = createElement(box, 'zona', 'i');
   const fill = createElement(box, 'carga', 'b');
-  const { goodFrom, goodTo } = GESTURES.shovel;
-  good.style.bottom = percent(goodFrom);
-  good.style.height = percent(goodTo - goodFrom);
   box.hidden = true;
   let resultUntil = 0;
   return {
@@ -31,7 +28,10 @@ export function createShovelGauge(parent: HTMLElement) {
       box.hidden = state.tools.held !== 'shovel' || (shovelCharge === 0 && !showing);
       if (shovelCharge === 0) return;
       delete box.dataset.resultado;
-      const inside = shovelCharge >= goodFrom && shovelCharge <= goodTo;
+      const { from, to } = shovelBand(levelOf(state, 'shovel'));
+      good.style.bottom = percent(from);
+      good.style.height = percent(to - from);
+      const inside = shovelCharge >= from && shovelCharge <= to;
       box.classList.toggle('na-faixa', inside);
       fill.style.height = percent(shovelCharge);
     },
