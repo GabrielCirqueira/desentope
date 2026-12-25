@@ -8,3 +8,16 @@ export const TOYS = {
 } as const;
 
 export const TOY_IDS = [...TOYS.slotIds, TOYS.gazebo.id] as const;
+
+/** O movimento da câmera em cada brinquedo: só a altura (e um pouco de inclinação), sem mexer na pessoa. */
+export const TOY_RIDES: Record<
+  string,
+  { seconds: number; heightMeters: number; pitchRadians: number; kind: 'swing' | 'descent' | 'hop' }
+> = {
+  'swing-1': { seconds: 2.6, heightMeters: 0.55, pitchRadians: 0.07, kind: 'swing' },
+  'slide-1': { seconds: 1.4, heightMeters: 1.5, pitchRadians: -0.12, kind: 'descent' },
+  'seesaw-1': { seconds: 1.8, heightMeters: 0.3, pitchRadians: 0.04, kind: 'swing' },
+  gazebo: { seconds: 1.2, heightMeters: 0.5, pitchRadians: 0, kind: 'hop' },
+};
+/** Quantas idas e vindas o balanço e a gangorra dão no tempo todo. */
+export const TOY_RIDE_CYCLES = 2;

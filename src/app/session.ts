@@ -12,6 +12,7 @@ import {
 } from '../render/camera-rig';
 import { createPlayerFeel } from '../render/player-feel';
 import type { SceneView } from '../render/scene';
+import { createToyRide } from '../render/toy-ride';
 import { getNearbyInteraction } from '../sim/interactions';
 import { getCleanPercent } from '../sim/progress';
 import { restoreState } from '../sim/snapshot';
@@ -117,6 +118,10 @@ function createPlayerCamera(
   settings: SettingsStore,
   feel: ReturnType<typeof createPlayerFeel>,
 ) {
+  const ride = createToyRide();
+  game.bus.subscribe((event) => {
+    if (event.type === 'toyUsed') ride.start(event.id);
+  });
   return (alpha: number, frameSeconds: number): void => {
     applyPlayerCamera(view.camera, game.state, alpha);
     const { fovDegrees, shakePercent } = settings.get();
@@ -124,6 +129,7 @@ function createPlayerCamera(
     const scale = shakePercent / SETTINGS.shakePercent.default;
     const sway = feel.update(view.camera, game.state, fovDegrees, scale, frameSeconds);
     view.setHandSway(sway.x, sway.y, sway.z);
+    ride.apply(view.camera, frameSeconds, scale);
     applyFinaleCamera(view.camera, game.state);
   };
 }
