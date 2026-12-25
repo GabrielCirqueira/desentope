@@ -11,6 +11,7 @@ import { type Body, createCrowd } from './crowd';
 import type { ModelStore } from './model-loader';
 import { createPetsView } from './pets-view';
 import { createRequestMarks } from './request-marks';
+import { createRequestTomatoes } from './request-tomatoes';
 import { createPeople, type Townsfolk, type Wanted } from './townsfolk';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
@@ -72,6 +73,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
   const trolley = createTrolley(scene, models);
   const pets = createPetsView(scene, models);
   const marks = createRequestMarks(scene);
+  const tomatoes = createRequestTomatoes(scene);
   return {
     update(state, seconds) {
       crowd.clear();
@@ -81,6 +83,7 @@ export function createResidents(scene: Object3D, models: ModelStore): ResidentsV
       trolley(state.region === 'market' ? walkers.bodyOf(CIDA) : null);
       pets.update(state, seconds);
       marks.update(state, seconds);
+      tomatoes(state);
     },
     react(event) {
       if (

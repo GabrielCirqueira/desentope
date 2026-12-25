@@ -1,10 +1,14 @@
 // O que cada chamado exige para poder ser oferecido, e o lugar ou o alvo que ele marca (tópico 172:
 // só se pede o que dá para fazer agora, com a ferramenta que a pessoa tem e um lugar ainda sujo).
+
+import type { ModelName } from '../config/models';
 import { TARGET_RADIUS_METERS } from '../config/placement';
+import { REPAIR } from '../config/repairs';
 import { REQUEST, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
 import { SLUDGE } from '../config/sludge';
 import { areasToUnlock } from './area-lock';
+import { cartCapacity } from './cart';
 import { dataOf } from './region-data';
 import { isCleanAround, repairStage } from './repairs';
 import { doorPoint } from './shops';
@@ -23,8 +27,10 @@ const takeable = (state: GameState, target: Target): boolean =>
 const alive = (target: Target): boolean => target.piecesLeft > 0;
 
 /** O primeiro alvo vivo de um tipo que a ferramenta da pessoa tira. */
-function firstTarget(state: GameState, kind: 'big' | 'pile'): number {
-  return state.targets.findIndex((t) => t.kind === kind && alive(t) && takeable(state, t));
+function firstTarget(state: GameState, kind: 'big' | 'pile', model?: ModelName): number {
+  return state.targets.findIndex(
+    (t) => t.kind === kind && (!model || t.model === model) && alive(t) && takeable(state, t),
+  );
 }
 
 /**
@@ -50,18 +56,35 @@ function dirtyDoor(state: GameState, radius: number): { x: number; z: number } |
   return null;
 }
 
-/** O pedaço de chão com lodo mais perto da pessoa, que ela consiga limpar. */
+/**
+ * O pedaço de chão com lodo mais perto da pessoa, que ela consiga limpar. Olha só uma célula a cada
+ * tantas: a grade tem 262 mil, e olhar todas travava a tela (F31).
+ */
 function dirtyZone(state: GameState, radius: number): { x: number; z: number } | null {
   const { cells } = state.sludge;
-  const found: { x: number; z: number; away: number }[] = [];
-  for (const [k, value] of cells.entries()) {
-    if (value <= 0) continue;
-    const x = cellX(k % SLUDGE.gridSize);
-    const z = cellZ(Math.floor(k / SLUDGE.gridSize));
-    found.push({ x, z, away: Math.hypot(x - state.player.x, z - state.player.z) });
+  let best: { x: number; z: number } | null = null;
+  let bestAway = Number.POSITIVE_INFINITY;
+  for (let row = 0; row < SLUDGE.gridSize; row += REQUEST.zoneSampleCells) {
+    for (let col = 0; col < SLUDGE.gridSize; col += REQUEST.zoneSampleCells) {
+      if ((cells[row * SLUDGE.gridSize + col] ?? 0) <= 0) continue;
+      const spot = { x: cellX(col), z: cellZ(row) };
+      const away = Math.hypot(spot.x - state.player.x, spot.z - state.player.z);
+      if (away >= bestAway || !canClean(state, spot.x, spot.z, radius)) continue;
+      best = spot;
+      bestAway = away;
+    }
   }
-  found.sort((a, b) => a.away - b.away);
-  return found.find((cell) => canClean(state, cell.x, cell.z, radius)) ?? null;
+  return best;
+}
+
+/** A primeira barraca por montar cujo lugar a pessoa consegue limpar. */
+function stallToBuild(state: GameState): { x: number; z: number } | null {
+  const spot = dataOf(state).repairs.find(
+    (rules, index) =>
+      state.revival.repaired[index] !== true &&
+      canClean(state, rules.x, rules.z, REPAIR.cleanRadiusMeters),
+  );
+  return spot ?? null;
 }
 
 /** Quantas peças soltas e de monte a pessoa ainda consegue tirar. */
@@ -81,13 +104,19 @@ function canWash(state: GameState, amount: number): boolean {
   return stains.length >= amount;
 }
 
+/** Quantas peças contam como "cheio": a mochila, ou o carrinho todo no chamado da feira. */
+export function fullLoad(state: GameState, rules: RequestRules): number {
+  return rules.id === 'jorge-cart' ? cartCapacity(state) : getStatsOf(state).capacity;
+}
+
 function hasEnough(state: GameState, rules: RequestRules): boolean {
   switch (rules.goal) {
     case 'bigPull':
-      return firstTarget(state, 'big') >= 0;
+      return firstTarget(state, 'big', rules.model) >= 0;
     case 'pileClear':
       return firstTarget(state, 'pile') >= 0;
     case 'repairAny':
+      if (rules.cleanFirst) return stallToBuild(state) !== null;
       // Pela tabela da região: a lista de feitos tem buracos, e `some` os pularia.
       return dataOf(state).repairs.some((_, index) => repairStage(state, index) === 'ready');
     case 'cleanDoor':
@@ -99,7 +128,7 @@ function hasEnough(state: GameState, rules: RequestRules): boolean {
     case 'material':
       return piecesWithinReach(state) >= rules.amount;
     case 'sellFull':
-      return piecesWithinReach(state) >= getStatsOf(state).capacity;
+      return piecesWithinReach(state) >= fullLoad(state, rules);
     default:
       return true;
   }
@@ -126,13 +155,14 @@ function markSpot(state: GameState, spot: { x: number; z: number } | null): void
 export function startGoal(state: GameState, rules: RequestRules, index: number): void {
   const request = state.revival.request;
   request.progress = 0;
+  request.picked = 0;
   request.targetIndex = -1;
   // O ponto do pedido anterior não vale para este.
   request.spotX = 0;
   request.spotZ = 0;
   switch (rules.goal) {
     case 'bigPull':
-      request.targetIndex = firstTarget(state, 'big');
+      request.targetIndex = firstTarget(state, 'big', rules.model);
       break;
     case 'pileClear':
       request.targetIndex = firstTarget(state, 'pile');
@@ -147,6 +177,9 @@ export function startGoal(state: GameState, rules: RequestRules, index: number):
       break;
     case 'cleanZone':
       markSpot(state, dirtyZone(state, rules.amount));
+      break;
+    case 'repairAny':
+      if (rules.cleanFirst) markSpot(state, stallToBuild(state));
       break;
     default:
       break;

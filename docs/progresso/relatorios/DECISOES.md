@@ -71,3 +71,4 @@
 - F22: a roda da festa é em volta da fonte dos consertos (15,5; 11,5) e dura 40 s; a faixa e o papel, 10 s. Os moradores vão direto para a roda, sem vir andando. Ao virar a câmera para um lado ainda não visto, um quadro chega a 50 a 70 ms (vista carregando), com ou sem festa: olhar no F42.
 - F23: o minuto da tabela do 177 é o do anúncio (a dica); quem fizer antes, fez. O conserto da praça olha só o lixo da própria área e das anteriores, sem as manchas: o concreto da área 8 e as manchas ao lado do banco impediam o primeiro conserto.
 - F30: o Seu Jorge fica ao lado da barraca de peixe, e não atrás, porque atrás já há o vendedor desenhado pelo F25. Os fregueses param a 2 m da barraca para não entrar nos vendedores da fileira de baixo.
+- F31: os tomates se catam passando a até 1,1 m. O piano não sai em todo sorteio de objetos da feira (8 de 10 sementes); sem piano, o pedido não aparece. Não mexi no sorteio dos objetos, que é do F29.

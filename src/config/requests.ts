@@ -1,4 +1,6 @@
 // Os 10 chamados dos moradores (lote 9, tópico 173). Cada um é uma linha da tabela.
+import type { ModelName } from './models';
+
 export type GoalKind =
   | 'cleanDoor' // limpar em volta da porta de uma loja
   | 'findSpot' // chegar a um ponto marcado
@@ -8,7 +10,8 @@ export type GoalKind =
   | 'sellFull' // vender uma mochila cheia
   | 'pileClear' // desmontar um monte
   | 'repairAny' // fazer um conserto
-  | 'washStains'; // lavar manchas
+  | 'washStains' // lavar manchas
+  | 'tomatoes'; // catar os tomates que rolaram
 
 export interface RequestRules {
   id: string;
@@ -24,6 +27,10 @@ export interface RequestRules {
   needsShop?: boolean;
   /** A região em que o chamado acontece; sem isto, é a praça. */
   region?: 'plaza' | 'market' | 'park';
+  /** O objeto grande que o chamado quer; sem isto, qualquer um. */
+  model?: ModelName;
+  /** O conserto pedido pode estar sujo: limpa-se o lugar e depois monta. */
+  cleanFirst?: boolean;
   /** Acontece uma vez só. */
   once?: boolean;
   /** Prazo para o prêmio em dobro. */
@@ -82,13 +89,14 @@ export const REQUESTS: readonly RequestRules[] = [
     textKey: 'request.manoelSpace',
     goal: 'repairAny',
     amount: 1,
+    cleanFirst: true,
   },
   {
     id: 'jorge-tomatoes',
     giver: 'jorge',
     region: 'market',
     textKey: 'request.jorgeTomatoes',
-    goal: 'material',
+    goal: 'tomatoes',
     amount: 12,
   },
   {
@@ -114,6 +122,7 @@ export const REQUESTS: readonly RequestRules[] = [
     textKey: 'request.leoPiano',
     goal: 'bigPull',
     amount: 1,
+    model: 'piano',
   },
   // O parque (tópico 194).
   {
@@ -159,6 +168,10 @@ export const REQUESTS: readonly RequestRules[] = [
 ];
 
 export const REQUEST = {
+  /** O lugar sujo é procurado de 8 em 8 células da grade (cerca de meio metro). */
+  zoneSampleCells: 8,
+  /** Sem nada para pedir, só tenta de novo depois disto. */
+  retrySeconds: 5,
   firstOfferSeconds: 300,
   minGapSeconds: 180,
   maxGapSeconds: 300,
@@ -172,4 +185,26 @@ export const REQUEST = {
     [-14, 6],
     [14, -10],
   ],
+} as const;
+
+/** Os tomates do Seu Jorge (F31): rolaram pelo corredor e em volta, e se catam passando por cima. */
+export const TOMATO_HUNT = {
+  spots: [
+    [-12, -4.8],
+    [-9.5, -3],
+    [-8, -5],
+    [-6.5, -3.6],
+    [-4, -4.6],
+    [-2.8, -2.8],
+    [-1, -4.9],
+    [0.8, -3.4],
+    [2.5, -4.4],
+    [-10.8, 1.6],
+    [-6, 2.2],
+    [-2, 1.4],
+  ],
+  pickMeters: 1.1,
+  /** A mesma esfera vermelha do caixote de tomate. */
+  radiusMeters: 0.12,
+  color: 0xd8322a,
 } as const;

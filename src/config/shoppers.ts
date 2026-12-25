@@ -18,6 +18,7 @@ export const SHOPPING = {
   /** O Seu Jorge chama os fregueses ao lado da barraca de peixe: atrás dela já há quem venda. */
   fish: { stall: 1, sideMeters: -1.2, frontMeters: 1.1 },
   /** O Léo corre de uma ponta à outra do corredor. */
-  runner: { fromX: -19, toX: 19, z: -4, metersPerSecond: 3.2 },
+  // A ponta de oeste fica longe do portão, onde o E é dele.
+  runner: { fromX: -15, toX: 19, z: -4, metersPerSecond: 3.2 },
   trolleyAheadMeters: 0.75,
 } as const;

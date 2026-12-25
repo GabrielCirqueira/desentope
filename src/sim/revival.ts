@@ -25,6 +25,8 @@ export interface RequestState {
   lastRule: number;
   /** A pessoa já chegou perto e viu o cartão: afastar-se agora é recusar. */
   seen?: boolean;
+  /** Os tomates já catados, um bit cada. */
+  picked?: number;
 }
 
 export interface RevivalState {

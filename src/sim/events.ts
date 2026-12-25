@@ -85,6 +85,7 @@ export type GameEvent =
   | { type: 'rentPaid'; index: number; money: number }
   | { type: 'requestOffered'; rule: number }
   | { type: 'requestAccepted'; rule: number }
+  | { type: 'tomatoPicked' }
   | { type: 'requestDone'; rule: number; money: number }
   | { type: 'dogFound' }
   | { type: 'dogBarked' }

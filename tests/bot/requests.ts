@@ -1,11 +1,13 @@
 // O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem (F20, tópico 173).
 import { CAMERA } from '../../src/config/camera';
 import { TARGET_RADIUS_METERS } from '../../src/config/placement';
-import { REQUESTS } from '../../src/config/requests';
+import { REPAIR } from '../../src/config/repairs';
+import { REQUESTS, type RequestRules, TOMATO_HUNT } from '../../src/config/requests';
 import { TAKEN_BY } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
 import { areasToUnlock } from '../../src/sim/area-lock';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
+import { cartCapacity, cartCount, parkCartAtPlayer } from '../../src/sim/cart';
 import { rakeCount, rakeRoom } from '../../src/sim/rake';
 import { dataOf } from '../../src/sim/region-data';
 import { hasSludgeAt } from '../../src/sim/sludge';
@@ -31,8 +33,10 @@ const open = (state: GameState): boolean => state.revival.request.stage === 'acc
 
 function sell(state: GameState): void {
   standAtDumpster(state);
+  // O carrinho, se a pessoa o encheu, vai junto até a caçamba.
+  if (cartCount(state) > 0) parkCartAtPlayer(state);
   step(state, [], TICK_SECONDS);
-  for (let t = 0; t < 10 && getBackpackCount(state) > 0; t += TICK_SECONDS)
+  for (let t = 0; t < 15 && getBackpackCount(state) + cartCount(state) > 0; t += TICK_SECONDS)
     step(state, SELL, TICK_SECONDS);
   step(state, [], TICK_SECONDS);
 }
@@ -147,6 +151,29 @@ function fillAndSell(state: GameState): void {
   }
 }
 
+/** Enche o carrinho, que fica sempre ao lado para puxar o lixo, e vende. */
+function fillCart(state: GameState): void {
+  const full = () => cartCount(state) >= cartCapacity(state);
+  const going = (now: GameState) => {
+    parkCartAtPlayer(now);
+    return !full() && open(now);
+  };
+  for (const target of state.targets) {
+    if (!open(state) || full()) break;
+    if (target.kind !== 'drain' && target.kind !== 'big') clear(state, target, going);
+  }
+  sell(state);
+}
+
+/** Passa por cima de cada tomate. */
+function pickAll(state: GameState): void {
+  for (const [x, z] of TOMATO_HUNT.spots) {
+    Object.assign(state.player, { x, z });
+    Object.assign(state.previousPlayer, state.player);
+    step(state, [], TICK_SECONDS);
+  }
+}
+
 /** Reabre e conserta o que estiver liberado, até o conserto do pedido acontecer. */
 function repair(state: GameState): void {
   const limit = dataOf(state).repairs.length + dataOf(state).shops.length;
@@ -154,6 +181,13 @@ function repair(state: GameState): void {
   for (let i = 0; i < limit && open(state); i++) {
     if (!reviveOnce(spender)) return;
   }
+}
+
+/** Limpa o lugar da barraca pedida, se preciso, e conserta. */
+function build(state: GameState, rules: RequestRules): void {
+  const { spotX, spotZ } = state.revival.request;
+  if (rules.cleanFirst) cleanCircle(state, spotX, spotZ, REPAIR.cleanRadiusMeters);
+  repair(state);
 }
 
 /** Faz o que o pedido aceito pede. Devolve se ele foi cumprido. */
@@ -169,8 +203,9 @@ export function fulfill(state: GameState): boolean {
   if ((rules.goal === 'bigPull' || rules.goal === 'pileClear') && target) clear(state, target);
   if (rules.goal === 'material') clearWhile(state, (t) => t.kind !== 'drain' && t.kind !== 'big');
   if (rules.goal === 'washStains') clearWhile(state, (t) => materialOf(t) === 'stain');
-  if (rules.goal === 'sellFull') fillAndSell(state);
-  if (rules.goal === 'repairAny') repair(state);
+  if (rules.goal === 'sellFull') (rules.id === 'jorge-cart' ? fillCart : fillAndSell)(state);
+  if (rules.goal === 'repairAny') build(state, rules);
+  if (rules.goal === 'tomatoes') pickAll(state);
   step(state, [], TICK_SECONDS);
   return state.revival.requestsDone > before;
 }

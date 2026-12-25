@@ -3,14 +3,13 @@ import { REQUEST_MARKS } from '../config/request-card';
 import { REQUEST, REQUESTS, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
 import { PERKS } from '../config/shops';
-import { cartCapacity } from './cart';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
 import { isCleanAround } from './repairs';
-import { isPossible, startGoal } from './request-goals';
+import { fullLoad, isPossible, startGoal } from './request-goals';
 import { residentArrived, residentPose } from './residents';
 import type { GameState } from './state';
-import { getStatsOf } from './stats';
+import { pickTomatoes } from './tomatoes';
 
 const GIVERS: readonly ResidentId[] = ['cida', 'jorge', 'manoel', 'leo'];
 
@@ -50,7 +49,10 @@ export function offerRequest(state: GameState, events: GameEvent[]): void {
         options.push({ rule, giver });
     }
   }
-  if (options.length === 0) return;
+  if (options.length === 0) {
+    request.nextOfferSeconds = state.playSeconds + REQUEST.retrySeconds;
+    return;
+  }
   // Sem sorteio: gira pelas opções com o tempo, para a mesma partida se repetir.
   const pick = options[Math.floor(state.playSeconds) % options.length];
   const rules = pick ? REQUESTS[pick.rule] : undefined;
@@ -104,11 +106,6 @@ function gained(state: GameState, rules: RequestRules, events: readonly GameEven
   return sum;
 }
 
-/** Quantas peças contam como "cheio": a mochila, ou o carrinho todo no chamado da feira. */
-function fullLoad(state: GameState, rules: RequestRules): number {
-  return rules.id === 'jorge-cart' ? cartCapacity(state) : getStatsOf(state).capacity;
-}
-
 function eventGain(state: GameState, rules: RequestRules, event: GameEvent): number {
   switch (event.type) {
     case 'pieceTaken':
@@ -151,7 +148,8 @@ export function updateRequest(state: GameState, events: GameEvent[]): void {
   const request = state.revival.request;
   const rules = REQUESTS[request.rule];
   if (request.stage !== 'accepted' || !rules) return;
-  request.progress = progressOf(state, rules, events);
+  request.progress =
+    rules.goal === 'tomatoes' ? pickTomatoes(state, events) : progressOf(state, rules, events);
   if (request.progress < rules.amount) return;
   const bonus =
     rules.bonusSeconds && state.playSeconds - request.acceptedAtSeconds <= rules.bonusSeconds

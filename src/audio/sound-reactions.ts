@@ -29,6 +29,7 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   finaleEnded: 'prizeCount',
   cityCleaned: 'cityClean',
   bigBonus: 'coinsBounce',
+  tomatoPicked: 'coin',
   plantWatered: 'water',
   stallRent: 'rent',
   regionCleaned: 'regionClean',

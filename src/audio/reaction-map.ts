@@ -51,6 +51,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   rentPaid: 'rent',
   requestOffered: 'requestOffer',
   requestAccepted: 'requestAccept',
+  tomatoPicked: 'coin, mais agudo',
   requestDone: 'requestDone',
   dogFound: 'dog',
   dogBarked: 'dog',

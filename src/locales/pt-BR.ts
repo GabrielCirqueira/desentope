@@ -284,6 +284,7 @@ export const ptBR = {
   'requestCard.short.pileClear': 'Desmonte o monte',
   'requestCard.short.repairAny': 'Faça um conserto',
   'requestCard.short.washStains': 'Lave as manchas',
+  'requestCard.short.tomatoes': 'Cate os tomates',
   'requestCard.prize': 'Prêmio {money}',
   'requestCard.done': '+{money}',
   'target.gateLocked': '{name}: limpe mais {count} áreas',
