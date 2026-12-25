@@ -329,6 +329,7 @@ export const ptBR = {
   'toy.swing-1': 'Balançou!',
   'toy.slide-1': 'Wheee!',
   'toy.seesaw-1': 'Sobe e desce!',
+  'toy.bench': 'Descansou um pouco.',
   'toy.gazebo': 'No coreto!',
   'city.plaza': 'PRAÇA LIMPA!',
   'city.plazaDetail': 'Agora tem rua e parque esperando.',

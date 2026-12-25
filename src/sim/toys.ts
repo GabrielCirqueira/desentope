@@ -1,4 +1,4 @@
-import { TOY_IDS, TOYS } from '../config/toys';
+import { BENCH, TOY_IDS, TOYS } from '../config/toys';
 import type { GameEvent } from './events';
 import { dataOf } from './region-data';
 import type { GameState } from './state';
@@ -11,10 +11,23 @@ export interface ToysState {
 
 export const createToys = (): ToysState => ({ used: [], wasHeld: false });
 
+/** Um banco consertado ao alcance: E senta. */
+function nearbyBench(state: GameState): string | null {
+  const { player } = state;
+  const { repairs } = dataOf(state);
+  for (const [index, rule] of repairs.entries()) {
+    if (rule.whole !== BENCH.model || !state.revival.repaired[index]) continue;
+    if (Math.hypot(player.x - rule.x, player.z - rule.z) <= BENCH.reachMeters) return BENCH.id;
+  }
+  return null;
+}
+
 /** O brinquedo ao alcance: um dos montados ou o coreto. Só no parque. */
 function nearbyToy(state: GameState): string | null {
-  if (state.region !== 'park') return null;
   const { player } = state;
+  const bench = nearbyBench(state);
+  if (bench) return bench;
+  if (state.region !== 'park') return null;
   const gazebo = TOYS.gazebo;
   if (Math.hypot(player.x - gazebo.x, player.z - gazebo.z) <= gazebo.reachMeters) return gazebo.id;
   const { repairs } = dataOf(state);
@@ -32,7 +45,8 @@ export function updateToys(state: GameState, holdE: boolean, events: GameEvent[]
   state.toys.wasHeld = holdE;
   if (!press) return;
   const id = nearbyToy(state);
-  if (!id || !(TOY_IDS as readonly string[]).includes(id)) return;
-  if (!state.toys.used.includes(id)) state.toys.used.push(id);
+  if (!id) return;
+  const toy = (TOY_IDS as readonly string[]).includes(id);
+  if (toy && !state.toys.used.includes(id)) state.toys.used.push(id);
   events.push({ type: 'toyUsed', id });
 }

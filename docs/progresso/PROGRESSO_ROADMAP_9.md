@@ -45,12 +45,13 @@
 - **Commits**: ver `git log` ("feat: consertar com E, com troca e dica na mira (164)")
 
 ### ⏳ Tópico 165 — Os 8 consertos em uso
-- **Status**: Feito em parte (fonte, pipoca e poste vivos; sentar e balançar ficam de fora)
+- **Status**: Feito em parte (fonte, pipoca, poste e sentar no banco; faltam café, árvore, balanço e carro)
 - **Data**: 24/12/2026
 - **Implementação**: Depois do conserto: a fonte ganha o jato e 24 gotas (`render/plaza-life.ts`, `config/plaza-life.ts`), o carrinho de pipoca solta 14 pedaços saltando e o poste acende uma bola quente no alto. A troca do conserto segue como no 164.
 - **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-165/` (60 fps, 0 erros): o jato da fonte com as gotas aparece depois do conserto.
-- **Diferente do plano**: Sem sentar no banco, café na mesa, árvore que cresce no canteiro, balanço com a câmera e carro no ponto de ônibus. Não fiz o som da fonte.
-- **Pendente**: Os 5 usos que faltam e os vídeos ou fotos em sequência de cada um.
+- **Sentar (25/12/2026)**: depois de consertado, E perto de um banco senta (a câmera desce 55 cm por 2,6 s e volta; `sim/toys.ts`, `render/toy-ride.ts`). Teste das regras com o robô de comando: o aperto de E dá o evento certo. Não vi o movimento na tela.
+- **Diferente do plano**: Sem café na mesa, árvore que cresce no canteiro, balanço com a câmera e carro no ponto de ônibus. Não fiz o som da fonte.
+- **Pendente**: Os 4 usos que faltam (café, árvore que cresce, balanço da câmera na praça, carro no ponto) e os vídeos ou fotos em sequência de cada um.
 - **Arquivos**: `src/render/plaza-life.ts`, `src/config/plaza-life.ts`, `src/render/{reopening-view,scene}.ts`
 - **Commits**: ver `git log` ("feat: fonte, pipoca e poste ganham vida (165, em parte)")
 
