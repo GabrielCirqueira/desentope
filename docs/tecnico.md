@@ -548,3 +548,8 @@ A primeira versão precisa de 30 dos 84 modelos: a praça é montada inteira des
 - **Carrinho, barracas, plantas:** `sim/cart.ts`, `sim/stalls.ts`; barracas e plantas são consertos sem peça quebrada (`SLOT_ACTIONS` em `config/regions.ts`, mostrados por `render/market-stalls.ts`).
 - **Final:** `sim/finale.ts`: o bueiro da praça é o primeiro final e `settleCity` encerra com as três regiões limpas.
 - **Níveis:** `toolLevelCap` e `upgradeCap` limitam os níveis pela quantidade de regiões abertas.
+- **Brinquedos e bancos:** `sim/toys.ts` (E perto de brinquedo montado, do coreto ou de banco consertado) e `render/toy-ride.ts` (o passeio da câmera). O estado de uso (`state.toys`) não é salvo.
+- **Regar e adubo:** `sim/watering.ts` (jato da mangueira numa muda recém-plantada) e `sim/repairs.ts` (`earnCompost`, `canPay`): no parque o conserto da planta se paga com adubo, que vem das folhas e da lama. O adubo é salvo com a região (`revival.compost`).
+- **Vida da região:** `render/park-life.ts` (borboletas, luzes do coreto, luz quente do sol, crianças nos brinquedos) e `render/market-life.ts` (bandeirinhas, caixas, balança e vendedores). Os dois são montados e soltos junto com a região em `render/region-view.ts`.
+- **Carga:** perto do portão de uma região aberta (15 m, `PORTAL.preloadMeters`) o jogo já baixa os modelos dela (`createGatePreload` em `app/session.ts`).
+- **Objetos grandes:** `sim/targets.ts` (`applyBigEffect`) dá dinheiro ou lava em volta; `render/coin-burst.ts` desenha as moedas que saltam.

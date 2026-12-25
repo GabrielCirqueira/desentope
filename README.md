@@ -2,7 +2,7 @@
 
 Uma praça alagada, um bueiro gigante entupido e 10.000 lixos para arrancar. Jogo casual 3D em TypeScript e Three.js, para navegador, Steam e Android.
 
-**Situação:** o jogo vai do começo ao fim no PC, com 4 níveis de qualidade. O lote 3 do [ROADMAP.md](ROADMAP.md) (praça aberta, tópicos 41–60) é o que vem agora.
+**Situação:** o jogo tem três regiões (praça, feira e parque), com 4 níveis de qualidade. O lote 10 do [ROADMAP.md](ROADMAP.md) (a cidade inteira, tópicos 181–200) está em andamento: quase tudo está feito em parte e falta ser jogado. O que falta de cada tópico está em `docs/progresso/`.
 
 ## Começar
 

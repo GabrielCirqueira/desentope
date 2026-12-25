@@ -216,6 +216,7 @@
 - **Pendente**: Faltam: abrir um arquivo real dos lotes 7, 8 e 9, testar o controle e limpar o que ficou sem uso.
 - **Arquivos**: docs/tecnico.md README.md
 - **Commits**: ver `git log` ("feat: conquistas de barracas e plantas e documentos da cidade (199)")
+- **Documentos (25/12/2026)**: `docs/tecnico.md` ganhou as linhas de brinquedos, regar e adubo, vida das regiões, carga perto do portão e objetos grandes; o `README.md` diz a situação atual (três regiões, lote 10 em andamento). Só texto, conferido contra o código. Continuam sem teste: arquivos reais dos lotes 7, 8 e 9, o controle e a limpeza de `config/layers.ts`.
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
 - **Status**: Em parte: roteiro e as 4 partidas prontas; falta o robô de ponta a ponta e a versão instalável
