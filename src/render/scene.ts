@@ -1,5 +1,4 @@
 import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
-import { TARGET_COUNT } from '../config/areas';
 import { CAMERA } from '../config/camera';
 import { DRAW } from '../config/draw-distance';
 import { LAYERS } from '../config/layers';
@@ -30,7 +29,7 @@ import {
 } from './scene-parts';
 import { addSky } from './sky';
 import { addSkyline } from './skyline';
-import { createTargetsView } from './targets-view';
+import { createTargetsHost } from './targets-host';
 import { createToolView, type ToolView } from './tool-view';
 import { warmUp } from './warm-up';
 import { createWaterView } from './water-view';
@@ -207,7 +206,7 @@ export function createSceneView(
   const outside = new Set(scene.children);
   const reopening = addPlaza(scene, models);
   addSkyline(scene);
-  const targets = createTargetsView(scene, models, preset, TARGET_COUNT);
+  const targets = createTargetsHost(scene, models, preset);
   const revival = createRevival(scene);
   const cleaning = createCleaning(scene, camera, models);
   const tool = createToolView(models);
@@ -251,7 +250,7 @@ export function createSceneView(
       );
       handShown = updateHand(state);
       tool.update(frameSeconds);
-      targets.update(state.targets, camera, water, state.aimTarget, frameSeconds);
+      targets.update(state, camera, water, frameSeconds);
       revival.update(state, frameSeconds);
       reopening.update(state, frameSeconds);
       cleaning.update(state, frameSeconds);

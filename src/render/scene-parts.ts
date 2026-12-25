@@ -1,5 +1,6 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { PLAZA_BASE } from '../config/layout';
+import { SLUDGE_TINT } from '../config/regions';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { createLocator, createWave } from './area-revival';
@@ -12,7 +13,7 @@ import type { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
 import { createScoreboard } from './scoreboard';
 import { createShelfView } from './shelf-view';
-import { createSludgeView } from './sludge-view';
+import { createSludgeView, SLUDGE_UNIFORMS } from './sludge-view';
 import { createFloorToolView } from './tools/floor-tool';
 
 /** Tudo dos raros: os da pilha e os da prateleira. */
@@ -83,6 +84,8 @@ export function createCleaning(scene: Scene, camera: PerspectiveCamera, models: 
     setToolVisible: tool.setVisible,
     setScoreboard: board.set,
     update(state: GameState, dtSeconds: number): void {
+      const [r, g, b] = SLUDGE_TINT[state.region];
+      SLUDGE_UNIFORMS.uSludgeTint.value.set(r, g, b);
       sludge.update(state.sludge, dtSeconds);
       tool.update(state, dtSeconds);
     },

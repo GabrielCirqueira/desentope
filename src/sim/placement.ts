@@ -1,8 +1,6 @@
 import { AREAS } from '../config/areas';
 import type { ModelName } from '../config/models';
 import {
-  AREA_CENTERS,
-  AREA_HALF_METERS,
   BIG_MODELS,
   DIRT_MODELS,
   DRAIN_MODEL,
@@ -17,19 +15,27 @@ import {
 } from '../config/placement';
 import { PLAYER_START } from '../config/player';
 import type { TargetKind } from '../config/targets';
-import { accessPoints, findSpots, isReachable, type Point, type Spot } from './placement-spots';
+import {
+  accessPoints,
+  entryPoint,
+  findSpots,
+  isReachable,
+  type Point,
+  type Spot,
+} from './placement-spots';
 import { randomAt } from './random';
-import { regionData } from './region-data';
+import type { RegionData } from './region-data';
 import type { Target } from './targets';
-
-// TODO(186): o sorteio dos alvos ainda é só da praça; a feira e o parque ganham o deles nos tópicos 186 e 191.
-const PLAZA = regionData('plaza');
-const GROUND = PLAZA.ground;
-const OBSTACLES = PLAZA.obstacles;
 
 function createRng(seed: number): () => number {
   let index = 0;
   return () => randomAt(seed, index++);
+}
+
+/** O modelo de uma tabela por material: o principal, ou o segundo em parte dos casos. */
+function pickModel<T>(table: readonly (readonly T[])[], ctx: Context): T {
+  const second = ctx.second !== null && ctx.rng() < PLACEMENT.secondMaterialShare;
+  return pick(table[second ? (ctx.second ?? 0) : ctx.material] ?? [], ctx.rng);
 }
 
 const pick = <T>(list: readonly T[], rng: () => number): T =>
@@ -43,7 +49,9 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 }
 
 /** Na frente de quem começa não nasce monte nem objeto grande: a primeira faixa sai limpa. */
-function blocksStart(p: Point, radius: number): boolean {
+function blocksStart(data: RegionData, p: Point, radius: number): boolean {
+  // Só a praça tem a faixa livre de quem começa; nas outras a pessoa chega pelo portão.
+  if (data.gate) return false;
   const { lengthMeters, halfWidthMeters } = START_CLEAR;
   const forwardX = -Math.sin(PLAYER_START.yaw);
   const forwardZ = -Math.cos(PLAYER_START.yaw);
@@ -55,6 +63,11 @@ function blocksStart(p: Point, radius: number): boolean {
 }
 
 interface Context {
+  data: RegionData;
+  /** Qual lista de modelos a área usa: a do material dela (índice da praça). */
+  material: number;
+  /** O segundo material da área (30% dos modelos), ou nulo. */
+  second: number | null;
   rng: () => number;
   center: Point;
   drain: Point;
@@ -67,7 +80,7 @@ interface Context {
 }
 
 function randomPoint(ctx: Context, kind: TargetKind): Point {
-  const reach = AREA_HALF_METERS - EDGE_MARGIN_METERS[kind];
+  const reach = ctx.data.areaHalfMeters - EDGE_MARGIN_METERS[kind];
   return {
     x: ctx.center.x + (ctx.rng() * 2 - 1) * reach,
     z: ctx.center.z + (ctx.rng() * 2 - 1) * reach,
@@ -76,7 +89,8 @@ function randomPoint(ctx: Context, kind: TargetKind): Point {
 
 /** Cabe aqui, sem bater no cenário nem nos outros, e a pessoa alcança? */
 function fits(ctx: Context, p: Point, kind: TargetKind): boolean {
-  if (OBSTACLES.hits(p.x, p.z) || GROUND.heightAt(p.x, p.z) !== 0) return false;
+  const { obstacles, ground } = ctx.data;
+  if (obstacles.hits(p.x, p.z) || ground.heightAt(p.x, p.z) !== 0) return false;
   const radius = TARGET_RADIUS_METERS[kind];
   // Os lados do monte ou do objeto também não podem entrar no cenário.
   if (kind !== 'loose') {
@@ -86,13 +100,13 @@ function fits(ctx: Context, p: Point, kind: TargetKind): boolean {
       [0, radius],
       [0, -radius],
     ] as const) {
-      if (OBSTACLES.hits(p.x + dx, p.z + dz)) return false;
+      if (obstacles.hits(p.x + dx, p.z + dz)) return false;
     }
   }
-  if (kind !== 'loose' && kind !== 'dirt' && blocksStart(p, radius)) return false;
+  if (kind !== 'loose' && kind !== 'dirt' && blocksStart(ctx.data, p, radius)) return false;
   if (distanceToSegment(p, ctx.path[0], ctx.path[1]) < PLACEMENT.pathClearMeters) return false;
   if (Math.hypot(p.x - ctx.drain.x, p.z - ctx.drain.z) < radius + 0.6) return false;
-  return isReachable(p);
+  return isReachable(ctx.data, p);
 }
 
 const apart = (list: readonly Point[], p: Point, meters: number): boolean =>
@@ -132,6 +146,7 @@ function placeLight(ctx: Context, kind: 'dirt' | 'loose'): Point {
 }
 
 function setTarget(
+  data: RegionData,
   target: Target,
   p: Point,
   model: ModelName,
@@ -141,24 +156,30 @@ function setTarget(
   target.model = model;
   target.x = p.x;
   target.z = p.z;
-  target.y = extra.y ?? GROUND.heightAt(p.x, p.z) ?? 0;
+  target.y = extra.y ?? data.ground.heightAt(p.x, p.z) ?? 0;
   target.rotationY = extra.rotationY ?? rng() * 2 * Math.PI;
   target.upright = extra.upright ?? false;
   target.floats = target.kind === 'loose' && FLOATING_MODELS.includes(model);
 }
 
 /** Pontos de um tipo de lugar de propósito, que a pessoa alcança. */
-function usableSpots(spots: readonly Spot[], kind: Spot['kind']): Spot[] {
-  return spots.filter((spot) => spot.kind === kind && isReachable(spot));
+function usableSpots(data: RegionData, spots: readonly Spot[], kind: Spot['kind']): Spot[] {
+  return spots.filter((spot) => spot.kind === kind && isReachable(data, spot));
 }
 
-function createContext(area: number, rng: () => number): Context {
-  const [cx, cz] = AREA_CENTERS[area] ?? [0, 0];
+function createContext(data: RegionData, area: number, rng: () => number): Context {
+  const [cx, cz] = data.areaCenters[area] ?? [0, 0];
   const center = { x: cx, z: cz };
-  const from = accessPoints().reduce((best, a) =>
-    Math.hypot(a.x - cx, a.z - cz) < Math.hypot(best.x - cx, best.z - cz) ? a : best,
+  const from = accessPoints(data).reduce(
+    (best, a) => (Math.hypot(a.x - cx, a.z - cz) < Math.hypot(best.x - cx, best.z - cz) ? a : best),
+    entryPoint(data),
   );
+  const rules = data.areas[area];
+  const materialOf = (id: string | undefined): number => AREAS.findIndex((a) => a.id === id);
   return {
+    data,
+    material: Math.max(0, materialOf(rules?.id)),
+    second: rules?.second ? materialOf(rules.second) : null,
     rng,
     center,
     drain: center,
@@ -175,28 +196,28 @@ function placeHeavies(ctx: Context, group: AreaTargets, area: number): void {
   for (const big of group.big) {
     const p = placeHeavy(ctx, 'big');
     ctx.heavy.push(p);
-    setTarget(big, p, pick(BIG_MODELS[area] ?? [], ctx.rng), ctx.rng);
+    setTarget(ctx.data, big, p, pickModel(BIG_MODELS, ctx), ctx.rng);
   }
   for (const [i, pile] of group.pile.entries()) {
     const p = placeHeavy(ctx, 'pile');
     ctx.heavy.push(p);
     // O monte misto entra uma vez por área, a partir da terceira.
-    const mixed = i === 0 && area >= PLACEMENT.mixedFromArea;
-    const model = mixed ? 'mixed' : pick(PILE_MODELS[area] ?? [], ctx.rng);
-    setTarget(pile, p, model, ctx.rng);
+    const mixed = i === 0 && !ctx.data.gate && area >= PLACEMENT.mixedFromArea;
+    const model = mixed ? 'mixed' : pickModel(PILE_MODELS, ctx);
+    setTarget(ctx.data, pile, p, model, ctx.rng);
   }
 }
 
 /** Sujeira: as primeiras em pé nos enfeites, as outras no chão. */
-function placeDirt(ctx: Context, group: AreaTargets, area: number, spots: readonly Spot[]): void {
-  const upright = usableSpots(spots, 'dirt');
+function placeDirt(ctx: Context, group: AreaTargets, spots: readonly Spot[]): void {
+  const upright = usableSpots(ctx.data, spots, 'dirt');
   for (const [i, dirt] of group.dirt.entries()) {
     const spot = upright[i];
     const p = spot ?? placeLight(ctx, 'dirt');
     ctx.placed.push(p);
-    const model = pick(DIRT_MODELS[area] ?? [], ctx.rng);
+    const model = pickModel(DIRT_MODELS, ctx);
     const extra = spot ? { y: spot.y, rotationY: spot.rotationY ?? 0, upright: true } : {};
-    setTarget(dirt, p, model, ctx.rng, extra);
+    setTarget(ctx.data, dirt, p, model, ctx.rng, extra);
   }
 }
 
@@ -210,14 +231,14 @@ function startPathPoint(i: number, rng: () => number): Point {
 
 /** Soltos: um quinto nos lugares de propósito, o resto espalhado. */
 function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: readonly Spot[]): void {
-  const onSpots = usableSpots(spots, 'loose');
+  const onSpots = usableSpots(ctx.data, spots, 'loose');
   const withSpot = onSpots.length > 0 ? Math.floor(group.loose.length * PLACEMENT.spotShare) : 0;
-  const pathCount = area === START_PATH.area ? START_PATH.count : 0;
+  const pathCount = !ctx.data.gate && area === START_PATH.area ? START_PATH.count : 0;
   for (const [i, target] of group.loose.entries()) {
     if (i < pathCount) {
       const p = startPathPoint(i, ctx.rng);
       ctx.placed.push(p);
-      setTarget(target, p, pick(LOOSE_MODELS[area] ?? [], ctx.rng), ctx.rng);
+      setTarget(ctx.data, target, p, pickModel(LOOSE_MODELS, ctx), ctx.rng);
       continue;
     }
     const spot = i < withSpot ? pick(onSpots, ctx.rng) : null;
@@ -226,8 +247,8 @@ function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: reado
       ? { x: spot.x + (ctx.rng() - 0.5) * 0.8, z: spot.z + (ctx.rng() - 0.5) * 0.8 }
       : placeLight(ctx, 'loose');
     ctx.placed.push(p);
-    const model = pick(LOOSE_MODELS[area] ?? [], ctx.rng);
-    setTarget(target, p, model, ctx.rng, spot ? { y: spot.y } : {});
+    const model = pickModel(LOOSE_MODELS, ctx);
+    setTarget(ctx.data, target, p, model, ctx.rng, spot ? { y: spot.y } : {});
   }
 }
 
@@ -240,22 +261,25 @@ function groupByKind(targets: readonly Target[], area: number): AreaTargets {
 }
 
 function placeArea(
+  data: RegionData,
   targets: readonly Target[],
   area: number,
   spots: readonly Spot[],
   rng: () => number,
 ): void {
-  const ctx = createContext(area, rng);
+  const ctx = createContext(data, area, rng);
   const group = groupByKind(targets, area);
-  for (const drain of group.drain) setTarget(drain, ctx.center, DRAIN_MODEL, rng, { rotationY: 0 });
+  for (const drain of group.drain) {
+    setTarget(data, drain, ctx.center, DRAIN_MODEL, rng, { rotationY: 0 });
+  }
   placeHeavies(ctx, group, area);
-  placeDirt(ctx, group, area, spots);
+  placeDirt(ctx, group, spots);
   placeLoose(ctx, group, area, spots);
 }
 
-/** Espalha todos os alvos pela praça. A mesma semente dá sempre a mesma praça. */
-export function placeTargets(targets: Target[], seed: number): void {
+/** Espalha todos os alvos da região. A mesma semente dá sempre a mesma região. */
+export function placeTargets(data: RegionData, targets: Target[], seed: number): void {
   const rng = createRng(seed);
-  const spots = findSpots();
-  for (const area of AREAS.keys()) placeArea(targets, area, spots[area] ?? [], rng);
+  const spots = findSpots(data);
+  for (const area of data.areas.keys()) placeArea(data, targets, area, spots[area] ?? [], rng);
 }

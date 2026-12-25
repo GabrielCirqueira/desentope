@@ -1,0 +1,50 @@
+// As 6 áreas da feira (lote 10, tópico 186): cada uma tem um material principal e um segundo, e por
+// isso pede duas ferramentas. Parte das regras de cada material vem da praça (`areas.ts`); o que
+// muda aqui é a quantidade de montes, de objetos grandes e de sujeira, e o preço, que é maior.
+import { AREAS, type AreaRules } from './areas';
+import type { LayerId } from './layers';
+
+/** A feira paga mais por peça que a praça (o tópico 197 acerta os preços). */
+export const MARKET_MONEY_FACTOR = 1.5;
+
+interface MarketArea {
+  material: LayerId;
+  second: LayerId;
+  piles: number;
+  bigCount: number;
+  dirtCount: number;
+}
+
+/** Na ordem de `region-market.json`: noroeste, norte, nordeste, sudoeste, sul e sudeste. */
+const PLAN: readonly MarketArea[] = [
+  { material: 'bags', second: 'bottles', piles: 6, bigCount: 4, dirtCount: 5 },
+  { material: 'wood', second: 'bags', piles: 7, bigCount: 4, dirtCount: 6 },
+  { material: 'mud', second: 'wood', piles: 7, bigCount: 4, dirtCount: 6 },
+  { material: 'bottles', second: 'wood', piles: 6, bigCount: 4, dirtCount: 5 },
+  { material: 'wood', second: 'metal', piles: 8, bigCount: 4, dirtCount: 7 },
+  { material: 'metal', second: 'concrete', piles: 8, bigCount: 4, dirtCount: 8 },
+];
+
+function build(plan: MarketArea): AreaRules {
+  const base = AREAS.find((area) => area.id === plan.material) ?? (AREAS[0] as AreaRules);
+  return {
+    ...base,
+    second: plan.second,
+    moneyPerPiece: base.moneyPerPiece * MARKET_MONEY_FACTOR,
+    piles: plan.piles,
+    pilePieces: Math.round((base.pilePieces * plan.piles) / base.piles),
+    bigCount: plan.bigCount,
+    dirtCount: plan.dirtCount,
+  };
+}
+
+export const MARKET_AREAS: readonly AreaRules[] = PLAN.map(build);
+
+export const MARKET_AREA_TOTALS: readonly number[] = MARKET_AREAS.map(
+  (area) =>
+    area.pilePieces +
+    area.looseCount +
+    area.bigCount * area.piecesPerBig +
+    area.dirtCount * area.piecesPerDirt +
+    area.piecesPerDrain,
+);

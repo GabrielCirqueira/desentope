@@ -1,6 +1,7 @@
 import { type Material, Mesh, type Object3D, type Scene } from 'three';
 import { AREAS } from '../config/areas';
 import { DRAW } from '../config/draw-distance';
+import { MARKET_AREAS } from '../config/market-areas';
 import type { ModelName } from '../config/models';
 import {
   BIG_MODELS,
@@ -23,12 +24,18 @@ export interface Pools {
 }
 
 /** Quantos alvos de cada tipo há na partida: o teto de qualquer modelo daquele tipo. */
+const total = (key: 'looseCount' | 'piles' | 'bigCount' | 'dirtCount'): number =>
+  Math.max(
+    AREAS.reduce((sum, area) => sum + area[key], 0),
+    MARKET_AREAS.reduce((sum, area) => sum + area[key], 0),
+  );
+
 const KIND_TOTALS: Record<TargetKind, number> = {
-  loose: AREAS.reduce((sum, area) => sum + area.looseCount, 0),
-  pile: AREAS.reduce((sum, area) => sum + area.piles, 0),
-  big: AREAS.reduce((sum, area) => sum + area.bigCount, 0),
-  dirt: AREAS.reduce((sum, area) => sum + area.dirtCount, 0),
-  drain: AREAS.length,
+  loose: total('looseCount'),
+  pile: total('piles'),
+  big: total('bigCount'),
+  dirt: total('dirtCount'),
+  drain: Math.max(AREAS.length, MARKET_AREAS.length),
 };
 
 /** Cada modelo que algum alvo pode usar, com o tipo dele. */

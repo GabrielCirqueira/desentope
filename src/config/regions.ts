@@ -51,6 +51,13 @@ export const getRegion = (id: RegionId): RegionRules =>
 /** Fora da praça ainda não há alagamento (186 e 191): o chão não fica molhado nem escuro. */
 export const REGION_VIEW = { dryWaterMeters: -10 } as const;
 
+/** O quanto o lodo de cada região escurece e puxa de cor: a feira é roxa (tópico 186). */
+export const SLUDGE_TINT: Record<RegionId, readonly [number, number, number]> = {
+  plaza: [1, 1, 1],
+  market: [0.62, 0.5, 1.5],
+  park: [0.8, 1.1, 0.7],
+};
+
 /** Onde a pessoa nasce ao entrar numa região: a esta distância do portão, para dentro do mapa. */
 export const REGION_ENTRY = { stepMeters: 1.5 } as const;
 

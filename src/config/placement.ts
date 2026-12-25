@@ -65,6 +65,8 @@ export const PLACEMENT = {
   mixedFromArea: 2,
   /** Fração dos soltos que vai para um lugar de propósito. */
   spotShare: 0.2,
+  /** Nas regiões de fora, esta parte dos modelos de cada área vem do segundo material. */
+  secondMaterialShare: 0.3,
 } as const;
 
 /** Montes por material: um modelo próprio para cada área. */

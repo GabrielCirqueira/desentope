@@ -88,7 +88,7 @@ export interface GameState {
 /** Os alvos onde a semente os põe, antes de qualquer jogada. */
 export function createPlacedTargets(seed: number): Target[] {
   const targets = createTargets(regionData('plaza'));
-  placeTargets(targets, seed);
+  placeTargets(regionData('plaza'), targets, seed);
   return targets;
 }
 

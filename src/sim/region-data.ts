@@ -3,6 +3,7 @@
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 import { AREA_TOTALS, AREAS, type AreaRules } from '../config/areas';
 import { getLowArea, type Layout, PLAZA_BASE } from '../config/layout';
+import { MARKET_AREA_TOTALS, MARKET_AREAS } from '../config/market-areas';
 import { AREA_CENTERS, AREA_HALF_METERS } from '../config/placement';
 import {
   type Gate,
@@ -62,7 +63,15 @@ function plaza(): RegionData {
 }
 
 /** Uma região de fora: o chão e as paredes vêm do mapa; o conteúdo entra nos tópicos 186 e 191. */
-function outside(id: RegionId, layout: RegionLayout): RegionData {
+function outside(
+  id: RegionId,
+  layout: RegionLayout,
+  content: {
+    areas: readonly AreaRules[];
+    totals: readonly number[];
+    thickness: readonly number[];
+  } = { areas: [], totals: [], thickness: [] },
+): RegionData {
   const grid = layout.areas;
   return {
     id,
@@ -70,12 +79,12 @@ function outside(id: RegionId, layout: RegionLayout): RegionData {
     gate: layout.gate,
     ground: createGround(layout),
     obstacles: createObstacles(layout),
-    areas: [],
+    areas: content.areas,
     areaCenters: grid.map((area) => area.center),
     areaHalfMeters: (grid[0]?.sizeMeters ?? 0) / 2,
-    areaTotals: [],
+    areaTotals: content.totals,
     sludgeZones: grid.length + 1,
-    sludgeThickness: [...grid.map(() => 1), REST_THICKNESS],
+    sludgeThickness: [...grid.map((_, i) => content.thickness[i] ?? 1), REST_THICKNESS],
     repairs: [],
     shops: [],
   };
@@ -83,7 +92,13 @@ function outside(id: RegionId, layout: RegionLayout): RegionData {
 
 const DATA: Readonly<Record<RegionId, RegionData>> = {
   plaza: plaza(),
-  market: outside('market', MARKET_LAYOUT),
+  market: outside('market', MARKET_LAYOUT, {
+    areas: MARKET_AREAS,
+    totals: MARKET_AREA_TOTALS,
+    thickness: MARKET_AREAS.map(
+      (rules) => SLUDGE.thickness[AREAS.findIndex((a) => a.id === rules.id)] ?? 1,
+    ),
+  }),
   park: outside('park', PARK_LAYOUT),
 };
 

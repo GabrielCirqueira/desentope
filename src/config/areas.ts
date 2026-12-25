@@ -18,6 +18,8 @@ export interface AreaRules {
   piecesPerDirt: number;
   /** O ralo da área, no centro dela. */
   piecesPerDrain: number;
+  /** Só nas regiões de fora: o segundo material, que traz 30% dos modelos. */
+  second?: LayerId;
 }
 
 export const AREAS = [

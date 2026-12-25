@@ -1,5 +1,5 @@
 // O lodo no desenho: a grade das regras vira uma imagem que o chão e a água leem.
-import { DataTexture, LinearFilter, RedFormat, UnsignedByteType } from 'three';
+import { DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector3 } from 'three';
 import { WET } from '../config/feel';
 import { SLUDGE } from '../config/sludge';
 import { getSludgeCleared, type Sludge } from '../sim/sludge';
@@ -64,11 +64,14 @@ export const SLUDGE_UNIFORMS = {
   uWet: { value: wetTexture },
   /** Quanto do escorrido das fachadas ainda resta, de 0 a 1. */
   uGrime: { value: 0 },
+  /** Cor do lodo da região: 1, 1, 1 na praça; a feira é mais escura e roxa. */
+  uSludgeTint: { value: new Vector3(1, 1, 1) },
 };
 
 /** Declaração e leitura do lodo nos materiais; quem usa já declara `uDetail`. */
 export const SLUDGE_GLSL = /* glsl */ `
 uniform sampler2D uSludge, uWet;
+uniform vec3 uSludgeTint;
 vec4 sludgeDetail;
 float wetAt(vec2 p) {
   return texture2D(uWet, (p - vec2(${SLUDGE.originX.toFixed(1)}, ${SLUDGE.originZ.toFixed(1)})) / ${SLUDGE.meters.toFixed(1)}).r;
@@ -82,7 +85,7 @@ float sludgeAt(vec2 p) {
 }
 vec3 sludgeColor() {
   return mix(vec3(.085, .05, .024), vec3(.2, .13, .065), sludgeDetail.g * 1.15 - .12)
-    * (.8 + .4 * sludgeDetail.b);
+    * (.8 + .4 * sludgeDetail.b) * uSludgeTint;
 }`;
 
 /** Só para o antes e depois: cobre tudo de lodo, ou tira tudo, até chamar o retorno. */

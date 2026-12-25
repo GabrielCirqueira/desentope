@@ -10,14 +10,15 @@ import {
   REGIONS,
   type RegionId,
 } from '../config/regions';
-import type { AreaState } from './areas';
+import { type AreaState, createAreas } from './areas';
 import type { GameEvent } from './events';
+import { placeTargets } from './placement';
 import { regionData } from './region-data';
 import { createRevival, type RevivalState } from './revival';
 import { createSludge, recount, type Sludge } from './sludge';
 import { decodeSludge, encodeSludge } from './sludge-code';
 import type { GameState } from './state';
-import type { Target } from './targets';
+import { createTargets, type Target } from './targets';
 
 /** Quantas áreas da região já estão prontas. Só a região atual tem estado vivo. */
 export function areasDone(state: GameState, id: RegionId): number {
@@ -105,12 +106,17 @@ const takeSlot = (state: GameState): RegionSlot => ({
 });
 
 /** Região que ninguém visitou: sem alvos nem lodo até os tópicos 186 e 191 a encherem. */
-function createEmptySlot(id: RegionId): RegionSlot {
-  const sludge = createSludge(regionData(id), []);
-  // TODO(186): sem lodo até a feira ganhar o dela, e o parque no 191.
-  sludge.cells.fill(0);
-  recount(sludge);
-  return { areas: [], targets: [], sludge, revival: createRevival(regionData(id)) };
+function createSlot(id: RegionId, seed: number): RegionSlot {
+  const data = regionData(id);
+  const targets = createTargets(data);
+  placeTargets(data, targets, seed);
+  const sludge = createSludge(data, targets);
+  // TODO(191): o parque nasce sem lodo nem alvos até ganhar o dele.
+  if (data.areas.length === 0) {
+    sludge.cells.fill(0);
+    recount(sludge);
+  }
+  return { areas: createAreas(data, targets), targets, sludge, revival: createRevival(data) };
 }
 
 /**
@@ -188,7 +194,7 @@ export function enterRegion(state: GameState, id: RegionId, restoring = false): 
   if (id === state.region || !(restoring || isRegionOpen(state, id))) return false;
   state.regionProgress[state.region] = areasDone(state, state.region);
   state.regionSlots[state.region] = takeSlot(state);
-  Object.assign(state, state.regionSlots[id] ?? createEmptySlot(id));
+  Object.assign(state, state.regionSlots[id] ?? createSlot(id, state.seed));
   delete state.regionSlots[id];
   state.region = id;
   // Ao reabrir o jogo a pessoa fica onde o arquivo diz, não no portão.

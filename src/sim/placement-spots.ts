@@ -1,18 +1,9 @@
 import { SLOPES } from '../config/footprints';
-import { PLAZA_BASE } from '../config/layout';
-import {
-  AREA_CENTERS,
-  AREA_HALF_METERS,
-  EDGE_MARGIN_METERS,
-  PLACEMENT,
-  PROP_SPOTS,
-} from '../config/placement';
+import { EDGE_MARGIN_METERS, PLACEMENT, PROP_SPOTS } from '../config/placement';
 import { PLAYER_START } from '../config/player';
+import { REGION_ENTRY, type RegionId } from '../config/regions';
 import { stepHeight } from './player';
-import { regionData } from './region-data';
-
-// TODO(186): o sorteio dos alvos ainda é só da praça; a feira e o parque ganham o deles nos tópicos 186 e 191.
-const PLAZA = regionData('plaza');
+import type { RegionData } from './region-data';
 
 export interface Point {
   x: number;
@@ -29,16 +20,28 @@ export interface Spot extends Point {
 const CELL_METERS = 0.25;
 const key = (i: number, j: number): string => `${i},${j}`;
 
-/** Pontos onde se chega andando a partir do começo, em casas de 25 cm. Feito uma vez só. */
-let reachable: Set<string> | null = null;
+/** Pontos onde se chega andando a partir do começo, em casas de 25 cm. Feito uma vez por região. */
+const reachable = new Map<RegionId, Set<string>>();
 
-function floodReachable(): Set<string> {
+/** De onde se começa a andar: o começo da praça ou, nas outras, a chegada pelo portão. */
+export function entryPoint(data: RegionData): Point & { y: number } {
+  if (!data.gate) return { x: PLAYER_START.x, z: PLAYER_START.z, y: PLAYER_START.y };
+  const yaw = -data.gate.rotationY;
+  return {
+    x: data.gate.position[0] - Math.sin(yaw) * REGION_ENTRY.stepMeters,
+    z: data.gate.position[2] - Math.cos(yaw) * REGION_ENTRY.stepMeters,
+    y: data.gate.position[1],
+  };
+}
+
+function floodReachable(data: RegionData): Set<string> {
   const found = new Set<string>();
+  const entry = entryPoint(data);
   const start: [number, number] = [
-    Math.round(PLAYER_START.x / CELL_METERS),
-    Math.round(PLAYER_START.z / CELL_METERS),
+    Math.round(entry.x / CELL_METERS),
+    Math.round(entry.z / CELL_METERS),
   ];
-  const heights = new Map([[key(...start), PLAYER_START.y as number]]);
+  const heights = new Map([[key(...start), entry.y as number]]);
   const queue = [start];
   for (let at = queue.pop(); at; at = queue.pop()) {
     found.add(key(...at));
@@ -51,7 +54,7 @@ function floodReachable(): Set<string> {
     ] as const) {
       const next: [number, number] = [at[0] + di, at[1] + dj];
       if (heights.has(key(...next))) continue;
-      const height = stepHeight(PLAZA, next[0] * CELL_METERS, next[1] * CELL_METERS, from);
+      const height = stepHeight(data, next[0] * CELL_METERS, next[1] * CELL_METERS, from);
       if (height === null) continue;
       heights.set(key(...next), height);
       queue.push(next);
@@ -61,32 +64,36 @@ function floodReachable(): Set<string> {
 }
 
 /** Há, a menos de 1,8 m, um ponto onde a pessoa chega andando? */
-export function isReachable({ x, z }: Point): boolean {
-  reachable ??= floodReachable();
+export function isReachable(data: RegionData, { x, z }: Point): boolean {
+  let cells = reachable.get(data.id);
+  if (!cells) {
+    cells = floodReachable(data);
+    reachable.set(data.id, cells);
+  }
   const span = Math.ceil(PLACEMENT.reachMeters / CELL_METERS);
   const ci = Math.round(x / CELL_METERS);
   const cj = Math.round(z / CELL_METERS);
   for (let i = -span; i <= span; i++) {
     for (let j = -span; j <= span; j++) {
       const near = Math.hypot(i, j) * CELL_METERS <= PLACEMENT.reachMeters;
-      if (near && reachable.has(key(ci + i, cj + j))) return true;
+      if (near && cells.has(key(ci + i, cj + j))) return true;
     }
   }
   return false;
 }
 
 /** Em que área o ponto cai, com folga da borda? -1 se em nenhuma. */
-function areaOf(x: number, z: number): number {
-  const limit = AREA_HALF_METERS - EDGE_MARGIN_METERS.loose;
-  return AREA_CENTERS.findIndex(
+function areaOf(data: RegionData, x: number, z: number): number {
+  const limit = data.areaHalfMeters - EDGE_MARGIN_METERS.loose;
+  return data.areaCenters.findIndex(
     ([cx, cz]) => Math.abs(x - cx) <= limit && Math.abs(z - cz) <= limit,
   );
 }
 
 /** Lugares de propósito junto dos enfeites do mapa, por área. */
-export function findSpots(): Spot[][] {
-  const spots: Spot[][] = AREA_CENTERS.map(() => []);
-  for (const item of PLAZA_BASE.items) {
+export function findSpots(data: RegionData): Spot[][] {
+  const spots: Spot[][] = data.areaCenters.map(() => []);
+  for (const item of data.layout.items) {
     const [px, , pz] = item.position;
     const cos = Math.cos(item.rotationY);
     const sin = Math.sin(item.rotationY);
@@ -95,7 +102,7 @@ export function findSpots(): Spot[][] {
       const x = px + cos * spot.x + sin * spot.z;
       const z = pz - sin * spot.x + cos * spot.z;
       // O ponto, não o enfeite, decide a área: um enfeite na quina tem pontos nas duas.
-      spots[areaOf(x, z)]?.push({
+      spots[areaOf(data, x, z)]?.push({
         kind: spot.kind,
         x,
         z,
@@ -108,8 +115,8 @@ export function findSpots(): Spot[][] {
 }
 
 /** Onde cada escada e rampa deixa a pessoa na praça baixa. */
-export function accessPoints(): Point[] {
-  return PLAZA_BASE.items.flatMap((item): Point[] => {
+export function accessPoints(data: RegionData): Point[] {
+  return data.layout.items.flatMap((item): Point[] => {
     const slope = SLOPES[item.model];
     if (!slope) return [];
     const [x, , z] = item.position;
