@@ -195,12 +195,12 @@
 - **Commits**: ver `git log` ("fix: o salvamento aceita ferramentas até o nível 20 (199, parte)")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
-- **Status**: Em parte: o roteiro está escrito; o resto do tópico não foi feito
+- **Status**: Em parte: roteiro e as 4 partidas prontas; falta o robô de ponta a ponta e a versão instalável
 - **Data**: 24/12/2026
-- **Implementação**: `TESTE-FINAL.md` virou o roteiro de uma página com a ordem de jogo, as perguntas e o que falta.
-- **Verificação**: Nenhuma foto a cada 5 minutos nem versão instalável foram feitas.
-- **Diferente do plano**: O robô não joga do começo ao Cidade 100% ainda.
-- **Pendente**: Faltam: o robô de ponta a ponta com fotos a cada 5 minutos, a versão instalável do Linux, as 4 partidas prontas no menu de desenvolvimento e a tag `pronto-para-jogar`. Não criei a tag porque o lote não está pronto.
+- **Implementação**: Atalhos no modo de desenvolvimento para as 4 partidas prontas: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira` e `PartidaParque` (`app/dev-screens.ts`). Achei e corrigi um defeito real: abrir uma partida salva na feira ou no parque dava "Modelo não carregado", porque os modelos da região só carregavam na troca pelo portão. Agora `main.ts` carrega a região salva antes de abrir. O `TESTE-FINAL.md` é o roteiro de uma página.
+- **Verificação**: `make check` passa. Abri `PartidaFeira` e `PartidaParque` no Chrome (RX 7600): as duas abrem com 0 erros no console e a foto do parque mostra o gramado, o coreto e "Entrar: Praça" no portão (`docs/progresso/fotos/lote10-200/`).
+- **Diferente do plano**: A tela mostra "Sujeira restante 1.000.000" também no parque, cuja região tem 800.000: o número do cartão ainda usa a escala da praça.
+- **Pendente**: Faltam: o robô de ponta a ponta com fotos a cada 5 minutos, a versão instalável do Linux e a tag `pronto-para-jogar` (não criada porque o lote não está pronto). As `PartidaComeco` e `PartidaPraca` não foram abertas na foto.
 - **Arquivos**: docs/progresso/relatorios/TESTE-FINAL.md
-- **Commits**: ver `git log` ("docs: roteiro de jogo em uma página (200, parte)")
+- **Commits**: ver `git log` ("feat: 4 partidas prontas e abrir salvamento na feira ou no parque (200, parte)")
 

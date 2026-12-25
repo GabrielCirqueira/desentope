@@ -1,3 +1,4 @@
+import type { WebGLRenderer } from 'three';
 import { FLOOR_MODELS } from '../config/floor-tools';
 import { LAYERS } from '../config/layers';
 import type { ModelName } from '../config/models';
@@ -20,16 +21,18 @@ import { createPerfRecorder } from '../render/perf-recorder';
 import { resolveLevel } from '../render/quality-manager';
 import { createRenderer } from '../render/renderer';
 import { getReopeningModels } from '../render/reopening-view';
-import { createSceneView } from '../render/scene';
+import { createSceneView, type SceneView } from '../render/scene';
 import { createLoadingScreen } from '../ui/screens/loading';
 import { applyDebugView } from './debug-view';
 import { loadFonts } from './fonts';
+import type { Game } from './game';
 import { createPlayLog } from './play-log';
 import { pickAutoLevel, startQualityWatch } from './quality';
 import { createSampler } from './samples';
+import type { Screens } from './screens';
 import { startSession } from './session';
 import { sanitizeSettings } from './settings-store';
-import { readSettings, readStored } from './storage';
+import { readSettings, readStored, type Stored } from './storage';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
 function readDevParams() {
@@ -87,6 +90,44 @@ async function chooseLevel(
   return choice === 'auto' ? await pickAutoLevel(platform, gpuName, ruleLevel) : ruleLevel;
 }
 
+/** Só em desenvolvimento: ganchos que as fotos e as medições usam. */
+function exposeDebug(
+  renderer: WebGLRenderer,
+  view: SceneView,
+  level: string,
+  gpuName: string | null | undefined,
+): void {
+  Object.assign(window, {
+    __quality: { level, gpuName },
+    __view: view,
+    __programs: () => renderer.info.programs?.length ?? 0,
+    __memory: () => ({ ...renderer.info.memory }),
+    // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
+    __sync: () => {
+      const gl = renderer.getContext();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    },
+  });
+}
+
+/** Uma partida salva na feira ou no parque precisa dos modelos da região antes de abrir. */
+async function prepareSavedRegion(view: SceneView, stored: Stored): Promise<void> {
+  const region = stored.save.status === 'ok' ? stored.save.snapshot.region : undefined;
+  if (region && region !== 'plaza') await view.prepareRegion(region);
+}
+
+/** `?tela=<Nome>`; as `Partida*` já começam numa região de fora, que se carrega antes. */
+async function openDevTela(
+  tela: string,
+  { view, game, screens }: { view: SceneView; game: Game; screens: Screens },
+): Promise<void> {
+  if (tela.startsWith('Partida')) {
+    await view.prepareRegion('market');
+    await view.prepareRegion('park');
+  }
+  (await import('./dev-screens')).openDevScreen(tela, game, screens);
+}
+
 async function main(root: HTMLElement): Promise<void> {
   const loading = createLoadingScreen(root);
   await loadFonts();
@@ -122,6 +163,7 @@ async function main(root: HTMLElement): Promise<void> {
   // A foto do carregamento para nele.
   const view = createSceneView(renderer, models, preset);
   const stored = await readStored(platform);
+  await prepareSavedRegion(view, stored);
   const dev = readDevParams();
   const fixedView = applyDebugView(view.camera, dev.camera);
   const overlay = devOverlay(root, renderer, `${level} · ${choice} · ${gpuName ?? '?'}`);
@@ -136,18 +178,7 @@ async function main(root: HTMLElement): Promise<void> {
     softwareRenderer,
     gpuName,
   });
-  if (import.meta.env.DEV)
-    Object.assign(window, {
-      __quality: { level, gpuName },
-      __view: view,
-      __programs: () => renderer.info.programs?.length ?? 0,
-      __memory: () => ({ ...renderer.info.memory }),
-      // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
-      __sync: () => {
-        const gl = renderer.getContext();
-        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      },
-    });
+  if (import.meta.env.DEV) exposeDebug(renderer, view, level, gpuName);
   loading.remove();
   let playLog: ReturnType<typeof createPlayLog> | null = null;
   const { game, screens } = startSession({
@@ -169,7 +200,7 @@ async function main(root: HTMLElement): Promise<void> {
     applyDevJump(game, window.location.search);
     // `?tela=<Nome>`: a tela já no estado da foto do design.
     const tela = new URLSearchParams(window.location.search).get('tela');
-    if (tela) (await import('./dev-screens')).openDevScreen(tela, game, screens);
+    if (tela) await openDevTela(tela, { view, game, screens });
   }
   // Só para a partida automática de `tests/soak`.
   if (import.meta.env.DEV && window.location.search.includes('soak')) {

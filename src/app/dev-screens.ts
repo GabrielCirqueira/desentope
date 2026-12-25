@@ -4,6 +4,7 @@ import { INTERACTIONS } from '../config/interactions';
 import { t } from '../locales';
 import { drainLeftToClean } from '../sim/drains';
 import { jumpTo } from '../sim/jump';
+import { enterRegion } from '../sim/regions';
 import { createInitialState, type GameState } from '../sim/state';
 import { getStatsOf } from '../sim/stats';
 import type { Target } from '../sim/targets';
@@ -109,7 +110,21 @@ const help: typeof paused = (ctx) => {
   ctx.screens.go('help');
 };
 
+/** As 4 partidas prontas do tópico 200: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira`, `PartidaParque`. */
+function readyRun(region: 'market' | 'park'): GameState {
+  const state = midRun(40_000, 31, 80);
+  state.levels = { size: 6, strength: 12, speed: 6, backpack: 8 };
+  state.regionsOpen = region === 'park' ? ['market', 'park'] : ['market'];
+  if (region === 'park') state.regionProgress.market = 5;
+  enterRegion(state, region);
+  return state;
+}
+
 const SCREENS: Record<string, (ctx: Ctx) => void> = {
+  PartidaComeco: (ctx) => play(ctx, createInitialState(1), () => {}),
+  PartidaPraca: (ctx) => play(ctx, midRun(1284, 31, 50)),
+  PartidaFeira: (ctx) => play(ctx, readyRun('market'), () => {}),
+  PartidaParque: (ctx) => play(ctx, readyRun('park'), () => {}),
   Jogo: (ctx) => play(ctx, midRun()),
   Ajuda: help,
   Abertura: () => {},
