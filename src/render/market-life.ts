@@ -24,6 +24,7 @@ function placeProp(
   x: number,
   z: number,
   offset: readonly [number, number],
+  facing = 0,
 ): Object3D {
   const item = models.getLightModel(name).clone();
   item.position.set(
@@ -31,6 +32,7 @@ function placeProp(
     regionData('market').ground.heightAt(x + offset[0], z + offset[1]) ?? 0,
     z + offset[1],
   );
+  item.rotation.y = facing;
   item.visible = false;
   return item;
 }
@@ -71,6 +73,14 @@ export function createMarketLife(group: Group, models: ModelStore) {
     const items = [
       placeProp(models, STALL_PROPS.crate, repair.x, repair.z, STALL_PROPS.crateOffset),
       placeProp(models, STALL_PROPS.scale, repair.x, repair.z, STALL_PROPS.scaleOffset),
+      placeProp(
+        models,
+        STALL_PROPS.vendors[index % STALL_PROPS.vendors.length] ?? 'baker',
+        repair.x,
+        repair.z,
+        STALL_PROPS.vendorOffset,
+        Math.PI,
+      ),
     ];
     group.add(...items);
     return { index, items };

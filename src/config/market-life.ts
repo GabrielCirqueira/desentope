@@ -1,3 +1,5 @@
+import type { ModelName } from './models';
+
 // As bandeirinhas da feira, que sobem quando as 8 barracas estão montadas (lote 10, tópico 188).
 export const MARKET_LIFE = {
   flags: 28,
@@ -18,4 +20,7 @@ export const STALL_PROPS = {
   /** Deslocamento em relação ao centro da barraca, em metros (x, z). */
   crateOffset: [1.7, 0.6] as const,
   scaleOffset: [-1.6, 0.5] as const,
+  /** Quem vende atrás de cada barraca: alterna entre estes modelos, de frente para a rua. */
+  vendors: ['baker', 'man', 'grandma'] as readonly ModelName[],
+  vendorOffset: [0, -1.1] as const,
 } as const;
