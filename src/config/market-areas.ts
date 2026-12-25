@@ -7,6 +7,9 @@ import type { LayerId } from './layers';
 /** A feira paga mais por peça que a praça (o tópico 197 acerta os preços). */
 export const MARKET_MONEY_FACTOR = 1.5;
 
+/** Peças a mais em cada monte da feira: alonga a região sem pedir mais lugar no mapa (tópico 197). */
+export const MARKET_PILE_FACTOR = 5;
+
 interface MarketArea {
   material: LayerId;
   second: LayerId;
@@ -32,7 +35,7 @@ function build(plan: MarketArea): AreaRules {
     second: plan.second,
     moneyPerPiece: base.moneyPerPiece * MARKET_MONEY_FACTOR,
     piles: plan.piles,
-    pilePieces: Math.round((base.pilePieces * plan.piles) / base.piles),
+    pilePieces: Math.round(((base.pilePieces * plan.piles) / base.piles) * MARKET_PILE_FACTOR),
     bigCount: plan.bigCount,
     dirtCount: plan.dirtCount,
   };

@@ -33,14 +33,14 @@ export const REGIONS: readonly RegionRules[] = [
     nameKey: 'region.market',
     areaCount: 6,
     totalDirt: 800_000,
-    open: { from: 'plaza', areasDone: 4, moneyDollars: 6000 },
+    open: { from: 'plaza', areasDone: 6, moneyDollars: 15_000 },
   },
   {
     id: 'park',
     nameKey: 'region.park',
     areaCount: 6,
     totalDirt: 800_000,
-    open: { from: 'market', areasDone: 3, moneyDollars: 24_000 },
+    open: { from: 'market', areasDone: 5, moneyDollars: 60_000 },
   },
 ];
 

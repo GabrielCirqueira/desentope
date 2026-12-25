@@ -5,6 +5,9 @@ import type { LayerId } from './layers';
 
 export const PARK_MONEY_FACTOR = 2;
 
+/** Peças a mais em cada monte do parque (tópico 197). */
+export const PARK_PILE_FACTOR = 8;
+
 interface ParkArea {
   material: LayerId;
   second: LayerId;
@@ -30,7 +33,7 @@ function build(plan: ParkArea): AreaRules {
     second: plan.second,
     moneyPerPiece: base.moneyPerPiece * PARK_MONEY_FACTOR,
     piles: plan.piles,
-    pilePieces: Math.round((base.pilePieces * plan.piles) / base.piles),
+    pilePieces: Math.round(((base.pilePieces * plan.piles) / base.piles) * PARK_PILE_FACTOR),
     bigCount: plan.bigCount,
     dirtCount: plan.dirtCount,
   };

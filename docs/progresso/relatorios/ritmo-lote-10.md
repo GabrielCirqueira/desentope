@@ -30,3 +30,21 @@
 
 O robô encadeado (praça, feira e parque numa partida só), "tudo 100%", maior espera entre compras e
 maior tempo sem nada novo nas três regiões, e o tempo limpando. Nada de preço foi mudado.
+
+## Calibração (25/12/2026)
+
+Decisão minha, no modo direto, sem esperar o dono: alonguei as regiões e atrasei as aberturas.
+
+| Mudança | Antes | Agora |
+|---|---|---|
+| Peças em cada monte da feira (`MARKET_PILE_FACTOR`) | 1 | 5 |
+| Peças em cada monte do parque (`PARK_PILE_FACTOR`) | 1 | 8 |
+| Feira abre com | 4 áreas da praça e $6.000 | 6 áreas e $15.000 |
+| Parque abre com | 3 áreas da feira e $24.000 | 5 áreas e $60.000 |
+
+Robô, melhorias do zero e com carrinho: **feira 1h30 (90 min), parque 1h08 (68 min)**. Com a praça em 2h02m57
+(só limpando), a soma é de uns 4h40, dentro das 4h a 5h da meta. A praça segue idêntica.
+
+**Ressalva:** o robô começa cada região com as melhorias do zero e compra 44 delas lá dentro, o que deixa a
+região mais rápida do que numa partida encadeada; o tempo real de uma pessoa é incerto. Não encadeei as três
+regiões num robô só, então "tudo 100%", maior espera e tempo limpando seguem sem medida.

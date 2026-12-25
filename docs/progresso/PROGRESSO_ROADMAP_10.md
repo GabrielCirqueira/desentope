@@ -165,14 +165,14 @@
 - **Commits**: ver `git log` ("feat: o final da praça não encerra o jogo; encerra com as três regiões limpas (196)")
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
-- **Status**: Em parte: só a medição; nenhum preço foi mudado
+- **Status**: Em parte: ritmo calibrado por região; falta encadear as 3 e medir as outras metas
 - **Data**: 24/12/2026
-- **Implementação**: O robô ganhou `playMarket(choose, seed, withCart, region)` e mede a feira e o parque sozinhos. O relatório `docs/progresso/relatorios/ritmo-lote-10.md` guarda o que foi medido e o que as metas pedem.
-- **Verificação**: Praça 2h02m57 e 2h15m10 (iguais). Feira 1h05, parque 45 minutos (melhorias do zero, com carrinho). A 4ª área da praça fica pronta aos 36m39, então a feira já pode abrir aos 37 minutos, contra a meta de 1h10 a 1h40.
-- **Diferente do plano**: Não calibrei: o final da praça ainda encerra o jogo (tópico 196) e os níveis 11 a 20 (195) não existem, e são eles que decidem o tempo total. Mexer em preço antes disso seria chutar.
-- **Pendente**: Falta tudo o que é calibração: encadear as 3 regiões no robô, subir o preço de abertura da feira, ajustar os preços da feira e do parque, e conferir as 7 metas da tabela. `make balance` continua falhando como desde o lote 8.
+- **Implementação**: Alonguei a feira e o parque (mais peças por monte) e atrasei as aberturas: feira com 6 áreas da praça e $15.000, parque com 5 áreas da feira e $60.000. Os números estão em `config/market-areas.ts`, `config/park-areas.ts` e `config/regions.ts`.
+- **Verificação**: `make check` passa; a praça segue em 2h02m57. Robô: feira 1h30 e parque 1h08 (melhorias do zero, com carrinho), soma de cerca de 4h40 com a praça, dentro da meta de 4h a 5h. `scripts/regioes-regras.ts` TUDO OK.
+- **Diferente do plano**: Decidi sozinho, no modo direto; a feira abre pelo robô perto de 1h10 em vez de 37 min.
+- **Pendente**: Faltam: encadear as 3 regiões num robô só, "tudo 100%" (5h a 6h30), a maior espera entre compras, o maior tempo sem nada novo e o tempo limpando. `make balance` segue falhando.
 - **Arquivos**: docs/progresso/relatorios/ritmo-lote-10.md
-- **Commits**: ver `git log` ("docs: relatório parcial de ritmo do lote 10 (197, parte)")
+- **Commits**: ver `git log` ("balance: feira e parque mais longas e abrem mais tarde (197)")
 
 ### ⏳ Tópico 198 — Som, desempenho e horas seguidas
 - **Status**: Em parte: só os números de foto; nada de som novo nem medição completa
