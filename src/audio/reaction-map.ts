@@ -26,6 +26,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   hookThrown: 'hook, mais agudo',
   hookStuck: 'hook',
   pileWashed: 'cleanStep',
+  crackRan: 'bigRelease, a rachadura correndo',
   swingStruck: 'pullWood ou pullConcrete, mais grave na marreta',
   shovelThrown: 'shovel; cleanStep junto, se foi na faixa',
   rakeReleased: 'pullLeaves e backpackIn; coin, se estava cheio',

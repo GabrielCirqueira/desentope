@@ -3,12 +3,11 @@ import { LAYERS } from '../config/layers';
 import { TARGET_RULES } from '../config/targets';
 import { TIMING } from '../config/timing';
 import { MILESTONES } from '../config/tool-milestones';
-import { GESTURES, HANDS, UPPER_USES } from '../config/tools';
+import { GESTURES, HANDS } from '../config/tools';
 import { areasToUnlock } from './area-lock';
-import { applyBigDamage, bigTotal } from './big-objects';
-import { applyDrain } from './drains';
+import { bigTotal } from './big-objects';
 import type { GameEvent } from './events';
-import { comboStep, gesturePower, upperMarks } from './gestures';
+import { comboStep, gesturePower } from './gestures';
 import { grabLoose, useHands } from './hands';
 import { updateHook, yanked } from './hook';
 import { atLevel, levelOf } from './milestones';
@@ -21,6 +20,8 @@ import { getStatsOf } from './stats';
 import { isSwingTool, resetSwing, updateSwing } from './swing';
 import { applyDamage, type Power, type Target } from './targets';
 import { canBeWashed, neededTool, toolTakes } from './tool-rules';
+import { autoEmpty, runCrack, splashNeighbors } from './upper';
+import { useTarget } from './use-target';
 import { applyWash } from './washing';
 
 const takenByArea: number[] = [];
@@ -63,16 +64,6 @@ export function followFocus(state: GameState, area: number, damage: number): voi
   state.layerIndex = area;
   state.piecesLeft = left === 0 ? 0 : Math.ceil((left / (AREA_TOTALS[area] ?? 1)) * layerPieces);
   state.damage = damage;
-}
-
-/** Cada tipo de alvo tem a sua regra de uso. */
-function useTarget(state: GameState, target: Target, power: Power, events: GameEvent[]): void {
-  const { index } = target;
-  if (target.kind === 'loose') pickUp(state, index, power, events);
-  else if (target.kind === 'big') applyBigDamage(state, index, power, events);
-  else if (target.kind === 'dirt') applyWash(state, index, power, events);
-  else if (target.kind === 'drain') applyDrain(state, index, power, events);
-  else applyDamage(state, index, power, events);
 }
 
 /** Usa um alvo uma vez, como o botão faria: o deslize cata os soltos por onde passa. */
@@ -147,21 +138,6 @@ export function useOnce(
   followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
 }
 
-/** Marreta nos marcos 15 e 20: a batida abala os montes e objetos grandes por perto. */
-function splashNeighbors(state: GameState, hit: Target, power: Power, events: GameEvent[]): void {
-  const marks = state.tools.held === 'sledgehammer' ? upperMarks(state) : 0;
-  if (marks === 0) return;
-  const radius = UPPER_USES.sledgeSplashMeters * marks;
-  const share = { ...power, strength: power.strength * UPPER_USES.sledgeSplashShare };
-  for (const other of state.targets) {
-    if (other === hit || other.piecesLeft === 0) continue;
-    if (other.kind !== 'pile' && other.kind !== 'big') continue;
-    if (Math.hypot(other.x - hit.x, other.z - hit.z) > radius) continue;
-    if (areasToUnlock(state, other) > 0) continue;
-    useTarget(state, other, share, events);
-  }
-}
-
 /** A força que derruba a parte do monte de madeira que o nível do machado promete. */
 function leastForWood(state: GameState, target: Target | undefined): number {
   const area = dataOf(state).areas[target?.area ?? -1];
@@ -178,7 +154,10 @@ function updateSwingUse(state: GameState, held: boolean, dt: number, events: Gam
   const target = state.targets[state.aimTarget];
   const before = target?.piecesLeft ?? 0;
   useOnce(state, target, events, { factor: pulls, least: leastForWood(state, target) });
-  if (!target || !toolTakes(tool, target)) return;
+  if (!target || !toolTakes(tool, target) || areasToUnlock(state, target) > 0) return;
+  const from = events.length;
+  runCrack(state, target, events);
+  bridge(state, from, events, true);
   const pieces = before - target.piecesLeft;
   events.push({ type: 'swingStruck', tool, target: target.index, pieces });
 }
@@ -215,11 +194,30 @@ function useWithOwnTiming(
   return false;
 }
 
+/** Gancho 20: o segundo objeto preso leva a mesma puxada, e sai junto com o primeiro. */
+function pullPartner(state: GameState, first: Target, events: GameEvent[]): void {
+  const partner = state.targets[state.hook.partner];
+  if (!partner || partner.piecesLeft === 0) return;
+  const least = first.piecesLeft === 0 ? bigTotal(dataOf(state), partner) : 0;
+  useOnce(state, partner, events, { least });
+}
+
+/** Pegador 20: o monte de garrafas sob a mira esvazia sem segurar. */
+function emptyBottles(state: GameState, dt: number, events: GameEvent[]): void {
+  if (finaleBusy(state)) return;
+  const from = events.length;
+  const pile = autoEmpty(state, dt, events);
+  if (!pile) return;
+  bridge(state, from, events, true);
+  followFocus(state, pile.area, pile.damage);
+}
+
 /** O tranco do gancho no objeto grande: solta de uma vez. Verdadeiro se soltou. */
 function yank(state: GameState, dt: number, events: GameEvent[]): boolean {
   const target = state.targets[state.hook.target];
   if (!target || !yanked(state, dt)) return false;
   useOnce(state, target, events, { least: bigTotal(dataOf(state), target) });
+  pullPartner(state, target, events);
   return true;
 }
 
@@ -255,6 +253,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   const connected = isConnected(state, held, dt, events);
   if (yank(state, dt, events)) return;
   if (!held) {
+    emptyBottles(state, dt, events);
     state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
     return;
   }
@@ -266,6 +265,7 @@ export function updateUse(state: GameState, held: boolean, dt: number, events: G
   if (!rare && (!target || !connected || isWashing(state, target))) return;
   const before = events.length;
   useOnce(state, target, events);
+  if (target && state.tools.held === 'hook') pullPartner(state, target, events);
   if (state.tools.held === 'grabber' && events.length > before) comboStep(state, true, 0, events);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
   const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);

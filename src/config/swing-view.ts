@@ -12,6 +12,17 @@ const POSES: Record<'axe' | 'sledgehammer', { raised: PoseOffset; struck: PoseOf
   },
 };
 
+/** A rachadura da marreta 20: um zigue-zague escuro que corre pelo chão e some. */
+export const CRACK_VIEW = {
+  segments: 12,
+  widthMeters: 0.34,
+  zigzagMeters: 0.22,
+  liftMeters: 0.12,
+  runSeconds: 0.25,
+  staySeconds: 1.6,
+  color: 0x14100d,
+} as const;
+
 export const SWING_VIEW = {
   poses: POSES,
   /** O machado sobe até esta parte do golpe; depois desce até encostar. */

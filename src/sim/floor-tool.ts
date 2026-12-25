@@ -75,6 +75,12 @@ function updateSpread(state: GameState, wiping: boolean, dtSeconds: number): voi
 export const scrubWidth = (state: GameState): number =>
   getFloorTool(state).widthMeters + 2 * MILESTONES.scrubber.spreadMeters * state.floorTool.spread;
 
+/** Correndo, a passada é rasa; o Escovão 20 limpa igual andando ou correndo. */
+function runShare(state: GameState): number {
+  const { runFreeAt, runStrengthShare } = MILESTONES.scrubber;
+  return state.running && state.levels.size + 1 < runFreeAt ? runStrengthShare : 1;
+}
+
 /** A gigante chega mais perto quanto mais se olha para baixo, para nunca ficar na frente da mira. */
 function giantDistance(down: number): number {
   const { nearMeters, farMeters, eyeLiftMeters, topMeters, frontMeters, clearRadians } =
@@ -173,10 +179,10 @@ export function updateFloorTool(
       toX: head.x,
       toZ: head.z,
       widthMeters,
-      strength: getStatsOf(state).strength * tool.strengthFactor,
+      strength: getStatsOf(state).strength * tool.strengthFactor * runShare(state),
       dtSeconds,
     });
-    collectWithTool(state, widthMeters, dtSeconds, events);
+    collectWithTool(state, widthMeters, dtSeconds * runShare(state), events);
   }
   updateStreak(head, dtSeconds, streakGrace(state));
   head.wiping = wiping;

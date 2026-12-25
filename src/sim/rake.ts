@@ -2,6 +2,7 @@
 import { TARGET_RULES } from '../config/targets';
 import { MILESTONES } from '../config/tool-milestones';
 import { GESTURES } from '../config/tools';
+import { areasToUnlock } from './area-lock';
 import { addToBackpack, getFreeSpace } from './backpack';
 import { cartRoom, storeCollected } from './cart';
 import type { GameEvent } from './events';
@@ -13,6 +14,7 @@ import { finaleBusy, type GameState } from './state';
 import { getStatsOf } from './stats';
 import { collectNearby, relocate } from './target-grid';
 import { applyDamage, type Target } from './targets';
+import { toolTakes } from './tool-rules';
 
 /** As folhas presas no rastelo. A área diz o material e o preço, como na mochila. */
 export interface RakeLoad {
@@ -130,6 +132,21 @@ function spill(state: GameState, area: number, count: number): number {
   return dropped;
 }
 
+/** Nível 20: ao soltar com um monte na mira, ele vem inteiro, até onde a mochila aguenta. */
+function takeAimedPile(state: GameState, events: GameEvent[]): number {
+  const target = state.targets[state.aimTarget];
+  const area = dataOf(state).areas[target?.area ?? -1];
+  if (state.tools.held !== 'rake' || levelOf(state, 'rake') < MILESTONES.rake.wholeAt) return 0;
+  if (target?.kind !== 'pile' || !area || !toolTakes('rake', target)) return 0;
+  if (areasToUnlock(state, target) > 0) return 0;
+  const { capacity, reachMeters } = getStatsOf(state);
+  const strength = target.piecesLeft * area.resistance * TARGET_RULES.pile.resistanceFactor;
+  const power = { strength, capacity, reachMeters, direct: true };
+  const taken = applyDamage(state, target.index, power, events);
+  target.damage = 0;
+  return taken;
+}
+
 /** Soltou: o que cabe vai para a mochila (ou o carrinho) e o resto cai. */
 export function releaseRake(state: GameState, events: GameEvent[]): void {
   if (rakeCount(state) === 0) return;
@@ -147,6 +164,7 @@ export function releaseRake(state: GameState, events: GameEvent[]): void {
     spilled += fell;
     state.rakeLoad.pieces[area] = count - fits - fell;
   }
+  stored += takeAimedPile(state, events);
   if (stored + spilled === 0) return;
   // Rastelo cheio paga mais por folha: a diferença entra na hora.
   const money = Math.round(bonus);

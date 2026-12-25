@@ -7,6 +7,7 @@ import { isWalkingBackward } from './gestures';
 import { levelOf } from './milestones';
 import type { GameState } from './state';
 import { neededTool, toolTakes } from './tool-rules';
+import { partnerOf } from './upper';
 
 export type HookStage = 'idle' | 'flying' | 'stuck' | 'returning';
 
@@ -16,6 +17,8 @@ export interface HookState {
   seconds: number;
   /** O alvo para onde foi lançado, ou -1. */
   target: number;
+  /** Nível 20: o segundo objeto grande preso junto, ou -1. */
+  partner: number;
   /** Preso num objeto grande: há quanto tempo a pessoa recua sem parar. */
   yankSeconds: number;
   /** Já lançou neste clique: segurando, só sai de novo se houver outro alvo na mira. */
@@ -26,6 +29,7 @@ export const createHook = (): HookState => ({
   stage: 'idle',
   seconds: 0,
   target: -1,
+  partner: -1,
   yankSeconds: 0,
   spent: false,
 });
@@ -44,6 +48,7 @@ function canLaunch(state: GameState): boolean {
 function launch(state: GameState, events: GameEvent[]): void {
   const { hook } = state;
   hook.target = state.aimTarget;
+  hook.partner = -1;
   hook.spent = true;
   enter(hook, 'flying');
   events.push({ type: 'hookThrown', target: hook.target });
@@ -62,6 +67,7 @@ function land(state: GameState, held: boolean, events: GameEvent[]): void {
     events.push({ type: 'wrongTool', need: neededTool(target, state.tools) });
   if (hits && held && state.aimTarget === hook.target) {
     enter(hook, 'stuck');
+    hook.partner = partnerOf(state, hook.target);
     events.push({ type: 'hookStuck', target: hook.target });
     return;
   }

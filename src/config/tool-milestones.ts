@@ -1,4 +1,5 @@
 // O jeito novo de usar de cada ferramenta nos níveis 5, 10, 15 e 20 (tópicos 155 e 195).
+import { FLOOR_TOOLS } from './floor-tools';
 import type { LayerId } from './layers';
 
 /** Um valor por marco: vale o do último marco que o nível já passou. */
@@ -17,6 +18,8 @@ export const MILESTONES = {
     pullMetersPerSecond: 4.5,
     /** O quanto ela gira em volta do rastelo enquanto chega, em relação ao que anda para ele. */
     swirlShare: 1.4,
+    /** Ao soltar, o monte mirado inteiro vem. */
+    wholeAt: 20,
   },
   shovel: {
     /** A faixa clara cresce este tanto para cada lado. */
@@ -25,7 +28,10 @@ export const MILESTONES = {
       [5, 0.07],
     ] as ByLevel,
     /** Cheia, derruba no mínimo esta parte do monte. */
-    pileShare: [[10, 0.25]] as ByLevel,
+    pileShare: [
+      [10, 0.25],
+      [20, 0.5],
+    ] as ByLevel,
     /** Cheia na faixa certa, vai direto para a caçamba que estiver na mira. */
     tossAt: 15,
     tossMeters: 8,
@@ -41,6 +47,9 @@ export const MILESTONES = {
     /** Preso num objeto grande, recuar por este tempo o arranca de uma vez. */
     yankAt: 10,
     yankSeconds: 0.35,
+    /** Prende um segundo objeto grande a até este tanto do primeiro. */
+    pairAt: 20,
+    pairMeters: 5,
   },
   hose: {
     /** A partir daqui o jato se vê aberto em leque. */
@@ -49,6 +58,8 @@ export const MILESTONES = {
     lineMeters: [
       [1, 0.4],
       [5, 1],
+      // No 20, a largura do Escovão nível 5.
+      [20, FLOOR_TOOLS[4]?.widthMeters ?? 1],
     ] as ByLevel,
     /** O que está a até este tanto de onde a água bate também se molha. */
     splashMeters: [
@@ -68,12 +79,27 @@ export const MILESTONES = {
     /** Também recolhe o que está atrás da pessoa. */
     behindAt: 15,
     behindMeters: 2,
+    /** Mirar um monte de garrafas já o esvazia, sem segurar. */
+    emptyAt: 20,
+    emptyPerSecond: 8,
   },
   axe: {
     /** Cada golpe derruba no mínimo esta parte do monte de madeira. */
-    pileShare: [[15, 0.5]] as ByLevel,
+    pileShare: [
+      [15, 0.5],
+      [20, 1],
+    ] as ByLevel,
+  },
+  sledgehammer: {
+    /** O golpe abre uma rachadura em linha, para a frente. */
+    crackAt: 20,
+    crackMeters: 4,
+    crackHalfMeters: 0.5,
   },
   scrubber: {
+    /** Correndo, a limpeza rende só esta parte; do nível 20 em diante rende inteira. */
+    runFreeAt: 20,
+    runStrengthShare: 0.6,
     /** Limpando, a faixa cresce sozinha para os dois lados. */
     spreadAt: 15,
     spreadMeters: 0.3,

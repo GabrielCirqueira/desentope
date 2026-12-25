@@ -15,12 +15,21 @@ export interface GestureState {
   /** Pegador: peças seguidas e o tempo desde a última. */
   combo: number;
   comboSeconds: number;
+  /** Pegador 20: peças que o monte sozinho já pode soltar. */
+  emptying: number;
   /** Machado e marreta: o golpe no ar. */
   swing: SwingState;
 }
 
 export function createGesture(): GestureState {
-  return { shovelCharge: 0, shovelTarget: -1, combo: 0, comboSeconds: 0, swing: createSwing() };
+  return {
+    shovelCharge: 0,
+    shovelTarget: -1,
+    combo: 0,
+    comboSeconds: 0,
+    emptying: 0,
+    swing: createSwing(),
+  };
 }
 
 /** A pessoa anda para trás em relação ao olhar neste passo? */

@@ -48,6 +48,10 @@ export interface Power {
   capacity: number;
   /** As peças saem juntas, neste número (o pegador e o gancho com nível). */
   atOnce?: number;
+  /** Sai no máximo este tanto de peças. */
+  most?: number;
+  /** Vai para a mochila mesmo com o rastelo na mão. */
+  direct?: boolean;
   /** Vai direto para a caçamba, vendido, sem passar pela mochila. */
   toDumpster?: boolean;
 }
@@ -178,6 +182,12 @@ function keepPieces(state: GameState, target: Target, count: number, raking: boo
   } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
 }
 
+/** O monte que passou de um degrau de queda avisa. */
+function reportFall(target: Target, before: number, events: GameEvent[]): void {
+  if (fallsOf(target) <= before) return;
+  events.push({ type: 'pileFell', target: target.index, collapsed: isCollapsed(target) });
+}
+
 /**
  * Único lugar onde um alvo leva dano. Tira o que o dano paga e cabe na mochila; a sobra de dano
  * fica no próprio alvo. Devolve quantas peças saíram.
@@ -193,7 +203,7 @@ export function applyDamage(
   if (!target || !area || target.piecesLeft === 0) return 0;
   const rules = TARGET_RULES[target.kind];
   // Com o rastelo, as folhas grudam nele e só vão para a mochila ao soltar.
-  const raking = state.tools.held === 'rake' && rules.usesBackpack;
+  const raking = state.tools.held === 'rake' && rules.usesBackpack && !power.direct;
   const room = roomFor(state, target, power, raking);
   if (room === 0) {
     if (!raking) events.push({ type: 'backpackFull' });
@@ -202,7 +212,8 @@ export function applyDamage(
   // Desabado, as peças estão soltas: saem sem dano.
   const resistance = isCollapsed(target) ? 0 : area.resistance * rules.resistanceFactor;
   const damage = target.damage + power.strength;
-  const count = countBreakable(target, damage, resistance, room, power.atOnce);
+  const most = Math.min(room, power.most ?? room);
+  const count = countBreakable(target, damage, resistance, most, power.atOnce);
   events.push({ type: 'targetHit', target: index });
   // Parado por falta de lugar na mochila: o dano não se acumula além da peça da vez.
   target.damage = count > 0 ? Math.max(0, damage - count * resistance) : damage;
@@ -215,9 +226,7 @@ export function applyDamage(
   else keepPieces(state, target, count, raking);
   payWashed(state, target, count);
   events.push({ type: 'pieceTaken', target: index, area: target.area, count });
-  if (fallsOf(target) > fallen) {
-    events.push({ type: 'pileFell', target: index, collapsed: isCollapsed(target) });
-  }
+  reportFall(target, fallen, events);
   if (target.piecesLeft === 0) {
     target.damage = 0;
     finishTarget(state, target, events);

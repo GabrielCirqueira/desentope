@@ -66,6 +66,8 @@ export type GameEvent =
     }
   /** O machado ou a marreta encostou no alvo; `pieces` é quantas saíram. */
   | { type: 'swingStruck'; tool: 'axe' | 'sledgehammer'; target: number; pieces: number }
+  /** Marreta 20: a rachadura correu a partir daqui, nesta direção. */
+  | { type: 'crackRan'; x: number; y: number; z: number; yaw: number }
   /** A mangueira terminou de lavar um monte. */
   | { type: 'pileWashed'; target: number }
   /** Rastelo solto: quantas folhas entraram na mochila, quantas caíram e o extra por estar cheio. */

@@ -2,6 +2,7 @@
 import { PICK_UP } from '../config/loose';
 import { PILE } from '../config/targets';
 import { getFreeSpace } from './backpack';
+import { cartRoom } from './cart';
 import type { GameEvent } from './events';
 import { pushLoose } from './push';
 import type { GameState } from './state';
@@ -42,7 +43,7 @@ export function collectWithTool(
   for (const index of nearby) {
     const target = state.targets[index];
     if (!target || !isUnder(target, head.x, head.z, radius)) continue;
-    if (target.kind === 'dirt' || getFreeSpace(state, capacity) > 0) {
+    if (target.kind === 'dirt' || getFreeSpace(state, capacity) + cartRoom(state) > 0) {
       useByTool(state, target, dtSeconds, events);
     } else if (target.kind === 'loose' && pushed < PICK_UP.pushMaxPieces) {
       // Um aviso só, no começo do empurrão.

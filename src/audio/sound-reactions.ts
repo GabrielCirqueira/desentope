@@ -76,16 +76,21 @@ function playPicks(audio: AudioEngine, count: number): void {
   }
 }
 
+/** O golpe do machado e da marreta, e a rachadura que corre. */
+function reactToBlow(audio: AudioEngine, event: GameEvent): void {
+  if (event.type === 'crackRan') audio.play('bigRelease');
+  if (event.type !== 'swingStruck') return;
+  if (event.tool === 'axe') audio.play('pullWood');
+  else audio.play('pullConcrete', 1, 0, AUDIO.sledgePitch);
+}
+
 /** O gancho que sai e prende, e as folhas que o rastelo entrega. */
 function reactToGesture(audio: AudioEngine, event: GameEvent): void {
   if (event.type === 'hookThrown')
     audio.play('hook', AUDIO.hookThrowVolume, 0, AUDIO.hookThrowPitch);
   if (event.type === 'hookStuck') audio.play('hook');
   if (event.type === 'pileWashed') audio.play('cleanStep');
-  if (event.type === 'swingStruck') {
-    if (event.tool === 'axe') audio.play('pullWood');
-    else audio.play('pullConcrete', 1, 0, AUDIO.sledgePitch);
-  }
+  reactToBlow(audio, event);
   if (event.type === 'shovelThrown') {
     audio.play('shovel');
     if (event.quality === 'good') audio.play('cleanStep');

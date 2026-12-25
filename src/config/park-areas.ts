@@ -14,11 +14,13 @@ interface ParkArea {
   piles: number;
   bigCount: number;
   dirtCount: number;
+  /** Montes ainda maiores, para a área não acabar num instante com as ferramentas no 20. */
+  pileFactor?: number;
 }
 
 /** Na ordem de `region-park.json`: noroeste, norte, nordeste, sudoeste, sul (deck) e sudeste. */
 const PLAN: readonly ParkArea[] = [
-  { material: 'leaves', second: 'mud', piles: 6, bigCount: 3, dirtCount: 6 },
+  { material: 'leaves', second: 'mud', piles: 6, bigCount: 3, dirtCount: 6, pileFactor: 4 },
   { material: 'mud', second: 'leaves', piles: 7, bigCount: 4, dirtCount: 7 },
   { material: 'wood', second: 'leaves', piles: 7, bigCount: 4, dirtCount: 6 },
   { material: 'bottles', second: 'bags', piles: 7, bigCount: 4, dirtCount: 6 },
@@ -33,7 +35,9 @@ function build(plan: ParkArea): AreaRules {
     second: plan.second,
     moneyPerPiece: base.moneyPerPiece * PARK_MONEY_FACTOR,
     piles: plan.piles,
-    pilePieces: Math.round(((base.pilePieces * plan.piles) / base.piles) * PARK_PILE_FACTOR),
+    pilePieces: Math.round(
+      ((base.pilePieces * plan.piles) / base.piles) * PARK_PILE_FACTOR * (plan.pileFactor ?? 1),
+    ),
     bigCount: plan.bigCount,
     dirtCount: plan.dirtCount,
   };

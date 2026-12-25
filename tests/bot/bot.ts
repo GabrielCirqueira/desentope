@@ -397,8 +397,16 @@ function playArea(session: Session, area: number): void {
   sell(session);
 }
 
-export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revive = false): Run {
+export function playGame(
+  choose: Strategy,
+  seed = 1,
+  route: Route = 'easy',
+  revive = false,
+  /** Deixa a partida começar já avançada, para medir um ponto dela. */
+  prepare?: (state: GameState) => void,
+): Run {
   const state = createInitialState(seed);
+  prepare?.(state);
   const run: Run = {
     totalSeconds: 0,
     areaEndSeconds: [],
@@ -439,6 +447,7 @@ export function playMarket(
   seed = 1,
   withCart = true,
   region: 'market' | 'park' = 'market',
+  prepare?: (state: GameState) => void,
 ): Run {
   const state = createInitialState(seed);
   for (const area of state.areas) area.done = true;
@@ -446,6 +455,7 @@ export function playMarket(
   state.regionProgress.market = 6;
   state.money = 6000;
   enterRegion(state, region);
+  prepare?.(state);
   const run: Run = {
     totalSeconds: 0,
     areaEndSeconds: [],

@@ -9,6 +9,7 @@ import { isWalkingBackward, reachOf } from '../sim/gestures';
 import { hookPieces, levelOf } from '../sim/milestones';
 import { dataOf } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import { createHookPair } from './hook-pair';
 import type { ModelStore } from './model-loader';
 import { createRope } from './rope';
 import type { ToolView } from './tool-view';
@@ -22,8 +23,13 @@ const across = new Vector3();
 const back = new Vector3();
 
 /** Onde a garra prende: a face do alvo virada para a pessoa. */
-function anchorOf(state: GameState, camera: PerspectiveCamera, out: Vector3): void {
-  const target = state.targets[state.hook.target];
+export function anchorOf(
+  state: GameState,
+  camera: PerspectiveCamera,
+  out: Vector3,
+  index: number,
+): void {
+  const target = state.targets[index];
   if (!target) {
     camera.getWorldDirection(out).multiplyScalar(reachOf(state)).add(camera.position);
     out.y = Math.max(out.y, dataOf(state).ground.heightAt(out.x, out.z) ?? state.player.y);
@@ -50,6 +56,7 @@ export function createHookView(
     return claw;
   });
   const rope = createRope(scene);
+  const pair = createHookPair(scene, camera, source as Object3D);
   let slack = 1;
   let time = 0;
 
@@ -105,18 +112,22 @@ export function createHookView(
       rope.setVisible(out);
       const inHand = tool.part('claw');
       if (inHand) inHand.visible = !out;
-      if (!out) return;
+      if (!out) {
+        pair.hide();
+        return;
+      }
       time += dtSeconds;
       camera.updateMatrixWorld();
       const [x, y, z] = HOOK_VIEW.rodTip;
       camera.localToWorld(from.set(x, y, z));
       // Voltando, sai de onde estava preso, mesmo que o alvo já tenha ido embora.
-      if (stage !== 'returning') anchorOf(state, camera, goal);
+      if (stage !== 'returning') anchorOf(state, camera, goal, state.hook.target);
       const t = Math.min(1, seconds / GESTURES.hook.flightSeconds);
       end.lerpVectors(from, goal, stage === 'flying' ? t : stage === 'returning' ? 1 - t : 1);
       settleSlack(state, dtSeconds);
       drawRope();
       placeClaws(count, stage === 'flying' ? t : 1);
+      pair.update(state, from);
     },
   };
 }

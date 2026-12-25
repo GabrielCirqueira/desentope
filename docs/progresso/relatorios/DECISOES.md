@@ -57,3 +57,8 @@
 - F12: o pegador passou a recolher o solto sob a mira (o texto do jogo já prometia); no 15 também o de trás.
 - F12: a pá no 15 guarda a carga enquanto a pessoa se vira, para poder mirar a caçamba antes de soltar.
 - F12: machado no 15 derruba no mínimo metade do monte por golpe; o bônus antigo de força e alcance dos marcos 15 e 20 saiu, para cada marco ter só o efeito dele.
+- F13: para o Escovão 20 "limpar correndo sem perder força" ter efeito, correndo antes do nível 20 a passada rende 60%. O robô não corre limpando, então os tempos dele não mudam.
+- F13: "8 por segundo" do pegador 20 são 8 peças por segundo, sem segurar o botão.
+- F13: a rachadura da marreta 20 tem 1 m de largura, corre 4 m a partir do monte batido, na direção do olhar, e quebra inclusive ele.
+- F13: o tempo "por área no nível 20" foi medido no parque, que é onde o nível 20 se compra, com as melhorias que o robô tem ao chegar lá (sementes 1, 2 e 3). Para a 1ª área passar de 2 min, os montes dela são 4 vezes maiores.
+- F13: correção de um defeito achado na medição: com a mochila cheia e o carrinho com lugar, o Escovão não recolhia nada.
