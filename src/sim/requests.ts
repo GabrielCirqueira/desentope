@@ -1,3 +1,4 @@
+import { REQUEST_MARKS } from '../config/request-card';
 import { REQUEST, REQUESTS, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
 import { PERKS } from '../config/shops';
@@ -68,6 +69,9 @@ function startGoal(state: GameState, rules: RequestRules, index: number): void {
   const request = state.revival.request;
   request.progress = 0;
   request.targetIndex = -1;
+  // O ponto do pedido anterior não vale para este.
+  request.spotX = 0;
+  request.spotZ = 0;
   switch (rules.goal) {
     case 'bigPull':
       request.targetIndex = firstTarget(state, 'big');
@@ -120,11 +124,27 @@ export function offerRequest(state: GameState, events: GameEvent[]): void {
   const rules = pick ? REQUESTS[pick.rule] : undefined;
   if (!pick || !rules) return;
   request.stage = 'offered';
+  request.seen = false;
   request.rule = pick.rule;
   request.giver = pick.giver;
   startGoal(state, rules, pick.rule);
   request.prizeDollars = prizeFor(state);
   events.push({ type: 'requestOffered', rule: pick.rule });
+}
+
+/** Ir embora é recusar: o morador pede de novo depois. */
+export function declineRequest(state: GameState): void {
+  const request = state.revival.request;
+  if (request.stage !== 'offered' || !request.giver) return;
+  const pose = residentPose(state, request.giver);
+  if (!pose) return;
+  const away = Math.hypot(state.player.x - pose.x, state.player.z - pose.z);
+  if (away <= REQUEST.offerMeters) request.seen = true;
+  if (!request.seen || away <= REQUEST_MARKS.declineMeters) return;
+  request.stage = 'none';
+  request.lastRule = request.rule;
+  request.giver = null;
+  request.nextOfferSeconds = state.playSeconds + REQUEST.minGapSeconds;
 }
 
 /** Aceita se a pessoa apertou E a menos de 2,5 m de quem pediu. */

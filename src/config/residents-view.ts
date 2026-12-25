@@ -34,15 +34,8 @@ export const RESIDENTS_VIEW = {
   sitLegRadians: -1.48,
   sitDropMeters: 0.32,
   sitters: ['jorge', 'cida'] as readonly string[],
-  /** O sinal amarelo sobre quem tem um pedido para a pessoa. */
-  marker: {
-    heightMeters: 2.2,
-    sizeMeters: 0.16,
-    bobMeters: 0.08,
-    bobHertz: 1.2,
-    spinRadiansPerSecond: 2,
-    color: 0xffc629,
-  },
+  /** O sinal sobre quem tem um pedido sobe e desce. */
+  marker: { bobMeters: 0.08, bobHertz: 1.2 },
 } as const;
 
 /** A multidão desenhada por instâncias: lugares por modelo e os três tons de roupa. */

@@ -66,3 +66,4 @@
 - F16: quem usa os consertos são moradores extras (avó no banco; homem e avó no café; homem e menino no ponto), para os quatro moradores seguirem o caminho deles. A praça não tem rua ao lado do ponto de ônibus: o carro passa na calçada em frente.
 - F17: os 8 moradores que andam são os 4 de nome e 4 que chegam com 2, 4, 6 e 8 lojas. Quem está no banco, no café e no ponto de ônibus é figurante à parte (até 13 pessoas na tela); o custo foi medido com todos.
 - F18: o gato dorme em 4 lugares fixos por região, o primeiro limpo. Sem som próprio de miado nem de carinho (não há arquivo): o carinho é o coração e o rabo. Antes de achado, o Caramelo fica onde se perdeu.
+- F19: o retrato é um rosto desenhado por código. "Ir embora" é chegar a 2,5 m de quem pede e depois passar de 6 m. O "!" aparece por cima de árvore e parede e cresce de longe.

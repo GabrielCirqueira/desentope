@@ -16,13 +16,13 @@ export function startQuickShop(
   game: Game,
   isPlaying: () => boolean,
   hud: Hud,
-  onDenied: () => void,
+  play: (sound: 'noMoney' | 'cardKey') => void,
 ) {
   /** Compra a melhoria pedida (os cartões do E). */
   const buy = (upgrade: (typeof UPGRADE_IDS)[number]) => {
     if (canBuy(game.state, upgrade)) return game.dispatch({ type: 'buyUpgrade', upgrade });
     hud.deny(upgrade);
-    onDenied();
+    play('noMoney');
   };
   let lastTool: GariToolId = 'scrubber';
   /** Passa a ferramenta para a mão e lembra a anterior, para o X voltar a ela. */
@@ -32,10 +32,14 @@ export function startQuickShop(
     game.dispatch({ type: 'selectTool', tool });
   };
   const shop = createQuickShop(ui, buy);
+  const toggleHidden = (code: string, name: string) => {
+    ui.classList.toggle(name);
+    if (code === 'KeyJ') play('cardKey');
+  };
   window.addEventListener('keydown', (event) => {
     // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido (tópico 174).
     const hide = HIDE_KEYS[event.code];
-    if (hide && !event.repeat && isPlaying()) ui.classList.toggle(hide);
+    if (hide && !event.repeat && isPlaying()) toggleHidden(event.code, hide);
     if (!isPlaying() || event.repeat || finaleBusy(game.state)) return;
     const picked = TOOLBAR_SLOTS[Number(event.key) - 1];
     if (picked) pick(picked.tool);

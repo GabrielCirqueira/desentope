@@ -11,7 +11,7 @@ import { lookAtPlayer, type Mood, move } from './person-moves';
 type Crowd = ReturnType<typeof createCrowd>;
 
 /** Onde a regra quer a pessoa, e se ela ali senta. */
-export type Wanted = ResidentPose & { sitting?: boolean };
+export type Wanted = ResidentPose & { sitting?: boolean; calling?: boolean };
 
 interface Person {
   body: Body;
@@ -102,7 +102,8 @@ export function createPeople(models: readonly ModelName[]) {
     mood.waving -= seconds;
     mood.cheering -= seconds;
     body.y = ground(state, body.x, body.z);
-    greet(item, state);
+    if (pose?.calling) mood.waving = 1;
+    else greet(item, state);
   }
 
   return {

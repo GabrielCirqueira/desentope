@@ -46,9 +46,11 @@
 }
 .cartao-pedido {
   position: absolute;
-  top: 120px;
-  right: 18px;
-  width: 280px;
+  top: 18px;
+  left: 18px;
+  width: 240px;
+  transform: scale(var(--escala));
+  transform-origin: top left;
   background: #fff7e0;
   color: #14264d;
   border: 3px solid #14264d;
@@ -56,22 +58,49 @@
   padding: 10px 14px;
   pointer-events: none;
 }
-.cartao-pedido .quem span {
+.cartao-pedido [hidden] {
+  display: none;
+}
+.cartao-pedido.pronto {
+  background: #4cc36b;
+}
+.cartao-pedido .quem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cartao-pedido .nome {
   font-weight: 800;
   font-size: 1.1rem;
 }
+.cartao-pedido .retrato {
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+}
+.cartao-pedido .retrato.com-prazo {
+  background: conic-gradient(#ff8a1e var(--resta), #d8cfb5 0);
+}
+.cartao-pedido .rosto,
+.cartao-pedido .rosto svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
 .cartao-pedido .fala {
-  margin: 4px 0 6px;
+  margin: 6px 0;
   font-size: 0.95rem;
 }
 .cartao-pedido .tecla {
+  display: inline-block;
+  margin-top: 4px;
   background: #ffc629;
   border-radius: 8px;
   padding: 2px 10px;
   font-weight: 800;
 }
 .cartao-pedido .meta {
-  display: block;
+  margin-top: 4px;
   font-weight: 700;
 }
 .cartao-pedido .barra {
@@ -83,12 +112,16 @@
 }
 .cartao-pedido .enche {
   height: 100%;
-  background: #4cc36b;
+  background: #2e9e50;
 }
 .cartao-pedido .premio {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: #8a5a00;
-  font-weight: 700;
+  font-weight: 800;
+}
+.cartao-pedido.pronto .premio {
+  color: #fff;
+  font-size: 1.5rem;
 }
 
 .sem-pedido .cartao-pedido {

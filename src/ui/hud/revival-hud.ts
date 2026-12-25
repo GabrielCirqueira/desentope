@@ -1,4 +1,3 @@
-import { REQUESTS } from '../../config/requests';
 import { REVIVAL_HUD } from '../../config/revival-hud';
 import { type TextKey, t } from '../../locales';
 import type { GameEvent } from '../../sim/events';
@@ -6,6 +5,7 @@ import type { GameState } from '../../sim/state';
 import '../styles/revival.css';
 import { dataOf, type RegionData } from '../../sim/region-data';
 import { createElement } from './dom';
+import { createRequestCard } from './request-card';
 
 const money = (value: number): string => `$${Math.round(value).toLocaleString('pt-BR')}`;
 
@@ -83,10 +83,8 @@ function eventToast(event: GameEvent, data: RegionData): ToastText | null {
 export function createRevivalHud(parent: HTMLElement) {
   const toasts = createElement(parent, 'avisos-vida');
   toasts.setAttribute('role', 'status');
-  const card = createElement(parent, 'cartao-pedido');
-  card.hidden = true;
+  const card = createRequestCard(parent);
   const shown: Toast[] = [];
-  let doneLeft = 0;
 
   const push = (title: string, detail: string, kind: string): void => {
     const element = createElement(toasts, `aviso-vida ${kind}`);
@@ -96,27 +94,6 @@ export function createRevivalHud(parent: HTMLElement) {
     while (shown.length > REVIVAL_HUD.toastsShown) shown.shift()?.element.remove();
   };
 
-  const fillCard = (state: GameState): void => {
-    const request = state.revival.request;
-    const rules = REQUESTS[request.rule];
-    if (!rules || !request.giver) return;
-    card.replaceChildren();
-    const who = createElement(card, 'quem');
-    line(who, '', t(`resident.${request.giver}` as TextKey));
-    const done = request.stage === 'none';
-    createElement(card, 'fala', 'p').textContent = t(rules.textKey as TextKey);
-    if (request.stage === 'offered') {
-      line(card, 'tecla', t('requestCard.offer'));
-      return;
-    }
-    line(card, 'meta', t(`requestCard.short.${rules.goal}` as TextKey));
-    const bar = createElement(card, 'barra');
-    const fill = createElement(bar, 'enche');
-    const share = done ? 1 : Math.min(1, request.progress / Math.max(1, rules.amount));
-    fill.style.width = `${Math.round(share * 100)}%`;
-    line(card, 'premio', t('requestCard.prize', { money: money(request.prizeDollars) }));
-  };
-
   return {
     react(event: GameEvent, state: GameState): void {
       const text = eventToast(event, dataOf(state));
@@ -124,8 +101,7 @@ export function createRevivalHud(parent: HTMLElement) {
       if (event.type === 'shopOpened' && state.revival.shopOpen.every(Boolean)) {
         push(t('party.title'), t('party.text'), 'loja');
       }
-      if (event.type === 'requestDone') doneLeft = REVIVAL_HUD.doneCardSeconds;
-      if (event.type === 'requestAccepted' || event.type === 'requestOffered') fillCard(state);
+      card.react(event);
     },
     update(state: GameState, seconds: number): void {
       for (const [index, item] of [...shown.entries()].reverse()) {
@@ -134,11 +110,7 @@ export function createRevivalHud(parent: HTMLElement) {
         item.element.remove();
         shown.splice(index, 1);
       }
-      const request = state.revival.request;
-      doneLeft = Math.max(0, doneLeft - seconds);
-      const open = request.stage !== 'none';
-      card.hidden = !open;
-      if (open) fillCard(state);
+      card.update(state, seconds);
     },
   };
 }

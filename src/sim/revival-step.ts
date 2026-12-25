@@ -4,7 +4,13 @@ import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
 import { gateStage, nearbyPortal, openRegion } from './regions';
 import { canPay, finishRepair, nearbyRepair, repairStage } from './repairs';
-import { acceptRequest, offerRequest, trackIncome, updateRequest } from './requests';
+import {
+  acceptRequest,
+  declineRequest,
+  offerRequest,
+  trackIncome,
+  updateRequest,
+} from './requests';
 import { holdShop, nearbyShop, updateRent } from './shops';
 import type { GameState } from './state';
 
@@ -62,6 +68,7 @@ export function updateRevival(
   trackIncome(state, dtSeconds);
   updateRent(state, dtSeconds, events);
   offerRequest(state, events);
+  declineRequest(state);
   // Diante da caçamba, da barraca ou da prateleira o E é deles.
   const free = getNearbyInteraction(state) === null;
   if (free && (holdE || pressed)) {

@@ -23,6 +23,8 @@ export interface RequestState {
   nextOfferSeconds: number;
   /** O tipo do último, para não repetir duas vezes seguidas. */
   lastRule: number;
+  /** A pessoa já chegou perto e viu o cartão: afastar-se agora é recusar. */
+  seen?: boolean;
 }
 
 export interface RevivalState {

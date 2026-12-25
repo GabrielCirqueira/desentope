@@ -5,5 +5,5 @@ export const REVIVAL_HUD = {
   toastsShown: 3,
   /** A caixinha de um conserto é esta parte do preço, como em `REPAIR.refundShare`. */
   /** O cartão do pedido some de vez este tempo depois de cumprido. */
-  doneCardSeconds: 2.5,
+  doneCardSeconds: 2,
 } as const;

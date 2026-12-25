@@ -2,7 +2,9 @@
 // pede ajuda, quando esse lugar está fora da vista.
 import { HUD } from '../../config/hud';
 import { t } from '../../locales';
+import { getFreeSpace } from '../../sim/backpack';
 import type { GameState } from '../../sim/state';
+import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 const DEGREES = 180 / Math.PI;
@@ -27,7 +29,9 @@ export function createRequestArrow(parent: HTMLElement) {
   let right = false;
   return {
     update(state: GameState): void {
-      const spot = requestSpot(state);
+      // A seta vermelha da caçamba tem preferência: com a mochila cheia, a amarela espera.
+      const full = getFreeSpace(state, getStatsOf(state).capacity) === 0;
+      const spot = full ? null : requestSpot(state);
       if (!spot) {
         box.hidden = true;
         return;
