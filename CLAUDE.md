@@ -143,7 +143,7 @@ Exemplo: dinheiro muda só em `sim`. O som de moeda toca porque `audio` ouviu o 
 - Dado de fora (arquivo salvo, por exemplo) entra como `unknown` e é validado.
 - Nenhum número solto no código. Preço, tempo, velocidade e chance ficam em `config/`, com a unidade no nome: `tripSeconds`, `waterDropMeters`.
 - Nenhum texto visível no código. Tudo em `locales/`.
-- Nomes de código em inglês. Documentos e comentários em português.
+- Nomes de código em português, sem acento. Ver `docs/reforma/PADRAO.md`. Documentos e comentários em português.
 - Função faz uma coisa só. Passou de 40 linhas, considere dividir.
 - Arquivo passou de 300 linhas, divida por assunto.
 - Comentário explica o porquê, não o que a linha faz.

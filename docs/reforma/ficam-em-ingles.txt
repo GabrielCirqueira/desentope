@@ -1,0 +1,2 @@
+# Nomes que nascem no nosso código mas têm de ficar em inglês. Um por linha, com o motivo.
+dispose   o Three.js usa o mesmo nome; quem lê já sabe o que é

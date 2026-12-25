@@ -1,0 +1,8 @@
+   44  arquivos grandes
+   28  funções grandes
+   10  pastas cheias
+  194  arquivos sem explicação
+ 1929  importações relativas
+12577  nomes em inglês
+ 1401  campos com aviso TEXTO (não reprovam: confira em docs/arquitetura/codigos-em-ingles.md)
+    0  círculos no projeto (--circulos mostra)
