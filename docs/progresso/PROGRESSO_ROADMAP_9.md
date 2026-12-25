@@ -135,6 +135,7 @@
 - **Data**: 24/12/2026
 - **Implementação**: O morador que pede aparece no canto com o nome, a fala, a tecla E para aceitar e, depois, a meta curta, a barra de progresso e o prêmio (`ui/hud/revival-hud.ts`). O texto de cada pedido está em `locales/pt-BR.ts`.
 - **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-169/` e `lote9-163/` (60 fps na RX 7600, 0 erros no console). Vi o cartão do Seu Jorge com "E: aceitar".
+- **Seta do pedido (25/12/2026)**: com um pedido aceito, uma seta azul na borda da tela aponta para o lugar dele e mostra a distância, quando o lugar está fora da vista (`ui/hud/request-arrow.ts`, mais acima que a seta da caçamba). Foto na RX 7600 (`docs/progresso/fotos/lote9-173/1-seta.jpg`), 0 erros: vi a seta "19 m ▶" na borda direita, com o cartão do pedido da Dona Cida. O estado do pedido foi forçado na foto. Falta o "!" amarelo sobre o morador que já existia no tópico 172, e a tecla J ficou do M22.
 - **Diferente do plano**: Sem o "!" amarelo sobre o morador, a seta amarela no mapa, o balão de fala flutuante e a tecla J para esconder o cartão.
 - **Pendente**: Sinal sobre o morador, seta e J.
 - **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/ui/styles/revival.css`, `src/locales/pt-BR.ts`

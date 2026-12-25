@@ -15,6 +15,7 @@ import { createElement } from './dom';
 import { createHints } from './hints';
 import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
+import { createRequestArrow } from './request-arrow';
 import { createRevivalHud } from './revival-hud';
 import { createTargetLabel } from './target-label';
 import { createToolbar } from './toolbar';
@@ -44,6 +45,7 @@ export function createHud(parent: HTMLElement): Hud {
     counter,
     createAreaBar(counter.box),
     createCompassArrow(root),
+    createRequestArrow(root),
     pocket,
     createBackpack(root),
     createTargetLabel(root),

@@ -104,3 +104,9 @@
 .adubo[hidden] {
   display: none;
 }
+
+/* A seta do pedido: azul, mais acima que a da caçamba, para as duas poderem aparecer juntas. */
+.seta.seta-chamado {
+  top: 36%;
+  background: var(--azul);
+}
