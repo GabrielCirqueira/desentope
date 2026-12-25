@@ -24,14 +24,15 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   rareCollected: 'coin',
   plugPulled: 'bigRelease',
   finaleEnded: 'prizeCount',
-  repairDone: 'prizeTool',
+  repairDone: 'buy',
   shopPlank: 'bigRelease',
-  shopOpened: 'areaClean',
+  shopOpened: 'shopOpen',
+  regionOpened: 'shopOpen',
   rentPaid: 'coin',
-  requestOffered: 'prizeTool',
+  requestOffered: 'bell',
   requestAccepted: 'buy',
   requestDone: 'prizeRare',
-  dogFound: 'prizeRare',
+  dogFound: 'dog',
 };
 
 /** Mão, pá e gancho soam a cada puxada; mangueira e sucção soam enquanto ligadas. */

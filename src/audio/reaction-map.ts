@@ -27,16 +27,16 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   plugPulled: 'releaseConcrete',
   finaleEnded: 'prizeCount',
   // Lote 9: sons provisórios, os mais parecidos que já existem (docs/sons-que-faltam.md).
-  regionOpened: 'prizeLayer',
+  regionOpened: 'shopOpen',
   regionEnter: 'nenhum (a cortina cobre a troca)',
-  repairDone: 'prizeTool',
+  repairDone: 'buy',
   shopPlank: 'bigRelease',
-  shopOpened: 'prizeLayer',
+  shopOpened: 'shopOpen',
   rentPaid: 'coin',
-  requestOffered: 'prizeTool',
+  requestOffered: 'bell',
   requestAccepted: 'buy',
   requestDone: 'prizeRare',
-  dogFound: 'prizeRare',
+  dogFound: 'dog',
   // Lote 10: o som da troca de região vem com o tópico 198.
   regionEntered: 'prizeLayer',
 };
