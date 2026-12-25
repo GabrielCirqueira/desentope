@@ -1,6 +1,7 @@
 import { REQUEST, REQUESTS, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
 import { PERKS } from '../config/shops';
+import { cartCapacity } from './cart';
 import type { GameEvent } from './events';
 import { hasPerk } from './perks';
 import { dataOf } from './region-data';
@@ -143,6 +144,11 @@ function gained(state: GameState, rules: RequestRules, events: readonly GameEven
   return sum;
 }
 
+/** Quantas peças contam como "cheio": a mochila, ou o carrinho todo no chamado da feira. */
+function fullLoad(state: GameState, rules: RequestRules): number {
+  return rules.id === 'jorge-cart' ? cartCapacity(state) : getStatsOf(state).capacity;
+}
+
 function eventGain(state: GameState, rules: RequestRules, event: GameEvent): number {
   switch (event.type) {
     case 'pieceTaken':
@@ -152,7 +158,7 @@ function eventGain(state: GameState, rules: RequestRules, event: GameEvent): num
     case 'targetCleared':
       return rules.goal === 'washStains' && state.targets[event.target]?.kind === 'dirt' ? 1 : 0;
     case 'sold':
-      return rules.goal === 'sellFull' && event.pieces >= getStatsOf(state).capacity ? 1 : 0;
+      return rules.goal === 'sellFull' && event.pieces >= fullLoad(state, rules) ? 1 : 0;
     default:
       return 0;
   }

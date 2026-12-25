@@ -106,6 +106,7 @@
 - **Pendente**: Faltam: Dona Cida com o `shopping-trolley`, quem compra andando de barraca em barraca e parando 8 s, o Caramelo vindo junto, os tomates como esfera vermelha de código, a seta/marcador do chamado na feira e o chamado "vender um carrinho cheio" de verdade (hoje conta a mochila cheia). O robô não cumpre os 5 chamados (só confirmei que eles são oferecidos) e não medi o custo da feira cheia no tempo de quadro (a foto marcou 60 fps com 130 draws).
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: gente e 5 chamados na feira; o jogo volta a abrir com os modelos do parque (190)")
+- **Carrinho cheio de verdade (25/12/2026)**: o chamado do Seu Jorge "vender um carrinho cheio" agora só conta quando uma venda leva as peças do carrinho todo, e não só da mochila (`fullLoad` em `sim/requests.ts`). `make check` passa e a praça segue idêntica (2h02m57). Não rodei o chamado com o robô.
 
 ### ⏳ Tópico 191 — O parque sujo
 - **Status**: Feito, falta ver (o parque tem lodo, alvos e áreas; falta a grama amassada que levanta)
