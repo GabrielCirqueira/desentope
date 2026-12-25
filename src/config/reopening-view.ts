@@ -50,15 +50,13 @@ export const CART_VIEW = {
 export const STALL_VIEW = {
   markColor: 0x2a2f45,
   dirtColor: 0x4a3524,
-  /** A árvore passa um pouco do tamanho e volta. */
-  plantOvershoot: 0.12,
   markShare: 0.9,
   markLiftMeters: 0.03,
 } as const;
 
 /** O gramado que nasce em volta de cada planta do parque (tópico 192). */
 export const LAWN = {
-  radiusMeters: 2,
+  radiusMeters: 4,
   color: 0x6cbf4a,
   opacity: 0.55,
   liftMeters: 0.045,

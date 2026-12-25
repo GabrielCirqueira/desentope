@@ -170,6 +170,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
     isCount(money) &&
     isNumber(playSeconds) &&
     playSeconds >= 0 &&
+    (data.watered === undefined || (Array.isArray(data.watered) && data.watered.every(isCount))) &&
     hasValidTargets(data, limits) &&
     hasValidInventory(data, limits) &&
     hasValidTools(data) &&

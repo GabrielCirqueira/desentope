@@ -24,6 +24,7 @@ export type GameEvent =
   /** A feira ou o parque ficou limpo (todas as áreas). */
   | { type: 'regionCleaned'; region: string }
   /** A muda recém-plantada foi regada com a mangueira. */
+  | { type: 'plantStrike' }
   | { type: 'plantWatered'; index: number; money: number }
   /** O objeto grande guardava dinheiro. */
   | { type: 'bigBonus'; money: number; x: number; z: number }

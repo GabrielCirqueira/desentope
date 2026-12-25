@@ -6,6 +6,7 @@ import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
 import { LOOK } from '../config/look';
 import { PARK_WARMTH } from '../config/park-life';
+import { PLANTING } from '../config/planting';
 import type { QualityPreset } from '../config/quality';
 import { REGION_VIEW, type RegionId } from '../config/regions';
 import type { GameEvent } from '../sim/events';
@@ -311,6 +312,8 @@ export function createSceneView(
       impacts.react(event, state);
       money.react(event, state);
       finale.react(event);
+      // Cada batida da pá no plantio mexe a mão.
+      if (event.type === 'plantStrike') tool.kick(PLANTING.strikesPerSecond);
     },
     shake: effects.shake,
     ...createControls(scene, renderer, { effects, impacts, tool, cleaning }),

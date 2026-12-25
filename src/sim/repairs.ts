@@ -1,3 +1,4 @@
+import { PLANTING } from '../config/planting';
 import { REPAIR } from '../config/repairs';
 import { RESIDENTS } from '../config/residents';
 import { PERKS } from '../config/shops';
@@ -99,6 +100,16 @@ export function finishRepair(state: GameState, index: number, events: GameEvent[
   events.push({ type: 'repairDone', index, tip, kind: repairKind(state, index) });
   return true;
 }
+
+/** Quanto o E precisa ficar segurado neste conserto: plantar é mais rápido. */
+export const holdSecondsOf = (state: GameState, index: number): number =>
+  dataOf(state).repairs[index]?.plant === true ? PLANTING.holdSeconds : REPAIR.holdSeconds;
+
+/** A pessoa está plantando agora (E segurado numa cova pronta). */
+export const isPlanting = (state: GameState): boolean =>
+  state.revival.holdKind === 'repair' &&
+  state.revival.holdSeconds > 0 &&
+  dataOf(state).repairs[state.revival.holdIndex]?.plant === true;
 
 /** O que foi feito, para o som: consertar, montar barraca, plantar ou erguer um brinquedo. */
 function repairKind(state: GameState, index: number): 'repair' | 'stall' | 'plant' | 'toy' {

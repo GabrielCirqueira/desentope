@@ -53,7 +53,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F30 · Gente na feira
 - [x] F31 · Os 5 pedidos da feira
 - [x] F32 · A grama levanta
-- [ ] F33 · Plantar
+- [x] F33 · Plantar
 - [ ] F34 · Brinquedos de verdade
 - [x] F35 · Gente no parque e os 5 pedidos
 - [ ] F36 · O final

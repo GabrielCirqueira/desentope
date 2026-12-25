@@ -162,6 +162,7 @@ export const SOUNDS = {
   steelDoor: fresh('loja/porta_aco', 2, 0.7, SALE),
   coinsBounce: fresh('loja/moedas_saltando', 2, 0.6, SALE),
   rent: fresh('loja/aluguel', 2, 0.6, SALE),
+  spade: plain('plantio/cravar', 0.7, SALE),
   plant: fresh('plantio/plantar', 2, 0.7, SALE),
   water: fresh('plantio/regar', 3, 0.6, SALE),
   cartRoll: { files: [ogg('carrinho/rodando_loop')], volume: 0.5, priority: AMBIENT },

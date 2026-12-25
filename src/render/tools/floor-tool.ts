@@ -1,8 +1,10 @@
 // A ferramenta de chão: cabeça no chão, cabo até o canto inferior direito da tela e respingos.
+
 import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
 import { FLOOR_TOOL, FLOOR_TOOLS, type FloorToolKind } from '../../config/floor-tools';
 import { TOOL_VIEW } from '../../config/tool-feel';
+import { isPlanting } from '../../sim/repairs';
 import type { GameState } from '../../sim/state';
 import { isPrying } from '../hand-tool';
 import type { ModelStore } from '../model-loader';
@@ -119,7 +121,7 @@ export function createFloorToolView(scene: Scene, camera: PerspectiveCamera, mod
     update(state: GameState, dtSeconds: number): void {
       const tool = state.floorTool;
       // Abrindo uma loja, as mãos estão no pé de cabra.
-      const held = tool.equipped && !isPrying(state);
+      const held = tool.equipped && !isPrying(state) && !isPlanting(state);
       const ready = readyShare(held, dtSeconds);
       hideAll();
       foam.hide();

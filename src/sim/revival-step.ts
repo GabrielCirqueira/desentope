@@ -1,9 +1,10 @@
+import { PLANTING } from '../config/planting';
 import { PORTAL } from '../config/regions';
-import { REPAIR } from '../config/repairs';
 import type { GameEvent } from './events';
 import { getNearbyInteraction } from './interactions';
+import { dataOf } from './region-data';
 import { gateStage, nearbyPortal, openRegion } from './regions';
-import { canPay, finishRepair, nearbyRepair, repairStage } from './repairs';
+import { canPay, finishRepair, holdSecondsOf, nearbyRepair, repairStage } from './repairs';
 import {
   acceptRequest,
   declineRequest,
@@ -42,6 +43,13 @@ function holdGate(state: GameState, dt: number, pressed: boolean, events: GameEv
   openRegion(state, to, events);
 }
 
+/** As batidas da pá, no ritmo. */
+function strike(before: number, after: number, events: GameEvent[]): void {
+  for (const at of PLANTING.strikeSeconds) {
+    if (before < at && after >= at) events.push({ type: 'plantStrike' });
+  }
+}
+
 function holdRepair(state: GameState, index: number, dt: number, events: GameEvent[]): void {
   const revival = state.revival;
   const ready = repairStage(state, index) === 'ready' && canPay(state, index);
@@ -49,8 +57,10 @@ function holdRepair(state: GameState, index: number, dt: number, events: GameEve
     revival.holdSeconds = 0;
     return;
   }
+  const before = revival.holdSeconds;
   revival.holdSeconds += dt;
-  if (revival.holdSeconds < REPAIR.holdSeconds) return;
+  if (dataOf(state).repairs[index]?.plant) strike(before, revival.holdSeconds, events);
+  if (revival.holdSeconds < holdSecondsOf(state, index)) return;
   revival.holdSeconds = 0;
   finishRepair(state, index, events);
 }

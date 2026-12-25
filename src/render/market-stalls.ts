@@ -12,6 +12,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { PLANTING } from '../config/planting';
 import type { RegionId } from '../config/regions';
 import { LAWN, STALL_VIEW } from '../config/reopening-view';
 import { STALL_BUILD } from '../config/stall-build';
@@ -19,6 +20,7 @@ import { WATERING } from '../config/watering';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { ModelStore } from './model-loader';
+import { createPlantBuild, type PlantBuild } from './plant-build';
 import { createStallBuild, type StallBuild } from './stall-build';
 
 interface Stall {
@@ -28,8 +30,11 @@ interface Stall {
   lawn: Object3D | null;
   /** 0 (sem montar) a 1 (montada). */
   grow: number;
-  /** Só as barracas: a montagem em etapas. As plantas crescem de outro jeito. */
+  /** A barraca é montada em etapas; a planta cresce. */
   build: StallBuild | null;
+  plant: PlantBuild | null;
+  /** Quanto leva para ficar pronta. */
+  seconds: number;
 }
 
 const size = new Vector3();
@@ -75,15 +80,10 @@ function showLawn(stall: Stall): void {
   stall.lawn.scale.setScalar(Math.max(0.001, stall.grow));
 }
 
-/** Plantas crescem inteiras e passam um pouco do tamanho; barracas sobem em etapas. */
+/** Plantas crescem da terra; barracas sobem em etapas. */
 function showGrowth(stall: Stall, watered: boolean): void {
-  if (stall.build) {
-    stall.build.pose(stall.grow * STALL_BUILD.seconds);
-    return;
-  }
-  const over = 1 + Math.sin(stall.grow * Math.PI) * STALL_VIEW.plantOvershoot;
-  const bigger = watered ? 1 + WATERING.growthShare : 1;
-  stall.model.scale.setScalar(Math.max(0.001, stall.grow * over * bigger));
+  stall.build?.pose(stall.grow * stall.seconds);
+  stall.plant?.pose(stall.grow * stall.seconds, watered ? 1 + WATERING.growthShare : 1);
 }
 
 export function createStallsView(group: Group, models: ModelStore, region: RegionId) {
@@ -105,24 +105,30 @@ export function createStallsView(group: Group, models: ModelStore, region: Regio
     mark.scale.set(size.x * STALL_VIEW.markShare, size.z * STALL_VIEW.markShare, 1);
     mark.position.set(rule.x, y + STALL_VIEW.markLiftMeters, rule.z);
     const build = rule.plant ? null : createStallBuild(model, rule.whole, y);
+    const plant = rule.plant ? createPlantBuild(group, model) : null;
+    const seconds = rule.plant ? PLANTING.growSeconds : STALL_BUILD.seconds;
     group.add(model, mark);
     const lawn = rule.plant ? addLawn(group, rule.x, y, rule.z) : null;
-    return { model, mark, lawn, grow: 0, build };
+    return { model, mark, lawn, grow: 0, build, plant, seconds };
   });
   // Cada partida aberta traz uma lista de alvos nova: o que já está montado não se monta de novo.
   let loaded: GameState['targets'] | null = null;
   return {
     dispose(): void {
-      for (const stall of stalls) stall.build?.dispose();
+      for (const stall of stalls) {
+        stall.build?.dispose();
+        stall.plant?.dispose();
+      }
     },
     update(state: GameState, dt: number): void {
       const fresh = loaded !== state.targets;
       loaded = state.targets;
       for (const [index, stall] of stalls.entries()) {
         const done = state.revival.repaired[index] === true;
-        const step = ((done ? 1 : -1) * dt) / STALL_BUILD.seconds;
+        const step = ((done ? 1 : -1) * dt) / stall.seconds;
         stall.grow = fresh ? Number(done) : Math.min(1, Math.max(0, stall.grow + step));
         stall.model.visible = stall.grow > 0;
+        stall.plant?.update(dt);
         showLawn(stall);
         showGrowth(stall, state.watering.watered[index] === true);
         // A marca no chão some quando a barraca termina de crescer.

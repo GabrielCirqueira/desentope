@@ -38,6 +38,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   cityCleaned: 'cityClean, e fogos se a cidade ficou 100%',
   toyUsed: 'swing, seesaw, slide ou gazebo, e a criança rindo',
   bigBonus: 'coinsBounce',
+  plantStrike: 'spade',
   plantWatered: 'water',
   stallRent: 'rent',
   regionCleaned: 'regionClean',

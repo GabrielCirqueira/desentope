@@ -1,6 +1,7 @@
 import type { ToolViewId } from '../config/tool-feel';
 import type { GariToolId } from '../config/tools';
 import { toolLevel } from '../sim/gestures';
+import { isPlanting } from '../sim/repairs';
 import type { GameState } from '../sim/state';
 import type { ToolView } from './tool-view';
 
@@ -28,6 +29,7 @@ function viewFor(state: GameState): ToolViewId | null {
   // Empurrando o carrinho, as mãos estão ocupadas.
   if (state.cart.held) return null;
   if (isPrying(state)) return 'crowbar';
+  if (isPlanting(state)) return 'shovel';
   const held = state.tools.held;
   const view = held ? VIEW_OF[held] : undefined;
   if (!view) return null;

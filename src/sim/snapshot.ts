@@ -27,6 +27,8 @@ export type MovedTarget = [index: number, x: number, y: number, z: number];
 export interface Snapshot {
   seed: number;
   bigSwapped?: boolean;
+  /** As mudas regadas, pelo índice do conserto do parque. */
+  watered?: number[];
   /** Mapa em que a semente vale; outro mapa sorteia alvos em outros lugares. */
   mapVersion: number;
   targets: SavedTarget[];
@@ -85,6 +87,7 @@ export function takeSnapshot(state: GameState): Snapshot {
   return {
     seed: state.seed,
     bigSwapped: state.bigSwapped === true,
+    watered: Object.keys(state.watering.watered).map(Number),
     mapVersion: SAVE.mapVersion,
     targets: plaza.targets.map(saveTarget),
     moved,
@@ -127,6 +130,7 @@ function applyTargets(state: GameState, snapshot: Snapshot): void {
 
 export function restoreState(snapshot: Snapshot): GameState {
   const state = createInitialState(snapshot.seed);
+  for (const index of snapshot.watered ?? []) state.watering.watered[index] = true;
   // Partida de antes da troca continua com os objetos que tinha.
   if (!snapshot.bigSwapped) {
     const before = createPlacedTargets(snapshot.seed);
@@ -139,6 +143,7 @@ export function restoreState(snapshot: Snapshot): GameState {
     targets: _targets,
     moved: _moved,
     sludge,
+    watered: _watered,
     region,
     regionProgress,
     regionsOpen,

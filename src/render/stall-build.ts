@@ -37,7 +37,7 @@ function cutHeight(seconds: number): number {
   return STALL_BUILD.openMeters;
 }
 
-function clip(model: Object3D, plane: Plane): Material[] {
+export function clip(model: Object3D, plane: Plane): Material[] {
   const copies = new Map<Material, Material>();
   model.traverse((object) => {
     if (!(object instanceof Mesh) || Array.isArray(object.material)) return;
