@@ -230,6 +230,11 @@ export const AUDIO = {
   /** O gancho saindo da mão: o som dele, mais baixo e mais agudo que o de prender. */
   hookThrowVolume: 0.5,
   hookThrowPitch: 1.5,
+  /** Vendendo: a moeda de cada queda, o quanto ela sobe até o fim e o baque da tampa. */
+  saleGapSeconds: 0.06,
+  saleVolume: 0.5,
+  salePitchRise: 0.9,
+  lidVolume: 0.6,
   /** A marreta bate mais grave que a pá. */
   sledgePitch: 0.75,
   /** As folhas do rastelo chegam à mochila este tempo depois de soltar. */

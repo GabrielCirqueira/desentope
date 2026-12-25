@@ -50,19 +50,35 @@ export const SHELF = {
 } as const;
 
 export const SALE_VIEW = {
-  maxPieces: 40,
-  /** Altura de onde as peças caem, acima do ponto `drop-point`. */
-  fallMeters: 1.3,
-  fallSeconds: 0.45,
+  /** Peças no ar ao mesmo tempo, por material. Vindo mais, voam só estas. */
+  maxPieces: 24,
+  /** De onde saem, a partir dos olhos: abaixo e à frente, na altura da mochila. */
+  fromMeters: { down: 0.75, ahead: 0.35, side: 0.3 },
+  arcMeters: 0.9,
   scatterMeters: { x: 1.1, z: 0.45 },
-  pieceScale: 0.9,
+  pieceScale: 0.5,
   wobbleRadians: 0.02,
   wobblesPerSecond: 7,
+  /** A balança da caçamba continua tremendo este tempo depois da última peça. */
+  settleSeconds: 0.4,
   needleRadians: 1,
   displayUpdateSeconds: 0.1,
   display: { widthMeters: 0.5, heightMeters: 0.24, pixelWidth: 128, pixelHeight: 64 },
   displayBackground: '#23262b',
   displayText: '#f5b52e',
+  /** Meia tampa, na borda de trás, do lado que não tem o visor. */
+  lid: {
+    size: { x: 1.5, y: 0.06, z: 1.62 },
+    ribMeters: 0.07,
+    hinge: { x: -0.76, y: 1.36, z: -0.8 },
+    openRadians: 1.75,
+    fallSeconds: 0.16,
+    bounceRadians: 0.12,
+    bounceSeconds: 0.22,
+    /** Depois de bater, fica fechada um pouco e abre devagar. */
+    restSeconds: 1.1,
+    openSeconds: 0.7,
+  },
 } as const;
 
 /** O carrinho da feira (lote 10, tópico 187): empurrado, enche direto, vira na caçamba. */
@@ -78,8 +94,6 @@ export const CART = {
   /** Velocidade empurrando: vazio e cheio. */
   speedEmptyShare: 0.85,
   speedFullShare: 0.7,
-  /** Virar o carrinho na caçamba despeja mais depressa que a mochila. */
-  dumpRateFactor: 5,
   /** Carga cheia no carrinho paga esta parte a mais. */
   fullBonus: 0.25,
   /** Segurar E sem alvo por este tempo chama o carrinho que está longe. */

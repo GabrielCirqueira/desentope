@@ -1,10 +1,13 @@
-// Vender segurando E na caçamba (lote 8, tópico 147).
+// Vender segurando E na caçamba (lote 8, tópico 147; F08).
 export const SELLING = {
-  /** Peças por segundo ao começar a segurar, e quando a venda já acelerou por inteiro. */
-  startPiecesPerSecond: 10,
-  endPiecesPerSecond: 160,
-  /** Tempo que a venda leva para chegar à velocidade máxima. */
-  rampSeconds: 1.5,
+  /** A peça sai da mochila e cai na caçamba neste tempo: só paga quando cai. */
+  flightSeconds: 0.45,
+  /** Da primeira peça à última: um mínimo, um tanto por peça e o limite da mochila cheia. */
+  shortestSeconds: 0.35,
+  secondsPerPiece: 0.012,
+  longestSeconds: 2,
+  /** No começo sai a esta parte do ritmo médio; no fim, ao que falta para a conta fechar. */
+  startPace: 0.25,
   /** Vender com a mochila cheia paga esta parte a mais. */
   fullBonus: 0.1,
   /** Vendendo, a pessoa anda nesta parte da velocidade. */

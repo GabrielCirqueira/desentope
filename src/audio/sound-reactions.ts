@@ -1,3 +1,4 @@
+import { SALE_VIEW } from '../config/interactions';
 import { LAYERS } from '../config/layers';
 import { getCrackStage, getMaterial } from '../config/materials';
 import { AUDIO, type SoundName } from '../config/sounds';
@@ -96,6 +97,19 @@ function reactToGesture(audio: AudioEngine, event: GameEvent): void {
   }
 }
 
+/** A venda: uma moeda por queda, cada vez mais aguda, e a tampa no fim. */
+function createSaleSound(audio: AudioEngine): (event: GameEvent) => void {
+  let lastMs = 0;
+  return (event) => {
+    if (event.type === 'sold') audio.play('truck', AUDIO.lidVolume, SALE_VIEW.lid.fallSeconds);
+    if (event.type !== 'saleLanded') return;
+    const now = performance.now();
+    if (now - lastMs < AUDIO.saleGapSeconds * 1000) return;
+    lastMs = now;
+    audio.play('coin', AUDIO.saleVolume, 0, 1 + event.share * AUDIO.salePitchRise);
+  };
+}
+
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
 function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): boolean {
   if (event.type === 'bigReleased') {
@@ -125,6 +139,7 @@ export function createSoundReactions(
   getPlayed: () => Played,
 ): (event: GameEvent) => void {
   const life = createLifeReactions(audio);
+  const sale = createSaleSound(audio);
   let lastRemovalMs = 0;
   let lastPickMs = Number.NEGATIVE_INFINITY;
   return (event) => {
@@ -145,6 +160,7 @@ export function createSoundReactions(
       playTool(audio, getPlayed().tool);
     }
     life(event);
+    sale(event);
     const simple = SIMPLE[event.type];
     if (simple) audio.play(simple);
     const prize = event.type === 'layerCleared' || event.type === 'rareRevealed';

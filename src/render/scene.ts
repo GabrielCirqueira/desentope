@@ -12,7 +12,6 @@ import { getRemainingPieces, getTotalPieces } from '../sim/progress';
 import type { GameState } from '../sim/state';
 import { type Comparison, captureComparison } from './before-after';
 import { createCartView } from './cart-view';
-import { createCoinBurst } from './coin-burst';
 import { getSwirl } from './effects/whirlpool';
 import { setGlow } from './glow';
 import { createHandTool } from './hand-tool';
@@ -28,6 +27,7 @@ import {
   createBigObjects,
   createCleaning,
   createEnding,
+  createMoneyView,
   createRares,
   createRevival,
 } from './scene-parts';
@@ -219,7 +219,7 @@ export function createSceneView(
     renderer.shadowMap.needsUpdate = true;
   });
   const cart = createCartView(scene, models);
-  const coins = createCoinBurst(scene);
+  const money = createMoneyView(scene, camera, models);
   const outside = new Set(scene.children);
   const reopening = addPlaza(scene, models);
   addSkyline(scene);
@@ -279,7 +279,7 @@ export function createSceneView(
       effects.follow(state);
       effects.update(frameSeconds);
       bigObjects.update(frameSeconds);
-      coins.update(frameSeconds);
+      money.update(state, frameSeconds);
       impacts.update(state, water, frameSeconds);
       refreshShadow(state);
     },
@@ -289,9 +289,9 @@ export function createSceneView(
       reopening.react(event, state);
       targets.react(event, state);
       bigObjects.react(event, state);
-      if (event.type === 'bigBonus') coins.burst(event.x, 0, event.z);
       effects.react(event, state);
       impacts.react(event, state);
+      money.react(event, state);
       finale.react(event);
     },
     shake: effects.shake,

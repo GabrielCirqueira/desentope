@@ -53,6 +53,9 @@ function holdProgress(state: GameState): number {
 
 function pickProgress(state: GameState): number {
   if (state.finale.stage === 'plug') return (state.finale.seconds / FINALE.holdSeconds) * 100;
+  const { seconds, pieces, total } = state.selling;
+  // Já segurando, um fio de anel aparece antes de a primeira peça cair.
+  if (seconds > 0) return Math.max(RING_STEP, (pieces / total) * 100);
   const raked = rakeCount(state);
   if (raked > 0) return (raked / rakeLimit(state)) * 100;
   const hold = holdProgress(state);

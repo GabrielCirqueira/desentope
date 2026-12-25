@@ -33,7 +33,16 @@ export type GameEvent =
   | { type: 'cityCleaned'; perfect: boolean }
   | { type: 'rareRevealed'; id: RareId }
   | { type: 'rareCollected'; id: RareId; money: number }
-  | { type: 'sold'; money: number; pieces: number }
+  /** Acabou ou parou uma venda. `bonus`: a parte a mais por vir com a mochila ou o carrinho cheio. */
+  | {
+      type: 'sold';
+      money: number;
+      pieces: number;
+      bonus: number;
+      load: 'part' | 'backpack' | 'cart';
+    }
+  /** Peças caíram na caçamba neste passo; `share` é o quanto da venda já caiu. */
+  | { type: 'saleLanded'; pieces: number; share: number }
   | { type: 'upgradeBought'; upgrade: UpgradeId; level: number }
   | { type: 'toolChanged'; tool: ToolId }
   | { type: 'regionEntered'; region: RegionId }

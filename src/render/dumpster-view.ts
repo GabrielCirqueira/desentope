@@ -1,11 +1,7 @@
-import { type Object3D, type Scene, Vector3 } from 'three';
+import { type Object3D, Vector3 } from 'three';
 import { SALE_VIEW } from '../config/interactions';
-import { TIMING } from '../config/timing';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
-import { getStatsOf } from '../sim/stats';
-import { createFallingPieces } from './falling-pieces';
-import type { ModelStore } from './model-loader';
+import type { SellingState } from '../sim/selling';
+import { createLid } from './dumpster-lid';
 import { createSaleDisplay } from './sale-display';
 
 function getPart(dumpster: Object3D, name: string): Object3D {
@@ -16,52 +12,53 @@ function getPart(dumpster: Object3D, name: string): Object3D {
   return part;
 }
 
-export function createDumpsterView(
-  scene: Scene,
-  models: ModelStore,
-  dumpster: Object3D,
-  layerCount: number,
-) {
+/** Uma caçamba: treme com o que cai, o visor conta o dinheiro da venda e a tampa bate no fim. */
+export function createDumpsterView(dumpster: Object3D) {
   const bin = getPart(dumpster, 'bin');
   const needle = getPart(dumpster, 'needle');
   const anchor = getPart(dumpster, 'display');
   const display = createSaleDisplay(anchor);
-  const dropPoint = getPart(dumpster, 'drop-point').getWorldPosition(new Vector3());
-  const falling = createFallingPieces(scene, models, layerCount);
+  const lid = createLid(dumpster, bin);
   anchor.updateMatrixWorld(true);
   display.show(0);
-  let left = 0;
-  let money = 0;
+  let shaking = 0;
+  let phase = 0;
   let fill = 0;
   let sinceDisplay = 0;
 
-  const animate = (dtSeconds: number): void => {
-    left = Math.max(0, left - dtSeconds);
-    const progress = 1 - left / TIMING.saleAnimationSeconds;
-    const phase = progress * TIMING.saleAnimationSeconds * SALE_VIEW.wobblesPerSecond;
-    const strength = left > 0 ? SALE_VIEW.wobbleRadians : 0;
-    bin.rotation.z = Math.sin(phase * Math.PI * 2) * strength;
-    needle.rotation.z = SALE_VIEW.needleRadians * (1 - 2 * fill * progress);
-    sinceDisplay += dtSeconds;
-    if (sinceDisplay >= SALE_VIEW.displayUpdateSeconds || left === 0) {
-      sinceDisplay = 0;
-      display.show(Math.round(money * progress));
-    }
-    // O visor está numa parte congelada: atualiza a matriz do painel.
-    anchor.updateMatrixWorld(true);
+  const shake = (dtSeconds: number): void => {
+    if (shaking <= 0) return;
+    shaking = Math.max(0, shaking - dtSeconds);
+    phase += dtSeconds * SALE_VIEW.wobblesPerSecond;
+    bin.rotation.z =
+      Math.sin(phase * Math.PI * 2) * SALE_VIEW.wobbleRadians * (shaking / SALE_VIEW.settleSeconds);
+    needle.rotation.z = SALE_VIEW.needleRadians * (1 - 2 * fill);
+    // O pai é uma parte congelada: a matriz de cada parte que se mexe é atualizada aqui.
+    bin.updateMatrixWorld(true);
+    needle.updateMatrixWorld(true);
   };
 
   return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type !== 'sold') return;
-      left = TIMING.saleAnimationSeconds;
-      money = event.money;
-      fill = Math.min(1, event.pieces / getStatsOf(state).capacity);
-      falling.start(state.layerIndex, event.pieces, dropPoint);
+    at: dumpster.getWorldPosition(new Vector3()),
+    dropPoint: getPart(dumpster, 'drop-point').getWorldPosition(new Vector3()),
+    slam: lid.slam,
+    /** Caíram peças: treme e o ponteiro sobe. */
+    land(share: number): void {
+      shaking = SALE_VIEW.settleSeconds;
+      fill = share;
     },
-    update(dtSeconds: number): void {
-      falling.update(dtSeconds);
-      if (left > 0) animate(dtSeconds);
+    /** `sale`: a venda em curso nesta caçamba, se for a dela. */
+    update(sale: SellingState | null, dtSeconds: number): void {
+      shake(dtSeconds);
+      lid.update(dtSeconds);
+      if (!sale) return;
+      lid.open();
+      sinceDisplay += dtSeconds;
+      if (sinceDisplay < SALE_VIEW.displayUpdateSeconds) return;
+      sinceDisplay = 0;
+      display.show(Math.round(sale.money));
     },
+    total: display.show,
+    dispose: display.dispose,
   };
 }

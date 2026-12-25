@@ -37,5 +37,11 @@ export function createSaleDisplay(anchor: Object3D) {
       context.fillText(String(value), pixelWidth / 2, pixelHeight / 2, pixelWidth - 8);
       texture.needsUpdate = true;
     },
+    dispose(): void {
+      anchor.remove(panel);
+      panel.geometry.dispose();
+      panel.material.dispose();
+      texture.dispose();
+    },
   };
 }

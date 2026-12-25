@@ -1,38 +1,12 @@
-// O que a praça faz em resposta: as duas coletas, o caminhão, o tranco e a marca dos montes.
-import type { Scene, Vector3 } from 'three';
+// O que a praça faz em resposta: o caminhão, o tranco e a marca dos montes.
+import type { Scene } from 'three';
 import { FEEL } from '../config/feel';
-import { LAYERS } from '../config/layers';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { createAmbientLife } from './ambient-life';
 import { createDrainView } from './drain-view';
-import { createDumpsterView } from './dumpster-view';
 import type { ModelStore } from './model-loader';
 import { createPileMarks } from './pile-marks';
-
-/** A praça tem duas coletas: a venda anima na que está mais perto de quem vendeu. */
-function createDumpsters(scene: Scene, models: ModelStore) {
-  const found = scene.children.filter((child) => child.name === 'dumpster');
-  if (found.length === 0) throw new Error('A praça não tem a coleta');
-  const views = found.map((model) => ({
-    at: model.position,
-    view: createDumpsterView(scene, models, model, LAYERS.length),
-  }));
-  const distance = (at: Vector3, { player }: GameState) =>
-    Math.hypot(at.x - player.x, at.z - player.z);
-  return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type !== 'sold') return;
-      const near = views.reduce((best, next) =>
-        distance(next.at, state) < distance(best.at, state) ? next : best,
-      );
-      near.view.react(event, state);
-    },
-    update(dtSeconds: number): void {
-      for (const { view } of views) view.update(dtSeconds);
-    },
-  };
-}
 
 /** O caminhão balança quando um objeto grande cai nele. */
 function createTruckRock(scene: Scene) {
@@ -76,7 +50,6 @@ function createFreeze() {
 }
 
 export function createImpacts(scene: Scene, models: ModelStore) {
-  const dumpsters = createDumpsters(scene, models);
   const truck = createTruckRock(scene);
   const freeze = createFreeze();
   const marks = createPileMarks(scene);
@@ -91,11 +64,9 @@ export function createImpacts(scene: Scene, models: ModelStore) {
     setShakeScale: freeze.setScale,
     react(event: GameEvent, state: GameState): void {
       freeze.react(event);
-      dumpsters.react(event, state);
       drains.react(event, state);
     },
     update(state: GameState, waterMeters: number, dtSeconds: number): void {
-      dumpsters.update(dtSeconds);
       truck.update(dtSeconds);
       marks.update(state.targets, waterMeters);
       drains.update(state, dtSeconds);

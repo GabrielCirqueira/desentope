@@ -118,6 +118,8 @@ export const ptBR = {
   'find.count': '{done} de {total}',
   'hud.percent': '{percent}%',
   'hud.money': '\u0024{value}',
+  'sale.backpack': 'Carga cheia +{percent}%',
+  'sale.cart': 'Carrinho cheio +{percent}%',
   'hud.gain': '+\u0024{value}',
   'hud.max': 'MÁX.',
   'hud.full': 'CHEIA',

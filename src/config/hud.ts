@@ -13,6 +13,8 @@ export const HUD = {
   arrowOffscreenDegrees: 40,
   /** O "+$" fica ao lado do dinheiro este tempo. */
   gainSeconds: 1,
+  /** O total da venda, acima da mira. */
+  saleSeconds: 1.8,
   /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
   arrowBehindDegrees: 150,
   /** O texto de ação só entra depois deste tempo no mesmo alvo. */

@@ -1,0 +1,38 @@
+/* O total da venda: some sozinho, acima da mira. */
+.venda-total {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 70 * var(--u));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  pointer-events: none;
+  animation: venda-entra 0.25s ease-out;
+}
+
+.venda-total[hidden],
+.venda-total [hidden] {
+  display: none;
+}
+
+.venda-total .solto {
+  color: var(--amarelo);
+  font-size: calc(76 * var(--u));
+}
+
+.venda-total .extra {
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #5fd35f;
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  color: var(--tinta);
+  font: 900 calc(28 * var(--u)) / 1 var(--titulo);
+}
+
+@keyframes venda-entra {
+  from {
+    transform: translate(-50%, calc(30 * var(--u))) scale(0.6);
+  }
+}

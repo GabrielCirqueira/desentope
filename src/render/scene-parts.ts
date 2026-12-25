@@ -7,12 +7,14 @@ import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { createLocator, createWave } from './area-revival';
 import { createBigObjectView } from './big-object-view';
+import { createCoinBurst } from './coin-burst';
 import { createConfetti } from './effects/confetti';
 import { createFinaleView } from './finale-view';
 import type { createImpacts } from './impacts';
 import type { ModelStore } from './model-loader';
 import type { createPullEffects } from './pull-effects';
 import { createRareView } from './rare-view';
+import { createSalesView } from './sales-view';
 import { createScoreboard } from './scoreboard';
 import { createShelfView } from './shelf-view';
 import { createSludgeView, SLUDGE_UNIFORMS } from './sludge-view';
@@ -127,4 +129,20 @@ export function createBigObjects(
     impacts.truckHit();
     effects.land(at, area);
   });
+}
+
+/** O dinheiro que se vê: as moedas do objeto grande e a venda na caçamba. */
+export function createMoneyView(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
+  const coins = createCoinBurst(scene);
+  const sales = createSalesView(scene, camera, models);
+  return {
+    react(event: GameEvent, state: GameState): void {
+      if (event.type === 'bigBonus') coins.burst(event.x, 0, event.z);
+      sales.react(event, state);
+    },
+    update(state: GameState, dtSeconds: number): void {
+      coins.update(dtSeconds);
+      sales.update(state, dtSeconds);
+    },
+  };
 }

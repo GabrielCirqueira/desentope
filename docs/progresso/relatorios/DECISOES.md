@@ -43,3 +43,6 @@
 - **F07, qual ferramenta a mira pede:** a primeira que a pessoa já tem entre as que servem; sem nenhuma, a primeira da lista. Assim quem comprou só a marreta não é mandado à barraca.
 - **F07, área 8 presa (D8):** a regra entrou aqui, porque a mira precisava dela. Bater ali dá batida seca. Partida antiga em que já se mexeu no concreto abre com ele livre.
 - **F07, material na feira e no parque:** a mira pedia a ferramenta pelo número da área, com a tabela da praça. Agora cada alvo sabe do que é feito.
+- **F08, quando a peça paga:** só quando cai na caçamba. Até lá conta como dentro da mochila, então soltar ou fechar o jogo no meio não perde nada; o que estava no ar volta.
+- **F08, tempo da venda:** 0,35 s mais 0,012 s por peça, até 2 s, e mais 0,45 s do voo da primeira. Mochila cheia de qualquer nível: até 2,5 s. O carrinho cheio cabe no mesmo tempo.
+- **F08, a tampa:** o modelo da caçamba não tem uma. É meia tampa montada por código (`src/render/dumpster-lid.ts`), com a cor e o material dele, do lado que não cobre o visor.

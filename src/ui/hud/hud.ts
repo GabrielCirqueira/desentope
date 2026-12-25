@@ -17,6 +17,7 @@ import { createMilestone } from './milestone';
 import { createPocket } from './pocket';
 import { createRequestArrow } from './request-arrow';
 import { createRevivalHud } from './revival-hud';
+import { createSaleToast } from './sale-toast';
 import { createShovelGauge } from './shovel-gauge';
 import { createTargetLabel } from './target-label';
 import { createToolbar } from './toolbar';
@@ -55,7 +56,8 @@ export function createHud(parent: HTMLElement): Hud {
     toolbar,
   ];
   const gauge = createShovelGauge(root);
-  parts.push(gauge);
+  const sale = createSaleToast(root);
+  parts.push(gauge, sale);
   const hints = createHints(root);
   const banner = createMilestone(
     root,
@@ -79,7 +81,8 @@ export function createHud(parent: HTMLElement): Hud {
       root.classList.toggle('com-cartoes', open);
     },
     react(event, state) {
-      if (event.type === 'sold' || event.type === 'rareCollected') pocket.gain(event.money);
+      sale.react(event);
+      if (event.type === 'rareCollected') pocket.gain(event.money);
       if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
       if (event.type === 'rareCollected') finds.rare(event.id, state.raresFound.length);
       gauge.react(event);
