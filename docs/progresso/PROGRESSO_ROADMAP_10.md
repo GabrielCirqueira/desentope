@@ -25,7 +25,14 @@
 - **Commits**: ver `git log` ("feat: as três regiões nas regras (182, em parte)")
 
 ### ⏳ Tópico 183 — Mapas, colisão e luz das regiões
-- **Status**: Pendente
+- **Status**: Feito em parte (os dois mapas entram e são lidos; falta a luz gravada, a colisão e a foto)
+- **Data**: 24/12/2026
+- **Implementação**: Os mapas `region-market.json` e `region-park.json` foram para `src/config/layouts/` e são lidos por `parseRegionLayout`: 394 e 436 peças, portão, 8 barracas e 19 lugares vazios (10 árvores, 8 canteiros e 1 balanço), todos os modelos já registrados.
+- **Verificação**: `make check` passa e a leitura dos dois mapas pelo `vite-node` deu os números acima.
+- **Diferente do plano**: Não rodei o processo da praça sobre eles: sem blocos de 14 m, sem sombra gravada (`make luz`), sem mapa de colisão, sem conferir se ninguém fica preso nem se toda área é alcançável. Também não fiz a foto do alto para comparar com `art/design/mapas/`.
+- **Pendente**: `make luz` e colisão para as duas regiões, foto do alto e robô andando por todas as áreas.
+- **Arquivos**: `src/config/regions.ts`, `src/config/layouts/region-{market,park}.json`
+- **Commits**: ver `git log` ("feat: os mapas da feira e do parque entram (183, em parte)")
 
 ### ⏳ Tópico 184 — Trocar de região
 - **Status**: Pendente
