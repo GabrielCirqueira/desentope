@@ -38,18 +38,30 @@ function regionsClean(state: GameState): boolean {
 function cityPerfect(state: GameState): boolean {
   return REGION_IDS.every((id) => {
     const revival = id === state.region ? state.revival : state.regionSlots[id]?.revival;
-    return revival?.repaired.every(Boolean) === true;
+    const { repairs, shops } = regionData(id);
+    // As listas têm buracos: percorre o mapa, e não elas.
+    return (
+      revival !== undefined &&
+      repairs.every((_, index) => revival.repaired[index] === true) &&
+      shops.every((_, index) => revival.shopOpen[index] === true)
+    );
   });
 }
 
-/** As três limpas: encerra o jogo uma vez e conta se foi a cidade perfeita. */
+/** As três limpas encerram o jogo uma vez; a Cidade 100% pode vir na hora ou depois. */
 export function settleCity(state: GameState, events: GameEvent[]): void {
-  if (state.finished || !regionsClean(state)) return;
+  if (state.finished) {
+    // Quem consertou o resto passeando ganha a cidade perfeita ali mesmo.
+    if (state.cityPerfect || !cityPerfect(state)) return;
+    state.cityPerfect = true;
+    events.push({ type: 'cityCleaned', perfect: true }, { type: 'cityParty', perfect: true });
+    return;
+  }
+  if (!regionsClean(state)) return;
   state.finished = true;
   state.cityPerfect = cityPerfect(state);
   events.push({ type: 'cityCleaned', perfect: state.cityPerfect });
 }
-
 /** O tampão fica no bueiro do meio; só se solta de perto dele. */
 export function isNearPlug({ player }: GameState): boolean {
   const { x, z } = FINALE_VIEW.center;

@@ -59,7 +59,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F36 · O final
 - [x] F37 · Sons que faltam ligar
 - [x] F38 · Som preso
-- [ ] F39 · O robô termina tudo
+- [x] F39 · O robô termina tudo
 - [ ] F40 · Área 8 presa no começo
 - [ ] F41 · Ritmo
 - [ ] F42 · Nível Leve para computador fraco

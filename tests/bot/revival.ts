@@ -50,8 +50,21 @@ function holdUntil(state: GameState, done: () => boolean): number {
   return seconds;
 }
 
-/** Conserto que o robô tentou e não conseguiu (por exemplo, falta a ferramenta): não repete. */
-const gaveUp = new WeakMap<GameState, Set<string>>();
+/** Os quatro lados de um conserto, a meia distância do alcance. */
+const SIDES: readonly (readonly [number, number])[] = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+];
+
+/** Conserto que o robô tentou de todos os lados e não conseguiu: não repete na mesma volta. */
+let gaveUp = new WeakMap<GameState, Set<string>>();
+
+/** Uma volta nova: o que atrapalhava (o carrinho parado ali) pode ter saído. */
+export function tryEverythingAgain(): void {
+  gaveUp = new WeakMap();
+}
 
 function repairOne(spender: Spender, index: number): boolean {
   const { state } = spender;
@@ -63,11 +76,15 @@ function repairOne(spender: Spender, index: number): boolean {
   gaveUp.set(state, failed);
   if (failed.has(key)) return false;
   const before = state.money;
-  visit(spender, rules.x, rules.z - REPAIR.reachMeters / 2, () =>
-    holdUntil(state, () => state.revival.repaired[index] === true),
-  );
+  const done = (): boolean => state.revival.repaired[index] === true;
+  // Perto da barraca ou da caçamba o E é delas: como uma pessoa, muda de lado.
+  for (const [dx, dz] of SIDES) {
+    if (done()) break;
+    const reach = REPAIR.reachMeters / 2;
+    visit(spender, rules.x + dx * reach, rules.z + dz * reach, () => holdUntil(state, done));
+  }
   spender.revivalSpent.value += before - state.money;
-  if (state.revival.repaired[index] !== true) failed.add(key);
+  if (!done()) failed.add(key);
   return true;
 }
 

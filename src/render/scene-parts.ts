@@ -50,10 +50,10 @@ function findTruck(): Vector3 {
 }
 
 /** O tampão no cano e o confete de quando tudo acaba. */
-export function createEnding(scene: Scene, models: ModelStore) {
+export function createEnding(scene: Scene, everywhere: Scene, models: ModelStore) {
   const plug = createFinaleView(scene, models);
   const confetti = createConfetti(scene);
-  const fireworks = createFireworks(scene);
+  const fireworks = createFireworks(everywhere);
   // O troféu do Cidade 100% (tópico 196).
   const trophy = models.getModel('trophy').clone();
   trophy.position.set(

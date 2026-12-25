@@ -12,7 +12,7 @@ import { settleAreas } from './area-done';
 import { blocksAt } from './big-objects';
 import { cartBlocksStep, cartSpeedShare, updateCart } from './cart';
 import type { GameEvent } from './events';
-import { isNearPlug, skipFinale, updateFinale } from './finale';
+import { isNearPlug, settleCity, skipFinale, updateFinale } from './finale';
 import { updateFloorTool } from './floor-tool';
 import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
@@ -189,6 +189,7 @@ export function step(
   updateHoldE(state, holdE, dtSeconds, events);
   updateToys(state, holdE, dtSeconds, events);
   updatePets(state, holdE, dtSeconds, events);
+  if (state.finished) settleCity(state, events);
   announceRegionClean(state, events);
   updateStallRent(state, dtSeconds, events);
   updateWatering(state, held && state.tools.held === 'hose', GESTURES.reachMeters.hose, events);

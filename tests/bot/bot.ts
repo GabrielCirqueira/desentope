@@ -29,7 +29,7 @@ import {
   standAtShop,
   standAtTarget,
 } from '../helpers/stand';
-import { reviveAll } from './revival';
+import { reviveAll, tryEverythingAgain } from './revival';
 import { areaOrder, type Route } from './routes';
 import type { Strategy } from './strategies';
 
@@ -520,10 +520,27 @@ export function playCity(choose: Strategy, seed = 1, revive = false): Run & { ma
       });
     marks.push(`${id} limpa ${Math.round(run.totalSeconds)}`);
   }
+  if (revive) finishRevival(session);
   enterRegion(state, 'plaza');
   settleCity(state, []);
   marks.push(`encerrou ${state.finished}`);
   return { ...run, marks };
+}
+
+/** A última volta: o que ficou para trás em cada região, com o dinheiro que a partida juntou. */
+function finishRevival(session: Session): void {
+  const { state } = session;
+  for (const id of ['plaza', 'market', 'park'] as const) {
+    enterRegion(state, id);
+    if (state.region !== id) continue;
+    tryEverythingAgain();
+    cleanAroundRepairs(session);
+    reviveAll({
+      state,
+      spend: (what, seconds) => spend(session, what, seconds),
+      revivalSpent: session.revivalSpent,
+    });
+  }
 }
 
 export function getLongestWait(run: Run): number {

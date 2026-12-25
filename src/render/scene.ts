@@ -292,7 +292,7 @@ export function createSceneView(
   const updateHand = createHandTool(tool);
   const bigObjects = createBigObjects(everywhere, models, impacts, effects);
   const rares = createRares(scene, camera, models);
-  const finale = createEnding(scene, models);
+  const finale = createEnding(scene, everywhere, models);
   followWindowSize(renderer, camera, tool, preset);
   const regions = hostRegions(scene, models, outside, sky.waterMesh);
   warmUp(renderer, scene, camera);

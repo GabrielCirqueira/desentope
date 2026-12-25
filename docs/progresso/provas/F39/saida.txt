@@ -1,0 +1,18 @@
+
+semente 1: praça 2h15 | market abriu 2h15 | market limpa 3h17 | park abriu 3h17 | park limpa 4h05 | encerrou true
+tempo 4h05 | dinheiro $358042 | Cidade 100%: true
+plaza: áreas 8/8 | consertos 8/8 | lojas 8/8
+market: áreas 6/6 | consertos 8/8 | lojas 0/0
+park: áreas 6/6 | consertos 21/21 | lojas 0/0
+
+semente 2: praça 2h09 | market abriu 2h09 | market limpa 3h13 | park abriu 3h13 | park limpa 4h02 | encerrou true
+tempo 4h02 | dinheiro $411989 | Cidade 100%: true
+plaza: áreas 8/8 | consertos 8/8 | lojas 8/8
+market: áreas 6/6 | consertos 8/8 | lojas 0/0
+park: áreas 6/6 | consertos 21/21 | lojas 0/0
+
+semente 3: praça 2h18 | market abriu 2h18 | market limpa 3h20 | park abriu 3h20 | park limpa 4h08 | encerrou true
+tempo 4h08 | dinheiro $335316 | Cidade 100%: true
+plaza: áreas 8/8 | consertos 8/8 | lojas 8/8
+market: áreas 6/6 | consertos 8/8 | lojas 0/0
+park: áreas 6/6 | consertos 21/21 | lojas 0/0
