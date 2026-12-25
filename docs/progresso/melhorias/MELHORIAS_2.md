@@ -105,3 +105,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 28 — Esc na pausa volta direto ao jogo
+
+- **Status**: Concluído
+- **Data**: 25 de dezembro de 2026
+- **Problema**: na tela de pausa, o Esc mostrava "Clique para jogar" em vez de voltar ao jogo; outro Esc voltava para a pausa.
+- **Como reproduzir**: jogar, apertar Esc e, na pausa, apertar Esc de novo.
+- **Causa**: o navegador só prende o mouse depois de um clique ou de uma tecla que não seja o Esc. O jogo pedia a trava no Esc, era recusado e mostrava o aviso. Além disso, o Esc estava em dois lugares (`flow.ts` e `bindings.ts`): com o mouse solto, um aperto voltava ao jogo e pausava de novo.
+- **Solução**: o Esc volta direto ao jogo, com o mouse solto e sem a seta; ele já gira a câmera, e a primeira tecla ou clique o prende. O jogo espera 1,5 s depois do Esc para pedir a trava (`config/mouse-lock.ts`), porque antes disso o navegador recusa. O aviso só aparece se o navegador recusar mesmo depois de um clique ou tecla. O Esc saiu de `bindings.ts`.
+- **Verificação**: `npm run check` passa. No Chrome sem janela, com teclas e mouse simulados: Esc na pausa voltou ao jogo sem o aviso, o mouse girou a câmera, o W andou e prendeu o mouse; Esc de novo alternou entre pausa e jogo; um clique também prendeu.
+- **Pendente**: conferir na janela do jogo (`make dev`) com teclado de verdade. Enquanto o mouse está solto, ele pode sair da janela, e a câmera para de girar até a primeira tecla ou clique.
+- **Arquivos**: `src/app/controls.ts`, `src/config/mouse-lock.ts`, `src/input/bindings.ts`, `src/ui/styles/entry.css`
+- **Commits**: ver `git log`
+
+---

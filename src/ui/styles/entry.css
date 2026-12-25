@@ -210,3 +210,9 @@
 :root[data-device="pad"] .click-to-play {
   display: none;
 }
+
+/* Jogando com o mouse ainda solto (volta da pausa pelo Esc), a seta não aparece. */
+[data-jogando],
+[data-jogando] * {
+  cursor: none;
+}

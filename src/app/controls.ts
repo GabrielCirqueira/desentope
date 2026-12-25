@@ -1,4 +1,5 @@
 import { GAMEPAD } from '../config/gamepad';
+import { MOUSE_LOCK } from '../config/mouse-lock';
 import { createInputManager, type InputManager } from '../input/input-manager';
 import { listenKeyboardMouse } from '../input/keyboard-mouse';
 import { createPointerLock } from '../input/pointer-lock';
@@ -21,35 +22,56 @@ export function createControls(
   const noLock = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
   const overlay = createClickToPlay(root, () => lock.request());
   let menuOpen = true;
-  // O aviso só aparece se o navegador recusar prender o mouse.
+  // O aviso só aparece se o navegador recusar prender o mouse mesmo depois de um clique ou tecla.
   let refused = false;
-  const refresh = () => overlay.setVisible(refused && !noLock && !menuOpen && !lock.isLocked());
+  let waiting = false;
+  let lostAtMs = Number.NEGATIVE_INFINITY;
+  const refresh = () => {
+    overlay.setVisible(refused && !noLock && !menuOpen && !lock.isLocked());
+    root.toggleAttribute('data-jogando', !noLock && !menuOpen && !refused);
+  };
   const lock = createPointerLock(
     canvas,
     (locked) => {
+      waiting = false;
       if (locked) refused = false;
       else input.releaseAll();
       refresh();
+      if (locked || menuOpen) return;
+      lostAtMs = performance.now();
       // O Esc que solta o mouse não chega como tecla: perder a trava é que avisa.
-      if (!locked && !menuOpen) onLockLost();
+      onLockLost();
     },
     () => {
+      waiting = false;
       refused = true;
       refresh();
     },
   );
-  listenKeyboardMouse(input, () => !menuOpen && (noLock || lock.isLocked()));
+  /**
+   * Prende o mouse assim que o navegador deixar. O Esc não conta como gesto: quem volta da pausa
+   * por ele joga com o mouse solto até a primeira tecla ou clique.
+   */
+  const tryLock = () => {
+    if (noLock || menuOpen || refused || waiting || lock.isLocked()) return;
+    if (!navigator.userActivation.isActive) return;
+    if (performance.now() - lostAtMs < MOUSE_LOCK.retryMs) return;
+    waiting = true;
+    lock.request();
+  };
+  for (const type of ['keydown', 'mousedown', 'mousemove'] as const) {
+    window.addEventListener(type, tryLock);
+  }
+  listenKeyboardMouse(input, () => !menuOpen && !refused);
   refresh();
   return {
     input,
     setMenuOpen(open) {
       menuOpen = open;
       input.releaseAll();
+      refused = false;
       if (open) lock.release();
-      else if (!noLock) {
-        refused = false;
-        lock.request();
-      }
+      else tryLock();
       refresh();
     },
   };
