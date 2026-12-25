@@ -1,9 +1,9 @@
 import { FLOOR_TOOLS } from '../../config/floor-tools';
-import { UPGRADES, type UpgradeId } from '../../config/upgrades';
+import type { UpgradeId } from '../../config/upgrades';
 import { t } from '../../locales';
 import type { GameState } from '../../sim/state';
 import { getStats, type Stats } from '../../sim/stats';
-import { getUpgradeCost } from '../../sim/upgrades';
+import { getUpgradeCost, upgradeCap } from '../../sim/upgrades';
 import { formatMoney } from '../format';
 
 export interface CardModel {
@@ -62,7 +62,7 @@ function texts(id: UpgradeId, [now, next]: CardModel['change']) {
 /** O que o cartão mostra. A conta é toda das regras. */
 export function getCardModel(state: GameState, id: UpgradeId): CardModel {
   const level = state.levels[id];
-  const { maxLevel } = UPGRADES[id];
+  const maxLevel = upgradeCap(state, id);
   const maxed = level >= maxLevel;
   const kind = FLOOR_TOOLS[Math.min(level, FLOOR_TOOLS.length - 1)]?.kind;
   const tool = id === 'size' && kind ? t(`floorTool.${kind}`) : '';

@@ -37,7 +37,7 @@ export function jumpTo(state: GameState, jump: Jump): void {
   const events: GameEvent[] = [];
   state.money = jump.money ?? state.money;
   for (const [id, level] of Object.entries(jump.levels ?? {})) {
-    const max = UPGRADES[id as UpgradeId].maxLevel;
+    const max = UPGRADES[id as UpgradeId].maxLevel; // o atalho de teste pode ir ao máximo de tudo
     state.levels[id as UpgradeId] = Math.max(0, Math.min(max, level));
   }
   const money = state.money;

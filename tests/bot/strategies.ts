@@ -1,6 +1,6 @@
-import { UPGRADE_IDS, UPGRADES, type UpgradeId } from '../../src/config/upgrades';
+import { UPGRADE_IDS, type UpgradeId } from '../../src/config/upgrades';
 import type { GameState } from '../../src/sim/state';
-import { canBuy, getUpgradeCost } from '../../src/sim/upgrades';
+import { canBuy, getUpgradeCost, upgradeCap } from '../../src/sim/upgrades';
 
 /** Devolve a melhoria a comprar agora, ou null para esperar. */
 export type Strategy = (state: GameState) => UpgradeId | null;
@@ -10,7 +10,7 @@ export const TRIP_SECONDS = 14;
 
 /** Junta para a próxima mais barata, como quem segue o aviso da tela. */
 export const buyWell: Strategy = (state) => {
-  const open = UPGRADE_IDS.filter((id) => state.levels[id] < UPGRADES[id].maxLevel);
+  const open = UPGRADE_IDS.filter((id) => state.levels[id] < upgradeCap(state, id));
   open.sort((a, b) => getUpgradeCost(a, state.levels[a]) - getUpgradeCost(b, state.levels[b]));
   const next = open[0];
   return next && canBuy(state, next) ? next : null;

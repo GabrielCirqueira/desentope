@@ -1,4 +1,9 @@
-import { UPGRADES, type UpgradeId } from '../config/upgrades';
+import {
+  UPGRADE_LEVELS_PER_REGION,
+  UPGRADES,
+  UPGRADES_WITH_REGION_LEVELS,
+  type UpgradeId,
+} from '../config/upgrades';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
 import { getTool } from './stats';
@@ -9,9 +14,17 @@ export function getUpgradeCost(id: UpgradeId, level: number): number {
   return Math.round(baseCost * costGrowth ** level);
 }
 
+/** O nível mais alto que dá para comprar agora: a feira e o parque liberam 5 níveis cada. */
+export function upgradeCap(state: GameState, id: UpgradeId): number {
+  if (!UPGRADES_WITH_REGION_LEVELS.includes(id)) return UPGRADES[id].maxLevel;
+  const opened = ['market', 'park'].filter((region) => state.regionsOpen.includes(region as never));
+  const locked = 2 - opened.length;
+  return UPGRADES[id].maxLevel - locked * UPGRADE_LEVELS_PER_REGION;
+}
+
 export function canBuy(state: GameState, id: UpgradeId): boolean {
   const level = state.levels[id];
-  return level < UPGRADES[id].maxLevel && state.money >= getUpgradeCost(id, level);
+  return level < upgradeCap(state, id) && state.money >= getUpgradeCost(id, level);
 }
 
 export function buyUpgrade(state: GameState, id: UpgradeId, events: GameEvent[]): void {

@@ -75,6 +75,9 @@ export const TAKEN_BY: Record<Material, readonly GariToolId[]> = {
 /** Número de níveis de cada ferramenta comprada; o preço sai no tópico 158. */
 export const GARI_TOOL_LEVELS = 10;
 
+/** Os níveis 11 a 15 abrem com a feira e os 16 a 20 com o parque (tópico 195). */
+export const TOOL_LEVEL_CAPS = { plaza: 10, market: 15, park: 20 } as const;
+
 /** Com o que a partida começa: o Escovão, nível 1, na mão. */
 export const STARTING_TOOL: GariToolId = 'scrubber';
 
@@ -146,6 +149,11 @@ export const TOOL_LEVELS = {
   /** Pegador: a partir destes níveis pega 2 e 3 peças por vez. */
   grabberDoubleAt: 5,
   grabberTripleAt: 10,
+  /** Nos níveis 15 e 20 o Pegador pega 4 e 6 peças por vez. */
+  grabberQuadAt: 15,
+  grabberSixAt: 20,
   /** Marcos que a barraca anuncia. */
-  milestones: [5, 10],
+  milestones: [5, 10, 15, 20],
+  /** Os marcos 15 e 20 que já mudam o uso: só o Pegador por enquanto (TODO(195): os outros 7). */
+  upperMilestoneTools: ['grabber'] as readonly GariToolId[],
 } as const;

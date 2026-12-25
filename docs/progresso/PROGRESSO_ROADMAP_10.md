@@ -138,7 +138,14 @@
 - **Commits**: ver `git log` ("feat: gente e 5 chamados no parque (194)")
 
 ### ⏳ Tópico 195 — Níveis 11 a 20
-- **Status**: Pendente
+- **Status**: Em parte: os níveis 11 a 20 existem e se abrem com a feira e o parque; só o Pegador ganhou marco novo
+- **Data**: 24/12/2026
+- **Implementação**: Abrir a feira libera os níveis 11 a 15 das ferramentas e 5 níveis a mais de Força, Velocidade e Mochila; abrir o parque libera 16 a 20 e mais 5 (`toolLevelCap` e `upgradeCap`). Antes de abrir, a barraca mostra "Abra a rua da feira" ou "Abra o parque" no lugar do preço. Cada nível já soma 12% de força e 0,25 m de alcance (tópico 155). O Pegador ganhou os marcos 15 (4 peças por vez) e 20 (6 peças) e a barraca os anuncia. A corrida segue com o teto de 9 m/s que já existia.
+- **Verificação**: `make check` passa. A praça segue idêntica com os tetos novos (robô 2h02m57 só limpando e 2h15m10 fazendo tudo): o robô passou a respeitar o teto da região, e antes disso o tempo mudou para 2h14m22, o que mostrou que o teto estava valendo. `scripts/regioes-regras.ts` TUDO OK.
+- **Diferente do plano**: Os preços dos níveis 11 a 20 seguem a fórmula provisória de cada ferramenta (crescimento 1,9 por nível), sem calibração: o 197 acerta.
+- **Pendente**: Faltam os marcos 15 e 20 das outras 7 ferramentas (espuma do Escovão, junta a 3 m do Rastelo, arremesso da Pá, 4 peças do Gancho, jato do Mangueira que limpa lodo, 2 e 1 batida do Machado, abalo da Marreta), a cor do cabo mudando no 15 e no 20 e a conferência de que o robô no nível 20 não termina uma área em menos de 3 minutos. Não vi a barraca com o texto novo.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: níveis 11 a 20 liberados pela feira e pelo parque (195)")
 
 ### ⏳ Tópico 196 — O final de verdade
 - **Status**: Em parte: a regra do final em duas etapas e a faixa; faltam a festa, o fim da foto e o troféu

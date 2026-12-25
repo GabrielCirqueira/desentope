@@ -1,5 +1,5 @@
 import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
-import { type GariToolId, TOOL_LEVELS } from '../../config/tools';
+import { type GariToolId, TOOL_LEVEL_CAPS, TOOL_LEVELS } from '../../config/tools';
 import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
 import { type TextKey, t } from '../../locales';
 import type { GameState } from '../../sim/state';
@@ -41,6 +41,12 @@ function createHeader(screen: HTMLElement, onClose: () => void) {
   return { money, close };
 }
 
+/** Sem preço: no limite de agora diz qual rua abre mais níveis; no máximo de tudo diz máx. */
+function lockedText(state: GameState, level: number): string {
+  if (level >= TOOL_LEVEL_CAPS.park) return t('shop.max');
+  return t(state.regionsOpen.includes('market') ? 'shop.openPark' : 'shop.openMarket');
+}
+
 /** Embaixo: as ferramentas que se compram e sobem de nível aqui. */
 function createToolRow(screen: HTMLElement, onBuy: (tool: GariToolId) => void) {
   const row = createElement(screen, 'shop-foot');
@@ -59,8 +65,11 @@ function createToolRow(screen: HTMLElement, onBuy: (tool: GariToolId) => void) {
       const level = state.tools.levels[tool] ?? 0;
       const cost = getToolCost(state, tool);
       const name = t(`tool.${tool}` as TextKey);
-      const price = cost === null ? t('shop.max') : t('shop.buy', { value: formatMoney(cost) });
-      const next = TOOL_LEVELS.milestones.find((mark) => mark > level);
+      const price =
+        cost === null ? lockedText(state, level) : t('shop.buy', { value: formatMoney(cost) });
+      const next = TOOL_LEVELS.milestones.find(
+        (mark) => mark > level && (mark <= 10 || TOOL_LEVELS.upperMilestoneTools.includes(tool)),
+      );
       const mark = next ? ` · ${t(`toolMilestone.${tool}.${next}` as TextKey)}` : '';
       text.textContent = `${name} · ${level > 0 ? t('shop.toolLevel', { level }) : t('shop.toolNew')} · ${price}${mark}`;
       button.classList.toggle('apagado', cost === null || state.money < cost);

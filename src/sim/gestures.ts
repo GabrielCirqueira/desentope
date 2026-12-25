@@ -60,8 +60,10 @@ export function toolLevel(state: GameState): number {
   return held ? (state.tools.levels[held] ?? 1) : 1;
 }
 
-/** Pegador: 1 peça por vez, 2 no nível 5 e 3 no 10. */
+/** Pegador: 1 peça por vez, 2 no nível 5, 3 no 10, 4 no 15 e 6 no 20. */
 function piecesAtOnce(level: number): number {
+  if (level >= TOOL_LEVELS.grabberSixAt) return 6;
+  if (level >= TOOL_LEVELS.grabberQuadAt) return 4;
   if (level >= TOOL_LEVELS.grabberTripleAt) return 3;
   return level >= TOOL_LEVELS.grabberDoubleAt ? 2 : 1;
 }

@@ -1,11 +1,11 @@
 import {
   AREA_MATERIALS,
   GARI_TOOL_COST,
-  GARI_TOOL_LEVELS,
   type GariToolId,
   type Material,
   STARTING_TOOL,
   TAKEN_BY,
+  TOOL_LEVEL_CAPS,
 } from '../config/tools';
 import type { GameEvent } from './events';
 import type { GameState } from './state';
@@ -54,11 +54,17 @@ export function neededTool(target: Target): GariToolId {
   return TAKEN_BY[materialOf(target)][0] ?? 'hands';
 }
 
+/** O nível mais alto que a pessoa pode comprar agora: abrir a feira e o parque libera mais. */
+export function toolLevelCap(state: GameState): number {
+  if (state.regionsOpen.includes('park')) return TOOL_LEVEL_CAPS.park;
+  return state.regionsOpen.includes('market') ? TOOL_LEVEL_CAPS.market : TOOL_LEVEL_CAPS.plaza;
+}
+
 /** Preço de comprar a ferramenta (nível 0) ou de subir para o nível seguinte. */
 export function getToolCost(state: GameState, tool: GariToolId): number | null {
   const price = GARI_TOOL_COST[tool];
   const level = state.tools.levels[tool] ?? 0;
-  if (!price || level >= GARI_TOOL_LEVELS) return null;
+  if (!price || level >= toolLevelCap(state)) return null;
   return Math.round(price.baseCost * price.costGrowth ** level);
 }
 

@@ -1,8 +1,8 @@
 // As quatro melhorias sempre à vista, com a tecla: a que dá para comprar acende.
-import { UPGRADE_IDS, UPGRADES, type UpgradeId } from '../../config/upgrades';
+import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
 import { t } from '../../locales';
 import type { GameState } from '../../sim/state';
-import { canBuy, getUpgradeCost } from '../../sim/upgrades';
+import { canBuy, getUpgradeCost, upgradeCap } from '../../sim/upgrades';
 import { formatMoney } from '../format';
 import { createElement, createText } from './dom';
 
@@ -25,7 +25,7 @@ function createSlot(parent: HTMLElement, id: UpgradeId, key: number) {
   let shown = '';
   return {
     update(state: GameState): void {
-      const maxed = state.levels[id] >= UPGRADES[id].maxLevel;
+      const maxed = state.levels[id] >= upgradeCap(state, id);
       const cost = maxed ? 0 : getUpgradeCost(id, state.levels[id]);
       const share = maxed ? 100 : Math.min(100, Math.floor((state.money / cost) * 100));
       const ready = canBuy(state, id);
