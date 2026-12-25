@@ -35,3 +35,21 @@
 - Ensinar o robô a cumprir pedidos que pedem ir a um lugar.
 - Medir "fazer tudo nunca deixa mais pobre depois da 3ª loja" e cada vantagem com e sem a loja.
 - Reduzir a maior espera sem comprar, que já estava fora da meta no lote 8.
+
+## A praça em seis sementes (25/12/2026)
+
+O robô da praça (rota fácil) com as sementes 1 a 6. Só a praça, sem feira e parque.
+
+| Semente | Só limpa | Faz tudo |
+|---|---|---|
+| 1 | 2h02m57 | 2h15m09 |
+| 2 | 2h00m14 | 2h13m07 |
+| 3 | 2h06m30 | 2h19m04 |
+| 4 | 2h03m33 | 2h19m18 |
+| 5 | 2h07m25 | 2h19m20 |
+| 6 | 2h07m41 | 2h20m31 |
+
+- **Só limpa:** de 2h00 a 2h08. A variação entre sementes é de 7 minutos.
+- **Faz tudo:** de 2h13 a 2h21. A meta do jogo na praça é até 2h15 (`docs/jogo.md`), então 5 de 6 sementes passam dela por 4 a 6 minutos.
+- Não mudei nenhum preço: ajustar isso é decisão do dono. O tópico pedia 20 sementes; rodei 6.
+

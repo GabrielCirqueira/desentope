@@ -277,7 +277,7 @@ O dono jogou a praça aberta e decidiu **"muda"**: a praça aberta fica, e a apa
 
 ## A praça viva (lote 9)
 
-- **Consertos (8):** cada área tem uma peça quebrada (banco, mesa de café, carrinho de pipoca, canteiro, balanço, ponto de ônibus, poste, fonte). Com a área em volta limpa (2,5 m), segurar **E** por 1,2 s conserta e cobra de $15 a $45.000. 10% do preço volta como caixinha.
+- **Consertos (8):** cada área tem uma peça quebrada (banco, mesa de café, carrinho de pipoca, canteiro, balanço, ponto de ônibus, poste, fonte). Com a área em volta limpa (2,5 m), segurar **E** por 1,2 s conserta e cobra de $15 a $45.000. 10% do preço volta como caixinha, se há algum morador a até 12 m.
 - **Lojas (8):** cada área libera uma loja fechada quando fica pronta. Segurar E diante da porta paga na primeira vez ($70 a $220.000), solta 3 tábuas (0,6 s cada) e levanta a porta em 0,9 s. Cada loja aberta dá uma vantagem (anda mais rápido, mochila maior, mais tempo sem parar, consertos mais baratos, mapa dos raros, pedidos pagam mais, mais Força, carga cheia paga mais) e rende aluguel por até 8 minutos, recebido ao passar a menos de 3 m da porta.
 - **Moradores (4) e pedidos (10):** Dona Cida chega no minuto 4, Seu Jorge no primeiro conserto, Seu Manoel quando a padaria abre e Léo com a área 2 limpa. Cada um pede coisas (E perto de quem pede aceita). O prêmio sai de 75 segundos de ganho, no mínimo $25.
 - **Partida salva:** versão 10; arquivo sem esses campos abre com tudo no começo.

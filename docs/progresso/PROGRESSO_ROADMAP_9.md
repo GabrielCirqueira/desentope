@@ -180,6 +180,7 @@
 - **Pendente**: Calibrar preços, 20 sementes, robô que cumpre pedidos de lugar e a espera sem compra.
 - **Arquivos**: `tests/bot/{bot,report,revival}.ts`, `docs/jogo.md`, `docs/progresso/relatorios/ritmo-lote-9.md`
 - **Commits**: ver `git log` ("balance: robô que conserta, reabre e atende, e relatório de ritmo (178)")
+- **Seis sementes (25/12/2026)**: o robô da praça com as sementes 1 a 6 dá de 2h00 a 2h08 só limpando e de 2h13 a 2h21 fazendo tudo; 5 das 6 passam das 2h15 em 4 a 6 minutos. Tabela em `docs/progresso/relatorios/ritmo-lote-9.md`. Não mudei preço. Rodei 6 sementes, não as 20 do tópico, e a meta de 25 a 35 pedidos por partida segue sem ser medida.
 
 ### ⏳ Tópico 179 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Feito em parte (5 conquistas novas; partida antiga abre por construção)
