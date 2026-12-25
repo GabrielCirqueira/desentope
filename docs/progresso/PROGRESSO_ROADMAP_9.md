@@ -148,14 +148,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 176 — Som e festa
-- **Status**: Feito em parte (só a faixa "A PRAÇA VOLTOU!")
+- **Status**: Feito em parte (faixa, bandeirinhas e a festa de papel colorido)
 - **Data**: 24/12/2026
-- **Implementação**: Quando a oitava loja abre, sai a faixa "A PRAÇA VOLTOU!" na fila de avisos (`ui/hud/revival-hud.ts`).
-- **Verificação**: `make check` passa. Não abri o jogo para ver a faixa.
-- **Diferente do plano**: Faltam todos os sons novos (marteladas, estalo da tábua, aço da porta, sininho, chamado, latido, fonte), o ambiente que muda conforme as lojas abrem, as bandeirinhas, os moradores na fonte, o papel colorido e o arquivo `docs/sons-que-faltam.md`.
-- **Pendente**: Sons, ambiente, bandeirinhas e a festa de 10 s.
-- **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/locales/pt-BR.ts`
-- **Commits**: ver `git log` ("feat: faixa A PRAÇA VOLTOU (176, em parte)")
+- **Implementação**: Com as 8 lojas abertas: a faixa "A PRAÇA VOLTOU!", 24 bandeirinhas com as cores da paleta ao longo da rua (triângulos numa chamada só, até o fim da partida) e 120 pedaços de papel por 10 s sobre a fonte.
+- **Verificação**: `make check` passa. Fotos em `docs/progresso/fotos/lote9-165/` (60 fps, 0 erros): o jato da fonte com as gotas aparece depois do conserto.
+- **Diferente do plano**: Faltam todos os sons novos, o ambiente que muda com as lojas abertas, os moradores indo à fonte e o arquivo `docs/sons-que-faltam.md`. Não vi as bandeirinhas na foto: o ângulo da foto olhava para o lado oposto.
+- **Pendente**: Sons, ambiente, moradores na fonte e conferir as bandeirinhas na foto.
+- **Arquivos**: `src/render/plaza-life.ts`, `src/config/plaza-life.ts`
+- **Commits**: ver `git log` ("feat: bandeirinhas e festa das 8 lojas (176, em parte)")
 
 ### ⏳ Tópico 177 — Os primeiros 15 minutos
 - **Status**: Feito em parte (três dicas novas; a linha do tempo dos 15 minutos não foi conferida)
