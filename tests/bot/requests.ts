@@ -4,6 +4,7 @@ import { TARGET_RADIUS_METERS } from '../../src/config/placement';
 import { REQUESTS } from '../../src/config/requests';
 import { TAKEN_BY } from '../../src/config/tools';
 import type { Action } from '../../src/sim/actions';
+import { areasToUnlock } from '../../src/sim/area-lock';
 import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
 import { rakeCount, rakeRoom } from '../../src/sim/rake';
 import { dataOf } from '../../src/sim/region-data';
@@ -71,50 +72,70 @@ function aim(state: GameState, target: Target, tick: number): void {
 }
 
 /** Usa a ferramenta no alvo até ele acabar ou o pedido se cumprir. */
-function clear(state: GameState, target: Target): void {
-  if (!equip(state, target)) return;
+function clear(state: GameState, target: Target, going = open): void {
+  if (areasToUnlock(state, target) > 0 || !equip(state, target)) return;
   const ticks = GIVE_UP_SECONDS / TICK_SECONDS;
-  for (let i = 0; i < ticks && target.piecesLeft > 0 && open(state); i++) {
+  for (let i = 0; i < ticks && target.piecesLeft > 0 && going(state); i++) {
     if (isFull(state)) sell(state);
     if (fallen(target)) step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
     aim(state, target, i);
     // Solta quando o rastelo enche e quando a marreta chega ao alto: é soltando que ela bate.
     const raised = state.tools.held === 'sledgehammer' && state.gesture.swing.lift >= 1;
-    const release = raised || (rakeCount(state) > 0 && rakeRoom(state) === 0);
+    const load = rakeCount(state);
+    const free = getFreeSpace(state, getStats(state.levels).capacity);
+    const release = raised || (load > 0 && (rakeRoom(state) === 0 || load >= free));
     step(state, release ? [] : USE, TICK_SECONDS);
   }
 }
 
 /** Limpa um círculo: primeiro o que está em cima, depois o lodo, nos pontos em que o jogo olha. */
-function cleanCircle(state: GameState, x: number, z: number, radius: number): void {
+export function cleanCircle(
+  state: GameState,
+  x: number,
+  z: number,
+  radius: number,
+  going = open,
+  counts: (target: Target) => boolean = () => true,
+): void {
   clearWhile(
     state,
     (t) =>
       t.kind !== 'loose' &&
       t.kind !== 'drain' &&
+      counts(t) &&
       Math.hypot(t.x - x, t.z - z) <= radius + TARGET_RADIUS_METERS.pile,
+    going,
   );
   step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
   step(state, [], 0.5);
-  for (let dx = -radius; dx <= radius; dx += radius / 2) {
-    for (let dz = -radius; dz <= radius; dz += radius / 2) {
-      for (let t = 0; t < SPOT_GIVE_UP_SECONDS && open(state); t += TICK_SECONDS) {
-        if (!hasSludgeAt(state.sludge, x + dx, z + dz)) break;
-        if (isFull(state)) sell(state);
-        placeAt(state, x + dx, z + dz, 1);
-        step(state, USE, TICK_SECONDS);
-      }
+  for (const spot of spotsIn(x, z, radius)) {
+    for (let t = 0; t < SPOT_GIVE_UP_SECONDS && going(state); t += TICK_SECONDS) {
+      if (!hasSludgeAt(state.sludge, spot.x, spot.z)) break;
+      if (isFull(state)) sell(state);
+      placeAt(state, spot.x, spot.z, 1);
+      step(state, USE, TICK_SECONDS);
     }
   }
 }
 
+/** Os pontos de um círculo, de meio em meio raio. Os cantos ficam fora: o jogo não os olha. */
+function spotsIn(x: number, z: number, radius: number): { x: number; z: number }[] {
+  const spots: { x: number; z: number }[] = [];
+  for (let dx = -radius; dx <= radius; dx += radius / 2) {
+    for (let dz = -radius; dz <= radius; dz += radius / 2) {
+      if (Math.hypot(dx, dz) <= radius) spots.push({ x: x + dx, z: z + dz });
+    }
+  }
+  return spots;
+}
+
 /** Tira alvos, um a um, até o pedido se cumprir. */
-function clearWhile(state: GameState, wanted: (target: Target) => boolean): void {
+function clearWhile(state: GameState, wanted: (target: Target) => boolean, going = open): void {
   // Primeiro as áreas moles, como quem joga.
   const easiest = [...state.targets].sort((a, b) => a.area - b.area);
   for (const target of easiest) {
-    if (!open(state)) return;
-    if (target.piecesLeft > 0 && wanted(target)) clear(state, target);
+    if (!going(state)) return;
+    if (target.piecesLeft > 0 && wanted(target)) clear(state, target, going);
   }
 }
 

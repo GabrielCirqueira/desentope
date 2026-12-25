@@ -5,6 +5,7 @@ import { getBackpackCount, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
+import { freshNovelty } from './novelty';
 import { dataOf } from './region-data';
 import { canPay, repairStage } from './repairs';
 import { shopStage } from './shops';
@@ -23,7 +24,11 @@ export type Hint =
   | 'collection'
   | 'repair'
   | 'shop'
-  | 'request';
+  | 'request'
+  | 'rake'
+  | 'cida'
+  | 'hook'
+  | 'area';
 export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
@@ -76,6 +81,14 @@ function revivalHint(state: GameState): Hint | null {
   return repairReady && !revival.repaired.some(Boolean) ? 'repair' : null;
 }
 
+/** As novidades que não têm uma lição própria acima. */
+function noveltyHint(state: GameState): Hint | null {
+  const fresh = freshNovelty(state);
+  return fresh === 'rake' || fresh === 'cida' || fresh === 'hook' || fresh === 'area'
+    ? fresh
+    : null;
+}
+
 /**
  * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, tirar do monte, vender,
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
@@ -92,7 +105,7 @@ export function getActiveHint(state: GameState): Hint | null {
   if (!done.buy && done.sell && UPGRADE_IDS.some((id) => canBuy(state, id))) return 'buy';
   if (nearby) return nearby;
   if (!done.collection && state.raresFound.length > 0) return 'collection';
-  return revivalHint(state);
+  return noveltyHint(state) ?? revivalHint(state);
 }
 
 /** O que a tecla de interagir faria agora. */

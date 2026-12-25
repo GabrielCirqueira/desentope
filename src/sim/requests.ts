@@ -1,3 +1,4 @@
+import { NOVELTY } from '../config/novelty';
 import { REQUEST_MARKS } from '../config/request-card';
 import { REQUEST, REQUESTS, type RequestRules } from '../config/requests';
 import type { ResidentId } from '../config/residents';
@@ -27,11 +28,21 @@ function prizeFor(state: GameState): number {
   return hasPerk(state, 'requestPay') ? Math.round(prize * PERKS.requestPayFactor) : prize;
 }
 
+/** O primeiro pedido vem de quem está perto, para a pessoa ver quem chama. */
+function nearEnough(state: GameState, giver: ResidentId): boolean {
+  if (state.revival.requestsDone > 0 || state.revival.request.lastRule >= 0) return true;
+  if (state.playSeconds > NOVELTY.learningSeconds) return true;
+  const pose = residentPose(state, giver);
+  if (!pose) return false;
+  const meters = Math.hypot(state.player.x - pose.x, state.player.z - pose.z);
+  return meters <= NOVELTY.firstRequestMeters;
+}
+
 /** Oferece um chamado, de tempos em tempos, a quem está na praça. */
 export function offerRequest(state: GameState, events: GameEvent[]): void {
   const request = state.revival.request;
   if (request.stage !== 'none' || state.playSeconds < request.nextOfferSeconds) return;
-  const givers = present(state);
+  const givers = present(state).filter((giver) => nearEnough(state, giver));
   const options: { rule: number; giver: ResidentId }[] = [];
   for (const giver of givers) {
     for (const [rule, rules] of REQUESTS.entries()) {

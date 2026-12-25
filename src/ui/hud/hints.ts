@@ -19,6 +19,10 @@ const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
   repair: ['key.interact'],
   shop: ['key.interact'],
   request: ['key.interact'],
+  rake: [],
+  cida: [],
+  hook: [],
+  area: [],
   skip: ['key.interact'],
   slow: [],
 };

@@ -15,6 +15,7 @@ import { rememberActions } from './hints';
 import { getNearbyInteraction } from './interactions';
 import { updateJet } from './jet';
 import { type MoveInput, updateMotion } from './motion';
+import { updateNovelty } from './novelty';
 import { updatePets } from './pets';
 import { copyPose, turnPlayer } from './player';
 import { releaseRake, updateRake } from './rake';
@@ -181,6 +182,7 @@ export function step(
   updateFinale(state, held && isNearPlug(state), dtSeconds, events);
   runCommands(state, actions, events);
   rememberActions(state, events);
+  updateNovelty(state);
   recordRun(state, events);
   return events;
 }

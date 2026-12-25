@@ -33,6 +33,8 @@ function cleanArea(state: GameState, area: number): void {
 /** Uma praça adiantada: áreas limpas, moradores presentes e algumas ferramentas. */
 function stage(seed: number, areas: number, tools: readonly string[]): GameState {
   const state = createInitialState(seed);
+  // Como quem já fez um pedido: o primeiro de todos só vem de quem está perto (F23).
+  state.revival.requestsDone = 1;
   for (let area = 0; area < areas; area++) cleanArea(state, area);
   state.revival.repaired[3] = true;
   state.revival.shopOpen[0] = true;

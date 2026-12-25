@@ -11,6 +11,7 @@ import { createGesture, type GestureState } from './gestures';
 import { createHook, type HookState } from './hook';
 import { createJet, type JetState } from './jet';
 import { createMotion, type PlayerMotion } from './motion';
+import type { NoveltyState } from './novelty';
 import { createPets, type PetsState } from './pets';
 import { placeTargets } from './placement';
 import { createPlayerPose, type PlayerPose } from './player';
@@ -54,6 +55,8 @@ export interface GameState {
   playSeconds: number;
   /** O que já foi feito pela primeira vez. */
   done: Record<DoneFlag, boolean>;
+  /** A fila das novidades do começo; não vai para o salvamento. */
+  novelty: NoveltyState;
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
@@ -134,6 +137,7 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
     finale: { stage: 'none', seconds: 0 },
     stats: createRunStats(),
     playSeconds: 0,
+    novelty: { count: 0, atSeconds: 0 },
     done: {
       wipe: false,
       pull: false,

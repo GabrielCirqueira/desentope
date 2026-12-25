@@ -9,13 +9,20 @@ import { dataOf } from './region-data';
 import { residentPose } from './residents';
 import { hasSludgeAt } from './sludge';
 import type { GameState } from './state';
+import type { Target } from './targets';
 
 export type RepairStage = 'dirty' | 'ready' | 'done';
 
 /** Sem lodo nem monte no raio em volta do ponto. */
-export function isCleanAround(state: GameState, x: number, z: number, radius: number): boolean {
+export function isCleanAround(
+  state: GameState,
+  x: number,
+  z: number,
+  radius: number,
+  counts: (target: Target) => boolean = () => true,
+): boolean {
   for (const target of state.targets) {
-    if (target.piecesLeft <= 0 || target.kind === 'loose') continue;
+    if (target.piecesLeft <= 0 || target.kind === 'loose' || !counts(target)) continue;
     if (Math.hypot(target.x - x, target.z - z) <= radius + 0.6) return false;
   }
   const step = radius / 2;
@@ -28,10 +35,21 @@ export function isCleanAround(state: GameState, x: number, z: number, radius: nu
   return true;
 }
 
+/**
+ * Na praça o conserto `i` é o da área `i`: lixo de uma área seguinte (o concreto travado) e mancha,
+ * que só sai com a mangueira, não seguram o banco do começo.
+ */
+function countsFor(state: GameState, index: number): (target: Target) => boolean {
+  if (state.region !== 'plaza') return () => true;
+  return (target) => target.area <= index && target.kind !== 'dirt';
+}
+
 export function repairStage(state: GameState, index: number): RepairStage {
   const rules = dataOf(state).repairs[index];
   if (!rules || state.revival.repaired[index]) return 'done';
-  return isCleanAround(state, rules.x, rules.z, REPAIR.cleanRadiusMeters) ? 'ready' : 'dirty';
+  return isCleanAround(state, rules.x, rules.z, REPAIR.cleanRadiusMeters, countsFor(state, index))
+    ? 'ready'
+    : 'dirty';
 }
 
 /** A muda do parque custa adubo, e não dinheiro. */
