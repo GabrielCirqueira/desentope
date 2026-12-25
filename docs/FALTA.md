@@ -49,7 +49,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F26 · Carrinho
 - [x] F27 · Montar a barraca em etapas
 - [x] F28 · Objetos grandes da feira
-- [ ] F29 · Objetos grandes do parque e a repetição
+- [x] F29 · Objetos grandes do parque e a repetição
 - [x] F30 · Gente na feira
 - [x] F31 · Os 5 pedidos da feira
 - [ ] F32 · A grama levanta

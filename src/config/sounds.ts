@@ -154,6 +154,7 @@ export const SOUNDS = {
   fireworks: plain('festa/fogos', 0.6, PRIZE),
   hammer: fresh('conserto/martelada', 4, 0.7, SALE),
   piano: fresh('arrancar/piano', 3, 0.7, PULL),
+  poolDeflate: fresh('arrancar/piscina', 2, 0.7, PULL),
   arcade: plain('arrancar/fliperama', 0.7, SALE),
   stallBuild: fresh('conserto/barraca', 2, 0.7, SALE),
   plank: fresh('loja/tabua', 4, 0.6, SALE),

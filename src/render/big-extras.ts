@@ -9,11 +9,13 @@ import {
   MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
+  RingGeometry,
   type Scene,
   SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BIG_SHOW } from '../config/big-show';
+import { BIG_EFFECTS } from '../config/targets';
 import type { GameEvent } from '../sim/events';
 import type { GameState } from '../sim/state';
 import { getPlazaWaterMeters } from '../sim/water';
@@ -145,11 +147,28 @@ function createPapers(scene: Scene) {
   return show;
 }
 
+/** A água da caixa: ondas que abrem até o raio que ela lava. */
+function createSpill(scene: Scene) {
+  const { rings, seconds, openSeconds, color, opacity, liftMeters, gapShare } = BIG_SHOW.spill;
+  const geometry = new RingGeometry(0.55, 1, 40);
+  geometry.rotateX(-Math.PI / 2);
+  const material = new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  const show = createShow(scene, geometry, material, rings, seconds, (i, time) => {
+    const open = Math.min(1, Math.max(0, time / openSeconds - i * gapShare));
+    dummy.position.set(show.origin.x, show.origin.y + liftMeters * (i + 1), show.origin.z);
+    dummy.scale.setScalar(Math.max(0.001, open * BIG_EFFECTS.waterTankWashMeters));
+    material.opacity = opacity * Math.min(1, (seconds - time) * 1.5);
+  });
+  return show;
+}
+
 export function createBigExtras(scene: Scene) {
   const notes = createNotes(scene);
   const balls = createBalls(scene);
   const papers = createPapers(scene);
+  const spill = createSpill(scene);
   const byModel: Record<string, typeof notes | undefined> = {
+    'water-tank': spill,
     piano: notes,
     'pool-table': balls,
     'filing-cabinet': papers,
@@ -173,11 +192,13 @@ export function createBigExtras(scene: Scene) {
       notes.update(dtSeconds);
       balls.update(dtSeconds);
       papers.update(dtSeconds);
+      spill.update(dtSeconds);
     },
     dispose(): void {
       notes.dispose();
       balls.dispose();
       papers.dispose();
+      spill.dispose();
     },
   };
 }

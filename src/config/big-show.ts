@@ -11,7 +11,27 @@ export const VENDING_CANS = {
 
 export const BIG_SHOW = {
   /** Espera antes de voar, para o que o objeto faz no lugar ser visto. */
-  holdSeconds: { 'concrete-mixer': 0.6, arcade: 0.5 } as Record<string, number>,
+  holdSeconds: {
+    'concrete-mixer': 0.6,
+    arcade: 0.5,
+    rowboat: 1,
+    'kiddie-pool': 0.8,
+  } as Record<string, number>,
+  /** O barco sai arrastando de lado, este tanto, rangendo de um lado para o outro. */
+  boat: { slideMeters: 2.2, rockRadians: 0.12, rockTimes: 3 },
+  /** A piscina murcha até esta parte da altura e se espalha um pouco. */
+  pool: { flatShare: 0.15, spreadShare: 0.12 },
+  /** A água da caixa: um disco que abre até o raio que ela lava. */
+  spill: {
+    rings: 3,
+    seconds: 2.6,
+    openSeconds: 1,
+    color: 0x6fc7ff,
+    opacity: 0.5,
+    liftMeters: 0.04,
+    /** Cada onda sai um pouco depois da outra. */
+    gapShare: 0.25,
+  },
   /** A betoneira balança até este giro e volta. */
   mixerRadians: 0.35,
   /** A tela do fliperama, na frente do modelo (+z). Fica acesa 1,7 s: a espera e o voo. */

@@ -4,6 +4,7 @@ import type { RegionId } from '../config/regions';
 import type { UpgradeLevels } from '../config/upgrades';
 import { WORLD } from '../config/world';
 import { type AreaState, createAreas } from './areas';
+import { swapRepeatedBig } from './big-swap';
 import { type CartState, createCart } from './cart';
 import type { Finale } from './finale';
 import { createFloorTool, type FloorToolState } from './floor-tool';
@@ -108,6 +109,8 @@ export interface GameState {
   running: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
   previousPlayer: PlayerPose;
+  /** A praça desta partida nasceu sem objeto grande repetido três vezes. Partida antiga, não. */
+  bigSwapped?: boolean;
   /** Velocidade, pulo e deslize: muda a cada passo e não é salvo. */
   motion: PlayerMotion;
 }
@@ -121,7 +124,9 @@ export function createPlacedTargets(seed: number): Target[] {
 
 export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
   const targets = createPlacedTargets(seed);
+  swapRepeatedBig(targets);
   return {
+    bigSwapped: true,
     seed,
     layerCount,
     layerIndex: 0,

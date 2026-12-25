@@ -124,7 +124,9 @@ function reactToBig(audio: AudioEngine, played: Played, event: GameEvent): void 
   if (event.type !== 'bigReleased' && event.type !== 'targetHit') return;
   const model = played.describe(event.target)?.model;
   if (model === 'piano') audio.play('piano');
-  if (model === 'arcade' && event.type === 'bigReleased') audio.play('arcade');
+  if (event.type !== 'bigReleased') return;
+  if (model === 'arcade') audio.play('arcade');
+  if (model === 'kiddie-pool') audio.play('poolDeflate');
 }
 
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */

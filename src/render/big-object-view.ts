@@ -6,6 +6,7 @@ import type { GameEvent } from '../sim/events';
 import type { RegionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
 import type { Target } from '../sim/targets';
+import { waiting } from './big-wait';
 import type { ModelStore } from './model-loader';
 import type { PileShape } from './pile-feel';
 
@@ -46,10 +47,12 @@ export function bigShape(
   return true;
 }
 
-interface Flight {
+export interface Flight {
   object: Object3D;
   model: string;
   from: Vector3;
+  /** De onde o voo sai: o barco arrasta antes de voar. */
+  takeOff: Vector3;
   /** Começa negativo nos que fazem algo no lugar antes de voar. */
   seconds: number;
   rotationY: number;
@@ -57,19 +60,6 @@ interface Flight {
 }
 
 const to = new Vector3();
-
-/** O tambor não é peça separada: o objeto inteiro gira um pouco e volta. */
-function shakeDrum(flight: Flight): void {
-  const share = 1 + flight.seconds / (BIG_SHOW.holdSeconds[flight.model] ?? 1);
-  flight.object.rotation.y = flight.rotationY + Math.sin(share * Math.PI) * BIG_SHOW.mixerRadians;
-}
-
-/** Antes de voar, faz o que faz no lugar. */
-function waiting(flight: Flight): boolean {
-  if (flight.seconds >= 0) return false;
-  if (flight.model === 'concrete-mixer') shakeDrum(flight);
-  return true;
-}
 
 /**
  * O objeto grande que se soltou voa em arco até o caminhão, em 1,2 s, e termina com um baque.
@@ -112,12 +102,14 @@ export function createBigObjectView(
       object.position.set(target.x, target.y, target.z);
       object.rotation.set(0, target.rotationY, 0);
       object.visible = true;
+      object.scale.setScalar(1);
       scene.add(object);
       if (target.model === 'arcade') object.add(glass);
       flights.push({
         object,
         model: target.model,
         from: new Vector3(target.x, target.y, target.z),
+        takeOff: new Vector3(target.x, target.y, target.z),
         seconds: -(BIG_SHOW.holdSeconds[target.model] ?? 0),
         rotationY: target.rotationY,
         area: target.area,
@@ -133,11 +125,14 @@ export function createBigObjectView(
         if (waiting(flight)) continue;
         const t = Math.min(1, flight.seconds / FEEL.big.flightSeconds);
         // Sobe primeiro e só depois anda: o caminhão pode estar atrás de quem puxa.
-        flight.object.position.lerpVectors(flight.from, to, t * t);
+        flight.object.position.lerpVectors(flight.takeOff, to, t * t);
         flight.object.position.y += Math.sin(Math.PI * t ** FEEL.big.arcPower) * FEEL.big.arcMeters;
         flight.object.rotation.z = t * 0.9;
         const pop = Math.min(1, flight.seconds / FEEL.big.popSeconds);
-        flight.object.scale.setScalar(1 + Math.sin(Math.PI * pop) * FEEL.big.popScale);
+        // A piscina voa murcha; os outros dão um estalo ao sair.
+        if (flight.model !== 'kiddie-pool') {
+          flight.object.scale.setScalar(1 + Math.sin(Math.PI * pop) * FEEL.big.popScale);
+        }
         if (t < 1) continue;
         scene.remove(flight.object);
         flight.object.remove(glass);

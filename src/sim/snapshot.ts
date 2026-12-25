@@ -26,6 +26,7 @@ export type MovedTarget = [index: number, x: number, y: number, z: number];
 /** Só o necessário para retomar a partida. O que é calculado ou sorteado pela semente não entra. */
 export interface Snapshot {
   seed: number;
+  bigSwapped?: boolean;
   /** Mapa em que a semente vale; outro mapa sorteia alvos em outros lugares. */
   mapVersion: number;
   targets: SavedTarget[];
@@ -83,6 +84,7 @@ export function takeSnapshot(state: GameState): Snapshot {
   }
   return {
     seed: state.seed,
+    bigSwapped: state.bigSwapped === true,
     mapVersion: SAVE.mapVersion,
     targets: plaza.targets.map(saveTarget),
     moved,
@@ -125,6 +127,12 @@ function applyTargets(state: GameState, snapshot: Snapshot): void {
 
 export function restoreState(snapshot: Snapshot): GameState {
   const state = createInitialState(snapshot.seed);
+  // Partida de antes da troca continua com os objetos que tinha.
+  if (!snapshot.bigSwapped) {
+    const before = createPlacedTargets(snapshot.seed);
+    for (const target of state.targets) target.model = before[target.index]?.model ?? target.model;
+    state.bigSwapped = false;
+  }
   const {
     finaleStage,
     done,
