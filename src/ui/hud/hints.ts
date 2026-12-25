@@ -16,6 +16,9 @@ const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
   sell: [],
   buy: ['key.first', 'key.last'],
   collection: ['key.pause'],
+  repair: ['key.interact'],
+  shop: ['key.interact'],
+  request: ['key.interact'],
   skip: ['key.interact'],
   slow: [],
 };

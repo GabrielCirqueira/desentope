@@ -1,15 +1,30 @@
 import { AIM } from '../config/interactions';
+import { REPAIRS } from '../config/repairs';
+import { SHOPS } from '../config/shops';
 import type { TargetKind } from '../config/targets';
 import { UPGRADE_IDS } from '../config/upgrades';
 import { getBackpackCount, getFreeSpace } from './backpack';
 import type { GameEvent } from './events';
 import { canSkipFinale } from './finale';
 import { getNearbyInteraction } from './interactions';
+import { repairPrice, repairStage } from './repairs';
+import { shopStage } from './shops';
 import type { GameState } from './state';
 import { getStatsOf } from './stats';
 import { canBuy } from './upgrades';
 
-export type Hint = 'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection';
+export type Hint =
+  | 'wipe'
+  | 'run'
+  | 'pile'
+  | 'sell'
+  | 'buy'
+  | 'big'
+  | 'drain'
+  | 'collection'
+  | 'repair'
+  | 'shop'
+  | 'request';
 export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
@@ -50,6 +65,18 @@ function nearbyHint(state: GameState): Hint | null {
   return null;
 }
 
+/** As novidades do lote 9, uma de cada vez e só até a primeira vez. */
+function revivalHint(state: GameState): Hint | null {
+  const { revival } = state;
+  if (revival.request.stage === 'offered') return 'request';
+  const firstShopFree = SHOPS.some((_, index) => shopStage(state, index) === 'freed');
+  if (firstShopFree && !revival.shopOpen.some(Boolean)) return 'shop';
+  const repairReady = REPAIRS.some(
+    (_, index) => repairStage(state, index) === 'ready' && state.money >= repairPrice(state, index),
+  );
+  return repairReady && !revival.repaired.some(Boolean) ? 'repair' : null;
+}
+
 /**
  * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, tirar do monte, vender,
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
@@ -66,7 +93,7 @@ export function getActiveHint(state: GameState): Hint | null {
   if (!done.buy && done.sell && UPGRADE_IDS.some((id) => canBuy(state, id))) return 'buy';
   if (nearby) return nearby;
   if (!done.collection && state.raresFound.length > 0) return 'collection';
-  return null;
+  return revivalHint(state);
 }
 
 /** O que a tecla de interagir faria agora. */

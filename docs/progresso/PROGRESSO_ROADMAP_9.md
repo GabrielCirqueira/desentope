@@ -151,7 +151,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 177 — Os primeiros 15 minutos
-- **Status**: Pendente
+- **Status**: Feito em parte (três dicas novas; a linha do tempo dos 15 minutos não foi conferida)
+- **Data**: 24/12/2026
+- **Implementação**: Entram três dicas, uma por vez e só até a primeira vez: "Fale com quem pede" quando há pedido na vez, "Reabra a loja" quando uma loja fica liberada e "Segure para consertar" quando o primeiro conserto está limpo e ao alcance do dinheiro. Ficam depois das dicas antigas, em `sim/hints.ts`, com texto em `locales`.
+- **Verificação**: `make check` passa. Não abri o jogo para ver as três dicas.
+- **Diferente do plano**: Não ajustei os minutos da tabela do roadmap (rastelo no 3, gancho no 9 etc.) nem a distância de 15 m do primeiro chamado; não joguei os 15 primeiros minutos.
+- **Pendente**: Conferir os 15 primeiros minutos jogando e os horários de cada novidade.
+- **Arquivos**: `src/sim/hints.ts`, `src/ui/hud/hints.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: dicas dos consertos, da loja e do pedido (177, em parte)")
 
 ### ⏳ Tópico 178 — Ritmo e preços
 - **Status**: Pendente
