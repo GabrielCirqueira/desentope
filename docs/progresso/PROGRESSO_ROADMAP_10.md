@@ -156,14 +156,14 @@
 - **Commits**: ver `git log` ("feat: níveis 11 a 20 liberados pela feira e pelo parque (195)")
 
 ### ⏳ Tópico 196 — O final de verdade
-- **Status**: Em parte: final em duas etapas, faixas, título da tela final e fogos do Cidade 100%
+- **Status**: Em parte: final em duas etapas com faixas, tela final, fogos e gente reunida; faltam fotos por região e o troféu
 - **Data**: 24/12/2026
-- **Implementação**: O bueiro da praça mostra "PRAÇA LIMPA!" e a partida continua; o jogo só encerra com as três regiões limpas, com a faixa "CIDADE LIMPA!" ou, se tudo foi consertado, "CIDADE 100%!" com fogos de 10 s (rajadas de confete, `FINALE_VIEW.fireworksSeconds`). A tela final troca o título por "Cidade limpa!" ou "Cidade 100%!". Depois dá para continuar andando.
-- **Verificação**: `make check` passa. Regra conferida por simulação (só a praça limpa não encerra; as três limpas encerram uma vez). Não vi as faixas, os fogos nem a tela na imagem.
-- **Diferente do plano**: O "Cidade 100%" conta só os consertos e montagens (inclui as plantas), não os brinquedos. Os fogos são o confete que já existe, repetido.
-- **Pendente**: Faltam: os moradores juntos na praça com bandeirinhas e música, as três fotos de antes e depois por região, a faixa e a foto de cada região limpa, o troféu na prateleira e o agradecimento da Dona Cida na tela.
+- **Implementação**: O bueiro da praça mostra "PRAÇA LIMPA!" e a partida continua; o jogo só encerra com as três regiões limpas, com a faixa "CIDADE LIMPA!" ou "CIDADE 100%!" (se tudo também foi consertado). Aí a pessoa vai para a praça atrás da cortina, os 4 moradores ficam parados em volta da fonte, olhando para ela, e saem fogos por 10 s (rajadas de confete). A tela final troca o título por "Cidade limpa!" ou "Cidade 100%!" e tem o botão "Passear na praça" para continuar andando.
+- **Verificação**: `make check` passa. Regra por simulação (só a praça limpa não encerra; as três limpas encerram uma vez). Foto na RX 7600 (`docs/progresso/fotos/lote10-196/`): a tela final "CIDADE 100%!" com o antes e o depois e as 7 estatísticas, 0 erros no console, forçando o estado final.
+- **Diferente do plano**: O "Cidade 100%" conta só consertos e montagens, não os brinquedos. Os fogos são o confete que já existe, repetido. A foto forçou o estado final: não vi o caminho natural até ele nem os moradores em volta da fonte.
+- **Pendente**: Faltam: as 3 fotos de antes e depois (uma por região) e a faixa própria de cada região limpa, o troféu na prateleira, o agradecimento da Dona Cida em frase na tela e a música do final.
 - **Arquivos**: 
-- **Commits**: ver `git log` ("feat: faixa da praça, título da cidade e fogos do Cidade 100% (196, parte)")
+- **Commits**: ver `git log` ("feat: a gente se junta em volta da fonte no final (196)")
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
 - **Status**: Em parte: ritmo calibrado por região; falta encadear as 3 e medir as outras metas

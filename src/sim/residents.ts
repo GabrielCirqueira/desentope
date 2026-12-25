@@ -1,4 +1,11 @@
-import { RESIDENT, RESIDENTS, type ResidentId, STOPS_BY_REGION } from '../config/residents';
+import {
+  GATHER_OFFSETS,
+  RESIDENT,
+  RESIDENTS,
+  type ResidentId,
+  STOPS_BY_REGION,
+} from '../config/residents';
+import { REVIVAL } from '../config/revival';
 import type { GameState } from './state';
 
 export interface ResidentPose {
@@ -34,8 +41,16 @@ const SEGMENT = (state: GameState, index: number) => {
   return { ax, az, bx, bz, length: Math.max(0.1, Math.hypot(bx - ax, bz - az)) };
 };
 
+/** O final: parado em volta da fonte, olhando para ela. */
+function gathered(id: ResidentId): ResidentPose {
+  const [dx, dz] = GATHER_OFFSETS[id];
+  const { x, z } = REVIVAL.fountain;
+  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz) };
+}
+
 /** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
 export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
+  if (state.finished && state.region === 'plaza') return gathered(id);
   if (!residentArrived(state, id)) return null;
   const index = RESIDENTS.findIndex((rules) => rules.id === id);
   const { ax, az, bx, bz, length } = SEGMENT(state, index);

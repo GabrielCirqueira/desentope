@@ -100,3 +100,11 @@ export const PARK_STOPS: Record<ResidentId, ResidentRules['stops']> = {
 
 /** Os moradores de uma região de fora, pelas paradas dela. */
 export const STOPS_BY_REGION = { market: MARKET_STOPS, park: PARK_STOPS } as const;
+
+/** No final (tópico 196) todos se juntam na praça, em volta da fonte: deslocamentos em metros. */
+export const GATHER_OFFSETS: Record<ResidentId, readonly [number, number]> = {
+  manoel: [-2.4, -1.2],
+  jorge: [2.4, -1.2],
+  cida: [-1.2, 2.4],
+  leo: [1.2, 2.4],
+};

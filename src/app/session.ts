@@ -172,6 +172,9 @@ function goToRegion(hud: Hud, game: Game, view: SceneView, region: RegionId): vo
 function exposeRegionHook(hud: Hud, game: Game, view: SceneView): void {
   game.bus.subscribe((event) => {
     if (event.type === 'regionEnter') goToRegion(hud, game, view, event.region);
+    // O final termina na praça, com todo mundo em volta da fonte.
+    if (event.type === 'cityCleaned' && game.state.region !== 'plaza')
+      goToRegion(hud, game, view, 'plaza');
   });
   if (!import.meta.env.DEV) return;
   Object.assign(window, {
