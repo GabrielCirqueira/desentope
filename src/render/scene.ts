@@ -1,9 +1,10 @@
-import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import { Color, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { CAMERA } from '../config/camera';
 import { DRAW } from '../config/draw-distance';
 import { LAYERS } from '../config/layers';
 import { getLowArea, PLAZA_BASE } from '../config/layout';
 import { LIGHTING } from '../config/lighting';
+import { PARK_WARMTH } from '../config/park-life';
 import type { QualityPreset } from '../config/quality';
 import { REGION_VIEW, type RegionId } from '../config/regions';
 import type { GameEvent } from '../sim/events';
@@ -17,6 +18,7 @@ import { createHandTool } from './hand-tool';
 import { createImpacts } from './impacts';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
+import { parkPlantShare } from './park-life';
 import { createPullEffects } from './pull-effects';
 import { createRegionHost } from './region-host';
 import { fitRenderer } from './renderer';
@@ -73,6 +75,16 @@ function createSkyAndWater(
 ) {
   const sky = addSky(scene, renderer);
   const { ambient, sun } = addLights(scene, preset.shadowMapSize);
+  const sunBase = sun.color.clone();
+  const sunWarm = new Color(PARK_WARMTH.sunColor);
+  let warmth = 0;
+  /** No parque, cada planta feita esquenta a luz do sol; fora dele a luz volta ao normal. */
+  const warmPark = (state: GameState, seconds: number): void => {
+    const goal = state.region === 'park' ? parkPlantShare(state) * PARK_WARMTH.maxShare : 0;
+    const step = PARK_WARMTH.followPerSecond * seconds;
+    warmth += Math.max(-step, Math.min(step, goal - warmth));
+    sun.color.copy(sunBase).lerp(sunWarm, warmth);
+  };
   const water = createWaterView(getLowArea(PLAZA_BASE), sky, renderer, preset.reflection);
   scene.add(water.mesh);
   const weather = createWeatherView({
@@ -89,6 +101,7 @@ function createSkyAndWater(
     reflect: water.reflect,
     update(state: GameState, dtSeconds: number, waterMeters: number): void {
       sky.tick(dtSeconds);
+      warmPark(state, dtSeconds);
       water.update(waterMeters, dtSeconds, sky.sunDirection);
       water.setSwirl(getSwirl(state.finale));
       const total = getTotalPieces();

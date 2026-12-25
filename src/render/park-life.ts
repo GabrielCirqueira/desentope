@@ -105,3 +105,12 @@ function plantIndex(i: number): number {
   }
   return -1;
 }
+
+/** Quanto das plantas do parque já foi feito (0 a 1), para a luz e a vida em volta. */
+export function parkPlantShare(state: GameState): number {
+  const { repairs } = regionData('park');
+  const total = repairs.filter((repair) => repair.plant).length;
+  if (total === 0 || state.region !== 'park') return 0;
+  const done = repairs.filter((repair, i) => repair.plant && state.revival.repaired[i]).length;
+  return Math.min(1, done / total);
+}

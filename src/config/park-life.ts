@@ -24,3 +24,12 @@ export const GAZEBO_LIGHTS = {
   /** Quanto tempo o pisca de cada lâmpada leva, em segundos. */
   blinkSeconds: 1.2,
 } as const;
+
+/** A luz do parque esquenta com as plantas (tópico 192): o sol vai para esta cor com todas feitas. */
+export const PARK_WARMTH = {
+  sunColor: 0xffc98a,
+  /** Quanto da cor chega ao total (0 a 1) com as 18 plantas. */
+  maxShare: 0.6,
+  /** Quanto a luz anda por segundo em direção ao alvo, para não dar salto. */
+  followPerSecond: 0.8,
+} as const;
