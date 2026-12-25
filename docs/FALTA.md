@@ -68,7 +68,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [!] F45 · Horas seguidas (com o dono)
 - [x] F46 · Partidas antigas
 - [x] F47 · Salvar no meio
-- [ ] F48 · Como jogar e controle
+- [x] F48 · Como jogar e controle
 - [ ] F49 · Pacote enxuto
 - [ ] F50 · Versão instalável do Linux
 - [ ] F51 · Quatro partidas prontas
