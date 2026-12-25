@@ -19,6 +19,7 @@ import { SHOPS } from '../config/shops';
 import type { GameEvent } from '../sim/events';
 import { regionData } from '../sim/region-data';
 import type { GameState } from '../sim/state';
+import { createPlazaScenery } from './plaza-scenes';
 
 /** Estas peças só existem na praça. */
 const GROUND = regionData('plaza').ground;
@@ -268,6 +269,7 @@ export function createPlazaLife(scene: Scene): PlazaLife {
     lampGlow(scene),
     shopWindows(scene),
     bunting(scene),
+    ...createPlazaScenery(scene),
     paper,
   ];
   return {

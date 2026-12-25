@@ -47,4 +47,32 @@ export const PLAZA_LIFE = {
     flagMeters: 0.45,
     colors: [0xff5a4d, 0xffc629, 0x2f6fe4, 0x4cc36b],
   },
+  /** O vapor do café na mesa consertada (tópico 165). */
+  coffee: {
+    puffs: 10,
+    riseMeters: 0.8,
+    riseSeconds: 2.2,
+    sizeMeters: 0.07,
+    heightMeters: 0.95,
+    color: 0xf2f2f2,
+  },
+  /** A muda do canteiro cresce até a árvore, em segundos desde o conserto. */
+  sapling: {
+    growSeconds: 90,
+    fromScale: 0.25,
+    trunkMeters: 1.1,
+    crownMeters: 0.9,
+    trunkColor: 0x7a5230,
+    crownColor: 0x3f8f3a,
+  },
+  /** O ônibus que chega ao ponto consertado, para uma vez e espera. */
+  bus: {
+    lengthMeters: 7,
+    widthMeters: 2.4,
+    heightMeters: 2.8,
+    arriveSeconds: 6,
+    startOffsetMeters: 30,
+    color: 0xe0a31a,
+    stripeColor: 0x2f6fe4,
+  },
 } as const;

@@ -10,6 +10,13 @@ export const TOYS = {
 /** Banco consertado, em qualquer região: E senta (tópico 165). Não conta como brinquedo. */
 export const BENCH = { id: 'bench', reachMeters: 2.4, model: 'bench' } as const;
 
+/** Peças consertadas em que E senta ou balança, na praça e fora dela: o modelo inteiro e o movimento. */
+export const SEATS = [
+  { model: 'bench', id: 'bench' },
+  { model: 'cafe-table', id: 'cafe' },
+  { model: 'swing', id: 'swing-plaza' },
+] as const;
+
 export const TOY_IDS = [...TOYS.slotIds, TOYS.gazebo.id] as const;
 
 /** O movimento da câmera em cada brinquedo: só a altura (e um pouco de inclinação), sem mexer na pessoa. */
@@ -22,6 +29,8 @@ export const TOY_RIDES: Record<
   'seesaw-1': { seconds: 1.8, heightMeters: 0.3, pitchRadians: 0.04, kind: 'swing' },
   gazebo: { seconds: 1.2, heightMeters: 0.5, pitchRadians: 0, kind: 'hop' },
   bench: { seconds: 2.6, heightMeters: -0.55, pitchRadians: 0.05, kind: 'hop' },
+  cafe: { seconds: 3, heightMeters: -0.5, pitchRadians: 0.04, kind: 'hop' },
+  'swing-plaza': { seconds: 2.8, heightMeters: 0.5, pitchRadians: 0.07, kind: 'swing' },
 };
 /** Quantas idas e vindas o balanço e a gangorra dão no tempo todo. */
 export const TOY_RIDE_CYCLES = 2;

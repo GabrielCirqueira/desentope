@@ -1,4 +1,4 @@
-import { BENCH, STALL_RENT, TOY_IDS, TOYS } from '../config/toys';
+import { BENCH, SEATS, STALL_RENT, TOY_IDS, TOYS } from '../config/toys';
 import type { GameEvent } from './events';
 import { dataOf } from './region-data';
 import { areasDone } from './regions';
@@ -26,8 +26,11 @@ function nearbyBench(state: GameState): string | null {
   const { player } = state;
   const { repairs } = dataOf(state);
   for (const [index, rule] of repairs.entries()) {
-    if (rule.whole !== BENCH.model || !state.revival.repaired[index]) continue;
-    if (Math.hypot(player.x - rule.x, player.z - rule.z) <= BENCH.reachMeters) return BENCH.id;
+    const seat = SEATS.find((item) => item.model === rule.whole);
+    if (!seat || !state.revival.repaired[index]) continue;
+    // Os brinquedos do parque têm o seu próprio uso (e contam para a conquista).
+    if (rule.slotId && (TOYS.slotIds as readonly string[]).includes(rule.slotId)) continue;
+    if (Math.hypot(player.x - rule.x, player.z - rule.z) <= BENCH.reachMeters) return seat.id;
   }
   return null;
 }
