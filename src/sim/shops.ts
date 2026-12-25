@@ -46,8 +46,10 @@ export function holdShop(
     state.money -= shop.priceDollars;
     revival.shopPaid[index] = true;
   }
-  revival.holdSeconds += dtSeconds;
   const planks = revival.shopPlanks[index] ?? 0;
+  // O esforço do pé de cabra, no começo de cada tábua.
+  if (planks < SHOP.planks && revival.holdSeconds === 0) events.push({ type: 'shopStrain', index });
+  revival.holdSeconds += dtSeconds;
   if (planks < SHOP.planks && revival.holdSeconds >= SHOP.plankSeconds) {
     revival.shopPlanks[index] = planks + 1;
     revival.holdSeconds = 0;

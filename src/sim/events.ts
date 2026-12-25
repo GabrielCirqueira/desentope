@@ -75,6 +75,8 @@ export type GameEvent =
   /** Pegador: a peça de número `step` da sequência (a nota sobe). */
   | { type: 'combo'; step: number }
   | { type: 'repairDone'; index: number; tip: number; kind: 'repair' | 'stall' | 'plant' | 'toy' }
+  /** O pé de cabra fazendo força na tábua da vez. */
+  | { type: 'shopStrain'; index: number }
   /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */
   | { type: 'shopPlank'; index: number; plank: number }
   | { type: 'shopOpened'; index: number }

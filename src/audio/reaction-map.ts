@@ -45,6 +45,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   regionOpened: 'steelDoor',
   regionEnter: 'curtainDown',
   repairDone: 'hammer, stallBuild ou plant, conforme o que foi feito',
+  shopStrain: 'pry',
   shopPlank: 'plank',
   shopOpened: 'steelDoor',
   rentPaid: 'rent',

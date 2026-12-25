@@ -155,6 +155,7 @@ export const SOUNDS = {
   hammer: fresh('conserto/martelada', 4, 0.7, SALE),
   stallBuild: fresh('conserto/barraca', 2, 0.7, SALE),
   plank: fresh('loja/tabua', 4, 0.6, SALE),
+  pry: fresh('loja/pe_de_cabra', 3, 0.6, SALE),
   steelDoor: fresh('loja/porta_aco', 2, 0.7, SALE),
   coinsBounce: fresh('loja/moedas_saltando', 2, 0.6, SALE),
   rent: fresh('loja/aluguel', 2, 0.6, SALE),

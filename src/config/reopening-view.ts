@@ -16,14 +16,21 @@ export const REOPENING_VIEW = {
   wholeStartScale: 0.8,
   wholeOvershootScale: 1.05,
   shakeMeters: 0.04,
-  /** A tábua solta cai por este tempo e some. */
-  plankFallSeconds: 1,
-  plankFallMeters: 0.7,
-  /** O cartaz e a lama saem na terceira tábua. */
-  posterFallSeconds: 0.8,
-  mudSinkMeters: 0.35,
-  /** O chão de uma loja aberta mantém as tábuas caídas por este tempo. */
+  /** A tábua solta gira, cai até o chão, saindo da parede, fica um tempo e some. */
+  plankFallSeconds: 0.55,
+  plankFloorMeters: 0.06,
+  plankOutMeters: 0.7,
+  plankSpinRadians: 1.3,
   plankStaySeconds: 6,
+  /** O cartaz voa (lado, alto, para fora) e a lama escorre na terceira tábua. */
+  posterFallSeconds: 0.9,
+  posterFlight: [1.2, 0.9, 1.8],
+  posterSpinRadians: 6,
+  mudSinkMeters: 0.35,
+  mudSlideSeconds: 1.2,
+  mudSpreadShare: 0.08,
+  /** O que sobra da porta de aço enrolada. */
+  shutterRolledShare: 0.02,
 } as const;
 
 /** O carrinho da feira (tópico 187): onde o lixo aparece dentro e como balança. */

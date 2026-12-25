@@ -32,6 +32,7 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
   plantWatered: 'water',
   stallRent: 'rent',
   regionCleaned: 'regionClean',
+  shopStrain: 'pry',
   shopPlank: 'plank',
   shopOpened: 'steelDoor',
   regionOpened: 'steelDoor',

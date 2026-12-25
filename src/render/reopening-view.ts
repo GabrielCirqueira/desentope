@@ -12,6 +12,7 @@ import type { ModelStore } from './model-loader';
 import { createPlazaLife } from './plaza-life';
 import { createPortals } from './portal-view';
 import { createResidents, getResidentModels } from './residents-view';
+import { createShopDoor, type ShopDoor, updateShopDoor } from './shop-door-view';
 
 /** Estas peças só existem na praça. */
 const GROUND = regionData('plaza').ground;
@@ -63,11 +64,8 @@ interface RepairView extends Slot {
 
 interface ShopView extends Slot {
   facade: Object3D;
-  closed: Object3D;
   open: Object3D;
-  /** Tábuas caindo: tempo desde que saíram, ou -1. */
-  plankFall: number[];
-  posterFall: number;
+  door: ShopDoor;
 }
 
 function buildRepairs(scene: Scene, models: ModelStore): RepairView[] {
@@ -97,7 +95,7 @@ function buildShops(scene: Scene, models: ModelStore): ShopView[] {
     open.visible = false;
     group.add(facade, closed, open);
     scene.add(group);
-    return { group, facade, closed, open, plankFall: [-1, -1, -1], posterFall: -1 };
+    return { group, facade, open, door: createShopDoor(closed) };
   });
 }
 
@@ -131,51 +129,24 @@ function settleRepair(view: RepairView, done: boolean): void {
   view.swap = -2;
 }
 
-/** Valores de partida de uma peça, guardados na primeira vez para a animação voltar a eles. */
-const baseY = new WeakMap<Object3D, number>();
-const baseOf = (object: Object3D): number => {
-  const known = baseY.get(object);
-  if (known !== undefined) return known;
-  baseY.set(object, object.position.y);
-  return object.position.y;
-};
-
-function updatePlank(view: ShopView, k: number, planks: number, dt: number): void {
-  const plank = view.closed.getObjectByName(`plank-${k + 1}`);
-  if (!plank) return;
-  if (planks > k && (view.plankFall[k] ?? -1) < 0) view.plankFall[k] = 0;
-  const fall = view.plankFall[k] ?? -1;
-  if (fall >= 0) view.plankFall[k] = fall + dt;
-  const f = Math.min(1, Math.max(0, fall) / VIEW.plankFallSeconds);
-  plank.visible = planks <= k || (fall >= 0 && f < 1);
-  plank.position.y = baseOf(plank) - f * VIEW.plankFallMeters;
-  plank.rotation.x = f * 1.2;
-}
-
-function updateDoorDetails(view: ShopView, planks: number, dt: number): void {
-  const done3 = planks >= SHOP.planks;
-  if (done3) view.posterFall = view.posterFall < 0 ? 0 : view.posterFall + dt;
-  const poster = view.closed.getObjectByName('poster');
-  if (poster) poster.visible = !done3 || view.posterFall < VIEW.posterFallSeconds;
-  const mud = view.closed.getObjectByName('mud');
-  if (mud) mud.position.y = baseOf(mud) - (done3 ? VIEW.mudSinkMeters : 0);
-}
-
-function updateShop(view: ShopView, state: GameState, index: number, dt: number): void {
+function updateShop(
+  view: ShopView,
+  state: GameState,
+  index: number,
+  settled: boolean,
+  dt: number,
+): void {
   const revival = state.revival;
   const open = revival.shopOpen[index] === true;
-  const planks = revival.shopPlanks[index] ?? 0;
+  const planks = open ? SHOP.planks : (revival.shopPlanks[index] ?? 0);
   const holding = revival.holdKind === 'shop' && revival.holdIndex === index;
   view.facade.visible = !open && planks < SHOP.planks;
   view.open.visible = open || planks >= SHOP.planks;
-  view.closed.visible = !open;
-  for (let k = 0; k < SHOP.planks; k++) updatePlank(view, k, planks, dt);
-  updateDoorDetails(view, planks, dt);
-  const shutter = view.closed.getObjectByName('shutter');
-  if (!shutter) return;
-  const rise =
-    planks >= SHOP.planks && holding ? Math.min(1, revival.holdSeconds / SHOP.shutterSeconds) : 0;
-  shutter.scale.y = open ? 0.001 : Math.max(0.001, 1 - rise);
+  const rising = planks >= SHOP.planks && holding;
+  const rise = open ? 1 : rising ? Math.min(1, revival.holdSeconds / SHOP.shutterSeconds) : 0;
+  updateShopDoor(view.door, planks, rise, settled, dt);
+  // Aberta, a porta enrolada some; as tábuas no chão ficam mais um pouco.
+  if (view.door.shutter) view.door.shutter.mesh.visible = !open;
 }
 
 /** O mapa da praça, sem as 8 fachadas que viram loja, mais as peças soltas dos consertos e portas. */
@@ -214,8 +185,8 @@ export function createReopening(scene: Scene, models: ModelStore): ReopeningView
         if (first) settleRepair(view, done);
         showRepair(view, done, dt);
       }
+      for (const [index, view] of shops.entries()) updateShop(view, state, index, first, dt);
       first = false;
-      for (const [index, view] of shops.entries()) updateShop(view, state, index, dt);
     },
     react() {},
   };
