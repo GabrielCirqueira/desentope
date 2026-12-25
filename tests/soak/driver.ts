@@ -116,14 +116,15 @@ export function startSoak(game: Game, speed: number): () => Progress {
   const stepsPerTick = Math.round((speed * TICK_MS) / 1000 / TIMING.stepSeconds);
   setInterval(() => {
     if (paused) return;
-    if (game.state.finished) {
+    // A praça é o primeiro final: a partida longa recomeça quando o bueiro abre.
+    if (game.state.finale.stage === 'done') {
       finishedMs += TICK_MS;
       clickButtons();
       if (finishedMs < PLAZA_MS) return;
       finishedMs = 0;
       game.load(createInitialState(progress.games++));
     }
-    for (let i = 0; i < stepsPerTick && !game.state.finished; i++) playStep(game);
+    for (let i = 0; i < stepsPerTick && game.state.finale.stage !== 'done'; i++) playStep(game);
   }, TICK_MS);
   return () => {
     progress.layer = game.state.layerIndex + 1;

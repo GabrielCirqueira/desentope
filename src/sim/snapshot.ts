@@ -96,7 +96,7 @@ export function takeSnapshot(state: GameState): Snapshot {
 function resumeFinale(state: GameState): void {
   for (const [index, area] of state.areas.entries()) area.done = isAreaReady(state, index);
   if (allAreasDone(state) && state.finale.stage === 'none') startFinale(state);
-  state.finished = state.finale.stage === 'done';
+  state.finished = false;
 }
 
 function applyTargets(state: GameState, snapshot: Snapshot): void {

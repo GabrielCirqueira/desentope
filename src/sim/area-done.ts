@@ -2,7 +2,7 @@
 // resto do lodo de uma vez, e a partida pronta solta o final.
 import { SLUDGE } from '../config/sludge';
 import type { GameEvent } from './events';
-import { startFinale } from './finale';
+import { settleCity, startFinale } from './finale';
 import { getVisibleRares, pendingRaresIn } from './rares';
 import type { GameState } from './state';
 
@@ -23,5 +23,7 @@ export function settleAreas(state: GameState, events: GameEvent[]): void {
     events.push({ type: 'areaCleared', area: index });
     events.push({ type: 'layerCleared', layerIndex: index });
   }
-  if (state.finale.stage === 'none' && allAreasDone(state)) startFinale(state);
+  if (state.region === 'plaza' && state.finale.stage === 'none' && allAreasDone(state))
+    startFinale(state);
+  settleCity(state, events);
 }

@@ -362,7 +362,7 @@ export function playGame(choose: Strategy, seed = 1, route: Route = 'easy', revi
     cart: false,
   };
   for (const area of areaOrder(route, seed)) playArea(session, area);
-  while (!state.finished && run.totalSeconds < LIMIT_SECONDS) {
+  while (state.finale.stage !== 'done' && run.totalSeconds < LIMIT_SECONDS) {
     standAtPlug(state);
     hold(session, 'finale');
   }

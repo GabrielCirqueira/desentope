@@ -313,6 +313,9 @@ export const ptBR = {
   'credits.ai': 'Uso de IA',
   'credits.aiText':
     'Partes do código, dos modelos, da arte e dos sons foram feitas com ajuda de inteligência artificial.',
+  'city.cleaned': 'CIDADE LIMPA!',
+  'city.perfect': 'CIDADE 100%!',
+  'city.thanks': 'Valeu de coração. A rua, a feira e o parque são de todo mundo de novo.',
   'result.title': 'Praça limpa!',
   'result.before': 'Praça suja',
   'result.after': 'Praça limpa',

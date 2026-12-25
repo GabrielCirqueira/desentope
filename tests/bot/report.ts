@@ -24,7 +24,7 @@ export function formatReport(name: string, run: Run): string {
     .map(([id, level]) => `${id} ${level}`)
     .join(', ');
   return [
-    `${name}: ${formatTime(run.totalSeconds)}${run.state.finished ? '' : ' (NÃO TERMINOU)'}`,
+    `${name}: ${formatTime(run.totalSeconds)}${run.state.finale.stage === 'done' ? '' : ' (NÃO TERMINOU)'}`,
     `  áreas prontas em: ${run.areaEndSeconds.map(formatTime).join(' ')}`,
     `  tempo: ${shares}`,
     `  compras: ${run.purchaseSeconds.length}; 1ª ${formatTime(run.purchaseSeconds[0] ?? 0)}; maior espera ${formatTime(getLongestWait(run))}`,

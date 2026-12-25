@@ -21,7 +21,7 @@ const share = (run: Run, activity: string): number =>
 
 describe.each(runs)('ritmo: %s', (_name, run) => {
   it('termina, com as 8 áreas, dentro da duração', () => {
-    expect(run.state.finished).toBe(true);
+    expect(run.state.finale.stage).toBe('done');
     expect(run.areaEndSeconds).toHaveLength(AREAS.length);
     expect(run.totalSeconds).toBeGreaterThanOrEqual(BALANCE_GOALS.minTotalSeconds);
     expect(run.totalSeconds).toBeLessThanOrEqual(BALANCE_GOALS.maxTotalSeconds);

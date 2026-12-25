@@ -19,6 +19,8 @@ export type GameEvent =
   | { type: 'backpackFull' }
   | { type: 'plugPulled' }
   | { type: 'finaleEnded' }
+  /** As três regiões estão limpas: a cidade toda. `perfect`: e tudo consertado, aberto e plantado. */
+  | { type: 'cityCleaned'; perfect: boolean }
   | { type: 'rareRevealed'; id: RareId }
   | { type: 'rareCollected'; id: RareId; money: number }
   | { type: 'sold'; money: number; pieces: number }

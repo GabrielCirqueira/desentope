@@ -1,6 +1,9 @@
 import { FINALE, FINALE_VIEW } from '../config/finale';
 import { LAYERS } from '../config/layers';
+import { REGION_IDS } from '../config/regions';
 import type { GameEvent } from './events';
+import { regionData } from './region-data';
+import { areasDone } from './regions';
 import type { GameState } from './state';
 
 export type FinaleStage = 'none' | 'plug' | 'draining' | 'done';
@@ -14,16 +17,34 @@ export interface Finale {
 /** A última camada saiu. Só a partida completa tem a cena. */
 export function startFinale(state: GameState): void {
   if (state.layerCount === LAYERS.length) state.finale = { stage: 'plug', seconds: 0 };
-  else {
-    state.finale = { stage: 'done', seconds: 0 };
-    state.finished = true;
-  }
+  else state.finale = { stage: 'done', seconds: 0 };
 }
 
 function finish(state: GameState, events: GameEvent[]): void {
+  // O bueiro da praça é o primeiro final, não o último: o jogo só encerra com as três regiões limpas.
   state.finale = { stage: 'done', seconds: 0 };
-  state.finished = true;
   events.push({ type: 'finaleEnded' });
+}
+
+/** Cada região com todas as áreas prontas (a da praça conta pelo bueiro aberto). */
+function regionsClean(state: GameState): boolean {
+  if (state.finale.stage !== 'done') return false;
+  return REGION_IDS.every((id) => areasDone(state, id) >= regionData(id).areas.length);
+}
+
+/** Tudo consertado, aberto e plantado em todas as regiões: o "Cidade 100%". */
+function cityPerfect(state: GameState): boolean {
+  return REGION_IDS.every((id) => {
+    const revival = id === state.region ? state.revival : state.regionSlots[id]?.revival;
+    return revival?.repaired.every(Boolean) === true;
+  });
+}
+
+/** As três limpas: encerra o jogo uma vez e conta se foi a cidade perfeita. */
+export function settleCity(state: GameState, events: GameEvent[]): void {
+  if (state.finished || !regionsClean(state)) return;
+  state.finished = true;
+  events.push({ type: 'cityCleaned', perfect: cityPerfect(state) });
 }
 
 /** O tampão fica no bueiro do meio; só se solta de perto dele. */

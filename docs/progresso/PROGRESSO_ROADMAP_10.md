@@ -141,7 +141,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 196 — O final de verdade
-- **Status**: Pendente
+- **Status**: Em parte: a regra do final em duas etapas e a faixa; faltam a festa, o fim da foto e o troféu
+- **Data**: 24/12/2026
+- **Implementação**: O bueiro da praça deixou de encerrar o jogo: ele abre, a faixa e os confetes saem como antes e a partida continua (`sim/finale.ts`). O jogo só encerra quando as três regiões têm todas as áreas prontas (`settleCity`, chamado por `settleAreas`): sai a faixa "CIDADE LIMPA!" e, se tudo em todas as regiões também foi consertado, "CIDADE 100%!" com o agradecimento (`cityCleaned`, `ui/hud/revival-hud.ts`). Depois do final dá para continuar andando. Uma partida antiga já terminada abre sem encerrar, e o jogo segue para a feira e o parque. O robô da praça e o da partida longa passam a parar quando o bueiro abre.
+- **Verificação**: `make check` passa. A praça segue idêntica (robô 2h02m57 só limpando e 2h15m10 fazendo tudo). Teste das regras: com só a praça limpa o jogo não encerra; com as 3 regiões limpas encerra uma vez, com o evento certo (`perfect` falso quando há conserto faltando). `scripts/regioes-regras.ts` TUDO OK.
+- **Diferente do plano**: O "Cidade 100%" conta só os consertos (tudo consertado, reaberto, montado e plantado), não os brinquedos nem os 18 itens separados. A tela final ainda se chama "Praça limpa!" e mostra o antes e depois da praça.
+- **Pendente**: Faltam: moradores juntos na praça com bandeirinhas e música, a tela final com tempo, lodo, lixo, chamados, moedas e raros e as 3 fotos de antes e depois, a faixa e a foto próprias de cada região, o troféu na prateleira, os fogos de 10 s e uma foto das duas faixas. Não vi nenhuma das faixas na tela.
+- **Arquivos**: 
+- **Commits**: ver `git log` ("feat: o final da praça não encerra o jogo; encerra com as três regiões limpas (196)")
 
 ### ⏳ Tópico 197 — Ritmo e preços do jogo inteiro
 - **Status**: Em parte: só a medição; nenhum preço foi mudado
