@@ -330,7 +330,8 @@
 .bolso {
   position: absolute;
   right: calc(40 * var(--u));
-  bottom: calc(42 * var(--u));
+  /* Acima da barra de ferramentas, que ocupa o meio da tela até quase o canto. */
+  bottom: calc(176 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: flex-end;

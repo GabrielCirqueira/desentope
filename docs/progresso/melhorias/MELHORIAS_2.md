@@ -30,3 +30,18 @@
 - **Commits**: ver `git log` ("feat: sinal do pedido, tecla J e progresso com consertos e lojas")
 
 ---
+
+### ✅ Melhoria 23 — O bolso não cobre mais a barra de ferramentas
+
+- **Status**: Concluído
+- **Data**: 24 de dezembro de 2026
+- **Problema**: com dinheiro, o bolso (valor e as 4 melhorias, no canto inferior direito) cobria o slot 8 e parte do 7 da barra de ferramentas.
+- **Como reproduzir**: abrir o jogo com dinheiro na janela larga (vista na foto de 1904×985) e olhar o canto de baixo.
+- **Causa**: a barra de ferramentas fica centrada e ocupa 960 px, e o bolso fica a 40 u do canto com 483 u de largura: em qualquer tamanho de janela os dois se encontram (a barra do tópico 143 foi desenhada sem o bolso).
+- **Solução**: o bolso sobe para 176 u do chão, acima da barra (`.bolso` em `ui/styles/pecas.css`).
+- **Arquivos**: `src/ui/styles/pecas.css`
+- **Verificação**: foto em 1904×985 na RX 7600, com $100.000: o bolso fica acima da barra e nada se toca (`docs/progresso/fotos/m23/bolso2.jpg`), 0 erros no console. Não olhei em outros tamanhos de janela.
+- **Pendente**: conferir em janela menor e no celular.
+- **Commits**: ver `git log` ("fix: o bolso não cobre mais a barra de ferramentas")
+
+---
