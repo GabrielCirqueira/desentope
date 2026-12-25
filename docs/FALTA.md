@@ -64,7 +64,7 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 - [x] F41 · Ritmo
 - [x] F42 · Nível Leve para computador fraco
 - [x] F43 · Praça cheia
-- [ ] F44 · Trocar de região
+- [x] F44 · Trocar de região
 - [ ] F45 · Horas seguidas
 - [ ] F46 · Partidas antigas
 - [ ] F47 · Salvar no meio
