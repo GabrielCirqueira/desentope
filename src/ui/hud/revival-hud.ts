@@ -99,6 +99,9 @@ export function createRevivalHud(parent: HTMLElement) {
     react(event: GameEvent, state: GameState): void {
       const text = eventToast(event);
       if (text) push(text.title, text.detail, text.kind);
+      if (event.type === 'shopOpened' && state.revival.shopOpen.every(Boolean)) {
+        push(t('party.title'), t('party.text'), 'loja');
+      }
       if (event.type === 'requestDone') doneLeft = REVIVAL_HUD.doneCardSeconds;
       if (event.type === 'requestAccepted' || event.type === 'requestOffered') fillCard(state);
     },

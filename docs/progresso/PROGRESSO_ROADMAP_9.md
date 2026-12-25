@@ -148,7 +148,14 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 176 — Som e festa
-- **Status**: Pendente
+- **Status**: Feito em parte (só a faixa "A PRAÇA VOLTOU!")
+- **Data**: 24/12/2026
+- **Implementação**: Quando a oitava loja abre, sai a faixa "A PRAÇA VOLTOU!" na fila de avisos (`ui/hud/revival-hud.ts`).
+- **Verificação**: `make check` passa. Não abri o jogo para ver a faixa.
+- **Diferente do plano**: Faltam todos os sons novos (marteladas, estalo da tábua, aço da porta, sininho, chamado, latido, fonte), o ambiente que muda conforme as lojas abrem, as bandeirinhas, os moradores na fonte, o papel colorido e o arquivo `docs/sons-que-faltam.md`.
+- **Pendente**: Sons, ambiente, bandeirinhas e a festa de 10 s.
+- **Arquivos**: `src/ui/hud/revival-hud.ts`, `src/locales/pt-BR.ts`
+- **Commits**: ver `git log` ("feat: faixa A PRAÇA VOLTOU (176, em parte)")
 
 ### ⏳ Tópico 177 — Os primeiros 15 minutos
 - **Status**: Feito em parte (três dicas novas; a linha do tempo dos 15 minutos não foi conferida)

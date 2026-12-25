@@ -1,13 +1,17 @@
 import type { FloorToolKind } from './floor-tools';
 
-// As 19 conquistas. O código nunca muda depois de publicado: a Steam vai guardá-lo.
+// As 24 conquistas (5 delas do lote 9). O código nunca muda depois de publicado: a Steam vai guardá-lo.
 export type Condition =
   | { kind: 'pieces'; count: number }
   | { kind: 'layer'; number: number }
   | { kind: 'tool'; tool: FloorToolKind }
   | { kind: 'allRares' }
   | { kind: 'maxUpgrade' }
-  | { kind: 'fastFinish'; underSeconds: number };
+  | { kind: 'fastFinish'; underSeconds: number }
+  | { kind: 'repairs'; count: number }
+  | { kind: 'shops'; count: number }
+  | { kind: 'dog' }
+  | { kind: 'requests'; count: number };
 
 export interface Achievement {
   code: string;
@@ -47,6 +51,11 @@ export const ACHIEVEMENTS = [
   { code: 'ALL_RARES', condition: { kind: 'allRares' } },
   { code: 'MAX_UPGRADE', condition: { kind: 'maxUpgrade' } },
   { code: 'FAST_FINISH', condition: { kind: 'fastFinish', underSeconds: 7200 } },
+  { code: 'FIRST_REPAIR', condition: { kind: 'repairs', count: 1 } },
+  { code: 'FIRST_SHOP', condition: { kind: 'shops', count: 1 } },
+  { code: 'ALL_SHOPS', condition: { kind: 'shops', count: 8 } },
+  { code: 'DOG_FOUND', condition: { kind: 'dog' } },
+  { code: 'REQUESTS_20', condition: { kind: 'requests', count: 20 } },
 ] as const satisfies readonly Achievement[];
 
 export type AchievementCode = (typeof ACHIEVEMENTS)[number]['code'];

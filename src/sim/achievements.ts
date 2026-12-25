@@ -15,6 +15,10 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   allRares: 'rareCollected',
   maxUpgrade: 'upgradeBought',
   fastFinish: 'finaleEnded',
+  repairs: 'repairDone',
+  shops: 'shopOpened',
+  dog: 'dogFound',
+  requests: 'requestDone',
 };
 
 /** A ordem das áreas é livre: vale a área limpa, não o número da que está em foco. */
@@ -41,6 +45,14 @@ function isMet(condition: Condition, state: GameState): boolean {
       return UPGRADE_IDS.some((id) => state.levels[id] >= UPGRADES[id].maxLevel);
     case 'fastFinish':
       return state.finished && state.playSeconds < condition.underSeconds;
+    case 'repairs':
+      return state.revival.repaired.filter(Boolean).length >= condition.count;
+    case 'shops':
+      return state.revival.shopOpen.filter(Boolean).length >= condition.count;
+    case 'dog':
+      return state.revival.dogFound;
+    case 'requests':
+      return state.revival.requestsDone >= condition.count;
   }
 }
 
@@ -77,5 +89,13 @@ export function getAchievementShare(condition: Condition, state: GameState): num
       return Math.max(...UPGRADE_IDS.map((id) => state.levels[id] / UPGRADES[id].maxLevel));
     case 'fastFinish':
       return 0;
+    case 'repairs':
+      return share(state.revival.repaired.filter(Boolean).length, condition.count);
+    case 'shops':
+      return share(state.revival.shopOpen.filter(Boolean).length, condition.count);
+    case 'dog':
+      return state.revival.dogFound ? 1 : 0;
+    case 'requests':
+      return share(state.revival.requestsDone, condition.count);
   }
 }
