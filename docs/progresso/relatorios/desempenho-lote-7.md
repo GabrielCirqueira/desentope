@@ -124,3 +124,23 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | light | 3.5 | 4.8 | 5.4 | 285.7 | 603636 | 240 | 46→53 | 1360×765 |
 
 Praça, depois do 184 (o 181 media normal em 5,0 ms, 1% em 8,0 ms e 251 chamadas): o tempo por quadro não piorou. As chamadas subiram de 251 para 283 por causa do que o lote 9 acrescentou à praça, não do grupo novo.
+
+## PartidaParque lote 10 (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.0 | 8.0 | 10.2 | 200.0 | 676128 | 217 | 53→53 | 1600×900 |
+| normal | 4.4 | 6.4 | 7.8 | 227.3 | 591886 | 192 | 41→41 | 1600×900 |
+| light | 4.6 | 6.8 | 8.0 | 217.4 | 558718 | 184 | 41→41 | 1360×765 |
+
+## PartidaFeira lote 10 (25/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| high | 5.1 | 7.3 | 8.3 | 196.1 | 725768 | 195 | 53→53 | 1600×900 |
+| normal | 4.4 | 6.6 | 7.2 | 227.3 | 597658 | 191 | 40→40 | 1600×900 |
+| light | 4.0 | 5.6 | 6.8 | 250.0 | 551409 | 179 | 40→40 | 1360×765 |

@@ -8,7 +8,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../tests/soak/cdp.ts';
 
 const PORT = 5280;
-const GAME_URL = `http://localhost:${PORT}/?nolock&soak`;
+// `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `app/dev-screens.ts`).
+const GAME_URL = `http://localhost:${PORT}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
 const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const LABEL = process.argv[2] ?? 'sem rótulo';
 const REPORT = 'docs/progresso/relatorios/desempenho-lote-7.md';

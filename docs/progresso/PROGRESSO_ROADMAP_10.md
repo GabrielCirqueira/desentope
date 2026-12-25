@@ -190,6 +190,7 @@
 - **Pendente**: Faltam `make medir` nos 3 níveis, as 4 horas do robô, abrir direto no parque, o tamanho do pacote e os sons que não existem (martelada, pá cravando, carrinho, cortina, fanfarra final).
 - **Arquivos**: 
 - **Commits**: ver `git log` ("feat: ambiente próprio da feira e do parque (198, parte)")
+- **Medição nos 3 níveis (25/12/2026)**: `make medir` agora aceita `TELA_DEV=PartidaParque` ou `PartidaFeira`. Na RX 7600, 1600×900, 30 s de rota fixa, 0 erros: **parque** alto 5,0 ms (1% piores 10,2), normal 4,4 (7,8), leve 4,6 (8,0), com 217 a 184 chamadas e 676 a 559 mil triângulos; **feira** alto 5,1 ms (8,3), normal 4,4 (7,2), leve 4,0 (6,8), com 195 a 179 chamadas e 726 a 551 mil triângulos. O tempo por quadro cabe folgado nos 16,7 ms dos 60 fps, mesmo nos 1% piores. As chamadas de desenho ficam perto da meta (até 200) e os triângulos passam muito da meta de 350 mil: só pesa em máquina fraca, que não medi. A rota é a da praça, então parte dela passa fora da região.
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
 - **Status**: Em parte: conquistas, ajuda, salvamento conferido e documentos
