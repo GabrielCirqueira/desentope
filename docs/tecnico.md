@@ -539,3 +539,12 @@ A primeira versão precisa de 30 dos 84 modelos: a praça é montada inteira des
 - A cabeça só é alargada na largura (largura do nível ÷ largura do modelo, em `config/floor-tools.ts`).
 - Usam a paleta sem lodo nem detalhe de cenário (variante `HELD` do material).
 - O placar é `props/scoreboard`; o jogo desenha na parte `screen`.
+
+## A cidade em três regiões (lotes 9 e 10)
+
+- **Regiões:** `sim/regions.ts` guarda o estado de cada região (`areas`, `targets`, `sludge`, `revival`) e só `enterRegion` troca a atual. O arquivo salvo leva a região atual e as outras. `sim/region-data.ts` entrega os dados fixos de cada uma (mapa, áreas, consertos, lojas, chão).
+- **Desenho:** `render/region-host.ts` monta a região de fora e a solta ao sair; a praça só se esconde. Os modelos da região carregam antes de entrar (`prepareRegion`), também ao abrir uma partida salva lá.
+- **Portões e cortina:** `sim/regions.ts` (`nearbyPortal`, `openRegion`) e `ui/hud` (cortina e mapa da cidade, tecla M).
+- **Carrinho, barracas, plantas:** `sim/cart.ts`, `sim/stalls.ts`; barracas e plantas são consertos sem peça quebrada (`SLOT_ACTIONS` em `config/regions.ts`, mostrados por `render/market-stalls.ts`).
+- **Final:** `sim/finale.ts`: o bueiro da praça é o primeiro final e `settleCity` encerra com as três regiões limpas.
+- **Níveis:** `toolLevelCap` e `upgradeCap` limitam os níveis pela quantidade de regiões abertas.

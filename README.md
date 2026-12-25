@@ -41,3 +41,6 @@ git init -b main && git add . && git commit -m "chore: base do projeto"
 Abra o Claude Code nesta pasta e peça um tópico por vez:
 
 > Faça o tópico 41 do ROADMAP.md. Mexa só nos arquivos listados e registre no final.
+
+
+O jogo agora tem três regiões: a praça, a feira e o parque (veja `docs/jogo.md`, seção "A cidade inteira").

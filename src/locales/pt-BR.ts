@@ -282,6 +282,8 @@ export const ptBR = {
   'achievement.FIRST_REPAIR': 'Primeiro conserto',
   'achievement.FIRST_SHOP': 'Primeira loja reaberta',
   'achievement.ALL_SHOPS': 'Rua viva: 8 lojas',
+  'achievement.ALL_STALLS': 'Feira montada',
+  'achievement.PLANTS_18': 'Parque florido',
   'achievement.OPEN_MARKET': 'Abriu a rua da feira',
   'achievement.OPEN_PARK': 'Abriu o parque',
   'achievement.CITY_CLEAN': 'Cidade limpa',

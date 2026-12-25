@@ -1,10 +1,12 @@
 import { ACHIEVEMENTS, type AchievementCode, type Condition } from '../config/achievements';
 import { FLOOR_TOOLS, type FloorToolKind } from '../config/floor-tools';
 import { RARES } from '../config/rares';
+import type { RegionId } from '../config/regions';
 import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
 import { getAreaPercent, isAreaCleared } from './areas';
 import type { GameEvent } from './events';
 import { getRemainingPieces, getTotalPieces } from './progress';
+import { regionData } from './region-data';
 import type { GameState } from './state';
 
 /** Que acontecimento pode cumprir cada tipo de conquista. */
@@ -19,9 +21,21 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
   shops: 'shopOpened',
   dog: 'dogFound',
   requests: 'requestDone',
+  stalls: 'repairDone',
+  plants: 'repairDone',
   regionOpen: 'regionOpened',
   cityClean: 'cityCleaned',
 };
+
+/** Quantas barracas (ou plantas) já estão montadas numa região, esteja a pessoa nela ou não. */
+function placedIn(state: GameState, region: RegionId, plants: boolean): number {
+  const revival = region === state.region ? state.revival : state.regionSlots[region]?.revival;
+  if (!revival) return 0;
+  return regionData(region).repairs.filter(
+    (rule, index) =>
+      rule.assemble === true && (rule.plant === true) === plants && revival.repaired[index],
+  ).length;
+}
 
 /** A ordem das áreas é livre: vale a área limpa, não o número da que está em foco. */
 function isLayerCleared(state: GameState, number: number): boolean {
@@ -55,6 +69,10 @@ function isMet(condition: Condition, state: GameState): boolean {
       return state.revival.dogFound;
     case 'requests':
       return state.revival.requestsDone >= condition.count;
+    case 'stalls':
+      return placedIn(state, 'market', false) >= condition.count;
+    case 'plants':
+      return placedIn(state, 'park', true) >= condition.count;
     case 'regionOpen':
       return state.regionsOpen.includes(condition.region);
     case 'cityClean':
@@ -103,6 +121,10 @@ export function getAchievementShare(condition: Condition, state: GameState): num
       return state.revival.dogFound ? 1 : 0;
     case 'requests':
       return share(state.revival.requestsDone, condition.count);
+    case 'stalls':
+      return share(placedIn(state, 'market', false), condition.count);
+    case 'plants':
+      return share(placedIn(state, 'park', true), condition.count);
     case 'regionOpen':
       return state.regionsOpen.includes(condition.region) ? 1 : 0;
     case 'cityClean':

@@ -185,14 +185,14 @@
 - **Commits**: ver `git log` ("feat: ambiente próprio da feira e do parque (198, parte)")
 
 ### ⏳ Tópico 199 — Partida antiga, controle, ajuda e conquistas
-- **Status**: Em parte: conquistas novas, linhas da ajuda e salvamento conferido por ida e volta do arquivo
+- **Status**: Em parte: conquistas, ajuda, salvamento conferido e documentos
 - **Data**: 24/12/2026
-- **Implementação**: Quatro conquistas novas (abrir a feira, abrir o parque, Cidade limpa, Cidade 100%) e as linhas da feira e do parque no Como jogar. Achei e corrigi um defeito do 195: o salvamento só aceitava ferramenta até o nível 10 (`MAX_TOOL_LEVEL` em `platform/save-schema.ts`), então uma partida com nível 11 a 20 abriria como arquivo quebrado. Agora aceita até 20.
-- **Verificação**: `make check` passa. Conferi com o código de gravar e abrir arquivo (não com o jogo aberto): praça, feira (com conserto e velocidade 9), parque (3 plantas), níveis altos (Força 26, Mochila 18, Rastelo 14) e uma partida antiga sem os campos de região abrem e voltam com o mesmo dinheiro, níveis e região. A partida antiga abre na praça.
-- **Diferente do plano**: Não abri um arquivo dos lotes 7, 8 e 9 de verdade: simulei o formato antigo tirando os campos de região do arquivo novo. O carrinho cheio não é salvo (decisão do 187).
-- **Pendente**: Faltam: o controle (carrinho, brinquedos e mapa), as conquistas de barracas, plantas, brinquedos e carrinho cheio, a limpeza do que ficou sem uso, `docs/tecnico.md` e o `README.md`.
-- **Arquivos**: 
-- **Commits**: ver `git log` ("fix: o salvamento aceita ferramentas até o nível 20 (199, parte)")
+- **Implementação**: Seis conquistas novas: abrir a feira, abrir o parque, Feira montada (8 barracas), Parque florido (18 plantas), Cidade limpa e Cidade 100%. O Como jogar ganhou as linhas da feira e do parque. Corrigi o salvamento, que recusava ferramenta acima do nível 10. `docs/jogo.md`, `docs/tecnico.md` e o `README.md` descrevem a cidade inteira.
+- **Verificação**: `make check` passa. Ida e volta do arquivo conferida com praça, feira, parque, níveis altos e uma partida antiga sem os campos de região: todas abrem (a antiga na praça).
+- **Diferente do plano**: As conquistas dos 4 brinquedos e do carrinho cheio não existem, porque os usos dos brinquedos não existem e o carrinho cheio não tem contador. O controle usa o X (interact) para o carrinho e o botão de seleção para o mapa; não testei com um controle.
+- **Pendente**: Faltam: abrir um arquivo real dos lotes 7, 8 e 9, testar o controle e limpar o que ficou sem uso.
+- **Arquivos**: docs/tecnico.md README.md
+- **Commits**: ver `git log` ("feat: conquistas de barracas e plantas e documentos da cidade (199)")
 
 ### ⏳ Tópico 200 — Tudo pronto para o dono jogar
 - **Status**: Em parte: roteiro e as 4 partidas prontas; falta o robô de ponta a ponta e a versão instalável
