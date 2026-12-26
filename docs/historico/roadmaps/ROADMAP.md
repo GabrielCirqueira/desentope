@@ -119,7 +119,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **319. A loja mostra o que muda de verdade**
 - [x] **320. Missões nas regras**
 - [x] **321. O cartão fixo**
-- [ ] **322. O caderno de missões e o caminho até elas**
+- [x] **322. O caderno de missões e o caminho até elas**
 - [ ] **323. O fim de um capítulo**
 - [ ] **324. Gente e bichos**
 - [ ] **325. Música nova**

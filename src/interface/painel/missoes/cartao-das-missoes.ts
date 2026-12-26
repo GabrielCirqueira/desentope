@@ -62,6 +62,8 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'cartao-missoes');
   const cabeca = criarElemento(caixa, 'missoes-titulo');
   criarElemento(cabeca, '', 'span').textContent = t('mission.title');
+  criarElemento(cabeca, 'tecla no-teclado', 'span').textContent = t('key.missions');
+  criarElemento(cabeca, 'tecla no-controle', 'span').textContent = t('pad.down');
   const principal = criarPrincipal(caixa);
   const perto = criarPerto(caixa);
   const pedido = criarCartaoDoPedido(caixa);

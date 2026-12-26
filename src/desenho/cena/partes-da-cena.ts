@@ -18,6 +18,7 @@ import { criarDesenhoDoLodo, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
 import { criarEstouroDaMoeda } from '#desenho/objetos-grandes/moedas-que-saltam';
 import { criarExtrasDoGrande } from '#desenho/objetos-grandes/notas-bolas-e-papeis';
 import { criarDesenhoDoObjetoDoGrande } from '#desenho/objetos-grandes/objeto-grande';
+import { criarFeixeDaMissao } from '#desenho/pedidos/feixe-da-missao';
 import { criarPlacar } from '#desenho/praca/placar';
 import { criarDesenhoDaPrateleira } from '#desenho/raros/prateleira';
 import { criarDesenhoDoRaro } from '#desenho/raros/raro';
@@ -86,6 +87,7 @@ export function criarFinal(cena: Scene, todoLugar: Scene, modelos: AcervoDeModel
 export function criarReabertura(cena: Scene) {
   const localizador = criarLocalizador(cena);
   const onda = criarOnda(cena);
+  const feixe = criarFeixeDaMissao(cena);
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       if (evento.type !== 'areaLimpa') return;
@@ -95,6 +97,7 @@ export function criarReabertura(cena: Scene) {
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       localizador.atualizar(estado, dtEmSegundos);
       onda.atualizar(dtEmSegundos);
+      feixe.atualizar(estado);
     },
   };
 }

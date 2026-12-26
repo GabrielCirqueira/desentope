@@ -13,6 +13,7 @@ Teclado, mouse e controle de videogame viram a mesma coisa: ações do jogo.
 | agachar, deslizar | Ctrl ou C | B |
 | escolher ferramenta | 1 a 8, X para as mãos, rodinha | LB e RB |
 | mapa | M | botão de voltar |
+| caderno de missões | J | direcional para baixo |
 | esconder o painel | H | |
 | pausa | Esc | botão de menu |
 

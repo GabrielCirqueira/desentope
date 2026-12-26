@@ -342,7 +342,7 @@
 | 319 | A loja mostra o que muda de verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 320 | Missões nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 321 | O cartão fixo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 322 | O caderno de missões e o caminho até elas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 322 | O caderno de missões e o caminho até elas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 323 | O fim de um capítulo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 324 | Gente e bichos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 325 | Música nova | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

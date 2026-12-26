@@ -42,10 +42,22 @@ Fica sempre no alto à esquerda, com as três vagas. Vaga sem nada some e o cart
 - Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, só a principal ou desligado.
 - As dicas de baixo não falam mais de conserto, loja, área limpa nem de quem chegou: o cartão já diz. Ficaram as que ensinam a jogar.
 
+## O caderno e o caminho
+
+**J** (no controle, direcional para baixo) abre o caderno; também há uma placa na Pausa. São seis abas: Capítulos, Consertos, Lojas, Pedidos, Raros e Cidade. Cada linha diz a situação, o preço, a distância e o que a pessoa ganha; a loja mostra a vantagem desde o começo.
+
+**Marcar** uma linha faz dela a principal do cartão. A marcada ganha uma seta em volta da mira, um anel vermelho no mapa e um feixe de luz fraco no lugar. Se ela é de outra região, tudo aponta para o portão. No capítulo, aponta para o passo da vez. Marcar de novo desmarca.
+
+- Só há uma seta de missão. Pedido com prêmio em dobro correndo passa na frente; os outros pedidos esperam a marcada. A seta da caçamba é outra e continua na borda.
+- O feixe some a menos de 6 metros e fica mais fraco com "Reduzir brilhos".
+- No mapa, conserto e portão que já dá para fazer ficam amarelos.
+
 ## Onde fica no código
 
 - Números: `src/configuracao/missoes/capitulos.ts`
 - Regras: `src/regras/missoes/`
 - Cartão: `src/interface/painel/missoes/`, com os textos em `src/interface/pecas/texto-da-missao.ts`
+- Caderno: `src/interface/telas/missoes/`; seta: `src/interface/painel/pedidos/seta-do-pedido.ts`; feixe: `src/desenho/pedidos/feixe-da-missao.ts`; mapa: `src/interface/telas/mapa/missoes-no-mapa.ts`
+- Lugar da marcada: `src/regras/missoes/ponto-da-missao.ts`; números: `src/configuracao/missoes/caminho.ts`
 - Arquivo salvo: `trackedMission` e `chaptersPaid`, os dois opcionais.
 - Conferência: `npx vite-node scripts/conferir/regras/missoes.ts` falha se algo das três regiões ficar sem missão.

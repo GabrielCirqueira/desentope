@@ -18,6 +18,8 @@ export const CONTROLE = {
     next: 15,
     pull: 7,
     map: 8,
+    /** Direcional para baixo. */
+    missoes: 13,
     pause: 9,
     /** Apertar a alavanca restante. */
     run: 10,

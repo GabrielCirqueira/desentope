@@ -17,7 +17,8 @@
 @import "./telas/progresso.css";
 @import "./telas/opcoes.css";
 @import "./telas/mapa.css";
+@import "./missoes/caderno.css";
 @import "./telas/barraca.css";
 @import "./telas/barraca-escolhido.css";
 @import "./painel/cartoes.css";
-@import "./painel/missoes.css";
+@import "./missoes/cartao.css";

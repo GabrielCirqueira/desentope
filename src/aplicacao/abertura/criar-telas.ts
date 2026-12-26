@@ -21,6 +21,7 @@ import { criarCreditos } from '#interface/telas/menu/creditos';
 import { criarMenu } from '#interface/telas/menu/menu';
 import { criarOpcoes } from '#interface/telas/menu/opcoes';
 import { criarTelaDaPausa } from '#interface/telas/menu/pausa';
+import { criarCaderno } from '#interface/telas/missoes/caderno';
 import { criarProgresso } from '#interface/telas/progresso/progresso';
 import { criarResultado } from '#interface/telas/progresso/resultado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
@@ -118,6 +119,7 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     }),
     pausado: criarTelaDaPausa(ui, {
       aoRetomar: retomar,
+      aoMissoes: () => telas.ir('missions'),
       aoProgresso: aoConquistas,
       aoAjuda: () => telas.ir('help'),
       aoOpcoes: paraOpcoes,
@@ -146,6 +148,10 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     }),
     ajuda: criarAjuda(ui, () => telas.fundo()),
     creditos: criarCreditos(ui, () => telas.fundo()),
+    caderno: criarCaderno(ui, {
+      aoMarcar: (missao) => dependencias.jogo.fazer({ type: 'marcarMissao', missao }),
+      aoFechar: () => telas.fundo(),
+    }),
     shop: criarTelaDaLoja(dependencias, telas),
   };
 }

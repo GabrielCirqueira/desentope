@@ -10,6 +10,7 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 
 export interface TratadoresDaPausa {
   aoRetomar(): void;
+  aoMissoes(): void;
   aoProgresso(): void;
   aoAjuda(): void;
   aoOpcoes(): void;
@@ -34,6 +35,7 @@ function criarNav(tela: HTMLElement, tratadores: TratadoresDaPausa): HTMLButtonE
   criarElemento(texto, '', 'small').textContent = t('pause.back');
   retomar.insertAdjacentHTML('beforeend', ICONE_DA_PARTIDA);
   retomar.addEventListener('click', tratadores.aoRetomar);
+  criarPlaca(nav, 'menu-missoes', 'mission.title', tratadores.aoMissoes);
   criarPlaca(nav, 'menu-progresso', 'menu.progress', tratadores.aoProgresso);
   criarPlaca(nav, 'menu-ajuda', 'menu.help', tratadores.aoAjuda);
   criarPlaca(nav, 'menu-opcoes', 'menu.options', tratadores.aoOpcoes);

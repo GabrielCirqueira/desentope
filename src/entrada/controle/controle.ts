@@ -20,7 +20,8 @@ export interface MapaDoControle {
       | 'confirm'
       | 'previousTool'
       | 'nextTool'
-      | 'map',
+      | 'map'
+      | 'missoes',
       number
     >
   >;
@@ -107,6 +108,7 @@ export function criarControle(mapa: MapaDoControle): LeitorDoControle {
         Number(apertadoAgora(controle, botoes.nextTool)) -
         Number(apertadoAgora(controle, botoes.previousTool));
       saida.map ||= apertadoAgora(controle, botoes.map);
+      saida.missoes ||= apertadoAgora(controle, botoes.missoes);
       saida.confirmar ||= apertadoAgora(controle, botoes.confirm);
     },
   };

@@ -30,6 +30,11 @@ function escutarTeclasDasTelas(telas: Telas): void {
       if (telas.atual() === 'playing') telas.ir('map');
       else if (telas.atual() === 'map') telas.fundo();
     },
+    // J abre e fecha o caderno de missões.
+    KeyJ() {
+      if (telas.atual() === 'playing') telas.ir('missions');
+      else if (telas.atual() === 'missions') telas.fundo();
+    },
     // O E que abriu a barraca também a fecha, e não vale de novo como ação do jogo.
     KeyE(evento) {
       if (telas.atual() !== 'shop') return;

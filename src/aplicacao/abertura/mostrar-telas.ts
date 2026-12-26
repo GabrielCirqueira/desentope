@@ -57,6 +57,7 @@ export function mostrarTela(
     desenhos.progresso.mostrar(estado, dependencias.pegarConquistas(), 'rares');
   }
   if (tela === 'map') desenhos.map.mostrar(estado);
+  if (tela === 'missions') desenhos.caderno.mostrar(estado);
   if (tela === 'confirm') desenhos.confirmar.mostrar(Math.floor(pegarLimpoEmPorcentagem(estado)));
   if (tela === 'achievements')
     desenhos.progresso.mostrar(estado, dependencias.pegarConquistas(), 'areas');
@@ -75,6 +76,8 @@ export function escutarAbasDoDesenvolvimento(desenhos: Desenhos): void {
     controles: () => desenhos.opcoes.pick('controls'),
     acessibilidade: () => desenhos.opcoes.pick('accessibility'),
     controle: () => desenhos.ajuda.pick('pad'),
+    consertos: () => desenhos.caderno.pick('repairs'),
+    lojas: () => desenhos.caderno.pick('shops'),
   };
   window.addEventListener('dev:tab', (evento) => abas[(evento as CustomEvent<string>).detail]?.());
 }

@@ -2,6 +2,7 @@
 import { CAPITULO, MISSOES } from '#configuracao/missoes/capitulos';
 import type { Missao } from '#regras/missoes/estado-das-missoes';
 import { listarMissoes } from '#regras/missoes/lista-de-missoes';
+import { pontoDaMarcada } from '#regras/missoes/ponto-da-missao';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -151,6 +152,7 @@ export function atualizarMissoes(
     pagarCapitulos(estado, eventos);
     const marcada = missoes.lista.find(({ id }) => id === missoes.marcada);
     if (!marcada || !aberta(marcada)) missoes.marcada = null;
+    missoes.ponto = pontoDaMarcada(estado);
     const antes = missoes.principal;
     missoes.principal = escolherPrincipal(estado);
     avisarPasso(antes, missoes.principal, eventos);

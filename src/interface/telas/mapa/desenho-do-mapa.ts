@@ -4,6 +4,7 @@
 import { LODO } from '#configuracao/lodo/lodo';
 import { QUADRO_DO_MAPA } from '#configuracao/painel/mapa';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { marcarMissoes } from '#interface/telas/mapa/missoes-no-mapa';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -96,16 +97,6 @@ function marcarLojas(quadro: HTMLElement, estado: EstadoDoJogo, ponta: HTMLEleme
   }
 }
 
-function marcarConsertos(quadro: HTMLElement, estado: EstadoDoJogo): void {
-  for (const [indice, conserto] of dadosDe(estado).consertos.entries()) {
-    const pronto = estado.reabertura.consertado[indice] === true;
-    const marca = criarElemento(quadro, pronto ? 'mapa-conserto feito' : 'mapa-conserto', 'span');
-    marca.textContent = pronto ? '✓' : '+';
-    marca.title = t(pronto ? 'map.repairDone' : 'map.repairMissing');
-    colocar(marca, conserto.x, conserto.z);
-  }
-}
-
 /** Com a Livraria, cada área diz quantos raros ainda faltam nela. */
 function marcarRaros(quadro: HTMLElement, estado: EstadoDoJogo): void {
   if (!temVantagem(estado, 'rareMap')) return;
@@ -167,7 +158,7 @@ export function criarQuadroDoMapa(pai: HTMLElement) {
       pintarTerreno(canvas, estado);
       const ponta = criarElemento(quadro, 'mapa-dica');
       marcarLojas(quadro, estado, ponta);
-      marcarConsertos(quadro, estado);
+      marcarMissoes(quadro, estado, colocar);
       marcarRaros(quadro, estado);
       marcarPessoas(quadro, estado);
       contadores(linha, estado, porcentagem);

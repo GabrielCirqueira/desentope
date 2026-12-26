@@ -12,14 +12,15 @@ export type Tela =
   | 'achievements'
   | 'credits'
   | 'help'
+  | 'missions'
   | 'result';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const PASSAGENS: Readonly<Record<Tela, readonly Tela[]>> = {
   title: ['menu', 'playing'],
   menu: ['playing', 'options', 'confirm', 'achievements', 'credits', 'help'],
-  playing: ['paused', 'shop', 'collection', 'map', 'result'],
-  paused: ['playing', 'options', 'menu', 'achievements', 'help'],
+  playing: ['paused', 'shop', 'collection', 'map', 'missions', 'result'],
+  paused: ['playing', 'options', 'menu', 'achievements', 'help', 'missions'],
   options: ['menu', 'paused'],
   confirm: ['menu', 'playing', 'result'],
   shop: ['playing'],
@@ -28,11 +29,19 @@ export const PASSAGENS: Readonly<Record<Tela, readonly Tela[]>> = {
   collection: ['playing'],
   credits: ['menu'],
   help: ['menu', 'paused'],
+  missions: ['playing', 'paused'],
   result: ['playing', 'menu', 'confirm'],
 };
 
 /** As telas abertas por cima de outra, que voltam para ela. */
-const CAMADAS: readonly Tela[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
+const CAMADAS: readonly Tela[] = [
+  'options',
+  'confirm',
+  'achievements',
+  'credits',
+  'help',
+  'missions',
+];
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function alvoDoFundo(atual: Tela, anterior: Tela): Tela | null {

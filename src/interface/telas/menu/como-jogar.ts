@@ -32,6 +32,7 @@ const BOTOES: Record<AbaDaAjuda, readonly (readonly [readonly ChaveDoTexto[], Ch
     [['key.interact'], 'help.upgrades'],
     [['key.tools'], 'help.toolsKeys'],
     [['key.map'], 'help.map'],
+    [['key.missions'], 'help.missions'],
     [['key.pause'], 'help.pause'],
   ],
   pad: [
@@ -44,6 +45,7 @@ const BOTOES: Record<AbaDaAjuda, readonly (readonly [readonly ChaveDoTexto[], Ch
     [['pad.x'], 'help.upgrades'],
     [['pad.lb', 'pad.rb'], 'help.toolsKeys'],
     [['pad.view'], 'help.map'],
+    [['pad.down'], 'help.missions'],
     [['pad.menu'], 'help.pause'],
   ],
 };

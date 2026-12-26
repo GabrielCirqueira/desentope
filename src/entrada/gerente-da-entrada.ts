@@ -63,6 +63,7 @@ export function criarGerenteDaEntrada(
       saida.confirmar = false;
       saida.ferramenta = 0;
       saida.map = false;
+      saida.missoes = false;
       controle.ler(saida);
       tocado.clear();
       olhar.x = 0;

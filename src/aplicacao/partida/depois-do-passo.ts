@@ -45,6 +45,7 @@ export function criarDepoisPasso(
 /** Os botões que abrem uma tela: E na barraca e na prateleira; no controle, o mapa e a pausa. */
 function abrirPorEntrada({ entrada, estado }: Jogo, telas: Telas): void {
   if (entrada.map) telas.ir('map');
+  if (entrada.missoes) telas.ir('missions');
   if (entrada.pausa) telas.ir('paused');
   const proximoDaqui = entrada.interagir ? pegarInteracaoProximoDaqui(estado) : null;
   if (proximoDaqui === 'shop') telas.ir('shop');

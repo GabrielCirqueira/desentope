@@ -21,6 +21,8 @@ export interface EstadoDaEntrada {
   /** Controle: LB e RB trocam de ferramenta (-1 ou 1), e outro botão abre o mapa. */
   ferramenta: number;
   map: boolean;
+  /** Controle: abre o caderno de missões. */
+  missoes: boolean;
 }
 
 export function criarEstadoDaEntrada(): EstadoDaEntrada {
@@ -38,5 +40,6 @@ export function criarEstadoDaEntrada(): EstadoDaEntrada {
     confirmar: false,
     ferramenta: 0,
     map: false,
+    missoes: false,
   };
 }

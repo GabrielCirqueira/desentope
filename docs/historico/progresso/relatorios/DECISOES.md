@@ -110,3 +110,6 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **321, passos no cartão:** no parque um capítulo tem até seis passos. O cartão mostra três por vez, para não passar de 30% da altura.
 - **321, tecla J:** deixou de esconder o pedido. Até o caderno existir (322), ela não faz nada.
 - **321, conferência de tamanhos:** `make tamanhos` passou a usar o Chrome do Windows e a gravar em `art/ensaios/tamanhos`, fora do Git.
+- **322, botão do controle:** direcional para baixo, que estava livre durante o jogo.
+- **322, seta do pedido:** saiu da borda e passou a girar em volta da mira, a mesma da missão. Amarela é pedido, azul é missão.
+- **322, pedidos e raros:** aparecem no caderno, mas não se marcam: o pedido já tem seta própria e o raro é segredo.

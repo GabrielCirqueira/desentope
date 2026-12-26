@@ -48,9 +48,17 @@ export interface Missao extends Lugar {
   passoAtual: number;
 }
 
+/** Um lugar no chão da região. */
+export interface PontoDaMissao {
+  x: number;
+  z: number;
+}
+
 export interface EstadoDasMissoes {
   /** A que a pessoa marcou no caderno. */
   marcada: string | null;
+  /** Para onde a seta aponta: o lugar da marcada, ou o portão até ela. Não vai para o arquivo. */
+  ponto: PontoDaMissao | null;
   /** Capítulos cujo prêmio já saiu. */
   capitulosPagos: string[];
   /** Tudo que há para fazer, refeito de tempos em tempos; não vai para o arquivo. */
@@ -71,6 +79,7 @@ export interface ParteDasMissoes {
 
 export const criarMissoes = (): EstadoDasMissoes => ({
   marcada: null,
+  ponto: null,
   capitulosPagos: [],
   lista: [],
   principal: null,
