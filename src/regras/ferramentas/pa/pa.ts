@@ -1,8 +1,10 @@
 // A pá: segurar enche, soltar joga. Do nível 15 em diante, cheia, ela arremessa direto na caçamba.
 
+import { MELHORIAS } from '#configuracao/comercio/melhorias';
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { NIVEIS_DA_PA } from '#configuracao/ferramentas/pa/niveis-da-pa';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { fatorDaPa } from '#regras/ferramentas/comum/gestos';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
@@ -52,13 +54,19 @@ function jogarPa(
 ): void {
   const carga = estado.gesto.cargaDaPa;
   const fator = cheio ? GESTOS.shovel.fatorAutomatico : fatorDaPa(carga, nivelDe(estado, 'shovel'));
+  // A pá leva sempre o mesmo tempo para encher: a Velocidade entra na força, como no machado.
+  const ritmo = pegarNumerosDe(estado).puxadasPorSegundo / MELHORIAS.speed.valorDaBase;
   const qualidade = cheio ? 'auto' : fator === GESTOS.shovel.fatorBom ? 'good' : 'miss';
   const bom = qualidade === 'good';
   const antes = alvo?.pecasRestantes ?? 0;
   const arremessos = bom && nivelDe(estado, 'shovel') >= NIVEIS_DA_PA.arremessoEm;
   const cacamba = arremessos ? cacambaNaMira(estado) : null;
   const menos = bom ? menosParaMonte(estado, alvo) : 0;
-  usarUmaVez(estado, alvo, eventos, { fator, menos, paraCacamba: cacamba !== null });
+  usarUmaVez(estado, alvo, eventos, {
+    fator: fator * ritmo,
+    menos,
+    paraCacamba: cacamba !== null,
+  });
   // Ferramenta errada ou área presa: a pá bate seco e não joga torrão.
   if (alvo && (!tiraDaFerramenta('shovel', alvo) || areasParaLiberar(estado, alvo) > 0)) return;
   const pecas = antes - (alvo?.pecasRestantes ?? 0);

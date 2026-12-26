@@ -150,3 +150,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 31 — Pá acompanha a melhoria de Velocidade
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: com Força 11, um monte de concreto demorava mais de dois minutos na pá, e comprar Velocidade não mudava nada.
+- **Como reproduzir**: comprar Velocidade e cavar um monte de concreto com a pá: o tempo é o mesmo em qualquer nível.
+- **Causa**: a pá tem tempo próprio (0,7 s para encher) e a regra dela não lia a Velocidade. O machado e a marreta, que também têm tempo próprio, já liam.
+- **Solução**: em `src/regras/ferramentas/pa/pa.ts`, a Velocidade aumenta a força de cada jogada. O tempo de encher não muda, para a faixa verde não ficar difícil de acertar. Sem Velocidade comprada, a pá rende o mesmo de antes. Nenhum preço mudou.
+- **Verificação**: medido pelas regras, num monte de concreto de 176 peças, até ele desabar, com Força 11, pá no nível 1 e Velocidade 4: segurando, de 136 para 96 s; soltando na faixa verde, de 57 para 40 s. `npm run check` passa. O robô ainda estava conferindo o ritmo na hora do commit.
+- **Pendente**: o dono sentir a diferença jogando.
+- **Arquivos**: `src/regras/ferramentas/pa/pa.ts`, `docs/funcionalidades/ferramentas/pa.md`
+- **Commits**: ver `git log`
+
+---

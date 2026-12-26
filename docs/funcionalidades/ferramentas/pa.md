@@ -10,6 +10,8 @@ Segurar o botão enche a pá em 0,7 segundo. Uma barrinha ao lado da mira mostra
 | fora dela | metade |
 | sem soltar: ela joga sozinha no fim | o normal |
 
+Encher leva sempre 0,7 segundo. A melhoria de Velocidade não encurta esse tempo: ela aumenta o que sai em cada jogada, como no machado e na marreta.
+
 | Nível | O que muda |
 |---|---|
 | 5 | a faixa clara fica mais larga, 7% para cada lado |
