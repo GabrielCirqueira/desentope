@@ -1,8 +1,9 @@
 // As flores que nascem nas áreas limpas.
 import {
-  CircleGeometry,
+  BufferGeometry,
   Color,
   DoubleSide,
+  Float32BufferAttribute,
   Matrix4,
   MeshBasicMaterial,
   Quaternion,
@@ -24,8 +25,33 @@ const virada = new Quaternion();
 const cor = new Color();
 
 const VOLTA_COMPLETA = Math.PI * 2;
+const PETALAS = 5;
+const MIOLO = [0.45, 0.3, 0.2] as const;
 
 const espalhar = (i: number): number => (i * 0.618_034) % 1;
+
+/** Cinco pétalas com o miolo mais fundo: de perto lê como flor, e não como uma ficha no chão. */
+function criarFlor(raio: number): BufferGeometry {
+  const pontos: number[] = [];
+  const cores: number[] = [];
+  for (let petala = 0; petala < PETALAS; petala++) {
+    const meio = (petala / PETALAS) * VOLTA_COMPLETA;
+    const ponta = (desvio: number, metros: number, altura: number): void => {
+      pontos.push(Math.cos(meio + desvio) * metros, altura, Math.sin(meio + desvio) * metros);
+    };
+    // Um losango por pétala, erguido na ponta.
+    for (const lado of [-0.5, 0.5]) {
+      ponta(0, 0, 0);
+      ponta(lado, raio * 0.62, raio * 0.25);
+      ponta(0, raio, raio * 0.45);
+      cores.push(...MIOLO, 1, 1, 1, 1, 1, 1);
+    }
+  }
+  const flor = new BufferGeometry();
+  flor.setAttribute('position', new Float32BufferAttribute(pontos, 3));
+  flor.setAttribute('color', new Float32BufferAttribute(cores, 3));
+  return flor;
+}
 
 /** Flores em volta das peças do mapa, na área de cada uma. */
 export function criarFlores(cena: Scene) {
@@ -34,8 +60,8 @@ export function criarFlores(cena: Scene) {
   const quantidade = ancoras.length * f.porAncora;
   const malha = reserva(
     cena,
-    new CircleGeometry(f.sizeMeters, 6).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ side: DoubleSide }),
+    criarFlor(f.sizeMeters),
+    new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }),
     quantidade,
   );
   for (let i = 0; i < quantidade; i++)

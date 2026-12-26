@@ -54,6 +54,23 @@ export function misturarClima(progresso: number, saida: Clima): Clima {
   return saida;
 }
 
+/** Altura do sol, em graus, com a região limpa até aqui. */
+export function elevacaoDoSolEm(progresso: number): number {
+  let antes = MOMENTOS[0];
+  for (const momento of MOMENTOS) {
+    if (antes && momento.lugar >= progresso) {
+      const vao = momento.lugar - antes.lugar;
+      const parte = vao > 0 ? Math.max(0, (progresso - antes.lugar) / vao) : 1;
+      return (
+        antes.elevacaoDoSolEmGraus +
+        (momento.elevacaoDoSolEmGraus - antes.elevacaoDoSolEmGraus) * parte
+      );
+    }
+    antes = momento;
+  }
+  return antes?.elevacaoDoSolEmGraus ?? 0;
+}
+
 export interface AlvosDoClima {
   cena: Scene;
   ceu: DesenhoDoCeu;

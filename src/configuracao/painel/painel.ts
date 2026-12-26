@@ -27,6 +27,9 @@ export const PAINEL = {
   segundosParaAchar: 4,
   /** A dica de jogo pesado. */
   dicaLentaEmSegundos: 6,
+  /** Toda dica sai sozinha depois deste tempo e só volta passado o descanso. */
+  dicaNaTelaEmSegundos: 8,
+  dicaDescansaEmSegundos: 300,
 } as const;
 
 /** A barraca. */

@@ -27,6 +27,14 @@ export function raloRestanteParaLimpo(estado: EstadoDoJogo, area: number): numbe
   return Math.max(0, outros - Math.floor(total * RALO.abreComParteRestante));
 }
 
+/** De 0 a 1, quanto da limpeza que libera o ralo já foi feita. */
+export function parteLimpaParaRalo(estado: EstadoDoJogo, area: number): number {
+  const dados = dadosDe(estado);
+  const total = (dados.totaisDaArea[area] ?? 0) - (dados.areas[area]?.pecasPorRalo ?? 0);
+  const precisa = total - Math.floor(total * RALO.abreComParteRestante);
+  return precisa > 0 ? 1 - Math.min(1, raloRestanteParaLimpo(estado, area) / precisa) : 1;
+}
+
 /** Desentupir usa a regra do monte, mas só depois que a área está quase limpa. */
 export function aplicarRalo(
   estado: EstadoDoJogo,

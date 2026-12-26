@@ -330,7 +330,7 @@
 | 307 | Conferência geral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
 | 308 | Entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
 | 309 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 310 | Defeitos vistos na gravação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 310 | Defeitos vistos na gravação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 311 | O lodo sai em camadas e se junta na frente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 312 | O peso, o brilho e o fecho do Escovão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 313 | O som de limpar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

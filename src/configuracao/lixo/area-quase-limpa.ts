@@ -54,7 +54,11 @@ export const REABERTURA = {
   lampadas: {
     model: 'lamp-post',
     cabecaEmMetros: 3.55,
+    /** De dia, só a lâmpada acesa; o halo cresce até o tamanho cheio quando o sol baixa. */
     raioEmMetros: 0.42,
+    parteDeDia: 0.24,
+    solAltoEmGraus: 30,
+    solBaixoEmGraus: 5,
     cor: 0xffdf8a,
     opacidade: 0.75,
     /** O poste consertado deixa os da área dele assim. */

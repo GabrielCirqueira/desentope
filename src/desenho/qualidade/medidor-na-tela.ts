@@ -21,6 +21,9 @@ export function criarCamadaDaDepuracao(pai: HTMLElement, desenhista: WebGLRender
       quadros += 1;
       decorrido += quadroEmSegundos;
       if (decorrido < ATUALIZACAO_EM_SEGUNDOS) return;
+      // Com uma tela aberta a linha sai da frente; o texto continua lá para quem mede.
+      const aberta = pai.querySelector('.barraca:not([hidden]), .tela:not([hidden])');
+      caixa.style.opacity = aberta ? '0' : '1';
       const { calls: chamadas, triangles: triangulos } = desenhista.info.render;
       const tamanho = desenhista.getDrawingBufferSize(memoria);
       caixa.textContent = `${Math.round(quadros / decorrido)} fps · ${chamadas} draws · ${triangulos} tri · ${tamanho.x}×${tamanho.y} · ${rotulo}`;

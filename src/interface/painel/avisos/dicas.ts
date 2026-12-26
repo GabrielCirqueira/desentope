@@ -18,7 +18,6 @@ const CHAVES: Record<Dica | 'skip' | 'slow', readonly ChaveDoTexto[]> = {
   collection: ['key.pause'],
   repair: ['key.interact'],
   shop: ['key.interact'],
-  request: ['key.interact'],
   rake: [],
   cida: [],
   hook: [],
@@ -33,6 +32,21 @@ export function criarDicas(pai: HTMLElement) {
   let mostrado: keyof typeof CHAVES | null = null;
   let lentoRestante = 0;
   let ligado = true;
+  /** Quanto cada dica já ficou na tela e quanto falta para poder voltar. */
+  const naTela = new Map<string, number>();
+  const descanso = new Map<string, number>();
+  const calada = (dica: string): boolean => (descanso.get(dica) ?? 0) > 0;
+
+  /** Conta o tempo da dica à mostra; passado ele, ela descansa e dá a vez. */
+  const contar = (segundos: number): void => {
+    for (const [dica, falta] of descanso) descanso.set(dica, falta - segundos);
+    if (!mostrado || mostrado === 'slow') return;
+    const tempo = (naTela.get(mostrado) ?? 0) + segundos;
+    naTela.set(mostrado, tempo);
+    if (tempo < PAINEL.dicaNaTelaEmSegundos) return;
+    naTela.set(mostrado, 0);
+    descanso.set(mostrado, PAINEL.dicaDescansaEmSegundos);
+  };
 
   const desenhar = (dica: keyof typeof CHAVES): void => {
     caixa.replaceChildren();
@@ -59,8 +73,10 @@ export function criarDicas(pai: HTMLElement) {
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       lentoRestante -= segundos;
       if (!ligado) return;
+      contar(segundos);
       // As outras ações aparecem embaixo da mira.
-      const licao = pegarConvite(estado) === 'skip' ? 'skip' : pegarDicaAtiva(estado);
+      const pular = pegarConvite(estado) === 'skip' && !calada('skip');
+      const licao = pular ? 'skip' : pegarDicaAtiva(estado, calada);
       const proximo = lentoRestante > 0 ? 'slow' : licao;
       if (proximo === mostrado) return;
       mostrado = proximo;

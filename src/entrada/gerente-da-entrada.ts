@@ -41,6 +41,7 @@ export function criarGerenteDaEntrada(
       olhar.y += dy;
     },
     soltarTudo() {
+      controle.esquecerApertos();
       segurado.clear();
       tocado.clear();
       olhar.x = 0;

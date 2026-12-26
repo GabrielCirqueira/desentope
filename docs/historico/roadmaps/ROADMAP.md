@@ -107,7 +107,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 ## Checklist
 
 - [x] **309. Ponto de volta e números de hoje**
-- [ ] **310. Defeitos vistos na gravação**
+- [x] **310. Defeitos vistos na gravação**
 - [ ] **311. O lodo sai em camadas e se junta na frente**
 - [ ] **312. O peso, o brilho e o fecho do Escovão**
 - [ ] **313. O som de limpar**

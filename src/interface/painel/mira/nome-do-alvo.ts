@@ -17,6 +17,8 @@ export function criarRotuloDoAlvo(pai: HTMLElement) {
   const icone = criarElemento(caixa, 'acao-icone', 'img') as HTMLImageElement;
   icone.alt = '';
   const rotulo = criarElemento(caixa, '', 'span');
+  const barra = criarElemento(caixa, 'acao-barra', 'span');
+  const cheio = criarElemento(barra, '', 'span');
   caixa.hidden = true;
   /** Escreve a faixa inteira: a tecla, o cadeado, o desenho e o texto. */
   function desenhar(acao: Acao): void {
@@ -28,11 +30,13 @@ export function criarRotuloDoAlvo(pai: HTMLElement) {
     icone.hidden = !acao.icone;
     if (acao.icone) icone.src = `${BARRA_DE_FERRAMENTAS.pastaDoIcone}/${acao.icone}.webp`;
     rotulo.textContent = acao.texto;
+    barra.hidden = acao.parte === undefined;
     caixa.classList.toggle('aviso', !acao.chave && !acao.chaveDoLugar);
   }
 
   let mostrado = '';
   let desde = 0;
+  let parteMostrada = -1;
   return {
     atualizar(estado: EstadoDoJogo): void {
       const acao = escolherAcao(estado);
@@ -44,6 +48,11 @@ export function criarRotuloDoAlvo(pai: HTMLElement) {
         caixa.hidden = true;
         if (!acao) return;
         desenhar(acao);
+      }
+      const parte = Math.round((acao?.parte ?? 0) * 100);
+      if (parte !== parteMostrada) {
+        parteMostrada = parte;
+        cheio.style.width = `${parte}%`;
       }
       // Só entra depois de um instante no mesmo alvo, para não piscar ao passar por cima.
       if (acao) caixa.hidden = !acao.vivo && agora - desde < PAINEL.atrasoDaAcaoEmSegundos;

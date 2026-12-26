@@ -40,6 +40,27 @@
   background: var(--papel);
 }
 
+/* Quanto do que está em volta já foi limpo. */
+.acao .acao-barra {
+  display: block;
+  width: calc(150 * var(--u));
+  height: calc(18 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: #fff;
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  overflow: hidden;
+}
+
+.acao .acao-barra[hidden] {
+  display: none;
+}
+
+.acao .acao-barra span {
+  display: block;
+  height: 100%;
+  background: var(--amarelo);
+}
+
 /* A ferramenta que falta: o desenho dela dentro da faixa. */
 .acao .acao-icone {
   width: calc(52 * var(--u));

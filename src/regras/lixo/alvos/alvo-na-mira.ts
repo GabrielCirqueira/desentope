@@ -3,7 +3,7 @@ import { GESTOS, type IdDaFerramentaDeGari } from '#configuracao/ferramentas/com
 import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { REGRAS_DO_ALVO, type TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
-import { raloRestanteParaLimpo } from '#regras/agua/ralos';
+import { parteLimpaParaRalo, raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { alcanceDe } from '#regras/ferramentas/comum/gestos';
 import {
@@ -146,8 +146,8 @@ export type DicaDoAlvo =
   | { tipo: 'use'; alvo: TipoPuxado; lavado: boolean }
   /** A mangueira num monte ainda sujo, ou já lavado. */
   | { tipo: 'wash'; done: boolean }
-  /** O ralo ainda não liberou: faltam estas peças da área. */
-  | { tipo: 'locked'; restante: number }
+  /** O ralo ainda não liberou: quanto da área em volta já foi limpo, de 0 a 1. */
+  | { tipo: 'locked'; parteLimpa: number }
   /** O concreto espera: faltam estas áreas limpas. */
   | { tipo: 'areaLocked'; faltando: number }
   /** Há um alvo na mira, mas longe demais. */
@@ -164,7 +164,7 @@ export function pegarDicaDoAlvo(estado: EstadoDoJogo): DicaDoAlvo {
   const regras = REGRAS_DO_ALVO[alvo.tipo];
   const numeros = pegarNumerosDe(estado);
   const restante = alvo.tipo === 'drain' ? raloRestanteParaLimpo(estado, alvo.area) : 0;
-  if (restante > 0) return { tipo: 'locked', restante };
+  if (restante > 0) return { tipo: 'locked', parteLimpa: parteLimpaParaRalo(estado, alvo.area) };
   if (estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo))
     return { tipo: 'wash', done: alvo.lavagem >= 1 };
   const rastelando = estado.ferramentas.segurado === 'rake' && quantidadeDeRastelos(estado) > 0;

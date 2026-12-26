@@ -12,5 +12,5 @@ export const textosDaMira = {
   'target.far': 'Chegue perto',
   'target.areaLocked': 'Limpe mais {quantidade} áreas',
   'target.areaLockedOne': 'Limpe mais 1 área',
-  'target.locked': 'Limpe em volta: {quantidade}',
+  'target.locked': 'Limpe em volta',
 } as const;

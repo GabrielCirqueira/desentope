@@ -11,8 +11,14 @@
 - **Verificação**: O gancho parado leva 9,8 s no pneu, 20,8 s na geladeira e 29,7 s no armário, perto dos 9,5, 18 e 30 s da gravação. `make balance`: 23 de 24, com a falha antiga da rota `expensive`. Quadros por segundo: 233, 159 e 112.
 - **Arquivos**: `scripts/medir/ferramentas.ts`, `testes/apoio/soltar-na-faixa.ts`, `docs/historico/roadmaps/lote-17.md`
 
-### ⏳ Tópico 310 — Defeitos vistos na gravação
-- **Status**: Pendente
+### ✅ Tópico 310 — Defeitos vistos na gravação
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: 1) um Esc vale uma ação: com ele apertado o jogo não tenta prender o mouse, e perder o mouse logo depois de fechar uma tela não abre a Pausa; o E também fecha a barraca, e o botão do controle que fechou a tela não vale no jogo. 2) Toda dica sai em 8 s e descansa 5 minutos, dando a vez para a próxima. 3) "Fale com quem pede" saiu. 4) "Limpe em volta" tem uma barra em vez do número. 5) Folha a menos de 60 cm do olho não é desenhada. 6) O halo do poste acompanha a altura do sol. 7) Os hexágonos eram as flores das áreas limpas, e não papel picado: agora têm cinco pétalas. 8) A linha de medição some com uma tela aberta.
+- **Verificação**: No Chrome, a barraca foi fechada 10 vezes de cada jeito (Esc, E, Fechar e controle simulado) e voltou ao jogo nas 40. A dica do começo sumiu em 8 s e voltou depois de 5 minutos. Fotos olhadas da barraca, da barra, do poste, das flores e da árvore.
+- **Pendente**: Conferir o Esc com teclado de verdade na janela do `make dev`: os testes usam teclas simuladas e o mouse não fica preso neles.
+- **Diferente do plano**: O tronco das árvores já era obstáculo; só a folha precisava mudar.
+- **Arquivos**: `src/aplicacao/ligacoes/entrada.ts`, `src/aplicacao/abertura/fluxo-das-telas.ts`, `src/regras/pedidos/dicas.ts`, `src/interface/painel/avisos/dicas.ts`, `src/interface/painel/mira/nome-do-alvo.ts`, `src/desenho/praca/vida/flores.ts`, `src/desenho/praca/vida/lampadas-dos-postes.ts`
 
 ### ⏳ Tópico 311 — O lodo sai em camadas e se junta na frente
 - **Status**: Pendente

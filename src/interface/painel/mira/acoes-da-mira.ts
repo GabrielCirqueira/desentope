@@ -34,6 +34,8 @@ export interface Acao {
   preso?: boolean;
   /** Muda a todo instante: aparece na hora, sem esperar a mira firmar. */
   vivo?: boolean;
+  /** Quanto já foi feito do que falta, de 0 a 1: vira uma barra que enche. */
+  parte?: number;
 }
 
 const dinheiro = (valor: number): string => `$${valor.toLocaleString('pt-BR')}`;
@@ -142,7 +144,7 @@ function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
     return { chave: null, texto, preso: true };
   }
   if (dica.tipo === 'locked')
-    return { chave: null, texto: t('target.locked', { quantidade: dica.restante }) };
+    return { chave: null, texto: t('target.locked'), parte: dica.parteLimpa };
   // A mochila cheia já diz CHEIA na plaquinha dela.
   if (dica.tipo === 'full') return null;
   return undefined;

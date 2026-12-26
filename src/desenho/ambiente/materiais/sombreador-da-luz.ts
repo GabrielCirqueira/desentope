@@ -26,6 +26,7 @@ import {
   JANELA,
   PAREDE_E_FOLHAS,
   S,
+  TIPO_DA_FOLHAGEM,
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
@@ -70,6 +71,10 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 void main(){
   // Só a barraca em montagem tem plano de corte.
   #include <clipping_planes_fragment>
+  // Folha colada no olho taparia a tela inteira.
+  #ifndef HELD
+  if (${TIPO_DA_FOLHAGEM} && distance(vW, cameraPosition) < ${glsl(S.folhaEscondeEmMetros)}) discard;
+  #endif
   float face = gl_FrontFacing ? 1. : -1.;
   vec3 n = vN * face;
   vec3 color = vColor0, glow = vGlow;

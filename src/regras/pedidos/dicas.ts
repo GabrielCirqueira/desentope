@@ -36,7 +36,6 @@ export type Dica =
   | 'collection'
   | 'repair'
   | 'shop'
-  | 'request'
   | 'rake'
   | 'cida'
   | 'hook'
@@ -81,11 +80,10 @@ function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
   return null;
 }
 
-/** Pedido, loja e conserto: a tecla E só vale de perto, então a dica também. */
+/** Loja e conserto: a tecla E só vale de perto, então a dica também. */
 function dicaDaReabertura(estado: EstadoDoJogo): Dica | null {
   const { reabertura } = estado;
   const naMira = pegarDicaDaReabertura(estado);
-  if (naMira.tipo === 'accept') return 'request';
   if (naMira.tipo === 'shop' && naMira.etapa === 'ready' && !reabertura.shopOpen.some(Boolean))
     return 'shop';
   if (naMira.tipo === 'repair' && naMira.etapa === 'ready' && !reabertura.consertado.some(Boolean))
@@ -101,24 +99,34 @@ function dicaDaNovidade(estado: EstadoDoJogo): Dica | null {
     : null;
 }
 
+const podeComprarAlgo = (estado: EstadoDoJogo): boolean =>
+  IDS_DA_MELHORIA.some((id) => podeComprar(estado, id));
+
 /**
  * Uma dica por vez, na ordem em que se aprende: segurar e andar, correr, tirar do monte, vender,
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
- * depois de feita.
+ * depois de feita. `calada`: a que já ficou o seu tempo na tela dá a vez para a próxima.
  */
-export function pegarDicaAtiva(estado: EstadoDoJogo): Dica | null {
+export function pegarDicaAtiva(
+  estado: EstadoDoJogo,
+  calada: (dica: Dica) => boolean = () => false,
+): Dica | null {
   const { done: pronto } = estado;
-  if (!pronto.wipe) return 'wipe';
-  if (!pronto.run) return 'run';
+  const vale = (dica: Dica | null, situacao: boolean): boolean =>
+    dica !== null && situacao && !calada(dica);
+  if (vale('wipe', !pronto.wipe)) return 'wipe';
+  if (vale('run', pronto.wipe && !pronto.run)) return 'run';
   const proximoDaqui = dicaProximoDaqui(estado);
-  if (proximoDaqui === 'pile') return proximoDaqui;
+  if (vale('pile', proximoDaqui === 'pile')) return 'pile';
   const cheio = pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0;
-  if (!pronto.sell && cheio) return 'sell';
-  if (!pronto.buy && pronto.sell && IDS_DA_MELHORIA.some((id) => podeComprar(estado, id)))
-    return 'buy';
-  if (proximoDaqui) return proximoDaqui;
-  if (!pronto.collection && estado.rarosAchados.length > 0) return 'collection';
-  return dicaDaNovidade(estado) ?? dicaDaReabertura(estado);
+  if (vale('sell', !pronto.sell && cheio)) return 'sell';
+  if (vale('buy', !pronto.buy && pronto.sell && podeComprarAlgo(estado))) return 'buy';
+  if (vale(proximoDaqui, true)) return proximoDaqui;
+  if (vale('collection', !pronto.collection && estado.rarosAchados.length > 0)) return 'collection';
+  const novidade = dicaDaNovidade(estado);
+  if (vale(novidade, true)) return novidade;
+  const reabertura = dicaDaReabertura(estado);
+  return vale(reabertura, true) ? reabertura : null;
 }
 
 /** O que a tecla de interagir faria agora. */

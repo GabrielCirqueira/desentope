@@ -33,6 +33,8 @@ export interface MapaDoControle {
 export interface LeitorDoControle {
   /** Soma ao que o teclado já escreveu em `out`. Sem controle ligado, não muda nada. */
   ler(saida: EstadoDaEntrada): void;
+  /** O que já está apertado não conta como aperto novo: foi ele que fechou a tela. */
+  esquecerApertos(): void;
 }
 
 function primeiroControle(): Gamepad | null {
@@ -44,19 +46,23 @@ function primeiroControle(): Gamepad | null {
 /** O botão passou de solto para apertado desde a última leitura. */
 function criarBordas() {
   const era = new Map<number, boolean>();
-  return (controle: Gamepad, indice: number): boolean => {
+  const apertadoAgora = (controle: Gamepad, indice: number): boolean => {
     const agora = controle.buttons[indice]?.pressed === true;
     const antes = era.get(indice) ?? false;
     era.set(indice, agora);
     return agora && !antes;
   };
+  const esquecer = (controle: Gamepad): void => {
+    for (const [indice, botao] of controle.buttons.entries()) era.set(indice, botao.pressed);
+  };
+  return { apertadoAgora, esquecer };
 }
 
 const limitar = (valor: number): number => Math.max(-1, Math.min(1, valor));
 
 /** Lê o controle de videogame: analógicos andam e olham, botões viram as mesmas ações do teclado. */
 export function criarControle(mapa: MapaDoControle): LeitorDoControle {
-  const apertadoAgora = criarBordas();
+  const { apertadoAgora, esquecer } = criarBordas();
   let ultimoEmSegundos = 0;
   const morto = (valor: number): number =>
     Math.abs(valor) < mapa.zonaMorta
@@ -69,6 +75,10 @@ export function criarControle(mapa: MapaDoControle): LeitorDoControle {
     controle.buttons[indice]?.pressed === true;
 
   return {
+    esquecerApertos() {
+      const controle = primeiroControle();
+      if (controle) esquecer(controle);
+    },
     ler(saida) {
       const controle = primeiroControle();
       if (!controle) return;

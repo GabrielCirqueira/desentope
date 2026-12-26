@@ -22,6 +22,31 @@ export interface Fluxo {
   readonly telas: Telas;
 }
 
+/** O que cada tecla faz com as telas. Um aperto vale uma ação só. */
+function escutarTeclasDasTelas(telas: Telas): void {
+  const teclas: Record<string, (evento: KeyboardEvent) => void> = {
+    // M abre o mapa da cidade jogando e fecha com a mesma tecla.
+    KeyM() {
+      if (telas.atual() === 'playing') telas.ir('map');
+      else if (telas.atual() === 'map') telas.fundo();
+    },
+    // O E que abriu a barraca também a fecha, e não vale de novo como ação do jogo.
+    KeyE(evento) {
+      if (telas.atual() !== 'shop') return;
+      evento.stopImmediatePropagation();
+      telas.fundo();
+    },
+    // Jogando, o Esc pausa; nas telas, volta um passo.
+    Escape() {
+      if (telas.atual() === 'playing') telas.ir('paused');
+      else telas.fundo();
+    },
+  };
+  window.addEventListener('keydown', (evento) => {
+    if (!evento.repeat) teclas[evento.code]?.(evento);
+  });
+}
+
 /** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
 export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
   const telas: Telas = criarTelas((tela, from) => aplicar(tela, from));
@@ -68,18 +93,7 @@ export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
     const comprado = evento.type === 'melhoriaComprada' || evento.type === 'ferramentaComprada';
     if (comprado) desenhos.shop.atualizar(dependencias.jogo.estado);
   });
-  window.addEventListener('keydown', (evento) => {
-    if (evento.code === 'KeyM' && !evento.repeat) {
-      // M abre o mapa da cidade jogando e fecha com a mesma tecla.
-      if (telas.atual() === 'playing') telas.ir('map');
-      else if (telas.atual() === 'map') telas.fundo();
-      return;
-    }
-    if (evento.code !== 'Escape' || evento.repeat) return;
-    // Jogando, o Esc pausa; nas telas, volta um passo.
-    if (telas.atual() === 'playing') telas.ir('paused');
-    else telas.fundo();
-  });
+  escutarTeclasDasTelas(telas);
   escutarSetasDoMenu(dependencias.ui);
   comecarControleDoMenu(dependencias.ui, telas);
   if (import.meta.env.DEV) escutarAbasDoDesenvolvimento(desenhos);

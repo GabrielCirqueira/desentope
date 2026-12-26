@@ -12,7 +12,6 @@ export const textosDasFerramentas = {
   'tool.sledgehammer': 'Marreta',
   'hint.repair': 'Segure para consertar',
   'hint.shop': 'Reabra a loja',
-  'hint.request': 'Fale com quem pede',
   'hint.collection': 'Veja os raros em Progresso',
   'rare.clover': 'Trevo de quatro folhas',
   'rare.nest': 'Ninho',

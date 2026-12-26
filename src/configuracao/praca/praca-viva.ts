@@ -19,7 +19,7 @@ export const VIDA_DA_PRACA = {
     alturaEmMetros: 1.5,
     cor: 0xfff3c4,
   },
-  lampada: { alturaDoBrilhoEmMetros: 3.3, raioDoBrilhoEmMetros: 0.32, cor: 0xffd36b },
+  lampada: { alturaDoBrilhoEmMetros: 3.3, raioDoBrilhoEmMetros: 0.13, cor: 0xffd36b },
   janela: {
     larguraEmMetros: 2.2,
     alturaEmMetros: 1.3,

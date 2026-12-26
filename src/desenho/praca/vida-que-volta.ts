@@ -3,6 +3,7 @@
 import type { Scene } from 'three';
 import { REABERTURA as R } from '#configuracao/lixo/area-quase-limpa';
 import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
+import { elevacaoDoSolEm } from '#desenho/ambiente/clima';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 import { criarFonte } from '#desenho/praca/vida/agua-da-fonte';
@@ -33,7 +34,8 @@ export function criarVidaDoAmbiente(cena: Scene, modelos: AcervoDeModelos) {
     UNIFORMES_DA_REABERTURA.uAlive.value.set(areas.valor);
     const [asa = 0, agua = 0, terminado = 0] = total.valor;
     flores(areas.valor);
-    lampadas(areas.valor, terminado, estado.reabertura.consertado[CONSERTO_DA_LAMPADA] === true);
+    const consertado = estado.reabertura.consertado[CONSERTO_DA_LAMPADA] === true;
+    lampadas(areas.valor, terminado, consertado, elevacaoDoSolEm(parte));
     passaros(asa, tempo);
     borboletas(agua, tempo);
     fonte(agua, tempo);
