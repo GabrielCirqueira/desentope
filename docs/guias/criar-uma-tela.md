@@ -43,7 +43,9 @@ Em `src/aplicacao/abertura/caminhos-entre-telas.ts`:
 - se ela volta para quem a abriu, ponha também em `CAMADAS`. O Esc passa a funcionar sozinho.
 
 ## 4. Criar e mostrar
-Crie a tela em `src/aplicacao/abertura/criar-telas.ts` e mostre-a em `src/aplicacao/abertura/mostrar-telas.ts`. O botão que a abre vai na tela de origem.
+Crie a tela em `src/aplicacao/abertura/criar-telas.ts` e mostre-a em `src/aplicacao/abertura/mostrar-telas.ts`. O botão que a abre vai na tela de origem: em `src/interface/telas/menu/menu.ts`, copie o de Créditos.
+
+Se ela abre pelo menu, acrescente `'news'` também em `SOBRE_MENU`, no mesmo arquivo de mostrar. Sem isso, a praça se limpa de novo a cada volta ao menu. O TypeScript não avisa.
 
 ## 5. O estilo
 Crie o `.css` em `src/interface/estilos/telas/` e acrescente a linha no **fim** de `src/interface/estilos/estilos.css`. Aproveite as peças prontas: `docs/arquitetura/estilos.md`.

@@ -15,7 +15,7 @@ Extraia o pacote, abra o `PROMPT-MODELOS-DETALHADOS.md` dele e cole o texto com 
 | `config/quality.ts` | `src/configuracao/qualidade/niveis.ts` |
 | `config/models.ts` | `src/configuracao/cena/modelos.ts` e `src/configuracao/cena/pastas/` |
 | `render/layout-view.ts` | `src/desenho/regioes/mapa.ts` |
-| a pasta de relatórios em `docs/progresso` | `docs/historico/progresso/relatorios/` |
+| a pasta de relatórios, dentro de "docs/progresso" | `docs/historico/progresso/relatorios/` |
 | `docs/` do pacote | `docs/referencia/` |
 | `art/detalhe` | `art/geradores/`, numa pasta nova |
 
