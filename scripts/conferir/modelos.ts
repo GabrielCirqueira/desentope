@@ -1,10 +1,15 @@
-// Confere os modelos das quatro pastas de `public/`: limite de triângulos, paleta única (a mesma em
+// Confere os modelos das seis pastas de `public/`: limite de triângulos, paleta única (a mesma em
 // todas) e quantidade. Nos detalhados, também a cor das pontas e os nomes das partes.
 // Uso: npm run models:check
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { LIMITES_DO_DETALHADO, LIMITES_DO_LETREIRO_DE_LONGE } from './limites-do-detalhado.ts';
+import {
+  LIMITES_DA_CIDADE,
+  LIMITES_DO_DETALHADO,
+  LIMITES_DO_LETREIRO_DE_LONGE,
+  LIMITES_DO_ULTRA,
+} from './limites-do-detalhado.ts';
 
 interface Gltf {
   nodes?: { name?: string }[];
@@ -15,13 +20,22 @@ interface Gltf {
 }
 
 const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
-const PASTAS = ['models', 'models-light', 'models-detail', 'models-detail-far'];
-/** Quantos modelos cada pasta tem. O que falta nas detalhadas está em `pastas-dos-modelos.ts`. */
+const PASTAS = [
+  'models',
+  'models-light',
+  'models-detail',
+  'models-detail-far',
+  'models-ultra',
+  'models-ultra-far',
+];
+/** Quantos modelos cada pasta tem. O que não tem versão de longe está em `pastas-dos-modelos.ts`. */
 const QUANTIDADE_ESPERADA: Record<string, number> = {
   models: 319,
   'models-light': 319,
-  'models-detail': 303,
+  'models-detail': 319,
   'models-detail-far': 234,
+  'models-ultra': 319,
+  'models-ultra-far': 234,
 };
 const LIMITES_DA_PASTA: Record<string, number> = {
   trash: 900,
@@ -40,43 +54,6 @@ const LIMITES_DA_PASTA: Record<string, number> = {
   // Lotes 9 e 10 (modelos guardados).
   people: 4_500,
 };
-/** Os modelos da reabertura, da feira e do parque têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
-const LIMITES_DA_CIDADE = new Map<string, number>([
-  ['shop-bakery', 6000],
-  ['shop-pharmacy', 6000],
-  ['shop-market', 6000],
-  ['shop-bar', 6000],
-  ['shop-icecream', 6000],
-  ['shop-barber', 6000],
-  ['shop-florist', 6000],
-  ['shop-bookstore', 6000],
-  ['shop-closed', 6000],
-  ['bench-broken', 6000],
-  ['lamp-post-broken', 6000],
-  ['fountain-broken', 6000],
-  ['swing-broken', 6000],
-  ['bus-stop-broken', 6000],
-  ['popcorn-cart-broken', 6000],
-  ['planter-square-broken', 6000],
-  ['cafe-table-broken', 6000],
-  ['stall-fruit', 6000],
-  ['stall-fish', 6000],
-  ['stall-pastel', 6000],
-  ['crate-wood', 6000],
-  ['crate-tomato', 6000],
-  ['market-scale', 6000],
-  ['grain-sacks', 6000],
-  ['shopping-trolley', 6000],
-  ['piano', 5000],
-  ['vending-machine', 5000],
-  ['rowboat', 5000],
-  ['kiddie-pool', 5000],
-  ['filing-cabinet', 5000],
-  ['concrete-mixer', 5000],
-  ['water-tank', 5000],
-  ['pool-table', 5000],
-  ['arcade', 5000],
-]);
 // Peças de destaque do cenário têm limite maior. Ver docs/referencia/estilo-visual.md.
 const LIMITE_DO_DESTAQUE = 20_000;
 const DESTAQUES = new Set([
@@ -122,9 +99,10 @@ function hashDaPaleta({ gltf, cuba }: { gltf: Gltf; cuba: Buffer }): string {
 const problems: string[] = [];
 
 function limiteDe(nomeDaPasta: string, pasta: string, nome: string): number | undefined {
-  if (nomeDaPasta === 'models-detail') return LIMITES_DO_DETALHADO[pasta]?.[0];
-  if (nomeDaPasta === 'models-detail-far')
-    return LIMITES_DO_LETREIRO_DE_LONGE.get(nome) ?? LIMITES_DO_DETALHADO[pasta]?.[1];
+  const limites = nomeDaPasta.startsWith('models-ultra') ? LIMITES_DO_ULTRA : LIMITES_DO_DETALHADO;
+  if (nomeDaPasta === 'models-detail' || nomeDaPasta === 'models-ultra') return limites[pasta]?.[0];
+  if (nomeDaPasta.endsWith('-far'))
+    return LIMITES_DO_LETREIRO_DE_LONGE.get(nome) ?? limites[pasta]?.[1];
   if (DESTAQUES.has(nome)) return LIMITE_DO_DESTAQUE;
   return LIMITES_DA_CIDADE.get(nome) ?? LIMITES_DA_PASTA[pasta];
 }
@@ -162,7 +140,7 @@ for (const nomeDaPasta of PASTAS) {
       const quantidade = contarTriangulos(glb.gltf);
       triangulos += quantidade;
       const limite = limiteDe(nomeDaPasta, pasta, nome);
-      if (nomeDaPasta.startsWith('models-detail')) conferirDetalhado(rotulo, arquivo, glb.gltf);
+      if (/^models-(detail|ultra)/.test(nomeDaPasta)) conferirDetalhado(rotulo, arquivo, glb.gltf);
       if (limite === undefined) problems.push(`${rotulo}: pasta sem limite definido`);
       else if (quantidade > limite)
         problems.push(`${rotulo}: ${quantidade} triângulos, limite ${limite}`);

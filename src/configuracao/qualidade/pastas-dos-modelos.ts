@@ -1,19 +1,19 @@
-// As pastas de modelos de `public/` e de onde vem o modelo que uma delas não tem.
+// As pastas de modelos de `public/` que o jogo carrega e de onde vem o modelo sem versão de longe.
 
 /** Todas têm os mesmos nomes, partes e encaixes: só o desenho muda. */
-export type DirecaoDosModelos = 'models' | 'models-light' | 'models-detail' | 'models-detail-far';
+export type DirecaoDosModelos =
+  'models-light' | 'models-detail' | 'models-detail-far' | 'models-ultra' | 'models-ultra-far';
 
-/** Modelos do jogo antigo que não ganharam versão detalhada. */
-const SEM_DETALHE =
-  /^(clog\/layer-|drains\/clog-|scenery\/(building-[abc]|platform|plaza-floor|sidewalk)\b)/;
+/** Modelos que não têm versão de longe: usa-se a de perto do próprio nível. */
+const SEM_LONGE =
+  /^((tools|rares|dirt|drains|clog)\/|scenery\/(building-[abc]|platform|plaza-floor|sidewalk)\b)/;
 
-/** Pastas em que o detalhado não tem versão de longe: usa-se a de perto. */
-const SEM_LONGE = /^(tools|rares|dirt|drains|clog)\//;
+const PERTO_DE: Partial<Record<DirecaoDosModelos, DirecaoDosModelos>> = {
+  'models-detail-far': 'models-detail',
+  'models-ultra-far': 'models-ultra',
+};
 
 /** A pasta em que este modelo existe de verdade. */
 export function pastaDoModelo(pedida: DirecaoDosModelos, caminho: string): DirecaoDosModelos {
-  const longe = pedida === 'models-detail-far';
-  if (!longe && pedida !== 'models-detail') return pedida;
-  if (SEM_DETALHE.test(caminho)) return longe ? 'models-light' : 'models';
-  return longe && SEM_LONGE.test(caminho) ? 'models-detail' : pedida;
+  return (SEM_LONGE.test(caminho) && PERTO_DE[pedida]) || pedida;
 }

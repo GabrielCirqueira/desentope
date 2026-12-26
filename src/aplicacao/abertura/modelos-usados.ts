@@ -36,10 +36,7 @@ export const modelosPrincipais = (): NomeDoModelo[] => [
   ...pegarModelosDoChao(),
 ];
 
-/**
- * Os que vêm sempre da pasta leve: o mapa da praça só existe nela (a versão normal dele nunca é
- * desenhada), e os alvos a usam de longe.
- */
+/** O cenário e os alvos, que têm também a versão de longe. */
 export const modelosDaLuz = (): NomeDoModelo[] => [
   ...pegarModelosDoAlvoDetalhado(),
   ...pegarModelosDaPraca(),

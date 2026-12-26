@@ -32,7 +32,6 @@ export const textosDasOpcoes = {
   'options.fovDegrees': 'Campo de visão',
   'options.quality': 'Qualidade',
   'options.quality.changing': 'Trocando os gráficos…',
-  'options.quality.high': 'Alto',
   'options.quality.ultra': 'Ultra',
   'options.fullscreen': 'Tela',
   'options.fullscreen.on': 'Cheia',

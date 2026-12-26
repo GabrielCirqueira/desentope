@@ -45,3 +45,6 @@
 | M35 | Luz mais realista | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M36 | trocar o nível de imagem vale na hora | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M37 | lista de modelos por nível de gráfico | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M38 | três níveis de gráfico, cada um com os próprios modelos | 🔄 Em andamento | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M39 | textura nas superfícies do Ultra | 🔄 Em andamento | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M40 | iluminação Realista ou Cartoon | 🔄 Em andamento | 26/12/2026 | [ver](MELHORIAS_2.md) |

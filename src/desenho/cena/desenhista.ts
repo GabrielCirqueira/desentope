@@ -45,7 +45,7 @@ export function ajustarDesenhista(
   ajuste: AjusteDaQualidade,
 ): void {
   desenhista.shadowMap.enabled = ajuste.sombras;
-  instalarTom(desenhista, ajuste.direcaoDosModelos === 'models-detail');
+  instalarTom(desenhista, ajuste.direcaoDosModelos !== 'models-light');
   caberDesenhista(desenhista, pai, ajuste);
 }
 

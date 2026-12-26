@@ -10,7 +10,7 @@ import { PORTA_DO_JOGO } from '../comum/porta.ts';
 
 // `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `aplicacao/desenvolvimento/partidas-prontas.ts`).
 const URL_DO_JOGO = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
-const NIVEIS = process.env.NIVEIS?.split(',') ?? ['ultra', 'high', 'normal', 'light'];
+const NIVEIS = process.env.NIVEIS?.split(',') ?? ['ultra', 'normal', 'light'];
 const ROTULO = process.argv[2] ?? 'sem rótulo';
 const RELATORIO = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */

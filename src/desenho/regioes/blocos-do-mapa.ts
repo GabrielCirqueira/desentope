@@ -11,6 +11,7 @@ import {
 export const ehSemGrupo = (modelo: NomeDoModelo): boolean =>
   (SEM_GRUPO_MODELOS as readonly NomeDoModelo[]).includes(modelo);
 
+const PREDIO = /^building-/;
 const ehAlto = (modelo: NomeDoModelo): boolean => /building|tree|palm/.test(modelo);
 
 /**
@@ -26,6 +27,19 @@ export function dividirPorDetalhe(
     { items: bloco.filter((item) => ehAlto(item.model)), lancamentos: true },
     { items: bloco.filter((item) => !ehAlto(item.model)), lancamentos: false },
   ];
+}
+
+/** O prédio pode trocar de versão mais perto que o resto: aí o bloco se parte em dois. */
+export function dividirPorDistancia(
+  bloco: readonly ItemDoMapa[],
+  metros: { cenarioDePertoEmMetros: number; prediosDePertoEmMetros: number },
+): { itens: readonly ItemDoMapa[]; metros: number }[] {
+  const { cenarioDePertoEmMetros: resto, prediosDePertoEmMetros: predios } = metros;
+  if (resto === predios) return [{ itens: bloco, metros: resto }];
+  return [
+    { itens: bloco.filter((item) => PREDIO.test(item.model)), metros: predios },
+    { itens: bloco.filter((item) => !PREDIO.test(item.model)), metros: resto },
+  ].filter(({ itens }) => itens.length > 0);
 }
 
 export function colocarItem(item: ItemDoMapa, alvo: Matrix4): Matrix4 {

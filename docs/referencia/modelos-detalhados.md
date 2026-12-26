@@ -1,14 +1,14 @@
 # Modelos detalhados
 
-Os modelos dos níveis **Normal, Alto e Ultra**. Os outros dois conjuntos (`models` e `models-light`) continuam, no nível Leve. Não apague nem substitua nada.
+Os modelos do nível **Normal**. O Leve usa `models-light`, o Ultra usa `models-ultra` e `models-ultra-far`, e `models` ficou guardado. Não apague nem substitua nada.
 
 Este texto veio com o pacote. Como o jogo usa os modelos está em [cena e modelos](../arquitetura/cena-e-modelos.md). Os scripts que os geraram estão no pacote e só rodam na máquina em que foram feitos.
 
 | Pasta | O que é | Quantos |
 |---|---|---|
 | `public/models` e `public/models-light` | os de hoje | como estão |
-| `public/models-detail` | detalhado, para perto | 302 |
-| `public/models-detail-far` | o mesmo desenho, simplificado para longe | 233 |
+| `public/models-detail` | detalhado, para perto | 319 |
+| `public/models-detail-far` | o mesmo desenho, simplificado para longe | 234 |
 
 Mesmos nomes de arquivo, mesmas partes, mesmos pontos de encaixe (`slot-*`, `stand`, `camera-shop`, `needle`, `grate`...) e mesmo ponto de origem dos de hoje. `tools`, `rares`, `dirt`, `drains` e `clog` não têm versão de longe: use a de perto.
 

@@ -1,8 +1,8 @@
 # Desempenho
 Por que o jogo roda leve, como medir e o que não fazer.
 
-## Os quatro níveis
-O Leve usa os modelos antigos. Normal, Alto e Ultra usam os detalhados: muda a nitidez e a distância em que aparece o de perto.
+## Os três níveis
+Leve, Normal e Ultra têm cada um o próprio conjunto de modelos. Mudam também a nitidez e a distância em que aparece o de perto.
 
 A tabela com o que muda em cada nível, os modelos e a velocidade medida está em [gráficos](../funcionalidades/graficos.md).
 

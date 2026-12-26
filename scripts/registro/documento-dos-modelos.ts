@@ -47,7 +47,7 @@ function resumo(): string[] {
     '|---|---|---|---|',
     ...PASTAS.map(
       (pasta) =>
-        `| \`${pasta}/\` | ${quantos(pasta, LINHAS)} | ${quantos(pasta, emUso)} | ${quantos(pasta, guardados)} |`,
+        `| \`${pasta}/\` | ${quantos(pasta, LINHAS)} | ${pasta === 'models' ? 0 : quantos(pasta, emUso)} | ${quantos(pasta, pasta === 'models' ? LINHAS : guardados)} |`,
     ),
     '',
     `Arquivos sem cadastro: ${semCadastro.join(', ') || 'nenhum'}.`,
@@ -55,7 +55,7 @@ function resumo(): string[] {
   ];
 }
 
-/** Quantas versões cada objeto tem, e a lista dos que não têm as quatro. */
+/** Quantas versões cada objeto tem, e a lista dos que não têm todas. */
 function versoesDeCadaObjeto(): string[] {
   const com = (quantas: number): Linha[] =>
     LINHAS.filter(({ arquivos }) => arquivos.size === quantas);
@@ -66,15 +66,18 @@ function versoesDeCadaObjeto(): string[] {
         ? [`- \`${tipo}/\` (${nomes.length}): ${nomes.map(({ nome }) => `\`${nome}\``).join(', ')}`]
         : [];
     });
-  const incompletos = [3, 2, 1].filter((quantas) => com(quantas).length > 0);
+  const todas = PASTAS.length;
+  const incompletos = PASTAS.map((_, i) => todas - 1 - i).filter(
+    (quantas) => com(quantas).length > 0,
+  );
   return [
     '## Quantas versões cada objeto tem',
     '',
-    'Um objeto tem no máximo quatro versões, uma por pasta. Nem todos têm as quatro.',
+    `Um objeto tem no máximo ${todas} versões, uma por pasta. Nem todos têm todas.`,
     '',
     '| Versões | Objetos | Em uso | Guardados |',
     '|---|---|---|---|',
-    ...[4, ...incompletos].map((quantas) => {
+    ...[todas, ...incompletos].map((quantas) => {
       const usados = com(quantas).filter(({ nome }) => USADOS.has(nome)).length;
       return `| ${quantas} | ${com(quantas).length} | ${usados} | ${com(quantas).length - usados} |`;
     }),
@@ -101,7 +104,7 @@ function tabelaDaPasta(tipo: string): string[] {
     `### \`${tipo}/\` (${linhas.length})`,
     '',
     `| Modelo | Onde aparece | ${PASTAS.map((pasta) => `\`${pasta}\``).join(' | ')} |`,
-    '|---|---|---|---|---|---|',
+    `|---|---|${PASTAS.map(() => '---|').join('')}`,
     ...linhas.map(({ nome, arquivos }) => {
       const tamanhos = PASTAS.map((pasta) => {
         const arquivo = arquivos.get(pasta);

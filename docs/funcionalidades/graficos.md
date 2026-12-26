@@ -122,292 +122,291 @@ Gerado do código por `npx vite-node scripts/registro/documento-dos-modelos.ts`.
 <!-- modelos: início do trecho gerado -->
 O jogo usa **226 modelos**. A primeira tabela diz de que pasta de `public/` cada nível tira cada tipo; as seguintes listam modelo por modelo.
 
-| Tipo | Leve | Normal | Alto | Ultra |
-|---|---|---|---|---|
-| Lixo solto (36) | `models` até 2,5 m, depois `models-light` | `models-detail` até 6 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` |
-| Montes (14) | `models` até 2,5 m, depois `models-light` | `models-detail` até 6 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` |
-| Objetos grandes (20) | `models` até 2,5 m, depois `models-light` | `models-detail` até 6 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` |
-| Ferramentas (18) | `models` | `models-detail` | `models-detail` | `models-detail` |
-| Gente e bichos (6) | `models-light` | `models-detail` | `models-detail` | `models-detail` |
-| Cenário em blocos (61) | `models-light` | `models-detail` até 6 m, depois `models-detail-far` | `models-detail` até 25 m, depois `models-detail-far` | `models-detail` até 32 m, depois `models-detail-far` |
-| Peças avulsas do cenário (36) | `models-light` | `models-detail` | `models-detail` | `models-detail` |
-| Raros (24) | `models` | `models-detail` | `models-detail` | `models-detail` |
-| Sujeira do chão e outras peças (11) | `models` | `models-detail` | `models-detail` | `models-detail` |
+| Tipo | Leve | Normal | Ultra |
+|---|---|---|---|
+| Lixo solto (36) | `models-light` | `models-detail` até 12 m, depois `models-detail-far` | `models-ultra` até 25 m, depois `models-ultra-far` |
+| Montes (14) | `models-light` | `models-detail` até 12 m, depois `models-detail-far` | `models-ultra` até 25 m, depois `models-ultra-far` |
+| Objetos grandes (20) | `models-light` | `models-detail` até 12 m, depois `models-detail-far` | `models-ultra` até 25 m, depois `models-ultra-far` |
+| Ferramentas (18) | `models-light` | `models-detail` | `models-ultra` |
+| Gente e bichos (6) | `models-light` | `models-detail` | `models-ultra` |
+| Cenário em blocos (61) | `models-light` | `models-detail` até 14 m, depois `models-detail-far` | `models-ultra` até 25 m (prédios, 16 m), depois `models-ultra-far` |
+| Peças avulsas do cenário (36) | `models-light` | `models-detail` | `models-ultra` |
+| Raros (24) | `models-light` | `models-detail` | `models-ultra` |
+| Sujeira do chão e outras peças (11) | `models-light` | `models-detail` | `models-ultra` |
 
 Nas tabelas abaixo, o número é quantos triângulos o modelo tem naquela pasta, e **—** quer dizer que aquele nível não desenha esse arquivo.
 
-- ¹ Também aparece sozinho (conserto pronto, carro ou árvore que se mexe, portão). Aí não troca pela distância: `models-light` no Leve e `models-detail` nos outros.
-- ² No Leve aparece nas duas versões, em lugares diferentes da praça.
+- ¹ Também aparece sozinho (conserto pronto, carro ou árvore que se mexe, portão). Aí não troca pela distância: usa sempre a versão de perto.
 - Peça de lixo que voa, objeto grande sendo puxado e lixo na ferramenta usam sempre a versão de perto.
 
 ### Lixo solto
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `trash/apple-core` | 234 | 234 | 458 | 190 |
-| `trash/bag-black` | 680 | 314 | 736 | 190 |
-| `trash/bag-torn` | 676 | 289 | 1.744 | 189 |
-| `trash/bag-white` | 740 | 299 | 644 | 190 |
-| `trash/banana-peel` | 160 | 160 | 192 | 192 |
-| `trash/bottle` | 628 | 414 | 762 | 190 |
-| `trash/bottle-crushed` | 628 | 409 | 762 | 190 |
-| `trash/can` | 496 | 416 | 748 | 189 |
-| `trash/cardboard-box` | 92 | 92 | 944 | 150 |
-| `trash/concrete-block` | 396 | 288 | 940 | 190 |
-| `trash/concrete-rebar` | 464 | 286 | 1.176 | 190 |
-| `trash/crate-broken` | 872 | 294 | 1.584 | 190 |
-| `trash/egg-carton` | 416 | 278 | 1.860 | 179 |
-| `trash/fish-bone` | 148 | 148 | 532 | 170 |
-| `trash/fruit-net` | 806 | 596 | 1.592 | 649 |
-| `trash/gear` | 728 | 420 | 1.060 | 190 |
-| `trash/hubcap` | 644 | 298 | 978 | 190 |
-| `trash/jug` | 536 | 395 | 548 | 190 |
-| `trash/leaf-thin` | 260 | 118 | 38 | 38 |
-| `trash/leaf-wide` | 260 | 118 | 36 | 36 |
-| `trash/log` | 684 | 297 | 1.376 | 190 |
-| `trash/metal-pipe` | 664 | 282 | 978 | 188 |
-| `trash/metal-sheet` | 512 | 287 | 596 | 190 |
-| `trash/milk-carton` | 74 | 74 | 246 | 90 |
-| `trash/mud-big` | 448 | 288 | 940 | 190 |
-| `trash/mud-small` | 392 | 285 | 780 | 190 |
-| `trash/newspaper` | 156 | 156 | 444 | 178 |
-| `trash/old-shoe` | 232 | 232 | 676 | 190 |
-| `trash/paper-cup` | 152 | 152 | 440 | 174 |
-| `trash/pizza-box` | 180 | 180 | 860 | 188 |
-| `trash/plank` | 356 | 291 | 226 | 80 |
-| `trash/snack-bag` | 92 | 92 | 356 | 104 |
-| `trash/stone` | 440 | 280 | 480 | 190 |
-| `trash/tin-can` | 356 | 288 | 1.102 | 190 |
-| `trash/tire-motorcycle` | 824 | 518 | 3.966 | 467 |
-| `trash/twig-leaves` | 288 | 148 | 256 | 170 |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `trash/apple-core` | 234 | 458 | 190 | 869 | 188 |
+| `trash/bag-black` | 314 | 736 | 190 | 1.538 | 320 |
+| `trash/bag-torn` | 289 | 1.744 | 189 | 2.203 | 320 |
+| `trash/bag-white` | 299 | 644 | 190 | 1.560 | 320 |
+| `trash/banana-peel` | 160 | 192 | 192 | 386 | 182 |
+| `trash/bottle` | 414 | 762 | 190 | 1.900 | 190 |
+| `trash/bottle-crushed` | 409 | 762 | 190 | 1.900 | 419 |
+| `trash/can` | 416 | 748 | 189 | 1.855 | 189 |
+| `trash/cardboard-box` | 92 | 944 | 150 | 1.691 | 190 |
+| `trash/concrete-block` | 288 | 940 | 190 | 1.900 | 190 |
+| `trash/concrete-rebar` | 286 | 1.176 | 190 | 1.480 | 190 |
+| `trash/crate-broken` | 294 | 1.584 | 190 | 1.900 | 190 |
+| `trash/egg-carton` | 278 | 1.860 | 179 | 1.860 | 179 |
+| `trash/fish-bone` | 148 | 532 | 170 | 1.018 | 170 |
+| `trash/fruit-net` | 596 | 1.592 | 649 | 1.900 | 649 |
+| `trash/gear` | 420 | 1.060 | 190 | 1.900 | 190 |
+| `trash/hubcap` | 298 | 978 | 190 | 1.500 | 188 |
+| `trash/jug` | 395 | 548 | 190 | 1.108 | 190 |
+| `trash/leaf-thin` | 118 | 38 | 38 | 38 | 38 |
+| `trash/leaf-wide` | 118 | 36 | 36 | 36 | 36 |
+| `trash/log` | 297 | 1.376 | 190 | 1.899 | 190 |
+| `trash/metal-pipe` | 282 | 978 | 188 | 1.167 | 189 |
+| `trash/metal-sheet` | 287 | 596 | 190 | 794 | 190 |
+| `trash/milk-carton` | 74 | 246 | 90 | 468 | 252 |
+| `trash/mud-big` | 288 | 940 | 190 | 1.786 | 190 |
+| `trash/mud-small` | 285 | 780 | 190 | 1.482 | 190 |
+| `trash/newspaper` | 156 | 444 | 178 | 444 | 178 |
+| `trash/old-shoe` | 232 | 676 | 190 | 1.270 | 188 |
+| `trash/paper-cup` | 152 | 440 | 174 | 1.457 | 418 |
+| `trash/pizza-box` | 180 | 860 | 188 | 1.653 | 420 |
+| `trash/plank` | 291 | 226 | 80 | 296 | 88 |
+| `trash/snack-bag` | 92 | 356 | 104 | 1.839 | 420 |
+| `trash/stone` | 280 | 480 | 190 | 912 | 190 |
+| `trash/tin-can` | 288 | 1.102 | 190 | 1.899 | 420 |
+| `trash/tire-motorcycle` | 518 | 3.966 | 467 | 3.972 | 467 |
+| `trash/twig-leaves` | 148 | 256 | 170 | 451 | 170 |
 
 ### Montes
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `piles/bags` | 4.964 | 1.800 | 5.396 | 1.300 |
-| `piles/bags-long` | 5.982 | 1.911 | 5.998 | 1.300 |
-| `piles/bottles` | 5.941 | 1.982 | 9.456 | 1.297 |
-| `piles/bottles-crates` | 5.954 | 3.042 | 8.314 | 1.300 |
-| `piles/leaves-large` | 5.658 | 3.536 | 6.065 | 1.300 |
-| `piles/leaves-medium` | 4.030 | 2.677 | 3.677 | 1.299 |
-| `piles/leaves-small` | 2.482 | 1.673 | 2.155 | 1.299 |
-| `piles/metal` | 5.844 | 2.155 | 11.147 | 1.298 |
-| `piles/mixed` | 6.307 | 1.937 | 9.335 | 1.297 |
-| `piles/mud` | 5.494 | 1.840 | 5.499 | 1.300 |
-| `piles/rubble` | 5.951 | 1.990 | 7.599 | 1.297 |
-| `piles/tires` | 5.277 | 1.002 | 6.573 | 1.141 |
-| `piles/wood` | 5.647 | 1.777 | 7.106 | 1.279 |
-| `piles/wood-pallets` | 3.998 | 1.835 | 4.375 | 1.299 |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `piles/bags` | 1.800 | 5.396 | 1.300 | 8.277 | 1.300 |
+| `piles/bags-long` | 1.911 | 5.998 | 1.300 | 8.367 | 1.300 |
+| `piles/bottles` | 1.982 | 9.456 | 1.297 | 10.402 | 1.298 |
+| `piles/bottles-crates` | 3.042 | 8.314 | 1.300 | 8.999 | 1.300 |
+| `piles/leaves-large` | 3.536 | 6.065 | 1.300 | 8.378 | 1.300 |
+| `piles/leaves-medium` | 2.677 | 3.677 | 1.299 | 5.956 | 1.300 |
+| `piles/leaves-small` | 1.673 | 2.155 | 1.299 | 4.094 | 1.300 |
+| `piles/metal` | 2.155 | 11.147 | 1.298 | 11.147 | 1.298 |
+| `piles/mixed` | 1.937 | 9.335 | 1.297 | 9.335 | 1.297 |
+| `piles/mud` | 1.840 | 5.499 | 1.300 | 8.999 | 1.300 |
+| `piles/rubble` | 1.990 | 7.599 | 1.297 | 10.883 | 1.299 |
+| `piles/tires` | 1.002 | 6.573 | 1.141 | 9.000 | 1.288 |
+| `piles/wood` | 1.777 | 7.106 | 1.279 | 9.272 | 1.282 |
+| `piles/wood-pallets` | 1.835 | 4.375 | 1.299 | 4.579 | 1.300 |
 
 ### Objetos grandes
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `big/arcade` | 1.328 | 841 | 3.976 | 419 |
-| `big/bathtub` | 764 | 420 | 2.204 | 420 |
-| `big/concrete-mixer` | 2.164 | 1.364 | 5.569 | 420 |
-| `big/filing-cabinet` | 1.128 | 706 | 2.390 | 420 |
-| `big/fridge` | 584 | 415 | 1.950 | 419 |
-| `big/kiddie-pool` | 2.066 | 1.164 | 2.522 | 419 |
-| `big/mattress` | 768 | 420 | 3.111 | 419 |
-| `big/old-tv` | 648 | 382 | 1.046 | 420 |
-| `big/piano` | 2.296 | 1.265 | 3.843 | 420 |
-| `big/pool-table` | 3.612 | 2.036 | 4.684 | 418 |
-| `big/rowboat` | 1.312 | 805 | 2.588 | 419 |
-| `big/shopping-cart` | 684 | 394 | 2.888 | 418 |
-| `big/sofa` | 792 | 442 | 2.630 | 419 |
-| `big/stove` | 888 | 438 | 2.591 | 419 |
-| `big/toilet` | 668 | 417 | 1.594 | 418 |
-| `big/tractor-tire` | 672 | 435 | 4.386 | 498 |
-| `big/vending-machine` | 2.752 | 1.569 | 4.418 | 420 |
-| `big/wardrobe` | 576 | 420 | 1.443 | 420 |
-| `big/washing-machine` | 600 | 408 | 2.138 | 420 |
-| `big/water-tank` | 1.512 | 885 | 2.578 | 420 |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `big/arcade` | 841 | 3.976 | 419 | 4.273 | 420 |
+| `big/bathtub` | 420 | 2.204 | 420 | 3.946 | 420 |
+| `big/concrete-mixer` | 1.364 | 5.569 | 420 | 6.000 | 420 |
+| `big/filing-cabinet` | 706 | 2.390 | 420 | 2.988 | 420 |
+| `big/fridge` | 415 | 1.950 | 419 | 2.258 | 420 |
+| `big/kiddie-pool` | 1.164 | 2.522 | 419 | 4.870 | 419 |
+| `big/mattress` | 420 | 3.111 | 419 | 3.774 | 419 |
+| `big/old-tv` | 382 | 1.046 | 420 | 1.455 | 420 |
+| `big/piano` | 1.265 | 3.843 | 420 | 4.972 | 420 |
+| `big/pool-table` | 2.036 | 4.684 | 418 | 5.999 | 419 |
+| `big/rowboat` | 805 | 2.588 | 419 | 3.230 | 419 |
+| `big/shopping-cart` | 394 | 2.888 | 418 | 4.273 | 419 |
+| `big/sofa` | 442 | 2.630 | 419 | 3.847 | 418 |
+| `big/stove` | 438 | 2.591 | 419 | 3.673 | 420 |
+| `big/toilet` | 417 | 1.594 | 418 | 3.249 | 418 |
+| `big/tractor-tire` | 435 | 4.386 | 498 | 7.917 | 499 |
+| `big/vending-machine` | 1.569 | 4.418 | 420 | 5.559 | 420 |
+| `big/wardrobe` | 420 | 1.443 | 420 | 2.144 | 420 |
+| `big/washing-machine` | 408 | 2.138 | 420 | 4.076 | 420 |
+| `big/water-tank` | 885 | 2.578 | 420 | 4.063 | 420 |
 
 ### Ferramentas
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `tools/axe` | 1.092 | — | 1.176 | — |
-| `tools/broom` | 720 | — | 1.744 | — |
-| `tools/crowbar` | 1.384 | — | 1.448 | — |
-| `tools/floor-scrubber` | 1.916 | — | 2.852 | — |
-| `tools/grabber` | 896 | — | 832 | — |
-| `tools/hand` | 5.536 | — | 5.792 | — |
-| `tools/hand-brush` | 1.636 | — | 1.668 | — |
-| `tools/hook` | 3.472 | — | 3.512 | — |
-| `tools/hose` | 2.704 | — | 3.396 | — |
-| `tools/leaf-blower` | 904 | — | 1.212 | — |
-| `tools/mega-scrubber` | 2.816 | — | 4.608 | — |
-| `tools/mop` | 2.716 | — | 3.004 | — |
-| `tools/push-broom` | 1.524 | — | 1.668 | — |
-| `tools/rake` | 1.280 | — | 1.280 | — |
-| `tools/shovel` | 2.040 | — | 2.056 | — |
-| `tools/sledgehammer` | 1.364 | — | 1.316 | — |
-| `tools/squeegee` | 804 | — | 788 | — |
-| `tools/suction` | 8.566 | — | 9.974 | — |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `tools/axe` | 1.092 | 1.176 | — | 1.368 | — |
+| `tools/broom` | 720 | 1.744 | — | 1.808 | — |
+| `tools/crowbar` | 1.384 | 1.448 | — | 1.440 | — |
+| `tools/floor-scrubber` | 1.916 | 2.852 | — | 3.228 | — |
+| `tools/grabber` | 896 | 832 | — | 876 | — |
+| `tools/hand` | 2.388 | 5.792 | — | 5.792 | — |
+| `tools/hand-brush` | 1.636 | 1.668 | — | 1.870 | — |
+| `tools/hook` | 1.492 | 3.512 | — | 3.552 | — |
+| `tools/hose` | 1.292 | 3.396 | — | 3.624 | — |
+| `tools/leaf-blower` | 904 | 1.212 | — | 1.724 | — |
+| `tools/mega-scrubber` | 2.816 | 4.608 | — | 5.012 | — |
+| `tools/mop` | 2.716 | 3.004 | — | 5.442 | — |
+| `tools/push-broom` | 1.524 | 1.668 | — | 1.748 | — |
+| `tools/rake` | 1.280 | 1.280 | — | 1.296 | — |
+| `tools/shovel` | 994 | 2.056 | — | 2.106 | — |
+| `tools/sledgehammer` | 1.364 | 1.316 | — | 1.604 | — |
+| `tools/squeegee` | 804 | 788 | — | 948 | — |
+| `tools/suction` | 3.172 | 9.974 | — | 9.974 | — |
 
 ### Gente e bichos
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `people/baker` | — | 1.459 | 11.796 | — |
-| `people/cat` | — | 1.470 | 7.844 | — |
-| `people/dog` | — | 1.472 | 9.545 | — |
-| `people/grandma` | — | 1.438 | 13.326 | — |
-| `people/kid` | — | 1.497 | 12.933 | — |
-| `people/man` | — | 1.457 | 10.489 | — |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `people/baker` | 1.459 | 11.796 | — | 13.700 | — |
+| `people/cat` | 1.470 | 7.844 | — | 11.754 | — |
+| `people/dog` | 1.472 | 9.545 | — | 12.587 | — |
+| `people/grandma` | 1.438 | 13.326 | — | 13.996 | — |
+| `people/kid` | 1.497 | 12.933 | — | 13.895 | — |
+| `people/man` | 1.457 | 10.489 | — | 12.525 | — |
 
 ### Cenário em blocos
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `scenery/bench` ¹ | — | 903 | 1.440 | 802 |
-| `scenery/bicycle` | — | 1.493 | 9.881 | 5.615 |
-| `props/bike-rack` | — | 476 | 1.358 | 520 |
-| `kit/building-a-balcony` ¹ | — | 348 | 2.546 | 492 |
-| `kit/building-a-windows` ¹ | — | 432 | 1.998 | 270 |
-| `kit/building-b-balcony` | — | 388 | 2.213 | 453 |
-| `kit/building-b-windows` ¹ | — | 144 | 1.799 | 349 |
-| `kit/building-c-balcony` | — | 388 | 2.551 | 493 |
-| `kit/building-c-windows` | — | 144 | 2.048 | 497 |
-| `kit/building-door` | — | 431 | 2.558 | 452 |
-| `kit/building-roof` ¹ | — | 132 | 438 | 148 |
-| `kit/building-roof-tank` | — | 452 | 1.211 | 667 |
-| `kit/building-shop-blue` ¹ | — | 420 | 1.732 | 472 |
-| `kit/building-shop-green` ¹ | — | 420 | 1.732 | 472 |
-| `kit/building-shop-red` | — | 420 | 1.732 | 472 |
-| `props/bus-stop` ¹ | — | 448 | 2.508 | 514 |
-| `props/cafe-table` ¹ | — | 470 | 2.470 | 515 |
-| `scenery/car` ¹ | — | 4.078 | 14.829 | 4.136 |
-| `props/chess-table` | — | 490 | 3.220 | 520 |
-| `kit/curb-straight` | — | 108 | 176 | 176 |
-| `kit/edge-pipe` | — | 240 | 1.020 | 1.020 |
-| `kit/edge-post` | — | 228 | 236 | 236 |
-| `kit/edge-ramp` | — | 140 | 748 | 160 |
-| `kit/edge-stairs` | — | 116 | 416 | 132 |
-| `kit/edge-wall` | — | 72 | 716 | 716 |
-| `kit/floor-brick` | — | 372 | 970 | 330 |
-| `kit/floor-center` | — | 1.488 | 750 | 330 |
-| `kit/floor-deck` | — | 112 | 1.090 | 174 |
-| `kit/floor-dirt` | — | 172 | 468 | 197 |
-| `kit/floor-drain` | — | 148 | 216 | 170 |
-| `kit/floor-grass` ¹ | — | 228 | 412 | 210 |
-| `kit/floor-large` | — | 52 | 50 | 50 |
-| `kit/floor-plain` | — | 172 | 212 | 212 |
-| `kit/floor-plain-b` | — | 172 | 210 | 210 |
-| `kit/floor-star` | — | 328 | 134 | 134 |
-| `kit/floor-wave` | — | 172 | 298 | 197 |
-| `props/flower-bed` ¹ | — | 736 | 5.542 | 470 |
-| `props/gazebo` | — | 1.288 | 9.247 | 519 |
-| `props/hydrant` | — | 308 | 1.311 | 354 |
-| `props/lamp-globe` | — | 324 | 1.297 | 371 |
-| `scenery/lamp-post` ¹ | — | 1.558 | 1.901 | 899 |
-| `props/mailbox` | — | 156 | 501 | 501 |
-| `scenery/newsstand` | — | 4.916 | 24.872 | 5.732 |
-| `props/palm` ¹ | — | 878 | 3.509 | 1.000 |
-| `props/phone-booth` | — | 387 | 1.715 | 445 |
-| `props/picnic-table` | — | 220 | 1.146 | 251 |
-| `clog/pipe` | — | 1.226 | 6.568 | — |
-| `scenery/planter` | — | 1.727 | 5.646 | 854 |
-| `props/planter-square` ¹ | — | 414 | 3.348 | 513 |
-| `props/popcorn-cart` ¹ | — | 695 | 3.732 | 501 |
-| `props/recycling-bins` | — | 486 | 1.452 | 1.452 |
-| `kit/road-crosswalk` | — | 144 | 356 | 356 |
-| `kit/road-straight` | — | 84 | 340 | 340 |
-| `props/seesaw` ¹ | — | 408 | 760 | 468 |
-| `stations/shop` | — | 5.345 | 18.312 | 5.832 |
-| `kit/sidewalk-plain` ¹ | — | 52 | 50 | 50 |
-| `kit/sidewalk-tree` | — | 496 | 802 | 330 |
-| `props/slide` ¹ | — | 332 | 870 | 380 |
-| `props/street-sign` | — | 140 | 1.060 | 1.060 |
-| `scenery/tree` ¹ | — | 1.991 | 3.366 | 899 |
-| `props/tree-large` ¹ | — | 475 | 3.926 | 519 |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `scenery/bench` ¹ | 903 | 1.440 | 802 | 2.258 | 899 |
+| `scenery/bicycle` | 1.493 | 9.881 | 5.615 | 10.151 | 1.707 |
+| `props/bike-rack` | 476 | 1.358 | 520 | 2.019 | 519 |
+| `kit/building-a-balcony` ¹ | 348 | 2.546 | 492 | 4.745 | 1.290 |
+| `kit/building-a-windows` ¹ | 432 | 1.998 | 270 | 3.961 | 946 |
+| `kit/building-b-balcony` | 388 | 2.213 | 453 | 3.978 | 1.210 |
+| `kit/building-b-windows` ¹ | 144 | 1.799 | 349 | 3.300 | 1.168 |
+| `kit/building-c-balcony` | 388 | 2.551 | 493 | 4.677 | 1.226 |
+| `kit/building-c-windows` | 144 | 2.048 | 497 | 3.785 | 1.515 |
+| `kit/building-door` | 431 | 2.558 | 452 | 4.906 | 1.067 |
+| `kit/building-roof` ¹ | 132 | 438 | 148 | 438 | 148 |
+| `kit/building-roof-tank` | 452 | 1.211 | 667 | 1.211 | 667 |
+| `kit/building-shop-blue` ¹ | 420 | 1.732 | 472 | 4.749 | 1.182 |
+| `kit/building-shop-green` ¹ | 420 | 1.732 | 472 | 4.996 | 1.440 |
+| `kit/building-shop-red` | 420 | 1.732 | 472 | 4.927 | 1.372 |
+| `props/bus-stop` ¹ | 448 | 2.508 | 514 | 3.036 | 515 |
+| `props/cafe-table` ¹ | 470 | 2.470 | 515 | 3.320 | 515 |
+| `scenery/car` ¹ | 4.078 | 14.829 | 4.136 | 16.089 | 1.898 |
+| `props/chess-table` | 490 | 3.220 | 520 | 4.998 | 520 |
+| `kit/curb-straight` | 108 | 176 | 176 | 592 | 400 |
+| `kit/edge-pipe` | 240 | 1.020 | 1.020 | 2.790 | 1.019 |
+| `kit/edge-post` | 228 | 236 | 236 | 612 | 262 |
+| `kit/edge-ramp` | 140 | 748 | 160 | 2.060 | 328 |
+| `kit/edge-stairs` | 116 | 416 | 132 | 896 | 142 |
+| `kit/edge-wall` | 72 | 716 | 716 | 2.196 | 716 |
+| `kit/floor-brick` | 372 | 970 | 330 | 1.738 | 330 |
+| `kit/floor-center` | 1.488 | 750 | 330 | 750 | 330 |
+| `kit/floor-deck` | 112 | 1.090 | 174 | 1.250 | 200 |
+| `kit/floor-dirt` | 172 | 468 | 197 | 516 | 197 |
+| `kit/floor-drain` | 148 | 216 | 170 | 232 | 170 |
+| `kit/floor-grass` ¹ | 228 | 412 | 210 | 412 | 210 |
+| `kit/floor-large` | 52 | 50 | 50 | 50 | 50 |
+| `kit/floor-plain` | 172 | 212 | 212 | 244 | 196 |
+| `kit/floor-plain-b` | 172 | 210 | 210 | 242 | 196 |
+| `kit/floor-star` | 328 | 134 | 134 | 134 | 134 |
+| `kit/floor-wave` | 172 | 298 | 197 | 298 | 196 |
+| `props/flower-bed` ¹ | 736 | 5.542 | 470 | 6.814 | 471 |
+| `props/gazebo` | 1.288 | 9.247 | 519 | 10.306 | 520 |
+| `props/hydrant` | 308 | 1.311 | 354 | 3.046 | 487 |
+| `props/lamp-globe` | 324 | 1.297 | 371 | 1.672 | 371 |
+| `scenery/lamp-post` ¹ | 1.558 | 1.901 | 899 | 2.725 | 900 |
+| `props/mailbox` | 156 | 501 | 501 | 825 | 501 |
+| `scenery/newsstand` | 4.916 | 24.872 | 5.732 | 24.872 | 5.732 |
+| `props/palm` ¹ | 878 | 3.509 | 1.000 | 7.000 | 999 |
+| `props/phone-booth` | 387 | 1.715 | 445 | 3.379 | 519 |
+| `props/picnic-table` | 220 | 1.146 | 251 | 1.272 | 252 |
+| `clog/pipe` | 1.226 | 6.568 | — | 9.650 | — |
+| `scenery/planter` | 1.727 | 5.646 | 854 | 6.927 | 854 |
+| `props/planter-square` ¹ | 414 | 3.348 | 513 | 4.192 | 513 |
+| `props/popcorn-cart` ¹ | 695 | 3.732 | 501 | 5.296 | 501 |
+| `props/recycling-bins` | 486 | 1.452 | 1.452 | 1.982 | 1.266 |
+| `kit/road-crosswalk` | 144 | 356 | 356 | 416 | 416 |
+| `kit/road-straight` | 84 | 340 | 340 | 400 | 400 |
+| `props/seesaw` ¹ | 408 | 760 | 468 | 1.224 | 469 |
+| `stations/shop` | 5.345 | 18.312 | 5.832 | 20.000 | 5.828 |
+| `kit/sidewalk-plain` ¹ | 52 | 50 | 50 | 50 | 50 |
+| `kit/sidewalk-tree` | 496 | 802 | 330 | 1.278 | 330 |
+| `props/slide` ¹ | 332 | 870 | 380 | 1.220 | 380 |
+| `props/street-sign` | 140 | 1.060 | 1.060 | 1.262 | 882 |
+| `scenery/tree` ¹ | 1.991 | 3.366 | 899 | 4.675 | 898 |
+| `props/tree-large` ¹ | 475 | 3.926 | 519 | 5.718 | 1.000 |
 
 ### Peças avulsas do cenário
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `props/bench-broken` | — | 795 | 1.859 | — |
-| `props/bone` | — | 432 | 432 | — |
-| `kit/building-a-blank` | — | 24 | 38 | — |
-| `props/bus-stop-broken` | — | 700 | 3.125 | — |
-| `props/bush` | — | 324 | 2.009 | — |
-| `props/cafe-table-broken` | — | 454 | 2.130 | — |
-| `scenery/cone` | — | 322 | 635 | — |
-| `props/crate-tomato` | — | 1.151 | 2.888 | — |
-| `clog/drain` | — | 1.934 | 7.618 | — |
-| `drains/drain-small` ² | 704 | 435 | 992 | — |
-| `stations/dumpster` | — | 2.720 | 9.180 | — |
-| `kit/fence-gate` | — | 408 | 876 | — |
-| `props/fountain` ² | 1.462 | 872 | 3.890 | — |
-| `props/fountain-broken` | — | 745 | 2.546 | — |
-| `props/lamp-post-broken` | — | 897 | 841 | — |
-| `props/market-scale` | — | 634 | 977 | — |
-| `props/planter-square-broken` | — | 600 | 1.042 | — |
-| `props/popcorn-cart-broken` | — | 718 | 3.831 | — |
-| `stations/shelf` | — | 2.474 | 9.404 | — |
-| `kit/shop-bakery` | — | 1.357 | 8.778 | — |
-| `kit/shop-bar` | — | 1.361 | 7.954 | — |
-| `kit/shop-barber` | — | 1.372 | 5.942 | — |
-| `kit/shop-bookstore` | — | 1.668 | 7.286 | — |
-| `kit/shop-closed` | — | 1.503 | 4.479 | — |
-| `kit/shop-florist` | — | 1.870 | 9.688 | — |
-| `kit/shop-icecream` | — | 1.357 | 6.278 | — |
-| `kit/shop-market` | — | 2.056 | 7.674 | — |
-| `kit/shop-pharmacy` | — | 1.323 | 5.893 | — |
-| `props/shopping-trolley` | — | 890 | 1.282 | — |
-| `props/stall-fish` | — | 2.398 | 3.282 | — |
-| `props/stall-fruit` | — | 2.990 | 4.333 | — |
-| `props/stall-pastel` | — | 1.555 | 6.890 | — |
-| `props/swing` | — | 372 | 5.381 | — |
-| `props/swing-broken` | — | 586 | 5.102 | — |
-| `scenery/vacuum-truck` | — | 4.403 | 24.788 | — |
-| `tools/wheelbarrow` | — | 944 | 1.404 | — |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `props/bench-broken` | 795 | 1.859 | — | 2.757 | — |
+| `props/bone` | 432 | 432 | — | 850 | — |
+| `kit/building-a-blank` | 24 | 38 | — | 376 | — |
+| `props/bus-stop-broken` | 700 | 3.125 | — | 3.705 | — |
+| `props/bush` | 324 | 2.009 | — | 2.859 | — |
+| `props/cafe-table-broken` | 454 | 2.130 | — | 3.080 | — |
+| `scenery/cone` | 322 | 635 | — | 1.105 | — |
+| `props/crate-tomato` | 1.151 | 2.888 | — | 5.487 | — |
+| `clog/drain` | 1.934 | 7.618 | — | 8.504 | — |
+| `drains/drain-small` | 435 | 992 | — | 1.782 | — |
+| `stations/dumpster` | 2.720 | 9.180 | — | 12.054 | — |
+| `kit/fence-gate` | 408 | 876 | — | 1.028 | — |
+| `props/fountain` | 872 | 3.890 | — | 6.999 | — |
+| `props/fountain-broken` | 745 | 2.546 | — | 4.927 | — |
+| `props/lamp-post-broken` | 897 | 841 | — | 1.352 | — |
+| `props/market-scale` | 634 | 977 | — | 1.798 | — |
+| `props/planter-square-broken` | 600 | 1.042 | — | 2.106 | — |
+| `props/popcorn-cart-broken` | 718 | 3.831 | — | 5.471 | — |
+| `stations/shelf` | 2.474 | 9.404 | — | 9.948 | — |
+| `kit/shop-bakery` | 1.357 | 8.778 | — | 10.528 | — |
+| `kit/shop-bar` | 1.361 | 7.954 | — | 9.257 | — |
+| `kit/shop-barber` | 1.372 | 5.942 | — | 7.572 | — |
+| `kit/shop-bookstore` | 1.668 | 7.286 | — | 8.321 | — |
+| `kit/shop-closed` | 1.503 | 4.479 | — | 4.915 | — |
+| `kit/shop-florist` | 1.870 | 9.688 | — | 11.126 | — |
+| `kit/shop-icecream` | 1.357 | 6.278 | — | 7.736 | — |
+| `kit/shop-market` | 2.056 | 7.674 | — | 8.771 | — |
+| `kit/shop-pharmacy` | 1.323 | 5.893 | — | 7.173 | — |
+| `props/shopping-trolley` | 890 | 1.282 | — | 2.279 | — |
+| `props/stall-fish` | 2.398 | 3.282 | — | 4.314 | — |
+| `props/stall-fruit` | 2.990 | 4.333 | — | 6.818 | — |
+| `props/stall-pastel` | 1.555 | 6.890 | — | 7.134 | — |
+| `props/swing` | 372 | 5.381 | — | 5.642 | — |
+| `props/swing-broken` | 586 | 5.102 | — | 5.326 | — |
+| `scenery/vacuum-truck` | 4.403 | 24.788 | — | 28.233 | — |
+| `tools/wheelbarrow` | 944 | 1.404 | — | 2.236 | — |
 
 ### Raros
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `rares/beach-chair` | 1.204 | — | 1.204 | — |
-| `rares/clover` | 1.468 | — | 1.516 | — |
-| `rares/flip-flop` | 1.640 | — | 1.880 | — |
-| `rares/fossil` | 4.784 | — | 6.520 | — |
-| `rares/garden-gnome` | 4.908 | — | 5.680 | — |
-| `rares/glasses` | 2.188 | — | 2.508 | — |
-| `rares/golden-bicycle` | 4.248 | — | 9.145 | — |
-| `rares/guitar` | 2.044 | — | 2.220 | — |
-| `rares/helmet` | 2.432 | — | 3.360 | — |
-| `rares/kite` | 656 | — | 704 | — |
-| `rares/message-bottle` | 2.128 | — | 2.448 | — |
-| `rares/nest` | 3.758 | — | 4.784 | — |
-| `rares/old-coin` | 3.538 | — | 4.970 | — |
-| `rares/old-phone` | 1.064 | — | 1.192 | — |
-| `rares/paddle` | 1.168 | — | 1.264 | — |
-| `rares/rubber-duck` | 4.028 | — | 4.372 | — |
-| `rares/safe` | 2.328 | — | 2.464 | — |
-| `rares/skateboard` | 2.132 | — | 2.324 | — |
-| `rares/soccer-ball` | 2.184 | — | 2.808 | — |
-| `rares/statue` | 4.680 | — | 4.816 | — |
-| `rares/trophy` | 3.714 | — | 3.946 | — |
-| `rares/umbrella` | 2.148 | — | 2.148 | — |
-| `rares/wallet` | 388 | — | 484 | — |
-| `rares/watch` | 3.324 | — | 3.416 | — |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `rares/beach-chair` | 743 | 1.204 | — | 1.372 | — |
+| `rares/clover` | 723 | 1.516 | — | 2.148 | — |
+| `rares/flip-flop` | 688 | 1.880 | — | 2.600 | — |
+| `rares/fossil` | 1.247 | 6.520 | — | 8.000 | — |
+| `rares/garden-gnome` | 812 | 5.680 | — | 8.000 | — |
+| `rares/glasses` | 696 | 2.508 | — | 2.732 | — |
+| `rares/golden-bicycle` | 668 | 9.145 | — | 9.411 | — |
+| `rares/guitar` | 693 | 2.220 | — | 2.444 | — |
+| `rares/helmet` | 701 | 3.360 | — | 7.254 | — |
+| `rares/kite` | 652 | 704 | — | 820 | — |
+| `rares/message-bottle` | 696 | 2.448 | — | 3.452 | — |
+| `rares/nest` | 715 | 4.784 | — | 8.600 | — |
+| `rares/old-coin` | 699 | 4.970 | — | 5.942 | — |
+| `rares/old-phone` | 691 | 1.192 | — | 2.052 | — |
+| `rares/paddle` | 692 | 1.264 | — | 1.294 | — |
+| `rares/rubber-duck` | 724 | 4.372 | — | 5.526 | — |
+| `rares/safe` | 677 | 2.464 | — | 3.228 | — |
+| `rares/skateboard` | 741 | 2.324 | — | 2.632 | — |
+| `rares/soccer-ball` | 737 | 2.808 | — | 5.334 | — |
+| `rares/statue` | 728 | 4.816 | — | 6.982 | — |
+| `rares/trophy` | 703 | 3.946 | — | 4.834 | — |
+| `rares/umbrella` | 694 | 2.148 | — | 3.108 | — |
+| `rares/wallet` | 307 | 484 | — | 804 | — |
+| `rares/watch` | 681 | 3.416 | — | 6.876 | — |
 
 ### Sujeira do chão e outras peças
 
-| Modelo | Leve: `models` | Leve: `models-light` | Normal, Alto e Ultra: `models-detail` | Normal, Alto e Ultra: `models-detail-far` |
-|---|---|---|---|---|
-| `clog/final-plug` | 4.292 | — | 10.456 | — |
-| `dirt/moss-patch` | 330 | — | 1.788 | — |
-| `trash/mud-slab` | 712 | — | 440 | — |
-| `dirt/mud-splat-a` | 330 | — | 1.250 | — |
-| `dirt/mud-splat-b` | 330 | — | 1.224 | — |
-| `dirt/mud-splat-c` | 330 | — | 1.128 | — |
-| `dirt/oil-stain` | 250 | — | 1.158 | — |
-| `dirt/puddle` | 250 | — | 1.329 | — |
-| `props/scoreboard` | 1.350 | — | 2.022 | — |
-| `trash/tire-car` | 736 | — | 2.816 | — |
-| `dirt/weeds` | 468 | — | 437 | — |
+| Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
+|---|---|---|---|---|---|
+| `clog/final-plug` | 1.534 | 10.456 | — | 10.456 | — |
+| `dirt/moss-patch` | 199 | 1.788 | — | 1.788 | — |
+| `trash/mud-slab` | 291 | 440 | — | 836 | — |
+| `dirt/mud-splat-a` | 200 | 1.250 | — | 1.621 | — |
+| `dirt/mud-splat-b` | 199 | 1.224 | — | 1.590 | — |
+| `dirt/mud-splat-c` | 199 | 1.128 | — | 1.423 | — |
+| `dirt/oil-stain` | 198 | 1.158 | — | 1.402 | — |
+| `dirt/puddle` | 198 | 1.329 | — | 1.500 | — |
+| `props/scoreboard` | 1.350 | 2.022 | — | 2.150 | — |
+| `trash/tire-car` | 434 | 2.816 | — | 2.816 | — |
+| `dirt/weeds` | 198 | 437 | — | 830 | — |
 <!-- modelos: fim do trecho gerado -->

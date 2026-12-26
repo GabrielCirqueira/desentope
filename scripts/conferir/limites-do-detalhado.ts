@@ -1,10 +1,10 @@
-// Quantos triângulos cabem em cada modelo detalhado, por pasta. Vem de docs/referencia/modelos-detalhados.md.
-/** Tetos dos detalhados, de perto e de longe, em triângulos. */
+// Quantos triângulos cabem em cada modelo, por pasta.
+/** Tetos do Normal, de perto e de longe, em triângulos. */
 export const LIMITES_DO_DETALHADO: Record<string, readonly [number, number]> = {
   big: [5_600, 500],
-  clog: [10_500, 0],
+  clog: [38_000, 0],
   dirt: [1_800, 0],
-  drains: [1_100, 0],
+  drains: [3_600, 0],
   kit: [9_700, 1_310],
   people: [13_400, 2_720],
   piles: [11_700, 1_300],
@@ -12,6 +12,23 @@ export const LIMITES_DO_DETALHADO: Record<string, readonly [number, number]> = {
   rares: [9_200, 0],
   scenery: [24_900, 6_400],
   stations: [18_400, 1_850],
+  tools: [10_000, 0],
+  trash: [4_000, 650],
+};
+
+/** Tetos do Ultra, de perto e de longe, em triângulos. */
+export const LIMITES_DO_ULTRA: Record<string, readonly [number, number]> = {
+  big: [8_000, 500],
+  clog: [38_000, 0],
+  dirt: [1_800, 0],
+  drains: [4_400, 0],
+  kit: [11_200, 1_520],
+  people: [14_000, 2_900],
+  piles: [11_500, 1_300],
+  props: [10_400, 1_000],
+  rares: [9_500, 0],
+  scenery: [28_300, 6_400],
+  stations: [20_000, 1_850],
   tools: [10_000, 0],
   trash: [4_000, 650],
 };
@@ -32,4 +49,42 @@ export const LIMITES_DO_LETREIRO_DE_LONGE = new Map<string, number>([
   ['street-sign', 1_100],
   ['dumpster', 9_200],
   ['shop', 5_900],
+]);
+
+/** Os modelos da reabertura, da feira e do parque têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
+export const LIMITES_DA_CIDADE = new Map<string, number>([
+  ['shop-bakery', 6000],
+  ['shop-pharmacy', 6000],
+  ['shop-market', 6000],
+  ['shop-bar', 6000],
+  ['shop-icecream', 6000],
+  ['shop-barber', 6000],
+  ['shop-florist', 6000],
+  ['shop-bookstore', 6000],
+  ['shop-closed', 6000],
+  ['bench-broken', 6000],
+  ['lamp-post-broken', 6000],
+  ['fountain-broken', 6000],
+  ['swing-broken', 6000],
+  ['bus-stop-broken', 6000],
+  ['popcorn-cart-broken', 6000],
+  ['planter-square-broken', 6000],
+  ['cafe-table-broken', 6000],
+  ['stall-fruit', 6000],
+  ['stall-fish', 6000],
+  ['stall-pastel', 6000],
+  ['crate-wood', 6000],
+  ['crate-tomato', 6000],
+  ['market-scale', 6000],
+  ['grain-sacks', 6000],
+  ['shopping-trolley', 6000],
+  ['piano', 5000],
+  ['vending-machine', 5000],
+  ['rowboat', 5000],
+  ['kiddie-pool', 5000],
+  ['filing-cabinet', 5000],
+  ['concrete-mixer', 5000],
+  ['water-tank', 5000],
+  ['pool-table', 5000],
+  ['arcade', 5000],
 ]);

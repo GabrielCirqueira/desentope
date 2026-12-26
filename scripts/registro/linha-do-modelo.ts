@@ -1,15 +1,20 @@
-// O que os documentos dos modelos sabem de cada arquivo: tamanho e triângulos nas quatro pastas.
+// O que os documentos dos modelos sabem de cada arquivo: tamanho e triângulos nas seis pastas.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { MODELOS } from '#configuracao/cena/modelos';
 import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 
-export const PASTAS: readonly DirecaoDosModelos[] = [
+/** `models` é a do jogo antigo: está no disco, mas nenhum nível a carrega. */
+export type PastaDoDisco = DirecaoDosModelos | 'models';
+
+export const PASTAS: readonly PastaDoDisco[] = [
   'models',
   'models-light',
   'models-detail',
   'models-detail-far',
+  'models-ultra',
+  'models-ultra-far',
 ];
 
 interface Gltf {
@@ -26,7 +31,7 @@ export interface Linha {
   nome: NomeDoModelo;
   /** Pasta e nome, sem a pasta base e sem `.glb`. */
   caminho: string;
-  arquivos: ReadonlyMap<DirecaoDosModelos, Arquivo>;
+  arquivos: ReadonlyMap<PastaDoDisco, Arquivo>;
 }
 
 function lerArquivo(caminho: string): Arquivo {

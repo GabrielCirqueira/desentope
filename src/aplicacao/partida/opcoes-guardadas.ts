@@ -15,10 +15,14 @@ function sanearValor(chave: ChaveDaOpcao, valor: unknown): number | boolean | st
   return valido ? valor : opcao.default;
 }
 
+/** O nível "Alto" saiu do jogo: quem o tinha escolhido vai para o Ultra. */
+const nivelDeHoje = (valor: unknown): unknown => (valor === 'high' ? 'ultra' : valor);
+
 /** Dado de fora entra como `unknown`: valor inválido volta ao padrão. */
 export function sanearOpcoes(bruto: unknown): Opcoes {
   const origem =
-    typeof bruto === 'object' && bruto !== null ? (bruto as Record<string, unknown>) : {};
+    typeof bruto === 'object' && bruto !== null ? { ...(bruto as Record<string, unknown>) } : {};
+  origem.quality = nivelDeHoje(origem.quality);
   const chaves = Object.keys(OPCOES) as ChaveDaOpcao[];
   const entradas = chaves.map((chave) => [chave, sanearValor(chave, origem[chave])]);
   return Object.fromEntries(entradas) as Opcoes;

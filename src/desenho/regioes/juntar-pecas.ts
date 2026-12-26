@@ -16,7 +16,11 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { definirOclusao } from '#desenho/ambiente/luz-gravada';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { congelamento, lancarSombras } from '#desenho/cena/objeto-parado';
-import { colocarItem, dividirPorDetalhe } from '#desenho/regioes/blocos-do-mapa';
+import {
+  colocarItem,
+  dividirPorDetalhe,
+  dividirPorDistancia,
+} from '#desenho/regioes/blocos-do-mapa';
 
 const colocacao = new Matrix4();
 
@@ -133,14 +137,18 @@ export function acrescentarBloco(
   posicoes: ReadonlyMap<ItemDoMapa, number>,
   regiao: IdDaRegiao,
 ): void {
-  const juntar = (pegar: PegarModelo) => juntarBloco(modelos, bloco, posicoes, regiao, pegar);
-  const longe = juntar(modelos.pegarModeloDeLonge);
-  const metros = modelos.cenarioDePertoEmMetros;
-  const objetos =
-    metros > 0 ? [criarPertoELonge(juntar(modelos.pegarModeloDaLuz), longe, metros)] : longe;
-  for (const objeto of objetos) {
-    congelamento(objeto);
-    cena.add(objeto);
+  const juntar = (itens: readonly ItemDoMapa[], pegar: PegarModelo) =>
+    juntarBloco(modelos, itens, posicoes, regiao, pegar);
+  for (const { itens, metros } of dividirPorDistancia(bloco, modelos)) {
+    const longe = juntar(itens, modelos.pegarModeloDeLonge);
+    const objetos =
+      metros > 0
+        ? [criarPertoELonge(juntar(itens, modelos.pegarModeloDaLuz), longe, metros)]
+        : longe;
+    for (const objeto of objetos) {
+      congelamento(objeto);
+      cena.add(objeto);
+    }
   }
 }
 

@@ -5,17 +5,19 @@ import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
-import { carregarLuzGravada, definirOclusao, type LuzGravada } from '#desenho/ambiente/luz-gravada';
+import { definirOclusao } from '#desenho/ambiente/luz-gravada';
 import { criarPaleta } from '#desenho/ambiente/materiais/paleta';
 import { definirTipos } from '#desenho/ambiente/materiais/tipo-da-superficie';
 import { carregarDaPasta } from '#desenho/cena/modelos/baixar-modelos';
+import { criarLuzDasRegioes } from '#desenho/cena/modelos/luz-das-regioes';
 import { type Lugar, pegarLugares } from '#desenho/cena/modelos/pontos-de-encaixe';
 
 export interface AcervoDeModelos {
   /** Se as peças pequenas fazem sombra (nível de qualidade). */
   readonly sombrasDoDetalhe: boolean;
-  /** Até onde o cenário usa o modelo de perto; zero, nunca. */
+  /** Até onde o cenário e os prédios usam o modelo de perto; zero, nunca. */
   readonly cenarioDePertoEmMetros: number;
+  readonly prediosDePertoEmMetros: number;
   /** Só o que for pedido: cadastrar um modelo não faz o jogo carregar. */
   carregar(nomes: readonly NomeDoModelo[], aoProgresso: (proporcao: number) => void): Promise<void>;
   /** O original. Quem precisa de cópia usa `clone()`, que divide a geometria. */
@@ -61,28 +63,6 @@ function exigirModelo(modelos: ReadonlyMap<NomeDoModelo, Object3D>, nome: NomeDo
   return modelo;
 }
 
-/** A luz gravada da praça, que vem com o primeiro modelo, e a das regiões já abertas. */
-function criarLuzDasRegioes() {
-  const gravadas = new Map<IdDaRegiao, LuzGravada>();
-  let pendente: Promise<LuzGravada> | null = null;
-  return {
-    da: (regiao: IdDaRegiao): LuzGravada | undefined => gravadas.get(regiao),
-    async daPraca(): Promise<LuzGravada> {
-      pendente ??= carregarLuzGravada();
-      const gravada = await pendente;
-      gravadas.set('plaza', gravada);
-      return gravada;
-    },
-    async carregar(regiao: IdDaRegiao): Promise<void> {
-      if (!gravadas.has(regiao)) gravadas.set(regiao, await carregarLuzGravada(`light-${regiao}`));
-    },
-    dispose(): void {
-      for (const gravada of gravadas.values()) gravada.floor.dispose();
-      gravadas.clear();
-    },
-  };
-}
-
 interface Destino {
   direcao: DirecaoDosModelos;
   guardados: Map<NomeDoModelo, Object3D>;
@@ -100,17 +80,20 @@ const carregarFaltando =
     }
   };
 
-/** Só um par de pastas fica na memória, de perto e de longe: o do nível de qualidade. */
+/** Só as pastas do nível ficam na memória: a de perto e a de longe, ou uma só no Leve. */
 export function criarAcervoDeModelos({
   direcaoDosModelos,
   direcaoDeLonge,
   cenarioDePertoEmMetros,
+  prediosDePertoEmMetros,
   sombrasDoDetalhe,
 }: AjusteDaQualidade): AcervoDeModelos {
   const carregador = new GLTFLoader();
   const paleta = criarPaleta();
   const modelos = new Map<NomeDoModelo, Object3D>();
-  const luzes = new Map<NomeDoModelo, Object3D>();
+  // Com uma pasta só, o que já veio de perto serve de longe.
+  const umaPasta = direcaoDosModelos === direcaoDeLonge;
+  const luzes = umaPasta ? modelos : new Map<NomeDoModelo, Object3D>();
 
   const luz = criarLuzDasRegioes();
 
@@ -138,6 +121,7 @@ export function criarAcervoDeModelos({
   return {
     sombrasDoDetalhe,
     cenarioDePertoEmMetros,
+    prediosDePertoEmMetros,
     pegarModelo,
     pegarLugares: (nome) => pegarLugares(pegarModelo(nome)),
     pegarModeloDaLuz: detalhado ? pegarModelo : pegarModeloDeLonge,
@@ -155,11 +139,10 @@ export function criarAcervoDeModelos({
     },
     atualizarSuperficies: paleta.atualizar,
     carregarLuz: carregarCenario,
-    async carregar(nomes, aoProgresso) {
-      await carregarLista(nomes, direcaoDosModelos, modelos, aoProgresso);
-    },
+    carregar: carregarFaltando(carregarLista, [perto]),
     dispose() {
-      for (const modelo of [...modelos.values(), ...luzes.values()]) soltarGeometrias(modelo);
+      for (const modelo of new Set([...modelos.values(), ...luzes.values()]))
+        soltarGeometrias(modelo);
       modelos.clear();
       luzes.clear();
       paleta.dispose();

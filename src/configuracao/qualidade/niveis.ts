@@ -1,8 +1,7 @@
-// Níveis de qualidade, do mais leve ao mais bonito. O Leve usa os modelos antigos; os outros usam os
-// detalhados e mudam a nitidez e a distância em que o de perto aparece.
+// Níveis de qualidade, do mais leve ao mais bonito. Cada um tem o próprio conjunto de modelos.
 import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 
-export const NIVEIS_DA_QUALIDADE = ['light', 'normal', 'high', 'ultra'] as const;
+export const NIVEIS_DA_QUALIDADE = ['light', 'normal', 'ultra'] as const;
 export type NivelDaQualidade = (typeof NIVEIS_DA_QUALIDADE)[number];
 
 export interface AjusteDaQualidade {
@@ -12,9 +11,11 @@ export interface AjusteDaQualidade {
   direcaoDeLonge: DirecaoDosModelos;
   /** Até onde o cenário e as pessoas usam o modelo de perto. Zero: o cenário é sempre o de longe. */
   cenarioDePertoEmMetros: number;
+  /** O mesmo para as peças de prédio (`kit/building-*`), que são as mais pesadas do cenário. */
+  prediosDePertoEmMetros: number;
   /** No máximo, quantas peças soltas aparecem na pilha. */
   pecasDoSolto: number;
-  /** Até onde o alvo usa o modelo normal; mais longe, o leve. Nenhum alvo some por distância. */
+  /** Até onde o lixo usa o modelo de perto. Zero: um modelo só. Nenhum alvo some por distância. */
   desenhoDoNormalEmMetros: number;
   /** Pontos desenhados por ponto da tela, no máximo (telas densas). */
   proporcaoDoPixelMaximo: number;
@@ -37,11 +38,12 @@ export interface AjusteDaQualidade {
 
 export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> = {
   light: {
-    direcaoDosModelos: 'models',
+    direcaoDosModelos: 'models-light',
     direcaoDeLonge: 'models-light',
     cenarioDePertoEmMetros: 0,
+    prediosDePertoEmMetros: 0,
     pecasDoSolto: 60,
-    desenhoDoNormalEmMetros: 2.5,
+    desenhoDoNormalEmMetros: 0,
     proporcaoDoPixelMaximo: 1,
     desenharMaximoEmPixels: 2_073_600,
     antialias: true,
@@ -55,9 +57,10 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
   normal: {
     direcaoDosModelos: 'models-detail',
     direcaoDeLonge: 'models-detail-far',
-    cenarioDePertoEmMetros: 6,
+    cenarioDePertoEmMetros: 14,
+    prediosDePertoEmMetros: 14,
     pecasDoSolto: 110,
-    desenhoDoNormalEmMetros: 6,
+    desenhoDoNormalEmMetros: 12,
     proporcaoDoPixelMaximo: 1,
     desenharMaximoEmPixels: 2_073_600,
     antialias: true,
@@ -68,26 +71,11 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     escalaMaxima: 1,
     escalaMinima: 0.7,
   },
-  high: {
-    direcaoDosModelos: 'models-detail',
-    direcaoDeLonge: 'models-detail-far',
-    cenarioDePertoEmMetros: 25,
-    pecasDoSolto: 150,
-    desenhoDoNormalEmMetros: 25,
-    proporcaoDoPixelMaximo: 1.5,
-    desenharMaximoEmPixels: 8_294_400,
-    antialias: true,
-    reflexo: { larguraEmPixels: 1_024, quadrosDoIntervalo: 1 },
-    sombras: true,
-    sombrasDoDetalhe: true,
-    tamanhoDoMapaDaSombra: 4_096,
-    escalaMaxima: 1,
-    escalaMinima: 1,
-  },
   ultra: {
-    direcaoDosModelos: 'models-detail',
-    direcaoDeLonge: 'models-detail-far',
-    cenarioDePertoEmMetros: 32,
+    direcaoDosModelos: 'models-ultra',
+    direcaoDeLonge: 'models-ultra-far',
+    cenarioDePertoEmMetros: 25,
+    prediosDePertoEmMetros: 16,
     pecasDoSolto: 150,
     desenhoDoNormalEmMetros: 25,
     proporcaoDoPixelMaximo: 1.5,

@@ -24,8 +24,8 @@ import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 /**
  * Como o jogo escolhe a versão:
  * - `lixo`: troca pela distância do alvo;
- * - `bloco`: cenário junto em blocos, que troca pela distância do bloco (no Leve, sempre a de longe);
- * - `avulso`: peça solta do cenário e gente (no Leve, a de longe; nos outros, a de perto);
+ * - `bloco`: cenário junto em blocos, que troca pela distância do bloco (o Leve só tem uma versão);
+ * - `avulso`: peça solta do cenário e gente: sempre a de perto;
  * - `perto`: sempre a de perto.
  */
 export type RegraDoModelo = 'lixo' | 'bloco' | 'avulso' | 'perto';
@@ -35,9 +35,6 @@ export interface GrupoDeModelos {
   regra: RegraDoModelo;
   nomes: readonly NomeDoModelo[];
 }
-
-/** No Leve estes aparecem nas duas versões: a de perto num lugar da praça e a de longe em outro. */
-export const VERSOES_JUNTAS_DO_LEVE: readonly NomeDoModelo[] = ['drain-small', 'fountain'];
 
 const deFora = IDS_DA_REGIAO.filter((id) => id !== 'plaza');
 const cenario = new Set([...modelosDaLuz(), ...deFora.flatMap(pegarModelosDaRegiao)]);
@@ -98,9 +95,6 @@ export function pastasDoNivel(
   const ajuste = AJUSTES_DA_QUALIDADE[nivel];
   const perto = pastaDoModelo(ajuste.direcaoDosModelos, caminho);
   const longe = pastaDoModelo(ajuste.direcaoDeLonge, caminho);
-  const temPertoDoCenario = ajuste.cenarioDePertoEmMetros > 0;
-  if (regra === 'perto') return [perto];
-  if (regra === 'avulso') return [temPertoDoCenario ? perto : longe];
-  if (regra === 'bloco' && !temPertoDoCenario) return [longe];
-  return perto === longe ? [perto] : [perto, longe];
+  const troca = regra === 'lixo' || regra === 'bloco';
+  return troca && perto !== longe ? [perto, longe] : [perto];
 }

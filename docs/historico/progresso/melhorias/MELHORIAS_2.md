@@ -254,3 +254,42 @@
 - **Commits**: o que traz "(M37)" no título
 
 ---
+
+### 🔄 Melhoria 38 — três níveis de gráfico, cada um com os próprios modelos
+
+- **Status**: Em andamento
+- **Data**: 26 de dezembro de 2026
+- **Problema**:
+- **Como reproduzir**:
+- **Causa**:
+- **Solução**:
+- **Arquivos**:
+- **Commits**:
+
+---
+
+### 🔄 Melhoria 39 — textura nas superfícies do Ultra
+
+- **Status**: Em andamento
+- **Data**: 26 de dezembro de 2026
+- **Problema**:
+- **Como reproduzir**:
+- **Causa**:
+- **Solução**:
+- **Arquivos**:
+- **Commits**:
+
+---
+
+### 🔄 Melhoria 40 — iluminação Realista ou Cartoon
+
+- **Status**: Em andamento
+- **Data**: 26 de dezembro de 2026
+- **Problema**:
+- **Como reproduzir**:
+- **Causa**:
+- **Solução**:
+- **Arquivos**:
+- **Commits**:
+
+---

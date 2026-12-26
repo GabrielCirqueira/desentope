@@ -22,7 +22,7 @@
     "format": "biome format --write .",
     "balance": "vitest run testes/robo --mode balance --disableConsoleIntercept",
     "models:check": "node scripts/conferir/modelos.ts",
-    "pastas:check": "node scripts/conferir/pastas-dos-niveis.ts",
+    "pastas:check": "node scripts/conferir/pastas-dos-niveis.ts && node scripts/registro/conferir-tres-niveis.mjs",
     "audio:check": "node scripts/conferir/sons.ts",
     "soak": "node testes/horas/partida-longa.ts",
     "progresso": "python3 docs/historico/progresso/update_roadmap.py",
