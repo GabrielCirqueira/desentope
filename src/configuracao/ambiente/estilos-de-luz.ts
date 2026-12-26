@@ -15,17 +15,23 @@ export interface AjusteDoEstilo {
   ceu: number;
   corDoCeu: number;
   corDoTerreno: number;
+  /** Quanto a luz do céu perde do azul, sem perder força: 0 tinge tudo da cor do céu, 1 é creme. */
+  ceuNeutro: number;
 }
 
+/** Para onde a luz do céu vai quando perde o azul. */
+export const COR_DO_CEU_NEUTRO = 0xfff1de;
+
 export const AJUSTES_DO_ESTILO: Record<EstiloDeLuz, AjusteDoEstilo> = {
-  // Tudo neutro: é a luz já acertada em luz-realista.ts e, no Leve, em visual-do-ceu-e-da-luz.ts.
+  // Sol quente e sombra clara, sem o azul do céu lavando a cor das paredes.
   realistic: {
     emFaixas: 0,
-    sol: 1,
-    corDoSol: 0xffffff,
-    ceu: 1,
+    sol: 1.2,
+    corDoSol: 0xfff0d6,
+    ceu: 0.95,
     corDoCeu: 0xffffff,
-    corDoTerreno: 0xffffff,
+    corDoTerreno: 0xfff0e0,
+    ceuNeutro: 0.72,
   },
   cartoon: {
     emFaixas: 1,
@@ -34,6 +40,7 @@ export const AJUSTES_DO_ESTILO: Record<EstiloDeLuz, AjusteDoEstilo> = {
     ceu: 1.18,
     corDoCeu: 0xf2f6ff,
     corDoTerreno: 0xffe9dc,
+    ceuNeutro: 0,
   },
 };
 

@@ -33,3 +33,18 @@
 - **Commits**: o que traz "(M42)" no título
 
 ---
+
+### ✅ Melhoria 43 — luz Realista mais quente e com cor
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: a luz Realista era fria e desbotada; o dono pediu uma como a da imagem de referência, com sol quente e parede colorida.
+- **Como reproduzir**: olhar a calçada e as paredes na sombra.
+- **Causa**: a luz do céu era tão azul que tingia de ciano o que é branco ou bege, e a cor das superfícies era reduzida de propósito.
+- **Solução**: a luz do céu perde 72% do azul sem perder claridade (`ceuNeutro`), o sol ficou 20% mais forte e mais quente, e a cor das superfícies voltou. Vale nos três níveis. A Cartoon mantém a luz dela; no Normal e no Ultra ganhou um pouco de cor.
+- **Verificação**: fotos do antes e do depois em 8 lugares das três regiões no Ultra, e em 3 lugares no Leve e no Normal, nas duas luzes. Sem erro na página. `make check` passa.
+- **Pendente**: não medi os quadros de novo; só mudaram números, sem conta nova por ponto da tela. O gosto é do dono.
+- **Arquivos**: `src/configuracao/ambiente/estilos-de-luz.ts`, `luz-realista.ts`, `src/desenho/ambiente/clima.ts`
+- **Commits**: o que traz "(M43)" no título
+
+---

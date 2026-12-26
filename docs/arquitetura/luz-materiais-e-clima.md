@@ -25,7 +25,7 @@ O jogo precisa rodar em computador simples. Por isso quase nada de luz é calcul
 | `src/desenho/ambiente/materiais/luz-em-faixas.ts` | a luz Cartoon |
 
 ## Realista e Cartoon
-`src/configuracao/ambiente/estilos-de-luz.ts` tem os dois estilos. O clima calcula o sol e o céu do momento e multiplica pelo estilo a cada acerto, sempre a partir da tabela: trocar várias vezes não acumula. O sombreador lê `uCartoon`, um valor só para todos os materiais, e por isso a troca é na hora.
+`src/configuracao/ambiente/estilos-de-luz.ts` tem os dois estilos. O clima calcula o sol e o céu do momento e multiplica pelo estilo a cada acerto, sempre a partir da tabela: trocar várias vezes não acumula. O sombreador lê `uCartoon`, um valor só para todos os materiais, e por isso a troca é na hora. `ceuNeutro` diz quanto a luz do céu perde do azul: perto de 0, o branco e o bege ficam azulados.
 
 A cor do sol é escrita só por `src/desenho/cena/ceu-e-agua.ts`, que também a esquenta no parque.
 

@@ -43,7 +43,7 @@ Nenhum objeto some pela distância. Ele só passa da versão de perto para a de 
 ## As superfícies
 | | Leve | Normal | Ultra |
 |---|---|---|---|
-| cor | lisa e viva | um pouco menos viva, com manchas | igual ao Normal |
+| cor | lisa e viva | viva, com manchas | igual ao Normal |
 | superfície | sem relevo | grão fino no piso e na parede | textura própria de cada material, com relevo até uns 20 m |
 | brilho | igual em quase tudo | pintura brilha, pedra é fosca, molhado reflete | igual ao Normal |
 | borda da sombra | mais dura | macia | macia |
@@ -53,7 +53,7 @@ A textura do Ultra são 16 desenhos em `public/texturas/`. Cada modelo diz que d
 ## A iluminação
 | | Realista | Cartoon |
 |---|---|---|
-| cor | a de cada nível | mais viva |
+| cor | viva, com sol quente | mais viva ainda |
 | sol | passa aos poucos do claro ao escuro | em faixas bem marcadas |
 | sombra | macia | recortada |
 | relevo e brilho | sim, do Normal para cima | sem relevo, quase sem brilho |

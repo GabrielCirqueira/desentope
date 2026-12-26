@@ -1,7 +1,11 @@
 // O clima do momento: cores e luz mudam com o quanto a praça está limpa.
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
 import { CLIMA, MOMENTOS, type Momento } from '#configuracao/ambiente/clima';
-import { AJUSTES_DO_ESTILO, type AjusteDoEstilo } from '#configuracao/ambiente/estilos-de-luz';
+import {
+  AJUSTES_DO_ESTILO,
+  type AjusteDoEstilo,
+  COR_DO_CEU_NEUTRO,
+} from '#configuracao/ambiente/estilos-de-luz';
 import type { DesenhoDoCeu } from '#desenho/ambiente/ceu/ceu';
 
 type ChaveDaCor =
@@ -73,7 +77,11 @@ function aplicarCores(
   neblina.color.copy(clima.corDoHorizonte);
   neblina.near = clima.neblinaPertoEmMetros;
   neblina.far = clima.neblinaLongeEmMetros;
-  ambiente.color.copy(clima.corDoCeu).multiply(rascunho.set(estilo.corDoCeu));
+  // Mesma claridade, menos azul.
+  const { r, g, b } = clima.corDoCeu;
+  rascunho.set(COR_DO_CEU_NEUTRO).multiplyScalar(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  ambiente.color.copy(clima.corDoCeu).lerp(rascunho, estilo.ceuNeutro);
+  ambiente.color.multiply(rascunho.set(estilo.corDoCeu));
   ambiente.groundColor.copy(clima.corDoTerreno).multiply(rascunho.set(estilo.corDoTerreno));
   ambiente.intensity = clima.intensidadeDoAmbiente * estilo.ceu;
   // A cor do sol é de `ceu-e-agua.ts`, que a acerta a cada quadro.

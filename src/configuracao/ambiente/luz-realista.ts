@@ -4,7 +4,7 @@ export const LUZ_REALISTA = {
   escalaDoAmbiente: 3,
   escalaDoSol: 1.55,
   /** Quanto da cor viva sobra: 1 é a da paleta. */
-  vivacidade: 0.88,
+  vivacidade: 1.1,
   relevo: {
     /** Quantas vezes a imagem de detalhe se repete por metro, no grão e nas ondas maiores. */
     graoPorMetro: 1.7,
@@ -26,5 +26,5 @@ export const LUZ_REALISTA = {
   reflexoDoCeu: 0.55,
   /** A borda da sombra, em pontos do mapa dela por 1.024 de lado. */
   sombraMaciaEmPontos: 1.1,
-  grade: { exposicao: 1, saturation: 0.98, contraste: 1.06 },
+  grade: { exposicao: 1, saturation: 1.12, contraste: 1.04 },
 } as const;
