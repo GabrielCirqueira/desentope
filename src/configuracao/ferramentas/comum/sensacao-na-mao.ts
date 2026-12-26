@@ -1,191 +1,221 @@
-import type { ModelName } from '#configuracao/cena/modelos';
-import type { ToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import type { IdDaFerramenta } from '#configuracao/ferramentas/comum/ferramentas';
 
 /** O que se vê na mão: as ferramentas do jogo e a vassoura, que só aparece ao esfregar. */
-export type ToolViewId =
-  ToolId | 'broom' | 'grabber' | 'rake' | 'blower' | 'axe' | 'sledgehammer' | 'crowbar';
+export type IdDoDesenhoDaFerramenta =
+  IdDaFerramenta | 'broom' | 'grabber' | 'rake' | 'blower' | 'axe' | 'sledgehammer' | 'crowbar';
 
 /** Posição, tempos e força do movimento de cada ferramenta. */
-export interface ToolFeel {
-  model: ModelName;
+export interface SensacaoDaFerramenta {
+  model: NomeDoModelo;
   /** Posição em relação aos olhos: direita, cima, frente negativa. */
   position: readonly [number, number, number];
-  rotation: readonly [number, number, number];
-  scale: number;
+  giro: readonly [number, number, number];
+  escala: number;
   /** Giro em volta do cabo: aponta para o alvo o lado que bate. */
-  rollRadians?: number;
-  pull: { seconds: number; reachMeters: number; dipMeters: number; tiltRadians: number };
+  rolagemEmRadianos?: number;
+  pull: {
+    segundos: number;
+    alcanceEmMetros: number;
+    mergulhoEmMetros: number;
+    inclinacaoEmRadianos: number;
+  };
   /** Com o botão segurado a ferramenta vai para esta posição, neste tempo. */
-  hold?: {
+  segurada?: {
     position: readonly [number, number, number];
-    rotation: readonly [number, number, number];
-    seconds: number;
+    giro: readonly [number, number, number];
+    segundos: number;
   };
   /** Só esta parte do modelo aparece em primeira pessoa. */
-  part?: string;
+  parte?: string;
   /** Efeito que dura enquanto o botão está segurado. */
-  continuous?: {
-    kind: 'water' | 'air';
+  continuo?: {
+    tipo: 'water' | 'air';
     /** Onde o bocal aparece, em relação aos olhos. */
-    mouth: readonly [number, number, number];
-    vibrationMeters: number;
+    boca: readonly [number, number, number];
+    vibracaoEmMetros: number;
   };
 }
 
-const HAND: ToolFeel = {
+const MAO: SensacaoDaFerramenta = {
   model: 'hand',
   position: [0.24, -0.24, -0.55],
-  rotation: [0.25, 0.3, 0],
-  scale: 1,
-  pull: { seconds: 0.2, reachMeters: 0.14, dipMeters: 0.04, tiltRadians: 0 },
+  giro: [0.25, 0.3, 0],
+  escala: 1,
+  pull: { segundos: 0.2, alcanceEmMetros: 0.14, mergulhoEmMetros: 0.04, inclinacaoEmRadianos: 0 },
 };
-const SHOVEL: ToolFeel = {
+const PA: SensacaoDaFerramenta = {
   model: 'shovel',
   // A origem é a lâmina: ela vai longe, e o cabo vem na direção da pessoa.
   position: [0.294, -0.16, -1.162],
-  rotation: [1.564, 0.003, 0.003],
-  scale: 0.95,
+  giro: [1.564, 0.003, 0.003],
+  escala: 0.95,
   // Enfia, abaixa e levanta a carga.
-  pull: { seconds: 0.34, reachMeters: 0.16, dipMeters: 0.1, tiltRadians: 0.28 },
+  pull: {
+    segundos: 0.34,
+    alcanceEmMetros: 0.16,
+    mergulhoEmMetros: 0.1,
+    inclinacaoEmRadianos: 0.28,
+  },
 };
-const HOOK: ToolFeel = {
+const GANCHO: SensacaoDaFerramenta = {
   model: 'hook',
   position: [0.309, -0.168, -1.221],
-  rotation: [1.554, 0.021, 0.022],
-  scale: 0.95,
+  giro: [1.554, 0.021, 0.022],
+  escala: 0.95,
   // Crava na frente e puxa para trás.
-  pull: { seconds: 0.45, reachMeters: 0.32, dipMeters: 0.08, tiltRadians: 0.22 },
+  pull: {
+    segundos: 0.45,
+    alcanceEmMetros: 0.32,
+    mergulhoEmMetros: 0.08,
+    inclinacaoEmRadianos: 0.22,
+  },
 };
 
-const AXE: ToolFeel = {
+const MACHADO: SensacaoDaFerramenta = {
   model: 'axe',
   position: [0.244, -0.133, -0.965],
-  rotation: [1.604, -0.09, -0.087],
-  scale: 0.95,
+  giro: [1.604, -0.09, -0.087],
+  escala: 0.95,
   // No modelo o fio aponta para a direita; aqui ele desce, um pouco virado para o centro da tela.
-  rollRadians: -1.95,
+  rolagemEmRadianos: -1.95,
   // Levanta e racha o que está na frente.
-  pull: { seconds: 0.6, reachMeters: 0.3, dipMeters: 0.14, tiltRadians: 0.5 },
+  pull: { segundos: 0.6, alcanceEmMetros: 0.3, mergulhoEmMetros: 0.14, inclinacaoEmRadianos: 0.5 },
 };
-const SLEDGEHAMMER: ToolFeel = {
+const MARRETA: SensacaoDaFerramenta = {
   model: 'sledgehammer',
   position: [0.246, -0.133, -0.971],
-  rotation: [1.603, -0.086, -0.083],
-  scale: 0.95,
+  giro: [1.603, -0.086, -0.083],
+  escala: 0.95,
   // No modelo as faces ficam de lado; aqui a que bate olha para baixo.
-  rollRadians: -1.95,
+  rolagemEmRadianos: -1.95,
   // Mais lenta e mais pesada que o machado.
-  pull: { seconds: 0.85, reachMeters: 0.34, dipMeters: 0.18, tiltRadians: 0.6 },
+  pull: {
+    segundos: 0.85,
+    alcanceEmMetros: 0.34,
+    mergulhoEmMetros: 0.18,
+    inclinacaoEmRadianos: 0.6,
+  },
 };
-const CROWBAR: ToolFeel = {
+const PE_DE_CABRA: SensacaoDaFerramenta = {
   model: 'crowbar',
   position: [0.253, -0.138, -1.002],
-  rotation: [1.596, -0.067, -0.065],
-  scale: 0.95,
+  giro: [1.596, -0.067, -0.065],
+  escala: 0.95,
   // Enfia a ponta e faz força para o lado, sem parar enquanto o E está segurado.
-  pull: { seconds: 0.5, reachMeters: 0.18, dipMeters: 0.04, tiltRadians: 0.3 },
+  pull: { segundos: 0.5, alcanceEmMetros: 0.18, mergulhoEmMetros: 0.04, inclinacaoEmRadianos: 0.3 },
 };
 
-const HOSE: ToolFeel = {
+const MANGUEIRA: SensacaoDaFerramenta = {
   model: 'hose',
   // A origem é o bico: ele vai longe e a mangueira vem na direção da pessoa.
   position: [0.238, -0.129, -0.941],
-  rotation: [1.609, -0.107, -0.103],
-  scale: 0.95,
-  pull: { seconds: 0.2, reachMeters: 0.05, dipMeters: 0, tiltRadians: -0.08 },
-  continuous: { kind: 'water', mouth: [0.4, -0.23, -1.05], vibrationMeters: 0.006 },
+  giro: [1.609, -0.107, -0.103],
+  escala: 0.95,
+  pull: { segundos: 0.2, alcanceEmMetros: 0.05, mergulhoEmMetros: 0, inclinacaoEmRadianos: -0.08 },
+  continuo: { tipo: 'water', boca: [0.4, -0.23, -1.05], vibracaoEmMetros: 0.006 },
 };
-const BROOM: ToolFeel = {
+const VASSOURA: SensacaoDaFerramenta = {
   model: 'broom',
   // A origem são as cerdas: elas vão longe e o cabo vem na direção da pessoa.
   position: [0.3, -0.42, -1.15],
-  rotation: [1.25, 0.2, 0],
-  scale: 0.9,
+  giro: [1.25, 0.2, 0],
+  escala: 0.9,
   // Vai e volta, esfregando.
-  pull: { seconds: 0.3, reachMeters: 0.2, dipMeters: 0.03, tiltRadians: 0.12 },
+  pull: { segundos: 0.3, alcanceEmMetros: 0.2, mergulhoEmMetros: 0.03, inclinacaoEmRadianos: 0.12 },
 };
-const GRABBER: ToolFeel = {
+const PEGADOR: SensacaoDaFerramenta = {
   model: 'grabber',
   position: [0.297, -0.161, -1.174],
-  rotation: [1.562, 0.007, 0.007],
-  scale: 0.95,
+  giro: [1.562, 0.007, 0.007],
+  escala: 0.95,
   // Estica o braço e fecha a garra.
-  pull: { seconds: 0.25, reachMeters: 0.2, dipMeters: 0.04, tiltRadians: 0.12 },
+  pull: {
+    segundos: 0.25,
+    alcanceEmMetros: 0.2,
+    mergulhoEmMetros: 0.04,
+    inclinacaoEmRadianos: 0.12,
+  },
 };
-const RAKE: ToolFeel = {
+const RASTELO: SensacaoDaFerramenta = {
   model: 'rake',
   position: [0.335, -0.182, -1.326],
-  rotation: [1.538, 0.047, 0.048],
-  scale: 0.95,
+  giro: [1.538, 0.047, 0.048],
+  escala: 0.95,
   // Puxa para trás, juntando.
-  pull: { seconds: 0.3, reachMeters: 0.22, dipMeters: 0.05, tiltRadians: 0.1 },
+  pull: { segundos: 0.3, alcanceEmMetros: 0.22, mergulhoEmMetros: 0.05, inclinacaoEmRadianos: 0.1 },
   // Juntando, os dentes ficam no chão.
-  hold: { position: [0.209, -0.314, -1.316], rotation: [1.422, -0.049, -0.057], seconds: 0.12 },
+  segurada: { position: [0.209, -0.314, -1.316], giro: [1.422, -0.049, -0.057], segundos: 0.12 },
 };
-const BLOWER: ToolFeel = {
+const SOPRADOR: SensacaoDaFerramenta = {
   model: 'leaf-blower',
   position: [0.3, -0.45, -1.0],
-  rotation: [1.35, 0.22, 0],
-  scale: 0.9,
-  pull: { seconds: 0.2, reachMeters: 0.03, dipMeters: 0, tiltRadians: -0.05 },
-  continuous: { kind: 'air', mouth: [0.36, -0.5, -1.25], vibrationMeters: 0.008 },
+  giro: [1.35, 0.22, 0],
+  escala: 0.9,
+  pull: { segundos: 0.2, alcanceEmMetros: 0.03, mergulhoEmMetros: 0, inclinacaoEmRadianos: -0.05 },
+  continuo: { tipo: 'air', boca: [0.36, -0.5, -1.25], vibracaoEmMetros: 0.008 },
 };
-const SUCTION: ToolFeel = {
+const SUCCAO: SensacaoDaFerramenta = {
   model: 'suction',
   // O motor fica nas costas: na tela só aparece o bocal.
-  part: 'nozzle',
+  parte: 'nozzle',
   position: [0.34, -0.4, -1.15],
-  rotation: [1.3, 0.22, 0],
-  scale: 0.62,
-  pull: { seconds: 0.25, reachMeters: 0.09, dipMeters: 0.02, tiltRadians: 0.1 },
-  continuous: { kind: 'air', mouth: [0.42, -0.5, -1.15], vibrationMeters: 0.01 },
+  giro: [1.3, 0.22, 0],
+  escala: 0.62,
+  pull: {
+    segundos: 0.25,
+    alcanceEmMetros: 0.09,
+    mergulhoEmMetros: 0.02,
+    inclinacaoEmRadianos: 0.1,
+  },
+  continuo: { tipo: 'air', boca: [0.42, -0.5, -1.15], vibracaoEmMetros: 0.01 },
 };
 
-export const TOOL_FEEL: Record<ToolViewId, ToolFeel> = {
-  broom: BROOM,
-  grabber: GRABBER,
-  rake: RAKE,
-  blower: BLOWER,
-  hand: HAND,
-  shovel: SHOVEL,
-  hook: HOOK,
-  hose: HOSE,
-  suction: SUCTION,
-  axe: AXE,
-  sledgehammer: SLEDGEHAMMER,
-  crowbar: CROWBAR,
+export const SENSACAO_DA_FERRAMENTA: Record<IdDoDesenhoDaFerramenta, SensacaoDaFerramenta> = {
+  broom: VASSOURA,
+  grabber: PEGADOR,
+  rake: RASTELO,
+  blower: SOPRADOR,
+  hand: MAO,
+  shovel: PA,
+  hook: GANCHO,
+  hose: MANGUEIRA,
+  suction: SUCCAO,
+  axe: MACHADO,
+  sledgehammer: MARRETA,
+  crowbar: PE_DE_CABRA,
 };
 
-export const JET = {
-  radiusMeters: 0.07,
+export const JATO = {
+  raioEmMetros: 0.07,
   /** Do nível 5 em diante o jato abre em leque: a boca fica desta altura e a ponta, da largura do risco. */
-  fanHeightMeters: 0.06,
-  spraySeconds: 0.08,
-  aroundDrops: 8,
-  perDrop: 2,
-  spray: {
-    color: 0xcdeaf5,
-    shape: [0.6, 0.9, 0.6],
-    gravityScale: 1.2,
-    tumbleRadiansPerSecond: 0,
+  alturaDoLequeEmMetros: 0.06,
+  gotasEmSegundos: 0.08,
+  emVoltaPingos: 8,
+  porQueda: 2,
+  gotas: {
+    cor: 0xcdeaf5,
+    forma: [0.6, 0.9, 0.6],
+    escalaDaGravidade: 1.2,
+    cambalhotaEmRadianosPorSegundo: 0,
   },
 } as const;
 
-export const STREAM = {
-  pieces: 20,
-  seconds: 0.45,
-  turns: 2,
-  radiusMeters: 0.45,
-  pieceMeters: 0.11,
+export const CORRENTE = {
+  pecas: 20,
+  segundos: 0.45,
+  voltas: 2,
+  raioEmMetros: 0.45,
+  pecaEmMetros: 0.11,
 } as const;
 
-export const TOOL_VIEW = {
+export const DESENHO_DA_FERRAMENTA = {
   fovDegrees: 55,
   /** A mão e as ferramentas ocupam 62% do tamanho de antes. */
-  sizeFactor: 0.62,
+  fatorDoTamanho: 0.62,
   /** Troca: na primeira metade a antiga desce, na segunda a nova sobe. */
-  swapSeconds: 0.25,
-  swapDropMeters: 0.7,
+  trocaEmSegundos: 0.25,
+  quedaDaTrocaEmMetros: 0.7,
   /** Com Velocidade alta, o movimento encurta para caber entre duas puxadas. */
-  maxPullShare: 0.85,
+  parteDaPuxadaMaxima: 0.85,
 } as const;

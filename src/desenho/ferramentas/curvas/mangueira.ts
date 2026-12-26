@@ -1,8 +1,8 @@
-import type { Curve } from '#desenho/ferramentas/comum/comportamento';
+import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** A mangueira dá um tranco curto para trás a cada leva. */
-export const hoseCurve: Curve = (progress, out) => {
-  const kick = Math.sin(Math.PI * progress);
-  out.reach = -kick;
-  out.tilt = kick;
+export const curvaDaMangueira: Curva = (progresso, paraFora) => {
+  const empurrar = Math.sin(Math.PI * progresso);
+  paraFora.alcance = -empurrar;
+  paraFora.inclinacao = empurrar;
 };

@@ -8,92 +8,107 @@ import {
   type Object3D,
   Vector3,
 } from 'three';
-import { LEVEL_RINGS as RINGS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { ANEIS_DO_NIVEL as RINGS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 
-const corners = [new Vector3(), new Vector3(), new Vector3()] as const;
+const cantos = [new Vector3(), new Vector3(), new Vector3()] as const;
 
 /** O meio e o raio do cabo na altura pedida: onde as arestas do modelo cruzam esse plano. */
-function sliceAt(model: Object3D, height: number): { x: number; z: number; radius: number } {
-  let [minX, maxX, minZ, maxZ] = [Infinity, -Infinity, Infinity, -Infinity];
-  const cross = (a: Vector3, b: Vector3): void => {
-    if (a.y > height === b.y > height) return;
-    const t = (height - a.y) / (b.y - a.y);
+function fatiaEm(modelo: Object3D, altura: number): { x: number; z: number; raio: number } {
+  let [xMinimo, xMaximo, zMinimo, zMaximo] = [Infinity, -Infinity, Infinity, -Infinity];
+  const cruzar = (a: Vector3, b: Vector3): void => {
+    if (a.y > altura === b.y > altura) return;
+    const t = (altura - a.y) / (b.y - a.y);
     const x = a.x + (b.x - a.x) * t;
     const z = a.z + (b.z - a.z) * t;
-    [minX, maxX] = [Math.min(minX, x), Math.max(maxX, x)];
-    [minZ, maxZ] = [Math.min(minZ, z), Math.max(maxZ, z)];
+    [xMinimo, xMaximo] = [Math.min(xMinimo, x), Math.max(xMaximo, x)];
+    [zMinimo, zMaximo] = [Math.min(zMinimo, z), Math.max(zMaximo, z)];
   };
-  model.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    const position = child.geometry.getAttribute('position');
-    const index = child.geometry.getIndex();
-    const total = index ? index.count : position.count;
+  modelo.traverse((filho) => {
+    if (!(filho instanceof Mesh)) return;
+    const posicao = filho.geometry.getAttribute('position');
+    const indice = filho.geometry.getIndex();
+    const total = indice ? indice.count : posicao.count;
     for (let i = 0; i < total; i += 3) {
-      for (const [k, corner] of corners.entries())
-        corner.fromBufferAttribute(position, index ? index.getX(i + k) : i + k);
-      cross(corners[0], corners[1]);
-      cross(corners[1], corners[2]);
-      cross(corners[2], corners[0]);
+      for (const [k, canto] of cantos.entries())
+        canto.fromBufferAttribute(posicao, indice ? indice.getX(i + k) : i + k);
+      cruzar(cantos[0], cantos[1]);
+      cruzar(cantos[1], cantos[2]);
+      cruzar(cantos[2], cantos[0]);
     }
   });
-  if (minX > maxX) return { x: 0, z: 0, radius: RINGS.minRadiusMeters };
-  const radius = Math.max(maxX - minX, maxZ - minZ) / 2;
-  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, radius };
+  if (xMinimo > xMaximo) return { x: 0, z: 0, raio: RINGS.raioMinimoEmMetros };
+  const raio = Math.max(xMaximo - xMinimo, zMaximo - zMinimo) / 2;
+  return { x: (xMinimo + xMaximo) / 2, z: (zMinimo + zMaximo) / 2, raio };
 }
 
 /** Pinta a peça inteira com uma cor da paleta. */
-function paint(geometry: BufferGeometry, cell: number): void {
-  const columns = RINGS.paletteColumns;
-  const u = ((cell % columns) + 0.5) / columns;
-  const v = 1 - (Math.floor(cell / columns) + 0.5) / columns;
-  const uv = new Float32Array(geometry.getAttribute('position').count * 2);
+function pintar(geometria: BufferGeometry, celula: number): void {
+  const colunas = RINGS.colunasDaPaleta;
+  const u = ((celula % colunas) + 0.5) / colunas;
+  const v = 1 - (Math.floor(celula / colunas) + 0.5) / colunas;
+  const uv = new Float32Array(geometria.getAttribute('position').count * 2);
   for (let i = 0; i < uv.length; i += 2) uv.set([u, v], i);
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  geometria.setAttribute('uv', new BufferAttribute(uv, 2));
 }
 
 /** Um anel por marco no cabo de `model`, a esta altura. Devolve quem mostra o do nível de agora. */
-export function addLevelRings(model: Object3D, heightMeters: number): (level: number) => void {
-  const { x, z, radius } = sliceAt(model, heightMeters);
-  const wide = Math.max(RINGS.minRadiusMeters, radius * RINGS.radiusFactor);
-  return addBands(model, new Vector3(x, heightMeters, z), wide, RINGS.bandMeters, 0);
+export function acrescentarAneisDoNivel(
+  modelo: Object3D,
+  alturaEmMetros: number,
+): (nivel: number) => void {
+  const { x, z, raio } = fatiaEm(modelo, alturaEmMetros);
+  const largo = Math.max(RINGS.raioMinimoEmMetros, raio * RINGS.fatorDoRaio);
+  return acrescentarFaixas(
+    modelo,
+    new Vector3(x, alturaEmMetros, z),
+    largo,
+    RINGS.faixaEmMetros,
+    0,
+  );
 }
 
 /** O anel da máquina do Escovão fica no meio do guidão, que é deitado. */
-export function addBarRings(model: Object3D): (level: number) => void {
-  const { center, radiusMeters, lengthMeters } = RINGS.machineBar;
-  return addBands(model, new Vector3(...center), radiusMeters, lengthMeters, Math.PI / 2);
+export function acrescentarAneisDaBarra(modelo: Object3D): (nivel: number) => void {
+  const { center: centro, raioEmMetros, comprimentoEmMetros } = RINGS.barraDaMaquina;
+  return acrescentarFaixas(
+    modelo,
+    new Vector3(...centro),
+    raioEmMetros,
+    comprimentoEmMetros,
+    Math.PI / 2,
+  );
 }
 
-function addBands(
-  model: Object3D,
-  center: Vector3,
-  radius: number,
-  lengthMeters: number,
-  tiltRadians: number,
-): (level: number) => void {
-  let source: Mesh | null = null;
-  model.traverse((child) => {
-    if (!source && child instanceof Mesh) source = child;
+function acrescentarFaixas(
+  modelo: Object3D,
+  centro: Vector3,
+  raio: number,
+  comprimentoEmMetros: number,
+  inclinacaoEmRadianos: number,
+): (nivel: number) => void {
+  let origem: Mesh | null = null;
+  modelo.traverse((filho) => {
+    if (!origem && filho instanceof Mesh) origem = filho;
   });
-  const body = source as Mesh | null;
-  if (!body) return () => {};
-  const group = new Group();
-  group.name = 'level-rings';
-  group.position.copy(center);
-  group.rotation.z = tiltRadians;
-  const rings = RINGS.marks.map(({ level, cell }) => {
-    const geometry = new CylinderGeometry(radius, radius, lengthMeters, RINGS.sides);
-    paint(geometry, cell);
-    const mesh = new Mesh(geometry, body.material);
-    mesh.visible = false;
-    group.add(mesh);
-    return { level, mesh };
+  const corpo = origem as Mesh | null;
+  if (!corpo) return () => {};
+  const grupo = new Group();
+  grupo.name = 'level-rings';
+  grupo.position.copy(centro);
+  grupo.rotation.z = inclinacaoEmRadianos;
+  const aneis = RINGS.marcas.map(({ nivel, celula }) => {
+    const geometria = new CylinderGeometry(raio, raio, comprimentoEmMetros, RINGS.lados);
+    pintar(geometria, celula);
+    const malha = new Mesh(geometria, corpo.material);
+    malha.visible = false;
+    grupo.add(malha);
+    return { nivel, malha };
   });
-  model.add(group);
-  return (level) => {
-    for (const [i, ring] of rings.entries()) {
-      const next = rings[i + 1];
-      ring.mesh.visible = level >= ring.level && (!next || level < next.level);
+  modelo.add(grupo);
+  return (nivel) => {
+    for (const [i, anel] of aneis.entries()) {
+      const proximo = aneis[i + 1];
+      anel.malha.visible = nivel >= anel.nivel && (!proximo || nivel < proximo.nivel);
     }
   };
 }

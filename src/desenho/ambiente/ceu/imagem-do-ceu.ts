@@ -9,10 +9,10 @@ import {
   WebGLCubeRenderTarget,
   type WebGLRenderer,
 } from 'three';
-import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-import type { SkyView } from '#desenho/ambiente/ceu/ceu';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import type { DesenhoDoCeu } from '#desenho/ambiente/ceu/ceu';
 
-const VERTEX = /* glsl */ `
+const VERTICE = /* glsl */ `
 varying vec3 vDir;
 void main(){
   vDir = position;
@@ -21,7 +21,7 @@ void main(){
 }`;
 
 // O alfa da imagem guarda quanto de nuvem há ali, para o sol sumir atrás dela.
-const FRAGMENT = /* glsl */ `
+const FRAGMENTO = /* glsl */ `
 uniform samplerCube uImage;
 uniform vec3 uSun;
 uniform float uTurn;
@@ -39,73 +39,78 @@ void main(){
 }`;
 
 /** O que, ao mudar, pede uma imagem nova. */
-function snapshot({ top, mid, horizon, sunDirection }: SkyView, cover: number): number[] {
-  return [top, mid, horizon]
-    .flatMap((color) => [color.r, color.g, color.b])
-    .concat(sunDirection.x, sunDirection.y, sunDirection.z, cover);
+function retrato(
+  { topo, meio, horizonte, direcaoDoSol }: DesenhoDoCeu,
+  cobertura: number,
+): number[] {
+  return [topo, meio, horizonte]
+    .flatMap((cor) => [cor.r, cor.g, cor.b])
+    .concat(direcaoDoSol.x, direcaoDoSol.y, direcaoDoSol.z, cobertura);
 }
 
 /**
  * As nuvens são calculadas uma vez, numa imagem, e refeitas só quando o clima muda. Na tela sobra
  * uma consulta por pixel; o movimento das nuvens vira um giro lento da imagem.
  */
-export function createSkyImage(renderer: WebGLRenderer, source: SkyView): SkyView {
-  const painter = source.mesh.material as ShaderMaterial;
-  painter.defines = { BAKE: '' };
-  const painting = new Scene();
-  painting.add(source.mesh);
-  const target = new WebGLCubeRenderTarget(LOOK.skyImagePixels, {
+export function criarImagemDoCeu(desenhista: WebGLRenderer, origem: DesenhoDoCeu): DesenhoDoCeu {
+  const pintor = origem.malha.material as ShaderMaterial;
+  pintor.defines = { BAKE: '' };
+  const pintando = new Scene();
+  pintando.add(origem.malha);
+  const alvo = new WebGLCubeRenderTarget(OLHAR.imagemDoCeuEmPixels, {
     type: HalfFloatType,
     depthBuffer: false,
   });
-  const camera = new CubeCamera(0.1, LOOK.skyDomeRadiusMeters * 2, target);
-  const turn = { value: 0 };
+  const camera = new CubeCamera(0.1, OLHAR.raioDaCupulaDoCeuEmMetros * 2, alvo);
+  const virada = { value: 0 };
   const material = new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
     uniforms: {
-      uImage: { value: target.texture },
-      uSun: { value: source.sunDirection },
-      uTurn: turn,
+      uImage: { value: alvo.texture },
+      uSun: { value: origem.direcaoDoSol },
+      uTurn: virada,
     },
   });
-  const geometry = new SphereGeometry(LOOK.skyDomeRadiusMeters, 16, 8);
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
+  const geometria = new SphereGeometry(OLHAR.raioDaCupulaDoCeuEmMetros, 16, 8);
+  const malha = new Mesh(geometria, material);
+  malha.frustumCulled = false;
   // Por último entre os sólidos: só pinta os pixels em que o céu aparece.
-  mesh.renderOrder = 10;
+  malha.renderOrder = 10;
 
-  let cover = (painter.uniforms.uCover as { value: number }).value;
-  let painted: number[] = [];
-  const repaint = (): void => {
-    const now = snapshot(source, cover);
-    const change = Math.max(...now.map((value, i) => Math.abs(value - (painted[i] ?? Infinity))));
-    if (change <= LOOK.skyRebakeDelta) return;
-    painted = now;
-    camera.update(renderer, painting);
+  let cobertura = (pintor.uniforms.uCover as { value: number }).value;
+  let pintado: number[] = [];
+  const repintar = (): void => {
+    const agora = retrato(origem, cobertura);
+    const mudanca = Math.max(
+      ...agora.map((valor, i) => Math.abs(valor - (pintado[i] ?? Infinity))),
+    );
+    if (mudanca <= OLHAR.diferencaDoRegravarDoCeu) return;
+    pintado = agora;
+    camera.update(desenhista, pintando);
   };
 
   return {
-    mesh,
-    top: source.top,
-    mid: source.mid,
-    horizon: source.horizon,
-    sunDirection: source.sunDirection,
-    setCover(value) {
-      cover = value;
-      source.setCover(value);
+    malha,
+    topo: origem.topo,
+    meio: origem.meio,
+    horizonte: origem.horizonte,
+    direcaoDoSol: origem.direcaoDoSol,
+    definirCobertura(valor) {
+      cobertura = valor;
+      origem.definirCobertura(valor);
     },
-    tick(frameSeconds) {
-      turn.value += frameSeconds * LOOK.cloudDriftPerSecond;
-      repaint();
+    passo(quadroEmSegundos) {
+      virada.value += quadroEmSegundos * OLHAR.derivaDaNuvemPorSegundo;
+      repintar();
     },
     dispose() {
-      target.dispose();
-      geometry.dispose();
+      alvo.dispose();
+      geometria.dispose();
       material.dispose();
-      source.dispose();
+      origem.dispose();
     },
   };
 }

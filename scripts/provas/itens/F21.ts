@@ -1,6 +1,6 @@
 import type { Palco } from '../../comum/palco.ts';
 
-const PEDIDO = `(s) => { s.playSeconds = 900; s.revival.requestsDone = 3; Object.assign(s.revival.request, { stage: 'accepted', rule: 3, giver: 'jorge', prizeDollars: 120, nextOfferSeconds: 1e9 }); }`;
+const PEDIDO = `(s) => { s.segundosJogados = 900; s.reabertura.pedidosProntos = 3; Object.assign(s.reabertura.pedido, { etapa: 'accepted', regra: 3, mandante: 'jorge', premioEmDinheiro: 120, proximaOfertaEmSegundos: 1e9 }); }`;
 const loja = (nome: string) =>
   `[...document.querySelectorAll('.mapa-loja')].find((b) => b.textContent === '${nome}').dispatchEvent(new Event('mouseenter'))`;
 
@@ -24,7 +24,7 @@ export default async function prova(p: Palco): Promise<void> {
   // A cidade: feira e parque abertos, visto da feira.
   await p.montar({ regiao: 'market', areas: 2, consertos: [0, 1] });
   await p.rodar(
-    "window.__palco.estado.regionsOpen.includes('park') || window.__palco.estado.regionsOpen.push('park')",
+    "window.__palco.estado.regioesAbertas.includes('park') || window.__palco.estado.regioesAbertas.push('park')",
   );
   await p.tecla('KeyM');
   await p.segundos(0.3);

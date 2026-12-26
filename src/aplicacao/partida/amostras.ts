@@ -1,44 +1,46 @@
-import type { Game } from '#aplicacao/ciclo/jogo';
-import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
-import { SAMPLES } from '#configuracao/partida/amostras';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
+import { AMOSTRAS } from '#configuracao/partida/amostras';
 import type { AmostraNoArquivo } from '#plataforma/partida-salva/formato';
-import { type Platform, readSafely, writeSafely } from '#plataforma/plataforma';
-import type { GameState } from '#regras/partida/estado';
-import { getRemainingPieces } from '#regras/partida/progresso';
+import { escreverComSeguranca, lerComSeguranca, type Plataforma } from '#plataforma/plataforma';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarPecasDaPartida } from '#regras/partida/progresso';
 
-const SAMPLES_KEY = 'samples.v1';
+const CHAVE_DAS_AMOSTRAS = 'samples.v1';
 
 /** Uma amostra a cada 5 minutos de jogo, no armazenamento local. Nada sai do computador. */
-export function createSampler(platform: Platform, game: Game): void {
-  let list: AmostraNoArquivo[] = [];
-  let next = SAMPLES.everySeconds;
-  const loaded = readSafely(platform, SAMPLES_KEY).then((text) => {
+export function criarAmostrador(plataforma: Plataforma, jogo: Jogo): void {
+  let lista: AmostraNoArquivo[] = [];
+  let proximo = AMOSTRAS.intervaloEmSegundos;
+  const carregado = lerComSeguranca(plataforma, CHAVE_DAS_AMOSTRAS).then((texto) => {
     try {
-      const parsed: unknown = text ? JSON.parse(text) : [];
-      if (Array.isArray(parsed)) list = parsed.slice(-SAMPLES.maxCount) as AmostraNoArquivo[];
-    } catch (error) {
-      console.warn('As amostras de ritmo estavam quebradas e foram descartadas.', error);
+      const interpretado: unknown = texto ? JSON.parse(texto) : [];
+      if (Array.isArray(interpretado))
+        lista = interpretado.slice(-AMOSTRAS.quantidadeDeMaximos) as AmostraNoArquivo[];
+    } catch (erro) {
+      console.warn('As amostras de ritmo estavam quebradas e foram descartadas.', erro);
     }
   });
-  const frame = (state: GameState): void => {
+  const quadro = (estado: EstadoDoJogo): void => {
     // Partida nova (o relógio voltou): recomeça a contar.
-    if (state.playSeconds < next - SAMPLES.everySeconds) next = SAMPLES.everySeconds;
-    if (state.playSeconds < next) return;
-    next += SAMPLES.everySeconds;
-    const levels: Record<string, number> = {};
-    for (const id of UPGRADE_IDS) levels[id] = state.levels[id];
-    list.push({
-      minute: Math.round(state.playSeconds / 60),
-      dirtLeft: getRemainingPieces(state),
-      money: state.money,
-      levels,
+    if (estado.segundosJogados < proximo - AMOSTRAS.intervaloEmSegundos)
+      proximo = AMOSTRAS.intervaloEmSegundos;
+    if (estado.segundosJogados < proximo) return;
+    proximo += AMOSTRAS.intervaloEmSegundos;
+    const niveis: Record<string, number> = {};
+    for (const id of IDS_DA_MELHORIA) niveis[id] = estado.niveis[id];
+    lista.push({
+      minute: Math.round(estado.segundosJogados / 60),
+      dirtLeft: pegarPecasDaPartida(estado),
+      money: estado.dinheiro,
+      levels: niveis,
     });
-    list = list.slice(-SAMPLES.maxCount);
-    const text = JSON.stringify(list);
-    loaded
-      .then(() => writeSafely(platform, SAMPLES_KEY, text))
-      .catch((error: unknown) => console.warn(error));
+    lista = lista.slice(-AMOSTRAS.quantidadeDeMaximos);
+    const texto = JSON.stringify(lista);
+    carregado
+      .then(() => escreverComSeguranca(plataforma, CHAVE_DAS_AMOSTRAS, texto))
+      .catch((erro: unknown) => console.warn(erro));
   };
   // Eventos chegam o tempo todo ao jogar; o relógio da partida é o que decide quando amostrar.
-  game.bus.subscribe(() => frame(game.state));
+  jogo.canal.escutar(() => quadro(jogo.estado));
 }

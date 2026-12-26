@@ -1,92 +1,113 @@
 // O carrinho da feira (F26, tópico 187): `wheelbarrow` com as alças viradas para a pessoa,
 // carga visível em 4 alturas distintas e caçamba que vira sobre a roda ao descarregar.
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial, type Scene } from 'three';
-import { CART_LOAD_VIEW } from '#configuracao/feira/carrinho';
-import { CART } from '#configuracao/jogador/pontos-de-uso';
-import { CART_VIEW } from '#configuracao/regioes/portoes-na-tela';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { cartAvailable, cartCount, cartFill, cartNearPlayer } from '#regras/feira/carrinho';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { DESENHO_DA_CARGA_DO_CARRINHO } from '#configuracao/feira/carrinho';
+import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
+import { DESENHO_DO_CARRINHO } from '#configuracao/regioes/portoes-na-tela';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import {
+  carrinhoDisponivel,
+  enchimentoDoCarrinho,
+  jogadorPertoDoCarrinho,
+  quantidadeDeCarrinhos,
+} from '#regras/feira/carrinho';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export interface CartView {
-  update(state: GameState, dtSeconds: number): void;
+export interface DesenhoDoCarrinho {
+  atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void;
   dispose(): void;
 }
 
-function nextDumpState(state: GameState, active: boolean): boolean {
-  const { selling } = state;
-  if (selling.seconds === 0) return false;
-  if (active) return true;
-  return cartNearPlayer(state) && (cartCount(state) > 0 || selling.load === 'cart');
+function estadoDoProximoDespejo(estado: EstadoDoJogo, ativo: boolean): boolean {
+  const { venda } = estado;
+  if (venda.segundos === 0) return false;
+  if (ativo) return true;
+  return (
+    jogadorPertoDoCarrinho(estado) && (quantidadeDeCarrinhos(estado) > 0 || venda.carga === 'cart')
+  );
 }
 
-function advanceDump(dump: number, active: boolean, dt: number): number {
-  const speed = active ? CART_LOAD_VIEW.dumpUpPerSecond : -CART_LOAD_VIEW.dumpDownPerSecond;
-  return Math.min(1, Math.max(0, dump + dt * speed));
+function avancarDespejo(despejo: number, ativo: boolean, dt: number): number {
+  const velocidade = ativo
+    ? DESENHO_DA_CARGA_DO_CARRINHO.despejoParaCimaPorSegundo
+    : -DESENHO_DA_CARGA_DO_CARRINHO.despejoParaBaixoPorSegundo;
+  return Math.min(1, Math.max(0, despejo + dt * velocidade));
 }
 
-export function createCartView(scene: Scene, models: ModelStore): CartView {
-  const group = new Group();
-  const pivot = new Group();
-  pivot.position.set(0, CART_LOAD_VIEW.wheelAxleY, CART_LOAD_VIEW.wheelAxleZ);
-  group.add(pivot);
+export function criarDesenhoDoCarrinho(cena: Scene, modelos: AcervoDeModelos): DesenhoDoCarrinho {
+  const grupo = new Group();
+  const pivo = new Group();
+  pivo.position.set(
+    0,
+    DESENHO_DA_CARGA_DO_CARRINHO.yDoEixoDaRoda,
+    DESENHO_DA_CARGA_DO_CARRINHO.zDoEixoDaRoda,
+  );
+  grupo.add(pivo);
 
-  const carrier = new Group();
-  carrier.position.set(0, -CART_LOAD_VIEW.wheelAxleY, -CART_LOAD_VIEW.wheelAxleZ);
-  pivot.add(carrier);
+  const portador = new Group();
+  portador.position.set(
+    0,
+    -DESENHO_DA_CARGA_DO_CARRINHO.yDoEixoDaRoda,
+    -DESENHO_DA_CARGA_DO_CARRINHO.zDoEixoDaRoda,
+  );
+  pivo.add(portador);
 
-  const body = models.getLightModel('wheelbarrow').clone();
+  const corpo = modelos.pegarModeloDaLuz('wheelbarrow').clone();
   // No .glb as alças apontam para -z e a roda para +z; girado meia volta, as alças ficam na mão (+z).
-  body.rotation.y = Math.PI;
-  carrier.add(body);
+  corpo.rotation.y = Math.PI;
+  portador.add(corpo);
 
-  const geometries: BoxGeometry[] = [];
+  const geometrias: BoxGeometry[] = [];
   const materials: MeshLambertMaterial[] = [];
-  const tiers = CART_LOAD_VIEW.tiers.map((tier, index) => {
-    const geometry = new BoxGeometry(tier.w, tier.h, tier.d);
-    const material = new MeshLambertMaterial({ color: tier.color });
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set((index % 2 === 0 ? -1 : 1) * 0.02, tier.y, tier.z);
-    mesh.rotation.y = (index % 2 === 0 ? 1 : -1) * 0.08;
-    mesh.visible = false;
-    carrier.add(mesh);
-    geometries.push(geometry);
+  const categorias = DESENHO_DA_CARGA_DO_CARRINHO.categorias.map((categoria, indice) => {
+    const geometria = new BoxGeometry(categoria.w, categoria.h, categoria.d);
+    const material = new MeshLambertMaterial({ color: categoria.cor });
+    const malha = new Mesh(geometria, material);
+    malha.position.set((indice % 2 === 0 ? -1 : 1) * 0.02, categoria.y, categoria.z);
+    malha.rotation.y = (indice % 2 === 0 ? 1 : -1) * 0.08;
+    malha.visible = false;
+    portador.add(malha);
+    geometrias.push(geometria);
     materials.push(material);
-    return mesh;
+    return malha;
   });
 
-  group.visible = false;
-  scene.add(group);
-  let time = 0;
-  let dump = 0;
-  let dumpingCart = false;
+  grupo.visible = false;
+  cena.add(grupo);
+  let tempo = 0;
+  let despejo = 0;
+  let carrinhoDespejando = false;
   return {
-    update(state, dt) {
-      const show = cartAvailable(state);
-      group.visible = show;
-      if (!show) return;
-      time += dt;
-      const { cart } = state;
-      const fill = cartFill(state);
-      const level = fill <= 0 ? 0 : Math.min(CART.loadLevels, Math.ceil(fill * CART.loadLevels));
-      for (const [index, mesh] of tiers.entries()) mesh.visible = index < level;
+    atualizar(estado, dt) {
+      const mostrar = carrinhoDisponivel(estado);
+      grupo.visible = mostrar;
+      if (!mostrar) return;
+      tempo += dt;
+      const { carrinho } = estado;
+      const enchimento = enchimentoDoCarrinho(estado);
+      const nivel =
+        enchimento <= 0
+          ? 0
+          : Math.min(CARRINHO.niveisDaCarga, Math.ceil(enchimento * CARRINHO.niveisDaCarga));
+      for (const [indice, malha] of categorias.entries()) malha.visible = indice < nivel;
 
-      dumpingCart = nextDumpState(state, dumpingCart);
-      dump = advanceDump(dump, dumpingCart, dt);
-      pivot.rotation.x = -dump * CART_LOAD_VIEW.dumpRadians;
+      carrinhoDespejando = estadoDoProximoDespejo(estado, carrinhoDespejando);
+      despejo = avancarDespejo(despejo, carrinhoDespejando, dt);
+      pivo.rotation.x = -despejo * DESENHO_DA_CARGA_DO_CARRINHO.despejoEmRadianos;
 
-      const ground = dataOf(state).ground.heightAt(cart.x, cart.z) ?? 0;
-      group.position.set(cart.x, ground, cart.z);
-      group.rotation.y = cart.yaw;
-      const moving = cart.held && fill > 0.75;
-      group.rotation.z = moving
-        ? Math.sin(time * CART_VIEW.wobbleHertz * Math.PI * 2) * CART_VIEW.wobbleRadians
+      const terreno = dadosDe(estado).terreno.alturaEm(carrinho.x, carrinho.z) ?? 0;
+      grupo.position.set(carrinho.x, terreno, carrinho.z);
+      grupo.rotation.y = carrinho.giro;
+      const andando = carrinho.segurado && enchimento > 0.75;
+      grupo.rotation.z = andando
+        ? Math.sin(tempo * DESENHO_DO_CARRINHO.bamboleioEmHertz * Math.PI * 2) *
+          DESENHO_DO_CARRINHO.bamboleioEmRadianos
         : 0;
     },
     dispose() {
-      scene.remove(group);
-      for (const geometry of geometries) geometry.dispose();
+      cena.remove(grupo);
+      for (const geometria of geometrias) geometria.dispose();
       for (const material of materials) material.dispose();
     },
   };

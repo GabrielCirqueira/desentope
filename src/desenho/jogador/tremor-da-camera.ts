@@ -1,30 +1,31 @@
 import type { PerspectiveCamera } from 'three';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** Tremor leve ao arrancar peças. Aplicar depois de posicionar a câmera. */
-export function createCameraShake() {
-  let left = 0;
-  let time = 0;
-  let scale = 1;
-  let force = 1;
+export function criarTremorDaCamera() {
+  let esquerda = 0;
+  let tempo = 0;
+  let escala = 1;
+  let intensidade = 1;
   return {
     /** 1 é o tremor padrão; 0 desliga. */
-    setScale(value: number): void {
-      scale = value;
+    definirEscala(valor: number): void {
+      escala = valor;
     },
     /** `strength`: 1 é a puxada comum. Um tranco fraco não corta um forte no meio. */
-    kick(strength = 1): void {
-      force = left > 0 ? Math.max(force, strength) : strength;
-      left = FEEL.shake.seconds;
+    empurrar(forca = 1): void {
+      intensidade = esquerda > 0 ? Math.max(intensidade, forca) : forca;
+      esquerda = SENSACAO.tremor.segundos;
     },
-    apply(camera: PerspectiveCamera, dtSeconds: number): void {
-      if (left <= 0) return;
-      left = Math.max(0, left - dtSeconds);
-      time += dtSeconds;
-      const strength = FEEL.shake.radians * scale * force * (left / FEEL.shake.seconds);
-      const phase = time * FEEL.shake.wavesPerSecond * Math.PI * 2;
-      camera.rotation.x += Math.sin(phase) * strength;
-      camera.rotation.z += Math.cos(phase * 0.7) * strength;
+    aplicar(camera: PerspectiveCamera, dtEmSegundos: number): void {
+      if (esquerda <= 0) return;
+      esquerda = Math.max(0, esquerda - dtEmSegundos);
+      tempo += dtEmSegundos;
+      const forca =
+        SENSACAO.tremor.radianos * escala * intensidade * (esquerda / SENSACAO.tremor.segundos);
+      const fase = tempo * SENSACAO.tremor.ondasPorSegundo * Math.PI * 2;
+      camera.rotation.x += Math.sin(fase) * forca;
+      camera.rotation.z += Math.cos(fase * 0.7) * forca;
     },
   };
 }

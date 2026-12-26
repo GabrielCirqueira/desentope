@@ -1,73 +1,73 @@
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 // Camadas do entupimento, de cima para baixo. Ver a tabela em docs/referencia/jogo.md.
-export interface Layer {
+export interface Area {
   id: string;
-  pieces: number;
+  pecas: number;
   /** Dano necessário para soltar uma peça. */
-  resistance: number;
-  moneyPerPiece: number;
+  resistencia: number;
+  dinheiroPorPeca: number;
   /** Nomes dos modelos, como estão no arquivo, sem a extensão. */
-  trashModels: readonly ModelName[];
+  modelosDoLixo: readonly NomeDoModelo[];
 }
 
-export const LAYERS = [
+export const MATERIAIS = [
   {
     id: 'leaves',
-    pieces: 150,
-    resistance: 8,
-    moneyPerPiece: 1,
-    trashModels: ['leaf-wide', 'leaf-thin', 'twig-leaves'],
+    pecas: 150,
+    resistencia: 8,
+    dinheiroPorPeca: 1,
+    modelosDoLixo: ['leaf-wide', 'leaf-thin', 'twig-leaves'],
   },
   {
     id: 'bags',
-    pieces: 350,
-    resistance: 14,
-    moneyPerPiece: 2,
-    trashModels: ['bag-black', 'bag-white', 'bag-torn'],
+    pecas: 350,
+    resistencia: 14,
+    dinheiroPorPeca: 2,
+    modelosDoLixo: ['bag-black', 'bag-white', 'bag-torn'],
   },
   {
     id: 'bottles',
-    pieces: 700,
-    resistance: 26,
-    moneyPerPiece: 5,
-    trashModels: ['bottle', 'bottle-crushed', 'can', 'jug'],
+    pecas: 700,
+    resistencia: 26,
+    dinheiroPorPeca: 5,
+    modelosDoLixo: ['bottle', 'bottle-crushed', 'can', 'jug'],
   },
   {
     id: 'mud',
-    pieces: 1100,
-    resistance: 47,
-    moneyPerPiece: 11,
-    trashModels: ['mud-small', 'mud-big', 'mud-slab'],
+    pecas: 1100,
+    resistencia: 47,
+    dinheiroPorPeca: 11,
+    modelosDoLixo: ['mud-small', 'mud-big', 'mud-slab'],
   },
   {
     id: 'wood',
-    pieces: 1500,
-    resistance: 84,
-    moneyPerPiece: 23,
-    trashModels: ['plank', 'crate-broken', 'log'],
+    pecas: 1500,
+    resistencia: 84,
+    dinheiroPorPeca: 23,
+    modelosDoLixo: ['plank', 'crate-broken', 'log'],
   },
   {
     id: 'tires',
-    pieces: 1900,
-    resistance: 151,
-    moneyPerPiece: 52,
-    trashModels: ['tire-car', 'tire-motorcycle'],
+    pecas: 1900,
+    resistencia: 151,
+    dinheiroPorPeca: 52,
+    modelosDoLixo: ['tire-car', 'tire-motorcycle'],
   },
   {
     id: 'metal',
-    pieces: 2100,
-    resistance: 272,
-    moneyPerPiece: 113,
-    trashModels: ['metal-pipe', 'metal-sheet', 'gear', 'hubcap'],
+    pecas: 2100,
+    resistencia: 272,
+    dinheiroPorPeca: 113,
+    modelosDoLixo: ['metal-pipe', 'metal-sheet', 'gear', 'hubcap'],
   },
   {
     id: 'concrete',
-    pieces: 2200,
-    resistance: 490,
-    moneyPerPiece: 249,
-    trashModels: ['concrete-block', 'concrete-rebar', 'stone'],
+    pecas: 2200,
+    resistencia: 490,
+    dinheiroPorPeca: 249,
+    modelosDoLixo: ['concrete-block', 'concrete-rebar', 'stone'],
   },
-] as const satisfies readonly Layer[];
+] as const satisfies readonly Area[];
 
-export type LayerId = (typeof LAYERS)[number]['id'];
+export type IdDoMaterial = (typeof MATERIAIS)[number]['id'];

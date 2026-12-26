@@ -1,21 +1,21 @@
-export function createElement(parent: HTMLElement, className: string, tag = 'div'): HTMLElement {
-  const element = document.createElement(tag);
-  element.className = className;
-  parent.append(element);
-  return element;
+export function criarElemento(pai: HTMLElement, className: string, etiqueta = 'div'): HTMLElement {
+  const elemento = document.createElement(etiqueta);
+  elemento.className = className;
+  pai.append(elemento);
+  return elemento;
 }
 
 /** Só escreve no HTML quando o texto muda: escrever a cada quadro custa caro. */
-export function createText(parent: HTMLElement, className: string, tag = 'div') {
-  const element = createElement(parent, className, tag);
-  let shown = '';
+export function criarTexto(pai: HTMLElement, className: string, etiqueta = 'div') {
+  const elemento = criarElemento(pai, className, etiqueta);
+  let mostrado = '';
   return {
-    element,
-    set(text: string): void {
-      if (text === shown) return;
-      shown = text;
-      element.textContent = text;
-      element.hidden = text === '';
+    elemento,
+    set(texto: string): void {
+      if (texto === mostrado) return;
+      mostrado = texto;
+      elemento.textContent = texto;
+      elemento.hidden = texto === '';
     },
   };
 }

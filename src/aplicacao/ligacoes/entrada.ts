@@ -1,78 +1,78 @@
-import { GAMEPAD } from '#configuracao/entrada/controle';
-import { MOUSE_LOCK } from '#configuracao/entrada/prender-o-mouse';
-import { createInputManager, type InputManager } from '#entrada/gerente-da-entrada';
-import { createPointerLock } from '#entrada/teclado/mouse-preso';
-import { listenKeyboardMouse } from '#entrada/teclado/teclado-e-mouse';
-import { createClickToPlay } from '#interface/telas/entrada/clique-para-jogar';
+import { CONTROLE } from '#configuracao/entrada/controle';
+import { TRAVA_DO_MOUSE } from '#configuracao/entrada/prender-o-mouse';
+import { criarGerenteDaEntrada, type GerenteDaEntrada } from '#entrada/gerente-da-entrada';
+import { criarTravaDoPonteiro } from '#entrada/teclado/mouse-preso';
+import { escutarMouseDoTeclado } from '#entrada/teclado/teclado-e-mouse';
+import { criarCliqueParaPartida } from '#interface/telas/entrada/clique-para-jogar';
 
-export interface Controls {
-  input: InputManager;
+export interface Controles {
+  entrada: GerenteDaEntrada;
   /** Com uma tela aberta, o mouse fica solto e o jogo ignora a entrada. */
-  setMenuOpen(open: boolean): void;
+  definirMenuAberto(aberto: boolean): void;
 }
 
 /** Liga entrada, mouse preso e o aviso "clique para jogar". */
-export function createControls(
-  root: HTMLElement,
+export function criarControles(
+  raiz: HTMLElement,
   canvas: HTMLElement,
-  onLockLost: () => void,
-): Controls {
-  const input = createInputManager(GAMEPAD);
+  aoTrancarPerdido: () => void,
+): Controles {
+  const entrada = criarGerenteDaEntrada(CONTROLE);
   // `?nolock` deixa testar sem prender o mouse, só em desenvolvimento.
-  const noLock = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
-  const overlay = createClickToPlay(root, () => lock.request());
-  let menuOpen = true;
+  const semTrava = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nolock');
+  const camada = criarCliqueParaPartida(raiz, () => trava.pedido());
+  let menuAberto = true;
   // O aviso só aparece se o navegador recusar prender o mouse mesmo depois de um clique ou tecla.
-  let refused = false;
-  let waiting = false;
-  let lostAtMs = Number.NEGATIVE_INFINITY;
-  const refresh = () => {
-    overlay.setVisible(refused && !noLock && !menuOpen && !lock.isLocked());
-    root.toggleAttribute('data-jogando', !noLock && !menuOpen && !refused);
+  let recusado = false;
+  let esperando = false;
+  let perdidoEmMs = Number.NEGATIVE_INFINITY;
+  const atualizar = () => {
+    camada.definirVisivel(recusado && !semTrava && !menuAberto && !trava.ehPreso());
+    raiz.toggleAttribute('data-jogando', !semTrava && !menuAberto && !recusado);
   };
-  const lock = createPointerLock(
+  const trava = criarTravaDoPonteiro(
     canvas,
-    (locked) => {
-      waiting = false;
-      if (locked) refused = false;
-      else input.releaseAll();
-      refresh();
-      if (locked || menuOpen) return;
-      lostAtMs = performance.now();
+    (preso) => {
+      esperando = false;
+      if (preso) recusado = false;
+      else entrada.soltarTudo();
+      atualizar();
+      if (preso || menuAberto) return;
+      perdidoEmMs = performance.now();
       // O Esc que solta o mouse não chega como tecla: perder a trava é que avisa.
-      onLockLost();
+      aoTrancarPerdido();
     },
     () => {
-      waiting = false;
-      refused = true;
-      refresh();
+      esperando = false;
+      recusado = true;
+      atualizar();
     },
   );
   /**
    * Prende o mouse assim que o navegador deixar. O Esc não conta como gesto: quem volta da pausa
    * por ele joga com o mouse solto até a primeira tecla ou clique.
    */
-  const tryLock = () => {
-    if (noLock || menuOpen || refused || waiting || lock.isLocked()) return;
+  const tentarTravar = () => {
+    if (semTrava || menuAberto || recusado || esperando || trava.ehPreso()) return;
     if (!navigator.userActivation.isActive) return;
-    if (performance.now() - lostAtMs < MOUSE_LOCK.retryMs) return;
-    waiting = true;
-    lock.request();
+    if (performance.now() - perdidoEmMs < TRAVA_DO_MOUSE.novaTentativaEmMs) return;
+    esperando = true;
+    trava.pedido();
   };
   for (const type of ['keydown', 'mousedown', 'mousemove'] as const) {
-    window.addEventListener(type, tryLock);
+    window.addEventListener(type, tentarTravar);
   }
-  listenKeyboardMouse(input, () => !menuOpen && !refused);
-  refresh();
+  escutarMouseDoTeclado(entrada, () => !menuAberto && !recusado);
+  atualizar();
   return {
-    input,
-    setMenuOpen(open) {
-      menuOpen = open;
-      input.releaseAll();
-      refused = false;
-      if (open) lock.release();
-      else tryLock();
-      refresh();
+    entrada,
+    definirMenuAberto(aberto) {
+      menuAberto = aberto;
+      entrada.soltarTudo();
+      recusado = false;
+      if (aberto) trava.soltar();
+      else tentarTravar();
+      atualizar();
     },
   };
 }

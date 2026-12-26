@@ -1,43 +1,43 @@
 import { Color } from 'three';
-import { COAT, LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-import { AREA_CENTERS } from '#configuracao/lixo/espalhamento';
-import { GRASS_RISE, WET } from '#configuracao/lixo/sensacao-da-puxada';
-import { PLAZA_BASE } from '#configuracao/regioes/mapa';
-import { FOG_THEN_TONE } from '#desenho/ambiente/materiais/tom-de-cor';
-import { SLUDGE_GLSL } from '#desenho/lodo/lodo';
+import { CAMADA, OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
+import { MOLHADO, SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada';
+import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
+import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
 
 // O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
 // do sol, a cor e o detalhe (art/prototipos/leve/src/fast.js).
 
 /** Números da paleta que o detalhe usa (art/geradores/comum/palette.json). */
-const KIND = {
-  floorLast: 5,
-  stoneFirst: 55,
-  stoneLast: 56,
-  window: 53,
-  foliageFirst: 27,
-  foliageLast: 30,
-  wallFirst: 78,
-  wallLast: 80,
+const TIPO = {
+  ultimoChao: 5,
+  primeiraPedra: 55,
+  ultimaPedra: 56,
+  janela: 53,
+  primeiraFolhagem: 27,
+  ultimaFolhagem: 30,
+  primeiraParede: 78,
+  ultimaParede: 80,
 } as const;
 
-const glsl = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : `${value}`);
+const glsl = (valor: number): string => (Number.isInteger(valor) ? valor.toFixed(1) : `${valor}`);
 
-const S = LOOK.surface;
+const S = OLHAR.superficie;
 
-const between = (first: number, last: number): string =>
-  `(vKind > ${glsl(first - 0.5)} && vKind < ${glsl(last + 0.5)})`;
+const entre = (primeiro: number, ultimo: number): string =>
+  `(vKind > ${glsl(primeiro - 0.5)} && vKind < ${glsl(ultimo + 0.5)})`;
 
-const AREA_AT = AREA_CENTERS.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
+const AREA_EM = CENTROS_DA_AREA.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
 /** Uma cor de config escrita no shader, já no espaço de cor em que ele calcula. */
-const vec3Of = (hex: number): string => {
+const vetorDe = (hex: number): string => {
   const { r, g, b } = new Color(hex);
   return `vec3(${glsl(r)}, ${glsl(g)}, ${glsl(b)})`;
 };
 
-const FOLIAGE_KIND = between(KIND.foliageFirst, KIND.foliageLast);
+const TIPO_DA_FOLHAGEM = entre(TIPO.primeiraFolhagem, TIPO.ultimaFolhagem);
 
-export const VERTEX = /* glsl */ `
+export const VERTICE = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
@@ -62,10 +62,10 @@ void main(){
   #endif
   world = modelMatrix * world;
   #ifdef DETAIL_FULL
-  if (${FOLIAGE_KIND}) {
+  if (${TIPO_DA_FOLHAGEM}) {
     float a = smoothstep(.8, 4., world.y);
-    transformed += vec3(sin(uTime*${glsl(S.swaySpeed)}+world.x*.8+world.z*.6), sin(uTime*2.1+world.x*1.7)*.35,
-      cos(uTime*1.1+world.z*.9)) * ${glsl(S.swayMeters)} * a;
+    transformed += vec3(sin(uTime*${glsl(S.velocidadeDoGingado)}+world.x*.8+world.z*.6), sin(uTime*2.1+world.x*1.7)*.35,
+      cos(uTime*1.1+world.z*.9)) * ${glsl(S.gingadoEmMetros)} * a;
   }
   #endif
   #include <project_vertex>
@@ -79,40 +79,40 @@ void main(){
   #ifdef COATED
   // No monte, a cor da instância leva o realce (r) e até que altura há lama (g, metade em metros).
   base *= instanceColor.r;
-  vCoat = instanceColor.g * ${glsl(COAT.fullMeters)} - (world.y - instanceMatrix[3].y);
+  vCoat = instanceColor.g * ${glsl(CAMADA.cheioEmMetros)} - (world.y - instanceMatrix[3].y);
   #elif defined(USE_INSTANCING_COLOR)
   base *= instanceColor;
   #endif
   vColor0 = base;
   vGlow = uEmissive * textureLod(uGlow, uv, 0.).rgb;
   float open = 1. - occlusion;
-  vOpen = mix(open * open, open, ${glsl(S.occlusionSoftness)});
+  vOpen = mix(open * open, open, ${glsl(S.maciezDaOclusao)});
   vView = transformedNormal;
 }`;
 
-const FLOOR = /* glsl */ `
-if ((vKind < ${glsl(KIND.floorLast + 0.5)} || ${between(KIND.stoneFirst, KIND.stoneLast)}) && n.y > .7) {
+const CHAO = /* glsl */ `
+if ((vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)}) && n.y > .7) {
   vec4 plate = texture2D(uDetail, vW.xz * .25);
   float big = texture2D(uDetail, vW.xz * .043).g;
   color *= plate.r * 1.25 * (.72 + .56 * big);
-  if (vW.y < ${glsl(S.floorMaxMeters)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
+  if (vW.y < ${glsl(S.chaoMaximoEmMetros)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
 }`;
 
-const WINDOW = /* glsl */ `
-if (vKind > ${glsl(KIND.window - 0.5)} && vKind < ${glsl(KIND.window + 0.5)}) {
+const JANELA = /* glsl */ `
+if (vKind > ${glsl(TIPO.janela - 0.5)} && vKind < ${glsl(TIPO.janela + 0.5)}) {
   float r = h21(floor(wall * vec2(1., .75)) + floor(vW.xz * .05));
   color = mix(vec3(.05, .09, .13), vec3(.16, .26, .33), r);
   if (r > .8) color = vec3(.62, .56, .46) * (.8 + .2 * step(.5, fract(wall.x * 7.)));
   if (r < .125) glow += vec3(1., .72, .36) * .55;
 }`;
 
-const WALL_AND_LEAVES = /* glsl */ `
-if (${between(KIND.wallFirst, KIND.wallLast)}) {
+const PAREDE_E_FOLHAS = /* glsl */ `
+if (${entre(TIPO.primeiraParede, TIPO.ultimaParede)}) {
   color *= .74 + .52 * texture2D(uDetail, wall * .09).g;
   color *= 1. - .14 * smoothstep(.5, .75, texture2D(uDetail, vec2(wall.x * .18, wall.y * .012)).g) * smoothstep(3., 9., vW.y);
   color *= 1. + (h21(floor(vW.xz / 12. + .5) + 3.) - .5) * .14;
 }
-if (${FOLIAGE_KIND}) {
+if (${TIPO_DA_FOLHAGEM}) {
   // Copa de área ainda suja fica seca; a área pronta devolve o verde.
   if (vW.y > 1.2) {
     float alive = 0.;
@@ -130,12 +130,12 @@ if (${FOLIAGE_KIND}) {
 }`;
 
 /** Tudo até 2 m de altura lê o lodo pela posição no chão; o que é lixo (instanciado), não. */
-const SLUDGE_COVER = `
+const COBERTURA_DO_LODO = `
 bool up = n.y > .7;
 float streak = .5;
 if (!up) {
   streak = texture2D(uDetail, wall * vec2(.11, .02)).g;
-  if (${between(KIND.wallFirst, KIND.wallLast)}) {
+  if (${entre(TIPO.primeiraParede, TIPO.ultimaParede)}) {
     float grime = uGrime * clamp(streak * 1.6 - .05, 0., 1.) * .8;
     color = mix(color, dot(color, vec3(.3, .6, .1)) * vec3(.52, .43, .3), grime);
     ambient *= 1. - .2 * uGrime;
@@ -146,10 +146,10 @@ if (up && vW.y > -.05 && vW.y < .6) {
   float age = wetAt(vW.xz);
   // A grama é o que é bem mais verde que o resto.
   if (age > .01 && uGrass > .5 && vColor0.g > vColor0.r * 1.15 && vColor0.g > vColor0.b * 1.15) {
-    float wave = sin((uTime * ${glsl(GRASS_RISE.swayHertz)} + (vW.x + vW.z) * ${glsl(GRASS_RISE.wavesPerMeter)}) * 6.2832);
-    color = mix(color, GRASS_YELLOW, age) * (1. + wave * ${glsl(GRASS_RISE.swayShare)} * age);
+    float wave = sin((uTime * ${glsl(SUBIDA_DA_GRAMA.gingadoEmHertz)} + (vW.x + vW.z) * ${glsl(SUBIDA_DA_GRAMA.ondasPorMetro)}) * 6.2832);
+    color = mix(color, GRASS_YELLOW, age) * (1. + wave * ${glsl(SUBIDA_DA_GRAMA.parteDoGingado)} * age);
   }
-  float fresh = max(0., (age - ${glsl(1 - WET.shineSeconds / WET.drySeconds)}) / ${glsl(WET.shineSeconds / WET.drySeconds)});
+  float fresh = max(0., (age - ${glsl(1 - MOLHADO.brilhoEmSegundos / MOLHADO.secoEmSegundos)}) / ${glsl(MOLHADO.brilhoEmSegundos / MOLHADO.secoEmSegundos)});
   if (fresh > .01) {
     vec3 eye = normalize(cameraPosition - vW);
     float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
@@ -167,7 +167,7 @@ if (vW.y > -.05 && vW.y < 2.6) {
   }
 }`;
 
-export const FRAGMENT = /* glsl */ `
+export const FRAGMENTO = /* glsl */ `
 #include <common>
 #include <packing>
 #include <fog_pars_fragment>
@@ -177,11 +177,11 @@ export const FRAGMENT = /* glsl */ `
 uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
 uniform float uWater, uGrime, uGrass, uTime;
-const vec3 GRASS_YELLOW = ${vec3Of(GRASS_RISE.color)};
+const vec3 GRASS_YELLOW = ${vetorDe(SUBIDA_DA_GRAMA.cor)};
 uniform float uAlive[8];
-const vec2 AREA_AT[8] = vec2[8](${AREA_AT});
+const vec2 AREA_AT[8] = vec2[8](${AREA_EM});
 uniform vec3 uSun;
-${SLUDGE_GLSL}
+${GLSL_DO_LODO}
 varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind;
 #ifdef COATED
@@ -198,7 +198,7 @@ void main(){
   vec3 ambient = vec3(0.);
   #if NUM_HEMI_LIGHTS > 0
   HemisphereLight hemi = hemisphereLights[0];
-  ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.ambientScale)});
+  ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.escalaDoAmbiente)});
   #endif
   vec2 wall = abs(n.x) > abs(n.z) ? vW.zy : vW.xy;
   #ifdef COATED
@@ -206,27 +206,27 @@ void main(){
   float washed = 1. - smoothstep(-.05, .06, vCoat);
   float drip = texture2D(uDetail, wall * vec2(.35, .08)).g;
   float coat = smoothstep(-.05, .06, vCoat + (drip - .5) * .3);
-  color *= 1. + ${glsl(COAT.washedShine)} * washed;
-  color = mix(color, sludgeColor(), coat * mix(${glsl(COAT.sideShare)}, ${glsl(COAT.topShare)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
+  color *= 1. + ${glsl(CAMADA.brilhoLavado)} * washed;
+  color = mix(color, sludgeColor(), coat * mix(${glsl(CAMADA.parteDoLado)}, ${glsl(CAMADA.parteDoTopo)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
   #endif
   // O que está na mão não é cenário: não leva lodo nem os detalhes de parede e piso.
   #if !defined(USE_INSTANCING) && !defined(HELD)
-  ${FLOOR}
-  ${WINDOW}
+  ${CHAO}
+  ${JANELA}
   #ifdef DETAIL_FULL
-  ${WALL_AND_LEAVES}
+  ${PAREDE_E_FOLHAS}
   #endif
-  ${SLUDGE_COVER}
+  ${COBERTURA_DO_LODO}
   #endif
   #ifdef DETAIL_FULL
-  float wet = 1. - smoothstep(0., ${glsl(S.wetHeightMeters)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);
+  float wet = 1. - smoothstep(0., ${glsl(S.alturaMolhadaEmMetros)}, vW.y - uWater + (texture2D(uDetail, vW.xz * .2).b - .5) * .06);
   #ifdef COATED
   wet *= 1. - washed;
   #endif
-  color *= mix(1., ${glsl(S.wetDarken)}, wet);
+  color *= mix(1., ${glsl(S.escurecerMolhado)}, wet);
   // A marca na mureta mostra até onde a água chegava antes dos ralos.
-  if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(PLAZA_BASE.waterMeters)}) {
-    color *= mix(.82, .6, step(${glsl(PLAZA_BASE.waterMeters)} - .035, vW.y));
+  if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(BASE_DA_PRACA.waterMeters)}) {
+    color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.waterMeters)} - .035, vW.y));
   }
   #endif
   vec3 sun = vec3(0.);
@@ -242,9 +242,9 @@ void main(){
     if (receiveShadow && all(greaterThan(spot, vec3(0.))) && all(lessThan(spot, vec3(1.))))
       shade = texture(directionalShadowMap[0], spot);
     #endif
-    sun = directionalLights[0].color * (facing * shade * ${glsl(S.sunScale)});
+    sun = directionalLights[0].color * (facing * shade * ${glsl(S.escalaDoSol)});
   }
   #endif
   gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);
-  ${FOG_THEN_TONE}
+  ${NEBLINA_ENTAO_TOM}
 }`;

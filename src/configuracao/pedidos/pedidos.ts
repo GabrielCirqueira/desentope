@@ -1,7 +1,7 @@
 // Os 10 chamados dos moradores (lote 9, tópico 173). Cada um é uma linha da tabela.
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
-export type GoalKind =
+export type TipoDaMeta =
   | 'cleanDoor' // limpar em volta da porta de uma loja
   | 'findSpot' // chegar a um ponto marcado
   | 'bigPull' // arrancar um objeto grande
@@ -16,194 +16,224 @@ export type GoalKind =
   | 'cleanPlaces' // limpar um ou dois móveis marcados
   | 'slide'; // lavar o escorregador, montar e descer
 
-export interface RequestRules {
+export interface RegrasDoPedido {
   id: string;
   /** Quem pede; `any` vale para qualquer morador que esteja na praça. */
-  giver: 'cida' | 'jorge' | 'manoel' | 'leo' | 'any';
-  textKey: string;
-  goal: GoalKind;
+  mandante: 'cida' | 'jorge' | 'manoel' | 'leo' | 'any';
+  chaveDoTexto: string;
+  meta: TipoDaMeta;
   /** Quantas peças/manchas/metros, conforme o tipo. */
-  amount: number;
+  quantia: number;
   /** Só oferece depois deste número de áreas limpas. */
-  minAreasDone?: number;
+  areasMinimasProntas?: number;
   /** Só oferece se uma loja já foi aberta. */
-  needsShop?: boolean;
+  precisaLoja?: boolean;
   /** A região em que o chamado acontece; sem isto, é a praça. */
-  region?: 'plaza' | 'market' | 'park';
+  regiao?: 'plaza' | 'market' | 'park';
   /** O objeto grande que o chamado quer; sem isto, qualquer um. */
-  model?: ModelName;
+  model?: NomeDoModelo;
   /** O conserto pedido pode estar sujo: limpa-se o lugar e depois monta. */
-  cleanFirst?: boolean;
+  primeiroLimpo?: boolean;
   /** Os móveis que o chamado manda lavar; `amount` é o raio em volta, em metros. */
-  places?: readonly (readonly [number, number])[];
+  lugares?: readonly (readonly [number, number])[];
   /** O Caramelo late para o monte e sai com o osso. */
-  bone?: boolean;
+  osso?: boolean;
   /** Acontece uma vez só. */
-  once?: boolean;
+  umaVez?: boolean;
   /** Prazo para o prêmio em dobro. */
-  bonusSeconds?: number;
+  bonusEmSegundos?: number;
 }
 
-export const REQUESTS: readonly RequestRules[] = [
-  { id: 'cida-door', giver: 'cida', textKey: 'request.cidaDoor', goal: 'cleanDoor', amount: 4 },
-  { id: 'cida-watch', giver: 'cida', textKey: 'request.cidaWatch', goal: 'findSpot', amount: 1 },
+export const PEDIDOS: readonly RegrasDoPedido[] = [
+  {
+    id: 'cida-door',
+    mandante: 'cida',
+    chaveDoTexto: 'request.cidaDoor',
+    meta: 'cleanDoor',
+    quantia: 4,
+  },
+  {
+    id: 'cida-watch',
+    mandante: 'cida',
+    chaveDoTexto: 'request.cidaWatch',
+    meta: 'findSpot',
+    quantia: 1,
+  },
   {
     id: 'jorge-fridge',
-    giver: 'jorge',
-    textKey: 'request.jorgeFridge',
-    goal: 'bigPull',
-    amount: 1,
+    mandante: 'jorge',
+    chaveDoTexto: 'request.jorgeFridge',
+    meta: 'bigPull',
+    quantia: 1,
   },
   {
     id: 'jorge-tires',
-    giver: 'jorge',
-    textKey: 'request.jorgeTires',
-    goal: 'material',
-    amount: 25,
+    mandante: 'jorge',
+    chaveDoTexto: 'request.jorgeTires',
+    meta: 'material',
+    quantia: 25,
   },
   {
     id: 'manoel-curb',
-    giver: 'manoel',
-    textKey: 'request.manoelCurb',
-    goal: 'cleanZone',
-    amount: 5,
-    bonusSeconds: 90,
+    mandante: 'manoel',
+    chaveDoTexto: 'request.manoelCurb',
+    meta: 'cleanZone',
+    quantia: 5,
+    bonusEmSegundos: 90,
   },
   {
     id: 'manoel-sell',
-    giver: 'manoel',
-    textKey: 'request.manoelSell',
-    goal: 'sellFull',
-    amount: 1,
+    mandante: 'manoel',
+    chaveDoTexto: 'request.manoelSell',
+    meta: 'sellFull',
+    quantia: 1,
   },
-  { id: 'leo-ball', giver: 'leo', textKey: 'request.leoBall', goal: 'pileClear', amount: 1 },
+  {
+    id: 'leo-ball',
+    mandante: 'leo',
+    chaveDoTexto: 'request.leoBall',
+    meta: 'pileClear',
+    quantia: 1,
+  },
   {
     id: 'leo-dog',
-    giver: 'leo',
-    textKey: 'request.leoDog',
-    goal: 'findSpot',
-    amount: 1,
-    minAreasDone: 2,
-    once: true,
+    mandante: 'leo',
+    chaveDoTexto: 'request.leoDog',
+    meta: 'findSpot',
+    quantia: 1,
+    areasMinimasProntas: 2,
+    umaVez: true,
   },
-  { id: 'any-bench', giver: 'any', textKey: 'request.anyBench', goal: 'repairAny', amount: 1 },
-  { id: 'any-wall', giver: 'any', textKey: 'request.anyWall', goal: 'washStains', amount: 3 },
+  {
+    id: 'any-bench',
+    mandante: 'any',
+    chaveDoTexto: 'request.anyBench',
+    meta: 'repairAny',
+    quantia: 1,
+  },
+  {
+    id: 'any-wall',
+    mandante: 'any',
+    chaveDoTexto: 'request.anyWall',
+    meta: 'washStains',
+    quantia: 3,
+  },
   // A feira (tópico 190): cada um pede a seu jeito.
   {
     id: 'manoel-space',
-    giver: 'manoel',
-    region: 'market',
-    textKey: 'request.manoelSpace',
-    goal: 'repairAny',
-    amount: 1,
-    cleanFirst: true,
+    mandante: 'manoel',
+    regiao: 'market',
+    chaveDoTexto: 'request.manoelSpace',
+    meta: 'repairAny',
+    quantia: 1,
+    primeiroLimpo: true,
   },
   {
     id: 'jorge-tomatoes',
-    giver: 'jorge',
-    region: 'market',
-    textKey: 'request.jorgeTomatoes',
-    goal: 'tomatoes',
-    amount: 12,
+    mandante: 'jorge',
+    regiao: 'market',
+    chaveDoTexto: 'request.jorgeTomatoes',
+    meta: 'tomatoes',
+    quantia: 12,
   },
   {
     id: 'jorge-cart',
-    giver: 'jorge',
-    region: 'market',
-    textKey: 'request.jorgeCart',
-    goal: 'sellFull',
-    amount: 1,
+    mandante: 'jorge',
+    regiao: 'market',
+    chaveDoTexto: 'request.jorgeCart',
+    meta: 'sellFull',
+    quantia: 1,
   },
   {
     id: 'cida-floor',
-    giver: 'cida',
-    region: 'market',
-    textKey: 'request.cidaFloor',
-    goal: 'cleanZone',
-    amount: 5,
+    mandante: 'cida',
+    regiao: 'market',
+    chaveDoTexto: 'request.cidaFloor',
+    meta: 'cleanZone',
+    quantia: 5,
   },
   {
     id: 'leo-piano',
-    giver: 'leo',
-    region: 'market',
-    textKey: 'request.leoPiano',
-    goal: 'bigPull',
-    amount: 1,
+    mandante: 'leo',
+    regiao: 'market',
+    chaveDoTexto: 'request.leoPiano',
+    meta: 'bigPull',
+    quantia: 1,
     model: 'piano',
   },
   // O parque (tópico 194).
   {
     id: 'cida-shade',
-    giver: 'cida',
-    region: 'park',
-    textKey: 'request.cidaShade',
-    goal: 'plantTree',
-    amount: 1,
+    mandante: 'cida',
+    regiao: 'park',
+    chaveDoTexto: 'request.cidaShade',
+    meta: 'plantTree',
+    quantia: 1,
   },
   {
     id: 'jorge-chess',
-    giver: 'jorge',
-    region: 'park',
-    textKey: 'request.jorgeChess',
-    goal: 'cleanPlaces',
-    amount: 2,
-    places: [[-8.4, 4.4]],
+    mandante: 'jorge',
+    regiao: 'park',
+    chaveDoTexto: 'request.jorgeChess',
+    meta: 'cleanPlaces',
+    quantia: 2,
+    lugares: [[-8.4, 4.4]],
   },
   {
     id: 'leo-slide',
-    giver: 'leo',
-    region: 'park',
-    textKey: 'request.leoSlide',
-    goal: 'slide',
-    amount: 1,
+    mandante: 'leo',
+    regiao: 'park',
+    chaveDoTexto: 'request.leoSlide',
+    meta: 'slide',
+    quantia: 1,
   },
   {
     id: 'manoel-picnic',
-    giver: 'manoel',
-    region: 'park',
-    textKey: 'request.manoelPicnic',
-    goal: 'cleanPlaces',
-    amount: 2,
-    places: [
+    mandante: 'manoel',
+    regiao: 'park',
+    chaveDoTexto: 'request.manoelPicnic',
+    meta: 'cleanPlaces',
+    quantia: 2,
+    lugares: [
       [-12, -3],
       [-16, 4],
     ],
   },
   {
     id: 'leo-bone',
-    giver: 'leo',
-    region: 'park',
-    textKey: 'request.leoBone',
-    goal: 'pileClear',
-    amount: 1,
-    bone: true,
-    once: true,
+    mandante: 'leo',
+    regiao: 'park',
+    chaveDoTexto: 'request.leoBone',
+    meta: 'pileClear',
+    quantia: 1,
+    osso: true,
+    umaVez: true,
   },
 ];
 
-export const REQUEST = {
+export const PEDIDO = {
   /** O lugar sujo é procurado de 8 em 8 células da grade (cerca de meio metro). */
-  zoneSampleCells: 8,
+  casasDaAmostraDaZona: 8,
   /** Sem nada para pedir, só tenta de novo depois disto. */
-  retrySeconds: 5,
-  firstOfferSeconds: 300,
-  minGapSeconds: 180,
-  maxGapSeconds: 300,
-  offerMeters: 2.5,
+  novaTentativaEmSegundos: 5,
+  primeiraOfertaEmSegundos: 300,
+  vaoMinimoEmSegundos: 180,
+  vaoMaximoEmSegundos: 300,
+  ofertaEmMetros: 2.5,
   /** O prêmio é o que a pessoa ganharia neste tempo, medido nos últimos 5 minutos. */
-  prizeSeconds: 75,
-  minPrizeDollars: 25,
+  premioEmSegundos: 75,
+  premioMinimoEmDinheiro: 25,
   /** O ponto de "achar algo" vale por este raio. */
-  spotMeters: 2.2,
-  spotXz: [
+  pontoEmMetros: 2.2,
+  xzDoPonto: [
     [-14, 6],
     [14, -10],
   ],
 } as const;
 
 /** Os tomates do Seu Jorge (F31): rolaram pelo corredor e em volta, e se catam passando por cima. */
-export const TOMATO_HUNT = {
-  spots: [
+export const CACA_DO_TOMATE = {
+  pontos: [
     [-12, -4.8],
     [-9.5, -3],
     [-8, -5],
@@ -217,8 +247,8 @@ export const TOMATO_HUNT = {
     [-6, 2.2],
     [-2, 1.4],
   ],
-  pickMeters: 1.1,
+  escolhaEmMetros: 1.1,
   /** A mesma esfera vermelha do caixote de tomate. */
-  radiusMeters: 0.12,
-  color: 0xd8322a,
+  raioEmMetros: 0.12,
+  cor: 0xd8322a,
 } as const;

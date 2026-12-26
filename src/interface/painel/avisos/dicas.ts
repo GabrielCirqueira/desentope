@@ -1,13 +1,13 @@
 // Embaixo, no centro: uma dica por vez, com a tecla desenhada.
-import { HUD } from '#configuracao/painel/painel';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { createKey } from '#interface/pecas/tecla';
-import type { GameState } from '#regras/partida/estado';
-import { getActiveHint, getPrompt, type Hint } from '#regras/pedidos/dicas';
-import { type TextKey, t } from '#textos/textos';
+import { PAINEL } from '#configuracao/painel/painel';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { criarChave } from '#interface/pecas/tecla';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { type Dica, pegarConvite, pegarDicaAtiva } from '#regras/pedidos/dicas';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
 /** As teclas de cada dica; duas viram "1 a 4". */
-const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
+const CHAVES: Record<Dica | 'skip' | 'slow', readonly ChaveDoTexto[]> = {
   wipe: ['key.click'],
   run: ['key.run'],
   pile: ['key.click'],
@@ -27,45 +27,45 @@ const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {
   slow: [],
 };
 
-export function createHints(parent: HTMLElement) {
-  const box = createElement(parent, 'dica');
-  box.hidden = true;
-  let shown: keyof typeof KEYS | null = null;
-  let slowLeft = 0;
-  let enabled = true;
+export function criarDicas(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'dica');
+  caixa.hidden = true;
+  let mostrado: keyof typeof CHAVES | null = null;
+  let lentoRestante = 0;
+  let ligado = true;
 
-  const draw = (hint: keyof typeof KEYS): void => {
-    box.replaceChildren();
-    for (const [index, key] of KEYS[hint].entries()) {
-      if (index > 0) createElement(box, 'on-keyboard', 'span').textContent = t('key.range');
-      createKey(box, key);
+  const desenhar = (dica: keyof typeof CHAVES): void => {
+    caixa.replaceChildren();
+    for (const [indice, chave] of CHAVES[dica].entries()) {
+      if (indice > 0) criarElemento(caixa, 'on-keyboard', 'span').textContent = t('key.range');
+      criarChave(caixa, chave);
     }
     // No controle, comprar começa abrindo os cartões.
-    if (hint === 'buy') createElement(box, 'tecla on-pad', 'span').textContent = t('pad.x');
-    createElement(box, '', 'span').textContent = t(`hint.${hint}`);
+    if (dica === 'buy') criarElemento(caixa, 'tecla on-pad', 'span').textContent = t('pad.x');
+    criarElemento(caixa, '', 'span').textContent = t(`hint.${dica}`);
   };
 
   return {
-    setEnabled(value: boolean): void {
-      enabled = value;
-      if (value) return;
-      box.hidden = true;
-      shown = null;
+    definirLigado(valor: boolean): void {
+      ligado = valor;
+      if (valor) return;
+      caixa.hidden = true;
+      mostrado = null;
     },
     /** O jogo ficou pesado: a dica toma o lugar das outras por um tempo. */
-    warnSlow(): void {
-      slowLeft = HUD.slowHintSeconds;
+    avisarLento(): void {
+      lentoRestante = PAINEL.dicaLentaEmSegundos;
     },
-    update(state: GameState, seconds: number): void {
-      slowLeft -= seconds;
-      if (!enabled) return;
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      lentoRestante -= segundos;
+      if (!ligado) return;
       // As outras ações aparecem embaixo da mira.
-      const lesson = getPrompt(state) === 'skip' ? 'skip' : getActiveHint(state);
-      const next = slowLeft > 0 ? 'slow' : lesson;
-      if (next === shown) return;
-      shown = next;
-      box.hidden = !next;
-      if (next) draw(next);
+      const licao = pegarConvite(estado) === 'skip' ? 'skip' : pegarDicaAtiva(estado);
+      const proximo = lentoRestante > 0 ? 'slow' : licao;
+      if (proximo === mostrado) return;
+      mostrado = proximo;
+      caixa.hidden = !proximo;
+      if (proximo) desenhar(proximo);
     },
   };
 }

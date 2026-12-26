@@ -1,113 +1,113 @@
-import type { UpgradeId } from '#configuracao/comercio/melhorias';
-import type { AchievementCode } from '#configuracao/conquistas/conquistas';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { createFinds } from '#interface/painel/avisos/achados';
-import { type Curtain, createCurtain } from '#interface/painel/avisos/cortina';
-import { createHints } from '#interface/painel/avisos/dicas';
-import { createMilestone } from '#interface/painel/avisos/faixas';
-import { createRevivalHud } from '#interface/painel/avisos/reabertura';
-import { createToolbar } from '#interface/painel/bolso/barra-de-ferramentas';
-import { createPocket } from '#interface/painel/bolso/bolso';
-import { createBackpack } from '#interface/painel/bolso/mochila';
-import { createSaleToast } from '#interface/painel/bolso/total-da-venda';
-import { createShovelGauge } from '#interface/painel/mira/barrinha-da-pa';
-import { createCrosshair } from '#interface/painel/mira/mira';
-import { createTargetLabel } from '#interface/painel/mira/nome-do-alvo';
-import { createCompassArrow } from '#interface/painel/mira/seta-da-cacamba';
-import { createRequestArrow } from '#interface/painel/pedidos/seta-do-pedido';
-import { createAreaBar } from '#interface/painel/progresso/barra-da-area';
-import { createCounter } from '#interface/painel/progresso/contador';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
+import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { criarAchados } from '#interface/painel/avisos/achados';
+import { type Cortina, criarCortina } from '#interface/painel/avisos/cortina';
+import { criarDicas } from '#interface/painel/avisos/dicas';
+import { criarMarco } from '#interface/painel/avisos/faixas';
+import { criarPainelDaReabertura } from '#interface/painel/avisos/reabertura';
+import { criarBarraDeFerramentas } from '#interface/painel/bolso/barra-de-ferramentas';
+import { criarBolso } from '#interface/painel/bolso/bolso';
+import { criarMochila } from '#interface/painel/bolso/mochila';
+import { criarAvisoDaVenda } from '#interface/painel/bolso/total-da-venda';
+import { criarMedidorDaPa } from '#interface/painel/mira/barrinha-da-pa';
+import { criarMira } from '#interface/painel/mira/mira';
+import { criarRotuloDoAlvo } from '#interface/painel/mira/nome-do-alvo';
+import { criarSetaDaBussola } from '#interface/painel/mira/seta-da-cacamba';
+import { criarSetaDoPedido } from '#interface/painel/pedidos/seta-do-pedido';
+import { criarBarraDaArea } from '#interface/painel/progresso/barra-da-area';
+import { criarContador } from '#interface/painel/progresso/contador';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-export interface Hud {
+export interface Painel {
   /** A cortina da troca de região. */
-  curtain: Curtain;
-  update(state: GameState): void;
-  setVisible(visible: boolean): void;
+  cortina: Cortina;
+  atualizar(estado: EstadoDoJogo): void;
+  definirVisivel(visivel: boolean): void;
   /** O que as peças mostram por um tempo: venda, raro achado, área limpa. */
-  react(event: GameEvent, state: GameState): void;
-  achievement(code: AchievementCode, done: number): void;
-  warnSlow(): void;
-  setHintsEnabled(enabled: boolean): void;
+  reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
+  conquista(codigo: CodigoDaConquista, pronto: number): void;
+  avisarLento(): void;
+  definirDicasLigadas(ligado: boolean): void;
   /** Sem dinheiro para a melhoria pedida. */
-  deny(upgrade: UpgradeId): void;
-  setCardsOpen(open: boolean): void;
+  negar(melhoria: IdDaMelhoria): void;
+  definirCartoesAbertos(aberto: boolean): void;
   /** Quanto o contador já subiu no voo do começo, de 0 a 1. */
-  setRise(fraction: number): void;
+  definirSubida(fracao: number): void;
 }
 
-export function createHud(parent: HTMLElement): Hud {
-  const root = createElement(parent, 'hud');
-  const counter = createCounter(root);
-  const pocket = createPocket(root);
-  const toolbar = createToolbar(root);
-  const parts = [
-    counter,
-    createAreaBar(counter.box),
-    createCompassArrow(root),
-    createRequestArrow(root),
-    pocket,
-    createBackpack(root),
-    createTargetLabel(root),
-    createCrosshair(root),
-    toolbar,
+export function criarPainel(pai: HTMLElement): Painel {
+  const raiz = criarElemento(pai, 'hud');
+  const contador = criarContador(raiz);
+  const bolso = criarBolso(raiz);
+  const barraDeFerramentas = criarBarraDeFerramentas(raiz);
+  const partes = [
+    contador,
+    criarBarraDaArea(contador.caixa),
+    criarSetaDaBussola(raiz),
+    criarSetaDoPedido(raiz),
+    bolso,
+    criarMochila(raiz),
+    criarRotuloDoAlvo(raiz),
+    criarMira(raiz),
+    barraDeFerramentas,
   ];
-  const gauge = createShovelGauge(root);
-  const sale = createSaleToast(root);
-  parts.push(gauge, sale);
-  const hints = createHints(root);
-  const banner = createMilestone(
-    root,
-    LAYERS.map(({ id }) => id),
+  const medidor = criarMedidorDaPa(raiz);
+  const venda = criarAvisoDaVenda(raiz);
+  partes.push(medidor, venda);
+  const dicas = criarDicas(raiz);
+  const faixa = criarMarco(
+    raiz,
+    MATERIAIS.map(({ id }) => id),
   );
-  const finds = createFinds(root);
-  const revival = createRevivalHud(root);
-  const curtain = createCurtain(root);
-  let last = performance.now();
-  let cards = false;
+  const achados = criarAchados(raiz);
+  const reabertura = criarPainelDaReabertura(raiz);
+  const cortina = criarCortina(raiz);
+  let ultimo = performance.now();
+  let cartoes = false;
   return {
-    curtain,
-    achievement: finds.achievement,
-    warnSlow: hints.warnSlow,
-    setHintsEnabled: hints.setEnabled,
-    setRise: counter.setRise,
-    deny: pocket.deny,
-    setCardsOpen(open) {
-      cards = open;
-      pocket.setCardsOpen(open);
-      root.classList.toggle('com-cartoes', open);
+    cortina,
+    conquista: achados.conquista,
+    avisarLento: dicas.avisarLento,
+    definirDicasLigadas: dicas.definirLigado,
+    definirSubida: contador.definirSubida,
+    negar: bolso.negar,
+    definirCartoesAbertos(aberto) {
+      cartoes = aberto;
+      bolso.definirCartoesAbertos(aberto);
+      raiz.classList.toggle('com-cartoes', aberto);
     },
-    react(event, state) {
-      sale.react(event);
-      if (event.type === 'rareCollected') pocket.gain(event.money);
-      if (event.type === 'rakeReleased' && event.money > 0) pocket.gain(event.money);
-      if (event.type === 'rareCollected') {
-        if (state.region === 'plaza') finds.rare(event.id, state.raresFound.length);
+    reagir(evento, estado) {
+      venda.reagir(evento);
+      if (evento.type === 'rareCollected') bolso.ganho(evento.dinheiro);
+      if (evento.type === 'rakeReleased' && evento.dinheiro > 0) bolso.ganho(evento.dinheiro);
+      if (evento.type === 'rareCollected') {
+        if (estado.regiao === 'plaza') achados.raro(evento.id, estado.rarosAchados.length);
         else {
-          const coins = state.revival.coinsFound?.filter(Boolean).length ?? 0;
-          finds.rare(event.id, coins, state.areas.length);
+          const moedas = estado.reabertura.moedasAchadas?.filter(Boolean).length ?? 0;
+          achados.raro(evento.id, moedas, estado.areas.length);
         }
       }
-      gauge.react(event);
-      toolbar.react(event);
-      banner.react(event, state);
-      revival.react(event, state);
+      medidor.reagir(evento);
+      barraDeFerramentas.reagir(evento);
+      faixa.reagir(evento, estado);
+      reabertura.reagir(evento, estado);
     },
-    update(state) {
-      for (const part of parts) part.update(state);
-      const now = performance.now();
+    atualizar(estado) {
+      for (const parte of partes) parte.atualizar(estado);
+      const agora = performance.now();
       // Escondida, a interface não gasta o tempo dos avisos; com os cartões abertos, eles esperam.
-      const seconds = root.hidden ? 0 : Math.min(1, (now - last) / 1000);
-      last = now;
-      hints.update(state, seconds);
-      banner.update(state, cards ? 0 : seconds);
-      finds.update(seconds);
-      revival.update(state, seconds);
+      const segundos = raiz.hidden ? 0 : Math.min(1, (agora - ultimo) / 1000);
+      ultimo = agora;
+      dicas.atualizar(estado, segundos);
+      faixa.atualizar(estado, cartoes ? 0 : segundos);
+      achados.atualizar(segundos);
+      reabertura.atualizar(estado, segundos);
     },
-    setVisible(visible) {
-      root.hidden = !visible;
+    definirVisivel(visivel) {
+      raiz.hidden = !visivel;
     },
   };
 }

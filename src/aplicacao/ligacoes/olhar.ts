@@ -1,10 +1,10 @@
-import type { Settings } from '#configuracao/partida/opcoes';
-import type { InputState } from '#entrada/intencao';
+import type { Opcoes } from '#configuracao/partida/opcoes';
+import type { EstadoDaEntrada } from '#entrada/intencao';
 
 /** Sensibilidade e eixo invertido valem sobre o movimento do mouse. 5 é o normal. */
-export function applyLookSettings(input: InputState, settings: Readonly<Settings>): void {
-  const scale = settings.sensitivity / 5;
-  input.look.x *= scale;
-  input.look.y *= settings.invertY ? -scale : scale;
-  input.run = input.run !== settings.alwaysRun;
+export function aplicarOpcoesDoOlhar(entrada: EstadoDaEntrada, opcoes: Readonly<Opcoes>): void {
+  const escala = opcoes.sensitivity / 5;
+  entrada.olhar.x *= escala;
+  entrada.olhar.y *= opcoes.invertY ? -escala : escala;
+  entrada.run = entrada.run !== opcoes.alwaysRun;
 }

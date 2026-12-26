@@ -1,139 +1,157 @@
 // Uma moeda antiga (`rares/old-coin`) escondida por área na feira e no parque (F25, tópico 186).
 // Paga 90 segundos de ganho na hora e não entra nos 24 raros da prateleira da praça.
 
-import { REGION_COIN } from '#configuracao/feira/areas-da-feira';
-import { AIM } from '#configuracao/jogador/pontos-de-uso';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import type { RareId } from '#configuracao/raros/raros';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { randomAt } from '#regras/partida/sorteio';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { MOEDA_DA_REGIAO } from '#configuracao/feira/areas-da-feira';
+import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import type { IdDoRaro } from '#configuracao/raros/raros';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { sorteioEm } from '#regras/partida/sorteio';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export interface VisibleRareItem {
-  key: string;
-  id: RareId;
+export interface ItemDoRaroVisivel {
+  chave: string;
+  id: IdDoRaro;
   area: number;
-  target: Target;
+  alvo: Alvo;
 }
 
-const coinHideouts = new WeakMap<readonly Target[], Target[]>();
+const esconderijosDaMoeda = new WeakMap<readonly Alvo[], Alvo[]>();
 
-function hideoutsForRegion(state: GameState): Target[] {
-  const cached = coinHideouts.get(state.targets);
-  if (cached) return cached;
-  const list: Target[] = [];
-  const count = dataOf(state).areas.length;
-  for (let area = 0; area < count; area++) {
-    const piles = state.targets.filter((t) => t.area === area && t.kind === 'pile');
-    const pool = piles.length > 0 ? piles : state.targets.filter((t) => t.area === area);
-    const pick = pool[Math.floor(randomAt(state.seed, 500 + area) * pool.length)];
-    if (pick) list[area] = pick;
+function esconderijosParaRegiao(estado: EstadoDoJogo): Alvo[] {
+  const guardado = esconderijosDaMoeda.get(estado.alvos);
+  if (guardado) return guardado;
+  const lista: Alvo[] = [];
+  const quantidade = dadosDe(estado).areas.length;
+  for (let area = 0; area < quantidade; area++) {
+    const montes = estado.alvos.filter((t) => t.area === area && t.tipo === 'pile');
+    const reserva = montes.length > 0 ? montes : estado.alvos.filter((t) => t.area === area);
+    const escolha = reserva[Math.floor(sorteioEm(estado.semente, 500 + area) * reserva.length)];
+    if (escolha) lista[area] = escolha;
   }
-  coinHideouts.set(state.targets, list);
-  return list;
+  esconderijosDaMoeda.set(estado.alvos, lista);
+  return lista;
 }
 
-const isCoinRevealed = (target: Target): boolean =>
-  target.kind === 'pile' ? target.piecesLeft * 2 <= target.pieces : target.piecesLeft === 0;
+const ehMoedaRevelada = (alvo: Alvo): boolean =>
+  alvo.tipo === 'pile' ? alvo.pecasRestantes * 2 <= alvo.pecas : alvo.pecasRestantes === 0;
 
-function ensureArrays(state: GameState): { found: boolean[]; announced: boolean[] } {
-  const count = dataOf(state).areas.length;
-  if (!state.revival.coinsFound || state.revival.coinsFound.length < count) {
-    const prev = state.revival.coinsFound ?? [];
-    state.revival.coinsFound = Array.from({ length: count }, (_, i) => prev[i] === true);
+function garantirArrays(estado: EstadoDoJogo): { achado: boolean[]; anunciado: boolean[] } {
+  const quantidade = dadosDe(estado).areas.length;
+  if (!estado.reabertura.moedasAchadas || estado.reabertura.moedasAchadas.length < quantidade) {
+    const anterior = estado.reabertura.moedasAchadas ?? [];
+    estado.reabertura.moedasAchadas = Array.from(
+      { length: quantidade },
+      (_, i) => anterior[i] === true,
+    );
   }
-  if (!state.revival.coinsAnnounced || state.revival.coinsAnnounced.length < count) {
-    const prev = state.revival.coinsAnnounced ?? [];
-    state.revival.coinsAnnounced = Array.from({ length: count }, (_, i) => prev[i] === true);
+  if (
+    !estado.reabertura.moedasAnunciadas ||
+    estado.reabertura.moedasAnunciadas.length < quantidade
+  ) {
+    const anterior = estado.reabertura.moedasAnunciadas ?? [];
+    estado.reabertura.moedasAnunciadas = Array.from(
+      { length: quantidade },
+      (_, i) => anterior[i] === true,
+    );
   }
-  return { found: state.revival.coinsFound, announced: state.revival.coinsAnnounced };
+  return { achado: estado.reabertura.moedasAchadas, anunciado: estado.reabertura.moedasAnunciadas };
 }
 
 /** Ganho estimado por segundo quando a média recente ainda está zerada (ex.: abertura direta). */
-function fallbackRate(state: GameState, area: number): number {
-  const rules = dataOf(state).areas[area];
-  if (!rules) return 0;
-  const { strength, pullsPerSecond } = getStatsOf(state);
-  const resistance = Math.max(1, rules.resistance * TARGET_RULES.pile.resistanceFactor);
-  const piecesPerSecond = (strength * pullsPerSecond) / resistance;
-  return piecesPerSecond * rules.moneyPerPiece;
+function taxaDaReserva(estado: EstadoDoJogo, area: number): number {
+  const regras = dadosDe(estado).areas[area];
+  if (!regras) return 0;
+  const { strength: forca, puxadasPorSegundo } = pegarNumerosDe(estado);
+  const resistencia = Math.max(1, regras.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia);
+  const pecasPorSegundo = (forca * puxadasPorSegundo) / resistencia;
+  return pecasPorSegundo * regras.dinheiroPorPeca;
 }
 
 /** Quanto paga a moeda antiga: 90 segundos do ganho da pessoa. */
-export function getRegionCoinReward(state: GameState, area: number): number {
-  const rate = state.revival.incomeRate > 0 ? state.revival.incomeRate : fallbackRate(state, area);
-  return Math.max(REGION_COIN.minDollars, Math.round(rate * REGION_COIN.incomeSeconds));
+export function pegarPremioDaMoedaDaRegiao(estado: EstadoDoJogo, area: number): number {
+  const taxa =
+    estado.reabertura.taxaDaRenda > 0 ? estado.reabertura.taxaDaRenda : taxaDaReserva(estado, area);
+  return Math.max(
+    MOEDA_DA_REGIAO.minimoEmDinheiro,
+    Math.round(taxa * MOEDA_DA_REGIAO.rendaEmSegundos),
+  );
 }
 
-export function getVisibleRegionCoins(state: GameState): VisibleRareItem[] {
-  if (state.region === 'plaza') return [];
-  const { found } = ensureArrays(state);
-  const hideouts = hideoutsForRegion(state);
-  const out: VisibleRareItem[] = [];
-  for (let area = 0; area < hideouts.length; area++) {
-    const target = hideouts[area];
-    if (!target || found[area] || !isCoinRevealed(target)) continue;
-    out.push({ key: `coin-${state.region}-${area}`, id: 'old-coin', area, target });
+export function pegarMoedasDaRegiaoVisivel(estado: EstadoDoJogo): ItemDoRaroVisivel[] {
+  if (estado.regiao === 'plaza') return [];
+  const { achado } = garantirArrays(estado);
+  const esconderijos = esconderijosParaRegiao(estado);
+  const paraFora: ItemDoRaroVisivel[] = [];
+  for (let area = 0; area < esconderijos.length; area++) {
+    const alvo = esconderijos[area];
+    if (!alvo || achado[area] || !ehMoedaRevelada(alvo)) continue;
+    paraFora.push({ chave: `coin-${estado.regiao}-${area}`, id: 'old-coin', area, alvo });
   }
-  return out;
+  return paraFora;
 }
 
-export function getHiddenRegionCoins(state: GameState): Array<{ area: number; target: Target }> {
-  if (state.region === 'plaza') return [];
-  const { found } = ensureArrays(state);
-  const hideouts = hideoutsForRegion(state);
-  const out: Array<{ area: number; target: Target }> = [];
-  for (let area = 0; area < hideouts.length; area++) {
-    const target = hideouts[area];
-    if (!target || found[area] || isCoinRevealed(target)) continue;
-    out.push({ area, target });
+export function pegarMoedasDaRegiaoEscondida(
+  estado: EstadoDoJogo,
+): Array<{ area: number; alvo: Alvo }> {
+  if (estado.regiao === 'plaza') return [];
+  const { achado } = garantirArrays(estado);
+  const esconderijos = esconderijosParaRegiao(estado);
+  const paraFora: Array<{ area: number; alvo: Alvo }> = [];
+  for (let area = 0; area < esconderijos.length; area++) {
+    const alvo = esconderijos[area];
+    if (!alvo || achado[area] || ehMoedaRevelada(alvo)) continue;
+    paraFora.push({ area, alvo });
   }
-  return out;
+  return paraFora;
 }
 
-export function pendingRegionCoinsIn(state: GameState, area: number): number {
-  return getVisibleRegionCoins(state).some((coin) => coin.area === area) ? 1 : 0;
+export function moedasDaRegiaoPendenteEm(estado: EstadoDoJogo, area: number): number {
+  return pegarMoedasDaRegiaoVisivel(estado).some((moeda) => moeda.area === area) ? 1 : 0;
 }
 
-export function announceRegionCoins(state: GameState, events: GameEvent[]): void {
-  const { announced } = ensureArrays(state);
-  for (const coin of getVisibleRegionCoins(state)) {
-    if (announced[coin.area]) continue;
-    announced[coin.area] = true;
-    events.push({ type: 'rareRevealed', id: 'old-coin' });
+export function anunciarMoedasDaRegiao(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  const { anunciado } = garantirArrays(estado);
+  for (const moeda of pegarMoedasDaRegiaoVisivel(estado)) {
+    if (anunciado[moeda.area]) continue;
+    anunciado[moeda.area] = true;
+    eventos.push({ type: 'rareRevealed', id: 'old-coin' });
   }
 }
 
-export function collectRegionCoinInReach(state: GameState, events: GameEvent[]): boolean {
-  const { player } = state;
-  const lookX = -Math.sin(player.yaw);
-  const lookZ = -Math.cos(player.yaw);
-  const cos = Math.cos((AIM.coneDegrees * 2 * Math.PI) / 180);
-  const { found } = ensureArrays(state);
-  for (const coin of getVisibleRegionCoins(state)) {
-    const dx = coin.target.x - player.x;
-    const dz = coin.target.z - player.z;
-    const distance = Math.hypot(dx, dz);
-    if (distance > AIM.reachMeters) continue;
-    if (distance >= 0.5 && (dx * lookX + dz * lookZ) / distance < cos) continue;
-    const money = getRegionCoinReward(state, coin.area);
-    state.money += money;
-    found[coin.area] = true;
-    events.push({ type: 'rareCollected', id: 'old-coin', money, key: coin.key });
+export function recolherMoedaDaRegiaoNoAlcance(
+  estado: EstadoDoJogo,
+  eventos: EventoDoJogo[],
+): boolean {
+  const { jogador } = estado;
+  const xDoOlhar = -Math.sin(jogador.giro);
+  const zDoOlhar = -Math.cos(jogador.giro);
+  const cos = Math.cos((MIRA.coneEmGraus * 2 * Math.PI) / 180);
+  const { achado } = garantirArrays(estado);
+  for (const moeda of pegarMoedasDaRegiaoVisivel(estado)) {
+    const dx = moeda.alvo.x - jogador.x;
+    const dz = moeda.alvo.z - jogador.z;
+    const distancia = Math.hypot(dx, dz);
+    if (distancia > MIRA.alcanceEmMetros) continue;
+    if (distancia >= 0.5 && (dx * xDoOlhar + dz * zDoOlhar) / distancia < cos) continue;
+    const dinheiro = pegarPremioDaMoedaDaRegiao(estado, moeda.area);
+    estado.dinheiro += dinheiro;
+    achado[moeda.area] = true;
+    eventos.push({ type: 'rareCollected', id: 'old-coin', dinheiro, chave: moeda.chave });
     return true;
   }
   return false;
 }
 
 /** Marca como recolhidas as moedas já reveladas (usado pelo palco ao abrir áreas já limpas). */
-export function collectAllVisibleRegionCoins(state: GameState): void {
-  if (state.region === 'plaza') return;
-  const { found, announced } = ensureArrays(state);
-  for (const coin of getVisibleRegionCoins(state)) {
-    found[coin.area] = true;
-    announced[coin.area] = true;
+export function recolherMoedasDaTodaRegiaoVisivel(estado: EstadoDoJogo): void {
+  if (estado.regiao === 'plaza') return;
+  const { achado, anunciado } = garantirArrays(estado);
+  for (const moeda of pegarMoedasDaRegiaoVisivel(estado)) {
+    achado[moeda.area] = true;
+    anunciado[moeda.area] = true;
   }
 }

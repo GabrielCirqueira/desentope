@@ -1,42 +1,42 @@
 /** O que a pessoa quer fazer, sem dizer de qual aparelho veio. */
-export interface InputState {
+export interface EstadoDaEntrada {
   /** `x` para a direita, `y` para a frente, de -1 a 1. */
-  move: { x: number; y: number };
+  mover: { x: number; y: number };
   /** Pontos que o mouse andou desde a última leitura. */
-  look: { x: number; y: number };
+  olhar: { x: number; y: number };
   /** Contínuo: vale enquanto estiver segurado. */
   pull: boolean;
   run: boolean;
   /** Contínuo: agachar; correndo, vira deslize. */
-  crouch: boolean;
+  agachamento: boolean;
   /** Contínuo: E segurado (vender na caçamba). */
-  interactHeld: boolean;
+  interagirSegurado: boolean;
   /** Toques únicos: valem uma vez por aperto. */
-  interact: boolean;
-  jump: boolean;
-  pause: boolean;
+  interagir: boolean;
+  pulo: boolean;
+  pausa: boolean;
   /** Controle: direcional muda o cartão escolhido (-1 ou 1) e um botão compra. */
-  choose: number;
-  confirm: boolean;
+  escolher: number;
+  confirmar: boolean;
   /** Controle: LB e RB trocam de ferramenta (-1 ou 1), e outro botão abre o mapa. */
-  tool: number;
+  ferramenta: number;
   map: boolean;
 }
 
-export function createInputState(): InputState {
+export function criarEstadoDaEntrada(): EstadoDaEntrada {
   return {
-    move: { x: 0, y: 0 },
-    look: { x: 0, y: 0 },
+    mover: { x: 0, y: 0 },
+    olhar: { x: 0, y: 0 },
     pull: false,
     run: false,
-    crouch: false,
-    interactHeld: false,
-    interact: false,
-    jump: false,
-    pause: false,
-    choose: 0,
-    confirm: false,
-    tool: 0,
+    agachamento: false,
+    interagirSegurado: false,
+    interagir: false,
+    pulo: false,
+    pausa: false,
+    escolher: 0,
+    confirmar: false,
+    ferramenta: 0,
     map: false,
   };
 }

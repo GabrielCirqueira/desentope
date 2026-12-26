@@ -1,38 +1,39 @@
 import { BufferGeometry, Group, Mesh, type Object3D } from 'three';
-import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 
 /** Fica só com os triângulos de um lado da altura de corte; os pontos são os mesmos do original. */
-function cut(source: BufferGeometry, keepBelow: boolean): BufferGeometry {
-  const positions = source.getAttribute('position');
-  const index = source.getIndex();
-  const total = index ? index.count : positions.count;
-  const at = (i: number): number => (index ? index.getX(i) : i);
-  const kept: number[] = [];
+function cortar(origem: BufferGeometry, manterAbaixo: boolean): BufferGeometry {
+  const posicoes = origem.getAttribute('position');
+  const indice = origem.getIndex();
+  const total = indice ? indice.count : posicoes.count;
+  const lugar = (i: number): number => (indice ? indice.getX(i) : i);
+  const mantido: number[] = [];
   for (let i = 0; i < total; i += 3) {
-    const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
-    const middle = (positions.getY(a) + positions.getY(b) + positions.getY(c)) / 3;
-    if (middle < HOOK_VIEW.clawTopMeters === keepBelow) kept.push(a, b, c);
+    const [a, b, c] = [lugar(i), lugar(i + 1), lugar(i + 2)];
+    const meio = (posicoes.getY(a) + posicoes.getY(b) + posicoes.getY(c)) / 3;
+    if (meio < DESENHO_DO_GANCHO.topoDaGarraEmMetros === manterAbaixo) mantido.push(a, b, c);
   }
-  const geometry = new BufferGeometry();
-  for (const [name, attribute] of Object.entries(source.attributes))
-    geometry.setAttribute(name, attribute);
-  geometry.setIndex(kept);
-  return geometry;
+  const geometria = new BufferGeometry();
+  for (const [nome, atributo] of Object.entries(origem.attributes))
+    geometria.setAttribute(nome, atributo);
+  geometria.setIndex(mantido);
+  return geometria;
 }
 
 /** O gancho em duas partes: `claw`, que se lança, e `rod`, que fica na mão. */
-export function splitHook(model: Object3D): Group {
-  const group = new Group();
-  for (const [name, below] of [
+export function dividirGancho(modelo: Object3D): Group {
+  const grupo = new Group();
+  for (const [nome, abaixo] of [
     ['claw', true],
     ['rod', false],
   ] as const) {
-    const part = new Group();
-    part.name = name;
-    model.traverse((child) => {
-      if (child instanceof Mesh) part.add(new Mesh(cut(child.geometry, below), child.material));
+    const parte = new Group();
+    parte.name = nome;
+    modelo.traverse((filho) => {
+      if (filho instanceof Mesh)
+        parte.add(new Mesh(cortar(filho.geometry, abaixo), filho.material));
     });
-    group.add(part);
+    grupo.add(parte);
   }
-  return group;
+  return grupo;
 }

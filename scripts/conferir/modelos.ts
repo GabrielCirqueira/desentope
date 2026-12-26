@@ -13,9 +13,9 @@ interface Gltf {
 }
 
 const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
-const FOLDERS = ['models', 'models-light'];
-const EXPECTED_MODELS = 319;
-const FOLDER_LIMITS: Record<string, number> = {
+const PASTAS = ['models', 'models-light'];
+const MODELOS_ESPERADOS = 319;
+const LIMITES_DA_PASTA: Record<string, number> = {
   trash: 900,
   rares: 5_000,
   tools: 10_000,
@@ -33,7 +33,7 @@ const FOLDER_LIMITS: Record<string, number> = {
   people: 4_500,
 };
 /** Os modelos novos dos lotes 9 e 10 têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
-const LOTE9_LIMITS = new Map<string, number>([
+const LIMITES_DO_LOTE_9 = new Map<string, number>([
   ['shop-bakery', 6000],
   ['shop-pharmacy', 6000],
   ['shop-market', 6000],
@@ -70,7 +70,7 @@ const LOTE9_LIMITS = new Map<string, number>([
   ['arcade', 5000],
 ]);
 // Peças de destaque do cenário têm limite maior. Ver docs/referencia/tecnico.md.
-const HIGHLIGHT_LIMIT = 20_000;
+const LIMITE_DO_DESTAQUE = 20_000;
 const HIGHLIGHTS = new Set([
   'platform',
   'newsstand',
@@ -80,18 +80,18 @@ const HIGHLIGHTS = new Set([
   'sidewalk',
 ]);
 
-function readGlb(path: string): { gltf: Gltf; bin: Buffer } {
-  const file = readFileSync(path);
-  if (file.toString('latin1', 0, 4) !== 'glTF') throw new Error('não é um arquivo GLB');
-  const jsonLength = file.readUInt32LE(12);
-  const gltf = JSON.parse(file.toString('utf8', 20, 20 + jsonLength)) as Gltf;
-  return { gltf, bin: file.subarray(20 + jsonLength + 8) };
+function lerGlb(caminho: string): { gltf: Gltf; cuba: Buffer } {
+  const arquivo = readFileSync(caminho);
+  if (arquivo.toString('latin1', 0, 4) !== 'glTF') throw new Error('não é um arquivo GLB');
+  const comprimentoDoJson = arquivo.readUInt32LE(12);
+  const gltf = JSON.parse(arquivo.toString('utf8', 20, 20 + comprimentoDoJson)) as Gltf;
+  return { gltf, cuba: arquivo.subarray(20 + comprimentoDoJson + 8) };
 }
 
-function countTriangles(gltf: Gltf): number {
+function contarTriangulos(gltf: Gltf): number {
   let total = 0;
-  for (const mesh of gltf.meshes ?? []) {
-    for (const primitive of mesh.primitives) {
+  for (const malha of gltf.meshes ?? []) {
+    for (const primitive of malha.primitives) {
       const accessor = gltf.accessors[primitive.indices ?? primitive.attributes.POSITION ?? -1];
       total += (accessor?.count ?? 0) / 3;
     }
@@ -99,57 +99,60 @@ function countTriangles(gltf: Gltf): number {
   return total;
 }
 
-function paletteHash({ gltf, bin }: { gltf: Gltf; bin: Buffer }): string {
+function hashDaPaleta({ gltf, cuba }: { gltf: Gltf; cuba: Buffer }): string {
   const hash = createHash('sha1');
-  for (const image of gltf.images ?? []) {
-    const view = gltf.bufferViews[image.bufferView ?? -1];
-    if (view)
-      hash.update(bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
+  for (const imagem of gltf.images ?? []) {
+    const desenho = gltf.bufferViews[imagem.bufferView ?? -1];
+    if (desenho)
+      hash.update(
+        cuba.subarray(desenho.byteOffset ?? 0, (desenho.byteOffset ?? 0) + desenho.byteLength),
+      );
   }
   return hash.digest('hex');
 }
 
 const problems: string[] = [];
 const palettes = new Map<string, string>();
-const trianglesByFolder: Record<string, number> = {};
+const triangulosPorPasta: Record<string, number> = {};
 
-for (const folderName of FOLDERS) {
-  const root = join(PUBLIC, folderName);
-  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) =>
+for (const nomeDaPasta of PASTAS) {
+  const raiz = join(PUBLIC, nomeDaPasta);
+  const arquivos = readdirSync(raiz, { recursive: true, encoding: 'utf8' }).filter((f) =>
     f.endsWith('.glb'),
   );
-  let triangles = 0;
-  for (const file of files.sort()) {
-    const folder = basename(dirname(file));
-    const name = basename(file, '.glb');
-    const label = `${folderName}/${file}`;
+  let triangulos = 0;
+  for (const arquivo of arquivos.sort()) {
+    const pasta = basename(dirname(arquivo));
+    const nome = basename(arquivo, '.glb');
+    const rotulo = `${nomeDaPasta}/${arquivo}`;
     try {
-      const glb = readGlb(join(root, file));
-      const count = countTriangles(glb.gltf);
-      triangles += count;
-      const limit = HIGHLIGHTS.has(name)
-        ? HIGHLIGHT_LIMIT
-        : (LOTE9_LIMITS.get(name) ?? FOLDER_LIMITS[folder]);
-      if (limit === undefined) problems.push(`${label}: pasta sem limite definido`);
-      else if (count > limit) problems.push(`${label}: ${count} triângulos, limite ${limit}`);
-      palettes.set(paletteHash(glb), label);
-    } catch (error) {
-      problems.push(`${label}: ${String(error)}`);
+      const glb = lerGlb(join(raiz, arquivo));
+      const quantidade = contarTriangulos(glb.gltf);
+      triangulos += quantidade;
+      const limite = HIGHLIGHTS.has(nome)
+        ? LIMITE_DO_DESTAQUE
+        : (LIMITES_DO_LOTE_9.get(nome) ?? LIMITES_DA_PASTA[pasta]);
+      if (limite === undefined) problems.push(`${rotulo}: pasta sem limite definido`);
+      else if (quantidade > limite)
+        problems.push(`${rotulo}: ${quantidade} triângulos, limite ${limite}`);
+      palettes.set(hashDaPaleta(glb), rotulo);
+    } catch (erro) {
+      problems.push(`${rotulo}: ${String(erro)}`);
     }
   }
-  trianglesByFolder[folderName] = triangles;
-  if (files.length !== EXPECTED_MODELS) {
+  triangulosPorPasta[nomeDaPasta] = triangulos;
+  if (arquivos.length !== MODELOS_ESPERADOS) {
     problems.push(
-      `${folderName}: ${files.length} modelos encontrados, esperados ${EXPECTED_MODELS}`,
+      `${nomeDaPasta}: ${arquivos.length} modelos encontrados, esperados ${MODELOS_ESPERADOS}`,
     );
   }
 }
 
 if (palettes.size > 1) problems.push(`paletas diferentes: ${[...palettes.values()].join(', ')}`);
 
-for (const [folderName, triangles] of Object.entries(trianglesByFolder)) {
+for (const [nomeDaPasta, triangulos] of Object.entries(triangulosPorPasta)) {
   console.log(
-    `${folderName}: ${EXPECTED_MODELS} modelos, ${triangles.toLocaleString('pt-BR')} triângulos.`,
+    `${nomeDaPasta}: ${MODELOS_ESPERADOS} modelos, ${triangulos.toLocaleString('pt-BR')} triângulos.`,
   );
 }
 if (problems.length > 0) {

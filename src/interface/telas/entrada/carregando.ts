@@ -1,71 +1,71 @@
 // O rodo atravessa a foto da praça conforme o carregamento anda (art/design/telas/Carregando.html).
 
-import { createNotice } from '#interface/painel/avisos/aviso-de-qualidade';
-import { createElement } from '#interface/pecas/escrever-no-html';
+import { criarAviso } from '#interface/painel/avisos/aviso-de-qualidade';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { t } from '#textos/textos';
 
-export interface LoadingScreen {
-  setProgress(ratio: number): void;
+export interface TelaCarregando {
+  definirProgresso(proporcao: number): void;
   /** Não carregou: tentar de novo ou, no programa, sair. */
-  fail(file: string, quit: (() => void) | null): void;
-  remove(): void;
+  falhar(arquivo: string, sair: (() => void) | null): void;
+  tirar(): void;
 }
 
-const TIPS = ['loading.tip1', 'loading.tip2', 'loading.tip3'] as const;
+const DICAS = ['loading.tip1', 'loading.tip2', 'loading.tip3'] as const;
 
-function createPicture(parent: HTMLElement, source: string, className = ''): void {
-  const image = createElement(parent, className, 'img') as HTMLImageElement;
-  image.src = `/ui/${source}.webp`;
-  image.alt = '';
+function criarImagem(pai: HTMLElement, origem: string, className = ''): void {
+  const imagem = criarElemento(pai, className, 'img') as HTMLImageElement;
+  imagem.src = `/ui/${origem}.webp`;
+  imagem.alt = '';
 }
 
 /** O quadro de baixo: a porcentagem, o rodo que é barra e a dica. */
-function createStatus(root: HTMLElement) {
-  const card = createElement(root, 'loading-card');
-  const percent = createElement(card, 'loading-percent');
-  const column = createElement(card, 'loading-column');
-  const fill = createElement(createElement(column, 'barra'), '', 'i');
-  const tip = createElement(column, 'loading-tip');
-  return { percent, fill, tip };
+function criarSituacao(raiz: HTMLElement) {
+  const cartao = criarElemento(raiz, 'loading-card');
+  const porcentagem = criarElemento(cartao, 'loading-percent');
+  const coluna = criarElemento(cartao, 'loading-column');
+  const enchimento = criarElemento(criarElemento(coluna, 'barra'), '', 'i');
+  const ponta = criarElemento(coluna, 'loading-tip');
+  return { porcentagem, enchimento, ponta };
 }
 
-export function createLoadingScreen(parent: HTMLElement): LoadingScreen {
-  const root = createElement(parent, 'loading');
-  createPicture(root, 'alto-limpo', 'loading-photo');
-  createPicture(createElement(root, 'loading-dirty'), 'alto-sujo', 'loading-photo');
-  createPicture(createElement(root, 'loading-drips'), 'pingos');
-  createPicture(root, 'rodo', 'loading-squeegee');
-  const { percent, fill, tip } = createStatus(root);
-  let shown = -1;
+export function criarTelaCarregando(pai: HTMLElement): TelaCarregando {
+  const raiz = criarElemento(pai, 'loading');
+  criarImagem(raiz, 'alto-limpo', 'loading-photo');
+  criarImagem(criarElemento(raiz, 'loading-dirty'), 'alto-sujo', 'loading-photo');
+  criarImagem(criarElemento(raiz, 'loading-drips'), 'pingos');
+  criarImagem(raiz, 'rodo', 'loading-squeegee');
+  const { porcentagem, enchimento, ponta } = criarSituacao(raiz);
+  let mostrado = -1;
 
-  const setProgress = (ratio: number): void => {
+  const definirProgresso = (proporcao: number): void => {
     // A barra nunca volta.
-    const value = Math.round(Math.max(shown, Math.min(1, ratio) * 100));
-    if (value === shown) return;
-    shown = value;
-    root.style.setProperty('--feito', String(value));
-    percent.textContent = t('hud.percent', { percent: value });
-    fill.style.width = `${value}%`;
-    tip.textContent = t(TIPS[Math.min(TIPS.length - 1, Math.floor(value / 34))] ?? TIPS[0]);
+    const valor = Math.round(Math.max(mostrado, Math.min(1, proporcao) * 100));
+    if (valor === mostrado) return;
+    mostrado = valor;
+    raiz.style.setProperty('--feito', String(valor));
+    porcentagem.textContent = t('hud.percent', { porcentagem: valor });
+    enchimento.style.width = `${valor}%`;
+    ponta.textContent = t(DICAS[Math.min(DICAS.length - 1, Math.floor(valor / 34))] ?? DICAS[0]);
   };
-  setProgress(0);
+  definirProgresso(0);
 
   return {
-    setProgress,
-    fail(file, quit) {
+    definirProgresso,
+    falhar(arquivo, sair) {
       // O nome do arquivo fica no registro: ajuda quem for consertar.
-      console.warn(t('loading.failed', { file }));
-      createNotice(parent, {
-        title: 'notice.failed.title',
-        text: t('notice.failed.text'),
-        buttons: [
-          { label: 'notice.retry', run: () => window.location.reload() },
-          ...(quit ? [{ label: 'menu.quit' as const, run: quit }] : []),
+      console.warn(t('loading.failed', { arquivo }));
+      criarAviso(pai, {
+        titulo: 'notice.failed.title',
+        texto: t('notice.failed.text'),
+        botoes: [
+          { rotulo: 'notice.retry', run: () => window.location.reload() },
+          ...(sair ? [{ rotulo: 'menu.quit' as const, run: sair }] : []),
         ],
       });
     },
-    remove() {
-      root.remove();
+    tirar() {
+      raiz.remove();
     },
   };
 }

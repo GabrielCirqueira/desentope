@@ -5,16 +5,16 @@ import type { Object3D, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
  * carregamento. Sem isto a placa só recebe cada modelo quando ele aparece, e o jogo
  * engasga na troca de camada.
  */
-export function warmUp(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
-  const changed: Array<{ object: Object3D; visible: boolean; culled: boolean }> = [];
-  scene.traverse((object) => {
-    changed.push({ object, visible: object.visible, culled: object.frustumCulled });
-    object.visible = true;
-    object.frustumCulled = false;
+export function aquecer(desenhista: WebGLRenderer, cena: Scene, camera: PerspectiveCamera): void {
+  const mudou: Array<{ objeto: Object3D; visivel: boolean; escondido: boolean }> = [];
+  cena.traverse((objeto) => {
+    mudou.push({ objeto, visivel: objeto.visible, escondido: objeto.frustumCulled });
+    objeto.visible = true;
+    objeto.frustumCulled = false;
   });
-  renderer.render(scene, camera);
-  for (const { object, visible, culled } of changed) {
-    object.visible = visible;
-    object.frustumCulled = culled;
+  desenhista.render(cena, camera);
+  for (const { objeto, visivel, escondido } of mudou) {
+    objeto.visible = visivel;
+    objeto.frustumCulled = escondido;
   }
 }

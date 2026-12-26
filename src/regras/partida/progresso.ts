@@ -1,34 +1,35 @@
-import { DIRT_POINTS } from '#configuracao/lodo/lodo';
-import { getRegion } from '#configuracao/regioes/regioes';
-import { getPiecesLeft, getTotalPieces } from '#regras/lixo/areas/areas';
-import { getSludgeCleared } from '#regras/lodo/lodo';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { PONTOS_DA_SUJEIRA } from '#configuracao/lodo/lodo';
+import { pegarRegiao } from '#configuracao/regioes/regioes';
+import { pegarPecasDoTotal, pegarPecasRestantes } from '#regras/lixo/areas/areas';
+import { pegarLodoLimpo } from '#regras/lodo/lodo';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export { getTotalPieces } from '#regras/lixo/areas/areas';
+export { pegarPecasDoTotal as getTotalPieces } from '#regras/lixo/areas/areas';
 
 /** Quantos lixos ainda faltam na partida inteira, somando as áreas. */
-export function getRemainingPieces(state: GameState): number {
-  return state.finished ? 0 : getPiecesLeft(state);
+export function pegarPecasDaPartida(estado: EstadoDoJogo): number {
+  return estado.terminado ? 0 : pegarPecasRestantes(estado);
 }
 
 /**
  * A "sujeira restante", o número grande da tela: lodo mais lixo. Arredonda o lodo para cima, para
  * só chegar a zero quando não sobrar nada.
  */
-export function getDirtLeft(state: GameState): number {
-  if (state.finished) return 0;
-  const baseTotal = DIRT_POINTS.sludge + DIRT_POINTS.trash;
-  const scale = getRegion(state.region).totalDirt / baseTotal;
-  const sludge = Math.ceil(DIRT_POINTS.sludge * scale * (1 - getSludgeCleared(state.sludge)));
+export function pegarSujeiraRestante(estado: EstadoDoJogo): number {
+  if (estado.terminado) return 0;
+  const baseTotal = PONTOS_DA_SUJEIRA.lodo + PONTOS_DA_SUJEIRA.lixo;
+  const escala = pegarRegiao(estado.regiao).sujeiraDoTotal / baseTotal;
+  const lodo = Math.ceil(PONTOS_DA_SUJEIRA.lodo * escala * (1 - pegarLodoLimpo(estado.lodo)));
   // Cada região tem as peças dela: a conta é sobre o total da região em que a pessoa está.
-  const total = dataOf(state).areaTotals.reduce((sum, value) => sum + value, 0) || getTotalPieces();
-  const pieces = (getPiecesLeft(state) * DIRT_POINTS.trash * scale) / total;
-  return sludge + Math.round(pieces);
+  const total =
+    dadosDe(estado).totaisDaArea.reduce((soma, valor) => soma + valor, 0) || pegarPecasDoTotal();
+  const pecas = (pegarPecasRestantes(estado) * PONTOS_DA_SUJEIRA.lixo * escala) / total;
+  return lodo + Math.round(pecas);
 }
 
 /** De 0 a 100, com uma casa, sempre para baixo: o placar da praça. */
-export function getCleanPercent(state: GameState): number {
-  const total = getRegion(state.region).totalDirt;
-  return Math.floor((1 - getDirtLeft(state) / total) * 1000) / 10;
+export function pegarLimpoEmPorcentagem(estado: EstadoDoJogo): number {
+  const total = pegarRegiao(estado.regiao).sujeiraDoTotal;
+  return Math.floor((1 - pegarSujeiraRestante(estado) / total) * 1000) / 10;
 }

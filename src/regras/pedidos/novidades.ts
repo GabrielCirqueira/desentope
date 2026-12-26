@@ -1,56 +1,68 @@
 // A fila das novidades: uma de cada vez, na ordem da tabela, com folga entre elas (tópico 177).
-import { NOVELTIES, NOVELTY, type NoveltyId } from '#configuracao/pedidos/novidades';
-import { residentArrived } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { RAKE_PRICE_DOLLARS, REPAIR_PRICE_DOLLARS } from '#regras/pedidos/precos-das-novidades';
-import { shopStage } from '#regras/reabertura/lojas';
+import { type IdDaNovidade, NOVIDADE, NOVIDADES } from '#configuracao/pedidos/novidades';
+import { chegouDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import {
+  PRECO_DO_CONSERTO_EM_DINHEIRO,
+  PRECO_DO_RASTELO_EM_DINHEIRO,
+} from '#regras/pedidos/precos-das-novidades';
+import { etapaDaLoja } from '#regras/reabertura/lojas';
 
-export interface NoveltyState {
+export interface EstadoDaNovidade {
   /** Quantas já foram anunciadas, e quando foi a última. */
-  count: number;
-  atSeconds: number;
+  quantidade: number;
+  instanteEmSegundos: number;
 }
 
 /** A pessoa já fez, ou já viu: a dica não tem o que ensinar. */
-const DONE: Record<NoveltyId, (state: GameState) => boolean> = {
+const JA_SABE: Record<IdDaNovidade, (estado: EstadoDoJogo) => boolean> = {
   wipe: (s) => s.done.wipe === true,
   sell: (s) => s.done.sell === true,
-  rake: (s) => (s.tools.levels.rake ?? 0) > 0,
+  rake: (s) => (s.ferramentas.niveis.rake ?? 0) > 0,
   cida: () => false,
-  request: (s) => s.revival.requestsDone > 0 || s.revival.request.stage === 'accepted',
-  repair: (s) => s.revival.repaired.some(Boolean),
-  hook: (s) => (s.tools.levels.hook ?? 0) > 0,
+  request: (s) => s.reabertura.pedidosProntos > 0 || s.reabertura.pedido.etapa === 'accepted',
+  repair: (s) => s.reabertura.consertado.some(Boolean),
+  hook: (s) => (s.ferramentas.niveis.hook ?? 0) > 0,
   area: () => false,
-  shop: (s) => s.revival.shopOpen.some(Boolean),
+  shop: (s) => s.reabertura.shopOpen.some(Boolean),
 };
 
 /** Há o que anunciar? */
-const READY: Record<NoveltyId, (state: GameState) => boolean> = {
+const TEM_O_QUE_ANUNCIAR: Record<IdDaNovidade, (estado: EstadoDoJogo) => boolean> = {
   wipe: () => true,
-  sell: (s) => s.backpack.some((count) => (count ?? 0) > 0),
-  rake: (s) => s.money >= RAKE_PRICE_DOLLARS,
-  cida: (s) => residentArrived(s, 'cida'),
-  request: (s) => s.revival.request.stage !== 'none',
-  repair: (s) => s.money >= REPAIR_PRICE_DOLLARS,
+  sell: (s) => s.backpack.some((quantidade) => (quantidade ?? 0) > 0),
+  rake: (s) => s.dinheiro >= PRECO_DO_RASTELO_EM_DINHEIRO,
+  cida: (s) => chegouDoMorador(s, 'cida'),
+  request: (s) => s.reabertura.pedido.etapa !== 'none',
+  repair: (s) => s.dinheiro >= PRECO_DO_CONSERTO_EM_DINHEIRO,
   hook: () => true,
   area: (s) => s.areas[0]?.done === true,
-  shop: (s) => shopStage(s, 0) === 'freed',
+  shop: (s) => etapaDaLoja(s, 0) === 'freed',
 };
 
-export function updateNovelty(state: GameState): void {
-  const { novelty } = state;
-  if (state.region !== 'plaza' || state.playSeconds > NOVELTY.learningSeconds) return;
-  const next = NOVELTIES[novelty.count];
-  if (!next) return;
-  const wait = novelty.count === 0 ? 0 : novelty.atSeconds + NOVELTY.gapSeconds;
-  if (state.playSeconds < Math.max(next.fromSeconds, wait) || !READY[next.id](state)) return;
-  novelty.count += 1;
-  novelty.atSeconds = state.playSeconds;
+export function atualizarNovidade(estado: EstadoDoJogo): void {
+  const { novidade } = estado;
+  if (estado.regiao !== 'plaza' || estado.segundosJogados > NOVIDADE.aprendizadoEmSegundos) return;
+  const proximo = NOVIDADES[novidade.quantidade];
+  if (!proximo) return;
+  const espera =
+    novidade.quantidade === 0 ? 0 : novidade.instanteEmSegundos + NOVIDADE.vaoEmSegundos;
+  if (
+    estado.segundosJogados < Math.max(proximo.inicioEmSegundos, espera) ||
+    !TEM_O_QUE_ANUNCIAR[proximo.id](estado)
+  )
+    return;
+  novidade.quantidade += 1;
+  novidade.instanteEmSegundos = estado.segundosJogados;
 }
 
 /** A novidade que ainda pede a dica, ou nada. */
-export function freshNovelty(state: GameState): NoveltyId | null {
-  const last = NOVELTIES[state.novelty.count - 1];
-  if (!last || state.playSeconds - state.novelty.atSeconds > NOVELTY.hintSeconds) return null;
-  return DONE[last.id](state) ? null : last.id;
+export function novidadeFresca(estado: EstadoDoJogo): IdDaNovidade | null {
+  const ultimo = NOVIDADES[estado.novidade.quantidade - 1];
+  if (
+    !ultimo ||
+    estado.segundosJogados - estado.novidade.instanteEmSegundos > NOVIDADE.dicaEmSegundos
+  )
+    return null;
+  return JA_SABE[ultimo.id](estado) ? null : ultimo.id;
 }

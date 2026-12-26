@@ -5,30 +5,30 @@ async function deFrente(
   p: Palco,
   area: number,
   mao: 'axe' | 'sledgehammer',
-  strength: number,
+  forca: number,
 ): Promise<void> {
   await p.montar({
     limpo: 0,
     ferramentas: { axe: 1, sledgehammer: 1 },
     mao,
-    niveis: { size: 3, strength, speed: 1, backpack: 4 },
+    niveis: { size: 3, strength: forca, speed: 1, backpack: 4 },
   });
-  const pile = await p.estado(
-    `s.targets.find((t) => t.kind === 'pile' && t.area === ${area} && /wood|rubble/.test(t.model)).index`,
+  const monte = await p.estado(
+    `s.alvos.find((t) => t.tipo === 'pile' && t.area === ${area} && /wood|rubble/.test(t.model)).indice`,
   );
-  await p.olharPara(pile, 2.6);
+  await p.olharPara(monte, 2.6);
   await p.segundos(1.4);
 }
 
 const conta = (p: Palco, area: number) =>
-  p.estado(`({ dano: s.targets[s.aimTarget]?.damage, mochila: s.backpack[${area}] })`);
+  p.estado(`({ dano: s.alvos[s.alvoDaMira]?.dano, mochila: s.backpack[${area}] })`);
 
 /** Uma machadada até logo depois de encostar. */
 async function machadada(p: Palco): Promise<void> {
   await p.segurar('Mouse0');
   await p.passo(2);
   await p.soltar('Mouse0');
-  await p.ate('s.gesture.swing.chopSeconds >= 0.26');
+  await p.ate('s.gesto.swing.machadadaEmSegundos >= 0.26');
   await p.passo(3);
 }
 

@@ -1,122 +1,122 @@
 // A praça suja por cima da limpa: o mouse passa o rodo e apaga (conta de telas/Main.html).
-import { createElement } from '#interface/pecas/escrever-no-html';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
 
 /** O desenho por dentro é sempre deste tamanho; a tela de pintar é maior, para a foto não borrar. */
-const WIDTH = 1600;
-const HEIGHT = 900;
-const SHARPNESS = 1.6;
-const STROKES = [
+const LARGURA = 1600;
+const ALTURA = 900;
+const NITIDEZ = 1.6;
+const PINCELADAS = [
   [132, 0.5],
   [118, 1],
 ] as const;
 /** A faixa que já vem limpa, para mostrar o gesto. */
-const FIRST_STEPS = 40;
-const WANDER_RADIANS_PER_MS = 0.00035;
+const PRIMEIROS_PASSOS = 40;
+const PASSEIO_EM_RADIANOS_POR_MS = 0.00035;
 
-interface Point {
+interface Ponto {
   x: number;
   y: number;
 }
 
 /** Onde o ponteiro cai no desenho, com a foto cobrindo a tela toda. */
-function toCanvas(x: number, y: number): Point {
-  const scale = Math.max(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
+function paraCanvas(x: number, y: number): Ponto {
+  const escala = Math.max(window.innerWidth / LARGURA, window.innerHeight / ALTURA);
   return {
-    x: (x - (window.innerWidth - WIDTH * scale) / 2) / scale,
-    y: (y - (window.innerHeight - HEIGHT * scale) / 2) / scale,
+    x: (x - (window.innerWidth - LARGURA * escala) / 2) / escala,
+    y: (y - (window.innerHeight - ALTURA * escala) / 2) / escala,
   };
 }
 
-function createPainter(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('2d');
-  context?.scale(SHARPNESS, SHARPNESS);
-  if (context) context.imageSmoothingQuality = 'high';
-  const dirty = new Image();
-  const stroke = (from: Point, to: Point): void => {
-    if (!context) return;
-    context.globalCompositeOperation = 'destination-out';
-    context.lineCap = 'round';
-    for (const [width, alpha] of STROKES) {
-      context.globalAlpha = alpha;
-      context.lineWidth = width;
-      context.beginPath();
-      context.moveTo(from.x, from.y);
-      context.lineTo(to.x, to.y);
-      context.stroke();
+function criarPintor(canvas: HTMLCanvasElement) {
+  const contexto = canvas.getContext('2d');
+  contexto?.scale(NITIDEZ, NITIDEZ);
+  if (contexto) contexto.imageSmoothingQuality = 'high';
+  const sujo = new Image();
+  const pincelada = (from: Ponto, ate: Ponto): void => {
+    if (!contexto) return;
+    contexto.globalCompositeOperation = 'destination-out';
+    contexto.lineCap = 'round';
+    for (const [largura, alpha] of PINCELADAS) {
+      contexto.globalAlpha = alpha;
+      contexto.lineWidth = largura;
+      contexto.beginPath();
+      contexto.moveTo(from.x, from.y);
+      contexto.lineTo(ate.x, ate.y);
+      contexto.stroke();
     }
-    context.globalAlpha = 1;
+    contexto.globalAlpha = 1;
   };
-  const reset = (): void => {
-    if (!context || !dirty.complete) return;
-    context.globalCompositeOperation = 'source-over';
-    context.drawImage(dirty, 0, 0, WIDTH, HEIGHT);
-    let last: Point | null = null;
-    for (let i = 0; i <= FIRST_STEPS; i++) {
-      const t = i / FIRST_STEPS;
-      const next = { x: 600 + 330 * t, y: 812 - 250 * t + Math.sin(t * 5) * 40 };
-      if (last) stroke(last, next);
-      last = next;
+  const zerar = (): void => {
+    if (!contexto || !sujo.complete) return;
+    contexto.globalCompositeOperation = 'source-over';
+    contexto.drawImage(sujo, 0, 0, LARGURA, ALTURA);
+    let ultimo: Ponto | null = null;
+    for (let i = 0; i <= PRIMEIROS_PASSOS; i++) {
+      const t = i / PRIMEIROS_PASSOS;
+      const proximo = { x: 600 + 330 * t, y: 812 - 250 * t + Math.sin(t * 5) * 40 };
+      if (ultimo) pincelada(ultimo, proximo);
+      ultimo = proximo;
     }
   };
-  dirty.addEventListener('load', reset);
-  dirty.src = '/ui/menu-sujo.webp';
-  return { stroke, reset };
+  sujo.addEventListener('load', zerar);
+  sujo.src = '/ui/menu-sujo.webp';
+  return { pincelada, zerar };
 }
 
-export function createMenuWipe(screen: HTMLElement) {
-  const photo = createElement(screen, 'menu-photo', 'img') as HTMLImageElement;
-  photo.src = '/ui/menu-limpo.webp';
-  photo.alt = '';
-  const canvas = createElement(screen, 'menu-photo', 'canvas') as HTMLCanvasElement;
-  canvas.width = WIDTH * SHARPNESS;
-  canvas.height = HEIGHT * SHARPNESS;
-  const squeegee = createElement(screen, 'menu-squeegee', 'img') as HTMLImageElement;
-  squeegee.src = '/ui/rodo.webp';
-  squeegee.alt = '';
-  const painter = createPainter(canvas);
-  let last: Point | null = null;
-  let moved = false;
-  let frame = 0;
+export function criarLimpezaDoMenu(tela: HTMLElement) {
+  const foto = criarElemento(tela, 'menu-photo', 'img') as HTMLImageElement;
+  foto.src = '/ui/menu-limpo.webp';
+  foto.alt = '';
+  const canvas = criarElemento(tela, 'menu-photo', 'canvas') as HTMLCanvasElement;
+  canvas.width = LARGURA * NITIDEZ;
+  canvas.height = ALTURA * NITIDEZ;
+  const rodo = criarElemento(tela, 'menu-squeegee', 'img') as HTMLImageElement;
+  rodo.src = '/ui/rodo.webp';
+  rodo.alt = '';
+  const pintor = criarPintor(canvas);
+  let ultimo: Ponto | null = null;
+  let moveu = false;
+  let quadro = 0;
 
-  const move = (x: number, y: number): void => {
-    const point = toCanvas(x, y);
-    if (last) painter.stroke(last, point);
-    last = point;
-    squeegee.style.left = `${x}px`;
-    squeegee.style.top = `${y}px`;
+  const mover = (x: number, y: number): void => {
+    const ponto = paraCanvas(x, y);
+    if (ultimo) pintor.pincelada(ultimo, ponto);
+    ultimo = ponto;
+    rodo.style.left = `${x}px`;
+    rodo.style.top = `${y}px`;
   };
-  screen.addEventListener('pointermove', (event) => {
-    moved = true;
+  tela.addEventListener('pointermove', (evento) => {
+    moveu = true;
     // O traço não passa por baixo dos botões.
-    if ((event.target as HTMLElement).closest('button, nav')) last = null;
-    else move(event.clientX, event.clientY);
+    if ((evento.target as HTMLElement).closest('button, nav')) ultimo = null;
+    else mover(evento.clientX, evento.clientY);
   });
-  screen.addEventListener('pointerleave', () => {
-    last = null;
+  tela.addEventListener('pointerleave', () => {
+    ultimo = null;
   });
   /** Com o controle, o rodo passeia sozinho, devagar. */
-  const wander = (time: number): void => {
-    frame = requestAnimationFrame(wander);
-    const gamepad = navigator.getGamepads?.().some((pad) => pad);
-    if (!gamepad || moved) return;
-    const turn = time * WANDER_RADIANS_PER_MS;
-    move(
-      window.innerWidth * (0.66 + 0.24 * Math.sin(turn)),
-      window.innerHeight * (0.55 + 0.3 * Math.sin(turn * 2.3)),
+  const vaguear = (tempo: number): void => {
+    quadro = requestAnimationFrame(vaguear);
+    const controle = navigator.getGamepads?.().some((controle) => controle);
+    if (!controle || moveu) return;
+    const virada = tempo * PASSEIO_EM_RADIANOS_POR_MS;
+    mover(
+      window.innerWidth * (0.66 + 0.24 * Math.sin(virada)),
+      window.innerHeight * (0.55 + 0.3 * Math.sin(virada * 2.3)),
     );
   };
 
   return {
     /** Entrando no menu de novo, a sujeira volta. */
-    reset: painter.reset,
-    start(): void {
-      moved = false;
-      last = null;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(wander);
+    zerar: pintor.zerar,
+    comecar(): void {
+      moveu = false;
+      ultimo = null;
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(vaguear);
     },
-    stop(): void {
-      cancelAnimationFrame(frame);
+    parar(): void {
+      cancelAnimationFrame(quadro);
     },
   };
 }

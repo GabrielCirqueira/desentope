@@ -1,15 +1,15 @@
 // As partidas do retrato: o robô joga e, a cada minuto de jogo, fica o resumo do arquivo salvo.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { LIMITS } from '#aplicacao/partida/armazenamento';
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
-import { parseSave, serializeSave } from '#plataforma/partida-salva/conferir';
-import type { GameState } from '#regras/partida/estado';
-import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
+import { LIMITES } from '#aplicacao/partida/armazenamento';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
+import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
 import { vigiarPassos } from '../../../testes/apoio/passo-vigiado.ts';
-import { buyAtRandom, buyWell } from '../../../testes/robo/estrategias.ts';
-import { playCity, playGame } from '../../../testes/robo/robo.ts';
+import { comprarBem, comprarNoSorteio } from '../../../testes/robo/estrategias.ts';
+import { jogarCidade, jogarPraca } from '../../../testes/robo/robo.ts';
 import type { Route } from '../../../testes/robo/rotas.ts';
 
 const PASTA_DAS_ANTIGAS = 'testes/partidas-antigas';
@@ -17,7 +17,7 @@ const MINUTOS_DA_ANTIGA = 10;
 const LETRAS_DO_RESUMO = 16;
 
 /** As mesmas de `scripts/ordens.ts`, copiadas para o retrato não mudar com ele. */
-const ORDENS: readonly (readonly GariToolId[])[] = [
+const ORDENS: readonly (readonly IdDaFerramentaDeGari[])[] = [
   ['rake', 'grabber', 'shovel', 'hook', 'hose', 'axe', 'sledgehammer'],
   ['shovel', 'hook', 'hose', 'rake', 'grabber', 'axe', 'sledgehammer'],
   ['sledgehammer', 'axe', 'hose', 'hook', 'shovel', 'grabber', 'rake'],
@@ -43,7 +43,7 @@ const SEMENTES_DA_CIDADE = [1, 2, 3];
 const resumir = (texto: string): string =>
   createHash('sha256').update(texto).digest('hex').slice(0, LETRAS_DO_RESUMO);
 
-const textoSalvo = (estado: GameState): string => serializeSave(takeSnapshot(estado));
+const textoSalvo = (estado: EstadoDoJogo): string => empacotarSalvamento(tirarRetrato(estado));
 
 /** Uma linha por minuto: o resumo do arquivo salvo e quantos acontecimentos houve até ali. */
 function anotarMinutos(): string[] {
@@ -52,7 +52,7 @@ function anotarMinutos(): string[] {
   let total = 0;
   vigiarPassos((estado, acontecimentos) => {
     total += acontecimentos;
-    const minuto = Math.floor(estado.playSeconds / 60);
+    const minuto = Math.floor(estado.segundosJogados / 60);
     if (minuto === minutoAnterior) return;
     minutoAnterior = minuto;
     linhas.push(`${minuto} ${resumir(textoSalvo(estado))} ${total}`);
@@ -60,7 +60,7 @@ function anotarMinutos(): string[] {
   return linhas;
 }
 
-function jogar(partida: () => GameState): string[] {
+function jogar(partida: () => EstadoDoJogo): string[] {
   const linhas = anotarMinutos();
   const estado = partida();
   linhas.push(`fim ${resumir(textoSalvo(estado))}`);
@@ -71,21 +71,24 @@ class TempoEsgotado extends Error {}
 
 /** Abre a partida antiga, joga 10 minutos e guarda como ela ficou. */
 function jogarAntiga(nome: string): string[] {
-  const guardada = parseSave(readFileSync(`${PASTA_DAS_ANTIGAS}/${nome}.json`, 'utf8'), LIMITS);
+  const guardada = interpretarSalvamento(
+    readFileSync(`${PASTA_DAS_ANTIGAS}/${nome}.json`, 'utf8'),
+    LIMITES,
+  );
   if (!guardada) throw new Error(`A partida antiga ${nome} não abriu`);
-  const aberta = restoreState(guardada);
+  const aberta = restaurarEstado(guardada);
   const linhas = [`aberta ${resumir(textoSalvo(aberta))}`];
-  const ate = aberta.playSeconds + MINUTOS_DA_ANTIGA * 60;
+  const ate = aberta.segundosJogados + MINUTOS_DA_ANTIGA * 60;
   let ultima = aberta;
   vigiarPassos((estado) => {
     ultima = estado;
-    if (estado.playSeconds >= ate) throw new TempoEsgotado();
+    if (estado.segundosJogados >= ate) throw new TempoEsgotado();
   });
-  const continuar = (nova: GameState): void => {
+  const continuar = (nova: EstadoDoJogo): void => {
     Object.assign(nova, aberta);
   };
   try {
-    playGame(buyWell, aberta.seed, 'easy', false, continuar, BOT_TOOL_ORDER);
+    jogarPraca(comprarBem, aberta.semente, 'easy', false, continuar, ORDEM_DA_FERRAMENTA_DO_ROBO);
   } catch (erro) {
     if (!(erro instanceof TempoEsgotado)) throw erro;
   }
@@ -97,22 +100,25 @@ export const PARTIDAS: Readonly<Record<string, () => string[]>> = {
   ...Object.fromEntries(
     SEMENTES_DA_CIDADE.map((semente) => [
       `cidade semente ${semente}`,
-      () => jogar(() => playCity(buyWell, semente, true, BOT_TOOL_ORDER).state),
+      () => jogar(() => jogarCidade(comprarBem, semente, true, ORDEM_DA_FERRAMENTA_DO_ROBO).estado),
     ]),
   ),
   ...Object.fromEntries(
     PRACAS.map(({ semente, rota, tudo, aoAcaso }) => [
       `praça semente ${semente}`,
       () => {
-        const comprar = aoAcaso ? buyAtRandom(semente) : buyWell;
-        return jogar(() => playGame(comprar, semente, rota, tudo, undefined, BOT_TOOL_ORDER).state);
+        const comprar = aoAcaso ? comprarNoSorteio(semente) : comprarBem;
+        return jogar(
+          () =>
+            jogarPraca(comprar, semente, rota, tudo, undefined, ORDEM_DA_FERRAMENTA_DO_ROBO).estado,
+        );
       },
     ]),
   ),
   ...Object.fromEntries(
     ORDENS.map((ordem, indice) => [
       `ordem de compra ${indice + 1}`,
-      () => jogar(() => playGame(buyWell, 1, 'easy', false, undefined, ordem).state),
+      () => jogar(() => jogarPraca(comprarBem, 1, 'easy', false, undefined, ordem).estado),
     ]),
   ),
   ...Object.fromEntries(ANTIGAS.map((nome) => [`antiga ${nome}`, () => jogarAntiga(nome)])),

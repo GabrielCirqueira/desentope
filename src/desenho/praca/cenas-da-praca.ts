@@ -1,120 +1,125 @@
 // Mais vida da praça (lote 9, tópico 165): o café, o cheiro da pipoca, a árvore e o carro.
 import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
-import { PLAZA_LIFE as LIFE } from '#configuracao/praca/praca-viva';
-import { REPAIRS } from '#configuracao/reabertura/consertos';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { VIDA_DA_PRACA as LIFE } from '#configuracao/praca/praca-viva';
+import { CONSERTOS } from '#configuracao/reabertura/consertos';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-const GROUND = regionData('plaza').ground;
+const TERRENO = dadosDaRegiao('plaza').terreno;
 const CAFE = 1;
-const POPCORN = 2;
-const PLANTER = 3;
-const BUS_STOP = 5;
-const dummy = new Object3D();
+const PIPOCA = 2;
+const CANTEIRO = 3;
+const PONTO_DE_ONIBUS = 5;
+const provisorio = new Object3D();
 
-const flat = (hex: number, opacity = 1): MeshBasicMaterial =>
-  new MeshBasicMaterial({ color: hex, transparent: opacity < 1, opacity, depthWrite: false });
-const groundY = (x: number, z: number): number => GROUND.heightAt(x, z) ?? 0;
-const spot = (index: number): { x: number; z: number } => ({
-  x: REPAIRS[index]?.x ?? 0,
-  z: REPAIRS[index]?.z ?? 0,
+const plano = (hex: number, opacidade = 1): MeshBasicMaterial =>
+  new MeshBasicMaterial({
+    color: hex,
+    transparent: opacidade < 1,
+    opacity: opacidade,
+    depthWrite: false,
+  });
+const yDoTerreno = (x: number, z: number): number => TERRENO.alturaEm(x, z) ?? 0;
+const ponto = (indice: number): { x: number; z: number } => ({
+  x: CONSERTOS[indice]?.x ?? 0,
+  z: CONSERTOS[indice]?.z ?? 0,
 });
 
-export interface Scenery {
-  update(state: GameState, seconds: number): void;
+export interface Cenario {
+  atualizar(estado: EstadoDoJogo, segundos: number): void;
 }
 
-type Puff = typeof LIFE.coffee | typeof LIFE.smell;
+type Baforada = typeof LIFE.cafe | typeof LIFE.cheiro;
 
 /** Fumacinha que sobe: o vapor do café e o cheiro da pipoca. */
-function steam(scene: Scene, repair: number, P: Puff): Scenery {
-  const { x, z } = spot(repair);
-  const puffs = new InstancedMesh(
+function vapor(cena: Scene, conserto: number, P: Baforada): Cenario {
+  const { x, z } = ponto(conserto);
+  const baforadas = new InstancedMesh(
     new SphereGeometry(P.sizeMeters, 6, 4),
-    flat(P.color, P.opacity),
-    P.puffs,
+    plano(P.cor, P.opacidade),
+    P.baforadas,
   );
-  puffs.frustumCulled = false;
-  puffs.visible = false;
-  scene.add(puffs);
-  let clock = 0;
+  baforadas.frustumCulled = false;
+  baforadas.visible = false;
+  cena.add(baforadas);
+  let relogio = 0;
   return {
-    update(state, seconds) {
-      const on = state.revival.repaired[repair] === true;
-      puffs.visible = on;
-      if (!on) return;
-      clock += seconds;
-      const base = groundY(x, z) + P.heightMeters;
-      for (let i = 0; i < P.puffs; i++) {
-        const t = (clock / P.riseSeconds + i / P.puffs) % 1;
-        dummy.position.set(
-          x + Math.sin(i * 2.3 + clock) * P.wanderMeters,
-          base + P.riseMeters * t,
-          z + Math.cos(i * 1.9) * P.wanderMeters,
+    atualizar(estado, segundos) {
+      const em = estado.reabertura.consertado[conserto] === true;
+      baforadas.visible = em;
+      if (!em) return;
+      relogio += segundos;
+      const base = yDoTerreno(x, z) + P.alturaEmMetros;
+      for (let i = 0; i < P.baforadas; i++) {
+        const t = (relogio / P.subidaEmSegundos + i / P.baforadas) % 1;
+        provisorio.position.set(
+          x + Math.sin(i * 2.3 + relogio) * P.passeioEmMetros,
+          base + P.subidaEmMetros * t,
+          z + Math.cos(i * 1.9) * P.passeioEmMetros,
         );
-        dummy.scale.setScalar(1 + t);
-        dummy.updateMatrix();
-        puffs.setMatrixAt(i, dummy.matrix);
+        provisorio.scale.setScalar(1 + t);
+        provisorio.updateMatrix();
+        baforadas.setMatrixAt(i, provisorio.matrix);
       }
-      puffs.instanceMatrix.needsUpdate = true;
+      baforadas.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
 /** A árvore do canteiro cresce logo depois do plantio, na frente da pessoa. */
-function growingTree(scene: Scene, models: ModelStore): Scenery {
-  const { x, z } = spot(PLANTER);
-  const S = LIFE.sapling;
-  const tree = models.getLightModel('tree').clone();
-  tree.position.set(x, groundY(x, z) + S.baseMeters, z);
-  tree.visible = false;
-  scene.add(tree);
-  let grown: number | null = null;
+function arvoreCrescendo(cena: Scene, modelos: AcervoDeModelos): Cenario {
+  const { x, z } = ponto(CANTEIRO);
+  const S = LIFE.muda;
+  const arvore = modelos.pegarModeloDaLuz('tree').clone();
+  arvore.position.set(x, yDoTerreno(x, z) + S.baseEmMetros, z);
+  arvore.visible = false;
+  cena.add(arvore);
+  let crescido: number | null = null;
   return {
-    update(state, seconds) {
-      const on = state.revival.repaired[PLANTER] === true;
-      tree.visible = on;
+    atualizar(estado, segundos) {
+      const em = estado.reabertura.consertado[CANTEIRO] === true;
+      arvore.visible = em;
       // Numa partida carregada ela já está grande.
-      if (grown === null) grown = on ? S.growSeconds : 0;
-      else grown = on ? Math.min(S.growSeconds, grown + seconds) : 0;
-      const t = grown / S.growSeconds;
-      tree.scale.setScalar(S.fullScale * (S.fromShare + (1 - S.fromShare) * t * (2 - t)));
+      if (crescido === null) crescido = em ? S.crescimentoEmSegundos : 0;
+      else crescido = em ? Math.min(S.crescimentoEmSegundos, crescido + segundos) : 0;
+      const t = crescido / S.crescimentoEmSegundos;
+      arvore.scale.setScalar(S.escalaCheia * (S.parteInicial + (1 - S.parteInicial) * t * (2 - t)));
     },
   };
 }
 
 /** Um carro passa pelo ponto consertado logo depois do conserto e a cada poucos minutos. */
-function passingCar(scene: Scene, models: ModelStore): Scenery {
-  const { z } = spot(BUS_STOP);
-  const C = LIFE.car;
-  const car = models.getLightModel('car').clone();
+function carroPassando(cena: Scene, modelos: AcervoDeModelos): Cenario {
+  const { z } = ponto(PONTO_DE_ONIBUS);
+  const C = LIFE.carro;
+  const carro = modelos.pegarModeloDaLuz('car').clone();
   // Passa na frente do ponto, andando para -x.
-  car.rotation.y = -Math.PI / 2;
-  car.visible = false;
-  scene.add(car);
-  let clock = 0;
+  carro.rotation.y = -Math.PI / 2;
+  carro.visible = false;
+  cena.add(carro);
+  let relogio = 0;
   return {
-    update(state, seconds) {
-      if (state.revival.repaired[BUS_STOP] !== true) {
-        car.visible = false;
-        clock = 0;
+    atualizar(estado, segundos) {
+      if (estado.reabertura.consertado[PONTO_DE_ONIBUS] !== true) {
+        carro.visible = false;
+        relogio = 0;
         return;
       }
-      clock += seconds;
-      const t = (clock % C.everySeconds) / C.driveSeconds;
-      car.visible = t < 1;
-      const at = C.fromX + (C.toX - C.fromX) * t;
-      car.position.set(at, groundY(at, z + C.laneMeters), z + C.laneMeters);
+      relogio += segundos;
+      const t = (relogio % C.intervaloEmSegundos) / C.direcaoEmSegundos;
+      carro.visible = t < 1;
+      const lugar = C.deX + (C.paraX - C.deX) * t;
+      carro.position.set(lugar, yDoTerreno(lugar, z + C.pistaEmMetros), z + C.pistaEmMetros);
     },
   };
 }
 
-export function createPlazaScenery(scene: Scene, models: ModelStore): Scenery[] {
+export function criarCenarioDaPraca(cena: Scene, modelos: AcervoDeModelos): Cenario[] {
   return [
-    steam(scene, CAFE, LIFE.coffee),
-    steam(scene, POPCORN, LIFE.smell),
-    growingTree(scene, models),
-    passingCar(scene, models),
+    vapor(cena, CAFE, LIFE.cafe),
+    vapor(cena, PIPOCA, LIFE.cheiro),
+    arvoreCrescendo(cena, modelos),
+    carroPassando(cena, modelos),
   ];
 }

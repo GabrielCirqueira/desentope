@@ -7,70 +7,80 @@ import {
   type Scene,
   SRGBColorSpace,
 } from 'three';
-import { SCOREBOARD as BOARD } from '#configuracao/lixo/sensacao-da-puxada';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { getGlow } from '#desenho/qualidade/reduzir-brilhos';
+import { PLACAR as BOARD } from '#configuracao/lixo/sensacao-da-puxada';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { pegarBrilho } from '#desenho/qualidade/reduzir-brilhos';
 
 /** A tela do modelo vem com as cores da paleta: ganha coordenadas para receber o desenho. */
-function fitScreen(screen: Object3D, texture: CanvasTexture): void {
-  if (!(screen instanceof Mesh)) throw new Error('O placar não tem a tela `screen`');
-  const geometry = screen.geometry.clone();
-  geometry.computeBoundingBox();
-  const box = geometry.boundingBox;
-  if (!box) return;
-  const position = geometry.getAttribute('position');
-  const uv = geometry.getAttribute('uv').clone();
-  for (let i = 0; i < position.count; i++) {
-    const u = (position.getX(i) - box.min.x) / (box.max.x - box.min.x);
-    const v = (position.getY(i) - box.min.y) / (box.max.y - box.min.y);
+function caberTela(tela: Object3D, textura: CanvasTexture): void {
+  if (!(tela instanceof Mesh)) throw new Error('O placar não tem a tela `screen`');
+  const geometria = tela.geometry.clone();
+  geometria.computeBoundingBox();
+  const caixa = geometria.boundingBox;
+  if (!caixa) return;
+  const posicao = geometria.getAttribute('position');
+  const uv = geometria.getAttribute('uv').clone();
+  for (let i = 0; i < posicao.count; i++) {
+    const u = (posicao.getX(i) - caixa.min.x) / (caixa.max.x - caixa.min.x);
+    const v = (posicao.getY(i) - caixa.min.y) / (caixa.max.y - caixa.min.y);
     uv.setXY(i, u, v);
   }
-  geometry.setAttribute('uv', uv);
-  screen.geometry = geometry;
-  screen.material = new MeshBasicMaterial({ map: texture, fog: false });
+  geometria.setAttribute('uv', uv);
+  tela.geometry = geometria;
+  tela.material = new MeshBasicMaterial({ map: textura, fog: false });
 }
 
 /** A última palavra é o número, grande; o resto é o rótulo, em cima. */
-function paint(context: CanvasRenderingContext2D, text: string, dim: boolean): void {
-  const { widthPixels: width, heightPixels: height } = BOARD;
-  const cut = text.lastIndexOf(' ');
-  context.fillStyle = BOARD.background;
-  context.fillRect(0, 0, width, height);
-  context.fillStyle = dim ? BOARD.blinkColor : BOARD.color;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = BOARD.labelFont;
-  context.fillText(text.slice(0, cut), width / 2, height * BOARD.labelHeight, width * 0.94);
-  context.font = BOARD.numberFont;
-  context.fillText(text.slice(cut + 1), width / 2, height * BOARD.numberHeight, width * 0.94);
+function pintar(contexto: CanvasRenderingContext2D, texto: string, apagado: boolean): void {
+  const { larguraEmPixels: largura, alturaEmPixels: altura } = BOARD;
+  const corte = texto.lastIndexOf(' ');
+  contexto.fillStyle = BOARD.fundo;
+  contexto.fillRect(0, 0, largura, altura);
+  contexto.fillStyle = apagado ? BOARD.corDaPiscada : BOARD.cor;
+  contexto.textAlign = 'center';
+  contexto.textBaseline = 'middle';
+  contexto.font = BOARD.letraDoRotulo;
+  contexto.fillText(
+    texto.slice(0, corte),
+    largura / 2,
+    altura * BOARD.alturaDoRotulo,
+    largura * 0.94,
+  );
+  contexto.font = BOARD.letraDoNumero;
+  contexto.fillText(
+    texto.slice(corte + 1),
+    largura / 2,
+    altura * BOARD.alturaDoNumero,
+    largura * 0.94,
+  );
 }
 
-export function createScoreboard(scene: Scene, models: ModelStore) {
+export function criarPlacar(cena: Scene, modelos: AcervoDeModelos) {
   const canvas = document.createElement('canvas');
-  canvas.width = BOARD.widthPixels;
-  canvas.height = BOARD.heightPixels;
-  const context = canvas.getContext('2d');
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  const model = models.getModel('scoreboard').clone();
-  const screen = model.getObjectByName('screen');
-  if (!screen) throw new Error('O placar não tem a tela `screen`');
-  fitScreen(screen, texture);
-  model.position.set(BOARD.x, BOARD.y, BOARD.z);
-  scene.add(model);
-  let shown = '';
-  let shownDim = false;
+  canvas.width = BOARD.larguraEmPixels;
+  canvas.height = BOARD.alturaEmPixels;
+  const contexto = canvas.getContext('2d');
+  const textura = new CanvasTexture(canvas);
+  textura.colorSpace = SRGBColorSpace;
+  const modelo = modelos.pegarModelo('scoreboard').clone();
+  const tela = modelo.getObjectByName('screen');
+  if (!tela) throw new Error('O placar não tem a tela `screen`');
+  caberTela(tela, textura);
+  modelo.position.set(BOARD.x, BOARD.y, BOARD.z);
+  cena.add(modelo);
+  let mostrado = '';
+  let apagadoMostrado = false;
   return {
     /** Só redesenha quando o texto ou o pisca muda. Com a praça toda limpa, o número pisca. */
-    set(text: string): void {
-      const dim =
-        text.includes('100') &&
-        Math.floor((performance.now() * getGlow(scene)) / BOARD.blinkMs) % 2 === 1;
-      if (!context || (text === shown && dim === shownDim)) return;
-      shown = text;
-      shownDim = dim;
-      paint(context, text, dim);
-      texture.needsUpdate = true;
+    set(texto: string): void {
+      const apagado =
+        texto.includes('100') &&
+        Math.floor((performance.now() * pegarBrilho(cena)) / BOARD.piscadaEmMs) % 2 === 1;
+      if (!contexto || (texto === mostrado && apagado === apagadoMostrado)) return;
+      mostrado = texto;
+      apagadoMostrado = apagado;
+      pintar(contexto, texto, apagado);
+      textura.needsUpdate = true;
     },
   };
 }

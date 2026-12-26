@@ -1,21 +1,21 @@
-import type { GameEvent } from '#regras/partida/eventos';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-export type GameEventHandler = (event: GameEvent) => void;
+export type TratadorDoEventoDoJogo = (evento: EventoDoJogo) => void;
 
-export interface EventBus {
-  subscribe(handler: GameEventHandler): void;
-  publish(events: readonly GameEvent[]): void;
+export interface CanalDoEvento {
+  escutar(tratador: TratadorDoEventoDoJogo): void;
+  publicar(eventos: readonly EventoDoJogo[]): void;
 }
 
-export function createEventBus(): EventBus {
-  const handlers: GameEventHandler[] = [];
+export function criarCanalDoEvento(): CanalDoEvento {
+  const tratadores: TratadorDoEventoDoJogo[] = [];
   return {
-    subscribe(handler) {
-      handlers.push(handler);
+    escutar(tratador) {
+      tratadores.push(tratador);
     },
-    publish(events) {
-      for (const event of events) {
-        for (const handler of handlers) handler(event);
+    publicar(eventos) {
+      for (const evento of eventos) {
+        for (const tratador of tratadores) tratador(evento);
       }
     },
   };

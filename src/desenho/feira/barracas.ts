@@ -12,127 +12,145 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
-import { PLANTING } from '#configuracao/parque/plantio';
-import { WATERING } from '#configuracao/parque/rega';
-import { LAWN, STALL_VIEW } from '#configuracao/regioes/portoes-na-tela';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createStallBuild, type StallBuild } from '#desenho/feira/barraca-sendo-montada';
-import { createPlantBuild, type PlantBuild } from '#desenho/parque/planta-crescendo';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
+import { PLANTIO } from '#configuracao/parque/plantio';
+import { REGA } from '#configuracao/parque/rega';
+import { DESENHO_DA_BARRACA, GRAMADO } from '#configuracao/regioes/portoes-na-tela';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import {
+  criarMontagemDaBarraca,
+  type MontagemDaBarraca,
+} from '#desenho/feira/barraca-sendo-montada';
+import { criarMontagemDaPlanta, type MontagemDaPlanta } from '#desenho/parque/planta-crescendo';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-interface Stall {
+interface Barraca {
   model: Object3D;
-  mark: Object3D;
+  marca: Object3D;
   /** O gramado em volta das plantas: cresce quando elas ficam prontas. */
-  lawn: Object3D | null;
+  gramado: Object3D | null;
   /** 0 (sem montar) a 1 (montada). */
-  grow: number;
+  crescimento: number;
   /** A barraca é montada em etapas; a planta cresce. */
-  build: StallBuild | null;
-  plant: PlantBuild | null;
+  montagem: MontagemDaBarraca | null;
+  plant: MontagemDaPlanta | null;
   /** Quanto leva para ficar pronta. */
-  seconds: number;
+  segundos: number;
 }
 
-const size = new Vector3();
+const tamanho = new Vector3();
 
 /** Um disco verde com pontinhos de flor no chão, em volta de uma planta. */
-function addLawn(group: Group, x: number, y: number, z: number): Object3D {
-  const lawn = new Group();
-  lawn.position.set(x, y + LAWN.liftMeters, z);
-  const disc = new Mesh(
-    new CircleGeometry(LAWN.radiusMeters, 20),
+function acrescentarGramado(grupo: Group, x: number, y: number, z: number): Object3D {
+  const gramado = new Group();
+  gramado.position.set(x, y + GRAMADO.elevacaoEmMetros, z);
+  const disco = new Mesh(
+    new CircleGeometry(GRAMADO.raioEmMetros, 20),
     new MeshBasicMaterial({
-      color: LAWN.color,
+      color: GRAMADO.cor,
       transparent: true,
-      opacity: LAWN.opacity,
+      opacity: GRAMADO.opacidade,
       depthWrite: false,
     }),
   );
-  disc.rotation.x = -Math.PI / 2;
-  lawn.add(disc);
-  const bud = new SphereGeometry(LAWN.flowerRadiusMeters, 6, 4);
-  for (let i = 0; i < LAWN.flowers; i++) {
-    const angle = (i / LAWN.flowers) * Math.PI * 2 + x;
-    const flower = new Mesh(
-      bud,
-      new MeshBasicMaterial({ color: LAWN.flowerColors[i % LAWN.flowerColors.length] ?? 0xffffff }),
+  disco.rotation.x = -Math.PI / 2;
+  gramado.add(disco);
+  const broto = new SphereGeometry(GRAMADO.raioDaFlorEmMetros, 6, 4);
+  for (let i = 0; i < GRAMADO.flores; i++) {
+    const angulo = (i / GRAMADO.flores) * Math.PI * 2 + x;
+    const flor = new Mesh(
+      broto,
+      new MeshBasicMaterial({
+        color: GRAMADO.coresDaFlor[i % GRAMADO.coresDaFlor.length] ?? 0xffffff,
+      }),
     );
-    flower.position.set(
-      Math.cos(angle) * LAWN.radiusMeters * 0.6,
+    flor.position.set(
+      Math.cos(angulo) * GRAMADO.raioEmMetros * 0.6,
       0.05,
-      Math.sin(angle) * LAWN.radiusMeters * 0.6,
+      Math.sin(angulo) * GRAMADO.raioEmMetros * 0.6,
     );
-    lawn.add(flower);
+    gramado.add(flor);
   }
-  lawn.visible = false;
-  group.add(lawn);
-  return lawn;
+  gramado.visible = false;
+  grupo.add(gramado);
+  return gramado;
 }
 
 /** O gramado nasce junto com a planta. */
-function showLawn(stall: Stall): void {
-  if (!stall.lawn) return;
-  stall.lawn.visible = stall.grow > 0;
-  stall.lawn.scale.setScalar(Math.max(0.001, stall.grow));
+function mostrarGramado(barraca: Barraca): void {
+  if (!barraca.gramado) return;
+  barraca.gramado.visible = barraca.crescimento > 0;
+  barraca.gramado.scale.setScalar(Math.max(0.001, barraca.crescimento));
 }
 
 /** Plantas crescem da terra; barracas sobem em etapas. */
-function showGrowth(stall: Stall, watered: boolean): void {
-  stall.build?.pose(stall.grow * stall.seconds);
-  stall.plant?.pose(stall.grow * stall.seconds, watered ? 1 + WATERING.growthShare : 1);
+function mostrarCrescimento(barraca: Barraca, regado: boolean): void {
+  barraca.montagem?.pose(barraca.crescimento * barraca.segundos);
+  barraca.plant?.pose(
+    barraca.crescimento * barraca.segundos,
+    regado ? 1 + REGA.parteDoCrescimento : 1,
+  );
 }
 
-export function createStallsView(group: Group, models: ModelStore, region: RegionId) {
-  const rules = regionData(region).repairs.filter((repair) => repair.assemble);
-  const geometry = new PlaneGeometry(1, 1);
-  const material = new MeshBasicMaterial({ color: STALL_VIEW.markColor });
-  const dirt = new MeshBasicMaterial({ color: STALL_VIEW.dirtColor });
-  const ground = regionData(region).ground;
-  const stalls: Stall[] = rules.map((rule) => {
-    const model = models.getLightModel(rule.whole).clone();
-    const y = ground.heightAt(rule.x, rule.z) ?? 0;
-    model.position.set(rule.x, y, rule.z);
-    model.rotation.y = rule.rotationY;
-    model.visible = false;
-    new Box3().setFromObject(model).getSize(size);
-    const mark = new Mesh(geometry, rule.plant ? dirt : material);
-    mark.rotation.x = -Math.PI / 2;
-    mark.rotation.z = rule.rotationY;
-    mark.scale.set(size.x * STALL_VIEW.markShare, size.z * STALL_VIEW.markShare, 1);
-    mark.position.set(rule.x, y + STALL_VIEW.markLiftMeters, rule.z);
-    const build = rule.plant ? null : createStallBuild(model, rule.whole, y);
-    const plant = rule.plant ? createPlantBuild(group, model) : null;
-    const seconds = rule.plant ? PLANTING.growSeconds : STALL_BUILD.seconds;
-    group.add(model, mark);
-    const lawn = rule.plant ? addLawn(group, rule.x, y, rule.z) : null;
-    return { model, mark, lawn, grow: 0, build, plant, seconds };
+export function criarDesenhoDasBarracas(
+  grupo: Group,
+  modelos: AcervoDeModelos,
+  regiao: IdDaRegiao,
+) {
+  const regras = dadosDaRegiao(regiao).consertos.filter((conserto) => conserto.montar);
+  const geometria = new PlaneGeometry(1, 1);
+  const material = new MeshBasicMaterial({ color: DESENHO_DA_BARRACA.corDaMarca });
+  const sujeira = new MeshBasicMaterial({ color: DESENHO_DA_BARRACA.corDaSujeira });
+  const terreno = dadosDaRegiao(regiao).terreno;
+  const barracas: Barraca[] = regras.map((regra) => {
+    const modelo = modelos.pegarModeloDaLuz(regra.inteiro).clone();
+    const y = terreno.alturaEm(regra.x, regra.z) ?? 0;
+    modelo.position.set(regra.x, y, regra.z);
+    modelo.rotation.y = regra.rotationY;
+    modelo.visible = false;
+    new Box3().setFromObject(modelo).getSize(tamanho);
+    const marca = new Mesh(geometria, regra.plant ? sujeira : material);
+    marca.rotation.x = -Math.PI / 2;
+    marca.rotation.z = regra.rotationY;
+    marca.scale.set(
+      tamanho.x * DESENHO_DA_BARRACA.parteDaMarca,
+      tamanho.z * DESENHO_DA_BARRACA.parteDaMarca,
+      1,
+    );
+    marca.position.set(regra.x, y + DESENHO_DA_BARRACA.elevacaoDaMarcaEmMetros, regra.z);
+    const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, regra.inteiro, y);
+    const planta = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
+    const segundos = regra.plant ? PLANTIO.crescimentoEmSegundos : MONTAGEM_DA_BARRACA.segundos;
+    grupo.add(modelo, marca);
+    const gramado = regra.plant ? acrescentarGramado(grupo, regra.x, y, regra.z) : null;
+    return { model: modelo, marca, gramado, crescimento: 0, montagem, plant: planta, segundos };
   });
   // Cada partida aberta traz uma lista de alvos nova: o que já está montado não se monta de novo.
-  let loaded: GameState['targets'] | null = null;
+  let carregado: EstadoDoJogo['alvos'] | null = null;
   return {
     dispose(): void {
-      for (const stall of stalls) {
-        stall.build?.dispose();
-        stall.plant?.dispose();
+      for (const barraca of barracas) {
+        barraca.montagem?.dispose();
+        barraca.plant?.dispose();
       }
     },
-    update(state: GameState, dt: number): void {
-      const fresh = loaded !== state.targets;
-      loaded = state.targets;
-      for (const [index, stall] of stalls.entries()) {
-        const done = state.revival.repaired[index] === true;
-        const step = ((done ? 1 : -1) * dt) / stall.seconds;
-        stall.grow = fresh ? Number(done) : Math.min(1, Math.max(0, stall.grow + step));
-        stall.model.visible = stall.grow > 0;
-        stall.plant?.update(dt);
-        showLawn(stall);
-        showGrowth(stall, state.watering.watered[index] === true);
+    atualizar(estado: EstadoDoJogo, dt: number): void {
+      const fresco = carregado !== estado.alvos;
+      carregado = estado.alvos;
+      for (const [indice, barraca] of barracas.entries()) {
+        const pronto = estado.reabertura.consertado[indice] === true;
+        const passo = ((pronto ? 1 : -1) * dt) / barraca.segundos;
+        barraca.crescimento = fresco
+          ? Number(pronto)
+          : Math.min(1, Math.max(0, barraca.crescimento + passo));
+        barraca.model.visible = barraca.crescimento > 0;
+        barraca.plant?.atualizar(dt);
+        mostrarGramado(barraca);
+        mostrarCrescimento(barraca, estado.rega.regado[indice] === true);
         // A marca no chão some quando a barraca termina de crescer.
-        stall.mark.visible = stall.grow < 1;
+        barraca.marca.visible = barraca.crescimento < 1;
       }
     },
   };

@@ -1,8 +1,8 @@
 // As 8 lojas da praça (lote 9, tópico 162): uma por área, na fachada mais perto dela.
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 /** O que a loja aberta dá, para sempre. */
-export type PerkId =
+export type IdDaVantagem =
   | 'pace' // andar e correr mais rápido
   | 'backpack' // mochila maior
   | 'streakHold' // "Sem parar" espera mais antes de cair
@@ -12,124 +12,124 @@ export type PerkId =
   | 'strength' // Força maior
   | 'fullLoad'; // carga cheia paga mais
 
-export interface ShopRules {
+export interface RegrasDaLoja {
   /** A fachada que a loja aberta troca, e a loja nova. */
-  open: ModelName;
-  nameKey: string;
-  perk: PerkId;
+  aberto: NomeDoModelo;
+  chaveDoNome: string;
+  vantagem: IdDaVantagem;
   /** Posição e giro da fachada (e da porta de aço, na mesma posição). */
   x: number;
   y: number;
   z: number;
   rotationY: number;
-  priceDollars: number;
+  precoEmDinheiro: number;
 }
 
-export const SHOPS: readonly ShopRules[] = [
+export const LOJAS: readonly RegrasDaLoja[] = [
   {
-    open: 'shop-bakery',
-    nameKey: 'shop.bakery',
-    perk: 'pace',
+    aberto: 'shop-bakery',
+    chaveDoNome: 'shop.bakery',
+    vantagem: 'pace',
     x: 0,
     y: 0.6,
     z: 30,
     rotationY: Math.PI,
-    priceDollars: 70,
+    precoEmDinheiro: 70,
   },
   {
-    open: 'shop-market',
-    nameKey: 'shop.market',
-    perk: 'backpack',
+    aberto: 'shop-market',
+    chaveDoNome: 'shop.market',
+    vantagem: 'backpack',
     x: -26,
     y: 0.6,
     z: 8,
     rotationY: Math.PI / 2,
-    priceDollars: 300,
+    precoEmDinheiro: 300,
   },
   {
-    open: 'shop-icecream',
-    nameKey: 'shop.icecream',
-    perk: 'streakHold',
+    aberto: 'shop-icecream',
+    chaveDoNome: 'shop.icecream',
+    vantagem: 'streakHold',
     x: -26,
     y: 0.6,
     z: -8,
     rotationY: Math.PI / 2,
-    priceDollars: 1_500,
+    precoEmDinheiro: 1_500,
   },
   {
-    open: 'shop-florist',
-    nameKey: 'shop.florist',
-    perk: 'cheapRepairs',
+    aberto: 'shop-florist',
+    chaveDoNome: 'shop.florist',
+    vantagem: 'cheapRepairs',
     x: -26,
     y: 0.6,
     z: -16,
     rotationY: Math.PI / 2,
-    priceDollars: 5_500,
+    precoEmDinheiro: 5_500,
   },
   {
-    open: 'shop-bookstore',
-    nameKey: 'shop.bookstore',
-    perk: 'rareMap',
+    aberto: 'shop-bookstore',
+    chaveDoNome: 'shop.bookstore',
+    vantagem: 'rareMap',
     x: 0,
     y: 0.6,
     z: -30,
     rotationY: 0,
-    priceDollars: 16_000,
+    precoEmDinheiro: 16_000,
   },
   {
-    open: 'shop-barber',
-    nameKey: 'shop.barber',
-    perk: 'requestPay',
+    aberto: 'shop-barber',
+    chaveDoNome: 'shop.barber',
+    vantagem: 'requestPay',
     x: 12,
     y: 0.6,
     z: -30,
     rotationY: 0,
-    priceDollars: 48_000,
+    precoEmDinheiro: 48_000,
   },
   {
-    open: 'shop-pharmacy',
-    nameKey: 'shop.pharmacy',
-    perk: 'strength',
+    aberto: 'shop-pharmacy',
+    chaveDoNome: 'shop.pharmacy',
+    vantagem: 'strength',
     x: 26,
     y: 0.6,
     z: -4,
     rotationY: -Math.PI / 2,
-    priceDollars: 100_000,
+    precoEmDinheiro: 100_000,
   },
   {
-    open: 'shop-bar',
-    nameKey: 'shop.bar',
-    perk: 'fullLoad',
+    aberto: 'shop-bar',
+    chaveDoNome: 'shop.bar',
+    vantagem: 'fullLoad',
     x: 26,
     y: 0.6,
     z: 4,
     rotationY: -Math.PI / 2,
-    priceDollars: 220_000,
+    precoEmDinheiro: 220_000,
   },
 ];
 
-export const SHOP = {
+export const LOJA = {
   /** Distância da fachada até o ponto de uso, para o lado da praça. */
-  doorOffsetMeters: 2.6,
-  reachMeters: 2.4,
+  desvioDaPortaEmMetros: 2.6,
+  alcanceEmMetros: 2.4,
   /** Uma tábua a cada tanto segurando; na terceira cai o cartaz e a lama. */
-  plankSeconds: 0.6,
-  planks: 3,
+  tabuaEmSegundos: 0.6,
+  tabuas: 3,
   /** Depois das tábuas, a porta sobe neste tempo. */
-  shutterSeconds: 0.9,
+  portaDeEnrolarEmSegundos: 0.9,
   /** Aluguel: por minuto, uma fração do preço; junta até o limite. */
-  rentPerMinuteShare: 0.006,
-  rentMaxMinutes: 8,
-  rentPassMeters: 3,
+  aluguelPorParteDoMinuto: 0.006,
+  aluguelMaximoEmMinutos: 8,
+  passadaDoAluguelEmMetros: 3,
 } as const;
 
 /** As vantagens. Cada uma é um multiplicador ou um acréscimo, lidos em `sim/perks.ts`. */
-export const PERKS = {
-  paceFactor: 1.1,
-  backpackFactor: 1.15,
-  streakHoldSeconds: 0.8,
-  repairDiscount: 0.15,
-  requestPayFactor: 1.25,
-  strengthFactor: 1.1,
-  fullLoadBonus: 0.2,
+export const VANTAGENS = {
+  fatorDoRitmo: 1.1,
+  fatorDaMochila: 1.15,
+  seguradaDaSequenciaEmSegundos: 0.8,
+  descontoDoConserto: 0.15,
+  fatorDoPagamentoDoPedido: 1.25,
+  fatorDaForca: 1.1,
+  bonusDaCargaCheia: 0.2,
 } as const;

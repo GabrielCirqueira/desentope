@@ -4,39 +4,52 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 
-const OUT = 'docs/loja/imagens';
-const SETTLE_MS = 2500;
+const PARA_FORA = 'docs/loja/imagens';
+const ASSENTAMENTO_EM_MS = 2500;
 const COVERS = [
-  { screen: 'CapaBiblioteca', file: 'biblioteca-600x900.png', width: 600, height: 900, scale: 1 },
-  { screen: 'CapaCabecalho', file: 'cabecalho-920x430.png', width: 920, height: 430, scale: 1 },
-  { screen: 'CapaPequena', file: 'pequena-462x174.png', width: 462, height: 174, scale: 1 },
-  { screen: 'CapaPrincipal', file: 'principal-1232x706.png', width: 1232, height: 706, scale: 1 },
-  { screen: 'CapaVertical', file: 'vertical-748x896.png', width: 748, height: 896, scale: 1 },
-  { screen: 'Compartilhar', file: 'link-1200x630.png', width: 1200, height: 630, scale: 1 },
-  { screen: 'Heroi', file: 'heroi-3840x1240.png', width: 1920, height: 620, scale: 2 },
+  {
+    tela: 'CapaBiblioteca',
+    arquivo: 'biblioteca-600x900.png',
+    largura: 600,
+    altura: 900,
+    escala: 1,
+  },
+  { tela: 'CapaCabecalho', arquivo: 'cabecalho-920x430.png', largura: 920, altura: 430, escala: 1 },
+  { tela: 'CapaPequena', arquivo: 'pequena-462x174.png', largura: 462, altura: 174, escala: 1 },
+  {
+    tela: 'CapaPrincipal',
+    arquivo: 'principal-1232x706.png',
+    largura: 1232,
+    altura: 706,
+    escala: 1,
+  },
+  { tela: 'CapaVertical', arquivo: 'vertical-748x896.png', largura: 748, altura: 896, escala: 1 },
+  { tela: 'Compartilhar', arquivo: 'link-1200x630.png', largura: 1200, altura: 630, escala: 1 },
+  { tela: 'Heroi', arquivo: 'heroi-3840x1240.png', largura: 1920, altura: 620, escala: 2 },
 ];
 
-const page = await openBrowser('about:blank');
+const pagina = await abrirNavegador('about:blank');
 try {
-  await page.send('Page.enable');
-  for (const { screen, file, width, height, scale } of COVERS) {
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      ...{ width, height },
-      deviceScaleFactor: scale,
+  await pagina.enviar('Page.enable');
+  for (const { tela, arquivo, largura, altura, escala } of COVERS) {
+    await pagina.enviar('Emulation.setDeviceMetricsOverride', {
+      width: largura,
+      height: altura,
+      deviceScaleFactor: escala,
       mobile: false,
     });
-    const url = pathToFileURL(resolve(`art/design/telas/${screen}.html`)).href;
-    await page.send('Page.navigate', { url });
-    await sleep(SETTLE_MS);
-    const reply = (await page.send('Page.captureScreenshot', { format: 'png' })) as {
+    const url = pathToFileURL(resolve(`art/design/telas/${tela}.html`)).href;
+    await pagina.enviar('Page.navigate', { url });
+    await sleep(ASSENTAMENTO_EM_MS);
+    const reply = (await pagina.enviar('Page.captureScreenshot', { format: 'png' })) as {
       data: string;
     };
-    writeFileSync(`${OUT}/${file}`, Buffer.from(reply.data, 'base64'));
-    console.log(file);
+    writeFileSync(`${PARA_FORA}/${arquivo}`, Buffer.from(reply.data, 'base64'));
+    console.log(arquivo);
   }
-  console.log(`erros no console: ${page.errors.length}`, page.errors.slice(0, 3));
+  console.log(`erros no console: ${pagina.erros.length}`, pagina.erros.slice(0, 3));
 } finally {
-  page.close();
+  pagina.fechar();
 }

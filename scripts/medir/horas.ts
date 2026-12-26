@@ -1,75 +1,83 @@
 // Quatro horas de jogo aceleradas (F45): a memória da última hora tem de ficar perto da segunda.
 // Uso: node scripts/medir/horas.ts
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { onWsl, runOnWindows, startServer } from '../comum/chrome-do-windows.ts';
-import { GAME_PORT } from '../comum/porta.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
+import { PORTA_DO_JOGO } from '../comum/porta.ts';
 
-const HOURS = 4;
-const MINUTES = 10;
-const PER_HOUR = 60 / MINUTES;
-const LIMIT_SHARE = 0.05;
+const HORAS = 4;
+const MINUTOS = 10;
+const POR_HORA = 60 / MINUTOS;
+const PARTE_DO_LIMITE = 0.05;
 /** A mesma ordem em todas as horas pares: a segunda e a quarta passam pelos mesmos lugares. */
-const ORDER = ['market', 'plaza', 'park', 'plaza'] as const;
+const ORDEM = ['market', 'plaza', 'park', 'plaza'] as const;
 /** Partida nova no começo da primeira e da terceira hora: a segunda e a quarta se comparam. */
-const FRESH_EVERY = PER_HOUR * 2;
-const CURTAIN_MS = 1800;
+const INTERVALO_FRESCO = POR_HORA * 2;
+const CORTINA_EM_MS = 1800;
 
-const average = (list: number[]): number => list.reduce((sum, v) => sum + v, 0) / list.length;
+const media = (lista: number[]): number => lista.reduce((soma, v) => soma + v, 0) / lista.length;
 
-async function runHere(): Promise<void> {
-  const page = await openBrowser(`http://localhost:${GAME_PORT}/?nolock&soak&tela=PartidaPraca`);
-  const started = Date.now();
+async function rodarAqui(): Promise<void> {
+  const pagina = await abrirNavegador(
+    `http://localhost:${PORTA_DO_JOGO}/?nolock&soak&tela=PartidaPraca`,
+  );
+  const comecado = Date.now();
   try {
-    for (let i = 0; i < 300 && !(await page.run('!!window.__enterRegion')); i++) await sleep(300);
+    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__enterRegion')); i++)
+      await sleep(300);
     await sleep(2000);
-    await page.run(
-      "import('/testes/horas/horas-na-pagina.ts').then((m) => { window.__hours = m.createHours(window.__game); })",
+    await pagina.rodar(
+      "import('/testes/horas/horas-na-pagina.ts').then((m) => { window.__hours = m.criarHoras(window.__game); })",
     );
     const heaps: number[] = [];
     console.log('hora de jogo | região | alvos que faltam | memória MB | geometrias | texturas');
-    for (let n = 0; n < HOURS * PER_HOUR; n++) {
-      if (n % FRESH_EVERY === 0) await page.run('window.__hours.fresh()');
-      const seen = (await page.run(`window.__hours.play(${MINUTES * 60})`)) as {
-        region: string;
-        left: number;
+    for (let n = 0; n < HORAS * POR_HORA; n++) {
+      if (n % INTERVALO_FRESCO === 0) await pagina.rodar('window.__hours.fresco()');
+      const visto = (await pagina.rodar(`window.__hours.tocar(${MINUTOS * 60})`)) as {
+        regiao: string;
+        restante: number;
       };
-      await page.run('window.__hours.revive()');
-      for (let i = 0; i < 3; i++) await page.send('HeapProfiler.collectGarbage');
-      const { usedSize } = await page.send('Runtime.getHeapUsage');
-      const perf = (await page.run('window.__perf.report()')) as Record<string, number>;
-      await page.run('window.__perf.reset()');
-      const heap = Number(usedSize) / 1024 / 1024;
-      heaps.push(heap);
-      const clock = `${Math.floor(((n + 1) * MINUTES) / 60)}h${String(((n + 1) * MINUTES) % 60).padStart(2, '0')}`;
+      await pagina.rodar('window.__hours.revive()');
+      for (let i = 0; i < 3; i++) await pagina.enviar('HeapProfiler.collectGarbage');
+      const { usedSize: tamanhoUsado } = await pagina.enviar('Runtime.getHeapUsage');
+      const desempenho = (await pagina.rodar('window.__perf.relatar()')) as Record<string, number>;
+      await pagina.rodar('window.__perf.zerar()');
+      const amontoado = Number(tamanhoUsado) / 1024 / 1024;
+      heaps.push(amontoado);
+      const relogio = `${Math.floor(((n + 1) * MINUTOS) / 60)}h${String(((n + 1) * MINUTOS) % 60).padStart(2, '0')}`;
       console.log(
-        [clock, seen.region, seen.left, heap.toFixed(1), perf.geometries, perf.textures].join(
-          ' | ',
-        ),
+        [
+          relogio,
+          visto.regiao,
+          visto.restante,
+          amontoado.toFixed(1),
+          desempenho.geometrias,
+          desempenho.textures,
+        ].join(' | '),
       );
-      await page.run(`window.__enterRegion('${ORDER[n % ORDER.length]}')`);
-      await sleep(CURTAIN_MS);
+      await pagina.rodar(`window.__enterRegion('${ORDEM[n % ORDEM.length]}')`);
+      await sleep(CORTINA_EM_MS);
     }
-    const second = average(heaps.slice(PER_HOUR, PER_HOUR * 2));
-    const last = average(heaps.slice(-PER_HOUR));
-    const grown = last / second - 1;
+    const segundo = media(heaps.slice(POR_HORA, POR_HORA * 2));
+    const ultimo = media(heaps.slice(-POR_HORA));
+    const crescido = ultimo / segundo - 1;
     console.log(
-      `segunda hora: ${second.toFixed(1)} MB; última: ${last.toFixed(1)} MB (${(grown * 100).toFixed(1)}%, até ${LIMIT_SHARE * 100}%)`,
+      `segunda hora: ${segundo.toFixed(1)} MB; última: ${ultimo.toFixed(1)} MB (${(crescido * 100).toFixed(1)}%, até ${PARTE_DO_LIMITE * 100}%)`,
     );
-    console.log(grown <= LIMIT_SHARE ? 'DENTRO' : 'FORA');
+    console.log(crescido <= PARTE_DO_LIMITE ? 'DENTRO' : 'FORA');
     console.log(
-      `relógio: ${Math.round((Date.now() - started) / 60_000)} min; erros no console: ${page.errors.length}`,
+      `relógio: ${Math.round((Date.now() - comecado) / 60_000)} min; erros no console: ${pagina.erros.length}`,
     );
-    for (const error of page.errors.slice(0, 5)) console.log(error);
+    for (const erro of pagina.erros.slice(0, 5)) console.log(erro);
   } finally {
-    page.close();
+    pagina.fechar();
   }
 }
 
-const server = await startServer();
+const server = await comecarServidor();
 try {
-  if (onWsl) process.exitCode = runOnWindows('scripts/medir/horas.ts', '', []);
-  else await runHere();
+  if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/horas.ts', '', []);
+  else await rodarAqui();
 } finally {
   server?.kill();
 }

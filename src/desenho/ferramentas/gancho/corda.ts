@@ -6,60 +6,60 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 
-const along = new Vector3();
-const side = new Vector3();
-const over = new Vector3();
-const UP = new Vector3(0, 1, 0);
+const aoLongo = new Vector3();
+const lado = new Vector3();
+const sobre = new Vector3();
+const PARA_CIMA = new Vector3(0, 1, 0);
 
 /** Um cordão fino por uma linha de pontos. A malha nasce uma vez; só as posições mudam. */
-export function createRope(scene: Scene) {
-  const { ropePoints, ropeSides, ropeRadiusMeters, ropeColor } = HOOK_VIEW;
-  const geometry = new BufferGeometry();
-  const positions = new BufferAttribute(new Float32Array(ropePoints * ropeSides * 3), 3);
-  const index: number[] = [];
-  for (let ring = 0; ring < ropePoints - 1; ring++) {
-    for (let s = 0; s < ropeSides; s++) {
-      const a = ring * ropeSides + s;
-      const b = ring * ropeSides + ((s + 1) % ropeSides);
-      index.push(a, b, a + ropeSides, b, b + ropeSides, a + ropeSides);
+export function criarCorda(cena: Scene) {
+  const { pontosDaCorda, ladosDaCorda, raioDaCordaEmMetros, corDaCorda } = DESENHO_DO_GANCHO;
+  const geometria = new BufferGeometry();
+  const posicoes = new BufferAttribute(new Float32Array(pontosDaCorda * ladosDaCorda * 3), 3);
+  const indice: number[] = [];
+  for (let anel = 0; anel < pontosDaCorda - 1; anel++) {
+    for (let s = 0; s < ladosDaCorda; s++) {
+      const a = anel * ladosDaCorda + s;
+      const b = anel * ladosDaCorda + ((s + 1) % ladosDaCorda);
+      indice.push(a, b, a + ladosDaCorda, b, b + ladosDaCorda, a + ladosDaCorda);
     }
   }
-  geometry.setAttribute('position', positions);
-  geometry.setIndex(index);
-  const mesh = new Mesh(geometry, new MeshBasicMaterial({ color: ropeColor }));
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  scene.add(mesh);
-  const points = Array.from({ length: ropePoints }, () => new Vector3());
+  geometria.setAttribute('position', posicoes);
+  geometria.setIndex(indice);
+  const malha = new Mesh(geometria, new MeshBasicMaterial({ color: corDaCorda }));
+  malha.frustumCulled = false;
+  malha.visible = false;
+  cena.add(malha);
+  const pontos = Array.from({ length: pontosDaCorda }, () => new Vector3());
 
   return {
-    points,
-    setVisible(visible: boolean): void {
-      mesh.visible = visible;
+    pontos,
+    definirVisivel(visivel: boolean): void {
+      malha.visible = visivel;
     },
     /** Escreve a malha a partir de `points`. */
-    refresh(): void {
-      for (const [i, point] of points.entries()) {
-        const next = points[i + 1] ?? point;
-        const before = points[i - 1] ?? point;
-        along.copy(next).sub(before).normalize();
-        side.crossVectors(along, UP).normalize();
-        over.crossVectors(side, along);
-        for (let s = 0; s < ropeSides; s++) {
-          const angle = (s / ropeSides) * Math.PI * 2;
-          const x = Math.cos(angle) * ropeRadiusMeters;
-          const y = Math.sin(angle) * ropeRadiusMeters;
-          positions.setXYZ(
-            i * ropeSides + s,
-            point.x + side.x * x + over.x * y,
-            point.y + side.y * x + over.y * y,
-            point.z + side.z * x + over.z * y,
+    atualizar(): void {
+      for (const [i, ponto] of pontos.entries()) {
+        const proximo = pontos[i + 1] ?? ponto;
+        const antes = pontos[i - 1] ?? ponto;
+        aoLongo.copy(proximo).sub(antes).normalize();
+        lado.crossVectors(aoLongo, PARA_CIMA).normalize();
+        sobre.crossVectors(lado, aoLongo);
+        for (let s = 0; s < ladosDaCorda; s++) {
+          const angulo = (s / ladosDaCorda) * Math.PI * 2;
+          const x = Math.cos(angulo) * raioDaCordaEmMetros;
+          const y = Math.sin(angulo) * raioDaCordaEmMetros;
+          posicoes.setXYZ(
+            i * ladosDaCorda + s,
+            ponto.x + lado.x * x + sobre.x * y,
+            ponto.y + lado.y * x + sobre.y * y,
+            ponto.z + lado.z * x + sobre.z * y,
           );
         }
       }
-      positions.needsUpdate = true;
+      posicoes.needsUpdate = true;
     },
   };
 }

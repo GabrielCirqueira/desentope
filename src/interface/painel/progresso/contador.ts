@@ -1,59 +1,61 @@
-import { HUD } from '#configuracao/painel/painel';
-import { createElement, createText } from '#interface/pecas/escrever-no-html';
-import { formatCount } from '#interface/pecas/formatar';
-import type { GameState } from '#regras/partida/estado';
-import { getDirtLeft } from '#regras/partida/progresso';
+import { PAINEL } from '#configuracao/painel/painel';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { formatarQuantidade } from '#interface/pecas/formatar';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarSujeiraRestante } from '#regras/partida/progresso';
 import { t } from '#textos/textos';
 
 /** As quedas grandes: somam no mesmo texto enquanto ele está na tela. */
-function createDrop(parent: HTMLElement) {
-  const text = createText(parent, 'solto queda', 'span');
-  text.element.hidden = true;
+function criarQueda(pai: HTMLElement) {
+  const texto = criarTexto(pai, 'solto queda', 'span');
+  texto.elemento.hidden = true;
   let total = 0;
-  let until = 0;
-  return (lost: number, now: number): void => {
-    if (lost >= HUD.bigDropPoints) {
-      total = now > until ? lost : total + lost;
-      until = now + HUD.dropSeconds;
-      text.set(t('hud.drop', { value: formatCount(total) }));
+  let ate = 0;
+  return (perdido: number, agora: number): void => {
+    if (perdido >= PAINEL.pontosDaQuedaDoGrande) {
+      total = agora > ate ? perdido : total + perdido;
+      ate = agora + PAINEL.quedaEmSegundos;
+      texto.set(t('hud.drop', { valor: formatarQuantidade(total) }));
     }
-    text.element.hidden = now > until;
+    texto.elemento.hidden = agora > ate;
   };
 }
 
 /** A placa da "sujeira restante". Devolve também a caixa, onde a barra da área se prende. */
-export function createCounter(parent: HTMLElement) {
-  const box = createElement(parent, 'contador');
-  const plate = createElement(box, 'contador-placa');
-  createElement(plate, '', 'b').textContent = t('hud.dirtLeft');
-  createElement(plate, '', 'i');
-  const text = createText(plate, '', 'span');
-  const drop = createDrop(box);
-  let shown = -1;
-  let written = -1;
-  let target = -1;
-  let time = 0;
-  let rise = 1;
+export function criarContador(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'contador');
+  const placa = criarElemento(caixa, 'contador-placa');
+  criarElemento(placa, '', 'b').textContent = t('hud.dirtLeft');
+  criarElemento(placa, '', 'i');
+  const texto = criarTexto(placa, '', 'span');
+  const queda = criarQueda(caixa);
+  let mostrado = -1;
+  let escrito = -1;
+  let alvo = -1;
+  let tempo = 0;
+  let subida = 1;
   return {
-    box,
+    caixa,
     /** No voo do começo, o número sobe de zero até o valor. */
-    setRise(fraction: number): void {
-      rise = fraction;
+    definirSubida(fracao: number): void {
+      subida = fracao;
     },
-    update(state: GameState): void {
-      const left = getDirtLeft(state);
-      const now = performance.now() / 1000;
-      const dt = now - time;
-      time = now;
-      drop(target >= 0 ? target - left : 0, now);
-      target = left;
+    atualizar(estado: EstadoDoJogo): void {
+      const esquerda = pegarSujeiraRestante(estado);
+      const agora = performance.now() / 1000;
+      const dt = agora - tempo;
+      tempo = agora;
+      queda(alvo >= 0 ? alvo - esquerda : 0, agora);
+      alvo = esquerda;
       // Partida nova ou carregada: o número pula direto.
-      const jumps = shown < 0 || left > shown;
-      shown = jumps ? left : shown + (left - shown) * Math.min(1, dt / HUD.counterSeconds);
-      const value = Math.round((Math.abs(shown - left) < 1 ? left : shown) * rise);
-      if (value === written) return;
-      written = value;
-      text.set(formatCount(value));
+      const pulos = mostrado < 0 || esquerda > mostrado;
+      mostrado = pulos
+        ? esquerda
+        : mostrado + (esquerda - mostrado) * Math.min(1, dt / PAINEL.contadorEmSegundos);
+      const valor = Math.round((Math.abs(mostrado - esquerda) < 1 ? esquerda : mostrado) * subida);
+      if (valor === escrito) return;
+      escrito = valor;
+      texto.set(formatarQuantidade(valor));
     },
   };
 }

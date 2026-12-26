@@ -1,119 +1,128 @@
 // O que só os níveis altos fazem sozinhos: o abalo e a rachadura da marreta, o segundo objeto do
 // gancho e o monte de garrafas que o pegador esvazia.
 
-import { UPPER_USES } from '#configuracao/ferramentas/comum/ferramentas';
-import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
-import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import { upperMarks } from '#regras/ferramentas/comum/gestos';
-import { levelOf } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { materialOf, toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import { applyDamage, type Power, type Target } from '#regras/lixo/alvos/alvos';
-import { useTarget } from '#regras/lixo/alvos/regra-por-tipo';
-import { areasToUnlock } from '#regras/lixo/areas/area-presa';
-import { bigTotal } from '#regras/objetos-grandes/objetos-grandes';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { USOS_ALTOS } from '#configuracao/ferramentas/comum/ferramentas';
+import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { marcasAltas } from '#regras/ferramentas/comum/gestos';
+import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { materialDe, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
+import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
+import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-const breakable = (state: GameState, target: Target): boolean =>
-  target.piecesLeft > 0 &&
-  (target.kind === 'pile' || target.kind === 'big') &&
-  areasToUnlock(state, target) === 0;
+const quebravel = (estado: EstadoDoJogo, alvo: Alvo): boolean =>
+  alvo.pecasRestantes > 0 &&
+  (alvo.tipo === 'pile' || alvo.tipo === 'big') &&
+  areasParaLiberar(estado, alvo) === 0;
 
 /** Marreta nos marcos 15 e 20: a batida abala os montes e objetos grandes por perto. */
-export function splashNeighbors(
-  state: GameState,
-  hit: Target,
-  power: Power,
-  events: GameEvent[],
+export function molharVizinhos(
+  estado: EstadoDoJogo,
+  batida: Alvo,
+  potencia: Potencia,
+  eventos: EventoDoJogo[],
 ): void {
-  const marks = state.tools.held === 'sledgehammer' ? upperMarks(state) : 0;
-  if (marks === 0) return;
-  const radius = UPPER_USES.sledgeSplashMeters * marks;
-  const share = { ...power, strength: power.strength * UPPER_USES.sledgeSplashShare };
-  for (const other of state.targets) {
-    if (other === hit || !breakable(state, other)) continue;
-    if (Math.hypot(other.x - hit.x, other.z - hit.z) > radius) continue;
-    useTarget(state, other, share, events);
+  const marcas = estado.ferramentas.segurado === 'sledgehammer' ? marcasAltas(estado) : 0;
+  if (marcas === 0) return;
+  const raio = USOS_ALTOS.respingoDaMarretaEmMetros * marcas;
+  const parte = { ...potencia, strength: potencia.strength * USOS_ALTOS.parteDoRespingoDaMarreta };
+  for (const outro of estado.alvos) {
+    if (outro === batida || !quebravel(estado, outro)) continue;
+    if (Math.hypot(outro.x - batida.x, outro.z - batida.z) > raio) continue;
+    usarAlvo(estado, outro, parte, eventos);
   }
 }
 
 /** A força que acaba com o alvo de uma vez. */
-function fullStrength(state: GameState, target: Target): number {
-  if (target.kind === 'big') return bigTotal(dataOf(state), target);
-  const area = dataOf(state).areas[target.area];
+function forcaCheia(estado: EstadoDoJogo, alvo: Alvo): number {
+  if (alvo.tipo === 'big') return totalDoGrande(dadosDe(estado), alvo);
+  const area = dadosDe(estado).areas[alvo.area];
   if (!area) return 0;
-  return target.piecesLeft * area.resistance * TARGET_RULES.pile.resistanceFactor;
+  return alvo.pecasRestantes * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
 }
 
 /** Marreta 20: a rachadura corre em linha a partir do que foi batido e quebra o que está nela. */
-export function runCrack(state: GameState, hit: Target, events: GameEvent[]): void {
-  const { crackAt, crackMeters, crackHalfMeters } = MILESTONES.sledgehammer;
-  if (state.tools.held !== 'sledgehammer' || levelOf(state, 'sledgehammer') < crackAt) return;
-  const { yaw } = state.player;
-  const [forwardX, forwardZ] = [-Math.sin(yaw), -Math.cos(yaw)];
-  const { capacity, reachMeters } = getStatsOf(state);
-  events.push({ type: 'crackRan', x: hit.x, y: hit.y, z: hit.z, yaw });
-  for (const other of state.targets) {
-    if (!breakable(state, other)) continue;
-    const dx = other.x - hit.x;
-    const dz = other.z - hit.z;
-    const along = dx * forwardX + dz * forwardZ;
-    const aside = Math.abs(dx * forwardZ - dz * forwardX);
-    const radius = TARGET_RADIUS_METERS[other.kind];
-    if (along < 0 || along > crackMeters + radius || aside > crackHalfMeters + radius) continue;
-    useTarget(
-      state,
-      other,
-      { strength: fullStrength(state, other), capacity, reachMeters },
-      events,
+export function rodarRachadura(estado: EstadoDoJogo, batida: Alvo, eventos: EventoDoJogo[]): void {
+  const { rachaduraEm, rachaduraEmMetros, meiaRachaduraEmMetros } = MARCOS.sledgehammer;
+  if (
+    estado.ferramentas.segurado !== 'sledgehammer' ||
+    nivelDe(estado, 'sledgehammer') < rachaduraEm
+  )
+    return;
+  const { giro } = estado.jogador;
+  const [paraFrenteX, paraFrenteZ] = [-Math.sin(giro), -Math.cos(giro)];
+  const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  eventos.push({ type: 'crackRan', x: batida.x, y: batida.y, z: batida.z, giro });
+  for (const outro of estado.alvos) {
+    if (!quebravel(estado, outro)) continue;
+    const dx = outro.x - batida.x;
+    const dz = outro.z - batida.z;
+    const aoLongo = dx * paraFrenteX + dz * paraFrenteZ;
+    const deLado = Math.abs(dx * paraFrenteZ - dz * paraFrenteX);
+    const raio = RAIO_DO_ALVO_EM_METROS[outro.tipo];
+    if (aoLongo < 0 || aoLongo > rachaduraEmMetros + raio || deLado > meiaRachaduraEmMetros + raio)
+      continue;
+    usarAlvo(
+      estado,
+      outro,
+      { strength: forcaCheia(estado, outro), capacidade, alcanceEmMetros },
+      eventos,
     );
   }
 }
 
 /** Gancho 20: o outro objeto grande a até alguns metros do que foi preso, ou -1. */
-export function partnerOf(state: GameState, index: number): number {
-  const { pairAt, pairMeters } = MILESTONES.hook;
-  const first = state.targets[index];
-  if (first?.kind !== 'big' || levelOf(state, 'hook') < pairAt) return -1;
-  let best = -1;
-  let least: number = pairMeters;
-  for (const other of state.targets) {
-    if (other === first || other.kind !== 'big' || !breakable(state, other)) continue;
-    const meters = Math.hypot(other.x - first.x, other.z - first.z);
-    if (meters > least) continue;
-    best = other.index;
-    least = meters;
+export function parceiroDe(estado: EstadoDoJogo, indice: number): number {
+  const { parEm, parEmMetros } = MARCOS.hook;
+  const primeiro = estado.alvos[indice];
+  if (primeiro?.tipo !== 'big' || nivelDe(estado, 'hook') < parEm) return -1;
+  let melhor = -1;
+  let menos: number = parEmMetros;
+  for (const outro of estado.alvos) {
+    if (outro === primeiro || outro.tipo !== 'big' || !quebravel(estado, outro)) continue;
+    const metros = Math.hypot(outro.x - primeiro.x, outro.z - primeiro.z);
+    if (metros > menos) continue;
+    melhor = outro.indice;
+    menos = metros;
   }
-  return best;
+  return melhor;
 }
 
 /** O pegador 20 está sobre um monte de garrafas? */
-function overBottles(state: GameState): Target | null {
-  const target = state.targets[state.aimTarget];
-  if (state.tools.held !== 'grabber' || target?.kind !== 'pile') return null;
-  if (levelOf(state, 'grabber') < MILESTONES.grabber.emptyAt) return null;
-  if (materialOf(target) !== 'bottles' || !toolTakes('grabber', target)) return null;
-  return target.piecesLeft > 0 && areasToUnlock(state, target) === 0 ? target : null;
+function sobreGarrafas(estado: EstadoDoJogo): Alvo | null {
+  const alvo = estado.alvos[estado.alvoDaMira];
+  if (estado.ferramentas.segurado !== 'grabber' || alvo?.tipo !== 'pile') return null;
+  if (nivelDe(estado, 'grabber') < MARCOS.grabber.vazioEm) return null;
+  if (materialDe(alvo) !== 'bottles' || !tiraDaFerramenta('grabber', alvo)) return null;
+  return alvo.pecasRestantes > 0 && areasParaLiberar(estado, alvo) === 0 ? alvo : null;
 }
 
 /** Só de mirar, sem segurar, o monte de garrafas vai saindo. Devolve o monte se tirou agora. */
-export function autoEmpty(state: GameState, dtSeconds: number, events: GameEvent[]): Target | null {
-  const { gesture } = state;
-  const target = overBottles(state);
-  if (!target) {
-    gesture.emptying = 0;
+export function vazioAutomatico(
+  estado: EstadoDoJogo,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
+): Alvo | null {
+  const { gesto } = estado;
+  const alvo = sobreGarrafas(estado);
+  if (!alvo) {
+    gesto.esvaziando = 0;
     return null;
   }
-  gesture.emptying += dtSeconds * MILESTONES.grabber.emptyPerSecond;
-  const most = Math.floor(gesture.emptying);
-  if (most < 1) return null;
-  gesture.emptying -= most;
-  const { capacity, reachMeters } = getStatsOf(state);
-  const power = { strength: fullStrength(state, target), capacity, reachMeters, most };
-  const took = applyDamage(state, target.index, power, events);
-  if (target.piecesLeft > 0) target.damage = 0;
-  return took > 0 ? target : null;
+  gesto.esvaziando += dtEmSegundos * MARCOS.grabber.vazioPorSegundo;
+  const mais = Math.floor(gesto.esvaziando);
+  if (mais < 1) return null;
+  gesto.esvaziando -= mais;
+  const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  const potencia = { strength: forcaCheia(estado, alvo), capacidade, alcanceEmMetros, mais };
+  const tirou = aplicarDano(estado, alvo.indice, potencia, eventos);
+  if (alvo.pecasRestantes > 0) alvo.dano = 0;
+  return tirou > 0 ? alvo : null;
 }

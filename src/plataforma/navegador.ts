@@ -1,22 +1,22 @@
-import type { Platform } from '#plataforma/plataforma';
+import type { Plataforma } from '#plataforma/plataforma';
 
-const PREFIX = 'bueiro.';
+const PREFIXO = 'bueiro.';
 
 /** `prefix`: outra gaveta, para uma partida de desenvolvimento não tocar na da pessoa. */
-export function createWebPlatform(prefix = PREFIX): Platform {
+export function criarPlataformaDoWeb(prefixo = PREFIXO): Plataforma {
   // O programa de PC é o Electron: fechar a janela encerra o jogo.
-  const desktop = navigator.userAgent.includes('Electron');
+  const computador = navigator.userAgent.includes('Electron');
   return {
-    quit: desktop ? () => window.close() : null,
-    async read(key) {
-      return localStorage.getItem(prefix + key);
+    sair: computador ? () => window.close() : null,
+    async ler(chave) {
+      return localStorage.getItem(prefixo + chave);
     },
-    async write(key, value) {
-      localStorage.setItem(prefix + key, value);
+    async escrever(chave, valor) {
+      localStorage.setItem(prefixo + chave, valor);
     },
-    async unlockAchievement() {},
-    async remove(key) {
-      localStorage.removeItem(prefix + key);
+    async liberarConquista() {},
+    async tirar(chave) {
+      localStorage.removeItem(prefixo + chave);
     },
   };
 }

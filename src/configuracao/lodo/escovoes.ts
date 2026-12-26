@@ -1,12 +1,12 @@
 // A ferramenta de chão: cresce com o nível de Tamanho. A cabeça fica à frente da pessoa e apaga
 // uma faixa da largura dela (tópicos 86 e 91).
 
-import { LATE_SIZE, UPGRADES } from '#configuracao/comercio/melhorias';
+import { MELHORIAS, TAMANHO_ATRASADO } from '#configuracao/comercio/melhorias';
 
-export type FloorToolKind = 'brush' | 'broom' | 'mop' | 'squeegee' | 'washer' | 'machine';
+export type TipoDaFerramentaDoChao = 'brush' | 'broom' | 'mop' | 'squeegee' | 'washer' | 'machine';
 
 /** A ferramenta de cada nível de Tamanho; do 9 em diante é sempre a máquina. */
-const KINDS: readonly FloorToolKind[] = [
+const TIPOS: readonly TipoDaFerramentaDoChao[] = [
   'brush',
   'broom',
   'broom',
@@ -18,72 +18,72 @@ const KINDS: readonly FloorToolKind[] = [
   'washer',
   'machine',
 ];
-const { baseValue, effectPerLevel } = UPGRADES.size;
+const { valorDaBase, efeitoPorNivel } = MELHORIAS.size;
 
-export interface FloorTool {
-  kind: FloorToolKind;
-  widthMeters: number;
+export interface FerramentaDoChao {
+  tipo: TipoDaFerramentaDoChao;
+  larguraEmMetros: number;
   /** O quanto limpa mais fundo que a força da pessoa. */
-  strengthFactor: number;
+  fatorDaForca: number;
   /** Esfrega de um lado para o outro; os outros empurram reto. */
-  scrubs: boolean;
+  esfregadas: boolean;
 }
 
 /** O modelo de cada tipo e a largura da cabeça dele, em metros, antes de alargar. */
-export const FLOOR_MODELS = {
-  brush: { model: 'hand-brush', widthMeters: 0.55 },
-  broom: { model: 'push-broom', widthMeters: 0.72 },
-  mop: { model: 'mop', widthMeters: 1.01 },
-  squeegee: { model: 'squeegee', widthMeters: 1.62 },
-  washer: { model: 'floor-scrubber', widthMeters: 2.48 },
-  machine: { model: 'mega-scrubber', widthMeters: 3.81 },
+export const MODELOS_DO_CHAO = {
+  brush: { model: 'hand-brush', larguraEmMetros: 0.55 },
+  broom: { model: 'push-broom', larguraEmMetros: 0.72 },
+  mop: { model: 'mop', larguraEmMetros: 1.01 },
+  squeegee: { model: 'squeegee', larguraEmMetros: 1.62 },
+  washer: { model: 'floor-scrubber', larguraEmMetros: 2.48 },
+  machine: { model: 'mega-scrubber', larguraEmMetros: 3.81 },
 } as const;
 
 /** Quantos níveis além do último tipo. */
-const lateOf = (level: number): number => Math.max(0, level - LATE_SIZE.afterLevel);
+const atrasadoDe = (nivel: number): number => Math.max(0, nivel - TAMANHO_ATRASADO.depoisNivel);
 
-const LEVELS = Array.from({ length: UPGRADES.size.maxLevel + 1 }, (_, level) => ({
-  level,
-  kind: KINDS[Math.min(level, KINDS.length - 1)] ?? 'machine',
+const NIVEIS = Array.from({ length: MELHORIAS.size.nivelMaximo + 1 }, (_, nivel) => ({
+  nivel,
+  tipo: TIPOS[Math.min(nivel, TIPOS.length - 1)] ?? 'machine',
 }));
 
-export const FLOOR_TOOLS: readonly FloorTool[] = LEVELS.map(({ kind, level }) => ({
-  kind,
-  widthMeters:
-    baseValue *
-    (1 + effectPerLevel) ** (level - lateOf(level)) *
-    (1 + LATE_SIZE.effectPerLevel) ** lateOf(level),
-  strengthFactor: 1 + LATE_SIZE.strengthPerLevel * lateOf(level),
-  scrubs: kind === 'brush' || kind === 'broom' || kind === 'mop',
+export const FERRAMENTAS_DO_CHAO: readonly FerramentaDoChao[] = NIVEIS.map(({ tipo, nivel }) => ({
+  tipo,
+  larguraEmMetros:
+    valorDaBase *
+    (1 + efeitoPorNivel) ** (nivel - atrasadoDe(nivel)) *
+    (1 + TAMANHO_ATRASADO.efeitoPorNivel) ** atrasadoDe(nivel),
+  fatorDaForca: 1 + TAMANHO_ATRASADO.forcaPorNivel * atrasadoDe(nivel),
+  esfregadas: tipo === 'brush' || tipo === 'broom' || tipo === 'mop',
 }));
 
-export const FLOOR_TOOL = {
+export const FERRAMENTA_DO_CHAO = {
   /** A cabeça fica entre estas distâncias à frente, conforme a altura do olhar. */
-  nearMeters: 1.3,
-  farMeters: 2.6,
+  pertoEmMetros: 1.3,
+  longeEmMetros: 2.6,
   /**
    * A gigante fica mais longe, para caber na vista, e a pessoa sobe um pouco. Ela nunca cobre a
    * mira: baixou o olhar, vem para perto o bastante para o alto dela ficar abaixo do centro.
    */
-  giant: {
-    nearMeters: 1.1,
-    farMeters: 3.2,
-    eyeLiftMeters: 0.1,
+  gigante: {
+    pertoEmMetros: 1.1,
+    longeEmMetros: 3.2,
+    elevacaoDoOlhoEmMetros: 0.1,
     /** O corpo é achatado nesta parte e quase não sai do chão: o alto fica a esta altura. */
-    liftMeters: 0.06,
-    heightShare: 0.35,
-    topMeters: 0.6,
+    elevacaoEmMetros: 0.06,
+    parteDaAltura: 0.35,
+    topoEmMetros: 0.6,
     /** Do meio até a borda da frente. */
-    frontMeters: 0.63,
+    frenteEmMetros: 0.63,
     /** A folga entre o alto dela e a mira. */
-    clearRadians: 0.15,
+    limpoEmRadianos: 0.15,
   },
-  eyeHeightMeters: 1.6,
-  scrubRadiansPerSecond: 9,
-  scrubMeters: 0.16,
+  alturaDoOlhoEmMetros: 1.6,
+  esfregadaEmRadianosPorSegundo: 9,
+  esfregadaEmMetros: 0.16,
   /** Lodo que paga: por m² vezes a resistência da zona, mais um bônus por área. */
-  moneyPerResistanceMeter: 0.202,
+  dinheiroPorMetroDaResistencia: 0.202,
   areaBonus: 0.06,
   /** Resistência de cada zona (as 8 áreas e o resto), para o pagamento. */
-  zoneResistance: [8, 15, 27, 48, 88, 161, 294, 535, 4],
+  resistenciaDaZona: [8, 15, 27, 48, 88, 161, 294, 535, 4],
 } as const;

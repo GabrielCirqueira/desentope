@@ -5,7 +5,7 @@ type Receita = Parameters<Palco['montar']>[0];
 /** Vai à barraca, abre com E e escolhe o artigo da posição pedida. */
 async function abre(p: Palco, receita: Receita, artigo: number): Promise<void> {
   await p.montar({ limpo: 20, ...receita });
-  await p.olharPara({ x: -10, z: 16, height: 1.5, front: Math.PI }, 2, 0);
+  await p.olharPara({ x: -10, z: 16, altura: 1.5, frente: Math.PI }, 2, 0);
   await p.segundos(0.3);
   await p.tecla('KeyE');
   await p.segundos(0.2);
@@ -22,7 +22,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.foto('2-ferramenta-que-falta');
   const compra = await p.rodar(`(async () => {
     document.querySelector('.comprar').click();
-    const mao = window.__palco.estado.tools.held;
+    const mao = window.__palco.estado.ferramentas.segurado;
     const aberta = !document.querySelector('.shop').hidden;
     await new Promise((done) => setTimeout(done, 700));
     const antes = !document.querySelector('.shop').hidden;

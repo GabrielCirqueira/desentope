@@ -15,302 +15,302 @@ import {
   type Scene,
   SphereGeometry,
 } from 'three';
-import { PLAZA_LIFE as LIFE } from '#configuracao/praca/praca-viva';
-import { REPAIRS } from '#configuracao/reabertura/consertos';
-import { SHOPS } from '#configuracao/reabertura/lojas';
-import { PLAZA_PORTALS } from '#configuracao/regioes/regioes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createPlazaScenery } from '#desenho/praca/cenas-da-praca';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { VIDA_DA_PRACA as LIFE } from '#configuracao/praca/praca-viva';
+import { CONSERTOS } from '#configuracao/reabertura/consertos';
+import { LOJAS } from '#configuracao/reabertura/lojas';
+import { PORTAIS_DA_PRACA } from '#configuracao/regioes/regioes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarCenarioDaPraca } from '#desenho/praca/cenas-da-praca';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Estas peças só existem na praça. */
-const GROUND = regionData('plaza').ground;
+const TERRENO = dadosDaRegiao('plaza').terreno;
 
-const FOUNTAIN = 7;
-const POPCORN = 2;
-const LAMP = 6;
-const dummy = new Object3D();
-const tint = new Color();
+const FONTE = 7;
+const PIPOCA = 2;
+const LAMPADA = 6;
+const provisorio = new Object3D();
+const tom = new Color();
 
-const basic = (hex: number, opacity = 1): MeshBasicMaterial =>
+const basic = (hex: number, opacidade = 1): MeshBasicMaterial =>
   new MeshBasicMaterial({
     color: hex,
-    transparent: opacity < 1,
-    opacity,
+    transparent: opacidade < 1,
+    opacity: opacidade,
     side: DoubleSide,
     // Só o transparente deixa de gravar profundidade; senão o prédio de trás pinta por cima.
-    depthWrite: opacity >= 1,
+    depthWrite: opacidade >= 1,
   });
 
-const groundY = (x: number, z: number): number => GROUND.heightAt(x, z) ?? 0;
-const at = (index: number): { x: number; z: number } => ({
-  x: REPAIRS[index]?.x ?? 0,
-  z: REPAIRS[index]?.z ?? 0,
+const yDoTerreno = (x: number, z: number): number => TERRENO.alturaEm(x, z) ?? 0;
+const lugar = (indice: number): { x: number; z: number } => ({
+  x: CONSERTOS[indice]?.x ?? 0,
+  z: CONSERTOS[indice]?.z ?? 0,
 });
 
-interface Effect {
-  update(state: GameState, seconds: number): void;
+interface Efeito {
+  atualizar(estado: EstadoDoJogo, segundos: number): void;
 }
 
-function fountainJet(scene: Scene): Effect {
-  const { x, z } = at(FOUNTAIN);
+function jatoDaFonte(cena: Scene): Efeito {
+  const { x, z } = lugar(FONTE);
   const F = LIFE.fountain;
-  const base = groundY(x, z) + F.baseHeightMeters;
-  const jet = new Mesh(
-    new ConeGeometry(F.jetRadiusMeters, F.jetHeightMeters, 8, 1, true),
-    basic(F.color, 0.45),
+  const base = yDoTerreno(x, z) + F.alturaDaBaseEmMetros;
+  const jato = new Mesh(
+    new ConeGeometry(F.raioDoJatoEmMetros, F.alturaDoJatoEmMetros, 8, 1, true),
+    basic(F.cor, 0.45),
   );
-  jet.position.set(x, base + F.jetHeightMeters / 2, z);
-  const drops = new InstancedMesh(
-    new SphereGeometry(F.dropRadiusMeters, 6, 4),
-    basic(F.color),
-    F.drops,
+  jato.position.set(x, base + F.alturaDoJatoEmMetros / 2, z);
+  const pingos = new InstancedMesh(
+    new SphereGeometry(F.raioDaQuedaEmMetros, 6, 4),
+    basic(F.cor),
+    F.pingos,
   );
-  drops.frustumCulled = false;
-  jet.visible = false;
-  drops.visible = false;
-  scene.add(jet, drops);
-  let clock = 0;
+  pingos.frustumCulled = false;
+  jato.visible = false;
+  pingos.visible = false;
+  cena.add(jato, pingos);
+  let relogio = 0;
   return {
-    update(state, seconds) {
-      const on = state.revival.repaired[FOUNTAIN] === true;
-      jet.visible = on;
-      drops.visible = on;
-      if (!on) return;
-      clock += seconds;
-      const wobble = 1 + 0.08 * Math.sin(clock * 9);
-      jet.scale.set(wobble, 1, wobble);
-      for (let i = 0; i < F.drops; i++) {
-        const t = (clock / F.dropSeconds + i / F.drops) % 1;
-        const radius = F.dropSpreadMeters * t;
-        const y = base + F.jetHeightMeters * 4 * t * (1 - t) + 0.2;
-        dummy.position.set(x + Math.cos(i * 2.4) * radius, y, z + Math.sin(i * 2.4) * radius);
-        dummy.updateMatrix();
-        drops.setMatrixAt(i, dummy.matrix);
+    atualizar(estado, segundos) {
+      const em = estado.reabertura.consertado[FONTE] === true;
+      jato.visible = em;
+      pingos.visible = em;
+      if (!em) return;
+      relogio += segundos;
+      const bamboleio = 1 + 0.08 * Math.sin(relogio * 9);
+      jato.scale.set(bamboleio, 1, bamboleio);
+      for (let i = 0; i < F.pingos; i++) {
+        const t = (relogio / F.quedaEmSegundos + i / F.pingos) % 1;
+        const raio = F.espalhamentoDaQuedaEmMetros * t;
+        const y = base + F.alturaDoJatoEmMetros * 4 * t * (1 - t) + 0.2;
+        provisorio.position.set(x + Math.cos(i * 2.4) * raio, y, z + Math.sin(i * 2.4) * raio);
+        provisorio.updateMatrix();
+        pingos.setMatrixAt(i, provisorio.matrix);
       }
-      drops.instanceMatrix.needsUpdate = true;
+      pingos.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
-function popcornCart(scene: Scene): Effect {
-  const { x, z } = at(POPCORN);
-  const P = LIFE.popcorn;
-  const pieces = new InstancedMesh(
-    new SphereGeometry(P.sizeMeters, 5, 4),
-    basic(P.color),
-    P.pieces,
-  );
-  pieces.frustumCulled = false;
-  pieces.visible = false;
-  scene.add(pieces);
-  let clock = 0;
+function carrinhoDaPipoca(cena: Scene): Efeito {
+  const { x, z } = lugar(PIPOCA);
+  const P = LIFE.pipoca;
+  const pecas = new InstancedMesh(new SphereGeometry(P.sizeMeters, 5, 4), basic(P.cor), P.pecas);
+  pecas.frustumCulled = false;
+  pecas.visible = false;
+  cena.add(pecas);
+  let relogio = 0;
   return {
-    update(state, seconds) {
-      const on = state.revival.repaired[POPCORN] === true;
-      pieces.visible = on;
-      if (!on) return;
-      clock += seconds;
-      const top = groundY(x, z) + P.heightMeters;
-      for (let i = 0; i < P.pieces; i++) {
-        const t = (clock / P.hopSeconds + i * 0.37) % 1;
-        dummy.position.set(
+    atualizar(estado, segundos) {
+      const em = estado.reabertura.consertado[PIPOCA] === true;
+      pecas.visible = em;
+      if (!em) return;
+      relogio += segundos;
+      const topo = yDoTerreno(x, z) + P.alturaEmMetros;
+      for (let i = 0; i < P.pecas; i++) {
+        const t = (relogio / P.pulinhoEmSegundos + i * 0.37) % 1;
+        provisorio.position.set(
           x + Math.sin(i * 1.7) * 0.25,
-          top + P.hopMeters * 4 * t * (1 - t),
+          topo + P.pulinhoEmMetros * 4 * t * (1 - t),
           z + Math.cos(i * 1.7) * 0.25,
         );
-        dummy.updateMatrix();
-        pieces.setMatrixAt(i, dummy.matrix);
+        provisorio.updateMatrix();
+        pecas.setMatrixAt(i, provisorio.matrix);
       }
-      pieces.instanceMatrix.needsUpdate = true;
+      pecas.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
-function lampGlow(scene: Scene): Effect {
-  const { x, z } = at(LAMP);
-  const glow = new Mesh(
-    new SphereGeometry(LIFE.lamp.glowRadiusMeters, 10, 8),
-    basic(LIFE.lamp.color, 0.7),
+function brilhoDaLampada(cena: Scene): Efeito {
+  const { x, z } = lugar(LAMPADA);
+  const brilho = new Mesh(
+    new SphereGeometry(LIFE.lampada.raioDoBrilhoEmMetros, 10, 8),
+    basic(LIFE.lampada.cor, 0.7),
   );
-  glow.position.set(x, groundY(x, z) + LIFE.lamp.glowHeightMeters, z);
-  glow.visible = false;
-  scene.add(glow);
+  brilho.position.set(x, yDoTerreno(x, z) + LIFE.lampada.alturaDoBrilhoEmMetros, z);
+  brilho.visible = false;
+  cena.add(brilho);
   return {
-    update(state) {
-      glow.visible = state.revival.repaired[LAMP] === true;
+    atualizar(estado) {
+      brilho.visible = estado.reabertura.consertado[LAMPADA] === true;
     },
   };
 }
 
-function shopWindows(scene: Scene): Effect {
-  const W = LIFE.window;
-  const panes = SHOPS.map((shop) => {
-    const pane = new Mesh(
-      new PlaneGeometry(W.widthMeters, W.heightMeters),
-      basic(W.color, W.opacity),
+function janelasDaLoja(cena: Scene): Efeito {
+  const W = LIFE.janela;
+  const paineis = LOJAS.map((loja) => {
+    const painel = new Mesh(
+      new PlaneGeometry(W.larguraEmMetros, W.alturaEmMetros),
+      basic(W.cor, W.opacidade),
     );
-    const forward = SHOPS.length > 0 ? W.forwardMeters : 0;
-    pane.position.set(
-      shop.x + Math.sin(shop.rotationY) * forward,
-      shop.y + W.centerHeightMeters,
-      shop.z + Math.cos(shop.rotationY) * forward,
+    const paraFrente = LOJAS.length > 0 ? W.paraFrenteEmMetros : 0;
+    painel.position.set(
+      loja.x + Math.sin(loja.rotationY) * paraFrente,
+      loja.y + W.alturaDoCentroEmMetros,
+      loja.z + Math.cos(loja.rotationY) * paraFrente,
     );
-    pane.rotation.y = shop.rotationY;
-    pane.visible = false;
-    scene.add(pane);
-    return pane;
+    painel.rotation.y = loja.rotationY;
+    painel.visible = false;
+    cena.add(painel);
+    return painel;
   });
   return {
-    update(state) {
-      for (const [index, pane] of panes.entries())
-        pane.visible = state.finished || state.revival.shopOpen[index] === true;
+    atualizar(estado) {
+      for (const [indice, painel] of paineis.entries())
+        painel.visible = estado.terminado || estado.reabertura.shopOpen[indice] === true;
     },
   };
 }
 
-interface Burst {
+interface Estouro {
   x: number;
   y: number;
   z: number;
-  left: number;
-  seconds: number;
-  pieces: number;
+  esquerda: number;
+  segundos: number;
+  pecas: number;
 }
 
-function confetti(
-  scene: Scene,
-): Effect & { burst(x: number, y: number, z: number, party: boolean): void } {
-  const C = LIFE.confetti;
-  const max = C.partyPieces;
-  const mesh = new InstancedMesh(
+function papelColorido(
+  cena: Scene,
+): Efeito & { estouro(x: number, y: number, z: number, festa: boolean): void } {
+  const C = LIFE.papelColorido;
+  const maximo = C.pecasDaFesta;
+  const malha = new InstancedMesh(
     new PlaneGeometry(C.sizeMeters, C.sizeMeters),
     basic(0xffffff),
-    max,
+    maximo,
   );
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  for (let i = 0; i < max; i++)
-    mesh.setColorAt(i, tint.setHex(C.colors[i % C.colors.length] ?? 0xffffff));
-  scene.add(mesh);
-  const bursts: Burst[] = [];
+  malha.frustumCulled = false;
+  malha.visible = false;
+  for (let i = 0; i < maximo; i++)
+    malha.setColorAt(i, tom.setHex(C.cores[i % C.cores.length] ?? 0xffffff));
+  cena.add(malha);
+  const estouros: Estouro[] = [];
   return {
-    burst(x, y, z, party) {
-      bursts.push({
+    estouro(x, y, z, festa) {
+      estouros.push({
         x,
         y,
         z,
-        left: party ? C.partySeconds : C.seconds,
-        seconds: party ? C.partySeconds : C.seconds,
-        pieces: party ? C.partyPieces : C.pieces,
+        esquerda: festa ? C.festaEmSegundos : C.segundos,
+        segundos: festa ? C.festaEmSegundos : C.segundos,
+        pecas: festa ? C.pecasDaFesta : C.pecas,
       });
     },
-    update(_state, seconds) {
-      for (const burst of bursts) burst.left -= seconds;
-      while (bursts[0] && bursts[0].left <= 0) bursts.shift();
-      mesh.visible = bursts.length > 0;
-      const burst = bursts[bursts.length - 1];
-      if (!burst) return;
-      const t = 1 - burst.left / burst.seconds;
-      mesh.count = burst.pieces;
-      for (let i = 0; i < burst.pieces; i++) {
-        const lap = (t * 2 + i / burst.pieces) % 1;
-        dummy.position.set(
-          burst.x + Math.sin(i * 1.3) * C.spreadMeters,
-          burst.y + C.fallMeters * (1 - lap),
-          burst.z + Math.cos(i * 2.1) * C.spreadMeters,
+    atualizar(_estado, segundos) {
+      for (const estouro of estouros) estouro.esquerda -= segundos;
+      while (estouros[0] && estouros[0].esquerda <= 0) estouros.shift();
+      malha.visible = estouros.length > 0;
+      const estouro = estouros[estouros.length - 1];
+      if (!estouro) return;
+      const t = 1 - estouro.esquerda / estouro.segundos;
+      malha.count = estouro.pecas;
+      for (let i = 0; i < estouro.pecas; i++) {
+        const volta = (t * 2 + i / estouro.pecas) % 1;
+        provisorio.position.set(
+          estouro.x + Math.sin(i * 1.3) * C.espalhamentoEmMetros,
+          estouro.y + C.quedaEmMetros * (1 - volta),
+          estouro.z + Math.cos(i * 2.1) * C.espalhamentoEmMetros,
         );
-        dummy.rotation.set(lap * 8 + i, lap * 6, i);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+        provisorio.rotation.set(volta * 8 + i, volta * 6, i);
+        provisorio.updateMatrix();
+        malha.setMatrixAt(i, provisorio.matrix);
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
-function bunting(scene: Scene): Effect {
-  const B = LIFE.bunting;
-  const geometry = new BufferGeometry();
-  const half = B.flagMeters / 2;
-  geometry.setAttribute(
+function bandeirinhas(cena: Scene): Efeito {
+  const B = LIFE.bandeirinhas;
+  const geometria = new BufferGeometry();
+  const meio = B.marcaEmMetros / 2;
+  geometria.setAttribute(
     'position',
-    new Float32BufferAttribute([-half, 0, 0, half, 0, 0, 0, -B.flagMeters, 0], 3),
+    new Float32BufferAttribute([-meio, 0, 0, meio, 0, 0, 0, -B.marcaEmMetros, 0], 3),
   );
-  const total = B.flags * B.lines.length;
-  const mesh = new InstancedMesh(geometry, basic(0xffffff), total);
-  mesh.frustumCulled = false;
-  const strings: number[] = [];
-  const heightAt = (share: number): number =>
-    B.heightMeters - B.sagMeters * 4 * share * (1 - share);
+  const total = B.marcas * B.linhas.length;
+  const malha = new InstancedMesh(geometria, basic(0xffffff), total);
+  malha.frustumCulled = false;
+  const textos: number[] = [];
+  const alturaEm = (parte: number): number =>
+    B.alturaEmMetros - B.caimentoEmMetros * 4 * parte * (1 - parte);
   for (let i = 0; i < total; i++) {
-    const line = B.lines[Math.floor(i / B.flags)] ?? B.lines[0];
-    const share = (i % B.flags) / (B.flags - 1);
-    const x = line.x + (share - 0.5) * line.spanMeters;
-    mesh.setColorAt(i, tint.setHex(B.colors[i % B.colors.length] ?? 0xffffff));
-    dummy.position.set(x, heightAt(share), line.z);
-    dummy.rotation.set(0, 0, 0);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
+    const linha = B.linhas[Math.floor(i / B.marcas)] ?? B.linhas[0];
+    const parte = (i % B.marcas) / (B.marcas - 1);
+    const x = linha.x + (parte - 0.5) * linha.vaoEmMetros;
+    malha.setColorAt(i, tom.setHex(B.cores[i % B.cores.length] ?? 0xffffff));
+    provisorio.position.set(x, alturaEm(parte), linha.z);
+    provisorio.rotation.set(0, 0, 0);
+    provisorio.updateMatrix();
+    malha.setMatrixAt(i, provisorio.matrix);
     // O fio liga cada bandeirinha à seguinte.
-    const next = (i % B.flags) + 1;
-    if (next >= B.flags) continue;
-    const nextShare = next / (B.flags - 1);
-    strings.push(x, heightAt(share), line.z);
-    strings.push(line.x + (nextShare - 0.5) * line.spanMeters, heightAt(nextShare), line.z);
+    const proximo = (i % B.marcas) + 1;
+    if (proximo >= B.marcas) continue;
+    const proximaParte = proximo / (B.marcas - 1);
+    textos.push(x, alturaEm(parte), linha.z);
+    textos.push(
+      linha.x + (proximaParte - 0.5) * linha.vaoEmMetros,
+      alturaEm(proximaParte),
+      linha.z,
+    );
   }
-  const wire = new BufferGeometry();
-  wire.setAttribute('position', new Float32BufferAttribute(strings, 3));
-  const wires = new LineSegments(wire, new LineBasicMaterial({ color: B.stringColor }));
-  const all = new Group();
-  all.add(mesh, wires);
-  all.visible = false;
-  scene.add(all);
+  const fio = new BufferGeometry();
+  fio.setAttribute('position', new Float32BufferAttribute(textos, 3));
+  const fios = new LineSegments(fio, new LineBasicMaterial({ color: B.corDoCordao }));
+  const todos = new Group();
+  todos.add(malha, fios);
+  todos.visible = false;
+  cena.add(todos);
   return {
-    update(state) {
-      all.visible = state.finished || state.revival.shopOpen.every(Boolean);
+    atualizar(estado) {
+      todos.visible = estado.terminado || estado.reabertura.shopOpen.every(Boolean);
     },
   };
 }
 
-export interface PlazaLife {
-  update(state: GameState, seconds: number): void;
-  react(event: GameEvent, state: GameState): void;
+export interface VidaDaPraca {
+  atualizar(estado: EstadoDoJogo, segundos: number): void;
+  reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
 }
 
 /** O que dá vida à praça depois de cada conserto e de cada loja aberta. */
-export function createPlazaLife(scene: Scene, models: ModelStore): PlazaLife {
-  const paper = confetti(scene);
-  const effects: Effect[] = [
-    fountainJet(scene),
-    popcornCart(scene),
-    lampGlow(scene),
-    shopWindows(scene),
-    bunting(scene),
-    ...createPlazaScenery(scene, models),
-    paper,
+export function criarVidaDaPraca(cena: Scene, modelos: AcervoDeModelos): VidaDaPraca {
+  const papel = papelColorido(cena);
+  const efeitos: Efeito[] = [
+    jatoDaFonte(cena),
+    carrinhoDaPipoca(cena),
+    brilhoDaLampada(cena),
+    janelasDaLoja(cena),
+    bandeirinhas(cena),
+    ...criarCenarioDaPraca(cena, modelos),
+    papel,
   ];
   return {
-    update(state, seconds) {
-      for (const effect of effects) effect.update(state, seconds);
+    atualizar(estado, segundos) {
+      for (const efeito of efeitos) efeito.atualizar(estado, segundos);
     },
-    react(event, state) {
-      if (event.type === 'regionOpened') {
+    reagir(evento, estado) {
+      if (evento.type === 'regionOpened') {
         // Papel colorido no portão que acabou de abrir (tópico 185).
-        const portal = PLAZA_PORTALS.find((item) => item.to === event.region);
-        if (portal) paper.burst(portal.x, 2.5, portal.z, true);
+        const portal = PORTAIS_DA_PRACA.find((item) => item.to === evento.regiao);
+        if (portal) papel.estouro(portal.x, 2.5, portal.z, true);
         return;
       }
-      if (event.type !== 'shopOpened') return;
-      const shop = SHOPS[event.index];
-      if (!shop) return;
-      paper.burst(shop.x, shop.y + 2.5, shop.z + 1, false);
-      if (state.revival.shopOpen.every(Boolean)) {
-        const fountain = at(FOUNTAIN);
+      if (evento.type !== 'shopOpened') return;
+      const loja = LOJAS[evento.indice];
+      if (!loja) return;
+      papel.estouro(loja.x, loja.y + 2.5, loja.z + 1, false);
+      if (estado.reabertura.shopOpen.every(Boolean)) {
+        const fonte = lugar(FONTE);
         // Cai do alto até a altura da borda da fonte.
-        paper.burst(fountain.x, 1.2, fountain.z, true);
+        papel.estouro(fonte.x, 1.2, fonte.z, true);
       }
     },
   };

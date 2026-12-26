@@ -1,63 +1,64 @@
 import type { WebGLRenderer } from 'three';
-import { QUALITY, type QualityPreset } from '#configuracao/qualidade/niveis';
-import { fitRenderer } from '#desenho/cena/desenhista';
+import { type AjusteDaQualidade, QUALIDADE } from '#configuracao/qualidade/niveis';
+import { caberDesenhista } from '#desenho/cena/desenhista';
 
 /** Decide a escala da resolução pelos tempos de quadro. */
-export function createScaleController(minScale: number, maxScale: number) {
-  const { adaptive } = QUALITY;
-  let scale = maxScale;
-  let elapsed = 0;
-  let frames = 0;
-  let fastWindows = 0;
-  let needed: number = adaptive.fastWindowsToRaise;
-  let justRaised = false;
+export function criarControleDaEscala(escalaMinima: number, escalaMaxima: number) {
+  const { ajustavel } = QUALIDADE;
+  let escala = escalaMaxima;
+  let decorrido = 0;
+  let quadros = 0;
+  let janelasRapidas = 0;
+  let necessario: number = ajustavel.janelasRapidasParaSubida;
+  let agoraErguido = false;
 
-  const lower = () => {
+  const baixo = () => {
     // Subiu e engasgou: espera o dobro antes de tentar de novo, para não ficar indo e voltando.
-    if (justRaised) needed *= 2;
-    scale = Math.max(minScale, scale * adaptive.stepDown);
+    if (agoraErguido) necessario *= 2;
+    escala = Math.max(escalaMinima, escala * ajustavel.passoParaBaixo);
   };
 
-  const judge = (average: number): void => {
-    const slow = average > adaptive.slowFrameSeconds;
-    fastWindows = average < adaptive.fastFrameSeconds ? fastWindows + 1 : 0;
-    if (slow) lower();
-    justRaised = false;
-    if (slow || fastWindows < needed || scale === maxScale) return;
-    scale = Math.min(maxScale, scale * adaptive.stepUp);
-    fastWindows = 0;
-    justRaised = true;
+  const julgar = (media: number): void => {
+    const lento = media > ajustavel.quadroLentoEmSegundos;
+    janelasRapidas = media < ajustavel.quadroRapidoEmSegundos ? janelasRapidas + 1 : 0;
+    if (lento) baixo();
+    agoraErguido = false;
+    if (lento || janelasRapidas < necessario || escala === escalaMaxima) return;
+    escala = Math.min(escalaMaxima, escala * ajustavel.passoParaCima);
+    janelasRapidas = 0;
+    agoraErguido = true;
   };
 
   return {
     /** Devolve a nova escala quando ela muda, ou null. */
-    add(frameSeconds: number): number | null {
-      if (frameSeconds <= 0 || frameSeconds > adaptive.ignoreFrameSeconds) return null;
-      elapsed += frameSeconds;
-      frames += 1;
-      if (elapsed < adaptive.windowSeconds) return null;
-      const before = scale;
-      judge(elapsed / frames);
-      elapsed = 0;
-      frames = 0;
-      return scale === before ? null : scale;
+    acrescentar(quadroEmSegundos: number): number | null {
+      if (quadroEmSegundos <= 0 || quadroEmSegundos > ajustavel.quadroDoDescarteEmSegundos)
+        return null;
+      decorrido += quadroEmSegundos;
+      quadros += 1;
+      if (decorrido < ajustavel.janelaEmSegundos) return null;
+      const antes = escala;
+      julgar(decorrido / quadros);
+      decorrido = 0;
+      quadros = 0;
+      return escala === antes ? null : escala;
     },
-    current: () => scale,
+    atual: () => escala,
   };
 }
 
-export function createAdaptiveResolution(
-  renderer: WebGLRenderer,
-  parent: HTMLElement,
-  preset: QualityPreset,
+export function criarResolucaoAjustavel(
+  desenhista: WebGLRenderer,
+  pai: HTMLElement,
+  ajuste: AjusteDaQualidade,
 ) {
-  const controller = createScaleController(preset.minScale, preset.maxScale);
-  const apply = () => fitRenderer(renderer, parent, preset, controller.current());
+  const controle = criarControleDaEscala(ajuste.escalaMinima, ajuste.escalaMaxima);
+  const aplicar = () => caberDesenhista(desenhista, pai, ajuste, controle.atual());
   // Registrado depois do da cena: ao redimensionar, a redução continua valendo.
-  new ResizeObserver(apply).observe(parent);
+  new ResizeObserver(aplicar).observe(pai);
   return {
-    add(frameSeconds: number): void {
-      if (controller.add(frameSeconds) !== null) apply();
+    acrescentar(quadroEmSegundos: number): void {
+      if (controle.acrescentar(quadroEmSegundos) !== null) aplicar();
     },
   };
 }

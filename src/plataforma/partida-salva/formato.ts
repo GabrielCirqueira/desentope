@@ -1,15 +1,15 @@
 // O arquivo salvo, exatamente como é gravado. Os nomes ficam em inglês para sempre: mudar um deles
 // quebra a partida de quem já joga. O jogo usa os próprios nomes; quem traduz são os vizinhos
 // `estado-para-arquivo.ts` e `arquivo-para-estado.ts`.
-import type { RunStats } from '#regras/conquistas/resumo-da-partida';
-import type { FinaleStage } from '#regras/final/final';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { MovedTarget, SavedTarget, Snapshot } from '#regras/partida/partida-salva';
-import type { RequestStage, RevivalState } from '#regras/reabertura/reabertura';
-import type { SavedRegions } from '#regras/regioes/regioes';
+import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
+import type { EtapaDoFinal } from '#regras/final/final';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { AlvoDoMoveu, AlvoSalvo, Retrato } from '#regras/partida/partida-salva';
+import type { EstadoDaReabertura, EtapaDoPedido } from '#regras/reabertura/reabertura';
+import type { RegioesSalvas } from '#regras/regioes/regioes';
 
-type Regiao = SavedRegions['region'];
-type Ferramenta = NonNullable<Snapshot['tools']['held']>;
+type Regiao = RegioesSalvas['regiao'];
+type Ferramenta = NonNullable<Retrato['ferramentas']['segurado']>;
 
 export interface JogadorNoArquivo {
   x: number;
@@ -40,13 +40,13 @@ export interface NumerosNoArquivo {
   layerEndSeconds: number[];
   walkedMeters: number;
   areaSeconds: number[];
-  activitySeconds: RunStats['activitySeconds'];
+  activitySeconds: NumerosDaCorrida['atividadeEmSegundos'];
 }
 
 export interface PedidoNoArquivo {
-  stage: RequestStage;
+  stage: EtapaDoPedido;
   rule: number;
-  giver: RevivalState['request']['giver'];
+  giver: EstadoDaReabertura['pedido']['mandante'];
   targetIndex: number;
   spotX: number;
   spotZ: number;
@@ -65,7 +65,7 @@ export interface ReaberturaNoArquivo {
   shopPlanks: number[];
   shopPaid: boolean[];
   rentSeconds: number[];
-  holdKind: RevivalState['holdKind'];
+  holdKind: EstadoDaReabertura['tipoDaSegurada'];
   holdIndex: number;
   holdSeconds: number;
   held: boolean;
@@ -90,10 +90,10 @@ export interface AreaNoArquivo {
 /** Na feira e no parque o alvo vai inteiro. */
 export interface AlvoNoArquivo {
   index: number;
-  kind: Target['kind'];
+  kind: Alvo['tipo'];
   area: number;
-  material: Target['material'];
-  model: Target['model'];
+  material: Alvo['material'];
+  model: Alvo['model'];
   x: number;
   y: number;
   z: number;
@@ -121,22 +121,22 @@ export interface PartidaNoArquivo {
   bigSwapped?: boolean | undefined;
   watered?: number[] | undefined;
   mapVersion: number;
-  targets: SavedTarget[];
-  moved: MovedTarget[];
+  targets: AlvoSalvo[];
+  moved: AlvoDoMoveu[];
   sludge: string;
   money: number;
-  levels: Snapshot['levels'];
+  levels: Retrato['niveis'];
   tools?: FerramentasNoArquivo | undefined;
   revival?: ReaberturaNoArquivo | undefined;
   backpack: number[];
   rakeLoad?: FolhasNoArquivo | undefined;
   cart?: CarrinhoNoArquivo | undefined;
-  raresFound: Snapshot['raresFound'];
-  finaleStage: FinaleStage;
+  raresFound: Retrato['rarosAchados'];
+  finaleStage: EtapaDoFinal;
   stats?: NumerosNoArquivo | undefined;
   player: JogadorNoArquivo;
   playSeconds: number;
-  done: Snapshot['done'];
+  done: Retrato['done'];
   region?: Regiao | undefined;
   regionProgress?: Partial<Record<Regiao, number>> | undefined;
   regionsOpen?: Regiao[] | undefined;

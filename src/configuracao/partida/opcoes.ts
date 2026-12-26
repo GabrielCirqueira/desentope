@@ -1,93 +1,93 @@
 // Opções do jogador: limites e padrões, como em docs/referencia/tecnico.md.
 
-import { QUALITY_LEVELS } from '#configuracao/qualidade/niveis';
-export interface NumberSetting {
-  kind: 'number';
-  min: number;
-  max: number;
-  step: number;
+import { NIVEIS_DA_QUALIDADE } from '#configuracao/qualidade/niveis';
+export interface OpcaoDoNumero {
+  tipo: 'number';
+  minimo: number;
+  maximo: number;
+  passo: number;
   default: number;
 }
 
-export interface SwitchSetting {
-  kind: 'switch';
+export interface OpcaoDaTroca {
+  tipo: 'switch';
   default: boolean;
   /** Os dois botões: o nome do texto do primeiro e do segundo. */
-  labels: readonly [string, string];
+  rotulos: readonly [string, string];
   /** O valor do primeiro botão. */
-  first: boolean;
+  primeiro: boolean;
 }
 
-const slider = (min: number, max: number, value: number, step = 1): NumberSetting => ({
-  kind: 'number',
-  min,
-  max,
-  step,
-  default: value,
+const deslizante = (minimo: number, maximo: number, valor: number, passo = 1): OpcaoDoNumero => ({
+  tipo: 'number',
+  minimo,
+  maximo,
+  passo,
+  default: valor,
 });
-const toggle = (
-  value: boolean,
-  labels: readonly [string, string] = ['options.yes', 'options.no'],
-  first = true,
-): SwitchSetting => ({ kind: 'switch', default: value, labels, first });
+const alternar = (
+  valor: boolean,
+  rotulos: readonly [string, string] = ['options.yes', 'options.no'],
+  primeiro = true,
+): OpcaoDaTroca => ({ tipo: 'switch', default: valor, rotulos, primeiro });
 
-export interface ChoiceSetting {
-  kind: 'choice';
-  options: readonly string[];
+export interface OpcaoDaEscolha {
+  tipo: 'choice';
+  opcoes: readonly string[];
   default: string;
 }
 
-const choice = (options: readonly string[], value: string): ChoiceSetting => ({
-  kind: 'choice',
-  options,
-  default: value,
+const escolha = (opcoes: readonly string[], valor: string): OpcaoDaEscolha => ({
+  tipo: 'choice',
+  opcoes,
+  default: valor,
 });
 
-export const SETTINGS = {
-  fovDegrees: slider(60, 100, 75),
+export const OPCOES = {
+  fovDegrees: deslizante(60, 100, 75),
   // 'auto' escolhe pelo nome da placa de vídeo. Vale na próxima vez que o jogo abrir.
-  quality: choice(['auto', ...QUALITY_LEVELS], 'auto'),
+  quality: escolha(['auto', ...NIVEIS_DA_QUALIDADE], 'auto'),
   // O navegador só entra em tela cheia quando a pessoa pede.
-  fullscreen: toggle(false, ['options.fullscreen.on', 'options.fullscreen.off']),
-  frameLimit: choice(['30', '60', '120', 'none'], 'none'),
-  showHints: toggle(true),
-  dogCompanion: toggle(true),
+  fullscreen: alternar(false, ['options.fullscreen.on', 'options.fullscreen.off']),
+  frameLimit: escolha(['30', '60', '120', 'none'], 'none'),
+  showHints: alternar(true),
+  dogCompanion: alternar(true),
   // Mirou num alvo que pede outra ferramenta que você já tem: o jogo a pega para você (tópico 145).
-  autoTool: toggle(false),
+  autoTool: alternar(false),
   // Pisca do placar, feixe do ralo e clarões pela metade.
-  reduceGlow: toggle(false),
-  masterVolume: slider(0, 100, 80, 5),
-  musicVolume: slider(0, 100, 50, 5),
-  effectsVolume: slider(0, 100, 80, 5),
-  ambienceVolume: slider(0, 100, 60, 5),
-  sensitivity: slider(1, 10, 5),
-  invertY: toggle(false),
+  reduceGlow: alternar(false),
+  masterVolume: deslizante(0, 100, 80, 5),
+  musicVolume: deslizante(0, 100, 50, 5),
+  effectsVolume: deslizante(0, 100, 80, 5),
+  ambienceVolume: deslizante(0, 100, 60, 5),
+  sensitivity: deslizante(1, 10, 5),
+  invertY: alternar(false),
   // Correr sem segurar Shift; segurar passa a andar.
-  alwaysRun: toggle(false),
+  alwaysRun: alternar(false),
   // Vender sozinho ao chegar perto da caçamba.
   // Um clique liga a limpeza, outro desliga: para não cansar a mão.
-  toggleClean: toggle(false, ['options.toggleClean.hold', 'options.toggleClean.click'], false),
-  shakePercent: slider(0, 100, 50, 10),
+  toggleClean: alternar(false, ['options.toggleClean.hold', 'options.toggleClean.click'], false),
+  shakePercent: deslizante(0, 100, 50, 10),
   // Só o que aparece jogando: contador, dinheiro, ferramentas, avisos. Os menus não mudam.
-  uiScalePercent: slider(50, 140, 100, 10),
+  uiScalePercent: deslizante(50, 140, 100, 10),
 } as const;
 
-export type SettingKey = keyof typeof SETTINGS;
+export type ChaveDaOpcao = keyof typeof OPCOES;
 
-type ValueOf<S> = S extends NumberSetting ? number : S extends SwitchSetting ? boolean : string;
+type ValorDe<S> = S extends OpcaoDoNumero ? number : S extends OpcaoDaTroca ? boolean : string;
 
-export type Settings = { [K in SettingKey]: ValueOf<(typeof SETTINGS)[K]> };
+export type Opcoes = { [K in ChaveDaOpcao]: ValorDe<(typeof OPCOES)[K]> };
 
-export const SETTING_TABS = [
-  { id: 'audio', keys: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
-  { id: 'video', keys: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'] },
-  { id: 'game', keys: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion'] },
-  { id: 'controls', keys: ['sensitivity', 'invertY'] },
-  { id: 'accessibility', keys: ['toggleClean', 'shakePercent', 'reduceGlow'] },
-] as const satisfies readonly { id: string; keys: readonly SettingKey[] }[];
+export const ABAS_DA_OPCAO = [
+  { id: 'audio', chaves: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
+  { id: 'video', chaves: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'] },
+  { id: 'game', chaves: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion'] },
+  { id: 'controls', chaves: ['sensitivity', 'invertY'] },
+  { id: 'accessibility', chaves: ['toggleClean', 'shakePercent', 'reduceGlow'] },
+] as const satisfies readonly { id: string; chaves: readonly ChaveDaOpcao[] }[];
 
 /** Acima disto a mochila não cabe ao lado da barra de ferramentas e sobe. */
-export const UI_BIG_PERCENT = 130;
+export const GRANDE_DO_UI_EM_PORCENTAGEM = 130;
 
 /** Com "reduzir brilhos", quanto sobra de cada brilho. */
-export const REDUCED_GLOW = 0.5;
+export const BRILHO_REDUZIDO = 0.5;

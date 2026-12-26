@@ -2,210 +2,216 @@
 // conhece, o que o jogo carrega e o que de fato usa. Uso: npx vite-node scripts/registro/documento-dos-modelos.ts
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MODELS } from '#configuracao/cena/modelos';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { FLOOR_MODELS } from '#configuracao/lodo/escovoes';
+import { MODELOS } from '#configuracao/cena/modelos';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { MODELOS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import {
-  getDetailedTargetModels,
-  getLayerModels,
-  getPlazaModels,
-  getRareModels,
-  getTargetModels,
-  getToolModels,
+  pegarModelosDaArea,
+  pegarModelosDaFerramenta,
+  pegarModelosDaPraca,
+  pegarModelosDoAlvo,
+  pegarModelosDoAlvoDetalhado,
+  pegarModelosDoRaro,
 } from '#desenho/lixo/pecas/modelos-dos-lixos';
 
-const ROOT = 'public';
+const RAIZ = 'public';
 const DIRS = ['models', 'models-light'] as const;
 
 /** Os arquivos de uma pasta, como `pasta/nome`. */
-function files(dir: string): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const folder of readdirSync(join(ROOT, dir))) {
-    for (const file of readdirSync(join(ROOT, dir, folder))) {
-      if (file.endsWith('.glb'))
-        out.set(`${folder}/${file.slice(0, -4)}`, statSync(join(ROOT, dir, folder, file)).size);
+function arquivos(direcao: string): Map<string, number> {
+  const paraFora = new Map<string, number>();
+  for (const pasta of readdirSync(join(RAIZ, direcao))) {
+    for (const arquivo of readdirSync(join(RAIZ, direcao, pasta))) {
+      if (arquivo.endsWith('.glb'))
+        paraFora.set(
+          `${pasta}/${arquivo.slice(0, -4)}`,
+          statSync(join(RAIZ, direcao, pasta, arquivo)).size,
+        );
     }
   }
-  return out;
+  return paraFora;
 }
 
-const normal = files(DIRS[0]);
-const light = files(DIRS[1]);
-const registry = new Map(MODELS.map((entry) => [entry.path.replace(/\.glb$/, ''), entry]));
+const normal = arquivos(DIRS[0]);
+const luz = arquivos(DIRS[1]);
+const registro = new Map(
+  MODELOS.map((entrada) => [entrada.caminho.replace(/\.glb$/, ''), entrada]),
+);
 
-const loadedNormal = new Set<string>([
-  ...getLayerModels(LAYERS.length),
-  ...getToolModels(),
-  ...getRareModels(),
-  ...getTargetModels(),
-  ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
+const normalCarregado = new Set<string>([
+  ...pegarModelosDaArea(MATERIAIS.length),
+  ...pegarModelosDaFerramenta(),
+  ...pegarModelosDoRaro(),
+  ...pegarModelosDoAlvo(),
+  ...Object.values(MODELOS_DO_CHAO).map((entrada) => entrada.model),
   'scoreboard',
   'fountain',
 ]);
-const loadedLight = new Set<string>([...getDetailedTargetModels(), ...getPlazaModels()]);
-const plaza = new Set<string>(getPlazaModels());
-const detailed = new Set<string>(getDetailedTargetModels());
+const luzCarregada = new Set<string>([...pegarModelosDoAlvoDetalhado(), ...pegarModelosDaPraca()]);
+const praca = new Set<string>(pegarModelosDaPraca());
+const detalhado = new Set<string>(pegarModelosDoAlvoDetalhado());
 /** Alvos desenhados na versão do nível (sujeira, ralo): a normal é usada. */
-const targets = new Set<string>(getTargetModels());
+const alvos = new Set<string>(pegarModelosDoAlvo());
 
 // Busca de texto: o nome entre aspas em src/ fora do registro e dos mapas gerados.
 const sources: string[] = [];
-function walk(dir: string): void {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) walk(path);
-    else if (/\.(ts|json)$/.test(entry.name) && !path.endsWith('config/models.ts'))
-      sources.push(readFileSync(path, 'utf8'));
+function andar(direcao: string): void {
+  for (const entrada of readdirSync(direcao, { withFileTypes: true })) {
+    const caminho = join(direcao, entrada.name);
+    if (entrada.isDirectory()) andar(caminho);
+    else if (/\.(ts|json)$/.test(entrada.name) && !caminho.endsWith('config/models.ts'))
+      sources.push(readFileSync(caminho, 'utf8'));
   }
 }
-walk('src');
+andar('src');
 const haystack = sources.join('\n');
-const mentioned = (name: string): boolean =>
-  haystack.includes(`'${name}'`) || haystack.includes(`"${name}"`);
+const mentioned = (nome: string): boolean =>
+  haystack.includes(`'${nome}'`) || haystack.includes(`"${nome}"`);
 
-interface Row {
-  path: string;
-  name: string;
-  group: string;
-  hasNormal: boolean;
-  hasLight: boolean;
+interface Linha {
+  caminho: string;
+  nome: string;
+  grupo: string;
+  temNormal: boolean;
+  temLuz: boolean;
   registered: boolean;
-  loadedN: boolean;
-  loadedL: boolean;
-  text: boolean;
+  nCarregado: boolean;
+  lCarregado: boolean;
+  texto: boolean;
   role: string;
   verdict: string;
 }
 
-function roleOf(name: string): string {
-  if (plaza.has(name)) return 'mapa da praça: desenhado com a versão leve';
-  if (detailed.has(name)) return 'alvo: leve de longe, normal de perto';
-  if (loadedNormal.has(name)) return 'só a versão do nível (normal)';
+function papelDe(nome: string): string {
+  if (praca.has(nome)) return 'mapa da praça: desenhado com a versão leve';
+  if (detalhado.has(nome)) return 'alvo: leve de longe, normal de perto';
+  if (normalCarregado.has(nome)) return 'só a versão do nível (normal)';
   return '—';
 }
 
-const all = new Set([...normal.keys(), ...light.keys(), ...registry.keys()]);
-const rows: Row[] = [...all].sort().map((path) => {
-  const entry = registry.get(path);
-  const name = entry?.name ?? path.split('/')[1] ?? path;
-  const row: Row = {
-    path,
-    name,
-    group: entry?.group ?? '?',
-    hasNormal: normal.has(path),
-    hasLight: light.has(path),
-    registered: entry !== undefined,
-    loadedN: loadedNormal.has(name),
-    loadedL: loadedLight.has(name),
-    text: mentioned(name),
-    role: roleOf(name),
+const todos = new Set([...normal.keys(), ...luz.keys(), ...registro.keys()]);
+const linhas: Linha[] = [...todos].sort().map((caminho) => {
+  const entrada = registro.get(caminho);
+  const nome = entrada?.nome ?? caminho.split('/')[1] ?? caminho;
+  const linha: Linha = {
+    caminho,
+    nome,
+    grupo: entrada?.grupo ?? '?',
+    temNormal: normal.has(caminho),
+    temLuz: luz.has(caminho),
+    registered: entrada !== undefined,
+    nCarregado: normalCarregado.has(nome),
+    lCarregado: luzCarregada.has(nome),
+    texto: mentioned(nome),
+    role: papelDe(nome),
     verdict: '',
   };
   const problems: string[] = [];
-  if (!row.hasNormal || !row.hasLight) problems.push('falta uma das versões');
-  if (!row.registered) problems.push('arquivo sem registro');
-  if (row.loadedN && plaza.has(name) && !detailed.has(name))
+  if (!linha.temNormal || !linha.temLuz) problems.push('falta uma das versões');
+  if (!linha.registered) problems.push('arquivo sem registro');
+  if (linha.nCarregado && praca.has(nome) && !detalhado.has(nome))
     problems.push('normal carregada sem ser desenhada');
-  if (!row.loadedN && !row.loadedL)
-    problems.push(row.text ? 'citado no código, mas nada o carrega' : 'sem uso');
-  row.verdict = problems.length ? problems.join('; ') : 'ok';
-  return row;
+  if (!linha.nCarregado && !linha.lCarregado)
+    problems.push(linha.texto ? 'citado no código, mas nada o carrega' : 'sem uso');
+  linha.verdict = problems.length ? problems.join('; ') : 'ok';
+  return linha;
 });
 
-const yes = (value: boolean): string => (value ? 'sim' : '**não**');
+const yes = (valor: boolean): string => (valor ? 'sim' : '**não**');
 const kb = (bytes: number | undefined): string =>
   bytes === undefined ? '—' : `${Math.round(bytes / 1024)}`;
-const count = (predicate: (row: Row) => boolean): number => rows.filter(predicate).length;
+const contar = (predicate: (linha: Linha) => boolean): number => linhas.filter(predicate).length;
 
-const out: string[] = [];
-out.push('# Modelos 3D: pastas, registro, carga e uso', '');
-out.push(
+const paraFora: string[] = [];
+paraFora.push('# Modelos 3D: pastas, registro, carga e uso', '');
+paraFora.push(
   `Gerado por \`scripts/registro/documento-dos-modelos.ts\` em ${new Date().toISOString().slice(0, 10)}. Para refazer: \`npx vite-node scripts/registro/documento-dos-modelos.ts\`.`,
   '',
 );
-out.push('## Como o jogo usa as duas pastas', '');
-out.push(
+paraFora.push('## Como o jogo usa as duas pastas', '');
+paraFora.push(
   '- `public/models/` é o original (alvos vistos de perto, ferramentas, raros, estações). `public/models-light/` é o leve, com os mesmos nomes, partes e encaixes.',
   "- `config/quality.ts` aponta `modelsDir: 'models'` nos três níveis (Leve, Normal, Alta): a pasta do nível é sempre a normal. A leve é carregada à parte (`ModelStore.loadLight`, em `render/model-loader.ts`).",
   '- Carga na abertura (`app/main.ts`): a pasta normal recebe as camadas, ferramentas, raros, alvos e ferramentas de chão; a leve recebe os alvos com detalhe e o mapa da praça. O mapa só existe na versão leve: a normal dele não é carregada.',
   '- O mapa (`render/layout-view.ts`) desenha **sempre a leve**. Solto, monte e objeto grande (`render/target-pools.ts`) usam a leve de longe e a normal dentro de `normalDrawMeters` (5, 9 ou 25 m por nível). Sujeira e ralo ficam na normal.',
   '',
 );
-out.push('## Resumo', '');
-out.push(`| O quê | Quantidade |`, `|---|---|`);
-out.push(`| Arquivos em \`public/models/\` | ${normal.size} |`);
-out.push(`| Arquivos em \`public/models-light/\` | ${light.size} |`);
-out.push(`| Modelos no registro (\`config/models.ts\`) | ${registry.size} |`);
-out.push(`| Com as duas versões | ${count((r) => r.hasNormal && r.hasLight)} |`);
-out.push(`| Carregados no jogo (normal) | ${count((r) => r.loadedN)} |`);
-out.push(`| Carregados no jogo (leve) | ${count((r) => r.loadedL)} |`);
-out.push(
-  `| Cadastrados e guardados, sem carga (reserva) | ${count((r) => !r.loadedN && !r.loadedL)} |`,
+paraFora.push('## Resumo', '');
+paraFora.push(`| O quê | Quantidade |`, `|---|---|`);
+paraFora.push(`| Arquivos em \`public/models/\` | ${normal.size} |`);
+paraFora.push(`| Arquivos em \`public/models-light/\` | ${luz.size} |`);
+paraFora.push(`| Modelos no registro (\`config/models.ts\`) | ${registro.size} |`);
+paraFora.push(`| Com as duas versões | ${contar((r) => r.temNormal && r.temLuz)} |`);
+paraFora.push(`| Carregados no jogo (normal) | ${contar((r) => r.nCarregado)} |`);
+paraFora.push(`| Carregados no jogo (leve) | ${contar((r) => r.lCarregado)} |`);
+paraFora.push(
+  `| Cadastrados e guardados, sem carga (reserva) | ${contar((r) => !r.nCarregado && !r.lCarregado)} |`,
 );
-out.push(
-  `| Com algum achado abaixo | ${count((r) => r.verdict !== 'ok' && !r.verdict.startsWith('sem uso'))} |`,
+paraFora.push(
+  `| Com algum achado abaixo | ${contar((r) => r.verdict !== 'ok' && !r.verdict.startsWith('sem uso'))} |`,
   '',
 );
 
-const folders = [...new Set(rows.map((r) => r.path.split('/')[0]))];
-out.push('## Tabela completa', '');
-out.push(
+const pastas = [...new Set(linhas.map((r) => r.caminho.split('/')[0]))];
+paraFora.push('## Tabela completa', '');
+paraFora.push(
   'Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `config/models.ts`. **Carga N / L** = o jogo carrega a versão. **Código** = o nome aparece entre aspas em `src/`. **Papel** = como o desenho usa. **Achado** = o que revisar.',
   '',
 );
-for (const folder of folders) {
-  const list = rows.filter((r) => r.path.startsWith(`${folder}/`));
-  out.push(`### \`${folder}/\` (${list.length})`, '');
-  out.push(
+for (const pasta of pastas) {
+  const lista = linhas.filter((r) => r.caminho.startsWith(`${pasta}/`));
+  paraFora.push(`### \`${pasta}/\` (${lista.length})`, '');
+  paraFora.push(
     '| Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |',
     '|---|---|---|---|---|---|---|---|---|---|',
   );
-  for (const r of list) {
-    out.push(
-      `| \`${r.name}\` | ${r.group} | ${kb(normal.get(r.path))} | ${kb(light.get(r.path))} | ${yes(r.registered)} | ${yes(r.loadedN)} | ${yes(r.loadedL)} | ${yes(r.text)} | ${r.role} | ${r.verdict} |`,
+  for (const r of lista) {
+    paraFora.push(
+      `| \`${r.nome}\` | ${r.grupo} | ${kb(normal.get(r.caminho))} | ${kb(luz.get(r.caminho))} | ${yes(r.registered)} | ${yes(r.nCarregado)} | ${yes(r.lCarregado)} | ${yes(r.texto)} | ${r.role} | ${r.verdict} |`,
     );
   }
-  out.push('');
+  paraFora.push('');
 }
 
-const reserve = rows.filter((r) => !r.loadedN && !r.loadedL);
-out.push('## Revisão', '');
-out.push('### 1. Pasta × registro × código', '');
-const orphanFiles = rows.filter((r) => !r.registered);
-const missing = rows.filter((r) => !r.hasNormal || !r.hasLight);
-out.push(
-  `- Arquivos sem registro: ${orphanFiles.length ? orphanFiles.map((r) => `\`${r.path}\``).join(', ') : 'nenhum'}.`,
+const reserva = linhas.filter((r) => !r.nCarregado && !r.lCarregado);
+paraFora.push('## Revisão', '');
+paraFora.push('### 1. Pasta × registro × código', '');
+const arquivosOrfaos = linhas.filter((r) => !r.registered);
+const faltando = linhas.filter((r) => !r.temNormal || !r.temLuz);
+paraFora.push(
+  `- Arquivos sem registro: ${arquivosOrfaos.length ? arquivosOrfaos.map((r) => `\`${r.caminho}\``).join(', ') : 'nenhum'}.`,
 );
-out.push(
-  `- Registrados sem arquivo, ou sem uma das versões: ${missing.length ? missing.map((r) => `\`${r.path}\``).join(', ') : 'nenhum'}.`,
+paraFora.push(
+  `- Registrados sem arquivo, ou sem uma das versões: ${faltando.length ? faltando.map((r) => `\`${r.caminho}\``).join(', ') : 'nenhum'}.`,
 );
-out.push(
-  `- As duas pastas têm ${normal.size === light.size ? 'a mesma quantidade' : 'quantidades diferentes'} de arquivos (${normal.size} e ${light.size}).`,
+paraFora.push(
+  `- As duas pastas têm ${normal.size === luz.size ? 'a mesma quantidade' : 'quantidades diferentes'} de arquivos (${normal.size} e ${luz.size}).`,
   '',
 );
-out.push('### 2. Carga × desenho', '');
-const mapOnly = rows.filter(
-  (r) => plaza.has(r.name) && !detailed.has(r.name) && !targets.has(r.name),
+paraFora.push('### 2. Carga × desenho', '');
+const mapaSo = linhas.filter(
+  (r) => praca.has(r.nome) && !detalhado.has(r.nome) && !alvos.has(r.nome),
 );
-out.push(
-  `- **Mapa só na versão leve:** ${mapOnly.length} modelos (kit e enfeites). \`render/layout-view.ts\` desenha só a leve, e desde a M20 a normal deles não é mais carregada (antes era baixada e lida sem nunca entrar na cena).`,
+paraFora.push(
+  `- **Mapa só na versão leve:** ${mapaSo.length} modelos (kit e enfeites). \`render/layout-view.ts\` desenha só a leve, e desde a M20 a normal deles não é mais carregada (antes era baixada e lida sem nunca entrar na cena).`,
 );
-out.push(
+paraFora.push(
   '- O modelo `final-plug` e os raros são desenhados só na versão normal (a leve existe, mas não é carregada).',
   '',
 );
-out.push('### 3. Reserva (cadastrados, guardados, sem carga)', '');
-out.push(`São ${reserve.length}. Nenhum foi apagado, por decisão do dono:`, '');
-for (const folder of folders) {
-  const list = reserve.filter((r) => r.path.startsWith(`${folder}/`));
-  if (list.length) out.push(`- \`${folder}/\`: ${list.map((r) => `\`${r.name}\``).join(', ')}`);
+paraFora.push('### 3. Reserva (cadastrados, guardados, sem carga)', '');
+paraFora.push(`São ${reserva.length}. Nenhum foi apagado, por decisão do dono:`, '');
+for (const pasta of pastas) {
+  const lista = reserva.filter((r) => r.caminho.startsWith(`${pasta}/`));
+  if (lista.length)
+    paraFora.push(`- \`${pasta}/\`: ${lista.map((r) => `\`${r.nome}\``).join(', ')}`);
 }
-out.push('');
-out.push('### 4. Modelos do lote 8', '');
-const lote8 = rows.filter((r) => r.group === 'lote8');
-out.push(
+paraFora.push('');
+paraFora.push('### 4. Modelos do lote 8', '');
+const lote8 = linhas.filter((r) => r.grupo === 'lote8');
+paraFora.push(
   `Chegaram ${lote8.length} (ferramentas, lixos e montes). Estão cadastrados e nas duas pastas, mas **nenhum entra no sorteio da praça nem é carregado**: lixos e montes novos dependem do tópico 157, e o machado, a marreta e as versões 2 e 3 das ferramentas dos tópicos 153 e 155.`,
   '',
 );
-writeFileSync('docs/referencia/modelos-3d.md', `${out.join('\n')}\n`);
-console.log(`ok: ${rows.length} modelos`);
+writeFileSync('docs/referencia/modelos-3d.md', `${paraFora.join('\n')}\n`);
+console.log(`ok: ${linhas.length} modelos`);

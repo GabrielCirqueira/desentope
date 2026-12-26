@@ -1,22 +1,22 @@
 // Os moradores (lote 9, tópico 162): quem são, quando chegam e por onde andam.
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
-export type ResidentId = 'cida' | 'jorge' | 'manoel' | 'leo';
+export type IdDoMorador = 'cida' | 'jorge' | 'manoel' | 'leo';
 
-export interface ResidentRules {
-  id: ResidentId;
-  model: ModelName;
-  nameKey: string;
+export interface RegrasDoMorador {
+  id: IdDoMorador;
+  model: NomeDoModelo;
+  chaveDoNome: string;
   /** Duas paradas na calçada, entre as quais ele anda devagar. */
-  stops: readonly [readonly [number, number], readonly [number, number]];
+  paradas: readonly [readonly [number, number], readonly [number, number]];
 }
 
-export const RESIDENTS: readonly ResidentRules[] = [
+export const MORADORES: readonly RegrasDoMorador[] = [
   {
     id: 'cida',
     model: 'grandma',
-    nameKey: 'resident.cida',
-    stops: [
+    chaveDoNome: 'resident.cida',
+    paradas: [
       [-8, 17],
       [-14, 17],
     ],
@@ -24,8 +24,8 @@ export const RESIDENTS: readonly ResidentRules[] = [
   {
     id: 'jorge',
     model: 'man',
-    nameKey: 'resident.jorge',
-    stops: [
+    chaveDoNome: 'resident.jorge',
+    paradas: [
       [20.5, 10],
       [20.5, 0],
     ],
@@ -33,8 +33,8 @@ export const RESIDENTS: readonly ResidentRules[] = [
   {
     id: 'manoel',
     model: 'baker',
-    nameKey: 'resident.manoel',
-    stops: [
+    chaveDoNome: 'resident.manoel',
+    paradas: [
       [-2.5, 26.5],
       [2.5, 26.5],
     ],
@@ -42,24 +42,24 @@ export const RESIDENTS: readonly ResidentRules[] = [
   {
     id: 'leo',
     model: 'kid',
-    nameKey: 'resident.leo',
-    stops: [
+    chaveDoNome: 'resident.leo',
+    paradas: [
       [-20.5, 12],
       [-20.5, 2],
     ],
   },
 ];
 
-export const RESIDENT = {
+export const MORADOR = {
   /** Cida chega no minuto 4. */
-  cidaArrivalSeconds: 240,
-  walkMetersPerSecond: 0.9,
+  chegadaDaCidaEmSegundos: 240,
+  caminhadaEmMetrosPorSegundo: 0.9,
   /** Fica parado em cada ponta antes de ir à outra. */
-  pauseSeconds: 25,
+  pausaEmSegundos: 25,
 } as const;
 
 /** Na feira cada um anda por um corredor entre as barracas (lote 10, tópico 190). */
-export const MARKET_STOPS: Record<ResidentId, ResidentRules['stops']> = {
+export const PARADAS_DA_FEIRA: Record<IdDoMorador, RegrasDoMorador['paradas']> = {
   manoel: [
     [-8, -4],
     [8, -4],
@@ -79,7 +79,7 @@ export const MARKET_STOPS: Record<ResidentId, ResidentRules['stops']> = {
 };
 
 /** No parque eles andam pelos caminhos de pedra entre o coreto e as mesas (tópico 194). */
-export const PARK_STOPS: Record<ResidentId, ResidentRules['stops']> = {
+export const PARADAS_DO_PARQUE: Record<IdDoMorador, RegrasDoMorador['paradas']> = {
   manoel: [
     [-6, 6],
     [6, 6],
@@ -99,10 +99,10 @@ export const PARK_STOPS: Record<ResidentId, ResidentRules['stops']> = {
 };
 
 /** Os moradores de uma região de fora, pelas paradas dela. */
-export const STOPS_BY_REGION = { market: MARKET_STOPS, park: PARK_STOPS } as const;
+export const PARADAS_POR_REGIAO = { market: PARADAS_DA_FEIRA, park: PARADAS_DO_PARQUE } as const;
 
 /** No final (tópico 196) todos se juntam na praça, em volta da fonte: deslocamentos em metros. */
-export const GATHER_OFFSETS: Record<ResidentId, readonly [number, number]> = {
+export const DESVIOS_DO_JUNTAR: Record<IdDoMorador, readonly [number, number]> = {
   manoel: [-2.4, -1.2],
   jorge: [2.4, -1.2],
   cida: [-1.2, 2.4],
@@ -110,39 +110,39 @@ export const GATHER_OFFSETS: Record<ResidentId, readonly [number, number]> = {
 };
 
 /** Quem vem passear quando as lojas reabrem (tópico 170): um a mais a cada duas lojas, até 8. */
-export const PASSERS: readonly {
-  model: ModelName;
-  shops: number;
-  stops: ResidentRules['stops'];
+export const PASSANTES: readonly {
+  model: NomeDoModelo;
+  lojas: number;
+  paradas: RegrasDoMorador['paradas'];
 }[] = [
   {
     model: 'man',
-    shops: 2,
-    stops: [
+    lojas: 2,
+    paradas: [
       [-18, 17],
       [-4, 15],
     ],
   },
   {
     model: 'grandma',
-    shops: 4,
-    stops: [
+    lojas: 4,
+    paradas: [
       [6, 17],
       [18, 16],
     ],
   },
   {
     model: 'kid',
-    shops: 6,
-    stops: [
+    lojas: 6,
+    paradas: [
       [-8, -22],
       [8, -22],
     ],
   },
   {
     model: 'baker',
-    shops: 8,
-    stops: [
+    lojas: 8,
+    paradas: [
       [20, -6],
       [20, -16],
     ],
@@ -150,10 +150,10 @@ export const PASSERS: readonly {
 ];
 
 /** A festa das 8 lojas: todos em roda na fonte consertada, e a faixa na tela. */
-export const PARTY = {
-  gatherSeconds: 40,
-  bannerSeconds: 10,
-  radiusMeters: 3.1,
+export const FESTA = {
+  segundosParaJuntar: 40,
+  faixaEmSegundos: 10,
+  raioEmMetros: 3.1,
   /** A linha do conserto da fonte em `REPAIRS`. */
-  fountainRepair: 7,
+  consertoDaFonte: 7,
 } as const;

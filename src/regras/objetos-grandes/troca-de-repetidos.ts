@@ -1,23 +1,25 @@
 // Na praça nenhum objeto grande aparece três vezes (F29, tópico 189). A troca é feita depois do
 // sorteio, sem gastar sorteio nenhum: as posições ficam as mesmas. Só partida nova ganha a troca.
-import { BIG_MODELS, PLACEMENT } from '#configuracao/lixo/espalhamento';
-import type { Target } from '#regras/lixo/alvos/alvos';
+import { COLOCACAO, MODELOS_DO_GRANDE } from '#configuracao/lixo/espalhamento';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
 
-export function swapRepeatedBig(targets: readonly Target[]): void {
-  const used = new Map<string, number>();
-  const table = [...new Set(BIG_MODELS.flat())];
-  const extra: Target[] = [];
-  for (const target of targets) {
-    if (target.kind !== 'big' || !target.model) continue;
-    const times = used.get(target.model) ?? 0;
-    if (times >= PLACEMENT.bigMaxPerRegion) extra.push(target);
-    else used.set(target.model, times + 1);
+export function trocarGrandeRepetido(alvos: readonly Alvo[]): void {
+  const usado = new Map<string, number>();
+  const tabela = [...new Set(MODELOS_DO_GRANDE.flat())];
+  const extra: Alvo[] = [];
+  for (const alvo of alvos) {
+    if (alvo.tipo !== 'big' || !alvo.model) continue;
+    const tempos = usado.get(alvo.model) ?? 0;
+    if (tempos >= COLOCACAO.grandeMaximoPorRegiao) extra.push(alvo);
+    else usado.set(alvo.model, tempos + 1);
   }
   // Só depois de contar todos: quem já está duas vezes não recebe um terceiro.
-  for (const target of extra) {
-    const free = table.find((model) => (used.get(model) ?? 0) < PLACEMENT.bigMaxPerRegion);
-    if (!free) continue;
-    target.model = free;
-    used.set(free, (used.get(free) ?? 0) + 1);
+  for (const alvo of extra) {
+    const livre = tabela.find(
+      (modelo) => (usado.get(modelo) ?? 0) < COLOCACAO.grandeMaximoPorRegiao,
+    );
+    if (!livre) continue;
+    alvo.model = livre;
+    usado.set(livre, (usado.get(livre) ?? 0) + 1);
   }
 }

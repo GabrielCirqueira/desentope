@@ -4,7 +4,7 @@
 //   npm run retrato:telas -- --gravar           guarda (uma vez só, antes da reforma)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { onWsl, runOnWindows, startServer } from '../../comum/chrome-do-windows.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../../comum/chrome-do-windows.ts';
 import { abrirPalco, type Palco } from '../../comum/palco.ts';
 import { BROWSER_PORT } from '../../comum/porta.ts';
 
@@ -110,7 +110,7 @@ async function aqui(pedido: string): Promise<number> {
   for (const pasta of [GUARDADAS, DIFERENTES]) mkdirSync(pasta, { recursive: true });
   const palcos = await Promise.all(
     Array.from({ length: NAVEGADORES }, (_, i) =>
-      abrirPalco(DIFERENTES, '', PREPARAR, { flags: LETRA_IGUAL, port: PRIMEIRA_PORTA + i }),
+      abrirPalco(DIFERENTES, '', PREPARAR, { marcas: LETRA_IGUAL, port: PRIMEIRA_PORTA + i }),
     ),
   );
   const [primeiro] = palcos;
@@ -137,7 +137,7 @@ async function aqui(pedido: string): Promise<number> {
 }
 
 const pedido = process.argv[2] ?? '';
-const servidor = await startServer();
-const codigo = onWsl ? runOnWindows(ESTE, pedido, ['DESLOCAR_PORTAS']) : await aqui(pedido);
+const servidor = await comecarServidor();
+const codigo = noWsl ? rodarNoWindows(ESTE, pedido, ['DESLOCAR_PORTAS']) : await aqui(pedido);
 servidor?.kill();
 process.exit(codigo);

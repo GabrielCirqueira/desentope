@@ -1,48 +1,48 @@
 // Andar pelas telas sem mouse: o que está aberto, o foco, as abas e as barras.
 
 /** O que está por cima: um aviso, ou a tela aberta. Nulo no meio do jogo. */
-export function openScope(root: HTMLElement): HTMLElement | null {
+export function abrirEscopo(raiz: HTMLElement): HTMLElement | null {
   return (
-    root.querySelector<HTMLElement>('.notice') ??
-    root.querySelector<HTMLElement>('.screen:not([hidden]), .shop:not([hidden])')
+    raiz.querySelector<HTMLElement>('.notice') ??
+    raiz.querySelector<HTMLElement>('.screen:not([hidden]), .shop:not([hidden])')
   );
 }
 
-export function moveFocus(scope: HTMLElement, step: number): void {
-  const items = [
-    ...scope.querySelectorAll<HTMLElement>('button:not([hidden]):not(:disabled), input'),
+export function moverFoco(escopo: HTMLElement, passo: number): void {
+  const itens = [
+    ...escopo.querySelectorAll<HTMLElement>('button:not([hidden]):not(:disabled), input'),
   ].filter((item) => item.offsetParent !== null);
-  if (items.length === 0) return;
-  const index = items.indexOf(document.activeElement as HTMLElement);
-  const next = index < 0 ? 0 : (index + step + items.length) % items.length;
-  items[next]?.focus();
+  if (itens.length === 0) return;
+  const indice = itens.indexOf(document.activeElement as HTMLElement);
+  const proximo = indice < 0 ? 0 : (indice + passo + itens.length) % itens.length;
+  itens[proximo]?.focus();
 }
 
 /** Com o foco numa barra, os lados mudam o valor. */
-export function adjustSlider(step: number): boolean {
-  const input = document.activeElement;
-  if (!(input instanceof HTMLInputElement) || input.type !== 'range') return false;
-  if (step > 0) input.stepUp();
-  else input.stepDown();
-  input.dispatchEvent(new Event('input', { bubbles: true }));
+export function ajustarDeslizante(passo: number): boolean {
+  const entrada = document.activeElement;
+  if (!(entrada instanceof HTMLInputElement) || entrada.type !== 'range') return false;
+  if (passo > 0) entrada.stepUp();
+  else entrada.stepDown();
+  entrada.dispatchEvent(new Event('input', { bubbles: true }));
   return true;
 }
 
-export function clickBack(scope: HTMLElement): boolean {
-  const back = scope.querySelector<HTMLElement>('.screen-back');
-  back?.click();
-  return back !== null;
+export function fundoDoClique(escopo: HTMLElement): boolean {
+  const fundo = escopo.querySelector<HTMLElement>('.screen-back');
+  fundo?.click();
+  return fundo !== null;
 }
 
-export function switchTab(scope: HTMLElement, step: number): void {
-  const tabs = [...scope.querySelectorAll<HTMLElement>('.aba:not([hidden])')];
-  const index = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
-  const next = tabs[(index + step + tabs.length) % tabs.length];
-  next?.click();
-  next?.focus();
+export function trocarAba(escopo: HTMLElement, passo: number): void {
+  const abas = [...escopo.querySelectorAll<HTMLElement>('.aba:not([hidden])')];
+  const indice = abas.findIndex((aba) => aba.getAttribute('aria-selected') === 'true');
+  const proximo = abas[(indice + passo + abas.length) % abas.length];
+  proximo?.click();
+  proximo?.focus();
 }
 
-const ARROWS: Record<string, readonly [step: number, sideways: boolean]> = {
+const SETAS: Record<string, readonly [step: number, sideways: boolean]> = {
   ArrowUp: [-1, false],
   ArrowDown: [1, false],
   ArrowLeft: [-1, true],
@@ -50,17 +50,17 @@ const ARROWS: Record<string, readonly [step: number, sideways: boolean]> = {
 };
 
 /** As setas passam entre os controles da tela aberta. */
-export function listenMenuArrows(root: HTMLElement): void {
-  window.addEventListener('keydown', (event) => {
-    const arrow = ARROWS[event.code];
-    const scope = openScope(root);
-    if (!arrow || !scope) return;
-    const [step, sideways] = arrow;
+export function escutarSetasDoMenu(raiz: HTMLElement): void {
+  window.addEventListener('keydown', (evento) => {
+    const seta = SETAS[evento.code];
+    const escopo = abrirEscopo(raiz);
+    if (!seta || !escopo) return;
+    const [passo, deLado] = seta;
     // Numa barra, os lados são do próprio controle do navegador.
-    const active = document.activeElement;
-    if (sideways && active instanceof HTMLInputElement) return;
-    moveFocus(scope, step);
+    const ativo = document.activeElement;
+    if (deLado && ativo instanceof HTMLInputElement) return;
+    moverFoco(escopo, passo);
     // Senão a seta também mudaria o valor de um controle deslizante.
-    event.preventDefault();
+    evento.preventDefault();
   });
 }

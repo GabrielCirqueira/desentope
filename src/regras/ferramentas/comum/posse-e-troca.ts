@@ -1,89 +1,107 @@
 import {
-  GARI_TOOL_COST,
-  type GariToolId,
+  CUSTO_DAS_FERRAMENTAS_DE_GARI,
+  FERRAMENTA_INICIAL,
+  type IdDaFerramentaDeGari,
+  LIMITES_DO_NIVEL_DA_FERRAMENTA,
   type Material,
-  STARTING_TOOL,
-  TAKEN_BY,
-  TOOL_LEVEL_CAPS,
+  TIRADO_POR,
 } from '#configuracao/ferramentas/comum/ferramentas';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /** As ferramentas que a pessoa tem e a que está na mão (ou nenhuma). */
-export interface ToolsState {
+export interface EstadoDasFerramentas {
   /** Nível de cada ferramenta comprada. As mãos não entram. */
-  levels: Partial<Record<GariToolId, number>>;
-  held: GariToolId | null;
+  niveis: Partial<Record<IdDaFerramentaDeGari, number>>;
+  segurado: IdDaFerramentaDeGari | null;
 }
 
-export function createTools(): ToolsState {
-  return { levels: { [STARTING_TOOL]: 1 }, held: STARTING_TOOL };
+export function criarFerramentas(): EstadoDasFerramentas {
+  return { niveis: { [FERRAMENTA_INICIAL]: 1 }, segurado: FERRAMENTA_INICIAL };
 }
 
 /** As mãos são de todo mundo; as outras, de quem comprou. */
-export const ownsTool = (tools: ToolsState | undefined, tool: GariToolId): boolean =>
-  tool === 'hands' || (tools?.levels[tool] ?? 0) > 0;
+export const possuiFerramenta = (
+  ferramentas: EstadoDasFerramentas | undefined,
+  ferramenta: IdDaFerramentaDeGari,
+): boolean => ferramenta === 'hands' || (ferramentas?.niveis[ferramenta] ?? 0) > 0;
 
 /** O material do alvo. O lodo não é alvo: ele tem o próprio material, `sludge`. */
-export function materialOf(target: Target): Material {
-  if (target.kind === 'drain') return 'drain';
-  if (target.kind === 'big') return 'big';
-  if (target.kind === 'dirt') return 'stain';
-  return target.material;
+export function materialDe(alvo: Alvo): Material {
+  if (alvo.tipo === 'drain') return 'drain';
+  if (alvo.tipo === 'big') return 'big';
+  if (alvo.tipo === 'dirt') return 'stain';
+  return alvo.material;
 }
 
 /** Um monte que a mangueira lava. O de lama é lama até o fim: não há o que mostrar embaixo. */
-export const canBeWashed = (target: Target): boolean =>
-  target.kind === 'pile' && target.piecesLeft > 0 && materialOf(target) !== 'mud';
+export const podeBeLavado = (alvo: Alvo): boolean =>
+  alvo.tipo === 'pile' && alvo.pecasRestantes > 0 && materialDe(alvo) !== 'mud';
 
 /**
  * Esta ferramenta tira este alvo? As mãos catam qualquer solto e nada além. Os outros alvos pedem
  * a ferramenta do material.
  */
-export function toolTakes(tool: GariToolId | null, target: Target): boolean {
-  if (!tool) return false;
-  if (target.kind === 'loose' && tool === 'hands') return true;
-  return TAKEN_BY[materialOf(target)].includes(tool);
+export function tiraDaFerramenta(ferramenta: IdDaFerramentaDeGari | null, alvo: Alvo): boolean {
+  if (!ferramenta) return false;
+  if (alvo.tipo === 'loose' && ferramenta === 'hands') return true;
+  return TIRADO_POR[materialDe(alvo)].includes(ferramenta);
 }
 
 /** O Escovão é a única que limpa o lodo. */
-export const toolTakesSludge = (tool: GariToolId | null): boolean =>
-  tool !== null && TAKEN_BY.sludge.includes(tool);
+export const lodoDaTiraDaFerramenta = (ferramenta: IdDaFerramentaDeGari | null): boolean =>
+  ferramenta !== null && TIRADO_POR.sludge.includes(ferramenta);
 
 /** Passa a ferramenta para a mão, se a pessoa a tem. As mãos são sempre dela. */
-export function selectTool(tools: ToolsState, tool: GariToolId | null): void {
-  if (tool === null || tool === 'hands' || (tools.levels[tool] ?? 0) > 0) tools.held = tool;
+export function escolherFerramenta(
+  ferramentas: EstadoDasFerramentas,
+  ferramenta: IdDaFerramentaDeGari | null,
+): void {
+  if (ferramenta === null || ferramenta === 'hands' || (ferramentas.niveis[ferramenta] ?? 0) > 0)
+    ferramentas.segurado = ferramenta;
 }
 
 /** A ferramenta que a mira manda pegar: a primeira que a pessoa já tem, ou a primeira de todas. */
-export function neededTool(target: Target, tools?: ToolsState): GariToolId {
-  const options = TAKEN_BY[materialOf(target)];
-  const owned = options.find((tool) => ownsTool(tools, tool));
-  return owned ?? options[0] ?? 'hands';
+export function ferramentaNecessaria(
+  alvo: Alvo,
+  ferramentas?: EstadoDasFerramentas,
+): IdDaFerramentaDeGari {
+  const opcoes = TIRADO_POR[materialDe(alvo)];
+  const possuido = opcoes.find((ferramenta) => possuiFerramenta(ferramentas, ferramenta));
+  return possuido ?? opcoes[0] ?? 'hands';
 }
 
 /** O nível mais alto que a pessoa pode comprar agora: abrir a feira e o parque libera mais. */
-export function toolLevelCap(state: GameState): number {
-  if (state.regionsOpen.includes('park')) return TOOL_LEVEL_CAPS.park;
-  return state.regionsOpen.includes('market') ? TOOL_LEVEL_CAPS.market : TOOL_LEVEL_CAPS.plaza;
+export function limiteDoNivelDaFerramenta(estado: EstadoDoJogo): number {
+  if (estado.regioesAbertas.includes('park')) return LIMITES_DO_NIVEL_DA_FERRAMENTA.park;
+  return estado.regioesAbertas.includes('market')
+    ? LIMITES_DO_NIVEL_DA_FERRAMENTA.market
+    : LIMITES_DO_NIVEL_DA_FERRAMENTA.plaza;
 }
 
 /** Preço de comprar a ferramenta (nível 0) ou de subir para o nível seguinte. */
-export function getToolCost(state: GameState, tool: GariToolId): number | null {
-  const price = GARI_TOOL_COST[tool];
-  const level = state.tools.levels[tool] ?? 0;
-  if (!price || level >= toolLevelCap(state)) return null;
-  return Math.round(price.baseCost * price.costGrowth ** level);
+export function pegarCustoDaFerramenta(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+): number | null {
+  const preco = CUSTO_DAS_FERRAMENTAS_DE_GARI[ferramenta];
+  const nivel = estado.ferramentas.niveis[ferramenta] ?? 0;
+  if (!preco || nivel >= limiteDoNivelDaFerramenta(estado)) return null;
+  return Math.round(preco.custoDaBase * preco.crescimentoDoCusto ** nivel);
 }
 
 /** Compra a ferramenta, ou o nível seguinte dela. A primeira compra já a põe na mão. */
-export function buyTool(state: GameState, tool: GariToolId, events: GameEvent[]): void {
-  const cost = getToolCost(state, tool);
-  if (cost === null || state.money < cost) return;
-  state.money -= cost;
-  const level = (state.tools.levels[tool] ?? 0) + 1;
-  state.tools.levels[tool] = level;
-  if (level === 1) state.tools.held = tool;
-  events.push({ type: 'toolBought', tool, level });
+export function comprarFerramenta(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+  eventos: EventoDoJogo[],
+): void {
+  const custo = pegarCustoDaFerramenta(estado, ferramenta);
+  if (custo === null || estado.dinheiro < custo) return;
+  estado.dinheiro -= custo;
+  const nivel = (estado.ferramentas.niveis[ferramenta] ?? 0) + 1;
+  estado.ferramentas.niveis[ferramenta] = nivel;
+  if (nivel === 1) estado.ferramentas.segurado = ferramenta;
+  eventos.push({ type: 'toolBought', ferramenta, nivel });
 }

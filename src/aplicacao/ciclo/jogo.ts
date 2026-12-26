@@ -1,94 +1,98 @@
-import { createEventBus, type EventBus } from '#aplicacao/ciclo/canal-de-eventos';
-import { createInputState, type InputState } from '#entrada/intencao';
-import type { Action } from '#regras/partida/acoes';
-import { createInitialState, type GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { step } from '#regras/partida/passo';
+import { type CanalDoEvento, criarCanalDoEvento } from '#aplicacao/ciclo/canal-de-eventos';
+import { criarEstadoDaEntrada, type EstadoDaEntrada } from '#entrada/intencao';
+import type { Acao } from '#regras/partida/acoes';
+import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { passo } from '#regras/partida/passo';
 
-export interface Game {
-  readonly state: GameState;
-  readonly bus: EventBus;
+export interface Jogo {
+  readonly estado: EstadoDoJogo;
+  readonly canal: CanalDoEvento;
   /** Última leitura da entrada. */
-  readonly input: InputState;
+  readonly entrada: EstadoDaEntrada;
   /** A ação vale no próximo passo. */
-  dispatch(action: Action): void;
+  enviar(acao: Acao): void;
   /** Executa na hora, sem o tempo andar: compra feita com o jogo pausado. */
-  perform(action: Action): void;
+  fazer(acao: Acao): void;
   /** Troca a partida no mesmo objeto, para quem já olha o estado continuar olhando. */
-  load(state: GameState): void;
-  step(dtSeconds: number): void;
+  carregar(estado: EstadoDoJogo): void;
+  passo(dtEmSegundos: number): void;
   /** Um clique liga a limpeza e outro desliga, em vez de segurar. */
-  setDogCompanion(on: boolean): void;
-  setToggleClean(on: boolean): void;
+  definirCompanhiaDoCachorro(em: boolean): void;
+  definirAlternarLimpo(em: boolean): void;
 }
 
-function pushInput(
-  { move, look, pull, run, crouch, jump, interactHeld }: InputState,
-  actions: Action[],
+function empurrarEntrada(
+  { mover, olhar, pull: puxada, run: rodar, agachamento, pulo, interagirSegurado }: EstadoDaEntrada,
+  acoes: Acao[],
 ): void {
-  if (look.x !== 0 || look.y !== 0) actions.push({ type: 'look', x: look.x, y: look.y });
-  if (move.x !== 0 || move.y !== 0) {
-    actions.push({ type: 'move', x: move.x, y: move.y, run, crouch });
-  } else if (crouch) {
-    actions.push({ type: 'move', x: 0, y: 0, run: false, crouch });
+  if (olhar.x !== 0 || olhar.y !== 0) acoes.push({ type: 'look', x: olhar.x, y: olhar.y });
+  if (mover.x !== 0 || mover.y !== 0) {
+    acoes.push({ type: 'move', x: mover.x, y: mover.y, run: rodar, agachamento });
+  } else if (agachamento) {
+    acoes.push({ type: 'move', x: 0, y: 0, run: false, agachamento });
   }
-  if (jump) actions.push({ type: 'jump' });
-  if (pull) actions.push({ type: 'use' });
-  if (interactHeld) actions.push({ type: 'sellHold' });
+  if (pulo) acoes.push({ type: 'jump' });
+  if (puxada) acoes.push({ type: 'use' });
+  if (interagirSegurado) acoes.push({ type: 'sellHold' });
 }
 
-const DOG_STAYS: Action = { type: 'dogStays' };
+const CACHORRO_FICA: Acao = { type: 'dogStays' };
 
-export function createGame(seed: number, readInput?: (out: InputState) => void): Game {
-  const input = createInputState();
-  const state = createInitialState(seed);
-  const bus = createEventBus();
-  const actions: Action[] = [];
-  const events: GameEvent[] = [];
-  let toggleClean = false;
-  let dogStays = false;
-  let latched = false;
-  let wasPulling = false;
+export function criarJogo(
+  semente: number,
+  entradaDaLeitura?: (paraFora: EstadoDaEntrada) => void,
+): Jogo {
+  const entrada = criarEstadoDaEntrada();
+  const estado = criarEstadoInicial(semente);
+  const canal = criarCanalDoEvento();
+  const acoes: Acao[] = [];
+  const eventos: EventoDoJogo[] = [];
+  let alternarLimpo = false;
+  let paradasDoCachorro = false;
+  let preso = false;
+  let estavaPuxando = false;
   /** No modo de ligar e desligar, o botão vale pelo clique, não por ficar segurado. */
-  const applyToggle = (): void => {
-    const pressed = input.pull && !wasPulling;
-    wasPulling = input.pull;
-    if (!toggleClean) return;
-    if (pressed) latched = !latched;
-    input.pull = latched;
+  const aplicarAlternar = (): void => {
+    const apertado = entrada.pull && !estavaPuxando;
+    estavaPuxando = entrada.pull;
+    if (!alternarLimpo) return;
+    if (apertado) preso = !preso;
+    entrada.pull = preso;
   };
 
   return {
-    state,
-    bus,
-    input,
-    dispatch(action) {
-      actions.push(action);
+    estado,
+    canal,
+    entrada,
+    enviar(acao) {
+      acoes.push(acao);
     },
-    perform(action) {
-      step(state, [action], 0, events);
-      bus.publish(events);
+    fazer(acao) {
+      passo(estado, [acao], 0, eventos);
+      canal.publicar(eventos);
     },
-    load(next) {
-      actions.length = 0;
-      Object.assign(state, next);
+    carregar(proximo) {
+      acoes.length = 0;
+      Object.assign(estado, proximo);
     },
-    setDogCompanion(on) {
-      dogStays = !on;
+    definirCompanhiaDoCachorro(em) {
+      paradasDoCachorro = !em;
     },
-    setToggleClean(on) {
-      toggleClean = on;
-      latched = false;
+    definirAlternarLimpo(em) {
+      alternarLimpo = em;
+      preso = false;
     },
-    step(dtSeconds) {
-      readInput?.(input);
-      applyToggle();
-      pushInput(input, actions);
-      if (dogStays) actions.push(DOG_STAYS);
-      if (input.interact && state.finale.stage === 'draining') actions.push({ type: 'skipFinale' });
-      step(state, actions, dtSeconds, events);
-      actions.length = 0;
-      bus.publish(events);
+    passo(dtEmSegundos) {
+      entradaDaLeitura?.(entrada);
+      aplicarAlternar();
+      empurrarEntrada(entrada, acoes);
+      if (paradasDoCachorro) acoes.push(CACHORRO_FICA);
+      if (entrada.interagir && estado.finale.etapa === 'draining')
+        acoes.push({ type: 'skipFinale' });
+      passo(estado, acoes, dtEmSegundos, eventos);
+      acoes.length = 0;
+      canal.publicar(eventos);
     },
   };
 }

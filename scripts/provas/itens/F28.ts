@@ -22,17 +22,17 @@ export default async function prova(p: Palco): Promise<void> {
     // Diante do objeto, a 4 m, olhando um pouco para baixo; o resto da volta sai da frente.
     const achou = await p.rodar(`(() => {
       const s = window.__palco.estado;
-      const t = s.targets.find((x) => x.model === '${modelo}' && x.piecesLeft > 0);
+      const t = s.alvos.find((x) => x.model === '${modelo}' && x.pecasRestantes > 0);
       if (!t) return false;
-      for (const o of s.targets) {
-        if (o !== t && o.kind !== 'loose' && Math.hypot(o.x - t.x, o.z - t.z) < 4.5) o.piecesLeft = 0;
-        if (o.kind === 'loose' && Math.hypot(o.x - t.x, o.z - t.z) < 2.5) o.piecesLeft = 0;
+      for (const o of s.alvos) {
+        if (o !== t && o.tipo !== 'loose' && Math.hypot(o.x - t.x, o.z - t.z) < 4.5) o.pecasRestantes = 0;
+        if (o.tipo === 'loose' && Math.hypot(o.x - t.x, o.z - t.z) < 2.5) o.pecasRestantes = 0;
       }
       t.rotationY = 0;
       if (t.model === 'pool-table') Object.assign(t, { x: 3, z: 3 });
-      Object.assign(s.player, { x: t.x, z: t.z + 4, yaw: 0, pitch: ${olhar} });
-      Object.assign(s.previousPlayer, s.player);
-      window.__alvo = t.index;
+      Object.assign(s.jogador, { x: t.x, z: t.z + 4, giro: 0, inclinacao: ${olhar} });
+      Object.assign(s.jogadorAnterior, s.jogador);
+      window.__alvo = t.indice;
       return true;
     })()`);
     if (!achou) {
@@ -42,11 +42,11 @@ export default async function prova(p: Palco): Promise<void> {
     await p.segundos(1);
     // Um golpe que já o solta, pelo mesmo caminho do jogo.
     await p.rodar(`(async () => {
-      const { applyBigDamage } = await import('#regras/objetos-grandes/objetos-grandes');
+      const { aplicarDanoDoGrande } = await import('#regras/objetos-grandes/objetos-grandes');
       const s = window.__palco.estado;
       const events = [];
-      applyBigDamage(s, window.__alvo, { strength: 1e9, capacity: 999, reachMeters: 2, direct: true }, events);
-      for (const e of events) window.__palco.view.react(e, s);
+      aplicarDanoDoGrande(s, window.__alvo, { strength: 1e9, capacidade: 999, alcanceEmMetros: 2, direto: true }, events);
+      for (const e of events) window.__palco.desenho.reagir(e, s);
     })()`);
     await p.rodar(
       `(() => { for (let i = 0; i < ${Math.round(espera * 60)}; i++) window.__palco.passo(1); })()`,

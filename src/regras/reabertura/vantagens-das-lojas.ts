@@ -1,29 +1,34 @@
-import { PERKS, type PerkId } from '#configuracao/reabertura/lojas';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { type IdDaVantagem, VANTAGENS } from '#configuracao/reabertura/lojas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** A loja que dá a vantagem está aberta? */
-export function hasPerk(state: GameState, perk: PerkId): boolean {
-  return dataOf(state).shops.some(
-    (shop, index) => shop.perk === perk && state.revival.shopOpen[index] === true,
+export function temVantagem(estado: EstadoDoJogo, vantagem: IdDaVantagem): boolean {
+  return dadosDe(estado).lojas.some(
+    (loja, indice) => loja.vantagem === vantagem && estado.reabertura.shopOpen[indice] === true,
   );
 }
 
 /** Os multiplicadores das lojas abertas, para `getStats`. Sem loja aberta, tudo 1. */
-export interface PerkFactors {
-  pace: number;
-  capacity: number;
+export interface FatoresDaVantagem {
+  ritmo: number;
+  capacidade: number;
   strength: number;
-  fullLoadBonus: number;
+  bonusDaCargaCheia: number;
 }
 
-export const NO_PERKS: PerkFactors = { pace: 1, capacity: 1, strength: 1, fullLoadBonus: 0 };
+export const SEM_VANTAGENS: FatoresDaVantagem = {
+  ritmo: 1,
+  capacidade: 1,
+  strength: 1,
+  bonusDaCargaCheia: 0,
+};
 
-export function perkFactors(state: GameState): PerkFactors {
+export function fatoresDaVantagem(estado: EstadoDoJogo): FatoresDaVantagem {
   return {
-    pace: hasPerk(state, 'pace') ? PERKS.paceFactor : 1,
-    capacity: hasPerk(state, 'backpack') ? PERKS.backpackFactor : 1,
-    strength: hasPerk(state, 'strength') ? PERKS.strengthFactor : 1,
-    fullLoadBonus: hasPerk(state, 'fullLoad') ? PERKS.fullLoadBonus : 0,
+    ritmo: temVantagem(estado, 'pace') ? VANTAGENS.fatorDoRitmo : 1,
+    capacidade: temVantagem(estado, 'backpack') ? VANTAGENS.fatorDaMochila : 1,
+    strength: temVantagem(estado, 'strength') ? VANTAGENS.fatorDaForca : 1,
+    bonusDaCargaCheia: temVantagem(estado, 'fullLoad') ? VANTAGENS.bonusDaCargaCheia : 0,
   };
 }

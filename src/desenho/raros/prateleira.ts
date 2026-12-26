@@ -8,120 +8,129 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FINALE_VIEW } from '#configuracao/final/cena-final';
-import { SHELF } from '#configuracao/jogador/pontos-de-uso';
-import { RARES, type RareId } from '#configuracao/raros/raros';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import type { GameState } from '#regras/partida/estado';
+import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
+import { PRATELEIRA } from '#configuracao/jogador/pontos-de-uso';
+import { type IdDoRaro, RAROS } from '#configuracao/raros/raros';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-interface Niche {
-  id: RareId;
+interface Nicho {
+  id: IdDoRaro;
   meshes: Mesh[];
   /** Os materiais originais, para quando o raro for achado. */
-  originals: Mesh['material'][];
+  originais: Mesh['material'][];
 }
 
 /** O raro no tamanho do nicho, apoiado na base dele. */
-function createNiche(
-  models: ModelStore,
-  id: RareId,
-  at: Vector3,
-): { object: Object3D; niche: Niche } {
-  const object = models.getLightModel(id).clone();
-  const box = new Box3().setFromObject(object);
-  const size = box.getSize(new Vector3());
-  const scale = Math.min(SHELF.nicheWidthMeters / size.x, SHELF.nicheHeightMeters / size.y);
-  const center = box.getCenter(new Vector3());
-  object.scale.setScalar(scale);
-  object.position.set(at.x - center.x * scale, at.y - box.min.y * scale, at.z - center.z * scale);
+function criarNicho(
+  modelos: AcervoDeModelos,
+  id: IdDoRaro,
+  lugar: Vector3,
+): { objeto: Object3D; nicho: Nicho } {
+  const objeto = modelos.pegarModeloDaLuz(id).clone();
+  const caixa = new Box3().setFromObject(objeto);
+  const tamanho = caixa.getSize(new Vector3());
+  const escala = Math.min(
+    PRATELEIRA.larguraDoNichoEmMetros / tamanho.x,
+    PRATELEIRA.alturaDoNichoEmMetros / tamanho.y,
+  );
+  const centro = caixa.getCenter(new Vector3());
+  objeto.scale.setScalar(escala);
+  objeto.position.set(
+    lugar.x - centro.x * escala,
+    lugar.y - caixa.min.y * escala,
+    lugar.z - centro.z * escala,
+  );
   const meshes: Mesh[] = [];
-  object.traverse((part) => {
-    if (part instanceof Mesh) meshes.push(part);
+  objeto.traverse((parte) => {
+    if (parte instanceof Mesh) meshes.push(parte);
   });
-  return { object, niche: { id, meshes, originals: meshes.map((mesh) => mesh.material) } };
+  return { objeto, nicho: { id, meshes, originais: meshes.map((malha) => malha.material) } };
 }
 
-function createTrophy(shelf: Object3D, models: ModelStore): Object3D {
-  const trophy = models.getModel('trophy').clone();
-  const inside = new Box3().setFromObject(shelf);
-  const world = shelf.getWorldPosition(new Vector3());
-  trophy.position.set(0, inside.max.y - world.y, 0);
-  trophy.scale.setScalar(FINALE_VIEW.trophy.scale / 2);
-  trophy.visible = false;
-  shelf.add(trophy);
-  return trophy;
+function criarTrofeu(prateleira: Object3D, modelos: AcervoDeModelos): Object3D {
+  const trofeu = modelos.pegarModelo('trophy').clone();
+  const dentro = new Box3().setFromObject(prateleira);
+  const mundo = prateleira.getWorldPosition(new Vector3());
+  trofeu.position.set(0, dentro.max.y - mundo.y, 0);
+  trofeu.scale.setScalar(DESENHO_DO_FINAL.trophy.escala / 2);
+  trofeu.visible = false;
+  prateleira.add(trofeu);
+  return trofeu;
 }
 
 /** As silhuetas dos que faltam, juntas numa chamada só (F42): têm todas a mesma cor. */
-function mergeSilhouettes(shelf: Object3D, meshes: readonly Mesh[]): BufferGeometry | null {
-  shelf.updateMatrixWorld(true);
-  const local = new Matrix4().copy(shelf.matrixWorld).invert();
-  const parts = meshes.map((mesh) => {
-    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-    for (const name of Object.keys(geometry.attributes)) {
-      if (name !== 'position' && name !== 'normal') geometry.deleteAttribute(name);
+function juntarSilhuetas(prateleira: Object3D, meshes: readonly Mesh[]): BufferGeometry | null {
+  prateleira.updateMatrixWorld(true);
+  const local = new Matrix4().copy(prateleira.matrixWorld).invert();
+  const partes = meshes.map((malha) => {
+    const geometria = malha.geometry.index ? malha.geometry.toNonIndexed() : malha.geometry.clone();
+    for (const nome of Object.keys(geometria.attributes)) {
+      if (nome !== 'position' && nome !== 'normal') geometria.deleteAttribute(nome);
     }
-    return geometry.applyMatrix4(new Matrix4().multiplyMatrices(local, mesh.matrixWorld));
+    return geometria.applyMatrix4(new Matrix4().multiplyMatrices(local, malha.matrixWorld));
   });
-  const merged = parts.length > 0 ? mergeGeometries(parts, false) : null;
-  for (const part of parts) part.dispose();
-  return merged;
+  const juntado = partes.length > 0 ? mergeGeometries(partes, false) : null;
+  for (const parte of partes) parte.dispose();
+  return juntado;
 }
 
 /** Os 24 nichos: o raro achado, ou a silhueta dele. A ordem é a de config/rares. */
-export function createShelfView(shelf: Object3D, models: ModelStore) {
-  const slots = models.getSlots('shelf');
-  const silhouette = new MeshLambertMaterial({ color: SHELF.silhouetteColor });
-  const objects: Object3D[] = [];
-  const niches = RARES.map(({ id }, index) => {
-    const slot = slots.get(`slot-${String(index + 1).padStart(2, '0')}`);
-    if (!slot) throw new Error(`A prateleira não tem o nicho do raro ${id}`);
-    const { object, niche } = createNiche(models, id, slot.position);
-    shelf.add(object);
-    objects.push(object);
-    return niche;
+export function criarDesenhoDaPrateleira(prateleira: Object3D, modelos: AcervoDeModelos) {
+  const lugares = modelos.pegarLugares('shelf');
+  const silhueta = new MeshLambertMaterial({ color: PRATELEIRA.corDaSilhueta });
+  const objetos: Object3D[] = [];
+  const nichos = RAROS.map(({ id }, indice) => {
+    const lugar = lugares.get(`slot-${String(indice + 1).padStart(2, '0')}`);
+    if (!lugar) throw new Error(`A prateleira não tem o nicho do raro ${id}`);
+    const { objeto, nicho } = criarNicho(modelos, id, lugar.position);
+    prateleira.add(objeto);
+    objetos.push(objeto);
+    return nicho;
   });
   // Cidade 100%: o troféu em cima da prateleira (tópico 196).
-  const trophy = createTrophy(shelf, models);
-  let shown = -1;
-  const missing = new Mesh(new BufferGeometry(), silhouette);
-  shelf.add(missing);
+  const trofeu = criarTrofeu(prateleira, modelos);
+  let mostrado = -1;
+  const faltando = new Mesh(new BufferGeometry(), silhueta);
+  prateleira.add(faltando);
   // A prateleira não se mexe: a posição no mundo é lida uma vez.
-  const center = new Vector3();
-  shelf.getWorldPosition(center);
-  const reach = models.detailShadows ? SHELF.drawDistanceMeters : SHELF.lightDrawDistanceMeters;
-  const nearSquared = reach ** 2;
-  let near = true;
+  const centro = new Vector3();
+  prateleira.getWorldPosition(centro);
+  const alcance = modelos.sombrasDoDetalhe
+    ? PRATELEIRA.distanciaDoDesenhoEmMetros
+    : PRATELEIRA.distanciaDoDesenhoDaLuzEmMetros;
+  const pertoAoQuadrado = alcance ** 2;
+  let perto = true;
 
   return {
-    update({ raresFound, player, cityPerfect }: GameState): void {
-      trophy.visible = cityPerfect;
-      const dx = player.x - center.x;
-      const dz = player.z - center.z;
-      const isNear = dx * dx + dz * dz <= nearSquared;
-      if (isNear !== near) {
-        near = isNear;
-        for (const object of objects) object.visible = isNear;
-        missing.visible = isNear;
+    atualizar({ rarosAchados, jogador, cidadePerfeita }: EstadoDoJogo): void {
+      trofeu.visible = cidadePerfeita;
+      const dx = jogador.x - centro.x;
+      const dz = jogador.z - centro.z;
+      const estaPerto = dx * dx + dz * dz <= pertoAoQuadrado;
+      if (estaPerto !== perto) {
+        perto = estaPerto;
+        for (const objeto of objetos) objeto.visible = estaPerto;
+        faltando.visible = estaPerto;
       }
-      if (raresFound.length === shown) return;
-      shown = raresFound.length;
-      const gone: Mesh[] = [];
-      for (const { id, meshes, originals } of niches) {
-        const found = raresFound.includes(id);
-        meshes.forEach((mesh, index) => {
-          if (found) mesh.material = originals[index] ?? silhouette;
-          mesh.layers.set(0);
-          if (!found) {
-            gone.push(mesh);
-            mesh.layers.disableAll();
+      if (rarosAchados.length === mostrado) return;
+      mostrado = rarosAchados.length;
+      const sumido: Mesh[] = [];
+      for (const { id, meshes, originais } of nichos) {
+        const achado = rarosAchados.includes(id);
+        meshes.forEach((malha, indice) => {
+          if (achado) malha.material = originais[indice] ?? silhueta;
+          malha.layers.set(0);
+          if (!achado) {
+            sumido.push(malha);
+            malha.layers.disableAll();
           }
         });
       }
-      missing.geometry.dispose();
-      const merged = mergeSilhouettes(shelf, gone);
-      missing.geometry = merged ?? new BufferGeometry();
-      missing.visible = near && merged !== null;
+      faltando.geometry.dispose();
+      const juntado = juntarSilhuetas(prateleira, sumido);
+      faltando.geometry = juntado ?? new BufferGeometry();
+      faltando.visible = perto && juntado !== null;
     },
   };
 }

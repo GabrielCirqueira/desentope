@@ -1,121 +1,126 @@
 // O cachorro e o gato na tela (F18): andar, sentar, dormir, apontar e o carinho.
 import { ConeGeometry, Group, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
-import { PETS_VIEW as VIEW } from '#configuracao/moradores/moradores-na-tela';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import type { Pet } from '#regras/moradores/bichos';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { DESENHO_DOS_BICHOS as VIEW } from '#configuracao/moradores/moradores-na-tela';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import type { Bicho } from '#regras/moradores/bichos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** Um coração feito por código: duas bolas e uma ponta. */
-function createHeart(scene: Object3D): Group {
-  const paint = new MeshBasicMaterial({ color: VIEW.heart.color });
-  const size = VIEW.heart.sizeMeters;
-  const lobe = new SphereGeometry(size, 8, 6);
-  const left = new Mesh(lobe, paint);
-  const right = new Mesh(lobe, paint);
-  left.position.x = -size * 0.7;
-  right.position.x = size * 0.7;
-  const tip = new Mesh(new ConeGeometry(size * 1.6, size * 2, 8), paint);
-  tip.rotation.x = Math.PI;
-  tip.position.y = -size * 1.2;
-  const heart = new Group();
-  heart.add(left, right, tip);
-  heart.visible = false;
-  scene.add(heart);
-  return heart;
+function criarCoracao(cena: Object3D): Group {
+  const tinta = new MeshBasicMaterial({ color: VIEW.coracao.cor });
+  const tamanho = VIEW.coracao.sizeMeters;
+  const lobo = new SphereGeometry(tamanho, 8, 6);
+  const esquerda = new Mesh(lobo, tinta);
+  const direita = new Mesh(lobo, tinta);
+  esquerda.position.x = -tamanho * 0.7;
+  direita.position.x = tamanho * 0.7;
+  const ponta = new Mesh(new ConeGeometry(tamanho * 1.6, tamanho * 2, 8), tinta);
+  ponta.rotation.x = Math.PI;
+  ponta.position.y = -tamanho * 1.2;
+  const coracao = new Group();
+  coracao.add(esquerda, direita, ponta);
+  coracao.visible = false;
+  cena.add(coracao);
+  return coracao;
 }
 
 interface Animal {
-  root: Group;
-  body: Object3D;
-  legs: (Object3D | undefined)[];
-  head: Object3D | undefined;
-  tail: Object3D | undefined;
-  heart: Group;
+  raiz: Group;
+  corpo: Object3D;
+  pernas: (Object3D | undefined)[];
+  cabeca: Object3D | undefined;
+  rabo: Object3D | undefined;
+  coracao: Group;
 }
 
-const LEGS = ['leg-fl', 'leg-fr', 'leg-bl', 'leg-br'] as const;
+const PERNAS = ['leg-fl', 'leg-fr', 'leg-bl', 'leg-br'] as const;
 
-function createAnimal(scene: Object3D, models: ModelStore, name: 'dog' | 'cat'): Animal {
-  const body = models.getLightModel(name).clone();
-  const root = new Group();
-  root.add(body);
-  root.visible = false;
-  scene.add(root);
+function criarAnimal(cena: Object3D, modelos: AcervoDeModelos, nome: 'dog' | 'cat'): Animal {
+  const corpo = modelos.pegarModeloDaLuz(nome).clone();
+  const raiz = new Group();
+  raiz.add(corpo);
+  raiz.visible = false;
+  cena.add(raiz);
   return {
-    root,
-    body,
-    legs: LEGS.map((leg) => body.getObjectByName(leg)),
-    head: body.getObjectByName('head'),
-    tail: body.getObjectByName('tail'),
-    heart: createHeart(scene),
+    raiz,
+    corpo,
+    pernas: PERNAS.map((perna) => corpo.getObjectByName(perna)),
+    cabeca: corpo.getObjectByName('head'),
+    rabo: corpo.getObjectByName('tail'),
+    coracao: criarCoracao(cena),
   };
 }
 
 /** Pernas em diagonal quando anda; as da frente e as de trás dobram para sentar e deitar. */
-function poseLegs(animal: Animal, swing: number, front: number, back: number): void {
-  for (const [index, leg] of animal.legs.entries()) {
-    if (!leg) continue;
-    const diagonal = index === 0 || index === 3 ? 1 : -1;
-    leg.rotation.x = (index < 2 ? front : back) + swing * diagonal;
+function pernasDaPose(animal: Animal, golpe: number, frente: number, fundo: number): void {
+  for (const [indice, perna] of animal.pernas.entries()) {
+    if (!perna) continue;
+    const diagonal = indice === 0 || indice === 3 ? 1 : -1;
+    perna.rotation.x = (indice < 2 ? frente : fundo) + golpe * diagonal;
   }
 }
 
-function place(animal: Animal, state: GameState, pet: Pet, clock: number): number {
-  animal.root.visible = pet.shown;
-  animal.heart.visible = pet.shown && pet.petted > 0;
-  const y = dataOf(state).ground.heightAt(pet.x, pet.z) ?? 0;
-  animal.root.position.set(pet.x, y, pet.z);
-  animal.root.rotation.y = pet.facing;
-  animal.body.position.y = 0;
-  animal.body.rotation.x = 0;
-  const rise = Math.sin(clock * VIEW.heart.beatHertz * Math.PI * 2) * VIEW.heart.bobMeters;
-  animal.heart.position.set(pet.x, y + VIEW.heart.heightMeters + rise, pet.z);
-  animal.heart.rotation.y = pet.facing;
-  if (animal.tail) {
-    const fast = pet.petted > 0;
-    const hertz = fast ? VIEW.wagFastHertz : VIEW.wagHertz;
-    animal.tail.rotation.y = Math.sin(clock * hertz * Math.PI * 2) * VIEW.wagRadians;
+function colocar(animal: Animal, estado: EstadoDoJogo, bicho: Bicho, relogio: number): number {
+  animal.raiz.visible = bicho.mostrado;
+  animal.coracao.visible = bicho.mostrado && bicho.acariciado > 0;
+  const y = dadosDe(estado).terreno.alturaEm(bicho.x, bicho.z) ?? 0;
+  animal.raiz.position.set(bicho.x, y, bicho.z);
+  animal.raiz.rotation.y = bicho.virado;
+  animal.corpo.position.y = 0;
+  animal.corpo.rotation.x = 0;
+  const subida =
+    Math.sin(relogio * VIEW.coracao.batidaEmHertz * Math.PI * 2) * VIEW.coracao.balancoEmMetros;
+  animal.coracao.position.set(bicho.x, y + VIEW.coracao.alturaEmMetros + subida, bicho.z);
+  animal.coracao.rotation.y = bicho.virado;
+  if (animal.rabo) {
+    const rapido = bicho.acariciado > 0;
+    const hertz = rapido ? VIEW.abanoRapidoEmHertz : VIEW.abanoEmHertz;
+    animal.rabo.rotation.y = Math.sin(relogio * hertz * Math.PI * 2) * VIEW.abanoEmRadianos;
   }
-  return pet.moving ? Math.sin(clock * VIEW.stepHertz * Math.PI * 2) * VIEW.stepRadians : 0;
+  return bicho.andando
+    ? Math.sin(relogio * VIEW.passoEmHertz * Math.PI * 2) * VIEW.passoEmRadianos
+    : 0;
 }
 
 /** O osso preso à cabeça: acompanha o focinho quando ele levanta. */
-function createBone(dog: Animal, models: ModelStore): Object3D {
-  const bone = models.getLightModel('bone').clone();
-  const [x, y, z] = VIEW.boneAt;
-  bone.position.set(x, y, z);
-  if (dog.head) bone.position.sub(dog.head.position);
-  bone.visible = false;
-  (dog.head ?? dog.body).add(bone);
-  return bone;
+function criarOsso(cachorro: Animal, modelos: AcervoDeModelos): Object3D {
+  const osso = modelos.pegarModeloDaLuz('bone').clone();
+  const [x, y, z] = VIEW.ossoEm;
+  osso.position.set(x, y, z);
+  if (cachorro.cabeca) osso.position.sub(cachorro.cabeca.position);
+  osso.visible = false;
+  (cachorro.cabeca ?? cachorro.corpo).add(osso);
+  return osso;
 }
 
-export function createPetsView(scene: Object3D, models: ModelStore) {
-  const dog = createAnimal(scene, models, 'dog');
-  const cat = createAnimal(scene, models, 'cat');
-  const bone = createBone(dog, models);
-  let clock = 0;
+export function criarDesenhoDosBichos(cena: Object3D, modelos: AcervoDeModelos) {
+  const cachorro = criarAnimal(cena, modelos, 'dog');
+  const gato = criarAnimal(cena, modelos, 'cat');
+  const osso = criarOsso(cachorro, modelos);
+  let relogio = 0;
   return {
-    update(state: GameState, seconds: number): void {
-      clock += seconds;
-      const { pets } = state;
-      const dogSwing = place(dog, state, pets.dog, clock);
-      bone.visible = state.revival.boneFound === true;
-      if (pets.dog.sitting) {
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      relogio += segundos;
+      const { bichos } = estado;
+      const golpeDoCachorro = colocar(cachorro, estado, bichos.dog, relogio);
+      osso.visible = estado.reabertura.ossoAchado === true;
+      if (bichos.dog.sentando) {
         // Sentado: o corpo empina e as patas de trás vão para a frente.
-        dog.body.rotation.x = -VIEW.sit.tiltRadians;
-        dog.body.position.y = VIEW.sit.liftMeters;
-        poseLegs(dog, 0, VIEW.sit.tiltRadians, VIEW.sit.backRadians);
-      } else poseLegs(dog, dogSwing, 0, 0);
-      if (dog.head) dog.head.rotation.x = pets.dog.pointing > 0 ? VIEW.pointHeadRadians : 0;
+        cachorro.corpo.rotation.x = -VIEW.sentada.inclinacaoEmRadianos;
+        cachorro.corpo.position.y = VIEW.sentada.elevacaoEmMetros;
+        pernasDaPose(cachorro, 0, VIEW.sentada.inclinacaoEmRadianos, VIEW.sentada.fundoEmRadianos);
+      } else pernasDaPose(cachorro, golpeDoCachorro, 0, 0);
+      if (cachorro.cabeca)
+        cachorro.cabeca.rotation.x = bichos.dog.apontando > 0 ? VIEW.cabecaDoPontoEmRadianos : 0;
 
-      const catSwing = place(cat, state, pets.cat, clock);
-      if (pets.cat.sleeping) {
-        cat.body.position.y = -VIEW.sleep.dropMeters;
-        poseLegs(cat, 0, -VIEW.sleep.legRadians, VIEW.sleep.legRadians);
-      } else poseLegs(cat, catSwing, 0, 0);
-      if (cat.head) cat.head.rotation.x = pets.cat.sleeping ? VIEW.sleep.headRadians : 0;
+      const golpeDoGato = colocar(gato, estado, bichos.cat, relogio);
+      if (bichos.cat.dormindo) {
+        gato.corpo.position.y = -VIEW.dormir.quedaEmMetros;
+        pernasDaPose(gato, 0, -VIEW.dormir.pernaEmRadianos, VIEW.dormir.pernaEmRadianos);
+      } else pernasDaPose(gato, golpeDoGato, 0, 0);
+      if (gato.cabeca)
+        gato.cabeca.rotation.x = bichos.cat.dormindo ? VIEW.dormir.cabecaEmRadianos : 0;
     },
   };
 }

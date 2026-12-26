@@ -7,55 +7,55 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { STREAM } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { CORRENTE } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
-const matrix = new Matrix4();
-const position = new Vector3();
-const size = new Vector3();
-const rotation = new Quaternion();
-const side = new Vector3();
-const up = new Vector3();
-const axis = new Vector3();
-const WORLD_UP = new Vector3(0, 1, 0);
+const matriz = new Matrix4();
+const posicao = new Vector3();
+const tamanho = new Vector3();
+const giro = new Quaternion();
+const lado = new Vector3();
+const paraCima = new Vector3();
+const eixo = new Vector3();
+const MUNDO_PARA_CIMA = new Vector3(0, 1, 0);
 
-export interface SuctionStream {
-  update(dtSeconds: number, mouth: Vector3 | null, from: Vector3, color: number): void;
+export interface CorrenteDaSuccao {
+  atualizar(dtEmSegundos: number, boca: Vector3 | null, from: Vector3, cor: number): void;
 }
 
 /** Ponto da espiral: abre longe do bocal e fecha ao entrar. */
-function place(progress: number, turn: number, from: Vector3, mouth: Vector3): Matrix4 {
-  const eased = progress * progress;
-  const angle = turn + progress * STREAM.turns * Math.PI * 2;
-  const radius = STREAM.radiusMeters * (1 - eased);
-  position.lerpVectors(from, mouth, eased);
-  position.addScaledVector(side, Math.cos(angle) * radius);
-  position.addScaledVector(up, Math.sin(angle) * radius);
-  size.setScalar(STREAM.pieceMeters * (1 - eased * 0.8));
-  return matrix.compose(position, rotation, size);
+function colocar(progresso: number, virada: number, from: Vector3, boca: Vector3): Matrix4 {
+  const suavizado = progresso * progresso;
+  const angulo = virada + progresso * CORRENTE.voltas * Math.PI * 2;
+  const raio = CORRENTE.raioEmMetros * (1 - suavizado);
+  posicao.lerpVectors(from, boca, suavizado);
+  posicao.addScaledVector(lado, Math.cos(angulo) * raio);
+  posicao.addScaledVector(paraCima, Math.sin(angulo) * raio);
+  tamanho.setScalar(CORRENTE.pecaEmMetros * (1 - suavizado * 0.8));
+  return matriz.compose(posicao, giro, tamanho);
 }
 
-export function createSuctionStream(scene: Scene): SuctionStream {
+export function criarCorrenteDaSuccao(cena: Scene): CorrenteDaSuccao {
   const material = new MeshLambertMaterial();
-  const mesh = new InstancedMesh(new BoxGeometry(1, 0.4, 1), material, STREAM.pieces);
-  mesh.visible = false;
-  mesh.frustumCulled = false;
-  scene.add(mesh);
-  let time = 0;
+  const malha = new InstancedMesh(new BoxGeometry(1, 0.4, 1), material, CORRENTE.pecas);
+  malha.visible = false;
+  malha.frustumCulled = false;
+  cena.add(malha);
+  let tempo = 0;
 
   return {
-    update(dtSeconds, mouth, from, color) {
-      mesh.visible = mouth !== null;
-      if (!mouth) return;
-      time += dtSeconds;
-      material.color.set(color);
-      axis.subVectors(mouth, from).normalize();
-      side.crossVectors(axis, WORLD_UP).normalize();
-      up.crossVectors(side, axis);
-      for (let i = 0; i < STREAM.pieces; i++) {
-        const progress = (time / STREAM.seconds + i / STREAM.pieces) % 1;
-        mesh.setMatrixAt(i, place(progress, i * 2.4, from, mouth));
+    atualizar(dtEmSegundos, boca, from, cor) {
+      malha.visible = boca !== null;
+      if (!boca) return;
+      tempo += dtEmSegundos;
+      material.color.set(cor);
+      eixo.subVectors(boca, from).normalize();
+      lado.crossVectors(eixo, MUNDO_PARA_CIMA).normalize();
+      paraCima.crossVectors(lado, eixo);
+      for (let i = 0; i < CORRENTE.pecas; i++) {
+        const progresso = (tempo / CORRENTE.segundos + i / CORRENTE.pecas) % 1;
+        malha.setMatrixAt(i, colocar(progresso, i * 2.4, from, boca));
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }

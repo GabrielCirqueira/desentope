@@ -1,46 +1,46 @@
 // O voo do começo: a praça inteira do alto e a descida até os olhos. Qualquer tecla pula.
-import { INTRO } from '#configuracao/jogador/camera';
-import type { InputState } from '#entrada/intencao';
+import { ABERTURA } from '#configuracao/jogador/camera';
+import type { EstadoDaEntrada } from '#entrada/intencao';
 
-export interface Intro {
-  start(): void;
-  active(): boolean;
+export interface Abertura {
+  comecar(): void;
+  ativo(): boolean;
   /** Segundos desde o começo do voo. */
-  seconds(): number;
+  segundos(): number;
   /** De 0 a 1: quanto o contador já subiu. */
-  rise(): number;
-  update(frameSeconds: number): void;
+  subida(): number;
+  atualizar(quadroEmSegundos: number): void;
   /** Durante o voo, a pessoa não anda nem limpa. */
-  mute(input: InputState): void;
+  mudo(entrada: EstadoDaEntrada): void;
 }
 
-export function createIntro(): Intro {
-  let elapsed: number = INTRO.totalSeconds;
-  const active = () => elapsed < INTRO.totalSeconds;
-  const skip = () => {
-    elapsed = INTRO.totalSeconds;
+export function criarAbertura(): Abertura {
+  let decorrido: number = ABERTURA.totalEmSegundos;
+  const ativo = () => decorrido < ABERTURA.totalEmSegundos;
+  const pular = () => {
+    decorrido = ABERTURA.totalEmSegundos;
   };
-  window.addEventListener('keydown', skip);
-  window.addEventListener('mousedown', skip);
+  window.addEventListener('keydown', pular);
+  window.addEventListener('mousedown', pular);
   return {
-    start() {
-      elapsed = 0;
+    comecar() {
+      decorrido = 0;
     },
-    active,
-    seconds: () => elapsed,
-    rise: () => Math.min(1, elapsed / INTRO.highSeconds),
-    update(frameSeconds) {
-      if (active()) elapsed += frameSeconds;
+    ativo,
+    segundos: () => decorrido,
+    subida: () => Math.min(1, decorrido / ABERTURA.altoEmSegundos),
+    atualizar(quadroEmSegundos) {
+      if (ativo()) decorrido += quadroEmSegundos;
     },
-    mute(input) {
-      if (!active()) return;
-      input.move.x = 0;
-      input.move.y = 0;
-      input.look.x = 0;
-      input.look.y = 0;
-      input.pull = false;
-      input.jump = false;
-      input.interact = false;
+    mudo(entrada) {
+      if (!ativo()) return;
+      entrada.mover.x = 0;
+      entrada.mover.y = 0;
+      entrada.olhar.x = 0;
+      entrada.olhar.y = 0;
+      entrada.pull = false;
+      entrada.pulo = false;
+      entrada.interagir = false;
     },
   };
 }

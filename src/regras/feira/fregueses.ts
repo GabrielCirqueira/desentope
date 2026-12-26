@@ -1,91 +1,91 @@
 // Onde está quem faz compras, atende ou corre na feira. Só depende do relógio e das barracas.
-import { SHOPPING } from '#configuracao/feira/fregueses';
-import type { ResidentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { COMPRAS } from '#configuracao/feira/fregueses';
+import type { PoseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-interface Stop {
+interface Parada {
   x: number;
   z: number;
   /** Para onde olha quando para: a barraca. */
-  facing: number;
+  virado: number;
 }
 
 /** O ponto na frente de cada barraca montada, na ordem da volta. */
-function stops(state: GameState): Stop[] {
-  const list: Stop[] = [];
-  for (const index of SHOPPING.order) {
-    const stall = dataOf(state).repairs[index];
-    if (!stall || state.revival.repaired[index] !== true) continue;
-    const dx = Math.sin(stall.rotationY) * SHOPPING.standMeters;
-    const dz = Math.cos(stall.rotationY) * SHOPPING.standMeters;
-    list.push({ x: stall.x + dx, z: stall.z + dz, facing: Math.atan2(-dx, -dz) });
+function paradas(estado: EstadoDoJogo): Parada[] {
+  const lista: Parada[] = [];
+  for (const indice of COMPRAS.ordem) {
+    const barraca = dadosDe(estado).consertos[indice];
+    if (!barraca || estado.reabertura.consertado[indice] !== true) continue;
+    const dx = Math.sin(barraca.rotationY) * COMPRAS.posicaoEmMetros;
+    const dz = Math.cos(barraca.rotationY) * COMPRAS.posicaoEmMetros;
+    lista.push({ x: barraca.x + dx, z: barraca.z + dz, virado: Math.atan2(-dx, -dz) });
   }
-  return list;
+  return lista;
 }
 
-function between(from: Stop, to: Stop, share: number): ResidentPose {
+function entre(from: Parada, ate: Parada, parte: number): PoseDoMorador {
   return {
-    x: from.x + (to.x - from.x) * share,
-    z: from.z + (to.z - from.z) * share,
-    moving: true,
-    facing: Math.atan2(to.x - from.x, to.z - from.z),
+    x: from.x + (ate.x - from.x) * parte,
+    z: from.z + (ate.z - from.z) * parte,
+    andando: true,
+    virado: Math.atan2(ate.x - from.x, ate.z - from.z),
   };
 }
 
-const walkSeconds = (from: Stop, to: Stop): number =>
-  Math.hypot(to.x - from.x, to.z - from.z) / SHOPPING.walkMetersPerSecond;
+const andarSegundos = (from: Parada, ate: Parada): number =>
+  Math.hypot(ate.x - from.x, ate.z - from.z) / COMPRAS.caminhadaEmMetrosPorSegundo;
 
 /** Para 8 s de frente para a barraca e segue para a próxima. */
-export function shoppingPose(
-  state: GameState,
-  who: { startStall: number; delaySeconds: number },
-  seconds = state.playSeconds,
-): ResidentPose | null {
-  const list = stops(state);
-  if (list.length < SHOPPING.minStalls) return null;
-  const legs = list.map((_, i) => {
-    const from = list[(i + who.startStall) % list.length] as Stop;
-    const to = list[(i + who.startStall + 1) % list.length] as Stop;
-    return { from, to, walk: walkSeconds(from, to) };
+export function poseDasCompras(
+  estado: EstadoDoJogo,
+  quem: { barracaDoComeco: number; atrasoEmSegundos: number },
+  segundos = estado.segundosJogados,
+): PoseDoMorador | null {
+  const lista = paradas(estado);
+  if (lista.length < COMPRAS.barracasMinimas) return null;
+  const pernas = lista.map((_, i) => {
+    const from = lista[(i + quem.barracaDoComeco) % lista.length] as Parada;
+    const ate = lista[(i + quem.barracaDoComeco + 1) % lista.length] as Parada;
+    return { from, to: ate, caminhada: andarSegundos(from, ate) };
   });
-  const lap = legs.reduce((sum, leg) => sum + SHOPPING.pauseSeconds + leg.walk, 0);
-  let left = (seconds + who.delaySeconds) % lap;
-  for (const { from, to, walk } of legs) {
-    if (left < SHOPPING.pauseSeconds) return { ...from, moving: false };
-    left -= SHOPPING.pauseSeconds;
-    if (left < walk) return between(from, to, left / walk);
-    left -= walk;
+  const volta = pernas.reduce((soma, perna) => soma + COMPRAS.pausaEmSegundos + perna.caminhada, 0);
+  let esquerda = (segundos + quem.atrasoEmSegundos) % volta;
+  for (const { from, to: ate, caminhada } of pernas) {
+    if (esquerda < COMPRAS.pausaEmSegundos) return { ...from, andando: false };
+    esquerda -= COMPRAS.pausaEmSegundos;
+    if (esquerda < caminhada) return entre(from, ate, esquerda / caminhada);
+    esquerda -= caminhada;
   }
   return null;
 }
 
 /** O Seu Jorge ao lado da barraca de peixe, quando ela está montada. */
-export function fishSellerPose(state: GameState): ResidentPose | null {
-  const { stall: index, sideMeters, frontMeters } = SHOPPING.fish;
-  const stall = dataOf(state).repairs[index];
-  if (!stall || state.revival.repaired[index] !== true) return null;
-  const sin = Math.sin(stall.rotationY);
-  const cos = Math.cos(stall.rotationY);
+export function poseDoVendedorDoPeixe(estado: EstadoDoJogo): PoseDoMorador | null {
+  const { barraca: indice, ladoEmMetros, frenteEmMetros } = COMPRAS.peixe;
+  const barraca = dadosDe(estado).consertos[indice];
+  if (!barraca || estado.reabertura.consertado[indice] !== true) return null;
+  const sin = Math.sin(barraca.rotationY);
+  const cos = Math.cos(barraca.rotationY);
   return {
-    x: stall.x + cos * sideMeters + sin * frontMeters,
-    z: stall.z - sin * sideMeters + cos * frontMeters,
-    moving: false,
-    facing: stall.rotationY,
+    x: barraca.x + cos * ladoEmMetros + sin * frenteEmMetros,
+    z: barraca.z - sin * ladoEmMetros + cos * frenteEmMetros,
+    andando: false,
+    virado: barraca.rotationY,
   };
 }
 
 /** O Léo vai e volta correndo, sem parar. */
-export function runnerPose(seconds: number): ResidentPose {
-  const { fromX, toX, z, metersPerSecond } = SHOPPING.runner;
-  const length = toX - fromX;
-  const run = (seconds * metersPerSecond) % (2 * length);
-  const back = run >= length;
+export function poseDoCorredor(segundos: number): PoseDoMorador {
+  const { deX, paraX, z, metrosPorSegundo } = COMPRAS.corredor;
+  const comprimento = paraX - deX;
+  const rodar = (segundos * metrosPorSegundo) % (2 * comprimento);
+  const fundo = rodar >= comprimento;
   return {
-    x: back ? toX - (run - length) : fromX + run,
+    x: fundo ? paraX - (rodar - comprimento) : deX + rodar,
     z,
-    moving: true,
-    running: true,
-    facing: back ? -Math.PI / 2 : Math.PI / 2,
+    andando: true,
+    correndo: true,
+    virado: fundo ? -Math.PI / 2 : Math.PI / 2,
   };
 }

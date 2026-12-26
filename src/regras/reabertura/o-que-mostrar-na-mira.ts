@@ -1,62 +1,79 @@
-import { REQUEST } from '#configuracao/pedidos/pedidos';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
-import { residentPose } from '#regras/moradores/moradores';
-import { finaleBusy, type GameState } from '#regras/partida/estado';
-import { canPay, nearbyRepair, repairPrice, repairStage } from '#regras/reabertura/consertos';
-import { nearbyShop, shopStage } from '#regras/reabertura/lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { areasMissing, gatePrice, gateStage, nearbyPortal } from '#regras/regioes/regioes';
+import { PEDIDO } from '#configuracao/pedidos/pedidos';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import {
+  consertarPreco,
+  consertoProximoDaqui,
+  etapaDoConserto,
+  podePagar,
+} from '#regras/reabertura/consertos';
+import { etapaDaLoja, lojaProximoDaqui } from '#regras/reabertura/lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import {
+  areasFaltando,
+  etapaDoPortao,
+  portalProximoDaqui,
+  precoDoPortao,
+} from '#regras/regioes/regioes';
 
-export type RevivalHint =
-  | { kind: 'none' }
-  | { kind: 'repair'; index: number; stage: 'dirty' | 'need' | 'ready'; price: number }
-  | { kind: 'shop'; index: number; stage: 'closed' | 'need' | 'ready'; price: number }
-  | { kind: 'accept' }
+export type DicaDaReabertura =
+  | { tipo: 'none' }
+  | { tipo: 'repair'; indice: number; etapa: 'dirty' | 'need' | 'ready'; preco: number }
+  | { tipo: 'shop'; indice: number; etapa: 'closed' | 'need' | 'ready'; preco: number }
+  | { tipo: 'accept' }
   | {
-      kind: 'gate';
-      to: RegionId;
-      stage: 'locked' | 'need' | 'ready' | 'enter';
-      price: number;
-      missing: number;
+      tipo: 'gate';
+      to: IdDaRegiao;
+      etapa: 'locked' | 'need' | 'ready' | 'enter';
+      preco: number;
+      faltando: number;
     };
 
-const NONE: RevivalHint = { kind: 'none' };
+const NENHUM: DicaDaReabertura = { tipo: 'none' };
 
-function acceptable(state: GameState): boolean {
-  const { request } = state.revival;
-  if (request.stage !== 'offered' || !request.giver) return false;
-  const pose = residentPose(state, request.giver);
+function acceptable(estado: EstadoDoJogo): boolean {
+  const { pedido } = estado.reabertura;
+  if (pedido.etapa !== 'offered' || !pedido.mandante) return false;
+  const pose = poseDoMorador(estado, pedido.mandante);
   if (!pose) return false;
-  return Math.hypot(state.player.x - pose.x, state.player.z - pose.z) <= REQUEST.offerMeters;
+  return Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z) <= PEDIDO.ofertaEmMetros;
 }
 
-function repairHint(state: GameState, index: number): RevivalHint {
-  const price = repairPrice(state, index);
-  if (repairStage(state, index) === 'dirty')
-    return { kind: 'repair', index, stage: 'dirty', price };
-  const stage = canPay(state, index) ? 'ready' : 'need';
-  return { kind: 'repair', index, stage, price };
+function consertarDica(estado: EstadoDoJogo, indice: number): DicaDaReabertura {
+  const preco = consertarPreco(estado, indice);
+  if (etapaDoConserto(estado, indice) === 'dirty')
+    return { tipo: 'repair', indice, etapa: 'dirty', preco };
+  const etapa = podePagar(estado, indice) ? 'ready' : 'need';
+  return { tipo: 'repair', indice, etapa, preco };
 }
 
-function shopHint(state: GameState, index: number): RevivalHint {
-  const price = dataOf(state).shops[index]?.priceDollars ?? 0;
-  if (shopStage(state, index) === 'closed') return { kind: 'shop', index, stage: 'closed', price };
-  const paid = state.revival.shopPaid[index] === true;
-  const stage = paid || state.money >= price ? 'ready' : 'need';
-  return { kind: 'shop', index, stage, price };
+function dicaDaLoja(estado: EstadoDoJogo, indice: number): DicaDaReabertura {
+  const preco = dadosDe(estado).lojas[indice]?.precoEmDinheiro ?? 0;
+  if (etapaDaLoja(estado, indice) === 'closed')
+    return { tipo: 'shop', indice, etapa: 'closed', preco };
+  const pago = estado.reabertura.lojaPaga[indice] === true;
+  const etapa = pago || estado.dinheiro >= preco ? 'ready' : 'need';
+  return { tipo: 'shop', indice, etapa, preco };
 }
 
 /** O que mostrar na mira: conserto, porta de loja ou pedido de morador ao alcance. */
-export function getRevivalHint(state: GameState): RevivalHint {
-  if (getNearbyInteraction(state) !== null || finaleBusy(state)) return NONE;
-  if (acceptable(state)) return { kind: 'accept' };
-  const repair = nearbyRepair(state);
-  if (repair >= 0) return repairHint(state, repair);
-  const shop = nearbyShop(state);
-  if (shop >= 0) return shopHint(state, shop);
-  const to = nearbyPortal(state);
-  if (to === null) return NONE;
-  const price = gatePrice(state, to);
-  return { kind: 'gate', to, stage: gateStage(state, to), price, missing: areasMissing(state, to) };
+export function pegarDicaDaReabertura(estado: EstadoDoJogo): DicaDaReabertura {
+  if (pegarInteracaoProximoDaqui(estado) !== null || finalOcupado(estado)) return NENHUM;
+  if (acceptable(estado)) return { tipo: 'accept' };
+  const conserto = consertoProximoDaqui(estado);
+  if (conserto >= 0) return consertarDica(estado, conserto);
+  const loja = lojaProximoDaqui(estado);
+  if (loja >= 0) return dicaDaLoja(estado, loja);
+  const ate = portalProximoDaqui(estado);
+  if (ate === null) return NENHUM;
+  const preco = precoDoPortao(estado, ate);
+  return {
+    tipo: 'gate',
+    to: ate,
+    etapa: etapaDoPortao(estado, ate),
+    preco,
+    faltando: areasFaltando(estado, ate),
+  };
 }

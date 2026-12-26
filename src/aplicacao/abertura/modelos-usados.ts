@@ -1,61 +1,61 @@
 // Os modelos que o jogo carrega, num lugar só: a abertura os pede daqui, e a montagem da versão
 // final leva só estes (F49).
 
-import { MODELS, type ModelName } from '#configuracao/cena/modelos';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { FLOOR_MODELS } from '#configuracao/lodo/escovoes';
-import { QUALITY_PRESETS } from '#configuracao/qualidade/niveis';
-import { REGION_IDS } from '#configuracao/regioes/regioes';
-import { TRACKS } from '#configuracao/som/musicas';
-import { SOUNDS } from '#configuracao/som/sons';
+import { MODELOS, type NomeDoModelo } from '#configuracao/cena/modelos';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { MODELOS_DO_CHAO } from '#configuracao/lodo/escovoes';
+import { AJUSTES_DA_QUALIDADE } from '#configuracao/qualidade/niveis';
+import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
+import { FAIXAS } from '#configuracao/som/musicas';
+import { SONS } from '#configuracao/som/sons';
 import {
-  getDetailedTargetModels,
-  getLayerModels,
-  getPlazaModels,
-  getRareModels,
-  getTargetModels,
-  getToolModels,
+  pegarModelosDaArea,
+  pegarModelosDaFerramenta,
+  pegarModelosDaPraca,
+  pegarModelosDoAlvo,
+  pegarModelosDoAlvoDetalhado,
+  pegarModelosDoRaro,
 } from '#desenho/lixo/pecas/modelos-dos-lixos';
-import { getReopeningModels } from '#desenho/reabertura/reabertura';
-import { getRegionModels } from '#desenho/regioes/regiao';
+import { pegarModelosDaReabertura } from '#desenho/reabertura/reabertura';
+import { pegarModelosDaRegiao } from '#desenho/regioes/regiao';
 
 /** As ferramentas de chão e o placar. */
-const getFloorModels = (): ModelName[] => [
-  ...Object.values(FLOOR_MODELS).map((entry) => entry.model),
+const pegarModelosDoChao = (): NomeDoModelo[] => [
+  ...Object.values(MODELOS_DO_CHAO).map((entrada) => entrada.model),
   'scoreboard',
   'fountain',
 ];
 
 /** Os que vêm da pasta do nível de qualidade. */
-export const mainModels = (): ModelName[] => [
-  ...getLayerModels(LAYERS.length),
-  ...getToolModels(),
-  ...getRareModels(),
-  ...getTargetModels(),
-  ...getFloorModels(),
+export const modelosPrincipais = (): NomeDoModelo[] => [
+  ...pegarModelosDaArea(MATERIAIS.length),
+  ...pegarModelosDaFerramenta(),
+  ...pegarModelosDoRaro(),
+  ...pegarModelosDoAlvo(),
+  ...pegarModelosDoChao(),
 ];
 
 /**
  * Os que vêm sempre da pasta leve: o mapa da praça só existe nela (a versão normal dele nunca é
  * desenhada), e os alvos a usam de longe.
  */
-export const lightModels = (): ModelName[] => [
-  ...getDetailedTargetModels(),
-  ...getPlazaModels(),
-  ...getReopeningModels(),
+export const modelosDaLuz = (): NomeDoModelo[] => [
+  ...pegarModelosDoAlvoDetalhado(),
+  ...pegarModelosDaPraca(),
+  ...pegarModelosDaReabertura(),
 ];
 
 /** Todo modelo e todo som da versão final, pelo caminho dentro de `public/`. */
-export function usedFiles(): string[] {
-  const paths = (folder: string, names: readonly ModelName[]): string[] =>
-    MODELS.filter(({ name }) => names.includes(name)).map(({ path }) => `${folder}/${path}`);
-  const regions = REGION_IDS.flatMap((id) => (id === 'plaza' ? [] : getRegionModels(id)));
-  const folders = Object.values(QUALITY_PRESETS).map((preset) => preset.modelsDir);
-  const files = [
-    ...folders.flatMap((folder) => paths(folder, mainModels())),
-    ...paths('models-light', [...lightModels(), ...regions]),
-    ...Object.values(SOUNDS).flatMap((sound) => sound.files),
-    ...Object.values(TRACKS).map((track) => track.file),
+export function arquivosUsados(): string[] {
+  const caminhos = (pasta: string, nomes: readonly NomeDoModelo[]): string[] =>
+    MODELOS.filter(({ nome }) => nomes.includes(nome)).map(({ caminho }) => `${pasta}/${caminho}`);
+  const regioes = IDS_DA_REGIAO.flatMap((id) => (id === 'plaza' ? [] : pegarModelosDaRegiao(id)));
+  const pastas = Object.values(AJUSTES_DA_QUALIDADE).map((ajuste) => ajuste.direcaoDosModelos);
+  const arquivos = [
+    ...pastas.flatMap((pasta) => caminhos(pasta, modelosPrincipais())),
+    ...caminhos('models-light', [...modelosDaLuz(), ...regioes]),
+    ...Object.values(SONS).flatMap((som) => som.arquivos),
+    ...Object.values(FAIXAS).map((faixa) => faixa.arquivo),
   ];
-  return [...new Set(files)].sort();
+  return [...new Set(arquivos)].sort();
 }

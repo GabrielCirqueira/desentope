@@ -11,83 +11,92 @@ import {
   Vector3,
 } from 'three';
 import type { Material } from '#configuracao/lixo/materiais';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 
-interface Particle {
-  life: number;
+interface Particula {
+  vida: number;
   position: Vector3;
-  velocity: Vector3;
-  kind: Material['particle'] | null;
+  velocidade: Vector3;
+  tipo: Material['particula'] | null;
   /** Ângulo de partida do grão, para não saírem todos iguais. */
-  angle: number;
+  angulo: number;
 }
 
-export interface Particles {
-  emit(at: { x: number; y: number; z: number }, count: number, kind: Material['particle']): void;
-  update(dtSeconds: number): void;
+export interface Particulas {
+  avisar(
+    lugar: { x: number; y: number; z: number },
+    quantidade: number,
+    tipo: Material['particula'],
+  ): void;
+  atualizar(dtEmSegundos: number): void;
 }
 
-const matrix = new Matrix4();
-const size = new Vector3();
-const rotation = new Quaternion();
+const matriz = new Matrix4();
+const tamanho = new Vector3();
+const giro = new Quaternion();
 const euler = new Euler();
-const tint = new Color();
+const tom = new Color();
 
-const around = () => Math.random() * 2 - 1;
+const emVolta = () => Math.random() * 2 - 1;
 
 /** Reserva fixa, criada no carregamento: acabou, reaproveita a mais antiga. */
-export function createParticles(scene: Scene, glows = false): Particles {
-  const count = FEEL.particles.pool;
+export function criarParticulas(cena: Scene, brilhos = false): Particulas {
+  const quantidade = SENSACAO.particulas.reserva;
   // Faísca não recebe sombra nem luz: a própria cor já é o brilho.
-  const material = glows ? new MeshBasicMaterial() : new MeshLambertMaterial();
-  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), material, count);
-  mesh.frustumCulled = false;
-  const pool: Particle[] = Array.from({ length: count }, () => ({
-    life: 0,
+  const material = brilhos ? new MeshBasicMaterial() : new MeshLambertMaterial();
+  const malha = new InstancedMesh(new BoxGeometry(1, 1, 1), material, quantidade);
+  malha.frustumCulled = false;
+  const reserva: Particula[] = Array.from({ length: quantidade }, () => ({
+    vida: 0,
     position: new Vector3(),
-    velocity: new Vector3(),
-    kind: null,
-    angle: 0,
+    velocidade: new Vector3(),
+    tipo: null,
+    angulo: 0,
   }));
-  for (let i = 0; i < count; i++) {
-    mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
-    mesh.setColorAt(i, tint.set(0xffffff));
+  for (let i = 0; i < quantidade; i++) {
+    malha.setMatrixAt(i, matriz.makeScale(0, 0, 0));
+    malha.setColorAt(i, tom.set(0xffffff));
   }
-  scene.add(mesh);
+  cena.add(malha);
   let cursor = 0;
 
   return {
-    emit(at, amount, kind) {
-      const speed = FEEL.particles.speedMetersPerSecond;
-      for (let i = 0; i < amount; i++) {
-        const particle = pool[cursor];
-        if (particle) {
-          particle.life = FEEL.particles.lifeSeconds;
-          particle.position.set(at.x, at.y, at.z);
-          particle.velocity.set(around() * speed, Math.random() * speed, around() * speed);
-          particle.kind = kind;
-          particle.angle = kind.tumbleRadiansPerSecond ? Math.random() * Math.PI * 2 : 0;
-          mesh.setColorAt(cursor, tint.set(kind.color));
+    avisar(lugar, quantia, tipo) {
+      const velocidade = SENSACAO.particulas.velocidadeEmMetrosPorSegundo;
+      for (let i = 0; i < quantia; i++) {
+        const particula = reserva[cursor];
+        if (particula) {
+          particula.vida = SENSACAO.particulas.vidaEmSegundos;
+          particula.position.set(lugar.x, lugar.y, lugar.z);
+          particula.velocidade.set(
+            emVolta() * velocidade,
+            Math.random() * velocidade,
+            emVolta() * velocidade,
+          );
+          particula.tipo = tipo;
+          particula.angulo = tipo.cambalhotaEmRadianosPorSegundo ? Math.random() * Math.PI * 2 : 0;
+          malha.setColorAt(cursor, tom.set(tipo.cor));
         }
-        cursor = (cursor + 1) % count;
+        cursor = (cursor + 1) % quantidade;
       }
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
     },
-    update(dtSeconds) {
-      for (const [index, particle] of pool.entries()) {
-        if (particle.life <= 0 || !particle.kind) continue;
-        particle.life -= dtSeconds;
-        const gravity = FEEL.particles.gravityMetersPerSecond * particle.kind.gravityScale;
-        particle.velocity.y -= gravity * dtSeconds;
-        particle.position.addScaledVector(particle.velocity, dtSeconds);
-        const left = Math.max(0, particle.life / FEEL.particles.lifeSeconds);
-        const [x, y, z] = particle.kind.shape;
-        size.set(x, y, z).multiplyScalar(FEEL.particles.sizeMeters * left);
-        particle.angle += particle.kind.tumbleRadiansPerSecond * dtSeconds;
-        rotation.setFromEuler(euler.set(particle.angle, particle.angle / 2, 0));
-        mesh.setMatrixAt(index, matrix.compose(particle.position, rotation, size));
+    atualizar(dtEmSegundos) {
+      for (const [indice, particula] of reserva.entries()) {
+        if (particula.vida <= 0 || !particula.tipo) continue;
+        particula.vida -= dtEmSegundos;
+        const gravidade =
+          SENSACAO.particulas.gravidadeEmMetrosPorSegundo * particula.tipo.escalaDaGravidade;
+        particula.velocidade.y -= gravidade * dtEmSegundos;
+        particula.position.addScaledVector(particula.velocidade, dtEmSegundos);
+        const esquerda = Math.max(0, particula.vida / SENSACAO.particulas.vidaEmSegundos);
+        const [x, y, z] = particula.tipo.forma;
+        tamanho.set(x, y, z).multiplyScalar(SENSACAO.particulas.sizeMeters * esquerda);
+        particula.angulo += particula.tipo.cambalhotaEmRadianosPorSegundo * dtEmSegundos;
+        giro.setFromEuler(euler.set(particula.angulo, particula.angulo / 2, 0));
+        malha.setMatrixAt(indice, matriz.compose(particula.position, giro, tamanho));
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }

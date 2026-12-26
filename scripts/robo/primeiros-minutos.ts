@@ -1,27 +1,27 @@
 // F23: o minuto de cada novidade dos primeiros 15 minutos (tópico 177), em 10 sementes.
 // Uso: npx vite-node scripts/robo/primeiros-minutos.ts
 
-import { GARI_TOOL_COST } from '#configuracao/ferramentas/comum/ferramentas';
-import { NOVELTIES, type NoveltyId } from '#configuracao/pedidos/novidades';
-import { REPAIR, REPAIRS } from '#configuracao/reabertura/consertos';
-import { SHOPS } from '#configuracao/reabertura/lojas';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import { residentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { step } from '#regras/partida/passo';
-import { canPay, repairStage } from '#regras/reabertura/consertos';
-import { doorPoint } from '#regras/reabertura/lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { placeAt } from '../../testes/apoio/parar-diante';
-import { buyWell } from '../../testes/robo/estrategias';
-import { cleanCircle } from '../../testes/robo/pedidos';
-import { playGame } from '../../testes/robo/robo';
+import { CUSTO_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
+import { type IdDaNovidade, NOVIDADES } from '#configuracao/pedidos/novidades';
+import { CONSERTO, CONSERTOS } from '#configuracao/reabertura/consertos';
+import { LOJAS } from '#configuracao/reabertura/lojas';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { passo } from '#regras/partida/passo';
+import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
+import { pontoDaPorta } from '#regras/reabertura/lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { colocarEm } from '../../testes/apoio/parar-diante';
+import { comprarBem } from '../../testes/robo/estrategias';
+import { limparCirculo } from '../../testes/robo/pedidos';
+import { jogarPraca } from '../../testes/robo/robo';
 
 const SEEDS = 10;
-const STOP_SECONDS = 19 * 60;
+const PARADA_EM_SEGUNDOS = 19 * 60;
 
 /** O minuto previsto de cada novidade, na ordem da tabela. */
-const PLAN: Record<NoveltyId, [string, number]> = {
+const PLANO: Record<IdDaNovidade, [string, number]> = {
   wipe: ['faixa limpa', 0],
   sell: ['primeira venda', 1],
   rake: ['rastelo', 3],
@@ -33,137 +33,145 @@ const PLAN: Record<NoveltyId, [string, number]> = {
   shop: ['padaria reaberta', 14],
 };
 
-class Done extends Error {}
+class Pronto extends Error {}
 
 /** O que o robô faz de fato, seguindo as dicas. */
 const DEEDS = ['rastelo comprado', 'banco consertado', 'gancho comprado', 'padaria reaberta'];
 
-interface Seed {
-  times: (number | undefined)[];
+interface Semente {
+  tempos: (number | undefined)[];
   deeds: (number | undefined)[];
-  askMeters: number;
+  perguntaEmMetros: number;
 }
 
-const announced = (state: GameState, id: NoveltyId): boolean =>
-  state.novelty.count > NOVELTIES.findIndex((item) => item.id === id);
+const anunciado = (estado: EstadoDoJogo, id: IdDaNovidade): boolean =>
+  estado.novidade.quantidade > NOVIDADES.findIndex((item) => item.id === id);
 
 /** Segura o E num ponto até acontecer, e volta para onde estava. */
-function holdAt(state: GameState, x: number, z: number, done: () => boolean): void {
-  const from = { x: state.player.x, z: state.player.z };
-  placeAt(state, x, z, 1);
-  step(state, [], 0.1);
-  for (let t = 0; t < 8 && !done(); t += 0.1) step(state, [{ type: 'sellHold' }], 0.1);
-  step(state, [], 0.1);
-  Object.assign(state.player, from);
+function seguradaEm(estado: EstadoDoJogo, x: number, z: number, pronto: () => boolean): void {
+  const from = { x: estado.jogador.x, z: estado.jogador.z };
+  colocarEm(estado, x, z, 1);
+  passo(estado, [], 0.1);
+  for (let t = 0; t < 8 && !pronto(); t += 0.1) passo(estado, [{ type: 'sellHold' }], 0.1);
+  passo(estado, [], 0.1);
+  Object.assign(estado.jogador, from);
 }
 
 /** Paga a ferramenta anunciada quando o dinheiro dá; até lá, junta. */
-function buyTool(state: GameState, seed: Seed, tool: 'rake' | 'hook', slot: number): boolean {
-  if (seed.deeds[slot] !== undefined || !announced(state, tool)) return true;
-  const price = GARI_TOOL_COST[tool]?.baseCost ?? 0;
-  if (state.money < price) return false;
-  state.money -= price;
-  seed.deeds[slot] = state.playSeconds;
+function comprarFerramenta(
+  estado: EstadoDoJogo,
+  semente: Semente,
+  ferramenta: 'rake' | 'hook',
+  lugar: number,
+): boolean {
+  if (semente.deeds[lugar] !== undefined || !anunciado(estado, ferramenta)) return true;
+  const preco = CUSTO_DAS_FERRAMENTAS_DE_GARI[ferramenta]?.custoDaBase ?? 0;
+  if (estado.dinheiro < preco) return false;
+  estado.dinheiro -= preco;
+  semente.deeds[lugar] = estado.segundosJogados;
   return true;
 }
 
-function fixBench(state: GameState, seed: Seed): void {
-  const bench = REPAIRS[0];
-  if (!bench || seed.deeds[1] !== undefined || !announced(state, 'repair')) return;
-  const from = { x: state.player.x, z: state.player.z };
-  if (repairStage(state, 0) === 'dirty') {
+function arrumarBanco(estado: EstadoDoJogo, semente: Semente): void {
+  const banco = CONSERTOS[0];
+  if (!banco || semente.deeds[1] !== undefined || !anunciado(estado, 'repair')) return;
+  const from = { x: estado.jogador.x, z: estado.jogador.z };
+  if (etapaDoConserto(estado, 0) === 'dirty') {
     // O banco conta só o que é da área dele, sem as manchas.
-    const counts = (t: Target) => t.area === 0 && t.kind !== 'dirt';
-    cleanCircle(state, bench.x, bench.z, REPAIR.cleanRadiusMeters, () => true, counts);
+    const quantidades = (t: Alvo) => t.area === 0 && t.tipo !== 'dirt';
+    limparCirculo(estado, banco.x, banco.z, CONSERTO.raioLimpoEmMetros, () => true, quantidades);
   }
-  Object.assign(state.player, from);
-  if (repairStage(state, 0) !== 'ready' || !canPay(state, 0)) return;
-  holdAt(state, bench.x, bench.z - 1, () => state.revival.repaired[0] === true);
-  if (state.revival.repaired[0]) seed.deeds[1] = state.playSeconds;
+  Object.assign(estado.jogador, from);
+  if (etapaDoConserto(estado, 0) !== 'ready' || !podePagar(estado, 0)) return;
+  seguradaEm(estado, banco.x, banco.z - 1, () => estado.reabertura.consertado[0] === true);
+  if (estado.reabertura.consertado[0]) semente.deeds[1] = estado.segundosJogados;
 }
 
-function openBakery(state: GameState, seed: Seed): void {
-  if (seed.deeds[3] !== undefined || !announced(state, 'shop')) return;
+function abrirPadaria(estado: EstadoDoJogo, semente: Semente): void {
+  if (semente.deeds[3] !== undefined || !anunciado(estado, 'shop')) return;
   // Só vai até a porta com o dinheiro na mão.
-  if (state.money < (SHOPS[0]?.priceDollars ?? 0)) return;
-  const door = doorPoint(dataOf(state), 0);
-  holdAt(state, door.x, door.z, () => state.revival.shopOpen[0] === true);
-  if (state.revival.shopOpen[0]) seed.deeds[3] = state.playSeconds;
+  if (estado.dinheiro < (LOJAS[0]?.precoEmDinheiro ?? 0)) return;
+  const porta = pontoDaPorta(dadosDe(estado), 0);
+  seguradaEm(estado, porta.x, porta.z, () => estado.reabertura.shopOpen[0] === true);
+  if (estado.reabertura.shopOpen[0]) semente.deeds[3] = estado.segundosJogados;
 }
 
-function note(state: GameState, seed: Seed): void {
-  const { count, atSeconds } = state.novelty;
-  if (count === 0 || seed.times[count - 1] !== undefined) return;
-  seed.times[count - 1] = atSeconds;
-  const giver = state.revival.request.giver;
-  if (NOVELTIES[count - 1]?.id !== 'request' || !giver) return;
-  const at = residentPose(state, giver);
-  if (at) seed.askMeters = Math.hypot(at.x - state.player.x, at.z - state.player.z);
+function bilhete(estado: EstadoDoJogo, semente: Semente): void {
+  const { quantidade, instanteEmSegundos } = estado.novidade;
+  if (quantidade === 0 || semente.tempos[quantidade - 1] !== undefined) return;
+  semente.tempos[quantidade - 1] = instanteEmSegundos;
+  const mandante = estado.reabertura.pedido.mandante;
+  if (NOVIDADES[quantidade - 1]?.id !== 'request' || !mandante) return;
+  const lugar = poseDoMorador(estado, mandante);
+  if (lugar)
+    semente.perguntaEmMetros = Math.hypot(lugar.x - estado.jogador.x, lugar.z - estado.jogador.z);
 }
 
-function play(number: number): Seed {
-  const seed: Seed = {
-    times: NOVELTIES.map(() => undefined),
+function tocar(number: number): Semente {
+  const semente: Semente = {
+    tempos: NOVIDADES.map(() => undefined),
     deeds: DEEDS.map(() => undefined),
-    askMeters: Number.NaN,
+    perguntaEmMetros: Number.NaN,
   };
-  const follow = (state: GameState) => {
-    note(state, seed);
+  const seguir = (estado: EstadoDoJogo) => {
+    bilhete(estado, semente);
     // Depois de agir, volta para a ferramenta que estava na mão, no meio da faixa.
-    const { held } = state.tools;
-    fixBench(state, seed);
-    openBakery(state, seed);
-    state.tools.held = held;
-    const rake = buyTool(state, seed, 'rake', 0);
-    const hook = buyTool(state, seed, 'hook', 2);
-    const over = seed.deeds.every((t) => t !== undefined);
-    if (state.playSeconds > STOP_SECONDS || over) throw new Done();
+    const { segurado } = estado.ferramentas;
+    arrumarBanco(estado, semente);
+    abrirPadaria(estado, semente);
+    estado.ferramentas.segurado = segurado;
+    const rastelo = comprarFerramenta(estado, semente, 'rake', 0);
+    const gancho = comprarFerramenta(estado, semente, 'hook', 2);
+    const sobre = semente.deeds.every((t) => t !== undefined);
+    if (estado.segundosJogados > PARADA_EM_SEGUNDOS || sobre) throw new Pronto();
     // E junta para o conserto e a loja anunciados, em vez de gastar tudo em melhoria.
-    const bench = announced(state, 'repair') && seed.deeds[1] === undefined;
-    const bakery = announced(state, 'shop') && seed.deeds[3] === undefined;
-    return rake && hook && !bench && !bakery ? buyWell(state) : null;
+    const banco = anunciado(estado, 'repair') && semente.deeds[1] === undefined;
+    const bakery = anunciado(estado, 'shop') && semente.deeds[3] === undefined;
+    return rastelo && gancho && !banco && !bakery ? comprarBem(estado) : null;
   };
   try {
-    playGame(follow, number);
-  } catch (error) {
-    if (!(error instanceof Done)) throw error;
+    jogarPraca(seguir, number);
+  } catch (erro) {
+    if (!(erro instanceof Pronto)) throw erro;
   }
-  return seed;
+  return semente;
 }
 
-const clock = (seconds: number | undefined): string =>
-  seconds === undefined
+const relogio = (segundos: number | undefined): string =>
+  segundos === undefined
     ? '  —  '
-    : `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+    : `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
 
-const runs = Array.from({ length: SEEDS }, (_, i) => play(i + 1));
+const runs = Array.from({ length: SEEDS }, (_, i) => tocar(i + 1));
 console.log(
   `novidade            previsto  ${runs.map((_, i) => `s${i + 1}`.padStart(6)).join('')}`,
 );
-for (const [i, { id }] of NOVELTIES.entries()) {
-  const [name, minute] = PLAN[id];
-  const cells = runs.map((run) => clock(run.times[i]).padStart(6)).join('');
-  console.log(`${name.padEnd(20)}${`${minute}:00`.padStart(8)}  ${cells}`);
+for (const [i, { id }] of NOVIDADES.entries()) {
+  const [nome, minuto] = PLANO[id];
+  const casas = runs.map((rodar) => relogio(rodar.tempos[i]).padStart(6)).join('');
+  console.log(`${nome.padEnd(20)}${`${minuto}:00`.padStart(8)}  ${casas}`);
 }
-let worst = 0;
-let closest = Number.POSITIVE_INFINITY;
-let missing = 0;
-for (const run of runs) {
-  for (const [i, { id }] of NOVELTIES.entries()) {
-    const t = run.times[i];
-    if (t === undefined) missing += 1;
-    else worst = Math.max(worst, Math.abs(t / 60 - PLAN[id][1]));
-    const before = run.times[i - 1];
-    if (t !== undefined && before !== undefined) closest = Math.min(closest, t - before);
+let pior = 0;
+let maisPerto = Number.POSITIVE_INFINITY;
+let faltando = 0;
+for (const rodar of runs) {
+  for (const [i, { id }] of NOVIDADES.entries()) {
+    const t = rodar.tempos[i];
+    if (t === undefined) faltando += 1;
+    else pior = Math.max(pior, Math.abs(t / 60 - PLANO[id][1]));
+    const antes = rodar.tempos[i - 1];
+    if (t !== undefined && antes !== undefined) maisPerto = Math.min(maisPerto, t - antes);
   }
 }
 console.log('\no que o robô fez:');
-for (const [i, name] of DEEDS.entries()) {
-  console.log(`${name.padEnd(28)}  ${runs.map((run) => clock(run.deeds[i]).padStart(6)).join('')}`);
+for (const [i, nome] of DEEDS.entries()) {
+  console.log(
+    `${nome.padEnd(28)}  ${runs.map((rodar) => relogio(rodar.deeds[i]).padStart(6)).join('')}`,
+  );
 }
-console.log(`\nnovidades que faltaram: ${missing}`);
-console.log(`maior diferença do previsto: ${worst.toFixed(1)} min`);
-console.log(`menor intervalo entre duas novidades: ${Math.floor(closest)} s`);
+console.log(`\nnovidades que faltaram: ${faltando}`);
+console.log(`maior diferença do previsto: ${pior.toFixed(1)} min`);
+console.log(`menor intervalo entre duas novidades: ${Math.floor(maisPerto)} s`);
 console.log(
-  `distância de quem faz o primeiro pedido: ${runs.map((r) => r.askMeters.toFixed(0)).join(', ')} m`,
+  `distância de quem faz o primeiro pedido: ${runs.map((r) => r.perguntaEmMetros.toFixed(0)).join(', ')} m`,
 );

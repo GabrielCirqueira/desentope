@@ -1,44 +1,44 @@
 // Liga o controle às telas abertas. No jogo (sem tela), quem lê o controle são as regras.
 
-import type { Screens } from '#aplicacao/abertura/caminhos-entre-telas';
-import { GAMEPAD } from '#configuracao/entrada/controle';
-import { watchDevice } from '#entrada/aparelho-em-uso';
-import { listenMenuPad, type MenuAction } from '#entrada/controle/controle-nos-menus';
+import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
+import { CONTROLE } from '#configuracao/entrada/controle';
+import { vigiarAparelho } from '#entrada/aparelho-em-uso';
+import { type AcaoDoMenu, escutarControleDoMenu } from '#entrada/controle/controle-nos-menus';
 import {
-  adjustSlider,
-  clickBack,
-  moveFocus,
-  openScope,
-  switchTab,
+  abrirEscopo,
+  ajustarDeslizante,
+  fundoDoClique,
+  moverFoco,
+  trocarAba,
 } from '#interface/telas/comum/andar-sem-mouse';
 
-export function startMenuPad(root: HTMLElement, screens: Screens): void {
-  watchDevice();
-  const move = (scope: HTMLElement, step: number) => moveFocus(scope, step);
-  const actions: Record<MenuAction, (scope: HTMLElement) => void> = {
-    up: (scope) => move(scope, -1),
-    down: (scope) => move(scope, 1),
-    left: (scope) => {
-      if (!adjustSlider(-1)) move(scope, -1);
+export function comecarControleDoMenu(raiz: HTMLElement, telas: Telas): void {
+  vigiarAparelho();
+  const mover = (escopo: HTMLElement, passo: number) => moverFoco(escopo, passo);
+  const acoes: Record<AcaoDoMenu, (escopo: HTMLElement) => void> = {
+    up: (escopo) => mover(escopo, -1),
+    down: (escopo) => mover(escopo, 1),
+    left: (escopo) => {
+      if (!ajustarDeslizante(-1)) mover(escopo, -1);
     },
-    right: (scope) => {
-      if (!adjustSlider(1)) move(scope, 1);
+    right: (escopo) => {
+      if (!ajustarDeslizante(1)) mover(escopo, 1);
     },
-    confirm: (scope) => {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && scope.contains(active)) active.click();
-      else move(scope, 1);
+    confirm: (escopo) => {
+      const ativo = document.activeElement;
+      if (ativo instanceof HTMLElement && escopo.contains(ativo)) ativo.click();
+      else mover(escopo, 1);
     },
-    back: (scope) => {
+    back: (escopo) => {
       // Um aviso só se fecha pelos botões dele.
-      if (scope.classList.contains('notice')) return;
-      if (!clickBack(scope)) screens.back();
+      if (escopo.classList.contains('notice')) return;
+      if (!fundoDoClique(escopo)) telas.fundo();
     },
-    prevTab: (scope) => switchTab(scope, -1),
-    nextTab: (scope) => switchTab(scope, 1),
+    prevTab: (escopo) => trocarAba(escopo, -1),
+    nextTab: (escopo) => trocarAba(escopo, 1),
   };
-  listenMenuPad(GAMEPAD, (action) => {
-    const scope = openScope(root);
-    if (scope) actions[action](scope);
+  escutarControleDoMenu(CONTROLE, (acao) => {
+    const escopo = abrirEscopo(raiz);
+    if (escopo) acoes[acao](escopo);
   });
 }

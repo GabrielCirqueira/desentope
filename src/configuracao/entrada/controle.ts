@@ -1,14 +1,14 @@
 // Controle de videogame (tópico 70). Botões do mapeamento padrão do navegador.
-export const GAMEPAD = {
+export const CONTROLE = {
   /** Abaixo disto o analógico conta como parado. */
-  deadZone: 0.15,
+  zonaMorta: 0.15,
   /** Olhar com o analógico direito, em pontos de mouse por segundo na força total. */
-  lookPointsPerSecond: 1400,
+  pontosDoOlharPorSegundo: 1400,
   /** Quanto o gatilho precisa ceder para valer como botão. */
-  triggerThreshold: 0.35,
+  limiarDoGatilho: 0.35,
   /** Passo maior que isto (aba parada) não gira a câmera de uma vez. */
-  maxFrameSeconds: 0.05,
-  buttons: {
+  quadroMaximoEmSegundos: 0.05,
+  botoes: {
     jump: 0,
     crouch: 1,
     interact: 2,
@@ -28,5 +28,5 @@ export const GAMEPAD = {
   },
   /** Nas telas: A, B, o direcional e os botões de ombro. */
   menu: { confirm: 0, back: 1, up: 12, down: 13, left: 14, right: 15, prevTab: 4, nextTab: 5 },
-  axes: { moveX: 0, moveY: 1, lookX: 2, lookY: 3 },
+  eixos: { moveX: 0, moveY: 1, lookX: 2, lookY: 3 },
 } as const;

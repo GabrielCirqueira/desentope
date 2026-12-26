@@ -1,250 +1,273 @@
 // O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem (F20, tópico 173).
 
-import { TAKEN_BY } from '#configuracao/ferramentas/comum/ferramentas';
+import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
 import { CAMERA } from '#configuracao/jogador/camera';
-import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
+import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import {
-  type GoalKind,
-  REQUESTS,
-  type RequestRules,
-  TOMATO_HUNT,
+  CACA_DO_TOMATE,
+  PEDIDOS,
+  type RegrasDoPedido,
+  type TipoDaMeta,
 } from '#configuracao/pedidos/pedidos';
-import { REPAIR } from '#configuracao/reabertura/consertos';
-import { getStats } from '#regras/comercio/numeros-das-melhorias';
-import { cartCapacity, cartCount, parkCartAtPlayer } from '#regras/feira/carrinho';
-import { materialOf, ownsTool } from '#regras/ferramentas/comum/posse-e-troca';
-import { rakeCount, rakeRoom } from '#regras/ferramentas/rastelo/rastelo';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import { areasToUnlock } from '#regras/lixo/areas/area-presa';
-import { getBackpackCount, getFreeSpace } from '#regras/lixo/mochila/mochila';
-import { hasSludgeAt } from '#regras/lodo/lodo';
-import type { Action } from '#regras/partida/acoes';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { placeAt, standAtDumpster, standAtTarget } from '../apoio/parar-diante';
-import { step } from '../apoio/passo-vigiado';
-import { reviveOnce } from './reabertura';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
+import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import {
+  capacidadeDoCarrinho,
+  estacionarCarrinhoNaPessoa,
+  quantidadeDeCarrinhos,
+} from '#regras/feira/carrinho';
+import { materialDe, possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
+import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
+import { temLodoEm } from '#regras/lodo/lodo';
+import type { Acao } from '#regras/partida/acoes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { colocarEm, ficarNaCacamba, ficarNoAlvo } from '../apoio/parar-diante';
+import { passo } from '../apoio/passo-vigiado';
+import { reviverUmaVez } from './reabertura';
 
-const USE: readonly Action[] = [{ type: 'use' }];
-const SELL: readonly Action[] = [{ type: 'sellHold' }];
-const TICK_SECONDS = 0.1;
+const USO: readonly Acao[] = [{ type: 'use' }];
+const VENDA: readonly Acao[] = [{ type: 'sellHold' }];
+const PASSO_EM_SEGUNDOS = 0.1;
 /** Desiste de um alvo depois deste tempo. */
-const GIVE_UP_SECONDS = 420;
-const SPOT_GIVE_UP_SECONDS = 20;
-const JET_STAND_METERS = 1.8;
+const SEGUNDOS_ATE_DESISTIR = 420;
+const SEGUNDOS_ATE_DESISTIR_DO_PONTO = 20;
+const POSICAO_DO_JATO_EM_METROS = 1.8;
 /** Sem a mancha sair, tenta de outro lado. */
-const SIDE_TICKS = 100;
+const MARCAS_DO_LADO = 100;
 
-const open = (state: GameState): boolean => state.revival.request.stage === 'accepted';
+const abrir = (estado: EstadoDoJogo): boolean => estado.reabertura.pedido.etapa === 'accepted';
 
-function sell(state: GameState): void {
-  standAtDumpster(state);
+function vender(estado: EstadoDoJogo): void {
+  ficarNaCacamba(estado);
   // O carrinho, se a pessoa o encheu, vai junto até a caçamba.
-  if (cartCount(state) > 0) parkCartAtPlayer(state);
-  step(state, [], TICK_SECONDS);
-  for (let t = 0; t < 15 && getBackpackCount(state) + cartCount(state) > 0; t += TICK_SECONDS)
-    step(state, SELL, TICK_SECONDS);
-  step(state, [], TICK_SECONDS);
+  if (quantidadeDeCarrinhos(estado) > 0) estacionarCarrinhoNaPessoa(estado);
+  passo(estado, [], PASSO_EM_SEGUNDOS);
+  for (
+    let t = 0;
+    t < 15 && pegarQuantidadeDeMochilas(estado) + quantidadeDeCarrinhos(estado) > 0;
+    t += PASSO_EM_SEGUNDOS
+  )
+    passo(estado, VENDA, PASSO_EM_SEGUNDOS);
+  passo(estado, [], PASSO_EM_SEGUNDOS);
 }
 
-const isFull = (state: GameState): boolean =>
-  getFreeSpace(state, getStats(state.levels).capacity) === 0;
+const ehCheio = (estado: EstadoDoJogo): boolean =>
+  pegarEspacoLivre(estado, pegarNumeros(estado.niveis).capacidade) === 0;
 
 /** Pega uma ferramenta que a pessoa tem e que tira o alvo; o solto sai com o Escovão. */
-function equip(state: GameState, target: Target): boolean {
-  const options = target.kind === 'loose' ? (['scrubber'] as const) : TAKEN_BY[materialOf(target)];
-  const tool = options.find((option) => ownsTool(state.tools, option));
-  if (!tool) return false;
-  step(state, [{ type: 'selectTool', tool }], 0);
-  step(state, [], 0.5);
+function equip(estado: EstadoDoJogo, alvo: Alvo): boolean {
+  const opcoes = alvo.tipo === 'loose' ? (['scrubber'] as const) : TIRADO_POR[materialDe(alvo)];
+  const ferramenta = opcoes.find((opcao) => possuiFerramenta(estado.ferramentas, opcao));
+  if (!ferramenta) return false;
+  passo(estado, [{ type: 'selectTool', ferramenta }], 0);
+  passo(estado, [], 0.5);
   return true;
 }
 
 /** O jato lava onde a água bate: mira-se a mancha, de um dos quatro lados. */
-function aimJet(state: GameState, target: Target, side: number): void {
-  const yaw = (side * Math.PI) / 2;
-  const x = target.x + Math.sin(yaw) * JET_STAND_METERS;
-  const z = target.z + Math.cos(yaw) * JET_STAND_METERS;
-  const y = dataOf(state).ground.heightAt(x, z) ?? target.y;
-  const pitch = Math.atan2(target.y - y - CAMERA.eyeHeightMeters, JET_STAND_METERS);
-  Object.assign(state.player, { x, y, z, yaw, pitch });
-  Object.assign(state.previousPlayer, state.player);
+function mirarJato(estado: EstadoDoJogo, alvo: Alvo, lado: number): void {
+  const giro = (lado * Math.PI) / 2;
+  const x = alvo.x + Math.sin(giro) * POSICAO_DO_JATO_EM_METROS;
+  const z = alvo.z + Math.cos(giro) * POSICAO_DO_JATO_EM_METROS;
+  const y = dadosDe(estado).terreno.alturaEm(x, z) ?? alvo.y;
+  const inclinacao = Math.atan2(
+    alvo.y - y - CAMERA.alturaDoOlhoEmMetros,
+    POSICAO_DO_JATO_EM_METROS,
+  );
+  Object.assign(estado.jogador, { x, y, z, giro, inclinacao });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
 }
 
 /** O que sobra de um monte caído se cata passando o Escovão. */
-const fallen = (target: Target): boolean =>
-  target.kind === 'pile' && target.piecesLeft <= target.pieces / 4;
+const caido = (alvo: Alvo): boolean =>
+  alvo.tipo === 'pile' && alvo.pecasRestantes <= alvo.pecas / 4;
 
-function aim(state: GameState, target: Target, tick: number): void {
-  if (target.kind === 'dirt') aimJet(state, target, Math.floor(tick / SIDE_TICKS) % 4);
-  else if (target.kind === 'loose' || fallen(target)) placeAt(state, target.x, target.z, 1);
-  else standAtTarget(state, target);
+function mirar(estado: EstadoDoJogo, alvo: Alvo, passo: number): void {
+  if (alvo.tipo === 'dirt') mirarJato(estado, alvo, Math.floor(passo / MARCAS_DO_LADO) % 4);
+  else if (alvo.tipo === 'loose' || caido(alvo)) colocarEm(estado, alvo.x, alvo.z, 1);
+  else ficarNoAlvo(estado, alvo);
 }
 
 /** Usa a ferramenta no alvo até ele acabar ou o pedido se cumprir. */
-function clear(state: GameState, target: Target, going = open): void {
-  if (areasToUnlock(state, target) > 0 || !equip(state, target)) return;
-  const ticks = GIVE_UP_SECONDS / TICK_SECONDS;
-  for (let i = 0; i < ticks && target.piecesLeft > 0 && going(state); i++) {
-    if (isFull(state)) sell(state);
-    if (fallen(target)) step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
-    aim(state, target, i);
+function limpar(estado: EstadoDoJogo, alvo: Alvo, going = abrir): void {
+  if (areasParaLiberar(estado, alvo) > 0 || !equip(estado, alvo)) return;
+  const ticks = SEGUNDOS_ATE_DESISTIR / PASSO_EM_SEGUNDOS;
+  for (let i = 0; i < ticks && alvo.pecasRestantes > 0 && going(estado); i++) {
+    if (ehCheio(estado)) vender(estado);
+    if (caido(alvo)) passo(estado, [{ type: 'selectTool', ferramenta: 'scrubber' }], 0);
+    mirar(estado, alvo, i);
     // Solta quando o rastelo enche e quando a marreta chega ao alto: é soltando que ela bate.
-    const raised = state.tools.held === 'sledgehammer' && state.gesture.swing.lift >= 1;
-    const load = rakeCount(state);
-    const free = getFreeSpace(state, getStats(state.levels).capacity);
-    const release = raised || (load > 0 && (rakeRoom(state) === 0 || load >= free));
-    step(state, release ? [] : USE, TICK_SECONDS);
+    const erguido =
+      estado.ferramentas.segurado === 'sledgehammer' && estado.gesto.swing.elevacao >= 1;
+    const carga = quantidadeDeRastelos(estado);
+    const livre = pegarEspacoLivre(estado, pegarNumeros(estado.niveis).capacidade);
+    const soltura = erguido || (carga > 0 && (espacoDoRastelo(estado) === 0 || carga >= livre));
+    passo(estado, soltura ? [] : USO, PASSO_EM_SEGUNDOS);
   }
 }
 
 /** Limpa um círculo: primeiro o que está em cima, depois o lodo, nos pontos em que o jogo olha. */
-export function cleanCircle(
-  state: GameState,
+export function limparCirculo(
+  estado: EstadoDoJogo,
   x: number,
   z: number,
-  radius: number,
-  going = open,
-  counts: (target: Target) => boolean = () => true,
+  raio: number,
+  going = abrir,
+  quantidades: (alvo: Alvo) => boolean = () => true,
 ): void {
-  clearWhile(
-    state,
+  limparEnquanto(
+    estado,
     (t) =>
-      t.kind !== 'loose' &&
-      t.kind !== 'drain' &&
-      counts(t) &&
-      Math.hypot(t.x - x, t.z - z) <= radius + TARGET_RADIUS_METERS.pile,
+      t.tipo !== 'loose' &&
+      t.tipo !== 'drain' &&
+      quantidades(t) &&
+      Math.hypot(t.x - x, t.z - z) <= raio + RAIO_DO_ALVO_EM_METROS.pile,
     going,
   );
-  step(state, [{ type: 'selectTool', tool: 'scrubber' }], 0);
-  step(state, [], 0.5);
-  for (const spot of spotsIn(x, z, radius)) {
-    for (let t = 0; t < SPOT_GIVE_UP_SECONDS && going(state); t += TICK_SECONDS) {
-      if (!hasSludgeAt(state.sludge, spot.x, spot.z)) break;
-      if (isFull(state)) sell(state);
-      placeAt(state, spot.x, spot.z, 1);
-      step(state, USE, TICK_SECONDS);
+  passo(estado, [{ type: 'selectTool', ferramenta: 'scrubber' }], 0);
+  passo(estado, [], 0.5);
+  for (const ponto of pontosEm(x, z, raio)) {
+    for (let t = 0; t < SEGUNDOS_ATE_DESISTIR_DO_PONTO && going(estado); t += PASSO_EM_SEGUNDOS) {
+      if (!temLodoEm(estado.lodo, ponto.x, ponto.z)) break;
+      if (ehCheio(estado)) vender(estado);
+      colocarEm(estado, ponto.x, ponto.z, 1);
+      passo(estado, USO, PASSO_EM_SEGUNDOS);
     }
   }
 }
 
 /** Os pontos de um círculo, de meio em meio raio. Os cantos ficam fora: o jogo não os olha. */
-function spotsIn(x: number, z: number, radius: number): { x: number; z: number }[] {
-  const spots: { x: number; z: number }[] = [];
-  for (let dx = -radius; dx <= radius; dx += radius / 2) {
-    for (let dz = -radius; dz <= radius; dz += radius / 2) {
-      if (Math.hypot(dx, dz) <= radius) spots.push({ x: x + dx, z: z + dz });
+function pontosEm(x: number, z: number, raio: number): { x: number; z: number }[] {
+  const pontos: { x: number; z: number }[] = [];
+  for (let dx = -raio; dx <= raio; dx += raio / 2) {
+    for (let dz = -raio; dz <= raio; dz += raio / 2) {
+      if (Math.hypot(dx, dz) <= raio) pontos.push({ x: x + dx, z: z + dz });
     }
   }
-  return spots;
+  return pontos;
 }
 
 /** Tira alvos, um a um, até o pedido se cumprir. */
-function clearWhile(state: GameState, wanted: (target: Target) => boolean, going = open): void {
+function limparEnquanto(
+  estado: EstadoDoJogo,
+  desejado: (alvo: Alvo) => boolean,
+  going = abrir,
+): void {
   // Primeiro as áreas moles, como quem joga.
-  const easiest = [...state.targets].sort((a, b) => a.area - b.area);
-  for (const target of easiest) {
-    if (!going(state)) return;
-    if (target.piecesLeft > 0 && wanted(target)) clear(state, target, going);
+  const easiest = [...estado.alvos].sort((a, b) => a.area - b.area);
+  for (const alvo of easiest) {
+    if (!going(estado)) return;
+    if (alvo.pecasRestantes > 0 && desejado(alvo)) limpar(estado, alvo, going);
   }
 }
 
-function fillAndSell(state: GameState): void {
-  for (const target of state.targets) {
-    if (!open(state)) return;
-    if (target.kind !== 'drain' && target.kind !== 'big') clear(state, target);
-    if (isFull(state)) sell(state);
+function encherEVender(estado: EstadoDoJogo): void {
+  for (const alvo of estado.alvos) {
+    if (!abrir(estado)) return;
+    if (alvo.tipo !== 'drain' && alvo.tipo !== 'big') limpar(estado, alvo);
+    if (ehCheio(estado)) vender(estado);
   }
 }
 
 /** Enche o carrinho, que fica sempre ao lado para puxar o lixo, e vende. */
-function fillCart(state: GameState): void {
-  const full = () => cartCount(state) >= cartCapacity(state);
-  const going = (now: GameState) => {
-    parkCartAtPlayer(now);
-    return !full() && open(now);
+function encherCarrinho(estado: EstadoDoJogo): void {
+  const cheio = () => quantidadeDeCarrinhos(estado) >= capacidadeDoCarrinho(estado);
+  const going = (agora: EstadoDoJogo) => {
+    estacionarCarrinhoNaPessoa(agora);
+    return !cheio() && abrir(agora);
   };
-  for (const target of state.targets) {
-    if (!open(state) || full()) break;
-    if (target.kind !== 'drain' && target.kind !== 'big') clear(state, target, going);
+  for (const alvo of estado.alvos) {
+    if (!abrir(estado) || cheio()) break;
+    if (alvo.tipo !== 'drain' && alvo.tipo !== 'big') limpar(estado, alvo, going);
   }
-  sell(state);
+  vender(estado);
 }
 
 /** Passa por cima de cada tomate. */
-function pickAll(state: GameState): void {
-  for (const [x, z] of TOMATO_HUNT.spots) {
-    Object.assign(state.player, { x, z });
-    Object.assign(state.previousPlayer, state.player);
-    step(state, [], TICK_SECONDS);
+function escolherTudo(estado: EstadoDoJogo): void {
+  for (const [x, z] of CACA_DO_TOMATE.pontos) {
+    Object.assign(estado.jogador, { x, z });
+    Object.assign(estado.jogadorAnterior, estado.jogador);
+    passo(estado, [], PASSO_EM_SEGUNDOS);
   }
 }
 
-function cleanPlaces(state: GameState, rules: RequestRules): void {
-  for (const [x, z] of rules.places ?? []) cleanCircle(state, x, z, rules.amount);
+function limparLugares(estado: EstadoDoJogo, regras: RegrasDoPedido): void {
+  for (const [x, z] of regras.lugares ?? []) limparCirculo(estado, x, z, regras.quantia);
 }
 
 /** Lava o lugar, monta o escorregador e desce. */
-function rideSlide(state: GameState): void {
-  const { spotX, spotZ } = state.revival.request;
-  cleanCircle(state, spotX, spotZ, REPAIR.cleanRadiusMeters);
-  repair(state);
-  Object.assign(state.player, { x: spotX, z: spotZ });
-  Object.assign(state.previousPlayer, state.player);
-  step(state, [], TICK_SECONDS);
-  step(state, [{ type: 'sellHold' }], TICK_SECONDS);
-  step(state, [], TICK_SECONDS);
+function brincarDeslize(estado: EstadoDoJogo): void {
+  const { xDoPonto, zDoPonto } = estado.reabertura.pedido;
+  limparCirculo(estado, xDoPonto, zDoPonto, CONSERTO.raioLimpoEmMetros);
+  consertar(estado);
+  Object.assign(estado.jogador, { x: xDoPonto, z: zDoPonto });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
+  passo(estado, [], PASSO_EM_SEGUNDOS);
+  passo(estado, [{ type: 'sellHold' }], PASSO_EM_SEGUNDOS);
+  passo(estado, [], PASSO_EM_SEGUNDOS);
 }
 
 /** Reabre e conserta o que estiver liberado, até o conserto do pedido acontecer. */
-function repair(state: GameState): void {
-  const limit = dataOf(state).repairs.length + dataOf(state).shops.length;
-  const spender = { state, spend: () => {}, revivalSpent: { value: 0 } };
-  for (let i = 0; i < limit && open(state); i++) {
-    if (!reviveOnce(spender)) return;
+function consertar(estado: EstadoDoJogo): void {
+  const limite = dadosDe(estado).consertos.length + dadosDe(estado).lojas.length;
+  const spender = { estado, gastar: () => {}, reaberturaGasta: { valor: 0 } };
+  for (let i = 0; i < limite && abrir(estado); i++) {
+    if (!reviverUmaVez(spender)) return;
   }
 }
 
 /** Limpa o lugar da barraca pedida, se preciso, e conserta. */
-function build(state: GameState, rules: RequestRules): void {
-  const { spotX, spotZ } = state.revival.request;
-  if (rules.cleanFirst) cleanCircle(state, spotX, spotZ, REPAIR.cleanRadiusMeters);
-  repair(state);
+function montar(estado: EstadoDoJogo, regras: RegrasDoPedido): void {
+  const { xDoPonto, zDoPonto } = estado.reabertura.pedido;
+  if (regras.primeiroLimpo) limparCirculo(estado, xDoPonto, zDoPonto, CONSERTO.raioLimpoEmMetros);
+  consertar(estado);
 }
 
-type Deed = (state: GameState, rules: RequestRules) => void;
+type Deed = (estado: EstadoDoJogo, regras: RegrasDoPedido) => void;
 
-const clearMarked: Deed = (state) => {
-  const target = state.targets[state.revival.request.targetIndex];
-  if (target) clear(state, target);
+const marcadoLimpo: Deed = (estado) => {
+  const alvo = estado.alvos[estado.reabertura.pedido.indiceDoAlvo];
+  if (alvo) limpar(estado, alvo);
 };
 
-const cleanSpot: Deed = (state, rules) =>
-  cleanCircle(state, state.revival.request.spotX, state.revival.request.spotZ, rules.amount);
+const pontoLimpo: Deed = (estado, regras) =>
+  limparCirculo(
+    estado,
+    estado.reabertura.pedido.xDoPonto,
+    estado.reabertura.pedido.zDoPonto,
+    regras.quantia,
+  );
 
 /** O que o robô faz para cada tipo de pedido. */
-const DO: Record<GoalKind, Deed> = {
-  findSpot: (state) => placeAt(state, state.revival.request.spotX, state.revival.request.spotZ, 1),
-  cleanDoor: cleanSpot,
-  cleanZone: cleanSpot,
-  bigPull: clearMarked,
-  pileClear: clearMarked,
-  material: (state) => clearWhile(state, (t) => t.kind !== 'drain' && t.kind !== 'big'),
-  washStains: (state) => clearWhile(state, (t) => materialOf(t) === 'stain'),
-  sellFull: (state, rules) => (rules.id === 'jorge-cart' ? fillCart : fillAndSell)(state),
-  repairAny: build,
-  tomatoes: pickAll,
-  plantTree: (state, rules) => build(state, { ...rules, cleanFirst: true }),
-  cleanPlaces,
-  slide: rideSlide,
+const DO: Record<TipoDaMeta, Deed> = {
+  findSpot: (estado) =>
+    colocarEm(estado, estado.reabertura.pedido.xDoPonto, estado.reabertura.pedido.zDoPonto, 1),
+  cleanDoor: pontoLimpo,
+  cleanZone: pontoLimpo,
+  bigPull: marcadoLimpo,
+  pileClear: marcadoLimpo,
+  material: (estado) => limparEnquanto(estado, (t) => t.tipo !== 'drain' && t.tipo !== 'big'),
+  washStains: (estado) => limparEnquanto(estado, (t) => materialDe(t) === 'stain'),
+  sellFull: (estado, regras) =>
+    (regras.id === 'jorge-cart' ? encherCarrinho : encherEVender)(estado),
+  repairAny: montar,
+  tomatoes: escolherTudo,
+  plantTree: (estado, regras) => montar(estado, { ...regras, primeiroLimpo: true }),
+  cleanPlaces: limparLugares,
+  slide: brincarDeslize,
 };
 
 /** Faz o que o pedido aceito pede. Devolve se ele foi cumprido. */
-export function fulfill(state: GameState): boolean {
-  const rules = REQUESTS[state.revival.request.rule];
-  if (!rules || !open(state)) return false;
-  const before = state.revival.requestsDone;
-  DO[rules.goal](state, rules);
-  step(state, [], TICK_SECONDS);
-  return state.revival.requestsDone > before;
+export function cumprir(estado: EstadoDoJogo): boolean {
+  const regras = PEDIDOS[estado.reabertura.pedido.regra];
+  if (!regras || !abrir(estado)) return false;
+  const antes = estado.reabertura.pedidosProntos;
+  DO[regras.meta](estado, regras);
+  passo(estado, [], PASSO_EM_SEGUNDOS);
+  return estado.reabertura.pedidosProntos > antes;
 }

@@ -1,37 +1,37 @@
 // O palco acha o alvo pelo nome e um lugar para olhar para ele sem nada na frente.
 import { Mesh, type Object3D, Raycaster, Vector3 } from 'three';
 import { CAMERA } from '#configuracao/jogador/camera';
-import { RESIDENTS, type ResidentId } from '#configuracao/moradores/moradores';
-import type { SceneView } from '#desenho/cena/cena';
-import { canStandAt } from '#regras/jogador/jogador';
-import { residentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { type IdDoMorador, MORADORES } from '#configuracao/moradores/moradores';
+import type { DesenhoDaCena } from '#desenho/cena/cena';
+import { podeFicarEm } from '#regras/jogador/jogador';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** Um ponto do mundo; `front` é para onde ele olha, se tiver frente. */
-export interface Spot {
+export interface PontoDeVista {
   x: number;
   z: number;
-  height: number;
-  front?: number | undefined;
+  altura: number;
+  frente?: number | undefined;
 }
 
-export type SpotId = number | string | Spot;
+export type IdDoPonto = number | string | PontoDeVista;
 
-const LOOK = {
+const OLHAR = {
   /** Quantos lados se tenta em volta do alvo. */
-  sides: 32,
-  distances: [1, 0.85, 1.15, 0.7, 1.3],
+  lados: 32,
+  distancias: [1, 0.85, 1.15, 0.7, 1.3],
   /** O que a linha de visão encontra a esta distância do alvo já é o próprio alvo. */
-  selfMeters: 1.1,
-  targetHeight: 0.7,
-  personHeight: 1,
-  shopHeight: 1.6,
+  proprioEmMetros: 1.1,
+  alturaDoAlvo: 0.7,
+  alturaDaPessoa: 1,
+  alturaDaLoja: 1.6,
   /** Folga até um monte ou objeto grande que não seja o alvo. */
-  clearMeters: 1,
+  limpoEmMetros: 1,
 } as const;
 
-const heights: Record<string, number> = {
+const alturas: Record<string, number> = {
   big: 0.7,
   pile: 0.5,
   dirt: 0.02,
@@ -40,139 +40,146 @@ const heights: Record<string, number> = {
 };
 
 /** `12` ou `alvo:12`, `conserto:3`, `loja:0`, `cida`, `caçamba`, o `id` do lugar no mapa ou um ponto. */
-export function findSpot(state: GameState, id: SpotId): Spot {
+export function acharPonto(estado: EstadoDoJogo, id: IdDoPonto): PontoDeVista {
   if (typeof id === 'object') return id;
-  const data = dataOf(state);
-  const [kind = '', rest] = String(id).split(':');
-  const index = Number(rest ?? id);
-  if (typeof id === 'number' || kind === 'alvo') {
-    const target = state.targets[index];
-    if (target) return { x: target.x, z: target.z, height: heights[target.kind] ?? 0.5 };
+  const dados = dadosDe(estado);
+  const [tipo = '', descanso] = String(id).split(':');
+  const indice = Number(descanso ?? id);
+  if (typeof id === 'number' || tipo === 'alvo') {
+    const alvo = estado.alvos[indice];
+    if (alvo) return { x: alvo.x, z: alvo.z, altura: alturas[alvo.tipo] ?? 0.5 };
   }
-  const shop = kind === 'loja' ? data.shops[index] : undefined;
-  if (shop) return { x: shop.x, z: shop.z, height: LOOK.shopHeight, front: shop.rotationY };
-  const repair =
-    kind === 'conserto' ? data.repairs[index] : data.repairs.find((r) => r.slotId === id);
-  if (repair)
-    return { x: repair.x, z: repair.z, height: LOOK.targetHeight, front: repair.rotationY };
-  if (RESIDENTS.some((rules) => rules.id === id)) {
-    const pose = residentPose(state, id as ResidentId);
-    if (pose) return { x: pose.x, z: pose.z, height: LOOK.personHeight, front: pose.facing };
+  const loja = tipo === 'loja' ? dados.lojas[indice] : undefined;
+  if (loja) return { x: loja.x, z: loja.z, altura: OLHAR.alturaDaLoja, frente: loja.rotationY };
+  const conserto =
+    tipo === 'conserto' ? dados.consertos[indice] : dados.consertos.find((r) => r.idDoLugar === id);
+  if (conserto)
+    return { x: conserto.x, z: conserto.z, altura: OLHAR.alturaDoAlvo, frente: conserto.rotationY };
+  if (MORADORES.some((regras) => regras.id === id)) {
+    const pose = poseDoMorador(estado, id as IdDoMorador);
+    if (pose) return { x: pose.x, z: pose.z, altura: OLHAR.alturaDaPessoa, frente: pose.virado };
   }
-  const station = data.stations.find((item) => item.kind === id);
-  if (station) return { x: station.x, z: station.z, height: LOOK.targetHeight };
-  throw new Error(`Palco: não achei "${String(id)}" na região ${state.region}`);
+  const posto = dados.postos.find((item) => item.tipo === id);
+  if (posto) return { x: posto.x, z: posto.z, altura: OLHAR.alturaDoAlvo };
+  throw new Error(`Palco: não achei "${String(id)}" na região ${estado.regiao}`);
 }
 
 /** Vale como parede: visível, opaco e com espessura. Marca no chão, brilho e fumaça não valem. */
-function blocks(object: Object3D): boolean {
-  if (!(object instanceof Mesh)) return false;
-  for (let up: Object3D | null = object; up; up = up.parent) if (!up.visible) return false;
-  const material = Array.isArray(object.material) ? object.material[0] : object.material;
+function blocos(objeto: Object3D): boolean {
+  if (!(objeto instanceof Mesh)) return false;
+  for (let paraCima: Object3D | null = objeto; paraCima; paraCima = paraCima.parent)
+    if (!paraCima.visible) return false;
+  const material = Array.isArray(objeto.material) ? objeto.material[0] : objeto.material;
   return material?.transparent !== true && material?.depthWrite !== false;
 }
 
-function createSight(view: SceneView) {
-  const ray = new Raycaster();
-  ray.layers.enableAll();
-  const eye = new Vector3();
-  const aim = new Vector3();
-  const walls: Object3D[] = [];
-  view.scene.updateMatrixWorld(true);
-  view.scene.traverse((object) => {
-    if (blocks(object)) walls.push(object);
+function criarVista(desenho: DesenhoDaCena) {
+  const raio = new Raycaster();
+  raio.layers.enableAll();
+  const olho = new Vector3();
+  const mira = new Vector3();
+  const paredes: Object3D[] = [];
+  desenho.cena.updateMatrixWorld(true);
+  desenho.cena.traverse((objeto) => {
+    if (blocos(objeto)) paredes.push(objeto);
   });
   /** Quantos metros faltam ver até o alvo; zero é visão livre. */
-  return (fromX: number, fromY: number, fromZ: number, to: Vector3): number => {
-    eye.set(fromX, fromY, fromZ);
-    aim.copy(to).sub(eye);
-    const reach = aim.length() - LOOK.selfMeters;
-    if (reach <= 0) return 0;
-    ray.set(eye, aim.normalize());
-    ray.near = 0;
-    ray.far = reach;
-    const hit = ray.intersectObjects(walls, false)[0];
-    return hit ? reach - hit.distance : 0;
+  return (deX: number, deY: number, deZ: number, ate: Vector3): number => {
+    olho.set(deX, deY, deZ);
+    mira.copy(ate).sub(olho);
+    const alcance = mira.length() - OLHAR.proprioEmMetros;
+    if (alcance <= 0) return 0;
+    raio.set(olho, mira.normalize());
+    raio.near = 0;
+    raio.far = alcance;
+    const batida = raio.intersectObjects(paredes, false)[0];
+    return batida ? alcance - batida.distance : 0;
   };
 }
 
-function crowded(state: GameState, spot: Spot, x: number, z: number): boolean {
-  return state.targets.some(
-    (target) =>
-      target.piecesLeft > 0 &&
-      (target.kind === 'pile' || target.kind === 'big') &&
-      Math.hypot(target.x - spot.x, target.z - spot.z) > 0.1 &&
-      Math.hypot(target.x - x, target.z - z) < LOOK.clearMeters,
+function lotado(estado: EstadoDoJogo, ponto: PontoDeVista, x: number, z: number): boolean {
+  return estado.alvos.some(
+    (alvo) =>
+      alvo.pecasRestantes > 0 &&
+      (alvo.tipo === 'pile' || alvo.tipo === 'big') &&
+      Math.hypot(alvo.x - ponto.x, alvo.z - ponto.z) > 0.1 &&
+      Math.hypot(alvo.x - x, alvo.z - z) < OLHAR.limpoEmMetros,
   );
 }
 
-interface Place {
+interface Lugar {
   x: number;
   y: number;
   z: number;
-  hidden: number;
+  escondido: number;
 }
 
 /** Os lugares em volta, do mais perto da frente para o mais longe dela: 0, +1, -1, +2, -2... */
-function placesAround(spot: Spot, meters: number, start: number): { x: number; z: number }[] {
-  return Array.from({ length: LOOK.sides }, (_, i) => {
-    const turn = Math.ceil(i / 2) * (i % 2 === 0 ? 1 : -1);
-    const angle = start + (turn / LOOK.sides) * Math.PI * 2;
-    return { x: spot.x + Math.sin(angle) * meters, z: spot.z + Math.cos(angle) * meters };
+function lugaresEmVolta(
+  ponto: PontoDeVista,
+  metros: number,
+  comeco: number,
+): { x: number; z: number }[] {
+  return Array.from({ length: OLHAR.lados }, (_, i) => {
+    const virada = Math.ceil(i / 2) * (i % 2 === 0 ? 1 : -1);
+    const angulo = comeco + (virada / OLHAR.lados) * Math.PI * 2;
+    return { x: ponto.x + Math.sin(angulo) * metros, z: ponto.z + Math.cos(angulo) * metros };
   });
 }
 
-export interface LookResult {
+export interface ResultadoDoOlhar {
   livre: boolean;
   x: number;
   z: number;
 }
 
 /** O melhor lugar a esta distância: o primeiro com a visão livre ou o menos tapado. */
-function bestPlace(
-  view: SceneView,
-  state: GameState,
-  spot: Spot,
-  aim: Vector3,
-  places: { x: number; z: number }[],
-): Place | null {
-  const data = dataOf(state);
-  const sight = createSight(view);
-  let best: Place | null = null;
-  for (const { x, z } of places) {
-    if (!canStandAt(data, x, z) || crowded(state, spot, x, z)) continue;
-    const y = data.ground.heightAt(x, z) ?? 0;
-    const hidden = sight(x, y + CAMERA.eyeHeightMeters, z, aim);
-    if (!best || hidden < best.hidden) best = { x, z, y, hidden };
-    if (hidden === 0) break;
+function melhorLugar(
+  desenho: DesenhoDaCena,
+  estado: EstadoDoJogo,
+  ponto: PontoDeVista,
+  mira: Vector3,
+  lugares: { x: number; z: number }[],
+): Lugar | null {
+  const dados = dadosDe(estado);
+  const vista = criarVista(desenho);
+  let melhor: Lugar | null = null;
+  for (const { x, z } of lugares) {
+    if (!podeFicarEm(dados, x, z) || lotado(estado, ponto, x, z)) continue;
+    const y = dados.terreno.alturaEm(x, z) ?? 0;
+    const escondido = vista(x, y + CAMERA.alturaDoOlhoEmMetros, z, mira);
+    if (!melhor || escondido < melhor.escondido) melhor = { x, z, y, escondido };
+    if (escondido === 0) break;
   }
-  return best;
+  return melhor;
 }
 
 /**
  * Põe a pessoa a essa distância, virada para o alvo. Tenta primeiro a frente dele e depois os
  * lados; `sideDegrees` muda o ponto de partida.
  */
-export function lookAt(
-  view: SceneView,
-  state: GameState,
-  id: SpotId,
-  meters: number,
-  sideDegrees = 0,
-): LookResult {
-  const spot = findSpot(state, id);
-  const floor = dataOf(state).ground.heightAt(spot.x, spot.z) ?? 0;
-  const aim = new Vector3(spot.x, floor + spot.height, spot.z);
-  const start = (spot.front ?? 0) + (sideDegrees * Math.PI) / 180;
+export function olharPara(
+  desenho: DesenhoDaCena,
+  estado: EstadoDoJogo,
+  id: IdDoPonto,
+  metros: number,
+  ladoEmGraus = 0,
+): ResultadoDoOlhar {
+  const ponto = acharPonto(estado, id);
+  const chao = dadosDe(estado).terreno.alturaEm(ponto.x, ponto.z) ?? 0;
+  const mira = new Vector3(ponto.x, chao + ponto.altura, ponto.z);
+  const comeco = (ponto.frente ?? 0) + (ladoEmGraus * Math.PI) / 180;
   // Sem lugar na distância pedida (rua, muro), vale um pouco mais perto ou mais longe.
-  const places = LOOK.distances.flatMap((share) => placesAround(spot, meters * share, start));
-  const best = bestPlace(view, state, spot, aim, places);
-  if (!best) throw new Error(`Palco: nenhum lugar a ${meters} m de "${JSON.stringify(id)}"`);
-  const { x, y, z, hidden } = best;
-  const yaw = Math.atan2(x - spot.x, z - spot.z);
-  const far = Math.hypot(x - spot.x, z - spot.z);
-  const pitch = Math.atan2(aim.y - (y + CAMERA.eyeHeightMeters), far);
-  Object.assign(state.player, { x, y, z, yaw, pitch });
-  Object.assign(state.previousPlayer, state.player);
-  return { livre: hidden === 0, x, z };
+  const lugares = OLHAR.distancias.flatMap((parte) =>
+    lugaresEmVolta(ponto, metros * parte, comeco),
+  );
+  const melhor = melhorLugar(desenho, estado, ponto, mira, lugares);
+  if (!melhor) throw new Error(`Palco: nenhum lugar a ${metros} m de "${JSON.stringify(id)}"`);
+  const { x, y, z, escondido } = melhor;
+  const giro = Math.atan2(x - ponto.x, z - ponto.z);
+  const longe = Math.hypot(x - ponto.x, z - ponto.z);
+  const inclinacao = Math.atan2(mira.y - (y + CAMERA.alturaDoOlhoEmMetros), longe);
+  Object.assign(estado.jogador, { x, y, z, giro, inclinacao });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
+  return { livre: escondido === 0, x, z };
 }

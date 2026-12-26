@@ -1,201 +1,214 @@
 import { Color, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
-import { LIGHTING } from '#configuracao/ambiente/luz-fixa';
-import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { ILUMINACAO } from '#configuracao/ambiente/luz-fixa';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { CAMERA } from '#configuracao/jogador/camera';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { PLANTING } from '#configuracao/parque/plantio';
-import { PARK_WARMTH } from '#configuracao/parque/vida-do-parque';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import type { QualityPreset } from '#configuracao/qualidade/niveis';
-import { getLowArea, PLAZA_BASE } from '#configuracao/regioes/mapa';
-import { REGION_IDS, REGION_VIEW, type RegionId } from '#configuracao/regioes/regioes';
-import { createWaterView } from '#desenho/agua/agua';
-import { addSky } from '#desenho/ambiente/ceu/ceu';
-import { addSkyline } from '#desenho/ambiente/ceu/cidade-ao-longe';
-import { createWeatherView } from '#desenho/ambiente/clima';
-import { addLights } from '#desenho/ambiente/luzes';
-import { fitRenderer } from '#desenho/cena/desenhista';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { PLANTIO } from '#configuracao/parque/plantio';
+import { CALOR_DO_PARQUE } from '#configuracao/parque/vida-do-parque';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
+import { BASE_DA_PRACA, pegarAreaBaixa } from '#configuracao/regioes/mapa';
+import { DESENHO_DA_REGIAO, IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarDesenhoDaAgua } from '#desenho/agua/agua';
+import { acrescentarCeu } from '#desenho/ambiente/ceu/ceu';
+import { acrescentarHorizonte } from '#desenho/ambiente/ceu/cidade-ao-longe';
+import { criarDesenhoDoClima } from '#desenho/ambiente/clima';
+import { acrescentarLuzes } from '#desenho/ambiente/luzes';
+import { caberDesenhista } from '#desenho/cena/desenhista';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import {
-  createBigObjects,
-  createCleaning,
-  createEnding,
-  createMoneyView,
-  createRares,
-  createRevival,
+  criarDesenhoDoDinheiro,
+  criarFinal,
+  criarLimpando,
+  criarObjetosGrandes,
+  criarRaros,
+  criarReabertura,
 } from '#desenho/cena/partes-da-cena';
-import { warmUp } from '#desenho/cena/primeiro-desenho';
-import { getSwirl } from '#desenho/efeitos/redemoinho';
-import { createCartView } from '#desenho/feira/carrinho';
-import { createToolView, type ToolView } from '#desenho/ferramentas/comum/ferramenta-na-mao';
-import { createHandTool } from '#desenho/ferramentas/comum/modelo-na-mao';
-import { type Comparison, captureComparison } from '#desenho/final/antes-e-depois';
-import { createTargetsHost } from '#desenho/lixo/alvos/alvos-da-regiao';
-import { createImpacts } from '#desenho/lixo/montes/impactos';
-import { createPullEffects } from '#desenho/lixo/pecas/efeitos-da-puxada';
-import { parkPlantShare } from '#desenho/parque/vida-do-parque';
-import { setGlow } from '#desenho/qualidade/reduzir-brilhos';
-import { addPlaza } from '#desenho/reabertura/reabertura';
-import type { RegionHost } from '#desenho/regioes/regiao-atual';
-import { createRegionHost } from '#desenho/regioes/regiao-atual';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { getCleanPercent, getRemainingPieces, getTotalPieces } from '#regras/partida/progresso';
-import { regionLowArea } from '#regras/regioes/dados-da-regiao';
+import { aquecer } from '#desenho/cena/primeiro-desenho';
+import { pegarRedemoinho } from '#desenho/efeitos/redemoinho';
+import { criarDesenhoDoCarrinho } from '#desenho/feira/carrinho';
+import {
+  criarDesenhoDaFerramenta,
+  type DesenhoDaFerramenta,
+} from '#desenho/ferramentas/comum/ferramenta-na-mao';
+import { criarFerramentaDaMao } from '#desenho/ferramentas/comum/modelo-na-mao';
+import { type Comparacao, fotografarComparacao } from '#desenho/final/antes-e-depois';
+import { criarAnfitriaoDosAlvos } from '#desenho/lixo/alvos/alvos-da-regiao';
+import { criarImpactos } from '#desenho/lixo/montes/impactos';
+import { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
+import { parteDaPlantaDoParque } from '#desenho/parque/vida-do-parque';
+import { definirBrilho } from '#desenho/qualidade/reduzir-brilhos';
+import { acrescentarPraca } from '#desenho/reabertura/reabertura';
+import type { AnfitriaoDaRegiao } from '#desenho/regioes/regiao-atual';
+import { criarAnfitriaoDaRegiao } from '#desenho/regioes/regiao-atual';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import {
+  getTotalPieces,
+  pegarLimpoEmPorcentagem,
+  pegarPecasDaPartida,
+} from '#regras/partida/progresso';
+import { areaBaixaDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export interface SceneView {
-  readonly scene: Scene;
+export interface DesenhoDaCena {
+  readonly cena: Scene;
   readonly camera: PerspectiveCamera;
-  render(): void;
+  desenhar(): void;
   /** Lê o estado e acerta o que se move. `waterOverride` é o atalho de desenvolvimento. */
-  update(state: GameState, frameSeconds: number, waterOverride?: number): void;
+  atualizar(estado: EstadoDoJogo, quadroEmSegundos: number, trocaDaAgua?: number): void;
   /** Resposta visual a um evento das regras. */
-  react(event: GameEvent, state: GameState): void;
+  reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
   /** Depois de posicionar a câmera no quadro. */
-  shake(frameSeconds: number): void;
-  setShakeScale(scale: number): void;
+  tremer(quadroEmSegundos: number): void;
+  definirEscalaDoTremor(escala: number): void;
   /** 1 é o normal; menos, com "reduzir brilhos". */
-  setGlowScale(scale: number): void;
-  setToolVisible(visible: boolean): void;
+  definirEscalaDoBrilho(escala: number): void;
+  definirFerramentaVisivel(visivel: boolean): void;
   /** A mão se desloca do lugar de sempre, em metros, no espaço dos olhos. */
-  setHandSway(x: number, y: number, z: number): void;
+  definirGingadoDaMao(x: number, y: number, z: number): void;
   /** O botão de puxar está segurado. */
-  setPulling(held: boolean): void;
+  definirPuxando(segurado: boolean): void;
   /** A sombra só é refeita quando algo grande muda. */
-  invalidateShadows(): void;
+  invalidarSombras(): void;
   /** O texto do placar na fachada: quem chama traduz. */
-  setScoreboard(text: string): void;
+  definirPlacar(texto: string): void;
   /** As duas imagens do antes e depois. */
-  compare(state: GameState): Comparison;
+  comparar(estado: EstadoDoJogo): Comparacao;
   /** O antes e depois das três regiões, para a tela final. */
-  compareCity(state: GameState): Promise<RegionComparison[]>;
+  compararCidade(estado: EstadoDoJogo): Promise<ComparacaoDaRegiao[]>;
   /** Carrega o que a região pede, antes de a pessoa entrar nela. */
-  prepareRegion(region: RegionId): Promise<void>;
+  prepararRegiao(regiao: IdDaRegiao): Promise<void>;
 }
 
-export interface RegionComparison {
-  region: RegionId;
-  images: Comparison;
+export interface ComparacaoDaRegiao {
+  regiao: IdDaRegiao;
+  images: Comparacao;
 }
 
 /** As fotos do antes e depois: da região em que se está, ou das três. */
-function createPhotos(
-  renderer: WebGLRenderer,
-  scene: Scene,
-  sky: ReturnType<typeof createSkyAndWater>,
-  regions: RegionHost,
+function criarFotos(
+  desenhista: WebGLRenderer,
+  cena: Scene,
+  ceu: ReturnType<typeof criarCeuEAgua>,
+  regioes: AnfitriaoDaRegiao,
 ) {
-  const compare = (state: GameState): Comparison => {
-    const setWater = (meters: number): void => sky.update(state, 0, meters);
-    return captureComparison(renderer, scene, setWater, sky.reflect, state.region);
+  const comparar = (estado: EstadoDoJogo): Comparacao => {
+    const definirAgua = (metros: number): void => ceu.atualizar(estado, 0, metros);
+    return fotografarComparacao(desenhista, cena, definirAgua, ceu.refletir, estado.regiao);
   };
   return {
-    compare,
-    async compareCity(state: GameState): Promise<RegionComparison[]> {
+    comparar,
+    async compararCidade(estado: EstadoDoJogo): Promise<ComparacaoDaRegiao[]> {
       // Carrega tudo antes: depois as fotos saem de uma vez, sem um quadro no meio.
-      await Promise.all(REGION_IDS.map((id) => regions.prepare(id)));
-      const shots = REGION_IDS.map((region) => {
-        regions.show(region);
-        const there = { ...state, ...state.regionSlots[region], region };
-        regions.update(there, 0);
-        return { region, images: compare(there) };
+      await Promise.all(IDS_DA_REGIAO.map((id) => regioes.preparar(id)));
+      const fotos = IDS_DA_REGIAO.map((regiao) => {
+        regioes.mostrar(regiao);
+        const ali = { ...estado, ...estado.lugaresDaRegiao[regiao], regiao };
+        regioes.atualizar(ali, 0);
+        return { regiao, images: comparar(ali) };
       });
-      regions.show(state.region);
-      return shots;
+      regioes.mostrar(estado.regiao);
+      return fotos;
     },
   };
 }
 
 /** Céu, luzes e água, que mudam juntos conforme a partida anda. */
-function createSkyAndWater(
-  scene: Scene,
-  renderer: WebGLRenderer,
-  preset: QualityPreset,
-  refreshShadows: () => void,
+function criarCeuEAgua(
+  cena: Scene,
+  desenhista: WebGLRenderer,
+  ajuste: AjusteDaQualidade,
+  atualizarSombras: () => void,
 ) {
-  const sky = addSky(scene, renderer);
-  const { ambient, sun } = addLights(scene, preset.shadowMapSize);
-  const sunBase = sun.color.clone();
-  const sunWarm = new Color(PARK_WARMTH.sunColor);
-  let warmth = 0;
+  const ceu = acrescentarCeu(cena, desenhista);
+  const { ambiente, sol } = acrescentarLuzes(cena, ajuste.tamanhoDoMapaDaSombra);
+  const baseDoSol = sol.color.clone();
+  const solQuente = new Color(CALOR_DO_PARQUE.corDoSol);
+  let calor = 0;
   /** No parque, cada planta feita esquenta a luz do sol; fora dele a luz volta ao normal. */
-  const warmPark = (state: GameState, seconds: number): void => {
-    const goal = state.region === 'park' ? parkPlantShare(state) * PARK_WARMTH.maxShare : 0;
-    const step = PARK_WARMTH.followPerSecond * seconds;
-    warmth += Math.max(-step, Math.min(step, goal - warmth));
-    sun.color.copy(sunBase).lerp(sunWarm, warmth);
+  const aquecerParque = (estado: EstadoDoJogo, segundos: number): void => {
+    const meta =
+      estado.regiao === 'park' ? parteDaPlantaDoParque(estado) * CALOR_DO_PARQUE.parteMaxima : 0;
+    const passo = CALOR_DO_PARQUE.acompanhamentoPorSegundo * segundos;
+    calor += Math.max(-passo, Math.min(passo, meta - calor));
+    sol.color.copy(baseDoSol).lerp(solQuente, calor);
   };
-  const water = createWaterView(getLowArea(PLAZA_BASE), sky, renderer, preset.reflection);
-  scene.add(water.mesh);
-  const weather = createWeatherView({
-    scene,
-    sky,
-    ambient,
-    sun,
-    water: water.color,
-    refreshShadows,
+  const agua = criarDesenhoDaAgua(pegarAreaBaixa(BASE_DA_PRACA), ceu, desenhista, ajuste.reflexo);
+  cena.add(agua.malha);
+  const clima = criarDesenhoDoClima({
+    cena,
+    ceu,
+    ambiente,
+    sol,
+    water: agua.cor,
+    atualizarSombras,
   });
-  let waterRegion: RegionId = 'plaza';
+  let regiaoDaAgua: IdDaRegiao = 'plaza';
   return {
-    waterMesh: water.mesh,
-    sunDirection: sky.sunDirection,
-    reflect: water.reflect,
-    update(state: GameState, dtSeconds: number, waterMeters: number): void {
-      if (state.region !== waterRegion) {
-        waterRegion = state.region;
-        water.setArea(regionLowArea(waterRegion));
+    malhaDaAgua: agua.malha,
+    direcaoDoSol: ceu.direcaoDoSol,
+    refletir: agua.refletir,
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number, aguaEmMetros: number): void {
+      if (estado.regiao !== regiaoDaAgua) {
+        regiaoDaAgua = estado.regiao;
+        agua.definirArea(areaBaixaDaRegiao(regiaoDaAgua));
       }
-      sky.tick(dtSeconds);
-      warmPark(state, dtSeconds);
-      water.update(waterMeters, dtSeconds, sky.sunDirection);
-      water.setSwirl(getSwirl(state.finale));
+      ceu.passo(dtEmSegundos);
+      aquecerParque(estado, dtEmSegundos);
+      agua.atualizar(aguaEmMetros, dtEmSegundos, ceu.direcaoDoSol);
+      agua.definirRedemoinho(pegarRedemoinho(estado.finale));
       const total = getTotalPieces();
-      const progress =
-        state.region === 'plaza'
-          ? 1 - getRemainingPieces(state) / total
-          : getCleanPercent(state) / 100;
-      weather.update(progress, dtSeconds);
+      const progresso =
+        estado.regiao === 'plaza'
+          ? 1 - pegarPecasDaPartida(estado) / total
+          : pegarLimpoEmPorcentagem(estado) / 100;
+      clima.atualizar(progresso, dtEmSegundos);
     },
   };
 }
 
-function followWindowSize(
-  renderer: WebGLRenderer,
+function seguirTamanhoDaJanela(
+  desenhista: WebGLRenderer,
   camera: PerspectiveCamera,
-  tool: ToolView,
-  preset: QualityPreset,
+  ferramenta: DesenhoDaFerramenta,
+  ajuste: AjusteDaQualidade,
 ): void {
-  const parent = renderer.domElement.parentElement;
-  if (!parent) return;
+  const pai = desenhista.domElement.parentElement;
+  if (!pai) return;
   // Observa o elemento, não a janela: o evento da janela pode chegar antes de o tamanho novo valer.
   new ResizeObserver(() => {
-    camera.aspect = parent.clientWidth / parent.clientHeight;
+    camera.aspect = pai.clientWidth / pai.clientHeight;
     camera.updateProjectionMatrix();
-    tool.setAspect(camera.aspect);
-    fitRenderer(renderer, parent, preset);
-  }).observe(parent);
+    ferramenta.definirProporcao(camera.aspect);
+    caberDesenhista(desenhista, pai, ajuste);
+  }).observe(pai);
 }
 
-function takeOverRenderer(
-  renderer: WebGLRenderer,
-  tool: ToolView,
+function assumirDesenhista(
+  desenhista: WebGLRenderer,
+  ferramenta: DesenhoDaFerramenta,
   camera: PerspectiveCamera,
 ): void {
-  tool.setAspect(camera.aspect);
+  ferramenta.definirProporcao(camera.aspect);
   // A sombra só é refeita quando algo grande muda.
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
+  desenhista.shadowMap.autoUpdate = false;
+  desenhista.shadowMap.needsUpdate = true;
   // O mundo e a ferramenta são dois desenhos: limpar e contar fica por nossa conta.
-  renderer.autoClear = false;
-  renderer.info.autoReset = false;
+  desenhista.autoClear = false;
+  desenhista.info.autoReset = false;
 }
 
 /** A câmera do jogo vê também a camada do que fica fora do reflexo. */
-function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): PerspectiveCamera {
-  const aspect = clientWidth / clientHeight;
-  const { fovDegrees, nearMeters, farMeters } = CAMERA;
-  const camera = new PerspectiveCamera(fovDegrees, aspect, nearMeters, farMeters);
-  camera.layers.enable(DRAW.unreflectedLayer);
+function criarCamera({ clientWidth, clientHeight }: HTMLCanvasElement): PerspectiveCamera {
+  const proporcao = clientWidth / clientHeight;
+  const { fovDegrees: campoDeVisaoEmGraus, pertoEmMetros, longeEmMetros } = CAMERA;
+  const camera = new PerspectiveCamera(
+    campoDeVisaoEmGraus,
+    proporcao,
+    pertoEmMetros,
+    longeEmMetros,
+  );
+  camera.layers.enable(DESENHO.semReflexoArea);
   return camera;
 }
 
@@ -203,157 +216,158 @@ function createCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspec
  * A sombra é parada: só se redesenha quando a água ou a área mudam.
  * No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando (F42).
  */
-function createShadowRefresh(renderer: WebGLRenderer, follows: boolean) {
-  let shadowLayer = -1;
-  let shadowWater = 0;
-  return (state: GameState): void => {
-    const sank = Math.abs(shadowWater - state.waterMeters) > LIGHTING.shadowRefreshMeters;
-    if (!follows || (!sank && shadowLayer === state.layerIndex)) return;
-    shadowWater = state.waterMeters;
-    shadowLayer = state.layerIndex;
-    renderer.shadowMap.needsUpdate = true;
+function criarAtualizacaoDaSombra(desenhista: WebGLRenderer, segue: boolean) {
+  let areaDaSombra = -1;
+  let aguaDaSombra = 0;
+  return (estado: EstadoDoJogo): void => {
+    const afundou =
+      Math.abs(aguaDaSombra - estado.waterMeters) > ILUMINACAO.atualizacaoDaSombraEmMetros;
+    if (!segue || (!afundou && areaDaSombra === estado.indiceDaArea)) return;
+    aguaDaSombra = estado.waterMeters;
+    areaDaSombra = estado.indiceDaArea;
+    desenhista.shadowMap.needsUpdate = true;
   };
 }
 
 /** Tudo que a praça pôs na cena some quando a pessoa está em outra região; a água serve à feira também. */
-function hostRegions(
-  scene: Scene,
-  models: ModelStore,
-  outside: ReadonlySet<Object3D>,
-  _water: Object3D,
+function hospedarRegioes(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  fora: ReadonlySet<Object3D>,
+  _agua: Object3D,
 ) {
-  const plaza = scene.children.filter((object) => !outside.has(object));
-  return createRegionHost(scene, models, plaza);
+  const praca = cena.children.filter((objeto) => !fora.has(objeto));
+  return criarAnfitriaoDaRegiao(cena, modelos, praca);
 }
 
 /** O que acompanha quem limpa não é da praça: continua visível na feira e no parque. */
-function addEverywhere(scene: Scene, outside: Set<Object3D>): Scene {
-  const everywhere = new Scene();
-  scene.add(everywhere);
-  outside.add(everywhere);
-  return everywhere;
+function acrescentarTodoLugar(cena: Scene, fora: Set<Object3D>): Scene {
+  const todoLugar = new Scene();
+  cena.add(todoLugar);
+  fora.add(todoLugar);
+  return todoLugar;
 }
 
 /** Os ajustes que as opções e as telas fazem na cena; nada aqui lê o estado. */
-function createControls(
-  scene: Scene,
-  renderer: WebGLRenderer,
-  parts: {
-    effects: ReturnType<typeof createPullEffects>;
-    impacts: ReturnType<typeof createImpacts>;
-    tool: ToolView;
-    cleaning: ReturnType<typeof createCleaning>;
+function criarControles(
+  cena: Scene,
+  desenhista: WebGLRenderer,
+  partes: {
+    efeitos: ReturnType<typeof criarEfeitosDaPuxada>;
+    impactos: ReturnType<typeof criarImpactos>;
+    ferramenta: DesenhoDaFerramenta;
+    limpando: ReturnType<typeof criarLimpando>;
   },
 ) {
-  const { effects, impacts, tool, cleaning } = parts;
+  const { efeitos, impactos, ferramenta, limpando } = partes;
   return {
-    setGlowScale(scale: number) {
-      setGlow(scene, scale);
+    definirEscalaDoBrilho(escala: number) {
+      definirBrilho(cena, escala);
     },
-    setShakeScale(scale: number) {
-      effects.setShakeScale(scale);
-      impacts.setShakeScale(scale);
+    definirEscalaDoTremor(escala: number) {
+      efeitos.definirEscalaDoTremor(escala);
+      impactos.definirEscalaDoTremor(escala);
     },
-    setToolVisible(visible: boolean) {
-      tool.setVisible(visible);
-      cleaning.setToolVisible(visible);
+    definirFerramentaVisivel(visivel: boolean) {
+      ferramenta.definirVisivel(visivel);
+      limpando.definirFerramentaVisivel(visivel);
     },
-    setHandSway: tool.setSway,
-    setPulling: tool.setPulling,
-    setScoreboard: cleaning.setScoreboard,
-    invalidateShadows() {
-      renderer.shadowMap.needsUpdate = true;
+    definirGingadoDaMao: ferramenta.definirGingado,
+    definirPuxando: ferramenta.definirPuxando,
+    definirPlacar: limpando.definirPlacar,
+    invalidarSombras() {
+      desenhista.shadowMap.needsUpdate = true;
     },
   };
 }
 
-export function createSceneView(
-  renderer: WebGLRenderer,
-  models: ModelStore,
-  preset: QualityPreset,
-): SceneView {
-  const scene = new Scene();
-  const camera = createCamera(renderer.domElement);
-  const sky = createSkyAndWater(scene, renderer, preset, () => {
-    renderer.shadowMap.needsUpdate = true;
+export function criarDesenhoDaCena(
+  desenhista: WebGLRenderer,
+  modelos: AcervoDeModelos,
+  ajuste: AjusteDaQualidade,
+): DesenhoDaCena {
+  const cena = new Scene();
+  const camera = criarCamera(desenhista.domElement);
+  const ceu = criarCeuEAgua(cena, desenhista, ajuste, () => {
+    desenhista.shadowMap.needsUpdate = true;
   });
-  const cart = createCartView(scene, models);
-  const money = createMoneyView(scene, camera, models);
-  const outside = new Set(scene.children);
-  const reopening = addPlaza(scene, models);
-  addSkyline(scene);
-  const targets = createTargetsHost(scene, models, preset);
-  const revival = createRevival(scene);
-  const everywhere = addEverywhere(scene, outside);
-  const cleaning = createCleaning(scene, everywhere, camera, models);
-  const tool = createToolView(models);
-  takeOverRenderer(renderer, tool, camera);
-  let overview = false; // câmera no alto: sem a ferramenta na mão
-  const refreshShadow = createShadowRefresh(renderer, preset.detailShadows);
-  const impacts = createImpacts(everywhere, models);
-  const effects = createPullEffects(everywhere, camera, models, tool, LAYERS.length);
-  const updateHand = createHandTool(tool);
-  const bigObjects = createBigObjects(everywhere, models, impacts, effects);
-  const rares = createRares(scene, camera, models);
-  const finale = createEnding(scene, everywhere, models);
-  followWindowSize(renderer, camera, tool, preset);
-  const regions = hostRegions(scene, models, outside, sky.waterMesh);
-  warmUp(renderer, scene, camera);
-  renderer.shadowMap.needsUpdate = true;
+  const carrinho = criarDesenhoDoCarrinho(cena, modelos);
+  const dinheiro = criarDesenhoDoDinheiro(cena, camera, modelos);
+  const fora = new Set(cena.children);
+  const lojasReabrindo = acrescentarPraca(cena, modelos);
+  acrescentarHorizonte(cena);
+  const alvos = criarAnfitriaoDosAlvos(cena, modelos, ajuste);
+  const reabertura = criarReabertura(cena);
+  const todoLugar = acrescentarTodoLugar(cena, fora);
+  const limpando = criarLimpando(cena, todoLugar, camera, modelos);
+  const ferramenta = criarDesenhoDaFerramenta(modelos);
+  assumirDesenhista(desenhista, ferramenta, camera);
+  let visaoGeral = false; // câmera no alto: sem a ferramenta na mão
+  const atualizarSombra = criarAtualizacaoDaSombra(desenhista, ajuste.sombrasDoDetalhe);
+  const impactos = criarImpactos(todoLugar, modelos);
+  const efeitos = criarEfeitosDaPuxada(todoLugar, camera, modelos, ferramenta, MATERIAIS.length);
+  const atualizarMao = criarFerramentaDaMao(ferramenta);
+  const objetosGrandes = criarObjetosGrandes(todoLugar, modelos, impactos, efeitos);
+  const raros = criarRaros(cena, camera, modelos);
+  const final = criarFinal(cena, todoLugar, modelos);
+  seguirTamanhoDaJanela(desenhista, camera, ferramenta, ajuste);
+  const regioes = hospedarRegioes(cena, modelos, fora, ceu.malhaDaAgua);
+  aquecer(desenhista, cena, camera);
+  desenhista.shadowMap.needsUpdate = true;
   return {
-    scene,
+    cena,
     camera,
-    ...createPhotos(renderer, scene, sky, regions),
-    render() {
-      renderer.info.reset();
-      if (!overview) sky.reflect(scene, camera);
-      renderer.clear();
-      renderer.render(scene, camera);
-      if (!overview) tool.render(renderer);
+    ...criarFotos(desenhista, cena, ceu, regioes),
+    desenhar() {
+      desenhista.info.reset();
+      if (!visaoGeral) ceu.refletir(cena, camera);
+      desenhista.clear();
+      desenhista.render(cena, camera);
+      if (!visaoGeral) ferramenta.desenhar(desenhista);
     },
-    prepareRegion: regions.prepare,
-    update(state, frameSeconds, waterOverride) {
-      regions.show(state.region);
-      regions.update(state, frameSeconds);
-      cart.update(state, frameSeconds);
-      if (impacts.holds(frameSeconds)) return;
-      const water = impacts.waterMeters(state, frameSeconds, waterOverride);
-      sky.update(state, frameSeconds, water);
-      const wet =
-        state.region === 'park' || water <= LOOK.water.visibleAboveMeters
-          ? REGION_VIEW.dryWaterMeters
-          : water;
-      models.updateSurfaces(frameSeconds, wet, sky.sunDirection);
-      updateHand(state);
-      tool.update(frameSeconds);
-      targets.update(state, camera, water, frameSeconds);
-      revival.update(state, frameSeconds);
-      reopening.update(state, frameSeconds);
-      cleaning.update(state, frameSeconds);
-      rares.update(state, frameSeconds);
-      finale.update(state, frameSeconds);
-      overview = state.finale.stage === 'draining';
-      effects.follow(state);
-      effects.update(frameSeconds);
-      bigObjects.update(frameSeconds);
-      money.update(state, frameSeconds);
-      impacts.update(state, water, frameSeconds);
-      refreshShadow(state);
+    prepararRegiao: regioes.preparar,
+    atualizar(estado, quadroEmSegundos, trocaDaAgua) {
+      regioes.mostrar(estado.regiao);
+      regioes.atualizar(estado, quadroEmSegundos);
+      carrinho.atualizar(estado, quadroEmSegundos);
+      if (impactos.seguradas(quadroEmSegundos)) return;
+      const agua = impactos.waterMeters(estado, quadroEmSegundos, trocaDaAgua);
+      ceu.atualizar(estado, quadroEmSegundos, agua);
+      const molhado =
+        estado.regiao === 'park' || agua <= OLHAR.water.visivelAcimaEmMetros
+          ? DESENHO_DA_REGIAO.aguaSecaEmMetros
+          : agua;
+      modelos.atualizarSuperficies(quadroEmSegundos, molhado, ceu.direcaoDoSol);
+      atualizarMao(estado);
+      ferramenta.atualizar(quadroEmSegundos);
+      alvos.atualizar(estado, camera, agua, quadroEmSegundos);
+      reabertura.atualizar(estado, quadroEmSegundos);
+      lojasReabrindo.atualizar(estado, quadroEmSegundos);
+      limpando.atualizar(estado, quadroEmSegundos);
+      raros.atualizar(estado, quadroEmSegundos);
+      final.atualizar(estado, quadroEmSegundos);
+      visaoGeral = estado.finale.etapa === 'draining';
+      efeitos.seguir(estado);
+      efeitos.atualizar(quadroEmSegundos);
+      objetosGrandes.atualizar(quadroEmSegundos);
+      dinheiro.atualizar(estado, quadroEmSegundos);
+      impactos.atualizar(estado, agua, quadroEmSegundos);
+      atualizarSombra(estado);
     },
-    react(event, state) {
-      rares.react(event, effects.burst);
-      revival.react(event, state);
-      reopening.react(event, state);
-      targets.react(event, state);
-      bigObjects.react(event, state);
-      effects.react(event, state);
-      impacts.react(event, state);
-      money.react(event, state);
-      finale.react(event);
+    reagir(evento, estado) {
+      raros.reagir(evento, efeitos.estouro);
+      reabertura.reagir(evento, estado);
+      lojasReabrindo.reagir(evento, estado);
+      alvos.reagir(evento, estado);
+      objetosGrandes.reagir(evento, estado);
+      efeitos.reagir(evento, estado);
+      impactos.reagir(evento, estado);
+      dinheiro.reagir(evento, estado);
+      final.reagir(evento);
       // Cada batida da pá no plantio mexe a mão.
-      if (event.type === 'plantStrike') tool.kick(PLANTING.strikesPerSecond);
+      if (evento.type === 'plantStrike') ferramenta.empurrar(PLANTIO.batidasPorSegundo);
     },
-    shake: effects.shake,
-    ...createControls(scene, renderer, { effects, impacts, tool, cleaning }),
+    tremer: efeitos.tremer,
+    ...criarControles(cena, desenhista, { efeitos, impactos, ferramenta, limpando }),
   };
 }

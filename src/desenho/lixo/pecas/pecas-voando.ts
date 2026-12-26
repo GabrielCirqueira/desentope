@@ -1,126 +1,128 @@
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
-import { getMaterial, type Material } from '#configuracao/lixo/materiais';
-import { LAYERS, type Layer, type LayerId } from '#configuracao/lixo/resistencia';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
+import { type Material, pegarMaterial } from '#configuracao/lixo/materiais';
+import { type Area, type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 
-interface Flight {
+interface Voo {
   /** De 0 a 1; 1 é livre. */
   t: number;
   from: Vector3;
   to: Vector3;
-  scale: number;
-  spin: number;
+  escala: number;
+  rodopio: number;
 }
 
-interface Carrier {
-  layerIndex: number;
-  style: Material['flight'];
+interface Portador {
+  indiceDaArea: number;
+  estilo: Material['voo'];
   meshes: InstancedMesh[];
-  flights: Flight[];
-  next: number;
+  voos: Voo[];
+  proximo: number;
 }
 
 /** Quanto a peça sobe enquanto estica, antes de sair. */
-const HELD_LIFT_METERS = 0.3;
-const matrix = new Matrix4();
-const position = new Vector3();
-const rotation = new Quaternion();
+const ELEVACAO_SEGURADA_EM_METROS = 0.3;
+const matriz = new Matrix4();
+const posicao = new Vector3();
+const giro = new Quaternion();
 const euler = new Euler();
-const size = new Vector3();
+const tamanho = new Vector3();
 
-function createCarrier(
-  scene: Scene,
-  models: ModelStore,
-  layer: Layer,
-  layerIndex: number,
-): Carrier[] {
-  return layer.trashModels.map((name) => {
+function criarPortador(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  area: Area,
+  indiceDaArea: number,
+): Portador[] {
+  return area.modelosDoLixo.map((nome) => {
     const meshes: InstancedMesh[] = [];
-    models.getModel(name).traverse((child) => {
-      if (!(child instanceof Mesh)) return;
-      const mesh = new InstancedMesh(child.geometry, child.material, FEEL.flying.perModel);
-      mesh.frustumCulled = false;
+    modelos.pegarModelo(nome).traverse((filho) => {
+      if (!(filho instanceof Mesh)) return;
+      const malha = new InstancedMesh(filho.geometry, filho.material, SENSACAO.voando.porModelo);
+      malha.frustumCulled = false;
       // Peça parada com tamanho zero ainda conta triângulos: só aparece em voo.
-      mesh.visible = false;
-      for (let i = 0; i < FEEL.flying.perModel; i++) mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
-      meshes.push(mesh);
-      scene.add(mesh);
+      malha.visible = false;
+      for (let i = 0; i < SENSACAO.voando.porModelo; i++)
+        malha.setMatrixAt(i, matriz.makeScale(0, 0, 0));
+      meshes.push(malha);
+      cena.add(malha);
     });
-    const flights = Array.from({ length: FEEL.flying.perModel }, () => ({
+    const voos = Array.from({ length: SENSACAO.voando.porModelo }, () => ({
       t: 1,
       from: new Vector3(),
       to: new Vector3(),
-      scale: 1,
-      spin: 0,
+      escala: 1,
+      rodopio: 0,
     }));
-    const style = getMaterial(layer.id).flight;
-    return { layerIndex, style, meshes, flights, next: 0 };
+    const estilo = pegarMaterial(area.id).voo;
+    return { indiceDaArea, estilo, meshes, voos, proximo: 0 };
   });
 }
 
 /** Curva do ponto puxado até a mochila, esticada no começo e encolhendo no fim. */
-function place(flight: Flight, style: Material['flight']): Matrix4 {
-  const t = flight.t;
+function colocar(voo: Voo, estilo: Material['voo']): Matrix4 {
+  const t = voo.t;
   // Primeiro puxa e volta no lugar; só depois sai.
-  const held = t < style.hold ? Math.sin((Math.PI * t) / style.hold) : 0;
-  const travel = Math.max(0, t - style.hold) / (1 - style.hold);
-  position.lerpVectors(flight.from, flight.to, travel * travel);
-  const hop = Math.abs(Math.sin(Math.PI * style.hops * travel));
-  position.y += hop * style.arcMeters * (1 - travel / 2) + held * HELD_LIFT_METERS;
-  const { startScale, endScale } = FEEL.flying;
-  const shrink = flight.scale * (startScale + (endScale - startScale) * t);
-  const stretch = 1 + style.stretch * (style.hold > 0 ? held : Math.max(0, 1 - t * 4));
-  size.set(shrink, shrink * stretch, shrink);
-  if (t >= 1) size.setScalar(0);
-  rotation.setFromEuler(euler.set(t * flight.spin, t * flight.spin * 2, 0));
-  return matrix.compose(position, rotation, size);
+  const segurado = t < estilo.segurada ? Math.sin((Math.PI * t) / estilo.segurada) : 0;
+  const viagem = Math.max(0, t - estilo.segurada) / (1 - estilo.segurada);
+  posicao.lerpVectors(voo.from, voo.to, viagem * viagem);
+  const pulinho = Math.abs(Math.sin(Math.PI * estilo.pulinhos * viagem));
+  posicao.y +=
+    pulinho * estilo.arcoEmMetros * (1 - viagem / 2) + segurado * ELEVACAO_SEGURADA_EM_METROS;
+  const { escalaInicial, escalaFinal } = SENSACAO.voando;
+  const encolhimento = voo.escala * (escalaInicial + (escalaFinal - escalaInicial) * t);
+  const esticar = 1 + estilo.esticar * (estilo.segurada > 0 ? segurado : Math.max(0, 1 - t * 4));
+  tamanho.set(encolhimento, encolhimento * esticar, encolhimento);
+  if (t >= 1) tamanho.setScalar(0);
+  giro.setFromEuler(euler.set(t * voo.rodopio, t * voo.rodopio * 2, 0));
+  return matriz.compose(posicao, giro, tamanho);
 }
 
-function advance(carrier: Carrier, dtSeconds: number): void {
-  const flying = carrier.flights.some((flight) => flight.t < 1);
-  for (const mesh of carrier.meshes) mesh.visible = flying;
-  for (const [index, flight] of carrier.flights.entries()) {
-    if (flight.t >= 1) continue;
-    flight.t = Math.min(1, flight.t + dtSeconds / carrier.style.seconds);
-    const placed = place(flight, carrier.style);
-    for (const mesh of carrier.meshes) {
-      mesh.setMatrixAt(index, placed);
-      mesh.instanceMatrix.needsUpdate = true;
+function avancar(portador: Portador, dtEmSegundos: number): void {
+  const voando = portador.voos.some((voo) => voo.t < 1);
+  for (const malha of portador.meshes) malha.visible = voando;
+  for (const [indice, voo] of portador.voos.entries()) {
+    if (voo.t >= 1) continue;
+    voo.t = Math.min(1, voo.t + dtEmSegundos / portador.estilo.segundos);
+    const colocado = colocar(voo, portador.estilo);
+    for (const malha of portador.meshes) {
+      malha.setMatrixAt(indice, colocado);
+      malha.instanceMatrix.needsUpdate = true;
     }
   }
 }
 
-export function createFlyingPieces(scene: Scene, models: ModelStore, layerCount: number) {
-  const carriers = LAYERS.slice(0, layerCount).flatMap((layer, index) =>
-    createCarrier(scene, models, layer, index),
+export function criarPecasVoando(cena: Scene, modelos: AcervoDeModelos, quantidadeDeAreas: number) {
+  const portadores = MATERIAIS.slice(0, quantidadeDeAreas).flatMap((area, indice) =>
+    criarPortador(cena, modelos, area, indice),
   );
 
-  const launchOne = (layerIndex: number, from: Vector3, to: Vector3): void => {
-    const options = carriers.filter((carrier) => carrier.layerIndex === layerIndex);
-    const carrier = options[Math.floor(Math.random() * options.length)];
-    const flight = carrier?.flights[carrier.next];
-    if (!carrier || !flight) return;
-    carrier.next = (carrier.next + 1) % carrier.flights.length;
-    const spread = FEEL.flying.scatterMeters;
-    flight.t = 0;
-    flight.from.copy(from);
-    flight.from.x += (Math.random() - 0.5) * spread;
-    flight.from.z += (Math.random() - 0.5) * spread;
-    flight.to.copy(to);
-    const id = LAYERS[layerIndex]?.id as LayerId;
-    flight.scale = FEEL.flying.scaleByLayer[id] ?? 1;
-    flight.spin = (Math.random() - 0.5) * carrier.style.spinRadians;
+  const lancarUm = (indiceDaArea: number, from: Vector3, ate: Vector3): void => {
+    const opcoes = portadores.filter((portador) => portador.indiceDaArea === indiceDaArea);
+    const portador = opcoes[Math.floor(Math.random() * opcoes.length)];
+    const voo = portador?.voos[portador.proximo];
+    if (!portador || !voo) return;
+    portador.proximo = (portador.proximo + 1) % portador.voos.length;
+    const espalhamento = SENSACAO.voando.espalhamentoEmMetros;
+    voo.t = 0;
+    voo.from.copy(from);
+    voo.from.x += (Math.random() - 0.5) * espalhamento;
+    voo.from.z += (Math.random() - 0.5) * espalhamento;
+    voo.to.copy(ate);
+    const id = MATERIAIS[indiceDaArea]?.id as IdDoMaterial;
+    voo.escala = SENSACAO.voando.escalaPorArea[id] ?? 1;
+    voo.rodopio = (Math.random() - 0.5) * portador.estilo.rodopioEmRadianos;
   };
 
   return {
     /** Uma puxada que tira 30 peças mostra só algumas voando. */
-    launch(layerIndex: number, count: number, from: Vector3, to: Vector3): void {
-      const shown = Math.min(count, FEEL.flying.maxPerPull);
-      for (let i = 0; i < shown; i++) launchOne(layerIndex, from, to);
+    lancar(indiceDaArea: number, quantidade: number, from: Vector3, ate: Vector3): void {
+      const mostrado = Math.min(quantidade, SENSACAO.voando.maximoPorPuxada);
+      for (let i = 0; i < mostrado; i++) lancarUm(indiceDaArea, from, ate);
     },
-    update(dtSeconds: number): void {
-      for (const carrier of carriers) advance(carrier, dtSeconds);
+    atualizar(dtEmSegundos: number): void {
+      for (const portador of portadores) avancar(portador, dtEmSegundos);
     },
   };
 }

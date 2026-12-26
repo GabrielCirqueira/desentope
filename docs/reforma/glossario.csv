@@ -14,7 +14,7 @@ activation;ativacao;n
 active;ativo;a
 activity;atividade;n
 adaptive;ajustavel;a
-add;somar;v
+add;acrescentar;v
 adjacent;vizinho;a
 adjust;ajustar;v
 advance;avancar;v
@@ -30,7 +30,7 @@ aims;mira;n
 air;ar;n
 align;alinhar;v
 alive;vivo;a
-all;todos;a
+all;todo;a
 allowed;permitido;a
 along;ao longo;p
 already;ja;p
@@ -53,6 +53,7 @@ append;anexar;v
 apply;aplicar;v
 approach;aproximacao;n
 approach;aproximar;v
+arc;arco;n
 arm;braco;n
 around;em volta;p
 arrival;chegada;n
@@ -63,6 +64,7 @@ arrow;seta;n
 arrows;setas;n
 art;arte;n
 aside;de lado;p
+ask;pergunta;n
 ask;pedir;v
 asked;pedido;a
 asking;pedindo;a
@@ -94,6 +96,7 @@ bag;saco;n
 bags;sacos;n
 bake;gravar;v
 baked;gravado;a
+bakery;padaria;n
 balance;ritmo;n
 balls;bolas;n
 band;faixa;n
@@ -128,7 +131,7 @@ between;entre;p
 bicycle;bicicleta;n
 big;grande;n
 bike;bicicleta;n
-bin;cacamba;n
+bin;cuba;n
 bind;ligar;v
 binding;atalho;n
 bindings;atalhos;n
@@ -158,6 +161,7 @@ boil;ferver;v
 bone;osso;n
 boost;reforco;n
 boosted;reforcado;a
+boot;abertura;n
 boots;botas;n
 bot;robo;n
 bottle;garrafa;n
@@ -169,6 +173,7 @@ bounced;quicou;v
 bounding;envolvente;a
 bounds;limites;n
 box;caixa;n
+break;quebra;n
 break;quebrar;v
 breakable;quebravel;a
 breath;respiracao;n
@@ -178,6 +183,7 @@ bright;claro;a
 brightness;brilho;n
 broken;quebrado;a
 broom;vassoura;n
+browser;navegador;n
 brush;escova;n
 bubble;bolha;n
 bubbles;bolhas;n
@@ -218,10 +224,11 @@ cancel;cancelar;v
 candidate;candidato;n
 candidates;candidatos;n
 cans;latinhas;n
-cap;limitar;v
 cap;limite;n
+cap;limitar;v
 capacity;capacidade;n
 caps;limites;n
+capture;captura;n
 capture;fotografar;v
 car;carro;n
 card;cartao;n
@@ -229,6 +236,7 @@ cards;cartoes;n
 carrier;portador;n
 carriers;portadores;n
 carries;leva;v
+carry;resto;n
 carry;levar;v
 cart;carrinho;n
 cast;lancar;v
@@ -236,9 +244,10 @@ casts;lancamentos;n
 cat;gato;n
 catalog;catalogo;n
 cause;causa;n
+celebrate;comemoracao;n
 celebrate;comemorar;v
 celebrated;comemorado;a
-cell;casa;n
+cell;celula;n
 cells;casas;n
 center;centro;n
 centered;centralizado;a
@@ -249,6 +258,7 @@ change;mudar;v
 changed;mudou;v
 charge;carga;n
 chatter;conversa;n
+cheap;barato;a
 check;conferir;v
 cheer;comemorar;v
 cheering;comemorando;a
@@ -266,20 +276,22 @@ circle;circulo;n
 circling;rodeando;a
 city;cidade;n
 clamp;limitar;v
+class;classe;n
 claw;garra;n
 claws;garras;n
-clean;limpar;v
 clean;limpo;a
+clean;limpar;v
 cleaned;limpo;a
 cleaning;limpando;a
-clear;limpar;v
 clear;limpo;a
+clear;limpar;v
 cleared;limpo;a
 click;clique;n
 clicks;cliques;n
+climb;subida;n
 climb;subir;v
-clip;cortar;v
 clip;recorte;n
+clip;cortar;v
 clipping;recorte;n
 clock;relogio;n
 clod;torrao;n
@@ -308,6 +320,7 @@ collect;recolher;v
 collected;recolhido;a
 collection;colecao;n
 color;cor;n
+color;colorir;v
 colors;cores;n
 colour;cor;n
 column;coluna;n
@@ -321,11 +334,12 @@ compare;comparar;v
 comparison;comparacao;n
 compass;bussola;n
 compile;compilar;v
-complete;completar;v
 complete;completo;a
+complete;completar;v
 completed;completo;a
 component;componente;n
 compose;compor;v
+compost;adubo;n
 compute;calcular;v
 concrete;concreto;n
 condition;condicao;n
@@ -355,15 +369,17 @@ corner;canto;n
 corners;cantos;n
 cost;custo;n
 costs;custos;n
-count;contar;v
 count;quantidade;n
+count;contar;v
 counter;contador;n
 counters;contadores;n
 counts;quantidades;n
+cover;cobertura;n
 cover;cobrir;v
 covered;coberto;a
 covering;cobertura;n
 coyote;tolerancia;n
+crack;rachadura;n
 crack;rachar;v
 cracks;rachaduras;n
 crate;caixote;n
@@ -391,8 +407,8 @@ curves;curvas;n
 custom;proprio;a
 customer;freguesa;n
 customers;fregueses;n
-cut;cortar;v
 cut;corte;n
+cut;cortar;v
 cycle;ciclo;n
 cycles;ciclos;n
 damage;dano;n
@@ -408,6 +424,7 @@ debug;depuracao;n
 decay;decaimento;n
 deck;piso;n
 decline;recusa;n
+decline;recusar;v
 decode;decodificar;v
 deep;fundo;a
 default;padrao;n
@@ -419,10 +436,11 @@ delete;apagar;v
 deliver;entregar;v
 delta;diferenca;n
 deny;negar;v
-deps;pecas;n
+deps;dependencias;n
 depth;profundidade;n
 describe;descrever;v
 description;descricao;n
+design;desenho;n
 desktop;computador;n
 destination;destino;n
 detach;soltar;v
@@ -461,13 +479,15 @@ done;pronto;a
 door;porta;n
 doors;portas;n
 dormant;adormecido;a
+dot;produto;n
 double;dobro;a
-down;baixo;n
+down;para baixo;p
 downhill;descida;n
 drag;arrasto;n
 drain;ralo;n
 draining;escoando;a
 drains;ralos;n
+draw;desenho;n
 draw;desenhar;v
 drawer;desenhista;n
 drawing;desenho;n
@@ -481,6 +501,7 @@ dropped;soltou;v
 drops;pingos;n
 dry;seco;a
 drying;secando;a
+duck;abaixada;n
 duck;abaixar;v
 due;vencido;a
 dull;parado;a
@@ -507,9 +528,10 @@ elapsed;decorrido;a
 element;elemento;n
 elements;elementos;n
 elevation;elevacao;n
+emissive;emissivo;a
 emit;avisar;v
-empty;esvaziar;v
 empty;vazio;a
+empty;esvaziar;v
 emptying;esvaziando;a
 enable;ligar;v
 enabled;ligado;a
@@ -527,16 +549,19 @@ entries;entradas;n
 entry;entrada;n
 env;ambiente;n
 environment;ambiente;n
+equip;equipar;v
 equipped;equipado;a
 erase;apagar;v
 error;erro;n
 errors;erros;n
 event;evento;n
 events;eventos;n
-every;todo;a
+every;intervalo;n
+everything;tudo;n
 everywhere;todo lugar;n
 exclude;excluir;v
 exit;sair;v
+expected;esperado;a
 expensive;caro;a
 expose;expor;v
 exposure;exposicao;n
@@ -552,11 +577,11 @@ facing;virado;a
 factor;fator;n
 factors;fatores;n
 factory;fabrica;n
-fade;esmaecer;v
 fade;esmaecimento;n
+fade;esmaecer;v
 fail;falhar;v
-fall;cair;v
 fall;queda;n
+fall;cair;v
 fallback;reserva;n
 fallen;caido;a
 falling;caindo;a
@@ -580,11 +605,12 @@ fields;campos;n
 figure;figura;n
 file;arquivo;n
 files;arquivos;n
+fill;enchimento;n
 fill;encher;v
 filled;cheio;a
 fills;enche;v
-filter;filtrar;v
 filter;filtro;n
+filter;filtrar;v
 finale;final;n
 find;achar;v
 finds;achados;n
@@ -596,16 +622,20 @@ fire;disparar;v
 fireworks;fogos;n
 first;primeiro;a
 fish;peixe;n
-fit;caber;v
 fit;cabido;a
+fit;caber;v
 fits;cabe;v
+five;cinco;n
+fix;arrumar;v
 fixed;fixo;a
 flag;marca;n
 flags;marcas;n
 flap;abano;n
 flaps;abanos;n
 flash;clarao;n
+flash;piscar;v
 flat;plano;a
+flee;fuga;n
 flee;fugir;v
 fleeing;fugindo;a
 flight;voo;n
@@ -621,6 +651,7 @@ flower;flor;n
 flowers;flores;n
 flown;voou;v
 flush;descarregar;v
+fly;voo;n
 fly;voar;v
 flying;voando;a
 foam;espuma;n
@@ -629,6 +660,7 @@ fog;neblina;n
 folder;pasta;n
 folders;pastas;n
 foliage;folhagem;n
+follow;acompanhamento;n
 follow;seguir;v
 follows;segue;v
 font;letra;n
@@ -638,7 +670,7 @@ foot;pe;n
 footprint;rastro;n
 footprints;rastros;n
 for;para;p
-force;forca;n
+force;intensidade;n
 forced;forcado;a
 format;formatar;v
 forward;para frente;p
@@ -659,10 +691,12 @@ from;de;p
 front;frente;n
 frozen;congelado;a
 fruit;fruta;n
+frustum;campo;n
 fulfill;cumprir;v
 full;cheio;a
 gain;ganho;n
 gained;ganhou;v
+gallery;galeria;n
 game;jogo;n
 gamepad;controle;n
 gamepads;controles;n
@@ -688,9 +722,11 @@ givers;mandantes;n
 glass;vidro;n
 glow;brilho;n
 glows;brilhos;n
+go;ir;v
 goal;meta;n
 goals;metas;n
 golden;dourado;a
+gone;sumido;a
 gone;sumido;v
 good;bom;a
 goods;mercadorias;n
@@ -709,10 +745,12 @@ grid;grade;n
 grids;grades;n
 grime;encardido;n
 grip;pegada;n
-ground;chao;n
+ground;terreno;n
 grounded;no chao;p
 group;grupo;n
+group;agrupar;v
 groups;grupos;n
+grow;crescimento;n
 grow;crescer;v
 growing;crescendo;a
 grown;crescido;a
@@ -736,6 +774,7 @@ header;cabecalho;n
 heading;rumo;n
 heads;cabecas;n
 heap;amontoado;n
+hear;escuta;n
 hear;ouvir;v
 heart;coracao;n
 heavies;pesados;n
@@ -748,6 +787,7 @@ helper;apoio;n
 here;aqui;p
 hero;destaque;n
 hidden;escondido;a
+hide;esconderijo;n
 hide;esconder;v
 hideout;esconderijo;n
 hideouts;esconderijos;n
@@ -759,6 +799,7 @@ hint;sugerir;v
 hinted;sugerido;a
 hints;dicas;n
 hip;quadril;n
+hit;batida;n
 hit;bater;v
 hits;batidas;n
 hold;segurada;n
@@ -773,9 +814,11 @@ hops;pulinhos;n
 horizon;horizonte;n
 hose;mangueira;n
 host;anfitriao;n
+host;hospedar;v
 hot;quente;a
 hour;hora;n
 hours;horas;n
+hover;flutuacao;n
 hover;pairar;v
 how;como;p
 hud;painel;n
@@ -786,6 +829,7 @@ icon;icone;n
 icons;icones;n
 identity;identidade;n
 idle;parado;a
+ignore;descarte;n
 ignore;ignorar;v
 image;imagem;n
 images;imagens;n
@@ -831,8 +875,8 @@ job;trabalho;n
 join;juntar;v
 joint;junta;n
 judge;julgar;v
-jump;pular;v
 jump;pulo;n
+jump;pular;v
 jumping;pulando;a
 jumps;pulos;n
 just;agora;p
@@ -858,10 +902,12 @@ ladder;escada;n
 lag;atraso;n
 lamp;lampada;n
 lamps;lampadas;n
+land;pouso;n
 land;pousar;v
 landed;pousou;v
 landing;pouso;n
 lane;pista;n
+lanes;pistas;n
 lap;volta;n
 large;grande;a
 last;ultimo;a
@@ -877,16 +923,18 @@ layer;area;n
 layers;areas;n
 layout;mapa;n
 layouts;mapas;n
+lead;antecipacao;n
 leaf;folha;n
 lean;inclinar;v
 learned;aprendido;a
 learning;aprendizado;n
 least;menos;p
+leave;saida;n
 leave;sair;v
 leaves;folhas;n
 leaving;saindo;a
+left;esquerdo;a
 left;esquerda;n
-left;restante;a
 leg;perna;n
 legs;pernas;n
 length;comprimento;n
@@ -897,6 +945,7 @@ level;nivel;n
 levels;niveis;n
 lid;tampa;n
 life;vida;n
+lift;elevacao;n
 lift;erguer;v
 lifted;erguido;a
 light;luz;n
@@ -907,6 +956,7 @@ limits;limites;n
 line;linha;n
 lines;linhas;n
 list;lista;n
+list;listar;v
 listen;escutar;v
 listener;ouvinte;n
 listeners;ouvintes;n
@@ -923,14 +973,15 @@ lobe;lobo;n
 locate;localizar;v
 location;lugar;n
 locator;localizador;n
+lock;trava;n
 lock;trancar;v
 locked;preso;a
-log;registrar;v
 log;registro;n
+log;registrar;v
 long;comprido;a
 longest;mais longo;p
+look;olhar;n
 look;olhar;v
-look;visual;n
 looked;olhou;v
 loop;ciclo;n
 loops;ciclos;n
@@ -948,12 +999,14 @@ mailbox;caixa de correio;n
 main;principal;a
 make;fazer;v
 manager;gerente;n
+manual;manual;a
 many;muitos;a
 map;mapa;n
 map;mapear;v
 maps;mapas;n
 margin;margem;n
 mark;marca;n
+mark;marcar;v
 marked;marcado;a
 marker;marcador;n
 market;feira;n
@@ -964,7 +1017,7 @@ match;combinar;v
 materials;materiais;n
 matrices;matrizes;n
 matrix;matriz;n
-max;maximo;n
+max;maximo;a
 maxed;no maximo;p
 maximum;maximo;n
 maybe;talvez;p
@@ -986,7 +1039,7 @@ migrate;converter;v
 migrations;conversoes;n
 milestone;marco;n
 milestones;marcos;n
-min;minimo;n
+min;minimo;a
 mine;meu;a
 minimum;minimo;n
 minute;minuto;n
@@ -1021,6 +1074,7 @@ movement;movimento;n
 moves;movimentos;n
 moving;andando;a
 mud;lama;n
+muffle;abafamento;n
 muffle;abafar;v
 muffled;abafado;a
 multiplier;multiplicador;n
@@ -1030,9 +1084,10 @@ mute;mudo;a
 name;nome;n
 named;com nome;p
 names;nomes;n
+native;nativo;a
 nature;natureza;n
 near;perto;a
-nearby;por perto;p
+nearby;proximo daqui;a
 nearest;mais perto;p
 neck;pescoco;n
 need;precisar;v
@@ -1042,10 +1097,12 @@ needs;precisa;v
 negative;negativo;a
 neighbors;vizinhos;n
 new;novo;a
+news;novidades;n
 newsstand;banca;n
 next;proximo;a
 niche;nicho;n
 niches;nichos;n
+no;sem;p
 node;no;n
 nodes;nos;n
 noise;ruido;n
@@ -1075,6 +1132,7 @@ octave;oitava;n
 of;de;p
 off;desligado;p
 offer;oferta;n
+offer;oferecer;v
 offered;oferecido;a
 offscreen;fora da tela;p
 offset;desvio;n
@@ -1100,9 +1158,10 @@ order;ordem;n
 ordered;ordenado;a
 origin;origem;n
 originals;originais;n
+orphan;orfao;a
 other;outro;a
 others;outros;n
-out;fora;p
+out;para fora;p
 outcome;resultado;n
 outer;externo;a
 outline;contorno;n
@@ -1112,8 +1171,10 @@ outside;fora;p
 outward;para fora;p
 over;sobre;p
 overhang;beiral;n
+overlap;sobreposicao;n
 overlay;camada;n
 overlays;camadas;n
+override;troca;n
 override;trocar;v
 overshoot;passar do ponto;v
 overview;visao geral;n
@@ -1124,15 +1185,15 @@ owner;dono;n
 owners;donos;n
 owns;possui;v
 pace;ritmo;n
-pack;empacotar;v
 pack;pacote;n
+pack;empacotar;v
 pad;controle;n
 pads;controles;n
 page;pagina;n
 pages;paginas;n
 paid;pago;a
-paint;pintar;v
 paint;tinta;n
+paint;pintar;v
 painted;pintado;a
 painter;pintor;n
 painting;pintando;a
@@ -1140,6 +1201,7 @@ pair;par;n
 pairs;pares;n
 palette;paleta;n
 palm;palmeira;n
+pan;lado;n
 pane;painel;n
 panel;painel;n
 panes;paineis;n
@@ -1171,6 +1233,7 @@ paths;caminhos;n
 pause;pausa;n
 pause;pausar;v
 paused;pausado;a
+pay;pagamento;n
 pay;pagar;v
 pays;paga;v
 pending;pendente;a
@@ -1192,6 +1255,7 @@ petted;acariciado;a
 phase;fase;n
 photo;foto;n
 photos;fotos;n
+pick;escolha;n
 pick;escolher;v
 picked;escolhido;a
 picks;escolhas;n
@@ -1204,8 +1268,8 @@ pile;monte;n
 piles;montes;n
 pitch;inclinacao;n
 pivot;pivo;n
-place;colocar;v
 place;lugar;n
+place;colocar;v
 placed;colocado;a
 placement;colocacao;n
 places;lugares;n
@@ -1233,30 +1297,34 @@ player;jogador;n
 playing;tocando;a
 plaza;praca;n
 plug;tampao;n
+plug;tampar;v
 pocket;bolso;n
-point;apontar;v
 point;ponto;n
+point;apontar;v
 pointer;ponteiro;n
 pointing;apontando;a
 points;pontos;n
+poll;consulta;n
 poll;consultar;v
 polling;consultando;a
+polygon;poligono;n
 pond;lago;n
 pool;reserva;n
 pools;reservas;n
 pop;estalo;n
 popcorn;pipoca;n
-portal;portao;n
-portals;portoes;n
+port;porta;n
+portals;portais;n
 portrait;retrato;n
 portraits;retratos;n
+pose;pose;n
 position;posicao;n
 positions;posicoes;n
 positive;positivo;a
 possible;possivel;a
 post;poste;n
 poster;cartaz;n
-power;forca;n
+power;potencia;n
 preference;preferencia;n
 prefix;prefixo;n
 preload;carregar antes;v
@@ -1276,7 +1344,9 @@ priorities;prioridades;n
 priority;prioridade;n
 prize;premio;n
 prized;premiado;a
+probe;sondagem;n
 probe;sondar;v
+program;programa;n
 programs;programas;n
 progress;progresso;n
 projection;projecao;n
@@ -1300,6 +1370,7 @@ pulse;pulso;n
 pulses;pulsos;n
 purchase;compra;n
 purchases;compras;n
+push;empurrao;n
 push;empurrar;v
 pushed;empurrado;a
 pushing;empurrando;a
@@ -1315,6 +1386,7 @@ quiet;quieto;a
 quit;sair;v
 radians;radianos;n
 radius;raio;n
+raise;subida;n
 raise;subir;v
 raised;erguido;a
 rake;rastelo;n
@@ -1330,12 +1402,13 @@ rate;taxa;n
 ratio;proporcao;n
 raw;bruto;a
 ray;raio;n
-reach;alcancar;v
 reach;alcance;n
+reach;alcancar;v
 reachable;alcancavel;a
 reached;alcancado;a
 react;reagir;v
 reactions;reacoes;n
+read;leitura;n
 read;ler;v
 reader;leitor;n
 readonly;so leitura;p
@@ -1343,14 +1416,16 @@ ready;pronto;a
 reason;motivo;n
 reasons;motivos;n
 rebake;regravar;v
+recall;chamada;n
 recall;chamar de volta;v
 receive;receber;v
 recipe;receita;n
-record;gravar;v
 record;registro;n
+record;registrar;v
 recorder;gravador;n
 records;registros;n
 recount;recontar;v
+recover;recuperacao;n
 recover;recuperar;v
 rect;retangulo;n
 red;vermelho;a
@@ -1358,14 +1433,16 @@ reduce;reduzir;v
 reduced;reduzido;a
 reflect;refletir;v
 reflection;reflexo;n
+refresh;atualizacao;n
 refresh;atualizar;v
+refund;devolucao;n
 refund;devolver;v
 refused;recusado;a
 region;regiao;n
 regions;regioes;n
 registry;registro;n
-release;soltar;v
 release;soltura;n
+release;soltar;v
 released;solto;a
 reload;recarregar;v
 relocate;mudar de lugar;v
@@ -1382,6 +1459,7 @@ reopen;reabrir;v
 reopened;reaberto;a
 reopening;reabertura;n
 repaint;repintar;v
+repair;conserto;n
 repair;consertar;v
 repaired;consertado;a
 repairs;consertos;n
@@ -1389,8 +1467,10 @@ repeat;repetir;v
 repeated;repetido;a
 replace;trocar;v
 report;relatorio;n
+report;relatar;v
 request;pedido;n
 requests;pedidos;n
+reserve;reserva;n
 reserve;reservar;v
 reset;zerar;v
 resident;morador;n
@@ -1415,14 +1495,16 @@ reveal;revelar;v
 revealed;revelado;a
 reverse;inverter;v
 revival;reabertura;n
-reward;premiar;v
+revive;reviver;v
 reward;premio;n
+reward;premiar;v
 rib;nervura;n
 ribs;nervuras;n
-ride;brincar;v
 ride;passeio;n
+ride;brincar;v
 rides;passeios;n
 riding;brincando;a
+right;direito;a
 right;direita;n
 ring;anel;n
 rings;aneis;n
@@ -1431,8 +1513,11 @@ rise;subida;n
 rising;subindo;a
 rng;sorteio;n
 roam;passear;v
+rock;balanco;n
 rock;balancar;v
 rod;vara;n
+role;papel;n
+roll;rolagem;n
 roll;rolar;v
 rolled;rolado;a
 rolling;rolando;a
@@ -1446,11 +1531,13 @@ rotate;girar;v
 rotation;giro;n
 roughness;aspereza;n
 round;arredondar;v
+route;rota;n
 row;linha;n
 rowboat;barco a remo;n
 rows;linhas;n
 rule;regra;n
 rules;regras;n
+run;corrida;n
 run;rodar;v
 runner;corredor;n
 running;correndo;a
@@ -1478,6 +1565,7 @@ scale;escalar;v
 scaled;escalado;a
 scare;susto;n
 scared;assustado;a
+scatter;espalhamento;n
 scatter;espalhar;v
 scene;cena;n
 scenery;cenario;n
@@ -1486,10 +1574,12 @@ scheduled;agendado;a
 scoop;pazada;n
 scope;escopo;n
 score;placar;n
+score;pontuar;v
 scoreboard;placar;n
 scratch;rascunho;n
 screen;tela;n
 screens;telas;n
+scrub;esfregada;n
 scrub;esfregar;v
 scrubber;escovao;n
 scrubs;esfregadas;n
@@ -1514,16 +1604,19 @@ select;escolher;v
 selected;escolhido;a
 selector;seletor;n
 self;si mesmo;n
+sell;venda;n
 sell;vender;v
 seller;vendedor;n
 selling;vendendo;a
 send;enviar;v
 sensitivity;sensibilidade;n
 serialize;empacotar;v
+server;servidor;n
 session;sessao;n
 set;definir;v
 setting;opcao;n
 settings;opcoes;n
+settle;assentamento;n
 settle;assentar;v
 settled;assentado;a
 shade;sombra;n
@@ -1531,8 +1624,8 @@ shader;sombreador;n
 shading;sombreamento;n
 shadow;sombra;n
 shadows;sombras;n
-shake;tremer;v
 shake;tremor;n
+shake;tremer;v
 shaking;tremendo;a
 shallow;raso;a
 shape;forma;n
@@ -1561,6 +1654,7 @@ show;espetaculo;n
 show;mostrar;v
 showing;mostrando;a
 shown;mostrado;a
+shrink;encolhimento;n
 shrink;encolher;v
 shrinking;encolhendo;a
 shut;fechado;a
@@ -1578,6 +1672,7 @@ simplify;simplificar;v
 since;desde;p
 single;unico;a
 sink;afundar;v
+sit;sentada;n
 sit;sentar;v
 sitting;sentando;a
 six;seis;n
@@ -1595,8 +1690,8 @@ sledgehammer;marreta;n
 sleep;dormir;v
 sleeping;dormindo;a
 slice;fatia;n
-slide;deslizar;v
 slide;deslize;n
+slide;deslizar;v
 slider;deslizante;n
 sliding;deslizando;a
 slope;ladeira;n
@@ -1610,6 +1705,7 @@ small;pequeno;a
 smell;cheiro;n
 smooth;suave;a
 smoothing;suavizacao;n
+snap;encaixe;n
 snap;encaixar;v
 snapshot;retrato;n
 soak;encharcar;v
@@ -1622,6 +1718,7 @@ some;algum;a
 sort;ordenar;v
 sorted;ordenado;a
 sound;som;n
+sound;soar;v
 sounds;sons;n
 source;origem;n
 space;espaco;n
@@ -1632,8 +1729,8 @@ spans;vaos;n
 spare;sobra;n
 spark;faisca;n
 sparks;faiscas;n
-spawn;criar;v
 spawn;nascimento;n
+spawn;criar;v
 spec;ficha;n
 special;especial;a
 specs;fichas;n
@@ -1643,25 +1740,29 @@ speeds;velocidades;n
 spend;gastar;v
 spent;gasto;a
 sphere;esfera;n
+spill;derramamento;n
 spill;derramar;v
 spilled;derramado;a
+spin;rodopio;n
 spin;girar;v
-spin;giro;n
+splash;respingo;n
 splash;molhar;v
 splashes;respingos;n
 splay;abertura;n
+split;divisao;n
 split;dividir;v
 spot;ponto;n
 spots;pontos;n
 spray;gotas;n
 spraying;molhando;a
+spread;espalhamento;n
 spread;espalhar;v
 square;praca;n
 squared;ao quadrado;p
 squeegee;rodo;n
 stab;espetada;n
 stack;pilha;n
-stage;palco;n
+stage;etapa;n
 stages;etapas;n
 stagger;escalonar;v
 stain;mancha;n
@@ -1669,12 +1770,12 @@ stains;manchas;n
 stall;barraca;n
 stalls;barracas;n
 stance;postura;n
-stand;ficar;v
 stand;posicao;n
+stand;ficar;v
 standard;padrao;a
 standing;em pe;p
-start;comecar;v
 start;comeco;n
+start;comecar;v
 started;comecado;a
 starting;inicial;a
 starts;comecos;n
@@ -1691,19 +1792,17 @@ steam;vapor;n
 steel;aco;n
 steer;guiar;v
 stem;caule;n
-step;andar;v
 step;passo;n
 steps;passos;n
-stick;grudar;v
 stick;vara;n
+stick;grudar;v
 still;ainda;p
 stone;pedra;n
 stop;parada;n
 stop;parar;v
 stops;paradas;n
 storage;armazenamento;n
-store;guardar;v
-store;loja;n
+store;acervo;n
 stored;guardado;a
 stow;guardar;v
 stowed;guardado;a
@@ -1717,7 +1816,7 @@ stretch;esticar;v
 stride;passada;n
 strike;batida;n
 strikes;batidas;n
-string;texto;n
+string;cordao;n
 strings;textos;n
 strip;faixa;n
 strips;faixas;n
@@ -1740,7 +1839,8 @@ swallow;engolir;v
 swap;troca;n
 swap;trocar;v
 swapped;trocado;a
-sway;balanco;n
+sway;gingado;n
+sweep;varrida;n
 sweep;varrer;v
 sweeps;varridas;n
 swing;golpe;n
@@ -1767,8 +1867,8 @@ task;tarefa;n
 tasks;tarefas;n
 tau;volta completa;n
 template;molde;n
-test;testar;v
 test;teste;n
+test;testar;v
 text;texto;n
 texts;textos;n
 texture;textura;n
@@ -1782,10 +1882,13 @@ thickness;espessura;n
 thin;fino;a
 threshold;limiar;n
 throttle;intervalo minimo;n
+throw;arremesso;n
 throw;jogar;v
 thrown;jogado;a
 thumbnail;miniatura;n
 tick;passo;n
+ticks;marcas;n
+tie;amarracao;n
 tie;amarrar;v
 tier;categoria;n
 tiers;categorias;n
@@ -1818,6 +1921,7 @@ tool;ferramenta;n
 toolbar;barra de ferramentas;n
 tools;ferramentas;n
 top;topo;n
+toss;arremesso;n
 toss;arremessar;v
 tossed;arremessado;a
 tosses;arremessos;n
@@ -1829,8 +1933,8 @@ town;cidade;n
 townsfolk;moradores;n
 toy;brinquedo;n
 toys;brinquedos;n
-track;acompanhar;v
 track;faixa;n
+track;acompanhar;v
 tracking;acompanhamento;n
 tracks;faixas;n
 transitions;passagens;n
@@ -1848,6 +1952,7 @@ triangle;triangulo;n
 triangles;triangulos;n
 trigger;gatilho;n
 triggers;gatilhos;n
+trip;viagem;n
 triple;triplo;a
 trips;viagens;n
 trolley;carrinho;n
@@ -1856,8 +1961,8 @@ trot;trote;n
 truck;caminhao;n
 try;tentar;v
 tumble;cambalhota;n
-turn;girar;v
 turn;virada;n
+turn;girar;v
 turned;virado;a
 turns;voltas;n
 two;dois;n
@@ -1870,22 +1975,25 @@ uniforms;uniformes;n
 unit;unidade;n
 units;unidades;n
 unknown;desconhecido;a
+unload;descarregar;v
 unlock;liberar;v
 unlocked;liberado;a
 unpack;desempacotar;v
 unreflected;sem reflexo;p
 until;ate;p
-up;cima;n
+up;para cima;p
+update;atualizacao;n
 update;atualizar;v
 updates;atualizacoes;n
 upgrade;melhoria;n
 upgrades;melhorias;n
 upper;alto;a
 upright;em pe;p
-usable;usavel;a
+upward;para cima;p
+usable;utilizavel;a
 usage;uso;n
-use;usar;v
 use;uso;n
+use;usar;v
 used;usado;a
 user;pessoa;n
 uses;usos;n
@@ -1894,6 +2002,7 @@ valid;valido;a
 validate;conferir;v
 value;valor;n
 values;valores;n
+vanish;sumico;n
 vanish;sumir;v
 vanishing;sumindo;a
 variation;variacao;n
@@ -1920,44 +2029,49 @@ visitor;visitante;n
 visitors;visitantes;n
 voice;voz;n
 voices;vozes;n
+wag;abano;n
 wag;abanar;v
+wait;espera;n
 wait;esperar;v
 waited;esperou;v
 waiting;esperando;a
 waits;esperas;n
-walk;andar;v
 walk;caminhada;n
+walk;andar;v
 walked;andou;v
 walkers;andarilhos;n
 walking;andando;a
 wall;parede;n
 walls;paredes;n
+wander;passeio;n
 wander;vaguear;v
 want;querer;v
 wanted;desejado;a
 wants;quer;v
-warm;aquecer;v
 warm;quente;a
+warm;aquecer;v
 warmth;calor;n
 warmup;aquecimento;n
 warn;avisar;v
 warned;avisado;a
 warning;aviso;n
 was;era;v
+wash;lavagem;n
 wash;lavar;v
 washable;lavavel;a
 washed;lavado;a
 washer;lavador;n
 washing;lavando;a
 watch;vigia;n
+watch;vigiar;v
 watched;vigiado;a
 watcher;vigia;n
 water;agua;n
 water;regar;v
 watered;regado;a
 watering;rega;n
-wave;acenar;v
 wave;onda;n
+wave;acenar;v
 waves;ondas;n
 waving;acenando;a
 weather;clima;n
@@ -1986,8 +2100,8 @@ window;janela;n
 windows;janelas;n
 wing;asa;n
 wings;asas;n
-wipe;apagar;v
 wipe;limpeza;n
+wipe;apagar;v
 wiping;limpando;a
 wire;fio;n
 wires;fios;n
@@ -2008,6 +2122,7 @@ wrapping;repeticao;n
 write;escrever;v
 written;escrito;a
 wrong;errado;a
+yank;arranque;n
 yank;arrancar;v
 yanked;arrancado;a
 yaw;giro;n

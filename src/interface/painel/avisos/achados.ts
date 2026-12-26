@@ -1,69 +1,69 @@
 // Os achados no alto à direita: raro e conquista, até dois de cada vez.
-import { ACHIEVEMENTS, type AchievementCode } from '#configuracao/conquistas/conquistas';
-import { HUD } from '#configuracao/painel/painel';
-import { RARES, type RareId } from '#configuracao/raros/raros';
-import { createElement } from '#interface/pecas/escrever-no-html';
+import { CONQUISTAS, type CodigoDaConquista } from '#configuracao/conquistas/conquistas';
+import { PAINEL } from '#configuracao/painel/painel';
+import { type IdDoRaro, RAROS } from '#configuracao/raros/raros';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { t } from '#textos/textos';
 
 // Selo de art/design/telas/HudPecas.html.
-const SEAL =
+const SELO =
   '<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="33" fill="#FFC629" stroke="#14264D" stroke-width="5"/><path d="m22 39 11 11 21-24" fill="none" stroke="#14264D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-interface Find {
-  picture: string | null;
-  kind: string;
-  name: string;
-  count: string;
+interface Achar {
+  imagem: string | null;
+  tipo: string;
+  nome: string;
+  quantidade: string;
 }
 
-function createCard(parent: HTMLElement, find: Find): HTMLElement {
-  const card = createElement(parent, 'achado');
-  if (find.picture) {
-    const image = document.createElement('img');
-    image.src = find.picture;
-    image.alt = '';
-    card.append(image);
-  } else card.innerHTML = SEAL;
-  const text = createElement(card, '', 'span');
-  createElement(text, '', 'span').textContent = find.kind;
-  createElement(text, '', 'b').textContent = find.name;
-  createElement(text, '', 'span').textContent = find.count;
-  return card;
+function criarCartao(pai: HTMLElement, achar: Achar): HTMLElement {
+  const cartao = criarElemento(pai, 'achado');
+  if (achar.imagem) {
+    const imagem = document.createElement('img');
+    imagem.src = achar.imagem;
+    imagem.alt = '';
+    cartao.append(imagem);
+  } else cartao.innerHTML = SELO;
+  const texto = criarElemento(cartao, '', 'span');
+  criarElemento(texto, '', 'span').textContent = achar.tipo;
+  criarElemento(texto, '', 'b').textContent = achar.nome;
+  criarElemento(texto, '', 'span').textContent = achar.quantidade;
+  return cartao;
 }
 
-export function createFinds(parent: HTMLElement) {
-  const box = createElement(parent, 'achados');
-  box.setAttribute('role', 'status');
-  const waiting: Find[] = [];
-  const shown: { card: HTMLElement; left: number }[] = [];
+export function criarAchados(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'achados');
+  caixa.setAttribute('role', 'status');
+  const esperando: Achar[] = [];
+  const mostrado: { cartao: HTMLElement; esquerda: number }[] = [];
   return {
-    rare(id: RareId, found: number, total: number = RARES.length): void {
-      waiting.push({
-        picture: `/icons/3d/rares/${id}.webp`,
-        kind: t('find.rare'),
-        name: t(`rare.${id}`),
-        count: t('find.count', { done: found, total }),
+    raro(id: IdDoRaro, achado: number, total: number = RAROS.length): void {
+      esperando.push({
+        imagem: `/icons/3d/rares/${id}.webp`,
+        tipo: t('find.rare'),
+        nome: t(`rare.${id}`),
+        quantidade: t('find.count', { done: achado, total }),
       });
     },
-    achievement(code: AchievementCode, done: number): void {
-      waiting.push({
-        picture: null,
-        kind: t('find.achievement'),
-        name: t(`achievement.${code}`),
-        count: t('find.count', { done, total: ACHIEVEMENTS.length }),
+    conquista(codigo: CodigoDaConquista, pronto: number): void {
+      esperando.push({
+        imagem: null,
+        tipo: t('find.achievement'),
+        nome: t(`achievement.${codigo}`),
+        quantidade: t('find.count', { done: pronto, total: CONQUISTAS.length }),
       });
     },
-    update(seconds: number): void {
-      for (const [index, item] of [...shown.entries()].reverse()) {
-        item.left -= seconds;
-        if (item.left > 0) continue;
-        item.card.remove();
-        shown.splice(index, 1);
+    atualizar(segundos: number): void {
+      for (const [indice, item] of [...mostrado.entries()].reverse()) {
+        item.esquerda -= segundos;
+        if (item.esquerda > 0) continue;
+        item.cartao.remove();
+        mostrado.splice(indice, 1);
       }
-      while (seconds > 0 && shown.length < HUD.findsShown) {
-        const find = waiting.shift();
-        if (!find) return;
-        shown.push({ card: createCard(box, find), left: HUD.findSeconds });
+      while (segundos > 0 && mostrado.length < PAINEL.achadosMostrados) {
+        const achar = esperando.shift();
+        if (!achar) return;
+        mostrado.push({ cartao: criarCartao(caixa, achar), esquerda: PAINEL.segundosParaAchar });
       }
     },
   };

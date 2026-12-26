@@ -4,14 +4,14 @@ import type { Palco } from '../../comum/palco.ts';
 export default async function prova(p: Palco): Promise<void> {
   const niveis = { size: 3, strength: 1, speed: 3, backpack: 6 };
   await p.montar({ limpo: 0, mao: 'hook', ferramentas: { hook: 10 }, niveis });
-  const geladeira = Number(await p.estado("s.targets.find((t) => t.model === 'fridge').index"));
+  const geladeira = Number(await p.estado("s.alvos.find((t) => t.model === 'fridge').indice"));
   await p.olharPara(geladeira, 2.6, 165);
   await p.segundos(0.6);
   await p.foto('g0');
   await p.segurar('Mouse0');
-  await p.ate("s.hook.stage === 'stuck'");
+  await p.ate("s.hook.etapa === 'stuck'");
   await p.segurar('KeyS');
-  await p.ate(`s.targets[${geladeira}].piecesLeft === 0`);
+  await p.ate(`s.alvos[${geladeira}].pecasRestantes === 0`);
   for (const n of [1, 2, 3]) {
     await p.passo(3);
     await p.foto(`g${n}`);
@@ -20,7 +20,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.soltar('Mouse0');
   await p.montar({ limpo: 0, areas: 2, mao: 'grabber', ferramentas: { grabber: 10 }, niveis });
   await p.olharPara(
-    Number(await p.estado("s.targets.find((t) => t.kind === 'pile' && t.area === 2).index")),
+    Number(await p.estado("s.alvos.find((t) => t.tipo === 'pile' && t.area === 2).indice")),
     2.6,
   );
   await p.segundos(1);

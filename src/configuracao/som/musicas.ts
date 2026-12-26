@@ -1,49 +1,49 @@
 /** 120 batidas por minuto. Todas as faixas usam o mesmo compasso. */
-export const MUSIC_BAR_SECONDS = 2;
+export const BARRA_DA_MUSICA_EM_SEGUNDOS = 2;
 
-export interface Track {
-  file: string;
+export interface Faixa {
+  arquivo: string;
   volume: number;
   /** A faixa do final toca uma vez só. */
-  loop: boolean;
+  ciclo: boolean;
 }
 
-const track = (name: string, volume: number, loop = true, ext = 'wav'): Track => ({
-  file: `audio/music/${name}.${ext}`,
+const acompanhar = (nome: string, volume: number, ciclo = true, extensao = 'wav'): Faixa => ({
+  arquivo: `audio/music/${nome}.${extensao}`,
   volume,
-  loop,
+  ciclo,
 });
 
-export const TRACKS = {
-  menu: track('menu', 0.5),
-  calm: track('game-calm', 0.45),
-  percussion: track('game-percussion', 0.45),
-  full: track('game-full', 0.45),
-  finale: track('finale', 0.6, false),
+export const FAIXAS = {
+  menu: acompanhar('menu', 0.5),
+  calm: acompanhar('game-calm', 0.45),
+  percussion: acompanhar('game-percussion', 0.45),
+  full: acompanhar('game-full', 0.45),
+  finale: acompanhar('finale', 0.6, false),
   // A feira e o parque têm a música deles (lote 10, `.ogg`, no mesmo compasso das outras).
-  market: track('feira', 0.45, true, 'ogg'),
-  park: track('parque', 0.45, true, 'ogg'),
+  market: acompanhar('feira', 0.45, true, 'ogg'),
+  park: acompanhar('parque', 0.45, true, 'ogg'),
   /** No coreto, a música da festa, baixa (F34). */
-  party: track('festa', 0.25, true, 'ogg'),
+  party: acompanhar('festa', 0.25, true, 'ogg'),
   /** A mesma, alta, na festa da cidade limpa. */
-  festival: track('festa', 0.55, true, 'ogg'),
+  festival: acompanhar('festa', 0.55, true, 'ogg'),
 } as const;
 
-export type TrackName = keyof typeof TRACKS;
+export type NomeDaFaixa = keyof typeof FAIXAS;
 
-export const MUSIC = {
+export const MUSICA = {
   /** Com quantas áreas prontas entra cada faixa do jogo (0 a 2, 3 a 5 e 6 a 8). */
-  percussionFromAreas: 3,
-  fullFromAreas: 6,
-  fadeSeconds: 2,
+  percussaoDeAreas: 3,
+  cheioDeAreas: 6,
+  esmaecimentoEmSegundos: 2,
   /** Trocando de região, atrás da cortina: sem esperar o compasso. */
-  regionFadeSeconds: 1,
-  regionTracks: ['market', 'park'] as readonly string[],
+  esmaecimentoDaRegiaoEmSegundos: 1,
+  faixasDaRegiao: ['market', 'park'] as readonly string[],
   /** Depois deste tempo tocando, um descanso só com o som da praça. */
-  playSeconds: 240,
-  restSeconds: 45,
+  segundosJogados: 240,
+  descansoEmSegundos: 45,
   /** Quanto a música abaixa num prêmio, por quanto tempo, e a volta. */
-  duckVolume: 0.3,
-  duckSeconds: 1.5,
-  duckReturnSeconds: 1,
+  volumeDaAbaixada: 0.3,
+  abaixadaEmSegundos: 1.5,
+  voltaDaAbaixadaEmSegundos: 1,
 } as const;

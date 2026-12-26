@@ -1,93 +1,93 @@
 // O visual do céu e da luz. As cores que mudam com a partida ficam em weather.ts.
-export const LOOK = {
+export const OLHAR = {
   /** Raio da cúpula do céu: o desenho a põe no fundo, então o tamanho não importa. */
-  skyDomeRadiusMeters: 10,
-  skyDomeSegments: { width: 48, height: 24 },
+  raioDaCupulaDoCeuEmMetros: 10,
+  trechosDaCupulaDoCeu: { largura: 48, altura: 24 },
   /** Lado de cada face da imagem do céu. */
-  skyImagePixels: 768,
+  imagemDoCeuEmPixels: 768,
   /** A imagem só é refeita quando as cores ou o sol mudam mais que isto. */
-  skyRebakeDelta: 0.03,
-  cloudColor: 0xffffff,
-  cloudShadeColor: 0xa9b9d2,
+  diferencaDoRegravarDoCeu: 0.03,
+  corDaNuvem: 0xffffff,
+  corDaSombraDaNuvem: 0xa9b9d2,
   /** Velocidade com que as nuvens andam. */
-  cloudDriftPerSecond: 0.004,
+  derivaDaNuvemPorSegundo: 0.004,
   /** Chão do ambiente, para o reflexo de baixo não ficar preto. */
-  environmentGroundColor: 0xa99c86,
-  environmentGroundRadiusMeters: 9,
-  environmentGroundYMeters: -0.6,
-  environmentBlurSigma: 0.02,
-  shadow: {
-    halfMeters: 40,
-    nearMeters: 1,
-    farMeters: 190,
+  corDoTerrenoDoAmbiente: 0xa99c86,
+  raioDoTerrenoDoAmbienteEmMetros: 9,
+  yDoTerrenoDoAmbienteEmMetros: -0.6,
+  sigmaDoDesfoqueDoAmbiente: 0.02,
+  sombra: {
+    meioEmMetros: 40,
+    pertoEmMetros: 1,
+    longeEmMetros: 190,
     bias: -0.0009,
     normalBias: 0.06,
-    radius: 2.2,
+    raio: 2.2,
   },
   /** A cidade ao longe: caixas com janelas na névoa, em uma chamada de desenho. */
-  skyline: {
-    count: 150,
-    seed: 7,
-    centerX: 0,
-    centerZ: -4,
-    innerMeters: 74,
-    spreadMeters: 80,
-    minWidthMeters: 8,
-    widthRangeMeters: 8,
-    baseHeightMeters: 12,
-    heightGrowthPerMeter: 0.16,
-    heightRangeMeters: 18,
-    color: 0xdfe6ea,
-    windowMeters: { x: 2.2, y: 3 },
+  horizonte: {
+    quantidade: 150,
+    semente: 7,
+    xDoCentro: 0,
+    zDoCentro: -4,
+    internoEmMetros: 74,
+    espalhamentoEmMetros: 80,
+    larguraMinimaEmMetros: 8,
+    alcanceDaLarguraEmMetros: 8,
+    alturaDaBaseEmMetros: 12,
+    crescimentoDaAlturaPorMetro: 0.16,
+    alcanceDaAlturaEmMetros: 18,
+    cor: 0xdfe6ea,
+    janelaEmMetros: { x: 2.2, y: 3 },
   },
   /** Tom e cor, aplicados no próprio material. */
   grade: {
-    exposure: 0.9,
+    exposicao: 0.9,
     saturation: 1.1,
-    contrast: 1.05,
+    contraste: 1.05,
   },
   /** Água (tópico 65). */
   water: {
     /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
-    clipOffsetMeters: 0.04,
-    rippleStrength: 0.03,
-    rippleScale: 0.55,
-    foamMeters: 0.16,
+    desvioDoRecorteEmMetros: 0.04,
+    forcaDaOndulacao: 0.03,
+    escalaDaOndulacao: 0.55,
+    espumaEmMetros: 0.16,
     /** Até esta altura a água vira poça, com a borda irregular. */
-    puddleMeters: 0.05,
-    shallowFactor: 1.25,
-    deepFactor: 0.5,
-    visibleAboveMeters: 0.01,
+    pocaEmMetros: 0.05,
+    fatorRaso: 1.25,
+    fatorFundo: 0.5,
+    visivelAcimaEmMetros: 0.01,
   },
   /**
    * O material leve do cenário e do lixo (art/prototipos/leve/REFORMA.md): a luz é calculada no
    * vértice, com a sombra de contato já gravada, e o detalhe vem de uma imagem feita na abertura.
    */
-  surface: {
+  superficie: {
     /** Quanto da luz do céu e do chão chega. Compensa o reflexo de ambiente que este material não usa. */
-    ambientScale: 3.1,
-    sunScale: 1,
+    escalaDoAmbiente: 3.1,
+    escalaDoSol: 1,
     /** Contraste da sombra de contato gravada: 0 é o mais forte, 1 o mais suave (usa o valor puro). */
-    occlusionSoftness: 1,
-    detailSizePixels: 512,
-    detailAnisotropy: 2,
+    maciezDaOclusao: 1,
+    tamanhoDoDetalheEmPixels: 512,
+    anisotropyDoDetalhe: 2,
     /** O detalhe do piso só cobre o que está abaixo desta altura. */
-    floorMaxMeters: 0.75,
+    chaoMaximoEmMetros: 0.75,
     /** Quanto acima da água o piso e a parede ainda ficam molhados. */
-    wetHeightMeters: 0.25,
-    wetDarken: 0.62,
-    swayMeters: 0.045,
-    swaySpeed: 1.3,
+    alturaMolhadaEmMetros: 0.25,
+    escurecerMolhado: 0.62,
+    gingadoEmMetros: 0.045,
+    velocidadeDoGingado: 1.3,
   },
 } as const;
 
 /** A lama sobre os montes (F06). */
-export const COAT = {
+export const CAMADA = {
   /** Altura de lama quando nada foi lavado: passa de qualquer monte. */
-  fullMeters: 2.5,
+  cheioEmMetros: 2.5,
   /** Quanto ela cobre em cima e dos lados: o material ainda se reconhece. */
-  topShare: 0.75,
-  sideShare: 0.4,
+  parteDoTopo: 0.75,
+  parteDoLado: 0.4,
   /** Lavado, o material fica este tanto mais claro: é a cor dele sem poeira. */
-  washedShine: 0.7,
+  brilhoLavado: 0.7,
 } as const;

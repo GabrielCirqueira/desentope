@@ -1,200 +1,211 @@
-import { AUDIO, FANFARES, SOUNDS, type Sound, type SoundName } from '#configuracao/som/sons';
-import { pickVictim } from '#som/motor/canais';
-import { decode } from '#som/motor/decodificar';
-import { pickVariation } from '#som/motor/variacao';
-import { createFanfareQueue } from '#som/musica/fila-de-fanfarras';
-import { createMusicPlayer } from '#som/musica/musica';
+import { AUDIO, FANFARRAS, type NomeDoSom, SONS, type Som } from '#configuracao/som/sons';
+import { escolherVitima } from '#som/motor/canais';
+import { decodificar } from '#som/motor/decodificar';
+import { escolherVariacao } from '#som/motor/variacao';
+import { criarFilaDaFanfarra } from '#som/musica/fila-de-fanfarras';
+import { criarJogadorDaMusica } from '#som/musica/musica';
 
 export interface Volumes {
   /** De 0 a 1. */
-  master: number;
-  music: number;
-  effects: number;
-  ambience: number;
+  geral: number;
+  musica: number;
+  efeitos: number;
+  ambiente: number;
 }
 
-export interface AudioEngine {
-  load(): Promise<void>;
+export interface MotorDoAudio {
+  carregar(): Promise<void>;
   /** O navegador só libera o som depois de um clique. */
-  unlock(): void;
+  liberar(): void;
   /** `pan`: de -1 (esquerda) a 1 (direita). */
-  play(
-    name: SoundName,
-    volumeScale?: number,
-    delaySeconds?: number,
-    pitch?: number,
+  tocar(
+    nome: NomeDoSom,
+    escalaDoVolume?: number,
+    atrasoEmSegundos?: number,
+    inclinacao?: number,
     pan?: number,
   ): void;
-  music: ReturnType<typeof createMusicPlayer>;
+  musica: ReturnType<typeof criarJogadorDaMusica>;
   /** Abafa o mundo, com uma tela aberta por cima. */
-  setMuffled(on: boolean): void;
-  setVolumes(volumes: Volumes): void;
+  definirAbafado(em: boolean): void;
+  definirVolumes(volumes: Volumes): void;
   /** Liga ou desliga um som que se repete enquanto durar; `level` ajusta o volume. */
-  sustain(name: SoundName, on: boolean, level?: number, rate?: number): void;
+  somContinuo(nome: NomeDoSom, em: boolean, nivel?: number, taxa?: number): void;
   /** De 0 (ambiente abafado) a 1 (aberto). */
-  setAmbienceOpen(open: number): void;
+  definirAmbienteAberto(aberto: number): void;
 }
 
-function createBuses(context: AudioContext) {
-  const master = context.createGain();
-  master.connect(context.destination);
+function criarCanais(contexto: AudioContext) {
+  const geral = contexto.createGain();
+  geral.connect(contexto.destination);
   // Efeitos e ambiente passam por um filtro, aberto quase sempre.
-  const muffle = context.createBiquadFilter();
-  muffle.type = 'lowpass';
-  muffle.frequency.value = AUDIO.openHertz;
-  muffle.connect(master);
-  const bus = (output: AudioNode) => {
-    const gain = context.createGain();
-    gain.connect(output);
-    return gain;
+  const abafamento = contexto.createBiquadFilter();
+  abafamento.type = 'lowpass';
+  abafamento.frequency.value = AUDIO.abertoEmHertz;
+  abafamento.connect(geral);
+  const canal = (saida: AudioNode) => {
+    const ganho = contexto.createGain();
+    ganho.connect(saida);
+    return ganho;
   };
   // O ambiente abre conforme a praça é limpa.
-  const open = context.createBiquadFilter();
-  open.type = 'lowpass';
-  open.frequency.value = AUDIO.ambienceClosedHertz;
-  open.connect(muffle);
-  return { master, muffle, open, music: bus(master), effects: bus(muffle), ambience: bus(open) };
+  const aberto = contexto.createBiquadFilter();
+  aberto.type = 'lowpass';
+  aberto.frequency.value = AUDIO.ambienteFechadoEmHertz;
+  aberto.connect(abafamento);
+  return {
+    geral,
+    abafamento,
+    aberto,
+    musica: canal(geral),
+    efeitos: canal(abafamento),
+    ambiente: canal(aberto),
+  };
 }
 
-type Outputs = (name: SoundName) => AudioNode;
-type Buffers = ReadonlyMap<SoundName, AudioBuffer[]>;
-type Playing = Map<SoundName, { source: AudioBufferSourceNode; gain: GainNode }>;
+type Saidas = (nome: NomeDoSom) => AudioNode;
+type Memorias = ReadonlyMap<NomeDoSom, AudioBuffer[]>;
+type Tocando = Map<NomeDoSom, { origem: AudioBufferSourceNode; ganho: GainNode }>;
 
 /** Sons que ligam, repetem e desligam, com passagem suave nas pontas. */
-function createSustain(context: AudioContext, output: Outputs, buffers: Buffers) {
-  const playing: Playing = new Map();
-  return (name: SoundName, on: boolean, level = 1, rate = 1): void => {
-    const current = playing.get(name);
-    const fade = on ? AUDIO.sustainInSeconds : AUDIO.sustainOutSeconds;
-    const end = context.currentTime + fade;
-    if (current) {
-      current.source.playbackRate.value = rate;
-      current.gain.gain.linearRampToValueAtTime(on ? SOUNDS[name].volume * level : 0, end);
-      if (on) return;
-      current.source.stop(end);
-      playing.delete(name);
+function criarSomContinuo(contexto: AudioContext, saida: Saidas, memorias: Memorias) {
+  const tocando: Tocando = new Map();
+  return (nome: NomeDoSom, em: boolean, nivel = 1, taxa = 1): void => {
+    const atual = tocando.get(nome);
+    const esmaecimento = em ? AUDIO.somContinuoEmEmSegundos : AUDIO.somContinuoParaForaEmSegundos;
+    const fim = contexto.currentTime + esmaecimento;
+    if (atual) {
+      atual.origem.playbackRate.value = taxa;
+      atual.ganho.gain.linearRampToValueAtTime(em ? SONS[nome].volume * nivel : 0, fim);
+      if (em) return;
+      atual.origem.stop(fim);
+      tocando.delete(nome);
       return;
     }
-    const buffer = buffers.get(name)?.[0];
-    if (!on || !buffer || context.state !== 'running') return;
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    source.buffer = buffer;
-    source.loop = true;
-    gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(SOUNDS[name].volume * level, end);
-    source.playbackRate.value = rate;
-    source.connect(gain).connect(output(name));
-    source.start();
-    playing.set(name, { source, gain });
+    const memoria = memorias.get(nome)?.[0];
+    if (!em || !memoria || contexto.state !== 'running') return;
+    const origem = contexto.createBufferSource();
+    const ganho = contexto.createGain();
+    origem.buffer = memoria;
+    origem.loop = true;
+    ganho.gain.setValueAtTime(0, contexto.currentTime);
+    ganho.gain.linearRampToValueAtTime(SONS[nome].volume * nivel, fim);
+    origem.playbackRate.value = taxa;
+    origem.connect(ganho).connect(saida(nome));
+    origem.start();
+    tocando.set(nome, { origem, ganho });
   };
 }
 
 /** Toques curtos, com o limite de canais e a prioridade de cada um. */
-function createVoices(context: AudioContext) {
-  const voices: { source: AudioBufferSourceNode; priority: number }[] = [];
+function criarVozes(contexto: AudioContext) {
+  const vozes: { origem: AudioBufferSourceNode; prioridade: number }[] = [];
   return (
-    output: AudioNode,
-    buffer: AudioBuffer,
+    saida: AudioNode,
+    memoria: AudioBuffer,
     volume: number,
-    delay: number,
-    pitch: number,
-    priority: number,
+    atraso: number,
+    inclinacao: number,
+    prioridade: number,
     pan = 0,
-    spread: number = AUDIO.maxPitch - AUDIO.minPitch,
+    espalhamento: number = AUDIO.inclinacaoMaxima - AUDIO.inclinacaoMinima,
   ) => {
-    if (voices.length >= AUDIO.maxVoices) {
-      const victim = pickVictim(
-        voices.map((voice) => voice.priority),
-        priority,
+    if (vozes.length >= AUDIO.vozesMaximas) {
+      const vitima = escolherVitima(
+        vozes.map((voz) => voz.prioridade),
+        prioridade,
       );
-      if (victim < 0) return;
-      voices.splice(victim, 1)[0]?.source.stop();
+      if (vitima < 0) return;
+      vozes.splice(vitima, 1)[0]?.origem.stop();
     }
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    source.buffer = buffer;
-    gain.gain.value = volume;
-    if (pan === 0) source.connect(gain).connect(output);
-    else source.connect(gain).connect(new StereoPannerNode(context, { pan })).connect(output);
-    source.playbackRate.value = (1 - spread / 2 + Math.random() * spread) * pitch;
-    const voice = { source, priority };
-    source.onended = () => {
-      const index = voices.indexOf(voice);
-      if (index >= 0) voices.splice(index, 1);
+    const origem = contexto.createBufferSource();
+    const ganho = contexto.createGain();
+    origem.buffer = memoria;
+    ganho.gain.value = volume;
+    if (pan === 0) origem.connect(ganho).connect(saida);
+    else origem.connect(ganho).connect(new StereoPannerNode(contexto, { pan })).connect(saida);
+    origem.playbackRate.value = (1 - espalhamento / 2 + Math.random() * espalhamento) * inclinacao;
+    const voz = { origem, prioridade };
+    origem.onended = () => {
+      const indice = vozes.indexOf(voz);
+      if (indice >= 0) vozes.splice(indice, 1);
     };
-    voices.push(voice);
-    source.start(context.currentTime + delay);
+    vozes.push(voz);
+    origem.start(contexto.currentTime + atraso);
   };
 }
 
-export function createAudioEngine(): AudioEngine {
-  const context = new AudioContext();
-  const buses = createBuses(context);
-  const buffers = new Map<SoundName, AudioBuffer[]>();
-  const last = new Map<SoundName, number>();
-  const start = createVoices(context);
-  const output: Outputs = (name) =>
-    (SOUNDS[name] as Sound).bus === 'ambience' ? buses.ambience : buses.effects;
+export function criarMotorDoAudio(): MotorDoAudio {
+  const contexto = new AudioContext();
+  const canais = criarCanais(contexto);
+  const memorias = new Map<NomeDoSom, AudioBuffer[]>();
+  const ultimo = new Map<NomeDoSom, number>();
+  const comeco = criarVozes(contexto);
+  const saida: Saidas = (nome) =>
+    (SONS[nome] as Som).canal === 'ambience' ? canais.ambiente : canais.efeitos;
 
-  const music = createMusicPlayer(context, buses.music);
-  const queue = createFanfareQueue();
+  const musica = criarJogadorDaMusica(contexto, canais.musica);
+  const fila = criarFilaDaFanfarra();
   /** A fanfarra entra na fila e a música abaixa enquanto ela toca. */
-  const fanfare = (name: SoundName, delay: number, seconds: number): number => {
-    if (!FANFARES.includes(name)) return delay;
-    const wait = queue(context.currentTime, delay, seconds);
-    music.duck(seconds, wait);
-    return wait;
+  const fanfarra = (nome: NomeDoSom, atraso: number, segundos: number): number => {
+    if (!FANFARRAS.includes(nome)) return atraso;
+    const espera = fila(contexto.currentTime, atraso, segundos);
+    musica.abaixar(segundos, espera);
+    return espera;
   };
 
   return {
-    async load() {
-      const names = Object.keys(SOUNDS) as SoundName[];
+    async carregar() {
+      const nomes = Object.keys(SONS) as NomeDoSom[];
       await Promise.all(
-        names.map(async (name) => {
-          const files = SOUNDS[name].files;
-          buffers.set(name, await Promise.all(files.map((file) => decode(context, file))));
+        nomes.map(async (nome) => {
+          const arquivos = SONS[nome].arquivos;
+          memorias.set(
+            nome,
+            await Promise.all(arquivos.map((arquivo) => decodificar(contexto, arquivo))),
+          );
         }),
       );
     },
-    unlock() {
-      if (context.state !== 'suspended') return;
-      context.resume().catch((error: unknown) => console.warn(error));
+    liberar() {
+      if (contexto.state !== 'suspended') return;
+      contexto.resume().catch((erro: unknown) => console.warn(erro));
     },
-    play(name, volumeScale = 1, delaySeconds = 0, pitch = 1, pan = 0) {
-      const variations = buffers.get(name);
-      if (!variations || context.state !== 'running') return;
-      const index = pickVariation(variations.length, last.get(name) ?? -1, Math.random());
-      last.set(name, index);
-      const buffer = variations[index];
-      const sound: Sound = SOUNDS[name];
-      const gain = sound.volume * volumeScale;
-      if (buffer)
-        start(
-          output(name),
-          buffer,
-          gain,
-          fanfare(name, delaySeconds, buffer.duration),
-          pitch,
-          sound.priority,
+    tocar(nome, escalaDoVolume = 1, atrasoEmSegundos = 0, inclinacao = 1, pan = 0) {
+      const variacoes = memorias.get(nome);
+      if (!variacoes || contexto.state !== 'running') return;
+      const indice = escolherVariacao(variacoes.length, ultimo.get(nome) ?? -1, Math.random());
+      ultimo.set(nome, indice);
+      const memoria = variacoes[indice];
+      const som: Som = SONS[nome];
+      const ganho = som.volume * escalaDoVolume;
+      if (memoria)
+        comeco(
+          saida(nome),
+          memoria,
+          ganho,
+          fanfarra(nome, atrasoEmSegundos, memoria.duration),
+          inclinacao,
+          som.prioridade,
           pan,
-          sound.pitchSpread,
+          som.espalhamentoDaInclinacao,
         );
     },
-    setMuffled(on) {
-      const target = on ? AUDIO.muffleHertz : AUDIO.openHertz;
-      buses.muffle.frequency.setTargetAtTime(target, context.currentTime, 0.1);
+    definirAbafado(em) {
+      const alvo = em ? AUDIO.abafamentoEmHertz : AUDIO.abertoEmHertz;
+      canais.abafamento.frequency.setTargetAtTime(alvo, contexto.currentTime, 0.1);
     },
-    music,
-    sustain: createSustain(context, output, buffers),
-    setAmbienceOpen(open) {
+    musica,
+    somContinuo: criarSomContinuo(contexto, saida, memorias),
+    definirAmbienteAberto(aberto) {
       const hertz =
-        AUDIO.ambienceClosedHertz * (AUDIO.openHertz / AUDIO.ambienceClosedHertz) ** open;
-      buses.open.frequency.setTargetAtTime(hertz, context.currentTime, 0.5);
+        AUDIO.ambienteFechadoEmHertz *
+        (AUDIO.abertoEmHertz / AUDIO.ambienteFechadoEmHertz) ** aberto;
+      canais.aberto.frequency.setTargetAtTime(hertz, contexto.currentTime, 0.5);
     },
-    setVolumes(volumes) {
-      for (const [name, value] of Object.entries(volumes)) {
-        buses[name as keyof Volumes].gain.value = value;
+    definirVolumes(volumes) {
+      for (const [nome, valor] of Object.entries(volumes)) {
+        canais[nome as keyof Volumes].gain.value = valor;
       }
     },
   };

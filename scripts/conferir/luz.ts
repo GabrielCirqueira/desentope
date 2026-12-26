@@ -2,12 +2,12 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const MAP = 'src/configuracao/regioes/mapas/plaza-base.json';
-const INDEX = 'public/baked/light.json';
+const MAPA = 'src/configuracao/regioes/mapas/plaza-base.json';
+const INDICE = 'public/baked/light.json';
 
-const current = createHash('sha256').update(readFileSync(MAP)).digest('hex');
-const baked = (JSON.parse(readFileSync(INDEX, 'utf8')) as { mapSha256?: string }).mapSha256;
-if (current !== baked) {
-  console.error(`A luz gravada é de outro mapa. Rode "make luz" (${MAP} mudou).`);
+const atual = createHash('sha256').update(readFileSync(MAPA)).digest('hex');
+const gravado = (JSON.parse(readFileSync(INDICE, 'utf8')) as { mapSha256?: string }).mapSha256;
+if (atual !== gravado) {
+  console.error(`A luz gravada é de outro mapa. Rode "make luz" (${MAPA} mudou).`);
   process.exit(1);
 }

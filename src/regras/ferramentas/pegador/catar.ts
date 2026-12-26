@@ -1,80 +1,97 @@
 // Catar o solto do chão: as mãos vazias e o pegador.
 
-import { HANDS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
-import { atOnceOf, reachOf } from '#regras/ferramentas/comum/gestos';
-import { levelOf } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import { collectNearby } from '#regras/lixo/alvos/grade-de-alvos';
-import { useByTool } from '#regras/lixo/alvos/usar';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { MAOS } from '#configuracao/ferramentas/comum/ferramentas';
+import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { alcanceDe, emUmaVezDe } from '#regras/ferramentas/comum/gestos';
+import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
+import { usarPorFerramenta } from '#regras/lixo/alvos/usar';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-const candidates: number[] = [];
+const candidatos: number[] = [];
 
-interface Search {
-  reachMeters: number;
+interface Busca {
+  alcanceEmMetros: number;
   /** Entre estes cossenos do ângulo com o olhar, no chão: 1 é na frente, -1 é atrás. */
-  fromDot: number;
-  toDot: number;
+  deProduto: number;
+  paraProduto: number;
 }
 
-const BEHIND: Search = { reachMeters: MILESTONES.grabber.behindMeters, fromDot: -1, toDot: 0 };
-const AHEAD: Search = { reachMeters: HANDS.reachMeters, fromDot: HANDS.minForwardDot, toDot: 1 };
+const ATRAS: Busca = {
+  alcanceEmMetros: MARCOS.grabber.atrasEmMetros,
+  deProduto: -1,
+  paraProduto: 0,
+};
+const ADIANTE: Busca = {
+  alcanceEmMetros: MAOS.alcanceEmMetros,
+  deProduto: MAOS.minimoParaFrenteProduto,
+  paraProduto: 1,
+};
 
 /** O solto mais perto que a ferramenta da mão tira, dentro da busca; -1 se não há. */
-function nearestLoose(state: GameState, search: Search): number {
-  const { x, z, yaw } = state.player;
-  collectNearby(state.targets, x, z, candidates, search.reachMeters);
-  let best = -1;
-  let bestDistance = search.reachMeters;
-  for (const index of candidates) {
-    const target = state.targets[index];
-    if (target?.kind !== 'loose' || target.piecesLeft === 0) continue;
-    const dx = target.x - x;
-    const dz = target.z - z;
-    const distance = Math.hypot(dx, dz);
+function maisPertoSolto(estado: EstadoDoJogo, busca: Busca): number {
+  const { x, z, giro } = estado.jogador;
+  recolherProximoDaqui(estado.alvos, x, z, candidatos, busca.alcanceEmMetros);
+  let melhor = -1;
+  let melhorDistancia = busca.alcanceEmMetros;
+  for (const indice of candidatos) {
+    const alvo = estado.alvos[indice];
+    if (alvo?.tipo !== 'loose' || alvo.pecasRestantes === 0) continue;
+    const dx = alvo.x - x;
+    const dz = alvo.z - z;
+    const distancia = Math.hypot(dx, dz);
     const dot =
-      distance < 1e-6 ? search.toDot : (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / distance;
-    if (distance > bestDistance || dot < search.fromDot || dot > search.toDot) continue;
-    if (!toolTakes(state.tools.held, target)) continue;
-    best = index;
-    bestDistance = distance;
+      distancia < 1e-6
+        ? busca.paraProduto
+        : (dx * -Math.sin(giro) + dz * -Math.cos(giro)) / distancia;
+    if (distancia > melhorDistancia || dot < busca.deProduto || dot > busca.paraProduto) continue;
+    if (!tiraDaFerramenta(estado.ferramentas.segurado, alvo)) continue;
+    melhor = indice;
+    melhorDistancia = distancia;
   }
-  return best;
+  return melhor;
 }
 
-function takeNearest(
-  state: GameState,
-  search: Search,
-  dtSeconds: number,
-  events: GameEvent[],
+function tirarMaisPerto(
+  estado: EstadoDoJogo,
+  busca: Busca,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): boolean {
-  const target = state.targets[nearestLoose(state, search)];
-  if (!target) return false;
-  const left = target.piecesLeft;
-  useByTool(state, target, dtSeconds, events);
-  return target.piecesLeft < left;
+  const alvo = estado.alvos[maisPertoSolto(estado, busca)];
+  if (!alvo) return false;
+  const esquerda = alvo.pecasRestantes;
+  usarPorFerramenta(estado, alvo, dtEmSegundos, eventos);
+  return alvo.pecasRestantes < esquerda;
 }
 
 /** Mãos vazias: pega um solto à frente. Devolve se pegou algo. */
-export const useHands = (state: GameState, dtSeconds: number, events: GameEvent[]): boolean =>
-  takeNearest(state, AHEAD, dtSeconds, events);
+export const usarMaos = (
+  estado: EstadoDoJogo,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
+): boolean => tirarMaisPerto(estado, ADIANTE, dtEmSegundos, eventos);
 
-const underAim: Search = {
-  reachMeters: 0,
-  fromDot: Math.cos((MILESTONES.grabber.aimDegrees * Math.PI) / 180),
-  toDot: 1,
+const sobMira: Busca = {
+  alcanceEmMetros: 0,
+  deProduto: Math.cos((MARCOS.grabber.miraEmGraus * Math.PI) / 180),
+  paraProduto: 1,
 };
 
 /** O pegador: os soltos sob a mira (`ahead`) e, do nível 15 em diante, os de trás. */
-export function grabLoose(state: GameState, ahead: boolean, events: GameEvent[]): boolean {
-  underAim.reachMeters = reachOf(state);
-  const behind = levelOf(state, 'grabber') >= MILESTONES.grabber.behindAt;
-  let took = false;
-  for (let i = 0; i < atOnceOf(state); i++) {
-    if (ahead && takeNearest(state, underAim, 0, events)) took = true;
-    if (behind && takeNearest(state, BEHIND, 0, events)) took = true;
+export function agarrarSolto(
+  estado: EstadoDoJogo,
+  adiante: boolean,
+  eventos: EventoDoJogo[],
+): boolean {
+  sobMira.alcanceEmMetros = alcanceDe(estado);
+  const atras = nivelDe(estado, 'grabber') >= MARCOS.grabber.atrasEm;
+  let tirou = false;
+  for (let i = 0; i < emUmaVezDe(estado); i++) {
+    if (adiante && tirarMaisPerto(estado, sobMira, 0, eventos)) tirou = true;
+    if (atras && tirarMaisPerto(estado, ATRAS, 0, eventos)) tirou = true;
   }
-  return took;
+  return tirou;
 }

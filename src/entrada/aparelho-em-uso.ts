@@ -1,29 +1,31 @@
 // O que a pessoa usou por último: teclado e mouse, ou controle. Fica marcado na raiz da página,
 // e o CSS troca as teclas desenhadas.
-const STICK = 0.5;
-export type Device = 'keyboard' | 'pad';
+const VARA = 0.5;
+export type Aparelho = 'keyboard' | 'pad';
 
-const mark = (device: Device): void => {
-  if (document.documentElement.dataset.device !== device) {
-    document.documentElement.dataset.device = device;
+const marcar = (aparelho: Aparelho): void => {
+  if (document.documentElement.dataset.device !== aparelho) {
+    document.documentElement.dataset.device = aparelho;
   }
 };
 
-const isUsed = (pad: Gamepad): boolean =>
-  pad.buttons.some((button) => button.pressed) || pad.axes.some((axis) => Math.abs(axis) > STICK);
+const estaUsado = (controle: Gamepad): boolean =>
+  controle.buttons.some((botao) => botao.pressed) ||
+  controle.axes.some((eixo) => Math.abs(eixo) > VARA);
 
-export function getDevice(): Device {
+export function pegarAparelho(): Aparelho {
   return document.documentElement.dataset.device === 'pad' ? 'pad' : 'keyboard';
 }
 
-export function watchDevice(): void {
-  mark('keyboard');
+export function vigiarAparelho(): void {
+  marcar('keyboard');
   for (const type of ['keydown', 'mousedown', 'mousemove'] as const) {
-    window.addEventListener(type, () => mark('keyboard'));
+    window.addEventListener(type, () => marcar('keyboard'));
   }
-  const poll = (): void => {
-    if (navigator.getGamepads?.().some((pad) => pad && isUsed(pad))) mark('pad');
-    requestAnimationFrame(poll);
+  const consultar = (): void => {
+    if (navigator.getGamepads?.().some((controle) => controle && estaUsado(controle)))
+      marcar('pad');
+    requestAnimationFrame(consultar);
   };
-  requestAnimationFrame(poll);
+  requestAnimationFrame(consultar);
 }

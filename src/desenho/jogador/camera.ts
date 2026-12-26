@@ -1,79 +1,88 @@
 import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
-import { CAMERA, INTRO, MENU_ORBIT } from '#configuracao/jogador/camera';
-import { FLOOR_TOOL, FLOOR_TOOLS } from '#configuracao/lodo/escovoes';
-import type { GameState } from '#regras/partida/estado';
+import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
+import { ABERTURA, CAMERA, ORBITA_DO_MENU } from '#configuracao/jogador/camera';
+import { FERRAMENTA_DO_CHAO, FERRAMENTAS_DO_CHAO } from '#configuracao/lodo/escovoes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-const mix = (from: number, to: number, alpha: number) => from + (to - from) * alpha;
+const misturar = (from: number, ate: number, alpha: number) => from + (ate - from) * alpha;
 
 /** Câmera nos olhos, entre o passo anterior e o atual. Sem balanço. */
-export function applyPlayerCamera(
+export function aplicarCameraDoJogador(
   camera: PerspectiveCamera,
-  { player, previousPlayer, motion, floorTool, levels }: GameState,
+  { jogador, jogadorAnterior, movimento, ferramentaDoChao, niveis }: EstadoDoJogo,
   alpha: number,
 ): void {
-  const giant = floorTool.equipped && FLOOR_TOOLS[levels.size]?.kind === 'machine';
-  const lift = giant ? FLOOR_TOOL.giant.eyeLiftMeters : 0;
+  const gigante = ferramentaDoChao.equipado && FERRAMENTAS_DO_CHAO[niveis.size]?.tipo === 'machine';
+  const elevacao = gigante ? FERRAMENTA_DO_CHAO.gigante.elevacaoDoOlhoEmMetros : 0;
   camera.position.set(
-    mix(previousPlayer.x, player.x, alpha),
-    mix(previousPlayer.y, player.y, alpha) + CAMERA.eyeHeightMeters + motion.eyeOffsetMeters + lift,
-    mix(previousPlayer.z, player.z, alpha),
+    misturar(jogadorAnterior.x, jogador.x, alpha),
+    misturar(jogadorAnterior.y, jogador.y, alpha) +
+      CAMERA.alturaDoOlhoEmMetros +
+      movimento.desvioDoOlhoEmMetros +
+      elevacao,
+    misturar(jogadorAnterior.z, jogador.z, alpha),
   );
   camera.rotation.set(
-    mix(previousPlayer.pitch, player.pitch, alpha),
-    mix(previousPlayer.yaw, player.yaw, alpha),
+    misturar(jogadorAnterior.inclinacao, jogador.inclinacao, alpha),
+    misturar(jogadorAnterior.giro, jogador.giro, alpha),
     0,
     'YXZ',
   );
 }
 
 /** O fundo do menu é a própria praça, girando devagar. */
-export function applyMenuCamera(camera: PerspectiveCamera, seconds: number): void {
-  const angle = seconds * MENU_ORBIT.radiansPerSecond;
+export function aplicarCameraDoMenu(camera: PerspectiveCamera, segundos: number): void {
+  const angulo = segundos * ORBITA_DO_MENU.radianosPorSegundo;
   camera.position.set(
-    Math.sin(angle) * MENU_ORBIT.radiusMeters,
-    MENU_ORBIT.heightMeters,
-    MENU_ORBIT.centerZ + Math.cos(angle) * MENU_ORBIT.radiusMeters,
+    Math.sin(angulo) * ORBITA_DO_MENU.raioEmMetros,
+    ORBITA_DO_MENU.alturaEmMetros,
+    ORBITA_DO_MENU.zDoCentro + Math.cos(angulo) * ORBITA_DO_MENU.raioEmMetros,
   );
-  camera.lookAt(0, MENU_ORBIT.targetHeightMeters, MENU_ORBIT.centerZ);
+  camera.lookAt(0, ORBITA_DO_MENU.alturaDoAlvoEmMetros, ORBITA_DO_MENU.zDoCentro);
 }
 
-const overview = new Vector3();
-const lookTarget = new Vector3();
-const turn = new Matrix4();
-const facing = new Quaternion();
+const visaoGeral = new Vector3();
+const alvoDoOlhar = new Vector3();
+const virada = new Matrix4();
+const virado = new Quaternion();
 
-const smooth = (t: number) => {
+const suave = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
   return x * x * (3 - 2 * x);
 };
 
 /** No fim, a câmera sobe para mostrar a praça e depois devolve o controle. */
-export function applyFinaleCamera(camera: PerspectiveCamera, { finale }: GameState): void {
-  if (finale.stage !== 'draining') return;
-  const { position, target, riseSeconds, returnSeconds } = FINALE_VIEW.camera;
-  const weight =
-    smooth(finale.seconds / riseSeconds) *
-    smooth((FINALE.drainSeconds - finale.seconds) / returnSeconds);
-  overview.set(...position);
-  turn.lookAt(overview, lookTarget.set(...target), camera.up);
-  camera.quaternion.slerp(facing.setFromRotationMatrix(turn), weight);
-  camera.position.lerp(overview, weight);
+export function aplicarCameraDoFinal(
+  camera: PerspectiveCamera,
+  { finale: final }: EstadoDoJogo,
+): void {
+  if (final.etapa !== 'draining') return;
+  const { position: posicao, alvo, subidaEmSegundos, voltaEmSegundos } = DESENHO_DO_FINAL.camera;
+  const peso =
+    suave(final.segundos / subidaEmSegundos) *
+    suave((FINAL.raloEmSegundos - final.segundos) / voltaEmSegundos);
+  visaoGeral.set(...posicao);
+  virada.lookAt(visaoGeral, alvoDoOlhar.set(...alvo), camera.up);
+  camera.quaternion.slerp(virado.setFromRotationMatrix(virada), peso);
+  camera.position.lerp(visaoGeral, peso);
 }
 
 /** Por cima da câmera do jogador, já posta: do alto, e descendo até ela no fim. */
-export function applyIntroCamera(camera: PerspectiveCamera, seconds: number): void {
-  const along = smooth(seconds / INTRO.highSeconds);
-  const weight =
-    1 - smooth((seconds - INTRO.highSeconds) / (INTRO.totalSeconds - INTRO.highSeconds));
-  if (weight <= 0) return;
-  overview.set(...INTRO.from).lerp(lookTarget.set(...INTRO.to), along);
-  turn.lookAt(overview, lookTarget.set(...INTRO.target), camera.up);
-  camera.quaternion.slerp(facing.setFromRotationMatrix(turn), weight);
-  camera.position.lerp(overview, weight);
+export function aplicarCameraDaAbertura(camera: PerspectiveCamera, segundos: number): void {
+  const aoLongo = suave(segundos / ABERTURA.altoEmSegundos);
+  const peso =
+    1 -
+    suave(
+      (segundos - ABERTURA.altoEmSegundos) / (ABERTURA.totalEmSegundos - ABERTURA.altoEmSegundos),
+    );
+  if (peso <= 0) return;
+  visaoGeral.set(...ABERTURA.from).lerp(alvoDoOlhar.set(...ABERTURA.to), aoLongo);
+  virada.lookAt(visaoGeral, alvoDoOlhar.set(...ABERTURA.alvo), camera.up);
+  camera.quaternion.slerp(virado.setFromRotationMatrix(virada), peso);
+  camera.position.lerp(visaoGeral, peso);
 }
 
-export function setFieldOfView(camera: PerspectiveCamera, fovDegrees: number): void {
-  camera.fov = fovDegrees;
+export function definirCampoDeVisao(camera: PerspectiveCamera, campoDeVisaoEmGraus: number): void {
+  camera.fov = campoDeVisaoEmGraus;
   camera.updateProjectionMatrix();
 }

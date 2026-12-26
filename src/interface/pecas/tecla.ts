@@ -1,17 +1,17 @@
 // A tecla desenhada: a do teclado e, ao lado, a do controle. O CSS mostra uma das duas.
 
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '#textos/textos';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-const PAD: Partial<Record<TextKey, TextKey>> = {
+const CONTROLE: Partial<Record<ChaveDoTexto, ChaveDoTexto>> = {
   'key.click': 'pad.rt',
   'key.interact': 'pad.x',
   'key.pause': 'pad.menu',
   'key.run': 'pad.l3',
 };
 
-export function createKey(parent: HTMLElement, key: TextKey): void {
-  createElement(parent, 'tecla on-keyboard', 'span').textContent = t(key);
-  const pad = PAD[key];
-  if (pad) createElement(parent, 'tecla on-pad', 'span').textContent = t(pad);
+export function criarChave(pai: HTMLElement, chave: ChaveDoTexto): void {
+  criarElemento(pai, 'tecla on-keyboard', 'span').textContent = t(chave);
+  const controle = CONTROLE[chave];
+  if (controle) criarElemento(pai, 'tecla on-pad', 'span').textContent = t(controle);
 }

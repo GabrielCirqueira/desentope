@@ -1,9 +1,9 @@
 import type { Palco } from '../../comum/palco.ts';
 
 const RECEITA = { limpo: 100, areas: 8, niveis: { size: 3 } };
-const SECA = "(s) => { s.finale = { stage: 'done', seconds: 0 }; }";
-const ir = (x: number, z: number, yaw: number, pitch = 0) =>
-  `(() => { const s = window.__palco.estado; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const SECA = "(s) => { s.finale = { etapa: 'done', segundos: 0 }; }";
+const ir = (x: number, z: number, giro: number, inclinacao = 0) =>
+  `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 
 export default async function prova(p: Palco): Promise<void> {
   const cena = async (
@@ -35,7 +35,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.montar({ ...RECEITA, consertos: [] }, SECA);
   await p.rodar(ir(10, -28, -2.45, -0.03));
   await p.segundos(0.5);
-  await p.rodar('window.__palco.estado.revival.repaired[5] = true');
+  await p.rodar('window.__palco.estado.reabertura.consertado[5] = true');
   await p.segundos(2.1);
   await p.foto('6-ponto-de-onibus');
 
@@ -43,7 +43,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.montar({ ...RECEITA, consertos: [] }, SECA);
   await p.rodar(ir(-13.2, -16.8, 0.7, 0.02));
   await p.segundos(0.5);
-  await p.rodar('window.__palco.estado.revival.repaired[3] = true');
+  await p.rodar('window.__palco.estado.reabertura.consertado[3] = true');
   await p.segundos(2);
   await p.foto('4-canteiro');
 }

@@ -1,63 +1,68 @@
-import type { ModelName } from '#configuracao/cena/modelos';
-import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '#configuracao/feira/areas-da-feira';
-import { TOOL_FEEL } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import {
-  BIG_MODELS,
-  DIRT_MODELS,
-  DRAIN_MODEL,
-  LOOSE_MODELS,
-  MARKET_BIG_MODELS,
-  PARK_BIG_MODELS,
-  PILE_MODELS,
+  MODELOS_DO_MONTE_DA_FEIRA,
+  MODELOS_DO_SOLTO_DA_FEIRA,
+} from '#configuracao/feira/areas-da-feira';
+import { SENSACAO_DA_FERRAMENTA } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import {
+  MODELO_DO_RALO,
+  MODELOS_DA_SUJEIRA,
+  MODELOS_DO_GRANDE,
+  MODELOS_DO_GRANDE_DA_FEIRA,
+  MODELOS_DO_GRANDE_DO_PARQUE,
+  MODELOS_DO_MONTE,
+  MODELOS_DO_SOLTO,
 } from '#configuracao/lixo/espalhamento';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { RARES } from '#configuracao/raros/raros';
-import { getLayoutModels, PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { RAROS } from '#configuracao/raros/raros';
+import { BASE_DA_PRACA, pegarModelosDoMapa } from '#configuracao/regioes/mapa';
 
 /** Os lixos de cada camada em jogo. Todos carregam na abertura, para a troca não engasgar. */
-export function getLayerModels(layerCount: number): ModelName[] {
-  return LAYERS.slice(0, layerCount).flatMap((layer) => layer.trashModels);
+export function pegarModelosDaArea(quantidadeDeAreas: number): NomeDoModelo[] {
+  return MATERIAIS.slice(0, quantidadeDeAreas).flatMap((area) => area.modelosDoLixo);
 }
 
-export function getToolModels(): ModelName[] {
-  return Object.values(TOOL_FEEL).map((feel) => feel.model);
+export function pegarModelosDaFerramenta(): NomeDoModelo[] {
+  return Object.values(SENSACAO_DA_FERRAMENTA).map((sensacao) => sensacao.model);
 }
 
-export function getRareModels(): ModelName[] {
+export function pegarModelosDoRaro(): NomeDoModelo[] {
   // A prateleira entra junto: a praça precisa dela desde o começo.
-  return ['final-plug', 'shelf', ...RARES.map((rare) => rare.id)];
+  return ['final-plug', 'shelf', ...RAROS.map((raro) => raro.id)];
 }
 
 /** Tudo o que o mapa da praça pede: o kit, os enfeites e os pontos de uso. */
-export function getPlazaModels(): ModelName[] {
-  return getLayoutModels(PLAZA_BASE);
+export function pegarModelosDaPraca(): NomeDoModelo[] {
+  return pegarModelosDoMapa(BASE_DA_PRACA);
 }
 
 /** Todo modelo que um alvo pode usar, para carregar na abertura. */
-export function getTargetModels(): ModelName[] {
-  const lists = [
-    LOOSE_MODELS,
-    MARKET_LOOSE_MODELS,
-    PILE_MODELS,
-    MARKET_PILE_MODELS,
-    BIG_MODELS,
-    MARKET_BIG_MODELS,
-    PARK_BIG_MODELS,
-    DIRT_MODELS,
+export function pegarModelosDoAlvo(): NomeDoModelo[] {
+  const listas = [
+    MODELOS_DO_SOLTO,
+    MODELOS_DO_SOLTO_DA_FEIRA,
+    MODELOS_DO_MONTE,
+    MODELOS_DO_MONTE_DA_FEIRA,
+    MODELOS_DO_GRANDE,
+    MODELOS_DO_GRANDE_DA_FEIRA,
+    MODELOS_DO_GRANDE_DO_PARQUE,
+    MODELOS_DA_SUJEIRA,
   ];
-  return [...new Set([...lists.flatMap((list) => list.flat()), DRAIN_MODEL, 'mixed' as const])];
+  return [
+    ...new Set([...listas.flatMap((lista) => lista.flat()), MODELO_DO_RALO, 'mixed' as const]),
+  ];
 }
 
 /** Os que têm versão leve e normal: soltos, montes e objetos grandes. */
-export function getDetailedTargetModels(): ModelName[] {
-  const lists = [
-    LOOSE_MODELS,
-    MARKET_LOOSE_MODELS,
-    PILE_MODELS,
-    MARKET_PILE_MODELS,
-    BIG_MODELS,
-    MARKET_BIG_MODELS,
-    PARK_BIG_MODELS,
+export function pegarModelosDoAlvoDetalhado(): NomeDoModelo[] {
+  const listas = [
+    MODELOS_DO_SOLTO,
+    MODELOS_DO_SOLTO_DA_FEIRA,
+    MODELOS_DO_MONTE,
+    MODELOS_DO_MONTE_DA_FEIRA,
+    MODELOS_DO_GRANDE,
+    MODELOS_DO_GRANDE_DA_FEIRA,
+    MODELOS_DO_GRANDE_DO_PARQUE,
   ];
-  return [...new Set([...lists.flatMap((list) => list.flat()), 'mixed' as const])];
+  return [...new Set([...listas.flatMap((lista) => lista.flat()), 'mixed' as const])];
 }

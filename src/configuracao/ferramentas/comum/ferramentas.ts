@@ -1,19 +1,19 @@
 // A ferramenta muda conforme o nível de Força. Em ordem crescente.
-export const TOOLS = [
-  { id: 'hand', strengthLevel: 0 },
-  { id: 'shovel', strengthLevel: 4 },
-  { id: 'hook', strengthLevel: 8 },
-  { id: 'hose', strengthLevel: 12 },
-  { id: 'suction', strengthLevel: 16 },
+export const FERRAMENTAS = [
+  { id: 'hand', nivelDaForca: 0 },
+  { id: 'shovel', nivelDaForca: 4 },
+  { id: 'hook', nivelDaForca: 8 },
+  { id: 'hose', nivelDaForca: 12 },
+  { id: 'suction', nivelDaForca: 16 },
 ] as const;
 
-export type ToolId = (typeof TOOLS)[number]['id'];
+export type IdDaFerramenta = (typeof FERRAMENTAS)[number]['id'];
 
 // ---- Ferramentas de gari (lote 8, tópico 142) ----
 // A barra de ferramentas e a barraca ainda não existem: por ora é só a regra de quem tira o quê.
 
 /** O que cada ferramenta de gari é. `hands` são as mãos vazias, que ninguém compra. */
-export const GARI_TOOL_IDS = [
+export const IDS_DAS_FERRAMENTAS_DE_GARI = [
   'scrubber',
   'hands',
   'rake',
@@ -24,7 +24,7 @@ export const GARI_TOOL_IDS = [
   'axe',
   'sledgehammer',
 ] as const;
-export type GariToolId = (typeof GARI_TOOL_IDS)[number];
+export type IdDaFerramentaDeGari = (typeof IDS_DAS_FERRAMENTAS_DE_GARI)[number];
 
 /** Do que o alvo é feito: é o material que diz qual ferramenta o tira. */
 export type Material =
@@ -45,7 +45,7 @@ export type Material =
  * Quem tira cada material. Madeira e concreto saem com o gancho e a pá, e mais depressa com o
  * machado e a marreta (tópico 153). Ralo e tampão abrem com qualquer uma, inclusive as mãos.
  */
-export const TAKEN_BY: Record<Material, readonly GariToolId[]> = {
+export const TIRADO_POR: Record<Material, readonly IdDaFerramentaDeGari[]> = {
   sludge: ['scrubber'],
   leaves: ['rake'],
   bags: ['hands'],
@@ -57,139 +57,140 @@ export const TAKEN_BY: Record<Material, readonly GariToolId[]> = {
   concrete: ['shovel', 'sledgehammer'],
   big: ['hook'],
   stain: ['hose'],
-  drain: GARI_TOOL_IDS,
+  drain: IDS_DAS_FERRAMENTAS_DE_GARI,
 };
 
 /** Número de níveis de cada ferramenta comprada; o preço sai no tópico 158. */
-export const GARI_TOOL_LEVELS = 10;
+export const NIVEIS_DAS_FERRAMENTAS_DE_GARI = 10;
 
 /** Os níveis 11 a 15 abrem com a feira e os 16 a 20 com o parque (tópico 195). */
-export const TOOL_LEVEL_CAPS = { plaza: 10, market: 15, park: 20 } as const;
+export const LIMITES_DO_NIVEL_DA_FERRAMENTA = { plaza: 10, market: 15, park: 20 } as const;
 
 /** Com o que a partida começa: o Escovão, nível 1, na mão. */
-export const STARTING_TOOL: GariToolId = 'scrubber';
+export const FERRAMENTA_INICIAL: IdDaFerramentaDeGari = 'scrubber';
 
 /**
  * Preço provisório das ferramentas: base × crescimento ^ nível atual. O nível 0 é comprar a
  * ferramenta. TODO(tópico 158): os preços de verdade saem da medição do ritmo.
  */
-export const GARI_TOOL_COST: Partial<Record<GariToolId, { baseCost: number; costGrowth: number }>> =
-  {
-    rake: { baseCost: 60, costGrowth: 1.9 },
-    grabber: { baseCost: 120, costGrowth: 1.9 },
-    shovel: { baseCost: 300, costGrowth: 1.9 },
-    hook: { baseCost: 700, costGrowth: 1.9 },
-    hose: { baseCost: 1500, costGrowth: 1.9 },
-    // Opcionais: o gancho e a pá também tiram madeira e concreto, mais devagar.
-    axe: { baseCost: 3000, costGrowth: 1.9 },
-    sledgehammer: { baseCost: 6000, costGrowth: 1.9 },
-  };
+export const CUSTO_DAS_FERRAMENTAS_DE_GARI: Partial<
+  Record<IdDaFerramentaDeGari, { custoDaBase: number; crescimentoDoCusto: number }>
+> = {
+  rake: { custoDaBase: 60, crescimentoDoCusto: 1.9 },
+  grabber: { custoDaBase: 120, crescimentoDoCusto: 1.9 },
+  shovel: { custoDaBase: 300, crescimentoDoCusto: 1.9 },
+  hook: { custoDaBase: 700, crescimentoDoCusto: 1.9 },
+  hose: { custoDaBase: 1500, crescimentoDoCusto: 1.9 },
+  // Opcionais: o gancho e a pá também tiram madeira e concreto, mais devagar.
+  axe: { custoDaBase: 3000, crescimentoDoCusto: 1.9 },
+  sledgehammer: { custoDaBase: 6000, crescimentoDoCusto: 1.9 },
+};
 
 /** As mãos vazias (tópico 148): catam o solto mirado de perto, clicando ou segurando. */
-export const HANDS = {
-  reachMeters: 2.5,
-  pullsPerSecond: 4,
+export const MAOS = {
+  alcanceEmMetros: 2.5,
+  puxadasPorSegundo: 4,
   /** O solto tem de estar à frente: cosseno mínimo do ângulo com o olhar (no chão). */
-  minForwardDot: 0.5,
+  minimoParaFrenteProduto: 0.5,
 } as const;
 
 /** O gesto de cada ferramenta (tópicos 149 a 154). Os números de nível ficam no tópico 155. */
-export const GESTURES = {
+export const GESTOS = {
   /** Alcance da mira com cada ferramenta, em metros (nunca menor que o da mira de sempre). */
-  reachMeters: { grabber: 3.5, hook: 6, hose: 8 },
+  alcanceEmMetros: { grabber: 3.5, hook: 6, hose: 8 },
   rake: {
     /** Andar para trás junta muito mais do que ficar parado. */
-    backwardFactor: 2.5,
-    standingFactor: 1,
+    paraTrasFator: 2.5,
+    emPeFator: 1,
     /** Com o rastelo cheio, cada folha paga um pouco mais. */
-    fullBonus: 0.25,
-    baseLimit: 12,
-    limitPerLevel: 2,
+    bonusCheio: 0.25,
+    limiteDaBase: 12,
+    limitePorNivel: 2,
     /** Recuando com o botão segurado, o monte continua preso até este tanto além do alcance. */
-    dragMeters: 2.4,
+    arrastoEmMetros: 2.4,
     /** Onde os dentes tocam o chão, à frente da pessoa, e o quanto pegam em volta. */
-    headMeters: 1.5,
-    sweepMeters: 0.7,
+    cabecaEmMetros: 1.5,
+    varridaEmMetros: 0.7,
     /** O que não cabe na mochila cai espalhado neste raio, em espiral. */
-    spillMeters: 0.8,
-    goldenAngleRadians: 2.4,
+    derramamentoEmMetros: 0.8,
+    anguloDouradoEmRadianos: 2.4,
   },
   hook: {
     /** Força puxando andando para trás e parado: 100% contra 40%. */
-    backwardFactor: 1,
-    standingFactor: 0.4,
+    paraTrasFator: 1,
+    emPeFator: 0.4,
     /** Ir até o alvo e, na volta, até a mão. */
-    flightSeconds: 0.3,
+    vooEmSegundos: 0.3,
     /** Preso, a corda estica este tanto além do alcance antes de soltar. */
-    dragMeters: 4,
+    arrastoEmMetros: 4,
   },
   grabber: {
-    pullsPerSecond: 6,
+    puxadasPorSegundo: 6,
     /** Peças em sequência, sem intervalo maior que isto, tocam uma nota mais aguda. */
-    comboGapSeconds: 0.6,
-    comboLength: 10,
-    comboBonusPieces: 5,
+    vaoDoComboEmSegundos: 0.6,
+    comprimentoDoCombo: 10,
+    pecasDoBonusDoCombo: 5,
   },
   shovel: {
-    chargeSeconds: 0.7,
+    cargaEmSegundos: 0.7,
     /** Soltar nesta faixa (parte da carga) joga a pá cheia. */
-    goodFrom: 0.7,
-    goodTo: 0.88,
-    goodFactor: 2,
-    missFactor: 0.5,
+    bomDe: 0.7,
+    bomPara: 0.88,
+    fatorBom: 2,
+    fatorDoErro: 0.5,
     /** Encheu e continuou segurando: joga sozinha, com o valor normal. */
-    autoFactor: 1,
+    fatorAutomatico: 1,
   },
   axe: {
     /** Uma machadada inteira, e a parte dela em que a lâmina encosta. */
-    swingSeconds: 0.45,
-    hitShare: 0.55,
+    golpeEmSegundos: 0.45,
+    parteDaBatida: 0.55,
     /** Rende isto a mais do que puxar no mesmo tempo. */
-    powerFactor: 1.25,
+    fatorDaPotencia: 1.25,
   },
   sledgehammer: {
-    liftSeconds: 0.6,
-    dropSeconds: 0.15,
-    powerFactor: 1.5,
+    elevacaoEmSegundos: 0.6,
+    quedaEmSegundos: 0.15,
+    fatorDaPotencia: 1.5,
   },
   hose: {
     /** Um monte inteiro, no nível 1. */
-    washSeconds: 2,
+    lavagemEmSegundos: 2,
     /** Peça de monte lavado paga isto a mais. */
-    washedBonus: 0.2,
-    pushMetersPerSecond: 2,
+    bonusLavado: 0.2,
+    empurraoEmMetrosPorSegundo: 2,
     /** A força do risco no lodo, em relação à da pessoa. */
-    sludgeFactor: 4,
+    fatorDoLodo: 4,
     /** De quanto em quanto o jato procura chão, monte ou parede. */
-    stepMeters: 0.2,
-    wallTopMeters: 2.6,
-    pileTopMeters: 1,
-    pileHitMeters: 0.5,
+    passoEmMetros: 0.2,
+    topoDaParedeEmMetros: 2.6,
+    topoDoMonteEmMetros: 1,
+    batidaDoMonteEmMetros: 0.5,
   },
   /** Andar para trás: a parte do passo contra o olhar que conta como "para trás". */
-  backwardDot: -0.3,
+  paraTrasProduto: -0.3,
 } as const;
 
 /** O que cada nível de ferramenta soma (tópico 155). Os marcos 5 e 10 mudam o jeito de usar. */
-export const TOOL_LEVELS = {
+export const NIVEIS_DA_FERRAMENTA = {
   /** Cada nível acima do 1 aumenta a força da ferramenta nesta parte. */
-  strengthPerLevel: 0.12,
+  forcaPorNivel: 0.12,
   /** E o alcance dela, em metros. */
-  reachPerLevelMeters: 0.25,
+  alcancePorNivelEmMetros: 0.25,
   /** Pegador: a partir destes níveis pega 2 e 3 peças por vez. */
-  grabberDoubleAt: 5,
-  grabberTripleAt: 10,
+  pegadorDobroEm: 5,
+  pegadorTriploEm: 10,
   /** Nos níveis 15 e 20 o Pegador pega 4 e 6 peças por vez. */
-  grabberQuadAt: 15,
-  grabberSixAt: 20,
+  pegadorQuadruploEm: 15,
+  seisDoPegadorEm: 20,
   /** Marcos que a barraca anuncia. */
-  milestones: [5, 10, 15, 20],
+  marcos: [5, 10, 15, 20],
 } as const;
 
 /** A marreta nos marcos 15 e 20. Os das outras ficam em config/tool-milestones. */
-export const UPPER_USES = {
+export const USOS_ALTOS = {
   /** Marreta: a batida abala os montes e objetos grandes vizinhos, neste raio por marco. */
-  sledgeSplashMeters: 2,
+  respingoDaMarretaEmMetros: 2,
   /** E eles levam esta parte da força da batida. */
-  sledgeSplashShare: 0.5,
+  parteDoRespingoDaMarreta: 0.5,
 } as const;

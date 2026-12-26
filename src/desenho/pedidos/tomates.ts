@@ -1,34 +1,34 @@
 // Os tomates soltos do pedido do Seu Jorge: a mesma esfera do caixote, numa instância só.
 import { InstancedMesh, Matrix4, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
-import { REQUESTS, TOMATO_HUNT } from '#configuracao/pedidos/pedidos';
-import type { GameState } from '#regras/partida/estado';
-import { tomatoPicked } from '#regras/pedidos/tomates';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { CACA_DO_TOMATE, PEDIDOS } from '#configuracao/pedidos/pedidos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { tomateEscolhido } from '#regras/pedidos/tomates';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-const at = new Matrix4();
+const lugar = new Matrix4();
 
-export function createRequestTomatoes(scene: Object3D) {
-  const { radiusMeters, spots, color } = TOMATO_HUNT;
-  const mesh = new InstancedMesh(
-    new SphereGeometry(radiusMeters, 8, 6),
-    new MeshBasicMaterial({ color }),
-    spots.length,
+export function criarTomatesDoPedido(cena: Object3D) {
+  const { raioEmMetros, pontos, cor } = CACA_DO_TOMATE;
+  const malha = new InstancedMesh(
+    new SphereGeometry(raioEmMetros, 8, 6),
+    new MeshBasicMaterial({ color: cor }),
+    pontos.length,
   );
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  scene.add(mesh);
-  return (state: GameState): void => {
-    const { request } = state.revival;
-    mesh.visible = request.stage === 'accepted' && REQUESTS[request.rule]?.goal === 'tomatoes';
-    if (!mesh.visible) return;
-    let count = 0;
-    for (const [index, [x, z]] of spots.entries()) {
-      if (tomatoPicked(state, index)) continue;
-      const y = dataOf(state).ground.heightAt(x, z) ?? 0;
-      mesh.setMatrixAt(count, at.makeTranslation(x, y + radiusMeters, z));
-      count += 1;
+  malha.frustumCulled = false;
+  malha.visible = false;
+  cena.add(malha);
+  return (estado: EstadoDoJogo): void => {
+    const { pedido } = estado.reabertura;
+    malha.visible = pedido.etapa === 'accepted' && PEDIDOS[pedido.regra]?.meta === 'tomatoes';
+    if (!malha.visible) return;
+    let quantidade = 0;
+    for (const [indice, [x, z]] of pontos.entries()) {
+      if (tomateEscolhido(estado, indice)) continue;
+      const y = dadosDe(estado).terreno.alturaEm(x, z) ?? 0;
+      malha.setMatrixAt(quantidade, lugar.makeTranslation(x, y + raioEmMetros, z));
+      quantidade += 1;
     }
-    mesh.count = count;
-    mesh.instanceMatrix.needsUpdate = true;
+    malha.count = quantidade;
+    malha.instanceMatrix.needsUpdate = true;
   };
 }

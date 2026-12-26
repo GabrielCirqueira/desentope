@@ -1,120 +1,133 @@
-import { PARTY } from '#configuracao/moradores/moradores';
-import { REVIVAL_HUD } from '#configuracao/painel/avisos-da-reabertura';
-import { createRequestCard } from '#interface/painel/pedidos/cartao-do-pedido';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf, type RegionData } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '#textos/textos';
+import { FESTA } from '#configuracao/moradores/moradores';
+import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
+import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-const money = (value: number): string => `$${Math.round(value).toLocaleString('pt-BR')}`;
+const dinheiro = (valor: number): string => `$${Math.round(valor).toLocaleString('pt-BR')}`;
 
-interface Toast {
-  element: HTMLElement;
-  left: number;
+interface Aviso {
+  elemento: HTMLElement;
+  esquerda: number;
 }
 
-function line(parent: HTMLElement, className: string, text: string): void {
-  createElement(parent, className, 'span').textContent = text;
+function linha(pai: HTMLElement, className: string, texto: string): void {
+  criarElemento(pai, className, 'span').textContent = texto;
 }
 
-interface ToastText {
-  title: string;
-  detail: string;
-  kind: string;
+interface TextoDoAviso {
+  titulo: string;
+  detalhe: string;
+  tipo: string;
 }
 
 /** O aviso que cada evento do lote 9 mostra, se mostrar algum. */
-function eventToast(event: GameEvent, data: RegionData): ToastText | null {
-  switch (event.type) {
+function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso | null {
+  switch (evento.type) {
     case 'shopOpened': {
-      const shop = data.shops[event.index];
-      if (!shop) return null;
-      const name = t(shop.nameKey as TextKey).toUpperCase();
+      const loja = dados.lojas[evento.indice];
+      if (!loja) return null;
+      const nome = t(loja.chaveDoNome as ChaveDoTexto).toUpperCase();
       return {
-        title: t('shop.reopened', { name }),
-        detail: t(`perk.${shop.perk}` as TextKey),
-        kind: 'loja',
+        titulo: t('shop.reopened', { nome }),
+        detalhe: t(`perk.${loja.vantagem}` as ChaveDoTexto),
+        tipo: 'loja',
       };
     }
     case 'regionOpened':
       return {
-        title: t('region.opened', { name: t(`region.${event.region}`).toUpperCase() }),
-        detail: '',
-        kind: 'loja',
+        titulo: t('region.opened', { nome: t(`region.${evento.regiao}`).toUpperCase() }),
+        detalhe: '',
+        tipo: 'loja',
       };
     case 'regionCleaned':
-      return { title: t(`regionClean.${event.region}` as TextKey), detail: '', kind: 'aluguel' };
+      return {
+        titulo: t(`regionClean.${evento.regiao}` as ChaveDoTexto),
+        detalhe: '',
+        tipo: 'aluguel',
+      };
     case 'stallRent':
-      return { title: t('stall.rent'), detail: `+${money(event.money)}`, kind: 'aluguel' };
+      return { titulo: t('stall.rent'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
     case 'plantWatered':
-      return { title: t('plant.watered'), detail: `+${money(event.money)}`, kind: 'aluguel' };
+      return {
+        titulo: t('plant.watered'),
+        detalhe: `+${dinheiro(evento.dinheiro)}`,
+        tipo: 'aluguel',
+      };
     case 'bigBonus':
-      return { title: t('big.bonus'), detail: `+${money(event.money)}`, kind: 'aluguel' };
+      return { titulo: t('big.bonus'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
     case 'toyUsed':
-      return { title: t(`toy.${event.id}` as TextKey), detail: '', kind: 'pedido' };
+      return { titulo: t(`toy.${evento.id}` as ChaveDoTexto), detalhe: '', tipo: 'pedido' };
     case 'finaleEnded':
-      return { title: t('city.plaza'), detail: t('city.plazaDetail'), kind: 'loja' };
+      return { titulo: t('city.plaza'), detalhe: t('city.plazaDetail'), tipo: 'loja' };
     case 'cityCleaned':
       return {
-        title: t(event.perfect ? 'city.perfect' : 'city.cleaned'),
-        detail: t('city.thanks'),
-        kind: 'loja',
+        titulo: t(evento.perfeito ? 'city.perfect' : 'city.cleaned'),
+        detalhe: t('city.thanks'),
+        tipo: 'loja',
       };
     case 'rentPaid':
-      return { title: `+${money(event.money)}`, detail: t('shop.rent'), kind: 'aluguel' };
+      return { titulo: `+${dinheiro(evento.dinheiro)}`, detalhe: t('shop.rent'), tipo: 'aluguel' };
     case 'repairDone': {
       return {
-        title: t('repair.thanks'),
-        detail: event.tip > 0 ? `+${money(event.tip)}` : '',
-        kind: 'conserto',
+        titulo: t('repair.thanks'),
+        detalhe: evento.ponta > 0 ? `+${dinheiro(evento.ponta)}` : '',
+        tipo: 'conserto',
       };
     }
     case 'requestDone':
-      return { title: t('request.done'), detail: `+${money(event.money)}`, kind: 'pedido' };
+      return {
+        titulo: t('request.done'),
+        detalhe: `+${dinheiro(evento.dinheiro)}`,
+        tipo: 'pedido',
+      };
     case 'dogFound':
-      return { title: t('request.dogFound'), detail: '', kind: 'pedido' };
+      return { titulo: t('request.dogFound'), detalhe: '', tipo: 'pedido' };
     default:
       return null;
   }
 }
 
 /** Faixas de loja aberta, aluguel e prêmio, e o cartão do pedido de um morador. */
-export function createRevivalHud(parent: HTMLElement) {
-  const toasts = createElement(parent, 'avisos-vida');
-  toasts.setAttribute('role', 'status');
-  const card = createRequestCard(parent);
-  const banner = createElement(parent, 'faixa-festa');
-  line(banner, 'faixa-titulo', t('party.title'));
-  line(banner, 'detalhe', t('party.text'));
-  banner.hidden = true;
-  const shown: Toast[] = [];
+export function criarPainelDaReabertura(pai: HTMLElement) {
+  const avisos = criarElemento(pai, 'avisos-vida');
+  avisos.setAttribute('role', 'status');
+  const cartao = criarCartaoDoPedido(pai);
+  const faixa = criarElemento(pai, 'faixa-festa');
+  linha(faixa, 'faixa-titulo', t('party.title'));
+  linha(faixa, 'detalhe', t('party.text'));
+  faixa.hidden = true;
+  const mostrado: Aviso[] = [];
 
-  const push = (title: string, detail: string, kind: string): void => {
-    const element = createElement(toasts, `aviso-vida ${kind}`);
-    line(element, 'aviso-titulo', title);
-    if (detail) line(element, 'detalhe', detail);
-    shown.push({ element, left: REVIVAL_HUD.toastSeconds });
-    while (shown.length > REVIVAL_HUD.toastsShown) shown.shift()?.element.remove();
+  const empurrar = (titulo: string, detalhe: string, tipo: string): void => {
+    const elemento = criarElemento(avisos, `aviso-vida ${tipo}`);
+    linha(elemento, 'aviso-titulo', titulo);
+    if (detalhe) linha(elemento, 'detalhe', detalhe);
+    mostrado.push({ elemento, esquerda: PAINEL_DA_REABERTURA.avisoEmSegundos });
+    while (mostrado.length > PAINEL_DA_REABERTURA.avisosMostrados)
+      mostrado.shift()?.elemento.remove();
   };
 
   return {
-    react(event: GameEvent, state: GameState): void {
-      const text = eventToast(event, dataOf(state));
-      if (text) push(text.title, text.detail, text.kind);
-      card.react(event);
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      const texto = avisoDoEvento(evento, dadosDe(estado));
+      if (texto) empurrar(texto.titulo, texto.detalhe, texto.tipo);
+      cartao.reagir(evento);
     },
-    update(state: GameState, seconds: number): void {
-      for (const [index, item] of [...shown.entries()].reverse()) {
-        item.left -= seconds;
-        if (item.left > 0) continue;
-        item.element.remove();
-        shown.splice(index, 1);
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      for (const [indice, item] of [...mostrado.entries()].reverse()) {
+        item.esquerda -= segundos;
+        if (item.esquerda > 0) continue;
+        item.elemento.remove();
+        mostrado.splice(indice, 1);
       }
-      card.update(state, seconds);
+      cartao.atualizar(estado, segundos);
       // A faixa fica nos primeiros segundos da festa; a roda na fonte dura mais.
-      const left = state.revival.partySeconds ?? 0;
-      banner.hidden = left <= PARTY.gatherSeconds - PARTY.bannerSeconds;
+      const esquerda = estado.reabertura.festaEmSegundos ?? 0;
+      faixa.hidden = esquerda <= FESTA.segundosParaJuntar - FESTA.faixaEmSegundos;
     },
   };
 }

@@ -1,9 +1,9 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
 // `lote3` é o kit modular da praça (docs/referencia/kit-modular.md). Cadastrar não é carregar:
 // nenhum código pede esses modelos até o tópico 42.
-export type LoadGroup = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8' | 'lote9';
+export type GrupoDaCarga = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8' | 'lote9';
 
-const FOLDERS = {
+const PASTAS = {
   lote1: {
     clog: ['drain', 'pipe', 'layer-1-leaves', 'layer-2-bags'],
     trash: ['leaf-wide', 'leaf-thin', 'twig-leaves', 'bag-black', 'bag-white', 'bag-torn'],
@@ -339,43 +339,43 @@ const FOLDERS = {
     ],
     people: ['grandma', 'man', 'baker', 'kid', 'dog', 'cat'],
   },
-} as const satisfies Record<LoadGroup, Record<string, readonly string[]>>;
+} as const satisfies Record<GrupoDaCarga, Record<string, readonly string[]>>;
 
-type NamesIn<Group> = Group extends unknown
+type NomesEm<Grupo> = Grupo extends unknown
   ? {
-      [Folder in keyof Group]: Group[Folder] extends readonly (infer Name)[] ? Name : never;
-    }[keyof Group]
+      [Pasta in keyof Grupo]: Grupo[Pasta] extends readonly (infer Nome)[] ? Nome : never;
+    }[keyof Grupo]
   : never;
-export type ModelName =
-  | NamesIn<(typeof FOLDERS)['lote1']>
-  | NamesIn<(typeof FOLDERS)['lote2']>
-  | NamesIn<(typeof FOLDERS)['lote3']>
-  | NamesIn<(typeof FOLDERS)['lote6']>
-  | NamesIn<(typeof FOLDERS)['lote8']>
-  | NamesIn<(typeof FOLDERS)['lote9']>;
+export type NomeDoModelo =
+  | NomesEm<(typeof PASTAS)['lote1']>
+  | NomesEm<(typeof PASTAS)['lote2']>
+  | NomesEm<(typeof PASTAS)['lote3']>
+  | NomesEm<(typeof PASTAS)['lote6']>
+  | NomesEm<(typeof PASTAS)['lote8']>
+  | NomesEm<(typeof PASTAS)['lote9']>;
 
-export interface ModelEntry {
-  name: ModelName;
-  path: string;
-  group: LoadGroup;
+export interface EntradaDoModelo {
+  nome: NomeDoModelo;
+  caminho: string;
+  grupo: GrupoDaCarga;
 }
 
-function listGroup(group: LoadGroup): ModelEntry[] {
-  return Object.entries(FOLDERS[group]).flatMap(([folder, names]) =>
-    (names as readonly ModelName[]).map((name) => ({
-      name,
+function listarGrupo(grupo: GrupoDaCarga): EntradaDoModelo[] {
+  return Object.entries(PASTAS[grupo]).flatMap(([pasta, nomes]) =>
+    (nomes as readonly NomeDoModelo[]).map((nome) => ({
+      nome,
       /** Sem a pasta base: quem carrega junta com a pasta do nível de qualidade. */
-      path: `${folder}/${name}.glb`,
-      group,
+      caminho: `${pasta}/${nome}.glb`,
+      grupo,
     })),
   );
 }
 
-export const MODELS: readonly ModelEntry[] = [
-  ...listGroup('lote1'),
-  ...listGroup('lote2'),
-  ...listGroup('lote3'),
-  ...listGroup('lote6'),
-  ...listGroup('lote8'),
-  ...listGroup('lote9'),
+export const MODELOS: readonly EntradaDoModelo[] = [
+  ...listarGrupo('lote1'),
+  ...listarGrupo('lote2'),
+  ...listarGrupo('lote3'),
+  ...listarGrupo('lote6'),
+  ...listarGrupo('lote8'),
+  ...listarGrupo('lote9'),
 ];

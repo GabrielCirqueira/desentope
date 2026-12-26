@@ -1,84 +1,88 @@
 // A praça começa abafada e quase vazia, e ganha um som a cada área limpa.
 
-import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
-import { AREA_CENTERS } from '#configuracao/lixo/espalhamento';
-import { REPAIRS } from '#configuracao/reabertura/consertos';
-import { NATURE as N, REGION_AMBIENCE } from '#configuracao/som/natureza';
-import type { SoundName } from '#configuracao/som/sons';
-import { isAreaCleared } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
-import { getCleanPercent } from '#regras/partida/progresso';
-import type { AudioEngine } from '#som/motor/motor-de-som';
+import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
+import { CONSERTOS } from '#configuracao/reabertura/consertos';
+import { AMBIENTE_DA_REGIAO, NATUREZA as N } from '#configuracao/som/natureza';
+import type { NomeDoSom } from '#configuracao/som/sons';
+import { ehAreaLimpa } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import type { MotorDoAudio } from '#som/motor/motor-de-som';
 
-const mix = (from: number, to: number, share: number) => from + (to - from) * share;
-const between = (range: readonly [number, number]) => mix(range[0], range[1], Math.random());
+const misturar = (from: number, ate: number, parte: number) => from + (ate - from) * parte;
+const entre = (alcance: readonly [number, number]) =>
+  misturar(alcance[0], alcance[1], Math.random());
 
 /** De 1 (em cima) a 0 (longe). */
-function near({ player }: GameState, x: number, z: number): number {
-  return Math.max(0, 1 - Math.hypot(player.x - x, player.z - z) / N.hearMeters);
+function perto({ jogador }: EstadoDoJogo, x: number, z: number): number {
+  return Math.max(0, 1 - Math.hypot(jogador.x - x, jogador.z - z) / N.escutaEmMetros);
 }
 
-function nearAreaCenter(state: GameState, area: number): number {
-  const [x, z] = AREA_CENTERS[area] ?? [0, 0];
-  return near(state, x, z);
+function centroDaAreaPerto(estado: EstadoDoJogo, area: number): number {
+  const [x, z] = CENTROS_DA_AREA[area] ?? [0, 0];
+  return perto(estado, x, z);
 }
 
 /** O ralo já aberto mais perto: é nele que a água corre. */
-function nearOpenDrain(state: GameState): number {
-  let best = 0;
-  for (const target of state.targets) {
-    if (target.kind !== 'drain' || target.piecesLeft > 0) continue;
-    best = Math.max(best, near(state, target.x, target.z));
+function raloPertoAberto(estado: EstadoDoJogo): number {
+  let melhor = 0;
+  for (const alvo of estado.alvos) {
+    if (alvo.tipo !== 'drain' || alvo.pecasRestantes > 0) continue;
+    melhor = Math.max(melhor, perto(estado, alvo.x, alvo.z));
   }
-  return best;
+  return melhor;
 }
 
-function loops(audio: AudioEngine, state: GameState, cleared: boolean[]): void {
-  const share = cleared.filter(Boolean).length / cleared.length;
-  const finale = state.finale.stage === 'done';
-  const hold = (name: SoundName, level: number) => audio.sustain(name, level > 0, level);
-  hold('wind', mix(N.wind.from, N.wind.to, share));
-  hold('city', mix(N.city.from, N.city.to, share));
-  const water = state.waterMeters > 0;
-  hold('stillWater', water ? 1 - share : 0);
-  hold('runningWater', water ? nearOpenDrain(state) : 0);
-  const birds = finale ? N.birdsong.finale : mix(N.birdsong.from, N.birdsong.to, share);
-  hold('birdsong', cleared[N.areas.leaves] ? birds : 0);
-  hold('chatter', cleared[N.areas.wood] ? nearAreaCenter(state, N.areas.wood) : 0);
-  const plaza = cleared[N.areas.concrete] ? near(state, REVIVAL.fountain.x, REVIVAL.fountain.z) : 0;
-  const mended = REPAIRS.findIndex((item) => item.whole === 'fountain');
-  const spot = REPAIRS[mended];
-  const own = spot && state.revival.repaired[mended] ? near(state, spot.x, spot.z) : 0;
-  hold('fountain', Math.max(plaza, own));
-  hold('crickets', finale ? 1 : 0);
+function ciclos(audio: MotorDoAudio, estado: EstadoDoJogo, limpo: boolean[]): void {
+  const parte = limpo.filter(Boolean).length / limpo.length;
+  const final = estado.finale.etapa === 'done';
+  const segurar = (nome: NomeDoSom, nivel: number) => audio.somContinuo(nome, nivel > 0, nivel);
+  segurar('wind', misturar(N.wind.from, N.wind.to, parte));
+  segurar('city', misturar(N.city.from, N.city.to, parte));
+  const agua = estado.waterMeters > 0;
+  segurar('stillWater', agua ? 1 - parte : 0);
+  segurar('runningWater', agua ? raloPertoAberto(estado) : 0);
+  const passaros = final ? N.birdsong.finale : misturar(N.birdsong.from, N.birdsong.to, parte);
+  segurar('birdsong', limpo[N.areas.leaves] ? passaros : 0);
+  segurar('chatter', limpo[N.areas.wood] ? centroDaAreaPerto(estado, N.areas.wood) : 0);
+  const praca = limpo[N.areas.concrete]
+    ? perto(estado, REABERTURA.fountain.x, REABERTURA.fountain.z)
+    : 0;
+  const consertado = CONSERTOS.findIndex((item) => item.inteiro === 'fountain');
+  const ponto = CONSERTOS[consertado];
+  const proprio =
+    ponto && estado.reabertura.consertado[consertado] ? perto(estado, ponto.x, ponto.z) : 0;
+  segurar('fountain', Math.max(praca, proprio));
+  segurar('crickets', final ? 1 : 0);
 }
 
-type Life = keyof typeof N.life;
+type Vida = keyof typeof N.vida;
 
-function playLife(audio: AudioEngine, name: Life, delaySeconds = 0): void {
-  const side = Math.random() * 2 - 1;
-  audio.play(name, between(N.volume), delaySeconds, between(N.pitch), side);
+function tocarVida(audio: MotorDoAudio, nome: Vida, atrasoEmSegundos = 0): void {
+  const lado = Math.random() * 2 - 1;
+  audio.tocar(nome, entre(N.volume), atrasoEmSegundos, entre(N.inclinacao), lado);
 }
 
 /** Pássaro, cachorro, bicicleta e sino, cada um no seu intervalo. */
-function createLife(audio: AudioEngine) {
-  const waits = new Map<Life, number>();
-  return (cleared: boolean[], dtSeconds: number): void => {
-    for (const name of Object.keys(N.life) as Life[]) {
-      const { area, everySeconds } = N.life[name];
-      if (!cleared[area]) continue;
-      const busy = name === 'bird' && cleared[N.areas.bottles];
-      const left = (waits.get(name) ?? between(everySeconds)) - dtSeconds;
-      if (left > 0) waits.set(name, left);
+function criarVida(audio: MotorDoAudio) {
+  const esperas = new Map<Vida, number>();
+  return (limpo: boolean[], dtEmSegundos: number): void => {
+    for (const nome of Object.keys(N.vida) as Vida[]) {
+      const { area, intervaloEmSegundos } = N.vida[nome];
+      if (!limpo[area]) continue;
+      const ocupado = nome === 'bird' && limpo[N.areas.bottles];
+      const esquerda = (esperas.get(nome) ?? entre(intervaloEmSegundos)) - dtEmSegundos;
+      if (esquerda > 0) esperas.set(nome, esquerda);
       else {
-        playLife(audio, name);
-        waits.set(name, between(busy ? N.busyBirdsSeconds : everySeconds));
+        tocarVida(audio, nome);
+        esperas.set(nome, entre(ocupado ? N.passarosOcupadosEmSegundos : intervaloEmSegundos));
       }
     }
   };
 }
 
-const LOOP_NAMES: readonly SoundName[] = [
+const NOMES_DO_CICLO: readonly NomeDoSom[] = [
   'wind',
   'city',
   'stillWater',
@@ -92,39 +96,39 @@ const LOOP_NAMES: readonly SoundName[] = [
 ];
 
 /** Na feira e no parque só tocam os contínuos da região, mais fortes conforme ela é limpa. */
-function regionLoops(audio: AudioEngine, state: GameState, share: number): void {
-  const mixes: Partial<Record<SoundName, { from: number; to: number }>> =
-    REGION_AMBIENCE[state.region as 'market' | 'park'];
-  for (const name of LOOP_NAMES) {
-    const range = mixes[name];
-    const level = range ? mix(range.from, range.to, share) : 0;
-    audio.sustain(name, level > 0, level);
+function ciclosDaRegiao(audio: MotorDoAudio, estado: EstadoDoJogo, parte: number): void {
+  const misturas: Partial<Record<NomeDoSom, { from: number; to: number }>> =
+    AMBIENTE_DA_REGIAO[estado.regiao as 'market' | 'park'];
+  for (const nome of NOMES_DO_CICLO) {
+    const alcance = misturas[nome];
+    const nivel = alcance ? misturar(alcance.from, alcance.to, parte) : 0;
+    audio.somContinuo(nome, nivel > 0, nivel);
   }
 }
 
-export function createNature(audio: AudioEngine) {
-  const life = createLife(audio);
-  let before: boolean[] | null = null;
-  return (state: GameState, dtSeconds: number): void => {
-    if (state.region !== 'plaza') {
-      before = null;
-      audio.setAmbienceOpen(1);
-      regionLoops(
+export function criarNatureza(audio: MotorDoAudio) {
+  const vida = criarVida(audio);
+  let antes: boolean[] | null = null;
+  return (estado: EstadoDoJogo, dtEmSegundos: number): void => {
+    if (estado.regiao !== 'plaza') {
+      antes = null;
+      audio.definirAmbienteAberto(1);
+      ciclosDaRegiao(
         audio,
-        state,
-        state.areas.filter((area) => area.done).length / state.areas.length,
+        estado,
+        estado.areas.filter((area) => area.done).length / estado.areas.length,
       );
       return;
     }
-    const cleared = state.areas.map((_, area) => isAreaCleared(state, area));
-    for (const name of Object.keys(N.life) as Life[]) {
-      const { area } = N.life[name];
+    const limpo = estado.areas.map((_, area) => ehAreaLimpa(estado, area));
+    for (const nome of Object.keys(N.vida) as Vida[]) {
+      const { area } = N.vida[nome];
       // Acabou de ficar limpa: o som novo se apresenta.
-      if (before && cleared[area] && !before[area]) playLife(audio, name, N.welcomeSeconds);
+      if (antes && limpo[area] && !antes[area]) tocarVida(audio, nome, N.boasVindasEmSegundos);
     }
-    before = cleared;
-    audio.setAmbienceOpen(getCleanPercent(state) / 100);
-    loops(audio, state, cleared);
-    life(cleared, dtSeconds);
+    antes = limpo;
+    audio.definirAmbienteAberto(pegarLimpoEmPorcentagem(estado) / 100);
+    ciclos(audio, estado, limpo);
+    vida(limpo, dtEmSegundos);
   };
 }

@@ -1,62 +1,62 @@
 // Só em desenvolvimento: F8 lista as quatro partidas prontas, jogadas pelo robô
 // (`scripts/robo/partidas-prontas.ts`). Elas moram numa gaveta à parte: a partida da pessoa não muda.
 
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { createWebPlatform } from '#plataforma/navegador';
-import type { Platform } from '#plataforma/plataforma';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { criarPlataformaDoWeb } from '#plataforma/navegador';
+import type { Plataforma } from '#plataforma/plataforma';
 import { t } from '#textos/textos';
 import '../../interface/estilos/desenvolvimento/partidas-prontas.css';
 
-const GAMES = {
+const PARTIDAS = {
   comeco: null,
   praca: () => import('./partidas/praca.json'),
   feira: () => import('./partidas/feira.json'),
   parque: () => import('./partidas/parque.json'),
 } as const;
-type ReadyGame = keyof typeof GAMES;
+type JogoPronto = keyof typeof PARTIDAS;
 
-const NAMES = Object.keys(GAMES) as ReadyGame[];
-const KEYS_KEPT = ['settings', 'quality.auto'] as const;
+const NOMES = Object.keys(PARTIDAS) as JogoPronto[];
+const CHAVES_MANTIDAS = ['settings', 'quality.auto'] as const;
 
-function go(name: ReadyGame | null): void {
-  window.location.search = name ? `?partida=${name}` : '';
+function go(nome: JogoPronto | null): void {
+  window.location.search = nome ? `?partida=${nome}` : '';
 }
 
-function listenPanel(): void {
-  let panel: HTMLElement | null = null;
-  window.addEventListener('keydown', ({ code }) => {
-    if (code !== 'F8') return;
-    if (panel) {
-      panel.remove();
-      panel = null;
+function escutarPainel(): void {
+  let painel: HTMLElement | null = null;
+  window.addEventListener('keydown', ({ code: codigo }) => {
+    if (codigo !== 'F8') return;
+    if (painel) {
+      painel.remove();
+      painel = null;
       return;
     }
     document.exitPointerLock();
-    panel = createElement(document.body, 'dev-games');
-    createElement(panel, '', 'h2').textContent = t('dev.title');
-    createElement(panel, '', 'p').textContent = t('dev.text');
-    for (const name of [...NAMES, null]) {
-      const button = createElement(panel, 'aba', 'button');
-      button.textContent = t(name ? `dev.${name}` : 'dev.minha');
-      button.addEventListener('click', () => go(name));
+    painel = criarElemento(document.body, 'dev-games');
+    criarElemento(painel, '', 'h2').textContent = t('dev.title');
+    criarElemento(painel, '', 'p').textContent = t('dev.text');
+    for (const nome of [...NOMES, null]) {
+      const botao = criarElemento(painel, 'aba', 'button');
+      botao.textContent = t(nome ? `dev.${nome}` : 'dev.minha');
+      botao.addEventListener('click', () => go(nome));
     }
   });
 }
 
 /** `?partida=feira` abre a partida pronta do começo dela; sem isso, null e vale a da pessoa. */
-export async function openReadyGame(): Promise<Platform | null> {
-  listenPanel();
-  const wanted = new URLSearchParams(window.location.search).get('partida');
-  const name = NAMES.find((item) => item === wanted);
-  if (!name) return null;
-  const own = createWebPlatform();
-  const drawer = createWebPlatform(`pronta.${name}.`);
-  for (const key of KEYS_KEPT) {
-    const value = await own.read(key);
-    if (value !== null) await drawer.write(key, value);
+export async function abrirJogoPronto(): Promise<Plataforma | null> {
+  escutarPainel();
+  const desejado = new URLSearchParams(window.location.search).get('partida');
+  const nome = NOMES.find((item) => item === desejado);
+  if (!nome) return null;
+  const proprio = criarPlataformaDoWeb();
+  const desenhista = criarPlataformaDoWeb(`pronta.${nome}.`);
+  for (const chave of CHAVES_MANTIDAS) {
+    const valor = await proprio.ler(chave);
+    if (valor !== null) await desenhista.escrever(chave, valor);
   }
-  const save = await GAMES[name]?.();
-  if (save) await drawer.write('save', JSON.stringify(save.default));
-  else await drawer.remove('save');
-  return drawer;
+  const salvar = await PARTIDAS[nome]?.();
+  if (salvar) await desenhista.escrever('save', JSON.stringify(salvar.default));
+  else await desenhista.tirar('save');
+  return desenhista;
 }

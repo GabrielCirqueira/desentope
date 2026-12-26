@@ -1,139 +1,142 @@
 import { type Material, Mesh, type Object3D, type Scene, ShaderMaterial } from 'three';
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import {
-  MARKET_AREAS,
-  MARKET_LOOSE_MODELS,
-  MARKET_PILE_MODELS,
+  AREAS_DA_FEIRA,
+  MODELOS_DO_MONTE_DA_FEIRA,
+  MODELOS_DO_SOLTO_DA_FEIRA,
 } from '#configuracao/feira/areas-da-feira';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import {
-  BIG_MODELS,
-  DIRT_MODELS,
-  DRAIN_MODEL,
-  LOOSE_MODELS,
-  MARKET_BIG_MODELS,
-  PARK_BIG_MODELS,
-  PILE_MODELS,
+  MODELO_DO_RALO,
+  MODELOS_DA_SUJEIRA,
+  MODELOS_DO_GRANDE,
+  MODELOS_DO_GRANDE_DA_FEIRA,
+  MODELOS_DO_GRANDE_DO_PARQUE,
+  MODELOS_DO_MONTE,
+  MODELOS_DO_SOLTO,
 } from '#configuracao/lixo/espalhamento';
-import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import type { QualityPreset } from '#configuracao/qualidade/niveis';
+import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import {
-  createInstancePool,
-  type InstancePool,
+  criarReservaDaInstancia,
+  type ReservaDaInstancia,
 } from '#desenho/cena/instancias/reserva-de-instancias';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 
 /** Os tipos que têm versão normal e leve. Sujeira e ralo ficam sempre na versão do nível. */
-const LOD_KINDS: readonly TargetKind[] = ['loose', 'pile', 'big'];
-export interface Pools {
-  far: InstancePool;
+const TIPOS_DO_LOD: readonly TipoDoAlvo[] = ['loose', 'pile', 'big'];
+export interface Reservas {
+  longe: ReservaDaInstancia;
   /** Só onde há versão normal e o nível pede. */
-  near: InstancePool | null;
+  perto: ReservaDaInstancia | null;
 }
 
 /** Quantos alvos de cada tipo há na partida: o teto de qualquer modelo daquele tipo. */
-const total = (key: 'looseCount' | 'piles' | 'bigCount' | 'dirtCount'): number =>
+const total = (
+  chave: 'quantidadeDeSoltos' | 'montes' | 'quantidadeDeGrandes' | 'quantidadeDeSujeiras',
+): number =>
   Math.max(
-    AREAS.reduce((sum, area) => sum + area[key], 0),
-    MARKET_AREAS.reduce((sum, area) => sum + area[key], 0),
+    AREAS.reduce((soma, area) => soma + area[chave], 0),
+    AREAS_DA_FEIRA.reduce((soma, area) => soma + area[chave], 0),
   );
 
-const KIND_TOTALS: Record<TargetKind, number> = {
-  loose: total('looseCount'),
-  pile: total('piles'),
-  big: total('bigCount'),
-  dirt: total('dirtCount'),
-  drain: Math.max(AREAS.length, MARKET_AREAS.length),
+const TOTAIS_DO_TIPO: Record<TipoDoAlvo, number> = {
+  loose: total('quantidadeDeSoltos'),
+  pile: total('montes'),
+  big: total('quantidadeDeGrandes'),
+  dirt: total('quantidadeDeSujeiras'),
+  drain: Math.max(AREAS.length, AREAS_DA_FEIRA.length),
 };
 
 /** Cada modelo que algum alvo pode usar, com o tipo dele. */
-function modelsByKind(): Array<[TargetKind, ModelName]> {
-  const lists: Array<[TargetKind, readonly (readonly ModelName[])[]]> = [
-    ['loose', [...LOOSE_MODELS, ...MARKET_LOOSE_MODELS]],
-    ['pile', [...PILE_MODELS, ...MARKET_PILE_MODELS]],
-    ['big', [...BIG_MODELS, ...MARKET_BIG_MODELS, ...PARK_BIG_MODELS]],
-    ['dirt', DIRT_MODELS],
+function modelosPorTipo(): Array<[TipoDoAlvo, NomeDoModelo]> {
+  const listas: Array<[TipoDoAlvo, readonly (readonly NomeDoModelo[])[]]> = [
+    ['loose', [...MODELOS_DO_SOLTO, ...MODELOS_DO_SOLTO_DA_FEIRA]],
+    ['pile', [...MODELOS_DO_MONTE, ...MODELOS_DO_MONTE_DA_FEIRA]],
+    ['big', [...MODELOS_DO_GRANDE, ...MODELOS_DO_GRANDE_DA_FEIRA, ...MODELOS_DO_GRANDE_DO_PARQUE]],
+    ['dirt', MODELOS_DA_SUJEIRA],
   ];
-  const found: Array<[TargetKind, ModelName]> = [];
-  for (const [kind, perArea] of lists) {
-    for (const name of new Set(perArea.flat())) found.push([kind, name]);
+  const achado: Array<[TipoDoAlvo, NomeDoModelo]> = [];
+  for (const [tipo, porArea] of listas) {
+    for (const nome of new Set(porArea.flat())) achado.push([tipo, nome]);
   }
   // O monte misto entra a mais, uma vez por área, mesmo onde não é o do material.
-  found.push(['pile', 'mixed'], ['drain', DRAIN_MODEL]);
-  return found;
+  achado.push(['pile', 'mixed'], ['drain', MODELO_DO_RALO]);
+  return achado;
 }
 
 /** Uma cópia do material do modelo, para mudar só a dela. */
-function copyMaterial(source: Object3D): Material | undefined {
+function copiarMaterial(origem: Object3D): Material | undefined {
   let material: Material | undefined;
-  source.traverse((child) => {
-    if (material || !(child instanceof Mesh)) return;
-    const first = Array.isArray(child.material) ? child.material[0] : child.material;
-    material = first?.clone();
+  origem.traverse((filho) => {
+    if (material || !(filho instanceof Mesh)) return;
+    const primeiro = Array.isArray(filho.material) ? filho.material[0] : filho.material;
+    material = primeiro?.clone();
   });
   return material;
 }
 
 /** Sujeira cola no piso: o material próprio a puxa para a frente, sem pisca. */
-function dirtMaterial(source: Object3D): Material | undefined {
-  const material = copyMaterial(source);
+function materialDaSujeira(origem: Object3D): Material | undefined {
+  const material = copiarMaterial(origem);
   if (material) {
     material.polygonOffset = true;
-    material.polygonOffsetFactor = DRAW.dirtPolygonOffsetFactor;
-    material.polygonOffsetUnits = DRAW.dirtPolygonOffsetUnits;
+    material.polygonOffsetFactor = DESENHO.fatorDoDesvioDoPoligonoDaSujeira;
+    material.polygonOffsetUnits = DESENHO.unidadesDoDesvioDoPoligonoDaSujeira;
   }
   return material;
 }
 
 /** O monte coberto de lama, que a mangueira tira: um material só para todos. */
-function coatedMaterial(source: Object3D): Material | undefined {
-  const material = copyMaterial(source);
+function materialCoberto(origem: Object3D): Material | undefined {
+  const material = copiarMaterial(origem);
   if (!(material instanceof ShaderMaterial)) return undefined;
   material.defines = { ...material.defines, COATED: '' };
   return material;
 }
 
 /** As reservas de um modelo: a leve e, onde o nível pede, a normal. */
-function createPair(
-  scene: Scene,
-  models: ModelStore,
-  [kind, name]: [TargetKind, ModelName],
-  preset: QualityPreset,
-  owners: number,
-  coat: Material | undefined,
-): Pools {
-  const capacity = KIND_TOTALS[kind];
-  const lod = LOD_KINDS.includes(kind);
-  const source = lod ? models.getLightModel(name) : models.getModel(name);
-  const pile = kind === 'pile';
-  const look = {
-    castShadow: preset.shadows && preset.detailShadows && (pile || kind === 'big'),
+function criarPar(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  [tipo, nome]: [TipoDoAlvo, NomeDoModelo],
+  ajuste: AjusteDaQualidade,
+  donos: number,
+  camada: Material | undefined,
+): Reservas {
+  const capacidade = TOTAIS_DO_TIPO[tipo];
+  const lod = TIPOS_DO_LOD.includes(tipo);
+  const origem = lod ? modelos.pegarModeloDaLuz(nome) : modelos.pegarModelo(nome);
+  const monte = tipo === 'pile';
+  const olhar = {
+    castShadow: ajuste.sombras && ajuste.sombrasDoDetalhe && (monte || tipo === 'big'),
     // No nível Leve, nada pequeno entra no reflexo da água (F42).
-    layer: kind === 'loose' || kind === 'dirt' || !preset.detailShadows ? DRAW.unreflectedLayer : 0,
-    coated: pile && coat !== undefined,
-    material: pile ? coat : undefined,
+    area:
+      tipo === 'loose' || tipo === 'dirt' || !ajuste.sombrasDoDetalhe ? DESENHO.semReflexoArea : 0,
+    coberto: monte && camada !== undefined,
+    material: monte ? camada : undefined,
   };
-  const material = kind === 'dirt' ? dirtMaterial(source) : look.material;
-  const far = createInstancePool(scene, source, capacity, owners, { ...look, material });
-  const near =
-    lod && preset.normalDrawMeters > 0
-      ? createInstancePool(scene, models.getModel(name), capacity, owners, look)
+  const material = tipo === 'dirt' ? materialDaSujeira(origem) : olhar.material;
+  const longe = criarReservaDaInstancia(cena, origem, capacidade, donos, { ...olhar, material });
+  const perto =
+    lod && ajuste.desenhoDoNormalEmMetros > 0
+      ? criarReservaDaInstancia(cena, modelos.pegarModelo(nome), capacidade, donos, olhar)
       : null;
-  return { far, near };
+  return { longe, perto };
 }
 
-export function createPools(
-  scene: Scene,
-  models: ModelStore,
-  preset: QualityPreset,
-  owners: number,
-): Map<string, Pools> {
-  const pools = new Map<string, Pools>();
-  const coat = coatedMaterial(models.getLightModel('mixed'));
-  for (const entry of modelsByKind()) {
-    const pair = createPair(scene, models, entry, preset, owners, coat);
-    pools.set(`${entry[0]}:${entry[1]}`, pair);
+export function criarReservas(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  ajuste: AjusteDaQualidade,
+  donos: number,
+): Map<string, Reservas> {
+  const reservas = new Map<string, Reservas>();
+  const camada = materialCoberto(modelos.pegarModeloDaLuz('mixed'));
+  for (const entrada of modelosPorTipo()) {
+    const par = criarPar(cena, modelos, entrada, ajuste, donos, camada);
+    reservas.set(`${entrada[0]}:${entrada[1]}`, par);
   }
-  return pools;
+  return reservas;
 }

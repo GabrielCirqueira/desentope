@@ -8,28 +8,28 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-import { FOG_THEN_TONE } from '#desenho/ambiente/materiais/tom-de-cor';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 
-const UP = new Vector3(0, 1, 0);
-const { skyline: S } = LOOK;
-const LCG_MULTIPLIER = 16_807;
-const LCG_MODULUS = 2_147_483_647;
+const PARA_CIMA = new Vector3(0, 1, 0);
+const { horizonte: S } = OLHAR;
+const MULTIPLICADOR_DO_LCG = 16_807;
+const MODULO_DO_LCG = 2_147_483_647;
 
 /** Sorteio com semente fixa: a cidade ao longe é a mesma em toda partida. */
-function createRandom(seed: number): () => number {
-  let state = seed;
+function criarSorteio(semente: number): () => number {
+  let estado = semente;
   return () => {
-    state = (state * LCG_MULTIPLIER) % LCG_MODULUS;
-    return state / LCG_MODULUS;
+    estado = (estado * MULTIPLICADOR_DO_LCG) % MODULO_DO_LCG;
+    return estado / MODULO_DO_LCG;
   };
 }
 
 /** As janelas nascem no material: a face lateral escurece em retângulos, sem textura. */
-function windowMaterial(): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ color: S.color });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
+function materialDaJanela(): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({ color: S.cor });
+  material.onBeforeCompile = (sombreador) => {
+    sombreador.vertexShader = sombreador.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBox;varying vec3 vFace;')
       .replace(
         '#include <begin_vertex>',
@@ -39,8 +39,8 @@ function windowMaterial(): MeshLambertMaterial {
         vFace = normal;`,
       );
     // É o que mais fica na névoa: ela precisa vir antes do tom, como no resto.
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <tonemapping_fragment>', FOG_THEN_TONE)
+    sombreador.fragmentShader = sombreador.fragmentShader
+      .replace('#include <tonemapping_fragment>', NEBLINA_ENTAO_TOM)
       .replace('#include <colorspace_fragment>', '')
       .replace('#include <fog_fragment>', '')
       .replace('#include <common>', '#include <common>\nvarying vec3 vBox;varying vec3 vFace;')
@@ -49,7 +49,7 @@ function windowMaterial(): MeshLambertMaterial {
         `#include <color_fragment>
         if (abs(vFace.y) < .5) {
           vec2 w = vec2(abs(vFace.x) > .5 ? vBox.z : vBox.x, vBox.y)
-            / vec2(${S.windowMeters.x.toFixed(1)}, ${S.windowMeters.y.toFixed(1)});
+            / vec2(${S.janelaEmMetros.x.toFixed(1)}, ${S.janelaEmMetros.y.toFixed(1)});
           vec2 f = fract(w);
           diffuseColor.rgb *= 1. - .3 * step(.25, f.x) * step(f.x, .75) * step(.3, f.y) * step(f.y, .78);
         }`,
@@ -59,35 +59,39 @@ function windowMaterial(): MeshLambertMaterial {
 }
 
 /** Prédios distantes que fecham o horizonte e quase não custam: um único desenho. */
-export function addSkyline(scene: Scene): () => void {
-  const random = createRandom(S.seed);
-  const geometry = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-  const material = windowMaterial();
-  const mesh = new InstancedMesh(geometry, material, S.count);
-  const matrix = new Matrix4();
-  const rotation = new Quaternion();
-  const position = new Vector3();
-  const size = new Vector3();
-  const color = new Color();
-  for (let i = 0; i < S.count; i++) {
-    const angle = (i / S.count) * Math.PI * 2 + random() * 0.05;
-    const distance = S.innerMeters + random() * S.spreadMeters;
-    const width = S.minWidthMeters + random() * S.widthRangeMeters;
-    const height =
-      S.baseHeightMeters +
-      (distance - S.innerMeters) * S.heightGrowthPerMeter +
-      random() * random() * S.heightRangeMeters;
-    position.set(S.centerX + Math.sin(angle) * distance, 0, S.centerZ + Math.cos(angle) * distance);
-    rotation.setFromAxisAngle(UP, angle);
-    mesh.setMatrixAt(i, matrix.compose(position, rotation, size.set(width, height, width)));
-    mesh.setColorAt(i, color.setHSL(0.05 + random() * 0.55, 0.25, 0.6 + random() * 0.18));
+export function acrescentarHorizonte(cena: Scene): () => void {
+  const sorteio = criarSorteio(S.semente);
+  const geometria = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const material = materialDaJanela();
+  const malha = new InstancedMesh(geometria, material, S.quantidade);
+  const matriz = new Matrix4();
+  const giro = new Quaternion();
+  const posicao = new Vector3();
+  const tamanho = new Vector3();
+  const cor = new Color();
+  for (let i = 0; i < S.quantidade; i++) {
+    const angulo = (i / S.quantidade) * Math.PI * 2 + sorteio() * 0.05;
+    const distancia = S.internoEmMetros + sorteio() * S.espalhamentoEmMetros;
+    const largura = S.larguraMinimaEmMetros + sorteio() * S.alcanceDaLarguraEmMetros;
+    const altura =
+      S.alturaDaBaseEmMetros +
+      (distancia - S.internoEmMetros) * S.crescimentoDaAlturaPorMetro +
+      sorteio() * sorteio() * S.alcanceDaAlturaEmMetros;
+    posicao.set(
+      S.xDoCentro + Math.sin(angulo) * distancia,
+      0,
+      S.zDoCentro + Math.cos(angulo) * distancia,
+    );
+    giro.setFromAxisAngle(PARA_CIMA, angulo);
+    malha.setMatrixAt(i, matriz.compose(posicao, giro, tamanho.set(largura, altura, largura)));
+    malha.setColorAt(i, cor.setHSL(0.05 + sorteio() * 0.55, 0.25, 0.6 + sorteio() * 0.18));
   }
-  mesh.frustumCulled = false;
-  scene.add(mesh);
+  malha.frustumCulled = false;
+  cena.add(malha);
   return () => {
-    scene.remove(mesh);
-    geometry.dispose();
+    cena.remove(malha);
+    geometria.dispose();
     material.dispose();
-    mesh.dispose();
+    malha.dispose();
   };
 }

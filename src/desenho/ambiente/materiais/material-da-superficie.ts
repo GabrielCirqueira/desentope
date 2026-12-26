@@ -9,43 +9,43 @@ import {
   Vector3,
   Vector4,
 } from 'three';
-import type { BakedLight } from '#desenho/ambiente/luz-gravada';
-import { FRAGMENT, VERTEX } from '#desenho/ambiente/materiais/sombreador-da-luz';
-import { getDetailTexture } from '#desenho/ambiente/materiais/textura-de-detalhe';
-import { SLUDGE_UNIFORMS } from '#desenho/lodo/lodo';
-import { REVIVAL_UNIFORMS } from '#desenho/praca/copas-que-voltam';
+import type { LuzGravada } from '#desenho/ambiente/luz-gravada';
+import { FRAGMENTO, VERTICE } from '#desenho/ambiente/materiais/sombreador-da-luz';
+import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 
-export interface Surface {
+export interface Superficie {
   material: ShaderMaterial;
   /** Segundos para o vento e altura da água para o molhado. */
-  update(frameSeconds: number, waterMeters: number, sunDirection: Vector3): void;
+  atualizar(quadroEmSegundos: number, aguaEmMetros: number, direcaoDoSol: Vector3): void;
   /** A sombra de contato do chão da região em que a pessoa está. */
-  setFloor(baked: BakedLight): void;
+  definirChao(gravado: LuzGravada): void;
   dispose(): void;
 }
 
 /** Para o material sem textura de cor ou de brilho: uma imagem branca de um pixel. */
-function white(): DataTexture {
-  const texture = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-  texture.needsUpdate = true;
-  return texture;
+function branco(): DataTexture {
+  const textura = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  textura.needsUpdate = true;
+  return textura;
 }
 
-function createUniforms(source: MeshStandardMaterial, baked: BakedLight | null) {
-  const blank = white();
-  const palette: Texture = source.map ?? blank;
-  const glow: Texture = source.emissiveMap ?? blank;
-  const emissive = new Color().copy(source.emissive).multiplyScalar(source.emissiveIntensity);
+function criarUniformes(origem: MeshStandardMaterial, gravado: LuzGravada | null) {
+  const vazio = branco();
+  const paleta: Texture = origem.map ?? vazio;
+  const brilho: Texture = origem.emissiveMap ?? vazio;
+  const emissive = new Color().copy(origem.emissive).multiplyScalar(origem.emissiveIntensity);
   return {
-    owned: [blank],
-    values: {
-      uPalette: { value: palette },
-      uGlow: { value: glow },
-      uColor: { value: source.color.clone() },
+    possuido: [vazio],
+    valores: {
+      uPalette: { value: paleta },
+      uGlow: { value: brilho },
+      uColor: { value: origem.color.clone() },
       uEmissive: { value: emissive },
-      uDetail: { value: getDetailTexture() },
-      uFloor: { value: baked?.floor ?? blank },
-      uFloorArea: { value: baked?.floorArea ?? new Vector4(0, 0, 1, 0) },
+      uDetail: { value: pegarTexturaDoDetalhe() },
+      uFloor: { value: gravado?.floor ?? vazio },
+      uFloorArea: { value: gravado?.areaDoChao ?? new Vector4(0, 0, 1, 0) },
       uTime: { value: 0 },
       uWater: { value: 0 },
       uSun: { value: new Vector3(0, 1, 0) },
@@ -54,39 +54,42 @@ function createUniforms(source: MeshStandardMaterial, baked: BakedLight | null) 
 }
 
 /** Um material só para o mundo todo: o detalhe nasce do número da cor. */
-export function createSurface(source: MeshStandardMaterial, baked: BakedLight | null): Surface {
-  const { owned, values } = createUniforms(source, baked);
+export function criarSuperficie(
+  origem: MeshStandardMaterial,
+  gravado: LuzGravada | null,
+): Superficie {
+  const { possuido, valores } = criarUniformes(origem, gravado);
   const material = new ShaderMaterial({
-    name: source.name,
-    side: source.side,
+    name: origem.name,
+    side: origem.side,
     lights: true,
     fog: true,
     clipping: true,
     defines: { DETAIL_FULL: '' },
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
     uniforms: UniformsUtils.merge([UniformsLib.lights, UniformsLib.fog]),
   });
-  Object.assign(material.uniforms, values, SLUDGE_UNIFORMS, REVIVAL_UNIFORMS);
+  Object.assign(material.uniforms, valores, UNIFORMES_DO_LODO, UNIFORMES_DA_REABERTURA);
   // A cópia (a sujeira usa uma) continua lendo a água e o tempo daqui.
   material.clone = () => {
-    const copy = ShaderMaterial.prototype.clone.call(material) as typeof material;
-    Object.assign(copy.uniforms, values, SLUDGE_UNIFORMS, REVIVAL_UNIFORMS);
-    return copy;
+    const copia = ShaderMaterial.prototype.clone.call(material) as typeof material;
+    Object.assign(copia.uniforms, valores, UNIFORMES_DO_LODO, UNIFORMES_DA_REABERTURA);
+    return copia;
   };
   return {
     material,
-    update(frameSeconds, waterMeters, sunDirection) {
-      values.uTime.value += frameSeconds;
-      values.uWater.value = waterMeters;
-      values.uSun.value.copy(sunDirection);
+    atualizar(quadroEmSegundos, aguaEmMetros, direcaoDoSol) {
+      valores.uTime.value += quadroEmSegundos;
+      valores.uWater.value = aguaEmMetros;
+      valores.uSun.value.copy(direcaoDoSol);
     },
-    setFloor(floor) {
-      values.uFloor.value = floor.floor;
-      values.uFloorArea.value.copy(floor.floorArea);
+    definirChao(chao) {
+      valores.uFloor.value = chao.floor;
+      valores.uFloorArea.value.copy(chao.areaDoChao);
     },
     dispose() {
-      for (const texture of owned) texture.dispose();
+      for (const textura of possuido) textura.dispose();
     },
   };
 }

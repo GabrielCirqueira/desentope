@@ -1,12 +1,12 @@
-import type { InputState } from '#entrada/intencao';
+import type { EstadoDaEntrada } from '#entrada/intencao';
 
 /** Os números do controle: vêm de `config/gamepad.ts`, entregues por quem liga a entrada. */
-export interface GamepadMap {
-  deadZone: number;
-  lookPointsPerSecond: number;
-  triggerThreshold: number;
-  maxFrameSeconds: number;
-  buttons: Readonly<
+export interface MapaDoControle {
+  zonaMorta: number;
+  pontosDoOlharPorSegundo: number;
+  limiarDoGatilho: number;
+  quadroMaximoEmSegundos: number;
+  botoes: Readonly<
     Record<
       | 'jump'
       | 'crouch'
@@ -26,70 +26,79 @@ export interface GamepadMap {
   menu: Readonly<
     Record<'confirm' | 'back' | 'up' | 'down' | 'left' | 'right' | 'prevTab' | 'nextTab', number>
   >;
-  axes: Readonly<Record<'moveX' | 'moveY' | 'lookX' | 'lookY', number>>;
+  eixos: Readonly<Record<'moveX' | 'moveY' | 'lookX' | 'lookY', number>>;
 }
 
-export interface GamepadReader {
+export interface LeitorDoControle {
   /** Soma ao que o teclado já escreveu em `out`. Sem controle ligado, não muda nada. */
-  read(out: InputState): void;
+  ler(paraFora: EstadoDaEntrada): void;
 }
 
-function firstPad(): Gamepad | null {
+function primeiroControle(): Gamepad | null {
   if (typeof navigator === 'undefined' || !navigator.getGamepads) return null;
-  for (const pad of navigator.getGamepads()) if (pad?.connected) return pad;
+  for (const controle of navigator.getGamepads()) if (controle?.connected) return controle;
   return null;
 }
 
 /** O botão passou de solto para apertado desde a última leitura. */
-function createEdges() {
-  const was = new Map<number, boolean>();
-  return (pad: Gamepad, index: number): boolean => {
-    const now = pad.buttons[index]?.pressed === true;
-    const before = was.get(index) ?? false;
-    was.set(index, now);
-    return now && !before;
+function criarBordas() {
+  const era = new Map<number, boolean>();
+  return (controle: Gamepad, indice: number): boolean => {
+    const agora = controle.buttons[indice]?.pressed === true;
+    const antes = era.get(indice) ?? false;
+    era.set(indice, agora);
+    return agora && !antes;
   };
 }
 
-const clamp1 = (value: number): number => Math.max(-1, Math.min(1, value));
+const limitar = (valor: number): number => Math.max(-1, Math.min(1, valor));
 
 /** Lê o controle de videogame: analógicos andam e olham, botões viram as mesmas ações do teclado. */
-export function createGamepad(map: GamepadMap): GamepadReader {
-  const pressedNow = createEdges();
-  let lastSeconds = 0;
-  const dead = (value: number): number =>
-    Math.abs(value) < map.deadZone
+export function criarControle(mapa: MapaDoControle): LeitorDoControle {
+  const apertadoAgora = criarBordas();
+  let ultimoEmSegundos = 0;
+  const morto = (valor: number): number =>
+    Math.abs(valor) < mapa.zonaMorta
       ? 0
-      : Math.sign(value) * ((Math.abs(value) - map.deadZone) / (1 - map.deadZone));
-  const held = (pad: Gamepad, index: number): boolean =>
-    (pad.buttons[index]?.value ?? 0) > map.triggerThreshold || pad.buttons[index]?.pressed === true;
-  const down = (pad: Gamepad, index: number): boolean => pad.buttons[index]?.pressed === true;
+      : Math.sign(valor) * ((Math.abs(valor) - mapa.zonaMorta) / (1 - mapa.zonaMorta));
+  const segurado = (controle: Gamepad, indice: number): boolean =>
+    (controle.buttons[indice]?.value ?? 0) > mapa.limiarDoGatilho ||
+    controle.buttons[indice]?.pressed === true;
+  const paraBaixo = (controle: Gamepad, indice: number): boolean =>
+    controle.buttons[indice]?.pressed === true;
 
   return {
-    read(out) {
-      const pad = firstPad();
-      if (!pad) return;
-      const now = performance.now() / 1000;
-      const dt = Math.min(map.maxFrameSeconds, lastSeconds === 0 ? 0 : now - lastSeconds);
-      lastSeconds = now;
-      const { axes, buttons } = map;
-      out.move.x = clamp1(out.move.x + dead(pad.axes[axes.moveX] ?? 0));
-      out.move.y = clamp1(out.move.y - dead(pad.axes[axes.moveY] ?? 0));
-      out.look.x += dead(pad.axes[axes.lookX] ?? 0) * map.lookPointsPerSecond * dt;
-      out.look.y += dead(pad.axes[axes.lookY] ?? 0) * map.lookPointsPerSecond * dt;
-      out.pull ||= held(pad, buttons.pull);
-      out.run ||= down(pad, buttons.run);
-      out.crouch ||= down(pad, buttons.crouch);
-      out.jump ||= pressedNow(pad, buttons.jump);
-      out.interactHeld ||= down(pad, buttons.interact);
-      out.interact ||= pressedNow(pad, buttons.interact);
-      out.pause ||= pressedNow(pad, buttons.pause);
-      out.choose +=
-        Number(pressedNow(pad, buttons.next)) - Number(pressedNow(pad, buttons.previous));
-      out.tool +=
-        Number(pressedNow(pad, buttons.nextTool)) - Number(pressedNow(pad, buttons.previousTool));
-      out.map ||= pressedNow(pad, buttons.map);
-      out.confirm ||= pressedNow(pad, buttons.confirm);
+    ler(paraFora) {
+      const controle = primeiroControle();
+      if (!controle) return;
+      const agora = performance.now() / 1000;
+      const dt = Math.min(
+        mapa.quadroMaximoEmSegundos,
+        ultimoEmSegundos === 0 ? 0 : agora - ultimoEmSegundos,
+      );
+      ultimoEmSegundos = agora;
+      const { eixos, botoes } = mapa;
+      paraFora.mover.x = limitar(paraFora.mover.x + morto(controle.axes[eixos.moveX] ?? 0));
+      paraFora.mover.y = limitar(paraFora.mover.y - morto(controle.axes[eixos.moveY] ?? 0));
+      paraFora.olhar.x +=
+        morto(controle.axes[eixos.lookX] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
+      paraFora.olhar.y +=
+        morto(controle.axes[eixos.lookY] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
+      paraFora.pull ||= segurado(controle, botoes.pull);
+      paraFora.run ||= paraBaixo(controle, botoes.run);
+      paraFora.agachamento ||= paraBaixo(controle, botoes.crouch);
+      paraFora.pulo ||= apertadoAgora(controle, botoes.jump);
+      paraFora.interagirSegurado ||= paraBaixo(controle, botoes.interact);
+      paraFora.interagir ||= apertadoAgora(controle, botoes.interact);
+      paraFora.pausa ||= apertadoAgora(controle, botoes.pause);
+      paraFora.escolher +=
+        Number(apertadoAgora(controle, botoes.next)) -
+        Number(apertadoAgora(controle, botoes.previous));
+      paraFora.ferramenta +=
+        Number(apertadoAgora(controle, botoes.nextTool)) -
+        Number(apertadoAgora(controle, botoes.previousTool));
+      paraFora.map ||= apertadoAgora(controle, botoes.map);
+      paraFora.confirmar ||= apertadoAgora(controle, botoes.confirm);
     },
   };
 }

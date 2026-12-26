@@ -1,85 +1,94 @@
 // O caminho de cada brinquedo: a mesma conta serve para a câmera, para o Léo e para as crianças.
-import { TOY_MOTION } from '#configuracao/parque/movimento-dos-brinquedos';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { MOVIMENTO_DO_BRINQUEDO } from '#configuracao/parque/movimento-dos-brinquedos';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-const { swing, seesaw, slide } = TOY_MOTION;
+const { swing: golpe, seesaw: gangorra, slide: deslize } = MOVIMENTO_DO_BRINQUEDO;
 
-export interface ToyPoint {
+export interface PontoDoBrinquedo {
   x: number;
   y: number;
   z: number;
 }
 
 /** Onde o brinquedo está no parque e para onde está virado. */
-export function toyRule(id: string): { x: number; z: number; rotationY: number } | null {
-  return regionData('park').repairs.find((rule) => rule.slotId === id) ?? null;
+export function regraDoBrinquedo(id: string): { x: number; z: number; rotationY: number } | null {
+  return dadosDaRegiao('park').consertos.find((regra) => regra.idDoLugar === id) ?? null;
 }
 
 /** Das medidas do modelo para o mundo. */
-export function toyWorld(id: string, local: ToyPoint): ToyPoint {
-  const rule = toyRule(id);
-  if (!rule) return local;
-  const cos = Math.cos(rule.rotationY);
-  const sin = Math.sin(rule.rotationY);
+export function mundoDoBrinquedo(id: string, local: PontoDoBrinquedo): PontoDoBrinquedo {
+  const regra = regraDoBrinquedo(id);
+  if (!regra) return local;
+  const cos = Math.cos(regra.rotationY);
+  const sin = Math.sin(regra.rotationY);
   return {
-    x: rule.x + local.x * cos + local.z * sin,
+    x: regra.x + local.x * cos + local.z * sin,
     y: local.y,
-    z: rule.z - local.x * sin + local.z * cos,
+    z: regra.z - local.x * sin + local.z * cos,
   };
 }
 
 /** Para onde se olha no começo, na conta da pessoa (frente = -sen, -cos). */
-export function toyYaw(id: string): number {
-  const turn = toyRule(id)?.rotationY ?? 0;
+export function giroDoBrinquedo(id: string): number {
+  const virada = regraDoBrinquedo(id)?.rotationY ?? 0;
   // Na gangorra se olha para a outra ponta (-x); nos outros, para a frente do modelo (+z).
-  return id === seesaw.id ? turn + Math.PI / 2 : turn + Math.PI;
+  return id === gangorra.id ? virada + Math.PI / 2 : virada + Math.PI;
 }
 
-export const swingAngle = (seconds: number): number =>
-  Math.sin((seconds / swing.periodSeconds) * Math.PI * 2) * swing.radians;
+export const golpearAngulo = (segundos: number): number =>
+  Math.sin((segundos / golpe.periodoEmSegundos) * Math.PI * 2) * golpe.radianos;
 
-export const seesawLift = (seconds: number): number =>
-  Math.sin((seconds / seesaw.periodSeconds) * Math.PI * 2) * seesaw.swingMeters;
+export const elevacaoDaGangorra = (segundos: number): number =>
+  Math.sin((segundos / gangorra.periodoEmSegundos) * Math.PI * 2) * gangorra.golpeEmMetros;
 
-const mix = (a: readonly number[], b: readonly number[], share: number): [number, number] => [
-  (a[0] ?? 0) + ((b[0] ?? 0) - (a[0] ?? 0)) * share,
-  (a[1] ?? 0) + ((b[1] ?? 0) - (a[1] ?? 0)) * share,
+const misturar = (a: readonly number[], b: readonly number[], parte: number): [number, number] => [
+  (a[0] ?? 0) + ((b[0] ?? 0) - (a[0] ?? 0)) * parte,
+  (a[1] ?? 0) + ((b[1] ?? 0) - (a[1] ?? 0)) * parte,
 ];
 
 /** Os olhos no escorregador: sobe a escada em 1 s e desce a rampa em 1,2 s. [z, y]. */
-export function slidePath(seconds: number): [z: number, y: number] {
-  if (seconds < slide.climbSeconds) {
-    const share = seconds / slide.climbSeconds;
-    if (share < 0.6) return mix(slide.ladder, slide.ladderTop, share / 0.6);
-    return mix(slide.ladderTop, slide.top, (share - 0.6) / 0.4);
+export function deslizarCaminho(segundos: number): [z: number, y: number] {
+  if (segundos < deslize.subidaEmSegundos) {
+    const parte = segundos / deslize.subidaEmSegundos;
+    if (parte < 0.6) return misturar(deslize.escada, deslize.topoDaEscada, parte / 0.6);
+    return misturar(deslize.topoDaEscada, deslize.topo, (parte - 0.6) / 0.4);
   }
-  const share = Math.min(1, (seconds - slide.climbSeconds) / slide.downSeconds);
-  return mix(slide.top, slide.end, share * share);
+  const parte = Math.min(1, (segundos - deslize.subidaEmSegundos) / deslize.paraBaixoEmSegundos);
+  return misturar(deslize.topo, deslize.fim, parte * parte);
 }
 
 /** Onde ficam os olhos, no mundo. `scale` é o balanço de câmera das opções: 0 deixa parado. */
-export function toyEye(id: string, seconds: number, scale: number): ToyPoint | null {
-  const amount = Math.min(1, scale);
-  if (id === swing.id) {
-    const angle = swingAngle(seconds) * amount;
-    const y = swing.pivotMeters - swing.ropeMeters * Math.cos(angle) + swing.eyeMeters;
-    return toyWorld(id, { x: swing.seatX, y, z: swing.ropeMeters * Math.sin(angle) });
+export function olhoDoBrinquedo(
+  id: string,
+  segundos: number,
+  escala: number,
+): PontoDoBrinquedo | null {
+  const quantia = Math.min(1, escala);
+  if (id === golpe.id) {
+    const angulo = golpearAngulo(segundos) * quantia;
+    const y = golpe.pivoEmMetros - golpe.cordaEmMetros * Math.cos(angulo) + golpe.olhoEmMetros;
+    return mundoDoBrinquedo(id, {
+      x: golpe.xDoAssento,
+      y,
+      z: golpe.cordaEmMetros * Math.sin(angulo),
+    });
   }
-  if (id === seesaw.id) {
-    const y = seesaw.eyeMeters + seesawLift(seconds) * amount;
-    return toyWorld(id, { x: seesaw.seatX, y, z: 0 });
+  if (id === gangorra.id) {
+    const y = gangorra.olhoEmMetros + elevacaoDaGangorra(segundos) * quantia;
+    return mundoDoBrinquedo(id, { x: gangorra.xDoAssento, y, z: 0 });
   }
-  if (id !== slide.id || amount === 0) return null;
-  const [z, y] = slidePath(seconds);
-  return toyWorld(id, { x: 0, y, z });
+  if (id !== deslize.id || quantia === 0) return null;
+  const [z, y] = deslizarCaminho(segundos);
+  return mundoDoBrinquedo(id, { x: 0, y, z });
 }
 
 /** Quanto a vista inclina. */
-export function toyPitch(id: string, seconds: number, scale: number): number {
-  const amount = Math.min(1, scale);
-  if (id === swing.id) return swingAngle(seconds) * amount * TOY_MOTION.pitchShare;
-  if (id === seesaw.id) return TOY_MOTION.seesawPitchRadians;
-  if (id !== slide.id) return 0;
-  const { climb, down } = TOY_MOTION.slidePitchRadians;
-  return (seconds > slide.climbSeconds ? down : climb) * amount;
+export function inclinacaoDoBrinquedo(id: string, segundos: number, escala: number): number {
+  const quantia = Math.min(1, escala);
+  if (id === golpe.id)
+    return golpearAngulo(segundos) * quantia * MOVIMENTO_DO_BRINQUEDO.parteDaInclinacao;
+  if (id === gangorra.id) return MOVIMENTO_DO_BRINQUEDO.inclinacaoDaGangorraEmRadianos;
+  if (id !== deslize.id) return 0;
+  const { subida, paraBaixo } = MOVIMENTO_DO_BRINQUEDO.inclinacaoDoDeslizeEmRadianos;
+  return (segundos > deslize.subidaEmSegundos ? paraBaixo : subida) * quantia;
 }

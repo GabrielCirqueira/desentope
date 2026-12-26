@@ -1,7 +1,7 @@
-import type { Curve } from '#desenho/ferramentas/comum/comportamento';
+import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Estende e puxa para trás, juntando. */
-export const rakeCurve: Curve = (progress, out) => {
-  out.reach = Math.cos(Math.PI * progress);
-  out.dip = Math.sin(Math.PI * progress);
+export const curvaDoRastelo: Curva = (progresso, paraFora) => {
+  paraFora.alcance = Math.cos(Math.PI * progresso);
+  paraFora.mergulho = Math.sin(Math.PI * progresso);
 };

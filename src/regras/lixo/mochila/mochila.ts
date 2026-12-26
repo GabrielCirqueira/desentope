@@ -1,17 +1,17 @@
-import type { GameState } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
 // A mochila guarda quantidade por camada: uma viagem pode misturar valores diferentes.
 
-export function getBackpackCount(state: GameState): number {
+export function pegarQuantidadeDeMochilas(estado: EstadoDoJogo): number {
   let total = 0;
-  for (const count of state.backpack) total += count;
+  for (const quantidade of estado.backpack) total += quantidade;
   return total;
 }
 
-export function getFreeSpace(state: GameState, capacity: number): number {
-  return Math.max(0, capacity - getBackpackCount(state));
+export function pegarEspacoLivre(estado: EstadoDoJogo, capacidade: number): number {
+  return Math.max(0, capacidade - pegarQuantidadeDeMochilas(estado));
 }
 
-export function addToBackpack(state: GameState, layerIndex: number, count: number): void {
-  state.backpack[layerIndex] = (state.backpack[layerIndex] ?? 0) + count;
+export function porEmMochila(estado: EstadoDoJogo, indiceDaArea: number, quantidade: number): void {
+  estado.backpack[indiceDaArea] = (estado.backpack[indiceDaArea] ?? 0) + quantidade;
 }

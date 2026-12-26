@@ -7,74 +7,81 @@ import {
   UnsignedByteType,
   Vector4,
 } from 'three';
-import type { ModelsDir } from '#configuracao/qualidade/niveis';
+import type { DirecaoDosModelos } from '#configuracao/qualidade/niveis';
 
 /** [onde começa, quantos bytes] de cada malha, na ordem em que o modelo é percorrido. */
-type Meshes = [number, number][];
+type Malhas = [number, number][];
 
-interface Index {
-  items: Record<ModelsDir, Meshes[]>;
-  models: Record<ModelsDir, Record<string, Meshes>>;
+interface Indice {
+  items: Record<DirecaoDosModelos, Malhas[]>;
+  models: Record<DirecaoDosModelos, Record<string, Malhas>>;
   floor: { offset: number; size: number; minX: number; minZ: number; meters: number };
 }
 
-export interface BakedLight {
+export interface LuzGravada {
   /** Malhas de um modelo solto (lixo, monte, sujeira, mão), pelo caminho sem `.glb`. */
-  model(dir: ModelsDir, path: string): Uint8Array[];
+  modelo(direcao: DirecaoDosModelos, caminho: string): Uint8Array[];
   /** Malhas da peça do mapa que está nesta posição da lista. */
-  item(dir: ModelsDir, index: number): Uint8Array[];
+  item(direcao: DirecaoDosModelos, indice: number): Uint8Array[];
   /** A sombra de contato do chão, vista de cima. */
   floor: DataTexture;
   /** x e z do canto do mapa do chão e o lado dele em metros. */
-  floorArea: Vector4;
+  areaDoChao: Vector4;
 }
 
-async function fetchFile(url: string): Promise<Response> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return response;
+async function buscarArquivo(url: string): Promise<Response> {
+  const resposta = await fetch(url);
+  if (!resposta.ok) throw new Error(`${url}: ${resposta.status}`);
+  return resposta;
 }
 
 /** O que `make luz` gravou em public/baked. */
-export async function loadBakedLight(name = 'light'): Promise<BakedLight> {
-  const [index, data] = await Promise.all([
-    fetchFile(`baked/${name}.json`).then((r) => r.json() as Promise<Index>),
-    fetchFile(`baked/${name}.bin`).then((r) => r.arrayBuffer()),
+export async function carregarLuzGravada(nome = 'light'): Promise<LuzGravada> {
+  const [indice, dados] = await Promise.all([
+    buscarArquivo(`baked/${nome}.json`).then((r) => r.json() as Promise<Indice>),
+    buscarArquivo(`baked/${nome}.bin`).then((r) => r.arrayBuffer()),
   ]);
-  const slice = ([start, length]: [number, number]) => new Uint8Array(data, start, length);
-  const { offset, size, minX, minZ, meters } = index.floor;
-  const floor = new DataTexture(
-    new Uint8Array(data, offset, size * size),
-    size,
-    size,
+  const fatia = ([comeco, comprimento]: [number, number]) =>
+    new Uint8Array(dados, comeco, comprimento);
+  const {
+    offset: desvio,
+    size: tamanho,
+    minX: xMinimo,
+    minZ: zMinimo,
+    meters: metros,
+  } = indice.floor;
+  const chao = new DataTexture(
+    new Uint8Array(dados, desvio, tamanho * tamanho),
+    tamanho,
+    tamanho,
     RedFormat,
     UnsignedByteType,
   );
-  floor.magFilter = LinearFilter;
-  floor.minFilter = LinearFilter;
-  floor.needsUpdate = true;
+  chao.magFilter = LinearFilter;
+  chao.minFilter = LinearFilter;
+  chao.needsUpdate = true;
   return {
-    model: (dir, path) => (index.models[dir][path] ?? []).map(slice),
-    item: (dir, position) => (index.items[dir][position] ?? []).map(slice),
-    floor,
-    floorArea: new Vector4(minX, minZ, meters, 0),
+    modelo: (direcao, caminho) => (indice.models[direcao][caminho] ?? []).map(fatia),
+    item: (direcao, posicao) => (indice.items[direcao][posicao] ?? []).map(fatia),
+    floor: chao,
+    areaDoChao: new Vector4(xMinimo, zMinimo, metros, 0),
   };
 }
 
-let warned = false;
+let avisado = false;
 
 /**
  * Grava na geometria quanto cada vértice está tampado. Guardado ao contrário (0 = aberto) para a
  * geometria sem luz gravada sair clara, não preta.
  */
-export function setOcclusion(geometry: BufferGeometry, light: Uint8Array | undefined): void {
-  const count = geometry.getAttribute('position').count;
-  const values = new Uint8Array(count);
-  if (light && light.length === count) {
-    for (let i = 0; i < count; i++) values[i] = 255 - (light[i] ?? 255);
-  } else if (light && !warned) {
-    warned = true;
+export function definirOclusao(geometria: BufferGeometry, luz: Uint8Array | undefined): void {
+  const quantidade = geometria.getAttribute('position').count;
+  const valores = new Uint8Array(quantidade);
+  if (luz && luz.length === quantidade) {
+    for (let i = 0; i < quantidade; i++) valores[i] = 255 - (luz[i] ?? 255);
+  } else if (luz && !avisado) {
+    avisado = true;
     console.warn('A luz gravada não bate com os modelos. Rode `make luz`.');
   }
-  geometry.setAttribute('occlusion', new BufferAttribute(values, 1, true));
+  geometria.setAttribute('occlusion', new BufferAttribute(valores, 1, true));
 }

@@ -1,96 +1,97 @@
-import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { REGION_IDS } from '#configuracao/regioes/regioes';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { regionData } from '#regras/regioes/dados-da-regiao';
-import { areasDone } from '#regras/regioes/regioes';
+import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import { areasProntas } from '#regras/regioes/regioes';
 
-export type FinaleStage = 'none' | 'plug' | 'draining' | 'done';
+export type EtapaDoFinal = 'none' | 'plug' | 'draining' | 'done';
 
-export interface Finale {
-  stage: FinaleStage;
+export interface Final {
+  etapa: EtapaDoFinal;
   /** No tampão, o quanto já foi puxado; escoando, há quanto tempo. */
-  seconds: number;
+  segundos: number;
 }
 
 /** A última camada saiu. Só a partida completa tem a cena. */
-export function startFinale(state: GameState): void {
-  if (state.layerCount === LAYERS.length) state.finale = { stage: 'plug', seconds: 0 };
-  else state.finale = { stage: 'done', seconds: 0 };
+export function comecarFinal(estado: EstadoDoJogo): void {
+  if (estado.quantidadeDeAreas === MATERIAIS.length) estado.finale = { etapa: 'plug', segundos: 0 };
+  else estado.finale = { etapa: 'done', segundos: 0 };
 }
 
-function finish(state: GameState, events: GameEvent[]): void {
+function terminar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   // O bueiro da praça é o primeiro final, não o último: o jogo só encerra com as três regiões limpas.
-  state.finale = { stage: 'done', seconds: 0 };
-  events.push({ type: 'finaleEnded' });
+  estado.finale = { etapa: 'done', segundos: 0 };
+  eventos.push({ type: 'finaleEnded' });
   // Se o bueiro foi o que faltava (as outras regiões já limpas), a cidade fecha aqui.
-  settleCity(state, events);
+  assentarCidade(estado, eventos);
 }
 
 /** Cada região com todas as áreas prontas (a da praça conta pelo bueiro aberto). */
-function regionsClean(state: GameState): boolean {
-  if (state.finale.stage !== 'done') return false;
-  return REGION_IDS.every((id) => areasDone(state, id) >= regionData(id).areas.length);
+function regioesLimpas(estado: EstadoDoJogo): boolean {
+  if (estado.finale.etapa !== 'done') return false;
+  return IDS_DA_REGIAO.every((id) => areasProntas(estado, id) >= dadosDaRegiao(id).areas.length);
 }
 
 /** Tudo consertado, aberto e plantado em todas as regiões: o "Cidade 100%". */
-function cityPerfect(state: GameState): boolean {
-  return REGION_IDS.every((id) => {
-    const revival = id === state.region ? state.revival : state.regionSlots[id]?.revival;
-    const { repairs, shops } = regionData(id);
+function cidadePerfeita(estado: EstadoDoJogo): boolean {
+  return IDS_DA_REGIAO.every((id) => {
+    const reabertura =
+      id === estado.regiao ? estado.reabertura : estado.lugaresDaRegiao[id]?.reabertura;
+    const { consertos, lojas } = dadosDaRegiao(id);
     // As listas têm buracos: percorre o mapa, e não elas.
     return (
-      revival !== undefined &&
-      repairs.every((_, index) => revival.repaired[index] === true) &&
-      shops.every((_, index) => revival.shopOpen[index] === true)
+      reabertura !== undefined &&
+      consertos.every((_, indice) => reabertura.consertado[indice] === true) &&
+      lojas.every((_, indice) => reabertura.shopOpen[indice] === true)
     );
   });
 }
 
 /** As três limpas encerram o jogo uma vez; a Cidade 100% pode vir na hora ou depois. */
-export function settleCity(state: GameState, events: GameEvent[]): void {
-  if (state.finished) {
+export function assentarCidade(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  if (estado.terminado) {
     // Quem consertou o resto passeando ganha a cidade perfeita ali mesmo.
-    if (state.cityPerfect || !cityPerfect(state)) return;
-    state.cityPerfect = true;
-    events.push({ type: 'cityCleaned', perfect: true }, { type: 'cityParty', perfect: true });
+    if (estado.cidadePerfeita || !cidadePerfeita(estado)) return;
+    estado.cidadePerfeita = true;
+    eventos.push({ type: 'cityCleaned', perfeito: true }, { type: 'cityParty', perfeito: true });
     return;
   }
-  if (!regionsClean(state)) return;
-  state.finished = true;
-  state.cityPerfect = cityPerfect(state);
-  events.push({ type: 'cityCleaned', perfect: state.cityPerfect });
+  if (!regioesLimpas(estado)) return;
+  estado.terminado = true;
+  estado.cidadePerfeita = cidadePerfeita(estado);
+  eventos.push({ type: 'cityCleaned', perfeito: estado.cidadePerfeita });
 }
 /** O tampão fica no bueiro do meio; só se solta de perto dele. */
-export function isNearPlug({ player }: GameState): boolean {
-  const { x, z } = FINALE_VIEW.center;
-  return Math.hypot(player.x - x, player.z - z) <= FINALE.plugReachMeters;
+export function ehTampaoPerto({ jogador }: EstadoDoJogo): boolean {
+  const { x, z } = DESENHO_DO_FINAL.center;
+  return Math.hypot(jogador.x - x, jogador.z - z) <= FINAL.alcanceDoTampaoEmMetros;
 }
 
-export function updateFinale(
-  state: GameState,
-  held: boolean,
-  dtSeconds: number,
-  events: GameEvent[],
+export function atualizarFinal(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
-  const { finale } = state;
-  if (finale.stage === 'plug') {
-    const change = held ? dtSeconds : -dtSeconds * FINALE.releaseRate;
-    finale.seconds = Math.max(0, finale.seconds + change);
-    if (finale.seconds < FINALE.holdSeconds) return;
-    state.finale = { stage: 'draining', seconds: 0 };
-    events.push({ type: 'plugPulled' });
-  } else if (finale.stage === 'draining') {
-    finale.seconds += dtSeconds;
-    if (finale.seconds >= FINALE.drainSeconds) finish(state, events);
+  const { finale: final } = estado;
+  if (final.etapa === 'plug') {
+    const mudanca = segurado ? dtEmSegundos : -dtEmSegundos * FINAL.taxaDaSoltura;
+    final.segundos = Math.max(0, final.segundos + mudanca);
+    if (final.segundos < FINAL.seguradaEmSegundos) return;
+    estado.finale = { etapa: 'draining', segundos: 0 };
+    eventos.push({ type: 'plugPulled' });
+  } else if (final.etapa === 'draining') {
+    final.segundos += dtEmSegundos;
+    if (final.segundos >= FINAL.raloEmSegundos) terminar(estado, eventos);
   }
 }
 
-export function canSkipFinale({ finale }: GameState): boolean {
-  return finale.stage === 'draining' && finale.seconds >= FINALE.skipAfterSeconds;
+export function podePularFinal({ finale: final }: EstadoDoJogo): boolean {
+  return final.etapa === 'draining' && final.segundos >= FINAL.segundosParaPularDepois;
 }
 
-export function skipFinale(state: GameState, events: GameEvent[]): void {
-  if (canSkipFinale(state)) finish(state, events);
+export function pularFinal(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  if (podePularFinal(estado)) terminar(estado, eventos);
 }

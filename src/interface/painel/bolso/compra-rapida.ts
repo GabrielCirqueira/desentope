@@ -1,51 +1,51 @@
 // Os cartões que abrem com E em qualquer lugar, por cima do jogo e sem pausar. Teclas 1 a 4.
-import { UPGRADE_IDS, type UpgradeId } from '#configuracao/comercio/melhorias';
-import { createUpgradeCard } from '#interface/pecas/cartao-de-melhoria';
-import { getCardModel } from '#interface/pecas/dados-do-cartao-de-melhoria';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { createKey } from '#interface/pecas/tecla';
-import type { GameState } from '#regras/partida/estado';
+import { IDS_DA_MELHORIA, type IdDaMelhoria } from '#configuracao/comercio/melhorias';
+import { criarCartaoDaMelhoria } from '#interface/pecas/cartao-de-melhoria';
+import { pegarModeloDoCartao } from '#interface/pecas/dados-do-cartao-de-melhoria';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { criarChave } from '#interface/pecas/tecla';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
-export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId) => void) {
-  const root = createElement(parent, 'quick-shop');
-  root.hidden = true;
-  const close = createElement(root, 'shop-chip quick-close');
-  createKey(close, 'key.interact');
-  createElement(close, '', 'span').textContent = t('shop.close');
-  const row = createElement(root, 'quick-cards');
-  const cards = UPGRADE_IDS.map((id, index) => ({
+export function criarLojaRapida(pai: HTMLElement, aoComprar: (melhoria: IdDaMelhoria) => void) {
+  const raiz = criarElemento(pai, 'quick-shop');
+  raiz.hidden = true;
+  const fechar = criarElemento(raiz, 'shop-chip quick-close');
+  criarChave(fechar, 'key.interact');
+  criarElemento(fechar, '', 'span').textContent = t('shop.close');
+  const linha = criarElemento(raiz, 'quick-cards');
+  const cartoes = IDS_DA_MELHORIA.map((id, indice) => ({
     id,
-    card: createUpgradeCard(row, id, index + 1, () => onBuy(id)),
+    cartao: criarCartaoDaMelhoria(linha, id, indice + 1, () => aoComprar(id)),
   }));
   // Só o controle escolhe: o contorno aparece quando o direcional é usado.
-  let chosen = -1;
-  const mark = (): void => {
-    for (const [index, element] of [...row.children].entries()) {
-      element.classList.toggle('carta-escolhida', index === chosen);
+  let escolhido = -1;
+  const marcar = (): void => {
+    for (const [indice, elemento] of [...linha.children].entries()) {
+      elemento.classList.toggle('carta-escolhida', indice === escolhido);
     }
   };
   return {
-    isOpen: (): boolean => !root.hidden,
-    setOpen(open: boolean): void {
-      root.hidden = !open;
-      if (!open) chosen = -1;
-      mark();
+    estaAberto: (): boolean => !raiz.hidden,
+    definirAberto(aberto: boolean): void {
+      raiz.hidden = !aberto;
+      if (!aberto) escolhido = -1;
+      marcar();
     },
-    move(step: number): void {
-      chosen = chosen < 0 ? 0 : (chosen + step + cards.length) % cards.length;
-      mark();
+    mover(passo: number): void {
+      escolhido = escolhido < 0 ? 0 : (escolhido + passo + cartoes.length) % cartoes.length;
+      marcar();
     },
-    buyChosen(): void {
-      const card = cards[chosen];
-      if (card) onBuy(card.id);
+    comprarEscolhido(): void {
+      const cartao = cartoes[escolhido];
+      if (cartao) aoComprar(cartao.id);
     },
-    celebrate(bought: UpgradeId): void {
-      cards.find((card) => card.id === bought)?.card.celebrate();
+    comemorar(comprado: IdDaMelhoria): void {
+      cartoes.find((cartao) => cartao.id === comprado)?.cartao.comemorar();
     },
-    update(state: GameState): void {
-      if (root.hidden) return;
-      for (const { id, card } of cards) card.update(getCardModel(state, id));
+    atualizar(estado: EstadoDoJogo): void {
+      if (raiz.hidden) return;
+      for (const { id, cartao } of cartoes) cartao.atualizar(pegarModeloDoCartao(estado, id));
     },
   };
 }

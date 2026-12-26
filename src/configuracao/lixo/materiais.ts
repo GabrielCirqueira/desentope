@@ -1,122 +1,193 @@
-import type { LayerId } from '#configuracao/lixo/resistencia';
-import type { SoundName } from '#configuracao/som/sons';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import type { NomeDoSom } from '#configuracao/som/sons';
 
 /** Como cada material se comporta na puxada. Só visual e som: o ritmo vem das regras. */
 export interface Material {
-  particle: {
-    color: number;
+  particula: {
+    cor: number;
     /** Proporções do grão: achatado, comprido (gota) ou gordo (lama). */
-    shape: readonly [number, number, number];
-    gravityScale: number;
+    forma: readonly [number, number, number];
+    escalaDaGravidade: number;
     /** Quanto o grão gira enquanto cai. */
-    tumbleRadiansPerSecond: number;
+    cambalhotaEmRadianosPorSegundo: number;
   };
-  flight: {
-    seconds: number;
-    arcMeters: number;
+  voo: {
+    segundos: number;
+    arcoEmMetros: number;
     /** Quanto a peça estica ao sair. */
-    stretch: number;
+    esticar: number;
     /** Voltas sobre si mesma durante o voo, em radianos. */
-    spinRadians: number;
+    rodopioEmRadianos: number;
     /** Parte do voo em que a peça puxa e volta antes de sair, de 0 a 1. */
-    hold: number;
+    segurada: number;
     /** Quantos pulos até a mochila. */
-    hops: number;
+    pulinhos: number;
   };
-  sound: SoundName;
+  som: NomeDoSom;
   /** Grão com brilho próprio (faísca). Não é uma luz de verdade. */
-  glows?: boolean;
+  brilhos?: boolean;
   /** Parte dos grãos usada: poeira grande pesa em placa fraca. */
-  particleShare?: number;
+  parteDaParticula?: number;
   /** Estágios visíveis de rachadura da peça mirada antes de soltar. */
-  crackStages?: number;
+  etapasDaRachadura?: number;
 }
 
-export const MATERIALS: Partial<Record<LayerId, Material>> = {
+export const MATERIAIS: Partial<Record<IdDoMaterial, Material>> = {
   leaves: {
-    particle: { color: 0x9a8a2f, shape: [1, 0.3, 1], gravityScale: 1, tumbleRadiansPerSecond: 0 },
-    flight: { seconds: 0.35, arcMeters: 0.9, stretch: 0.5, spinRadians: 4, hold: 0, hops: 1 },
-    sound: 'pullLeaves',
+    particula: {
+      cor: 0x9a8a2f,
+      forma: [1, 0.3, 1],
+      escalaDaGravidade: 1,
+      cambalhotaEmRadianosPorSegundo: 0,
+    },
+    voo: {
+      segundos: 0.35,
+      arcoEmMetros: 0.9,
+      esticar: 0.5,
+      rodopioEmRadianos: 4,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullLeaves',
   },
   bags: {
-    particle: { color: 0x5b83b5, shape: [1, 0.3, 1], gravityScale: 1, tumbleRadiansPerSecond: 0 },
-    flight: { seconds: 0.35, arcMeters: 0.9, stretch: 0.5, spinRadians: 4, hold: 0, hops: 1 },
-    sound: 'pullBags',
+    particula: {
+      cor: 0x5b83b5,
+      forma: [1, 0.3, 1],
+      escalaDaGravidade: 1,
+      cambalhotaEmRadianosPorSegundo: 0,
+    },
+    voo: {
+      segundos: 0.35,
+      arcoEmMetros: 0.9,
+      esticar: 0.5,
+      rodopioEmRadianos: 4,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullBags',
   },
   bottles: {
     // Solta rápido, salta alto e gira.
-    particle: {
-      color: 0x9fd8e8,
-      shape: [0.5, 1.3, 0.5],
-      gravityScale: 1.3,
-      tumbleRadiansPerSecond: 0,
+    particula: {
+      cor: 0x9fd8e8,
+      forma: [0.5, 1.3, 0.5],
+      escalaDaGravidade: 1.3,
+      cambalhotaEmRadianosPorSegundo: 0,
     },
-    flight: { seconds: 0.3, arcMeters: 1.3, stretch: 0.2, spinRadians: 12, hold: 0, hops: 1 },
-    sound: 'pullBottles',
+    voo: {
+      segundos: 0.3,
+      arcoEmMetros: 1.3,
+      esticar: 0.2,
+      rodopioEmRadianos: 12,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullBottles',
   },
   mud: {
     // Estica mais, sai devagar e pinga.
-    particle: {
-      color: 0x5a4330,
-      shape: [1.3, 1, 1.3],
-      gravityScale: 1.8,
-      tumbleRadiansPerSecond: 0,
+    particula: {
+      cor: 0x5a4330,
+      forma: [1.3, 1, 1.3],
+      escalaDaGravidade: 1.8,
+      cambalhotaEmRadianosPorSegundo: 0,
     },
-    flight: { seconds: 0.55, arcMeters: 0.5, stretch: 1.4, spinRadians: 1, hold: 0, hops: 1 },
-    sound: 'pullMud',
+    voo: {
+      segundos: 0.55,
+      arcoEmMetros: 0.5,
+      esticar: 1.4,
+      rodopioEmRadianos: 1,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullMud',
   },
   wood: {
     // Racha seco e solta lascas compridas que giram.
-    particle: {
-      color: 0xb98a55,
-      shape: [0.3, 0.3, 2.4],
-      gravityScale: 1.1,
-      tumbleRadiansPerSecond: 14,
+    particula: {
+      cor: 0xb98a55,
+      forma: [0.3, 0.3, 2.4],
+      escalaDaGravidade: 1.1,
+      cambalhotaEmRadianosPorSegundo: 14,
     },
-    flight: { seconds: 0.35, arcMeters: 1, stretch: 0.1, spinRadians: 8, hold: 0, hops: 1 },
-    sound: 'pullWood',
+    voo: {
+      segundos: 0.35,
+      arcoEmMetros: 1,
+      esticar: 0.1,
+      rodopioEmRadianos: 8,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullWood',
   },
   tires: {
     // Estica, volta uma vez e só então sai, quicando.
-    particle: { color: 0x2b2b2e, shape: [1, 1, 1], gravityScale: 1.4, tumbleRadiansPerSecond: 6 },
-    flight: { seconds: 0.6, arcMeters: 0.8, stretch: 0.6, spinRadians: 5, hold: 0.35, hops: 2 },
-    sound: 'pullTires',
+    particula: {
+      cor: 0x2b2b2e,
+      forma: [1, 1, 1],
+      escalaDaGravidade: 1.4,
+      cambalhotaEmRadianosPorSegundo: 6,
+    },
+    voo: {
+      segundos: 0.6,
+      arcoEmMetros: 0.8,
+      esticar: 0.6,
+      rodopioEmRadianos: 5,
+      segurada: 0.35,
+      pulinhos: 2,
+    },
+    som: 'pullTires',
   },
   metal: {
     // Faísca rápida e brilhante.
-    particle: {
-      color: 0xffc44d,
-      shape: [0.25, 0.25, 1.6],
-      gravityScale: 2,
-      tumbleRadiansPerSecond: 20,
+    particula: {
+      cor: 0xffc44d,
+      forma: [0.25, 0.25, 1.6],
+      escalaDaGravidade: 2,
+      cambalhotaEmRadianosPorSegundo: 20,
     },
-    flight: { seconds: 0.3, arcMeters: 1.1, stretch: 0, spinRadians: 9, hold: 0, hops: 1 },
-    sound: 'pullMetal',
-    glows: true,
+    voo: {
+      segundos: 0.3,
+      arcoEmMetros: 1.1,
+      esticar: 0,
+      rodopioEmRadianos: 9,
+      segurada: 0,
+      pulinhos: 1,
+    },
+    som: 'pullMetal',
+    brilhos: true,
   },
   concrete: {
     // Racha em três estágios e sai pesado, levantando poeira.
-    particle: {
-      color: 0xb8b4aa,
-      shape: [1.5, 1.5, 1.5],
-      gravityScale: 0.5,
-      tumbleRadiansPerSecond: 3,
+    particula: {
+      cor: 0xb8b4aa,
+      forma: [1.5, 1.5, 1.5],
+      escalaDaGravidade: 0.5,
+      cambalhotaEmRadianosPorSegundo: 3,
     },
-    flight: { seconds: 0.5, arcMeters: 0.5, stretch: 0, spinRadians: 2, hold: 0.25, hops: 1 },
-    sound: 'pullConcrete',
-    particleShare: 0.6,
-    crackStages: 3,
+    voo: {
+      segundos: 0.5,
+      arcoEmMetros: 0.5,
+      esticar: 0,
+      rodopioEmRadianos: 2,
+      segurada: 0.25,
+      pulinhos: 1,
+    },
+    som: 'pullConcrete',
+    parteDaParticula: 0.6,
+    etapasDaRachadura: 3,
   },
 };
 
-export function getMaterial(id: string | undefined): Material {
-  const material = MATERIALS[id as LayerId] ?? MATERIALS.leaves;
+export function pegarMaterial(id: string | undefined): Material {
+  const material = MATERIAIS[id as IdDoMaterial] ?? MATERIAIS.leaves;
   if (!material) throw new Error('Sem material padrão');
   return material;
 }
 
 /** De 0 (inteira) até o último estágio antes de soltar. */
-export function getCrackStage(material: Material, damageRatio: number): number {
-  const stages = material.crackStages ?? 0;
-  return Math.min(stages, Math.floor(damageRatio * (stages + 1)));
+export function pegarEtapaDaRachadura(material: Material, proporcaoDoDano: number): number {
+  const etapas = material.etapasDaRachadura ?? 0;
+  return Math.min(etapas, Math.floor(proporcaoDoDano * (etapas + 1)));
 }

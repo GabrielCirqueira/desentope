@@ -1,28 +1,35 @@
 /** O que toda plataforma oferece. Assíncrono mesmo no navegador, por causa do PC e do Android. */
-export interface Platform {
-  read(key: string): Promise<string | null>;
-  write(key: string, value: string): Promise<void>;
-  remove(key: string): Promise<void>;
+export interface Plataforma {
+  ler(chave: string): Promise<string | null>;
+  escrever(chave: string, valor: string): Promise<void>;
+  tirar(chave: string): Promise<void>;
   /** Avisa a loja (Steam); no navegador não há para quem avisar. */
-  unlockAchievement(code: string): Promise<void>;
+  liberarConquista(codigo: string): Promise<void>;
   /** Fecha o jogo; nulo onde não há o que fechar (no navegador). */
-  quit: (() => void) | null;
+  sair: (() => void) | null;
 }
 
-const pending = (key: string) => `${key}.next`;
+const pendente = (chave: string) => `${chave}.next`;
 
 /** Grava numa segunda chave antes, para não perder tudo se o jogo fechar no meio. */
-export async function writeSafely(platform: Platform, key: string, value: string): Promise<void> {
-  await platform.write(pending(key), value);
-  await platform.write(key, value);
-  await platform.remove(pending(key));
+export async function escreverComSeguranca(
+  plataforma: Plataforma,
+  chave: string,
+  valor: string,
+): Promise<void> {
+  await plataforma.escrever(pendente(chave), valor);
+  await plataforma.escrever(chave, valor);
+  await plataforma.tirar(pendente(chave));
 }
 
-export async function readSafely(platform: Platform, key: string): Promise<string | null> {
-  return (await platform.read(key)) ?? platform.read(pending(key));
+export async function lerComSeguranca(
+  plataforma: Plataforma,
+  chave: string,
+): Promise<string | null> {
+  return (await plataforma.ler(chave)) ?? plataforma.ler(pendente(chave));
 }
 
-export async function removeSafely(platform: Platform, key: string): Promise<void> {
-  await platform.remove(key);
-  await platform.remove(pending(key));
+export async function tirarComSeguranca(plataforma: Plataforma, chave: string): Promise<void> {
+  await plataforma.tirar(chave);
+  await plataforma.tirar(pendente(chave));
 }

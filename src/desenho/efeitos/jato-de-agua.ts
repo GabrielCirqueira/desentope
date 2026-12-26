@@ -1,8 +1,8 @@
 import { CylinderGeometry, Mesh, type Scene, ShaderMaterial, type Vector3 } from 'three';
-import { JET } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { JATO } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 // Um tubo só, com listras correndo: muito mais barato que um jato feito de partículas.
-const VERTEX = /* glsl */ `
+const VERTICE = /* glsl */ `
 uniform float uFan;
 varying float vAlong;
 varying float vAcross;
@@ -15,7 +15,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
 }`;
 
-const FRAGMENT = /* glsl */ `
+const FRAGMENTO = /* glsl */ `
 uniform float uTime;
 uniform float uFan;
 varying float vAlong;
@@ -29,42 +29,51 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export interface WaterJet {
+export interface JatoDaAgua {
   /** `widthMeters`: a largura na ponta; 0 é o jato fino de sempre. */
-  update(dtSeconds: number, from: Vector3 | null, to: Vector3, widthMeters: number): void;
+  atualizar(
+    dtEmSegundos: number,
+    from: Vector3 | null,
+    ate: Vector3,
+    larguraEmMetros: number,
+  ): void;
 }
 
-export function createWaterJet(scene: Scene): WaterJet {
-  const uniforms = { uTime: { value: 0 }, uFan: { value: 0 } };
+export function criarJatoDaAgua(cena: Scene): JatoDaAgua {
+  const uniformes = { uTime: { value: 0 }, uFan: { value: 0 } };
   // Deitado no eixo z, começando na origem: basta mirar e esticar.
-  const geometry = new CylinderGeometry(1, 0.35, 1, 8, 1, true)
+  const geometria = new CylinderGeometry(1, 0.35, 1, 8, 1, true)
     .translate(0, 0.5, 0)
     .rotateX(Math.PI / 2);
   const material = new ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    uniforms,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
+    uniforms: uniformes,
     transparent: true,
     depthWrite: false,
   });
-  const mesh = new Mesh(geometry, material);
-  mesh.visible = false;
-  mesh.frustumCulled = false;
+  const malha = new Mesh(geometria, material);
+  malha.visible = false;
+  malha.frustumCulled = false;
   // Depois da água da praça, que é transparente e senão o cobriria.
-  mesh.renderOrder = 3;
-  scene.add(mesh);
+  malha.renderOrder = 3;
+  cena.add(malha);
 
   return {
-    update(dtSeconds, from, to, widthMeters) {
-      mesh.visible = from !== null;
+    atualizar(dtEmSegundos, from, ate, larguraEmMetros) {
+      malha.visible = from !== null;
       if (!from) return;
-      uniforms.uTime.value += dtSeconds;
-      mesh.position.copy(from);
-      mesh.lookAt(to);
-      const wide = widthMeters > 0;
-      const across = wide ? widthMeters / 2 : JET.radiusMeters;
-      uniforms.uFan.value = wide ? 1 : 0;
-      mesh.scale.set(across, wide ? JET.fanHeightMeters : JET.radiusMeters, from.distanceTo(to));
+      uniformes.uTime.value += dtEmSegundos;
+      malha.position.copy(from);
+      malha.lookAt(ate);
+      const largo = larguraEmMetros > 0;
+      const deLado = largo ? larguraEmMetros / 2 : JATO.raioEmMetros;
+      uniformes.uFan.value = largo ? 1 : 0;
+      malha.scale.set(
+        deLado,
+        largo ? JATO.alturaDoLequeEmMetros : JATO.raioEmMetros,
+        from.distanceTo(ate),
+      );
     },
   };
 }

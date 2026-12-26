@@ -1,87 +1,91 @@
 // A venda que se vê (F08): a caçamba mais próxima recebe o lixo que sai da mochila.
 import type { Object3D, PerspectiveCamera, Scene } from 'three';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createDumpsterView } from '#desenho/comercio/cacamba';
-import { createSaleFlight } from '#desenho/comercio/lixo-caindo-na-cacamba';
-import { areaInLine, piecesOut } from '#regras/comercio/venda';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarDesenhoDaCacamba } from '#desenho/comercio/cacamba';
+import { criarVooDaVenda } from '#desenho/comercio/lixo-caindo-na-cacamba';
+import { areaNaLinha, pecasParaFora } from '#regras/comercio/venda';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-type Dumpster = ReturnType<typeof createDumpsterView>;
+type Cacamba = ReturnType<typeof criarDesenhoDaCacamba>;
 
-export function createSalesView(scene: Scene, camera: PerspectiveCamera, models: ModelStore) {
-  const flight = createSaleFlight(scene, camera, models);
-  let region: RegionId | null = null;
-  let dumpsters: Dumpster[] = [];
-  let plaza: Dumpster[] | null = null;
-  let launched = 0;
+export function criarDesenhoDasVendas(
+  cena: Scene,
+  camera: PerspectiveCamera,
+  modelos: AcervoDeModelos,
+) {
+  const voo = criarVooDaVenda(cena, camera, modelos);
+  let regiao: IdDaRegiao | null = null;
+  let cacambas: Cacamba[] = [];
+  let praca: Cacamba[] | null = null;
+  let lancado = 0;
 
   /** A praça fica montada; a região de fora se monta a cada entrada, com caçambas novas. */
-  const enter = (id: RegionId): void => {
-    if (dumpsters !== plaza) for (const dumpster of dumpsters) dumpster.dispose();
-    region = id;
-    if (id === 'plaza' && plaza) {
-      dumpsters = plaza;
+  const entrar = (id: IdDaRegiao): void => {
+    if (cacambas !== praca) for (const cacamba of cacambas) cacamba.dispose();
+    regiao = id;
+    if (id === 'plaza' && praca) {
+      cacambas = praca;
       return;
     }
-    const root = scene.getObjectByName(id === 'plaza' ? 'praca' : `regiao-${id}`);
+    const raiz = cena.getObjectByName(id === 'plaza' ? 'praca' : `regiao-${id}`);
     // Só o objeto de fora: a malha dentro do modelo tem o mesmo nome.
-    const models: Object3D[] = [];
-    root?.traverse((child) => {
-      if (child.name === 'dumpster' && child.parent?.name !== 'dumpster') models.push(child);
+    const modelos: Object3D[] = [];
+    raiz?.traverse((filho) => {
+      if (filho.name === 'dumpster' && filho.parent?.name !== 'dumpster') modelos.push(filho);
     });
-    const found = models.map(createDumpsterView);
-    if (found.length === 0) throw new Error(`A região ${id} não tem caçamba`);
-    dumpsters = found;
-    if (id === 'plaza') plaza = found;
+    const achado = modelos.map(criarDesenhoDaCacamba);
+    if (achado.length === 0) throw new Error(`A região ${id} não tem caçamba`);
+    cacambas = achado;
+    if (id === 'plaza') praca = achado;
   };
 
-  const nearest = ({ player }: GameState): Dumpster | undefined => {
-    let best: Dumpster | undefined;
-    let least = Number.POSITIVE_INFINITY;
-    for (const dumpster of dumpsters) {
-      const meters = Math.hypot(dumpster.at.x - player.x, dumpster.at.z - player.z);
-      if (meters >= least) continue;
-      least = meters;
-      best = dumpster;
+  const maisPerto = ({ jogador }: EstadoDoJogo): Cacamba | undefined => {
+    let melhor: Cacamba | undefined;
+    let menos = Number.POSITIVE_INFINITY;
+    for (const cacamba of cacambas) {
+      const metros = Math.hypot(cacamba.lugar.x - jogador.x, cacamba.lugar.z - jogador.z);
+      if (metros >= menos) continue;
+      menos = metros;
+      melhor = cacamba;
     }
-    return best;
+    return melhor;
   };
 
   /** Lança agora as peças que vão cair daqui a um voo. */
-  const launchDue = (state: GameState, to: Dumpster): void => {
-    const sale = state.selling;
-    const due = Math.min(sale.total, Math.floor(piecesOut(sale, sale.seconds)));
-    for (; launched < due; launched++) {
-      const area = areaInLine(state, Math.max(0, launched - sale.pieces));
-      const id = dataOf(state).areas[area]?.id;
-      flight.launch(
-        LAYERS.findIndex((layer) => layer.id === id),
-        to.dropPoint,
+  const lancarVencido = (estado: EstadoDoJogo, ate: Cacamba): void => {
+    const venda = estado.venda;
+    const vencido = Math.min(venda.total, Math.floor(pecasParaFora(venda, venda.segundos)));
+    for (; lancado < vencido; lancado++) {
+      const area = areaNaLinha(estado, Math.max(0, lancado - venda.pecas));
+      const id = dadosDe(estado).areas[area]?.id;
+      voo.lancar(
+        MATERIAIS.findIndex((area) => area.id === id),
+        ate.pontoDaQueda,
       );
     }
   };
 
   return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type === 'saleLanded') nearest(state)?.land(event.share);
-      if (event.type !== 'sold') return;
-      const dumpster = nearest(state);
-      dumpster?.total(event.money);
-      dumpster?.slam();
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type === 'saleLanded') maisPerto(estado)?.pousar(evento.parte);
+      if (evento.type !== 'sold') return;
+      const cacamba = maisPerto(estado);
+      cacamba?.total(evento.dinheiro);
+      cacamba?.batida();
     },
-    update(state: GameState, dtSeconds: number): void {
-      if (state.region !== region) enter(state.region);
-      const selling = state.selling.seconds > 0;
-      const target = selling ? nearest(state) : undefined;
-      if (target) launchDue(state, target);
-      else launched = 0;
-      flight.update(dtSeconds, !selling);
-      for (const dumpster of dumpsters)
-        dumpster.update(dumpster === target ? state.selling : null, dtSeconds);
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
+      if (estado.regiao !== regiao) entrar(estado.regiao);
+      const venda = estado.venda.segundos > 0;
+      const alvo = venda ? maisPerto(estado) : undefined;
+      if (alvo) lancarVencido(estado, alvo);
+      else lancado = 0;
+      voo.atualizar(dtEmSegundos, !venda);
+      for (const cacamba of cacambas)
+        cacamba.atualizar(cacamba === alvo ? estado.venda : null, dtEmSegundos);
     },
   };
 }

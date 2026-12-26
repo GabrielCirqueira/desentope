@@ -3,12 +3,12 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { GAME_PORT } from './porta.ts';
+import { PORTA_DO_JOGO } from './porta.ts';
 
-const SERVER = `http://localhost:${GAME_PORT}/`;
-const WINDOWS_CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const SERVER = `http://localhost:${PORTA_DO_JOGO}/`;
+const CHROME_DO_WINDOWS = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-export const onWsl = process.platform === 'linux' && existsSync('/mnt/c/Windows');
+export const noWsl = process.platform === 'linux' && existsSync('/mnt/c/Windows');
 
 const answers = (): Promise<boolean> =>
   fetch(SERVER).then(
@@ -17,11 +17,11 @@ const answers = (): Promise<boolean> =>
   );
 
 /** Usa o jogo que já está no ar ou sobe um, que quem chamou fecha no fim. */
-export async function startServer(): Promise<ChildProcess | null> {
+export async function comecarServidor(): Promise<ChildProcess | null> {
   if (process.platform === 'win32' || (await answers())) return null;
   const vite = spawn(
     process.execPath,
-    ['node_modules/vite/bin/vite.js', '--port', String(GAME_PORT)],
+    ['node_modules/vite/bin/vite.js', '--port', String(PORTA_DO_JOGO)],
     {
       stdio: 'ignore',
     },
@@ -30,24 +30,24 @@ export async function startServer(): Promise<ChildProcess | null> {
   return vite;
 }
 
-const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`;
+const quoted = (texto: string): string => `'${texto.replaceAll("'", "''")}'`;
 
 /** O mesmo comando, no Node do Windows, dentro da pasta do projeto vista de lá. */
-export function runOnWindows(
+export function rodarNoWindows(
   script: string,
   argument: string,
-  passed: readonly string[] = [],
+  passou: readonly string[] = [],
 ): number {
-  const folder = spawnSync('wslpath', ['-w', process.cwd()]).stdout.toString().trim();
-  const extra = passed.filter((name) => process.env[name] !== undefined);
+  const pasta = spawnSync('wslpath', ['-w', process.cwd()]).stdout.toString().trim();
+  const extra = passou.filter((nome) => process.env[nome] !== undefined);
   const command = [
-    `$env:CHROME=${quoted(WINDOWS_CHROME)}`,
+    `$env:CHROME=${quoted(CHROME_DO_WINDOWS)}`,
     "$env:ANGLE='d3d11'",
-    ...extra.map((name) => `$env:${name}=${quoted(process.env[name] ?? '')}`),
-    `cd ${quoted(folder)}`,
+    ...extra.map((nome) => `$env:${nome}=${quoted(process.env[nome] ?? '')}`),
+    `cd ${quoted(pasta)}`,
     `node ${script} ${quoted(argument)}`,
     'exit $LASTEXITCODE',
   ].join('; ');
-  const options = { stdio: 'inherit', cwd: '/mnt/c' } as const;
-  return spawnSync('powershell.exe', ['-NoProfile', '-c', command], options).status ?? 1;
+  const opcoes = { stdio: 'inherit', cwd: '/mnt/c' } as const;
+  return spawnSync('powershell.exe', ['-NoProfile', '-c', command], opcoes).status ?? 1;
 }

@@ -1,67 +1,67 @@
 // Peças iguais que se mexem cada uma por si (as tábuas das 8 lojas): desenhadas numa chamada só.
 // Quem anima continua mexendo na peça de sempre; aqui só se copia onde ela está (F42).
 import { InstancedMesh, Matrix4, Mesh, type Object3D } from 'three';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 
-const hidden = new Matrix4().makeScale(0, 0, 0);
+const escondido = new Matrix4().makeScale(0, 0, 0);
 
-const isShown = (object: Object3D): boolean =>
-  object.visible && (!object.parent || isShown(object.parent));
+const estaMostrado = (objeto: Object3D): boolean =>
+  objeto.visible && (!objeto.parent || estaMostrado(objeto.parent));
 
-export interface Batch {
-  update(): void;
+export interface Lote {
+  atualizar(): void;
 }
 
 /** `parts` têm a mesma geometria e o mesmo material; deixam de ser desenhadas uma a uma. */
-export function createBatch(scene: Object3D, parts: readonly Mesh[]): Batch {
-  const [first] = parts;
-  if (!first) return { update: () => {} };
-  const mesh = new InstancedMesh(first.geometry, first.material, parts.length);
-  mesh.name = `lote-${first.name}`;
-  mesh.castShadow = first.castShadow;
-  mesh.receiveShadow = first.receiveShadow;
+export function criarLote(cena: Object3D, partes: readonly Mesh[]): Lote {
+  const [primeiro] = partes;
+  if (!primeiro) return { atualizar: () => {} };
+  const malha = new InstancedMesh(primeiro.geometry, primeiro.material, partes.length);
+  malha.name = `lote-${primeiro.name}`;
+  malha.castShadow = primeiro.castShadow;
+  malha.receiveShadow = primeiro.receiveShadow;
   // Espalhadas pela praça: não há volume único que valha a pena testar.
-  mesh.frustumCulled = false;
-  for (const part of parts) part.layers.disableAll();
-  scene.add(mesh);
+  malha.frustumCulled = false;
+  for (const parte of partes) parte.layers.disableAll();
+  cena.add(malha);
   return {
-    update() {
-      let any = false;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i] as Mesh;
-        const shown = isShown(part);
-        if (shown) part.updateWorldMatrix(true, false);
-        mesh.setMatrixAt(i, shown ? part.matrixWorld : hidden);
-        any ||= shown;
+    atualizar() {
+      let algum = false;
+      for (let i = 0; i < partes.length; i++) {
+        const parte = partes[i] as Mesh;
+        const mostrado = estaMostrado(parte);
+        if (mostrado) parte.updateWorldMatrix(true, false);
+        malha.setMatrixAt(i, mostrado ? parte.matrixWorld : escondido);
+        algum ||= mostrado;
       }
-      mesh.visible = any;
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.visible = algum;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }
 
 /** Junta o que se repete entre os objetos (as fachadas e os batentes das lojas). */
-export function batchRepeated(scene: Object3D, roots: readonly Object3D[]): Batch[] {
-  const groups = new Map<string, Mesh[]>();
-  for (const root of roots) {
-    root.traverse((child) => {
-      if (!(child instanceof Mesh) || child instanceof InstancedMesh) return;
-      if (Array.isArray(child.material) || !child.layers.mask) return;
-      const key = `${child.geometry.uuid} ${child.material.uuid}`;
-      const group = groups.get(key);
-      if (group) group.push(child);
-      else groups.set(key, [child]);
+export function loteRepetido(cena: Object3D, raizes: readonly Object3D[]): Lote[] {
+  const grupos = new Map<string, Mesh[]>();
+  for (const raiz of raizes) {
+    raiz.traverse((filho) => {
+      if (!(filho instanceof Mesh) || filho instanceof InstancedMesh) return;
+      if (Array.isArray(filho.material) || !filho.layers.mask) return;
+      const chave = `${filho.geometry.uuid} ${filho.material.uuid}`;
+      const grupo = grupos.get(chave);
+      if (grupo) grupo.push(filho);
+      else grupos.set(chave, [filho]);
     });
   }
-  return [...groups.values()]
-    .filter((parts) => parts.length > 1)
-    .map((parts) => createBatch(scene, parts));
+  return [...grupos.values()]
+    .filter((partes) => partes.length > 1)
+    .map((partes) => criarLote(cena, partes));
 }
 
 /** No nível Leve a água só reflete o céu: nada do cenário se desenha duas vezes (F43). */
-export function keepOutOfReflection(root: Object3D): void {
-  root.traverse((object) => {
-    if (object instanceof Mesh && object.layers.mask === 1)
-      object.layers.set(DRAW.unreflectedLayer);
+export function manterParaForaDeReflexo(raiz: Object3D): void {
+  raiz.traverse((objeto) => {
+    if (objeto instanceof Mesh && objeto.layers.mask === 1)
+      objeto.layers.set(DESENHO.semReflexoArea);
   });
 }

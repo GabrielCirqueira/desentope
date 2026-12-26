@@ -1,82 +1,89 @@
 // F35: o robô cumpre os 5 pedidos do parque (tópico 194), cada um oferecido pelo próprio jogo.
 // Uso: npx vite-node scripts/robo/pedidos-do-parque.ts
 
-import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
-import { REQUESTS } from '#configuracao/pedidos/pedidos';
-import { residentPose } from '#regras/moradores/moradores';
-import { createInitialState, type GameState } from '#regras/partida/estado';
-import { offerRequest } from '#regras/pedidos/pedidos';
-import { getVisibleRares } from '#regras/raros/raros';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { enterRegion } from '#regras/regioes/regioes';
-import { fulfill } from '../../testes/robo/pedidos';
-import { acceptRequest } from '../../testes/robo/reabertura';
+import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
+import { PEDIDOS } from '#configuracao/pedidos/pedidos';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import { oferecerPedido } from '#regras/pedidos/pedidos';
+import { pegarRarosVisiveis } from '#regras/raros/raros';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { entrarRegiao } from '#regras/regioes/regioes';
+import { cumprir } from '../../testes/robo/pedidos';
+import { aceitarPedido } from '../../testes/robo/reabertura';
 
 const SEEDS = 10;
-const PARK_RULES = REQUESTS.map((rules, index) => ({ rules, index })).filter(
-  (item) => item.rules.region === 'park',
+const REGRAS_DO_PARQUE = PEDIDOS.map((regras, indice) => ({ regras, indice })).filter(
+  (item) => item.regras.regiao === 'park',
 );
 
-function cleanArea(state: GameState, area: number): void {
-  const record = state.areas[area];
-  if (record) record.done = true;
-  for (const target of state.targets) if (target.area === area) target.piecesLeft = 0;
-  for (const [k, zone] of state.sludge.zones.entries()) {
-    if (zone === area) state.sludge.cells[k] = 0;
+function limparArea(estado: EstadoDoJogo, area: number): void {
+  const registro = estado.areas[area];
+  if (registro) registro.done = true;
+  for (const alvo of estado.alvos) if (alvo.area === area) alvo.pecasRestantes = 0;
+  for (const [k, zona] of estado.lodo.zonas.entries()) {
+    if (zona === area) estado.lodo.casas[k] = 0;
   }
-  state.sludge.left[area] = 0;
+  estado.lodo.esquerda[area] = 0;
 }
 
 /** O parque adiantado: só a área `dirty` para limpar, 3 árvores plantadas e ferramentas na mão. */
-function stage(seed: number, dirty: number): GameState {
-  const state = createInitialState(seed);
-  state.regionsOpen.push('market', 'park');
-  enterRegion(state, 'park');
-  state.revival.requestsDone = 1;
-  for (let area = 0; area < state.areas.length; area++) {
-    if (area !== dirty) cleanArea(state, area);
+function etapa(semente: number, sujo: number): EstadoDoJogo {
+  const estado = criarEstadoInicial(semente);
+  estado.regioesAbertas.push('market', 'park');
+  entrarRegiao(estado, 'park');
+  estado.reabertura.pedidosProntos = 1;
+  for (let area = 0; area < estado.areas.length; area++) {
+    if (area !== sujo) limparArea(estado, area);
   }
-  state.raresFound.push(...getVisibleRares(state));
-  for (let i = 0; i < 3 && i < dataOf(state).repairs.length; i++) state.revival.repaired[i] = true;
-  state.money = 100_000;
-  state.revival.compost = 100;
-  state.levels.strength = 18;
-  for (const tool of GARI_TOOL_IDS) state.tools.levels[tool] = 1;
-  return state;
+  estado.rarosAchados.push(...pegarRarosVisiveis(estado));
+  for (let i = 0; i < 3 && i < dadosDe(estado).consertos.length; i++)
+    estado.reabertura.consertado[i] = true;
+  estado.dinheiro = 100_000;
+  estado.reabertura.compost = 100;
+  estado.niveis.strength = 18;
+  for (const ferramenta of IDS_DAS_FERRAMENTAS_DE_GARI) estado.ferramentas.niveis[ferramenta] = 1;
+  return estado;
 }
 
 /** Sorteia até o jogo oferecer este pedido. */
-function offer(seed: number, rule: number): GameState | null {
-  for (const dirty of [-1, 0, 1, 2, 3, 4, 5]) {
-    const state = stage(seed, dirty);
-    for (let seconds = 1300; seconds < 1400; seconds++) {
-      Object.assign(state.revival.request, { stage: 'none', lastRule: -1, nextOfferSeconds: 0 });
-      state.playSeconds = seconds;
-      offerRequest(state, []);
-      const { request } = state.revival;
-      if (request.stage === 'offered' && request.rule === rule) return state;
+function oferecer(semente: number, regra: number): EstadoDoJogo | null {
+  for (const sujo of [-1, 0, 1, 2, 3, 4, 5]) {
+    const estado = etapa(semente, sujo);
+    for (let segundos = 1300; segundos < 1400; segundos++) {
+      Object.assign(estado.reabertura.pedido, {
+        etapa: 'none',
+        ultimaRegra: -1,
+        proximaOfertaEmSegundos: 0,
+      });
+      estado.segundosJogados = segundos;
+      oferecerPedido(estado, []);
+      const { pedido } = estado.reabertura;
+      if (pedido.etapa === 'offered' && pedido.regra === regra) return estado;
     }
   }
   return null;
 }
 
-function play(state: GameState): boolean {
-  const { giver } = state.revival.request;
-  if (!giver || !residentPose(state, giver)) return false;
-  acceptRequest({ state, spend: () => {}, revivalSpent: { value: 0 } });
-  return fulfill(state);
+function tocar(estado: EstadoDoJogo): boolean {
+  const { mandante } = estado.reabertura.pedido;
+  if (!mandante || !poseDoMorador(estado, mandante)) return false;
+  aceitarPedido({ estado, gastar: () => {}, reaberturaGasta: { valor: 0 } });
+  return cumprir(estado);
 }
 
-for (const { rules, index } of PARK_RULES) {
-  const marks: string[] = [];
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    const state = offer(seed, index);
-    if (!state) marks.push('não oferecido');
-    else marks.push(play(state) ? 'cumprido' : 'NÃO cumprido');
+for (const { regras, indice } of REGRAS_DO_PARQUE) {
+  const marcas: string[] = [];
+  for (let semente = 1; semente <= SEEDS; semente++) {
+    const estado = oferecer(semente, indice);
+    if (!estado) marcas.push('não oferecido');
+    else marcas.push(tocar(estado) ? 'cumprido' : 'NÃO cumprido');
   }
-  const done = marks.filter((mark) => mark === 'cumprido').length;
-  const failed = marks
-    .map((mark, i) => `s${i + 1} ${mark}`)
+  const pronto = marcas.filter((marca) => marca === 'cumprido').length;
+  const failed = marcas
+    .map((marca, i) => `s${i + 1} ${marca}`)
     .filter((m) => !m.endsWith(' cumprido'));
-  console.log(`${rules.id} (${rules.giver}): cumprido em ${done} de ${SEEDS} ${failed.join(', ')}`);
+  console.log(
+    `${regras.id} (${regras.mandante}): cumprido em ${pronto} de ${SEEDS} ${failed.join(', ')}`,
+  );
 }

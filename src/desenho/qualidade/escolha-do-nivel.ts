@@ -1,13 +1,13 @@
-import { QUALITY_LEVELS, type QualityLevel } from '#configuracao/qualidade/niveis';
+import { NIVEIS_DA_QUALIDADE, type NivelDaQualidade } from '#configuracao/qualidade/niveis';
 
 /** Qual nível usar: o que a pessoa escolheu, ou, no automático, pelo nome da placa. */
-export function resolveLevel(choice: string, softwareRenderer: boolean): QualityLevel {
-  const chosen = QUALITY_LEVELS.find((level) => level === choice);
-  if (chosen) return chosen;
-  return softwareRenderer ? 'light' : 'normal';
+export function resolverNivel(escolha: string, desenhistaDoPrograma: boolean): NivelDaQualidade {
+  const escolhido = NIVEIS_DA_QUALIDADE.find((nivel) => nivel === escolha);
+  if (escolhido) return escolhido;
+  return desenhistaDoPrograma ? 'light' : 'normal';
 }
 
 /** O nível logo abaixo, ou null se já é o mais baixo. */
-export function lowerLevel(level: QualityLevel): QualityLevel | null {
-  return QUALITY_LEVELS[QUALITY_LEVELS.indexOf(level) - 1] ?? null;
+export function nivelBaixo(nivel: NivelDaQualidade): NivelDaQualidade | null {
+  return NIVEIS_DA_QUALIDADE[NIVEIS_DA_QUALIDADE.indexOf(nivel) - 1] ?? null;
 }

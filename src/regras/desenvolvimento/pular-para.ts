@@ -1,55 +1,60 @@
 // Pula a partida para um ponto qualquer, pelas próprias regras. Só o modo de desenvolvimento
 // importa este arquivo (app/dev-jump), então ele não entra na versão final.
-import { UPGRADES, type UpgradeId } from '#configuracao/comercio/melhorias';
-import { finishTarget, payWhole, type Target } from '#regras/lixo/alvos/alvos';
-import { clearZone, wipeShare } from '#regras/lodo/lodo';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { type IdDaMelhoria, MELHORIAS } from '#configuracao/comercio/melhorias';
+import { type Alvo, pagarInteiro, terminarAlvo } from '#regras/lixo/alvos/alvos';
+import { apagarParte, limparZona } from '#regras/lodo/lodo';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export interface Jump {
+export interface Pulo {
   /** Quanto da praça já está limpo, de 0 a 100. */
-  cleanPercent?: number | undefined;
+  limpoEmPorcentagem?: number | undefined;
   /** Quantas áreas já prontas. */
   areas?: number | undefined;
-  money?: number | undefined;
-  levels?: Partial<Record<UpgradeId, number>>;
+  dinheiro?: number | undefined;
+  niveis?: Partial<Record<IdDaMelhoria, number>>;
 }
 
-function clearTarget(state: GameState, target: Target, events: GameEvent[]): void {
-  if (target.piecesLeft === 0) return;
-  payWhole(state, target, events);
-  finishTarget(state, target, events);
+function limparAlvo(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
+  if (alvo.pecasRestantes === 0) return;
+  pagarInteiro(estado, alvo, eventos);
+  terminarAlvo(estado, alvo, eventos);
 }
 
 /** Uma parte (0 a 1) da área: os primeiros alvos e o mesmo tanto do lodo. */
-function clearArea(state: GameState, area: number, share: number, events: GameEvent[]): void {
-  const targets = state.targets.filter((target) => target.area === area);
+function limparArea(
+  estado: EstadoDoJogo,
+  area: number,
+  parte: number,
+  eventos: EventoDoJogo[],
+): void {
+  const alvos = estado.alvos.filter((alvo) => alvo.area === area);
   // O ralo é o primeiro da lista e o último a sair.
-  const ordered = [...targets.slice(1), ...targets.slice(0, 1)];
-  const count = Math.floor(ordered.length * share);
-  for (const target of ordered.slice(0, count)) clearTarget(state, target, events);
-  if (share >= 1) clearZone(state.sludge, area);
-  else wipeShare(state.sludge, area, share);
+  const ordenado = [...alvos.slice(1), ...alvos.slice(0, 1)];
+  const quantidade = Math.floor(ordenado.length * parte);
+  for (const alvo of ordenado.slice(0, quantidade)) limparAlvo(estado, alvo, eventos);
+  if (parte >= 1) limparZona(estado.lodo, area);
+  else apagarParte(estado.lodo, area, parte);
 }
 
-export function jumpTo(state: GameState, jump: Jump): void {
-  const events: GameEvent[] = [];
-  state.money = jump.money ?? state.money;
-  for (const [id, level] of Object.entries(jump.levels ?? {})) {
-    const max = UPGRADES[id as UpgradeId].maxLevel; // o atalho de teste pode ir ao máximo de tudo
-    state.levels[id as UpgradeId] = Math.max(0, Math.min(max, level));
+export function pularPara(estado: EstadoDoJogo, pulo: Pulo): void {
+  const eventos: EventoDoJogo[] = [];
+  estado.dinheiro = pulo.dinheiro ?? estado.dinheiro;
+  for (const [id, nivel] of Object.entries(pulo.niveis ?? {})) {
+    const maximo = MELHORIAS[id as IdDaMelhoria].nivelMaximo; // o atalho de teste pode ir ao máximo de tudo
+    estado.niveis[id as IdDaMelhoria] = Math.max(0, Math.min(maximo, nivel));
   }
-  const money = state.money;
-  const percent = Math.max(0, Math.min(100, jump.cleanPercent ?? 0));
-  const count = dataOf(state).areas.length;
-  const areas = jump.areas ?? (percent / 100) * count;
-  for (let area = 0; area < count; area++) {
-    const share = Math.max(0, Math.min(1, areas - area));
-    if (share > 0) clearArea(state, area, share, events);
+  const dinheiro = estado.dinheiro;
+  const porcentagem = Math.max(0, Math.min(100, pulo.limpoEmPorcentagem ?? 0));
+  const quantidade = dadosDe(estado).areas.length;
+  const areas = pulo.areas ?? (porcentagem / 100) * quantidade;
+  for (let area = 0; area < quantidade; area++) {
+    const parte = Math.max(0, Math.min(1, areas - area));
+    if (parte > 0) limparArea(estado, area, parte, eventos);
   }
   // O resto da praça (calçada e centro) é a zona depois das áreas.
-  wipeShare(state.sludge, count, percent / 100);
+  apagarParte(estado.lodo, quantidade, porcentagem / 100);
   // O pulo não dá dinheiro: só o que foi pedido.
-  state.money = money;
+  estado.dinheiro = dinheiro;
 }

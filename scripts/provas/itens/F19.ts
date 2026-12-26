@@ -4,13 +4,13 @@ import type { Palco } from '../../comum/palco.ts';
 const BASE = { limpo: 100, areas: 8, niveis: { size: 3 }, consertos: [3] };
 const hora = 72.2222 * 5 - 17 + 4;
 /** Um pedido pronto, sem esperar o sorteio. */
-const pedido = (stage: string, regra: number, extra = '') =>
-  `(s) => { s.finale = { stage: 'done', seconds: 0 }; s.playSeconds = ${hora}; Object.assign(s.revival.request, { stage: '${stage}', rule: ${regra}, giver: 'jorge', prizeDollars: 420, progress: 0, targetIndex: -1, spotX: 0, spotZ: 0, acceptedAtSeconds: ${hora} - 30, nextOfferSeconds: 1e9 }); ${extra} }`;
-const ir = (x: number, z: number, yaw: number, pitch = 0) =>
-  `(() => { const s = window.__palco.estado; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const pedido = (palco: string, regra: number, extra = '') =>
+  `(s) => { s.finale = { etapa: 'done', segundos: 0 }; s.segundosJogados = ${hora}; Object.assign(s.reabertura.pedido, { etapa: '${palco}', regra: ${regra}, mandante: 'jorge', premioEmDinheiro: 420, progresso: 0, indiceDoAlvo: -1, xDoPonto: 0, zDoPonto: 0, aceitoEmSegundos: ${hora} - 30, proximaOfertaEmSegundos: 1e9 }); ${extra} }`;
+const ir = (x: number, z: number, giro: number, inclinacao = 0) =>
+  `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 const escala = (valor: number) =>
   `(() => { document.documentElement.style.setProperty('--escala', '${valor}'); document.documentElement.toggleAttribute('data-big', ${valor > 1.2}); })()`;
-const req = 'JSON.stringify([s.revival.request.stage, s.money])';
+const req = 'JSON.stringify([s.reabertura.pedido.etapa, s.dinheiro])';
 
 export default async function prova(p: Palco): Promise<void> {
   // De longe, o "!" sobre quem quer pedir.
@@ -36,7 +36,7 @@ async function aceitos(p: Palco): Promise<void> {
   const trecho = pedido(
     'accepted',
     4,
-    "s.revival.request.giver = 'manoel'; s.revival.request.spotX = 4; s.revival.request.spotZ = 6;",
+    "s.reabertura.pedido.mandante = 'manoel'; s.reabertura.pedido.xDoPonto = 4; s.reabertura.pedido.zDoPonto = 6;",
   );
   await p.montar({ consertos: [3] }, trecho);
   await p.rodar(ir(4, 15, 0, -0.3));
@@ -51,7 +51,7 @@ async function aceitos(p: Palco): Promise<void> {
   // Limpo o trecho, o prêmio cai na hora.
   await p.montar(
     BASE,
-    pedido('accepted', 4, 's.revival.request.spotX = 14; s.revival.request.spotZ = 6;'),
+    pedido('accepted', 4, 's.reabertura.pedido.xDoPonto = 14; s.reabertura.pedido.zDoPonto = 6;'),
   );
   await p.segundos(0.2);
   console.log('cumprido', await p.estado(req));
@@ -76,7 +76,7 @@ async function aceitos(p: Palco): Promise<void> {
 
   // Num pedido de objeto grande, o contorno vai em volta dele.
   const geladeira =
-    "const i = s.targets.findIndex((t) => t.kind === 'big' && t.piecesLeft > 0); const t = s.targets[i]; s.revival.request.targetIndex = i; Object.assign(s.player, { x: t.x, z: t.z + 5, yaw: 0, pitch: -0.3 }); Object.assign(s.previousPlayer, s.player);";
+    "const i = s.alvos.findIndex((t) => t.tipo === 'big' && t.pecasRestantes > 0); const t = s.alvos[i]; s.reabertura.pedido.indiceDoAlvo = i; Object.assign(s.jogador, { x: t.x, z: t.z + 5, giro: 0, inclinacao: -0.3 }); Object.assign(s.jogadorAnterior, s.jogador);";
   await p.montar({ consertos: [3] }, pedido('accepted', 2, geladeira));
   await p.segundos(0.4);
   await p.foto('10-contorno-no-alvo');

@@ -1,239 +1,264 @@
 import { Frustum, Matrix4, type PerspectiveCamera, type Scene, Sphere } from 'three';
-import { AIM } from '#configuracao/jogador/pontos-de-uso';
-import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import type { QualityPreset } from '#configuracao/qualidade/niveis';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
+import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import {
-  FAR,
-  HIDDEN,
-  isLeafPile,
-  NEAR,
-  pick,
-  place,
-  remaining,
-  type Tracking,
-  track,
-  wantsNear,
+  type Acompanhamento,
+  acompanhar,
+  colocar,
+  ESCONDIDO,
+  ehMonteDaFolha,
+  escolher,
+  LONGE,
+  PERTO,
+  querPerto,
+  restante,
 } from '#desenho/lixo/alvos/lugar-do-alvo';
-import { createPools, type Pools } from '#desenho/lixo/alvos/reservas-dos-alvos';
-import { createPileFeel, type PileShape } from '#desenho/lixo/montes/sensacao-do-monte';
-import { bigShape } from '#desenho/objetos-grandes/objeto-grande';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import type { RegionData } from '#regras/regioes/dados-da-regiao';
+import { criarReservas, type Reservas } from '#desenho/lixo/alvos/reservas-dos-alvos';
+import { criarSensacaoDoMonte, type FormaDoMonte } from '#desenho/lixo/montes/sensacao-do-monte';
+import { formaDoGrande } from '#desenho/objetos-grandes/objeto-grande';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export interface TargetsView {
+export interface DesenhoDosAlvos {
   /** `waterMeters`: a altura da água sobre o piso, para as boias e o corte do fundo. */
-  update(
-    targets: readonly Target[],
+  atualizar(
+    alvos: readonly Alvo[],
     camera: PerspectiveCamera,
-    waterMeters: number,
-    aimedIndex: number,
-    frameSeconds: number,
+    aguaEmMetros: number,
+    indiceMirado: number,
+    quadroEmSegundos: number,
   ): void;
   /** Uma puxada num monte: ele balança e murcha. */
-  react(event: GameEvent, state: GameState): void;
+  reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
   dispose(): void;
 }
 
 const frustum = new Frustum();
-const viewMatrix = new Matrix4();
-const sphere = new Sphere();
-const shapeNow: PileShape = { fraction: 1, lean: 0, dirX: 0, dirZ: 1, shakeX: 0, shakeZ: 0 };
+const matrizDoDesenho = new Matrix4();
+const esfera = new Sphere();
+const formaAgora: FormaDoMonte = {
+  fracao: 1,
+  inclinar: 0,
+  xDaDirecao: 0,
+  zDaDirecao: 1,
+  xDoTremor: 0,
+  zDoTremor: 0,
+};
 
 /** Não aparece só se já foi limpo ou está fora da vista. Distância e água não escondem nada. */
-function isHidden(target: Target, vanishing: boolean): boolean {
-  if (target.piecesLeft === 0 && !vanishing) return true;
-  const cy = target.y + DRAW.sphereCenterMeters;
-  sphere.center.set(target.x, cy, target.z);
-  sphere.radius = TARGET_RADIUS_METERS[target.kind] + DRAW.frustumMarginMeters;
-  return !frustum.intersectsSphere(sphere);
+function estaEscondido(alvo: Alvo, sumindo: boolean): boolean {
+  if (alvo.pecasRestantes === 0 && !sumindo) return true;
+  const cy = alvo.y + DESENHO.centroDaEsferaEmMetros;
+  esfera.center.set(alvo.x, cy, alvo.z);
+  esfera.radius = RAIO_DO_ALVO_EM_METROS[alvo.tipo] + DESENHO.margemDoCampoEmMetros;
+  return !frustum.intersectsSphere(esfera);
 }
 
-function distanceTo(target: Target, camera: PerspectiveCamera): number {
+function distanciaPara(alvo: Alvo, camera: PerspectiveCamera): number {
   return Math.hypot(
-    target.x - camera.position.x,
-    target.y - camera.position.y,
-    target.z - camera.position.z,
+    alvo.x - camera.position.x,
+    alvo.y - camera.position.y,
+    alvo.z - camera.position.z,
   );
 }
 
 /** A posição precisa ser escrita de novo: perdeu peças, a boia subiu ou ainda não foi escrita. */
-function needsRefresh(
-  state: Tracking,
-  index: number,
-  target: Target,
-  water: number,
-  moving: boolean,
+function precisaAtualizar(
+  estado: Acompanhamento,
+  indice: number,
+  alvo: Alvo,
+  agua: number,
+  andando: boolean,
 ): boolean {
-  if (moving) return true;
-  const written = state.lastWater[index] ?? Number.NaN;
-  if (Number.isNaN(written) || target.piecesLeft !== state.lastPieces[index]) return true;
-  if (target.wash !== state.lastWash[index]) return true;
-  if (target.x !== state.lastX[index] || target.z !== state.lastZ[index]) return true;
-  return (target.floats || isLeafPile(target)) && Math.abs(water - written) > DRAW.waterStepMeters;
+  if (andando) return true;
+  const escrito = estado.ultimaAgua[indice] ?? Number.NaN;
+  if (Number.isNaN(escrito) || alvo.pecasRestantes !== estado.ultimasPecas[indice]) return true;
+  if (alvo.lavagem !== estado.ultimaLavagem[indice]) return true;
+  if (alvo.x !== estado.ultimoX[indice] || alvo.z !== estado.ultimoZ[indice]) return true;
+  return (
+    (alvo.boias || ehMonteDaFolha(alvo)) && Math.abs(agua - escrito) > DESENHO.passoDaAguaEmMetros
+  );
 }
 
 /** Monte puxado ou objeto grande cedendo: precisam ser escritos a cada quadro. */
-function isMoving(
-  state: Tracking,
-  target: Target,
-  feel: ReturnType<typeof createPileFeel>,
+function estaAndando(
+  estado: Acompanhamento,
+  alvo: Alvo,
+  sensacao: ReturnType<typeof criarSensacaoDoMonte>,
 ): boolean {
-  if (target.kind === 'big' || target.kind === 'dirt') {
-    return (target.damage > 0 && target.piecesLeft > 0) || state.fade.active(target.index);
+  if (alvo.tipo === 'big' || alvo.tipo === 'dirt') {
+    return (alvo.dano > 0 && alvo.pecasRestantes > 0) || estado.esmaecimento.ativo(alvo.indice);
   }
-  return target.kind === 'pile' && feel.active(target.index);
+  return alvo.tipo === 'pile' && sensacao.ativo(alvo.indice);
 }
 
-function shapeOf(
-  state: Tracking,
-  target: Target,
-  feel: ReturnType<typeof createPileFeel>,
+function formaDe(
+  estado: Acompanhamento,
+  alvo: Alvo,
+  sensacao: ReturnType<typeof criarSensacaoDoMonte>,
   camera: PerspectiveCamera,
-): PileShape | null {
-  if (target.kind === 'big') {
-    const moving = bigShape(
-      state.data,
-      target,
+): FormaDoMonte | null {
+  if (alvo.tipo === 'big') {
+    const andando = formaDoGrande(
+      estado.dados,
+      alvo,
       camera.position.x,
       camera.position.z,
-      state.time,
-      shapeNow,
+      estado.tempo,
+      formaAgora,
     );
-    return moving ? shapeNow : null;
+    return andando ? formaAgora : null;
   }
-  return feel.shape(target.index, remaining(state, target.index, target), shapeNow)
-    ? shapeNow
+  return sensacao.forma(alvo.indice, restante(estado, alvo.indice, alvo), formaAgora)
+    ? formaAgora
     : null;
 }
 
-type Frame = {
+type Quadro = {
   camera: PerspectiveCamera;
-  preset: QualityPreset;
+  ajuste: AjusteDaQualidade;
   water: number;
-  inSlice: boolean;
-  feel: ReturnType<typeof createPileFeel>;
+  naFatia: boolean;
+  sensacao: ReturnType<typeof criarSensacaoDoMonte>;
 };
 
 /** Decide em qual reserva o alvo fica (nenhuma, leve ou normal) e tira o que saiu da anterior. */
-function chooseMode(state: Tracking, index: number, target: Target, pair: Pools, frame: Frame) {
-  const { camera, preset, inSlice } = frame;
+function escolherModo(
+  estado: Acompanhamento,
+  indice: number,
+  alvo: Alvo,
+  par: Reservas,
+  quadro: Quadro,
+) {
+  const { camera, ajuste, naFatia } = quadro;
   // Só uma fatia por quadro decide entre o modelo normal e o leve.
-  if (inSlice) {
-    const near = wantsNear(preset, state.wantNear[index] === 1, distanceTo(target, camera));
-    state.wantNear[index] = near ? 1 : 0;
+  if (naFatia) {
+    const perto = querPerto(ajuste, estado.quererPerto[indice] === 1, distanciaPara(alvo, camera));
+    estado.quererPerto[indice] = perto ? 1 : 0;
   }
-  const hidden = isHidden(target, state.fade.active(index));
-  const next = hidden ? HIDDEN : state.wantNear[index] === 1 && pair.near ? NEAR : FAR;
-  const was = state.mode[index] ?? HIDDEN;
-  if (next !== was) {
-    pick(pair, was)?.remove(index);
-    state.mode[index] = next;
+  const escondido = estaEscondido(alvo, estado.esmaecimento.ativo(indice));
+  const proximo = escondido
+    ? ESCONDIDO
+    : estado.quererPerto[indice] === 1 && par.perto
+      ? PERTO
+      : LONGE;
+  const era = estado.modo[indice] ?? ESCONDIDO;
+  if (proximo !== era) {
+    escolher(par, era)?.tirar(indice);
+    estado.modo[indice] = proximo;
   }
-  return { next, was };
+  return { proximo, era };
 }
 
-function updateTarget(state: Tracking, index: number, pair: Pools, frame: Frame): void {
-  const target = state.targets[index];
-  if (!target) return;
-  const { water, feel } = frame;
-  const { next, was } = chooseMode(state, index, target, pair, frame);
-  const pool = pick(pair, next);
-  if (!pool) return;
-  const moving = isMoving(state, target, feel);
-  if (next === was && !needsRefresh(state, index, target, water, moving)) return;
-  state.lastPieces[index] = target.piecesLeft;
-  state.lastWater[index] = water;
-  state.lastX[index] = target.x;
-  state.lastZ[index] = target.z;
-  const shape = moving ? shapeOf(state, target, feel, frame.camera) : null;
-  place(state, index, pool, water, shape);
+function atualizarAlvo(
+  estado: Acompanhamento,
+  indice: number,
+  par: Reservas,
+  quadro: Quadro,
+): void {
+  const alvo = estado.alvos[indice];
+  if (!alvo) return;
+  const { water: agua, sensacao } = quadro;
+  const { proximo, era } = escolherModo(estado, indice, alvo, par, quadro);
+  const reserva = escolher(par, proximo);
+  if (!reserva) return;
+  const andando = estaAndando(estado, alvo, sensacao);
+  if (proximo === era && !precisaAtualizar(estado, indice, alvo, agua, andando)) return;
+  estado.ultimasPecas[indice] = alvo.pecasRestantes;
+  estado.ultimaAgua[indice] = agua;
+  estado.ultimoX[indice] = alvo.x;
+  estado.ultimoZ[indice] = alvo.z;
+  const forma = andando ? formaDe(estado, alvo, sensacao, quadro.camera) : null;
+  colocar(estado, indice, reserva, agua, forma);
 }
 
-export function createTargetsView(
-  scene: Scene,
-  models: ModelStore,
-  preset: QualityPreset,
-  owners: number,
-  data: RegionData,
-): TargetsView {
-  const pools = createPools(scene, models, preset, owners);
-  let state: Tracking | null = null;
-  let litPair: Pools | null = null;
-  const feel = createPileFeel();
+export function criarDesenhoDosAlvos(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  ajuste: AjusteDaQualidade,
+  donos: number,
+  dados: DadosDaRegiao,
+): DesenhoDosAlvos {
+  const reservas = criarReservas(cena, modelos, ajuste, donos);
+  let estado: Acompanhamento | null = null;
+  let parAceso: Reservas | null = null;
+  const sensacao = criarSensacaoDoMonte();
 
   /** Partida nova ou carregada: tudo volta a ser decidido do zero. */
-  function bind(targets: readonly Target[]): Tracking {
-    for (const pair of pools.values()) {
-      pair.far.clear();
-      pair.near?.clear();
+  function ligar(alvos: readonly Alvo[]): Acompanhamento {
+    for (const par of reservas.values()) {
+      par.longe.limpar();
+      par.perto?.limpar();
     }
-    feel.clear();
-    state?.fade.clear();
-    return track(data, targets);
+    sensacao.limpar();
+    estado?.esmaecimento.limpar();
+    return acompanhar(dados, alvos);
   }
 
   /** Só o alvo mirado é clareado; o anterior volta ao normal. */
-  function highlight(targets: readonly Target[], index: number): void {
-    const target = targets[index];
-    const pair = target ? (pools.get(`${target.kind}:${target.model ?? ''}`) ?? null) : null;
-    if (litPair && litPair !== pair) {
-      litPair.far.setLit(-1, 1);
-      litPair.near?.setLit(-1, 1);
+  function destaque(alvos: readonly Alvo[], indice: number): void {
+    const alvo = alvos[indice];
+    const par = alvo ? (reservas.get(`${alvo.tipo}:${alvo.model ?? ''}`) ?? null) : null;
+    if (parAceso && parAceso !== par) {
+      parAceso.longe.definirAceso(-1, 1);
+      parAceso.perto?.definirAceso(-1, 1);
     }
-    litPair = pair;
-    pair?.far.setLit(index, AIM.highlightBrightness);
-    pair?.near?.setLit(index, AIM.highlightBrightness);
+    parAceso = par;
+    par?.longe.definirAceso(indice, MIRA.brilhoDoDestaque);
+    par?.perto?.definirAceso(indice, MIRA.brilhoDoDestaque);
   }
 
   return {
-    update(targets, camera, water, aimedIndex, frameSeconds) {
-      if (state?.targets !== targets) state = bind(targets);
-      viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-      frustum.setFromProjectionMatrix(viewMatrix);
-      const end = state.cursor + DRAW.sliceTargets;
-      for (const [index, target] of targets.entries()) {
-        const pair = pools.get(`${target.kind}:${target.model ?? ''}`);
-        if (!pair) continue;
-        const inSlice = index >= state.cursor && index < end;
-        updateTarget(state, index, pair, { camera, preset, water, inSlice, feel });
+    atualizar(alvos, camera, agua, indiceMirado, quadroEmSegundos) {
+      if (estado?.alvos !== alvos) estado = ligar(alvos);
+      matrizDoDesenho.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(matrizDoDesenho);
+      const fim = estado.cursor + DESENHO.alvosDaFatia;
+      for (const [indice, alvo] of alvos.entries()) {
+        const par = reservas.get(`${alvo.tipo}:${alvo.model ?? ''}`);
+        if (!par) continue;
+        const naFatia = indice >= estado.cursor && indice < fim;
+        atualizarAlvo(estado, indice, par, { camera, ajuste, water: agua, naFatia, sensacao });
       }
-      state.time += frameSeconds;
-      state.fade.update(frameSeconds);
-      feel.update(frameSeconds);
-      state.cursor = end >= targets.length ? 0 : end;
-      const aimed = targets[aimedIndex];
-      const near =
-        aimed &&
-        Math.hypot(aimed.x - camera.position.x, aimed.z - camera.position.z) < AIM.outlineMeters;
-      highlight(targets, near ? aimedIndex : -1);
+      estado.tempo += quadroEmSegundos;
+      estado.esmaecimento.atualizar(quadroEmSegundos);
+      sensacao.atualizar(quadroEmSegundos);
+      estado.cursor = fim >= alvos.length ? 0 : fim;
+      const mirado = alvos[indiceMirado];
+      const perto =
+        mirado &&
+        Math.hypot(mirado.x - camera.position.x, mirado.z - camera.position.z) <
+          MIRA.contornoEmMetros;
+      destaque(alvos, perto ? indiceMirado : -1);
     },
-    react(event, game) {
-      if (!state) return;
-      if (event.type === 'targetCleared' && game.targets[event.target]?.kind === 'dirt') {
-        state.fade.start(event.target);
+    reagir(evento, jogo) {
+      if (!estado) return;
+      if (evento.type === 'targetCleared' && jogo.alvos[evento.alvo]?.tipo === 'dirt') {
+        estado.esmaecimento.comecar(evento.alvo);
         return;
       }
-      if (event.type !== 'targetHit') return;
-      const target = game.targets[event.target];
-      if (target?.kind !== 'pile') return;
-      const dx = target.x - game.player.x;
-      const dz = target.z - game.player.z;
-      const length = Math.hypot(dx, dz) || 1;
-      const f = remaining(state, target.index, target);
-      state.towardX[target.index] = dx / length;
-      state.towardZ[target.index] = dz / length;
-      feel.hit(target.index, dx / length, dz / length, f, target.piecesLeft);
+      if (evento.type !== 'targetHit') return;
+      const alvo = jogo.alvos[evento.alvo];
+      if (alvo?.tipo !== 'pile') return;
+      const dx = alvo.x - jogo.jogador.x;
+      const dz = alvo.z - jogo.jogador.z;
+      const comprimento = Math.hypot(dx, dz) || 1;
+      const f = restante(estado, alvo.indice, alvo);
+      estado.emDirecaoX[alvo.indice] = dx / comprimento;
+      estado.emDirecaoZ[alvo.indice] = dz / comprimento;
+      sensacao.bater(alvo.indice, dx / comprimento, dz / comprimento, f, alvo.pecasRestantes);
     },
     dispose() {
-      for (const pair of pools.values()) {
-        pair.far.dispose();
-        pair.near?.dispose();
+      for (const par of reservas.values()) {
+        par.longe.dispose();
+        par.perto?.dispose();
       }
-      pools.clear();
+      reservas.clear();
     },
   };
 }

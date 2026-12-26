@@ -1,30 +1,30 @@
-import { HUD } from '#configuracao/painel/painel';
-import { createElement, createText } from '#interface/pecas/escrever-no-html';
-import { formatMoney } from '#interface/pecas/formatar';
-import type { GameState } from '#regras/partida/estado';
+import { PAINEL } from '#configuracao/painel/painel';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { formatarDinheiro } from '#interface/pecas/formatar';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
-export function createMoney(parent: HTMLElement) {
-  const box = createElement(parent, 'chapa dinheiro');
-  const text = createText(box, '', 'span');
-  const gain = createText(box, 'solto', 'span');
-  gain.element.hidden = true;
-  let last = -1;
+export function criarDinheiro(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'chapa dinheiro');
+  const texto = criarTexto(caixa, '', 'span');
+  const ganho = criarTexto(caixa, 'solto', 'span');
+  ganho.elemento.hidden = true;
+  let ultimo = -1;
   let total = 0;
-  let until = 0;
+  let ate = 0;
   return {
     /** Venda ou raro: o "+$" ao lado, somando o que vier enquanto está na tela. */
-    gain(amount: number): void {
-      const now = performance.now() / 1000;
-      total = now > until ? amount : total + amount;
-      until = now + HUD.gainSeconds;
-      gain.set(t('hud.gain', { value: formatMoney(total) }));
+    ganho(quantia: number): void {
+      const agora = performance.now() / 1000;
+      total = agora > ate ? quantia : total + quantia;
+      ate = agora + PAINEL.ganhoEmSegundos;
+      ganho.set(t('hud.gain', { valor: formatarDinheiro(total) }));
     },
-    update(state: GameState): void {
-      gain.element.hidden = performance.now() / 1000 > until;
-      if (state.money === last) return;
-      last = state.money;
-      text.set(t('hud.money', { value: formatMoney(state.money) }));
+    atualizar(estado: EstadoDoJogo): void {
+      ganho.elemento.hidden = performance.now() / 1000 > ate;
+      if (estado.dinheiro === ultimo) return;
+      ultimo = estado.dinheiro;
+      texto.set(t('hud.money', { valor: formatarDinheiro(estado.dinheiro) }));
     },
   };
 }

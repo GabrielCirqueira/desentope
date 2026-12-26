@@ -1,56 +1,56 @@
-import { TOTAL_PIECES } from '#configuracao/lixo/areas-da-praca';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf, type RegionData } from '#regras/regioes/dados-da-regiao';
+import { PECAS_DO_TOTAL } from '#configuracao/lixo/areas-da-praca';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export interface AreaState {
+export interface EstadoDaArea {
   /** Peças que faltam, pelo peso de cada tipo. */
-  piecesLeft: number;
+  pecasRestantes: number;
   /** Alvos que faltam, para saber a hora de dar a área por limpa. */
-  targetsLeft: number;
+  alvosRestantes: number;
   /** Pronta: sem alvo, sem raro e sem lodo (sim/area-done). */
   done: boolean;
 }
 
 /** Os totais de cada área, calculados uma vez; depois só diminuem. */
-export function createAreas(data: RegionData, targets: readonly Target[]): AreaState[] {
-  const areas: AreaState[] = data.areaCenters.map(() => ({
-    piecesLeft: 0,
-    targetsLeft: 0,
+export function criarAreas(dados: DadosDaRegiao, alvos: readonly Alvo[]): EstadoDaArea[] {
+  const areas: EstadoDaArea[] = dados.centrosDaArea.map(() => ({
+    pecasRestantes: 0,
+    alvosRestantes: 0,
     done: false,
   }));
-  for (const target of targets) {
-    const area = areas[target.area];
+  for (const alvo of alvos) {
+    const area = areas[alvo.area];
     if (!area) continue;
-    area.piecesLeft += target.piecesLeft * TARGET_RULES[target.kind].weight;
-    area.targetsLeft += target.piecesLeft > 0 ? 1 : 0;
+    area.pecasRestantes += alvo.pecasRestantes * REGRAS_DO_ALVO[alvo.tipo].peso;
+    area.alvosRestantes += alvo.pecasRestantes > 0 ? 1 : 0;
   }
   return areas;
 }
 
-export const isAreaCleared = (state: GameState, area: number): boolean =>
-  state.areas[area]?.done === true;
+export const ehAreaLimpa = (estado: EstadoDoJogo, area: number): boolean =>
+  estado.areas[area]?.done === true;
 
-export function getPiecesLeft(state: GameState): number {
+export function pegarPecasRestantes(estado: EstadoDoJogo): number {
   let total = 0;
-  for (const area of state.areas) total += area.piecesLeft;
+  for (const area of estado.areas) total += area.pecasRestantes;
   return total;
 }
 
-export const getTotalPieces = (): number => TOTAL_PIECES;
+export const pegarPecasDoTotal = (): number => PECAS_DO_TOTAL;
 
 /** Em que área da praça baixa está o ponto; -1 no centro, na calçada ou fora. */
-export function areaAtPoint(data: RegionData, x: number, z: number): number {
-  const half = data.areaHalfMeters;
-  return data.areaCenters.findIndex(
-    ([cx, cz]) => Math.abs(x - cx) <= half && Math.abs(z - cz) <= half,
+export function areaNoPonto(dados: DadosDaRegiao, x: number, z: number): number {
+  const meio = dados.meiaAreaEmMetros;
+  return dados.centrosDaArea.findIndex(
+    ([cx, cz]) => Math.abs(x - cx) <= meio && Math.abs(z - cz) <= meio,
   );
 }
 
 /** De 0 a 100: quanto da área já foi limpo. */
-export function getAreaPercent(state: GameState, area: number): number {
-  const total = dataOf(state).areaTotals[area] ?? 1;
-  const left = state.areas[area]?.piecesLeft ?? total;
-  return Math.floor((1 - left / total) * 100);
+export function pegarAreaEmPorcentagem(estado: EstadoDoJogo, area: number): number {
+  const total = dadosDe(estado).totaisDaArea[area] ?? 1;
+  const esquerda = estado.areas[area]?.pecasRestantes ?? total;
+  return Math.floor((1 - esquerda / total) * 100);
 }

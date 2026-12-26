@@ -1,88 +1,96 @@
 // O mapa da cidade (tópico 185, art/design/telas/Mapa.html): as três regiões, onde se está e como
 // ir. "Ir para lá" vale de qualquer lugar; a região fechada diz o que falta para abrir.
-import { getRegion, REGIONS, type RegionId } from '#configuracao/regioes/regioes';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { createMapBoard } from '#interface/telas/mapa/desenho-do-mapa';
-import type { GameState } from '#regras/partida/estado';
-import { getCleanPercent } from '#regras/partida/progresso';
-import { regionData } from '#regras/regioes/dados-da-regiao';
-import { areasDone, areasMissing, gateStage } from '#regras/regioes/regioes';
+import { type IdDaRegiao, pegarRegiao, REGIOES } from '#configuracao/regioes/regioes';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { criarQuadroDoMapa } from '#interface/telas/mapa/desenho-do-mapa';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import { areasFaltando, areasProntas, etapaDoPortao } from '#regras/regioes/regioes';
 import { t } from '#textos/textos';
 
-export interface MapHandlers {
-  onGo(region: RegionId): void;
-  onAreas(): void;
-  onClose(): void;
+export interface TratadoresDoMapa {
+  aoIr(regiao: IdDaRegiao): void;
+  aoAreas(): void;
+  aoFechar(): void;
 }
 
-function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
-  const button = createElement(parent, className, 'button') as HTMLButtonElement;
-  button.type = 'button';
-  button.textContent = label;
-  return button;
+function criarBotao(pai: HTMLElement, className: string, rotulo: string): HTMLButtonElement {
+  const botao = criarElemento(pai, className, 'button') as HTMLButtonElement;
+  botao.type = 'button';
+  botao.textContent = rotulo;
+  return botao;
 }
 
-const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
+const dinheiro = (valor: number): string => `$${valor.toLocaleString('pt-BR')}`;
 
 /** Quantos consertos e lojas da região já voltaram (a região atual lê o estado vivo). */
-function revivalLine(state: GameState, id: RegionId): string {
-  const revival = id === state.region ? state.revival : state.regionSlots[id]?.revival;
-  const data = regionData(id);
-  const repaired = revival?.repaired.filter(Boolean).length ?? 0;
-  const parts = [t('map.repairs', { done: repaired, total: data.repairs.length })];
-  if (data.shops.length > 0) {
-    const open = revival?.shopOpen.filter(Boolean).length ?? 0;
-    parts.push(t('map.shops', { done: open, total: data.shops.length }));
+function linhaDaReabertura(estado: EstadoDoJogo, id: IdDaRegiao): string {
+  const reabertura =
+    id === estado.regiao ? estado.reabertura : estado.lugaresDaRegiao[id]?.reabertura;
+  const dados = dadosDaRegiao(id);
+  const consertado = reabertura?.consertado.filter(Boolean).length ?? 0;
+  const partes = [t('map.repairs', { done: consertado, total: dados.consertos.length })];
+  if (dados.lojas.length > 0) {
+    const aberto = reabertura?.shopOpen.filter(Boolean).length ?? 0;
+    partes.push(t('map.shops', { done: aberto, total: dados.lojas.length }));
   }
-  return parts.join(' · ');
+  return partes.join(' · ');
 }
 
-function fillCard(card: HTMLElement, state: GameState, id: RegionId, handlers: MapHandlers): void {
-  const rules = getRegion(id);
-  const here = state.region === id;
-  const stage = gateStage(state, id);
-  createElement(card, 'titulo', 'h2').textContent = t(`region.${id}`);
-  if (here) createElement(card, 'mapa-aqui', 'span').textContent = t('map.here');
-  const done = areasDone(state, id);
-  const percent = here
-    ? Math.floor(getCleanPercent(state))
-    : Math.floor((done / rules.areaCount) * 100);
-  const bar = createElement(createElement(card, 'barra'), '', 'i');
-  bar.style.width = `${percent}%`;
-  createElement(card, 'mapa-numeros', 'span').textContent = `${done} / ${rules.areaCount}`;
-  if (stage === 'enter')
-    createElement(card, 'mapa-aviso', 'p').textContent = revivalLine(state, id);
-  if (stage !== 'enter') {
-    const price = money(rules.open?.moneyDollars ?? 0);
-    const missing = areasMissing(state, id);
-    const locked = missing === 1 ? 'map.lockedOne' : 'map.locked';
-    const text = stage === 'locked' ? t(locked, { count: missing, price }) : t('map.openHere');
-    createElement(card, 'mapa-aviso', 'p').textContent = text;
+function encherCartao(
+  cartao: HTMLElement,
+  estado: EstadoDoJogo,
+  id: IdDaRegiao,
+  tratadores: TratadoresDoMapa,
+): void {
+  const regras = pegarRegiao(id);
+  const aqui = estado.regiao === id;
+  const etapa = etapaDoPortao(estado, id);
+  criarElemento(cartao, 'titulo', 'h2').textContent = t(`region.${id}`);
+  if (aqui) criarElemento(cartao, 'mapa-aqui', 'span').textContent = t('map.here');
+  const pronto = areasProntas(estado, id);
+  const porcentagem = aqui
+    ? Math.floor(pegarLimpoEmPorcentagem(estado))
+    : Math.floor((pronto / regras.quantidadeDeAreas) * 100);
+  const barra = criarElemento(criarElemento(cartao, 'barra'), '', 'i');
+  barra.style.width = `${porcentagem}%`;
+  criarElemento(cartao, 'mapa-numeros', 'span').textContent =
+    `${pronto} / ${regras.quantidadeDeAreas}`;
+  if (etapa === 'enter')
+    criarElemento(cartao, 'mapa-aviso', 'p').textContent = linhaDaReabertura(estado, id);
+  if (etapa !== 'enter') {
+    const preco = dinheiro(regras.aberto?.precoEmDinheiro ?? 0);
+    const faltando = areasFaltando(estado, id);
+    const preso = faltando === 1 ? 'map.lockedOne' : 'map.locked';
+    const texto =
+      etapa === 'locked' ? t(preso, { quantidade: faltando, preco }) : t('map.openHere');
+    criarElemento(cartao, 'mapa-aviso', 'p').textContent = texto;
     return;
   }
-  const go = createButton(card, 'placa amarela', t(here ? 'map.areas' : 'map.go'));
-  go.addEventListener('click', () => (here ? handlers.onAreas() : handlers.onGo(id)));
+  const go = criarBotao(cartao, 'placa amarela', t(aqui ? 'map.areas' : 'map.go'));
+  go.addEventListener('click', () => (aqui ? tratadores.aoAreas() : tratadores.aoIr(id)));
 }
 
-export function createPlazaMap(parent: HTMLElement, handlers: MapHandlers) {
-  const screen = createElement(parent, 'screen mapa-screen');
-  screen.hidden = true;
-  createElement(screen, 'titulo', 'h1').textContent = t('map.title');
-  const close = createButton(screen, 'placa fixa centro screen-back', t('map.close'));
-  close.addEventListener('click', handlers.onClose);
-  const board = createMapBoard(screen);
-  const row = createElement(screen, 'mapa-cartoes');
+export function criarMapaDaPraca(pai: HTMLElement, tratadores: TratadoresDoMapa) {
+  const tela = criarElemento(pai, 'screen mapa-screen');
+  tela.hidden = true;
+  criarElemento(tela, 'titulo', 'h1').textContent = t('map.title');
+  const fechar = criarBotao(tela, 'placa fixa centro screen-back', t('map.close'));
+  fechar.addEventListener('click', tratadores.aoFechar);
+  const quadro = criarQuadroDoMapa(tela);
+  const linha = criarElemento(tela, 'mapa-cartoes');
   return {
-    show(state: GameState): void {
-      board.show(state, Math.floor(getCleanPercent(state)));
-      row.replaceChildren();
-      for (const { id } of REGIONS)
-        fillCard(createElement(row, 'mapa-cartao'), state, id, handlers);
-      screen.hidden = false;
-      close.focus();
+    mostrar(estado: EstadoDoJogo): void {
+      quadro.mostrar(estado, Math.floor(pegarLimpoEmPorcentagem(estado)));
+      linha.replaceChildren();
+      for (const { id } of REGIOES)
+        encherCartao(criarElemento(linha, 'mapa-cartao'), estado, id, tratadores);
+      tela.hidden = false;
+      fechar.focus();
     },
-    hide(): void {
-      screen.hidden = true;
+    esconder(): void {
+      tela.hidden = true;
     },
   };
 }

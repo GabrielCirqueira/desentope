@@ -1,108 +1,108 @@
 /** Os portões da praça (tópico 185): grade, cones e a abertura. */
-export const PORTAL_VIEW = {
-  coneSideMeters: 1.6,
-  coneInMeters: 1,
-  openSeconds: 1,
+export const DESENHO_DO_PORTAL = {
+  ladoDoConeEmMetros: 1.6,
+  coneEmEmMetros: 1,
+  abertoEmSegundos: 1,
   /** A grade gira meia volta para o lado, como uma porta de dobradiça. */
-  openAngle: -Math.PI / 2,
-  coneJumpSeconds: 0.6,
-  coneJumpMeters: 0.8,
+  anguloAberto: -Math.PI / 2,
+  puloDoConeEmSegundos: 0.6,
+  puloDoConeEmMetros: 0.8,
 } as const;
 
 // Como a praça mostra consertos e portas (lote 9, tópicos 163, 164 e 166).
-export const REOPENING_VIEW = {
+export const DESENHO_DA_REABERTURA = {
   /** A peça quebrada treme, encolhe até este tamanho e some; a inteira nasce menor e assenta. */
-  brokenEndScale: 0.9,
-  wholeStartScale: 0.8,
-  wholeOvershootScale: 1.05,
-  shakeMeters: 0.04,
+  escalaDoFimQuebrado: 0.9,
+  escalaDoComecoInteiro: 0.8,
+  escalaDoPassarDoPontoInteiro: 1.05,
+  tremorEmMetros: 0.04,
   /** A tábua solta gira, cai até o chão, saindo da parede, fica um tempo e some. */
-  plankFallSeconds: 0.55,
-  plankFloorMeters: 0.06,
-  plankOutMeters: 0.7,
-  plankSpinRadians: 1.3,
-  plankStaySeconds: 6,
+  quedaDaTabuaEmSegundos: 0.55,
+  chaoDaTabuaEmMetros: 0.06,
+  tabuaParaForaEmMetros: 0.7,
+  rodopioDaTabuaEmRadianos: 1.3,
+  ficadaDaTabuaEmSegundos: 6,
   /** O cartaz voa (lado, alto, para fora) e a lama escorre na terceira tábua. */
-  posterFallSeconds: 0.9,
-  posterFlight: [1.2, 0.9, 1.8],
-  posterSpinRadians: 6,
-  mudSinkMeters: 0.35,
-  mudSlideSeconds: 1.2,
-  mudSpreadShare: 0.08,
+  quedaDoCartazEmSegundos: 0.9,
+  vooDoCartaz: [1.2, 0.9, 1.8],
+  rodopioDoCartazEmRadianos: 6,
+  afundarDaLamaEmMetros: 0.35,
+  deslizeDaLamaEmSegundos: 1.2,
+  parteDoEspalhamentoDaLama: 0.08,
   /** O que sobra da porta de aço enrolada. */
-  shutterRolledShare: 0.02,
+  parteRoladaDaPortaDeEnrolar: 0.02,
   /** Fazendo força a porta só ameaça subir; aberta, enrola no tempo do som da porta de aço. */
-  shutterHoldShare: 0.2,
-  shutterOpenSeconds: 2.2,
+  parteDaSeguradaDaPortaDeEnrolar: 0.2,
+  portaDeEnrolarAbertaEmSegundos: 2.2,
 } as const;
 
 /** O carrinho da feira (tópico 187): onde o lixo aparece dentro e como balança. */
-export const CART_VIEW = {
-  loadColor: 0x6b5a4a,
+export const DESENHO_DO_CARRINHO = {
+  corDaCarga: 0x6b5a4a,
   /** A caçamba do carrinho, como parte do tamanho do modelo. */
-  bedWidthShare: 0.7,
-  bedLengthShare: 0.5,
-  bedBaseShare: 0.5,
-  levelRiseShare: 0.14,
+  parteDaLarguraDaCama: 0.7,
+  parteDoComprimentoDaCama: 0.5,
+  parteDaBaseDaCama: 0.5,
+  parteDaSubidaDoNivel: 0.14,
   /** Cheio, o carrinho balança. */
-  wobbleRadians: 0.03,
-  wobbleHertz: 7,
+  bamboleioEmRadianos: 0.03,
+  bamboleioEmHertz: 7,
 } as const;
 
 /** A marca no chão onde a barraca será montada (tópico 188). */
-export const STALL_VIEW = {
-  markColor: 0x2a2f45,
-  dirtColor: 0x4a3524,
-  markShare: 0.9,
-  markLiftMeters: 0.03,
+export const DESENHO_DA_BARRACA = {
+  corDaMarca: 0x2a2f45,
+  corDaSujeira: 0x4a3524,
+  parteDaMarca: 0.9,
+  elevacaoDaMarcaEmMetros: 0.03,
 } as const;
 
 /** O gramado que nasce em volta de cada planta do parque (tópico 192). */
-export const LAWN = {
-  radiusMeters: 4,
-  color: 0x6cbf4a,
-  opacity: 0.55,
-  liftMeters: 0.045,
+export const GRAMADO = {
+  raioEmMetros: 4,
+  cor: 0x6cbf4a,
+  opacidade: 0.55,
+  elevacaoEmMetros: 0.045,
   /** Pontinhos de flor sobre o gramado. */
-  flowers: 5,
-  flowerColors: [0xffd23f, 0xff7aa8, 0xffffff],
-  flowerRadiusMeters: 0.08,
+  flores: 5,
+  coresDaFlor: [0xffd23f, 0xff7aa8, 0xffffff],
+  raioDaFlorEmMetros: 0.08,
 } as const;
 
 /** A loja aberta (F15). Medidas no modelo da loja: a frente é +z. */
-export const OPEN_SHOP = {
+export const LOJA_ABERTA = {
   /** A luz quente da vitrine: um plano claro por cima do vidro, sem luz nova na cena. */
-  glow: {
-    widthMeters: 3.3,
-    heightMeters: 1.9,
-    centerMeters: 1.2,
-    outMeters: 1.14,
-    color: 0xffb45a,
-    opacity: 0.22,
+  brilho: {
+    larguraEmMetros: 3.3,
+    alturaEmMetros: 1.9,
+    centroEmMetros: 1.2,
+    paraForaEmMetros: 1.14,
+    cor: 0xffb45a,
+    opacidade: 0.22,
   },
   /** Quem fica na porta de cada loja, na ordem de `SHOPS`: o padeiro na padaria. */
-  keepers: ['baker', 'man', 'grandma', 'man', 'grandma', 'kid', 'grandma', 'man'],
-  keeperSpot: [1.35, 0, 1.55],
-  keeperBreathMeters: 0.012,
+  vendedores: ['baker', 'man', 'grandma', 'man', 'grandma', 'kid', 'grandma', 'man'],
+  pontoDoVendedor: [1.35, 0, 1.55],
+  respiracaoDoVendedorEmMetros: 0.012,
   /** O saquinho de moedas do aluguel cheio, acima do toldo. */
-  bag: {
-    radiusMeters: 0.52,
-    heightMeters: 3.75,
-    outMeters: 1.2,
-    bobMeters: 0.08,
-    color: 0xffc83d,
-    glowColor: 0x6b4a00,
-    tieColor: 0x7a3b1e,
+  saco: {
+    raioEmMetros: 0.52,
+    alturaEmMetros: 3.75,
+    paraForaEmMetros: 1.2,
+    balancoEmMetros: 0.08,
+    cor: 0xffc83d,
+    corDoBrilho: 0x6b4a00,
+    corDaAmarracao: 0x7a3b1e,
   },
   /** As moedas do aluguel. `counterScreen` é o contador na tela, de -1 a 1. */
   rent: {
-    minCoins: 4,
-    maxCoins: 12,
-    gapSeconds: 0.05,
-    flightSeconds: 0.8,
-    arcMeters: 0.9,
-    fromMeters: 1.6,
-    counterScreen: [0.88, 0.86],
-    counterMeters: 1.4,
+    moedasMinimas: 4,
+    moedasMaximas: 12,
+    vaoEmSegundos: 0.05,
+    vooEmSegundos: 0.8,
+    arcoEmMetros: 0.9,
+    inicioEmMetros: 1.6,
+    telaDoContador: [0.88, 0.86],
+    contadorEmMetros: 1.4,
   },
 } as const;

@@ -1,75 +1,89 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
-import { BALANCE_GOALS, BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
-import { buyAtRandom, buyWell, type Strategy } from './estrategias';
-import { formatReport } from './relatorio';
-import { getLongestDull, getLongestWait, playCity, playGame, type Run } from './robo';
+import { METAS_DO_RITMO, ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
+import { comprarBem, comprarNoSorteio, type Strategy } from './estrategias';
+import { formatarRelatorio } from './relatorio';
+import {
+  type Corrida,
+  jogarCidade,
+  jogarPraca,
+  pegarMaisLongoEspera,
+  pegarMaisLongoParado,
+} from './robo';
 import { ROUTES, type Route } from './rotas';
 
-const goals = BALANCE_GOALS;
-const play = (choose: Strategy, route: Route): Run =>
-  playGame(choose, 1, route, false, undefined, BOT_TOOL_ORDER);
+const metas = METAS_DO_RITMO;
+const tocar = (escolher: Strategy, route: Route): Corrida =>
+  jogarPraca(escolher, 1, route, false, undefined, ORDEM_DA_FERRAMENTA_DO_ROBO);
 
-const runs: [string, Route, Run][] = [
-  ...ROUTES.map((route): [string, Route, Run] => [`rota ${route}`, route, play(buyWell, route)]),
-  ['compra ao acaso', 'easy', play(buyAtRandom(1), 'easy')],
+const runs: [string, Route, Corrida][] = [
+  ...ROUTES.map((route): [string, Route, Corrida] => [
+    `rota ${route}`,
+    route,
+    tocar(comprarBem, route),
+  ]),
+  ['compra ao acaso', 'easy', tocar(comprarNoSorteio(1), 'easy')],
 ];
 
 // `npm run balance` roda só este arquivo e mostra as tabelas.
 if (import.meta.env.MODE === 'balance') {
-  for (const [name, , run] of runs) console.log(formatReport(name, run));
+  for (const [nome, , rodar] of runs) console.log(formatarRelatorio(nome, rodar));
 }
 
-const share = (run: Run, ...activities: string[]): number =>
-  activities.reduce((sum, activity) => sum + (run.activitySeconds[activity] ?? 0), 0) /
-  run.totalSeconds;
+const parte = (rodar: Corrida, ...activities: string[]): number =>
+  activities.reduce((soma, atividade) => soma + (rodar.atividadeEmSegundos[atividade] ?? 0), 0) /
+  rodar.totalEmSegundos;
 
-describe.each(runs)('ritmo: %s', (_name, route, run) => {
+describe.each(runs)('ritmo: %s', (_nome, route, rodar) => {
   it('termina, com as 8 áreas, dentro da duração', () => {
-    const min = route === 'easy' ? goals.plazaMinSeconds : goals.expensiveMinSeconds;
-    expect(run.state.finale.stage).toBe('done');
-    expect(run.areaEndSeconds).toHaveLength(AREAS.length);
-    expect(run.totalSeconds).toBeGreaterThanOrEqual(min);
-    expect(run.totalSeconds).toBeLessThanOrEqual(goals.plazaMaxSeconds);
+    const minimo = route === 'easy' ? metas.pracaMinimaEmSegundos : metas.minimoCaroEmSegundos;
+    expect(rodar.estado.finale.etapa).toBe('done');
+    expect(rodar.fimDaAreaEmSegundos).toHaveLength(AREAS.length);
+    expect(rodar.totalEmSegundos).toBeGreaterThanOrEqual(minimo);
+    expect(rodar.totalEmSegundos).toBeLessThanOrEqual(metas.pracaMaximaEmSegundos);
   });
 
   it('a primeira compra sai cedo', () => {
-    expect(run.purchaseSeconds[0]).toBeLessThanOrEqual(goals.maxFirstPurchaseSeconds);
+    expect(rodar.compraEmSegundos[0]).toBeLessThanOrEqual(metas.primeiraCompraMaximaEmSegundos);
   });
 
   it('nunca fica tempo demais sem comprar nem sem novidade', () => {
-    expect(getLongestWait(run)).toBeLessThanOrEqual(goals.maxWaitSeconds);
-    expect(getLongestDull(run)).toBeLessThanOrEqual(goals.maxDullSeconds);
+    expect(pegarMaisLongoEspera(rodar)).toBeLessThanOrEqual(metas.esperaMaximaEmSegundos);
+    expect(pegarMaisLongoParado(rodar)).toBeLessThanOrEqual(metas.paradoMaximoEmSegundos);
   });
 
   // Era "limpar é metade do jogo": hoje limpar lodo é uma ferramenta entre nove (lote 8).
   it('o jogo é mexer na sujeira, e vender é pouco', () => {
-    const work = share(run, 'clean', 'pass', 'pile', 'big', 'drain');
-    expect(work).toBeGreaterThanOrEqual(goals.minWorkShare);
-    expect(share(run, 'sell')).toBeLessThanOrEqual(goals.maxSellShare);
+    const trabalho = parte(rodar, 'clean', 'pass', 'pile', 'big', 'drain');
+    expect(trabalho).toBeGreaterThanOrEqual(metas.parteDoTrabalhoMinimo);
+    expect(parte(rodar, 'sell')).toBeLessThanOrEqual(metas.parteDaVendaMaxima);
   });
 
   // Era de 3 minutos por ação; o lote 8 pede até 4 com a mesma ferramenta.
   it('nada dura tempo demais seguido', () => {
-    expect(run.longestStreakSeconds).toBeLessThanOrEqual(goals.maxStreakSeconds);
+    expect(rodar.maisLongoSequenciaEmSegundos).toBeLessThanOrEqual(metas.sequenciaMaximaEmSegundos);
   });
 });
 
 describe.each([
-  ['só limpando', false, goals.cityMinSeconds, goals.cityMaxSeconds],
-  ['fazendo tudo', true, goals.cityAllMinSeconds, goals.cityAllMaxSeconds],
-] as const)('ritmo: cidade %s', (_name, revive, min, max) => {
-  const run = playCity(buyWell, 1, revive, BOT_TOOL_ORDER);
-  const plaza = Number(run.marks[0]?.split(' ').at(-1));
+  ['só limpando', false, metas.cidadeMinimaEmSegundos, metas.cidadeMaximaEmSegundos],
+  ['fazendo tudo', true, metas.todaCidadeMinimaEmSegundos, metas.todaCidadeMaximaEmSegundos],
+] as const)('ritmo: cidade %s', (_nome, revive, minimo, maximo) => {
+  const rodar = jogarCidade(comprarBem, 1, revive, ORDEM_DA_FERRAMENTA_DO_ROBO);
+  const praca = Number(rodar.marcas[0]?.split(' ').at(-1));
 
   it('as três regiões terminam dentro da duração', () => {
-    expect(run.marks.at(-1)).toBe('encerrou true');
-    expect(run.totalSeconds).toBeGreaterThanOrEqual(min);
-    expect(run.totalSeconds).toBeLessThanOrEqual(max);
+    expect(rodar.marcas.at(-1)).toBe('encerrou true');
+    expect(rodar.totalEmSegundos).toBeGreaterThanOrEqual(minimo);
+    expect(rodar.totalEmSegundos).toBeLessThanOrEqual(maximo);
   });
 
   it('a praça desta partida também', () => {
-    expect(plaza).toBeGreaterThanOrEqual(revive ? goals.plazaAllMinSeconds : goals.plazaMinSeconds);
-    expect(plaza).toBeLessThanOrEqual(revive ? goals.plazaAllMaxSeconds : goals.plazaMaxSeconds);
+    expect(praca).toBeGreaterThanOrEqual(
+      revive ? metas.todaPracaMinimaEmSegundos : metas.pracaMinimaEmSegundos,
+    );
+    expect(praca).toBeLessThanOrEqual(
+      revive ? metas.todaPracaMaximaEmSegundos : metas.pracaMaximaEmSegundos,
+    );
   });
 });

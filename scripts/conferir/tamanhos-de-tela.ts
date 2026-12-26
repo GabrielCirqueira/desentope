@@ -3,13 +3,13 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 
 const BASE = 'http://localhost:5280/?nolock&soak';
-const OUT = 'docs/historico/progresso/fotos/lote-7/133';
-const BOOT_ATTEMPTS = 120;
-const SETTLE_MS = 2000;
-const SIZES = [
+const PARA_FORA = 'docs/historico/progresso/fotos/lote-7/133';
+const TENTATIVAS_DA_ABERTURA = 120;
+const ASSENTAMENTO_EM_MS = 2000;
+const TAMANHOS = [
   [1280, 720],
   [1280, 800],
   [1600, 900],
@@ -19,7 +19,7 @@ const SIZES = [
 ] as const;
 /** As escalas são conferidas no menor tamanho. */
 const SCALES = [0.5, 1.2, 1.4];
-const SCREENS = [
+const TELAS = [
   'Main',
   'MenuPrimeira',
   'NovaFaxina',
@@ -49,7 +49,7 @@ const SCREENS = [
 ];
 
 /** Roda dentro da página. */
-const CHECK = `(() => {
+const CONFERIR = `(() => {
   const found = [];
   const shown = (el) => {
     for (let node = el; node; node = node.parentElement) {
@@ -64,7 +64,7 @@ const CHECK = `(() => {
     const r = el.getBoundingClientRect();
     if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) found.push('cortado: ' + name(el));
   }
-  for (const el of document.querySelectorAll('.progress-body, .options-body, .help-body, .quadro')) {
+  for (const el of document.querySelectorAll('.progresso-body, .options-body, .help-body, .quadro')) {
     if (shown(el) && !el.classList.contains('progress-body') && el.scrollHeight > el.clientHeight + 2) found.push('rola: ' + el.className);
   }
   const blocks = ['.contador', '.achados', '.dica', '.vagas', '.mochila', '.acao', '.bolsa', '.quick-cards', '.faixa']
@@ -82,68 +82,68 @@ const CHECK = `(() => {
   return [...new Set(found)];
 })()`;
 
-const serverIsUp = (): Promise<boolean> =>
+const servidorEstaDePe = (): Promise<boolean> =>
   fetch(BASE).then(
     () => true,
     () => false,
   );
 
-mkdirSync(OUT, { recursive: true });
-const server: ChildProcess | null = (await serverIsUp())
+mkdirSync(PARA_FORA, { recursive: true });
+const server: ChildProcess | null = (await servidorEstaDePe())
   ? null
   : spawn(process.execPath, ['node_modules/vite/bin/vite.js'], { stdio: 'ignore' });
-for (let i = 0; i < BOOT_ATTEMPTS && !(await serverIsUp()); i++) await sleep(500);
-const page = await openBrowser(BASE);
+for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await servidorEstaDePe()); i++) await sleep(500);
+const pagina = await abrirNavegador(BASE);
 const problems: string[] = [];
 
-const resize = (width: number, height: number) =>
-  page.send('Emulation.setDeviceMetricsOverride', {
-    width,
-    height,
+const mudarTamanho = (largura: number, altura: number) =>
+  pagina.enviar('Emulation.setDeviceMetricsOverride', {
+    width: largura,
+    height: altura,
     deviceScaleFactor: 1,
     mobile: false,
   });
 
-const check = async (label: string): Promise<void> => {
-  const found = (await page.run(CHECK)) as string[];
-  for (const item of found) problems.push(`${label}: ${item}`);
+const conferir = async (rotulo: string): Promise<void> => {
+  const achado = (await pagina.rodar(CONFERIR)) as string[];
+  for (const item of achado) problems.push(`${rotulo}: ${item}`);
 };
 
 try {
-  await page.send('Page.enable');
-  const names = process.env.T ? process.env.T.split(',') : SCREENS;
-  for (const name of names) {
-    await resize(...SIZES[0]);
-    await page.run('delete window.__ready');
-    await page.send('Page.navigate', { url: `${BASE}&tela=${name}` });
-    for (let i = 0; i < BOOT_ATTEMPTS && !(await page.run('!!window.__ready')); i++)
+  await pagina.enviar('Page.enable');
+  const nomes = process.env.T ? process.env.T.split(',') : TELAS;
+  for (const nome of nomes) {
+    await mudarTamanho(...TAMANHOS[0]);
+    await pagina.rodar('delete window.__ready');
+    await pagina.enviar('Page.navigate', { url: `${BASE}&tela=${nome}` });
+    for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__ready')); i++)
       await sleep(300);
-    await sleep(SETTLE_MS);
-    for (const [width, height] of SIZES) {
-      await resize(width, height);
+    await sleep(ASSENTAMENTO_EM_MS);
+    for (const [largura, altura] of TAMANHOS) {
+      await mudarTamanho(largura, altura);
       await sleep(400);
-      await check(`${name} ${width}x${height}`);
+      await conferir(`${nome} ${largura}x${altura}`);
     }
-    await resize(...SIZES[0]);
-    for (const scale of SCALES) {
-      await page.run(`document.documentElement.style.setProperty('--escala', '${scale}');
-        document.documentElement.toggleAttribute('data-big', ${scale > 1.3});`);
+    await mudarTamanho(...TAMANHOS[0]);
+    for (const escala of SCALES) {
+      await pagina.rodar(`document.documentElement.style.setProperty('--escala', '${escala}');
+        document.documentElement.toggleAttribute('data-big', ${escala > 1.3});`);
       await sleep(400);
-      await check(`${name} escala ${scale}`);
-      if (process.env.FOTOS && scale === 1.4) {
-        const reply = (await page.send('Page.captureScreenshot', { format: 'jpeg' })) as {
+      await conferir(`${nome} escala ${escala}`);
+      if (process.env.FOTOS && escala === 1.4) {
+        const reply = (await pagina.enviar('Page.captureScreenshot', { format: 'jpeg' })) as {
           data: string;
         };
-        writeFileSync(`${OUT}/${name}-140.jpg`, Buffer.from(reply.data, 'base64'));
+        writeFileSync(`${PARA_FORA}/${nome}-140.jpg`, Buffer.from(reply.data, 'base64'));
       }
     }
-    console.log(name);
+    console.log(nome);
   }
-  writeFileSync(`${OUT}/conferencia.txt`, `${problems.join('\n') || 'nada'}\n`);
+  writeFileSync(`${PARA_FORA}/conferencia.txt`, `${problems.join('\n') || 'nada'}\n`);
   console.log(`${problems.length} problemas`);
   console.log(problems.slice(0, 80).join('\n'));
-  console.log(`erros no console: ${page.errors.length}`, page.errors.slice(0, 3));
+  console.log(`erros no console: ${pagina.erros.length}`, pagina.erros.slice(0, 3));
 } finally {
-  page.close();
+  pagina.fechar();
   server?.kill();
 }

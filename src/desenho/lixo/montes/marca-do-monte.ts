@@ -9,14 +9,14 @@ import {
   UniformsUtils,
 } from 'three';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
-import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import { getDetailTexture } from '#desenho/ambiente/materiais/textura-de-detalhe';
-import { SLUDGE_GLSL, SLUDGE_UNIFORMS } from '#desenho/lodo/lodo';
-import type { Target } from '#regras/lixo/alvos/alvos';
+import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
+import { GLSL_DO_LODO, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
 
-const VERTEX = /* glsl */ `
+const VERTICE = /* glsl */ `
 #include <fog_pars_vertex>
 varying vec3 vWorld;
 varying vec2 vDisc;
@@ -29,70 +29,74 @@ void main() {
   #include <fog_vertex>
 }`;
 
-const FRAGMENT = /* glsl */ `
+const FRAGMENTO = /* glsl */ `
 #include <fog_pars_fragment>
 uniform sampler2D uDetail;
-${SLUDGE_GLSL}
+${GLSL_DO_LODO}
 varying vec3 vWorld;
 varying vec2 vDisc;
 void main() {
   float edge = length(vDisc) + (texture2D(uDetail, vWorld.xz * .7).b - .5) * .3;
   float ring = smoothstep(.45, .8, edge) * (1. - smoothstep(.85, 1., edge));
-  float alpha = ring * sludgeAt(vWorld.xz) * ${FEEL.pile.markStrength.toFixed(2)};
+  float alpha = ring * sludgeAt(vWorld.xz) * ${SENSACAO.pile.forcaDaMarca.toFixed(2)};
   if (alpha < .01) discard;
   gl_FragColor = vec4(vec3(.012, .007, .003), alpha);
   #include <fog_fragment>
 }`;
 
-const PILE_COUNT = AREAS.reduce((sum, area) => sum + area.piles, 0);
-const matrix = new Matrix4();
+const QUANTIDADE_DE_MONTES = AREAS.reduce((soma, area) => soma + area.montes, 0);
+const matriz = new Matrix4();
 
-export function createPileMarks(scene: Scene) {
+export function criarMarcasDoMonte(cena: Scene) {
   const material = new ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
     uniforms: UniformsUtils.merge([UniformsLib.fog]),
     transparent: true,
     depthWrite: false,
     fog: true,
     polygonOffset: true,
-    polygonOffsetFactor: DRAW.dirtPolygonOffsetFactor,
-    polygonOffsetUnits: DRAW.dirtPolygonOffsetUnits,
+    polygonOffsetFactor: DESENHO.fatorDoDesvioDoPoligonoDaSujeira,
+    polygonOffsetUnits: DESENHO.unidadesDoDesvioDoPoligonoDaSujeira,
   });
-  Object.assign(material.uniforms, { uDetail: { value: getDetailTexture() } }, SLUDGE_UNIFORMS);
-  const geometry = new CircleGeometry(1, 28).rotateX(-Math.PI / 2);
-  const mesh = new InstancedMesh(geometry, material, PILE_COUNT);
-  mesh.count = 0;
-  mesh.frustumCulled = false;
+  Object.assign(
+    material.uniforms,
+    { uDetail: { value: pegarTexturaDoDetalhe() } },
+    UNIFORMES_DO_LODO,
+  );
+  const geometria = new CircleGeometry(1, 28).rotateX(-Math.PI / 2);
+  const malha = new InstancedMesh(geometria, material, QUANTIDADE_DE_MONTES);
+  malha.count = 0;
+  malha.frustumCulled = false;
   // Depois da água: desenhada antes, a água passaria por cima dela.
-  mesh.renderOrder = 1;
-  scene.add(mesh);
-  let shown: readonly Target[] | null = null;
-  let shownWater = Number.NaN;
-  const radius = TARGET_RADIUS_METERS.pile * FEEL.pile.markRadiusFactor;
+  malha.renderOrder = 1;
+  cena.add(malha);
+  let mostrado: readonly Alvo[] | null = null;
+  let aguaMostrada = Number.NaN;
+  const raio = RAIO_DO_ALVO_EM_METROS.pile * SENSACAO.pile.fatorDoRaioDaMarca;
 
   return {
     /** Os montes não saem do lugar: só muda com outra partida ou quando a água desce. A marca fica
      * na linha d'água enquanto o piso está coberto: embaixo da água turva ninguém a veria. */
-    update(targets: readonly Target[], waterMeters: number): void {
-      const same = Math.abs(waterMeters - shownWater) <= DRAW.waterStepMeters;
-      if (targets === shown && same) return;
-      shown = targets;
-      shownWater = waterMeters;
-      let count = 0;
-      for (const target of targets) {
-        if (target.kind !== 'pile' || count >= PILE_COUNT) continue;
-        matrix
-          .makeScale(radius, 1, radius)
+    atualizar(alvos: readonly Alvo[], aguaEmMetros: number): void {
+      const mesmo = Math.abs(aguaEmMetros - aguaMostrada) <= DESENHO.passoDaAguaEmMetros;
+      if (alvos === mostrado && mesmo) return;
+      mostrado = alvos;
+      aguaMostrada = aguaEmMetros;
+      let quantidade = 0;
+      for (const alvo of alvos) {
+        if (alvo.tipo !== 'pile' || quantidade >= QUANTIDADE_DE_MONTES) continue;
+        matriz
+          .makeScale(raio, 1, raio)
           .setPosition(
-            target.x,
-            Math.max(target.y, waterMeters) + FEEL.pile.markLiftMeters,
-            target.z,
+            alvo.x,
+            Math.max(alvo.y, aguaEmMetros) + SENSACAO.pile.elevacaoDaMarcaEmMetros,
+            alvo.z,
           );
-        mesh.setMatrixAt(count++, matrix);
+        malha.setMatrixAt(quantidade++, matriz);
       }
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.count = quantidade;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }

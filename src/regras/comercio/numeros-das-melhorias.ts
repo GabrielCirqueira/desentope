@@ -1,51 +1,61 @@
 import {
-  UPGRADES,
-  type UpgradeId,
-  type UpgradeLevels,
-  WALK_PER_SPEED_LEVEL,
+  CAMINHADA_POR_NIVEL_DA_VELOCIDADE,
+  type IdDaMelhoria,
+  MELHORIAS,
+  type NiveisDaMelhoria,
 } from '#configuracao/comercio/melhorias';
-import { TOOLS, type ToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { PLAYER } from '#configuracao/jogador/corpo';
-import { REACH } from '#configuracao/lixo/soltos';
-import type { GameState } from '#regras/partida/estado';
-import { NO_PERKS, type PerkFactors, perkFactors } from '#regras/reabertura/vantagens-das-lojas';
+import { FERRAMENTAS, type IdDaFerramenta } from '#configuracao/ferramentas/comum/ferramentas';
+import { JOGADOR } from '#configuracao/jogador/corpo';
+import { ALCANCE } from '#configuracao/lixo/soltos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import {
+  type FatoresDaVantagem,
+  fatoresDaVantagem,
+  SEM_VANTAGENS,
+} from '#regras/reabertura/vantagens-das-lojas';
 
-export interface Stats {
+export interface Numeros {
   strength: number;
-  pullsPerSecond: number;
-  capacity: number;
-  walkMetersPerSecond: number;
-  runMetersPerSecond: number;
+  puxadasPorSegundo: number;
+  capacidade: number;
+  caminhadaEmMetrosPorSegundo: number;
+  corridaEmMetrosPorSegundo: number;
   /** Raio de catar, em metros. */
-  reachMeters: number;
+  alcanceEmMetros: number;
 }
 
 /** Efeito composto: cada nível multiplica o anterior. */
-export function getUpgradeValue(id: UpgradeId, level: number): number {
-  const { baseValue, effectPerLevel } = UPGRADES[id];
-  return baseValue * (1 + effectPerLevel) ** level;
+export function pegarValorDaMelhoria(id: IdDaMelhoria, nivel: number): number {
+  const { valorDaBase, efeitoPorNivel } = MELHORIAS[id];
+  return valorDaBase * (1 + efeitoPorNivel) ** nivel;
 }
 
-export function getStats(levels: UpgradeLevels, perks: PerkFactors = NO_PERKS): Stats {
-  const pace = (1 + WALK_PER_SPEED_LEVEL) ** levels.speed * perks.pace;
+export function pegarNumeros(
+  niveis: NiveisDaMelhoria,
+  vantagens: FatoresDaVantagem = SEM_VANTAGENS,
+): Numeros {
+  const ritmo = (1 + CAMINHADA_POR_NIVEL_DA_VELOCIDADE) ** niveis.speed * vantagens.ritmo;
   return {
-    strength: getUpgradeValue('strength', levels.strength) * perks.strength,
-    pullsPerSecond: getUpgradeValue('speed', levels.speed),
-    capacity: Math.floor(getUpgradeValue('backpack', levels.backpack) * perks.capacity + 1e-9),
+    strength: pegarValorDaMelhoria('strength', niveis.strength) * vantagens.strength,
+    puxadasPorSegundo: pegarValorDaMelhoria('speed', niveis.speed),
+    capacidade: Math.floor(
+      pegarValorDaMelhoria('backpack', niveis.backpack) * vantagens.capacidade + 1e-9,
+    ),
     // Não há mais melhoria de preço; o campo some quando o ritmo for refeito (tópico 98).
-    walkMetersPerSecond: PLAYER.walkMetersPerSecond * pace,
-    runMetersPerSecond: PLAYER.runMetersPerSecond * pace,
-    reachMeters: REACH.baseMeters,
+    caminhadaEmMetrosPorSegundo: JOGADOR.caminhadaEmMetrosPorSegundo * ritmo,
+    corridaEmMetrosPorSegundo: JOGADOR.corridaEmMetrosPorSegundo * ritmo,
+    alcanceEmMetros: ALCANCE.baseEmMetros,
   };
 }
 
-export function getTool(strengthLevel: number): ToolId {
-  let tool: ToolId = TOOLS[0].id;
-  for (const candidate of TOOLS) {
-    if (strengthLevel >= candidate.strengthLevel) tool = candidate.id;
+export function pegarFerramenta(nivelDaForca: number): IdDaFerramenta {
+  let ferramenta: IdDaFerramenta = FERRAMENTAS[0].id;
+  for (const candidato of FERRAMENTAS) {
+    if (nivelDaForca >= candidato.nivelDaForca) ferramenta = candidato.id;
   }
-  return tool;
+  return ferramenta;
 }
 
 /** Os números da pessoa agora: as melhorias mais o que as lojas abertas dão. */
-export const getStatsOf = (state: GameState): Stats => getStats(state.levels, perkFactors(state));
+export const pegarNumerosDe = (estado: EstadoDoJogo): Numeros =>
+  pegarNumeros(estado.niveis, fatoresDaVantagem(estado));

@@ -1,71 +1,83 @@
-import { TOOLBAR, TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { type TextKey, t } from '#textos/textos';
+import {
+  BARRA_DE_FERRAMENTAS,
+  LUGARES_DA_BARRA_DE_FERRAMENTAS,
+} from '#configuracao/ferramentas/comum/barra';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
 /** O estado do espaço: na mão, pede (o alvo mirado precisa dela), tem ou falta comprar. */
-function slotClass(state: GameState, tool: GariToolId, aimed: Target | undefined): string {
-  if (state.tools.held === tool) return 'espaco na-mao';
-  const has = tool === 'hands' || (state.tools.levels[tool] ?? 0) > 0;
-  if (!has) return 'espaco falta';
-  return aimed && toolTakes(tool, aimed) ? 'espaco pede' : 'espaco';
+function classeDoLugar(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+  mirado: Alvo | undefined,
+): string {
+  if (estado.ferramentas.segurado === ferramenta) return 'espaco na-mao';
+  const tem = ferramenta === 'hands' || (estado.ferramentas.niveis[ferramenta] ?? 0) > 0;
+  if (!tem) return 'espaco falta';
+  return mirado && tiraDaFerramenta(ferramenta, mirado) ? 'espaco pede' : 'espaco';
 }
 
 /** Embaixo, no centro: as mãos, uma divisória e os 8 espaços de ferramenta. */
-export function createToolbar(parent: HTMLElement) {
-  const bar = createElement(parent, 'ferramentas');
-  const name = createElement(parent, 'nome-ferramenta');
-  const slots = new Map<GariToolId, HTMLElement>();
-  const add = (tool: GariToolId, key: string, icon: string | null): void => {
-    const slot = createElement(bar, 'espaco vazio');
-    const label = document.createElement('u');
-    label.textContent = key;
-    slot.append(label);
-    if (icon) {
-      const image = document.createElement('img');
-      image.src = `${TOOLBAR.iconFolder}/${icon}.webp`;
-      image.alt = '';
-      slot.append(image);
+export function criarBarraDeFerramentas(pai: HTMLElement) {
+  const barra = criarElemento(pai, 'ferramentas');
+  const nome = criarElemento(pai, 'nome-ferramenta');
+  const lugares = new Map<IdDaFerramentaDeGari, HTMLElement>();
+  const acrescentar = (
+    ferramenta: IdDaFerramentaDeGari,
+    chave: string,
+    icone: string | null,
+  ): void => {
+    const lugar = criarElemento(barra, 'espaco vazio');
+    const rotulo = document.createElement('u');
+    rotulo.textContent = chave;
+    lugar.append(rotulo);
+    if (icone) {
+      const imagem = document.createElement('img');
+      imagem.src = `${BARRA_DE_FERRAMENTAS.pastaDoIcone}/${icone}.webp`;
+      imagem.alt = '';
+      lugar.append(imagem);
     }
-    slots.set(tool, slot);
+    lugares.set(ferramenta, lugar);
   };
-  add('hands', TOOLBAR.handsKey, TOOLBAR.handsIcon);
-  bar.append(document.createElement('hr'));
-  for (const slot of TOOLBAR_SLOTS) add(slot.tool, slot.key, slot.icon);
-  for (const key of ['pad.lb', 'pad.rb'] as const)
-    createElement(
-      bar,
-      `tecla on-pad ${key === 'pad.lb' ? 'antes' : 'depois'}`,
+  acrescentar('hands', BARRA_DE_FERRAMENTAS.chaveDasMaos, BARRA_DE_FERRAMENTAS.iconeDasMaos);
+  barra.append(document.createElement('hr'));
+  for (const lugar of LUGARES_DA_BARRA_DE_FERRAMENTAS)
+    acrescentar(lugar.ferramenta, lugar.chave, lugar.icone);
+  for (const chave of ['pad.lb', 'pad.rb'] as const)
+    criarElemento(
+      barra,
+      `tecla on-pad ${chave === 'pad.lb' ? 'antes' : 'depois'}`,
       'span',
-    ).textContent = t(key);
-  let shown: GariToolId | null | undefined;
-  let hideAt = 0;
-  let shaking: GariToolId | null = null;
-  let shakeUntil = 0;
+    ).textContent = t(chave);
+  let mostrado: IdDaFerramentaDeGari | null | undefined;
+  let esconderijoEm = 0;
+  let tremendo: IdDaFerramentaDeGari | null = null;
+  let tremorAte = 0;
   return {
     /** Clicou com a ferramenta errada: o espaço da certa balança. */
-    react(event: GameEvent): void {
-      if (event.type !== 'wrongTool') return;
-      shaking = event.need;
-      shakeUntil = performance.now() + TOOLBAR.shakeSeconds * 1000;
+    reagir(evento: EventoDoJogo): void {
+      if (evento.type !== 'wrongTool') return;
+      tremendo = evento.precisar;
+      tremorAte = performance.now() + BARRA_DE_FERRAMENTAS.tremorEmSegundos * 1000;
     },
-    update(state: GameState): void {
-      const aimed = state.targets[state.aimTarget];
-      for (const [tool, element] of slots) {
-        const shake = tool === shaking && performance.now() < shakeUntil;
-        const next = slotClass(state, tool, aimed) + (shake ? ' balanca' : '');
-        if (element.className !== next) element.className = next;
+    atualizar(estado: EstadoDoJogo): void {
+      const mirado = estado.alvos[estado.alvoDaMira];
+      for (const [ferramenta, elemento] of lugares) {
+        const tremor = ferramenta === tremendo && performance.now() < tremorAte;
+        const proximo = classeDoLugar(estado, ferramenta, mirado) + (tremor ? ' balanca' : '');
+        if (elemento.className !== proximo) elemento.className = proximo;
       }
-      if (state.tools.held !== shown) {
-        shown = state.tools.held;
-        hideAt = performance.now() + TOOLBAR.nameSeconds * 1000;
-        name.textContent = shown ? t(`tool.${shown}` as TextKey) : '';
+      if (estado.ferramentas.segurado !== mostrado) {
+        mostrado = estado.ferramentas.segurado;
+        esconderijoEm = performance.now() + BARRA_DE_FERRAMENTAS.nomeEmSegundos * 1000;
+        nome.textContent = mostrado ? t(`tool.${mostrado}` as ChaveDoTexto) : '';
       }
-      name.hidden = performance.now() > hideAt;
+      nome.hidden = performance.now() > esconderijoEm;
     },
   };
 }

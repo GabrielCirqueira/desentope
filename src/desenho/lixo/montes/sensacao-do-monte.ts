@@ -1,77 +1,87 @@
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** O que se vê do monte neste quadro: o tamanho suavizado e o quanto ele se inclina. */
-export interface PileShape {
+export interface FormaDoMonte {
   /** Fração que falta do monte, suavizada: 1 é cheio, 0 é vazio. */
-  fraction: number;
+  fracao: number;
   /** Inclinação, em radianos, com sinal, na direção (`dirX`, `dirZ`) da puxada. */
-  lean: number;
-  dirX: number;
-  dirZ: number;
+  inclinar: number;
+  xDaDirecao: number;
+  zDaDirecao: number;
   /** Tremor lateral, em metros (objeto grande). */
-  shakeX: number;
-  shakeZ: number;
+  xDoTremor: number;
+  zDoTremor: number;
 }
 
-interface Motion {
-  shown: number;
-  goal: number;
+interface Movimento {
+  mostrado: number;
+  meta: number;
   amp: number;
-  phase: number;
-  dirX: number;
-  dirZ: number;
+  fase: number;
+  xDaDirecao: number;
+  zDaDirecao: number;
 }
 
-const REST = 0.002;
+const DESCANSO = 0.002;
 
 /**
  * O balanço e o murchar dos montes que estão sendo puxados. Só guarda quem se mexe: o monte
  * parado volta a ser desenhado como sempre, sem custo por quadro.
  */
-export function createPileFeel() {
-  const motions = new Map<number, Motion>();
+export function criarSensacaoDoMonte() {
+  const movimentos = new Map<number, Movimento>();
 
   return {
     /** Uma puxada no monte. `fraction` é o que falta dele já depois dela. */
-    hit(index: number, dirX: number, dirZ: number, fraction: number, piecesLeft: number): void {
-      const { lastPieces, lastSwayFactor, swayRadians } = FEEL.pile;
-      let motion = motions.get(index);
-      if (!motion) {
+    bater(
+      indice: number,
+      xDaDirecao: number,
+      zDaDirecao: number,
+      fracao: number,
+      pecasRestantes: number,
+    ): void {
+      const { ultimasPecas, fatorDoUltimoGingado, gingadoEmRadianos } = SENSACAO.pile;
+      let movimento = movimentos.get(indice);
+      if (!movimento) {
         // Começa do tamanho de antes da puxada, para a descida ser vista.
-        motion = { shown: fraction, goal: fraction, amp: 0, phase: 0, dirX, dirZ };
-        motions.set(index, motion);
+        movimento = { mostrado: fracao, meta: fracao, amp: 0, fase: 0, xDaDirecao, zDaDirecao };
+        movimentos.set(indice, movimento);
       }
-      motion.goal = fraction;
-      motion.amp = swayRadians * (piecesLeft <= lastPieces ? lastSwayFactor : 1);
-      motion.phase = 0;
-      motion.dirX = dirX;
-      motion.dirZ = dirZ;
+      movimento.meta = fracao;
+      movimento.amp =
+        gingadoEmRadianos * (pecasRestantes <= ultimasPecas ? fatorDoUltimoGingado : 1);
+      movimento.fase = 0;
+      movimento.xDaDirecao = xDaDirecao;
+      movimento.zDaDirecao = zDaDirecao;
     },
-    active: (index: number): boolean => motions.has(index),
+    ativo: (indice: number): boolean => movimentos.has(indice),
     /** Escreve em `out` o que desenhar. Falso se o monte está parado. */
-    shape(index: number, goal: number, out: PileShape): boolean {
-      const motion = motions.get(index);
-      if (!motion) return false;
-      motion.goal = goal;
-      out.fraction = motion.shown;
-      out.lean = motion.amp * Math.sin(motion.phase);
-      out.dirX = motion.dirX;
-      out.dirZ = motion.dirZ;
-      out.shakeX = 0;
-      out.shakeZ = 0;
+    forma(indice: number, meta: number, paraFora: FormaDoMonte): boolean {
+      const movimento = movimentos.get(indice);
+      if (!movimento) return false;
+      movimento.meta = meta;
+      paraFora.fracao = movimento.mostrado;
+      paraFora.inclinar = movimento.amp * Math.sin(movimento.fase);
+      paraFora.xDaDirecao = movimento.xDaDirecao;
+      paraFora.zDaDirecao = movimento.zDaDirecao;
+      paraFora.xDoTremor = 0;
+      paraFora.zDoTremor = 0;
       return true;
     },
-    update(dtSeconds: number): void {
-      const { smoothSeconds, swayDecaySeconds, swayWavesPerSecond } = FEEL.pile;
-      for (const [index, motion] of motions) {
-        motion.shown += (motion.goal - motion.shown) * (1 - Math.exp(-dtSeconds / smoothSeconds));
-        motion.amp *= Math.exp(-dtSeconds / swayDecaySeconds);
-        motion.phase += dtSeconds * swayWavesPerSecond * Math.PI * 2;
-        if (Math.abs(motion.goal - motion.shown) < REST && motion.amp < REST) motions.delete(index);
+    atualizar(dtEmSegundos: number): void {
+      const { suaveEmSegundos, decaimentoDoGingadoEmSegundos, ondasDoGingadoPorSegundo } =
+        SENSACAO.pile;
+      for (const [indice, movimento] of movimentos) {
+        movimento.mostrado +=
+          (movimento.meta - movimento.mostrado) * (1 - Math.exp(-dtEmSegundos / suaveEmSegundos));
+        movimento.amp *= Math.exp(-dtEmSegundos / decaimentoDoGingadoEmSegundos);
+        movimento.fase += dtEmSegundos * ondasDoGingadoPorSegundo * Math.PI * 2;
+        if (Math.abs(movimento.meta - movimento.mostrado) < DESCANSO && movimento.amp < DESCANSO)
+          movimentos.delete(indice);
       }
     },
-    clear(): void {
-      motions.clear();
+    limpar(): void {
+      movimentos.clear();
     },
   };
 }

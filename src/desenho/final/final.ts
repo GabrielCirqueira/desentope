@@ -1,68 +1,69 @@
 import { type Object3D, type Scene, Vector3 } from 'three';
-import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { castShadows } from '#desenho/cena/objeto-parado';
-import type { GameState } from '#regras/partida/estado';
+import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { lancarSombras } from '#desenho/cena/objeto-parado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-interface Part {
-  object: Object3D;
-  home: Vector3;
+interface Parte {
+  objeto: Object3D;
+  casa: Vector3;
   /** Para onde o pedaço se abre e voa. */
-  out: Vector3;
+  paraFora: Vector3;
 }
 
-function createParts(plug: Object3D): Part[] {
-  return plug.children.map((object, index) => {
-    const out = new Vector3(object.position.x, 0, object.position.z);
+function criarPartes(tampao: Object3D): Parte[] {
+  return tampao.children.map((objeto, indice) => {
+    const paraFora = new Vector3(objeto.position.x, 0, objeto.position.z);
     // O bloco do meio não tem lado: ganha um pela ordem.
-    if (out.lengthSq() < 0.01) out.set(Math.cos(index * 2.4), 0, Math.sin(index * 2.4));
-    return { object, home: object.position.clone(), out: out.normalize() };
+    if (paraFora.lengthSq() < 0.01) paraFora.set(Math.cos(indice * 2.4), 0, Math.sin(indice * 2.4));
+    return { objeto, casa: objeto.position.clone(), paraFora: paraFora.normalize() };
   });
 }
 
 /** Três estágios de rachadura: os pedaços se abrem um pouco mais a cada um. */
-function crack(plug: Object3D, parts: Part[], progress: number, time: number): void {
-  const stage = Math.floor(progress * FINALE_VIEW.crackStages);
-  plug.position.x =
-    FINALE_VIEW.center.x + Math.sin(time * 50) * FINALE_VIEW.trembleMeters * progress;
-  for (const { object, home, out } of parts) {
-    object.position.copy(home).addScaledVector(out, stage * FINALE_VIEW.splitMeters);
-    const tilt = stage * FINALE_VIEW.splitRadians;
-    object.rotation.set(out.z * tilt, 0, -out.x * tilt);
+function rachar(tampao: Object3D, partes: Parte[], progresso: number, tempo: number): void {
+  const etapa = Math.floor(progresso * DESENHO_DO_FINAL.etapasDaRachadura);
+  tampao.position.x =
+    DESENHO_DO_FINAL.center.x + Math.sin(tempo * 50) * DESENHO_DO_FINAL.tremorEmMetros * progresso;
+  for (const { objeto, casa, paraFora } of partes) {
+    objeto.position.copy(casa).addScaledVector(paraFora, etapa * DESENHO_DO_FINAL.divisaoEmMetros);
+    const inclinacao = etapa * DESENHO_DO_FINAL.divisaoEmRadianos;
+    objeto.rotation.set(paraFora.z * inclinacao, 0, -paraFora.x * inclinacao);
   }
 }
 
 /** Cada pedaço salta numa curva calculada, sem física. */
-function burst(parts: Part[], progress: number): void {
-  const { burstOutMeters, burstUpMeters, burstSpinRadians } = FINALE_VIEW;
-  for (const { object, home, out } of parts) {
-    object.position.copy(home).addScaledVector(out, progress * burstOutMeters);
-    object.position.y += 4 * progress * (1 - progress) * burstUpMeters;
-    object.rotation.set(
-      out.z * progress * burstSpinRadians,
+function estouro(partes: Parte[], progresso: number): void {
+  const { estouroParaForaEmMetros, estouroParaCimaEmMetros, rodopioDoEstouroEmRadianos } =
+    DESENHO_DO_FINAL;
+  for (const { objeto, casa, paraFora } of partes) {
+    objeto.position.copy(casa).addScaledVector(paraFora, progresso * estouroParaForaEmMetros);
+    objeto.position.y += 4 * progresso * (1 - progresso) * estouroParaCimaEmMetros;
+    objeto.rotation.set(
+      paraFora.z * progresso * rodopioDoEstouroEmRadianos,
       0,
-      -out.x * progress * burstSpinRadians,
+      -paraFora.x * progresso * rodopioDoEstouroEmRadianos,
     );
   }
 }
 
-export function createFinaleView(scene: Scene, models: ModelStore) {
-  const plug = models.getModel('final-plug').clone();
-  castShadows(plug);
-  plug.visible = false;
-  plug.position.set(FINALE_VIEW.center.x, 0, FINALE_VIEW.center.z);
-  scene.add(plug);
-  const parts = createParts(plug);
-  let time = 0;
+export function criarDesenhoDoFinal(cena: Scene, modelos: AcervoDeModelos) {
+  const tampao = modelos.pegarModelo('final-plug').clone();
+  lancarSombras(tampao);
+  tampao.visible = false;
+  tampao.position.set(DESENHO_DO_FINAL.center.x, 0, DESENHO_DO_FINAL.center.z);
+  cena.add(tampao);
+  const partes = criarPartes(tampao);
+  let tempo = 0;
 
   return {
-    update({ finale }: GameState, dtSeconds: number): void {
-      time += dtSeconds;
-      const { stage, seconds } = finale;
-      const flying = stage === 'draining' && seconds < FINALE_VIEW.burstSeconds;
-      plug.visible = stage === 'plug' || flying;
-      if (stage === 'plug') crack(plug, parts, seconds / FINALE.holdSeconds, time);
-      else if (flying) burst(parts, seconds / FINALE_VIEW.burstSeconds);
+    atualizar({ finale: final }: EstadoDoJogo, dtEmSegundos: number): void {
+      tempo += dtEmSegundos;
+      const { etapa, segundos } = final;
+      const voando = etapa === 'draining' && segundos < DESENHO_DO_FINAL.estouroEmSegundos;
+      tampao.visible = etapa === 'plug' || voando;
+      if (etapa === 'plug') rachar(tampao, partes, segundos / FINAL.seguradaEmSegundos, tempo);
+      else if (voando) estouro(partes, segundos / DESENHO_DO_FINAL.estouroEmSegundos);
     },
   };
 }

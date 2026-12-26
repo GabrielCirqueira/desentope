@@ -1,64 +1,66 @@
 import { type Object3D, Vector3 } from 'three';
-import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
-import { createLid } from '#desenho/comercio/tampa-da-cacamba';
-import { createSaleDisplay } from '#desenho/comercio/visor-da-venda';
-import type { SellingState } from '#regras/comercio/venda';
+import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
+import { criarTampa } from '#desenho/comercio/tampa-da-cacamba';
+import { criarMostradorDaVenda } from '#desenho/comercio/visor-da-venda';
+import type { EstadoDaVenda } from '#regras/comercio/venda';
 
-function getPart(dumpster: Object3D, name: string): Object3D {
-  const part = dumpster.getObjectByName(name);
-  if (!part) throw new Error(`A coleta não tem a parte ${name}`);
+function pegarParte(cacamba: Object3D, nome: string): Object3D {
+  const parte = cacamba.getObjectByName(nome);
+  if (!parte) throw new Error(`A coleta não tem a parte ${nome}`);
   // A praça congela o que é parado; estas partes se mexem.
-  part.matrixAutoUpdate = true;
-  return part;
+  parte.matrixAutoUpdate = true;
+  return parte;
 }
 
 /** Uma caçamba: treme com o que cai, o visor conta o dinheiro da venda e a tampa bate no fim. */
-export function createDumpsterView(dumpster: Object3D) {
-  const bin = getPart(dumpster, 'bin');
-  const needle = getPart(dumpster, 'needle');
-  const anchor = getPart(dumpster, 'display');
-  const display = createSaleDisplay(anchor);
-  const lid = createLid(dumpster, bin);
-  anchor.updateMatrixWorld(true);
-  display.show(0);
-  let shaking = 0;
-  let phase = 0;
-  let fill = 0;
-  let sinceDisplay = 0;
+export function criarDesenhoDaCacamba(cacamba: Object3D) {
+  const cuba = pegarParte(cacamba, 'bin');
+  const ponteiro = pegarParte(cacamba, 'needle');
+  const ancora = pegarParte(cacamba, 'display');
+  const mostrador = criarMostradorDaVenda(ancora);
+  const tampa = criarTampa(cacamba, cuba);
+  ancora.updateMatrixWorld(true);
+  mostrador.mostrar(0);
+  let tremendo = 0;
+  let fase = 0;
+  let enchimento = 0;
+  let desdeMostrador = 0;
 
-  const shake = (dtSeconds: number): void => {
-    if (shaking <= 0) return;
-    shaking = Math.max(0, shaking - dtSeconds);
-    phase += dtSeconds * SALE_VIEW.wobblesPerSecond;
-    bin.rotation.z =
-      Math.sin(phase * Math.PI * 2) * SALE_VIEW.wobbleRadians * (shaking / SALE_VIEW.settleSeconds);
-    needle.rotation.z = SALE_VIEW.needleRadians * (1 - 2 * fill);
+  const tremer = (dtEmSegundos: number): void => {
+    if (tremendo <= 0) return;
+    tremendo = Math.max(0, tremendo - dtEmSegundos);
+    fase += dtEmSegundos * DESENHO_DA_VENDA.bamboleiosPorSegundo;
+    cuba.rotation.z =
+      Math.sin(fase * Math.PI * 2) *
+      DESENHO_DA_VENDA.bamboleioEmRadianos *
+      (tremendo / DESENHO_DA_VENDA.assentamentoEmSegundos);
+    ponteiro.rotation.z = DESENHO_DA_VENDA.ponteiroEmRadianos * (1 - 2 * enchimento);
     // O pai é uma parte congelada: a matriz de cada parte que se mexe é atualizada aqui.
-    bin.updateMatrixWorld(true);
-    needle.updateMatrixWorld(true);
+    cuba.updateMatrixWorld(true);
+    ponteiro.updateMatrixWorld(true);
   };
 
   return {
-    at: dumpster.getWorldPosition(new Vector3()),
-    dropPoint: getPart(dumpster, 'drop-point').getWorldPosition(new Vector3()),
-    slam: lid.slam,
+    lugar: cacamba.getWorldPosition(new Vector3()),
+    pontoDaQueda: pegarParte(cacamba, 'drop-point').getWorldPosition(new Vector3()),
+    batida: tampa.batida,
     /** Caíram peças: treme e o ponteiro sobe. */
-    land(share: number): void {
-      shaking = SALE_VIEW.settleSeconds;
-      fill = share;
+    pousar(parte: number): void {
+      tremendo = DESENHO_DA_VENDA.assentamentoEmSegundos;
+      enchimento = parte;
     },
     /** `sale`: a venda em curso nesta caçamba, se for a dela. */
-    update(sale: SellingState | null, dtSeconds: number): void {
-      shake(dtSeconds);
-      lid.update(dtSeconds);
-      if (!sale) return;
-      lid.open();
-      sinceDisplay += dtSeconds;
-      if (sinceDisplay < SALE_VIEW.displayUpdateSeconds) return;
-      sinceDisplay = 0;
-      display.show(Math.round(sale.money));
+    atualizar(venda: EstadoDaVenda | null, dtEmSegundos: number): void {
+      tremer(dtEmSegundos);
+      tampa.atualizar(dtEmSegundos);
+      if (!venda) return;
+      tampa.abrir();
+      desdeMostrador += dtEmSegundos;
+      if (desdeMostrador < DESENHO_DA_VENDA.atualizacaoDoMostradorEmSegundos) return;
+      desdeMostrador = 0;
+      mostrador.mostrar(Math.round(venda.dinheiro));
     },
-    total: display.show,
-    dispose: display.dispose,
+    total: mostrador.mostrar,
+    dispose: mostrador.dispose,
   };
 }

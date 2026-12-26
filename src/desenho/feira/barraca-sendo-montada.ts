@@ -13,86 +13,94 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
+import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
 
-const size = new Vector3();
-const at = new Matrix4();
+const tamanho = new Vector3();
+const lugar = new Matrix4();
 
-export interface StallBuild {
+export interface MontagemDaBarraca {
   /** `seconds` desde o começo da montagem; `seconds >= STALL_BUILD.seconds` é montada. */
-  pose(seconds: number): void;
+  pose(segundos: number): void;
   dispose(): void;
 }
 
-function cutHeight(seconds: number): number {
+function cortarAltura(segundos: number): number {
   let from = 0;
   let base = 0;
-  for (const { untilSeconds, cutMeters } of STALL_BUILD.steps) {
-    if (seconds < untilSeconds) {
-      return base + ((seconds - from) / (untilSeconds - from)) * (cutMeters - base);
+  for (const { fimEmSegundos, corteEmMetros } of MONTAGEM_DA_BARRACA.passos) {
+    if (segundos < fimEmSegundos) {
+      return base + ((segundos - from) / (fimEmSegundos - from)) * (corteEmMetros - base);
     }
-    from = untilSeconds;
-    base = cutMeters;
+    from = fimEmSegundos;
+    base = corteEmMetros;
   }
-  return STALL_BUILD.openMeters;
+  return MONTAGEM_DA_BARRACA.abertoEmMetros;
 }
 
-export function clip(model: Object3D, plane: Plane): Material[] {
-  const copies = new Map<Material, Material>();
-  model.traverse((object) => {
-    if (!(object instanceof Mesh) || Array.isArray(object.material)) return;
-    const copy = copies.get(object.material) ?? object.material.clone();
-    copy.clippingPlanes = [plane];
-    copies.set(object.material, copy);
-    object.material = copy;
+export function cortar(modelo: Object3D, plano: Plane): Material[] {
+  const copias = new Map<Material, Material>();
+  modelo.traverse((objeto) => {
+    if (!(objeto instanceof Mesh) || Array.isArray(objeto.material)) return;
+    const copia = copias.get(objeto.material) ?? objeto.material.clone();
+    copia.clippingPlanes = [plano];
+    copias.set(objeto.material, copia);
+    objeto.material = copia;
   });
-  return [...copies.values()];
+  return [...copias.values()];
 }
 
 /** A mercadoria de cada tipo de barraca, numa instância só, filha da barraca. */
-function addGoods(model: Object3D, name: string): InstancedMesh | null {
-  const { colors, count, radiusMeters, spreadMeters, topShare } = STALL_BUILD.goods;
-  const color = (colors as Record<string, number | undefined>)[name];
-  if (color === undefined) return null;
-  new Box3().setFromObject(model).getSize(size);
-  const goods = new InstancedMesh(
-    new SphereGeometry(radiusMeters, 8, 6),
-    new MeshBasicMaterial({ color }),
-    count,
+function acrescentarMercadorias(modelo: Object3D, nome: string): InstancedMesh | null {
+  const { cores, quantidade, raioEmMetros, espalhamentoEmMetros, parteDoTopo } =
+    MONTAGEM_DA_BARRACA.mercadorias;
+  const cor = (cores as Record<string, number | undefined>)[nome];
+  if (cor === undefined) return null;
+  new Box3().setFromObject(modelo).getSize(tamanho);
+  const mercadorias = new InstancedMesh(
+    new SphereGeometry(raioEmMetros, 8, 6),
+    new MeshBasicMaterial({ color: cor }),
+    quantidade,
   );
-  for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2;
-    const ring = i % 2 === 0 ? 1 : 0.5;
-    const x = Math.cos(angle) * spreadMeters * ring;
-    const z = Math.sin(angle) * spreadMeters * ring;
-    goods.setMatrixAt(i, at.makeTranslation(x, size.y * topShare, z));
+  for (let i = 0; i < quantidade; i++) {
+    const angulo = (i / quantidade) * Math.PI * 2;
+    const anel = i % 2 === 0 ? 1 : 0.5;
+    const x = Math.cos(angulo) * espalhamentoEmMetros * anel;
+    const z = Math.sin(angulo) * espalhamentoEmMetros * anel;
+    mercadorias.setMatrixAt(i, lugar.makeTranslation(x, tamanho.y * parteDoTopo, z));
   }
-  model.add(goods);
-  return goods;
+  modelo.add(mercadorias);
+  return mercadorias;
 }
 
-export function createStallBuild(model: Object3D, name: string, groundY: number): StallBuild {
+export function criarMontagemDaBarraca(
+  modelo: Object3D,
+  nome: string,
+  yDoTerreno: number,
+): MontagemDaBarraca {
   // Guarda o que ficar abaixo da altura `constant` (no mundo).
-  const plane = new Plane(new Vector3(0, -1, 0), groundY + STALL_BUILD.openMeters);
-  const materials = clip(model, plane);
-  const goods = addGoods(model, name);
+  const plano = new Plane(new Vector3(0, -1, 0), yDoTerreno + MONTAGEM_DA_BARRACA.abertoEmMetros);
+  const materials = cortar(modelo, plano);
+  const mercadorias = acrescentarMercadorias(modelo, nome);
   return {
-    pose(seconds) {
-      plane.constant = groundY + cutHeight(seconds);
-      const { fromSeconds, toSeconds, share } = STALL_BUILD.stretch;
-      const part = (seconds - fromSeconds) / (toSeconds - fromSeconds);
-      model.scale.y = part > 0 && part < 1 ? 1 + Math.sin(part * Math.PI) * share : 1;
-      if (!goods) return;
-      const drop = STALL_BUILD.goods;
-      const fall = (seconds - drop.fromSeconds) / (STALL_BUILD.seconds - drop.fromSeconds);
-      goods.visible = fall > 0;
-      goods.position.y = drop.dropMeters * Math.max(0, 1 - Math.min(1, fall)) ** 2;
+    pose(segundos) {
+      plano.constant = yDoTerreno + cortarAltura(segundos);
+      const { inicioEmSegundos, fimEmSegundos, parte } = MONTAGEM_DA_BARRACA.esticar;
+      const andamento = (segundos - inicioEmSegundos) / (fimEmSegundos - inicioEmSegundos);
+      modelo.scale.y =
+        andamento > 0 && andamento < 1 ? 1 + Math.sin(andamento * Math.PI) * parte : 1;
+      if (!mercadorias) return;
+      const soltura = MONTAGEM_DA_BARRACA.mercadorias;
+      const queda =
+        (segundos - soltura.inicioEmSegundos) /
+        (MONTAGEM_DA_BARRACA.segundos - soltura.inicioEmSegundos);
+      mercadorias.visible = queda > 0;
+      mercadorias.position.y = soltura.quedaEmMetros * Math.max(0, 1 - Math.min(1, queda)) ** 2;
     },
     dispose() {
       for (const material of materials) material.dispose();
-      if (!goods) return;
-      (goods.material as Material).dispose();
-      goods.dispose();
+      if (!mercadorias) return;
+      (mercadorias.material as Material).dispose();
+      mercadorias.dispose();
     },
   };
 }

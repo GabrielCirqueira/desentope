@@ -1,57 +1,57 @@
 // O robô do lote 9: conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
 // aparecem, contando a ida, a volta e o tempo de segurar o E (tópico 178).
-import { REPAIR } from '#configuracao/reabertura/consertos';
-import { SHOP } from '#configuracao/reabertura/lojas';
-import { getStats } from '#regras/comercio/numeros-das-melhorias';
-import { residentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { canPay, repairStage } from '#regras/reabertura/consertos';
-import { doorPoint, shopStage } from '#regras/reabertura/lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { placeAt } from '../apoio/parar-diante';
-import { step } from '../apoio/passo-vigiado';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
+import { LOJA } from '#configuracao/reabertura/lojas';
+import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
+import { etapaDaLoja, pontoDaPorta } from '#regras/reabertura/lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { colocarEm } from '../apoio/parar-diante';
+import { passo } from '../apoio/passo-vigiado';
 
-const HOLD: readonly { type: 'sellHold' }[] = [{ type: 'sellHold' }];
-const TICK_SECONDS = 0.1;
-const AIM_SECONDS = 0.4;
+const SEGURADA: readonly { type: 'sellHold' }[] = [{ type: 'sellHold' }];
+const PASSO_EM_SEGUNDOS = 0.1;
+const MIRA_EM_SEGUNDOS = 0.4;
 /** Segurar o E por tanto tempo e desistir. */
-const GIVE_UP_SECONDS = 8;
+const SEGUNDOS_ATE_DESISTIR = 8;
 
 export interface Spender {
-  state: GameState;
+  estado: EstadoDoJogo;
   /** Conta o tempo de uma atividade na partida do robô. */
-  spend(activity: string, seconds: number): void;
+  gastar(atividade: string, segundos: number): void;
   /** Dinheiro gasto em consertos e lojas. */
-  revivalSpent: { value: number };
+  reaberturaGasta: { valor: number };
 }
 
 /** Vai até o ponto, faz o que for, e volta ao lugar de antes, contando a ida e a volta. */
-function visit(spender: Spender, x: number, z: number, act: () => number): void {
-  const { state } = spender;
-  const from = { x: state.player.x, z: state.player.z };
-  const meters = 2 * Math.hypot(from.x - x, from.z - z);
-  const walking = meters / getStats(state.levels).runMetersPerSecond + AIM_SECONDS;
-  step(state, [], walking);
-  placeAt(state, x, z, 1);
-  const held = act();
-  Object.assign(state.player, from);
-  spender.spend('walk', walking);
-  spender.spend('revival', held);
+function visitar(spender: Spender, x: number, z: number, act: () => number): void {
+  const { estado } = spender;
+  const from = { x: estado.jogador.x, z: estado.jogador.z };
+  const metros = 2 * Math.hypot(from.x - x, from.z - z);
+  const andando = metros / pegarNumeros(estado.niveis).corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
+  passo(estado, [], andando);
+  colocarEm(estado, x, z, 1);
+  const segurado = act();
+  Object.assign(estado.jogador, from);
+  spender.gastar('walk', andando);
+  spender.gastar('revival', segurado);
 }
 
-function holdUntil(state: GameState, done: () => boolean): number {
-  let seconds = 0;
-  step(state, [], TICK_SECONDS);
-  while (!done() && seconds < GIVE_UP_SECONDS) {
-    step(state, HOLD, TICK_SECONDS);
-    seconds += TICK_SECONDS;
+function segurarAte(estado: EstadoDoJogo, pronto: () => boolean): number {
+  let segundos = 0;
+  passo(estado, [], PASSO_EM_SEGUNDOS);
+  while (!pronto() && segundos < SEGUNDOS_ATE_DESISTIR) {
+    passo(estado, SEGURADA, PASSO_EM_SEGUNDOS);
+    segundos += PASSO_EM_SEGUNDOS;
   }
-  step(state, [], TICK_SECONDS);
-  return seconds;
+  passo(estado, [], PASSO_EM_SEGUNDOS);
+  return segundos;
 }
 
 /** Os quatro lados de um conserto, a meia distância do alcance. */
-const SIDES: readonly (readonly [number, number])[] = [
+const LADOS: readonly (readonly [number, number])[] = [
   [0, -1],
   [0, 1],
   [-1, 0],
@@ -59,80 +59,82 @@ const SIDES: readonly (readonly [number, number])[] = [
 ];
 
 /** Conserto que o robô tentou de todos os lados e não conseguiu: não repete na mesma volta. */
-let gaveUp = new WeakMap<GameState, Set<string>>();
+let desistiu = new WeakMap<EstadoDoJogo, Set<string>>();
 
 /** Uma volta nova: o que atrapalhava (o carrinho parado ali) pode ter saído. */
-export function tryEverythingAgain(): void {
-  gaveUp = new WeakMap();
+export function tentarTudoDeNovo(): void {
+  desistiu = new WeakMap();
 }
 
-function repairOne(spender: Spender, index: number): boolean {
-  const { state } = spender;
-  const rules = dataOf(state).repairs[index];
-  if (!rules || repairStage(state, index) !== 'ready') return false;
-  if (!canPay(state, index)) return false;
-  const key = `${state.region}:${index}`;
-  const failed = gaveUp.get(state) ?? new Set<string>();
-  gaveUp.set(state, failed);
-  if (failed.has(key)) return false;
-  const before = state.money;
-  const done = (): boolean => state.revival.repaired[index] === true;
+function consertarUm(spender: Spender, indice: number): boolean {
+  const { estado } = spender;
+  const regras = dadosDe(estado).consertos[indice];
+  if (!regras || etapaDoConserto(estado, indice) !== 'ready') return false;
+  if (!podePagar(estado, indice)) return false;
+  const chave = `${estado.regiao}:${indice}`;
+  const failed = desistiu.get(estado) ?? new Set<string>();
+  desistiu.set(estado, failed);
+  if (failed.has(chave)) return false;
+  const antes = estado.dinheiro;
+  const pronto = (): boolean => estado.reabertura.consertado[indice] === true;
   // Perto da barraca ou da caçamba o E é delas: como uma pessoa, muda de lado.
-  for (const [dx, dz] of SIDES) {
-    if (done()) break;
-    const reach = REPAIR.reachMeters / 2;
-    visit(spender, rules.x + dx * reach, rules.z + dz * reach, () => holdUntil(state, done));
+  for (const [dx, dz] of LADOS) {
+    if (pronto()) break;
+    const alcance = CONSERTO.alcanceEmMetros / 2;
+    visitar(spender, regras.x + dx * alcance, regras.z + dz * alcance, () =>
+      segurarAte(estado, pronto),
+    );
   }
-  spender.revivalSpent.value += before - state.money;
-  if (!done()) failed.add(key);
+  spender.reaberturaGasta.valor += antes - estado.dinheiro;
+  if (!pronto()) failed.add(chave);
   return true;
 }
 
-function reopenOne(spender: Spender, index: number): boolean {
-  const { state } = spender;
-  const rules = dataOf(state).shops[index];
-  if (!rules || shopStage(state, index) !== 'freed') return false;
-  const paid = state.revival.shopPaid[index] === true;
-  if (!paid && state.money < rules.priceDollars) return false;
-  const door = doorPoint(dataOf(state), index);
-  const before = state.money;
-  visit(spender, door.x, door.z, () =>
-    holdUntil(state, () => state.revival.shopOpen[index] === true),
+function reabrirUm(spender: Spender, indice: number): boolean {
+  const { estado } = spender;
+  const regras = dadosDe(estado).lojas[indice];
+  if (!regras || etapaDaLoja(estado, indice) !== 'freed') return false;
+  const pago = estado.reabertura.lojaPaga[indice] === true;
+  if (!pago && estado.dinheiro < regras.precoEmDinheiro) return false;
+  const porta = pontoDaPorta(dadosDe(estado), indice);
+  const antes = estado.dinheiro;
+  visitar(spender, porta.x, porta.z, () =>
+    segurarAte(estado, () => estado.reabertura.shopOpen[indice] === true),
   );
-  spender.revivalSpent.value += before - state.money;
+  spender.reaberturaGasta.valor += antes - estado.dinheiro;
   return true;
 }
 
-export function acceptRequest(spender: Spender): boolean {
-  const { state } = spender;
-  const { request } = state.revival;
-  if (request.stage !== 'offered' || !request.giver) return false;
-  const pose = residentPose(state, request.giver);
+export function aceitarPedido(spender: Spender): boolean {
+  const { estado } = spender;
+  const { pedido } = estado.reabertura;
+  if (pedido.etapa !== 'offered' || !pedido.mandante) return false;
+  const pose = poseDoMorador(estado, pedido.mandante);
   if (!pose) return false;
-  visit(spender, pose.x, pose.z, () => {
-    step(state, [], TICK_SECONDS);
-    step(state, HOLD, TICK_SECONDS);
-    step(state, [], TICK_SECONDS);
-    return 3 * TICK_SECONDS;
+  visitar(spender, pose.x, pose.z, () => {
+    passo(estado, [], PASSO_EM_SEGUNDOS);
+    passo(estado, SEGURADA, PASSO_EM_SEGUNDOS);
+    passo(estado, [], PASSO_EM_SEGUNDOS);
+    return 3 * PASSO_EM_SEGUNDOS;
   });
-  return request.stage !== 'offered';
+  return pedido.etapa !== 'offered';
 }
 
 /** Faz uma coisa do lote 9 que esteja ao alcance; devolve se fez. */
-export function reviveOnce(spender: Spender): boolean {
-  if (acceptRequest(spender)) return true;
-  const data = dataOf(spender.state);
-  for (const [index] of data.shops.entries()) if (reopenOne(spender, index)) return true;
-  for (const [index] of data.repairs.entries()) if (repairOne(spender, index)) return true;
+export function reviverUmaVez(spender: Spender): boolean {
+  if (aceitarPedido(spender)) return true;
+  const dados = dadosDe(spender.estado);
+  for (const [indice] of dados.lojas.entries()) if (reabrirUm(spender, indice)) return true;
+  for (const [indice] of dados.consertos.entries()) if (consertarUm(spender, indice)) return true;
   return false;
 }
 
 /** Tudo que o robô consegue fazer agora, um depois do outro. */
-export function reviveAll(spender: Spender): void {
-  const data = dataOf(spender.state);
-  for (let guard = 0; guard < data.repairs.length + data.shops.length + 2; guard++) {
-    if (!reviveOnce(spender)) return;
+export function reviverTudo(spender: Spender): void {
+  const dados = dadosDe(spender.estado);
+  for (let guard = 0; guard < dados.consertos.length + dados.lojas.length + 2; guard++) {
+    if (!reviverUmaVez(spender)) return;
   }
 }
 
-export const SHOP_PLANKS = SHOP.planks;
+export const TABUAS_DA_LOJA = LOJA.tabuas;

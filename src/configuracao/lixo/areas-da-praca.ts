@@ -1,151 +1,157 @@
 // As 8 áreas da praça: uma por material, na ordem em que o jogo as apresenta (a ordem de jogo é
 // livre). As peças somam 10.000; só a posição de cada alvo é sorteada. Ver docs/referencia/jogo.md.
-import type { LayerId } from '#configuracao/lixo/resistencia';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
-export interface AreaRules {
-  id: LayerId;
+export interface RegrasDaArea {
+  id: IdDoMaterial;
   /** Dano para soltar uma peça de monte. */
-  resistance: number;
-  moneyPerPiece: number;
+  resistencia: number;
+  dinheiroPorPeca: number;
   /** Quantas peças há em montes, divididas em partes iguais entre eles. */
-  pilePieces: number;
-  piles: number;
+  pecasDoMonte: number;
+  montes: number;
   /** Cada solto vale uma peça. */
-  looseCount: number;
-  bigCount: number;
-  piecesPerBig: number;
-  dirtCount: number;
-  piecesPerDirt: number;
+  quantidadeDeSoltos: number;
+  quantidadeDeGrandes: number;
+  pecasPorGrande: number;
+  quantidadeDeSujeiras: number;
+  pecasPorSujeira: number;
   /** O ralo da área, no centro dela. */
-  piecesPerDrain: number;
+  pecasPorRalo: number;
   /** Só nas regiões de fora: o segundo material, que traz 30% dos modelos. */
-  second?: LayerId;
+  second?: IdDoMaterial;
 }
 
 export const AREAS = [
   {
     id: 'leaves',
-    resistance: 7,
-    moneyPerPiece: 1,
-    pilePieces: 117,
-    piles: 5,
-    looseCount: 10,
-    bigCount: 1,
-    piecesPerBig: 9,
-    dirtCount: 2,
-    piecesPerDirt: 6,
-    piecesPerDrain: 2,
+    resistencia: 7,
+    dinheiroPorPeca: 1,
+    pecasDoMonte: 117,
+    montes: 5,
+    quantidadeDeSoltos: 10,
+    quantidadeDeGrandes: 1,
+    pecasPorGrande: 9,
+    quantidadeDeSujeiras: 2,
+    pecasPorSujeira: 6,
+    pecasPorRalo: 2,
   },
   {
     id: 'bags',
-    resistance: 12,
-    moneyPerPiece: 2,
-    pilePieces: 280,
-    piles: 6,
-    looseCount: 16,
-    bigCount: 1,
-    piecesPerBig: 21,
-    dirtCount: 3,
-    piecesPerDirt: 9,
-    piecesPerDrain: 6,
+    resistencia: 12,
+    dinheiroPorPeca: 2,
+    pecasDoMonte: 280,
+    montes: 6,
+    quantidadeDeSoltos: 16,
+    quantidadeDeGrandes: 1,
+    pecasPorGrande: 21,
+    quantidadeDeSujeiras: 3,
+    pecasPorSujeira: 9,
+    pecasPorRalo: 6,
   },
   {
     id: 'bottles',
-    resistance: 24,
-    moneyPerPiece: 6,
-    pilePieces: 560,
-    piles: 6,
-    looseCount: 31,
-    bigCount: 2,
-    piecesPerBig: 21,
-    dirtCount: 4,
-    piecesPerDirt: 14,
-    piecesPerDrain: 11,
+    resistencia: 24,
+    dinheiroPorPeca: 6,
+    pecasDoMonte: 560,
+    montes: 6,
+    quantidadeDeSoltos: 31,
+    quantidadeDeGrandes: 2,
+    pecasPorGrande: 21,
+    quantidadeDeSujeiras: 4,
+    pecasPorSujeira: 14,
+    pecasPorRalo: 11,
   },
   {
     id: 'mud',
-    resistance: 47,
-    moneyPerPiece: 14,
-    pilePieces: 880,
-    piles: 7,
-    looseCount: 46,
-    bigCount: 2,
-    piecesPerBig: 33,
-    dirtCount: 5,
-    piecesPerDirt: 18,
-    piecesPerDrain: 18,
+    resistencia: 47,
+    dinheiroPorPeca: 14,
+    pecasDoMonte: 880,
+    montes: 7,
+    quantidadeDeSoltos: 46,
+    quantidadeDeGrandes: 2,
+    pecasPorGrande: 33,
+    quantidadeDeSujeiras: 5,
+    pecasPorSujeira: 18,
+    pecasPorRalo: 18,
   },
   {
     id: 'wood',
-    resistance: 108,
-    moneyPerPiece: 31,
-    pilePieces: 1200,
-    piles: 8,
-    looseCount: 66,
-    bigCount: 3,
-    piecesPerBig: 30,
-    dirtCount: 6,
-    piecesPerDirt: 20,
-    piecesPerDrain: 24,
+    resistencia: 108,
+    dinheiroPorPeca: 31,
+    pecasDoMonte: 1200,
+    montes: 8,
+    quantidadeDeSoltos: 66,
+    quantidadeDeGrandes: 3,
+    pecasPorGrande: 30,
+    quantidadeDeSujeiras: 6,
+    pecasPorSujeira: 20,
+    pecasPorRalo: 24,
   },
   {
     id: 'tires',
-    resistance: 227,
-    moneyPerPiece: 77,
-    pilePieces: 1520,
-    piles: 8,
-    looseCount: 82,
-    bigCount: 3,
-    piecesPerBig: 38,
-    dirtCount: 7,
-    piecesPerDirt: 22,
-    piecesPerDrain: 30,
+    resistencia: 227,
+    dinheiroPorPeca: 77,
+    pecasDoMonte: 1520,
+    montes: 8,
+    quantidadeDeSoltos: 82,
+    quantidadeDeGrandes: 3,
+    pecasPorGrande: 38,
+    quantidadeDeSujeiras: 7,
+    pecasPorSujeira: 22,
+    pecasPorRalo: 30,
   },
   {
     id: 'metal',
-    resistance: 443,
-    moneyPerPiece: 181,
-    pilePieces: 1680,
-    piles: 9,
-    looseCount: 92,
-    bigCount: 3,
-    piecesPerBig: 42,
-    dirtCount: 8,
-    piecesPerDirt: 21,
-    piecesPerDrain: 34,
+    resistencia: 443,
+    dinheiroPorPeca: 181,
+    pecasDoMonte: 1680,
+    montes: 9,
+    quantidadeDeSoltos: 92,
+    quantidadeDeGrandes: 3,
+    pecasPorGrande: 42,
+    quantidadeDeSujeiras: 8,
+    pecasPorSujeira: 21,
+    pecasPorRalo: 34,
   },
   {
     id: 'concrete',
-    resistance: 864,
-    moneyPerPiece: 432,
-    pilePieces: 1760,
-    piles: 10,
-    looseCount: 93,
-    bigCount: 4,
-    piecesPerBig: 33,
-    dirtCount: 9,
-    piecesPerDirt: 20,
-    piecesPerDrain: 35,
+    resistencia: 864,
+    dinheiroPorPeca: 432,
+    pecasDoMonte: 1760,
+    montes: 10,
+    quantidadeDeSoltos: 93,
+    quantidadeDeGrandes: 4,
+    pecasPorGrande: 33,
+    quantidadeDeSujeiras: 9,
+    pecasPorSujeira: 20,
+    pecasPorRalo: 35,
   },
-] as const satisfies readonly AreaRules[];
+] as const satisfies readonly RegrasDaArea[];
 
-export const TOTAL_PIECES = 10_000;
+export const PECAS_DO_TOTAL = 10_000;
 
 /** Peças de cada área ao começar (todos os tipos pesam 1 por peça). */
-export const AREA_TOTALS: readonly number[] = AREAS.map(
+export const TOTAIS_DA_AREA: readonly number[] = AREAS.map(
   (area) =>
-    area.pilePieces +
-    area.looseCount +
-    area.bigCount * area.piecesPerBig +
-    area.dirtCount * area.piecesPerDirt +
-    area.piecesPerDrain,
+    area.pecasDoMonte +
+    area.quantidadeDeSoltos +
+    area.quantidadeDeGrandes * area.pecasPorGrande +
+    area.quantidadeDeSujeiras * area.pecasPorSujeira +
+    area.pecasPorRalo,
 );
 
 /** Quantos alvos há na partida: o ralo, os grandes, os montes, as sujeiras e os soltos de cada área. */
-export const TARGET_COUNT = AREAS.reduce(
-  (sum, area) => sum + 1 + area.bigCount + area.piles + area.dirtCount + area.looseCount,
+export const QUANTIDADE_DE_ALVOS = AREAS.reduce(
+  (soma, area) =>
+    soma +
+    1 +
+    area.quantidadeDeGrandes +
+    area.montes +
+    area.quantidadeDeSujeiras +
+    area.quantidadeDeSoltos,
   0,
 );
 
 /** O concreto rende muito: os montes e objetos grandes dele esperam estas áreas prontas (D8). */
-export const AREA_LOCK = { area: 7, areasNeeded: 4 } as const;
+export const TRAVA_DA_AREA = { area: 7, areasNecessarias: 4 } as const;

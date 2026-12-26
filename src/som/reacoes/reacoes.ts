@@ -1,21 +1,21 @@
-import type { ModelName } from '#configuracao/cena/modelos';
-import type { ToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
-import { getCrackStage, getMaterial } from '#configuracao/lixo/materiais';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
-import { AUDIO, type SoundName } from '#configuracao/som/sons';
-import type { GameEvent } from '#regras/partida/eventos';
-import type { AudioEngine } from '#som/motor/motor-de-som';
-import { createLifeReactions } from '#som/reacoes/reacoes-da-cidade';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import type { IdDaFerramenta } from '#configuracao/ferramentas/comum/ferramentas';
+import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
+import { pegarEtapaDaRachadura, pegarMaterial } from '#configuracao/lixo/materiais';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
+import { AUDIO, type NomeDoSom } from '#configuracao/som/sons';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import type { MotorDoAudio } from '#som/motor/motor-de-som';
+import { criarReacoesDaVida } from '#som/reacoes/reacoes-da-cidade';
 
 /** O evento de tirar a peça vem logo depois do de catar, no mesmo passo. */
-const PICK_SKIP_MS = 20;
+const PULAR_DA_ESCOLHA_EM_MS = 20;
 
-const material = (layerIndex: number) => getMaterial(LAYERS[layerIndex]?.id);
+const material = (indiceDaArea: number) => pegarMaterial(MATERIAIS[indiceDaArea]?.id);
 
 /** Acontecimentos que têm um som só, sempre o mesmo. */
-const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
+const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
   layerCleared: 'areaClean',
   backpackFull: 'backpackFull',
   upgradeBought: 'buy',
@@ -50,139 +50,155 @@ const SIMPLE: Partial<Record<GameEvent['type'], SoundName>> = {
 };
 
 /** Mão, pá e gancho soam a cada puxada; mangueira e sucção soam enquanto ligadas. */
-function playTool(audio: AudioEngine, tool: ToolId): void {
-  if (tool === 'hand' || tool === 'shovel' || tool === 'hook') audio.play(tool);
+function tocarFerramenta(audio: MotorDoAudio, ferramenta: IdDaFerramenta): void {
+  if (ferramenta === 'hand' || ferramenta === 'shovel' || ferramenta === 'hook')
+    audio.tocar(ferramenta);
 }
 
 /** A peça rachando soa cada vez mais grave. */
-function playHit(audio: AudioEngine, layerIndex: number, damage: number): void {
-  const resistance = LAYERS[layerIndex]?.resistance ?? 1;
-  const stage = getCrackStage(material(layerIndex), damage / resistance);
-  const pitch = 1 - stage * AUDIO.crackPitchStep;
-  audio.play(material(layerIndex).sound, AUDIO.hitVolume, 0, pitch);
+function tocarBatida(audio: MotorDoAudio, indiceDaArea: number, dano: number): void {
+  const resistencia = MATERIAIS[indiceDaArea]?.resistencia ?? 1;
+  const etapa = pegarEtapaDaRachadura(material(indiceDaArea), dano / resistencia);
+  const inclinacao = 1 - etapa * AUDIO.passoDaInclinacaoDaRachadura;
+  audio.tocar(material(indiceDaArea).som, AUDIO.volumeDaBatida, 0, inclinacao);
 }
 
 /** A peça cai na mochila de lona (ou é engolida pela sucção), baixinho, logo depois. */
-function playIntoBackpack(audio: AudioEngine, tool: ToolId, toBackpack: boolean): void {
-  if (toBackpack) audio.play(tool === 'suction' ? 'suctionIn' : 'backpackIn', 1, 0.12);
+function tocarNaMochila(
+  audio: MotorDoAudio,
+  ferramenta: IdDaFerramenta,
+  paraMochila: boolean,
+): void {
+  if (paraMochila) audio.tocar(ferramenta === 'suction' ? 'suctionIn' : 'backpackIn', 1, 0.12);
 }
 
-export interface Played {
-  damage: number;
-  tool: ToolId;
-  describe(target: number): { kind: TargetKind; model: ModelName | null } | null;
+export interface Tocado {
+  dano: number;
+  ferramenta: IdDaFerramenta;
+  descrever(alvo: number): { tipo: TipoDoAlvo; model: NomeDoModelo | null } | null;
 }
 
 /** Catar vários de uma vez: no máximo 3 sons, cada um mais agudo que o anterior. */
-function playPicks(audio: AudioEngine, count: number): void {
-  const sounds = Math.min(count, AUDIO.maxPickSounds);
-  for (let i = 0; i < sounds; i++) {
-    audio.play('pick', 1, i * AUDIO.pickGapSeconds, 1 + i * AUDIO.pickPitchStep);
+function tocarEscolhas(audio: MotorDoAudio, quantidade: number): void {
+  const sons = Math.min(quantidade, AUDIO.sonsDaEscolhaMaxima);
+  for (let i = 0; i < sons; i++) {
+    audio.tocar(
+      'pick',
+      1,
+      i * AUDIO.vaoDaEscolhaEmSegundos,
+      1 + i * AUDIO.passoDaInclinacaoDaEscolha,
+    );
   }
 }
 
 /** O golpe do machado e da marreta, e a rachadura que corre. */
-function reactToBlow(audio: AudioEngine, event: GameEvent): void {
-  if (event.type === 'crackRan') audio.play('bigRelease');
-  if (event.type !== 'swingStruck') return;
-  if (event.tool === 'axe') audio.play('pullWood');
-  else audio.play('pullConcrete', 1, 0, AUDIO.sledgePitch);
+function reagirAGolpe(audio: MotorDoAudio, evento: EventoDoJogo): void {
+  if (evento.type === 'crackRan') audio.tocar('bigRelease');
+  if (evento.type !== 'swingStruck') return;
+  if (evento.ferramenta === 'axe') audio.tocar('pullWood');
+  else audio.tocar('pullConcrete', 1, 0, AUDIO.inclinacaoDaMarreta);
 }
 
 /** O gancho que sai e prende, e as folhas que o rastelo entrega. */
-function reactToGesture(audio: AudioEngine, event: GameEvent): void {
-  if (event.type === 'hookThrown')
-    audio.play('hook', AUDIO.hookThrowVolume, 0, AUDIO.hookThrowPitch);
-  if (event.type === 'hookStuck') audio.play('hook');
-  if (event.type === 'pileWashed') audio.play('cleanStep');
-  reactToBlow(audio, event);
-  if (event.type === 'shovelThrown') {
-    audio.play('shovel');
-    if (event.quality === 'good') audio.play('cleanStep');
+function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
+  if (evento.type === 'hookThrown')
+    audio.tocar('hook', AUDIO.volumeDoArremessoDoGancho, 0, AUDIO.inclinacaoDoArremessoDoGancho);
+  if (evento.type === 'hookStuck') audio.tocar('hook');
+  if (evento.type === 'pileWashed') audio.tocar('cleanStep');
+  reagirAGolpe(audio, evento);
+  if (evento.type === 'shovelThrown') {
+    audio.tocar('shovel');
+    if (evento.quality === 'good') audio.tocar('cleanStep');
   }
-  if (event.type === 'rakeReleased') {
-    audio.play('pullLeaves');
-    if (event.stored > 0) audio.play('backpackIn', 1, AUDIO.rakeLandSeconds);
-    if (event.money > 0) audio.play('coin', 1, AUDIO.rakeLandSeconds);
+  if (evento.type === 'rakeReleased') {
+    audio.tocar('pullLeaves');
+    if (evento.guardado > 0) audio.tocar('backpackIn', 1, AUDIO.pousoDoRasteloEmSegundos);
+    if (evento.dinheiro > 0) audio.tocar('coin', 1, AUDIO.pousoDoRasteloEmSegundos);
   }
 }
 
 /** A venda: uma moeda por queda, cada vez mais aguda, e a tampa no fim. */
-function createSaleSound(audio: AudioEngine): (event: GameEvent) => void {
-  let lastMs = 0;
-  return (event) => {
-    if (event.type === 'sold') audio.play('truck', AUDIO.lidVolume, SALE_VIEW.lid.fallSeconds);
-    if (event.type !== 'saleLanded') return;
-    const now = performance.now();
-    if (now - lastMs < AUDIO.saleGapSeconds * 1000) return;
-    lastMs = now;
-    audio.play('coin', AUDIO.saleVolume, 0, 1 + event.share * AUDIO.salePitchRise);
+function criarSomDaVenda(audio: MotorDoAudio): (evento: EventoDoJogo) => void {
+  let ultimoEmMs = 0;
+  return (evento) => {
+    if (evento.type === 'sold')
+      audio.tocar('truck', AUDIO.volumeDaTampa, DESENHO_DA_VENDA.tampa.quedaEmSegundos);
+    if (evento.type !== 'saleLanded') return;
+    const agora = performance.now();
+    if (agora - ultimoEmMs < AUDIO.vaoDaVendaEmSegundos * 1000) return;
+    ultimoEmMs = agora;
+    audio.tocar('coin', AUDIO.volumeDaVenda, 0, 1 + evento.parte * AUDIO.subidaDaInclinacaoDaVenda);
   };
 }
 
 /** O piano desafina a cada tranco; o fliperama apita ao sair. */
-function reactToBig(audio: AudioEngine, played: Played, event: GameEvent): void {
-  if (event.type !== 'bigReleased' && event.type !== 'targetHit') return;
-  const model = played.describe(event.target)?.model;
-  if (model === 'piano') audio.play('piano');
-  if (event.type !== 'bigReleased') return;
-  if (model === 'arcade') audio.play('arcade');
-  if (model === 'kiddie-pool') audio.play('poolDeflate');
+function reagirAGrande(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo): void {
+  if (evento.type !== 'bigReleased' && evento.type !== 'targetHit') return;
+  const modelo = tocado.descrever(evento.alvo)?.model;
+  if (modelo === 'piano') audio.tocar('piano');
+  if (evento.type !== 'bigReleased') return;
+  if (modelo === 'arcade') audio.tocar('arcade');
+  if (modelo === 'kiddie-pool') audio.tocar('poolDeflate');
 }
 
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
-function reactToActivity(audio: AudioEngine, played: Played, event: GameEvent): boolean {
-  if (event.type === 'bigReleased') {
-    audio.play('bigRelease');
-    audio.play('truck', 1, AUDIO.truckDelaySeconds);
+function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo): boolean {
+  if (evento.type === 'bigReleased') {
+    audio.tocar('bigRelease');
+    audio.tocar('truck', 1, AUDIO.atrasoDoCaminhaoEmSegundos);
   }
-  reactToGesture(audio, event);
-  reactToBig(audio, played, event);
-  if (event.type === 'combo')
-    audio.play('pick', 1, 0, AUDIO.comboPitchBase * AUDIO.comboPitchStep ** event.step);
-  if (event.type === 'pieceTaken' && played.describe(event.target)?.kind === 'loose') {
-    playPicks(audio, event.count);
-    audio.play('backpackIn', 1, 0.15);
+  reagirAGesto(audio, evento);
+  reagirAGrande(audio, tocado, evento);
+  if (evento.type === 'combo')
+    audio.tocar(
+      'pick',
+      1,
+      0,
+      AUDIO.baseDaInclinacaoDoCombo * AUDIO.passoDaInclinacaoDoCombo ** evento.passo,
+    );
+  if (evento.type === 'pieceTaken' && tocado.descrever(evento.alvo)?.tipo === 'loose') {
+    tocarEscolhas(audio, evento.quantidade);
+    audio.tocar('backpackIn', 1, 0.15);
     return true;
   }
-  const info = 'target' in event ? played.describe(event.target) : null;
-  if (event.type === 'targetCleared' && info?.kind === 'drain') {
-    audio.play('drainOpen');
-    audio.play('drainWhirl', 1, AUDIO.drainWhirlDelaySeconds);
+  const dados = 'alvo' in evento ? tocado.descrever(evento.alvo) : null;
+  if (evento.type === 'targetCleared' && dados?.tipo === 'drain') {
+    audio.tocar('drainOpen');
+    audio.tocar('drainWhirl', 1, AUDIO.atrasoDoRedemoinhoDoRaloEmSegundos);
   }
-  if (event.type === 'pileFell') audio.play('bigRelease', event.collapsed ? 1 : 0.5);
+  if (evento.type === 'pileFell') audio.tocar('bigRelease', evento.desabou ? 1 : 0.5);
   return false;
 }
 
 /** Liga cada evento das regras ao som dele (ver reaction-map). */
-export function createSoundReactions(
-  audio: AudioEngine,
-  getPlayed: () => Played,
-): (event: GameEvent) => void {
-  const life = createLifeReactions(audio);
-  const sale = createSaleSound(audio);
-  let lastRemovalMs = 0;
-  let lastPickMs = Number.NEGATIVE_INFINITY;
-  return (event) => {
-    if (reactToActivity(audio, getPlayed(), event)) lastPickMs = performance.now();
+export function criarReacoesDoSom(
+  audio: MotorDoAudio,
+  pegarTocado: () => Tocado,
+): (evento: EventoDoJogo) => void {
+  const vida = criarReacoesDaVida(audio);
+  const venda = criarSomDaVenda(audio);
+  let ultimaRetiradaEmMs = 0;
+  let ultimaEscolhaEmMs = Number.NEGATIVE_INFINITY;
+  return (evento) => {
+    if (reagirAAtividade(audio, pegarTocado(), evento)) ultimaEscolhaEmMs = performance.now();
     // Um solto catado já tem o som dele: o do material não soa por cima.
-    const picked = performance.now() - lastPickMs < PICK_SKIP_MS;
-    if (event.type === 'pieceRemoved' && !picked) {
-      lastRemovalMs = performance.now();
-      const extra = 1 + (event.count - 1) * AUDIO.volumePerExtraPiece;
-      const scale = Math.min(extra, AUDIO.maxVolumeScale);
-      audio.play(material(event.layerIndex).sound, scale);
-      playTool(audio, getPlayed().tool);
-      playIntoBackpack(audio, getPlayed().tool, event.toBackpack !== false);
+    const escolhido = performance.now() - ultimaEscolhaEmMs < PULAR_DA_ESCOLHA_EM_MS;
+    if (evento.type === 'pieceRemoved' && !escolhido) {
+      ultimaRetiradaEmMs = performance.now();
+      const extra = 1 + (evento.quantidade - 1) * AUDIO.volumePorPecaDaExtra;
+      const escala = Math.min(extra, AUDIO.escalaDoVolumeMaximo);
+      audio.tocar(material(evento.indiceDaArea).som, escala);
+      tocarFerramenta(audio, pegarTocado().ferramenta);
+      tocarNaMochila(audio, pegarTocado().ferramenta, evento.paraMochila !== false);
     }
-    const justRemoved = performance.now() - lastRemovalMs < AUDIO.hitMuteSeconds * 1000;
-    if (event.type === 'pieceHit' && !justRemoved) {
-      playHit(audio, event.layerIndex, getPlayed().damage);
-      playTool(audio, getPlayed().tool);
+    const agoraTirado = performance.now() - ultimaRetiradaEmMs < AUDIO.batidaMudaEmSegundos * 1000;
+    if (evento.type === 'pieceHit' && !agoraTirado) {
+      tocarBatida(audio, evento.indiceDaArea, pegarTocado().dano);
+      tocarFerramenta(audio, pegarTocado().ferramenta);
     }
-    life(event);
-    sale(event);
-    const simple = SIMPLE[event.type];
-    if (simple) audio.play(simple);
+    vida(evento);
+    venda(evento);
+    const simples = SIMPLES[evento.type];
+    if (simples) audio.tocar(simples);
   };
 }

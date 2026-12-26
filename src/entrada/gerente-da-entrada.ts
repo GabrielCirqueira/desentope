@@ -1,71 +1,71 @@
-import { createGamepad, type GamepadMap } from '#entrada/controle/controle';
-import type { InputState } from '#entrada/intencao';
-import { type Binding, DEFAULT_BINDINGS } from '#entrada/teclado/teclas';
+import { criarControle, type MapaDoControle } from '#entrada/controle/controle';
+import type { EstadoDaEntrada } from '#entrada/intencao';
+import { ATALHOS_DO_PADRAO, type Atalho } from '#entrada/teclado/teclas';
 
-export interface InputManager {
-  press(code: string): void;
-  release(code: string): void;
-  moveLook(dx: number, dy: number): void;
+export interface GerenteDaEntrada {
+  toque(codigo: string): void;
+  soltar(codigo: string): void;
+  moverOlhar(dx: number, dy: number): void;
   /** Solta tudo, ao perder o foco ou o mouse preso. */
-  releaseAll(): void;
+  soltarTudo(): void;
   /** Preenche `out` e consome os toques únicos e o movimento do mouse. */
-  read(out: InputState): InputState;
+  ler(paraFora: EstadoDaEntrada): EstadoDaEntrada;
 }
 
-export function createInputManager(
-  pad: GamepadMap,
-  bindings: Readonly<Record<string, Binding>> = DEFAULT_BINDINGS,
-): InputManager {
-  const held = new Set<Binding>();
+export function criarGerenteDaEntrada(
+  mapaDoControle: MapaDoControle,
+  atalhos: Readonly<Record<string, Atalho>> = ATALHOS_DO_PADRAO,
+): GerenteDaEntrada {
+  const segurado = new Set<Atalho>();
   // Guarda apertos mais curtos que um passo, para nenhum clique se perder.
-  const tapped = new Set<Binding>();
-  const look = { x: 0, y: 0 };
-  const gamepad = createGamepad(pad);
-  const axis = (positive: Binding, negative: Binding) =>
-    Number(held.has(positive)) - Number(held.has(negative));
+  const tocado = new Set<Atalho>();
+  const olhar = { x: 0, y: 0 };
+  const controle = criarControle(mapaDoControle);
+  const eixo = (positivo: Atalho, negativo: Atalho) =>
+    Number(segurado.has(positivo)) - Number(segurado.has(negativo));
 
   return {
-    press(code) {
-      const binding = bindings[code];
-      if (!binding || held.has(binding)) return;
-      held.add(binding);
-      tapped.add(binding);
+    toque(codigo) {
+      const atalho = atalhos[codigo];
+      if (!atalho || segurado.has(atalho)) return;
+      segurado.add(atalho);
+      tocado.add(atalho);
     },
-    release(code) {
-      const binding = bindings[code];
-      if (binding) held.delete(binding);
+    soltar(codigo) {
+      const atalho = atalhos[codigo];
+      if (atalho) segurado.delete(atalho);
     },
-    moveLook(dx, dy) {
-      look.x += dx;
-      look.y += dy;
+    moverOlhar(dx, dy) {
+      olhar.x += dx;
+      olhar.y += dy;
     },
-    releaseAll() {
-      held.clear();
-      tapped.clear();
-      look.x = 0;
-      look.y = 0;
+    soltarTudo() {
+      segurado.clear();
+      tocado.clear();
+      olhar.x = 0;
+      olhar.y = 0;
     },
-    read(out) {
-      out.move.x = axis('right', 'left');
-      out.move.y = axis('forward', 'back');
-      out.look.x = look.x;
-      out.look.y = look.y;
-      out.pull = held.has('pull') || tapped.has('pull');
-      out.run = held.has('run');
-      out.crouch = held.has('crouch');
-      out.jump = tapped.has('jump');
-      out.interactHeld = held.has('interact');
-      out.interact = tapped.has('interact');
-      out.pause = tapped.has('pause');
-      out.choose = 0;
-      out.confirm = false;
-      out.tool = 0;
-      out.map = false;
-      gamepad.read(out);
-      tapped.clear();
-      look.x = 0;
-      look.y = 0;
-      return out;
+    ler(paraFora) {
+      paraFora.mover.x = eixo('right', 'left');
+      paraFora.mover.y = eixo('forward', 'back');
+      paraFora.olhar.x = olhar.x;
+      paraFora.olhar.y = olhar.y;
+      paraFora.pull = segurado.has('pull') || tocado.has('pull');
+      paraFora.run = segurado.has('run');
+      paraFora.agachamento = segurado.has('crouch');
+      paraFora.pulo = tocado.has('jump');
+      paraFora.interagirSegurado = segurado.has('interact');
+      paraFora.interagir = tocado.has('interact');
+      paraFora.pausa = tocado.has('pause');
+      paraFora.escolher = 0;
+      paraFora.confirmar = false;
+      paraFora.ferramenta = 0;
+      paraFora.map = false;
+      controle.ler(paraFora);
+      tocado.clear();
+      olhar.x = 0;
+      olhar.y = 0;
+      return paraFora;
     },
   };
 }

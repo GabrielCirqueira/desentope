@@ -1,16 +1,16 @@
 import type { Palco } from '../../comum/palco.ts';
 
-const SECA = "s.finale = { stage: 'done', seconds: 0 };";
+const SECA = "s.finale = { etapa: 'done', segundos: 0 };";
 const BASE = { limpo: 100, areas: 8, niveis: { size: 3 } };
 // Dona Cida anda entre (-8,17) e (-14,17): um ciclo tem 63,33 s.
-const tempo = (dentro: number) => `(s) => { ${SECA} s.playSeconds = 63.3333 * 5 + ${dentro}; }`;
-const ir = (x: number, z: number, yaw: number, pitch = 0) =>
-  `(() => { const s = window.__palco.estado; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const tempo = (dentro: number) => `(s) => { ${SECA} s.segundosJogados = 63.3333 * 5 + ${dentro}; }`;
+const ir = (x: number, z: number, giro: number, inclinacao = 0) =>
+  `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 
 export default async function prova(p: Palco): Promise<void> {
   // Seu Jorge anda entre (20,5; 10) e (20,5; 0): ciclo de 72,22 s, adiantado 17 s.
   const jorge = (dentro: number) =>
-    `(s) => { ${SECA} s.playSeconds = 72.2222 * 5 - 17 + ${dentro}; s.revival.request = { ...s.revival.request, nextAt: 1e9 }; }`;
+    `(s) => { ${SECA} s.segundosJogados = 72.2222 * 5 - 17 + ${dentro}; s.reabertura.pedido = { ...s.reabertura.pedido, nextAt: 1e9 }; }`;
   await p.montar({ ...BASE, consertos: [3] }, jorge(29));
   await p.rodar(ir(17.2, 5.5, -Math.PI / 2 - 0.1, -0.1));
   await p.segundos(1);
@@ -28,7 +28,7 @@ export default async function prova(p: Palco): Promise<void> {
 
   await p.rodar(ir(20.4, 6.4, Math.PI, 0.02));
   await p.rodar(
-    "window.__palco.view.react({ type: 'areaCleared', area: 0 }, window.__palco.estado)",
+    "window.__palco.desenho.reagir({ type: 'areaCleared', area: 0 }, window.__palco.estado)",
   );
   await p.segundos(0.62);
   await p.foto('4-comemorando');
@@ -37,7 +37,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.montar({ ...BASE }, jorge(4));
   await p.rodar(ir(20.4, 8, Math.PI, -0.05));
   await p.segundos(0.3);
-  await p.rodar('window.__palco.estado.revival.repaired[3] = true');
+  await p.rodar('window.__palco.estado.reabertura.consertado[3] = true');
   await p.segundos(4.6);
   await p.foto('8-chegando-do-canto');
 

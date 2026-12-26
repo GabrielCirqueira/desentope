@@ -9,93 +9,97 @@ import {
   RingGeometry,
   type Scene,
 } from 'three';
-import { LOCATOR, WAVE } from '#configuracao/lixo/area-quase-limpa';
-import type { GameState } from '#regras/partida/estado';
+import { LOCALIZADOR, ONDA } from '#configuracao/lixo/area-quase-limpa';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-const matrix = new Matrix4();
+const matriz = new Matrix4();
 
 /**
  * Localizador: nas áreas com poucas peças, cada alvo que falta ganha um feixe fino de luz, visível
  * da praça toda. Só desenho: lê o estado e nunca o muda.
  */
-export function createLocator(scene: Scene) {
-  const geometry = new CylinderGeometry(
-    LOCATOR.radiusMeters,
-    LOCATOR.radiusMeters,
-    LOCATOR.heightMeters,
+export function criarLocalizador(cena: Scene) {
+  const geometria = new CylinderGeometry(
+    LOCALIZADOR.raioEmMetros,
+    LOCALIZADOR.raioEmMetros,
+    LOCALIZADOR.alturaEmMetros,
     6,
     1,
     true,
   );
   const material = new MeshBasicMaterial({
-    color: LOCATOR.color,
+    color: LOCALIZADOR.cor,
     transparent: true,
-    opacity: LOCATOR.opacity,
+    opacity: LOCALIZADOR.opacidade,
     blending: AdditiveBlending,
     depthWrite: false,
   });
-  const beams = new InstancedMesh(geometry, material, LOCATOR.maxBeams);
-  beams.instanceMatrix.setUsage(DynamicDrawUsage);
-  beams.frustumCulled = false;
-  beams.count = 0;
-  scene.add(beams);
-  let wait = 0;
+  const fachos = new InstancedMesh(geometria, material, LOCALIZADOR.fachosMaximos);
+  fachos.instanceMatrix.setUsage(DynamicDrawUsage);
+  fachos.frustumCulled = false;
+  fachos.count = 0;
+  cena.add(fachos);
+  let espera = 0;
 
   return {
-    update(state: GameState, dtSeconds: number): void {
-      wait -= dtSeconds;
-      if (wait > 0) return;
-      wait = 1 / LOCATOR.refreshPerSecond;
-      let count = 0;
-      for (const target of state.targets) {
-        if (count >= LOCATOR.maxBeams || target.piecesLeft === 0 || target.kind === 'drain')
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
+      espera -= dtEmSegundos;
+      if (espera > 0) return;
+      espera = 1 / LOCALIZADOR.atualizacaoPorSegundo;
+      let quantidade = 0;
+      for (const alvo of estado.alvos) {
+        if (
+          quantidade >= LOCALIZADOR.fachosMaximos ||
+          alvo.pecasRestantes === 0 ||
+          alvo.tipo === 'drain'
+        )
           continue;
-        const area = state.areas[target.area];
-        if (!area || area.piecesLeft > LOCATOR.piecesLeftAtMost) continue;
-        matrix.makeTranslation(target.x, target.y + LOCATOR.heightMeters / 2, target.z);
-        beams.setMatrixAt(count, matrix);
-        count += 1;
+        const area = estado.areas[alvo.area];
+        if (!area || area.pecasRestantes > LOCALIZADOR.pecasRestantesNoMais) continue;
+        matriz.makeTranslation(alvo.x, alvo.y + LOCALIZADOR.alturaEmMetros / 2, alvo.z);
+        fachos.setMatrixAt(quantidade, matriz);
+        quantidade += 1;
       }
-      beams.count = count;
-      beams.instanceMatrix.needsUpdate = true;
+      fachos.count = quantidade;
+      fachos.instanceMatrix.needsUpdate = true;
     },
     dispose(): void {
-      scene.remove(beams);
-      geometry.dispose();
+      cena.remove(fachos);
+      geometria.dispose();
       material.dispose();
-      beams.dispose();
+      fachos.dispose();
     },
   };
 }
 
 /** A onda da área limpa: um anel claro que sai do ralo. Não tira o controle da pessoa. */
-export function createWave(scene: Scene) {
-  const geometry = new RingGeometry(1 - WAVE.ringShare, 1, 48).rotateX(-Math.PI / 2);
+export function criarOnda(cena: Scene) {
+  const geometria = new RingGeometry(1 - ONDA.parteDoAnel, 1, 48).rotateX(-Math.PI / 2);
   const material = new MeshBasicMaterial({
-    color: WAVE.color,
+    color: ONDA.cor,
     transparent: true,
     blending: AdditiveBlending,
     depthWrite: false,
   });
-  const ring = new Mesh(geometry, material);
-  ring.visible = false;
-  scene.add(ring);
-  let elapsed = 0;
+  const anel = new Mesh(geometria, material);
+  anel.visible = false;
+  cena.add(anel);
+  let decorrido = 0;
 
   return {
-    start(x: number, y: number, z: number): void {
-      ring.position.set(x, y + WAVE.liftMeters, z);
-      ring.visible = true;
-      elapsed = 0;
+    comecar(x: number, y: number, z: number): void {
+      anel.position.set(x, y + ONDA.elevacaoEmMetros, z);
+      anel.visible = true;
+      decorrido = 0;
     },
-    update(dtSeconds: number): void {
-      if (!ring.visible) return;
-      elapsed += dtSeconds;
-      const share = Math.min(1, elapsed / WAVE.seconds);
-      const radius = Math.max(0.01, share * WAVE.radiusMeters);
-      ring.scale.set(radius, 1, radius);
-      material.opacity = WAVE.opacity * (1 - share);
-      if (share >= 1) ring.visible = false;
+    atualizar(dtEmSegundos: number): void {
+      if (!anel.visible) return;
+      decorrido += dtEmSegundos;
+      const parte = Math.min(1, decorrido / ONDA.segundos);
+      const raio = Math.max(0.01, parte * ONDA.raioEmMetros);
+      anel.scale.set(raio, 1, raio);
+      material.opacity = ONDA.opacidade * (1 - parte);
+      if (parte >= 1) anel.visible = false;
     },
   };
 }

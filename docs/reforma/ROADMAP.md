@@ -48,14 +48,14 @@ O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos
 - [x] R04 · Configuração e regras
 - [x] R05 · Desenho e interface
 - [x] R06 · As camadas pequenas
-- [ ] R07 · Testes e roteiros
-- [ ] R08 · Raiz do projeto
-- [ ] R09 · Documentos nas pastas certas
-- [ ] R10 · Pasta da arte
-- [ ] R11 · Conferir o glossário
-- [ ] R12 · Os códigos guardados
-- [ ] R13 · Onde o tipo não protege
-- [ ] R14 · Blindar o arquivo salvo
+- [x] R07 · Testes e roteiros
+- [x] R08 · Raiz do projeto
+- [x] R09 · Documentos nas pastas certas
+- [x] R10 · Pasta da arte
+- [x] R11 · Conferir o glossário
+- [x] R12 · Os códigos guardados
+- [x] R13 · Onde o tipo não protege
+- [x] R14 · Blindar o arquivo salvo
 - [ ] R15 · O estado e o passo
 - [ ] R16 · Jogador e câmera
 - [ ] R17 · Lodo e Escovão

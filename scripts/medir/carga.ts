@@ -1,55 +1,55 @@
 // Quanto demora para abrir uma partida salva em cada região (F43). Uso: node scripts/medir/carga.ts
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { onWsl, runOnWindows, startServer } from '../comum/chrome-do-windows.ts';
-import { GAME_PORT } from '../comum/porta.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
+import { PORTA_DO_JOGO } from '../comum/porta.ts';
 
-const BASE = `http://localhost:${GAME_PORT}/?nolock&soak`;
-const REGIONS = ['plaza', 'market', 'park'] as const;
-const TIMES = 5;
-const POLL_MS = 100;
+const BASE = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak`;
+const REGIOES = ['plaza', 'market', 'park'] as const;
+const TEMPOS = 5;
+const CONSULTA_EM_MS = 100;
 
-type Page = Awaited<ReturnType<typeof openBrowser>>;
+type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
 
-async function open(page: Page, url: string, ready: string): Promise<void> {
-  await page.run('delete window.__game; delete window.__palco');
-  await page.send('Page.navigate', { url });
-  for (let i = 0; i < 1200 && !(await page.run(ready)); i++) await sleep(POLL_MS);
+async function abrir(pagina: Pagina, url: string, pronto: string): Promise<void> {
+  await pagina.rodar('delete window.__game; delete window.__palco');
+  await pagina.enviar('Page.navigate', { url });
+  for (let i = 0; i < 1200 && !(await pagina.rodar(pronto)); i++) await sleep(CONSULTA_EM_MS);
 }
 
-async function measure(page: Page, region: string): Promise<number> {
-  await open(page, `${BASE}&palco`, '!!window.__palco');
-  await page.run(`window.__palco.montar({ regiao: '${region}', limpo: 50 })`);
-  const seconds: number[] = [];
-  for (let i = 0; i < TIMES; i++) {
-    await open(page, BASE, '!!window.__game');
-    seconds.push(Number(await page.run('performance.now()')) / 1000);
+async function medir(pagina: Pagina, regiao: string): Promise<number> {
+  await abrir(pagina, `${BASE}&palco`, '!!window.__palco');
+  await pagina.rodar(`window.__palco.montar({ regiao: '${regiao}', limpo: 50 })`);
+  const segundos: number[] = [];
+  for (let i = 0; i < TEMPOS; i++) {
+    await abrir(pagina, BASE, '!!window.__game');
+    segundos.push(Number(await pagina.rodar('performance.now()')) / 1000);
   }
-  return seconds.sort((a, b) => a - b)[Math.floor(TIMES / 2)] ?? 0;
+  return segundos.sort((a, b) => a - b)[Math.floor(TEMPOS / 2)] ?? 0;
 }
 
-async function runHere(): Promise<void> {
-  const page = await openBrowser(BASE);
+async function rodarAqui(): Promise<void> {
+  const pagina = await abrirNavegador(BASE);
   try {
-    await page.send('Page.enable');
-    let plaza = 0;
-    for (const region of REGIONS) {
-      const seconds = await measure(page, region);
-      plaza ||= seconds;
+    await pagina.enviar('Page.enable');
+    let praca = 0;
+    for (const regiao of REGIOES) {
+      const segundos = await medir(pagina, regiao);
+      praca ||= segundos;
       console.log(
-        `abrir em ${region}: ${seconds.toFixed(2)} s (${(seconds / plaza).toFixed(2)}× a praça)`,
+        `abrir em ${regiao}: ${segundos.toFixed(2)} s (${(segundos / praca).toFixed(2)}× a praça)`,
       );
     }
-    console.log(`erros no console: ${page.errors.length}`);
+    console.log(`erros no console: ${pagina.erros.length}`);
   } finally {
-    page.close();
+    pagina.fechar();
   }
 }
 
-const server = await startServer();
+const server = await comecarServidor();
 try {
-  if (onWsl) process.exitCode = runOnWindows('scripts/medir/carga.ts', '', []);
-  else await runHere();
+  if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/carga.ts', '', []);
+  else await rodarAqui();
 } finally {
   server?.kill();
 }

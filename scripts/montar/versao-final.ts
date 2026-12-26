@@ -6,22 +6,22 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { connect, openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { onWsl, runOnWindows } from '../comum/chrome-do-windows.ts';
-import { BROWSER_PORT, PREVIEW_PORT } from '../comum/porta.ts';
+import { abrirNavegador, ligar } from '../../testes/horas/chrome-sem-janela.ts';
+import { noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
+import { BROWSER_PORT, PORTA_DA_PREVIA } from '../comum/porta.ts';
 
-const PLAY_SECONDS = 60;
+const SEGUNDOS_JOGADOS = 60;
 /** Longe da porta das fotos, que podem estar rodando ao mesmo tempo. */
 const PROGRAM_PORT = BROWSER_PORT + 100;
 /** A conferência roda onde não há placa de vídeo: o desenho sai pelo processador. */
-const SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const PROGRAMA = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 /** Sem placa, só uma imagem pequena chega a andar. */
-const SMALL = { width: 240, height: 135, deviceScaleFactor: 1, mobile: false };
-const PHOTOS = 'art/ensaios/versao-final';
-const SAVE_KEY = 'bueiro.save';
+const PEQUENO = { width: 240, height: 135, deviceScaleFactor: 1, mobile: false };
+const FOTOS = 'art/ensaios/versao-final';
+const CHAVE_DO_SALVAMENTO = 'bueiro.save';
 
 /** Um controle simulado, que não precisa prender o mouse, e a lista do que não carregou. */
-const PREPARE = `(() => {
+const PREPARAR = `(() => {
   const pad = { connected: true, id: 'conferencia', index: 0, mapping: 'standard',
     axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
   navigator.getGamepads = () => [pad];
@@ -40,172 +40,178 @@ const PREPARE = `(() => {
   };
 })()`;
 
-type Page = Awaited<ReturnType<typeof connect>>;
+type Pagina = Awaited<ReturnType<typeof ligar>>;
 
-const click = (text: string): string =>
+const clique = (texto: string): string =>
   `(() => { const all = [...document.querySelectorAll('button')].filter((b) => b.offsetParent);
-    const found = all.find((b) => b.textContent.trim().toLowerCase().startsWith('${text}'));
+    const found = all.find((b) => b.textContent.trim().toLowerCase().startsWith('${texto}'));
     found?.click(); return !!found; })()`;
 
-async function waitFor(page: Page, expression: string, what: string): Promise<void> {
+async function esperar(pagina: Pagina, expression: string, que: string): Promise<void> {
   for (let i = 0; i < 200; i++) {
-    if (await page.run(expression)) return;
+    if (await pagina.rodar(expression)) return;
     await sleep(200);
   }
-  await photo(page, 'parou-aqui');
-  const seen = await page.run(
+  await foto(pagina, 'parou-aqui');
+  const visto = await pagina.rodar(
     'JSON.stringify({ url: location.href, texto: document.body.innerText.slice(0, 300), falta: window.__missing })',
   );
-  throw new Error(`Não apareceu: ${what}. Na tela: ${seen} ${page.errors.join(' ')}`);
+  throw new Error(`Não apareceu: ${que}. Na tela: ${visto} ${pagina.erros.join(' ')}`);
 }
 
 /** Passa da abertura e aperta um botão do menu. */
-async function enter(page: Page, button: string): Promise<void> {
-  await waitFor(page, '/aperte qualquer/i.test(document.body.innerText)', 'a abertura');
+async function entrar(pagina: Pagina, botao: string): Promise<void> {
+  await esperar(pagina, '/aperte qualquer/i.test(document.body.innerText)', 'a abertura');
   // O aviso de que não há placa de vídeo, quando não há.
-  await page.run(click('entendi'));
-  await page.run(
+  await pagina.rodar(clique('entendi'));
+  await pagina.rodar(
     "window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))",
   );
-  await page.run('document.body.firstElementChild?.click()');
-  await waitFor(page, click(button), `o botão ${button}`);
+  await pagina.rodar('document.body.firstElementChild?.click()');
+  await esperar(pagina, clique(botao), `o botão ${botao}`);
 }
 
-async function photo(page: Page, name: string): Promise<void> {
-  const reply = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
-  mkdirSync(PHOTOS, { recursive: true });
-  writeFileSync(join(PHOTOS, `${name}.jpg`), Buffer.from(String(reply.data), 'base64'));
+async function foto(pagina: Pagina, nome: string): Promise<void> {
+  const reply = await pagina.enviar('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
+  mkdirSync(FOTOS, { recursive: true });
+  writeFileSync(join(FOTOS, `${nome}.jpg`), Buffer.from(String(reply.data), 'base64'));
 }
 
-async function reload(page: Page): Promise<void> {
-  await page.send('Page.reload');
+async function recarregar(pagina: Pagina): Promise<void> {
+  await pagina.enviar('Page.reload');
   await sleep(500);
 }
 
-async function walk(page: Page, seconds: number): Promise<void> {
-  await page.run(
+async function andar(pagina: Pagina, segundos: number): Promise<void> {
+  await pagina.rodar(
     '__pad.axes[1] = -0.7; __pad.axes[2] = 0.25; __pad.buttons[7] = { pressed: true, value: 1 }',
   );
-  await sleep(seconds * 1000);
-  await page.run(
+  await sleep(segundos * 1000);
+  await pagina.rodar(
     '__pad.axes[1] = 0; __pad.axes[2] = 0; __pad.buttons[7] = { pressed: false, value: 0 }',
   );
 }
 
-async function regions(): Promise<void> {
-  const page = await openBrowser('about:blank');
+async function regioes(): Promise<void> {
+  const pagina = await abrirNavegador('about:blank');
   try {
-    await page.send('Page.enable');
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: PREPARE });
-    await page.send('Page.navigate', { url: `http://localhost:${PREVIEW_PORT}/` });
-    await waitFor(page, "!!document.querySelector('#app')", 'a página');
-    for (const [name, file] of [
+    await pagina.enviar('Page.enable');
+    await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: PREPARAR });
+    await pagina.enviar('Page.navigate', { url: `http://localhost:${PORTA_DA_PREVIA}/` });
+    await esperar(pagina, "!!document.querySelector('#app')", 'a página');
+    for (const [nome, arquivo] of [
       ['praça', 'praca'],
       ['feira', 'feira'],
       ['parque', 'parque'],
     ] as const) {
-      const save = JSON.stringify(
-        JSON.parse(readFileSync(`src/aplicacao/desenvolvimento/partidas/${file}.json`, 'utf8')),
+      const salvar = JSON.stringify(
+        JSON.parse(readFileSync(`src/aplicacao/desenvolvimento/partidas/${arquivo}.json`, 'utf8')),
       );
       // Sair da página grava a partida aberta: a troca é feita já na página nova, antes de o jogo ler.
-      const swap = await page.send('Page.addScriptToEvaluateOnNewDocument', {
-        source: `localStorage.setItem('${SAVE_KEY}', ${JSON.stringify(save)})`,
+      const troca = await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', {
+        source: `localStorage.setItem('${CHAVE_DO_SALVAMENTO}', ${JSON.stringify(salvar)})`,
       });
-      await reload(page);
-      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: swap.identifier });
-      await enter(page, 'continuar');
-      await walk(page, 6);
-      await photo(page, file);
-      const missing = (await page.run('window.__missing')) as string[];
+      await recarregar(pagina);
+      await pagina.enviar('Page.removeScriptToEvaluateOnNewDocument', {
+        identifier: troca.identifier,
+      });
+      await entrar(pagina, 'continuar');
+      await andar(pagina, 6);
+      await foto(pagina, arquivo);
+      const faltando = (await pagina.rodar('window.__missing')) as string[];
       console.log(
-        `${name}: abriu | arquivos que faltaram: ${missing.length} | erros: ${page.errors.length}`,
+        `${nome}: abriu | arquivos que faltaram: ${faltando.length} | erros: ${pagina.erros.length}`,
       );
-      for (const line of [...missing, ...page.errors]) console.log(`  ${line}`);
-      if (missing.length + page.errors.length > 0) process.exitCode = 1;
+      for (const linha of [...faltando, ...pagina.erros]) console.log(`  ${linha}`);
+      if (faltando.length + pagina.erros.length > 0) process.exitCode = 1;
     }
   } finally {
-    page.close();
+    pagina.fechar();
   }
 }
 
 /** Abre o programa montado, com a pasta de partida num lugar temporário. */
-async function openProgram(home: string) {
+async function abrirPrograma(casa: string) {
   const program = spawn(
     resolve('dist-linux/simulador-de-gari/simulador-de-gari'),
     [
       '--ozone-platform=headless',
       '--mute-audio',
-      ...SOFTWARE,
+      ...PROGRAMA,
       `--remote-debugging-port=${PROGRAM_PORT}`,
     ],
-    { env: { ...process.env, XDG_CONFIG_HOME: home }, stdio: ['ignore', 'pipe', 'pipe'] },
+    { env: { ...process.env, XDG_CONFIG_HOME: casa }, stdio: ['ignore', 'pipe', 'pipe'] },
   );
-  const log: string[] = [];
-  program.stdout.on('data', (data) => log.push(String(data)));
-  program.stderr.on('data', (data) => log.push(String(data)));
-  const ended = new Promise<number | null>((done) => program.on('exit', done));
+  const registro: string[] = [];
+  program.stdout.on('data', (dados) => registro.push(String(dados)));
+  program.stderr.on('data', (dados) => registro.push(String(dados)));
+  const acabou = new Promise<number | null>((pronto) => program.on('exit', pronto));
   process.on('exit', () => program.kill());
   try {
-    const page = await connect(PROGRAM_PORT);
-    await page.send('Page.enable');
-    await page.send('Emulation.setDeviceMetricsOverride', SMALL);
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: PREPARE });
-    await reload(page);
-    return { page, log, ended };
-  } catch (error) {
+    const pagina = await ligar(PROGRAM_PORT);
+    await pagina.enviar('Page.enable');
+    await pagina.enviar('Emulation.setDeviceMetricsOverride', PEQUENO);
+    await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: PREPARAR });
+    await recarregar(pagina);
+    return { pagina, registro, acabou };
+  } catch (erro) {
     program.kill();
-    throw new Error(`O programa não abriu:\n${log.join('')}`, { cause: error });
+    throw new Error(`O programa não abriu:\n${registro.join('')}`, { cause: erro });
   }
 }
 
-const READ_SAVE = `(() => { const s = JSON.parse(localStorage.getItem('${SAVE_KEY}'));
-  return s && { dinheiro: Math.round(s.money * 100) / 100, segundos: Math.round(s.playSeconds),
-    pecas: s.targets.reduce((sum, t) => sum + t[0], 0) }; })()`;
+const SALVAMENTO_DA_LEITURA = `(() => { const s = JSON.parse(localStorage.getItem('${CHAVE_DO_SALVAMENTO}'));
+  return s && { dinheiro: Math.round(s.dinheiro * 100) / 100, segundos: Math.round(s.segundosJogados),
+    pecas: s.alvos.reduce((sum, t) => sum + t[0], 0) }; })()`;
 
 async function linux(): Promise<void> {
-  const home = mkdtempSync(join(tmpdir(), 'gari-'));
-  const first = await openProgram(home);
-  await enter(first.page, 'começar');
+  const casa = mkdtempSync(join(tmpdir(), 'gari-'));
+  const primeiro = await abrirPrograma(casa);
+  await entrar(primeiro.pagina, 'começar');
   // Qualquer tecla pula o voo do começo.
   await sleep(1500);
-  await first.page.run("window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))");
+  await primeiro.pagina.rodar(
+    "window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))",
+  );
   console.log('abriu e começou uma partida');
-  await walk(first.page, PLAY_SECONDS);
+  await andar(primeiro.pagina, SEGUNDOS_JOGADOS);
   console.log('andou e limpou');
-  await photo(first.page, 'linux-1-jogando');
+  await foto(primeiro.pagina, 'linux-1-jogando');
   // Fechar a janela é o que a pessoa faz: o jogo grava ao sair.
-  await first.page.run("window.dispatchEvent(new Event('pagehide'))");
+  await primeiro.pagina.rodar("window.dispatchEvent(new Event('pagehide'))");
   await sleep(500);
-  const saved = JSON.stringify(await first.page.run(READ_SAVE));
-  await first.page.run('setTimeout(() => window.close(), 50)');
-  console.log(`jogou ${PLAY_SECONDS} s e fechou, saída ${await first.ended} | gravado: ${saved}`);
+  const salvo = JSON.stringify(await primeiro.pagina.rodar(SALVAMENTO_DA_LEITURA));
+  await primeiro.pagina.rodar('setTimeout(() => window.close(), 50)');
+  console.log(
+    `jogou ${SEGUNDOS_JOGADOS} s e fechou, saída ${await primeiro.acabou} | gravado: ${salvo}`,
+  );
 
-  const second = await openProgram(home);
-  await enter(second.page, 'continuar');
-  const again = JSON.stringify(await second.page.run(READ_SAVE));
+  const segundo = await abrirPrograma(casa);
+  await entrar(segundo.pagina, 'continuar');
+  const deNovo = JSON.stringify(await segundo.pagina.rodar(SALVAMENTO_DA_LEITURA));
   await sleep(4000);
-  await photo(second.page, 'linux-2-reaberto');
-  const missing = [
-    ...((await first.log) as string[]).filter((line) => line.includes('não encontrado')),
-    ...((await second.page.run('window.__missing')) as string[]),
+  await foto(segundo.pagina, 'linux-2-reaberto');
+  const faltando = [
+    ...((await primeiro.registro) as string[]).filter((linha) => linha.includes('não encontrado')),
+    ...((await segundo.pagina.rodar('window.__missing')) as string[]),
   ];
-  const errors = [...first.page.errors, ...second.page.errors];
-  await second.page.run('setTimeout(() => window.close(), 50)');
-  await second.ended;
-  console.log(`reabriu: ${again} | mesma partida: ${again === saved ? 'sim' : 'NÃO'}`);
-  console.log(`arquivos que faltaram: ${missing.length} | erros: ${errors.length}`);
-  for (const line of [...missing, ...errors]) console.log(`  ${line}`);
-  if (again !== saved || missing.length + errors.length > 0) process.exitCode = 1;
+  const erros = [...primeiro.pagina.erros, ...segundo.pagina.erros];
+  await segundo.pagina.rodar('setTimeout(() => window.close(), 50)');
+  await segundo.acabou;
+  console.log(`reabriu: ${deNovo} | mesma partida: ${deNovo === salvo ? 'sim' : 'NÃO'}`);
+  console.log(`arquivos que faltaram: ${faltando.length} | erros: ${erros.length}`);
+  for (const linha of [...faltando, ...erros]) console.log(`  ${linha}`);
+  if (deNovo !== salvo || faltando.length + erros.length > 0) process.exitCode = 1;
 }
 
-const mode = process.argv[2];
-if (mode === 'linux') await linux();
-else if (onWsl) {
+const modo = process.argv[2];
+if (modo === 'linux') await linux();
+else if (noWsl) {
   const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview'], {
     stdio: 'ignore',
   });
   await sleep(2000);
-  process.exitCode = runOnWindows('scripts/montar/versao-final.ts', 'regioes');
+  process.exitCode = rodarNoWindows('scripts/montar/versao-final.ts', 'regioes');
   server.kill();
-} else await regions();
+} else await regioes();
 process.exit();

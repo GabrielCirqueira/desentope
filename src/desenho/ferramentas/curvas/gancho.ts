@@ -1,27 +1,27 @@
-import type { Curve } from '#desenho/ferramentas/comum/comportamento';
+import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
-const STAB_END = 0.25;
-const DRAG_END = 0.7;
+const FIM_DA_ESPETADA = 0.25;
+const FIM_DO_ARRASTO = 0.7;
 /** Quanto o gancho vem para trás da posição de parada. */
-const DRAG_BACK = -0.8;
+const FUNDO_DO_ARRASTO = -0.8;
 
 /** Crava na frente, arrasta para trás e volta devagar ao lugar. */
-export const hookCurve: Curve = (progress, out) => {
-  if (progress < STAB_END) {
-    const t = progress / STAB_END;
-    out.reach = Math.sin((Math.PI / 2) * t);
-    out.tilt = t;
-    out.dip = t;
+export const curvaDoGancho: Curva = (progresso, paraFora) => {
+  if (progresso < FIM_DA_ESPETADA) {
+    const t = progresso / FIM_DA_ESPETADA;
+    paraFora.alcance = Math.sin((Math.PI / 2) * t);
+    paraFora.inclinacao = t;
+    paraFora.mergulho = t;
     return;
   }
-  if (progress < DRAG_END) {
-    const t = (progress - STAB_END) / (DRAG_END - STAB_END);
-    out.reach = 1 + (DRAG_BACK - 1) * t * t;
-    out.tilt = 1 - 2 * t;
-    out.dip = 1 - t;
+  if (progresso < FIM_DO_ARRASTO) {
+    const t = (progresso - FIM_DA_ESPETADA) / (FIM_DO_ARRASTO - FIM_DA_ESPETADA);
+    paraFora.alcance = 1 + (FUNDO_DO_ARRASTO - 1) * t * t;
+    paraFora.inclinacao = 1 - 2 * t;
+    paraFora.mergulho = 1 - t;
     return;
   }
-  const t = (progress - DRAG_END) / (1 - DRAG_END);
-  out.reach = DRAG_BACK * (1 - t);
-  out.tilt = -(1 - t);
+  const t = (progresso - FIM_DO_ARRASTO) / (1 - FIM_DO_ARRASTO);
+  paraFora.alcance = FUNDO_DO_ARRASTO * (1 - t);
+  paraFora.inclinacao = -(1 - t);
 };

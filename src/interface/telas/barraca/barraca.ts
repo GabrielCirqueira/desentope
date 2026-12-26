@@ -1,144 +1,146 @@
 // A barraca (art/design/telas/Barraca.html): à esquerda o que há, à direita o escolhido.
 
-import type { UpgradeId } from '#configuracao/comercio/melhorias';
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { formatMoney } from '#interface/pecas/formatar';
-import { createShopDetail } from '#interface/telas/barraca/artigo-escolhido';
+import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { formatarDinheiro } from '#interface/pecas/formatar';
+import { criarDetalheDaLoja } from '#interface/telas/barraca/artigo-escolhido';
 import {
-  getShopItem,
+  ITENS_DA_FERRAMENTA,
+  ITENS_DA_PESSOA,
   type ItemId,
-  PERSON_ITEMS,
-  TOOL_ITEMS,
+  pegarItemDaLoja,
 } from '#interface/telas/barraca/artigos';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '#textos/textos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export interface ShopHandlers {
-  onBuy(upgrade: UpgradeId): void;
-  onBuyTool(tool: GariToolId): void;
-  onClose(): void;
+export interface TratadoresDaLoja {
+  aoComprar(melhoria: IdDaMelhoria): void;
+  aoComprarFerramenta(ferramenta: IdDaFerramentaDeGari): void;
+  aoFechar(): void;
 }
 
-export interface Shop {
-  open(state: GameState): void;
-  hide(): void;
+export interface Loja {
+  abrir(estado: EstadoDoJogo): void;
+  esconder(): void;
   /** Depois de uma compra. */
-  update(state: GameState): void;
+  atualizar(estado: EstadoDoJogo): void;
 }
 
 /** No alto: o título de um lado, o dinheiro e o Fechar do outro. */
-function createHeader(screen: HTMLElement, onClose: () => void) {
-  createElement(screen, 'titulo shop-title', 'h1').textContent = t('shop.title');
-  const side = createElement(screen, 'shop-side');
-  const money = createElement(side, 'shop-money');
-  const close = createElement(side, 'placa fixa shop-close', 'button') as HTMLButtonElement;
-  close.type = 'button';
-  createElement(close, '', 'span').textContent = t('shop.close');
-  close.addEventListener('click', onClose);
-  return money;
+function criarCabecalho(tela: HTMLElement, aoFechar: () => void) {
+  criarElemento(tela, 'titulo shop-title', 'h1').textContent = t('shop.title');
+  const lado = criarElemento(tela, 'shop-side');
+  const dinheiro = criarElemento(lado, 'shop-money');
+  const fechar = criarElemento(lado, 'placa fixa shop-close', 'button') as HTMLButtonElement;
+  fechar.type = 'button';
+  criarElemento(fechar, '', 'span').textContent = t('shop.close');
+  fechar.addEventListener('click', aoFechar);
+  return dinheiro;
 }
 
 /** As vantagens das lojas já reabertas, numa linha só (tópico 168). */
-function showPerks(box: HTMLElement, state: GameState): void {
-  const lines = dataOf(state)
-    .shops.filter((_, index) => state.revival.shopOpen[index])
-    .map((shop) => t(`perk.${shop.perk}` as TextKey));
-  box.textContent = lines.length > 0 ? `${t('shop.perks')}: ${lines.join(' · ')}` : '';
-  box.hidden = lines.length === 0;
+function mostrarVantagens(caixa: HTMLElement, estado: EstadoDoJogo): void {
+  const linhas = dadosDe(estado)
+    .lojas.filter((_, indice) => estado.reabertura.shopOpen[indice])
+    .map((loja) => t(`perk.${loja.vantagem}` as ChaveDoTexto));
+  caixa.textContent = linhas.length > 0 ? `${t('shop.perks')}: ${linhas.join(' · ')}` : '';
+  caixa.hidden = linhas.length === 0;
 }
 
 /** Um quadradinho da esquerda: desenho, nome e preço. */
-function createTile(parent: HTMLElement, id: ItemId, onPick: () => void, onPress: () => void) {
-  const button = createElement(parent, 'artigo', 'button') as HTMLButtonElement;
-  button.type = 'button';
-  const picture = createElement(button, '', 'img') as HTMLImageElement;
-  picture.alt = '';
-  const name = createElement(button, 'artigo-nome', 'span');
-  const price = createElement(button, 'artigo-preco', 'span');
+function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoToque: () => void) {
+  const botao = criarElemento(pai, 'artigo', 'button') as HTMLButtonElement;
+  botao.type = 'button';
+  const imagem = criarElemento(botao, '', 'img') as HTMLImageElement;
+  imagem.alt = '';
+  const nome = criarElemento(botao, 'artigo-nome', 'span');
+  const preco = criarElemento(botao, 'artigo-preco', 'span');
   // O foco já escolhe: com as setas ou o controle, a direita acompanha.
-  button.addEventListener('focus', onPick);
-  button.addEventListener('click', onPress);
+  botao.addEventListener('focus', aoEscolher);
+  botao.addEventListener('click', aoToque);
   return {
     id,
-    button,
-    update(state: GameState, chosen: boolean): void {
-      const item = getShopItem(state, id);
-      const can = item.cost !== null && state.money >= item.cost;
-      picture.src = item.picture;
-      name.textContent = item.name;
-      price.textContent =
-        item.cost === null ? t('shop.max') : t('hud.money', { value: formatMoney(item.cost) });
-      button.classList.toggle('pode', can);
-      button.classList.toggle('nao-tem', !item.owned);
-      button.setAttribute('aria-pressed', String(chosen));
+    button: botao,
+    atualizar(estado: EstadoDoJogo, escolhido: boolean): void {
+      const item = pegarItemDaLoja(estado, id);
+      const latinha = item.custo !== null && estado.dinheiro >= item.custo;
+      imagem.src = item.imagem;
+      nome.textContent = item.nome;
+      preco.textContent =
+        item.custo === null
+          ? t('shop.max')
+          : t('hud.money', { valor: formatarDinheiro(item.custo) });
+      botao.classList.toggle('pode', latinha);
+      botao.classList.toggle('nao-tem', !item.possuido);
+      botao.setAttribute('aria-pressed', String(escolhido));
     },
   };
 }
 
-export function createShop(parent: HTMLElement, handlers: ShopHandlers): Shop {
-  const screen = createElement(parent, 'shop');
-  screen.hidden = true;
-  const money = createHeader(screen, handlers.onClose);
-  const list = createElement(screen, 'artigos');
-  let chosen: ItemId = 'scrubber';
-  let shown: GameState | null = null;
+export function criarLoja(pai: HTMLElement, tratadores: TratadoresDaLoja): Loja {
+  const tela = criarElemento(pai, 'shop');
+  tela.hidden = true;
+  const dinheiro = criarCabecalho(tela, tratadores.aoFechar);
+  const lista = criarElemento(tela, 'artigos');
+  let escolhido: ItemId = 'scrubber';
+  let mostrado: EstadoDoJogo | null = null;
 
-  const buy = (): void => {
-    if (chosen === 'scrubber') handlers.onBuy('size');
-    else if ((TOOL_ITEMS as readonly ItemId[]).includes(chosen))
-      handlers.onBuyTool(chosen as GariToolId);
-    else handlers.onBuy(chosen as UpgradeId);
+  const comprar = (): void => {
+    if (escolhido === 'scrubber') tratadores.aoComprar('size');
+    else if ((ITENS_DA_FERRAMENTA as readonly ItemId[]).includes(escolhido))
+      tratadores.aoComprarFerramenta(escolhido as IdDaFerramentaDeGari);
+    else tratadores.aoComprar(escolhido as IdDaMelhoria);
   };
-  const detail = createShopDetail(screen, buy);
-  const perks = createElement(screen, 'shop-perks');
+  const detalhe = criarDetalheDaLoja(tela, comprar);
+  const vantagens = criarElemento(tela, 'shop-perks');
 
-  const draw = (state: GameState): void => {
-    shown = state;
-    money.textContent = t('hud.money', { value: formatMoney(state.money) });
-    showPerks(perks, state);
-    for (const tile of tiles) tile.update(state, tile.id === chosen);
-    detail.update(getShopItem(state, chosen), state.money);
+  const desenhar = (estado: EstadoDoJogo): void => {
+    mostrado = estado;
+    dinheiro.textContent = t('hud.money', { valor: formatarDinheiro(estado.dinheiro) });
+    mostrarVantagens(vantagens, estado);
+    for (const ladrilho of ladrilhos) ladrilho.atualizar(estado, ladrilho.id === escolhido);
+    detalhe.atualizar(pegarItemDaLoja(estado, escolhido), estado.dinheiro);
   };
-  const pick = (id: ItemId): void => {
-    chosen = id;
-    if (shown) draw(shown);
+  const escolher = (id: ItemId): void => {
+    escolhido = id;
+    if (mostrado) desenhar(mostrado);
   };
   /** Apertar escolhe; apertar o já escolhido leva ao botão de comprar. */
-  const press = (id: ItemId): void => {
-    if (id === chosen) detail.focusBuy();
-    else pick(id);
+  const toque = (id: ItemId): void => {
+    if (id === escolhido) detalhe.comprarDoFoco();
+    else escolher(id);
   };
-  const group = (title: TextKey, className: string, ids: readonly ItemId[]) => {
-    createElement(list, 'artigos-titulo', 'h2').textContent = t(title);
-    const row = createElement(list, className);
+  const agrupar = (titulo: ChaveDoTexto, className: string, ids: readonly ItemId[]) => {
+    criarElemento(lista, 'artigos-titulo', 'h2').textContent = t(titulo);
+    const linha = criarElemento(lista, className);
     return ids.map((id) =>
-      createTile(
-        row,
+      criarLadrilho(
+        linha,
         id,
-        () => pick(id),
-        () => press(id),
+        () => escolher(id),
+        () => toque(id),
       ),
     );
   };
-  const tiles = [
-    ...group('stall.tools', 'grade ferramentas-grade', TOOL_ITEMS),
-    ...group('stall.you', 'grade', PERSON_ITEMS),
+  const ladrilhos = [
+    ...agrupar('stall.tools', 'grade ferramentas-grade', ITENS_DA_FERRAMENTA),
+    ...agrupar('stall.you', 'grade', ITENS_DA_PESSOA),
   ];
 
   return {
-    open(state) {
-      screen.hidden = false;
-      draw(state);
-      tiles.find((tile) => tile.id === chosen)?.button.focus();
+    abrir(estado) {
+      tela.hidden = false;
+      desenhar(estado);
+      ladrilhos.find((ladrilho) => ladrilho.id === escolhido)?.button.focus();
     },
-    hide() {
-      screen.hidden = true;
+    esconder() {
+      tela.hidden = true;
     },
-    update(state) {
-      draw(state);
-      detail.celebrate();
+    atualizar(estado) {
+      desenhar(estado);
+      detalhe.comemorar();
     },
   };
 }

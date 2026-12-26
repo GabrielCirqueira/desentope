@@ -1,15 +1,15 @@
 // Como jogar: quatro páginas com quatro passos cada, e os botões (art/design/telas/Ajuda.html).
 
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '#textos/textos';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export type HelpTab = 'keyboard' | 'pad';
+export type AbaDaAjuda = 'keyboard' | 'pad';
 
-const PAGES = ['clean', 'plaza', 'market', 'park'] as const;
-type HelpPage = (typeof PAGES)[number];
+const PAGINAS = ['clean', 'plaza', 'market', 'park'] as const;
+type PaginaDaAjuda = (typeof PAGINAS)[number];
 
 /** Os passos de cada página: a foto `ajuda-<n>` e os textos `help.step<n>`. */
-const STEPS = {
+const PASSOS = {
   clean: [1, 2, 3, 4],
   plaza: [5, 6, 7, 8],
   market: [9, 10, 11, 12],
@@ -17,12 +17,12 @@ const STEPS = {
 } as const;
 
 /** O nome do botão de cada aparelho dentro dos textos. */
-const NAMES: Record<HelpTab, Record<'use' | 'click' | 'map', TextKey>> = {
+const NOMES: Record<AbaDaAjuda, Record<'use' | 'click' | 'map', ChaveDoTexto>> = {
   keyboard: { use: 'key.interact', click: 'key.click', map: 'key.map' },
   pad: { use: 'pad.x', click: 'pad.rt', map: 'pad.view' },
 };
 
-const BUTTONS: Record<HelpTab, readonly (readonly [readonly TextKey[], TextKey])[]> = {
+const BOTOES: Record<AbaDaAjuda, readonly (readonly [readonly ChaveDoTexto[], ChaveDoTexto])[]> = {
   keyboard: [
     [['key.w', 'key.a', 'key.s', 'key.d'], 'help.walk'],
     [['key.run'], 'help.run'],
@@ -48,83 +48,83 @@ const BUTTONS: Record<HelpTab, readonly (readonly [readonly TextKey[], TextKey])
   ],
 };
 
-function drawSteps(row: HTMLElement, page: HelpPage, device: HelpTab): void {
-  row.replaceChildren();
-  const names = NAMES[device];
-  const words = { use: t(names.use), click: t(names.click), map: t(names.map) };
-  for (const [index, step] of STEPS[page].entries()) {
-    const card = createElement(row, 'help-step');
-    const photo = createElement(card, '', 'img') as HTMLImageElement;
-    photo.src = `/ui/ajuda-${step}.webp`;
-    photo.alt = '';
-    const head = createElement(card, 'help-step-head');
-    createElement(head, 'help-step-number', 'span').textContent = String(index + 1);
-    createElement(head, '', 'h2').textContent = t(`help.step${step}`);
-    createElement(card, '', 'p').textContent = t(`help.step${step}Text`, words);
+function desenharPassos(linha: HTMLElement, pagina: PaginaDaAjuda, aparelho: AbaDaAjuda): void {
+  linha.replaceChildren();
+  const nomes = NOMES[aparelho];
+  const palavras = { uso: t(nomes.use), clique: t(nomes.click), map: t(nomes.map) };
+  for (const [indice, passo] of PASSOS[pagina].entries()) {
+    const cartao = criarElemento(linha, 'help-step');
+    const foto = criarElemento(cartao, '', 'img') as HTMLImageElement;
+    foto.src = `/ui/ajuda-${passo}.webp`;
+    foto.alt = '';
+    const cabeca = criarElemento(cartao, 'help-step-head');
+    criarElemento(cabeca, 'help-step-number', 'span').textContent = String(indice + 1);
+    criarElemento(cabeca, '', 'h2').textContent = t(`help.step${passo}`);
+    criarElemento(cartao, '', 'p').textContent = t(`help.step${passo}Text`, palavras);
   }
 }
 
-function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
-  const button = createElement(parent, className, 'button') as HTMLButtonElement;
-  button.type = 'button';
-  button.textContent = label;
-  return button;
+function criarBotao(pai: HTMLElement, className: string, rotulo: string): HTMLButtonElement {
+  const botao = criarElemento(pai, className, 'button') as HTMLButtonElement;
+  botao.type = 'button';
+  botao.textContent = rotulo;
+  return botao;
 }
 
-export function createHelp(parent: HTMLElement, onBack: () => void) {
-  const screen = createElement(parent, 'screen help-screen');
-  screen.hidden = true;
-  createElement(screen, 'titulo screen-title', 'h1').textContent = t('menu.help');
-  const back = createButton(screen, 'placa fixa centro screen-back', t('screen.back'));
-  back.addEventListener('click', onBack);
-  let device: HelpTab = 'keyboard';
-  let page: HelpPage = 'clean';
-  const pageTabs = createElement(screen, 'options-tabs help-pages');
-  const row = createElement(screen, 'help-steps');
-  const tabs = createElement(screen, 'options-tabs help-tabs');
-  const body = createElement(screen, 'quadro com-abas help-body');
+export function criarAjuda(pai: HTMLElement, aoFundo: () => void) {
+  const tela = criarElemento(pai, 'screen help-screen');
+  tela.hidden = true;
+  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.help');
+  const fundo = criarBotao(tela, 'placa fixa centro screen-back', t('screen.back'));
+  fundo.addEventListener('click', aoFundo);
+  let aparelho: AbaDaAjuda = 'keyboard';
+  let pagina: PaginaDaAjuda = 'clean';
+  const abasDaPagina = criarElemento(tela, 'options-tabs help-pages');
+  const linha = criarElemento(tela, 'help-steps');
+  const abas = criarElemento(tela, 'options-tabs help-tabs');
+  const corpo = criarElemento(tela, 'quadro com-abas help-body');
 
-  const pages = PAGES.map((id) => {
-    const button = createButton(pageTabs, 'aba', t(`help.page.${id}`));
-    button.addEventListener('click', () => turn(id));
-    return { id, button };
+  const paginas = PAGINAS.map((id) => {
+    const botao = criarBotao(abasDaPagina, 'aba', t(`help.page.${id}`));
+    botao.addEventListener('click', () => girar(id));
+    return { id, button: botao };
   });
-  const turn = (id: HelpPage): void => {
-    page = id;
-    drawSteps(row, page, device);
-    for (const item of pages) item.button.setAttribute('aria-selected', String(item.id === id));
+  const girar = (id: PaginaDaAjuda): void => {
+    pagina = id;
+    desenharPassos(linha, pagina, aparelho);
+    for (const item of paginas) item.button.setAttribute('aria-selected', String(item.id === id));
   };
 
-  const pick = (id: HelpTab): void => {
-    device = id;
-    turn(page);
-    body.replaceChildren();
-    for (const [keys, label] of BUTTONS[id]) {
-      const item = createElement(body, 'help-button');
-      for (const key of keys) createElement(item, 'tecla', 'span').textContent = t(key);
-      createElement(item, '', 'span').textContent = t(label);
+  const escolher = (id: AbaDaAjuda): void => {
+    aparelho = id;
+    girar(pagina);
+    corpo.replaceChildren();
+    for (const [chaves, rotulo] of BOTOES[id]) {
+      const item = criarElemento(corpo, 'help-button');
+      for (const chave of chaves) criarElemento(item, 'tecla', 'span').textContent = t(chave);
+      criarElemento(item, '', 'span').textContent = t(rotulo);
     }
-    for (const item of buttons) item.button.setAttribute('aria-selected', String(item.id === id));
+    for (const item of botoes) item.button.setAttribute('aria-selected', String(item.id === id));
   };
-  const buttons = (['keyboard', 'pad'] as const).map((id) => {
-    const button = createButton(tabs, 'aparelho', t(`help.tab.${id}`));
-    button.addEventListener('click', () => pick(id));
-    return { id, button };
+  const botoes = (['keyboard', 'pad'] as const).map((id) => {
+    const botao = criarBotao(abas, 'aparelho', t(`help.tab.${id}`));
+    botao.addEventListener('click', () => escolher(id));
+    return { id, button: botao };
   });
 
   return {
-    pick,
-    show(tab: HelpTab, regionsOpen: readonly string[] = []): void {
-      page = 'clean';
-      pick(tab);
+    pick: escolher,
+    mostrar(aba: AbaDaAjuda, regioesAbertas: readonly string[] = []): void {
+      pagina = 'clean';
+      escolher(aba);
       // A feira e o parque só entram na ajuda depois de abertos.
-      for (const { id, button } of pages)
-        button.hidden = (id === 'market' || id === 'park') && !regionsOpen.includes(id);
-      screen.hidden = false;
-      back.focus();
+      for (const { id, button: botao } of paginas)
+        botao.hidden = (id === 'market' || id === 'park') && !regioesAbertas.includes(id);
+      tela.hidden = false;
+      fundo.focus();
     },
-    hide(): void {
-      screen.hidden = true;
+    esconder(): void {
+      tela.hidden = true;
     },
   };
 }

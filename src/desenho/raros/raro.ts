@@ -10,24 +10,24 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
-import { RARE_HINT, RARE_VIEW, type RareId } from '#configuracao/raros/raros';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { getGlow } from '#desenho/qualidade/reduzir-brilhos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { getHiddenRareNear } from '#regras/raros/pista-de-raro';
-import { getVisibleRareItems } from '#regras/raros/raros';
-import type { VisibleRareItem } from '#regras/regioes/moedas-antigas';
+import { DESENHO_DO_RARO, DICA_DO_RARO, type IdDoRaro } from '#configuracao/raros/raros';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { pegarBrilho } from '#desenho/qualidade/reduzir-brilhos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { pegarRaroEscondidoPerto } from '#regras/raros/pista-de-raro';
+import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
+import type { ItemDoRaroVisivel } from '#regras/regioes/moedas-antigas';
 
 // Disco que soma luz por cima: brilho sem luz de verdade.
-const VERTEX = /* glsl */ `
+const VERTICE = /* glsl */ `
 varying vec2 vUv;
 void main() {
   vUv = uv - 0.5;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-const FRAGMENT = /* glsl */ `
+const FRAGMENTO = /* glsl */ `
 uniform vec3 uColor;
 varying vec2 vUv;
 void main() {
@@ -36,131 +36,146 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-interface Shown {
-  root: Group;
+interface Mostrado {
+  raiz: Group;
   halo: Mesh;
   model: Group;
-  age: number;
+  idade: number;
   /** Segundos de voo, ou null enquanto espera na pilha. */
-  flight: number | null;
+  voo: number | null;
   from: Vector3;
   /** Altura em que ele flutua. */
   base: number;
 }
 
-export interface RareView {
-  update(state: GameState, dtSeconds: number): void;
+export interface DesenhoDoRaro {
+  atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void;
   /** `burst` solta as faíscas de onde o raro estava. */
-  react(event: GameEvent, burst: (at: Vector3) => void): void;
+  reagir(evento: EventoDoJogo, estouro: (lugar: Vector3) => void): void;
 }
 
 /** O modelo centrado e no tamanho combinado, qualquer que seja o original. */
-function sizedModel(models: ModelStore, id: RareId): Group {
-  const model = models.getModel(id).clone();
-  const box = new Box3().setFromObject(model);
-  const size = box.getSize(new Vector3());
-  const scale = RARE_VIEW.sizeMeters / Math.max(size.x, size.y, size.z);
-  model.scale.setScalar(scale);
-  model.position.copy(box.getCenter(new Vector3())).multiplyScalar(-scale);
-  return new Group().add(model);
+function modeloDimensionado(modelos: AcervoDeModelos, id: IdDoRaro): Group {
+  const modelo = modelos.pegarModelo(id).clone();
+  const caixa = new Box3().setFromObject(modelo);
+  const tamanho = caixa.getSize(new Vector3());
+  const escala = DESENHO_DO_RARO.sizeMeters / Math.max(tamanho.x, tamanho.y, tamanho.z);
+  modelo.scale.setScalar(escala);
+  modelo.position.copy(caixa.getCenter(new Vector3())).multiplyScalar(-escala);
+  return new Group().add(modelo);
 }
 
-function createHalo(): Mesh {
+function criarHalo(): Mesh {
   const material = new ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
     uniforms: {
-      uColor: { value: new Color(RARE_VIEW.glowColor).multiplyScalar(RARE_VIEW.glowStrength) },
+      uColor: {
+        value: new Color(DESENHO_DO_RARO.corDoBrilho).multiplyScalar(DESENHO_DO_RARO.forcaDoBrilho),
+      },
     },
     blending: AdditiveBlending,
     transparent: true,
     depthWrite: false,
   });
-  const halo = new Mesh(new PlaneGeometry(RARE_VIEW.glowMeters, RARE_VIEW.glowMeters), material);
+  const halo = new Mesh(
+    new PlaneGeometry(DESENHO_DO_RARO.brilhoEmMetros, DESENHO_DO_RARO.brilhoEmMetros),
+    material,
+  );
   halo.renderOrder = 1;
   return halo;
 }
 
-export function createRareView(
-  scene: Scene,
+export function criarDesenhoDoRaro(
+  cena: Scene,
   camera: PerspectiveCamera,
-  models: ModelStore,
-): RareView {
-  const shown = new Map<string, Shown>();
-  let time = 0;
+  modelos: AcervoDeModelos,
+): DesenhoDoRaro {
+  const mostrado = new Map<string, Mostrado>();
+  let tempo = 0;
 
-  const add = (item: VisibleRareItem): void => {
-    const { key, id, target: hideout } = item;
-    const root = new Group();
-    const model = sizedModel(models, id);
-    const halo = createHalo();
-    root.add(model, halo);
+  const acrescentar = (item: ItemDoRaroVisivel): void => {
+    const { chave, id, alvo: esconderijo } = item;
+    const raiz = new Group();
+    const modelo = modeloDimensionado(modelos, id);
+    const halo = criarHalo();
+    raiz.add(modelo, halo);
     // Aparece onde estava escondido, e gira esperando.
-    root.position.set(hideout.x, hideout.y, hideout.z);
-    scene.add(root);
-    const base = hideout.y + RARE_VIEW.aboveGroundMeters;
-    shown.set(key, { root, halo, model, age: 0, flight: null, from: new Vector3(), base });
+    raiz.position.set(esconderijo.x, esconderijo.y, esconderijo.z);
+    cena.add(raiz);
+    const base = esconderijo.y + DESENHO_DO_RARO.acimaTerrenoEmMetros;
+    mostrado.set(chave, {
+      raiz,
+      halo,
+      model: modelo,
+      idade: 0,
+      voo: null,
+      from: new Vector3(),
+      base,
+    });
   };
 
-  const remove = (key: string, rare: Shown): void => {
-    scene.remove(rare.root);
-    rare.halo.geometry.dispose();
-    (rare.halo.material as ShaderMaterial).dispose();
-    shown.delete(key);
+  const tirar = (chave: string, raro: Mostrado): void => {
+    cena.remove(raro.raiz);
+    raro.halo.geometry.dispose();
+    (raro.halo.material as ShaderMaterial).dispose();
+    mostrado.delete(chave);
   };
 
-  const animate = (key: string, rare: Shown, dt: number): void => {
-    rare.age += dt;
-    rare.model.rotation.y += dt * RARE_VIEW.spinRadiansPerSecond;
-    rare.halo.quaternion.copy(camera.quaternion);
-    if (rare.flight === null) {
-      const bob = Math.sin(time * 3) * RARE_VIEW.bobMeters;
-      rare.root.position.y = rare.base + bob;
-      rare.root.scale.setScalar(Math.min(1, rare.age / RARE_VIEW.growSeconds));
+  const animar = (chave: string, raro: Mostrado, dt: number): void => {
+    raro.idade += dt;
+    raro.model.rotation.y += dt * DESENHO_DO_RARO.rodopioEmRadianosPorSegundo;
+    raro.halo.quaternion.copy(camera.quaternion);
+    if (raro.voo === null) {
+      const balanco = Math.sin(tempo * 3) * DESENHO_DO_RARO.balancoEmMetros;
+      raro.raiz.position.y = raro.base + balanco;
+      raro.raiz.scale.setScalar(Math.min(1, raro.idade / DESENHO_DO_RARO.crescimentoEmSegundos));
       return;
     }
-    rare.flight += dt;
-    const progress = Math.min(1, rare.flight / RARE_VIEW.flySeconds);
-    rare.root.position.lerpVectors(rare.from, camera.position, progress * progress);
-    rare.root.scale.setScalar(1 - progress);
-    if (progress === 1) remove(key, rare);
+    raro.voo += dt;
+    const progresso = Math.min(1, raro.voo / DESENHO_DO_RARO.vooEmSegundos);
+    raro.raiz.position.lerpVectors(raro.from, camera.position, progresso * progresso);
+    raro.raiz.scale.setScalar(1 - progresso);
+    if (progresso === 1) tirar(chave, raro);
   };
 
-  const flash = createHalo();
-  flash.visible = false;
-  scene.add(flash);
+  const clarao = criarHalo();
+  clarao.visible = false;
+  cena.add(clarao);
   /** O brilho rápido no esconderijo de um raro que ainda não apareceu. */
-  const hint = (state: GameState): void => {
-    const phase = time % RARE_HINT.everySeconds;
-    const on = phase < RARE_HINT.flashSeconds;
-    const rare = on ? getHiddenRareNear(state, RARE_HINT.meters) : null;
-    flash.visible = rare !== null;
-    if (!rare) return;
-    flash.position.set(rare.x, rare.y + RARE_HINT.flashMeters, rare.z);
-    flash.scale.setScalar(Math.sin((phase / RARE_HINT.flashSeconds) * Math.PI) * getGlow(scene));
-    flash.quaternion.copy(camera.quaternion);
+  const sugerir = (estado: EstadoDoJogo): void => {
+    const fase = tempo % DICA_DO_RARO.intervaloEmSegundos;
+    const em = fase < DICA_DO_RARO.claraoEmSegundos;
+    const raro = em ? pegarRaroEscondidoPerto(estado, DICA_DO_RARO.meters) : null;
+    clarao.visible = raro !== null;
+    if (!raro) return;
+    clarao.position.set(raro.x, raro.y + DICA_DO_RARO.claraoEmMetros, raro.z);
+    clarao.scale.setScalar(
+      Math.sin((fase / DICA_DO_RARO.claraoEmSegundos) * Math.PI) * pegarBrilho(cena),
+    );
+    clarao.quaternion.copy(camera.quaternion);
   };
 
   return {
-    update(state, dtSeconds) {
-      time += dtSeconds;
-      hint(state);
-      const pending = getVisibleRareItems(state);
-      const keys = new Set(pending.map((item) => item.key));
-      for (const item of pending) if (!shown.has(item.key)) add(item);
-      for (const [key, rare] of shown) {
+    atualizar(estado, dtEmSegundos) {
+      tempo += dtEmSegundos;
+      sugerir(estado);
+      const pendente = pegarItensDoRaroVisivel(estado);
+      const chaves = new Set(pendente.map((item) => item.chave));
+      for (const item of pendente) if (!mostrado.has(item.chave)) acrescentar(item);
+      for (const [chave, raro] of mostrado) {
         // Partida trocada: o que não espera mais nem está voando sai.
-        if (rare.flight === null && !keys.has(key)) remove(key, rare);
-        else animate(key, rare, dtSeconds);
+        if (raro.voo === null && !chaves.has(chave)) tirar(chave, raro);
+        else animar(chave, raro, dtEmSegundos);
       }
     },
-    react(event, burst) {
-      if (event.type !== 'rareCollected') return;
-      const rare = shown.get(event.key ?? event.id);
-      if (!rare) return;
-      rare.flight = 0;
-      rare.from.copy(rare.root.position);
-      burst(rare.from);
+    reagir(evento, estouro) {
+      if (evento.type !== 'rareCollected') return;
+      const raro = mostrado.get(evento.chave ?? evento.id);
+      if (!raro) return;
+      raro.voo = 0;
+      raro.from.copy(raro.raiz.position);
+      estouro(raro.from);
     },
   };
 }

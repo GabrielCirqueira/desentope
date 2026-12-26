@@ -1,19 +1,19 @@
 import { type Object3D, Quaternion, Vector3 } from 'three';
 
-export interface Slot {
+export interface Lugar {
   position: Vector3;
-  rotation: Quaternion;
+  giro: Quaternion;
 }
 
-export function getSlots(model: Object3D): Map<string, Slot> {
-  model.updateMatrixWorld(true);
-  const slots = new Map<string, Slot>();
-  model.traverse((object) => {
-    if (object === model || object.type !== 'Object3D') return;
-    slots.set(object.name, {
-      position: object.getWorldPosition(new Vector3()),
-      rotation: object.getWorldQuaternion(new Quaternion()),
+export function pegarLugares(modelo: Object3D): Map<string, Lugar> {
+  modelo.updateMatrixWorld(true);
+  const lugares = new Map<string, Lugar>();
+  modelo.traverse((objeto) => {
+    if (objeto === modelo || objeto.type !== 'Object3D') return;
+    lugares.set(objeto.name, {
+      position: objeto.getWorldPosition(new Vector3()),
+      giro: objeto.getWorldQuaternion(new Quaternion()),
     });
   });
-  return slots;
+  return lugares;
 }

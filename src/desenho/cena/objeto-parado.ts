@@ -1,18 +1,18 @@
 import { Mesh, type Object3D } from 'three';
 
-export function castShadows(object: Object3D): void {
-  object.traverse((child) => {
-    if (child instanceof Mesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
+export function lancarSombras(objeto: Object3D): void {
+  objeto.traverse((filho) => {
+    if (filho instanceof Mesh) {
+      filho.castShadow = true;
+      filho.receiveShadow = true;
     }
   });
 }
 
 /** Objeto parado: calcula as matrizes uma vez e não recalcula a cada quadro. */
-export function freeze(object: Object3D): void {
-  object.updateMatrixWorld(true);
-  object.traverse((child) => {
-    child.matrixAutoUpdate = false;
+export function congelamento(objeto: Object3D): void {
+  objeto.updateMatrixWorld(true);
+  objeto.traverse((filho) => {
+    filho.matrixAutoUpdate = false;
   });
 }

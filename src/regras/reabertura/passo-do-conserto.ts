@@ -1,110 +1,121 @@
-import { PLANTING } from '#configuracao/parque/plantio';
+import { PLANTIO } from '#configuracao/parque/plantio';
 import { PORTAL } from '#configuracao/regioes/regioes';
-import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 import {
-  acceptRequest,
-  declineRequest,
-  offerRequest,
-  trackIncome,
-  updateRequest,
+  aceitarPedido,
+  acompanharRenda,
+  atualizarPedido,
+  oferecerPedido,
+  recusarPedido,
 } from '#regras/pedidos/pedidos';
 import {
-  canPay,
-  finishRepair,
-  holdSecondsOf,
-  nearbyRepair,
-  repairStage,
+  consertoProximoDaqui,
+  etapaDoConserto,
+  podePagar,
+  segurarSegundosDe,
+  terminarConserto,
 } from '#regras/reabertura/consertos';
-import { holdShop, nearbyShop, updateRent } from '#regras/reabertura/lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { gateStage, nearbyPortal, openRegion } from '#regras/regioes/regioes';
+import { atualizarAluguel, lojaProximoDaqui, segurarLoja } from '#regras/reabertura/lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { abrirRegiao, etapaDoPortao, portalProximoDaqui } from '#regras/regioes/regioes';
 
 /** Para o que o E segurado serve agora: conserto, porta de loja ou nada. */
-function holdTarget(state: GameState): {
-  kind: 'repair' | 'shop' | 'gate' | 'none';
-  index: number;
+function segurarAlvo(estado: EstadoDoJogo): {
+  tipo: 'repair' | 'shop' | 'gate' | 'none';
+  indice: number;
 } {
-  const repair = nearbyRepair(state);
-  if (repair >= 0) return { kind: 'repair', index: repair };
-  const shop = nearbyShop(state);
-  if (shop >= 0) return { kind: 'shop', index: shop };
-  return { kind: 'none', index: -1 };
+  const conserto = consertoProximoDaqui(estado);
+  if (conserto >= 0) return { tipo: 'repair', indice: conserto };
+  const loja = lojaProximoDaqui(estado);
+  if (loja >= 0) return { tipo: 'shop', indice: loja };
+  return { tipo: 'none', indice: -1 };
 }
 
 /** O portão: segurar paga a abertura; com a região aberta, o E só entra. */
-function holdGate(state: GameState, dt: number, pressed: boolean, events: GameEvent[]): void {
-  const to = nearbyPortal(state);
-  if (to === null) return;
-  const stage = gateStage(state, to);
-  if (stage === 'enter' && pressed) events.push({ type: 'regionEnter', region: to });
-  if (stage !== 'ready') {
-    state.revival.holdSeconds = 0;
+function segurarPortao(
+  estado: EstadoDoJogo,
+  dt: number,
+  apertado: boolean,
+  eventos: EventoDoJogo[],
+): void {
+  const ate = portalProximoDaqui(estado);
+  if (ate === null) return;
+  const etapa = etapaDoPortao(estado, ate);
+  if (etapa === 'enter' && apertado) eventos.push({ type: 'regionEnter', regiao: ate });
+  if (etapa !== 'ready') {
+    estado.reabertura.seguradaEmSegundos = 0;
     return;
   }
-  state.revival.holdSeconds += dt;
-  if (state.revival.holdSeconds < PORTAL.holdSeconds) return;
-  state.revival.holdSeconds = 0;
-  openRegion(state, to, events);
+  estado.reabertura.seguradaEmSegundos += dt;
+  if (estado.reabertura.seguradaEmSegundos < PORTAL.seguradaEmSegundos) return;
+  estado.reabertura.seguradaEmSegundos = 0;
+  abrirRegiao(estado, ate, eventos);
 }
 
 /** As batidas da pá, no ritmo. */
-function strike(before: number, after: number, events: GameEvent[]): void {
-  for (const at of PLANTING.strikeSeconds) {
-    if (before < at && after >= at) events.push({ type: 'plantStrike' });
+function batida(antes: number, depois: number, eventos: EventoDoJogo[]): void {
+  for (const lugar of PLANTIO.batidaEmSegundos) {
+    if (antes < lugar && depois >= lugar) eventos.push({ type: 'plantStrike' });
   }
 }
 
-function holdRepair(state: GameState, index: number, dt: number, events: GameEvent[]): void {
-  const revival = state.revival;
-  const ready = repairStage(state, index) === 'ready' && canPay(state, index);
-  if (!ready) {
-    revival.holdSeconds = 0;
+function segurarConserto(
+  estado: EstadoDoJogo,
+  indice: number,
+  dt: number,
+  eventos: EventoDoJogo[],
+): void {
+  const reabertura = estado.reabertura;
+  const pronto = etapaDoConserto(estado, indice) === 'ready' && podePagar(estado, indice);
+  if (!pronto) {
+    reabertura.seguradaEmSegundos = 0;
     return;
   }
-  const before = revival.holdSeconds;
-  revival.holdSeconds += dt;
-  if (dataOf(state).repairs[index]?.plant) strike(before, revival.holdSeconds, events);
-  if (revival.holdSeconds < holdSecondsOf(state, index)) return;
-  revival.holdSeconds = 0;
-  finishRepair(state, index, events);
+  const antes = reabertura.seguradaEmSegundos;
+  reabertura.seguradaEmSegundos += dt;
+  if (dadosDe(estado).consertos[indice]?.plant)
+    batida(antes, reabertura.seguradaEmSegundos, eventos);
+  if (reabertura.seguradaEmSegundos < segurarSegundosDe(estado, indice)) return;
+  reabertura.seguradaEmSegundos = 0;
+  terminarConserto(estado, indice, eventos);
 }
 
 /** Único lugar do lote 9 que muda o estado a cada passo. `holdE`: E segurado. */
-export function updateRevival(
-  state: GameState,
-  holdE: boolean,
-  dtSeconds: number,
-  events: GameEvent[],
+export function atualizarReabertura(
+  estado: EstadoDoJogo,
+  segurarE: boolean,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
-  const revival = state.revival;
-  const pressed = holdE && !revival.held;
-  revival.held = holdE;
-  trackIncome(state, dtSeconds);
-  revival.partySeconds = Math.max(0, (revival.partySeconds ?? 0) - dtSeconds);
-  updateRent(state, dtSeconds, events);
-  offerRequest(state, events);
-  declineRequest(state);
+  const reabertura = estado.reabertura;
+  const apertado = segurarE && !reabertura.segurado;
+  reabertura.segurado = segurarE;
+  acompanharRenda(estado, dtEmSegundos);
+  reabertura.festaEmSegundos = Math.max(0, (reabertura.festaEmSegundos ?? 0) - dtEmSegundos);
+  atualizarAluguel(estado, dtEmSegundos, eventos);
+  oferecerPedido(estado, eventos);
+  recusarPedido(estado);
   // Diante da caçamba, da barraca ou da prateleira o E é deles.
-  const free = getNearbyInteraction(state) === null;
-  if (free && (holdE || pressed)) {
-    const gate = nearbyPortal(state);
-    if (gate !== null) {
-      holdGate(state, dtSeconds, pressed, events);
-      revival.holdKind = 'gate';
-      updateRequest(state, events);
+  const livre = pegarInteracaoProximoDaqui(estado) === null;
+  if (livre && (segurarE || apertado)) {
+    const portao = portalProximoDaqui(estado);
+    if (portao !== null) {
+      segurarPortao(estado, dtEmSegundos, apertado, eventos);
+      reabertura.tipoDaSegurada = 'gate';
+      atualizarPedido(estado, eventos);
       return;
     }
   }
-  const target = free && holdE ? holdTarget(state) : { kind: 'none' as const, index: -1 };
-  if (pressed && free) acceptRequest(state, events);
-  if (target.kind !== revival.holdKind || target.index !== revival.holdIndex) {
-    revival.holdSeconds = 0;
-    revival.holdKind = target.kind;
-    revival.holdIndex = target.index;
+  const alvo = livre && segurarE ? segurarAlvo(estado) : { tipo: 'none' as const, indice: -1 };
+  if (apertado && livre) aceitarPedido(estado, eventos);
+  if (alvo.tipo !== reabertura.tipoDaSegurada || alvo.indice !== reabertura.indiceDaSegurada) {
+    reabertura.seguradaEmSegundos = 0;
+    reabertura.tipoDaSegurada = alvo.tipo;
+    reabertura.indiceDaSegurada = alvo.indice;
   }
-  if (target.kind === 'repair') holdRepair(state, target.index, dtSeconds, events);
-  if (target.kind === 'shop') holdShop(state, target.index, dtSeconds, events);
-  updateRequest(state, events);
+  if (alvo.tipo === 'repair') segurarConserto(estado, alvo.indice, dtEmSegundos, eventos);
+  if (alvo.tipo === 'shop') segurarLoja(estado, alvo.indice, dtEmSegundos, eventos);
+  atualizarPedido(estado, eventos);
 }

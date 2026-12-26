@@ -1,33 +1,33 @@
 // Só aparece quando o navegador não deixa prender o mouse sozinho (art/design/telas/Clique.html).
 
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '#textos/textos';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export interface ClickToPlay {
-  setVisible(visible: boolean): void;
+export interface CliqueParaPartida {
+  definirVisivel(visivel: boolean): void;
 }
 
-const KEYS: readonly (readonly [readonly TextKey[], TextKey])[] = [
+const CHAVES: readonly (readonly [readonly ChaveDoTexto[], ChaveDoTexto])[] = [
   [['key.w', 'key.a', 'key.s', 'key.d'], 'play.walk'],
   [['key.mouse'], 'play.look'],
   [['key.click'], 'play.clean'],
 ];
 
-export function createClickToPlay(parent: HTMLElement, onClick: () => void): ClickToPlay {
-  const screen = createElement(parent, 'click-to-play', 'button') as HTMLButtonElement;
-  screen.type = 'button';
-  const call = createElement(screen, 'placa amarela fixa', 'span');
-  createElement(call, '', 'span').textContent = t('play.click');
-  const help = createElement(screen, 'shop-chip', 'span');
-  for (const [keys, label] of KEYS) {
-    for (const key of keys) createElement(help, 'tecla', 'span').textContent = t(key);
-    createElement(help, 'click-label', 'span').textContent = t(label);
+export function criarCliqueParaPartida(pai: HTMLElement, aoClique: () => void): CliqueParaPartida {
+  const tela = criarElemento(pai, 'click-to-play', 'button') as HTMLButtonElement;
+  tela.type = 'button';
+  const chamada = criarElemento(tela, 'placa amarela fixa', 'span');
+  criarElemento(chamada, '', 'span').textContent = t('play.click');
+  const ajuda = criarElemento(tela, 'shop-chip', 'span');
+  for (const [chaves, rotulo] of CHAVES) {
+    for (const chave of chaves) criarElemento(ajuda, 'tecla', 'span').textContent = t(chave);
+    criarElemento(ajuda, 'click-label', 'span').textContent = t(rotulo);
   }
-  screen.addEventListener('click', onClick);
-  screen.hidden = true;
+  tela.addEventListener('click', aoClique);
+  tela.hidden = true;
   return {
-    setVisible(visible) {
-      screen.hidden = !visible;
+    definirVisivel(visivel) {
+      tela.hidden = !visivel;
     },
   };
 }

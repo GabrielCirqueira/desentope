@@ -1,55 +1,55 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import type { ToolView } from '#desenho/ferramentas/comum/ferramenta-na-mao';
-import { createRollingPieces, ROLLING } from '#desenho/ferramentas/gancho/pecas-rolando';
-import { createFlyingPieces } from '#desenho/lixo/pecas/pecas-voando';
-import { getPlazaWaterMeters } from '#regras/agua/agua';
-import type { GameState } from '#regras/partida/estado';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
+import { criarPecasRolando, ROLANDO } from '#desenho/ferramentas/gancho/pecas-rolando';
+import { criarPecasVoando } from '#desenho/lixo/pecas/pecas-voando';
+import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-const backpack = new Vector3();
-const rollFrom = new Vector3();
-const rollTo = new Vector3();
+const mochila = new Vector3();
+const rolagemDe = new Vector3();
+const rolagemPara = new Vector3();
 
 /** As peças que saíram do alvo a caminho da mochila: voando ou, no gancho, rolando pelo chão. */
-export function createTakenPieces(
-  scene: Scene,
+export function criarPecasTiradas(
+  cena: Scene,
   camera: PerspectiveCamera,
-  models: ModelStore,
-  tool: ToolView,
-  layerCount: number,
+  modelos: AcervoDeModelos,
+  ferramenta: DesenhoDaFerramenta,
+  quantidadeDeAreas: number,
 ) {
-  const flying = createFlyingPieces(scene, models, layerCount);
-  const rolling = createRollingPieces(scene, models);
+  const voando = criarPecasVoando(cena, modelos, quantidadeDeAreas);
+  const rolando = criarPecasRolando(cena, modelos);
 
   /** Até a mochila, ou ao bocal da sucção. */
-  function fly(layerIndex: number, count: number, from: Vector3): void {
+  function voar(indiceDaArea: number, quantidade: number, from: Vector3): void {
     camera.updateMatrixWorld();
-    const suction = tool.getContinuous();
-    const offset = suction?.kind === 'air' ? suction.mouth : FEEL.flying.backpackOffset;
-    const [x = 0, y = 0, z = 0] = offset;
-    camera.localToWorld(backpack.set(x, y, z));
-    flying.launch(layerIndex, count, from, backpack);
+    const succao = ferramenta.pegarContinuo();
+    const desvio = succao?.tipo === 'air' ? succao.boca : SENSACAO.voando.desvioDaMochila;
+    const [x = 0, y = 0, z = 0] = desvio;
+    camera.localToWorld(mochila.set(x, y, z));
+    voando.lancar(indiceDaArea, quantidade, from, mochila);
   }
 
   return {
-    launch(state: GameState, layerIndex: number, count: number, from: Vector3): void {
+    lancar(estado: EstadoDoJogo, indiceDaArea: number, quantidade: number, from: Vector3): void {
       // Na pá, o que voa é o torrão (render/shovel-view).
-      if (state.tools.held === 'shovel') return;
-      const layer = LAYERS[layerIndex]?.id;
-      if (state.tools.held !== 'hook' || !layer || !ROLLING.includes(layer)) {
-        fly(layerIndex, count, from);
+      if (estado.ferramentas.segurado === 'shovel') return;
+      const area = MATERIAIS[indiceDaArea]?.id;
+      if (estado.ferramentas.segurado !== 'hook' || !area || !ROLANDO.includes(area)) {
+        voar(indiceDaArea, quantidade, from);
         return;
       }
-      const ground = Math.max(state.player.y, getPlazaWaterMeters(state));
-      rollFrom.set(from.x, ground, from.z);
-      rollTo.set(state.player.x, ground, state.player.z);
-      rolling.launch(layer, count, rollFrom, rollTo);
+      const terreno = Math.max(estado.jogador.y, pegarAguaDaPracaEmMetros(estado));
+      rolagemDe.set(from.x, terreno, from.z);
+      rolagemPara.set(estado.jogador.x, terreno, estado.jogador.z);
+      rolando.lancar(area, quantidade, rolagemDe, rolagemPara);
     },
-    update(dtSeconds: number): void {
-      flying.update(dtSeconds);
-      rolling.update(dtSeconds);
+    atualizar(dtEmSegundos: number): void {
+      voando.atualizar(dtEmSegundos);
+      rolando.atualizar(dtEmSegundos);
     },
   };
 }

@@ -1,12 +1,12 @@
 // "Reduzir brilhos": a cena guarda quanto sobra de cada brilho, e quem pisca pergunta.
 import type { Scene } from 'three';
 
-export function setGlow(scene: Scene, scale: number): void {
-  scene.userData.glow = scale;
+export function definirBrilho(cena: Scene, escala: number): void {
+  cena.userData.glow = escala;
 }
 
 /** 1 é o normal. */
-export function getGlow(scene: Scene): number {
-  const scale: unknown = scene.userData.glow;
-  return typeof scale === 'number' ? scale : 1;
+export function pegarBrilho(cena: Scene): number {
+  const escala: unknown = cena.userData.glow;
+  return typeof escala === 'number' ? escala : 1;
 }

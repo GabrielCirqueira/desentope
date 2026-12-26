@@ -1,187 +1,193 @@
 // O rastelo (F02): segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
 
-import { GESTURES } from '#configuracao/ferramentas/comum/ferramentas';
-import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import { pieceValue } from '#regras/comercio/venda';
-import { cartRoom, storeCollected } from '#regras/feira/carrinho';
-import { atLevel, levelOf, rakeSweeps } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import { applyDamage, type Target } from '#regras/lixo/alvos/alvos';
-import { collectNearby, relocate } from '#regras/lixo/alvos/grade-de-alvos';
-import { areasToUnlock } from '#regras/lixo/areas/area-presa';
-import { addToBackpack, getFreeSpace } from '#regras/lixo/mochila/mochila';
-import { pushLoose } from '#regras/lodo/empurrar-soltos';
-import { finaleBusy, type GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
+import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { valorDaPeca } from '#regras/comercio/venda';
+import { espacoDoCarrinho, guardarColetado } from '#regras/feira/carrinho';
+import { nivelDe, noNivel, varridasDoRastelo } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { type Alvo, aplicarDano } from '#regras/lixo/alvos/alvos';
+import { mudarDeLugar, recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
+import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
+import { pegarEspacoLivre, porEmMochila } from '#regras/lixo/mochila/mochila';
+import { empurrarSolto } from '#regras/lodo/empurrar-soltos';
+import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** As folhas presas no rastelo. A área diz o material e o preço, como na mochila. */
-export interface RakeLoad {
-  pieces: number[];
+export interface CargaDoRastelo {
+  pecas: number[];
 }
 
-export const createRakeLoad = (): RakeLoad => ({ pieces: [] });
+export const criarCargaDoRastelo = (): CargaDoRastelo => ({ pecas: [] });
 
-export function rakeCount(state: GameState): number {
+export function quantidadeDeRastelos(estado: EstadoDoJogo): number {
   let total = 0;
-  for (const count of state.rakeLoad.pieces) total += count ?? 0;
+  for (const quantidade of estado.cargaDoRastelo.pecas) total += quantidade ?? 0;
   return total;
 }
 
 /** Quantas folhas cabem no rastelo: cresce com o nível. */
-export const rakeLimit = (state: GameState): number => rakeLimitAt(state.tools.levels.rake ?? 1);
+export const limiteDoRastelo = (estado: EstadoDoJogo): number =>
+  limiteDoRasteloEm(estado.ferramentas.niveis.rake ?? 1);
 
-export function rakeLimitAt(level: number): number {
-  const { baseLimit, limitPerLevel } = GESTURES.rake;
-  return baseLimit + (level - 1) * limitPerLevel;
+export function limiteDoRasteloEm(nivel: number): number {
+  const { limiteDaBase, limitePorNivel } = GESTOS.rake;
+  return limiteDaBase + (nivel - 1) * limitePorNivel;
 }
 
-export const rakeRoom = (state: GameState): number =>
-  Math.max(0, rakeLimit(state) - rakeCount(state));
+export const espacoDoRastelo = (estado: EstadoDoJogo): number =>
+  Math.max(0, limiteDoRastelo(estado) - quantidadeDeRastelos(estado));
 
-export function addToRake(state: GameState, area: number, count: number): void {
-  const { pieces } = state.rakeLoad;
-  while (pieces.length <= area) pieces.push(0);
-  pieces[area] = (pieces[area] ?? 0) + count;
+export function porEmRastelo(estado: EstadoDoJogo, area: number, quantidade: number): void {
+  const { pecas } = estado.cargaDoRastelo;
+  while (pecas.length <= area) pecas.push(0);
+  pecas[area] = (pecas[area] ?? 0) + quantidade;
 }
 
-const nearby: number[] = [];
+const proximoDaqui: number[] = [];
 
 /** Onde o rastelo toca o chão: um passo à frente da pessoa. */
-function headOf(state: GameState): { x: number; z: number } {
-  const { x, z, yaw } = state.player;
-  head.x = x - Math.sin(yaw) * GESTURES.rake.headMeters;
-  head.z = z - Math.cos(yaw) * GESTURES.rake.headMeters;
-  return head;
+function cabecaDe(estado: EstadoDoJogo): { x: number; z: number } {
+  const { x, z, giro } = estado.jogador;
+  cabeca.x = x - Math.sin(giro) * GESTOS.rake.cabecaEmMetros;
+  cabeca.z = z - Math.cos(giro) * GESTOS.rake.cabecaEmMetros;
+  return cabeca;
 }
-const head = { x: 0, z: 0 };
+const cabeca = { x: 0, z: 0 };
 
 /** Gruda no rastelo o solto que está debaixo dos dentes. */
-function take(state: GameState, target: Target, events: GameEvent[]): void {
-  const { capacity, reachMeters } = getStatsOf(state);
-  applyDamage(state, target.index, { strength: 0, capacity, reachMeters }, events);
+function tirar(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
+  const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  aplicarDano(estado, alvo.indice, { strength: 0, capacidade, alcanceEmMetros }, eventos);
 }
 
 /** Nível 10: a folha anda até os dentes, girando em volta deles. */
-function whirl(state: GameState, target: Target, dt: number): void {
-  const { x, z } = head;
-  const { pullMetersPerSecond, swirlShare } = MILESTONES.rake;
-  const dx = x - target.x;
-  const dz = z - target.z;
-  const step = (pullMetersPerSecond * dt) / (Math.hypot(dx, dz) || 1);
-  pushLoose(
-    state,
-    target,
-    target.x + (dx - dz * swirlShare) * step,
-    target.z + (dz + dx * swirlShare) * step,
+function redemoinho(estado: EstadoDoJogo, alvo: Alvo, dt: number): void {
+  const { x, z } = cabeca;
+  const { puxadaEmMetrosPorSegundo, parteDoRedemoinho } = MARCOS.rake;
+  const dx = x - alvo.x;
+  const dz = z - alvo.z;
+  const passo = (puxadaEmMetrosPorSegundo * dt) / (Math.hypot(dx, dz) || 1);
+  empurrarSolto(
+    estado,
+    alvo,
+    alvo.x + (dx - dz * parteDoRedemoinho) * passo,
+    alvo.z + (dz + dx * parteDoRedemoinho) * passo,
   );
 }
 
 /** Folha solta por onde o rastelo passa também gruda; de mais longe, vem até ele. */
-function sweepLoose(state: GameState, dt: number, events: GameEvent[]): void {
-  const { x, z } = headOf(state);
-  const level = levelOf(state, 'rake');
-  const pull = atLevel(MILESTONES.rake.pullMeters, level);
-  collectNearby(state.targets, x, z, nearby);
-  for (const index of nearby) {
-    if (rakeRoom(state) === 0) return;
-    const target = state.targets[index];
-    if (!target || target.piecesLeft === 0 || !rakeSweeps(level, target)) continue;
-    const meters = Math.hypot(target.x - x, target.z - z);
-    if (meters <= GESTURES.rake.sweepMeters) take(state, target, events);
-    else if (meters <= pull) whirl(state, target, dt);
+function varrerSolto(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): void {
+  const { x, z } = cabecaDe(estado);
+  const nivel = nivelDe(estado, 'rake');
+  const puxada = noNivel(MARCOS.rake.puxadaEmMetros, nivel);
+  recolherProximoDaqui(estado.alvos, x, z, proximoDaqui);
+  for (const indice of proximoDaqui) {
+    if (espacoDoRastelo(estado) === 0) return;
+    const alvo = estado.alvos[indice];
+    if (!alvo || alvo.pecasRestantes === 0 || !varridasDoRastelo(nivel, alvo)) continue;
+    const metros = Math.hypot(alvo.x - x, alvo.z - z);
+    if (metros <= GESTOS.rake.varridaEmMetros) tirar(estado, alvo, eventos);
+    else if (metros <= puxada) redemoinho(estado, alvo, dt);
   }
 }
 
 /** Põe uma folha de volta no chão, num solto da mesma área que já tinha sido catado. */
-function dropAt(state: GameState, target: Target, turn: number): void {
-  const { x, z } = headOf(state);
-  const { goldenAngleRadians, spillMeters } = GESTURES.rake;
-  const angle = turn * goldenAngleRadians;
-  const radius = spillMeters * Math.sqrt((turn % 12) / 12);
-  const [fromX, fromZ] = [target.x, target.z];
-  const toX = x + Math.cos(angle) * radius;
-  const toZ = z + Math.sin(angle) * radius;
-  const y = dataOf(state).ground.heightAt(toX, toZ);
+function quedaEm(estado: EstadoDoJogo, alvo: Alvo, virada: number): void {
+  const { x, z } = cabecaDe(estado);
+  const { anguloDouradoEmRadianos, derramamentoEmMetros } = GESTOS.rake;
+  const angulo = virada * anguloDouradoEmRadianos;
+  const raio = derramamentoEmMetros * Math.sqrt((virada % 12) / 12);
+  const [deX, deZ] = [alvo.x, alvo.z];
+  const paraX = x + Math.cos(angulo) * raio;
+  const paraZ = z + Math.sin(angulo) * raio;
+  const y = dadosDe(estado).terreno.alturaEm(paraX, paraZ);
   // Fora do chão (parede, borda), cai aos pés da pessoa.
-  target.x = y === null ? state.player.x : toX;
-  target.z = y === null ? state.player.z : toZ;
-  target.y = y ?? state.player.y;
-  target.piecesLeft = 1;
-  relocate(state.targets, target, fromX, fromZ);
-  const area = state.areas[target.area];
+  alvo.x = y === null ? estado.jogador.x : paraX;
+  alvo.z = y === null ? estado.jogador.z : paraZ;
+  alvo.y = y ?? estado.jogador.y;
+  alvo.pecasRestantes = 1;
+  mudarDeLugar(estado.alvos, alvo, deX, deZ);
+  const area = estado.areas[alvo.area];
   if (!area) return;
-  area.targetsLeft += 1;
-  area.piecesLeft += TARGET_RULES.loose.weight;
+  area.alvosRestantes += 1;
+  area.pecasRestantes += REGRAS_DO_ALVO.loose.peso;
 }
 
 /**
  * O que não cabe na mochila cai no chão, solto. Área já dada por pronta não volta a ficar suja, e
  * sem solto catado para reaproveitar a folha não tem onde cair: nos dois casos ela fica no rastelo.
  */
-function spill(state: GameState, area: number, count: number): number {
-  if (state.areas[area]?.done !== false) return 0;
-  let dropped = 0;
-  for (const target of state.targets) {
-    if (dropped === count) break;
-    if (target.kind !== 'loose' || target.area !== area || target.piecesLeft > 0) continue;
-    dropAt(state, target, dropped);
-    dropped += 1;
+function derramar(estado: EstadoDoJogo, area: number, quantidade: number): number {
+  if (estado.areas[area]?.done !== false) return 0;
+  let soltou = 0;
+  for (const alvo of estado.alvos) {
+    if (soltou === quantidade) break;
+    if (alvo.tipo !== 'loose' || alvo.area !== area || alvo.pecasRestantes > 0) continue;
+    quedaEm(estado, alvo, soltou);
+    soltou += 1;
   }
-  return dropped;
+  return soltou;
 }
 
 /** Nível 20: ao soltar com um monte na mira, ele vem inteiro, até onde a mochila aguenta. */
-function takeAimedPile(state: GameState, events: GameEvent[]): number {
-  const target = state.targets[state.aimTarget];
-  const area = dataOf(state).areas[target?.area ?? -1];
-  if (state.tools.held !== 'rake' || levelOf(state, 'rake') < MILESTONES.rake.wholeAt) return 0;
-  if (target?.kind !== 'pile' || !area || !toolTakes('rake', target)) return 0;
-  if (areasToUnlock(state, target) > 0) return 0;
-  const { capacity, reachMeters } = getStatsOf(state);
-  const strength = target.piecesLeft * area.resistance * TARGET_RULES.pile.resistanceFactor;
-  const power = { strength, capacity, reachMeters, direct: true };
-  const taken = applyDamage(state, target.index, power, events);
-  target.damage = 0;
-  return taken;
+function tirarMonteMirado(estado: EstadoDoJogo, eventos: EventoDoJogo[]): number {
+  const alvo = estado.alvos[estado.alvoDaMira];
+  const area = dadosDe(estado).areas[alvo?.area ?? -1];
+  if (estado.ferramentas.segurado !== 'rake' || nivelDe(estado, 'rake') < MARCOS.rake.inteiroEm)
+    return 0;
+  if (alvo?.tipo !== 'pile' || !area || !tiraDaFerramenta('rake', alvo)) return 0;
+  if (areasParaLiberar(estado, alvo) > 0) return 0;
+  const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  const forca = alvo.pecasRestantes * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
+  const potencia = { strength: forca, capacidade, alcanceEmMetros, direto: true };
+  const tirado = aplicarDano(estado, alvo.indice, potencia, eventos);
+  alvo.dano = 0;
+  return tirado;
 }
 
 /** Soltou: o que cabe vai para a mochila (ou o carrinho) e o resto cai. */
-export function releaseRake(state: GameState, events: GameEvent[]): void {
-  if (rakeCount(state) === 0) return;
-  const full = rakeRoom(state) === 0;
-  const { capacity } = getStatsOf(state);
-  let stored = 0;
-  let spilled = 0;
+export function soltarRastelo(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  if (quantidadeDeRastelos(estado) === 0) return;
+  const cheio = espacoDoRastelo(estado) === 0;
+  const { capacidade } = pegarNumerosDe(estado);
+  let guardado = 0;
+  let derramado = 0;
   let bonus = 0;
-  for (const [area, count] of state.rakeLoad.pieces.entries()) {
-    const fits = Math.min(count, getFreeSpace(state, capacity) + cartRoom(state));
-    if (fits > 0) storeCollected(state, area, fits, (to, some) => addToBackpack(state, to, some));
-    stored += fits;
-    if (full) bonus += fits * pieceValue(state, area) * GESTURES.rake.fullBonus;
-    const fell = spill(state, area, count - fits);
-    spilled += fell;
-    state.rakeLoad.pieces[area] = count - fits - fell;
+  for (const [area, quantidade] of estado.cargaDoRastelo.pecas.entries()) {
+    const cabe = Math.min(
+      quantidade,
+      pegarEspacoLivre(estado, capacidade) + espacoDoCarrinho(estado),
+    );
+    if (cabe > 0)
+      guardarColetado(estado, area, cabe, (ate, algum) => porEmMochila(estado, ate, algum));
+    guardado += cabe;
+    if (cheio) bonus += cabe * valorDaPeca(estado, area) * GESTOS.rake.bonusCheio;
+    const caiu = derramar(estado, area, quantidade - cabe);
+    derramado += caiu;
+    estado.cargaDoRastelo.pecas[area] = quantidade - cabe - caiu;
   }
-  stored += takeAimedPile(state, events);
-  if (stored + spilled === 0) return;
+  guardado += tirarMonteMirado(estado, eventos);
+  if (guardado + derramado === 0) return;
   // Rastelo cheio paga mais por folha: a diferença entra na hora.
-  const money = Math.round(bonus);
-  state.money += money;
-  events.push({ type: 'rakeReleased', stored, spilled, money });
-  if (spilled > 0) events.push({ type: 'backpackFull' });
+  const dinheiro = Math.round(bonus);
+  estado.dinheiro += dinheiro;
+  eventos.push({ type: 'rakeReleased', guardado, derramado, dinheiro });
+  if (derramado > 0) eventos.push({ type: 'backpackFull' });
 }
 
 /** A cada passo: segurando com o rastelo, varre o que está solto; senão, entrega a carga. */
-export function updateRake(
-  state: GameState,
-  held: boolean,
-  dtSeconds: number,
-  events: GameEvent[],
+export function atualizarRastelo(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
-  if (held && state.tools.held === 'rake' && !finaleBusy(state))
-    sweepLoose(state, dtSeconds, events);
-  else releaseRake(state, events);
+  if (segurado && estado.ferramentas.segurado === 'rake' && !finalOcupado(estado))
+    varrerSolto(estado, dtEmSegundos, eventos);
+  else soltarRastelo(estado, eventos);
 }

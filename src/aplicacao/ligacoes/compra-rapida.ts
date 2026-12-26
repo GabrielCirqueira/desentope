@@ -1,86 +1,91 @@
 // Liga o E aos cartões e as teclas 1 a 8, X e a rodinha à barra de ferramentas.
 
-import type { Game } from '#aplicacao/ciclo/jogo';
-import type { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
-import { TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { createQuickShop } from '#interface/painel/bolso/compra-rapida';
-import type { Hud } from '#interface/painel/painel';
-import { canBuy } from '#regras/comercio/melhorias';
-import { finaleBusy } from '#regras/partida/estado';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import type { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
+import { LUGARES_DA_BARRA_DE_FERRAMENTAS } from '#configuracao/ferramentas/comum/barra';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { criarLojaRapida } from '#interface/painel/bolso/compra-rapida';
+import type { Painel } from '#interface/painel/painel';
+import { podeComprar } from '#regras/comercio/melhorias';
+import { finalOcupado } from '#regras/partida/estado';
 
 /** Teclas que escondem partes da tela, e a classe que cada uma liga. */
-const HIDE_KEYS: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
+const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
 
-export function startQuickShop(
+export function comecarLojaRapida(
   ui: HTMLElement,
-  game: Game,
-  isPlaying: () => boolean,
-  hud: Hud,
-  play: (sound: 'noMoney' | 'cardKey') => void,
+  jogo: Jogo,
+  estaTocando: () => boolean,
+  painel: Painel,
+  tocar: (som: 'noMoney' | 'cardKey') => void,
 ) {
   /** Compra a melhoria pedida (os cartões do E). */
-  const buy = (upgrade: (typeof UPGRADE_IDS)[number]) => {
-    if (canBuy(game.state, upgrade)) return game.dispatch({ type: 'buyUpgrade', upgrade });
-    hud.deny(upgrade);
-    play('noMoney');
+  const comprar = (melhoria: (typeof IDS_DA_MELHORIA)[number]) => {
+    if (podeComprar(jogo.estado, melhoria)) return jogo.enviar({ type: 'buyUpgrade', melhoria });
+    painel.negar(melhoria);
+    tocar('noMoney');
   };
-  let lastTool: GariToolId = 'scrubber';
+  let ultimaFerramenta: IdDaFerramentaDeGari = 'scrubber';
   /** Passa a ferramenta para a mão e lembra a anterior, para o X voltar a ela. */
-  const pick = (tool: GariToolId) => {
-    const held = game.state.tools.held;
-    if (held && held !== 'hands') lastTool = held;
-    game.dispatch({ type: 'selectTool', tool });
+  const escolher = (ferramenta: IdDaFerramentaDeGari) => {
+    const segurado = jogo.estado.ferramentas.segurado;
+    if (segurado && segurado !== 'hands') ultimaFerramenta = segurado;
+    jogo.enviar({ type: 'selectTool', ferramenta });
   };
-  const shop = createQuickShop(ui, buy);
-  const toggleHidden = (code: string, name: string) => {
-    ui.classList.toggle(name);
-    if (code === 'KeyJ') play('cardKey');
+  const loja = criarLojaRapida(ui, comprar);
+  const alternarEscondido = (codigo: string, nome: string) => {
+    ui.classList.toggle(nome);
+    if (codigo === 'KeyJ') tocar('cardKey');
   };
-  window.addEventListener('keydown', (event) => {
+  window.addEventListener('keydown', (evento) => {
     // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido (tópico 174).
-    const hide = HIDE_KEYS[event.code];
-    if (hide && !event.repeat && isPlaying()) toggleHidden(event.code, hide);
-    if (!isPlaying() || event.repeat || finaleBusy(game.state)) return;
-    const picked = TOOLBAR_SLOTS[Number(event.key) - 1];
-    if (picked) pick(picked.tool);
-    if (event.code === 'KeyX') toggleHands();
+    const esconder = CHAVES_DO_ESCONDERIJO[evento.code];
+    if (esconder && !evento.repeat && estaTocando()) alternarEscondido(evento.code, esconder);
+    if (!estaTocando() || evento.repeat || finalOcupado(jogo.estado)) return;
+    const escolhido = LUGARES_DA_BARRA_DE_FERRAMENTAS[Number(evento.key) - 1];
+    if (escolhido) escolher(escolhido.ferramenta);
+    if (evento.code === 'KeyX') alternarMaos();
   });
   /** Anda pelas ferramentas que a pessoa tem; as que faltam comprar ficam de fora. */
-  const cycle = (step: number): void => {
-    const owned = TOOLBAR_SLOTS.filter((slot) => (game.state.tools.levels[slot.tool] ?? 0) > 0);
-    const at = owned.findIndex((slot) => slot.tool === game.state.tools.held);
-    const next = owned[(at + step + owned.length) % owned.length];
-    if (next) pick(next.tool);
+  const ciclo = (passo: number): void => {
+    const possuido = LUGARES_DA_BARRA_DE_FERRAMENTAS.filter(
+      (lugar) => (jogo.estado.ferramentas.niveis[lugar.ferramenta] ?? 0) > 0,
+    );
+    const lugar = possuido.findIndex(
+      (lugar) => lugar.ferramenta === jogo.estado.ferramentas.segurado,
+    );
+    const proximo = possuido[(lugar + passo + possuido.length) % possuido.length];
+    if (proximo) escolher(proximo.ferramenta);
   };
-  const toggleHands = (): void => pick(game.state.tools.held === 'hands' ? lastTool : 'hands');
+  const alternarMaos = (): void =>
+    escolher(jogo.estado.ferramentas.segurado === 'hands' ? ultimaFerramenta : 'hands');
   window.addEventListener(
     'wheel',
-    (event) => {
-      if (!isPlaying() || event.deltaY === 0) return;
-      cycle(Math.sign(event.deltaY));
+    (evento) => {
+      if (!estaTocando() || evento.deltaY === 0) return;
+      ciclo(Math.sign(evento.deltaY));
     },
     { passive: true },
   );
-  game.bus.subscribe((event) => {
-    if (event.type === 'upgradeBought') shop.celebrate(event.upgrade);
+  jogo.canal.escutar((evento) => {
+    if (evento.type === 'upgradeBought') loja.comemorar(evento.melhoria);
   });
   return {
     /** Chamada depois de cada passo. */
-    step(): void {
-      const { input } = game;
-      const free = isPlaying() && !finaleBusy(game.state);
-      if (free && input.tool !== 0) cycle(Math.sign(input.tool));
+    passo(): void {
+      const { entrada } = jogo;
+      const livre = estaTocando() && !finalOcupado(jogo.estado);
+      if (livre && entrada.ferramenta !== 0) ciclo(Math.sign(entrada.ferramenta));
       // Com os cartões fechados, o botão de comprar alterna entre as mãos e a ferramenta.
-      if (free && input.confirm && !shop.isOpen()) toggleHands();
-      if (!shop.isOpen()) return;
-      if (game.input.choose !== 0) shop.move(Math.sign(game.input.choose));
-      if (game.input.confirm) shop.buyChosen();
+      if (livre && entrada.confirmar && !loja.estaAberto()) alternarMaos();
+      if (!loja.estaAberto()) return;
+      if (jogo.entrada.escolher !== 0) loja.mover(Math.sign(jogo.entrada.escolher));
+      if (jogo.entrada.confirmar) loja.comprarEscolhido();
     },
-    frame(): void {
-      if (!isPlaying()) shop.setOpen(false);
-      shop.update(game.state);
-      hud.setCardsOpen(shop.isOpen());
+    quadro(): void {
+      if (!estaTocando()) loja.definirAberto(false);
+      loja.atualizar(jogo.estado);
+      painel.definirCartoesAbertos(loja.estaAberto());
     },
   };
 }

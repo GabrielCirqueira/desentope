@@ -1,30 +1,42 @@
 // O ritmo em várias sementes (F41): uma linha por semente, com o que o D1 pede.
 // Uso: vite-node scripts/robo/ritmo.ts 1 2 3 (uma ou mais sementes).
-import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
-import { buyWell } from '../../testes/robo/estrategias.ts';
-import { getLongestDull, getLongestWait, playCity, playGame } from '../../testes/robo/robo.ts';
+import { ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
+import { comprarBem } from '../../testes/robo/estrategias.ts';
+import {
+  jogarCidade,
+  jogarPraca,
+  pegarMaisLongoEspera,
+  pegarMaisLongoParado,
+} from '../../testes/robo/robo.ts';
 
-const mark = (marks: string[], name: string): number =>
+const marcar = (marcas: string[], nome: string): number =>
   Number(
-    marks
-      .find((m) => m.startsWith(`${name} `))
+    marcas
+      .find((m) => m.startsWith(`${nome} `))
       ?.split(' ')
       .at(-1) ?? Number.NaN,
   );
 
-for (const seed of process.argv.slice(2).map(Number).filter(Boolean)) {
-  const clean = playCity(buyWell, seed, false, BOT_TOOL_ORDER);
-  const all = playCity(buyWell, seed, true, BOT_TOOL_ORDER);
-  const expensive = playGame(buyWell, seed, 'expensive', false, undefined, BOT_TOOL_ORDER);
-  const row = {
-    seed,
-    plazaClean: mark(clean.marks, 'praça'),
-    plazaAll: mark(all.marks, 'praça'),
-    cityClean: clean.totalSeconds,
-    cityAll: all.totalSeconds,
-    dull: Math.max(getLongestDull(clean), getLongestDull(all)),
-    wait: Math.max(getLongestWait(clean), getLongestWait(all)),
-    expensive: expensive.totalSeconds,
+for (const semente of process.argv.slice(2).map(Number).filter(Boolean)) {
+  const limpo = jogarCidade(comprarBem, semente, false, ORDEM_DA_FERRAMENTA_DO_ROBO);
+  const todos = jogarCidade(comprarBem, semente, true, ORDEM_DA_FERRAMENTA_DO_ROBO);
+  const caro = jogarPraca(
+    comprarBem,
+    semente,
+    'expensive',
+    false,
+    undefined,
+    ORDEM_DA_FERRAMENTA_DO_ROBO,
+  );
+  const linha = {
+    semente,
+    pracaLimpa: marcar(limpo.marcas, 'praça'),
+    pracaToda: marcar(todos.marcas, 'praça'),
+    cityClean: limpo.totalEmSegundos,
+    cidadeToda: todos.totalEmSegundos,
+    parado: Math.max(pegarMaisLongoParado(limpo), pegarMaisLongoParado(todos)),
+    espera: Math.max(pegarMaisLongoEspera(limpo), pegarMaisLongoEspera(todos)),
+    caro: caro.totalEmSegundos,
   };
-  console.log(JSON.stringify(row));
+  console.log(JSON.stringify(linha));
 }

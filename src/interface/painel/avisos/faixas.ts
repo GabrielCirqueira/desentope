@@ -1,81 +1,81 @@
 // Uma fila só para as faixas: área limpa e os quartos da praça, uma de cada vez.
 
-import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
-import type { LayerId } from '#configuracao/lixo/resistencia';
-import { HUD } from '#configuracao/painel/painel';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { createElement, createText } from '#interface/pecas/escrever-no-html';
-import { formatTime } from '#interface/pecas/formatar';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { getCleanPercent } from '#regras/partida/progresso';
-import { getLayerRares } from '#regras/raros/raros';
+import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { PAINEL } from '#configuracao/painel/painel';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { formatarTempo } from '#interface/pecas/formatar';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import { pegarRarosDaArea } from '#regras/raros/raros';
 import { t } from '#textos/textos';
 
-interface Banner {
-  title: string;
-  detail: string;
+interface Faixa {
+  titulo: string;
+  detalhe: string;
 }
 
-function areaBanner(state: GameState, area: number, layer: LayerId): Banner {
-  const rares = getLayerRares(area);
-  const found = rares.filter((id) => state.raresFound.includes(id)).length;
-  const seconds = state.playSeconds - (state.stats.layerEndSeconds.at(-2) ?? 0);
+function faixaDaArea(estado: EstadoDoJogo, area: number, material: IdDoMaterial): Faixa {
+  const raros = pegarRarosDaArea(area);
+  const achado = raros.filter((id) => estado.rarosAchados.includes(id)).length;
+  const segundos = estado.segundosJogados - (estado.numeros.fimDaAreaEmSegundos.at(-2) ?? 0);
   return {
-    title: t('banner.area'),
-    detail: t('banner.areaDetail', {
-      layer: t(`layer.${layer}`),
-      time: formatTime(seconds),
-      found,
-      total: rares.length,
+    titulo: t('banner.area'),
+    detalhe: t('banner.areaDetail', {
+      material: t(`layer.${material}`),
+      tempo: formatarTempo(segundos),
+      achado,
+      total: raros.length,
     }),
   };
 }
 
-export function createMilestone(parent: HTMLElement, layers: readonly LayerId[]) {
-  const box = createElement(parent, 'faixa');
-  const title = createText(box, '', 'span');
-  const detail = createText(box, '', 'small');
-  box.hidden = true;
-  const queue: Banner[] = [];
-  let left = 0;
-  let reached = -1;
-  let region: RegionId | null = null;
+export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
+  const caixa = criarElemento(pai, 'faixa');
+  const titulo = criarTexto(caixa, '', 'span');
+  const detalhe = criarTexto(caixa, '', 'small');
+  caixa.hidden = true;
+  const fila: Faixa[] = [];
+  let esquerda = 0;
+  let alcancado = -1;
+  let regiao: IdDaRegiao | null = null;
 
-  const watchShare = (state: GameState): void => {
+  const vigiarParte = (estado: EstadoDoJogo): void => {
     // Cada região tem a sua conta: ao trocar, a primeira leitura só anota onde ela está.
-    if (state.region !== region) reached = -1;
-    region = state.region;
-    const share = getCleanPercent(state) / 100;
-    const count = REVIVAL.milestones.filter((at) => share >= at).length;
+    if (estado.regiao !== regiao) alcancado = -1;
+    regiao = estado.regiao;
+    const parte = pegarLimpoEmPorcentagem(estado) / 100;
+    const quantidade = REABERTURA.marcos.filter((lugar) => parte >= lugar).length;
     // Jogo aberto já adiantado não repete a faixa: a primeira leitura só anota onde está.
-    if (reached >= 0 && count > reached) {
-      const percent = Math.round((REVIVAL.milestones[count - 1] ?? 1) * 100);
-      queue.push({ title: t(`banner.milestone.${region}`, { percent }), detail: '' });
+    if (alcancado >= 0 && quantidade > alcancado) {
+      const porcentagem = Math.round((REABERTURA.marcos[quantidade - 1] ?? 1) * 100);
+      fila.push({ titulo: t(`banner.milestone.${regiao}`, { porcentagem }), detalhe: '' });
     }
-    reached = count;
+    alcancado = quantidade;
   };
 
   return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type !== 'layerCleared') return;
-      const layer = layers[event.layerIndex];
-      if (layer) queue.push(areaBanner(state, event.layerIndex, layer));
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type !== 'layerCleared') return;
+      const material = areas[evento.indiceDaArea];
+      if (material) fila.push(faixaDaArea(estado, evento.indiceDaArea, material));
     },
     /** `seconds`: o tempo que passou à vista; parado, a faixa espera. */
-    update(state: GameState, seconds: number): void {
-      watchShare(state);
-      left -= seconds;
-      if (left > 0) return;
-      const next = seconds > 0 ? queue.shift() : undefined;
-      if (!next) {
-        if (seconds > 0) box.hidden = true;
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      vigiarParte(estado);
+      esquerda -= segundos;
+      if (esquerda > 0) return;
+      const proximo = segundos > 0 ? fila.shift() : undefined;
+      if (!proximo) {
+        if (segundos > 0) caixa.hidden = true;
         return;
       }
-      left = queue.length > 1 ? HUD.bannerRushSeconds : HUD.bannerSeconds;
-      title.set(next.title);
-      detail.set(next.detail);
-      box.hidden = false;
+      esquerda = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
+      titulo.set(proximo.titulo);
+      detalhe.set(proximo.detalhe);
+      caixa.hidden = false;
     },
   };
 }

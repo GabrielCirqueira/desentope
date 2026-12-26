@@ -1,42 +1,42 @@
 // O robô joga a cidade inteira fazendo tudo, e diz o que ficou sem fazer e por quê (F39, tópico 197).
 
-import { REPAIR } from '#configuracao/reabertura/consertos';
-import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
-import type { GameState } from '#regras/partida/estado';
-import { step } from '#regras/partida/passo';
-import { canPay, repairStage } from '#regras/reabertura/consertos';
-import { doorPoint, shopStage } from '#regras/reabertura/lojas';
-import { regionData } from '#regras/regioes/dados-da-regiao';
-import { enterRegion, nearbyPortal } from '#regras/regioes/regioes';
-import { placeAt } from '../../testes/apoio/parar-diante.ts';
-import { buyWell } from '../../testes/robo/estrategias.ts';
-import { playCity } from '../../testes/robo/robo.ts';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
+import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { passo } from '#regras/partida/passo';
+import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
+import { etapaDaLoja, pontoDaPorta } from '#regras/reabertura/lojas';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import { entrarRegiao, portalProximoDaqui } from '#regras/regioes/regioes';
+import { colocarEm } from '../../testes/apoio/parar-diante.ts';
+import { comprarBem } from '../../testes/robo/estrategias.ts';
+import { jogarCidade } from '../../testes/robo/robo.ts';
 
 /** Segura o E diante de cada um que falta e conta quem ficou com ele. */
-function why(state: GameState): void {
-  for (const region of ['plaza', 'market', 'park'] as const) {
-    enterRegion(state, region);
-    const data = regionData(region);
-    const spots = [
-      ...data.repairs.map((rule, index) => ({
-        name: `conserto ${index}`,
-        done: () => state.revival.repaired[index] === true,
-        x: rule.x,
-        z: rule.z - REPAIR.reachMeters / 2,
+function porque(estado: EstadoDoJogo): void {
+  for (const regiao of ['plaza', 'market', 'park'] as const) {
+    entrarRegiao(estado, regiao);
+    const dados = dadosDaRegiao(regiao);
+    const pontos = [
+      ...dados.consertos.map((regra, indice) => ({
+        nome: `conserto ${indice}`,
+        done: () => estado.reabertura.consertado[indice] === true,
+        x: regra.x,
+        z: regra.z - CONSERTO.alcanceEmMetros / 2,
       })),
-      ...data.shops.map((_, index) => ({
-        name: `loja ${index}`,
-        done: () => state.revival.shopOpen[index] === true,
-        ...doorPoint(data, index),
+      ...dados.lojas.map((_, indice) => ({
+        nome: `loja ${indice}`,
+        done: () => estado.reabertura.shopOpen[indice] === true,
+        ...pontoDaPorta(dados, indice),
       })),
     ];
-    for (const spot of spots) {
-      if (spot.done()) continue;
-      placeAt(state, spot.x, spot.z, 1);
-      step(state, [], 0.1);
-      for (let i = 0; i < 80 && !spot.done(); i++) step(state, [{ type: 'sellHold' }], 0.1);
+    for (const ponto of pontos) {
+      if (ponto.done()) continue;
+      colocarEm(estado, ponto.x, ponto.z, 1);
+      passo(estado, [], 0.1);
+      for (let i = 0; i < 80 && !ponto.done(); i++) passo(estado, [{ type: 'sellHold' }], 0.1);
       console.log(
-        `  ${region} ${spot.name}: ${spot.done() ? 'saiu' : 'não saiu'} | perto: ${getNearbyInteraction(state)} | portão: ${nearbyPortal(state)} | segurando: ${state.revival.holdKind} ${state.revival.holdIndex} | em ${state.player.x.toFixed(1)},${state.player.z.toFixed(1)}`,
+        `  ${regiao} ${ponto.nome}: ${ponto.done() ? 'saiu' : 'não saiu'} | perto: ${pegarInteracaoProximoDaqui(estado)} | portão: ${portalProximoDaqui(estado)} | segurando: ${estado.reabertura.tipoDaSegurada} ${estado.reabertura.indiceDaSegurada} | em ${estado.jogador.x.toFixed(1)},${estado.jogador.z.toFixed(1)}`,
       );
     }
   }
@@ -44,39 +44,41 @@ function why(state: GameState): void {
 
 const seeds = process.argv.filter((arg) => /^\d+$/.test(arg)).map(Number);
 let bad = 0;
-const clock = (seconds: number): string =>
-  `${Math.floor(seconds / 3600)}h${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}`;
+const relogio = (segundos: number): string =>
+  `${Math.floor(segundos / 3600)}h${String(Math.floor(segundos / 60) % 60).padStart(2, '0')}`;
 
-for (const seed of seeds.length ? seeds : [1, 2, 3]) {
-  const run = playCity(buyWell, seed, true);
-  const { state } = run;
-  const marks = run.marks.map((mark) => mark.replace(/ (\d+)$/, (_, s) => ` ${clock(Number(s))}`));
-  console.log(`\nsemente ${seed}: ${marks.join(' | ')}`);
-  console.log(
-    `tempo ${clock(run.totalSeconds)} | dinheiro $${Math.round(state.money)} | Cidade 100%: ${state.cityPerfect}`,
+for (const semente of seeds.length ? seeds : [1, 2, 3]) {
+  const rodar = jogarCidade(comprarBem, semente, true);
+  const { estado } = rodar;
+  const marcas = rodar.marcas.map((marca) =>
+    marca.replace(/ (\d+)$/, (_, s) => ` ${relogio(Number(s))}`),
   );
-  for (const region of ['plaza', 'market', 'park'] as const) {
-    enterRegion(state, region);
-    if (state.region !== region) continue;
-    const data = regionData(region);
-    const missing = data.repairs.flatMap((rule, index) =>
-      state.revival.repaired[index]
+  console.log(`\nsemente ${semente}: ${marcas.join(' | ')}`);
+  console.log(
+    `tempo ${relogio(rodar.totalEmSegundos)} | dinheiro $${Math.round(estado.dinheiro)} | Cidade 100%: ${estado.cidadePerfeita}`,
+  );
+  for (const regiao of ['plaza', 'market', 'park'] as const) {
+    entrarRegiao(estado, regiao);
+    if (estado.regiao !== regiao) continue;
+    const dados = dadosDaRegiao(regiao);
+    const faltando = dados.consertos.flatMap((regra, indice) =>
+      estado.reabertura.consertado[indice]
         ? []
         : [
-            `${index} ${rule.slotId ?? ''} (${repairStage(state, index)}${canPay(state, index) ? '' : ', sem dinheiro ou adubo'}, adubo ${state.revival.compost ?? 0})`,
+            `${indice} ${regra.idDoLugar ?? ''} (${etapaDoConserto(estado, indice)}${podePagar(estado, indice) ? '' : ', sem dinheiro ou adubo'}, adubo ${estado.reabertura.compost ?? 0})`,
           ],
     );
-    const shops = data.shops.flatMap((_, index) =>
-      state.revival.shopOpen[index] ? [] : [`${index} (${shopStage(state, index)})`],
+    const lojas = dados.lojas.flatMap((_, indice) =>
+      estado.reabertura.shopOpen[indice] ? [] : [`${indice} (${etapaDaLoja(estado, indice)})`],
     );
-    const done = state.areas.filter((area) => area.done).length;
+    const pronto = estado.areas.filter((area) => area.done).length;
     console.log(
-      `${region}: áreas ${done}/${state.areas.length} | consertos ${data.repairs.length - missing.length}/${data.repairs.length} | lojas ${data.shops.length - shops.length}/${data.shops.length}`,
+      `${regiao}: áreas ${pronto}/${estado.areas.length} | consertos ${dados.consertos.length - faltando.length}/${dados.consertos.length} | lojas ${dados.lojas.length - lojas.length}/${dados.lojas.length}`,
     );
-    if (missing.length) console.log(`  falta consertar: ${missing.join('; ')}`);
-    if (shops.length) console.log(`  falta reabrir: ${shops.join('; ')}`);
+    if (faltando.length) console.log(`  falta consertar: ${faltando.join('; ')}`);
+    if (lojas.length) console.log(`  falta reabrir: ${lojas.join('; ')}`);
   }
-  if (process.argv.includes('porque')) why(state);
-  if (!state.cityPerfect) bad++;
+  if (process.argv.includes('porque')) porque(estado);
+  if (!estado.cidadePerfeita) bad++;
 }
 process.exit(bad ? 1 : 0);

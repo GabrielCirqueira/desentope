@@ -1,140 +1,141 @@
 // Roda dentro da página do jogo: o robô do tópico 5 joga o jogo desenhado.
 
-import type { Game } from '#aplicacao/ciclo/jogo';
-import { SLUDGE } from '#configuracao/lodo/lodo';
-import { TIMING } from '#configuracao/partida/passo-fixo';
-import { drainLeftToClean } from '#regras/agua/ralos';
-import { getStats } from '#regras/comercio/numeros-das-melhorias';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import { getBackpackCount } from '#regras/lixo/mochila/mochila';
-import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
-import { createInitialState, type GameState } from '#regras/partida/estado';
-import { getVisibleRareItems } from '#regras/raros/raros';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import { LODO } from '#configuracao/lodo/lodo';
+import { TEMPOS } from '#configuracao/partida/passo-fixo';
+import { raloRestanteParaLimpo } from '#regras/agua/ralos';
+import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
+import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
+import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 import {
-  nextTarget,
-  placeAt,
-  standAtDumpster,
-  standAtPlug,
-  standAtTarget,
+  colocarEm,
+  ficarNaCacamba,
+  ficarNoAlvo,
+  ficarNoTampao,
+  proximoAlvo,
 } from '../apoio/parar-diante';
-import { buyWell, TRIP_SECONDS } from '../robo/estrategias';
+import { comprarBem, VIAGEM_EM_SEGUNDOS } from '../robo/estrategias';
 
-const TICK_MS = 50;
+const PASSO_EM_MS = 50;
 /** Quanto tempo a praça livre fica na tela antes de começar outra partida. */
-const PLAZA_MS = 20_000;
-const BUTTONS = ['Andar pela praça'];
+const PRACA_EM_MS = 20_000;
+const BOTOES = ['Andar pela praça'];
 
-interface Progress {
-  games: number;
-  layer: number;
-  playSeconds: number;
+interface Progresso {
+  partidas: number;
+  area: number;
+  segundosJogados: number;
 }
 
-function sellAndBuy(game: Game): void {
+function venderEComprar(jogo: Jogo): void {
   // A viagem passa de uma vez, como no robô dos testes.
-  game.step(TRIP_SECONDS);
-  standAtDumpster(game.state);
-  game.dispatch({ type: 'sell' });
-  game.step(TIMING.stepSeconds);
-  for (let upgrade = buyWell(game.state); upgrade; upgrade = buyWell(game.state)) {
-    game.perform({ type: 'buyUpgrade', upgrade });
+  jogo.passo(VIAGEM_EM_SEGUNDOS);
+  ficarNaCacamba(jogo.estado);
+  jogo.enviar({ type: 'sell' });
+  jogo.passo(TEMPOS.passoEmSegundos);
+  for (let melhoria = comprarBem(jogo.estado); melhoria; melhoria = comprarBem(jogo.estado)) {
+    jogo.fazer({ type: 'buyUpgrade', melhoria });
   }
 }
 
 /** Os ralos ainda trancados: a pessoa não consegue usá-los, e o robô não insiste neles. */
-function lockedDrains(state: GameState): Set<number> {
-  const locked = new Set<number>();
-  for (const target of state.targets) {
-    if (target.kind === 'drain' && drainLeftToClean(state, target.area) > 0)
-      locked.add(target.index);
+function ralosPresos(estado: EstadoDoJogo): Set<number> {
+  const preso = new Set<number>();
+  for (const alvo of estado.alvos) {
+    if (alvo.tipo === 'drain' && raloRestanteParaLimpo(estado, alvo.area) > 0)
+      preso.add(alvo.indice);
   }
-  return locked;
+  return preso;
 }
 
 /** Um raro à vista vem primeiro: a área só termina com ele coletado. */
-function nextRare(state: GameState): Target | undefined {
-  return getVisibleRareItems(state)[0]?.target;
+function proximoRaro(estado: EstadoDoJogo): Alvo | undefined {
+  return pegarItensDoRaroVisivel(estado)[0]?.alvo;
 }
 
 /** A casa suja que se está esfregando: fica até limpar, para não procurar a cada passo. */
-let dirtyCell = -1;
+let celulaSuja = -1;
 
 /** Sem alvo para usar, falta lodo: vai até uma casa suja de uma área aberta e esfrega. */
-function cleanSpot(game: Game): boolean {
-  const { state } = game;
-  if ((state.sludge.cells[dirtyCell] ?? 0) === 0) {
-    const zones = state.sludge.zones;
-    const open = (zone: number) => state.areas[zone]?.done === false;
-    dirtyCell = state.sludge.cells.findIndex((value, k) => value > 0 && open(zones[k] ?? -1));
+function limparPonto(jogo: Jogo): boolean {
+  const { estado } = jogo;
+  if ((estado.lodo.casas[celulaSuja] ?? 0) === 0) {
+    const zonas = estado.lodo.zonas;
+    const abrir = (zona: number) => estado.areas[zona]?.done === false;
+    celulaSuja = estado.lodo.casas.findIndex((valor, k) => valor > 0 && abrir(zonas[k] ?? -1));
   }
-  if (dirtyCell < 0) return false;
-  const x = cellX(dirtyCell % SLUDGE.gridSize);
-  const z = cellZ(Math.floor(dirtyCell / SLUDGE.gridSize));
-  placeAt(state, x, z, 1);
-  game.dispatch({ type: 'use' });
-  game.step(TIMING.stepSeconds);
+  if (celulaSuja < 0) return false;
+  const x = xDaCelula(celulaSuja % LODO.tamanhoDaGrade);
+  const z = zDaCelula(Math.floor(celulaSuja / LODO.tamanhoDaGrade));
+  colocarEm(estado, x, z, 1);
+  jogo.enviar({ type: 'use' });
+  jogo.passo(TEMPOS.passoEmSegundos);
   return true;
 }
 
-function playStep(game: Game): void {
-  const { state } = game;
-  const full = getBackpackCount(state) >= getStats(state.levels).capacity;
+function tocarPasso(jogo: Jogo): void {
+  const { estado } = jogo;
+  const cheio = pegarQuantidadeDeMochilas(estado) >= pegarNumeros(estado.niveis).capacidade;
   // No fim, o tampão sai segurando o botão, sem mirar nada.
-  const target =
-    state.finale.stage === 'none'
-      ? (nextRare(state) ?? nextTarget(state, lockedDrains(state)))
+  const alvo =
+    estado.finale.etapa === 'none'
+      ? (proximoRaro(estado) ?? proximoAlvo(estado, ralosPresos(estado)))
       : null;
-  if (state.finale.stage === 'none' && !full && !target && cleanSpot(game)) return;
-  if (state.finale.stage === 'none' && (full || !target)) {
-    sellAndBuy(game);
+  if (estado.finale.etapa === 'none' && !cheio && !alvo && limparPonto(jogo)) return;
+  if (estado.finale.etapa === 'none' && (cheio || !alvo)) {
+    venderEComprar(jogo);
     return;
   }
   // Solto e mancha saem com a ferramenta de chão passando em cima.
-  if (target?.kind === 'loose' || target?.kind === 'dirt') placeAt(state, target.x, target.z, 1);
-  else if (target) standAtTarget(state, target);
-  else standAtPlug(state);
-  game.dispatch({ type: 'use' });
-  game.step(TIMING.stepSeconds);
+  if (alvo?.tipo === 'loose' || alvo?.tipo === 'dirt') colocarEm(estado, alvo.x, alvo.z, 1);
+  else if (alvo) ficarNoAlvo(estado, alvo);
+  else ficarNoTampao(estado);
+  jogo.enviar({ type: 'use' });
+  jogo.passo(TEMPOS.passoEmSegundos);
 }
 
-function clickButtons(): void {
-  for (const button of document.querySelectorAll('button')) {
-    if (BUTTONS.includes(button.textContent ?? '') && button.checkVisibility()) button.click();
+function botoesDoClique(): void {
+  for (const botao of document.querySelectorAll('button')) {
+    if (BOTOES.includes(botao.textContent ?? '') && botao.checkVisibility()) botao.click();
   }
 }
 
-let paused = false;
+let pausado = false;
 
 /** Cena fixa para comparar o começo com o fim: praça nova, mesma semente, robô parado. */
-export function showProbeScene(game: Game): void {
-  paused = true;
-  game.load(createInitialState(1));
+export function mostrarCenaDaSondagem(jogo: Jogo): void {
+  pausado = true;
+  jogo.carregar(criarEstadoInicial(1));
 }
 
-export function resume(): void {
-  paused = false;
+export function retomar(): void {
+  pausado = false;
 }
 
 /** `speed` é quantos segundos de jogo passam por segundo de relógio. */
-export function startSoak(game: Game, speed: number): () => Progress {
-  const progress = { games: 1, layer: 0, playSeconds: 0 };
-  let finishedMs = 0;
-  const stepsPerTick = Math.round((speed * TICK_MS) / 1000 / TIMING.stepSeconds);
+export function comecarEncharcar(jogo: Jogo, velocidade: number): () => Progresso {
+  const progresso = { partidas: 1, area: 0, segundosJogados: 0 };
+  let terminadoEmMs = 0;
+  const passosPorPasso = Math.round((velocidade * PASSO_EM_MS) / 1000 / TEMPOS.passoEmSegundos);
   setInterval(() => {
-    if (paused) return;
+    if (pausado) return;
     // A praça é o primeiro final: a partida longa recomeça quando o bueiro abre.
-    if (game.state.finale.stage === 'done') {
-      finishedMs += TICK_MS;
-      clickButtons();
-      if (finishedMs < PLAZA_MS) return;
-      finishedMs = 0;
-      game.load(createInitialState(progress.games++));
+    if (jogo.estado.finale.etapa === 'done') {
+      terminadoEmMs += PASSO_EM_MS;
+      botoesDoClique();
+      if (terminadoEmMs < PRACA_EM_MS) return;
+      terminadoEmMs = 0;
+      jogo.carregar(criarEstadoInicial(progresso.partidas++));
     }
-    for (let i = 0; i < stepsPerTick && game.state.finale.stage !== 'done'; i++) playStep(game);
-  }, TICK_MS);
+    for (let i = 0; i < passosPorPasso && jogo.estado.finale.etapa !== 'done'; i++)
+      tocarPasso(jogo);
+  }, PASSO_EM_MS);
   return () => {
-    progress.layer = game.state.layerIndex + 1;
-    progress.playSeconds = Math.round(game.state.playSeconds);
-    return progress;
+    progresso.area = jogo.estado.indiceDaArea + 1;
+    progresso.segundosJogados = Math.round(jogo.estado.segundosJogados);
+    return progresso;
   };
 }

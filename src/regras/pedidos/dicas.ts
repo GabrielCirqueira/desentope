@@ -1,19 +1,19 @@
-import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
-import { AIM } from '#configuracao/jogador/pontos-de-uso';
-import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
-import { canBuy } from '#regras/comercio/melhorias';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import { canSkipFinale } from '#regras/final/final';
-import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
-import { getBackpackCount, getFreeSpace } from '#regras/lixo/mochila/mochila';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { freshNovelty } from '#regras/pedidos/novidades';
-import { canPay, repairStage } from '#regras/reabertura/consertos';
-import { shopStage } from '#regras/reabertura/lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
+import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
+import { podeComprar } from '#regras/comercio/melhorias';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { podePularFinal } from '#regras/final/final';
+import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
+import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { novidadeFresca } from '#regras/pedidos/novidades';
+import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
+import { etapaDaLoja } from '#regras/reabertura/lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export type Hint =
+export type Dica =
   | 'wipe'
   | 'run'
   | 'pile'
@@ -29,27 +29,27 @@ export type Hint =
   | 'cida'
   | 'hook'
   | 'area';
-export type Prompt = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
+export type Convite = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
-const LEARNED_BY: Partial<Record<TargetKind, 'pile' | 'big' | 'drain'>> = {
+const APRENDIDO_POR: Partial<Record<TipoDoAlvo, 'pile' | 'big' | 'drain'>> = {
   pile: 'pile',
   big: 'big',
   drain: 'drain',
 };
 
 /** Marca o que já foi feito pela primeira vez, para a dica não voltar. */
-export function rememberActions(state: GameState, events: readonly GameEvent[]): void {
-  if (state.running) state.done.run = true;
-  if (state.floorTool.removed > 0) state.done.wipe = true;
-  for (const event of events) {
-    if (event.type === 'pieceRemoved') state.done.pull = true;
-    if (event.type === 'sold') state.done.sell = true;
-    if (event.type === 'upgradeBought') state.done.buy = true;
-    if (event.type !== 'targetHit') continue;
-    const kind = state.targets[event.target]?.kind;
-    const learned = kind ? LEARNED_BY[kind] : undefined;
-    if (learned) state.done[learned] = true;
+export function lembrarAcoes(estado: EstadoDoJogo, eventos: readonly EventoDoJogo[]): void {
+  if (estado.correndo) estado.done.run = true;
+  if (estado.ferramentaDoChao.tirado > 0) estado.done.wipe = true;
+  for (const evento of eventos) {
+    if (evento.type === 'pieceRemoved') estado.done.pull = true;
+    if (evento.type === 'sold') estado.done.sell = true;
+    if (evento.type === 'upgradeBought') estado.done.buy = true;
+    if (evento.type !== 'targetHit') continue;
+    const tipo = estado.alvos[evento.alvo]?.tipo;
+    const aprendido = tipo ? APRENDIDO_POR[tipo] : undefined;
+    if (aprendido) estado.done[aprendido] = true;
   }
 }
 
@@ -57,35 +57,37 @@ export function rememberActions(state: GameState, events: readonly GameEvent[]):
  * A dica de um alvo por perto que a pessoa ainda não sabe usar. Na mira quem fala é a ação,
  * então a dica some.
  */
-function nearbyHint(state: GameState): Hint | null {
-  const { player, targets, done } = state;
-  for (const target of targets) {
-    const flag = LEARNED_BY[target.kind];
-    if (!flag || done[flag] || target.piecesLeft === 0) continue;
-    const meters = Math.hypot(target.x - player.x, target.z - player.z);
-    if (meters > AIM.reachMeters * AIM.hintReachShare) continue;
-    return targets[state.aimTarget]?.kind === target.kind ? null : flag;
+function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
+  const { jogador, alvos, done: pronto } = estado;
+  for (const alvo of alvos) {
+    const marca = APRENDIDO_POR[alvo.tipo];
+    if (!marca || pronto[marca] || alvo.pecasRestantes === 0) continue;
+    const metros = Math.hypot(alvo.x - jogador.x, alvo.z - jogador.z);
+    if (metros > MIRA.alcanceEmMetros * MIRA.parteDoAlcanceDaDica) continue;
+    return alvos[estado.alvoDaMira]?.tipo === alvo.tipo ? null : marca;
   }
   return null;
 }
 
 /** As novidades do lote 9, uma de cada vez e só até a primeira vez. */
-function revivalHint(state: GameState): Hint | null {
-  const { revival } = state;
-  if (revival.request.stage === 'offered') return 'request';
-  const firstShopFree = dataOf(state).shops.some((_, index) => shopStage(state, index) === 'freed');
-  if (firstShopFree && !revival.shopOpen.some(Boolean)) return 'shop';
-  const repairReady = dataOf(state).repairs.some(
-    (_, index) => repairStage(state, index) === 'ready' && canPay(state, index),
+function dicaDaReabertura(estado: EstadoDoJogo): Dica | null {
+  const { reabertura } = estado;
+  if (reabertura.pedido.etapa === 'offered') return 'request';
+  const primeiraLojaLivre = dadosDe(estado).lojas.some(
+    (_, indice) => etapaDaLoja(estado, indice) === 'freed',
   );
-  return repairReady && !revival.repaired.some(Boolean) ? 'repair' : null;
+  if (primeiraLojaLivre && !reabertura.shopOpen.some(Boolean)) return 'shop';
+  const consertoLiberado = dadosDe(estado).consertos.some(
+    (_, indice) => etapaDoConserto(estado, indice) === 'ready' && podePagar(estado, indice),
+  );
+  return consertoLiberado && !reabertura.consertado.some(Boolean) ? 'repair' : null;
 }
 
 /** As novidades que não têm uma lição própria acima. */
-function noveltyHint(state: GameState): Hint | null {
-  const fresh = freshNovelty(state);
-  return fresh === 'rake' || fresh === 'cida' || fresh === 'hook' || fresh === 'area'
-    ? fresh
+function dicaDaNovidade(estado: EstadoDoJogo): Dica | null {
+  const fresco = novidadeFresca(estado);
+  return fresco === 'rake' || fresco === 'cida' || fresco === 'hook' || fresco === 'area'
+    ? fresco
     : null;
 }
 
@@ -94,26 +96,27 @@ function noveltyHint(state: GameState): Hint | null {
  * comprar, arrancar, lavar, desentupir. Cada uma aparece só quando a situação acontece e some
  * depois de feita.
  */
-export function getActiveHint(state: GameState): Hint | null {
-  const { done } = state;
-  if (!done.wipe) return 'wipe';
-  if (!done.run) return 'run';
-  const nearby = nearbyHint(state);
-  if (nearby === 'pile') return nearby;
-  const full = getFreeSpace(state, getStatsOf(state).capacity) === 0;
-  if (!done.sell && full) return 'sell';
-  if (!done.buy && done.sell && UPGRADE_IDS.some((id) => canBuy(state, id))) return 'buy';
-  if (nearby) return nearby;
-  if (!done.collection && state.raresFound.length > 0) return 'collection';
-  return noveltyHint(state) ?? revivalHint(state);
+export function pegarDicaAtiva(estado: EstadoDoJogo): Dica | null {
+  const { done: pronto } = estado;
+  if (!pronto.wipe) return 'wipe';
+  if (!pronto.run) return 'run';
+  const proximoDaqui = dicaProximoDaqui(estado);
+  if (proximoDaqui === 'pile') return proximoDaqui;
+  const cheio = pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0;
+  if (!pronto.sell && cheio) return 'sell';
+  if (!pronto.buy && pronto.sell && IDS_DA_MELHORIA.some((id) => podeComprar(estado, id)))
+    return 'buy';
+  if (proximoDaqui) return proximoDaqui;
+  if (!pronto.collection && estado.rarosAchados.length > 0) return 'collection';
+  return dicaDaNovidade(estado) ?? dicaDaReabertura(estado);
 }
 
 /** O que a tecla de interagir faria agora. */
-export function getPrompt(state: GameState): Prompt | null {
-  if (state.finale.stage === 'plug') return 'plug';
-  if (canSkipFinale(state)) return 'skip';
-  const nearby = getNearbyInteraction(state);
-  if (nearby === 'dumpster') return getBackpackCount(state) > 0 ? 'sell' : null;
-  if (nearby === 'shelf') return 'collection';
-  return nearby;
+export function pegarConvite(estado: EstadoDoJogo): Convite | null {
+  if (estado.finale.etapa === 'plug') return 'plug';
+  if (podePularFinal(estado)) return 'skip';
+  const proximoDaqui = pegarInteracaoProximoDaqui(estado);
+  if (proximoDaqui === 'dumpster') return pegarQuantidadeDeMochilas(estado) > 0 ? 'sell' : null;
+  if (proximoDaqui === 'shelf') return 'collection';
+  return proximoDaqui;
 }

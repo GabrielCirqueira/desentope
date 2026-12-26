@@ -1,15 +1,15 @@
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import type { ToolViewId } from '#configuracao/ferramentas/comum/sensacao-na-mao';
-import type { ToolView } from '#desenho/ferramentas/comum/ferramenta-na-mao';
-import { toolLevel } from '#regras/ferramentas/comum/gestos';
-import type { GameState } from '#regras/partida/estado';
-import { isPlanting } from '#regras/reabertura/consertos';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDoDesenhoDaFerramenta } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
+import { nivelDaFerramenta } from '#regras/ferramentas/comum/gestos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { ehPlantio } from '#regras/reabertura/consertos';
 
 /**
  * O modelo de cada ferramenta na mão. O Escovão é desenhado pela ferramenta de chão (cabeça no
  * piso).
  */
-const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
+const DESENHO_DE: Partial<Record<IdDaFerramentaDeGari, IdDoDesenhoDaFerramenta>> = {
   hands: 'hand',
   rake: 'rake',
   grabber: 'grabber',
@@ -21,27 +21,27 @@ const VIEW_OF: Partial<Record<GariToolId, ToolViewId>> = {
 };
 
 /** Segurando E na porta de uma loja fechada: o pé de cabra toma o lugar da ferramenta. */
-export const isPrying = (state: GameState): boolean =>
-  state.revival.holdKind === 'shop' && state.revival.held;
+export const estaAlavancando = (estado: EstadoDoJogo): boolean =>
+  estado.reabertura.tipoDaSegurada === 'shop' && estado.reabertura.segurado;
 
 /** Só a ferramenta da mão existe na cena. As luvas só aparecem quando há algo à vista. */
-function viewFor(state: GameState): ToolViewId | null {
+function desenhoPara(estado: EstadoDoJogo): IdDoDesenhoDaFerramenta | null {
   // Empurrando o carrinho, as mãos estão ocupadas.
-  if (state.cart.held) return null;
-  if (isPrying(state)) return 'crowbar';
-  if (isPlanting(state)) return 'shovel';
-  if (state.toys.ride) return null;
-  const held = state.tools.held;
-  const view = held ? VIEW_OF[held] : undefined;
-  if (!view) return null;
-  if (held === 'hands' && !state.targets[state.aimTarget]) return null;
-  return view;
+  if (estado.carrinho.segurado) return null;
+  if (estaAlavancando(estado)) return 'crowbar';
+  if (ehPlantio(estado)) return 'shovel';
+  if (estado.brinquedos.passeio) return null;
+  const segurado = estado.ferramentas.segurado;
+  const desenho = segurado ? DESENHO_DE[segurado] : undefined;
+  if (!desenho) return null;
+  if (segurado === 'hands' && !estado.alvos[estado.alvoDaMira]) return null;
+  return desenho;
 }
 
 /** Põe na mão a ferramenta escolhida na barra. */
-export const createHandTool =
-  (view: ToolView) =>
-  (state: GameState): void => {
-    view.setTool(viewFor(state));
-    view.setLevel(toolLevel(state));
+export const criarFerramentaDaMao =
+  (desenho: DesenhoDaFerramenta) =>
+  (estado: EstadoDoJogo): void => {
+    desenho.definirFerramenta(desenhoPara(estado));
+    desenho.definirNivel(nivelDaFerramenta(estado));
   };

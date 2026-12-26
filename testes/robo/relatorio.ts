@@ -1,37 +1,37 @@
-import { getLongestWait, type Run } from './robo';
+import { type Corrida, pegarMaisLongoEspera } from './robo';
 
-export function formatTime(seconds: number): string {
-  const total = Math.round(seconds);
-  const hours = Math.floor(total / 3600);
-  const minutes = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-  return `${hours}h${minutes}m${String(total % 60).padStart(2, '0')}s`;
+export function formatarTempo(segundos: number): string {
+  const total = Math.round(segundos);
+  const horas = Math.floor(total / 3600);
+  const minutos = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  return `${horas}h${minutos}m${String(total % 60).padStart(2, '0')}s`;
 }
 
 /** Uma linha por área: quanto durou e em que o tempo foi. */
-function formatArea(area: number, seconds: Record<string, number>): string {
-  const total = Object.values(seconds).reduce((sum, value) => sum + value, 0);
-  const parts = Object.entries(seconds)
-    .map(([activity, s]) => `${activity} ${Math.round((100 * s) / total)}`)
+function formatarArea(area: number, segundos: Record<string, number>): string {
+  const total = Object.values(segundos).reduce((soma, valor) => soma + valor, 0);
+  const partes = Object.entries(segundos)
+    .map(([atividade, s]) => `${atividade} ${Math.round((100 * s) / total)}`)
     .join(', ');
-  return `  área ${area + 1}: ${formatTime(total)} (%: ${parts})`;
+  return `  área ${area + 1}: ${formatarTempo(total)} (%: ${partes})`;
 }
 
-export function formatReport(name: string, run: Run): string {
-  const shares = Object.entries(run.activitySeconds)
-    .map(([activity, s]) => `${activity} ${Math.round((100 * s) / run.totalSeconds)}%`)
+export function formatarRelatorio(nome: string, rodar: Corrida): string {
+  const shares = Object.entries(rodar.atividadeEmSegundos)
+    .map(([atividade, s]) => `${atividade} ${Math.round((100 * s) / rodar.totalEmSegundos)}%`)
     .join(', ');
-  const levels = Object.entries(run.state.levels)
-    .map(([id, level]) => `${id} ${level}`)
+  const niveis = Object.entries(rodar.estado.niveis)
+    .map(([id, nivel]) => `${id} ${nivel}`)
     .join(', ');
   return [
-    `${name}: ${formatTime(run.totalSeconds)}${run.state.finale.stage === 'done' ? '' : ' (NÃO TERMINOU)'}`,
-    `  áreas prontas em: ${run.areaEndSeconds.map(formatTime).join(' ')}`,
+    `${nome}: ${formatarTempo(rodar.totalEmSegundos)}${rodar.estado.finale.etapa === 'done' ? '' : ' (NÃO TERMINOU)'}`,
+    `  áreas prontas em: ${rodar.fimDaAreaEmSegundos.map(formatarTempo).join(' ')}`,
     `  tempo: ${shares}`,
-    `  compras: ${run.purchaseSeconds.length}; 1ª ${formatTime(run.purchaseSeconds[0] ?? 0)}; maior espera ${formatTime(getLongestWait(run))}`,
-    `  maior tempo na mesma ação: ${formatTime(run.longestStreakSeconds)}`,
-    `  dinheiro do lodo: ${run.sludgeMoney} (no bolso ao fim: ${run.state.money})`,
-    ...run.areaSeconds.map((seconds, area) => formatArea(area, seconds)),
-    `  consertos ${run.state.revival.repaired.filter(Boolean).length}/8, lojas ${run.state.revival.shopOpen.filter(Boolean).length}/8, pedidos ${run.state.revival.requestsDone}, gasto em consertos e lojas ${run.revivalSpent} (${Math.round((100 * run.revivalSpent) / Math.max(1, run.revivalSpent + run.purchaseSpent))}% do gasto)`,
-    `  níveis no fim: ${levels}`,
+    `  compras: ${rodar.compraEmSegundos.length}; 1ª ${formatarTempo(rodar.compraEmSegundos[0] ?? 0)}; maior espera ${formatarTempo(pegarMaisLongoEspera(rodar))}`,
+    `  maior tempo na mesma ação: ${formatarTempo(rodar.maisLongoSequenciaEmSegundos)}`,
+    `  dinheiro do lodo: ${rodar.dinheiroDoLodo} (no bolso ao fim: ${rodar.estado.dinheiro})`,
+    ...rodar.areaEmSegundos.map((segundos, area) => formatarArea(area, segundos)),
+    `  consertos ${rodar.estado.reabertura.consertado.filter(Boolean).length}/8, lojas ${rodar.estado.reabertura.shopOpen.filter(Boolean).length}/8, pedidos ${rodar.estado.reabertura.pedidosProntos}, gasto em consertos e lojas ${rodar.reaberturaGasta} (${Math.round((100 * rodar.reaberturaGasta) / Math.max(1, rodar.reaberturaGasta + rodar.compraGasta))}% do gasto)`,
+    `  níveis no fim: ${niveis}`,
   ].join('\n');
 }

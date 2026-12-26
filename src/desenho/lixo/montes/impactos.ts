@@ -1,76 +1,81 @@
 // O que a praça faz em resposta: o caminhão, o tranco e a marca dos montes.
 import type { Scene } from 'three';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
-import { createDrainView } from '#desenho/agua/ralo';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createPileMarks } from '#desenho/lixo/montes/marca-do-monte';
-import { createAmbientLife } from '#desenho/praca/vida-que-volta';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import { criarDesenhoDoRalo } from '#desenho/agua/ralo';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarMarcasDoMonte } from '#desenho/lixo/montes/marca-do-monte';
+import { criarVidaDoAmbiente } from '#desenho/praca/vida-que-volta';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /** O caminhão balança quando um objeto grande cai nele. */
-function createTruckRock(scene: Scene) {
-  const truck = scene.getObjectByName('vacuum-truck');
-  let left = 0;
-  const { truckRockRadians, truckRockSeconds, truckRockWavesPerSecond } = FEEL.big;
+function criarBalancoDoCaminhao(cena: Scene) {
+  const caminhao = cena.getObjectByName('vacuum-truck');
+  let esquerda = 0;
+  const {
+    balancoDoCaminhaoEmRadianos,
+    balancoDoCaminhaoEmSegundos,
+    ondasDoBalancoDoCaminhaoPorSegundo,
+  } = SENSACAO.big;
   return {
-    hit(): void {
-      left = truckRockSeconds;
+    bater(): void {
+      esquerda = balancoDoCaminhaoEmSegundos;
     },
-    update(dtSeconds: number): void {
-      if (!truck || left <= 0) return;
-      left = Math.max(0, left - dtSeconds);
-      const wave = Math.sin(left * truckRockWavesPerSecond * Math.PI * 2);
-      truck.rotation.z = wave * truckRockRadians * (left / truckRockSeconds);
-      truck.updateMatrix();
-      truck.updateMatrixWorld(true);
+    atualizar(dtEmSegundos: number): void {
+      if (!caminhao || esquerda <= 0) return;
+      esquerda = Math.max(0, esquerda - dtEmSegundos);
+      const onda = Math.sin(esquerda * ondasDoBalancoDoCaminhaoPorSegundo * Math.PI * 2);
+      caminhao.rotation.z =
+        onda * balancoDoCaminhaoEmRadianos * (esquerda / balancoDoCaminhaoEmSegundos);
+      caminhao.updateMatrix();
+      caminhao.updateMatrixWorld(true);
     },
   };
 }
 
 /** O tranco do desabamento: por um instante o desenho não anda. */
-function createFreeze() {
-  let left = 0;
-  let strength = 1;
+function criarCongelamento() {
+  let esquerda = 0;
+  let forca = 1;
   return {
-    setScale(value: number): void {
-      strength = value;
+    definirEscala(valor: number): void {
+      forca = valor;
     },
-    react(event: GameEvent): void {
-      if (event.type === 'pileFell' && event.collapsed && strength > 0)
-        left = FEEL.collapseFreezeSeconds;
+    reagir(evento: EventoDoJogo): void {
+      if (evento.type === 'pileFell' && evento.desabou && forca > 0)
+        esquerda = SENSACAO.congelamentoDoDesabamentoEmSegundos;
     },
     /** Verdadeiro enquanto o desenho deve ficar parado. */
-    holds(dtSeconds: number): boolean {
-      if (left <= 0) return false;
-      left -= dtSeconds;
+    seguradas(dtEmSegundos: number): boolean {
+      if (esquerda <= 0) return false;
+      esquerda -= dtEmSegundos;
       return true;
     },
   };
 }
 
-export function createImpacts(scene: Scene, models: ModelStore) {
-  const truck = createTruckRock(scene);
-  const freeze = createFreeze();
-  const marks = createPileMarks(scene);
-  const drains = createDrainView(scene, models);
-  const life = createAmbientLife(scene, models);
+export function criarImpactos(cena: Scene, modelos: AcervoDeModelos) {
+  const caminhao = criarBalancoDoCaminhao(cena);
+  const congelamento = criarCongelamento();
+  const marcas = criarMarcasDoMonte(cena);
+  const ralos = criarDesenhoDoRalo(cena, modelos);
+  const vida = criarVidaDoAmbiente(cena, modelos);
   return {
-    waterMeters: drains.water,
+    waterMeters: ralos.regar,
     /** O objeto grande pousou no caminhão. */
-    truckHit: truck.hit,
+    batidaDoCaminhao: caminhao.bater,
     /** Verdadeiro enquanto o desenho deve ficar parado. */
-    holds: freeze.holds,
-    setShakeScale: freeze.setScale,
-    react(event: GameEvent, state: GameState): void {
-      freeze.react(event);
-      drains.react(event, state);
+    seguradas: congelamento.seguradas,
+    definirEscalaDoTremor: congelamento.definirEscala,
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      congelamento.reagir(evento);
+      ralos.reagir(evento, estado);
     },
-    update(state: GameState, waterMeters: number, dtSeconds: number): void {
-      truck.update(dtSeconds);
-      marks.update(state.targets, waterMeters);
-      drains.update(state, dtSeconds);
-      life(state, dtSeconds);
+    atualizar(estado: EstadoDoJogo, aguaEmMetros: number, dtEmSegundos: number): void {
+      caminhao.atualizar(dtEmSegundos);
+      marcas.atualizar(estado.alvos, aguaEmMetros);
+      ralos.atualizar(estado, dtEmSegundos);
+      vida(estado, dtEmSegundos);
     },
   };
 }

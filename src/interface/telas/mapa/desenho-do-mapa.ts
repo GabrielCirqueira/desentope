@@ -1,164 +1,170 @@
 // O desenho da região no mapa: a sujeira que falta, as lojas, os consertos, quem pede e onde se
 // está. Passar o mouse (ou o foco) numa loja diz o que falta e a vantagem dela.
 
-import { SLUDGE } from '#configuracao/lodo/lodo';
-import { MAP_BOARD } from '#configuracao/painel/mapa';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
-import { residentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { getLayerRares } from '#regras/raros/raros';
-import { type ShopStage, shopStage } from '#regras/reabertura/lojas';
-import { hasPerk } from '#regras/reabertura/vantagens-das-lojas';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '#textos/textos';
+import { LODO } from '#configuracao/lodo/lodo';
+import { QUADRO_DO_MAPA } from '#configuracao/painel/mapa';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarRarosDaArea } from '#regras/raros/raros';
+import { type EtapaDaLoja, etapaDaLoja } from '#regras/reabertura/lojas';
+import { temVantagem } from '#regras/reabertura/vantagens-das-lojas';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-const DEGREES = 180 / Math.PI;
-const SPAN = { from: cellX(0), to: cellX(SLUDGE.gridSize - 1) };
-const DEPTH = { from: cellZ(0), to: cellZ(SLUDGE.gridSize - 1) };
-const shareX = (x: number): number => (x - SPAN.from) / (SPAN.to - SPAN.from);
-const shareZ = (z: number): number => (z - DEPTH.from) / (DEPTH.to - DEPTH.from);
-const money = (value: number): string => `$${value.toLocaleString('pt-BR')}`;
+const GRAUS = 180 / Math.PI;
+const VAO = { from: xDaCelula(0), to: xDaCelula(LODO.tamanhoDaGrade - 1) };
+const PROFUNDIDADE = { from: zDaCelula(0), to: zDaCelula(LODO.tamanhoDaGrade - 1) };
+const xDaParte = (x: number): number => (x - VAO.from) / (VAO.to - VAO.from);
+const zDaParte = (z: number): number =>
+  (z - PROFUNDIDADE.from) / (PROFUNDIDADE.to - PROFUNDIDADE.from);
+const dinheiro = (valor: number): string => `$${valor.toLocaleString('pt-BR')}`;
 
-function place(element: HTMLElement, x: number, z: number): void {
-  element.style.left = `${Math.min(97, Math.max(3, shareX(x) * 100))}%`;
-  element.style.top = `${Math.min(97, Math.max(3, shareZ(z) * 100))}%`;
+function colocar(elemento: HTMLElement, x: number, z: number): void {
+  elemento.style.left = `${Math.min(97, Math.max(3, xDaParte(x) * 100))}%`;
+  elemento.style.top = `${Math.min(97, Math.max(3, zDaParte(z) * 100))}%`;
 }
 
 /** O chão: limpo, com lodo ou fora da região; por cima, os alvos que ainda estão lá. */
-function paintGround(canvas: HTMLCanvasElement, state: GameState): void {
-  const paint = canvas.getContext('2d');
-  if (!paint) return;
-  const size = SLUDGE.gridSize;
-  const cell = MAP_BOARD.pixels / size;
-  const { cells, zones } = state.sludge;
-  for (let k = 0; k < cells.length; k++) {
-    const outside = (zones[k] ?? -1) < 0 || (zones[k] ?? 0) >= state.areas.length;
-    paint.fillStyle = outside
-      ? MAP_BOARD.outside
-      : (cells[k] ?? 0) > 0
-        ? MAP_BOARD.dirty
-        : MAP_BOARD.clean;
-    paint.fillRect((k % size) * cell, Math.floor(k / size) * cell, cell + 0.5, cell + 0.5);
+function pintarTerreno(canvas: HTMLCanvasElement, estado: EstadoDoJogo): void {
+  const tinta = canvas.getContext('2d');
+  if (!tinta) return;
+  const tamanho = LODO.tamanhoDaGrade;
+  const celula = QUADRO_DO_MAPA.pixels / tamanho;
+  const { casas, zonas } = estado.lodo;
+  for (let k = 0; k < casas.length; k++) {
+    const fora = (zonas[k] ?? -1) < 0 || (zonas[k] ?? 0) >= estado.areas.length;
+    tinta.fillStyle = fora
+      ? QUADRO_DO_MAPA.fora
+      : (casas[k] ?? 0) > 0
+        ? QUADRO_DO_MAPA.sujo
+        : QUADRO_DO_MAPA.limpo;
+    tinta.fillRect(
+      (k % tamanho) * celula,
+      Math.floor(k / tamanho) * celula,
+      celula + 0.5,
+      celula + 0.5,
+    );
   }
-  paint.fillStyle = MAP_BOARD.target;
-  const half = MAP_BOARD.targetPixels / 2;
-  for (const target of state.targets) {
-    if (target.piecesLeft === 0 || target.kind === 'loose') continue;
-    const x = shareX(target.x) * MAP_BOARD.pixels;
-    const y = shareZ(target.z) * MAP_BOARD.pixels;
-    paint.fillRect(x - half, y - half, MAP_BOARD.targetPixels, MAP_BOARD.targetPixels);
+  tinta.fillStyle = QUADRO_DO_MAPA.alvo;
+  const meio = QUADRO_DO_MAPA.alvoEmPixels / 2;
+  for (const alvo of estado.alvos) {
+    if (alvo.pecasRestantes === 0 || alvo.tipo === 'loose') continue;
+    const x = xDaParte(alvo.x) * QUADRO_DO_MAPA.pixels;
+    const y = zDaParte(alvo.z) * QUADRO_DO_MAPA.pixels;
+    tinta.fillRect(x - meio, y - meio, QUADRO_DO_MAPA.alvoEmPixels, QUADRO_DO_MAPA.alvoEmPixels);
   }
 }
 
-function areaName(state: GameState, index: number): string {
-  return t(`layer.${dataOf(state).areas[index]?.id}` as TextKey);
+function nomeDaArea(estado: EstadoDoJogo, indice: number): string {
+  return t(`layer.${dadosDe(estado).areas[indice]?.id}` as ChaveDoTexto);
 }
 
-function shopText(state: GameState, index: number, stage: ShopStage): string {
-  if (stage === 'open') return t('map.shopOpen');
-  if (stage === 'closed') return t('map.shopClosed', { area: areaName(state, index) });
-  if (state.revival.shopPaid[index]) return t('map.shopPaid');
-  const price = dataOf(state).shops[index]?.priceDollars ?? 0;
-  return t('map.shopFreed', { price: money(price) });
+function textoDaLoja(estado: EstadoDoJogo, indice: number, etapa: EtapaDaLoja): string {
+  if (etapa === 'open') return t('map.shopOpen');
+  if (etapa === 'closed') return t('map.shopClosed', { area: nomeDaArea(estado, indice) });
+  if (estado.reabertura.lojaPaga[indice]) return t('map.shopPaid');
+  const preco = dadosDe(estado).lojas[indice]?.precoEmDinheiro ?? 0;
+  return t('map.shopFreed', { preco: dinheiro(preco) });
 }
 
-function markShops(board: HTMLElement, state: GameState, tip: HTMLElement): void {
-  for (const [index, shop] of dataOf(state).shops.entries()) {
-    const stage = shopStage(state, index);
-    const mark = createElement(board, `mapa-loja ${stage}`, 'button') as HTMLButtonElement;
-    mark.type = 'button';
-    const name = t(shop.nameKey as TextKey);
-    mark.textContent = name;
-    place(mark, shop.x, shop.z);
-    const show = (): void => {
-      tip.replaceChildren();
-      createElement(tip, 'mapa-dica-nome', 'b').textContent = name;
-      createElement(tip, '', 'span').textContent = shopText(state, index, stage);
-      createElement(tip, 'mapa-dica-vantagem', 'span').textContent = t(
-        `perk.${shop.perk}` as TextKey,
+function marcarLojas(quadro: HTMLElement, estado: EstadoDoJogo, ponta: HTMLElement): void {
+  for (const [indice, loja] of dadosDe(estado).lojas.entries()) {
+    const etapa = etapaDaLoja(estado, indice);
+    const marca = criarElemento(quadro, `mapa-loja ${etapa}`, 'button') as HTMLButtonElement;
+    marca.type = 'button';
+    const nome = t(loja.chaveDoNome as ChaveDoTexto);
+    marca.textContent = nome;
+    colocar(marca, loja.x, loja.z);
+    const mostrar = (): void => {
+      ponta.replaceChildren();
+      criarElemento(ponta, 'mapa-dica-nome', 'b').textContent = nome;
+      criarElemento(ponta, '', 'span').textContent = textoDaLoja(estado, indice, etapa);
+      criarElemento(ponta, 'mapa-dica-vantagem', 'span').textContent = t(
+        `perk.${loja.vantagem}` as ChaveDoTexto,
       );
     };
-    mark.addEventListener('mouseenter', show);
-    mark.addEventListener('focus', show);
+    marca.addEventListener('mouseenter', mostrar);
+    marca.addEventListener('focus', mostrar);
   }
 }
 
-function markRepairs(board: HTMLElement, state: GameState): void {
-  for (const [index, repair] of dataOf(state).repairs.entries()) {
-    const done = state.revival.repaired[index] === true;
-    const mark = createElement(board, done ? 'mapa-conserto feito' : 'mapa-conserto', 'span');
-    mark.textContent = done ? '✓' : '+';
-    mark.title = t(done ? 'map.repairDone' : 'map.repairMissing');
-    place(mark, repair.x, repair.z);
+function marcarConsertos(quadro: HTMLElement, estado: EstadoDoJogo): void {
+  for (const [indice, conserto] of dadosDe(estado).consertos.entries()) {
+    const pronto = estado.reabertura.consertado[indice] === true;
+    const marca = criarElemento(quadro, pronto ? 'mapa-conserto feito' : 'mapa-conserto', 'span');
+    marca.textContent = pronto ? '✓' : '+';
+    marca.title = t(pronto ? 'map.repairDone' : 'map.repairMissing');
+    colocar(marca, conserto.x, conserto.z);
   }
 }
 
 /** Com a Livraria, cada área diz quantos raros ainda faltam nela. */
-function markRares(board: HTMLElement, state: GameState): void {
-  if (!hasPerk(state, 'rareMap')) return;
-  for (const [index, center] of dataOf(state).areaCenters.entries()) {
-    const found = state.raresFound as readonly string[];
-    const missing = getLayerRares(index).filter((id) => !found.includes(id)).length;
-    if (missing === 0) continue;
-    const mark = createElement(board, 'mapa-raros', 'span');
-    mark.textContent = t('map.raresLeft', { count: missing });
-    place(mark, center[0], center[1]);
+function marcarRaros(quadro: HTMLElement, estado: EstadoDoJogo): void {
+  if (!temVantagem(estado, 'rareMap')) return;
+  for (const [indice, centro] of dadosDe(estado).centrosDaArea.entries()) {
+    const achado = estado.rarosAchados as readonly string[];
+    const faltando = pegarRarosDaArea(indice).filter((id) => !achado.includes(id)).length;
+    if (faltando === 0) continue;
+    const marca = criarElemento(quadro, 'mapa-raros', 'span');
+    marca.textContent = t('map.raresLeft', { quantidade: faltando });
+    colocar(marca, centro[0], centro[1]);
   }
 }
 
-function markPeople(board: HTMLElement, state: GameState): void {
-  const { request } = state.revival;
+function marcarPessoas(quadro: HTMLElement, estado: EstadoDoJogo): void {
+  const { pedido } = estado.reabertura;
   const pose =
-    request.stage !== 'none' && request.giver ? residentPose(state, request.giver) : null;
-  if (pose && request.giver) {
-    const mark = createElement(board, 'mapa-pede', 'span');
-    mark.textContent = `! ${t(`resident.${request.giver}` as TextKey)}`;
-    place(mark, pose.x, pose.z);
+    pedido.etapa !== 'none' && pedido.mandante ? poseDoMorador(estado, pedido.mandante) : null;
+  if (pose && pedido.mandante) {
+    const marca = criarElemento(quadro, 'mapa-pede', 'span');
+    marca.textContent = `! ${t(`resident.${pedido.mandante}` as ChaveDoTexto)}`;
+    colocar(marca, pose.x, pose.z);
   }
-  const you = createElement(board, 'mapa-voce', 'span');
+  const you = criarElemento(quadro, 'mapa-voce', 'span');
   you.title = t('map.here');
-  place(you, state.player.x, state.player.z);
-  you.style.rotate = `${-state.player.yaw * DEGREES}deg`;
+  colocar(you, estado.jogador.x, estado.jogador.z);
+  you.style.rotate = `${-estado.jogador.giro * GRAUS}deg`;
 }
 
-function counters(parent: HTMLElement, state: GameState, percent: number): void {
-  const data = dataOf(state);
-  const done = data.repairs.filter((_, index) => state.revival.repaired[index]).length;
-  const open = data.shops.filter((_, index) => state.revival.shopOpen[index]).length;
-  const rows: [TextKey, string][] = [
-    ['map.cleanLabel', `${percent}%`],
-    ['progress.repairs', t('find.count', { done, total: data.repairs.length })],
+function contadores(pai: HTMLElement, estado: EstadoDoJogo, porcentagem: number): void {
+  const dados = dadosDe(estado);
+  const pronto = dados.consertos.filter((_, indice) => estado.reabertura.consertado[indice]).length;
+  const aberto = dados.lojas.filter((_, indice) => estado.reabertura.shopOpen[indice]).length;
+  const linhas: [ChaveDoTexto, string][] = [
+    ['map.cleanLabel', `${porcentagem}%`],
+    ['progress.repairs', t('find.count', { done: pronto, total: dados.consertos.length })],
   ];
-  if (data.shops.length > 0) {
-    rows.push(['progress.shops', t('find.count', { done: open, total: data.shops.length })]);
+  if (dados.lojas.length > 0) {
+    linhas.push(['progress.shops', t('find.count', { done: aberto, total: dados.lojas.length })]);
   }
-  rows.push(['map.requestsDone', String(state.revival.requestsDone)]);
-  for (const [label, value] of rows) {
-    const box = createElement(parent, 'mapa-conta');
-    createElement(box, '', 'b').textContent = value;
-    createElement(box, '', 'span').textContent = t(label);
+  linhas.push(['map.requestsDone', String(estado.reabertura.pedidosProntos)]);
+  for (const [rotulo, valor] of linhas) {
+    const caixa = criarElemento(pai, 'mapa-conta');
+    criarElemento(caixa, '', 'b').textContent = valor;
+    criarElemento(caixa, '', 'span').textContent = t(rotulo);
   }
 }
 
-export function createMapBoard(parent: HTMLElement) {
-  const wrap = createElement(parent, 'mapa-quadro');
-  const board = createElement(wrap, 'mapa-desenho');
-  const row = createElement(wrap, 'mapa-contas');
+export function criarQuadroDoMapa(pai: HTMLElement) {
+  const darAVolta = criarElemento(pai, 'mapa-quadro');
+  const quadro = criarElemento(darAVolta, 'mapa-desenho');
+  const linha = criarElemento(darAVolta, 'mapa-contas');
   return {
-    show(state: GameState, percent: number): void {
-      board.replaceChildren();
-      row.replaceChildren();
-      const canvas = createElement(board, '', 'canvas') as HTMLCanvasElement;
-      canvas.width = MAP_BOARD.pixels;
-      canvas.height = MAP_BOARD.pixels;
-      paintGround(canvas, state);
-      const tip = createElement(board, 'mapa-dica');
-      markShops(board, state, tip);
-      markRepairs(board, state);
-      markRares(board, state);
-      markPeople(board, state);
-      counters(row, state, percent);
+    mostrar(estado: EstadoDoJogo, porcentagem: number): void {
+      quadro.replaceChildren();
+      linha.replaceChildren();
+      const canvas = criarElemento(quadro, '', 'canvas') as HTMLCanvasElement;
+      canvas.width = QUADRO_DO_MAPA.pixels;
+      canvas.height = QUADRO_DO_MAPA.pixels;
+      pintarTerreno(canvas, estado);
+      const ponta = criarElemento(quadro, 'mapa-dica');
+      marcarLojas(quadro, estado, ponta);
+      marcarConsertos(quadro, estado);
+      marcarRaros(quadro, estado);
+      marcarPessoas(quadro, estado);
+      contadores(linha, estado, porcentagem);
     },
   };
 }

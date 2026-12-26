@@ -1,29 +1,29 @@
 // O antes e depois da região limpa, embaixo da faixa com o nome dela, por alguns segundos.
-import { FINALE } from '#configuracao/final/cena-final';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '#textos/textos';
+import { FINAL } from '#configuracao/final/cena-final';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export function createRegionPhoto(parent: HTMLElement) {
-  const card = createElement(parent, 'faixa-foto');
-  card.hidden = true;
-  const row = createElement(card, 'faixa-foto-par');
-  const side = (label: TextKey): HTMLImageElement => {
-    const figure = createElement(row, '', 'figure');
-    const image = createElement(figure, '', 'img') as HTMLImageElement;
-    image.alt = t(label);
-    createElement(figure, '', 'figcaption').textContent = t(label);
-    return image;
+export function criarFotoDaRegiao(pai: HTMLElement) {
+  const cartao = criarElemento(pai, 'faixa-foto');
+  cartao.hidden = true;
+  const linha = criarElemento(cartao, 'faixa-foto-par');
+  const lado = (rotulo: ChaveDoTexto): HTMLImageElement => {
+    const figura = criarElemento(linha, '', 'figure');
+    const imagem = criarElemento(figura, '', 'img') as HTMLImageElement;
+    imagem.alt = t(rotulo);
+    criarElemento(figura, '', 'figcaption').textContent = t(rotulo);
+    return imagem;
   };
-  const before = side('result.before');
-  const after = side('result.after');
-  let timer: number | undefined;
-  return (images: { before: string; after: string }): void => {
-    before.src = images.before;
-    after.src = images.after;
-    card.hidden = false;
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      card.hidden = true;
-    }, FINALE.photoSeconds * 1000);
+  const antes = lado('result.before');
+  const depois = lado('result.after');
+  let cronometro: number | undefined;
+  return (images: { antes: string; depois: string }): void => {
+    antes.src = images.antes;
+    depois.src = images.depois;
+    cartao.hidden = false;
+    window.clearTimeout(cronometro);
+    cronometro = window.setTimeout(() => {
+      cartao.hidden = true;
+    }, FINAL.fotoEmSegundos * 1000);
   };
 }

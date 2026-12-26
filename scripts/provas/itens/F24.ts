@@ -1,8 +1,8 @@
 import type { Palco } from '../../comum/palco.ts';
 
-const SECA = "(s) => { s.finale = { stage: 'done', seconds: 0 }; }";
-const ir = (x: number, z: number, yaw: number, pitch = 0) =>
-  `(() => { const s = window.__palco.estado; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const SECA = "(s) => { s.finale = { etapa: 'done', segundos: 0 }; }";
+const ir = (x: number, z: number, giro: number, inclinacao = 0) =>
+  `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 
 export default async function prova(p: Palco): Promise<void> {
   // 1. Falta limpar áreas (4 de 6 prontas na praça).
@@ -39,12 +39,12 @@ export default async function prova(p: Palco): Promise<void> {
   await p.segurar('KeyW');
   await p.segundos(1.2);
   await p.soltar('KeyW');
-  console.log('parede no portão da feira segura em x =', await p.estado('s.player.x.toFixed(2)'));
+  console.log('parede no portão da feira segura em x =', await p.estado('s.jogador.x.toFixed(2)'));
 
   // 6. Portão do parque a oeste, com o cenário de 6 m (grama, árvore, escorregador, canteiro e fachada).
   await p.montar(
     { limpo: 100, areas: 8, dinheiro: 80_000, niveis: { size: 3 } },
-    "(s) => { s.finale = { stage: 'done', seconds: 0 }; s.regionsOpen = ['market', 'park']; }",
+    "(s) => { s.finale = { etapa: 'done', segundos: 0 }; s.regioesAbertas = ['market', 'park']; }",
   );
   await p.rodar(ir(-21.9, 0.1, Math.PI / 2, -0.02));
   await p.segundos(0.5);

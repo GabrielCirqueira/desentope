@@ -19,7 +19,7 @@ export const inicio = `(() => {
     abertas: open.size,
     emLaco: [...open].filter((s) => s.loop).length,
     criadas: total,
-    contexto: [...contexts].map((c) => c.state).join(),
+    contexto: [...contexts].map((c) => c.estado).join(),
   });
 })();`;
 
@@ -50,18 +50,18 @@ export default async function prova(p: Palco): Promise<void> {
     });
     await p.tecla('KeyF');
     console.log(`\n${regiao}: minuto | abertas | em laço | criadas até aqui | contexto`);
-    for (let minute = 1; minute <= MINUTOS; minute++) {
+    for (let minuto = 1; minuto <= MINUTOS; minuto++) {
       // Um minuto de jogo: vai a um alvo, limpa, segura o E e anda, 12 vezes.
       await p.rodar(`(() => {
         const palco = window.__palco;
         for (let k = 0; k < 12; k++) {
           const s = palco.estado;
-          const alvos = s.targets.filter((t) => t.piecesLeft > 0);
-          const t = alvos[(${minute} * 31 + k * 7) % Math.max(1, alvos.length)];
+          const alvos = s.alvos.filter((t) => t.pecasRestantes > 0);
+          const t = alvos[(${minuto} * 31 + k * 7) % Math.max(1, alvos.length)];
           if (t) {
             const x = t.x + 1.2, z = t.z + 1.2;
-            Object.assign(s.player, { x, z, yaw: Math.atan2(x - t.x, z - t.z), pitch: -0.7 });
-            Object.assign(s.previousPlayer, s.player);
+            Object.assign(s.jogador, { x, z, giro: Math.atan2(x - t.x, z - t.z), inclinacao: -0.7 });
+            Object.assign(s.jogadorAnterior, s.jogador);
           }
           palco.tecla('Digit' + (1 + (k % 8)));
           palco.segurar('Mouse0'); palco.passo(120); palco.soltar('Mouse0');
@@ -72,9 +72,9 @@ export default async function prova(p: Palco): Promise<void> {
       await p.passo(120);
       await sleep(ESPERA_MS);
       await p.passo(2);
-      const now = await sons();
+      const agora = await sons();
       console.log(
-        `${regiao}: ${minute} | ${now.abertas} | ${now.emLaco} | ${now.criadas} | ${now.contexto}`,
+        `${regiao}: ${minuto} | ${agora.abertas} | ${agora.emLaco} | ${agora.criadas} | ${agora.contexto}`,
       );
     }
   }

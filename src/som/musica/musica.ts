@@ -1,80 +1,84 @@
-import { MUSIC, TRACKS, type TrackName } from '#configuracao/som/musicas';
-import { decode } from '#som/motor/decodificar';
-import { nextBarTime } from '#som/musica/escolha-da-musica';
+import { FAIXAS, MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
+import { decodificar } from '#som/motor/decodificar';
+import { tempoDaProximaBarra } from '#som/musica/escolha-da-musica';
 
-interface Voice {
-  source: AudioBufferSourceNode;
-  gain: GainNode;
+interface Voz {
+  origem: AudioBufferSourceNode;
+  ganho: GainNode;
 }
 
-function createVoice(context: AudioContext, output: AudioNode, buffer: AudioBuffer): Voice {
-  const source = context.createBufferSource();
-  const gain = context.createGain();
-  source.buffer = buffer;
-  source.connect(gain).connect(output);
-  return { source, gain };
+function criarVoz(contexto: AudioContext, saida: AudioNode, memoria: AudioBuffer): Voz {
+  const origem = contexto.createBufferSource();
+  const ganho = contexto.createGain();
+  origem.buffer = memoria;
+  origem.connect(ganho).connect(saida);
+  return { origem, ganho };
 }
 
-function fade(voice: Voice, from: number, to: number, start: number, seconds: number): void {
-  voice.gain.gain.setValueAtTime(from, start);
-  voice.gain.gain.linearRampToValueAtTime(to, start + seconds);
+function esmaecer(voz: Voz, from: number, ate: number, comeco: number, segundos: number): void {
+  voz.ganho.gain.setValueAtTime(from, comeco);
+  voz.ganho.gain.linearRampToValueAtTime(ate, comeco + segundos);
 }
 
 /** Toca uma faixa por vez e passa de uma para outra no compasso, pelo relógio do áudio. */
-export function createMusicPlayer(context: AudioContext, output: AudioNode) {
-  const duck = context.createGain();
-  duck.connect(output);
-  const buffers = new Map<TrackName, AudioBuffer>();
-  let current: (Voice & { name: TrackName }) | null = null;
-  let wanted: TrackName | null = null;
-  let startedAt = 0;
+export function criarJogadorDaMusica(contexto: AudioContext, saida: AudioNode) {
+  const abaixada = contexto.createGain();
+  abaixada.connect(saida);
+  const memorias = new Map<NomeDaFaixa, AudioBuffer>();
+  let atual: (Voz & { nome: NomeDaFaixa }) | null = null;
+  let desejado: NomeDaFaixa | null = null;
+  let comecadoEm = 0;
 
-  const change = (name: TrackName | null): void => {
-    const crossing = [name, current?.name].some((track) =>
-      MUSIC.regionTracks.includes(track ?? ''),
+  const mudar = (nome: NomeDaFaixa | null): void => {
+    const travessia = [nome, atual?.nome].some((faixa) =>
+      MUSICA.faixasDaRegiao.includes(faixa ?? ''),
     );
-    const seconds = crossing ? MUSIC.regionFadeSeconds : MUSIC.fadeSeconds;
-    const wait = current !== null && !crossing;
-    const at = wait ? nextBarTime(context.currentTime, startedAt) : context.currentTime;
-    if (current) {
-      fade(current, TRACKS[current.name].volume, 0, at, seconds);
-      current.source.stop(at + seconds);
-      current = null;
+    const segundos = travessia
+      ? MUSICA.esmaecimentoDaRegiaoEmSegundos
+      : MUSICA.esmaecimentoEmSegundos;
+    const espera = atual !== null && !travessia;
+    const lugar = espera
+      ? tempoDaProximaBarra(contexto.currentTime, comecadoEm)
+      : contexto.currentTime;
+    if (atual) {
+      esmaecer(atual, FAIXAS[atual.nome].volume, 0, lugar, segundos);
+      atual.origem.stop(lugar + segundos);
+      atual = null;
     }
-    const buffer = name && buffers.get(name);
-    if (!name || !buffer) return;
-    const voice = createVoice(context, duck, buffer);
-    voice.source.loop = TRACKS[name].loop;
+    const memoria = nome && memorias.get(nome);
+    if (!nome || !memoria) return;
+    const voz = criarVoz(contexto, abaixada, memoria);
+    voz.origem.loop = FAIXAS[nome].ciclo;
     // As faixas do jogo entram no mesmo ponto da melodia em que a outra saiu.
-    const offset = voice.source.loop && startedAt ? (at - startedAt) % buffer.duration : 0;
-    fade(voice, 0, TRACKS[name].volume, at, seconds);
-    voice.source.start(at, offset);
-    startedAt = at - offset;
-    current = { ...voice, name };
+    const desvio = voz.origem.loop && comecadoEm ? (lugar - comecadoEm) % memoria.duration : 0;
+    esmaecer(voz, 0, FAIXAS[nome].volume, lugar, segundos);
+    voz.origem.start(lugar, desvio);
+    comecadoEm = lugar - desvio;
+    atual = { ...voz, nome };
   };
 
   return {
-    async load() {
+    async carregar() {
       await Promise.all(
-        (Object.keys(TRACKS) as TrackName[]).map(async (name) => {
-          buffers.set(name, await decode(context, TRACKS[name].file));
+        (Object.keys(FAIXAS) as NomeDaFaixa[]).map(async (nome) => {
+          memorias.set(nome, await decodificar(contexto, FAIXAS[nome].arquivo));
         }),
       );
-      change(wanted);
+      mudar(desejado);
     },
-    play(name: TrackName | null): void {
-      if (name === wanted) return;
-      wanted = name;
-      if (buffers.size > 0) change(name);
+    tocar(nome: NomeDaFaixa | null): void {
+      if (nome === desejado) return;
+      desejado = nome;
+      if (memorias.size > 0) mudar(nome);
     },
     /** Abaixa a música enquanto um prêmio toca e volta logo. */
-    duck(seconds: number = MUSIC.duckSeconds, delaySeconds = 0): void {
-      const now = context.currentTime + delaySeconds;
-      const back = now + seconds;
-      duck.gain.cancelScheduledValues(now);
-      duck.gain.setTargetAtTime(MUSIC.duckVolume, now, 0.05);
-      duck.gain.setValueAtTime(MUSIC.duckVolume, back);
-      duck.gain.linearRampToValueAtTime(1, back + MUSIC.duckReturnSeconds);
+    abaixar(segundos: number = MUSICA.abaixadaEmSegundos, atrasoEmSegundos = 0): void {
+      const agora = contexto.currentTime + atrasoEmSegundos;
+      const fundo = agora + segundos;
+      abaixada.gain.cancelScheduledValues(agora);
+      abaixada.gain.setTargetAtTime(MUSICA.volumeDaAbaixada, agora, 0.05);
+      abaixada.gain.setValueAtTime(MUSICA.volumeDaAbaixada, fundo);
+      abaixada.gain.linearRampToValueAtTime(1, fundo + MUSICA.voltaDaAbaixadaEmSegundos);
     },
   };
 }

@@ -6,68 +6,71 @@ import {
   type Scene,
   SphereGeometry,
 } from 'three';
-import { FIREWORKS } from '#configuracao/final/cena-final';
-import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
-import { PARTY } from '#configuracao/moradores/moradores';
-import { REPAIRS } from '#configuracao/reabertura/consertos';
+import { FOGOS } from '#configuracao/final/cena-final';
+import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import { FESTA } from '#configuracao/moradores/moradores';
+import { CONSERTOS } from '#configuracao/reabertura/consertos';
 
-const fountain = REPAIRS[PARTY.fountainRepair] ?? REVIVAL.fountain;
-const dummy = new Object3D();
-const color = new Color();
+const fonte = CONSERTOS[FESTA.consertoDaFonte] ?? REABERTURA.fountain;
+const provisorio = new Object3D();
+const cor = new Color();
 /** O ângulo de ouro espalha as fagulhas sem sorteio. */
-const GOLDEN = 2.399963;
+const DOURADO = 2.399963;
 
 /** Rajadas no céu, uma depois da outra: cada fagulha é uma conta, nada é guardado. */
-export function createFireworks(scene: Scene) {
-  const { bursts, sparks, colors } = FIREWORKS;
-  const mesh = new InstancedMesh(
-    new SphereGeometry(FIREWORKS.sparkMeters, 5, 3),
+export function criarFogos(cena: Scene) {
+  const { estouros, faiscas, cores } = FOGOS;
+  const malha = new InstancedMesh(
+    new SphereGeometry(FOGOS.faiscaEmMetros, 5, 3),
     new MeshBasicMaterial({ fog: false }),
-    bursts * sparks,
+    estouros * faiscas,
   );
-  for (let i = 0; i < bursts * sparks; i++) {
-    mesh.setColorAt(i, color.set(colors[Math.floor(i / sparks) % colors.length] ?? 0xffffff));
+  for (let i = 0; i < estouros * faiscas; i++) {
+    malha.setColorAt(i, cor.set(cores[Math.floor(i / faiscas) % cores.length] ?? 0xffffff));
   }
-  mesh.visible = false;
-  mesh.frustumCulled = false;
-  scene.add(mesh);
-  let time = 0;
-  let left = 0;
+  malha.visible = false;
+  malha.frustumCulled = false;
+  cena.add(malha);
+  let tempo = 0;
+  let esquerda = 0;
 
-  const place = (burst: number, spark: number): void => {
-    const at = time - (burst * FIREWORKS.burstSeconds) / bursts;
-    const share = (at % FIREWORKS.burstSeconds) / FIREWORKS.burstSeconds;
-    const up = 1 - (2 * (spark + 0.5)) / sparks;
-    const around = spark * GOLDEN;
-    const ring = Math.sqrt(1 - up * up);
-    const reach = FIREWORKS.radiusMeters * Math.sqrt(Math.max(0, share));
-    const side = Math.cos(burst * GOLDEN) * FIREWORKS.spreadMeters;
-    dummy.position.set(
-      fountain.x + side + Math.cos(around) * ring * reach,
-      FIREWORKS.heightMeters + (burst % 3) * 2 + up * reach - share * share * FIREWORKS.dropMeters,
-      fountain.z +
-        Math.sin(burst * GOLDEN) * FIREWORKS.spreadMeters * 0.5 +
-        Math.sin(around) * ring * reach,
+  const colocar = (estouro: number, faisca: number): void => {
+    const lugar = tempo - (estouro * FOGOS.estouroEmSegundos) / estouros;
+    const parte = (lugar % FOGOS.estouroEmSegundos) / FOGOS.estouroEmSegundos;
+    const paraCima = 1 - (2 * (faisca + 0.5)) / faiscas;
+    const emVolta = faisca * DOURADO;
+    const anel = Math.sqrt(1 - paraCima * paraCima);
+    const alcance = FOGOS.raioEmMetros * Math.sqrt(Math.max(0, parte));
+    const lado = Math.cos(estouro * DOURADO) * FOGOS.espalhamentoEmMetros;
+    provisorio.position.set(
+      fonte.x + lado + Math.cos(emVolta) * anel * alcance,
+      FOGOS.alturaEmMetros +
+        (estouro % 3) * 2 +
+        paraCima * alcance -
+        parte * parte * FOGOS.quedaEmMetros,
+      fonte.z +
+        Math.sin(estouro * DOURADO) * FOGOS.espalhamentoEmMetros * 0.5 +
+        Math.sin(emVolta) * anel * alcance,
     );
     // Some encolhendo; antes da vez dela a rajada não aparece.
-    dummy.scale.setScalar(at < 0 ? 0 : 1 - share * share);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(burst * sparks + spark, dummy.matrix);
+    provisorio.scale.setScalar(lugar < 0 ? 0 : 1 - parte * parte);
+    provisorio.updateMatrix();
+    malha.setMatrixAt(estouro * faiscas + faisca, provisorio.matrix);
   };
 
   return {
-    start(seconds: number): void {
-      time = 0;
-      left = seconds;
-      mesh.visible = true;
+    comecar(segundos: number): void {
+      tempo = 0;
+      esquerda = segundos;
+      malha.visible = true;
     },
-    update(dtSeconds: number): void {
-      if (!mesh.visible) return;
-      time += dtSeconds;
-      left -= dtSeconds;
-      mesh.visible = left > 0;
-      for (let b = 0; b < bursts; b++) for (let i = 0; i < sparks; i++) place(b, i);
-      mesh.instanceMatrix.needsUpdate = true;
+    atualizar(dtEmSegundos: number): void {
+      if (!malha.visible) return;
+      tempo += dtEmSegundos;
+      esquerda -= dtEmSegundos;
+      malha.visible = esquerda > 0;
+      for (let b = 0; b < estouros; b++) for (let i = 0; i < faiscas; i++) colocar(b, i);
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }

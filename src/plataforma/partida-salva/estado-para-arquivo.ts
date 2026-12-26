@@ -15,99 +15,99 @@ import type {
   RegioesNoArquivo,
 } from '#plataforma/partida-salva/formato';
 import { semAusentes } from '#plataforma/partida-salva/sem-ausentes';
-import type { RunStats } from '#regras/conquistas/resumo-da-partida';
-import type { ToolsState } from '#regras/ferramentas/comum/posse-e-troca';
-import type { RakeLoad } from '#regras/ferramentas/rastelo/rastelo';
-import type { PlayerPose } from '#regras/jogador/jogador';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import type { AreaState } from '#regras/lixo/areas/areas';
-import type { Snapshot } from '#regras/partida/partida-salva';
-import type { RequestState, RevivalState } from '#regras/reabertura/reabertura';
-import type { SavedRegion } from '#regras/regioes/regioes';
+import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
+import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
+import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import type { PoseDoJogador } from '#regras/jogador/jogador';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { EstadoDaArea } from '#regras/lixo/areas/areas';
+import type { Retrato } from '#regras/partida/partida-salva';
+import type { EstadoDaReabertura, EstadoDoPedido } from '#regras/reabertura/reabertura';
+import type { RegiaoSalva } from '#regras/regioes/regioes';
 
-const jogadorParaArquivo = (estado: PlayerPose): JogadorNoArquivo =>
+const jogadorParaArquivo = (estado: PoseDoJogador): JogadorNoArquivo =>
   semAusentes<JogadorNoArquivo>({
     x: estado.x,
     y: estado.y,
     z: estado.z,
-    yaw: estado.yaw,
-    pitch: estado.pitch,
+    yaw: estado.giro,
+    pitch: estado.inclinacao,
   });
 
-const carrinhoParaArquivo = (estado: NonNullable<Snapshot['cart']>): CarrinhoNoArquivo =>
+const carrinhoParaArquivo = (estado: NonNullable<Retrato['carrinho']>): CarrinhoNoArquivo =>
   semAusentes<CarrinhoNoArquivo>({
     x: estado.x,
     z: estado.z,
-    yaw: estado.yaw,
-    load: estado.load,
+    yaw: estado.giro,
+    load: estado.carga,
   });
 
-const ferramentasParaArquivo = (estado: ToolsState): FerramentasNoArquivo =>
+const ferramentasParaArquivo = (estado: EstadoDasFerramentas): FerramentasNoArquivo =>
   semAusentes<FerramentasNoArquivo>({
-    levels: estado.levels,
-    held: estado.held,
+    levels: estado.niveis,
+    held: estado.segurado,
   });
 
-const numerosParaArquivo = (estado: RunStats): NumerosNoArquivo =>
+const numerosParaArquivo = (estado: NumerosDaCorrida): NumerosNoArquivo =>
   semAusentes<NumerosNoArquivo>({
-    sales: estado.sales,
-    layerEndSeconds: estado.layerEndSeconds,
-    walkedMeters: estado.walkedMeters,
-    areaSeconds: estado.areaSeconds,
-    activitySeconds: estado.activitySeconds,
+    sales: estado.vendas,
+    layerEndSeconds: estado.fimDaAreaEmSegundos,
+    walkedMeters: estado.metrosAndados,
+    areaSeconds: estado.areaEmSegundos,
+    activitySeconds: estado.atividadeEmSegundos,
   });
 
-const pedidoParaArquivo = (estado: RequestState): PedidoNoArquivo =>
+const pedidoParaArquivo = (estado: EstadoDoPedido): PedidoNoArquivo =>
   semAusentes<PedidoNoArquivo>({
-    stage: estado.stage,
-    rule: estado.rule,
-    giver: estado.giver,
-    targetIndex: estado.targetIndex,
-    spotX: estado.spotX,
-    spotZ: estado.spotZ,
-    progress: estado.progress,
-    prizeDollars: estado.prizeDollars,
-    acceptedAtSeconds: estado.acceptedAtSeconds,
-    nextOfferSeconds: estado.nextOfferSeconds,
-    lastRule: estado.lastRule,
-    seen: estado.seen,
-    picked: estado.picked,
+    stage: estado.etapa,
+    rule: estado.regra,
+    giver: estado.mandante,
+    targetIndex: estado.indiceDoAlvo,
+    spotX: estado.xDoPonto,
+    spotZ: estado.zDoPonto,
+    progress: estado.progresso,
+    prizeDollars: estado.premioEmDinheiro,
+    acceptedAtSeconds: estado.aceitoEmSegundos,
+    nextOfferSeconds: estado.proximaOfertaEmSegundos,
+    lastRule: estado.ultimaRegra,
+    seen: estado.visto,
+    picked: estado.escolhido,
   });
 
-const reaberturaParaArquivo = (estado: RevivalState): ReaberturaNoArquivo =>
+const reaberturaParaArquivo = (estado: EstadoDaReabertura): ReaberturaNoArquivo =>
   semAusentes<ReaberturaNoArquivo>({
-    repaired: estado.repaired,
+    repaired: estado.consertado,
     shopOpen: estado.shopOpen,
-    shopPlanks: estado.shopPlanks,
-    shopPaid: estado.shopPaid,
-    rentSeconds: estado.rentSeconds,
-    holdKind: estado.holdKind,
-    holdIndex: estado.holdIndex,
-    holdSeconds: estado.holdSeconds,
-    held: estado.held,
-    request: estado.request && pedidoParaArquivo(estado.request),
-    requestsDone: estado.requestsDone,
-    dogFound: estado.dogFound,
-    incomeRate: estado.incomeRate,
-    lastMoney: estado.lastMoney,
+    shopPlanks: estado.tabuasDaLoja,
+    shopPaid: estado.lojaPaga,
+    rentSeconds: estado.aluguelEmSegundos,
+    holdKind: estado.tipoDaSegurada,
+    holdIndex: estado.indiceDaSegurada,
+    holdSeconds: estado.seguradaEmSegundos,
+    held: estado.segurado,
+    request: estado.pedido && pedidoParaArquivo(estado.pedido),
+    requestsDone: estado.pedidosProntos,
+    dogFound: estado.cachorroAchado,
+    incomeRate: estado.taxaDaRenda,
+    lastMoney: estado.ultimoDinheiro,
     compost: estado.compost,
-    coinsFound: estado.coinsFound,
-    coinsAnnounced: estado.coinsAnnounced,
-    partySeconds: estado.partySeconds,
-    boneFound: estado.boneFound,
+    coinsFound: estado.moedasAchadas,
+    coinsAnnounced: estado.moedasAnunciadas,
+    partySeconds: estado.festaEmSegundos,
+    boneFound: estado.ossoAchado,
   });
 
-const areaParaArquivo = (estado: AreaState): AreaNoArquivo =>
+const areaParaArquivo = (estado: EstadoDaArea): AreaNoArquivo =>
   semAusentes<AreaNoArquivo>({
-    piecesLeft: estado.piecesLeft,
-    targetsLeft: estado.targetsLeft,
+    piecesLeft: estado.pecasRestantes,
+    targetsLeft: estado.alvosRestantes,
     done: estado.done,
   });
 
-const alvoParaArquivo = (estado: Target): AlvoNoArquivo =>
+const alvoParaArquivo = (estado: Alvo): AlvoNoArquivo =>
   semAusentes<AlvoNoArquivo>({
-    index: estado.index,
-    kind: estado.kind,
+    index: estado.indice,
+    kind: estado.tipo,
     area: estado.area,
     material: estado.material,
     model: estado.model,
@@ -115,51 +115,51 @@ const alvoParaArquivo = (estado: Target): AlvoNoArquivo =>
     y: estado.y,
     z: estado.z,
     rotationY: estado.rotationY,
-    floats: estado.floats,
-    upright: estado.upright,
-    piecesLeft: estado.piecesLeft,
-    pieces: estado.pieces,
-    damage: estado.damage,
-    wash: estado.wash,
+    floats: estado.boias,
+    upright: estado.emPe,
+    piecesLeft: estado.pecasRestantes,
+    pieces: estado.pecas,
+    damage: estado.dano,
+    wash: estado.lavagem,
   });
 
-const regiaoParaArquivo = (estado: SavedRegion): RegiaoNoArquivo =>
+const regiaoParaArquivo = (estado: RegiaoSalva): RegiaoNoArquivo =>
   semAusentes<RegiaoNoArquivo>({
     areas: estado.areas?.map(areaParaArquivo),
-    targets: estado.targets?.map(alvoParaArquivo),
-    sludge: estado.sludge,
-    revival: estado.revival && reaberturaParaArquivo(estado.revival),
+    targets: estado.alvos?.map(alvoParaArquivo),
+    sludge: estado.lodo,
+    revival: estado.reabertura && reaberturaParaArquivo(estado.reabertura),
   });
 
-const folhasParaArquivo = (estado: RakeLoad): FolhasNoArquivo => ({ pieces: estado.pieces });
+const folhasParaArquivo = (estado: CargaDoRastelo): FolhasNoArquivo => ({ pieces: estado.pecas });
 
-const regioesParaArquivo = (estado: NonNullable<Snapshot['regions']>): RegioesNoArquivo =>
+const regioesParaArquivo = (estado: NonNullable<Retrato['regioes']>): RegioesNoArquivo =>
   Object.fromEntries(Object.entries(estado).map(([id, regiao]) => [id, regiaoParaArquivo(regiao)]));
 
-export const partidaParaArquivo = (estado: Snapshot): PartidaNoArquivo =>
+export const partidaParaArquivo = (estado: Retrato): PartidaNoArquivo =>
   semAusentes<PartidaNoArquivo>({
-    seed: estado.seed,
-    bigSwapped: estado.bigSwapped,
-    watered: estado.watered,
-    mapVersion: estado.mapVersion,
-    targets: estado.targets,
-    moved: estado.moved,
-    sludge: estado.sludge,
-    money: estado.money,
-    levels: estado.levels,
-    tools: estado.tools && ferramentasParaArquivo(estado.tools),
-    revival: estado.revival && reaberturaParaArquivo(estado.revival),
+    seed: estado.semente,
+    bigSwapped: estado.grandeTrocado,
+    watered: estado.regado,
+    mapVersion: estado.versaoDoMapa,
+    targets: estado.alvos,
+    moved: estado.moveu,
+    sludge: estado.lodo,
+    money: estado.dinheiro,
+    levels: estado.niveis,
+    tools: estado.ferramentas && ferramentasParaArquivo(estado.ferramentas),
+    revival: estado.reabertura && reaberturaParaArquivo(estado.reabertura),
     backpack: estado.backpack,
-    rakeLoad: estado.rakeLoad && folhasParaArquivo(estado.rakeLoad),
-    cart: estado.cart && carrinhoParaArquivo(estado.cart),
-    raresFound: estado.raresFound,
-    finaleStage: estado.finaleStage,
-    stats: estado.stats && numerosParaArquivo(estado.stats),
-    player: estado.player && jogadorParaArquivo(estado.player),
-    playSeconds: estado.playSeconds,
+    rakeLoad: estado.cargaDoRastelo && folhasParaArquivo(estado.cargaDoRastelo),
+    cart: estado.carrinho && carrinhoParaArquivo(estado.carrinho),
+    raresFound: estado.rarosAchados,
+    finaleStage: estado.etapaDoFinal,
+    stats: estado.numeros && numerosParaArquivo(estado.numeros),
+    player: estado.jogador && jogadorParaArquivo(estado.jogador),
+    playSeconds: estado.segundosJogados,
     done: estado.done,
-    region: estado.region,
-    regionProgress: estado.regionProgress,
-    regionsOpen: estado.regionsOpen,
-    regions: estado.regions && regioesParaArquivo(estado.regions),
+    region: estado.regiao,
+    regionProgress: estado.progressoDaRegiao,
+    regionsOpen: estado.regioesAbertas,
+    regions: estado.regioes && regioesParaArquivo(estado.regioes),
   });

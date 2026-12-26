@@ -1,83 +1,86 @@
 // Troca de região 50 vezes (F44): a cena e a memória no fim têm de ficar iguais às da 5ª troca.
 // Uso: node scripts/medir/troca-de-regiao.ts
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { onWsl, runOnWindows, startServer } from '../comum/chrome-do-windows.ts';
-import { GAME_PORT } from '../comum/porta.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
+import { PORTA_DO_JOGO } from '../comum/porta.ts';
 
 const SWITCHES = 50;
-const FIRST = 5;
-const ORDER = ['market', 'plaza', 'park', 'plaza'] as const;
-const LIMIT_SECONDS = 1.5;
-const LIMIT_MB = 2;
-const REST_MS = 1200;
+const PRIMEIRO = 5;
+const ORDEM = ['market', 'plaza', 'park', 'plaza'] as const;
+const LIMITE_EM_SEGUNDOS = 1.5;
+const MB_DO_LIMITE = 2;
+const DESCANSO_EM_MS = 1200;
 
-type Page = Awaited<ReturnType<typeof openBrowser>>;
+type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
 
 /** Dispara a troca e conta até a região nova já ter sido desenhada. */
-const SWITCH = (region: string): string => `new Promise((done) => {
+const TROCAR = (regiao: string): string => `new Promise((done) => {
   const start = performance.now();
-  window.__enterRegion('${region}');
-  const look = () => window.__game.state.region === '${region}'
+  window.__enterRegion('${regiao}');
+  const look = () => window.__game.estado.regiao === '${regiao}'
     ? requestAnimationFrame(() => requestAnimationFrame(() => done((performance.now() - start) / 1000)))
     : requestAnimationFrame(look);
   look();
 })`;
 
-async function weigh(page: Page) {
-  for (let i = 0; i < 3; i++) await page.send('HeapProfiler.collectGarbage');
-  const heap = await page.send('Runtime.getHeapUsage');
-  const seen = (await page.run('window.__perf.report()')) as {
-    geometries: number;
+async function weigh(pagina: Pagina) {
+  for (let i = 0; i < 3; i++) await pagina.enviar('HeapProfiler.collectGarbage');
+  const amontoado = await pagina.enviar('Runtime.getHeapUsage');
+  const visto = (await pagina.rodar('window.__perf.relatar()')) as {
+    geometrias: number;
     textures: number;
   };
-  const megabytes = Number(heap.usedSize) / 1024 / 1024;
-  return { megabytes, geometries: seen.geometries, textures: seen.textures };
+  const megabytes = Number(amontoado.usedSize) / 1024 / 1024;
+  return { megabytes, geometrias: visto.geometrias, textures: visto.textures };
 }
 
-type Weight = Awaited<ReturnType<typeof weigh>>;
+type Peso = Awaited<ReturnType<typeof weigh>>;
 
-function judge(before: Weight, after: Weight, worst: number): void {
-  const grown = after.megabytes - before.megabytes;
+function julgar(antes: Peso, depois: Peso, pior: number): void {
+  const crescido = depois.megabytes - antes.megabytes;
   console.log('troca | geometrias | texturas | memória MB');
-  for (const [name, w] of [
-    [`${FIRST}ª`, before],
-    [`${SWITCHES - 1}ª`, after],
+  for (const [nome, w] of [
+    [`${PRIMEIRO}ª`, antes],
+    [`${SWITCHES - 1}ª`, depois],
   ] as const)
-    console.log(`${name} | ${w.geometries} | ${w.textures} | ${w.megabytes.toFixed(1)}`);
-  const same = before.geometries === after.geometries && before.textures === after.textures;
-  console.log(`memória a mais: ${grown.toFixed(2)} MB (até ${LIMIT_MB})`);
-  console.log(`troca mais lenta: ${worst.toFixed(2)} s (até ${LIMIT_SECONDS})`);
-  console.log(same && grown <= LIMIT_MB && worst <= LIMIT_SECONDS ? 'DENTRO' : 'FORA');
+    console.log(`${nome} | ${w.geometrias} | ${w.textures} | ${w.megabytes.toFixed(1)}`);
+  const mesmo = antes.geometrias === depois.geometrias && antes.textures === depois.textures;
+  console.log(`memória a mais: ${crescido.toFixed(2)} MB (até ${MB_DO_LIMITE})`);
+  console.log(`troca mais lenta: ${pior.toFixed(2)} s (até ${LIMITE_EM_SEGUNDOS})`);
+  console.log(mesmo && crescido <= MB_DO_LIMITE && pior <= LIMITE_EM_SEGUNDOS ? 'DENTRO' : 'FORA');
 }
 
-async function runHere(): Promise<void> {
-  const page = await openBrowser(`http://localhost:${GAME_PORT}/?nolock&soak&tela=PartidaParque`);
+async function rodarAqui(): Promise<void> {
+  const pagina = await abrirNavegador(
+    `http://localhost:${PORTA_DO_JOGO}/?nolock&soak&tela=PartidaParque`,
+  );
   try {
-    for (let i = 0; i < 300 && !(await page.run('!!window.__enterRegion')); i++) await sleep(300);
+    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__enterRegion')); i++)
+      await sleep(300);
     await sleep(3000);
-    await page.run(SWITCH('plaza'));
-    await sleep(REST_MS);
-    const seconds: number[] = [];
-    const weights: Weight[] = [];
+    await pagina.rodar(TROCAR('plaza'));
+    await sleep(DESCANSO_EM_MS);
+    const segundos: number[] = [];
+    const weights: Peso[] = [];
     // Pesa sempre na mesma região: a 5ª e a 49ª da ordem caem na feira.
     for (let n = 1; n <= SWITCHES; n++) {
-      seconds.push(Number(await page.run(SWITCH(ORDER[(n - 1) % ORDER.length] ?? 'plaza'))));
-      await sleep(REST_MS);
-      if (n === FIRST || n === SWITCHES - 1) weights.push(await weigh(page));
+      segundos.push(Number(await pagina.rodar(TROCAR(ORDEM[(n - 1) % ORDEM.length] ?? 'plaza'))));
+      await sleep(DESCANSO_EM_MS);
+      if (n === PRIMEIRO || n === SWITCHES - 1) weights.push(await weigh(pagina));
     }
-    const [before, after] = weights;
-    if (before && after) judge(before, after, Math.max(...seconds));
-    console.log(`trocas: ${seconds.length}; erros no console: ${page.errors.length}`);
+    const [antes, depois] = weights;
+    if (antes && depois) julgar(antes, depois, Math.max(...segundos));
+    console.log(`trocas: ${segundos.length}; erros no console: ${pagina.erros.length}`);
   } finally {
-    page.close();
+    pagina.fechar();
   }
 }
 
-const server = await startServer();
+const server = await comecarServidor();
 try {
-  if (onWsl) process.exitCode = runOnWindows('scripts/medir/troca-de-regiao.ts', '', []);
-  else await runHere();
+  if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/troca-de-regiao.ts', '', []);
+  else await rodarAqui();
 } finally {
   server?.kill();
 }

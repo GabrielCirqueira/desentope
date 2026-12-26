@@ -1,174 +1,184 @@
 import { Group, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
-import { LEVEL_RINGS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { ANEIS_DO_NIVEL } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import {
-  TOOL_FEEL,
-  TOOL_VIEW,
-  type ToolFeel,
-  type ToolViewId,
+  DESENHO_DA_FERRAMENTA,
+  type IdDoDesenhoDaFerramenta,
+  SENSACAO_DA_FERRAMENTA,
+  type SensacaoDaFerramenta,
 } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 import { CAMERA } from '#configuracao/jogador/camera';
-import { addLights } from '#desenho/ambiente/luzes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { addLevelRings } from '#desenho/ferramentas/comum/anel-de-nivel';
+import { acrescentarLuzes } from '#desenho/ambiente/luzes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { acrescentarAneisDoNivel } from '#desenho/ferramentas/comum/anel-de-nivel';
 import {
-  type Curve,
-  createTool,
-  type HandOffset,
-  type ToolBehavior,
+  type ComportamentoDaFerramenta,
+  type Curva,
+  criarFerramenta,
+  type DesvioDaMao,
 } from '#desenho/ferramentas/comum/comportamento';
-import { hookCurve } from '#desenho/ferramentas/curvas/gancho';
-import { swingCurve } from '#desenho/ferramentas/curvas/golpe';
-import { hoseCurve } from '#desenho/ferramentas/curvas/mangueira';
-import { handCurve } from '#desenho/ferramentas/curvas/mao';
-import { shovelCurve } from '#desenho/ferramentas/curvas/pa';
-import { pryCurve } from '#desenho/ferramentas/curvas/pe-de-cabra';
-import { grabberCurve } from '#desenho/ferramentas/curvas/pegador';
-import { rakeCurve } from '#desenho/ferramentas/curvas/rastelo';
-import { blowerCurve } from '#desenho/ferramentas/curvas/soprador';
-import { suctionCurve } from '#desenho/ferramentas/curvas/succao';
-import { broomCurve } from '#desenho/ferramentas/curvas/vassoura';
-import { splitHook } from '#desenho/ferramentas/gancho/partes-do-gancho';
-import { loadShovel } from '#desenho/ferramentas/pa/pa';
+import { curvaDoGancho } from '#desenho/ferramentas/curvas/gancho';
+import { curvaDoGolpe } from '#desenho/ferramentas/curvas/golpe';
+import { curvaDaMangueira } from '#desenho/ferramentas/curvas/mangueira';
+import { curvaDaMao } from '#desenho/ferramentas/curvas/mao';
+import { curvaDaPa } from '#desenho/ferramentas/curvas/pa';
+import { curvaDaAlavanca } from '#desenho/ferramentas/curvas/pe-de-cabra';
+import { curvaDoPegador } from '#desenho/ferramentas/curvas/pegador';
+import { curvaDoRastelo } from '#desenho/ferramentas/curvas/rastelo';
+import { curvaDoSoprador } from '#desenho/ferramentas/curvas/soprador';
+import { curvaDaSuccao } from '#desenho/ferramentas/curvas/succao';
+import { curvaDaVassoura } from '#desenho/ferramentas/curvas/vassoura';
+import { dividirGancho } from '#desenho/ferramentas/gancho/partes-do-gancho';
+import { carregarPa } from '#desenho/ferramentas/pa/pa';
 
-const CURVES: Record<ToolViewId, Curve> = {
-  broom: broomCurve,
-  grabber: grabberCurve,
-  rake: rakeCurve,
-  blower: blowerCurve,
-  hand: handCurve,
-  shovel: shovelCurve,
-  hook: hookCurve,
-  hose: hoseCurve,
-  suction: suctionCurve,
-  axe: swingCurve,
-  sledgehammer: swingCurve,
-  crowbar: pryCurve,
+const CURVAS: Record<IdDoDesenhoDaFerramenta, Curva> = {
+  broom: curvaDaVassoura,
+  grabber: curvaDoPegador,
+  rake: curvaDoRastelo,
+  blower: curvaDoSoprador,
+  hand: curvaDaMao,
+  shovel: curvaDaPa,
+  hook: curvaDoGancho,
+  hose: curvaDaMangueira,
+  suction: curvaDaSuccao,
+  axe: curvaDoGolpe,
+  sledgehammer: curvaDoGolpe,
+  crowbar: curvaDaAlavanca,
 };
 
-export interface ToolView {
+export interface DesenhoDaFerramenta {
   /** Nulo: a mão fica sem nada (o Escovão tem desenho próprio). */
-  setTool(tool: ToolViewId | null): void;
+  definirFerramenta(ferramenta: IdDoDesenhoDaFerramenta | null): void;
   /** O nível da ferramenta da mão: o anel do cabo mostra o marco. */
-  setLevel(level: number): void;
+  definirNivel(nivel: number): void;
   /** No menu a ferramenta não aparece. */
-  setVisible(visible: boolean): void;
-  setAspect(aspect: number): void;
+  definirVisivel(visivel: boolean): void;
+  definirProporcao(proporcao: number): void;
   /** A mão acompanha o corpo: atrasa no olhar, balança no passo, recolhe na corrida. */
-  setSway(x: number, y: number, z: number): void;
+  definirGingado(x: number, y: number, z: number): void;
   /** A ferramenta se mexe a cada puxada. */
-  kick(pullsPerSecond: number): void;
-  update(dtSeconds: number): void;
-  setPulling(held: boolean): void;
+  empurrar(puxadasPorSegundo: number): void;
+  atualizar(dtEmSegundos: number): void;
+  definirPuxando(segurado: boolean): void;
   /** Uma parte da ferramenta da mão, pelo nome (a garra do gancho, o torrão da pá). */
-  part(name: string): Object3D | null;
+  parte(nome: string): Object3D | null;
   /** O que o gesto soma ao lugar da ferramenta; nulo sem ferramenta. */
-  handOffset(): HandOffset | null;
+  desvioDaMao(): DesvioDaMao | null;
   /** O efeito contínuo ligado agora, se houver. */
-  getContinuous(): NonNullable<ToolFeel['continuous']> | null;
+  pegarContinuo(): NonNullable<SensacaoDaFerramenta['continuo']> | null;
   /** Desenha por cima do mundo, para a ferramenta nunca entrar numa parede. */
-  render(renderer: WebGLRenderer): void;
+  desenhar(desenhista: WebGLRenderer): void;
 }
 
 /** O gancho se divide em cabo e garra, e a pá ganha o torrão; as outras são o modelo. */
-function shapeOf(id: ToolViewId, model: Object3D, models: ModelStore): Object3D {
-  if (id === 'hook') return splitHook(model);
-  return id === 'shovel' ? loadShovel(model, models) : model;
+function formaDe(
+  id: IdDoDesenhoDaFerramenta,
+  modelo: Object3D,
+  modelos: AcervoDeModelos,
+): Object3D {
+  if (id === 'hook') return dividirGancho(modelo);
+  return id === 'shovel' ? carregarPa(modelo, modelos) : modelo;
 }
 
 /** Gira o modelo em volta do cabo, por dentro: o gesto continua somando na ferramenta inteira. */
-function rolled(model: Object3D, rollRadians: number | undefined): Object3D {
-  if (!rollRadians) return model;
-  model.rotation.y += rollRadians;
-  return new Group().add(model);
+function rolado(modelo: Object3D, rolagemEmRadianos: number | undefined): Object3D {
+  if (!rolagemEmRadianos) return modelo;
+  modelo.rotation.y += rolagemEmRadianos;
+  return new Group().add(modelo);
 }
 
-export function createToolView(models: ModelStore): ToolView {
-  const scene = new Scene();
-  addLights(scene);
-  const camera = new PerspectiveCamera(TOOL_VIEW.fovDegrees, 1, CAMERA.nearMeters, 10);
-  const tools = new Map<ToolViewId, ToolBehavior>();
-  const rings = new Map<ToolViewId, (level: number) => void>();
-  let shown: ToolViewId | null = null;
-  let previous: ToolBehavior | null = null;
-  let current: ToolBehavior | null = null;
-  let swapLeft = 0;
-  let held = false;
+export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFerramenta {
+  const cena = new Scene();
+  acrescentarLuzes(cena);
+  const camera = new PerspectiveCamera(
+    DESENHO_DA_FERRAMENTA.fovDegrees,
+    1,
+    CAMERA.pertoEmMetros,
+    10,
+  );
+  const ferramentas = new Map<IdDoDesenhoDaFerramenta, ComportamentoDaFerramenta>();
+  const aneis = new Map<IdDoDesenhoDaFerramenta, (nivel: number) => void>();
+  let mostrado: IdDoDesenhoDaFerramenta | null = null;
+  let anterior: ComportamentoDaFerramenta | null = null;
+  let atual: ComportamentoDaFerramenta | null = null;
+  let trocaRestante = 0;
+  let segurado = false;
 
-  const build = (id: ToolViewId): ToolBehavior => {
-    const feel = TOOL_FEEL[id];
-    let tool = tools.get(id);
-    if (!tool) {
-      const model = models.getModel(feel.model);
-      const part = feel.part ? model.getObjectByName(feel.part) : undefined;
-      const shape = rolled(shapeOf(id, part ?? model, models), feel.rollRadians);
-      tool = createTool(shape, feel, CURVES[id]);
-      const height = LEVEL_RINGS.heightMeters[id];
-      if (height) rings.set(id, addLevelRings(tool.object, height));
+  const montar = (id: IdDoDesenhoDaFerramenta): ComportamentoDaFerramenta => {
+    const sensacao = SENSACAO_DA_FERRAMENTA[id];
+    let ferramenta = ferramentas.get(id);
+    if (!ferramenta) {
+      const modelo = modelos.pegarModelo(sensacao.model);
+      const parte = sensacao.parte ? modelo.getObjectByName(sensacao.parte) : undefined;
+      const forma = rolado(formaDe(id, parte ?? modelo, modelos), sensacao.rolagemEmRadianos);
+      ferramenta = criarFerramenta(forma, sensacao, CURVAS[id]);
+      const altura = ANEIS_DO_NIVEL.alturaEmMetros[id];
+      if (altura) aneis.set(id, acrescentarAneisDoNivel(ferramenta.objeto, altura));
     }
-    tools.set(id, tool);
-    scene.add(tool.object);
-    return tool;
+    ferramentas.set(id, ferramenta);
+    cena.add(ferramenta.objeto);
+    return ferramenta;
   };
 
-  const animateSwap = (dtSeconds: number): void => {
-    swapLeft = Math.max(0, swapLeft - dtSeconds);
-    const progress = 1 - swapLeft / TOOL_VIEW.swapSeconds;
+  const animarTroca = (dtEmSegundos: number): void => {
+    trocaRestante = Math.max(0, trocaRestante - dtEmSegundos);
+    const progresso = 1 - trocaRestante / DESENHO_DA_FERRAMENTA.trocaEmSegundos;
     // Primeira metade: a antiga desce. Segunda: a nova sobe.
-    const leaving = progress < 0.5;
-    if (previous) previous.object.visible = leaving;
-    if (current) current.object.visible = !leaving;
-    const lower = Math.abs(leaving ? progress : 1 - progress) * 2 * TOOL_VIEW.swapDropMeters;
-    (leaving ? previous : current)?.update(dtSeconds, lower);
-    if (swapLeft > 0 || !previous) return;
-    scene.remove(previous.object);
-    previous = null;
+    const saindo = progresso < 0.5;
+    if (anterior) anterior.objeto.visible = saindo;
+    if (atual) atual.objeto.visible = !saindo;
+    const baixo =
+      Math.abs(saindo ? progresso : 1 - progresso) * 2 * DESENHO_DA_FERRAMENTA.quedaDaTrocaEmMetros;
+    (saindo ? anterior : atual)?.atualizar(dtEmSegundos, baixo);
+    if (trocaRestante > 0 || !anterior) return;
+    cena.remove(anterior.objeto);
+    anterior = null;
   };
 
   return {
-    setVisible(visible) {
-      scene.visible = visible;
+    definirVisivel(visivel) {
+      cena.visible = visivel;
     },
-    setTool(id) {
-      if (id === shown) return;
+    definirFerramenta(id) {
+      if (id === mostrado) return;
       // Se uma troca ainda estava no meio, a ferramenta de antes sai já.
-      if (previous) scene.remove(previous.object);
-      previous = current;
-      current = id ? build(id) : null;
-      shown = id;
-      swapLeft = TOOL_VIEW.swapSeconds;
-      if (current) current.object.visible = false;
+      if (anterior) cena.remove(anterior.objeto);
+      anterior = atual;
+      atual = id ? montar(id) : null;
+      mostrado = id;
+      trocaRestante = DESENHO_DA_FERRAMENTA.trocaEmSegundos;
+      if (atual) atual.objeto.visible = false;
     },
-    setLevel(level) {
-      if (shown) rings.get(shown)?.(level);
+    definirNivel(nivel) {
+      if (mostrado) aneis.get(mostrado)?.(nivel);
     },
-    setSway(x, y, z) {
+    definirGingado(x, y, z) {
       camera.position.set(-x, -y, -z);
     },
-    setAspect(aspect) {
-      camera.aspect = aspect;
+    definirProporcao(proporcao) {
+      camera.aspect = proporcao;
       camera.updateProjectionMatrix();
     },
-    kick(pullsPerSecond) {
-      current?.pull(pullsPerSecond);
-      previous?.pull(pullsPerSecond);
+    empurrar(puxadasPorSegundo) {
+      atual?.puxar(puxadasPorSegundo);
+      anterior?.puxar(puxadasPorSegundo);
     },
-    update(dtSeconds) {
-      if (swapLeft > 0) animateSwap(dtSeconds);
-      else current?.update(dtSeconds, 0, held);
+    atualizar(dtEmSegundos) {
+      if (trocaRestante > 0) animarTroca(dtEmSegundos);
+      else atual?.atualizar(dtEmSegundos, 0, segurado);
     },
-    setPulling(value) {
-      held = value;
+    definirPuxando(valor) {
+      segurado = valor;
     },
-    part: (name) => current?.object.getObjectByName(name) ?? null,
-    handOffset: () => current?.offset ?? null,
-    getContinuous() {
-      const ready = held && scene.visible && swapLeft === 0 && shown !== null;
-      return ready && shown ? (TOOL_FEEL[shown].continuous ?? null) : null;
+    parte: (nome) => atual?.objeto.getObjectByName(nome) ?? null,
+    desvioDaMao: () => atual?.offset ?? null,
+    pegarContinuo() {
+      const pronto = segurado && cena.visible && trocaRestante === 0 && mostrado !== null;
+      return pronto && mostrado ? (SENSACAO_DA_FERRAMENTA[mostrado].continuo ?? null) : null;
     },
-    render(renderer) {
-      if (!current && !previous) return;
-      renderer.clearDepth();
-      renderer.render(scene, camera);
+    desenhar(desenhista) {
+      if (!atual && !anterior) return;
+      desenhista.clearDepth();
+      desenhista.render(cena, camera);
     },
   };
 }

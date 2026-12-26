@@ -8,58 +8,60 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
-import { FLOOR_TOOL_VIEW } from '#configuracao/lixo/sensacao-da-puxada';
-import { getFloorTool } from '#regras/lodo/escovao';
-import type { GameState } from '#regras/partida/estado';
+import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { DESENHO_DA_FERRAMENTA_DO_CHAO } from '#configuracao/lixo/sensacao-da-puxada';
+import { pegarFerramentaDoChao } from '#regras/lodo/escovao';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-const FOAM = FLOOR_TOOL_VIEW.foam;
-const matrix = new Matrix4();
-const position = new Vector3();
-const size = new Vector3();
-const upright = new Quaternion();
+const ESPUMA = DESENHO_DA_FERRAMENTA_DO_CHAO.espuma;
+const matriz = new Matrix4();
+const posicao = new Vector3();
+const tamanho = new Vector3();
+const emPe = new Quaternion();
 
 /** Um número fixo entre 0 e 1 para cada bolha, sem sorteio a cada quadro. */
-const noise = (index: number): number => {
-  const value = Math.sin(index * 127.1) * 43758.5453;
-  return value - Math.floor(value);
+const ruido = (indice: number): number => {
+  const valor = Math.sin(indice * 127.1) * 43758.5453;
+  return valor - Math.floor(valor);
 };
 
-export function createEdgeFoam(scene: Scene) {
-  const count = FOAM.perSide * 2;
-  const material = new MeshLambertMaterial({ color: FOAM.color });
-  const mesh = new InstancedMesh(new IcosahedronGeometry(1, 1), material, count);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  scene.add(mesh);
-  let time = 0;
+export function criarEspumaDaBorda(cena: Scene) {
+  const quantidade = ESPUMA.porLado * 2;
+  const material = new MeshLambertMaterial({ color: ESPUMA.cor });
+  const malha = new InstancedMesh(new IcosahedronGeometry(1, 1), material, quantidade);
+  malha.frustumCulled = false;
+  malha.visible = false;
+  cena.add(malha);
+  let tempo = 0;
 
   return {
-    hide(): void {
-      mesh.visible = false;
+    esconder(): void {
+      malha.visible = false;
     },
-    update(state: GameState, dtSeconds: number): void {
-      const { spread, x, y, z } = state.floorTool;
-      mesh.visible = spread > 0;
-      if (spread <= 0) return;
-      time += dtSeconds;
-      const { yaw } = state.player;
-      const half = getFloorTool(state).widthMeters / 2;
-      const band = MILESTONES.scrubber.spreadMeters * spread;
-      for (let i = 0; i < count; i++) {
-        const side = i % 2 === 0 ? 1 : -1;
-        const across = side * (half + noise(i) * band);
-        const along = (noise(i + count) - 0.5) * FOAM.lengthMeters;
-        position.set(
-          x + Math.cos(yaw) * across + Math.sin(yaw) * along,
-          y + FOAM.bubbleMeters * 0.3,
-          z - Math.sin(yaw) * across + Math.cos(yaw) * along,
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
+      const { espalhamento, x, y, z } = estado.ferramentaDoChao;
+      malha.visible = espalhamento > 0;
+      if (espalhamento <= 0) return;
+      tempo += dtEmSegundos;
+      const { giro } = estado.jogador;
+      const meio = pegarFerramentaDoChao(estado).larguraEmMetros / 2;
+      const faixa = MARCOS.scrubber.espalhamentoEmMetros * espalhamento;
+      for (let i = 0; i < quantidade; i++) {
+        const lado = i % 2 === 0 ? 1 : -1;
+        const deLado = lado * (meio + ruido(i) * faixa);
+        const aoLongo = (ruido(i + quantidade) - 0.5) * ESPUMA.comprimentoEmMetros;
+        posicao.set(
+          x + Math.cos(giro) * deLado + Math.sin(giro) * aoLongo,
+          y + ESPUMA.bolhaEmMetros * 0.3,
+          z - Math.sin(giro) * deLado + Math.cos(giro) * aoLongo,
         );
-        const boil = 0.65 + 0.35 * Math.sin(time * FOAM.boilRadiansPerSecond + i * 1.9);
-        size.setScalar(FOAM.bubbleMeters * boil * spread * (0.5 + noise(i + 7) * 0.5));
-        mesh.setMatrixAt(i, matrix.compose(position, upright, size));
+        const ferver = 0.65 + 0.35 * Math.sin(tempo * ESPUMA.ferverRadianosPorSegundo + i * 1.9);
+        tamanho.setScalar(
+          ESPUMA.bolhaEmMetros * ferver * espalhamento * (0.5 + ruido(i + 7) * 0.5),
+        );
+        malha.setMatrixAt(i, matriz.compose(posicao, emPe, tamanho));
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      malha.instanceMatrix.needsUpdate = true;
     },
   };
 }

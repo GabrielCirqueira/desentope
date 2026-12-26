@@ -36,23 +36,23 @@ async function comServidor<T>(usar: (servidor: ViteDevServer) => Promise<T>): Pr
 /** Só os arquivos de som de cada caso: o nome do acontecimento vai mudar de língua. */
 async function ouvirSons(servidor: ViteDevServer): Promise<string[]> {
   const escrito: string[] = [];
-  const { log } = console;
-  const { exit } = process;
+  const { log: registro } = console;
+  const { exit: sair } = process;
   console.log = (linha: string) => escrito.push(linha);
   process.exit = (() => undefined) as unknown as typeof process.exit;
   try {
     await servidor.ssrLoadModule(ROTEIRO_DOS_SONS);
   } finally {
-    console.log = log;
-    process.exit = exit;
+    console.log = registro;
+    process.exit = sair;
   }
-  const { SOUNDS } = (await servidor.ssrLoadModule(TABELA_DE_SONS)) as {
-    SOUNDS: Record<string, { files: readonly string[] }>;
+  const { SONS } = (await servidor.ssrLoadModule(TABELA_DE_SONS)) as {
+    SONS: Record<string, { arquivos: readonly string[] }>;
   };
   const casos = escrito.filter((linha) => /^(ok|ERRO) /.test(linha));
   return casos.map((linha) => {
     const nomes = linha.slice(linha.indexOf(': ') + 2).split(', ');
-    return nomes.flatMap((nome) => SOUNDS[nome]?.files ?? []).join(' ');
+    return nomes.flatMap((nome) => SONS[nome]?.arquivos ?? []).join(' ');
   });
 }
 

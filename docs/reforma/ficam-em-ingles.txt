@@ -1,2 +1,49 @@
 # Nomes que nascem no nosso código mas têm de ficar em inglês. Um por linha, com o motivo.
 dispose   o Three.js usa o mesmo nome; quem lê já sabe o que é
+className              HTML
+clientWidth            HTML
+clientHeight           HTML
+exceptionDetails       Chrome
+returnByValue          Chrome
+deviceScaleFactor      Chrome
+webSocketDebuggerUrl   Chrome
+userGesture            Chrome
+awaitPromise           Chrome
+byteLength             arquivo .glb
+byteOffset             arquivo .glb
+bufferView             arquivo .glb
+bufferViews            arquivo .glb
+accessors              arquivo .glb
+primitives             arquivo .glb
+images                 arquivo .glb
+meshes                 arquivo .glb
+materials              arquivo .glb
+textures               arquivo .glb
+nodes                  arquivo .glb
+emissiveMap            Three.js
+emissiveIntensity      Three.js
+flatShading            Three.js
+vertexColors           Three.js
+castShadow             Three.js
+KeyA                   tecla
+KeyC                   tecla
+KeyD                   tecla
+KeyE                   tecla
+KeyH                   tecla
+KeyJ                   tecla
+KeyM                   tecla
+KeyS                   tecla
+KeyW                   tecla
+KeyX                   tecla
+ArrowUp                tecla
+ArrowDown              tecla
+ArrowLeft              tecla
+ArrowRight             tecla
+ShiftLeft              tecla
+ShiftRight             tecla
+ControlLeft            tecla
+Space                  tecla
+Escape                 tecla
+Enter                  tecla
+XDG_CONFIG_HOME        Linux
+URL                    navegador

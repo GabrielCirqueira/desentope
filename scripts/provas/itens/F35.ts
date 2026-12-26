@@ -10,8 +10,8 @@ const CHEIO = {
 };
 
 /** Fica em (x, z) olhando para (ax, az). */
-const olhar = (x: number, z: number, ax: number, az: number, pitch = -0.2) =>
-  `(() => { const s = window.__palco.estado; s.finale = { stage: 'done', seconds: 0 }; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: Math.atan2(${x} - ${ax}, ${z} - ${az}), pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const olhar = (x: number, z: number, ax: number, az: number, inclinacao = -0.2) =>
+  `(() => { const s = window.__palco.estado; s.finale = { etapa: 'done', segundos: 0 }; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: Math.atan2(${x} - ${ax}, ${z} - ${az}), inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 
 export default async function prova(p: Palco): Promise<void> {
   await p.montar(CHEIO);
@@ -36,15 +36,15 @@ export default async function prova(p: Palco): Promise<void> {
   );
   // O Caramelo com o osso: olha de frente para ele.
   await p.rodar(olhar(-4, 12, -4, 0));
-  await p.rodar(`(() => { window.__palco.estado.revival.boneFound = true; })()`);
+  await p.rodar(`(() => { window.__palco.estado.reabertura.ossoAchado = true; })()`);
   await p.segundos(3);
   const onde = await p.rodar(`(() => {
     const s = window.__palco.estado;
-    const { dog } = s.pets;
-    const x = dog.x + Math.sin(dog.facing) * 1.8, z = dog.z + Math.cos(dog.facing) * 1.8;
-    Object.assign(s.player, { x, z, yaw: Math.atan2(x - dog.x, z - dog.z), pitch: -0.55 });
-    Object.assign(s.previousPlayer, s.player);
-    return [dog.shown, +dog.x.toFixed(1), +dog.z.toFixed(1)].join(' ');
+    const { dog } = s.bichos;
+    const x = dog.x + Math.sin(dog.virado) * 1.8, z = dog.z + Math.cos(dog.virado) * 1.8;
+    Object.assign(s.jogador, { x, z, giro: Math.atan2(x - dog.x, z - dog.z), inclinacao: -0.55 });
+    Object.assign(s.jogadorAnterior, s.jogador);
+    return [dog.mostrado, +dog.x.toFixed(1), +dog.z.toFixed(1)].join(' ');
   })()`);
   console.log('caramelo', onde);
   await p.passo(1);

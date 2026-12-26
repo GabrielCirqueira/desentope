@@ -14,191 +14,227 @@ import {
   SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BIG_EFFECTS } from '#configuracao/lixo/tipos-de-alvo';
-import { BIG_SHOW } from '#configuracao/objetos-grandes/espetaculo';
-import { getPlazaWaterMeters } from '#regras/agua/agua';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { EFEITOS_DO_GRANDE } from '#configuracao/lixo/tipos-de-alvo';
+import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';
+import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-const dummy = new Object3D();
-const tint = new Color();
+const provisorio = new Object3D();
+const tom = new Color();
 
-type Pose = (i: number, seconds: number) => void;
+type Pose = (i: number, segundos: number) => void;
 
-function createShow(
-  scene: Scene,
-  geometry: BufferGeometry,
+function criarEspetaculo(
+  cena: Scene,
+  geometria: BufferGeometry,
   material: MeshBasicMaterial,
-  count: number,
-  lifeSeconds: number,
+  quantidade: number,
+  vidaEmSegundos: number,
   pose: Pose,
 ) {
-  const mesh = new InstancedMesh(geometry, material, count);
-  mesh.visible = false;
-  mesh.frustumCulled = false;
-  scene.add(mesh);
-  const origin = { x: 0, y: 0, z: 0 };
-  let time = lifeSeconds;
+  const malha = new InstancedMesh(geometria, material, quantidade);
+  malha.visible = false;
+  malha.frustumCulled = false;
+  cena.add(malha);
+  const origem = { x: 0, y: 0, z: 0 };
+  let tempo = vidaEmSegundos;
   return {
-    mesh,
-    origin,
-    running: () => time < lifeSeconds,
-    start(x: number, y: number, z: number): void {
-      Object.assign(origin, { x, y, z });
-      time = 0;
-      mesh.visible = true;
+    malha,
+    origem,
+    correndo: () => tempo < vidaEmSegundos,
+    comecar(x: number, y: number, z: number): void {
+      Object.assign(origem, { x, y, z });
+      tempo = 0;
+      malha.visible = true;
     },
-    update(dtSeconds: number): void {
-      if (!mesh.visible) return;
-      time += dtSeconds;
-      for (let i = 0; i < count; i++) {
-        dummy.scale.setScalar(1);
-        dummy.rotation.set(0, 0, 0);
-        pose(i, time);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+    atualizar(dtEmSegundos: number): void {
+      if (!malha.visible) return;
+      tempo += dtEmSegundos;
+      for (let i = 0; i < quantidade; i++) {
+        provisorio.scale.setScalar(1);
+        provisorio.rotation.set(0, 0, 0);
+        pose(i, tempo);
+        provisorio.updateMatrix();
+        malha.setMatrixAt(i, provisorio.matrix);
       }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.visible = time < lifeSeconds;
+      malha.instanceMatrix.needsUpdate = true;
+      malha.visible = tempo < vidaEmSegundos;
     },
     dispose(): void {
-      scene.remove(mesh);
-      geometry.dispose();
+      cena.remove(malha);
+      geometria.dispose();
       material.dispose();
-      mesh.dispose();
+      malha.dispose();
     },
   };
 }
 
 /** Uma colcheia: a cabeça, a haste e a bandeirola. */
-function noteGeometry(size: number): BufferGeometry {
-  const head = new SphereGeometry(size * 0.3, 10, 8);
-  head.scale(1.2, 0.85, 1);
-  const stem = new BoxGeometry(size * 0.08, size, size * 0.08);
-  stem.translate(size * 0.3, size * 0.5, 0);
-  const flag = new BoxGeometry(size * 0.35, size * 0.14, size * 0.08);
-  flag.translate(size * 0.45, size * 0.93, 0);
-  return mergeGeometries([head, stem, flag]);
+function geometriaDoBilhete(tamanho: number): BufferGeometry {
+  const cabeca = new SphereGeometry(tamanho * 0.3, 10, 8);
+  cabeca.scale(1.2, 0.85, 1);
+  const caule = new BoxGeometry(tamanho * 0.08, tamanho, tamanho * 0.08);
+  caule.translate(tamanho * 0.3, tamanho * 0.5, 0);
+  const marca = new BoxGeometry(tamanho * 0.35, tamanho * 0.14, tamanho * 0.08);
+  marca.translate(tamanho * 0.45, tamanho * 0.93, 0);
+  return mergeGeometries([cabeca, caule, marca]);
 }
 
-function createNotes(scene: Scene) {
-  const { count, seconds, riseMeters, fromMeters, spreadMeters, sizeMeters, color } =
-    BIG_SHOW.notes;
-  const material = new MeshBasicMaterial({ color });
-  const show = createShow(scene, noteGeometry(sizeMeters), material, count, seconds, (i, time) => {
-    const share = time / seconds;
-    const side = (i - (count - 1) / 2) * spreadMeters;
-    const lag = Math.max(0, share - i * 0.12);
-    dummy.position.set(
-      show.origin.x + side + Math.sin(time * 6 + i) * 0.06,
-      show.origin.y + fromMeters + lag * riseMeters,
-      show.origin.z,
-    );
-    dummy.rotation.z = Math.sin(time * 5 + i * 2) * 0.25;
-  });
-  return show;
+function criarNotas(cena: Scene) {
+  const {
+    quantidade,
+    segundos,
+    subidaEmMetros,
+    inicioEmMetros,
+    espalhamentoEmMetros,
+    sizeMeters: tamanhoEmMetros,
+    cor,
+  } = ESPETACULO_DO_GRANDE.notas;
+  const material = new MeshBasicMaterial({ color: cor });
+  const mostrar = criarEspetaculo(
+    cena,
+    geometriaDoBilhete(tamanhoEmMetros),
+    material,
+    quantidade,
+    segundos,
+    (i, tempo) => {
+      const parte = tempo / segundos;
+      const lado = (i - (quantidade - 1) / 2) * espalhamentoEmMetros;
+      const atraso = Math.max(0, parte - i * 0.12);
+      provisorio.position.set(
+        mostrar.origem.x + lado + Math.sin(tempo * 6 + i) * 0.06,
+        mostrar.origem.y + inicioEmMetros + atraso * subidaEmMetros,
+        mostrar.origem.z,
+      );
+      provisorio.rotation.z = Math.sin(tempo * 5 + i * 2) * 0.25;
+    },
+  );
+  return mostrar;
 }
 
-function createBalls(scene: Scene) {
-  const { count, seconds, radiusMeters, fromMeters, metersPerSecond, drag, colors } =
-    BIG_SHOW.balls;
-  const geometry = new SphereGeometry(radiusMeters, 12, 8);
+function criarBolas(cena: Scene) {
+  const { quantidade, segundos, raioEmMetros, inicioEmMetros, metrosPorSegundo, arrasto, cores } =
+    ESPETACULO_DO_GRANDE.bolas;
+  const geometria = new SphereGeometry(raioEmMetros, 12, 8);
   const material = new MeshBasicMaterial({ color: 0xffffff });
-  const show = createShow(scene, geometry, material, count, seconds, (i, time) => {
-    const angle = i * 2.4;
-    const rolled = (metersPerSecond * (0.7 + (i % 3) * 0.3) * (1 - Math.exp(-drag * time))) / drag;
+  const mostrar = criarEspetaculo(cena, geometria, material, quantidade, segundos, (i, tempo) => {
+    const angulo = i * 2.4;
+    const rolado =
+      (metrosPorSegundo * (0.7 + (i % 3) * 0.3) * (1 - Math.exp(-arrasto * tempo))) / arrasto;
     // Saem da altura do tampo, caem e rolam.
-    const fall = Math.max(radiusMeters, fromMeters - 4.9 * time * time);
-    dummy.position.set(
-      show.origin.x + Math.cos(angle) * (0.3 + rolled),
-      show.origin.y + fall,
-      show.origin.z + Math.sin(angle) * (0.3 + rolled),
+    const queda = Math.max(raioEmMetros, inicioEmMetros - 4.9 * tempo * tempo);
+    provisorio.position.set(
+      mostrar.origem.x + Math.cos(angulo) * (0.3 + rolado),
+      mostrar.origem.y + queda,
+      mostrar.origem.z + Math.sin(angulo) * (0.3 + rolado),
     );
-    dummy.rotation.set(rolled / radiusMeters, angle, 0);
-    if (time > seconds - 0.5) dummy.scale.setScalar((seconds - time) * 2);
+    provisorio.rotation.set(rolado / raioEmMetros, angulo, 0);
+    if (tempo > segundos - 0.5) provisorio.scale.setScalar((segundos - tempo) * 2);
   });
-  for (let i = 0; i < count; i++) {
-    show.mesh.setColorAt(i, tint.setHex(colors[i % colors.length] ?? 0xffffff));
+  for (let i = 0; i < quantidade; i++) {
+    mostrar.malha.setColorAt(i, tom.setHex(cores[i % cores.length] ?? 0xffffff));
   }
-  return show;
+  return mostrar;
 }
 
-function createPapers(scene: Scene) {
-  const p = BIG_SHOW.papers;
-  const geometry = new PlaneGeometry(p.widthMeters, p.heightMeters);
-  const material = new MeshBasicMaterial({ color: p.color, side: DoubleSide });
-  const show = createShow(scene, geometry, material, p.count, p.seconds, (i, time) => {
-    const angle = i * 2.4;
-    const up = p.upMetersPerSecond * (0.7 + (i % 4) * 0.15);
-    const rising = Math.min(time, up / p.gravity);
-    const top = p.fromMeters + up * rising - 0.5 * p.gravity * rising * rising;
-    const y = Math.max(p.floorMeters, top - p.fallMetersPerSecond * (time - rising));
-    const flying = y > p.floorMeters;
-    const away = p.outMetersPerSecond * Math.min(time, 1.2);
-    const sway = flying ? Math.sin(time * p.swayHertz * Math.PI * 2 + i) * p.swayMeters : 0;
-    dummy.position.set(
-      show.origin.x + Math.cos(angle) * away + sway,
-      show.origin.y + y + i * 0.001,
-      show.origin.z + Math.sin(angle) * away,
-    );
-    dummy.rotation.set(flying ? Math.sin(time * 5 + i) : -Math.PI / 2, 0, angle);
-    if (time > p.seconds - 0.5) dummy.scale.setScalar((p.seconds - time) * 2);
-  });
-  return show;
+function criarPapeis(cena: Scene) {
+  const p = ESPETACULO_DO_GRANDE.papeis;
+  const geometria = new PlaneGeometry(p.larguraEmMetros, p.alturaEmMetros);
+  const material = new MeshBasicMaterial({ color: p.cor, side: DoubleSide });
+  const mostrar = criarEspetaculo(
+    cena,
+    geometria,
+    material,
+    p.quantidade,
+    p.segundos,
+    (i, tempo) => {
+      const angulo = i * 2.4;
+      const paraCima = p.paraCimaEmMetrosPorSegundo * (0.7 + (i % 4) * 0.15);
+      const subindo = Math.min(tempo, paraCima / p.gravidade);
+      const topo = p.inicioEmMetros + paraCima * subindo - 0.5 * p.gravidade * subindo * subindo;
+      const y = Math.max(p.chaoEmMetros, topo - p.quedaEmMetrosPorSegundo * (tempo - subindo));
+      const voando = y > p.chaoEmMetros;
+      const longe = p.paraForaEmMetrosPorSegundo * Math.min(tempo, 1.2);
+      const gingado = voando
+        ? Math.sin(tempo * p.gingadoEmHertz * Math.PI * 2 + i) * p.gingadoEmMetros
+        : 0;
+      provisorio.position.set(
+        mostrar.origem.x + Math.cos(angulo) * longe + gingado,
+        mostrar.origem.y + y + i * 0.001,
+        mostrar.origem.z + Math.sin(angulo) * longe,
+      );
+      provisorio.rotation.set(voando ? Math.sin(tempo * 5 + i) : -Math.PI / 2, 0, angulo);
+      if (tempo > p.segundos - 0.5) provisorio.scale.setScalar((p.segundos - tempo) * 2);
+    },
+  );
+  return mostrar;
 }
 
 /** A água da caixa: ondas que abrem até o raio que ela lava. */
-function createSpill(scene: Scene) {
-  const { rings, seconds, openSeconds, color, opacity, liftMeters, gapShare } = BIG_SHOW.spill;
-  const geometry = new RingGeometry(0.55, 1, 40);
-  geometry.rotateX(-Math.PI / 2);
-  const material = new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
-  const show = createShow(scene, geometry, material, rings, seconds, (i, time) => {
-    const open = Math.min(1, Math.max(0, time / openSeconds - i * gapShare));
-    dummy.position.set(show.origin.x, show.origin.y + liftMeters * (i + 1), show.origin.z);
-    dummy.scale.setScalar(Math.max(0.001, open * BIG_EFFECTS.waterTankWashMeters));
-    material.opacity = opacity * Math.min(1, (seconds - time) * 1.5);
+function criarDerramamento(cena: Scene) {
+  const { aneis, segundos, abertoEmSegundos, cor, opacidade, elevacaoEmMetros, parteDoVao } =
+    ESPETACULO_DO_GRANDE.derramamento;
+  const geometria = new RingGeometry(0.55, 1, 40);
+  geometria.rotateX(-Math.PI / 2);
+  const material = new MeshBasicMaterial({
+    color: cor,
+    transparent: true,
+    opacity: opacidade,
+    depthWrite: false,
   });
-  return show;
+  const mostrar = criarEspetaculo(cena, geometria, material, aneis, segundos, (i, tempo) => {
+    const aberto = Math.min(1, Math.max(0, tempo / abertoEmSegundos - i * parteDoVao));
+    provisorio.position.set(
+      mostrar.origem.x,
+      mostrar.origem.y + elevacaoEmMetros * (i + 1),
+      mostrar.origem.z,
+    );
+    provisorio.scale.setScalar(
+      Math.max(0.001, aberto * EFEITOS_DO_GRANDE.lavagemDaCaixaDaguaEmMetros),
+    );
+    material.opacity = opacidade * Math.min(1, (segundos - tempo) * 1.5);
+  });
+  return mostrar;
 }
 
-export function createBigExtras(scene: Scene) {
-  const notes = createNotes(scene);
-  const balls = createBalls(scene);
-  const papers = createPapers(scene);
-  const spill = createSpill(scene);
-  const byModel: Record<string, typeof notes | undefined> = {
-    'water-tank': spill,
-    piano: notes,
-    'pool-table': balls,
-    'filing-cabinet': papers,
+export function criarExtrasDoGrande(cena: Scene) {
+  const notas = criarNotas(cena);
+  const bolas = criarBolas(cena);
+  const papeis = criarPapeis(cena);
+  const derramamento = criarDerramamento(cena);
+  const porModelo: Record<string, typeof notas | undefined> = {
+    'water-tank': derramamento,
+    piano: notas,
+    'pool-table': bolas,
+    'filing-cabinet': papeis,
   };
-  let quietUntil = 0;
-  let clock = 0;
+  let quietoAte = 0;
+  let relogio = 0;
   return {
-    react(event: GameEvent, state: GameState): void {
-      if (event.type !== 'bigReleased' && event.type !== 'targetHit') return;
-      const target = state.targets[event.target];
-      const show = byModel[target?.model ?? ''];
-      if (!target || !show) return;
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type !== 'bigReleased' && evento.type !== 'targetHit') return;
+      const alvo = estado.alvos[evento.alvo];
+      const mostrar = porModelo[alvo?.model ?? ''];
+      if (!alvo || !mostrar) return;
       // Só o piano reage a cada tranco; os outros, quando saem.
-      if (event.type === 'targetHit' && (show !== notes || clock < quietUntil)) return;
-      quietUntil = clock + BIG_SHOW.notes.gapSeconds;
+      if (evento.type === 'targetHit' && (mostrar !== notas || relogio < quietoAte)) return;
+      quietoAte = relogio + ESPETACULO_DO_GRANDE.notas.vaoEmSegundos;
       // Com o chão alagado, as coisas caem na água, e não debaixo dela.
-      show.start(target.x, Math.max(target.y, getPlazaWaterMeters(state)), target.z);
+      mostrar.comecar(alvo.x, Math.max(alvo.y, pegarAguaDaPracaEmMetros(estado)), alvo.z);
     },
-    update(dtSeconds: number): void {
-      clock += dtSeconds;
-      notes.update(dtSeconds);
-      balls.update(dtSeconds);
-      papers.update(dtSeconds);
-      spill.update(dtSeconds);
+    atualizar(dtEmSegundos: number): void {
+      relogio += dtEmSegundos;
+      notas.atualizar(dtEmSegundos);
+      bolas.atualizar(dtEmSegundos);
+      papeis.atualizar(dtEmSegundos);
+      derramamento.atualizar(dtEmSegundos);
     },
     dispose(): void {
-      notes.dispose();
-      balls.dispose();
-      papers.dispose();
-      spill.dispose();
+      notas.dispose();
+      bolas.dispose();
+      papeis.dispose();
+      derramamento.dispose();
     },
   };
 }

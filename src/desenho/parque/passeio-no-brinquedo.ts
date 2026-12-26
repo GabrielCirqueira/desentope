@@ -1,72 +1,88 @@
 // O passeio de câmera nos brinquedos e assentos: balança, desce, sobe e volta, ou fica sentado.
 import type { PerspectiveCamera } from 'three';
-import { SEATING, TOY_IDS, TOY_RIDE_CYCLES, TOY_RIDES } from '#configuracao/parque/brinquedos';
+import {
+  CICLOS_DO_PASSEIO_DO_BRINQUEDO,
+  IDS_DO_BRINQUEDO,
+  PASSEIOS_DO_BRINQUEDO,
+  SENTAR,
+} from '#configuracao/parque/brinquedos';
 
-interface Spot {
+interface Lugar {
   x: number;
   z: number;
 }
 
-function curveOf(kind: 'swing' | 'descent' | 'hop', share: number): number {
-  if (kind === 'swing') return Math.sin(share * Math.PI * 2 * TOY_RIDE_CYCLES) * (1 - share);
-  if (kind === 'descent') return (1 - share) ** 2;
-  return Math.sin(share * Math.PI);
+function curvaDe(tipo: 'swing' | 'descent' | 'hop', parte: number): number {
+  if (tipo === 'swing')
+    return Math.sin(parte * Math.PI * 2 * CICLOS_DO_PASSEIO_DO_BRINQUEDO) * (1 - parte);
+  if (tipo === 'descent') return (1 - parte) ** 2;
+  return Math.sin(parte * Math.PI);
 }
 
-export function createToyRide() {
+export function criarPasseioDoBrinquedo() {
   let id: string | null = null;
-  let elapsed = 0;
-  let seat: Spot | null = null;
-  let from: Spot = { x: 0, z: 0 };
+  let decorrido = 0;
+  let assento: Lugar | null = null;
+  let from: Lugar = { x: 0, z: 0 };
 
   /** Sentado: a câmera vai para o assento e só sai quando a pessoa anda. */
-  function sit(camera: PerspectiveCamera, scale: number, player: Spot): void {
-    const ride = id ? TOY_RIDES[id] : undefined;
-    if (!ride || !seat) return;
-    if (Math.hypot(player.x - from.x, player.z - from.z) > SEATING.standMeters) {
+  function sentar(camera: PerspectiveCamera, escala: number, jogador: Lugar): void {
+    const passeio = id ? PASSEIOS_DO_BRINQUEDO[id] : undefined;
+    if (!passeio || !assento) return;
+    if (Math.hypot(jogador.x - from.x, jogador.z - from.z) > SENTAR.posicaoEmMetros) {
       id = null;
       return;
     }
-    const weight = Math.min(1, elapsed / SEATING.settleSeconds);
-    const [dx, dz] = SEATING.offsets[id ?? ''] ?? [0, 0];
-    camera.position.x += (seat.x + dx - camera.position.x) * weight;
-    camera.position.z += (seat.z + dz - camera.position.z) * weight;
-    camera.position.y += weight * ride.heightMeters;
-    if (ride.kind !== 'swing') return;
+    const peso = Math.min(1, decorrido / SENTAR.assentamentoEmSegundos);
+    const [dx, dz] = SENTAR.desvios[id ?? ''] ?? [0, 0];
+    camera.position.x += (assento.x + dx - camera.position.x) * peso;
+    camera.position.z += (assento.z + dz - camera.position.z) * peso;
+    camera.position.y += peso * passeio.alturaEmMetros;
+    if (passeio.tipo !== 'swing') return;
     // O balanço respeita a opção de movimento: 0% fica parado.
-    const wave = Math.sin((elapsed / ride.seconds) * Math.PI * 2) * Math.min(1, scale) * weight;
+    const onda =
+      Math.sin((decorrido / passeio.segundos) * Math.PI * 2) * Math.min(1, escala) * peso;
     // Vai e volta no eixo do balanço (z), para onde quer que a pessoa olhe.
-    camera.position.z += wave * SEATING.swingMeters;
-    camera.position.y += Math.abs(wave) * SEATING.swingMeters * 0.35;
-    camera.rotation.x += wave * ride.pitchRadians;
+    camera.position.z += onda * SENTAR.golpeEmMetros;
+    camera.position.y += Math.abs(onda) * SENTAR.golpeEmMetros * 0.35;
+    camera.rotation.x += onda * passeio.inclinacaoEmRadianos;
   }
 
   return {
-    start(toy: string, at: Spot | null, player: Spot): void {
+    comecar(brinquedo: string, lugar: Lugar | null, jogador: Lugar): void {
       // Os do parque são movidos pelo estado da partida (`park-ride.ts`).
-      if (!TOY_RIDES[toy] || (TOY_IDS as readonly string[]).includes(toy)) return;
-      id = toy;
-      elapsed = 0;
-      seat = at;
-      from = { x: player.x, z: player.z };
+      if (
+        !PASSEIOS_DO_BRINQUEDO[brinquedo] ||
+        (IDS_DO_BRINQUEDO as readonly string[]).includes(brinquedo)
+      )
+        return;
+      id = brinquedo;
+      decorrido = 0;
+      assento = lugar;
+      from = { x: jogador.x, z: jogador.z };
     },
     /** `scale` é o balanço de câmera das opções: 0 desliga. */
-    apply(camera: PerspectiveCamera, frameSeconds: number, scale: number, player: Spot): void {
-      const ride = id ? TOY_RIDES[id] : undefined;
-      if (!ride) return;
-      elapsed += frameSeconds;
-      if (ride.hold) {
-        sit(camera, scale, player);
+    aplicar(
+      camera: PerspectiveCamera,
+      quadroEmSegundos: number,
+      escala: number,
+      jogador: Lugar,
+    ): void {
+      const passeio = id ? PASSEIOS_DO_BRINQUEDO[id] : undefined;
+      if (!passeio) return;
+      decorrido += quadroEmSegundos;
+      if (passeio.segurada) {
+        sentar(camera, escala, jogador);
         return;
       }
-      const share = elapsed / ride.seconds;
-      if (share >= 1 || scale <= 0) {
+      const parte = decorrido / passeio.segundos;
+      if (parte >= 1 || escala <= 0) {
         id = null;
         return;
       }
-      const curve = curveOf(ride.kind, share) * Math.min(1, scale);
-      camera.position.y += curve * ride.heightMeters;
-      camera.rotation.x += curve * ride.pitchRadians;
+      const curva = curvaDe(passeio.tipo, parte) * Math.min(1, escala);
+      camera.position.y += curva * passeio.alturaEmMetros;
+      camera.rotation.x += curva * passeio.inclinacaoEmRadianos;
     },
   };
 }

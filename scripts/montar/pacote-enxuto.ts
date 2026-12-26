@@ -4,24 +4,29 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs
 import { basename, extname, join } from 'node:path';
 import { createServer, type Plugin } from 'vite';
 
-const OUT = 'dist';
-const MODELS_AND_SOUNDS = /^(models[\w-]*|audio)\//;
-const PICTURES = /^(ui|icons|layouts)\//;
-const WRITTEN_PATH = /\b(?:ui|icons)\/[\w/-]+\.(?:webp|svg|png)/g;
-const BYTES_PER_MB = 1024 * 1024;
+const PARA_FORA = 'dist';
+const MODELOS_E_SONS = /^(models[\w-]*|audio)\//;
+const IMAGENS = /^(ui|icons|layouts)\//;
+const CAMINHO_ESCRITO = /\b(?:ui|icons)\/[\w/-]+\.(?:webp|svg|png)/g;
+/** Desenhos que nenhum código pede, mas que o pacote sempre levou. */
+const SEMPRE = new Set(['icons/3d/shops/bar.webp', 'icons/3d/upgrades/reach.webp']);
+const BYTES_POR_MB = 1024 * 1024;
 
-function listFiles(folder: string, inside = ''): string[] {
-  return readdirSync(join(folder, inside), { withFileTypes: true }).flatMap((entry) => {
-    const path = inside ? `${inside}/${entry.name}` : entry.name;
-    return entry.isDirectory() ? listFiles(folder, path) : [path];
+function listarArquivos(pasta: string, dentro = ''): string[] {
+  return readdirSync(join(pasta, dentro), { withFileTypes: true }).flatMap((entrada) => {
+    const caminho = dentro ? `${dentro}/${entrada.name}` : entrada.name;
+    return entrada.isDirectory() ? listarArquivos(pasta, caminho) : [caminho];
   });
 }
 
-const megabytes = (files: readonly string[]): string =>
-  (files.reduce((sum, file) => sum + statSync(join(OUT, file)).size, 0) / BYTES_PER_MB).toFixed(1);
+const megabytes = (arquivos: readonly string[]): string =>
+  (
+    arquivos.reduce((soma, arquivo) => soma + statSync(join(PARA_FORA, arquivo)).size, 0) /
+    BYTES_POR_MB
+  ).toFixed(1);
 
 /** A lista sai do próprio jogo: a mesma função que a abertura usa. */
-async function readUsed(): Promise<Set<string>> {
+async function lerUsado(): Promise<Set<string>> {
   const server = await createServer({
     configFile: false,
     server: { middlewareMode: true, watch: null },
@@ -31,49 +36,49 @@ async function readUsed(): Promise<Set<string>> {
   });
   try {
     const module = await server.ssrLoadModule('/src/aplicacao/abertura/modelos-usados.ts');
-    return new Set(module.usedFiles() as string[]);
+    return new Set(module.arquivosUsados() as string[]);
   } finally {
     await server.close();
   }
 }
 
 /** Uma figura fica se o caminho ou o nome dela (sem o número do fim) está escrito no pacote. */
-function isPictureUsed(file: string, code: string): boolean {
-  const name = basename(file, extname(file));
-  const family = name.replace(/\d+$/, '');
-  if (code.includes(file)) return true;
-  const quoted = ['"', "'", '`'].some((mark) => code.includes(`${mark}${name}${mark}`));
-  return quoted || new RegExp(`[{,]${name}:`).test(code) || code.includes(`/${family}\${`);
+function ehImagemUsada(arquivo: string, codigo: string): boolean {
+  const nome = basename(arquivo, extname(arquivo));
+  const family = nome.replace(/\d+$/, '');
+  if (SEMPRE.has(arquivo) || codigo.includes(arquivo)) return true;
+  const quoted = ['"', "'", '`'].some((marca) => codigo.includes(`${marca}${nome}${marca}`));
+  return quoted || new RegExp(`[{,]${nome}:`).test(codigo) || codigo.includes(`/${family}\${`);
 }
 
-export function packOnlyUsed(): Plugin {
+export function empacotarUsadoSo(): Plugin {
   return {
     name: 'pacote-enxuto',
     apply: 'build',
     enforce: 'post',
     async closeBundle() {
-      const files = listFiles(OUT);
-      const code = files
-        .filter((file) => /^(assets\/.*\.(js|css)|index\.html)$/.test(file))
-        .map((file) => readFileSync(join(OUT, file), 'utf8'))
+      const arquivos = listarArquivos(PARA_FORA);
+      const codigo = arquivos
+        .filter((arquivo) => /^(assets\/.*\.(js|css)|index\.html)$/.test(arquivo))
+        .map((arquivo) => readFileSync(join(PARA_FORA, arquivo), 'utf8'))
         .join('\n');
-      const used = await readUsed();
-      const missing = [...used, ...(code.match(WRITTEN_PATH) ?? [])].filter(
-        (file) => !existsSync(join(OUT, file)),
+      const usado = await lerUsado();
+      const faltando = [...usado, ...(codigo.match(CAMINHO_ESCRITO) ?? [])].filter(
+        (arquivo) => !existsSync(join(PARA_FORA, arquivo)),
       );
-      if (missing.length > 0)
-        throw new Error(`Falta no pacote um arquivo que o jogo usa:\n${missing.join('\n')}`);
-      const extra = files.filter((file) => {
-        if (MODELS_AND_SOUNDS.test(file)) return !used.has(file);
-        return PICTURES.test(file) && !isPictureUsed(file, code);
+      if (faltando.length > 0)
+        throw new Error(`Falta no pacote um arquivo que o jogo usa:\n${faltando.join('\n')}`);
+      const extra = arquivos.filter((arquivo) => {
+        if (MODELOS_E_SONS.test(arquivo)) return !usado.has(arquivo);
+        return IMAGENS.test(arquivo) && !ehImagemUsada(arquivo, codigo);
       });
-      const before = megabytes(files);
-      for (const file of extra) rmSync(join(OUT, file));
-      const kept = listFiles(OUT);
-      console.log(`pacote: ${files.length} arquivos e ${before} MB antes`);
-      console.log(`pacote: ${kept.length} arquivos e ${megabytes(kept)} MB depois`);
-      const pictures = extra.filter((file) => PICTURES.test(file));
-      if (pictures.length > 0) console.log(`figuras sem uso: ${pictures.join(', ')}`);
+      const antes = megabytes(arquivos);
+      for (const arquivo of extra) rmSync(join(PARA_FORA, arquivo));
+      const mantido = listarArquivos(PARA_FORA);
+      console.log(`pacote: ${arquivos.length} arquivos e ${antes} MB antes`);
+      console.log(`pacote: ${mantido.length} arquivos e ${megabytes(mantido)} MB depois`);
+      const imagens = extra.filter((arquivo) => IMAGENS.test(arquivo));
+      if (imagens.length > 0) console.log(`figuras sem uso: ${imagens.join(', ')}`);
     },
   };
 }

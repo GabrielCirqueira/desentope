@@ -1,58 +1,59 @@
-import { SETTINGS, type SettingKey, type Settings } from '#configuracao/partida/opcoes';
+import { type ChaveDaOpcao, OPCOES, type Opcoes } from '#configuracao/partida/opcoes';
 
-function sanitizeValue(key: SettingKey, value: unknown): number | boolean | string {
-  const setting = SETTINGS[key];
-  if (setting.kind === 'choice') {
-    return typeof value === 'string' && setting.options.includes(value) ? value : setting.default;
+function sanearValor(chave: ChaveDaOpcao, valor: unknown): number | boolean | string {
+  const opcao = OPCOES[chave];
+  if (opcao.tipo === 'choice') {
+    return typeof valor === 'string' && opcao.opcoes.includes(valor) ? valor : opcao.default;
   }
-  if (setting.kind === 'switch') return typeof value === 'boolean' ? value : setting.default;
-  const valid =
-    typeof value === 'number' &&
-    Number.isFinite(value) &&
-    value >= setting.min &&
-    value <= setting.max;
-  return valid ? value : setting.default;
+  if (opcao.tipo === 'switch') return typeof valor === 'boolean' ? valor : opcao.default;
+  const valido =
+    typeof valor === 'number' &&
+    Number.isFinite(valor) &&
+    valor >= opcao.minimo &&
+    valor <= opcao.maximo;
+  return valido ? valor : opcao.default;
 }
 
 /** Dado de fora entra como `unknown`: valor inválido volta ao padrão. */
-export function sanitizeSettings(raw: unknown): Settings {
-  const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const keys = Object.keys(SETTINGS) as SettingKey[];
-  const entries = keys.map((key) => [key, sanitizeValue(key, source[key])]);
-  return Object.fromEntries(entries) as Settings;
+export function sanearOpcoes(bruto: unknown): Opcoes {
+  const origem =
+    typeof bruto === 'object' && bruto !== null ? (bruto as Record<string, unknown>) : {};
+  const chaves = Object.keys(OPCOES) as ChaveDaOpcao[];
+  const entradas = chaves.map((chave) => [chave, sanearValor(chave, origem[chave])]);
+  return Object.fromEntries(entradas) as Opcoes;
 }
 
-export interface SettingsStore {
-  get(): Readonly<Settings>;
-  set(key: SettingKey, value: number | boolean | string): void;
+export interface GuardadorDeOpcoes {
+  get(): Readonly<Opcoes>;
+  set(chave: ChaveDaOpcao, valor: number | boolean | string): void;
   /** Volta ao padrão as opções pedidas, ou todas. */
-  reset(keys?: readonly SettingKey[]): void;
+  zerar(chaves?: readonly ChaveDaOpcao[]): void;
   /** Chama na hora e a cada mudança. */
-  subscribe(listener: (settings: Readonly<Settings>) => void): void;
+  escutar(ouvinte: (opcoes: Readonly<Opcoes>) => void): void;
 }
 
-export function createSettingsStore(raw: unknown = null): SettingsStore {
-  let current = sanitizeSettings(raw);
-  const listeners: Array<(settings: Readonly<Settings>) => void> = [];
-  const publish = () => {
-    for (const listener of listeners) listener(current);
+export function criarGuardadorDeOpcoes(bruto: unknown = null): GuardadorDeOpcoes {
+  let atual = sanearOpcoes(bruto);
+  const ouvintes: Array<(opcoes: Readonly<Opcoes>) => void> = [];
+  const publicar = () => {
+    for (const ouvinte of ouvintes) ouvinte(atual);
   };
   return {
-    get: () => current,
-    set(key, value) {
-      current = sanitizeSettings({ ...current, [key]: value });
-      publish();
+    get: () => atual,
+    set(chave, valor) {
+      atual = sanearOpcoes({ ...atual, [chave]: valor });
+      publicar();
     },
-    reset(keys) {
-      const defaults = sanitizeSettings(null);
-      current = keys
-        ? { ...current, ...Object.fromEntries(keys.map((key) => [key, defaults[key]])) }
-        : defaults;
-      publish();
+    zerar(chaves) {
+      const padroes = sanearOpcoes(null);
+      atual = chaves
+        ? { ...atual, ...Object.fromEntries(chaves.map((chave) => [chave, padroes[chave]])) }
+        : padroes;
+      publicar();
     },
-    subscribe(listener) {
-      listeners.push(listener);
-      listener(current);
+    escutar(ouvinte) {
+      ouvintes.push(ouvinte);
+      ouvinte(atual);
     },
   };
 }

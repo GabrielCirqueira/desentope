@@ -1,58 +1,65 @@
 // A ferramenta de cada nível: a cabeça (alargada só na largura) e o cabo, tirados do modelo.
 import { Box3, type Material, Mesh, type Object3D, type Scene, type ShaderMaterial } from 'three';
-import { FLOOR_MODELS, FLOOR_TOOLS, type FloorToolKind } from '#configuracao/lodo/escovoes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { addBarRings } from '#desenho/ferramentas/comum/anel-de-nivel';
+import {
+  FERRAMENTAS_DO_CHAO,
+  MODELOS_DO_CHAO,
+  type TipoDaFerramentaDoChao,
+} from '#configuracao/lodo/escovoes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { acrescentarAneisDaBarra } from '#desenho/ferramentas/comum/anel-de-nivel';
 
-export interface FloorHead {
-  head: Object3D;
+export interface CabecaDoChao {
+  cabeca: Object3D;
   /** As máquinas têm guidão fixo, sem cabo até a mão. */
-  handle: Object3D | null;
+  cabo: Object3D | null;
   /** Onde o cabo encaixa, no espaço da cabeça. */
-  socket: Object3D['position'];
-  modelWidthMeters: number;
+  encaixe: Object3D['position'];
+  larguraDoModeloEmMetros: number;
   /** Mostra o anel do marco deste nível. */
-  setLevel(level: number): void;
+  definirNivel(nivel: number): void;
 }
 
 /** A mesma paleta, sem lodo nem detalhe de cenário: a ferramenta está na mão. */
-function createHeldMaterial() {
-  const held = new Map<Material, Material>();
-  return (source: Material): Material => {
-    let copy = held.get(source);
-    if (!copy) {
-      copy = source.clone();
-      const shader = copy as ShaderMaterial;
-      shader.defines = { ...shader.defines, HELD: '' };
-      held.set(source, copy);
+function criarMaterialSegurado() {
+  const segurado = new Map<Material, Material>();
+  return (origem: Material): Material => {
+    let copia = segurado.get(origem);
+    if (!copia) {
+      copia = origem.clone();
+      const sombreador = copia as ShaderMaterial;
+      sombreador.defines = { ...sombreador.defines, HELD: '' };
+      segurado.set(origem, copia);
     }
-    return copy;
+    return copia;
   };
 }
 
-export function createFloorHeads(scene: Scene, models: ModelStore): Map<FloorToolKind, FloorHead> {
-  const held = createHeldMaterial();
-  const build = (kind: FloorToolKind): FloorHead => {
-    const { model, widthMeters } = FLOOR_MODELS[kind];
-    const root = models.getModel(model).clone();
-    root.traverse((child) => {
-      if (child instanceof Mesh && !Array.isArray(child.material))
-        child.material = held(child.material);
+export function criarCabecasDoChao(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+): Map<TipoDaFerramentaDoChao, CabecaDoChao> {
+  const segurado = criarMaterialSegurado();
+  const montar = (tipo: TipoDaFerramentaDoChao): CabecaDoChao => {
+    const { model: modelo, larguraEmMetros } = MODELOS_DO_CHAO[tipo];
+    const raiz = modelos.pegarModelo(modelo).clone();
+    raiz.traverse((filho) => {
+      if (filho instanceof Mesh && !Array.isArray(filho.material))
+        filho.material = segurado(filho.material);
     });
-    const handle = root.getObjectByName('handle') ?? null;
-    const socket = handle
-      ? handle.position.clone()
-      : new Box3().setFromObject(root).getCenter(root.position.clone());
-    handle?.removeFromParent();
-    root.visible = false;
-    scene.add(root);
-    if (handle) {
-      handle.visible = false;
-      scene.add(handle);
+    const cabo = raiz.getObjectByName('handle') ?? null;
+    const encaixe = cabo
+      ? cabo.position.clone()
+      : new Box3().setFromObject(raiz).getCenter(raiz.position.clone());
+    cabo?.removeFromParent();
+    raiz.visible = false;
+    cena.add(raiz);
+    if (cabo) {
+      cabo.visible = false;
+      cena.add(cabo);
     }
-    const setLevel = kind === 'machine' ? addBarRings(root) : () => {};
-    return { head: root, handle, socket, modelWidthMeters: widthMeters, setLevel };
+    const definirNivel = tipo === 'machine' ? acrescentarAneisDaBarra(raiz) : () => {};
+    return { cabeca: raiz, cabo, encaixe, larguraDoModeloEmMetros: larguraEmMetros, definirNivel };
   };
-  const kinds = [...new Set(FLOOR_TOOLS.map((tool) => tool.kind))];
-  return new Map(kinds.map((kind) => [kind, build(kind)]));
+  const tipos = [...new Set(FERRAMENTAS_DO_CHAO.map((ferramenta) => ferramenta.tipo))];
+  return new Map(tipos.map((tipo) => [tipo, montar(tipo)]));
 }

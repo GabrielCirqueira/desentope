@@ -1,106 +1,106 @@
 // Níveis de qualidade. Os três têm a mesma cara: mudam só a nitidez e a distância.
-export const QUALITY_LEVELS = ['light', 'normal', 'high'] as const;
-export type QualityLevel = (typeof QUALITY_LEVELS)[number];
+export const NIVEIS_DA_QUALIDADE = ['light', 'normal', 'high'] as const;
+export type NivelDaQualidade = (typeof NIVEIS_DA_QUALIDADE)[number];
 
 /** Os modelos leves têm os mesmos nomes, partes e encaixes: só a pasta muda. */
-export type ModelsDir = 'models' | 'models-light';
+export type DirecaoDosModelos = 'models' | 'models-light';
 
-export interface QualityPreset {
+export interface AjusteDaQualidade {
   /** Pasta do modelo de perto. O cenário e os alvos de longe usam sempre a leve. */
-  modelsDir: ModelsDir;
+  direcaoDosModelos: DirecaoDosModelos;
   /** No máximo, quantas peças soltas aparecem na pilha. */
-  loosePieces: number;
+  pecasDoSolto: number;
   /** Até onde o alvo usa o modelo normal; mais longe, o leve. Nenhum alvo some por distância. */
-  normalDrawMeters: number;
+  desenhoDoNormalEmMetros: number;
   /** Pontos desenhados por ponto da tela, no máximo (telas densas). */
-  maxPixelRatio: number;
+  proporcaoDoPixelMaximo: number;
   /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
-  maxRenderPixels: number;
+  desenharMaximoEmPixels: number;
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
-  shadows: boolean;
+  sombras: boolean;
   /** Falso: só prédio e árvore fazem sombra (F42, decisão D6). */
-  detailShadows: boolean;
+  sombrasDoDetalhe: boolean;
   /** Reflexo da água: largura da imagem e de quantos em quantos quadros ela é redesenhada. */
-  reflection: { widthPixels: number; everyFrames: number };
+  reflexo: { larguraEmPixels: number; quadrosDoIntervalo: number };
   /** Lado do mapa de sombra do sol, em pixels. */
-  shadowMapSize: number;
+  tamanhoDoMapaDaSombra: number;
   /** A resolução começa (e não passa) daqui; 1 = a da tela. */
-  maxScale: number;
+  escalaMaxima: number;
   /** Até onde a resolução automática pode baixar. Igual a `maxScale`: nunca baixa. */
-  minScale: number;
+  escalaMinima: number;
 }
 
-export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
+export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> = {
   light: {
-    modelsDir: 'models',
-    loosePieces: 60,
-    normalDrawMeters: 2.5,
-    maxPixelRatio: 1,
-    maxRenderPixels: 2_073_600,
+    direcaoDosModelos: 'models',
+    pecasDoSolto: 60,
+    desenhoDoNormalEmMetros: 2.5,
+    proporcaoDoPixelMaximo: 1,
+    desenharMaximoEmPixels: 2_073_600,
     antialias: true,
-    reflection: { widthPixels: 384, everyFrames: 3 },
-    shadows: true,
-    detailShadows: false,
-    shadowMapSize: 1_024,
-    maxScale: 0.85,
-    minScale: 0.7,
+    reflexo: { larguraEmPixels: 384, quadrosDoIntervalo: 3 },
+    sombras: true,
+    sombrasDoDetalhe: false,
+    tamanhoDoMapaDaSombra: 1_024,
+    escalaMaxima: 0.85,
+    escalaMinima: 0.7,
   },
   normal: {
-    modelsDir: 'models',
-    loosePieces: 110,
-    normalDrawMeters: 9,
-    maxPixelRatio: 1,
-    maxRenderPixels: 2_073_600,
+    direcaoDosModelos: 'models',
+    pecasDoSolto: 110,
+    desenhoDoNormalEmMetros: 9,
+    proporcaoDoPixelMaximo: 1,
+    desenharMaximoEmPixels: 2_073_600,
     antialias: true,
-    reflection: { widthPixels: 640, everyFrames: 2 },
-    shadows: true,
-    detailShadows: true,
-    shadowMapSize: 2_048,
-    maxScale: 1,
-    minScale: 0.7,
+    reflexo: { larguraEmPixels: 640, quadrosDoIntervalo: 2 },
+    sombras: true,
+    sombrasDoDetalhe: true,
+    tamanhoDoMapaDaSombra: 2_048,
+    escalaMaxima: 1,
+    escalaMinima: 0.7,
   },
   high: {
-    modelsDir: 'models',
-    loosePieces: 150,
-    normalDrawMeters: 25,
-    maxPixelRatio: 1.5,
-    maxRenderPixels: 8_294_400,
+    direcaoDosModelos: 'models',
+    pecasDoSolto: 150,
+    desenhoDoNormalEmMetros: 25,
+    proporcaoDoPixelMaximo: 1.5,
+    desenharMaximoEmPixels: 8_294_400,
     antialias: true,
-    reflection: { widthPixels: 1_024, everyFrames: 1 },
-    shadows: true,
-    detailShadows: true,
-    shadowMapSize: 4_096,
-    maxScale: 1,
-    minScale: 1,
+    reflexo: { larguraEmPixels: 1_024, quadrosDoIntervalo: 1 },
+    sombras: true,
+    sombrasDoDetalhe: true,
+    tamanhoDoMapaDaSombra: 4_096,
+    escalaMaxima: 1,
+    escalaMinima: 1,
   },
 };
 
-export const QUALITY = {
+export const QUALIDADE = {
   /** Mude quando a regra de escolha automática mudar: a medida guardada deixa de valer. */
-  autoRuleVersion: 2,
-  adaptive: {
-    windowSeconds: 1,
+  versaoDaRegraAutomatica: 2,
+  ajustavel: {
+    janelaEmSegundos: 1,
     /** Média acima disto: a placa não está dando conta (menos de 54 quadros). */
-    slowFrameSeconds: 0.0185,
+    quadroLentoEmSegundos: 0.0185,
     /** Média abaixo disto: há folga para voltar a subir. */
-    fastFrameSeconds: 0.0172,
+    quadroRapidoEmSegundos: 0.0172,
     /** Pausa longa (aba trocada, carregamento) não conta. */
-    ignoreFrameSeconds: 0.25,
-    stepDown: 0.85,
-    stepUp: 1.1,
-    fastWindowsToRaise: 5,
+    quadroDoDescarteEmSegundos: 0.25,
+    passoParaBaixo: 0.85,
+    passoParaCima: 1.1,
+    janelasRapidasParaSubida: 5,
   },
   /** Sugestão de baixar a qualidade: só sugere, nunca troca sozinho. */
-  suggest: {
+  sugerir: {
     /** O carregamento e os primeiros quadros não contam. */
-    warmupSeconds: 2,
+    aquecimentoEmSegundos: 2,
     /** No modo automático, a primeira medida dura isto. */
-    firstSampleSeconds: 5,
+    primeiraAmostraEmSegundos: 5,
     /** Fora do modo automático, quanto tempo lento seguido até sugerir. */
-    slowSeconds: 10,
-    slowAverageFps: 40,
+    lentoEmSegundos: 10,
+    quadrosDaMediaLenta: 40,
   },
   /** Trechos do nome da placa que indicam desenho por software. */
-  softwareRendererNames: ['basic render', 'swiftshader', 'llvmpipe', 'software'],
+  nomesDaDesenhistaDoPrograma: ['basic render', 'swiftshader', 'llvmpipe', 'software'],
 } as const;

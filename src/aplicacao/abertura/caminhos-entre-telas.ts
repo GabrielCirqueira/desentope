@@ -1,4 +1,4 @@
-export type Screen =
+export type Tela =
   | 'title'
   | 'menu'
   | 'playing'
@@ -14,7 +14,7 @@ export type Screen =
   | 'result';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
-export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
+export const PASSAGENS: Readonly<Record<Tela, readonly Tela[]>> = {
   title: ['menu', 'playing'],
   menu: ['playing', 'options', 'confirm', 'achievements', 'credits', 'help'],
   playing: ['paused', 'shop', 'collection', 'map', 'result'],
@@ -31,42 +31,40 @@ export const TRANSITIONS: Readonly<Record<Screen, readonly Screen[]>> = {
 };
 
 /** As telas abertas por cima de outra, que voltam para ela. */
-const OVERLAYS: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
+const CAMADAS: readonly Tela[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
-function backTarget(current: Screen, previous: Screen): Screen | null {
-  if (current === 'paused' || current === 'shop' || current === 'collection' || current === 'map')
+function alvoDoFundo(atual: Tela, anterior: Tela): Tela | null {
+  if (atual === 'paused' || atual === 'shop' || atual === 'collection' || atual === 'map')
     return 'playing';
-  return OVERLAYS.includes(current) ? previous : null;
+  return CAMADAS.includes(atual) ? anterior : null;
 }
 
-export function createScreens(onChange: (screen: Screen, from: Screen) => void) {
-  let current: Screen = 'title';
+export function criarTelas(aoMudar: (tela: Tela, from: Tela) => void) {
+  let atual: Tela = 'title';
   // De onde as opções e a confirmação foram abertas.
-  let opener: Screen = 'menu';
+  let abertura: Tela = 'menu';
 
-  const go = (next: Screen): boolean => {
-    if (!TRANSITIONS[current].includes(next)) return false;
-    const from = current;
-    if (OVERLAYS.includes(next)) opener = from;
-    current = next;
-    onChange(next, from);
+  const go = (proximo: Tela): boolean => {
+    if (!PASSAGENS[atual].includes(proximo)) return false;
+    const from = atual;
+    if (CAMADAS.includes(proximo)) abertura = from;
+    atual = proximo;
+    aoMudar(proximo, from);
     return true;
   };
 
   return {
-    current: () => current,
+    atual: () => atual,
     /** A praça está de fundo do menu, e não da partida. */
-    overMenu: () =>
-      current === 'title' ||
-      current === 'menu' ||
-      (OVERLAYS.includes(current) && opener === 'menu'),
+    sobreMenu: () =>
+      atual === 'title' || atual === 'menu' || (CAMADAS.includes(atual) && abertura === 'menu'),
     go,
-    back(): boolean {
-      const target = backTarget(current, opener);
-      return target !== null && go(target);
+    fundo(): boolean {
+      const alvo = alvoDoFundo(atual, abertura);
+      return alvo !== null && go(alvo);
     },
   };
 }
 
-export type Screens = ReturnType<typeof createScreens>;
+export type Telas = ReturnType<typeof criarTelas>;

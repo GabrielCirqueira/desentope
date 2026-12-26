@@ -10,7 +10,7 @@ export const inicio = `(() => {
     stick(i, v) { pad.axes[i] = v; } };
 })()`;
 
-const espera = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const espera = (ms: number): Promise<void> => new Promise((pronto) => setTimeout(pronto, ms));
 
 /** O que os trechos usam: apertar um botão, ler a tela e anotar o resultado. */
 function ferramentas(p: Palco) {
@@ -26,10 +26,10 @@ function ferramentas(p: Palco) {
     await p.passo(2);
     await espera(60);
   };
-  const tela = () => p.rodar('window.__palco.screens.current()');
-  const vai = (x: number, z: number, yaw: number, pitch = -0.1): Promise<unknown> =>
+  const tela = () => p.rodar('window.__palco.telas.current()');
+  const vai = (x: number, z: number, giro: number, inclinacao = -0.1): Promise<unknown> =>
     p.rodar(
-      `for (const k of ['player', 'previousPlayer']) Object.assign(window.__palco.estado[k], { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); window.__palco.passo(10)`,
+      `for (const k of ['jogador', 'jogadorAnterior']) Object.assign(window.__palco.estado[k], { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); window.__palco.passo(10)`,
     );
 
   return { conferir, aperta, tela, vai };
@@ -41,21 +41,21 @@ async function noJogo(p: Palco, { conferir, aperta, tela }: Ferramentas): Promis
   const tudo = { scrubber: 3, rake: 3, grabber: 3, shovel: 3, hook: 3, hose: 3 };
   await p.montar({ limpo: 60, dinheiro: 20_000, ferramentas: tudo });
 
-  const antes = (await p.estado('({ x: s.player.x, z: s.player.z, yaw: s.player.yaw })')) as {
+  const antes = (await p.estado('({ x: s.jogador.x, z: s.jogador.z, giro: s.jogador.giro })')) as {
     x: number;
     z: number;
-    yaw: number;
+    giro: number;
   };
   await p.rodar('window.__pad.stick(1, -1); window.__pad.stick(2, 0.8)');
   await p.passo(40);
   await p.rodar('window.__pad.stick(1, 0); window.__pad.stick(2, 0)');
   const depois = (await p.estado(
-    '({ x: s.player.x, z: s.player.z, yaw: s.player.yaw })',
+    '({ x: s.jogador.x, z: s.jogador.z, giro: s.jogador.giro })',
   )) as typeof antes;
   conferir('alavanca esquerda anda', Math.hypot(depois.x - antes.x, depois.z - antes.z) > 0.5);
-  conferir('alavanca direita olha', Math.abs(depois.yaw - antes.yaw) > 0.2);
+  conferir('alavanca direita olha', Math.abs(depois.giro - antes.giro) > 0.2);
 
-  const mao = () => p.estado('s.tools.held');
+  const mao = () => p.estado('s.ferramentas.segurado');
   const primeira = await mao();
   await aperta(5);
   const segunda = await mao();
@@ -68,12 +68,12 @@ async function noJogo(p: Palco, { conferir, aperta, tela }: Ferramentas): Promis
 
   await p.rodar(`(() => {
     const s = window.__palco.estado;
-    const t = s.targets.find((t) => t.kind === 'pile' && t.piecesLeft > 0);
-    window.__alvo = t.index;
-    window.__palco.olharPara(t.index, 2);
+    const t = s.alvos.find((t) => t.tipo === 'pile' && t.pecasRestantes > 0);
+    window.__alvo = t.indice;
+    window.__palco.olharPara(t.indice, 2);
   })()`);
   const sujo = await p.estado(
-    's.sludge.cells.reduce((n, c) => n + (c > 0 ? 1 : 0), 0) + s.targets.reduce((n, t) => n + t.piecesLeft, 0)',
+    's.lodo.cells.reduce((n, c) => n + (c > 0 ? 1 : 0), 0) + s.alvos.reduce((n, t) => n + t.pecasRestantes, 0)',
   );
   await p.rodar('window.__pad.hold(7, true); window.__pad.stick(1, -0.6)');
   await p.passo(180);
@@ -81,7 +81,7 @@ async function noJogo(p: Palco, { conferir, aperta, tela }: Ferramentas): Promis
   await p.foto('1-tela-com-os-botoes');
   await p.rodar('window.__pad.hold(7, false); window.__pad.stick(1, 0)');
   const limpo = await p.estado(
-    's.sludge.cells.reduce((n, c) => n + (c > 0 ? 1 : 0), 0) + s.targets.reduce((n, t) => n + t.piecesLeft, 0)',
+    's.lodo.cells.reduce((n, c) => n + (c > 0 ? 1 : 0), 0) + s.alvos.reduce((n, t) => n + t.pecasRestantes, 0)',
   );
   conferir('RT usa a ferramenta', Number(limpo) < Number(sujo));
 
@@ -107,7 +107,7 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
 
   await p.montar(
     { limpo: 100, dinheiro: 20_000 },
-    "(s) => { s.finale = { stage: 'done', seconds: 0 }; }",
+    "(s) => { s.finale = { etapa: 'done', segundos: 0 }; }",
   );
   const banco = (await p.rodar(
     `(async () => { const r = (await import('#configuracao/reabertura/consertos')).REPAIRS[0]; return { x: r.x, z: r.z }; })()`,
@@ -116,21 +116,21 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
   await p.rodar('window.__pad.hold(2, true)');
   await p.segundos(4);
   await p.rodar('window.__pad.hold(2, false)');
-  conferir('segurar X conserta', await p.estado('s.revival.repaired[0] === true'));
+  conferir('segurar X conserta', await p.estado('s.reabertura.consertado[0] === true'));
 
   await p.montar({ regiao: 'market', limpo: 60, dinheiro: 20_000 });
   await p.rodar(`(() => { const s = window.__palco.estado;
-    Object.assign(s.player, { x: 0, z: 6, yaw: 0, pitch: -0.2 }); Object.assign(s.previousPlayer, s.player);
-    Object.assign(s.cart, { x: 0, z: 4.8, held: false }); window.__palco.passo(5); })()`);
+    Object.assign(s.jogador, { x: 0, z: 6, giro: 0, inclinacao: -0.2 }); Object.assign(s.jogadorAnterior, s.jogador);
+    Object.assign(s.carrinho, { x: 0, z: 4.8, segurado: false }); window.__palco.passo(5); })()`);
   await aperta(2);
-  conferir('X pega o carrinho', await p.estado('s.cart.held'));
+  conferir('X pega o carrinho', await p.estado('s.carrinho.segurado'));
   await aperta(2);
-  conferir('X solta o carrinho', !(await p.estado('s.cart.held')));
+  conferir('X solta o carrinho', !(await p.estado('s.carrinho.segurado')));
 
   await p.montar({ regiao: 'park', limpo: 99, dinheiro: 90_000, consertos: [...Array(21).keys()] });
   const brinquedo = (await p.rodar(`(async () => {
-    const { regionData } = await import('#regras/regioes/dados-da-regiao');
-    const r = regionData('park').repairs.find((r) => r.whole === 'swing');
+    const { dadosDaRegiao } = await import('#regras/regioes/dados-da-regiao');
+    const r = dadosDaRegiao('park').consertos.find((r) => r.whole === 'swing');
     return { x: r.x, z: r.z };
   })()`)) as { x: number; z: number };
   for (const [dx, dz] of [
@@ -139,15 +139,18 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
     [1.2, 0],
     [-1.2, 0],
   ] as const) {
-    if (await p.estado('!!s.toys.ride')) break;
+    if (await p.estado('!!s.brinquedos.passeio')) break;
     await vai(brinquedo.x + dx, brinquedo.z + dz, Math.atan2(dx, dz));
     await aperta(2);
   }
-  conferir('X senta no balanço', await p.estado("s.toys.ride?.id.startsWith('swing') === true"));
+  conferir(
+    'X senta no balanço',
+    await p.estado("s.brinquedos.passeio?.id.startsWith('swing') === true"),
+  );
 }
 
 async function naAjuda(p: Palco, { conferir, aperta }: Ferramentas): Promise<void> {
-  await p.rodar("window.__palco.screens.go('paused'); window.__palco.screens.go('help')");
+  await p.rodar("window.__palco.telas.go('paused'); window.__palco.telas.go('help')");
   await espera(400);
   const abas = ['limpe', 'praca-viva', 'feira', 'parque'];
   for (const [i, nome] of abas.entries()) {
@@ -155,7 +158,7 @@ async function naAjuda(p: Palco, { conferir, aperta }: Ferramentas): Promise<voi
     await p.foto(`${i + 2}-ajuda-${nome}`);
   }
   await p.montar({ limpo: 20 });
-  await p.rodar("window.__palco.screens.go('paused'); window.__palco.screens.go('help')");
+  await p.rodar("window.__palco.telas.go('paused'); window.__palco.telas.go('help')");
   const vistas = await p.rodar(
     "document.querySelectorAll('.help-pages .aba:not([hidden])').length",
   );

@@ -2,24 +2,24 @@ import type { Palco } from '../../comum/palco.ts';
 
 const BASE = { limpo: 100, areas: 8, niveis: { size: 3 }, consertos: [0] };
 const ACHADO =
-  "(s) => { s.finale = { stage: 'done', seconds: 0 }; s.revival.dogFound = true; s.revival.request = { ...s.revival.request, nextAt: 1e9 }; }";
-const ir = (x: number, z: number, yaw: number, pitch = 0) =>
-  `(() => { const s = window.__palco.estado; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+  "(s) => { s.finale = { etapa: 'done', segundos: 0 }; s.reabertura.cachorroAchado = true; s.reabertura.pedido = { ...s.reabertura.pedido, nextAt: 1e9 }; }";
+const ir = (x: number, z: number, giro: number, inclinacao = 0) =>
+  `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 /** Olha para o bicho; com `metros`, também chega a essa distância dele. */
-const olhar = (bicho: 'dog' | 'cat', pitch: number, metros = 0) => `(() => {
+const olhar = (bicho: 'dog' | 'cat', inclinacao: number, metros = 0) => `(() => {
   const s = window.__palco.estado;
-  const alvo = s.pets.${bicho};
-  let dx = alvo.x - s.player.x;
-  let dz = alvo.z - s.player.z;
+  const alvo = s.bichos.${bicho};
+  let dx = alvo.x - s.jogador.x;
+  let dz = alvo.z - s.jogador.z;
   const longe = Math.hypot(dx, dz) || 1;
-  if (${metros} > 0) Object.assign(s.player, { x: alvo.x - (dx / longe) * ${metros}, z: alvo.z - (dz / longe) * ${metros} });
-  Object.assign(s.player, { yaw: Math.atan2(-dx, -dz), pitch: ${pitch} });
-  Object.assign(s.previousPlayer, s.player);
+  if (${metros} > 0) Object.assign(s.jogador, { x: alvo.x - (dx / longe) * ${metros}, z: alvo.z - (dz / longe) * ${metros} });
+  Object.assign(s.jogador, { giro: Math.atan2(-dx, -dz), inclinacao: ${inclinacao} });
+  Object.assign(s.jogadorAnterior, s.jogador);
 })()`;
 const cao =
-  'JSON.stringify(s.pets.dog, (k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v))';
+  'JSON.stringify(s.bichos.dog, (k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v))';
 const gato =
-  'JSON.stringify(s.pets.cat, (k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v))';
+  'JSON.stringify(s.bichos.cat, (k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v))';
 
 export default async function prova(p: Palco): Promise<void> {
   await p.montar(BASE, ACHADO);
@@ -35,7 +35,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.segundos(2.5);
   // De lado, para se ver que está sentado.
   await p.rodar(
-    `(() => { const s = window.__palco.estado; const d = s.pets.dog; const x = d.x + Math.cos(d.facing) * 2; const z = d.z - Math.sin(d.facing) * 2; Object.assign(s.player, { x, z, yaw: Math.atan2(x - d.x, z - d.z), pitch: -0.5 }); Object.assign(s.previousPlayer, s.player); })()`,
+    `(() => { const s = window.__palco.estado; const d = s.bichos.dog; const x = d.x + Math.cos(d.virado) * 2; const z = d.z - Math.sin(d.virado) * 2; Object.assign(s.jogador, { x, z, giro: Math.atan2(x - d.x, z - d.z), inclinacao: -0.5 }); Object.assign(s.jogadorAnterior, s.jogador); })()`,
   );
   await p.segundos(0.3);
   console.log('sentado', await p.estado(cao));
@@ -50,7 +50,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.foto('4-carinho');
 
   // Sujo: há raros escondidos por perto.
-  await p.montar({ dinheiro: 0 }, '(s) => { s.revival.dogFound = true; }');
+  await p.montar({ dinheiro: 0 }, '(s) => { s.reabertura.cachorroAchado = true; }');
   await p.segundos(0.7);
   await p.rodar(olhar('dog', -0.35, 2.6));
   await p.passo(2);
@@ -68,7 +68,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.rodar(olhar('cat', -0.25, 6));
   await p.segurar('ShiftLeft');
   await p.segurar('KeyW');
-  await p.ate('s.pets.cat.fleeing', 180);
+  await p.ate('s.bichos.cat.fugindo', 180);
   await p.soltar('KeyW');
   await p.soltar('ShiftLeft');
   await p.segundos(0.35);
@@ -105,9 +105,9 @@ async function regioesEOpcao(p: Palco): Promise<void> {
   await p.montar(BASE, ACHADO);
   await p.segundos(0.5);
   console.log('antes de desligar', await p.estado(cao));
-  await p.rodar('window.__palco.game.setDogCompanion(false)');
+  await p.rodar('window.__palco.jogo.definirCompanhiaDoCachorro(false)');
   await p.segundos(0.5);
-  console.log('desligado', await p.estado(cao), await p.estado('s.pets.companion'));
+  console.log('desligado', await p.estado(cao), await p.estado('s.bichos.companhia'));
   await p.tecla('Escape');
   await p.rodar(
     "[...document.querySelectorAll('button')].find((b) => /op[çc][õo]es/i.test(b.textContent))?.click()",

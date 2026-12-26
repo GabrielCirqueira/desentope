@@ -1,106 +1,106 @@
 // Os 8 consertos da praça (lote 9, tópico 162): um por área, na ordem das áreas.
-import type { ModelName } from '#configuracao/cena/modelos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
-export interface RepairRules {
+export interface RegrasDoConserto {
   /** Peça quebrada e peça inteira, como no registro de modelos. */
-  broken: ModelName;
-  whole: ModelName;
+  quebrado: NomeDoModelo;
+  inteiro: NomeDoModelo;
   /** O que a pessoa vê no texto (chave de `locales`). */
-  nameKey: string;
+  chaveDoNome: string;
   x: number;
   z: number;
   rotationY: number;
-  priceDollars: number;
+  precoEmDinheiro: number;
   /** Montar uma peça nova em vez de consertar uma quebrada (as barracas da feira). */
-  assemble?: boolean;
+  montar?: boolean;
   /** Plantar (árvore, canteiro): muda o texto e a marca no chão. */
   plant?: boolean;
   /** O `id` do lugar no mapa, quando a peça nasce de um (tópico 183). */
-  slotId?: string;
+  idDoLugar?: string;
 }
 
-export const REPAIRS: readonly RepairRules[] = [
+export const CONSERTOS: readonly RegrasDoConserto[] = [
   {
-    broken: 'bench-broken',
-    whole: 'bench',
-    nameKey: 'repair.bench',
+    quebrado: 'bench-broken',
+    inteiro: 'bench',
+    chaveDoNome: 'repair.bench',
     x: 3.8,
     z: 11.2,
     rotationY: 0,
-    priceDollars: 15,
+    precoEmDinheiro: 15,
   },
   {
-    broken: 'cafe-table-broken',
-    whole: 'cafe-table',
-    nameKey: 'repair.cafeTable',
+    quebrado: 'cafe-table-broken',
+    inteiro: 'cafe-table',
+    chaveDoNome: 'repair.cafeTable',
     x: -15.5,
     z: 11.5,
     rotationY: 0,
-    priceDollars: 50,
+    precoEmDinheiro: 50,
   },
   {
-    broken: 'popcorn-cart-broken',
-    whole: 'popcorn-cart',
-    nameKey: 'repair.popcornCart',
+    quebrado: 'popcorn-cart-broken',
+    inteiro: 'popcorn-cart',
+    chaveDoNome: 'repair.popcornCart',
     x: -15.5,
     z: -0.5,
     rotationY: 1.57,
-    priceDollars: 300,
+    precoEmDinheiro: 300,
   },
   {
-    broken: 'planter-square-broken',
-    whole: 'planter-square',
-    nameKey: 'repair.planter',
+    quebrado: 'planter-square-broken',
+    inteiro: 'planter-square',
+    chaveDoNome: 'repair.planter',
     x: -15.5,
     z: -19.5,
     rotationY: 0,
-    priceDollars: 1_200,
+    precoEmDinheiro: 1_200,
   },
   {
-    broken: 'swing-broken',
-    whole: 'swing',
-    nameKey: 'repair.swing',
+    quebrado: 'swing-broken',
+    inteiro: 'swing',
+    chaveDoNome: 'repair.swing',
     x: 3.5,
     z: -19.5,
     rotationY: 0,
-    priceDollars: 3_500,
+    precoEmDinheiro: 3_500,
   },
   {
-    broken: 'bus-stop-broken',
-    whole: 'bus-stop',
-    nameKey: 'repair.busStop',
+    quebrado: 'bus-stop-broken',
+    inteiro: 'bus-stop',
+    chaveDoNome: 'repair.busStop',
     x: 15.5,
     z: -19.5,
     rotationY: 3.14,
-    priceDollars: 10_000,
+    precoEmDinheiro: 10_000,
   },
   {
-    broken: 'lamp-post-broken',
-    whole: 'lamp-post',
-    nameKey: 'repair.lampPost',
+    quebrado: 'lamp-post-broken',
+    inteiro: 'lamp-post',
+    chaveDoNome: 'repair.lampPost',
     x: 15.5,
     z: -0.5,
     rotationY: 0,
-    priceDollars: 20_000,
+    precoEmDinheiro: 20_000,
   },
   {
-    broken: 'fountain-broken',
-    whole: 'fountain',
-    nameKey: 'repair.fountain',
+    quebrado: 'fountain-broken',
+    inteiro: 'fountain',
+    chaveDoNome: 'repair.fountain',
     x: 15.5,
     z: 11.5,
     rotationY: 0,
-    priceDollars: 45_000,
+    precoEmDinheiro: 45_000,
   },
 ];
 
 /** Em volta do conserto não pode haver lodo nem monte (vale lodo e monte). */
-export const REPAIR = {
-  cleanRadiusMeters: 2.5,
-  reachMeters: 2.5,
-  holdSeconds: 1.2,
+export const CONSERTO = {
+  raioLimpoEmMetros: 2.5,
+  alcanceEmMetros: 2.5,
+  seguradaEmSegundos: 1.2,
   /** Pedaço do dinheiro que volta como caixinha, se há morador perto. */
-  refundShare: 0.1,
-  residentThanksMeters: 12,
-  swapSeconds: 0.5,
+  parteDaDevolucao: 0.1,
+  agradecimentoDoMoradorEmMetros: 12,
+  trocaEmSegundos: 0.5,
 } as const;

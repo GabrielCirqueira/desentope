@@ -6,115 +6,123 @@ import {
   Object3D,
   SphereGeometry,
 } from 'three';
-import { TOYS } from '#configuracao/parque/brinquedos';
-import { GAZEBO_LIGHTS, PARK_LIFE } from '#configuracao/parque/vida-do-parque';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createParkKids } from '#desenho/parque/criancas';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
+import { LUZES_DO_CORETO, VIDA_DO_PARQUE } from '#configuracao/parque/vida-do-parque';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarCriancasDoParque } from '#desenho/parque/criancas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-const dummy = new Object3D();
-const tint = new Color();
+const provisorio = new Object3D();
+const tom = new Color();
 
 /** Borboletas e passarinhos que aparecem à medida que as plantas do parque crescem. */
-export function createParkLife(group: Group, models: ModelStore) {
-  const plants = regionData('park').repairs.filter((repair) => repair.plant);
+export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
+  const plantas = dadosDaRegiao('park').consertos.filter((conserto) => conserto.plant);
   const material = new MeshBasicMaterial({ color: 0xffffff });
-  const mesh = new InstancedMesh(
-    new SphereGeometry(PARK_LIFE.radiusMeters, 6, 4),
+  const malha = new InstancedMesh(
+    new SphereGeometry(VIDA_DO_PARQUE.raioEmMetros, 6, 4),
     material,
-    PARK_LIFE.maxCritters,
+    VIDA_DO_PARQUE.bichinhosMaximos,
   );
-  mesh.frustumCulled = false;
-  for (let i = 0; i < PARK_LIFE.maxCritters; i++) {
-    mesh.setColorAt(i, tint.setHex(PARK_LIFE.colors[i % PARK_LIFE.colors.length] ?? 0xffffff));
-  }
-  mesh.count = 0;
-  group.add(mesh);
-  const bulbs = new InstancedMesh(
-    new SphereGeometry(GAZEBO_LIGHTS.bulbMeters, 6, 4),
-    new MeshBasicMaterial({ color: 0xffffff }),
-    GAZEBO_LIGHTS.count,
-  );
-  bulbs.frustumCulled = false;
-  bulbs.visible = false;
-  for (let i = 0; i < GAZEBO_LIGHTS.count; i++) {
-    const angle = (i / GAZEBO_LIGHTS.count) * Math.PI * 2;
-    dummy.position.set(
-      TOYS.gazebo.x + Math.cos(angle) * GAZEBO_LIGHTS.radiusMeters,
-      GAZEBO_LIGHTS.heightMeters,
-      TOYS.gazebo.z + Math.sin(angle) * GAZEBO_LIGHTS.radiusMeters,
-    );
-    dummy.updateMatrix();
-    bulbs.setMatrixAt(i, dummy.matrix);
-    bulbs.setColorAt(
+  malha.frustumCulled = false;
+  for (let i = 0; i < VIDA_DO_PARQUE.bichinhosMaximos; i++) {
+    malha.setColorAt(
       i,
-      tint.setHex(GAZEBO_LIGHTS.colors[i % GAZEBO_LIGHTS.colors.length] ?? 0xffffff),
+      tom.setHex(VIDA_DO_PARQUE.cores[i % VIDA_DO_PARQUE.cores.length] ?? 0xffffff),
     );
   }
-  group.add(bulbs);
-  const kids = createParkKids(group, models);
-  let clock = 0;
+  malha.count = 0;
+  grupo.add(malha);
+  const lampadas = new InstancedMesh(
+    new SphereGeometry(LUZES_DO_CORETO.lampadaEmMetros, 6, 4),
+    new MeshBasicMaterial({ color: 0xffffff }),
+    LUZES_DO_CORETO.quantidade,
+  );
+  lampadas.frustumCulled = false;
+  lampadas.visible = false;
+  for (let i = 0; i < LUZES_DO_CORETO.quantidade; i++) {
+    const angulo = (i / LUZES_DO_CORETO.quantidade) * Math.PI * 2;
+    provisorio.position.set(
+      BRINQUEDOS.gazebo.x + Math.cos(angulo) * LUZES_DO_CORETO.raioEmMetros,
+      LUZES_DO_CORETO.alturaEmMetros,
+      BRINQUEDOS.gazebo.z + Math.sin(angulo) * LUZES_DO_CORETO.raioEmMetros,
+    );
+    provisorio.updateMatrix();
+    lampadas.setMatrixAt(i, provisorio.matrix);
+    lampadas.setColorAt(
+      i,
+      tom.setHex(LUZES_DO_CORETO.cores[i % LUZES_DO_CORETO.cores.length] ?? 0xffffff),
+    );
+  }
+  grupo.add(lampadas);
+  const criancas = criarCriancasDoParque(grupo, modelos);
+  let relogio = 0;
   return {
-    update(state: GameState, seconds: number): void {
-      clock += seconds;
-      kids(state, clock);
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      relogio += segundos;
+      criancas(estado, relogio);
       // Acesas enquanto a pessoa está no coreto; piscam em ondas.
-      bulbs.visible = state.toys.ride?.id === TOYS.gazebo.id;
-      if (bulbs.visible) {
-        const phase = (clock / GAZEBO_LIGHTS.blinkSeconds) * Math.PI * 2;
-        bulbs.scale.setScalar(1 + Math.sin(phase) * 0.12);
+      lampadas.visible = estado.brinquedos.passeio?.id === BRINQUEDOS.gazebo.id;
+      if (lampadas.visible) {
+        const fase = (relogio / LUZES_DO_CORETO.piscadaEmSegundos) * Math.PI * 2;
+        lampadas.scale.setScalar(1 + Math.sin(fase) * 0.12);
       }
-      const placed = plants.filter((_, i) => state.revival.repaired[plantIndex(i)]).length;
-      const count = Math.min(
-        PARK_LIFE.maxCritters,
-        Math.round((placed / PARK_LIFE.plantsForAll) * PARK_LIFE.maxCritters),
+      const colocado = plantas.filter(
+        (_, i) => estado.reabertura.consertado[plantarIndice(i)],
+      ).length;
+      const quantidade = Math.min(
+        VIDA_DO_PARQUE.bichinhosMaximos,
+        Math.round((colocado / VIDA_DO_PARQUE.plantasParaTodo) * VIDA_DO_PARQUE.bichinhosMaximos),
       );
-      mesh.count = count;
-      if (count === 0) return;
-      for (let i = 0; i < count; i++) {
-        const plant = plants[(i * 3) % Math.max(1, plants.length)];
-        if (!plant) continue;
-        const angle =
-          clock * PARK_LIFE.turnsPerSecond * (1 + (i % 4) * 0.35) * Math.PI * 2 + i * 1.7;
-        dummy.position.set(
-          plant.x + Math.cos(angle) * PARK_LIFE.orbitMeters,
-          PARK_LIFE.heightMeters + Math.sin(angle * 3.1 + i) * PARK_LIFE.bobMeters,
-          plant.z + Math.sin(angle) * PARK_LIFE.orbitMeters,
+      malha.count = quantidade;
+      if (quantidade === 0) return;
+      for (let i = 0; i < quantidade; i++) {
+        const planta = plantas[(i * 3) % Math.max(1, plantas.length)];
+        if (!planta) continue;
+        const angulo =
+          relogio * VIDA_DO_PARQUE.voltasPorSegundo * (1 + (i % 4) * 0.35) * Math.PI * 2 + i * 1.7;
+        provisorio.position.set(
+          planta.x + Math.cos(angulo) * VIDA_DO_PARQUE.orbitaEmMetros,
+          VIDA_DO_PARQUE.alturaEmMetros +
+            Math.sin(angulo * 3.1 + i) * VIDA_DO_PARQUE.balancoEmMetros,
+          planta.z + Math.sin(angulo) * VIDA_DO_PARQUE.orbitaEmMetros,
         );
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+        provisorio.updateMatrix();
+        malha.setMatrixAt(i, provisorio.matrix);
       }
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      malha.instanceMatrix.needsUpdate = true;
+      if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
     },
     dispose(): void {
-      mesh.geometry.dispose();
+      malha.geometry.dispose();
       material.dispose();
-      mesh.dispose();
-      bulbs.geometry.dispose();
-      (bulbs.material as MeshBasicMaterial).dispose();
-      bulbs.dispose();
+      malha.dispose();
+      lampadas.geometry.dispose();
+      (lampadas.material as MeshBasicMaterial).dispose();
+      lampadas.dispose();
     },
   };
 }
 
 /** O índice do conserto da i-ésima planta, na lista de consertos do parque. */
-function plantIndex(i: number): number {
-  const { repairs } = regionData('park');
-  let seen = -1;
-  for (const [index, repair] of repairs.entries()) {
-    if (repair.plant) seen++;
-    if (seen === i) return index;
+function plantarIndice(i: number): number {
+  const { consertos } = dadosDaRegiao('park');
+  let visto = -1;
+  for (const [indice, conserto] of consertos.entries()) {
+    if (conserto.plant) visto++;
+    if (visto === i) return indice;
   }
   return -1;
 }
 
 /** Quanto das plantas do parque já foi feito (0 a 1), para a luz e a vida em volta. */
-export function parkPlantShare(state: GameState): number {
-  const { repairs } = regionData('park');
-  const total = repairs.filter((repair) => repair.plant).length;
-  if (total === 0 || state.region !== 'park') return 0;
-  const done = repairs.filter((repair, i) => repair.plant && state.revival.repaired[i]).length;
-  return Math.min(1, done / total);
+export function parteDaPlantaDoParque(estado: EstadoDoJogo): number {
+  const { consertos } = dadosDaRegiao('park');
+  const total = consertos.filter((conserto) => conserto.plant).length;
+  if (total === 0 || estado.regiao !== 'park') return 0;
+  const pronto = consertos.filter(
+    (conserto, i) => conserto.plant && estado.reabertura.consertado[i],
+  ).length;
+  return Math.min(1, pronto / total);
 }

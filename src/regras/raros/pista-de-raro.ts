@@ -1,53 +1,55 @@
-import { RARES, type RareId } from '#configuracao/raros/raros';
-import type { GameState } from '#regras/partida/estado';
-import { getRareHideout, getVisibleRares } from '#regras/raros/raros';
-import { getHiddenRegionCoins } from '#regras/regioes/moedas-antigas';
+import { type IdDoRaro, RAROS } from '#configuracao/raros/raros';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarEsconderijoDoRaro, pegarRarosVisiveis } from '#regras/raros/raros';
+import { pegarMoedasDaRegiaoEscondida } from '#regras/regioes/moedas-antigas';
 
-export interface HiddenRare {
-  id: RareId;
+export interface RaroEscondido {
+  id: IdDoRaro;
   x: number;
   y: number;
   z: number;
-  distance: number;
+  distancia: number;
   /** De -1 (à esquerda) a 1 (à direita) de quem olha. */
-  side: number;
+  lado: number;
 }
 
-function listHiddenRares(state: GameState): Array<{ id: RareId; x: number; y: number; z: number }> {
-  if (state.region !== 'plaza') {
-    return getHiddenRegionCoins(state).map(({ target }) => ({
+function listarRarosEscondidos(
+  estado: EstadoDoJogo,
+): Array<{ id: IdDoRaro; x: number; y: number; z: number }> {
+  if (estado.regiao !== 'plaza') {
+    return pegarMoedasDaRegiaoEscondida(estado).map(({ alvo }) => ({
       id: 'old-coin',
-      x: target.x,
-      y: target.y,
-      z: target.z,
+      x: alvo.x,
+      y: alvo.y,
+      z: alvo.z,
     }));
   }
-  const visible = getVisibleRares(state);
-  const out: Array<{ id: RareId; x: number; y: number; z: number }> = [];
-  for (const { id } of RARES) {
-    if (state.raresFound.includes(id) || visible.includes(id)) continue;
-    const target = getRareHideout(state, id);
-    if (target) out.push({ id, x: target.x, y: target.y, z: target.z });
+  const visivel = pegarRarosVisiveis(estado);
+  const paraFora: Array<{ id: IdDoRaro; x: number; y: number; z: number }> = [];
+  for (const { id } of RAROS) {
+    if (estado.rarosAchados.includes(id) || visivel.includes(id)) continue;
+    const alvo = pegarEsconderijoDoRaro(estado, id);
+    if (alvo) paraFora.push({ id, x: alvo.x, y: alvo.y, z: alvo.z });
   }
-  return out;
+  return paraFora;
 }
 
 /** O raro ainda escondido mais perto, até `meters` de distância; ou null. */
-export function getHiddenRareNear(
-  state: GameState,
-  meters: number,
-  from: { x: number; z: number } = state.player,
-): HiddenRare | null {
-  const { player } = state;
-  let best: HiddenRare | null = null;
-  for (const target of listHiddenRares(state)) {
-    const dx = target.x - from.x;
-    const dz = target.z - from.z;
-    const distance = Math.hypot(dx, dz);
-    if (distance > (best?.distance ?? meters)) continue;
-    const length = distance || 1;
-    const side = (dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / length;
-    best = { id: target.id, x: target.x, y: target.y, z: target.z, distance, side };
+export function pegarRaroEscondidoPerto(
+  estado: EstadoDoJogo,
+  metros: number,
+  from: { x: number; z: number } = estado.jogador,
+): RaroEscondido | null {
+  const { jogador } = estado;
+  let melhor: RaroEscondido | null = null;
+  for (const alvo of listarRarosEscondidos(estado)) {
+    const dx = alvo.x - from.x;
+    const dz = alvo.z - from.z;
+    const distancia = Math.hypot(dx, dz);
+    if (distancia > (melhor?.distancia ?? metros)) continue;
+    const comprimento = distancia || 1;
+    const lado = (dx * Math.cos(jogador.giro) - dz * Math.sin(jogador.giro)) / comprimento;
+    melhor = { id: alvo.id, x: alvo.x, y: alvo.y, z: alvo.z, distancia, lado };
   }
-  return best;
+  return melhor;
 }

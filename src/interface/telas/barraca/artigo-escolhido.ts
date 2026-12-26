@@ -1,69 +1,69 @@
 // O lado direito da barraca: o escolhido, grande, com o antes e o depois e o botão de comprar.
 
-import { ARROW } from '#interface/pecas/cartao-de-melhoria';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { formatMoney } from '#interface/pecas/formatar';
-import type { ShopItem } from '#interface/telas/barraca/artigos';
-import { type TextKey, t } from '#textos/textos';
+import { SETA } from '#interface/pecas/cartao-de-melhoria';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { formatarDinheiro } from '#interface/pecas/formatar';
+import type { ItemDaLoja } from '#interface/telas/barraca/artigos';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-const price = (value: number): string => t('hud.money', { value: formatMoney(value) });
+const preco = (valor: number): string => t('hud.money', { valor: formatarDinheiro(valor) });
 
-function buttonText(item: ShopItem, money: number): string {
-  if (item.cost === null) return item.limit;
-  if (money < item.cost) return t('stall.lacking', { price: price(item.cost - money) });
-  return t(item.owned ? 'stall.upgrade' : 'stall.buy', { price: price(item.cost) });
+function textoDoBotao(item: ItemDaLoja, dinheiro: number): string {
+  if (item.custo === null) return item.limite;
+  if (dinheiro < item.custo) return t('stall.lacking', { preco: preco(item.custo - dinheiro) });
+  return t(item.possuido ? 'stall.upgrade' : 'stall.buy', { preco: preco(item.custo) });
 }
 
-export function createShopDetail(parent: HTMLElement, onBuy: () => void) {
-  const box = createElement(parent, 'escolhido');
-  const top = createElement(box, 'escolhido-topo');
-  const picture = createElement(top, '', 'img') as HTMLImageElement;
-  picture.alt = '';
-  const words = createElement(top, 'escolhido-textos');
-  const name = createElement(words, '', 'h2');
-  const about = createElement(words, '', 'p');
-  const use = createElement(words, 'serve', 'p');
-  const middle = createElement(box, 'escolhido-nivel');
-  const level = createElement(middle, '', 'span');
-  const fill = createElement(createElement(middle, 'barra'), '', 'i');
-  const milestone = createElement(middle, 'marco', 'p');
-  const effect = createElement(box, 'efeito');
-  const buy = createElement(box, 'comprar', 'button') as HTMLButtonElement;
-  buy.type = 'button';
-  buy.addEventListener('click', onBuy);
+export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
+  const caixa = criarElemento(pai, 'escolhido');
+  const topo = criarElemento(caixa, 'escolhido-topo');
+  const imagem = criarElemento(topo, '', 'img') as HTMLImageElement;
+  imagem.alt = '';
+  const palavras = criarElemento(topo, 'escolhido-textos');
+  const nome = criarElemento(palavras, '', 'h2');
+  const sobre = criarElemento(palavras, '', 'p');
+  const uso = criarElemento(palavras, 'serve', 'p');
+  const meio = criarElemento(caixa, 'escolhido-nivel');
+  const nivel = criarElemento(meio, '', 'span');
+  const enchimento = criarElemento(criarElemento(meio, 'barra'), '', 'i');
+  const marco = criarElemento(meio, 'marco', 'p');
+  const efeito = criarElemento(caixa, 'efeito');
+  const comprar = criarElemento(caixa, 'comprar', 'button') as HTMLButtonElement;
+  comprar.type = 'button';
+  comprar.addEventListener('click', aoComprar);
 
-  const writeEffect = (item: ShopItem): void => {
-    effect.replaceChildren();
-    createElement(effect, '', 'span').textContent = `${t(`stall.${item.id}.row` as TextKey)}:`;
-    createElement(effect, item.next ? '' : 'depois', 'span').textContent = item.now;
-    if (!item.next) return;
-    effect.insertAdjacentHTML('beforeend', ARROW);
-    createElement(effect, 'depois', 'b').textContent = item.next;
+  const escreverEfeito = (item: ItemDaLoja): void => {
+    efeito.replaceChildren();
+    criarElemento(efeito, '', 'span').textContent = `${t(`stall.${item.id}.row` as ChaveDoTexto)}:`;
+    criarElemento(efeito, item.proximo ? '' : 'depois', 'span').textContent = item.agora;
+    if (!item.proximo) return;
+    efeito.insertAdjacentHTML('beforeend', SETA);
+    criarElemento(efeito, 'depois', 'b').textContent = item.proximo;
   };
 
   return {
-    focusBuy: () => buy.focus(),
-    update(item: ShopItem, money: number): void {
-      picture.src = item.picture;
-      box.classList.toggle('nao-tem', !item.owned);
-      name.textContent = item.name;
-      about.textContent = t(`stall.${item.id}` as TextKey);
-      use.textContent = t('stall.use', { what: t(`stall.${item.id}.for` as TextKey) });
-      level.textContent = item.owned
-        ? t('shop.level', { level: item.level, max: item.maxLevel })
+    comprarDoFoco: () => comprar.focus(),
+    atualizar(item: ItemDaLoja, dinheiro: number): void {
+      imagem.src = item.imagem;
+      caixa.classList.toggle('nao-tem', !item.possuido);
+      nome.textContent = item.nome;
+      sobre.textContent = t(`stall.${item.id}` as ChaveDoTexto);
+      uso.textContent = t('stall.use', { que: t(`stall.${item.id}.for` as ChaveDoTexto) });
+      nivel.textContent = item.possuido
+        ? t('shop.level', { nivel: item.nivel, maximo: item.nivelMaximo })
         : t('stall.missing');
-      fill.style.width = `${(item.level / item.maxLevel) * 100}%`;
-      milestone.textContent = item.milestone ?? '';
-      milestone.hidden = item.milestone === null;
-      writeEffect(item);
-      buy.textContent = buttonText(item, money);
-      buy.classList.toggle('pode', item.cost !== null && money >= item.cost);
+      enchimento.style.width = `${(item.nivel / item.nivelMaximo) * 100}%`;
+      marco.textContent = item.marco ?? '';
+      marco.hidden = item.marco === null;
+      escreverEfeito(item);
+      comprar.textContent = textoDoBotao(item, dinheiro);
+      comprar.classList.toggle('pode', item.custo !== null && dinheiro >= item.custo);
     },
-    celebrate(): void {
-      box.classList.remove('comprou');
+    comemorar(): void {
+      caixa.classList.remove('comprou');
       // Força o navegador a recomeçar a animação.
-      void box.offsetWidth;
-      box.classList.add('comprou');
+      void caixa.offsetWidth;
+      caixa.classList.add('comprou');
     },
   };
 }

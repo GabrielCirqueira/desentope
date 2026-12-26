@@ -1,55 +1,82 @@
 // As 6 áreas do parque (lote 10, tópico 191): materiais do mapa `region-park.json`. O parque paga
 // mais que a feira; o tópico 197 acerta os preços.
-import { AREAS, type AreaRules } from '#configuracao/lixo/areas-da-praca';
-import type { LayerId } from '#configuracao/lixo/resistencia';
+import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
-export const PARK_MONEY_FACTOR = 2;
+export const FATOR_DO_DINHEIRO_DO_PARQUE = 2;
 
 /** Peças a mais em cada monte do parque (tópico 197). */
-export const PARK_PILE_FACTOR = 8;
+export const FATOR_DO_MONTE_DO_PARQUE = 8;
 
-interface ParkArea {
-  material: LayerId;
-  second: LayerId;
-  piles: number;
-  bigCount: number;
-  dirtCount: number;
+interface AreaDoParque {
+  material: IdDoMaterial;
+  second: IdDoMaterial;
+  montes: number;
+  quantidadeDeGrandes: number;
+  quantidadeDeSujeiras: number;
   /** Montes ainda maiores, para a área não acabar num instante com as ferramentas no 20. */
-  pileFactor?: number;
+  fatorDoMonte?: number;
 }
 
 /** Na ordem de `region-park.json`: noroeste, norte, nordeste, sudoeste, sul (deck) e sudeste. */
-const PLAN: readonly ParkArea[] = [
-  { material: 'leaves', second: 'mud', piles: 6, bigCount: 3, dirtCount: 6, pileFactor: 4 },
-  { material: 'mud', second: 'leaves', piles: 7, bigCount: 4, dirtCount: 7 },
-  { material: 'wood', second: 'leaves', piles: 7, bigCount: 4, dirtCount: 6 },
-  { material: 'bottles', second: 'bags', piles: 7, bigCount: 4, dirtCount: 6 },
-  { material: 'tires', second: 'wood', piles: 8, bigCount: 4, dirtCount: 7 },
-  { material: 'leaves', second: 'metal', piles: 8, bigCount: 5, dirtCount: 8 },
+const PLANO: readonly AreaDoParque[] = [
+  {
+    material: 'leaves',
+    second: 'mud',
+    montes: 6,
+    quantidadeDeGrandes: 3,
+    quantidadeDeSujeiras: 6,
+    fatorDoMonte: 4,
+  },
+  { material: 'mud', second: 'leaves', montes: 7, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 7 },
+  {
+    material: 'wood',
+    second: 'leaves',
+    montes: 7,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 6,
+  },
+  {
+    material: 'bottles',
+    second: 'bags',
+    montes: 7,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 6,
+  },
+  { material: 'tires', second: 'wood', montes: 8, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 7 },
+  {
+    material: 'leaves',
+    second: 'metal',
+    montes: 8,
+    quantidadeDeGrandes: 5,
+    quantidadeDeSujeiras: 8,
+  },
 ];
 
-function build(plan: ParkArea): AreaRules {
-  const base = AREAS.find((area) => area.id === plan.material) ?? (AREAS[0] as AreaRules);
+function montar(plano: AreaDoParque): RegrasDaArea {
+  const base = AREAS.find((area) => area.id === plano.material) ?? (AREAS[0] as RegrasDaArea);
   return {
     ...base,
-    second: plan.second,
-    moneyPerPiece: base.moneyPerPiece * PARK_MONEY_FACTOR,
-    piles: plan.piles,
-    pilePieces: Math.round(
-      ((base.pilePieces * plan.piles) / base.piles) * PARK_PILE_FACTOR * (plan.pileFactor ?? 1),
+    second: plano.second,
+    dinheiroPorPeca: base.dinheiroPorPeca * FATOR_DO_DINHEIRO_DO_PARQUE,
+    montes: plano.montes,
+    pecasDoMonte: Math.round(
+      ((base.pecasDoMonte * plano.montes) / base.montes) *
+        FATOR_DO_MONTE_DO_PARQUE *
+        (plano.fatorDoMonte ?? 1),
     ),
-    bigCount: plan.bigCount,
-    dirtCount: plan.dirtCount,
+    quantidadeDeGrandes: plano.quantidadeDeGrandes,
+    quantidadeDeSujeiras: plano.quantidadeDeSujeiras,
   };
 }
 
-export const PARK_AREAS: readonly AreaRules[] = PLAN.map(build);
+export const AREAS_DO_PARQUE: readonly RegrasDaArea[] = PLANO.map(montar);
 
-export const PARK_AREA_TOTALS: readonly number[] = PARK_AREAS.map(
+export const TOTAIS_DA_AREA_DO_PARQUE: readonly number[] = AREAS_DO_PARQUE.map(
   (area) =>
-    area.pilePieces +
-    area.looseCount +
-    area.bigCount * area.piecesPerBig +
-    area.dirtCount * area.piecesPerDirt +
-    area.piecesPerDrain,
+    area.pecasDoMonte +
+    area.quantidadeDeSoltos +
+    area.quantidadeDeGrandes * area.pecasPorGrande +
+    area.quantidadeDeSujeiras * area.pecasPorSujeira +
+    area.pecasPorRalo,
 );

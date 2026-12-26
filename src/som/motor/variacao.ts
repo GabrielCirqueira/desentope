@@ -1,7 +1,7 @@
 /** Sorteia uma variação sem repetir a anterior. `roll` vai de 0 a 1. */
-export function pickVariation(count: number, last: number, roll: number): number {
-  if (count <= 1) return 0;
-  if (last < 0) return Math.floor(roll * count) % count;
-  const pick = Math.floor(roll * (count - 1)) % (count - 1);
-  return pick >= last ? pick + 1 : pick;
+export function escolherVariacao(quantidade: number, ultimo: number, rolagem: number): number {
+  if (quantidade <= 1) return 0;
+  if (ultimo < 0) return Math.floor(rolagem * quantidade) % quantidade;
+  const escolha = Math.floor(rolagem * (quantidade - 1)) % (quantidade - 1);
+  return escolha >= ultimo ? escolha + 1 : escolha;
 }

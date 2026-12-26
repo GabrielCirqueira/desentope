@@ -1,31 +1,32 @@
-import { createThrottle } from '#aplicacao/ciclo/intervalo-minimo';
-import type { Game } from '#aplicacao/ciclo/jogo';
-import { SAVE } from '#configuracao/partida/salvamento';
-import { saveGame } from '#plataforma/partida-salva/guardar-e-abrir';
-import type { Platform } from '#plataforma/plataforma';
-import { takeSnapshot } from '#regras/partida/partida-salva';
+import { criarIntervaloMinimo } from '#aplicacao/ciclo/intervalo-minimo';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
+import { salvarJogo } from '#plataforma/partida-salva/guardar-e-abrir';
+import type { Plataforma } from '#plataforma/plataforma';
+import { tirarRetrato } from '#regras/partida/partida-salva';
 
 /** Salva depois de venda, compra e camada, e quando a página sai da frente. */
-export function createAutosave(game: Game, platform: Platform) {
-  const throttle = createThrottle(() => {
+export function criarSalvamentoAutomatico(jogo: Jogo, plataforma: Plataforma) {
+  const intervaloMinimo = criarIntervaloMinimo(() => {
     // Sem nada jogado, não há partida para guardar.
-    if (game.state.playSeconds === 0) return;
-    saveGame(platform, takeSnapshot(game.state)).catch((error: unknown) => console.warn(error));
-  }, SAVE.minSecondsBetweenSaves * 1000);
+    if (jogo.estado.segundosJogados === 0) return;
+    salvarJogo(plataforma, tirarRetrato(jogo.estado)).catch((erro: unknown) => console.warn(erro));
+  }, SALVAMENTO.minimoEmSegundosEntreSalvamentos * 1000);
 
-  game.bus.subscribe(({ type }) => {
-    if (type === 'sold' || type === 'upgradeBought' || type === 'layerCleared') throttle.request();
+  jogo.canal.escutar(({ type }) => {
+    if (type === 'sold' || type === 'upgradeBought' || type === 'layerCleared')
+      intervaloMinimo.pedido();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) throttle.now();
+    if (document.hidden) intervaloMinimo.agora();
   });
-  window.addEventListener('pagehide', throttle.now);
+  window.addEventListener('pagehide', intervaloMinimo.agora);
   return {
-    ...throttle,
+    ...intervaloMinimo,
     /** Grava e espera, para o "Salvar e sair". */
-    async flush(): Promise<void> {
-      if (game.state.playSeconds === 0) return;
-      await saveGame(platform, takeSnapshot(game.state));
+    async descarregar(): Promise<void> {
+      if (jogo.estado.segundosJogados === 0) return;
+      await salvarJogo(plataforma, tirarRetrato(jogo.estado));
     },
   };
 }

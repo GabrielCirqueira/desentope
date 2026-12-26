@@ -1,20 +1,20 @@
 import type { Palco } from '../../comum/palco.ts';
 
 /** Diante da terceira barraca (pastel), do outro lado do corredor. */
-const VER = `(() => { const s = window.__palco.estado; s.finale = { stage: 'done', seconds: 0 }; Object.assign(s.player, { x: 6.6, z: -2, yaw: 0.25, pitch: -0.08 }); Object.assign(s.previousPlayer, s.player); })()`;
+const VER = `(() => { const s = window.__palco.estado; s.finale = { etapa: 'done', segundos: 0 }; Object.assign(s.jogador, { x: 6.6, z: -2, giro: 0.25, inclinacao: -0.08 }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 const FEIRA = { regiao: 'market' as const, limpo: 100, areas: 6, dinheiro: 1_000_000 };
 
 export default async function prova(p: Palco): Promise<void> {
   await p.montar({ ...FEIRA, consertos: [0, 1, 3] });
   // O Seu Manoel espera na ponta do corredor, fora da frente.
   await p.rodar(
-    `(() => { const r = window.__palco.estado.revival.request; r.stage = 'offered'; r.giver = 'manoel'; r.rule = 0; })()`,
+    `(() => { const r = window.__palco.estado.reabertura.pedido; r.etapa = 'offered'; r.mandante = 'manoel'; r.regra = 0; })()`,
   );
   await p.rodar(VER);
   await p.segundos(1);
   await p.foto('1-antes');
   // Monta a terceira e para em cada momento das etapas.
-  await p.rodar(`(() => { window.__palco.estado.revival.repaired[2] = true; })()`);
+  await p.rodar(`(() => { window.__palco.estado.reabertura.consertado[2] = true; })()`);
   let antes = 0;
   for (const [nome, ate] of [
     ['2-pes', 0.3],
@@ -30,7 +30,7 @@ export default async function prova(p: Palco): Promise<void> {
     antes = Math.round(ate * 60);
     await p.foto(nome);
   }
-  const alto = `(() => { const s = window.__palco.estado; s.finale = { stage: 'done', seconds: 0 }; Object.assign(s.player, { x: 0, z: 13, yaw: 0, pitch: -0.14 }); Object.assign(s.previousPlayer, s.player); })()`;
+  const alto = `(() => { const s = window.__palco.estado; s.finale = { etapa: 'done', segundos: 0 }; Object.assign(s.jogador, { x: 0, z: 13, giro: 0, inclinacao: -0.14 }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
   await p.montar({ ...FEIRA, consertos: [0, 1, 2, 3] });
   await p.rodar(alto);
   await p.segundos(3);

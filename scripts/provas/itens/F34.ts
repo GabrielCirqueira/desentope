@@ -13,9 +13,9 @@ export default async function prova(p: Palco): Promise<void> {
   const andar = (quadros: number) =>
     p.rodar(`(() => { for (let i = 0; i < ${quadros}; i++) window.__palco.passo(1); })()`);
   /** Ao lado do brinquedo, ao alcance, sem moradores na frente. */
-  const chegar = (x: number, z: number, yaw: number, pitch = -0.1) =>
+  const chegar = (x: number, z: number, giro: number, inclinacao = -0.1) =>
     p.rodar(
-      `(() => { const s = window.__palco.estado; s.finale = { stage: 'done', seconds: 0 }; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`,
+      `(() => { const s = window.__palco.estado; s.finale = { etapa: 'done', segundos: 0 }; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`,
     );
   const usar = async () => {
     await p.segurar('KeyE');
@@ -83,12 +83,12 @@ export default async function prova(p: Palco): Promise<void> {
   }
   console.log(
     'depois de andar, no brinquedo:',
-    await p.rodar('String(window.__palco.estado.toys.ride?.id)'),
+    await p.rodar('String(window.__palco.estado.brinquedos.passeio?.id)'),
   );
   await p.foto('5-conquista-dos-quatro');
   console.log(
     'conquista: brinquedos usados',
-    await p.rodar('JSON.stringify(window.__palco.estado.toys.used)'),
+    await p.rodar('JSON.stringify(window.__palco.estado.brinquedos.usado)'),
   );
   console.log('erros', p.erros.length);
 }

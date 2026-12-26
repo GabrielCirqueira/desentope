@@ -7,7 +7,7 @@ export default async function prova(p: Palco): Promise<void> {
     await p.segundos(3);
     await p.foto(`${i + 1}-${nome}`);
     const resumo = await p.estado(
-      "[s.region, s.areas.filter((a) => a.done).length + ' áreas', '$' + Math.round(s.money), s.regionsOpen.join(' ') || 'só a praça'].join(', ')",
+      "[s.regiao, s.areas.filter((a) => a.done).length + ' áreas', '$' + Math.round(s.dinheiro), s.regioesAbertas.join(' ') || 'só a praça'].join(', ')",
     );
     console.log(`${nome}: ${resumo}`);
   }

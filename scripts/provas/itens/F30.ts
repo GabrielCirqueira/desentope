@@ -8,8 +8,8 @@ const CHEIA = {
   consertos: [0, 1, 2, 3, 4, 5, 6, 7],
 };
 
-const ver = (x: number, z: number, yaw: number, pitch = -0.12) =>
-  `(() => { const s = window.__palco.estado; s.finale = { stage: 'done', seconds: 0 }; Object.assign(s.player, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: ${pitch} }); Object.assign(s.previousPlayer, s.player); })()`;
+const ver = (x: number, z: number, giro: number, inclinacao = -0.12) =>
+  `(() => { const s = window.__palco.estado; s.finale = { etapa: 'done', segundos: 0 }; Object.assign(s.jogador, { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); Object.assign(s.jogadorAnterior, s.jogador); })()`;
 
 export default async function prova(p: Palco): Promise<void> {
   await p.montar(CHEIA);
@@ -27,10 +27,10 @@ export default async function prova(p: Palco): Promise<void> {
       const s = window.__palco.estado;
       const at = m.${pose};
       const x = at.x - 3.2, z = at.z + 1.2;
-      Object.assign(s.player, { x, z, yaw: Math.atan2(x - at.x, z - at.z), pitch: -0.18 });
-      Object.assign(s.previousPlayer, s.player);
+      Object.assign(s.jogador, { x, z, giro: Math.atan2(x - at.x, z - at.z), inclinacao: -0.18 });
+      Object.assign(s.jogadorAnterior, s.jogador);
       window.__palco.passo(1);
-      return { x: +at.x.toFixed(1), z: +at.z.toFixed(1), parado: !at.moving };
+      return { x: +at.x.toFixed(1), z: +at.z.toFixed(1), parado: !at.andando };
     })()`);
     console.log(nome, JSON.stringify(onde));
     await p.foto(nome);
@@ -49,11 +49,11 @@ export default async function prova(p: Palco): Promise<void> {
     'caramelo',
     await p.rodar(`(() => {
       const s = window.__palco.estado;
-      const { dog } = s.pets;
-      const yaw = Math.atan2(s.player.x - dog.x, s.player.z - dog.z);
-      Object.assign(s.player, { yaw, pitch: -0.4 });
-      Object.assign(s.previousPlayer, s.player);
-      return [dog.shown, +dog.x.toFixed(1), +dog.z.toFixed(1)].join(' ');
+      const { dog } = s.bichos;
+      const yaw = Math.atan2(s.jogador.x - dog.x, s.jogador.z - dog.z);
+      Object.assign(s.jogador, { yaw, inclinacao: -0.4 });
+      Object.assign(s.jogadorAnterior, s.jogador);
+      return [dog.mostrado, +dog.x.toFixed(1), +dog.z.toFixed(1)].join(' ');
     })()`),
   );
   await p.foto('6-caramelo');

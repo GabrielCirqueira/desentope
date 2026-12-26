@@ -1,147 +1,160 @@
 // As opções em cinco abas (art/design/telas/Opcoes.html).
 import {
-  SETTING_TABS,
-  SETTINGS,
-  type SettingKey,
-  type Settings,
+  ABAS_DA_OPCAO,
+  type ChaveDaOpcao,
+  OPCOES,
+  type Opcoes,
 } from '#configuracao/partida/opcoes';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '#textos/textos';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export interface OptionsHandlers {
-  onChange(key: SettingKey, value: number | boolean | string): void;
+export interface TratadoresDasOpcoes {
+  aoMudar(chave: ChaveDaOpcao, valor: number | boolean | string): void;
   /** Volta ao padrão só o que está na aba. */
-  onReset(keys: readonly SettingKey[]): void;
-  onBack(): void;
+  aoZerar(chaves: readonly ChaveDaOpcao[]): void;
+  aoFundo(): void;
 }
 
-type Update = (settings: Readonly<Settings>) => void;
-type TabId = (typeof SETTING_TABS)[number]['id'];
+type Atualizar = (opcoes: Readonly<Opcoes>) => void;
+type IdDaAba = (typeof ABAS_DA_OPCAO)[number]['id'];
 
-const UNITS: Partial<Record<SettingKey, TextKey>> = {
+const UNIDADES: Partial<Record<ChaveDaOpcao, ChaveDoTexto>> = {
   fovDegrees: 'options.unit.degrees',
   sensitivity: 'options.unit.plain',
 };
 
-function createButton(parent: HTMLElement, className: string, label: string): HTMLButtonElement {
-  const button = createElement(parent, className, 'button') as HTMLButtonElement;
-  button.type = 'button';
-  button.textContent = label;
-  return button;
+function criarBotao(pai: HTMLElement, className: string, rotulo: string): HTMLButtonElement {
+  const botao = criarElemento(pai, className, 'button') as HTMLButtonElement;
+  botao.type = 'button';
+  botao.textContent = rotulo;
+  return botao;
 }
 
 /** Escolhas e liga/desliga viram botões lado a lado. */
-function createButtons(
-  row: HTMLElement,
-  key: SettingKey,
-  values: readonly (readonly [string | boolean, TextKey])[],
-  handlers: OptionsHandlers,
-): Update {
-  const group = createElement(row, 'option-group');
-  const buttons = values.map(([value, label]) => {
-    const button = createButton(group, 'opcao', t(label));
-    button.addEventListener('click', () => handlers.onChange(key, value));
-    return { value, button };
+function criarBotoes(
+  linha: HTMLElement,
+  chave: ChaveDaOpcao,
+  valores: readonly (readonly [string | boolean, ChaveDoTexto])[],
+  tratadores: TratadoresDasOpcoes,
+): Atualizar {
+  const grupo = criarElemento(linha, 'option-group');
+  const botoes = valores.map(([valor, rotulo]) => {
+    const botao = criarBotao(grupo, 'opcao', t(rotulo));
+    botao.addEventListener('click', () => tratadores.aoMudar(chave, valor));
+    return { valor, button: botao };
   });
-  return (settings) => {
-    for (const { value, button } of buttons) {
-      button.setAttribute('aria-pressed', String(settings[key] === value));
+  return (opcoes) => {
+    for (const { valor, button: botao } of botoes) {
+      botao.setAttribute('aria-pressed', String(opcoes[chave] === valor));
     }
   };
 }
 
 /** A barra de arrastar é um rodo: o controle fica por cima, invisível. */
-function createSlider(row: HTMLElement, key: SettingKey, handlers: OptionsHandlers): Update {
-  const setting = SETTINGS[key];
-  if (setting.kind !== 'number') throw new Error(`Opção sem barra: ${key}`);
-  const track = createElement(row, 'option-slider');
-  const fill = createElement(createElement(track, 'barra'), '', 'i');
-  const input = createElement(track, '', 'input') as HTMLInputElement;
-  Object.assign(input, { type: 'range', min: setting.min, max: setting.max, step: setting.step });
-  input.setAttribute('aria-label', t(`options.${key}` as TextKey));
-  const value = createElement(row, 'option-value', 'output');
-  input.addEventListener('input', () => handlers.onChange(key, Number(input.value)));
-  return (settings) => {
-    const current = Number(settings[key]);
-    input.value = String(current);
-    const share = (current - setting.min) / (setting.max - setting.min);
-    fill.style.width = `${share * 100}%`;
-    value.textContent = t(UNITS[key] ?? 'hud.percent', { percent: current, value: current });
+function criarDeslizante(
+  linha: HTMLElement,
+  chave: ChaveDaOpcao,
+  tratadores: TratadoresDasOpcoes,
+): Atualizar {
+  const opcao = OPCOES[chave];
+  if (opcao.tipo !== 'number') throw new Error(`Opção sem barra: ${chave}`);
+  const faixa = criarElemento(linha, 'option-slider');
+  const enchimento = criarElemento(criarElemento(faixa, 'barra'), '', 'i');
+  const entrada = criarElemento(faixa, '', 'input') as HTMLInputElement;
+  Object.assign(entrada, {
+    type: 'range',
+    min: opcao.minimo,
+    max: opcao.maximo,
+    step: opcao.passo,
+  });
+  entrada.setAttribute('aria-label', t(`options.${chave}` as ChaveDoTexto));
+  const valor = criarElemento(linha, 'option-value', 'output');
+  entrada.addEventListener('input', () => tratadores.aoMudar(chave, Number(entrada.value)));
+  return (opcoes) => {
+    const atual = Number(opcoes[chave]);
+    entrada.value = String(atual);
+    const parte = (atual - opcao.minimo) / (opcao.maximo - opcao.minimo);
+    enchimento.style.width = `${parte * 100}%`;
+    valor.textContent = t(UNIDADES[chave] ?? 'hud.percent', { porcentagem: atual, valor: atual });
   };
 }
 
-function createRow(parent: HTMLElement, key: SettingKey, handlers: OptionsHandlers): Update {
-  const row = createElement(parent, 'option-row');
-  createElement(row, 'option-name', 'span').textContent = t(`options.${key}` as TextKey);
-  const setting = SETTINGS[key];
-  if (setting.kind === 'number') return createSlider(row, key, handlers);
-  if (setting.kind === 'choice') {
-    const values = setting.options.map(
-      (option) => [option, `options.${key}.${option}` as TextKey] as const,
+function criarLinha(
+  pai: HTMLElement,
+  chave: ChaveDaOpcao,
+  tratadores: TratadoresDasOpcoes,
+): Atualizar {
+  const linha = criarElemento(pai, 'option-row');
+  criarElemento(linha, 'option-name', 'span').textContent = t(`options.${chave}` as ChaveDoTexto);
+  const opcao = OPCOES[chave];
+  if (opcao.tipo === 'number') return criarDeslizante(linha, chave, tratadores);
+  if (opcao.tipo === 'choice') {
+    const valores = opcao.opcoes.map(
+      (opcao) => [opcao, `options.${chave}.${opcao}` as ChaveDoTexto] as const,
     );
-    return createButtons(row, key, values, handlers);
+    return criarBotoes(linha, chave, valores, tratadores);
   }
-  const [on, off] = setting.labels;
-  return createButtons(
-    row,
-    key,
+  const [em, desligado] = opcao.rotulos;
+  return criarBotoes(
+    linha,
+    chave,
     [
-      [setting.first, on as TextKey],
-      [!setting.first, off as TextKey],
+      [opcao.primeiro, em as ChaveDoTexto],
+      [!opcao.primeiro, desligado as ChaveDoTexto],
     ],
-    handlers,
+    tratadores,
   );
 }
 
-function createHeader(screen: HTMLElement, onBack: () => void): HTMLButtonElement {
-  createElement(screen, 'titulo screen-title', 'h1').textContent = t('menu.options');
-  const back = createButton(screen, 'placa fixa centro screen-back', t('screen.back'));
-  back.addEventListener('click', onBack);
-  return back;
+function criarCabecalho(tela: HTMLElement, aoFundo: () => void): HTMLButtonElement {
+  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.options');
+  const fundo = criarBotao(tela, 'placa fixa centro screen-back', t('screen.back'));
+  fundo.addEventListener('click', aoFundo);
+  return fundo;
 }
 
-export function createOptions(parent: HTMLElement, handlers: OptionsHandlers) {
-  const screen = createElement(parent, 'screen options-screen');
-  screen.hidden = true;
-  createHeader(screen, handlers.onBack);
-  const tabs = createElement(screen, 'options-tabs');
-  const body = createElement(screen, 'quadro com-abas options-body');
-  const updates: Update[] = [];
-  let open: TabId = SETTING_TABS[0].id;
+export function criarOpcoes(pai: HTMLElement, tratadores: TratadoresDasOpcoes) {
+  const tela = criarElemento(pai, 'screen options-screen');
+  tela.hidden = true;
+  criarCabecalho(tela, tratadores.aoFundo);
+  const abas = criarElemento(tela, 'options-tabs');
+  const corpo = criarElemento(tela, 'quadro com-abas options-body');
+  const atualizacoes: Atualizar[] = [];
+  let aberto: IdDaAba = ABAS_DA_OPCAO[0].id;
 
-  const pages = SETTING_TABS.map(({ id, keys }) => {
-    const tab = createButton(tabs, 'aba', t(`options.tab.${id}`));
-    const page = createElement(body, 'options-page');
-    for (const key of keys) updates.push(createRow(page, key, handlers));
-    tab.addEventListener('click', () => pick(id));
-    return { id, keys, tab, page };
+  const paginas = ABAS_DA_OPCAO.map(({ id, chaves }) => {
+    const aba = criarBotao(abas, 'aba', t(`options.tab.${id}`));
+    const pagina = criarElemento(corpo, 'options-page');
+    for (const chave of chaves) atualizacoes.push(criarLinha(pagina, chave, tratadores));
+    aba.addEventListener('click', () => escolher(id));
+    return { id, chaves, aba, pagina };
   });
 
-  const pick = (id: TabId): void => {
-    open = id;
-    for (const item of pages) {
-      item.page.hidden = item.id !== id;
-      item.tab.setAttribute('aria-selected', String(item.id === id));
+  const escolher = (id: IdDaAba): void => {
+    aberto = id;
+    for (const item of paginas) {
+      item.pagina.hidden = item.id !== id;
+      item.aba.setAttribute('aria-selected', String(item.id === id));
     }
   };
 
-  const reset = createButton(screen, 'placa fixa centro options-reset', t('options.reset'));
-  reset.addEventListener('click', () => {
-    handlers.onReset(pages.find((item) => item.id === open)?.keys ?? []);
+  const zerar = criarBotao(tela, 'placa fixa centro options-reset', t('options.reset'));
+  zerar.addEventListener('click', () => {
+    tratadores.aoZerar(paginas.find((item) => item.id === aberto)?.chaves ?? []);
   });
 
   return {
-    pick,
-    show(): void {
-      pick(SETTING_TABS[0].id);
-      screen.hidden = false;
-      pages[0]?.tab.focus();
+    pick: escolher,
+    mostrar(): void {
+      escolher(ABAS_DA_OPCAO[0].id);
+      tela.hidden = false;
+      paginas[0]?.aba.focus();
     },
-    hide(): void {
-      screen.hidden = true;
+    esconder(): void {
+      tela.hidden = true;
     },
-    update(settings: Readonly<Settings>): void {
-      for (const update of updates) update(settings);
+    atualizar(opcoes: Readonly<Opcoes>): void {
+      for (const atualizacao of atualizacoes) atualizacao(opcoes);
     },
   };
 }

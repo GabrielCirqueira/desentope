@@ -1,40 +1,43 @@
-import type { ModelName } from '#configuracao/cena/modelos';
-import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '#configuracao/feira/areas-da-feira';
-import { PLAYER_START } from '#configuracao/jogador/corpo';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import {
+  MODELOS_DO_MONTE_DA_FEIRA,
+  MODELOS_DO_SOLTO_DA_FEIRA,
+} from '#configuracao/feira/areas-da-feira';
+import { COMECO_DO_JOGADOR } from '#configuracao/jogador/corpo';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import {
-  BIG_MODELS,
-  DIRT_MODELS,
-  DRAIN_MODEL,
-  EDGE_MARGIN_METERS,
-  FLOATING_MODELS,
-  LOOSE_MODELS,
-  MARKET_BIG_MODELS,
-  PARK_BIG_MODELS,
-  PILE_MODELS,
-  PLACEMENT,
-  START_CLEAR,
-  START_PATH,
-  TARGET_RADIUS_METERS,
+  CAMINHO_DO_COMECO,
+  COLOCACAO,
+  COMECO_LIMPO,
+  MARGEM_DA_BORDA_EM_METROS,
+  MODELO_DO_RALO,
+  MODELOS_BOIANDO,
+  MODELOS_DA_SUJEIRA,
+  MODELOS_DO_GRANDE,
+  MODELOS_DO_GRANDE_DA_FEIRA,
+  MODELOS_DO_GRANDE_DO_PARQUE,
+  MODELOS_DO_MONTE,
+  MODELOS_DO_SOLTO,
+  RAIO_DO_ALVO_EM_METROS,
 } from '#configuracao/lixo/espalhamento';
-import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { Target } from '#regras/lixo/alvos/alvos';
+import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
 import {
-  accessPoints,
-  entryPoint,
-  findSpots,
-  isReachable,
-  type Point,
-  type Spot,
+  acharPontos,
+  ehAlcancavel,
+  type Lugar,
+  type Ponto,
+  pontoDaEntrada,
+  pontosDoAcesso,
 } from '#regras/lixo/espalhamento/lugares';
-import { addDormantCans } from '#regras/objetos-grandes/latinhas-da-maquina';
-import { randomAt } from '#regras/partida/sorteio';
-import type { RegionData } from '#regras/regioes/dados-da-regiao';
+import { acrescentarLatinhasAdormecidas } from '#regras/objetos-grandes/latinhas-da-maquina';
+import { sorteioEm } from '#regras/partida/sorteio';
+import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-function createRng(seed: number): () => number {
-  let index = 0;
-  return () => randomAt(seed, index++);
+function criarSorteio(semente: number): () => number {
+  let indice = 0;
+  return () => sorteioEm(semente, indice++);
 }
 
 /** O modelo de uma tabela por material: o principal, ou o segundo em parte dos casos. */
@@ -42,38 +45,42 @@ function createRng(seed: number): () => number {
  * O objeto grande da vez. Nas regiões de fora nenhum aparece mais de `bigMaxPerRegion` vezes:
  * passou do limite, sorteia entre os que ainda cabem. A praça sorteia como sempre.
  */
-function pickBig(ctx: Context, target: Target): ModelName {
-  const table = bigTable(ctx.data.id);
-  const picked = pickModel(table, ctx, target);
-  if (!ctx.data.gate) return picked;
-  const used = ctx.bigUsed;
-  const open = [...new Set(table.flat())].filter(
-    (model) => (used.get(model) ?? 0) < PLACEMENT.bigMaxPerRegion,
+function escolherGrande(contexto: Contexto, alvo: Alvo): NomeDoModelo {
+  const tabela = tabelaDoGrande(contexto.dados.id);
+  const sorteado = escolherModelo(tabela, contexto, alvo);
+  if (!contexto.dados.gate) return sorteado;
+  const usado = contexto.grandeUsado;
+  const aberto = [...new Set(tabela.flat())].filter(
+    (modelo) => (usado.get(modelo) ?? 0) < COLOCACAO.grandeMaximoPorRegiao,
   );
-  const chosen = (used.get(picked) ?? 0) < PLACEMENT.bigMaxPerRegion ? picked : pick(open, ctx.rng);
-  used.set(chosen, (used.get(chosen) ?? 0) + 1);
-  return chosen;
+  const escolhido =
+    (usado.get(sorteado) ?? 0) < COLOCACAO.grandeMaximoPorRegiao
+      ? sorteado
+      : escolha(aberto, contexto.sorteio);
+  usado.set(escolhido, (usado.get(escolhido) ?? 0) + 1);
+  return escolhido;
 }
 
 /** A tabela de objetos grandes da região: a praça tem a dela. */
-function bigTable(region: RegionId): readonly (readonly ModelName[])[] {
-  if (region === 'market') return MARKET_BIG_MODELS;
-  if (region === 'park') return PARK_BIG_MODELS;
-  return BIG_MODELS;
+function tabelaDoGrande(regiao: IdDaRegiao): readonly (readonly NomeDoModelo[])[] {
+  if (regiao === 'market') return MODELOS_DO_GRANDE_DA_FEIRA;
+  if (regiao === 'park') return MODELOS_DO_GRANDE_DO_PARQUE;
+  return MODELOS_DO_GRANDE;
 }
 
 /** Sorteia o modelo e anota no alvo o material dele: o da área ou o segundo dela. */
-function pickModel<T>(table: readonly (readonly T[])[], ctx: Context, target: Target): T {
-  const second = ctx.second !== null && ctx.rng() < PLACEMENT.secondMaterialShare;
-  const material = second ? (ctx.second ?? 0) : ctx.material;
-  target.material = AREAS[material]?.id ?? target.material;
-  return pick(table[material] ?? [], ctx.rng);
+function escolherModelo<T>(tabela: readonly (readonly T[])[], contexto: Contexto, alvo: Alvo): T {
+  const segundo =
+    contexto.second !== null && contexto.sorteio() < COLOCACAO.parteDoMaterialDoSegundo;
+  const material = segundo ? (contexto.second ?? 0) : contexto.material;
+  alvo.material = AREAS[material]?.id ?? alvo.material;
+  return escolha(tabela[material] ?? [], contexto.sorteio);
 }
 
-const pick = <T>(list: readonly T[], rng: () => number): T =>
-  list[Math.min(list.length - 1, Math.floor(rng() * list.length))] as T;
+const escolha = <T>(lista: readonly T[], sorteio: () => number): T =>
+  lista[Math.min(lista.length - 1, Math.floor(sorteio() * lista.length))] as T;
 
-function distanceToSegment(p: Point, a: Point, b: Point): number {
+function distanciaParaTrecho(p: Ponto, a: Ponto, b: Ponto): number {
   const dx = b.x - a.x;
   const dz = b.z - a.z;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
@@ -81,252 +88,279 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 }
 
 /** Na frente de quem começa não nasce monte nem objeto grande: a primeira faixa sai limpa. */
-function blocksStart(data: RegionData, p: Point, radius: number): boolean {
+function comecoDosBlocos(dados: DadosDaRegiao, p: Ponto, raio: number): boolean {
   // Só a praça tem a faixa livre de quem começa; nas outras a pessoa chega pelo portão.
-  if (data.gate) return false;
-  const { lengthMeters, halfWidthMeters } = START_CLEAR;
-  const forwardX = -Math.sin(PLAYER_START.yaw);
-  const forwardZ = -Math.cos(PLAYER_START.yaw);
-  const end = {
-    x: PLAYER_START.x + forwardX * lengthMeters,
-    z: PLAYER_START.z + forwardZ * lengthMeters,
+  if (dados.gate) return false;
+  const { comprimentoEmMetros, meiaLarguraEmMetros } = COMECO_LIMPO;
+  const paraFrenteX = -Math.sin(COMECO_DO_JOGADOR.giro);
+  const paraFrenteZ = -Math.cos(COMECO_DO_JOGADOR.giro);
+  const fim = {
+    x: COMECO_DO_JOGADOR.x + paraFrenteX * comprimentoEmMetros,
+    z: COMECO_DO_JOGADOR.z + paraFrenteZ * comprimentoEmMetros,
   };
-  return distanceToSegment(p, PLAYER_START, end) < halfWidthMeters + radius;
+  return distanciaParaTrecho(p, COMECO_DO_JOGADOR, fim) < meiaLarguraEmMetros + raio;
 }
 
-interface Context {
-  data: RegionData;
+interface Contexto {
+  dados: DadosDaRegiao;
   /** Qual lista de modelos a área usa: a do material dela (índice da praça). */
   material: number;
   /** O segundo material da área (30% dos modelos), ou nulo. */
   second: number | null;
-  rng: () => number;
+  sorteio: () => number;
   /** Quantas vezes cada objeto grande já apareceu na região. */
-  bigUsed: Map<ModelName, number>;
-  center: Point;
-  drain: Point;
+  grandeUsado: Map<NomeDoModelo, number>;
+  center: Ponto;
+  drain: Ponto;
   /** Montes e objetos grandes já postos, que pedem distância uns dos outros. */
-  heavy: Point[];
-  placed: Point[];
-  path: readonly [Point, Point];
-  spacing: number;
-  drainSpacing: number;
+  pesado: Ponto[];
+  colocado: Ponto[];
+  caminho: readonly [Ponto, Ponto];
+  espacamento: number;
+  espacamentoDoRalo: number;
 }
 
-function randomPoint(ctx: Context, kind: TargetKind): Point {
-  const reach = ctx.data.areaHalfMeters - EDGE_MARGIN_METERS[kind];
+function pontoDoSorteio(contexto: Contexto, tipo: TipoDoAlvo): Ponto {
+  const alcance = contexto.dados.meiaAreaEmMetros - MARGEM_DA_BORDA_EM_METROS[tipo];
   return {
-    x: ctx.center.x + (ctx.rng() * 2 - 1) * reach,
-    z: ctx.center.z + (ctx.rng() * 2 - 1) * reach,
+    x: contexto.center.x + (contexto.sorteio() * 2 - 1) * alcance,
+    z: contexto.center.z + (contexto.sorteio() * 2 - 1) * alcance,
   };
 }
 
 /** Cabe aqui, sem bater no cenário nem nos outros, e a pessoa alcança? */
-function fits(ctx: Context, p: Point, kind: TargetKind): boolean {
-  const { obstacles, ground } = ctx.data;
-  if (obstacles.hits(p.x, p.z) || ground.heightAt(p.x, p.z) !== 0) return false;
-  const radius = TARGET_RADIUS_METERS[kind];
+function cabe(contexto: Contexto, p: Ponto, tipo: TipoDoAlvo): boolean {
+  const { obstaculos, terreno } = contexto.dados;
+  if (obstaculos.batidas(p.x, p.z) || terreno.alturaEm(p.x, p.z) !== 0) return false;
+  const raio = RAIO_DO_ALVO_EM_METROS[tipo];
   // Os lados do monte ou do objeto também não podem entrar no cenário.
-  if (kind !== 'loose') {
+  if (tipo !== 'loose') {
     for (const [dx, dz] of [
-      [radius, 0],
-      [-radius, 0],
-      [0, radius],
-      [0, -radius],
+      [raio, 0],
+      [-raio, 0],
+      [0, raio],
+      [0, -raio],
     ] as const) {
-      if (obstacles.hits(p.x + dx, p.z + dz)) return false;
+      if (obstaculos.batidas(p.x + dx, p.z + dz)) return false;
     }
   }
-  if (kind !== 'loose' && kind !== 'dirt' && blocksStart(ctx.data, p, radius)) return false;
-  if (distanceToSegment(p, ctx.path[0], ctx.path[1]) < PLACEMENT.pathClearMeters) return false;
-  if (Math.hypot(p.x - ctx.drain.x, p.z - ctx.drain.z) < radius + 0.6) return false;
-  return isReachable(ctx.data, p);
+  if (tipo !== 'loose' && tipo !== 'dirt' && comecoDosBlocos(contexto.dados, p, raio)) return false;
+  if (
+    distanciaParaTrecho(p, contexto.caminho[0], contexto.caminho[1]) <
+    COLOCACAO.caminhoLimpoEmMetros
+  )
+    return false;
+  if (Math.hypot(p.x - contexto.drain.x, p.z - contexto.drain.z) < raio + 0.6) return false;
+  return ehAlcancavel(contexto.dados, p);
 }
 
-const apart = (list: readonly Point[], p: Point, meters: number): boolean =>
-  list.every((other) => Math.hypot(p.x - other.x, p.z - other.z) >= meters);
+const separado = (lista: readonly Ponto[], p: Ponto, metros: number): boolean =>
+  lista.every((outro) => Math.hypot(p.x - outro.x, p.z - outro.z) >= metros);
 
 /** Monte ou objeto grande: espaçado dos outros, e as distâncias encolhem se não couber. */
-function placeHeavy(ctx: Context, kind: 'pile' | 'big'): Point {
-  for (let round = 0; round < 12; round++) {
-    for (let i = 0; i < PLACEMENT.attempts; i++) {
-      const p = randomPoint(ctx, kind);
-      const farFromDrain = Math.hypot(p.x - ctx.drain.x, p.z - ctx.drain.z) >= ctx.drainSpacing;
-      if (farFromDrain && apart(ctx.heavy, p, ctx.spacing) && fits(ctx, p, kind)) return p;
+function colocarPesado(contexto: Contexto, tipo: 'pile' | 'big'): Ponto {
+  for (let arredondar = 0; arredondar < 12; arredondar++) {
+    for (let i = 0; i < COLOCACAO.tentativas; i++) {
+      const p = pontoDoSorteio(contexto, tipo);
+      const longeDeRalo =
+        Math.hypot(p.x - contexto.drain.x, p.z - contexto.drain.z) >= contexto.espacamentoDoRalo;
+      if (
+        longeDeRalo &&
+        separado(contexto.pesado, p, contexto.espacamento) &&
+        cabe(contexto, p, tipo)
+      )
+        return p;
     }
-    ctx.spacing *= PLACEMENT.shrinkFactor;
-    ctx.drainSpacing *= PLACEMENT.shrinkFactor;
+    contexto.espacamento *= COLOCACAO.fatorDoEncolhimento;
+    contexto.espacamentoDoRalo *= COLOCACAO.fatorDoEncolhimento;
   }
   // Sem lugar com a folga pedida: aceita o primeiro que não bate em nada.
-  for (let i = 0; i < PLACEMENT.attempts * 5; i++) {
-    const p = randomPoint(ctx, kind);
-    if (fits(ctx, p, kind)) return p;
+  for (let i = 0; i < COLOCACAO.tentativas * 5; i++) {
+    const p = pontoDoSorteio(contexto, tipo);
+    if (cabe(contexto, p, tipo)) return p;
   }
-  return { ...ctx.center };
+  return { ...contexto.center };
 }
 
 /** Sujeira e solto: só pedem para não pisar em monte, objeto grande e nos outros. */
-function placeLight(ctx: Context, kind: 'dirt' | 'loose'): Point {
-  const gap = kind === 'dirt' ? 0.9 : 0.4;
-  for (let i = 0; i < PLACEMENT.attempts * 5; i++) {
-    const p = randomPoint(ctx, kind);
-    const clear = ctx.heavy.every(
+function colocarLuz(contexto: Contexto, tipo: 'dirt' | 'loose'): Ponto {
+  const vao = tipo === 'dirt' ? 0.9 : 0.4;
+  for (let i = 0; i < COLOCACAO.tentativas * 5; i++) {
+    const p = pontoDoSorteio(contexto, tipo);
+    const limpo = contexto.pesado.every(
       (h) =>
-        Math.hypot(p.x - h.x, p.z - h.z) >= TARGET_RADIUS_METERS.pile + TARGET_RADIUS_METERS[kind],
+        Math.hypot(p.x - h.x, p.z - h.z) >=
+        RAIO_DO_ALVO_EM_METROS.pile + RAIO_DO_ALVO_EM_METROS[tipo],
     );
-    if (clear && apart(ctx.placed, p, gap) && fits(ctx, p, kind)) return p;
+    if (limpo && separado(contexto.colocado, p, vao) && cabe(contexto, p, tipo)) return p;
   }
-  return { ...ctx.center };
+  return { ...contexto.center };
 }
 
-function setTarget(
-  data: RegionData,
-  target: Target,
-  p: Point,
-  model: ModelName,
-  rng: () => number,
-  extra: { y?: number; rotationY?: number; upright?: boolean } = {},
+function definirAlvo(
+  dados: DadosDaRegiao,
+  alvo: Alvo,
+  p: Ponto,
+  modelo: NomeDoModelo,
+  sorteio: () => number,
+  extra: { y?: number; rotationY?: number; emPe?: boolean } = {},
 ): void {
-  target.model = model;
-  target.x = p.x;
-  target.z = p.z;
-  target.y = extra.y ?? data.ground.heightAt(p.x, p.z) ?? 0;
-  target.rotationY = extra.rotationY ?? rng() * 2 * Math.PI;
-  target.upright = extra.upright ?? false;
-  target.floats = target.kind === 'loose' && FLOATING_MODELS.includes(model);
+  alvo.model = modelo;
+  alvo.x = p.x;
+  alvo.z = p.z;
+  alvo.y = extra.y ?? dados.terreno.alturaEm(p.x, p.z) ?? 0;
+  alvo.rotationY = extra.rotationY ?? sorteio() * 2 * Math.PI;
+  alvo.emPe = extra.emPe ?? false;
+  alvo.boias = alvo.tipo === 'loose' && MODELOS_BOIANDO.includes(modelo);
 }
 
 /** Pontos de um tipo de lugar de propósito, que a pessoa alcança. */
-function usableSpots(data: RegionData, spots: readonly Spot[], kind: Spot['kind']): Spot[] {
-  return spots.filter((spot) => spot.kind === kind && isReachable(data, spot));
+function pontosUtilizaveis(
+  dados: DadosDaRegiao,
+  pontos: readonly Lugar[],
+  tipo: Lugar['tipo'],
+): Lugar[] {
+  return pontos.filter((ponto) => ponto.tipo === tipo && ehAlcancavel(dados, ponto));
 }
 
-function createContext(
-  data: RegionData,
+function criarContexto(
+  dados: DadosDaRegiao,
   area: number,
-  rng: () => number,
-  bigUsed: Map<ModelName, number>,
-): Context {
-  const [cx, cz] = data.areaCenters[area] ?? [0, 0];
-  const center = { x: cx, z: cz };
-  const from = accessPoints(data).reduce(
-    (best, a) => (Math.hypot(a.x - cx, a.z - cz) < Math.hypot(best.x - cx, best.z - cz) ? a : best),
-    entryPoint(data),
+  sorteio: () => number,
+  grandeUsado: Map<NomeDoModelo, number>,
+): Contexto {
+  const [cx, cz] = dados.centrosDaArea[area] ?? [0, 0];
+  const centro = { x: cx, z: cz };
+  const from = pontosDoAcesso(dados).reduce(
+    (melhor, a) =>
+      Math.hypot(a.x - cx, a.z - cz) < Math.hypot(melhor.x - cx, melhor.z - cz) ? a : melhor,
+    pontoDaEntrada(dados),
   );
-  const rules = data.areas[area];
-  const materialOf = (id: string | undefined): number => AREAS.findIndex((a) => a.id === id);
+  const regras = dados.areas[area];
+  const materialDe = (id: string | undefined): number => AREAS.findIndex((a) => a.id === id);
   return {
-    data,
-    material: Math.max(0, materialOf(rules?.id)),
-    second: rules?.second ? materialOf(rules.second) : null,
-    rng,
-    bigUsed,
-    center,
-    drain: center,
-    heavy: [],
-    placed: [],
-    path: [from, center],
-    spacing: PLACEMENT.pileSpacingMeters,
-    drainSpacing: PLACEMENT.pileDrainMeters,
+    dados,
+    material: Math.max(0, materialDe(regras?.id)),
+    second: regras?.second ? materialDe(regras.second) : null,
+    sorteio,
+    grandeUsado,
+    center: centro,
+    drain: centro,
+    pesado: [],
+    colocado: [],
+    caminho: [from, centro],
+    espacamento: COLOCACAO.espacamentoDoMonteEmMetros,
+    espacamentoDoRalo: COLOCACAO.raloDoMonteEmMetros,
   };
 }
 
 /** Objetos grandes e depois montes: os maiores primeiro, para não faltar espaço. */
-function placeHeavies(ctx: Context, group: AreaTargets, area: number): void {
-  for (const big of group.big) {
-    const p = placeHeavy(ctx, 'big');
-    ctx.heavy.push(p);
-    setTarget(ctx.data, big, p, pickBig(ctx, big), ctx.rng);
+function colocarPesados(contexto: Contexto, grupo: AlvosDaArea, area: number): void {
+  for (const grande of grupo.big) {
+    const p = colocarPesado(contexto, 'big');
+    contexto.pesado.push(p);
+    definirAlvo(contexto.dados, grande, p, escolherGrande(contexto, grande), contexto.sorteio);
   }
-  for (const [i, pile] of group.pile.entries()) {
-    const p = placeHeavy(ctx, 'pile');
-    ctx.heavy.push(p);
+  for (const [i, monte] of grupo.pile.entries()) {
+    const p = colocarPesado(contexto, 'pile');
+    contexto.pesado.push(p);
     // O monte misto entra uma vez por área, a partir da terceira.
-    const mixed = i === 0 && !ctx.data.gate && area >= PLACEMENT.mixedFromArea;
-    const piles = ctx.data.id === 'market' ? MARKET_PILE_MODELS : PILE_MODELS;
-    const model = mixed ? 'mixed' : pickModel(piles, ctx, pile);
-    setTarget(ctx.data, pile, p, model, ctx.rng);
+    const misturado = i === 0 && !contexto.dados.gate && area >= COLOCACAO.misturadoDeArea;
+    const montes = contexto.dados.id === 'market' ? MODELOS_DO_MONTE_DA_FEIRA : MODELOS_DO_MONTE;
+    const modelo = misturado ? 'mixed' : escolherModelo(montes, contexto, monte);
+    definirAlvo(contexto.dados, monte, p, modelo, contexto.sorteio);
   }
 }
 
 /** Sujeira: as primeiras em pé nos enfeites, as outras no chão. */
-function placeDirt(ctx: Context, group: AreaTargets, spots: readonly Spot[]): void {
-  const upright = usableSpots(ctx.data, spots, 'dirt');
-  for (const [i, dirt] of group.dirt.entries()) {
-    const spot = upright[i];
-    const p = spot ?? placeLight(ctx, 'dirt');
-    ctx.placed.push(p);
-    const model = pickModel(DIRT_MODELS, ctx, dirt);
-    const extra = spot ? { y: spot.y, rotationY: spot.rotationY ?? 0, upright: true } : {};
-    setTarget(ctx.data, dirt, p, model, ctx.rng, extra);
+function colocarSujeira(contexto: Contexto, grupo: AlvosDaArea, pontos: readonly Lugar[]): void {
+  const emPe = pontosUtilizaveis(contexto.dados, pontos, 'dirt');
+  for (const [i, sujeira] of grupo.dirt.entries()) {
+    const ponto = emPe[i];
+    const p = ponto ?? colocarLuz(contexto, 'dirt');
+    contexto.colocado.push(p);
+    const modelo = escolherModelo(MODELOS_DA_SUJEIRA, contexto, sujeira);
+    const extra = ponto ? { y: ponto.y, rotationY: ponto.rotationY ?? 0, emPe: true } : {};
+    definirAlvo(contexto.dados, sujeira, p, modelo, contexto.sorteio, extra);
   }
 }
 
 /** O ponto `i` da fila à frente de quem começa (olhando para -z com o giro de partida). */
-function startPathPoint(i: number, rng: () => number): Point {
-  const { count, fromMeters, toMeters, jitterMeters } = START_PATH;
-  const ahead = fromMeters + ((toMeters - fromMeters) * i) / Math.max(1, count - 1);
-  const side = (rng() - 0.5) * 2 * jitterMeters;
-  return { x: PLAYER_START.x + side, z: PLAYER_START.z - ahead };
+function comecarPontoDoCaminho(i: number, sorteio: () => number): Ponto {
+  const { quantidade, inicioEmMetros, fimEmMetros, variacaoEmMetros } = CAMINHO_DO_COMECO;
+  const adiante =
+    inicioEmMetros + ((fimEmMetros - inicioEmMetros) * i) / Math.max(1, quantidade - 1);
+  const lado = (sorteio() - 0.5) * 2 * variacaoEmMetros;
+  return { x: COMECO_DO_JOGADOR.x + lado, z: COMECO_DO_JOGADOR.z - adiante };
 }
 
 /** Soltos: um quinto nos lugares de propósito, o resto espalhado. */
-function placeLoose(ctx: Context, group: AreaTargets, area: number, spots: readonly Spot[]): void {
-  const onSpots = usableSpots(ctx.data, spots, 'loose');
-  const withSpot = onSpots.length > 0 ? Math.floor(group.loose.length * PLACEMENT.spotShare) : 0;
-  const pathCount = !ctx.data.gate && area === START_PATH.area ? START_PATH.count : 0;
-  const looses = ctx.data.id === 'market' ? MARKET_LOOSE_MODELS : LOOSE_MODELS;
-  for (const [i, target] of group.loose.entries()) {
-    if (i < pathCount) {
-      const p = startPathPoint(i, ctx.rng);
-      ctx.placed.push(p);
-      setTarget(ctx.data, target, p, pickModel(looses, ctx, target), ctx.rng);
+function colocarSolto(
+  contexto: Contexto,
+  grupo: AlvosDaArea,
+  area: number,
+  pontos: readonly Lugar[],
+): void {
+  const aoPontos = pontosUtilizaveis(contexto.dados, pontos, 'loose');
+  const comPonto =
+    aoPontos.length > 0 ? Math.floor(grupo.loose.length * COLOCACAO.parteDoPonto) : 0;
+  const quantidadeDeCaminhos =
+    !contexto.dados.gate && area === CAMINHO_DO_COMECO.area ? CAMINHO_DO_COMECO.quantidade : 0;
+  const solta = contexto.dados.id === 'market' ? MODELOS_DO_SOLTO_DA_FEIRA : MODELOS_DO_SOLTO;
+  for (const [i, alvo] of grupo.loose.entries()) {
+    if (i < quantidadeDeCaminhos) {
+      const p = comecarPontoDoCaminho(i, contexto.sorteio);
+      contexto.colocado.push(p);
+      definirAlvo(contexto.dados, alvo, p, escolherModelo(solta, contexto, alvo), contexto.sorteio);
       continue;
     }
-    const spot = i < withSpot ? pick(onSpots, ctx.rng) : null;
+    const ponto = i < comPonto ? escolha(aoPontos, contexto.sorteio) : null;
     // Vários no mesmo lugar ficam espalhados em volta dele.
-    const p = spot
-      ? { x: spot.x + (ctx.rng() - 0.5) * 0.8, z: spot.z + (ctx.rng() - 0.5) * 0.8 }
-      : placeLight(ctx, 'loose');
-    ctx.placed.push(p);
-    const model = pickModel(looses, ctx, target);
-    setTarget(ctx.data, target, p, model, ctx.rng, spot ? { y: spot.y } : {});
+    const p = ponto
+      ? {
+          x: ponto.x + (contexto.sorteio() - 0.5) * 0.8,
+          z: ponto.z + (contexto.sorteio() - 0.5) * 0.8,
+        }
+      : colocarLuz(contexto, 'loose');
+    contexto.colocado.push(p);
+    const modelo = escolherModelo(solta, contexto, alvo);
+    definirAlvo(contexto.dados, alvo, p, modelo, contexto.sorteio, ponto ? { y: ponto.y } : {});
   }
 }
 
-type AreaTargets = Record<TargetKind, Target[]>;
+type AlvosDaArea = Record<TipoDoAlvo, Alvo[]>;
 
-function groupByKind(targets: readonly Target[], area: number): AreaTargets {
-  const group: AreaTargets = { loose: [], pile: [], big: [], dirt: [], drain: [] };
-  for (const target of targets) if (target.area === area) group[target.kind].push(target);
-  return group;
+function agruparPorTipo(alvos: readonly Alvo[], area: number): AlvosDaArea {
+  const grupo: AlvosDaArea = { loose: [], pile: [], big: [], dirt: [], drain: [] };
+  for (const alvo of alvos) if (alvo.area === area) grupo[alvo.tipo].push(alvo);
+  return grupo;
 }
 
-function placeArea(
-  data: RegionData,
-  targets: readonly Target[],
+function colocarArea(
+  dados: DadosDaRegiao,
+  alvos: readonly Alvo[],
   area: number,
-  spots: readonly Spot[],
-  rng: () => number,
-  bigUsed: Map<ModelName, number>,
+  pontos: readonly Lugar[],
+  sorteio: () => number,
+  grandeUsado: Map<NomeDoModelo, number>,
 ): void {
-  const ctx = createContext(data, area, rng, bigUsed);
-  const group = groupByKind(targets, area);
-  for (const drain of group.drain) {
-    setTarget(data, drain, ctx.center, DRAIN_MODEL, rng, { rotationY: 0 });
+  const contexto = criarContexto(dados, area, sorteio, grandeUsado);
+  const grupo = agruparPorTipo(alvos, area);
+  for (const ralo of grupo.drain) {
+    definirAlvo(dados, ralo, contexto.center, MODELO_DO_RALO, sorteio, { rotationY: 0 });
   }
-  placeHeavies(ctx, group, area);
-  placeDirt(ctx, group, spots);
-  placeLoose(ctx, group, area, spots);
+  colocarPesados(contexto, grupo, area);
+  colocarSujeira(contexto, grupo, pontos);
+  colocarSolto(contexto, grupo, area, pontos);
 }
 
 /** Espalha todos os alvos da região. A mesma semente dá sempre a mesma região. */
-export function placeTargets(data: RegionData, targets: Target[], seed: number): void {
-  const rng = createRng(seed);
-  const spots = findSpots(data);
-  const bigUsed = new Map<ModelName, number>();
-  for (const area of data.areas.keys()) {
-    placeArea(data, targets, area, spots[area] ?? [], rng, bigUsed);
+export function colocarAlvos(dados: DadosDaRegiao, alvos: Alvo[], semente: number): void {
+  const sorteio = criarSorteio(semente);
+  const pontos = acharPontos(dados);
+  const grandeUsado = new Map<NomeDoModelo, number>();
+  for (const area of dados.areas.keys()) {
+    colocarArea(dados, alvos, area, pontos[area] ?? [], sorteio, grandeUsado);
   }
-  addDormantCans(targets);
+  acrescentarLatinhasAdormecidas(alvos);
 }

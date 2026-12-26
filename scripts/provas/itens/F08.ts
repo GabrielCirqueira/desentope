@@ -1,6 +1,6 @@
 import type { Palco } from '../../comum/palco.ts';
 
-const DINHEIRO = 's.money';
+const DINHEIRO = 's.dinheiro';
 
 /** Diante da caçamba, com a mochila cheia de três materiais. */
 async function diante(p: Palco): Promise<void> {
@@ -11,7 +11,7 @@ async function diante(p: Palco): Promise<void> {
     mao: 'grabber',
     dinheiro: 100,
   });
-  await p.olharPara({ x: 0, z: 16.6, height: 1.2, front: 0 }, 3.2, 200);
+  await p.olharPara({ x: 0, z: 16.6, altura: 1.2, frente: 0 }, 3.2, 200);
   await p.rodar('window.__palco.estado.backpack.splice(0, 3, 20, 28, 20)');
   await p.segundos(0.5);
 }
@@ -25,14 +25,14 @@ export default async function prova(p: Palco): Promise<void> {
     ['2-comeco', 6],
     ['3-no-meio', 36],
   ] as const) {
-    while (Number(await p.estado('s.selling.pieces')) < alvo) {
+    while (Number(await p.estado('s.venda.pecas')) < alvo) {
       await p.passo(1);
       quadros++;
     }
-    console.log(nome, quadros, await p.estado(DINHEIRO), await p.estado('s.selling'));
+    console.log(nome, quadros, await p.estado(DINHEIRO), await p.estado('s.venda'));
     await p.foto(nome);
   }
-  while (Number(await p.estado('s.selling.seconds')) > 0) {
+  while (Number(await p.estado('s.venda.segundos')) > 0) {
     await p.passo(1);
     quadros++;
   }

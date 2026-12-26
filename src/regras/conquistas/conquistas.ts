@@ -1,21 +1,21 @@
-import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
+import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import {
-  ACHIEVEMENTS,
-  type AchievementCode,
-  type Condition,
+  CONQUISTAS,
+  type CodigoDaConquista,
+  type Condicao,
 } from '#configuracao/conquistas/conquistas';
-import { FLOOR_TOOLS, type FloorToolKind } from '#configuracao/lodo/escovoes';
-import { RARES } from '#configuracao/raros/raros';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { plazaCap } from '#regras/comercio/melhorias';
-import { getAreaPercent, isAreaCleared } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { getRemainingPieces, getTotalPieces } from '#regras/partida/progresso';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { FERRAMENTAS_DO_CHAO, type TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
+import { RAROS } from '#configuracao/raros/raros';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { limiteDaPraca } from '#regras/comercio/melhorias';
+import { ehAreaLimpa, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { getTotalPieces, pegarPecasDaPartida } from '#regras/partida/progresso';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Que acontecimento pode cumprir cada tipo de conquista. */
-const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
+const GATILHOS: Record<Condicao['tipo'], EventoDoJogo['type']> = {
   pieces: 'pieceRemoved',
   layer: 'layerCleared',
   tool: 'upgradeBought',
@@ -34,57 +34,58 @@ const TRIGGERS: Record<Condition['kind'], GameEvent['type']> = {
 };
 
 /** Quantas barracas (ou plantas) já estão montadas numa região, esteja a pessoa nela ou não. */
-function placedIn(state: GameState, region: RegionId, plants: boolean): number {
-  const revival = region === state.region ? state.revival : state.regionSlots[region]?.revival;
-  if (!revival) return 0;
-  return regionData(region).repairs.filter(
-    (rule, index) =>
-      rule.assemble === true && (rule.plant === true) === plants && revival.repaired[index],
+function colocadoEm(estado: EstadoDoJogo, regiao: IdDaRegiao, plantas: boolean): number {
+  const reabertura =
+    regiao === estado.regiao ? estado.reabertura : estado.lugaresDaRegiao[regiao]?.reabertura;
+  if (!reabertura) return 0;
+  return dadosDaRegiao(regiao).consertos.filter(
+    (regra, indice) =>
+      regra.montar === true && (regra.plant === true) === plantas && reabertura.consertado[indice],
   ).length;
 }
 
 /** A ordem das áreas é livre: vale a área limpa, não o número da que está em foco. */
-function isLayerCleared(state: GameState, number: number): boolean {
-  return isAreaCleared(state, number - 1);
+function ehCamadaLimpa(estado: EstadoDoJogo, number: number): boolean {
+  return ehAreaLimpa(estado, number - 1);
 }
 
 /** O primeiro nível de Tamanho que dá aquela ferramenta. */
-function toolLevel(kind: FloorToolKind): number {
-  return FLOOR_TOOLS.findIndex((tool) => tool.kind === kind);
+function nivelDaFerramenta(tipo: TipoDaFerramentaDoChao): number {
+  return FERRAMENTAS_DO_CHAO.findIndex((ferramenta) => ferramenta.tipo === tipo);
 }
 
-function isMet(condition: Condition, state: GameState): boolean {
-  switch (condition.kind) {
+function estaCumprido(condicao: Condicao, estado: EstadoDoJogo): boolean {
+  switch (condicao.tipo) {
     case 'pieces':
-      return getTotalPieces() - getRemainingPieces(state) >= condition.count;
+      return getTotalPieces() - pegarPecasDaPartida(estado) >= condicao.quantidade;
     case 'layer':
-      return isLayerCleared(state, condition.number);
+      return ehCamadaLimpa(estado, condicao.number);
     case 'tool':
-      return state.levels.size >= toolLevel(condition.tool);
+      return estado.niveis.size >= nivelDaFerramenta(condicao.ferramenta);
     case 'allRares':
-      return state.raresFound.length === RARES.length;
+      return estado.rarosAchados.length === RAROS.length;
     case 'maxUpgrade':
-      return UPGRADE_IDS.some((id) => state.levels[id] >= plazaCap(id));
+      return IDS_DA_MELHORIA.some((id) => estado.niveis[id] >= limiteDaPraca(id));
     case 'fastFinish':
-      return state.finished && state.playSeconds < condition.underSeconds;
+      return estado.terminado && estado.segundosJogados < condicao.sobEmSegundos;
     case 'repairs':
-      return state.revival.repaired.filter(Boolean).length >= condition.count;
+      return estado.reabertura.consertado.filter(Boolean).length >= condicao.quantidade;
     case 'shops':
-      return state.revival.shopOpen.filter(Boolean).length >= condition.count;
+      return estado.reabertura.shopOpen.filter(Boolean).length >= condicao.quantidade;
     case 'dog':
-      return state.revival.dogFound;
+      return estado.reabertura.cachorroAchado;
     case 'requests':
-      return state.revival.requestsDone >= condition.count;
+      return estado.reabertura.pedidosProntos >= condicao.quantidade;
     case 'toys':
-      return state.toys.used.length >= condition.count;
+      return estado.brinquedos.usado.length >= condicao.quantidade;
     case 'stalls':
-      return placedIn(state, 'market', false) >= condition.count;
+      return colocadoEm(estado, 'market', false) >= condicao.quantidade;
     case 'plants':
-      return placedIn(state, 'park', true) >= condition.count;
+      return colocadoEm(estado, 'park', true) >= condicao.quantidade;
     case 'regionOpen':
-      return state.regionsOpen.includes(condition.region);
+      return estado.regioesAbertas.includes(condicao.regiao);
     case 'cityClean':
-      return state.finished && (!condition.perfect || state.cityPerfect);
+      return estado.terminado && (!condicao.perfeito || estado.cidadePerfeita);
   }
 }
 
@@ -92,52 +93,52 @@ function isMet(condition: Condition, state: GameState): boolean {
  * As conquistas novas. Com `events`, só olha o que eles podem ter mudado; sem eles,
  * confere tudo, ao abrir uma partida.
  */
-export function findAchievements(
-  state: GameState,
-  unlocked: ReadonlySet<string>,
-  events?: readonly GameEvent[],
-): AchievementCode[] {
-  return ACHIEVEMENTS.filter(
-    ({ code, condition }) =>
-      !unlocked.has(code) &&
-      (!events || events.some((event) => event.type === TRIGGERS[condition.kind])) &&
-      isMet(condition, state),
-  ).map(({ code }) => code);
+export function acharConquistas(
+  estado: EstadoDoJogo,
+  liberado: ReadonlySet<string>,
+  eventos?: readonly EventoDoJogo[],
+): CodigoDaConquista[] {
+  return CONQUISTAS.filter(
+    ({ codigo, condicao }) =>
+      !liberado.has(codigo) &&
+      (!eventos || eventos.some((evento) => evento.type === GATILHOS[condicao.tipo])) &&
+      estaCumprido(condicao, estado),
+  ).map(({ codigo }) => codigo);
 }
 
 /** Quanto já se andou até cada conquista, de 0 a 1. */
-export function getAchievementShare(condition: Condition, state: GameState): number {
-  const share = (value: number, total: number) => Math.min(1, value / total);
-  switch (condition.kind) {
+export function pegarParteDaConquista(condicao: Condicao, estado: EstadoDoJogo): number {
+  const parte = (valor: number, total: number) => Math.min(1, valor / total);
+  switch (condicao.tipo) {
     case 'pieces':
-      return share(getTotalPieces() - getRemainingPieces(state), condition.count);
+      return parte(getTotalPieces() - pegarPecasDaPartida(estado), condicao.quantidade);
     case 'layer':
-      return getAreaPercent(state, condition.number - 1) / 100;
+      return pegarAreaEmPorcentagem(estado, condicao.number - 1) / 100;
     case 'tool':
-      return share(state.levels.size, toolLevel(condition.tool));
+      return parte(estado.niveis.size, nivelDaFerramenta(condicao.ferramenta));
     case 'allRares':
-      return share(state.raresFound.length, RARES.length);
+      return parte(estado.rarosAchados.length, RAROS.length);
     case 'maxUpgrade':
-      return Math.max(...UPGRADE_IDS.map((id) => state.levels[id] / plazaCap(id)));
+      return Math.max(...IDS_DA_MELHORIA.map((id) => estado.niveis[id] / limiteDaPraca(id)));
     case 'fastFinish':
       return 0;
     case 'repairs':
-      return share(state.revival.repaired.filter(Boolean).length, condition.count);
+      return parte(estado.reabertura.consertado.filter(Boolean).length, condicao.quantidade);
     case 'shops':
-      return share(state.revival.shopOpen.filter(Boolean).length, condition.count);
+      return parte(estado.reabertura.shopOpen.filter(Boolean).length, condicao.quantidade);
     case 'dog':
-      return state.revival.dogFound ? 1 : 0;
+      return estado.reabertura.cachorroAchado ? 1 : 0;
     case 'requests':
-      return share(state.revival.requestsDone, condition.count);
+      return parte(estado.reabertura.pedidosProntos, condicao.quantidade);
     case 'toys':
-      return share(state.toys.used.length, condition.count);
+      return parte(estado.brinquedos.usado.length, condicao.quantidade);
     case 'stalls':
-      return share(placedIn(state, 'market', false), condition.count);
+      return parte(colocadoEm(estado, 'market', false), condicao.quantidade);
     case 'plants':
-      return share(placedIn(state, 'park', true), condition.count);
+      return parte(colocadoEm(estado, 'park', true), condicao.quantidade);
     case 'regionOpen':
-      return state.regionsOpen.includes(condition.region) ? 1 : 0;
+      return estado.regioesAbertas.includes(condicao.regiao) ? 1 : 0;
     case 'cityClean':
-      return state.finished && (!condition.perfect || state.cityPerfect) ? 1 : 0;
+      return estado.terminado && (!condicao.perfeito || estado.cidadePerfeita) ? 1 : 0;
   }
 }

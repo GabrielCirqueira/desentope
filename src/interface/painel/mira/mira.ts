@@ -1,21 +1,21 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
-import { FINALE } from '#configuracao/final/cena-final';
-import { CART } from '#configuracao/jogador/pontos-de-uso';
-import { REPAIR } from '#configuracao/reabertura/consertos';
-import { SHOP } from '#configuracao/reabertura/lojas';
+import { FINAL } from '#configuracao/final/cena-final';
+import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
+import { LOJA } from '#configuracao/reabertura/lojas';
 import { PORTAL } from '#configuracao/regioes/regioes';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { rakeCount, rakeLimit } from '#regras/ferramentas/rastelo/rastelo';
-import { getTargetHint } from '#regras/lixo/alvos/alvo-na-mira';
-import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { limiteDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
+import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 // Muda só quando o anel anda este tanto (de 0 a 100): escrever a cada quadro custa caro.
-const RING_STEP = 1;
+const PASSO_DO_ANEL = 1;
 
 // Desenhos de art/design/telas/HudPecas.html.
-const SHAPES = `<svg viewBox="0 0 160 160" aria-hidden="true">
+const FORMAS = `<svg viewBox="0 0 160 160" aria-hidden="true">
 <g class="anel"><circle cx="80" cy="80" r="58" fill="none" stroke="#14264D" stroke-width="22"/>
 <circle cx="80" cy="80" r="58" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="12"/>
 <circle class="forca" cx="80" cy="80" r="58" fill="none" stroke-width="12" pathLength="100" transform="rotate(-90 80 80)"/></g>
@@ -28,67 +28,71 @@ const SHAPES = `<svg viewBox="0 0 160 160" aria-hidden="true">
 <g class="xis"><path d="M62 62l36 36M98 62l-36 36" stroke="#14264D" stroke-width="18" stroke-linecap="round"/>
 <path d="M62 62l36 36M98 62l-36 36" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g></svg>`;
 
-type Shape = 'ponto' | 'cheia' | 'cadeado' | 'xis' | 'nada';
+type Forma = 'ponto' | 'cheia' | 'cadeado' | 'xis' | 'nada';
 
-function pickShape(state: GameState): Shape {
-  if (state.finale.stage === 'draining') return 'nada';
-  const hint = getTargetHint(state);
-  if (hint.kind === 'full') return 'cheia';
-  if (hint.kind === 'far') return 'xis';
-  const locked = hint.kind === 'locked' || hint.kind === 'areaLocked';
-  return locked || (hint.kind === 'wrong' && !hint.owned) ? 'cadeado' : 'ponto';
+function escolherForma(estado: EstadoDoJogo): Forma {
+  if (estado.finale.etapa === 'draining') return 'nada';
+  const dica = pegarDicaDoAlvo(estado);
+  if (dica.tipo === 'full') return 'cheia';
+  if (dica.tipo === 'far') return 'xis';
+  const preso = dica.tipo === 'locked' || dica.tipo === 'areaLocked';
+  return preso || (dica.tipo === 'wrong' && !dica.possuido) ? 'cadeado' : 'ponto';
 }
 
 /** Quanto o que se segura já cedeu, de 0 a 100. */
 /** Segurar E para consertar, reabrir uma loja ou abrir um portão: o anel enche com o tempo. */
-function holdProgress(state: GameState): number {
-  if (state.cart.recallSeconds > 0) {
-    return (state.cart.recallSeconds / CART.recallSeconds) * 100;
+function segurarProgresso(estado: EstadoDoJogo): number {
+  if (estado.carrinho.chamadaEmSegundos > 0) {
+    return (estado.carrinho.chamadaEmSegundos / CARRINHO.chamadaEmSegundos) * 100;
   }
-  const { holdKind, holdSeconds, holdIndex, shopPlanks } = state.revival;
-  if (holdSeconds <= 0) return 0;
-  if (holdKind === 'gate') return (holdSeconds / PORTAL.holdSeconds) * 100;
-  if (holdKind === 'repair') return (holdSeconds / REPAIR.holdSeconds) * 100;
-  if (holdKind !== 'shop') return 0;
-  const need = (shopPlanks[holdIndex] ?? 0) < SHOP.planks ? SHOP.plankSeconds : SHOP.shutterSeconds;
-  return (holdSeconds / need) * 100;
+  const { tipoDaSegurada, seguradaEmSegundos, indiceDaSegurada, tabuasDaLoja } = estado.reabertura;
+  if (seguradaEmSegundos <= 0) return 0;
+  if (tipoDaSegurada === 'gate') return (seguradaEmSegundos / PORTAL.seguradaEmSegundos) * 100;
+  if (tipoDaSegurada === 'repair') return (seguradaEmSegundos / CONSERTO.seguradaEmSegundos) * 100;
+  if (tipoDaSegurada !== 'shop') return 0;
+  const precisar =
+    (tabuasDaLoja[indiceDaSegurada] ?? 0) < LOJA.tabuas
+      ? LOJA.tabuaEmSegundos
+      : LOJA.portaDeEnrolarEmSegundos;
+  return (seguradaEmSegundos / precisar) * 100;
 }
 
-function pickProgress(state: GameState): number {
-  if (state.finale.stage === 'plug') return (state.finale.seconds / FINALE.holdSeconds) * 100;
-  const { seconds, pieces, total } = state.selling;
+function escolherProgresso(estado: EstadoDoJogo): number {
+  if (estado.finale.etapa === 'plug')
+    return (estado.finale.segundos / FINAL.seguradaEmSegundos) * 100;
+  const { segundos, pecas, total } = estado.venda;
   // Já segurando, um fio de anel aparece antes de a primeira peça cair.
-  if (seconds > 0) return Math.max(RING_STEP, (pieces / total) * 100);
-  const raked = rakeCount(state);
-  if (raked > 0) return (raked / rakeLimit(state)) * 100;
-  const hold = holdProgress(state);
-  if (hold > 0) return hold;
-  if (getTargetHint(state).kind !== 'use') return 0;
-  const target = state.targets[state.aimTarget];
-  if (!target) return 0;
-  if (target.kind === 'big') return bigProgress(dataOf(state), target) * 100;
-  return (1 - target.piecesLeft / target.pieces) * 100;
+  if (segundos > 0) return Math.max(PASSO_DO_ANEL, (pecas / total) * 100);
+  const rastelado = quantidadeDeRastelos(estado);
+  if (rastelado > 0) return (rastelado / limiteDoRastelo(estado)) * 100;
+  const segurada = segurarProgresso(estado);
+  if (segurada > 0) return segurada;
+  if (pegarDicaDoAlvo(estado).tipo !== 'use') return 0;
+  const alvo = estado.alvos[estado.alvoDaMira];
+  if (!alvo) return 0;
+  if (alvo.tipo === 'big') return progressoDoGrande(dadosDe(estado), alvo) * 100;
+  return (1 - alvo.pecasRestantes / alvo.pecas) * 100;
 }
 
-export function createCrosshair(parent: HTMLElement) {
-  const box = createElement(parent, 'mira');
-  box.innerHTML = SHAPES;
-  const ring = box.querySelector<SVGElement>('.forca');
-  let shape: Shape | '' = '';
-  let filled = -1;
+export function criarMira(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'mira');
+  caixa.innerHTML = FORMAS;
+  const anel = caixa.querySelector<SVGElement>('.forca');
+  let forma: Forma | '' = '';
+  let cheio = -1;
   return {
-    update(state: GameState): void {
-      const next = pickShape(state);
-      if (next !== shape) {
-        shape = next;
-        box.dataset.forma = next;
+    atualizar(estado: EstadoDoJogo): void {
+      const proximo = escolherForma(estado);
+      if (proximo !== forma) {
+        forma = proximo;
+        caixa.dataset.forma = proximo;
       }
-      const progress = Math.min(100, Math.max(0, pickProgress(state)));
-      if (Math.abs(progress - filled) < RING_STEP && progress > 0 === filled > 0) return;
-      filled = progress;
-      box.classList.toggle('com-anel', progress > 0);
-      box.classList.toggle('ralo', state.targets[state.aimTarget]?.kind === 'drain');
-      if (ring) ring.style.strokeDasharray = `${progress} 100`;
+      const progresso = Math.min(100, Math.max(0, escolherProgresso(estado)));
+      if (Math.abs(progresso - cheio) < PASSO_DO_ANEL && progresso > 0 === cheio > 0) return;
+      cheio = progresso;
+      caixa.classList.toggle('com-anel', progresso > 0);
+      caixa.classList.toggle('ralo', estado.alvos[estado.alvoDaMira]?.tipo === 'drain');
+      if (anel) anel.style.strokeDasharray = `${progresso} 100`;
     },
   };
 }

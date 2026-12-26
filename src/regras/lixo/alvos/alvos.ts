@@ -1,72 +1,77 @@
-import type { ModelName } from '#configuracao/cena/modelos';
-import { GESTURES } from '#configuracao/ferramentas/comum/ferramentas';
-import type { LayerId } from '#configuracao/lixo/resistencia';
-import { BIG_EFFECTS, PILE, TARGET_RULES, type TargetKind } from '#configuracao/lixo/tipos-de-alvo';
-import { VENDING_CANS } from '#configuracao/objetos-grandes/espetaculo';
-import { pieceValue, sellPieces } from '#regras/comercio/venda';
-import { cartRoom, storeCollected } from '#regras/feira/carrinho';
-import { addToRake, rakeRoom } from '#regras/ferramentas/rastelo/rastelo';
-import { addToBackpack, getFreeSpace } from '#regras/lixo/mochila/mochila';
-import { payCents } from '#regras/lodo/escovao';
-import { clearCircle } from '#regras/lodo/lodo';
-import { spillCans } from '#regras/objetos-grandes/latinhas-da-maquina';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf, type RegionData } from '#regras/regioes/dados-da-regiao';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import {
+  EFEITOS_DO_GRANDE,
+  MONTE,
+  REGRAS_DO_ALVO,
+  type TipoDoAlvo,
+} from '#configuracao/lixo/tipos-de-alvo';
+import { LATINHAS_DA_MAQUINA_DE_LATINHAS } from '#configuracao/objetos-grandes/espetaculo';
+import { valorDaPeca, venderPecas } from '#regras/comercio/venda';
+import { espacoDoCarrinho, guardarColetado } from '#regras/feira/carrinho';
+import { espacoDoRastelo, porEmRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import { pegarEspacoLivre, porEmMochila } from '#regras/lixo/mochila/mochila';
+import { pagarCentavos } from '#regras/lodo/escovao';
+import { limparCirculo } from '#regras/lodo/lodo';
+import { derramarLatinhas } from '#regras/objetos-grandes/latinhas-da-maquina';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
 const EPSILON = 1e-9;
 
-export interface Target {
+export interface Alvo {
   /** Posição na lista, que não muda na partida. */
-  index: number;
-  kind: TargetKind;
+  indice: number;
+  tipo: TipoDoAlvo;
   area: number;
   /** Do que é feito: na feira e no parque, 30% dos alvos são do segundo material da área. */
-  material: LayerId;
+  material: IdDoMaterial;
   /** Vem do sorteio do tópico 45; até lá, nulo. */
-  model: ModelName | null;
+  model: NomeDoModelo | null;
   x: number;
   y: number;
   z: number;
   rotationY: number;
   /** Boia: a altura segue a água enquanto ela estiver mais alta que o chão. */
-  floats: boolean;
+  boias: boolean;
   /** Sujeira em pé, colada num enfeite; `rotationY` é para onde ela aponta. */
-  upright: boolean;
-  piecesLeft: number;
+  emPe: boolean;
+  pecasRestantes: number;
   /** Peças do começo. */
-  pieces: number;
+  pecas: number;
   /** Dano já feito na peça da vez. A sobra nunca passa para outro alvo. */
-  damage: number;
+  dano: number;
   /** Quanto a mangueira já lavou do monte, de 0 a 1. */
-  wash: number;
+  lavagem: number;
 }
 
-export interface Power {
+export interface Potencia {
   /** Raio de catar: o punhado e a sucção usam. */
-  reachMeters: number;
+  alcanceEmMetros: number;
   strength: number;
-  capacity: number;
+  capacidade: number;
   /** As peças saem juntas, neste número (o pegador e o gancho com nível). */
-  atOnce?: number;
+  emUmaVez?: number;
   /** Sai no máximo este tanto de peças. */
-  most?: number;
+  mais?: number;
   /** Vai para a mochila mesmo com o rastelo na mão. */
-  direct?: boolean;
+  direto?: boolean;
   /** Vai direto para a caçamba, vendido, sem passar pela mochila. */
-  toDumpster?: boolean;
+  paraCacamba?: boolean;
 }
 
-const emptyTarget = (
-  index: number,
-  kind: TargetKind,
+const esvaziarAlvo = (
+  indice: number,
+  tipo: TipoDoAlvo,
   area: number,
-  material: LayerId,
-  pieces: number,
-): Target => ({
-  index,
-  kind,
+  material: IdDoMaterial,
+  pecas: number,
+): Alvo => ({
+  indice,
+  tipo,
   area,
   material,
   model: null,
@@ -74,180 +79,196 @@ const emptyTarget = (
   y: 0,
   z: 0,
   rotationY: 0,
-  floats: false,
-  upright: false,
-  piecesLeft: pieces,
-  pieces,
-  damage: 0,
-  wash: 0,
+  boias: false,
+  emPe: false,
+  pecasRestantes: pecas,
+  pecas,
+  dano: 0,
+  lavagem: 0,
 });
 
 /** Divide `total` em `parts` partes, as primeiras com uma peça a mais se não fechar. */
-function split(total: number, parts: number): number[] {
+function dividir(total: number, partes: number): number[] {
   return Array.from(
-    { length: parts },
-    (_, i) => Math.floor(total / parts) + (i < total % parts ? 1 : 0),
+    { length: partes },
+    (_, i) => Math.floor(total / partes) + (i < total % partes ? 1 : 0),
   );
 }
 
 /** Todos os alvos da partida, na ordem: por área, ralo, grandes, montes, sujeiras, soltos. */
-export function createTargets(data: RegionData): Target[] {
-  const targets: Target[] = [];
-  const add = (kind: TargetKind, area: number, pieces: number): void => {
-    const material = data.areas[area]?.id ?? 'leaves';
-    targets.push(emptyTarget(targets.length, kind, area, material, pieces));
+export function criarAlvos(dados: DadosDaRegiao): Alvo[] {
+  const alvos: Alvo[] = [];
+  const acrescentar = (tipo: TipoDoAlvo, area: number, pecas: number): void => {
+    const material = dados.areas[area]?.id ?? 'leaves';
+    alvos.push(esvaziarAlvo(alvos.length, tipo, area, material, pecas));
   };
-  for (const [area, rules] of data.areas.entries()) {
-    add('drain', area, rules.piecesPerDrain);
-    for (let i = 0; i < rules.bigCount; i++) add('big', area, rules.piecesPerBig);
-    for (const pieces of split(rules.pilePieces, rules.piles)) add('pile', area, pieces);
-    for (let i = 0; i < rules.dirtCount; i++) add('dirt', area, rules.piecesPerDirt);
-    for (let i = 0; i < rules.looseCount; i++) add('loose', area, 1);
+  for (const [area, regras] of dados.areas.entries()) {
+    acrescentar('drain', area, regras.pecasPorRalo);
+    for (let i = 0; i < regras.quantidadeDeGrandes; i++)
+      acrescentar('big', area, regras.pecasPorGrande);
+    for (const pecas of dividir(regras.pecasDoMonte, regras.montes))
+      acrescentar('pile', area, pecas);
+    for (let i = 0; i < regras.quantidadeDeSujeiras; i++)
+      acrescentar('dirt', area, regras.pecasPorSujeira);
+    for (let i = 0; i < regras.quantidadeDeSoltos; i++) acrescentar('loose', area, 1);
   }
-  return targets;
+  return alvos;
 }
 
 /** Quanto vale cada peça deste alvo, já com a melhoria de Preço. */
-export function pieceMoney(data: RegionData, target: Target): number {
-  const area = data.areas[target.area];
+export function dinheiroDaPeca(dados: DadosDaRegiao, alvo: Alvo): number {
+  const area = dados.areas[alvo.area];
   if (!area) return 0;
-  return area.moneyPerPiece * TARGET_RULES[target.kind].valueFactor;
+  return area.dinheiroPorPeca * REGRAS_DO_ALVO[alvo.tipo].fatorDoValor;
 }
 
 /** O monte no último quarto: as peças ficam no chão e se catam passando por cima. */
-export const isCollapsed = (target: Target): boolean =>
-  target.kind === 'pile' &&
-  target.piecesLeft > 0 &&
-  target.piecesLeft <= target.pieces * PILE.looseShare;
+export const ehDesabou = (alvo: Alvo): boolean =>
+  alvo.tipo === 'pile' &&
+  alvo.pecasRestantes > 0 &&
+  alvo.pecasRestantes <= alvo.pecas * MONTE.parteDoSolto;
 
 /** Quantas levas já caíram do monte. */
-function fallsOf(target: Target): number {
-  if (target.kind !== 'pile' || target.piecesLeft === 0) return 0;
-  return Math.floor((1 - target.piecesLeft / target.pieces) * PILE.falls);
+function quedasDe(alvo: Alvo): number {
+  if (alvo.tipo !== 'pile' || alvo.pecasRestantes === 0) return 0;
+  return Math.floor((1 - alvo.pecasRestantes / alvo.pecas) * MONTE.quedas);
 }
 
 /** Quantas peças o dano paga e o lugar na mochila comporta. */
-function countBreakable(
-  target: Target,
-  damage: number,
-  resistance: number,
-  room: number,
-  atOnce = 1,
+function contarQuebravel(
+  alvo: Alvo,
+  dano: number,
+  resistencia: number,
+  espaco: number,
+  emUmaVez = 1,
 ): number {
-  const breakable =
-    resistance === 0 ? target.piecesLeft : Math.floor(damage / resistance + EPSILON);
-  const most = Math.min(room, target.piecesLeft);
+  const quebravel =
+    resistencia === 0 ? alvo.pecasRestantes : Math.floor(dano / resistencia + EPSILON);
+  const mais = Math.min(espaco, alvo.pecasRestantes);
   // Ainda não dá para o punhado todo: o dano espera, e elas saem juntas.
-  return breakable < Math.min(atOnce, most) ? 0 : Math.min(breakable, most);
+  return quebravel < Math.min(emUmaVez, mais) ? 0 : Math.min(quebravel, mais);
 }
 
 /** Acaba o alvo e, se foi a última peça da área, a área. */
 /** O que cada objeto grande faz ao sair: lava em volta ou solta o dinheiro que guardava. */
-function applyBigEffect(state: GameState, target: Target, events: GameEvent[]): void {
-  if (target.model === 'water-tank') {
-    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.waterTankWashMeters);
-  } else if (target.model === 'kiddie-pool') {
-    clearCircle(state.sludge, target.x, target.z, BIG_EFFECTS.kiddiePoolWashMeters);
+function aplicarEfeitoDoGrande(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
+  if (alvo.model === 'water-tank') {
+    limparCirculo(estado.lodo, alvo.x, alvo.z, EFEITOS_DO_GRANDE.lavagemDaCaixaDaguaEmMetros);
+  } else if (alvo.model === 'kiddie-pool') {
+    limparCirculo(estado.lodo, alvo.x, alvo.z, EFEITOS_DO_GRANDE.lavagemDaPiscinaInfantilEmMetros);
   }
-  if (target.model === VENDING_CANS.machine) spillCans(state, target);
-  const coins = BIG_EFFECTS.coinsDollars[target.model ?? ''] ?? 0;
-  if (coins <= 0) return;
-  state.money += coins;
-  events.push({ type: 'bigBonus', money: coins, x: target.x, z: target.z });
+  if (alvo.model === LATINHAS_DA_MAQUINA_DE_LATINHAS.maquina) derramarLatinhas(estado, alvo);
+  const moedas = EFEITOS_DO_GRANDE.moedasEmDinheiro[alvo.model ?? ''] ?? 0;
+  if (moedas <= 0) return;
+  estado.dinheiro += moedas;
+  eventos.push({ type: 'bigBonus', dinheiro: moedas, x: alvo.x, z: alvo.z });
 }
 
-export function finishTarget(state: GameState, target: Target, events: GameEvent[]): void {
-  events.push({ type: 'targetCleared', target: target.index });
-  if (target.kind === 'big') applyBigEffect(state, target, events);
-  const area = state.areas[target.area];
+export function terminarAlvo(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
+  eventos.push({ type: 'targetCleared', alvo: alvo.indice });
+  if (alvo.tipo === 'big') aplicarEfeitoDoGrande(estado, alvo, eventos);
+  const area = estado.areas[alvo.area];
   if (!area) return;
-  area.targetsLeft -= 1;
+  area.alvosRestantes -= 1;
 }
 
 /** Quantas peças ainda cabem: no rastelo, na mochila (com o carrinho) ou, sem mochila, todas. */
-function roomFor(state: GameState, target: Target, power: Power, raking: boolean): number {
-  if (raking) return rakeRoom(state);
-  if (power.toDumpster || !TARGET_RULES[target.kind].usesBackpack) return target.piecesLeft;
-  return getFreeSpace(state, power.capacity) + cartRoom(state);
+function espacoPara(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  potencia: Potencia,
+  rastelando: boolean,
+): number {
+  if (rastelando) return espacoDoRastelo(estado);
+  if (potencia.paraCacamba || !REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos) return alvo.pecasRestantes;
+  return pegarEspacoLivre(estado, potencia.capacidade) + espacoDoCarrinho(estado);
 }
 
 /** Peça de monte lavado paga um pouco mais, na hora. */
-function payWashed(state: GameState, target: Target, count: number): void {
-  if (target.wash < 1) return;
-  payCents(state, count * pieceValue(state, target.area) * GESTURES.hose.washedBonus);
+function pagarLavado(estado: EstadoDoJogo, alvo: Alvo, quantidade: number): void {
+  if (alvo.lavagem < 1) return;
+  pagarCentavos(estado, quantidade * valorDaPeca(estado, alvo.area) * GESTOS.hose.bonusLavado);
 }
 
 /** Para onde vão as peças que saíram: o rastelo, a mochila ou, sem mochila, direto em dinheiro. */
-function keepPieces(state: GameState, target: Target, count: number, raking: boolean): void {
-  if (raking) addToRake(state, target.area, count);
-  else if (TARGET_RULES[target.kind].usesBackpack) {
-    storeCollected(state, target.area, count, (area, pieces) => addToBackpack(state, area, pieces));
-  } else state.money += Math.round(count * pieceMoney(dataOf(state), target));
+function manterPecas(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  quantidade: number,
+  rastelando: boolean,
+): void {
+  if (rastelando) porEmRastelo(estado, alvo.area, quantidade);
+  else if (REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos) {
+    guardarColetado(estado, alvo.area, quantidade, (area, pecas) =>
+      porEmMochila(estado, area, pecas),
+    );
+  } else estado.dinheiro += Math.round(quantidade * dinheiroDaPeca(dadosDe(estado), alvo));
 }
 
 /** O monte que passou de um degrau de queda avisa. */
-function reportFall(target: Target, before: number, events: GameEvent[]): void {
-  if (fallsOf(target) <= before) return;
-  events.push({ type: 'pileFell', target: target.index, collapsed: isCollapsed(target) });
+function relatarQueda(alvo: Alvo, antes: number, eventos: EventoDoJogo[]): void {
+  if (quedasDe(alvo) <= antes) return;
+  eventos.push({ type: 'pileFell', alvo: alvo.indice, desabou: ehDesabou(alvo) });
 }
 
 /**
  * Único lugar onde um alvo leva dano. Tira o que o dano paga e cabe na mochila; a sobra de dano
  * fica no próprio alvo. Devolve quantas peças saíram.
  */
-export function applyDamage(
-  state: GameState,
-  index: number,
-  power: Power,
-  events: GameEvent[],
+export function aplicarDano(
+  estado: EstadoDoJogo,
+  indice: number,
+  potencia: Potencia,
+  eventos: EventoDoJogo[],
 ): number {
-  const target = state.targets[index];
-  const area = dataOf(state).areas[target?.area ?? -1];
-  if (!target || !area || target.piecesLeft === 0) return 0;
-  const rules = TARGET_RULES[target.kind];
+  const alvo = estado.alvos[indice];
+  const area = dadosDe(estado).areas[alvo?.area ?? -1];
+  if (!alvo || !area || alvo.pecasRestantes === 0) return 0;
+  const regras = REGRAS_DO_ALVO[alvo.tipo];
   // Com o rastelo, as folhas grudam nele e só vão para a mochila ao soltar.
-  const raking = state.tools.held === 'rake' && rules.usesBackpack && !power.direct;
-  const room = roomFor(state, target, power, raking);
-  if (room === 0) {
-    if (!raking) events.push({ type: 'backpackFull' });
+  const rastelando =
+    estado.ferramentas.segurado === 'rake' && regras.mochilaDosUsos && !potencia.direto;
+  const espaco = espacoPara(estado, alvo, potencia, rastelando);
+  if (espaco === 0) {
+    if (!rastelando) eventos.push({ type: 'backpackFull' });
     return 0;
   }
   // Desabado, as peças estão soltas: saem sem dano.
-  const resistance = isCollapsed(target) ? 0 : area.resistance * rules.resistanceFactor;
-  const damage = target.damage + power.strength;
-  const most = Math.min(room, power.most ?? room);
-  const count = countBreakable(target, damage, resistance, most, power.atOnce);
-  events.push({ type: 'targetHit', target: index });
+  const resistencia = ehDesabou(alvo) ? 0 : area.resistencia * regras.fatorDaResistencia;
+  const dano = alvo.dano + potencia.strength;
+  const mais = Math.min(espaco, potencia.mais ?? espaco);
+  const quantidade = contarQuebravel(alvo, dano, resistencia, mais, potencia.emUmaVez);
+  eventos.push({ type: 'targetHit', alvo: indice });
   // Parado por falta de lugar na mochila: o dano não se acumula além da peça da vez.
-  target.damage = count > 0 ? Math.max(0, damage - count * resistance) : damage;
-  if (count === 0) return 0;
-  const fallen = fallsOf(target);
-  target.piecesLeft -= count;
-  const areaState = state.areas[target.area];
-  if (areaState) areaState.piecesLeft -= count * rules.weight;
-  if (power.toDumpster) sellPieces(state, target.area, count, events);
-  else keepPieces(state, target, count, raking);
-  payWashed(state, target, count);
-  events.push({ type: 'pieceTaken', target: index, area: target.area, count });
-  reportFall(target, fallen, events);
-  if (target.piecesLeft === 0) {
-    target.damage = 0;
-    finishTarget(state, target, events);
+  alvo.dano = quantidade > 0 ? Math.max(0, dano - quantidade * resistencia) : dano;
+  if (quantidade === 0) return 0;
+  const caido = quedasDe(alvo);
+  alvo.pecasRestantes -= quantidade;
+  const estadoDaArea = estado.areas[alvo.area];
+  if (estadoDaArea) estadoDaArea.pecasRestantes -= quantidade * regras.peso;
+  if (potencia.paraCacamba) venderPecas(estado, alvo.area, quantidade, eventos);
+  else manterPecas(estado, alvo, quantidade, rastelando);
+  pagarLavado(estado, alvo, quantidade);
+  eventos.push({ type: 'pieceTaken', alvo: indice, area: alvo.area, quantidade });
+  relatarQueda(alvo, caido, eventos);
+  if (alvo.pecasRestantes === 0) {
+    alvo.dano = 0;
+    terminarAlvo(estado, alvo, eventos);
   }
-  return count;
+  return quantidade;
 }
 
 /**
  * Paga de uma vez todas as peças que faltam, sem usar a mochila, e acaba o alvo. É a regra do
  * objeto grande e da sujeira: o dinheiro entra quando termina, nunca aos poucos.
  */
-export function payWhole(state: GameState, target: Target, events: GameEvent[]): number {
-  const pieces = target.piecesLeft;
-  target.piecesLeft = 0;
-  target.damage = 0;
-  state.money += Math.round(pieces * pieceMoney(dataOf(state), target));
-  const areaState = state.areas[target.area];
-  if (areaState) areaState.piecesLeft -= pieces * TARGET_RULES[target.kind].weight;
-  events.push({ type: 'pieceTaken', target: target.index, area: target.area, count: pieces });
-  return pieces;
+export function pagarInteiro(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): number {
+  const pecas = alvo.pecasRestantes;
+  alvo.pecasRestantes = 0;
+  alvo.dano = 0;
+  estado.dinheiro += Math.round(pecas * dinheiroDaPeca(dadosDe(estado), alvo));
+  const estadoDaArea = estado.areas[alvo.area];
+  if (estadoDaArea) estadoDaArea.pecasRestantes -= pecas * REGRAS_DO_ALVO[alvo.tipo].peso;
+  eventos.push({ type: 'pieceTaken', alvo: alvo.indice, area: alvo.area, quantidade: pecas });
+  return pecas;
 }

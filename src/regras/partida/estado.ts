@@ -1,148 +1,154 @@
-import { WORLD } from '#configuracao/agua/agua-na-tela';
-import type { UpgradeLevels } from '#configuracao/comercio/melhorias';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import type { RareId } from '#configuracao/raros/raros';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { createSelling, type SellingState } from '#regras/comercio/venda';
-import { createRunStats, type RunStats } from '#regras/conquistas/resumo-da-partida';
-import { type CartState, createCart } from '#regras/feira/carrinho';
-import { createGesture, type GestureState } from '#regras/ferramentas/comum/gestos';
-import { createTools, type ToolsState } from '#regras/ferramentas/comum/posse-e-troca';
-import { createHook, type HookState } from '#regras/ferramentas/gancho/gancho';
-import { createJet, type JetState } from '#regras/ferramentas/mangueira/jato';
-import { createRakeLoad, type RakeLoad } from '#regras/ferramentas/rastelo/rastelo';
-import type { Finale } from '#regras/final/final';
-import { createPlayerPose, type PlayerPose } from '#regras/jogador/jogador';
-import { createMotion, type PlayerMotion } from '#regras/jogador/movimento';
-import { createTargets, type Target } from '#regras/lixo/alvos/alvos';
-import { type AreaState, createAreas } from '#regras/lixo/areas/areas';
-import { placeTargets } from '#regras/lixo/espalhamento/espalhar';
-import { createFloorTool, type FloorToolState } from '#regras/lodo/escovao';
-import { createSludge, type Sludge } from '#regras/lodo/lodo';
-import { createPets, type PetsState } from '#regras/moradores/bichos';
-import { swapRepeatedBig } from '#regras/objetos-grandes/troca-de-repetidos';
-import { createToys, type ToysState } from '#regras/parque/brinquedos';
-import { createWatering, type WateringState } from '#regras/parque/rega';
-import type { NoveltyState } from '#regras/pedidos/novidades';
-import { createRevival, type RevivalState } from '#regras/reabertura/reabertura';
-import { regionData } from '#regras/regioes/dados-da-regiao';
-import type { RegionSlot } from '#regras/regioes/regioes';
+import { MUNDO } from '#configuracao/agua/agua-na-tela';
+import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import type { IdDoRaro } from '#configuracao/raros/raros';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarVenda, type EstadoDaVenda } from '#regras/comercio/venda';
+import { criarNumerosDaCorrida, type NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
+import { criarCarrinho, type EstadoDoCarrinho } from '#regras/feira/carrinho';
+import { criarGesto, type EstadoDoGesto } from '#regras/ferramentas/comum/gestos';
+import {
+  criarFerramentas,
+  type EstadoDasFerramentas,
+} from '#regras/ferramentas/comum/posse-e-troca';
+import { criarGancho, type EstadoDoGancho } from '#regras/ferramentas/gancho/gancho';
+import { criarJato, type EstadoDoJato } from '#regras/ferramentas/mangueira/jato';
+import { type CargaDoRastelo, criarCargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import type { Final } from '#regras/final/final';
+import { criarPoseDoJogador, type PoseDoJogador } from '#regras/jogador/jogador';
+import { criarMovimento, type MovimentoDoJogador } from '#regras/jogador/movimento';
+import { type Alvo, criarAlvos } from '#regras/lixo/alvos/alvos';
+import { criarAreas, type EstadoDaArea } from '#regras/lixo/areas/areas';
+import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
+import { criarFerramentaDoChao, type EstadoDaFerramentaDoChao } from '#regras/lodo/escovao';
+import { criarLodo, type Lodo } from '#regras/lodo/lodo';
+import { criarBichos, type EstadoDosBichos } from '#regras/moradores/bichos';
+import { trocarGrandeRepetido } from '#regras/objetos-grandes/troca-de-repetidos';
+import { criarBrinquedos, type EstadoDosBrinquedos } from '#regras/parque/brinquedos';
+import { criarRega, type EstadoDaRega } from '#regras/parque/rega';
+import type { EstadoDaNovidade } from '#regras/pedidos/novidades';
+import { criarReabertura, type EstadoDaReabertura } from '#regras/reabertura/reabertura';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import type { LugarDaRegiao } from '#regras/regioes/regioes';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
-export type DoneFlag =
+export type MarcaPronta =
   'wipe' | 'pull' | 'sell' | 'buy' | 'collection' | 'run' | 'pile' | 'big' | 'drain';
 
-export interface GameState {
-  seed: number;
+export interface EstadoDoJogo {
+  semente: number;
   /** Quantas camadas esta partida tem. */
-  layerCount: number;
-  layerIndex: number;
-  piecesLeft: number;
+  quantidadeDeAreas: number;
+  indiceDaArea: number;
+  pecasRestantes: number;
   /** Dano já feito na peça da vez. */
-  damage: number;
-  pullCooldownSeconds: number;
-  money: number;
-  levels: UpgradeLevels;
+  dano: number;
+  esperaDaPuxadaEmSegundos: number;
+  dinheiro: number;
+  niveis: NiveisDaMelhoria;
   /** Peças na mochila, por camada. */
   backpack: number[];
-  finished: boolean;
-  finale: Finale;
-  stats: RunStats;
+  terminado: boolean;
+  finale: Final;
+  numeros: NumerosDaCorrida;
   /** Raros já coletados. Os que esperam coleta saem da semente e das peças tiradas. */
-  raresFound: RareId[];
+  rarosAchados: IdDoRaro[];
   /** Raros que já foram avisados como aparecidos. Não vai para o arquivo: ao abrir, avisa de novo. */
-  raresAnnounced: RareId[];
+  rarosAnunciados: IdDoRaro[];
   /** Tempo jogado, parado quando a partida acaba. */
-  playSeconds: number;
+  segundosJogados: number;
   /** O que já foi feito pela primeira vez. */
-  done: Record<DoneFlag, boolean>;
+  done: Record<MarcaPronta, boolean>;
   /** A fila das novidades do começo; não vai para o salvamento. */
-  novelty: NoveltyState;
+  novidade: EstadoDaNovidade;
   /** Altura da água vista no jogo, que persegue a calculada. */
   waterMeters: number;
   /** As 8 áreas e os alvos da praça. Convivem com as camadas antigas até o tópico 47. */
-  areas: AreaState[];
-  targets: Target[];
+  areas: EstadoDaArea[];
+  alvos: Alvo[];
   /** O concreto já nasce livre: partida antiga em que a pessoa tinha mexido nele. */
-  lockLifted: boolean;
+  travaErguida: boolean;
   /** Um monte ou objeto grande na mira, mas longe demais; -1 se não há. */
-  farTarget: number;
+  alvoLonge: number;
   /** O lodo que cobre a praça. */
-  sludge: Sludge;
+  lodo: Lodo;
   /** A ferramenta de chão. */
-  floorTool: FloorToolState;
+  ferramentaDoChao: EstadoDaFerramentaDoChao;
   /** A venda em andamento: segurar E na caçamba. */
-  selling: SellingState;
+  venda: EstadoDaVenda;
   /** O carrinho da feira (lote 10): o arquivo salvo guarda o lugar e o que ele leva. */
-  cart: CartState;
+  carrinho: EstadoDoCarrinho;
   /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
-  gesture: GestureState;
+  gesto: EstadoDoGesto;
   /** O gancho no ar, preso ou voltando. */
-  hook: HookState;
+  hook: EstadoDoGancho;
   /** O jato da mangueira. */
-  jet: JetState;
+  jato: EstadoDoJato;
   /** As folhas presas no rastelo, até soltar o botão. */
-  rakeLoad: RakeLoad;
+  cargaDoRastelo: CargaDoRastelo;
   /** As ferramentas de gari: as compradas e a da mão. Ainda não vão para o arquivo salvo (tópico 146). */
-  tools: ToolsState;
+  ferramentas: EstadoDasFerramentas;
   /** Consertos, lojas, chamados e moradores (lote 9). */
-  revival: RevivalState;
+  reabertura: EstadoDaReabertura;
   /** Em que região a pessoa está (lote 10). Só a praça é jogável por enquanto. */
-  region: RegionId;
+  regiao: IdDaRegiao;
   /** Áreas prontas das regiões que não estão carregadas; a atual lê de `areas`. */
-  regionProgress: Partial<Record<RegionId, number>>;
+  progressoDaRegiao: Partial<Record<IdDaRegiao, number>>;
   /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
-  cityPerfect: boolean;
-  toys: ToysState;
-  pets: PetsState;
-  watering: WateringState;
+  cidadePerfeita: boolean;
+  brinquedos: EstadoDosBrinquedos;
+  bichos: EstadoDosBichos;
+  rega: EstadoDaRega;
   /** As regiões que a pessoa já pagou para abrir; a praça nunca está aqui. */
-  regionsOpen: RegionId[];
+  regioesAbertas: IdDaRegiao[];
   /** As regiões que não estão carregadas, com o que é de cada uma (tópico 184). */
-  regionSlots: Partial<Record<RegionId, RegionSlot>>;
+  lugaresDaRegiao: Partial<Record<IdDaRegiao, LugarDaRegiao>>;
   /** Há quanto tempo a mira está no alvo de agora. */
-  aimSeconds: number;
+  miraEmSegundos: number;
   /** O alvo que a mira escolheu, ou -1. */
-  aimTarget: number;
-  player: PlayerPose;
+  alvoDaMira: number;
+  jogador: PoseDoJogador;
   /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
-  running: boolean;
+  correndo: boolean;
   /** Posição no passo anterior, para o desenho suavizar. */
-  previousPlayer: PlayerPose;
+  jogadorAnterior: PoseDoJogador;
   /** A praça desta partida nasceu sem objeto grande repetido três vezes. Partida antiga, não. */
-  bigSwapped?: boolean;
+  grandeTrocado?: boolean;
   /** Velocidade, pulo e deslize: muda a cada passo e não é salvo. */
-  motion: PlayerMotion;
+  movimento: MovimentoDoJogador;
 }
 
 /** Os alvos onde a semente os põe, antes de qualquer jogada. */
-export function createPlacedTargets(seed: number): Target[] {
-  const targets = createTargets(regionData('plaza'));
-  placeTargets(regionData('plaza'), targets, seed);
-  return targets;
+export function criarAlvosColocados(semente: number): Alvo[] {
+  const alvos = criarAlvos(dadosDaRegiao('plaza'));
+  colocarAlvos(dadosDaRegiao('plaza'), alvos, semente);
+  return alvos;
 }
 
-export function createInitialState(seed: number, layerCount: number = LAYERS.length): GameState {
-  const targets = createPlacedTargets(seed);
-  swapRepeatedBig(targets);
+export function criarEstadoInicial(
+  semente: number,
+  quantidadeDeAreas: number = MATERIAIS.length,
+): EstadoDoJogo {
+  const alvos = criarAlvosColocados(semente);
+  trocarGrandeRepetido(alvos);
   return {
-    bigSwapped: true,
-    seed,
-    layerCount,
-    layerIndex: 0,
-    piecesLeft: LAYERS[0].pieces,
-    damage: 0,
-    pullCooldownSeconds: 0,
-    money: 0,
-    levels: { size: 0, strength: 0, speed: 0, backpack: 0 },
-    backpack: LAYERS.map(() => 0),
-    finished: false,
-    raresFound: [],
-    raresAnnounced: [],
-    finale: { stage: 'none', seconds: 0 },
-    stats: createRunStats(),
-    playSeconds: 0,
-    novelty: { count: 0, atSeconds: 0 },
+    grandeTrocado: true,
+    semente,
+    quantidadeDeAreas,
+    indiceDaArea: 0,
+    pecasRestantes: MATERIAIS[0].pecas,
+    dano: 0,
+    esperaDaPuxadaEmSegundos: 0,
+    dinheiro: 0,
+    niveis: { size: 0, strength: 0, speed: 0, backpack: 0 },
+    backpack: MATERIAIS.map(() => 0),
+    terminado: false,
+    rarosAchados: [],
+    rarosAnunciados: [],
+    finale: { etapa: 'none', segundos: 0 },
+    numeros: criarNumerosDaCorrida(),
+    segundosJogados: 0,
+    novidade: { quantidade: 0, instanteEmSegundos: 0 },
     done: {
       wipe: false,
       pull: false,
@@ -154,35 +160,35 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
       big: false,
       drain: false,
     },
-    waterMeters: WORLD.initialWaterMeters,
-    areas: createAreas(regionData('plaza'), targets),
-    targets,
-    sludge: createSludge(regionData('plaza'), targets),
-    floorTool: createFloorTool(),
-    selling: createSelling(),
-    cart: createCart(LAYERS.length),
-    gesture: createGesture(),
-    hook: createHook(),
-    jet: createJet(),
-    rakeLoad: createRakeLoad(),
-    tools: createTools(),
-    revival: createRevival(regionData('plaza')),
-    region: 'plaza',
-    regionProgress: {},
-    cityPerfect: false,
-    toys: createToys(),
-    pets: createPets(),
-    watering: createWatering(),
-    regionsOpen: [],
-    regionSlots: {},
-    aimSeconds: 0,
-    aimTarget: -1,
-    farTarget: -1,
-    lockLifted: false,
-    player: createPlayerPose(),
-    running: false,
-    previousPlayer: createPlayerPose(),
-    motion: createMotion(),
+    waterMeters: MUNDO.aguaInicialEmMetros,
+    areas: criarAreas(dadosDaRegiao('plaza'), alvos),
+    alvos,
+    lodo: criarLodo(dadosDaRegiao('plaza'), alvos),
+    ferramentaDoChao: criarFerramentaDoChao(),
+    venda: criarVenda(),
+    carrinho: criarCarrinho(MATERIAIS.length),
+    gesto: criarGesto(),
+    hook: criarGancho(),
+    jato: criarJato(),
+    cargaDoRastelo: criarCargaDoRastelo(),
+    ferramentas: criarFerramentas(),
+    reabertura: criarReabertura(dadosDaRegiao('plaza')),
+    regiao: 'plaza',
+    progressoDaRegiao: {},
+    cidadePerfeita: false,
+    brinquedos: criarBrinquedos(),
+    bichos: criarBichos(),
+    rega: criarRega(),
+    regioesAbertas: [],
+    lugaresDaRegiao: {},
+    miraEmSegundos: 0,
+    alvoDaMira: -1,
+    alvoLonge: -1,
+    travaErguida: false,
+    jogador: criarPoseDoJogador(),
+    correndo: false,
+    jogadorAnterior: criarPoseDoJogador(),
+    movimento: criarMovimento(),
   };
 }
 
@@ -190,6 +196,6 @@ export function createInitialState(seed: number, layerCount: number = LAYERS.len
  * O final do bueiro está acontecendo (tampão ou redemoinho)? Depois dele (`done`) o jogo segue nas
  * outras regiões, então só nestas duas etapas se para de puxar, mirar e limpar.
  */
-export function finaleBusy(state: GameState): boolean {
-  return state.finale.stage === 'plug' || state.finale.stage === 'draining';
+export function finalOcupado(estado: EstadoDoJogo): boolean {
+  return estado.finale.etapa === 'plug' || estado.finale.etapa === 'draining';
 }

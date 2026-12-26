@@ -9,100 +9,102 @@ import {
   type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
+import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
 
-const { lid: LID } = SALE_VIEW;
+const { tampa: TAMPA } = DESENHO_DA_VENDA;
 
 /** A cor mais usada na caçamba, como ponto da paleta. */
-function mainColor(geometry: BufferGeometry): [number, number] {
-  const uv = geometry.getAttribute('uv');
-  const seen = new Map<string, number>();
-  let best: [number, number] = [0, 0];
-  let most = 0;
+function corPrincipal(geometria: BufferGeometry): [number, number] {
+  const uv = geometria.getAttribute('uv');
+  const visto = new Map<string, number>();
+  let melhor: [number, number] = [0, 0];
+  let mais = 0;
   for (let i = 0; i < uv.count; i++) {
-    const key = `${uv.getX(i).toFixed(4)}|${uv.getY(i).toFixed(4)}`;
-    const count = (seen.get(key) ?? 0) + 1;
-    seen.set(key, count);
-    if (count <= most) continue;
-    most = count;
-    best = [uv.getX(i), uv.getY(i)];
+    const chave = `${uv.getX(i).toFixed(4)}|${uv.getY(i).toFixed(4)}`;
+    const quantidade = (visto.get(chave) ?? 0) + 1;
+    visto.set(chave, quantidade);
+    if (quantidade <= mais) continue;
+    mais = quantidade;
+    melhor = [uv.getX(i), uv.getY(i)];
   }
-  return best;
+  return melhor;
 }
 
 /** Uma chapa com duas nervuras e um puxador, com a dobradiça na origem. */
-function lidGeometry(color: [number, number]): BufferGeometry {
-  const { size, ribMeters } = LID;
-  const plate = new BoxGeometry(size.x, size.y, size.z).translate(0, 0, size.z / 2);
-  const ribs = [-0.3, 0.3].map((share) =>
-    new BoxGeometry(ribMeters, ribMeters, size.z * 0.9).translate(
-      share * size.x,
-      size.y / 2 + ribMeters / 2,
-      size.z / 2,
+function geometriaDaTampa(cor: [number, number]): BufferGeometry {
+  const { size: tamanho, nervuraEmMetros } = TAMPA;
+  const placa = new BoxGeometry(tamanho.x, tamanho.y, tamanho.z).translate(0, 0, tamanho.z / 2);
+  const nervuras = [-0.3, 0.3].map((parte) =>
+    new BoxGeometry(nervuraEmMetros, nervuraEmMetros, tamanho.z * 0.9).translate(
+      parte * tamanho.x,
+      tamanho.y / 2 + nervuraEmMetros / 2,
+      tamanho.z / 2,
     ),
   );
-  const grip = new BoxGeometry(size.x * 0.3, ribMeters, ribMeters);
-  grip.translate(0, 0, size.z + ribMeters / 2);
-  const pieces = [plate, ...ribs, grip];
-  const merged = mergeGeometries(pieces);
-  for (const piece of pieces) piece.dispose();
-  const uv = merged.getAttribute('uv');
-  const flat = new Float32Array(uv.count * 2);
-  for (let i = 0; i < uv.count; i++) flat.set(color, i * 2);
-  merged.setAttribute('uv', new BufferAttribute(flat, 2));
-  return merged;
+  const pegada = new BoxGeometry(tamanho.x * 0.3, nervuraEmMetros, nervuraEmMetros);
+  pegada.translate(0, 0, tamanho.z + nervuraEmMetros / 2);
+  const pecas = [placa, ...nervuras, pegada];
+  const juntado = mergeGeometries(pecas);
+  for (const peca of pecas) peca.dispose();
+  const uv = juntado.getAttribute('uv');
+  const plano = new Float32Array(uv.count * 2);
+  for (let i = 0; i < uv.count; i++) plano.set(cor, i * 2);
+  juntado.setAttribute('uv', new BufferAttribute(plano, 2));
+  return juntado;
 }
 
-export function createLid(dumpster: Object3D, bin: Object3D) {
-  let source: Mesh | null = null;
-  bin.traverse((child) => {
-    if (!source && child instanceof Mesh) source = child;
+export function criarTampa(cacamba: Object3D, cuba: Object3D) {
+  let origem: Mesh | null = null;
+  cuba.traverse((filho) => {
+    if (!origem && filho instanceof Mesh) origem = filho;
   });
-  const body = source as Mesh | null;
-  if (!body) throw new Error('A caçamba não tem malha');
-  const mesh = new Mesh(lidGeometry(mainColor(body.geometry)), body.material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  const hinge = new Group();
-  hinge.name = 'tampa';
-  hinge.add(mesh);
-  hinge.position.set(LID.hinge.x, LID.hinge.y, LID.hinge.z);
-  hinge.rotation.x = -LID.openRadians;
-  dumpster.add(hinge);
-  hinge.updateMatrixWorld(true);
+  const corpo = origem as Mesh | null;
+  if (!corpo) throw new Error('A caçamba não tem malha');
+  const malha = new Mesh(geometriaDaTampa(corPrincipal(corpo.geometry)), corpo.material);
+  malha.castShadow = true;
+  malha.receiveShadow = true;
+  const dobradica = new Group();
+  dobradica.name = 'tampa';
+  dobradica.add(malha);
+  dobradica.position.set(TAMPA.dobradica.x, TAMPA.dobradica.y, TAMPA.dobradica.z);
+  dobradica.rotation.x = -TAMPA.abertoEmRadianos;
+  cacamba.add(dobradica);
+  dobradica.updateMatrixWorld(true);
   // -1: aberta, parada.
-  let seconds = -1;
+  let segundos = -1;
 
   /** O quanto está aberta: cai, quica, descansa fechada e abre devagar. */
-  const angle = (): number => {
-    if (seconds < LID.fallSeconds) return LID.openRadians * (1 - (seconds / LID.fallSeconds) ** 2);
-    const bounced = seconds - LID.fallSeconds;
-    if (bounced < LID.bounceSeconds)
-      return LID.bounceRadians * Math.sin((Math.PI * bounced) / LID.bounceSeconds);
-    const opening = bounced - LID.bounceSeconds - LID.restSeconds;
-    if (opening <= 0) return 0;
-    const share = Math.min(1, opening / LID.openSeconds);
-    return LID.openRadians * share * share * (3 - 2 * share);
+  const angulo = (): number => {
+    if (segundos < TAMPA.quedaEmSegundos)
+      return TAMPA.abertoEmRadianos * (1 - (segundos / TAMPA.quedaEmSegundos) ** 2);
+    const quicou = segundos - TAMPA.quedaEmSegundos;
+    if (quicou < TAMPA.quiqueEmSegundos)
+      return TAMPA.quiqueEmRadianos * Math.sin((Math.PI * quicou) / TAMPA.quiqueEmSegundos);
+    const abertura = quicou - TAMPA.quiqueEmSegundos - TAMPA.descansoEmSegundos;
+    if (abertura <= 0) return 0;
+    const parte = Math.min(1, abertura / TAMPA.abertoEmSegundos);
+    return TAMPA.abertoEmRadianos * parte * parte * (3 - 2 * parte);
   };
 
   return {
-    slam(): void {
-      seconds = 0;
+    batida(): void {
+      segundos = 0;
     },
     /** Vai vender de novo: não espera a tampa abrir sozinha. */
-    open(): void {
-      if (seconds < 0) return;
-      const shut = LID.fallSeconds + LID.bounceSeconds + LID.restSeconds;
-      if (seconds < shut) seconds = shut;
+    abrir(): void {
+      if (segundos < 0) return;
+      const fechado = TAMPA.quedaEmSegundos + TAMPA.quiqueEmSegundos + TAMPA.descansoEmSegundos;
+      if (segundos < fechado) segundos = fechado;
     },
-    update(dtSeconds: number): void {
-      if (seconds < 0) return;
-      seconds += dtSeconds;
-      const { fallSeconds, bounceSeconds, restSeconds, openSeconds } = LID;
-      hinge.rotation.x = -angle();
-      if (seconds > fallSeconds + bounceSeconds + restSeconds + openSeconds) seconds = -1;
-      hinge.updateMatrix();
-      hinge.updateMatrixWorld(true);
+    atualizar(dtEmSegundos: number): void {
+      if (segundos < 0) return;
+      segundos += dtEmSegundos;
+      const { quedaEmSegundos, quiqueEmSegundos, descansoEmSegundos, abertoEmSegundos } = TAMPA;
+      dobradica.rotation.x = -angulo();
+      if (segundos > quedaEmSegundos + quiqueEmSegundos + descansoEmSegundos + abertoEmSegundos)
+        segundos = -1;
+      dobradica.updateMatrix();
+      dobradica.updateMatrixWorld(true);
     },
   };
 }

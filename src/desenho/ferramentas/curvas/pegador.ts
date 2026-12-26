@@ -1,8 +1,8 @@
-import type { Curve } from '#desenho/ferramentas/comum/comportamento';
+import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Estica e fecha a garra. */
-export const grabberCurve: Curve = (progress, out) => {
-  const push = Math.sin(Math.PI * progress);
-  out.reach = push;
-  out.dip = push * 0.5;
+export const curvaDoPegador: Curva = (progresso, paraFora) => {
+  const empurrao = Math.sin(Math.PI * progresso);
+  paraFora.alcance = empurrao;
+  paraFora.mergulho = empurrao * 0.5;
 };

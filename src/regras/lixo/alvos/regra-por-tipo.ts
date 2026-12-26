@@ -1,23 +1,23 @@
 // Cada tipo de alvo tem a sua regra de uso.
 
-import { applyDrain } from '#regras/agua/ralos';
-import { applyWash } from '#regras/ferramentas/mangueira/lavar';
-import { applyDamage, type Power, type Target } from '#regras/lixo/alvos/alvos';
-import { pickUp } from '#regras/lixo/mochila/recolher-punhado';
-import { applyBigDamage } from '#regras/objetos-grandes/objetos-grandes';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { aplicarRalo } from '#regras/agua/ralos';
+import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
+import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import { catar } from '#regras/lixo/mochila/recolher-punhado';
+import { aplicarDanoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-export function useTarget(
-  state: GameState,
-  target: Target,
-  power: Power,
-  events: GameEvent[],
+export function usarAlvo(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  potencia: Potencia,
+  eventos: EventoDoJogo[],
 ): void {
-  const { index } = target;
-  if (target.kind === 'loose') pickUp(state, index, power, events);
-  else if (target.kind === 'big') applyBigDamage(state, index, power, events);
-  else if (target.kind === 'dirt') applyWash(state, index, power, events);
-  else if (target.kind === 'drain') applyDrain(state, index, power, events);
-  else applyDamage(state, index, power, events);
+  const { indice } = alvo;
+  if (alvo.tipo === 'loose') catar(estado, indice, potencia, eventos);
+  else if (alvo.tipo === 'big') aplicarDanoDoGrande(estado, indice, potencia, eventos);
+  else if (alvo.tipo === 'dirt') aplicarLavagem(estado, indice, potencia, eventos);
+  else if (alvo.tipo === 'drain') aplicarRalo(estado, indice, potencia, eventos);
+  else aplicarDano(estado, indice, potencia, eventos);
 }

@@ -1,88 +1,96 @@
-import { PARTY } from '#configuracao/moradores/moradores';
-import { SHOP } from '#configuracao/reabertura/lojas';
-import { isAreaCleared } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { dataOf, type RegionData } from '#regras/regioes/dados-da-regiao';
+import { FESTA } from '#configuracao/moradores/moradores';
+import { LOJA } from '#configuracao/reabertura/lojas';
+import { ehAreaLimpa } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export type ShopStage = 'closed' | 'freed' | 'open';
+export type EtapaDaLoja = 'closed' | 'freed' | 'open';
 
-export function shopStage(state: GameState, index: number): ShopStage {
-  if (state.revival.shopOpen[index]) return 'open';
-  return isAreaCleared(state, index) ? 'freed' : 'closed';
+export function etapaDaLoja(estado: EstadoDoJogo, indice: number): EtapaDaLoja {
+  if (estado.reabertura.shopOpen[indice]) return 'open';
+  return ehAreaLimpa(estado, indice) ? 'freed' : 'closed';
 }
 
 /** O ponto em frente à porta, do lado da praça. */
-export function doorPoint(data: RegionData, index: number): { x: number; z: number } {
-  const shop = data.shops[index];
-  if (!shop) return { x: 0, z: 0 };
+export function pontoDaPorta(dados: DadosDaRegiao, indice: number): { x: number; z: number } {
+  const loja = dados.lojas[indice];
+  if (!loja) return { x: 0, z: 0 };
   return {
-    x: shop.x + Math.sin(shop.rotationY) * SHOP.doorOffsetMeters,
-    z: shop.z + Math.cos(shop.rotationY) * SHOP.doorOffsetMeters,
+    x: loja.x + Math.sin(loja.rotationY) * LOJA.desvioDaPortaEmMetros,
+    z: loja.z + Math.cos(loja.rotationY) * LOJA.desvioDaPortaEmMetros,
   };
 }
 
 /** A loja fechada ao alcance da porta, ou -1. */
-export function nearbyShop(state: GameState): number {
-  const { player } = state;
-  return dataOf(state).shops.findIndex((_, index) => {
-    if (state.revival.shopOpen[index]) return false;
-    const door = doorPoint(dataOf(state), index);
-    return Math.hypot(player.x - door.x, player.z - door.z) <= SHOP.reachMeters;
+export function lojaProximoDaqui(estado: EstadoDoJogo): number {
+  const { jogador } = estado;
+  return dadosDe(estado).lojas.findIndex((_, indice) => {
+    if (estado.reabertura.shopOpen[indice]) return false;
+    const porta = pontoDaPorta(dadosDe(estado), indice);
+    return Math.hypot(jogador.x - porta.x, jogador.z - porta.z) <= LOJA.alcanceEmMetros;
   });
 }
 
 /** Segurar E diante da porta: paga na primeira vez, solta as tábuas e levanta a porta. */
-export function holdShop(
-  state: GameState,
-  index: number,
-  dtSeconds: number,
-  events: GameEvent[],
+export function segurarLoja(
+  estado: EstadoDoJogo,
+  indice: number,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
-  const revival = state.revival;
-  const shop = dataOf(state).shops[index];
-  if (!shop || shopStage(state, index) !== 'freed') return;
-  if (!revival.shopPaid[index]) {
-    if (state.money < shop.priceDollars) return;
-    state.money -= shop.priceDollars;
-    revival.shopPaid[index] = true;
+  const reabertura = estado.reabertura;
+  const loja = dadosDe(estado).lojas[indice];
+  if (!loja || etapaDaLoja(estado, indice) !== 'freed') return;
+  if (!reabertura.lojaPaga[indice]) {
+    if (estado.dinheiro < loja.precoEmDinheiro) return;
+    estado.dinheiro -= loja.precoEmDinheiro;
+    reabertura.lojaPaga[indice] = true;
   }
-  const planks = revival.shopPlanks[index] ?? 0;
+  const tabuas = reabertura.tabuasDaLoja[indice] ?? 0;
   // O esforço do pé de cabra, no começo de cada tábua.
-  if (planks < SHOP.planks && revival.holdSeconds === 0) events.push({ type: 'shopStrain', index });
-  revival.holdSeconds += dtSeconds;
-  if (planks < SHOP.planks && revival.holdSeconds >= SHOP.plankSeconds) {
-    revival.shopPlanks[index] = planks + 1;
-    revival.holdSeconds = 0;
-    events.push({ type: 'shopPlank', index, plank: planks + 1 });
+  if (tabuas < LOJA.tabuas && reabertura.seguradaEmSegundos === 0)
+    eventos.push({ type: 'shopStrain', indice });
+  reabertura.seguradaEmSegundos += dtEmSegundos;
+  if (tabuas < LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.tabuaEmSegundos) {
+    reabertura.tabuasDaLoja[indice] = tabuas + 1;
+    reabertura.seguradaEmSegundos = 0;
+    eventos.push({ type: 'shopPlank', indice, plank: tabuas + 1 });
     return;
   }
-  if (planks >= SHOP.planks && revival.holdSeconds >= SHOP.shutterSeconds) {
-    revival.shopOpen[index] = true;
-    revival.holdSeconds = 0;
-    events.push({ type: 'shopOpened', index });
+  if (tabuas >= LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.portaDeEnrolarEmSegundos) {
+    reabertura.shopOpen[indice] = true;
+    reabertura.seguradaEmSegundos = 0;
+    eventos.push({ type: 'shopOpened', indice });
     // A festa é da última porta: cada porta abre uma vez só, e a festa também.
-    if (dataOf(state).shops.every((_, i) => revival.shopOpen[i])) {
-      revival.partySeconds = PARTY.gatherSeconds;
+    if (dadosDe(estado).lojas.every((_, i) => reabertura.shopOpen[i])) {
+      reabertura.festaEmSegundos = FESTA.segundosParaJuntar;
     }
   }
 }
 
 /** O aluguel junta até o limite e é pago a quem passa perto da porta. */
-export function updateRent(state: GameState, dtSeconds: number, events: GameEvent[]): void {
-  const revival = state.revival;
-  const cap = SHOP.rentMaxMinutes * 60;
-  for (const [index, shop] of dataOf(state).shops.entries()) {
-    if (!revival.shopOpen[index]) continue;
-    const saved = Math.min(cap, (revival.rentSeconds[index] ?? 0) + dtSeconds);
-    revival.rentSeconds[index] = saved;
-    const door = doorPoint(dataOf(state), index);
-    if (Math.hypot(state.player.x - door.x, state.player.z - door.z) > SHOP.rentPassMeters)
+export function atualizarAluguel(
+  estado: EstadoDoJogo,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
+): void {
+  const reabertura = estado.reabertura;
+  const limite = LOJA.aluguelMaximoEmMinutos * 60;
+  for (const [indice, loja] of dadosDe(estado).lojas.entries()) {
+    if (!reabertura.shopOpen[indice]) continue;
+    const salvo = Math.min(limite, (reabertura.aluguelEmSegundos[indice] ?? 0) + dtEmSegundos);
+    reabertura.aluguelEmSegundos[indice] = salvo;
+    const porta = pontoDaPorta(dadosDe(estado), indice);
+    if (
+      Math.hypot(estado.jogador.x - porta.x, estado.jogador.z - porta.z) >
+      LOJA.passadaDoAluguelEmMetros
+    )
       continue;
-    const money = Math.floor((saved / 60) * shop.priceDollars * SHOP.rentPerMinuteShare);
-    if (money <= 0) continue;
-    state.money += money;
-    revival.rentSeconds[index] = 0;
-    events.push({ type: 'rentPaid', index, money });
+    const dinheiro = Math.floor((salvo / 60) * loja.precoEmDinheiro * LOJA.aluguelPorParteDoMinuto);
+    if (dinheiro <= 0) continue;
+    estado.dinheiro += dinheiro;
+    reabertura.aluguelEmSegundos[indice] = 0;
+    eventos.push({ type: 'rentPaid', indice, dinheiro });
   }
 }

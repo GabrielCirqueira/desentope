@@ -1,77 +1,87 @@
-import type { UpgradeId } from '#configuracao/comercio/melhorias';
-import { FLOOR_TOOLS } from '#configuracao/lodo/escovoes';
-import { formatMoney } from '#interface/pecas/formatar';
-import { getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
-import { getStats, type Stats } from '#regras/comercio/numeros-das-melhorias';
-import type { GameState } from '#regras/partida/estado';
+import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
+import { FERRAMENTAS_DO_CHAO } from '#configuracao/lodo/escovoes';
+import { formatarDinheiro } from '#interface/pecas/formatar';
+import { limiteDaMelhoria, pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
+import { type Numeros, pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
-export interface CardModel {
-  status: 'available' | 'expensive' | 'maxed';
-  level: number;
-  maxLevel: number;
+export interface ModeloDoCartao {
+  situacao: 'available' | 'expensive' | 'maxed';
+  nivel: number;
+  nivelMaximo: number;
   /** O nome da ferramenta, só no Tamanho. */
-  tool: string;
+  ferramenta: string;
   /** O antes e o depois do cartão rápido; no máximo, só o que vale agora. */
-  change: readonly [string] | readonly [string, string];
+  mudanca: readonly [string] | readonly [string, string];
   /** A frase do cartão da banca. */
-  description: string;
-  action: string;
+  descricao: string;
+  acao: string;
 }
 
-const meters = (level: number): string =>
+const metros = (nivel: number): string =>
   t('card.meters', {
-    value: (FLOOR_TOOLS[level]?.widthMeters ?? 0).toFixed(2).replace('.', ','),
+    valor: (FERRAMENTAS_DO_CHAO[nivel]?.larguraEmMetros ?? 0).toFixed(2).replace('.', ','),
   });
 
-const VALUES: Record<UpgradeId, (stats: Stats, level: number) => string> = {
-  size: (_stats, level) => meters(level),
+const VALORES: Record<IdDaMelhoria, (numeros: Numeros, nivel: number) => string> = {
+  size: (_numeros, nivel) => metros(nivel),
   strength: () => '',
-  speed: (stats) =>
-    t('card.speed', { value: stats.walkMetersPerSecond.toFixed(1).replace('.', ',') }),
-  backpack: (stats) => String(stats.capacity),
+  speed: (numeros) =>
+    t('card.speed', { valor: numeros.caminhadaEmMetrosPorSegundo.toFixed(1).replace('.', ',') }),
+  backpack: (numeros) => String(numeros.capacidade),
 };
 
 /** O que vale agora e, se ainda sobe, o que passa a valer. */
-function values(state: GameState, id: UpgradeId, maxed: boolean): CardModel['change'] {
-  const format = VALUES[id];
-  const now = format(getStats(state.levels), state.levels[id]);
-  if (maxed) return [now];
-  const levels = { ...state.levels, [id]: state.levels[id] + 1 };
-  return [now, format(getStats(levels), levels[id])];
+function valores(
+  estado: EstadoDoJogo,
+  id: IdDaMelhoria,
+  noMaximo: boolean,
+): ModeloDoCartao['mudanca'] {
+  const formatar = VALORES[id];
+  const agora = formatar(pegarNumeros(estado.niveis), estado.niveis[id]);
+  if (noMaximo) return [agora];
+  const niveis = { ...estado.niveis, [id]: estado.niveis[id] + 1 };
+  return [agora, formatar(pegarNumeros(niveis), niveis[id])];
 }
 
-function texts(id: UpgradeId, [now, next]: CardModel['change']) {
+function textos(id: IdDaMelhoria, [agora, proximo]: ModeloDoCartao['mudanca']) {
   if (id === 'strength') {
-    const text = t('card.strength');
-    return { change: [text] as const, description: text };
+    const texto = t('card.strength');
+    return { mudanca: [texto] as const, descricao: texto };
   }
   if (id === 'speed') {
-    const change = next === undefined ? ([now] as const) : ([now, next] as const);
-    return { change, description: t('card.speedText') };
+    const mudanca = proximo === undefined ? ([agora] as const) : ([agora, proximo] as const);
+    return { mudanca, descricao: t('card.speedText') };
   }
-  if (next === undefined) {
-    const text = t(`card.${id}.now`, { now });
-    return { change: [id === 'size' ? now : text] as const, description: text };
+  if (proximo === undefined) {
+    const texto = t(`card.${id}.now`, { agora });
+    return { mudanca: [id === 'size' ? agora : texto] as const, descricao: texto };
   }
-  const change =
-    id === 'size' ? ([now, next] as const) : ([now, t('card.pieces', { value: next })] as const);
-  return { change, description: t(`card.${id}.change`, { now, next }) };
+  const mudanca =
+    id === 'size'
+      ? ([agora, proximo] as const)
+      : ([agora, t('card.pieces', { valor: proximo })] as const);
+  return { mudanca, descricao: t(`card.${id}.change`, { agora, proximo }) };
 }
 
 /** O que o cartão mostra. A conta é toda das regras. */
-export function getCardModel(state: GameState, id: UpgradeId): CardModel {
-  const level = state.levels[id];
-  const maxLevel = upgradeCap(state, id);
-  const maxed = level >= maxLevel;
-  const kind = FLOOR_TOOLS[Math.min(level, FLOOR_TOOLS.length - 1)]?.kind;
-  const tool = id === 'size' && kind ? t(`floorTool.${kind}`) : '';
-  const base = { level, maxLevel, tool, ...texts(id, values(state, id, maxed)) };
-  if (maxed) return { ...base, status: 'maxed', action: t('shop.max') };
-  const cost = getUpgradeCost(id, level);
-  if (state.money < cost) {
-    const action = t('shop.missing', { value: formatMoney(cost - state.money) });
-    return { ...base, status: 'expensive', action };
+export function pegarModeloDoCartao(estado: EstadoDoJogo, id: IdDaMelhoria): ModeloDoCartao {
+  const nivel = estado.niveis[id];
+  const nivelMaximo = limiteDaMelhoria(estado, id);
+  const noMaximo = nivel >= nivelMaximo;
+  const tipo = FERRAMENTAS_DO_CHAO[Math.min(nivel, FERRAMENTAS_DO_CHAO.length - 1)]?.tipo;
+  const ferramenta = id === 'size' && tipo ? t(`floorTool.${tipo}`) : '';
+  const base = { nivel, nivelMaximo, ferramenta, ...textos(id, valores(estado, id, noMaximo)) };
+  if (noMaximo) return { ...base, situacao: 'maxed', acao: t('shop.max') };
+  const custo = pegarCustoDaMelhoria(id, nivel);
+  if (estado.dinheiro < custo) {
+    const acao = t('shop.missing', { valor: formatarDinheiro(custo - estado.dinheiro) });
+    return { ...base, situacao: 'expensive', acao };
   }
-  return { ...base, status: 'available', action: t('shop.buy', { value: formatMoney(cost) }) };
+  return {
+    ...base,
+    situacao: 'available',
+    acao: t('shop.buy', { valor: formatarDinheiro(custo) }),
+  };
 }

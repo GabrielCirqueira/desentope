@@ -7,7 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { BROWSER_PORT } from '../../scripts/comum/porta.ts';
 
 const PORT = BROWSER_PORT;
-const ATTEMPTS = 50;
+const TENTATIVAS = 50;
 
 interface Reply {
   id?: number;
@@ -16,21 +16,21 @@ interface Reply {
   params?: { exceptionDetails?: { exception?: { description?: string } } };
 }
 
-async function findPage(port: number): Promise<string> {
-  for (let i = 0; i < ATTEMPTS; i++) {
+async function acharPagina(port: number): Promise<string> {
+  for (let i = 0; i < TENTATIVAS; i++) {
     await sleep(200);
-    const list = await fetch(`http://127.0.0.1:${port}/json/list`)
+    const lista = await fetch(`http://127.0.0.1:${port}/json/list`)
       .then(
-        (response) => response.json() as Promise<{ type: string; webSocketDebuggerUrl: string }[]>,
+        (resposta) => resposta.json() as Promise<{ type: string; webSocketDebuggerUrl: string }[]>,
       )
       .catch(() => []);
-    const page = list.find((target) => target.type === 'page');
-    if (page) return page.webSocketDebuggerUrl;
+    const pagina = lista.find((alvo) => alvo.type === 'page');
+    if (pagina) return pagina.webSocketDebuggerUrl;
   }
   throw new Error('O Chrome não abriu. Confira a variável CHROME.');
 }
 
-export async function openBrowser(url: string, flags: readonly string[] = [], port = PORT) {
+export async function abrirNavegador(url: string, marcas: readonly string[] = [], port = PORT) {
   const profile = mkdtempSync(join(tmpdir(), 'soak-'));
   const chrome = spawn(
     process.env.CHROME ?? 'google-chrome',
@@ -42,57 +42,57 @@ export async function openBrowser(url: string, flags: readonly string[] = [], po
         '--ignore-gpu-blocklist',
         '--window-size=1920,1080',
       ],
-      ...flags,
+      ...marcas,
       ...['--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
     ],
     { stdio: 'ignore' },
   );
-  const page = await connect(port);
-  await page.send('Page.navigate', { url });
-  const close = () => {
+  const pagina = await ligar(port);
+  await pagina.enviar('Page.navigate', { url });
+  const fechar = () => {
     // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.
     chrome.on('exit', () => {
       try {
         rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-      } catch (error) {
+      } catch (erro) {
         // Sobra uma pasta temporária; não vale derrubar a medição por isso.
-        console.warn(`Perfil temporário não apagado: ${profile}`, error);
+        console.warn(`Perfil temporário não apagado: ${profile}`, erro);
       }
     });
     chrome.kill();
   };
-  return { ...page, close };
+  return { ...pagina, fechar };
 }
 
 /** Liga na página de um navegador que já está aberto com a porta de comando. */
-export async function connect(port = PORT) {
-  const socket = new WebSocket(await findPage(port));
-  await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = reject;
+export async function ligar(port = PORT) {
+  const encaixe = new WebSocket(await acharPagina(port));
+  await new Promise((resolver, reject) => {
+    encaixe.onopen = resolver;
+    encaixe.onerror = reject;
   });
   let id = 0;
-  const waiting = new Map<number, (result: Record<string, unknown>) => void>();
-  const errors: string[] = [];
-  socket.onmessage = ({ data }) => {
-    const reply = JSON.parse(String(data)) as Reply;
-    if (reply.id) waiting.get(reply.id)?.(reply.result ?? {});
-    const details = reply.params?.exceptionDetails;
+  const esperando = new Map<number, (resultado: Record<string, unknown>) => void>();
+  const erros: string[] = [];
+  encaixe.onmessage = ({ data: dados }) => {
+    const reply = JSON.parse(String(dados)) as Reply;
+    if (reply.id) esperando.get(reply.id)?.(reply.result ?? {});
+    const detalhes = reply.params?.exceptionDetails;
     if (reply.method === 'Runtime.exceptionThrown') {
-      errors.push(details?.exception?.description ?? 'erro sem descrição');
+      erros.push(detalhes?.exception?.description ?? 'erro sem descrição');
     }
   };
-  const send = (method: string, params: object = {}) =>
-    new Promise<Record<string, unknown>>((resolve) => {
-      waiting.set(++id, resolve);
-      socket.send(JSON.stringify({ id, method, params }));
+  const enviar = (method: string, parametros: object = {}) =>
+    new Promise<Record<string, unknown>>((resolver) => {
+      esperando.set(++id, resolver);
+      encaixe.send(JSON.stringify({ id, method, params: parametros }));
     });
   /** Roda uma expressão na página e devolve o valor. */
-  const run = async (expression: string): Promise<unknown> => {
-    const options = { expression, awaitPromise: true, returnByValue: true };
-    const reply = await send('Runtime.evaluate', options);
+  const rodar = async (expression: string): Promise<unknown> => {
+    const opcoes = { expression, awaitPromise: true, returnByValue: true };
+    const reply = await enviar('Runtime.evaluate', opcoes);
     return (reply.result as { value?: unknown } | undefined)?.value;
   };
-  await send('Runtime.enable');
-  return { send, run, errors };
+  await enviar('Runtime.enable');
+  return { enviar, rodar, erros };
 }

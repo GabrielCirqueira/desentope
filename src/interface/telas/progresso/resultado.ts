@@ -1,134 +1,149 @@
 // Cidade limpa: o antes e depois de cada região e os números (art/design/telas/Final.html).
-import { RARES } from '#configuracao/raros/raros';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { formatCount, formatDuration } from '#interface/pecas/formatar';
-import { getCitySummary } from '#regras/conquistas/resumo-da-partida';
-import type { GameState } from '#regras/partida/estado';
-import { type TextKey, t } from '#textos/textos';
+import { RAROS } from '#configuracao/raros/raros';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { formatarDuracao, formatarQuantidade } from '#interface/pecas/formatar';
+import { pegarResumoDaCidade } from '#regras/conquistas/resumo-da-partida';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
-export interface ResultHandlers {
-  onWalk(): void;
-  onNewGame(): void;
-  onMenu(): void;
+export interface TratadoresDoResultado {
+  aoAndar(): void;
+  aoNovoJogo(): void;
+  aoMenu(): void;
 }
 
 /** O melhor tempo, e se foi esta partida que o fez. */
-export interface BestRecord {
-  bestSeconds: number | null;
-  isNew: boolean;
+export interface MelhorRegistro {
+  melhorEmSegundos: number | null;
+  ehNovo: boolean;
 }
 
-type Stat = readonly [value: string, label: TextKey];
+type Numero = readonly [value: string, label: ChaveDoTexto];
 
-function getStats(state: GameState, { isNew }: BestRecord): readonly Stat[] {
-  const summary = getCitySummary(state);
+function pegarNumeros(estado: EstadoDoJogo, { ehNovo }: MelhorRegistro): readonly Numero[] {
+  const resumo = pegarResumoDaCidade(estado);
   return [
-    [formatDuration(summary.seconds), isNew ? 'result.timeRecord' : 'result.time'],
-    [t('result.squareMeters', { value: formatCount(summary.sludgeSquareMeters) }), 'result.sludge'],
-    [formatCount(summary.pieces), 'result.pieces'],
-    [formatCount(summary.requests), 'result.requests'],
-    [formatCount(summary.coins), 'result.coins'],
-    [t('find.count', { done: summary.rares, total: RARES.length }), 'result.rares'],
+    [formatarDuracao(resumo.segundos), ehNovo ? 'result.timeRecord' : 'result.time'],
+    [
+      t('result.squareMeters', { valor: formatarQuantidade(resumo.lodoEmMetrosQuadrados) }),
+      'result.sludge',
+    ],
+    [formatarQuantidade(resumo.pecas), 'result.pieces'],
+    [formatarQuantidade(resumo.pedidos), 'result.requests'],
+    [formatarQuantidade(resumo.moedas), 'result.coins'],
+    [t('find.count', { done: resumo.raros, total: RAROS.length }), 'result.rares'],
   ];
 }
 
-export interface RegionPhotos {
-  region: RegionId;
-  images: { before: string; after: string };
+export interface FotosDaRegiao {
+  regiao: IdDaRegiao;
+  images: { antes: string; depois: string };
 }
 
 /** Os três pares, pequenos: tocar em um põe o dele no fundo, com o rodo. */
-function createPairs(screen: HTMLElement, pick: (images: RegionPhotos['images']) => void) {
-  const row = createElement(screen, 'result-pairs');
-  return (pairs: readonly RegionPhotos[]): void => {
-    row.replaceChildren();
-    for (const { region, images } of pairs) {
-      const button = createElement(row, 'result-pair', 'button') as HTMLButtonElement;
-      button.type = 'button';
-      for (const [source, label] of [
-        [images.before, 'result.before'],
-        [images.after, 'result.after'],
+function criarPares(tela: HTMLElement, escolher: (images: FotosDaRegiao['images']) => void) {
+  const linha = criarElemento(tela, 'result-pairs');
+  return (pares: readonly FotosDaRegiao[]): void => {
+    linha.replaceChildren();
+    for (const { regiao, images } of pares) {
+      const botao = criarElemento(linha, 'result-pair', 'button') as HTMLButtonElement;
+      botao.type = 'button';
+      for (const [origem, rotulo] of [
+        [images.antes, 'result.before'],
+        [images.depois, 'result.after'],
       ] as const) {
-        const image = createElement(button, '', 'img') as HTMLImageElement;
-        image.src = source;
-        image.alt = t(label);
+        const imagem = criarElemento(botao, '', 'img') as HTMLImageElement;
+        imagem.src = origem;
+        imagem.alt = t(rotulo);
       }
-      createElement(button, '', 'span').textContent = t(`region.${region}`);
-      button.addEventListener('click', () => pick(images));
+      criarElemento(botao, '', 'span').textContent = t(`region.${regiao}`);
+      botao.addEventListener('click', () => escolher(images));
     }
   };
 }
 
 /** As duas fotos, o rodo no lugar do corte e o controle invisível por cima. */
-function createCompare(screen: HTMLElement) {
-  const image = (parent: HTMLElement, className: string, alt: string): HTMLImageElement => {
-    const element = createElement(parent, className, 'img') as HTMLImageElement;
-    element.alt = alt;
-    return element;
+function criarComparar(tela: HTMLElement) {
+  const imagem = (pai: HTMLElement, className: string, alt: string): HTMLImageElement => {
+    const elemento = criarElemento(pai, className, 'img') as HTMLImageElement;
+    elemento.alt = alt;
+    return elemento;
   };
-  const after = image(screen, 'result-photo', t('result.after'));
-  const before = image(createElement(screen, 'result-dirty'), 'result-photo', t('result.before'));
-  image(screen, 'result-squeegee', '').src = '/ui/rodo.webp';
-  createElement(screen, 'result-hint', 'span').textContent = t('result.drag');
-  const slider = createElement(screen, 'result-slider', 'input') as HTMLInputElement;
-  slider.type = 'range';
-  slider.setAttribute('aria-label', t('result.drag'));
-  const cut = (): void => screen.style.setProperty('--cut', `${slider.value}%`);
-  slider.addEventListener('input', cut);
-  return (images: { before: string; after: string }): void => {
-    before.src = images.before;
-    after.src = images.after;
-    slider.value = '50';
-    cut();
+  const depois = imagem(tela, 'result-photo', t('result.after'));
+  const antes = imagem(criarElemento(tela, 'result-dirty'), 'result-photo', t('result.before'));
+  imagem(tela, 'result-squeegee', '').src = '/ui/rodo.webp';
+  criarElemento(tela, 'result-hint', 'span').textContent = t('result.drag');
+  const deslizante = criarElemento(tela, 'result-slider', 'input') as HTMLInputElement;
+  deslizante.type = 'range';
+  deslizante.setAttribute('aria-label', t('result.drag'));
+  const cortar = (): void => tela.style.setProperty('--cut', `${deslizante.value}%`);
+  deslizante.addEventListener('input', cortar);
+  return (images: { antes: string; depois: string }): void => {
+    antes.src = images.antes;
+    depois.src = images.depois;
+    deslizante.value = '50';
+    cortar();
   };
 }
 
-function createButtons(card: HTMLElement, handlers: ResultHandlers): HTMLButtonElement {
-  const row = createElement(card, 'result-buttons');
-  const add = (style: string, label: TextKey, onClick: () => void): HTMLButtonElement => {
-    const button = createElement(row, `placa fixa centro ${style}`, 'button') as HTMLButtonElement;
-    button.type = 'button';
-    createElement(button, '', 'span').textContent = t(label);
-    button.addEventListener('click', onClick);
-    return button;
+function criarBotoes(cartao: HTMLElement, tratadores: TratadoresDoResultado): HTMLButtonElement {
+  const linha = criarElemento(cartao, 'result-buttons');
+  const acrescentar = (
+    estilo: string,
+    rotulo: ChaveDoTexto,
+    aoClique: () => void,
+  ): HTMLButtonElement => {
+    const botao = criarElemento(
+      linha,
+      `placa fixa centro ${estilo}`,
+      'button',
+    ) as HTMLButtonElement;
+    botao.type = 'button';
+    criarElemento(botao, '', 'span').textContent = t(rotulo);
+    botao.addEventListener('click', aoClique);
+    return botao;
   };
-  const walk = add('amarela result-walk', 'result.walk', handlers.onWalk);
-  add('result-new', 'menu.newGame', handlers.onNewGame);
-  add('result-menu', 'result.menu', handlers.onMenu);
-  return walk;
+  const caminhada = acrescentar('amarela result-walk', 'result.walk', tratadores.aoAndar);
+  acrescentar('result-new', 'menu.newGame', tratadores.aoNovoJogo);
+  acrescentar('result-menu', 'result.menu', tratadores.aoMenu);
+  return caminhada;
 }
 
-export function createResult(parent: HTMLElement, handlers: ResultHandlers) {
-  const screen = createElement(parent, 'screen result-screen');
-  screen.hidden = true;
-  const compare = createCompare(screen);
-  const pairs = createPairs(screen, compare);
-  const title = createElement(screen, 'titulo result-title', 'h1');
-  const thanks = createElement(screen, 'result-thanks', 'p');
-  const card = createElement(screen, 'quadro result-card');
-  const list = createElement(card, 'result-stats', 'dl');
-  const walk = createButtons(card, handlers);
+export function criarResultado(pai: HTMLElement, tratadores: TratadoresDoResultado) {
+  const tela = criarElemento(pai, 'screen result-screen');
+  tela.hidden = true;
+  const comparar = criarComparar(tela);
+  const pares = criarPares(tela, comparar);
+  const titulo = criarElemento(tela, 'titulo result-title', 'h1');
+  const agradecimento = criarElemento(tela, 'result-thanks', 'p');
+  const cartao = criarElemento(tela, 'quadro result-card');
+  const lista = criarElemento(cartao, 'result-stats', 'dl');
+  const caminhada = criarBotoes(cartao, tratadores);
   return {
-    photos(all: readonly RegionPhotos[]): void {
-      pairs(all);
+    fotos(todos: readonly FotosDaRegiao[]): void {
+      pares(todos);
     },
-    show(state: GameState, record: BestRecord, images: { before: string; after: string }): void {
-      compare(images);
-      title.textContent = t(state.cityPerfect ? 'result.titlePerfect' : 'result.titleCity');
-      thanks.textContent = state.cityPerfect ? t('result.thanks') : '';
-      thanks.hidden = !state.cityPerfect;
-      list.replaceChildren();
-      for (const [value, label] of getStats(state, record)) {
-        const item = createElement(list, '');
-        createElement(item, '', 'dt').textContent = t(label);
-        createElement(item, '', 'dd').textContent = value;
+    mostrar(
+      estado: EstadoDoJogo,
+      registro: MelhorRegistro,
+      images: { antes: string; depois: string },
+    ): void {
+      comparar(images);
+      titulo.textContent = t(estado.cidadePerfeita ? 'result.titlePerfect' : 'result.titleCity');
+      agradecimento.textContent = estado.cidadePerfeita ? t('result.thanks') : '';
+      agradecimento.hidden = !estado.cidadePerfeita;
+      lista.replaceChildren();
+      for (const [valor, rotulo] of pegarNumeros(estado, registro)) {
+        const item = criarElemento(lista, '');
+        criarElemento(item, '', 'dt').textContent = t(rotulo);
+        criarElemento(item, '', 'dd').textContent = valor;
       }
-      screen.hidden = false;
-      walk.focus();
+      tela.hidden = false;
+      caminhada.focus();
     },
-    hide(): void {
-      screen.hidden = true;
+    esconder(): void {
+      tela.hidden = true;
     },
   };
 }

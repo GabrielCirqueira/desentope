@@ -1,35 +1,35 @@
 import { DirectionalLight, HemisphereLight, type Scene } from 'three';
-import { LIGHTING } from '#configuracao/ambiente/luz-fixa';
-import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { ILUMINACAO } from '#configuracao/ambiente/luz-fixa';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 /** Só o sol faz sombra. */
-export function addLights(
-  scene: Scene,
-  shadowMapSize: number = LIGHTING.shadowMapSize,
-): { ambient: HemisphereLight; sun: DirectionalLight } {
-  const ambient = new HemisphereLight(
-    LIGHTING.skyColor,
-    LIGHTING.groundColor,
-    LIGHTING.ambientIntensity,
+export function acrescentarLuzes(
+  cena: Scene,
+  tamanhoDoMapaDaSombra: number = ILUMINACAO.tamanhoDoMapaDaSombra,
+): { ambiente: HemisphereLight; sol: DirectionalLight } {
+  const ambiente = new HemisphereLight(
+    ILUMINACAO.corDoCeu,
+    ILUMINACAO.corDoTerreno,
+    ILUMINACAO.intensidadeDoAmbiente,
   );
-  const sun = new DirectionalLight(LIGHTING.sunColor, LIGHTING.sunIntensity);
-  const { x, y, z } = LIGHTING.sunPosition;
-  sun.position.set(x, y, z);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
-  sun.shadow.bias = LOOK.shadow.bias;
-  sun.shadow.normalBias = LOOK.shadow.normalBias;
-  sun.shadow.radius = LOOK.shadow.radius;
-  const half = LOOK.shadow.halfMeters;
-  Object.assign(sun.shadow.camera, {
-    left: -half,
-    right: half,
-    top: half,
-    bottom: -half,
-    near: LOOK.shadow.nearMeters,
-    far: LOOK.shadow.farMeters,
+  const sol = new DirectionalLight(ILUMINACAO.corDoSol, ILUMINACAO.intensidadeDoSol);
+  const { x, y, z } = ILUMINACAO.posicaoDoSol;
+  sol.position.set(x, y, z);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(tamanhoDoMapaDaSombra, tamanhoDoMapaDaSombra);
+  sol.shadow.bias = OLHAR.sombra.bias;
+  sol.shadow.normalBias = OLHAR.sombra.normalBias;
+  sol.shadow.radius = OLHAR.sombra.raio;
+  const meio = OLHAR.sombra.meioEmMetros;
+  Object.assign(sol.shadow.camera, {
+    left: -meio,
+    right: meio,
+    top: meio,
+    bottom: -meio,
+    near: OLHAR.sombra.pertoEmMetros,
+    far: OLHAR.sombra.longeEmMetros,
   });
-  sun.shadow.camera.updateProjectionMatrix();
-  scene.add(ambient, sun);
-  return { ambient, sun };
+  sol.shadow.camera.updateProjectionMatrix();
+  cena.add(ambiente, sol);
+  return { ambiente, sol };
 }

@@ -3,66 +3,72 @@
 // este desenho criou: as malhas juntadas do mapa.
 
 import { Group, Mesh, type Scene } from 'three';
-import type { ModelName } from '#configuracao/cena/modelos';
-import { STALL_PROPS } from '#configuracao/feira/vida-da-feira';
-import { getLayoutModels } from '#configuracao/regioes/mapa';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import { batchRepeated, keepOutOfReflection } from '#desenho/cena/instancias/pecas-em-lote';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createStallsView } from '#desenho/feira/barracas';
-import { createMarketLife } from '#desenho/feira/vida-da-feira';
-import { createResidents } from '#desenho/moradores/moradores';
-import { createParkLife } from '#desenho/parque/vida-do-parque';
-import { addLayout } from '#desenho/regioes/mapa';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import { ENFEITES_DA_BARRACA } from '#configuracao/feira/vida-da-feira';
+import { pegarModelosDoMapa } from '#configuracao/regioes/mapa';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { loteRepetido, manterParaForaDeReflexo } from '#desenho/cena/instancias/pecas-em-lote';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarDesenhoDasBarracas } from '#desenho/feira/barracas';
+import { criarVidaDaFeira } from '#desenho/feira/vida-da-feira';
+import { criarMoradores } from '#desenho/moradores/moradores';
+import { criarVidaDoParque } from '#desenho/parque/vida-do-parque';
+import { acrescentarMapa } from '#desenho/regioes/mapa';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export interface RegionView {
-  update(state: GameState, dtSeconds: number): void;
+export interface DesenhoDaRegiao {
+  atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void;
   dispose(): void;
 }
 
 /** Os modelos que o mapa da região pede. */
-export function getRegionModels(region: RegionId): ModelName[] {
-  const data = regionData(region);
+export function pegarModelosDaRegiao(regiao: IdDaRegiao): NomeDoModelo[] {
+  const dados = dadosDaRegiao(regiao);
   return [
     ...new Set([
-      ...getLayoutModels(data.layout),
-      ...data.repairs.map((repair) => repair.whole),
-      ...(region === 'market' ? ([STALL_PROPS.crate, STALL_PROPS.scale] as ModelName[]) : []),
+      ...pegarModelosDoMapa(dados.mapa),
+      ...dados.consertos.map((conserto) => conserto.inteiro),
+      ...(regiao === 'market'
+        ? ([ENFEITES_DA_BARRACA.caixote, ENFEITES_DA_BARRACA.escala] as NomeDoModelo[])
+        : []),
     ]),
   ];
 }
 
-export function createRegionView(scene: Scene, models: ModelStore, region: RegionId): RegionView {
-  const group = new Group();
-  group.name = `regiao-${region}`;
-  addLayout(group, models, regionData(region).layout, new Set(), region);
-  const stalls = createStallsView(group, models, region);
-  const residents = createResidents(group, models);
-  const life =
-    region === 'park'
-      ? createParkLife(group, models)
-      : region === 'market'
-        ? createMarketLife(group, models)
+export function criarDesenhoDaRegiao(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  regiao: IdDaRegiao,
+): DesenhoDaRegiao {
+  const grupo = new Group();
+  grupo.name = `regiao-${regiao}`;
+  acrescentarMapa(grupo, modelos, dadosDaRegiao(regiao).mapa, new Set(), regiao);
+  const barracas = criarDesenhoDasBarracas(grupo, modelos, regiao);
+  const moradores = criarMoradores(grupo, modelos);
+  const vida =
+    regiao === 'park'
+      ? criarVidaDoParque(grupo, modelos)
+      : regiao === 'market'
+        ? criarVidaDaFeira(grupo, modelos)
         : null;
-  scene.add(group);
+  cena.add(grupo);
   // Barracas, balanças, caixotes e vendedores iguais saem numa chamada só (F43).
-  const batches = batchRepeated(group, [group]);
-  if (!models.detailShadows) keepOutOfReflection(group);
+  const lotes = loteRepetido(grupo, [grupo]);
+  if (!modelos.sombrasDoDetalhe) manterParaForaDeReflexo(grupo);
   return {
-    update(state, dt) {
-      stalls.update(state, dt);
-      residents.update(state, dt);
-      life?.update(state, dt);
-      for (const batch of batches) batch.update();
+    atualizar(estado, dt) {
+      barracas.atualizar(estado, dt);
+      moradores.atualizar(estado, dt);
+      vida?.atualizar(estado, dt);
+      for (const lote of lotes) lote.atualizar();
     },
     dispose() {
-      life?.dispose();
-      stalls.dispose();
-      scene.remove(group);
-      group.traverse((object) => {
-        if (object instanceof Mesh) object.geometry.dispose();
+      vida?.dispose();
+      barracas.dispose();
+      cena.remove(grupo);
+      grupo.traverse((objeto) => {
+        if (objeto instanceof Mesh) objeto.geometry.dispose();
       });
     },
   };

@@ -1,205 +1,217 @@
 // O palco de provas (`?palco`, item F01): só em desenvolvimento, em `window.__palco`. O relógio do
 // jogo fica parado e só anda quando o roteiro pede, para a foto sair sempre no momento certo.
 
-import type { Screens } from '#aplicacao/abertura/caminhos-entre-telas';
-import type { Loop } from '#aplicacao/ciclo/ciclo';
-import type { Game } from '#aplicacao/ciclo/jogo';
-import { type LookResult, lookAt, type SpotId } from '#aplicacao/desenvolvimento/palco-olhar';
-import { LIMITS } from '#aplicacao/partida/armazenamento';
-import { UPGRADE_IDS, UPGRADES, type UpgradeLevels } from '#configuracao/comercio/melhorias';
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
-import { TIMING } from '#configuracao/partida/passo-fixo';
-import { REGION_IDS, type RegionId } from '#configuracao/regioes/regioes';
-import type { SceneView } from '#desenho/cena/cena';
-import { loadGame, saveGame } from '#plataforma/partida-salva/guardar-e-abrir';
-import type { Platform } from '#plataforma/plataforma';
-import { jumpTo } from '#regras/desenvolvimento/pular-para';
-import { settleAreas } from '#regras/lixo/areas/area-pronta';
-import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
-import { createInitialState, type GameState } from '#regras/partida/estado';
-import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
-import { getVisibleRares } from '#regras/raros/raros';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { collectAllVisibleRegionCoins } from '#regras/regioes/moedas-antigas';
-import { enterRegion } from '#regras/regioes/regioes';
+import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
+import type { Ciclo } from '#aplicacao/ciclo/ciclo';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import {
+  type IdDoPonto,
+  olharPara,
+  type ResultadoDoOlhar,
+} from '#aplicacao/desenvolvimento/palco-olhar';
+import { LIMITES } from '#aplicacao/partida/armazenamento';
+import {
+  IDS_DA_MELHORIA,
+  MELHORIAS,
+  type NiveisDaMelhoria,
+} from '#configuracao/comercio/melhorias';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { TEMPOS } from '#configuracao/partida/passo-fixo';
+import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { DesenhoDaCena } from '#desenho/cena/cena';
+import { carregarJogo, salvarJogo } from '#plataforma/partida-salva/guardar-e-abrir';
+import type { Plataforma } from '#plataforma/plataforma';
+import { pularPara } from '#regras/desenvolvimento/pular-para';
+import { assentarAreas } from '#regras/lixo/areas/area-pronta';
+import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
+import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
+import { pegarRarosVisiveis } from '#regras/raros/raros';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { recolherMoedasDaTodaRegiaoVisivel } from '#regras/regioes/moedas-antigas';
+import { entrarRegiao } from '#regras/regioes/regioes';
 
 /** A partida que o roteiro pede. O que não for dito fica como numa partida nova. */
 export interface Receita {
   semente?: number;
-  regiao?: RegionId;
+  regiao?: IdDaRegiao;
   /** Quanto da região (e, na praça, quantas áreas) já está limpo. */
   limpo?: number;
   areas?: number;
   dinheiro?: number;
-  niveis?: Partial<UpgradeLevels>;
-  ferramentas?: Partial<Record<GariToolId, number>>;
-  mao?: GariToolId;
+  niveis?: Partial<NiveisDaMelhoria>;
+  ferramentas?: Partial<Record<IdDaFerramentaDeGari, number>>;
+  mao?: IdDaFerramentaDeGari;
   consertos?: number[];
   lojas?: number[];
   minutos?: number;
   /** Mexe direto no estado antes de gravar. */
-  ajuste?: (state: GameState) => void;
+  ajuste?: (estado: EstadoDoJogo) => void;
 }
 
-export interface StageDeps {
-  view: SceneView;
-  game: Game;
-  screens: Screens;
-  loop: Loop;
-  platform: Platform;
+export interface DependenciasDoPalco {
+  desenho: DesenhoDaCena;
+  jogo: Jogo;
+  telas: Telas;
+  ciclo: Ciclo;
+  plataforma: Plataforma;
 }
 
-const STEP_MS = TIMING.stepSeconds * 1000;
+const PASSO_EM_MS = TEMPOS.passoEmSegundos * 1000;
 /** Seis segundos: o que dura a faixa mais longa. */
-const SETTLE_STEPS = 360;
+const PASSOS_DO_ASSENTAMENTO = 360;
 
 /** As regiões antes da pedida ficam limpas e abertas, como em quem chegou lá jogando. */
-export function buildState(recipe: Receita): GameState {
-  const state = createInitialState(recipe.semente ?? 1);
-  const region = recipe.regiao ?? 'plaza';
-  const levels = Object.fromEntries(
-    UPGRADE_IDS.map((id) => [id, Math.min(UPGRADES[id].maxLevel, recipe.niveis?.[id] ?? 0)]),
+export function montarEstado(receita: Receita): EstadoDoJogo {
+  const estado = criarEstadoInicial(receita.semente ?? 1);
+  const regiao = receita.regiao ?? 'plaza';
+  const niveis = Object.fromEntries(
+    IDS_DA_MELHORIA.map((id) => [
+      id,
+      Math.min(MELHORIAS[id].nivelMaximo, receita.niveis?.[id] ?? 0),
+    ]),
   );
-  const jump = { cleanPercent: recipe.limpo, areas: recipe.areas, levels };
-  for (const id of REGION_IDS) {
+  const pulo = { limpoEmPorcentagem: receita.limpo, areas: receita.areas, niveis };
+  for (const id of IDS_DA_REGIAO) {
     if (id !== 'plaza') {
-      state.regionsOpen.push(id);
-      enterRegion(state, id);
+      estado.regioesAbertas.push(id);
+      entrarRegiao(estado, id);
     }
-    jumpTo(state, id === region ? jump : { cleanPercent: 100, levels });
+    pularPara(estado, id === regiao ? pulo : { limpoEmPorcentagem: 100, niveis });
     // Quem limpou também catou os raros; sem isso a área não fica pronta.
-    state.raresFound.push(...getVisibleRares(state));
-    collectAllVisibleRegionCoins(state);
-    settleAreas(state, []);
-    if (id === region) break;
+    estado.rarosAchados.push(...pegarRarosVisiveis(estado));
+    recolherMoedasDaTodaRegiaoVisivel(estado);
+    assentarAreas(estado, []);
+    if (id === regiao) break;
   }
-  state.money = recipe.dinheiro ?? 0;
-  state.playSeconds = (recipe.minutos ?? 0) * 60;
-  for (const flag of Object.keys(state.done) as (keyof GameState['done'])[])
-    state.done[flag] = true;
-  applyExtras(state, recipe);
+  estado.dinheiro = receita.dinheiro ?? 0;
+  estado.segundosJogados = (receita.minutos ?? 0) * 60;
+  for (const marca of Object.keys(estado.done) as (keyof EstadoDoJogo['done'])[])
+    estado.done[marca] = true;
+  aplicarExtras(estado, receita);
   // Depois do final da praça, a partida segue nas outras regiões.
-  if (region !== 'plaza') state.finale = { stage: 'done', seconds: 0 };
-  recipe.ajuste?.(state);
-  return state;
+  if (regiao !== 'plaza') estado.finale = { etapa: 'done', segundos: 0 };
+  receita.ajuste?.(estado);
+  return estado;
 }
 
 /** Ferramentas, consertos e lojas da região pedida. */
-function applyExtras(state: GameState, recipe: Receita): void {
-  Object.assign(state.tools.levels, recipe.ferramentas ?? {});
-  if (recipe.mao) state.tools.held = recipe.mao;
-  for (const index of recipe.consertos ?? []) state.revival.repaired[index] = true;
-  for (const index of recipe.lojas ?? []) {
-    state.revival.shopOpen[index] = true;
-    state.revival.shopPaid[index] = true;
-    state.revival.shopPlanks[index] = 3;
+function aplicarExtras(estado: EstadoDoJogo, receita: Receita): void {
+  Object.assign(estado.ferramentas.niveis, receita.ferramentas ?? {});
+  if (receita.mao) estado.ferramentas.segurado = receita.mao;
+  for (const indice of receita.consertos ?? []) estado.reabertura.consertado[indice] = true;
+  for (const indice of receita.lojas ?? []) {
+    estado.reabertura.shopOpen[indice] = true;
+    estado.reabertura.lojaPaga[indice] = true;
+    estado.reabertura.tabuasDaLoja[indice] = 3;
   }
 }
 
-const isMouse = (code: string): number | null =>
-  /^Mouse\d$/.test(code) ? Number(code.slice(5)) : null;
+const ehMouse = (codigo: string): number | null =>
+  /^Mouse\d$/.test(codigo) ? Number(codigo.slice(5)) : null;
 
 /** Os mesmos eventos que o teclado e o mouse de verdade mandam. */
-function press(code: string, down: boolean): void {
-  const button = isMouse(code);
-  const event =
-    button === null
-      ? new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })
-      : new MouseEvent(down ? 'mousedown' : 'mouseup', { button, bubbles: true });
-  window.dispatchEvent(event);
+function toque(codigo: string, paraBaixo: boolean): void {
+  const botao = ehMouse(codigo);
+  const evento =
+    botao === null
+      ? new KeyboardEvent(paraBaixo ? 'keydown' : 'keyup', { code: codigo, bubbles: true })
+      : new MouseEvent(paraBaixo ? 'mousedown' : 'mouseup', { button: botao, bubbles: true });
+  window.dispatchEvent(evento);
 }
 
 /** O relógio da página passa a ser o do palco: os avisos da tela andam junto com o jogo. */
-function takeClock() {
-  const realNow = performance.now.bind(performance);
-  let nowMs = realNow();
-  performance.now = () => nowMs;
+function tirarRelogio() {
+  const realAgora = performance.now.bind(performance);
+  let agoraEmMs = realAgora();
+  performance.now = () => agoraEmMs;
   return {
-    realMs: realNow,
-    seconds: () => nowMs / 1000,
-    tick: () => {
-      nowMs += STEP_MS;
+    realMs: realAgora,
+    segundos: () => agoraEmMs / 1000,
+    passo: () => {
+      agoraEmMs += PASSO_EM_MS;
     },
     set: (ms: number) => {
-      nowMs = ms;
+      agoraEmMs = ms;
     },
   };
 }
 
 /** O que os roteiros de foto usam, em `window.__palco`. */
-export type Stage = ReturnType<typeof openStage>;
+export type Palco = ReturnType<typeof abrirPalco>;
 
-export function openStage(deps: StageDeps) {
-  const { view, game, screens, loop, platform } = deps;
-  const clock = takeClock();
-  const draw = view.render;
-  const skip = (): void => {};
+export function abrirPalco(dependencias: DependenciasDoPalco) {
+  const { desenho, jogo, telas, ciclo, plataforma } = dependencias;
+  const relogio = tirarRelogio();
+  const desenhar = desenho.desenhar;
+  const pular = (): void => {};
   /** Anda `count` passos; as animações andam em todos, mas só o último se desenha. */
-  const passo = (count = 1): void => {
-    view.render = skip;
+  const passo = (quantidade = 1): void => {
+    desenho.desenhar = pular;
     // Depois de uma pausa o ciclo perde o primeiro quadro: este não gasta tempo.
-    loop.frame(clock.seconds());
-    for (let i = 0; i < count; i++) {
-      if (i === count - 1) view.render = draw;
-      clock.tick();
-      loop.frame(clock.seconds());
+    ciclo.quadro(relogio.segundos());
+    for (let i = 0; i < quantidade; i++) {
+      if (i === quantidade - 1) desenho.desenhar = desenhar;
+      relogio.passo();
+      ciclo.quadro(relogio.segundos());
     }
-    view.render = draw;
-    if (count === 0) loop.frame(clock.seconds());
+    desenho.desenhar = desenhar;
+    if (quantidade === 0) ciclo.quadro(relogio.segundos());
   };
-  const stage = {
+  const palco = {
     /** O relógio de verdade, para medir o custo de desenhar. */
-    medirAgora: () => clock.realMs(),
+    medirAgora: () => relogio.realMs(),
     /** Grava uma partida de verdade e a abre pelo mesmo caminho de quem continua a jogar. */
-    async montar(recipe: Receita = {}): Promise<void> {
-      await saveGame(platform, takeSnapshot(buildState(recipe)));
-      const saved = await loadGame(platform, LIMITS);
-      if (saved.status !== 'ok') throw new Error(`Palco: a partida abriu como "${saved.status}"`);
-      const region = saved.snapshot.region ?? 'plaza';
-      if (region !== 'plaza') await view.prepareRegion(region);
-      game.load(restoreState(saved.snapshot));
-      if (screens.current() !== 'playing') screens.go('playing');
+    async montar(receita: Receita = {}): Promise<void> {
+      await salvarJogo(plataforma, tirarRetrato(montarEstado(receita)));
+      const salvo = await carregarJogo(plataforma, LIMITES);
+      if (salvo.situacao !== 'ok')
+        throw new Error(`Palco: a partida abriu como "${salvo.situacao}"`);
+      const regiao = salvo.retrato.regiao ?? 'plaza';
+      if (regiao !== 'plaza') await desenho.prepararRegiao(regiao);
+      jogo.carregar(restaurarEstado(salvo.retrato));
+      if (telas.atual() !== 'playing') telas.go('playing');
       // Os avisos da partida de antes saem da tela; depois a partida volta ao que foi gravado.
-      passo(SETTLE_STEPS);
-      game.load(restoreState(saved.snapshot));
+      passo(PASSOS_DO_ASSENTAMENTO);
+      jogo.carregar(restaurarEstado(salvo.retrato));
       passo(1);
     },
     passo,
     /** Põe o relógio num ponto marcado: o que pisca e balança sai igual em toda foto. */
-    relogioEm: (seconds: number) => clock.set(seconds * 1000),
-    segurar: (code: string) => press(code, true),
-    soltar: (code: string) => press(code, false),
-    tecla(code: string, ms = STEP_MS): void {
-      press(code, true);
-      passo(Math.max(1, Math.round(ms / STEP_MS)));
-      press(code, false);
+    relogioEm: (segundos: number) => relogio.set(segundos * 1000),
+    segurar: (codigo: string) => toque(codigo, true),
+    soltar: (codigo: string) => toque(codigo, false),
+    tecla(codigo: string, ms = PASSO_EM_MS): void {
+      toque(codigo, true);
+      passo(Math.max(1, Math.round(ms / PASSO_EM_MS)));
+      toque(codigo, false);
       passo(1);
     },
     mouse: (x: number, y: number) =>
       window.dispatchEvent(new MouseEvent('mousemove', { movementX: x, movementY: y })),
     roda: (y: number) => window.dispatchEvent(new WheelEvent('wheel', { deltaY: y })),
-    olharPara(id: SpotId, meters: number, sideDegrees = 0): LookResult {
-      const result = lookAt(view, game.state, id, meters, sideDegrees);
+    olharPara(id: IdDoPonto, metros: number, ladoEmGraus = 0): ResultadoDoOlhar {
+      const resultado = olharPara(desenho, jogo.estado, id, metros, ladoEmGraus);
       passo(1);
-      return result;
+      return resultado;
     },
     /** Redesenha o momento e deixa o nome para quem tira a foto (`scripts/provas/prova.ts`). */
-    foto(name: string): string {
+    foto(nome: string): string {
       passo(0);
-      return name;
+      return nome;
     },
     /** De 0 a 1: quanto o objeto grande já cedeu. */
-    fracao(index: number): number {
-      const target = game.state.targets[index];
-      return target ? bigProgress(dataOf(game.state), target) : 0;
+    fracao(indice: number): number {
+      const alvo = jogo.estado.alvos[indice];
+      return alvo ? progressoDoGrande(dadosDe(jogo.estado), alvo) : 0;
     },
     get estado() {
-      return game.state;
+      return jogo.estado;
     },
-    game,
-    view,
-    screens,
+    jogo,
+    desenho,
+    telas,
   };
-  Object.assign(window, { __palco: stage });
-  return stage;
+  Object.assign(window, { __palco: palco });
+  return palco;
 }

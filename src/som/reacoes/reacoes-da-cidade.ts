@@ -1,13 +1,13 @@
 // Os sons dos lotes 9 e 10 que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
 
-import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
-import { REPAIR } from '#configuracao/reabertura/consertos';
-import { SOUND_LIFE, type SoundName } from '#configuracao/som/sons';
-import type { GameEvent } from '#regras/partida/eventos';
-import type { AudioEngine } from '#som/motor/motor-de-som';
+import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
+import { type NomeDoSom, VIDA_DO_SOM } from '#configuracao/som/sons';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import type { MotorDoAudio } from '#som/motor/motor-de-som';
 
 /** O som de cada brinquedo (ou assento), pelo `id` do evento `toyUsed`. */
-const TOY_SOUND: Record<string, SoundName | undefined> = {
+const SOM_DO_BRINQUEDO: Record<string, NomeDoSom | undefined> = {
   'swing-1': 'swing',
   'swing-plaza': 'swing',
   'seesaw-1': 'seesaw',
@@ -17,44 +17,48 @@ const TOY_SOUND: Record<string, SoundName | undefined> = {
   cafe: 'stepDeck',
 };
 
-const REPAIR_SOUND = {
+const SOM_DO_CONSERTO = {
   repair: 'hammer',
   stall: 'stallBuild',
   plant: 'plant',
   toy: 'hammer',
 } as const;
 
-export function createLifeReactions(audio: AudioEngine): (event: GameEvent) => void {
-  const kidAt = new Map<string, number>();
-  const laugh = (id: string): void => {
-    const now = performance.now() / 1000;
-    if (now - (kidAt.get(id) ?? Number.NEGATIVE_INFINITY) < SOUND_LIFE.kidGapSeconds) return;
-    kidAt.set(id, now);
-    audio.play('kidLaugh');
+export function criarReacoesDaVida(audio: MotorDoAudio): (evento: EventoDoJogo) => void {
+  const criancaEm = new Map<string, number>();
+  const risada = (id: string): void => {
+    const agora = performance.now() / 1000;
+    if (
+      agora - (criancaEm.get(id) ?? Number.NEGATIVE_INFINITY) <
+      VIDA_DO_SOM.vaoDaCriancaEmSegundos
+    )
+      return;
+    criancaEm.set(id, agora);
+    audio.tocar('kidLaugh');
   };
-  const toyUsed = (id: string): void => {
-    const sound = TOY_SOUND[id];
-    if (!sound) return;
-    audio.play(sound);
-    if (sound === 'swing' || sound === 'seesaw' || sound === 'slide') laugh(id);
+  const brinquedoUsado = (id: string): void => {
+    const som = SOM_DO_BRINQUEDO[id];
+    if (!som) return;
+    audio.tocar(som);
+    if (som === 'swing' || som === 'seesaw' || som === 'slide') risada(id);
   };
-  const repaired = (event: Extract<GameEvent, { type: 'repairDone' }>): void => {
-    audio.play(REPAIR_SOUND[event.kind]);
+  const consertado = (evento: Extract<EventoDoJogo, { type: 'repairDone' }>): void => {
+    audio.tocar(SOM_DO_CONSERTO[evento.tipo]);
     // A peça nova assenta no fim da troca: a última batida cai ali.
-    if (event.kind === 'repair' || event.kind === 'toy') {
-      audio.play('hammer', 1, REPAIR.swapSeconds);
+    if (evento.tipo === 'repair' || evento.tipo === 'toy') {
+      audio.tocar('hammer', 1, CONSERTO.trocaEmSegundos);
     }
     // Na montagem, as marteladas no ritmo das etapas.
-    if (event.kind === 'stall') {
-      for (const delay of STALL_BUILD.hammerSeconds) audio.play('hammer', 1, delay);
+    if (evento.tipo === 'stall') {
+      for (const atraso of MONTAGEM_DA_BARRACA.marretaEmSegundos) audio.tocar('hammer', 1, atraso);
     }
     // Uma criança aparece no brinquedo recém-erguido: ri uma vez.
-    if (event.kind === 'toy') laugh(`built-${event.index}`);
+    if (evento.tipo === 'toy') risada(`built-${evento.indice}`);
   };
-  return (event) => {
-    if (event.type === 'repairDone') {
-      repaired(event);
-    } else if (event.type === 'toyUsed') toyUsed(event.id);
-    else if (event.type === 'cityParty' && event.perfect) audio.play('fireworks');
+  return (evento) => {
+    if (evento.type === 'repairDone') {
+      consertado(evento);
+    } else if (evento.type === 'toyUsed') brinquedoUsado(evento.id);
+    else if (evento.type === 'cityParty' && evento.perfeito) audio.tocar('fireworks');
   };
 }

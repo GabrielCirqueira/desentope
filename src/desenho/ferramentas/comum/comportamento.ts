@@ -1,91 +1,105 @@
 import { type Object3D, Vector3 } from 'three';
-import { TOOL_VIEW, type ToolFeel } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import {
+  DESENHO_DA_FERRAMENTA,
+  type SensacaoDaFerramenta,
+} from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 /** Quanto de cada movimento, num momento da puxada. -1 a 1. */
-export interface Motion {
-  reach: number;
-  dip: number;
-  tilt: number;
+export interface Movimento {
+  alcance: number;
+  mergulho: number;
+  inclinacao: number;
 }
 
 /** O desenho da puxada: recebe o progresso de 0 a 1 e escreve em `out`. */
-export type Curve = (progress: number, out: Motion) => void;
+export type Curva = (progresso: number, paraFora: Movimento) => void;
 
 /** O que o gesto soma ao lugar da ferramenta na mão. */
-export interface HandOffset {
-  move: Vector3;
-  tilt: Vector3;
+export interface DesvioDaMao {
+  mover: Vector3;
+  inclinacao: Vector3;
 }
 
-export interface ToolBehavior {
-  readonly object: Object3D;
-  readonly offset: HandOffset;
+export interface ComportamentoDaFerramenta {
+  readonly objeto: Object3D;
+  readonly offset: DesvioDaMao;
   /** Começa o movimento de uma puxada. */
-  pull(pullsPerSecond: number): void;
+  puxar(puxadasPorSegundo: number): void;
   /** `lowerMeters` abaixa a ferramenta inteira, na troca. */
-  update(dtSeconds: number, lowerMeters: number, held?: boolean): void;
+  atualizar(dtEmSegundos: number, baixoEmMetros: number, segurado?: boolean): void;
 }
 
 /** O que toda ferramenta tem: parada no lugar e um movimento ao puxar. */
-export function createTool(model: Object3D, feel: ToolFeel, curve: Curve): ToolBehavior {
-  const object = model.clone();
-  object.scale.setScalar(feel.scale * TOOL_VIEW.sizeFactor);
-  const motion: Motion = { reach: 0, dip: 0, tilt: 0 };
-  let duration = feel.pull.seconds;
-  const offset: HandOffset = { move: new Vector3(), tilt: new Vector3() };
-  let left = 0;
+export function criarFerramenta(
+  modelo: Object3D,
+  sensacao: SensacaoDaFerramenta,
+  curva: Curva,
+): ComportamentoDaFerramenta {
+  const objeto = modelo.clone();
+  objeto.scale.setScalar(sensacao.escala * DESENHO_DA_FERRAMENTA.fatorDoTamanho);
+  const movimento: Movimento = { alcance: 0, mergulho: 0, inclinacao: 0 };
+  let duracao = sensacao.pull.segundos;
+  const desvio: DesvioDaMao = { mover: new Vector3(), inclinacao: new Vector3() };
+  let esquerda = 0;
   /** De 0 (posição de sempre) a 1 (posição de segurar). */
-  let holding = 0;
-  const { hold } = feel;
-  const mix = (from: number, to: number | undefined): number =>
-    to === undefined ? from : from + (to - from) * holding;
+  let segurando = 0;
+  const { segurada } = sensacao;
+  const misturar = (from: number, ate: number | undefined): number =>
+    ate === undefined ? from : from + (ate - from) * segurando;
 
-  const place = (lowerMeters: number): void => {
-    const x = mix(feel.position[0], hold?.position[0]);
-    const y = mix(feel.position[1], hold?.position[1]);
-    const z = mix(feel.position[2], hold?.position[2]);
-    const rx = mix(feel.rotation[0], hold?.rotation[0]);
-    const ry = mix(feel.rotation[1], hold?.rotation[1]);
-    const rz = mix(feel.rotation[2], hold?.rotation[2]);
-    const { reachMeters, dipMeters, tiltRadians } = feel.pull;
-    const { move, tilt } = offset;
-    object.position.set(
-      x + move.x,
-      y + move.y - motion.dip * dipMeters - lowerMeters,
-      z + move.z - motion.reach * reachMeters,
+  const colocar = (baixoEmMetros: number): void => {
+    const x = misturar(sensacao.position[0], segurada?.position[0]);
+    const y = misturar(sensacao.position[1], segurada?.position[1]);
+    const z = misturar(sensacao.position[2], segurada?.position[2]);
+    const rx = misturar(sensacao.giro[0], segurada?.giro[0]);
+    const ry = misturar(sensacao.giro[1], segurada?.giro[1]);
+    const rz = misturar(sensacao.giro[2], segurada?.giro[2]);
+    const { alcanceEmMetros, mergulhoEmMetros, inclinacaoEmRadianos } = sensacao.pull;
+    const { mover, inclinacao } = desvio;
+    objeto.position.set(
+      x + mover.x,
+      y + mover.y - movimento.mergulho * mergulhoEmMetros - baixoEmMetros,
+      z + mover.z - movimento.alcance * alcanceEmMetros,
     );
-    object.rotation.set(rx + tilt.x + motion.tilt * tiltRadians, ry + tilt.y, rz + tilt.z);
+    objeto.rotation.set(
+      rx + inclinacao.x + movimento.inclinacao * inclinacaoEmRadianos,
+      ry + inclinacao.y,
+      rz + inclinacao.z,
+    );
   };
-  place(0);
-  let time = 0;
+  colocar(0);
+  let tempo = 0;
 
   /** Ferramenta ligada treme enquanto o botão está segurado. */
-  const vibrate = (): void => {
-    const meters = feel.continuous?.vibrationMeters ?? 0;
-    object.position.x += Math.sin(time * 90) * meters;
-    object.position.y += Math.cos(time * 113) * meters;
+  const vibrar = (): void => {
+    const metros = sensacao.continuo?.vibracaoEmMetros ?? 0;
+    objeto.position.x += Math.sin(tempo * 90) * metros;
+    objeto.position.y += Math.cos(tempo * 113) * metros;
   };
 
   return {
-    object,
-    offset,
-    pull(pullsPerSecond) {
-      duration = Math.min(feel.pull.seconds, TOOL_VIEW.maxPullShare / pullsPerSecond);
-      left = duration;
+    objeto,
+    offset: desvio,
+    puxar(puxadasPorSegundo) {
+      duracao = Math.min(
+        sensacao.pull.segundos,
+        DESENHO_DA_FERRAMENTA.parteDaPuxadaMaxima / puxadasPorSegundo,
+      );
+      esquerda = duracao;
     },
-    update(dtSeconds, lowerMeters, held = false) {
-      left = Math.max(0, left - dtSeconds);
-      if (hold) {
-        const change = dtSeconds / hold.seconds;
-        holding = Math.min(1, Math.max(0, holding + (held ? change : -change)));
+    atualizar(dtEmSegundos, baixoEmMetros, segurado = false) {
+      esquerda = Math.max(0, esquerda - dtEmSegundos);
+      if (segurada) {
+        const mudanca = dtEmSegundos / segurada.segundos;
+        segurando = Math.min(1, Math.max(0, segurando + (segurado ? mudanca : -mudanca)));
       }
-      motion.reach = 0;
-      motion.dip = 0;
-      motion.tilt = 0;
-      if (left > 0) curve(1 - left / duration, motion);
-      place(lowerMeters);
-      time += dtSeconds;
-      if (held) vibrate();
+      movimento.alcance = 0;
+      movimento.mergulho = 0;
+      movimento.inclinacao = 0;
+      if (esquerda > 0) curva(1 - esquerda / duracao, movimento);
+      colocar(baixoEmMetros);
+      tempo += dtEmSegundos;
+      if (segurado) vibrar();
     },
   };
 }

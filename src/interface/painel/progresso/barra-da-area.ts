@@ -1,57 +1,57 @@
-import type { LayerId } from '#configuracao/lixo/resistencia';
-import { HUD } from '#configuracao/painel/painel';
-import { createElement, createText } from '#interface/pecas/escrever-no-html';
-import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { PAINEL } from '#configuracao/painel/painel';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { t } from '#textos/textos';
 
 /**
  * A barra presa embaixo da placa: desce ao entrar numa área e sobe ao sair. Espera meio segundo
  * antes de trocar, para não piscar na divisa.
  */
-export function createAreaBar(parent: HTMLElement) {
-  const box = createElement(parent, 'area');
-  box.hidden = true;
-  const line = createElement(box, '', 'p');
-  const name = createText(line, '', 'span');
-  const percentText = createText(line, '', 'span');
-  const fill = createElement(createElement(box, 'barra'), '', 'i');
-  let shown = -1;
-  let pending = -1;
-  let pendingSince = 0;
-  let last = '';
+export function criarBarraDaArea(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'area');
+  caixa.hidden = true;
+  const linha = criarElemento(caixa, '', 'p');
+  const nome = criarTexto(linha, '', 'span');
+  const textoDaPorcentagem = criarTexto(linha, '', 'span');
+  const enchimento = criarElemento(criarElemento(caixa, 'barra'), '', 'i');
+  let mostrado = -1;
+  let pendente = -1;
+  let pendenteDesde = 0;
+  let ultimo = '';
 
-  function pickArea(state: GameState): number {
-    const here = areaAtPoint(dataOf(state), state.player.x, state.player.z);
-    if (here === shown) {
-      pending = shown;
-      return shown;
+  function escolherArea(estado: EstadoDoJogo): number {
+    const aqui = areaNoPonto(dadosDe(estado), estado.jogador.x, estado.jogador.z);
+    if (aqui === mostrado) {
+      pendente = mostrado;
+      return mostrado;
     }
-    if (here !== pending) {
-      pending = here;
-      pendingSince = state.playSeconds;
+    if (aqui !== pendente) {
+      pendente = aqui;
+      pendenteDesde = estado.segundosJogados;
     }
     // Partida carregada volta no tempo: aí troca na hora.
-    const waited = state.playSeconds - pendingSince;
-    if (waited >= HUD.areaSwitchSeconds || waited < 0) shown = here;
-    return shown;
+    const esperou = estado.segundosJogados - pendenteDesde;
+    if (esperou >= PAINEL.trocaDaAreaEmSegundos || esperou < 0) mostrado = aqui;
+    return mostrado;
   }
 
   return {
-    update(state: GameState): void {
-      const area = pickArea(state);
-      const rules = dataOf(state).areas[area];
-      box.hidden = !rules;
+    atualizar(estado: EstadoDoJogo): void {
+      const area = escolherArea(estado);
+      const regras = dadosDe(estado).areas[area];
+      caixa.hidden = !regras;
       // Ao sair, a barra sobe com o que tinha.
-      if (!rules) return;
-      const percent = getAreaPercent(state, area);
-      const key = `${area}|${percent}`;
-      if (key === last) return;
-      last = key;
-      name.set(t(`layer.${rules.id as LayerId}`));
-      percentText.set(t('hud.percent', { percent }));
-      fill.style.width = `${percent}%`;
+      if (!regras) return;
+      const porcentagem = pegarAreaEmPorcentagem(estado, area);
+      const chave = `${area}|${porcentagem}`;
+      if (chave === ultimo) return;
+      ultimo = chave;
+      nome.set(t(`layer.${regras.id as IdDoMaterial}`));
+      textoDaPorcentagem.set(t('hud.percent', { porcentagem }));
+      enchimento.style.width = `${porcentagem}%`;
     },
   };
 }

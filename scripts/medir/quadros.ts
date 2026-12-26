@@ -4,25 +4,25 @@
 // `SEMUI=1` esconde a interface com a tecla H; o botão fica segurado, com o contador caindo.
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { onWsl, runOnWindows, startServer } from '../comum/chrome-do-windows.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
 
 const PORT = 5280;
 // `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `app/dev-screens.ts`).
-const GAME_URL = `http://localhost:${PORT}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
-const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
-const LABEL = process.argv[2] ?? 'sem rótulo';
-const REPORT = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
+const URL_DO_JOGO = `http://localhost:${PORT}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
+const NIVEIS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
+const ROTULO = process.argv[2] ?? 'sem rótulo';
+const RELATORIO = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
 const UNCAPPED = ['--disable-gpu-vsync', '--disable-frame-rate-limit'];
 /** `TETO=1` mede como quem joga vê: no ritmo do monitor e sem esperar a placa a cada quadro. */
 const CAPPED = process.env.TETO === '1';
-const [WIDTH, HEIGHT] = (process.env.TELA ?? '1600x900').split('x').map(Number);
+const [LARGURA, ALTURA] = (process.env.TELA ?? '1600x900').split('x').map(Number);
 /** Desenho por software não é a placa de ninguém: a medição não vale. */
-const SOFTWARE = /llvmpipe|swiftshader/i;
-const LOAD_ATTEMPTS = 120;
-const WARMUP_MS = 8000;
-const ROUTE_SECONDS = 30;
+const PROGRAMA = /llvmpipe|swiftshader/i;
+const TENTATIVAS_DA_CARGA = 120;
+const AQUECIMENTO_EM_MS = 8000;
+const ROTA_EM_SEGUNDOS = 30;
 /** Volta pela praça: cada ponto é x e z, em metros. A câmera olha para onde vai. */
 const ROUTE = [
   [0, 19],
@@ -32,24 +32,24 @@ const ROUTE = [
   [12, 12],
   [0, 19],
 ];
-const walk = `new Promise((done) => {
+const caminhada = `new Promise((done) => {
   const times = [];
   let last = 0;
   const route = ${JSON.stringify(ROUTE)};
-  const state = window.__game.state;
+  const state = window.__game.estado;
   const start = performance.now();
-  window.__perf.reset();
+  window.__perf.zerar();
   // Limpando o caminho todo, para o contador e as barras mudarem.
   const g = window.__game;
   const step = g.step;
-  g.step = (dt) => { g.dispatch({ type: 'use' }); step(dt); };
+  g.step = (dt) => { g.enviar({ type: 'use' }); step(dt); };
   if (${process.env.SEMUI === '1'}) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   const frame = () => {
     if (!${CAPPED}) window.__sync();
     const now = performance.now();
     if (last) times.push(now - last);
     last = now;
-    const t = Math.max(0, Math.min((now - start) / ${ROUTE_SECONDS * 1000}, 0.9999)) * (route.length - 1);
+    const t = Math.max(0, Math.min((now - start) / ${ROTA_EM_SEGUNDOS * 1000}, 0.9999)) * (route.length - 1);
     const [ax, az] = route[Math.floor(t)];
     const [bx, bz] = route[Math.floor(t) + 1];
     const k = t % 1;
@@ -57,85 +57,90 @@ const walk = `new Promise((done) => {
       yaw: Math.atan2(ax - bx, az - bz), pitch: -0.15 };
     Object.assign(state.player, pose);
     Object.assign(state.previousPlayer, pose);
-    if (now - start < ${ROUTE_SECONDS * 1000}) requestAnimationFrame(frame);
+    if (now - start < ${ROTA_EM_SEGUNDOS * 1000}) requestAnimationFrame(frame);
     else {
       times.sort((a, b) => a - b);
       const at = (share) => times[Math.floor((times.length - 1) * share)];
-      done(JSON.stringify({ ...window.__perf.report(), medianMs: at(0.5), p95Ms: at(0.95),
-        p99Ms: at(0.99), programs: window.__programs?.() ?? 0 }));
+      done(JSON.stringify({ ...window.__perf.relatar(), medianaEmMs: at(0.5), p95EmMs: at(0.95),
+        p99EmMs: at(0.99), programas: window.__programs?.() ?? 0 }));
     }
   };
   requestAnimationFrame(frame);
 })`;
 
-interface Perf {
-  medianMs: number;
-  p95Ms: number;
-  p99Ms: number;
-  programs: number;
-  maxDrawCalls: number;
-  maxTriangles: number;
+interface Desempenho {
+  medianaEmMs: number;
+  p95EmMs: number;
+  p99EmMs: number;
+  programas: number;
+  chamadasDoDesenhoMaximo: number;
+  triangulosMaximos: number;
 }
 
-async function measure(
-  page: Awaited<ReturnType<typeof openBrowser>>,
-  level: string,
+async function medir(
+  pagina: Awaited<ReturnType<typeof abrirNavegador>>,
+  nivel: string,
 ): Promise<string> {
-  const settings = JSON.stringify(JSON.stringify({ quality: level }));
-  await page.run(`localStorage.setItem('bueiro.settings', ${settings})`);
+  const opcoes = JSON.stringify(JSON.stringify({ quality: nivel }));
+  await pagina.rodar(`localStorage.setItem('bueiro.settings', ${opcoes})`);
   // Sem isto, a página antiga ainda responde e a medição cai no meio da troca.
-  await page.run('delete window.__game');
-  await page.send('Page.navigate', { url: GAME_URL });
-  for (let i = 0; i < LOAD_ATTEMPTS && !(await page.run('!!window.__game')); i++) await sleep(500);
-  await sleep(WARMUP_MS);
-  const loaded = await page.run('window.__programs()');
-  const raw = await page.run(walk);
-  if (typeof raw !== 'string')
-    throw new Error(`Nível ${level}: a rota não terminou. ${page.errors[0] ?? ''}`);
-  const perf = JSON.parse(raw) as Perf;
-  const gpu = await page.run("window.__quality?.gpuName ?? '?'");
-  const size = await page.run(
+  await pagina.rodar('delete window.__game');
+  await pagina.enviar('Page.navigate', { url: URL_DO_JOGO });
+  for (let i = 0; i < TENTATIVAS_DA_CARGA && !(await pagina.rodar('!!window.__game')); i++)
+    await sleep(500);
+  await sleep(AQUECIMENTO_EM_MS);
+  const carregado = await pagina.rodar('window.__programs()');
+  const bruto = await pagina.rodar(caminhada);
+  if (typeof bruto !== 'string')
+    throw new Error(`Nível ${nivel}: a rota não terminou. ${pagina.erros[0] ?? ''}`);
+  const desempenho = JSON.parse(bruto) as Desempenho;
+  const placa = await pagina.rodar("window.__quality?.gpuName ?? '?'");
+  const tamanho = await pagina.rodar(
     "(() => { const c = document.querySelector('canvas'); return c.width + '×' + c.height })()",
   );
-  if (SOFTWARE.test(String(gpu))) throw new Error(`Desenho por software (${gpu}): não vale`);
-  const ms = (value: number) => value.toFixed(1);
-  const cells = [level, ms(perf.medianMs), ms(perf.p95Ms), ms(perf.p99Ms)];
-  cells.push(ms(1000 / perf.medianMs), String(perf.maxTriangles), String(perf.maxDrawCalls));
+  if (PROGRAMA.test(String(placa))) throw new Error(`Desenho por software (${placa}): não vale`);
+  const ms = (valor: number) => valor.toFixed(1);
+  const casas = [nivel, ms(desempenho.medianaEmMs), ms(desempenho.p95EmMs), ms(desempenho.p99EmMs)];
+  casas.push(
+    ms(1000 / desempenho.medianaEmMs),
+    String(desempenho.triangulosMaximos),
+    String(desempenho.chamadasDoDesenhoMaximo),
+  );
   // Material compilado no meio do jogo é engasgo: os dois números têm de ser iguais.
-  cells.push(`${loaded}→${perf.programs}`, String(size));
-  console.log(cells.join('  '));
-  return `| ${cells.join(' | ')} |`;
+  casas.push(`${carregado}→${desempenho.programas}`, String(tamanho));
+  console.log(casas.join('  '));
+  return `| ${casas.join(' | ')} |`;
 }
 
-async function runHere(): Promise<void> {
-  const page = await openBrowser(GAME_URL, CAPPED ? [] : UNCAPPED);
+async function rodarAqui(): Promise<void> {
+  const pagina = await abrirNavegador(URL_DO_JOGO, CAPPED ? [] : UNCAPPED);
   try {
-    await page.send('Page.enable');
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      width: WIDTH,
-      height: HEIGHT,
+    await pagina.enviar('Page.enable');
+    await pagina.enviar('Emulation.setDeviceMetricsOverride', {
+      width: LARGURA,
+      height: ALTURA,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    const rows: string[] = [];
-    for (const level of LEVELS) rows.push(await measure(page, level));
-    const gpu = await page.run("window.__quality?.gpuName ?? '?'");
-    if (!existsSync(REPORT)) writeFileSync(REPORT, '# Desempenho do lote 7\n');
+    const linhas: string[] = [];
+    for (const nivel of NIVEIS) linhas.push(await medir(pagina, nivel));
+    const placa = await pagina.rodar("window.__quality?.gpuName ?? '?'");
+    if (!existsSync(RELATORIO)) writeFileSync(RELATORIO, '# Desempenho do lote 7\n');
     appendFileSync(
-      REPORT,
-      `\n## ${LABEL} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${gpu}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${WIDTH} × ${HEIGHT}, ${ROUTE_SECONDS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+      RELATORIO,
+      `\n## ${ROTULO} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${placa}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${LARGURA} × ${ALTURA}, ${ROTA_EM_SEGUNDOS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${linhas.join('\n')}\n`,
     );
-    console.log(`erros no console: ${page.errors.length}`);
+    console.log(`erros no console: ${pagina.erros.length}`);
   } finally {
-    page.close();
+    pagina.fechar();
   }
 }
 
-const server = await startServer();
+const server = await comecarServidor();
 try {
-  const passed = ['NIVEIS', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI'];
-  if (onWsl) process.exitCode = runOnWindows('scripts/medir/quadros.ts', LABEL, passed);
-  else await runHere();
+  const passou = ['NIVEIS', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI'];
+  if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/quadros.ts', ROTULO, passou);
+  else await rodarAqui();
 } finally {
   server?.kill();
 }

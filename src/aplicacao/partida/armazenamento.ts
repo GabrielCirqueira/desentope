@@ -1,111 +1,129 @@
-import { ACHIEVEMENTS_KEY } from '#aplicacao/partida/conquistas';
-import { UPGRADE_IDS, UPGRADES } from '#configuracao/comercio/melhorias';
+import { CHAVE_DAS_CONQUISTAS } from '#aplicacao/partida/conquistas';
+import { IDS_DA_MELHORIA, MELHORIAS } from '#configuracao/comercio/melhorias';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { ACTIVITY_IDS } from '#configuracao/lixo/tipos-de-alvo';
-import { SAVE } from '#configuracao/partida/salvamento';
-import { QUALITY, QUALITY_LEVELS, type QualityLevel } from '#configuracao/qualidade/niveis';
-import { RARES } from '#configuracao/raros/raros';
-import { REGION_IDS } from '#configuracao/regioes/regioes';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { IDS_DA_ATIVIDADE } from '#configuracao/lixo/tipos-de-alvo';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import {
-  parseAchievements,
-  parseBestSeconds,
-  type SaveLimits,
+  NIVEIS_DA_QUALIDADE,
+  type NivelDaQualidade,
+  QUALIDADE,
+} from '#configuracao/qualidade/niveis';
+import { RAROS } from '#configuracao/raros/raros';
+import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
+import {
+  interpretarConquistas,
+  interpretarMelhorEmSegundos,
+  type LimitesDoSalvamento,
 } from '#plataforma/partida-salva/conferir';
-import { type LoadedSave, loadGame } from '#plataforma/partida-salva/guardar-e-abrir';
-import { type Platform, readSafely, writeSafely } from '#plataforma/plataforma';
-import { createTargets } from '#regras/lixo/alvos/alvos';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { carregarJogo, type SalvamentoCarregado } from '#plataforma/partida-salva/guardar-e-abrir';
+import { escreverComSeguranca, lerComSeguranca, type Plataforma } from '#plataforma/plataforma';
+import { criarAlvos } from '#regras/lixo/alvos/alvos';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-const SETTINGS_KEY = 'settings';
-const AUTO_QUALITY_KEY = 'quality.auto';
+const CHAVE_DAS_OPCOES = 'settings';
+const CHAVE_DA_QUALIDADE_AUTOMATICA = 'quality.auto';
 // O melhor tempo antigo era de outro jogo: a chave nova o deixa para trás.
-const BEST_KEY = 'best.v5';
+const MELHOR_CHAVE = 'best.v5';
 
-export const LIMITS: SaveLimits = {
-  rareIds: RARES.map((rare) => rare.id),
-  targetPieces: createTargets(regionData('plaza')).map((target) => target.piecesLeft),
-  maxLevels: Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxLevel])),
-  backpackLayers: LAYERS.length,
-  areaCount: AREAS.length,
-  activityIds: ACTIVITY_IDS,
-  mapVersion: SAVE.mapVersion,
-  regionIds: REGION_IDS,
+export const LIMITES: LimitesDoSalvamento = {
+  idsDoRaro: RAROS.map((raro) => raro.id),
+  pecasDoAlvo: criarAlvos(dadosDaRegiao('plaza')).map((alvo) => alvo.pecasRestantes),
+  niveisMaximos: Object.fromEntries(IDS_DA_MELHORIA.map((id) => [id, MELHORIAS[id].nivelMaximo])),
+  areasDaMochila: MATERIAIS.length,
+  quantidadeDeAreas: AREAS.length,
+  idsDaAtividade: IDS_DA_ATIVIDADE,
+  versaoDoMapa: SALVAMENTO.versaoDoMapa,
+  idsDaRegiao: IDS_DA_REGIAO,
 };
 
-export interface Stored {
-  save: LoadedSave;
+export interface Guardado {
+  salvar: SalvamentoCarregado;
   /** Ainda sem validar: quem valida é o guardador de opções. */
-  settings: unknown;
-  bestSeconds: number | null;
-  achievements: string[];
+  opcoes: unknown;
+  melhorEmSegundos: number | null;
+  conquistas: string[];
 }
 
 /** Só as opções, ainda sem validar: o desenho precisa delas antes de a partida carregar. */
-export async function readSettings(platform: Platform): Promise<unknown> {
-  const text = await readSafely(platform, SETTINGS_KEY);
+export async function lerOpcoes(plataforma: Plataforma): Promise<unknown> {
+  const texto = await lerComSeguranca(plataforma, CHAVE_DAS_OPCOES);
   try {
-    return text === null ? null : JSON.parse(text);
-  } catch (error) {
-    console.warn('Opções ilegíveis, voltando ao padrão', error);
+    return texto === null ? null : JSON.parse(texto);
+  } catch (erro) {
+    console.warn('Opções ilegíveis, voltando ao padrão', erro);
     return null;
   }
 }
 
-export function writeBest(platform: Platform, seconds: number): void {
-  writeSafely(platform, BEST_KEY, String(seconds)).catch((error: unknown) => console.warn(error));
+export function escreverMelhor(plataforma: Plataforma, segundos: number): void {
+  escreverComSeguranca(plataforma, MELHOR_CHAVE, String(segundos)).catch((erro: unknown) =>
+    console.warn(erro),
+  );
 }
 
 /** Espera terminar de gravar: usado antes de reiniciar o jogo. */
-export function saveSettings(platform: Platform, settings: object): Promise<void> {
-  return writeSafely(platform, SETTINGS_KEY, JSON.stringify(settings));
+export function salvarOpcoes(plataforma: Plataforma, opcoes: object): Promise<void> {
+  return escreverComSeguranca(plataforma, CHAVE_DAS_OPCOES, JSON.stringify(opcoes));
 }
 
 /** As opções ficam separadas da partida. */
-export function writeSettings(platform: Platform, settings: object): void {
-  saveSettings(platform, settings).catch((error: unknown) => console.warn(error));
+export function escreverOpcoes(plataforma: Plataforma, opcoes: object): void {
+  salvarOpcoes(plataforma, opcoes).catch((erro: unknown) => console.warn(erro));
 }
 
-export async function readStored(platform: Platform): Promise<Stored> {
+export async function lerGuardado(plataforma: Plataforma): Promise<Guardado> {
   try {
-    const save = await loadGame(platform, LIMITS);
-    const bestSeconds = parseBestSeconds(await readSafely(platform, BEST_KEY));
-    const achievements = parseAchievements(await readSafely(platform, ACHIEVEMENTS_KEY));
-    return { save, settings: await readSettings(platform), bestSeconds, achievements };
-  } catch (error) {
+    const salvar = await carregarJogo(plataforma, LIMITES);
+    const melhorEmSegundos = interpretarMelhorEmSegundos(
+      await lerComSeguranca(plataforma, MELHOR_CHAVE),
+    );
+    const conquistas = interpretarConquistas(
+      await lerComSeguranca(plataforma, CHAVE_DAS_CONQUISTAS),
+    );
+    return { salvar, opcoes: await lerOpcoes(plataforma), melhorEmSegundos, conquistas };
+  } catch (erro) {
     // Navegador sem armazenamento: joga sem salvar, mas avisa no console.
-    console.warn(error);
-    return { save: { status: 'empty' }, settings: null, bestSeconds: null, achievements: [] };
+    console.warn(erro);
+    return { salvar: { situacao: 'empty' }, opcoes: null, melhorEmSegundos: null, conquistas: [] };
   }
 }
 
-export interface AutoLevel {
-  level: QualityLevel;
-  gpuName: string | null;
-  rule: number;
+export interface NivelAutomatico {
+  nivel: NivelDaQualidade;
+  nomeDaPlaca: string | null;
+  regra: number;
 }
 
 /** O nível que o jogo escolheu sozinho (nunca o da pessoa), com a placa e a versão da regra. */
-export async function readAutoLevel(platform: Platform): Promise<AutoLevel | null> {
-  const text = await readSafely(platform, AUTO_QUALITY_KEY);
-  if (text === null) return null;
+export async function lerNivelAutomatico(plataforma: Plataforma): Promise<NivelAutomatico | null> {
+  const texto = await lerComSeguranca(plataforma, CHAVE_DA_QUALIDADE_AUTOMATICA);
+  if (texto === null) return null;
   try {
-    const raw: unknown = JSON.parse(text);
-    if (typeof raw !== 'object' || raw === null) return null;
-    const { level, gpuName, rule } = raw as Record<string, unknown>;
-    const known = QUALITY_LEVELS.find((item) => item === level);
-    if (!known || typeof rule !== 'number') return null;
-    return { level: known, gpuName: typeof gpuName === 'string' ? gpuName : null, rule };
-  } catch (error) {
-    console.warn('Nível automático ilegível, medindo de novo', error);
+    const bruto: unknown = JSON.parse(texto);
+    if (typeof bruto !== 'object' || bruto === null) return null;
+    const { level: nivel, gpuName: nomeDaPlaca, rule: regra } = bruto as Record<string, unknown>;
+    const conhecido = NIVEIS_DA_QUALIDADE.find((item) => item === nivel);
+    if (!conhecido || typeof regra !== 'number') return null;
+    return {
+      nivel: conhecido,
+      nomeDaPlaca: typeof nomeDaPlaca === 'string' ? nomeDaPlaca : null,
+      regra,
+    };
+  } catch (erro) {
+    console.warn('Nível automático ilegível, medindo de novo', erro);
     return null;
   }
 }
 
-export async function saveAutoLevel(
-  platform: Platform,
-  value: { level: QualityLevel; gpuName: string | null },
+export async function salvarNivelAutomatico(
+  plataforma: Plataforma,
+  valor: { nivel: NivelDaQualidade; nomeDaPlaca: string | null },
 ): Promise<void> {
-  const data: AutoLevel = { ...value, rule: QUALITY.autoRuleVersion };
-  await writeSafely(platform, AUTO_QUALITY_KEY, JSON.stringify(data));
+  const dados = {
+    level: valor.nivel,
+    gpuName: valor.nomeDaPlaca,
+    rule: QUALIDADE.versaoDaRegraAutomatica,
+  };
+  await escreverComSeguranca(plataforma, CHAVE_DA_QUALIDADE_AUTOMATICA, JSON.stringify(dados));
 }

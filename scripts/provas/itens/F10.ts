@@ -15,9 +15,9 @@ const NOMES = [
 
 /** O mesmo quadro sem e com a ferramenta: a diferença é ela, e dá para medir. */
 async function par(p: Palco, nome: string): Promise<void> {
-  await p.rodar('window.__palco.view.setToolVisible(false)');
+  await p.rodar('window.__palco.desenho.definirFerramentaVisivel(false)');
   await p.foto(`../../../../art/ensaios/F10/${nome}-sem`);
-  await p.rodar('window.__palco.view.setToolVisible(true)');
+  await p.rodar('window.__palco.desenho.definirFerramentaVisivel(true)');
   await p.foto(nome);
 }
 
@@ -27,12 +27,12 @@ export default async function prova(p: Palco): Promise<void> {
   await p.olharPara(1, 2.2);
   for (const [mao, nome] of NOMES) {
     if (mao === 'hands') continue;
-    await p.rodar(`__palco.game.dispatch({ type: 'selectTool', tool: '${mao}' })`);
+    await p.rodar(`__palco.jogo.enviar({ type: 'selectTool', ferramenta: '${mao}' })`);
     await p.segundos(1);
     await par(p, nome);
   }
   await p.montar({ limpo: 20, niveis: { size: 9 }, mao: 'scrubber' });
-  await p.olharPara({ x: -6.5, z: 1, height: 0 }, 4);
+  await p.olharPara({ x: -6.5, z: 1, altura: 0 }, 4);
   await p.segundos(1);
   await par(p, '1-escovao-nivel-10');
   await p.montar({ limpo: 30, areas: 2, dinheiro: 90000 });

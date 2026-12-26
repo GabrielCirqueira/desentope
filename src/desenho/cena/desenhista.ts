@@ -1,49 +1,49 @@
 import { PCFShadowMap, WebGLRenderer } from 'three';
 import {
-  QUALITY_PRESETS,
-  type QualityLevel,
-  type QualityPreset,
+  AJUSTES_DA_QUALIDADE,
+  type AjusteDaQualidade,
+  type NivelDaQualidade,
 } from '#configuracao/qualidade/niveis';
-import { installTone } from '#desenho/ambiente/materiais/tom-de-cor';
+import { instalarTom } from '#desenho/ambiente/materiais/tom-de-cor';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */
-export function getPixelRatio(
-  width: number,
-  height: number,
-  deviceRatio: number,
-  preset: QualityPreset,
+export function pegarDensidade(
+  largura: number,
+  altura: number,
+  proporcaoDoAparelho: number,
+  ajuste: AjusteDaQualidade,
 ): number {
-  const ratio = Math.min(deviceRatio, preset.maxPixelRatio);
-  const pixels = width * height * ratio * ratio;
-  if (pixels <= preset.maxRenderPixels) return ratio;
-  return ratio * Math.sqrt(preset.maxRenderPixels / pixels);
+  const proporcao = Math.min(proporcaoDoAparelho, ajuste.proporcaoDoPixelMaximo);
+  const pixels = largura * altura * proporcao * proporcao;
+  if (pixels <= ajuste.desenharMaximoEmPixels) return proporcao;
+  return proporcao * Math.sqrt(ajuste.desenharMaximoEmPixels / pixels);
 }
 
 /** `scale` é o quanto da resolução é usado. */
-export function fitRenderer(
-  renderer: WebGLRenderer,
-  parent: HTMLElement,
-  preset: QualityPreset,
-  scale = preset.maxScale,
+export function caberDesenhista(
+  desenhista: WebGLRenderer,
+  pai: HTMLElement,
+  ajuste: AjusteDaQualidade,
+  escala = ajuste.escalaMaxima,
 ): void {
-  const { clientWidth, clientHeight } = parent;
-  const ratio = getPixelRatio(clientWidth, clientHeight, window.devicePixelRatio, preset);
-  renderer.setPixelRatio(ratio * scale);
-  renderer.setSize(clientWidth, clientHeight);
+  const { clientWidth, clientHeight } = pai;
+  const proporcao = pegarDensidade(clientWidth, clientHeight, window.devicePixelRatio, ajuste);
+  desenhista.setPixelRatio(proporcao * escala);
+  desenhista.setSize(clientWidth, clientHeight);
 }
 
-export function createRenderer(parent: HTMLElement, level: QualityLevel): WebGLRenderer {
-  const preset = QUALITY_PRESETS[level];
-  const renderer = new WebGLRenderer({
-    antialias: preset.antialias,
+export function criarDesenhista(pai: HTMLElement, nivel: NivelDaQualidade): WebGLRenderer {
+  const ajuste = AJUSTES_DA_QUALIDADE[nivel];
+  const desenhista = new WebGLRenderer({
+    antialias: ajuste.antialias,
     powerPreference: 'high-performance',
   });
-  renderer.shadowMap.enabled = preset.shadows;
+  desenhista.shadowMap.enabled = ajuste.sombras;
   // A barraca da feira é montada com um corte que sobe (tópico 188).
-  renderer.localClippingEnabled = true;
-  installTone(renderer);
-  renderer.shadowMap.type = PCFShadowMap;
-  fitRenderer(renderer, parent, preset);
-  parent.append(renderer.domElement);
-  return renderer;
+  desenhista.localClippingEnabled = true;
+  instalarTom(desenhista);
+  desenhista.shadowMap.type = PCFShadowMap;
+  caberDesenhista(desenhista, pai, ajuste);
+  pai.append(desenhista.domElement);
+  return desenhista;
 }

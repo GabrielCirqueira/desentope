@@ -1,220 +1,238 @@
 import { partidaDoArquivo } from '#plataforma/partida-salva/arquivo-para-estado';
-import { migrate, SAVE_VERSION } from '#plataforma/partida-salva/conversoes';
+import { converter, VERSAO_DO_SALVAMENTO } from '#plataforma/partida-salva/conversoes';
 import { partidaParaArquivo } from '#plataforma/partida-salva/estado-para-arquivo';
 import type { PartidaNoArquivo } from '#plataforma/partida-salva/formato';
-import type { Snapshot } from '#regras/partida/partida-salva';
+import type { Retrato } from '#regras/partida/partida-salva';
 
 /** Limites que vêm dos números do jogo; quem chama é que os conhece. */
-export interface SaveLimits {
+export interface LimitesDoSalvamento {
   /** Peças de cada alvo no começo, na ordem do sorteio. */
-  targetPieces: readonly number[];
-  maxLevels: Readonly<Record<string, number>>;
-  backpackLayers: number;
-  areaCount: number;
-  rareIds: readonly string[];
-  activityIds: readonly string[];
-  mapVersion: number;
+  pecasDoAlvo: readonly number[];
+  niveisMaximos: Readonly<Record<string, number>>;
+  areasDaMochila: number;
+  quantidadeDeAreas: number;
+  idsDoRaro: readonly string[];
+  idsDaAtividade: readonly string[];
+  versaoDoMapa: number;
   /** As regiões do jogo, com a praça primeiro. */
-  regionIds: readonly string[];
+  idsDaRegiao: readonly string[];
 }
 
-type Fields = Record<string, unknown>;
+type Campos = Record<string, unknown>;
 
-const isObject = (value: unknown): value is Fields =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-const isCount = (value: unknown, max = Number.MAX_SAFE_INTEGER): value is number =>
-  isNumber(value) && Number.isInteger(value) && value >= 0 && value <= max;
+const ehObjeto = (valor: unknown): valor is Campos =>
+  typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+const ehNumero = (valor: unknown): valor is number =>
+  typeof valor === 'number' && Number.isFinite(valor);
+const ehQuantidade = (valor: unknown, maximo = Number.MAX_SAFE_INTEGER): valor is number =>
+  ehNumero(valor) && Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 
-function hasValidTargets({ targets, moved }: Fields, limits: SaveLimits): boolean {
-  if (!Array.isArray(targets) || !Array.isArray(moved)) return false;
-  if (targets.length !== limits.targetPieces.length) return false;
-  const targetsOk = targets.every(
-    (entry, index) =>
-      Array.isArray(entry) &&
-      (entry.length === 2 || (entry.length === 3 && isNumber(entry[2]))) &&
-      isCount(entry[0], limits.targetPieces[index]) &&
-      isNumber(entry[1]) &&
-      entry[1] >= 0,
+function temAlvosValidos(
+  { targets: alvos, moved: moveu }: Campos,
+  limites: LimitesDoSalvamento,
+): boolean {
+  if (!Array.isArray(alvos) || !Array.isArray(moveu)) return false;
+  if (alvos.length !== limites.pecasDoAlvo.length) return false;
+  const alvosCertos = alvos.every(
+    (entrada, indice) =>
+      Array.isArray(entrada) &&
+      (entrada.length === 2 || (entrada.length === 3 && ehNumero(entrada[2]))) &&
+      ehQuantidade(entrada[0], limites.pecasDoAlvo[indice]) &&
+      ehNumero(entrada[1]) &&
+      entrada[1] >= 0,
   );
-  const movedOk = moved.every(
-    (entry) =>
-      Array.isArray(entry) &&
-      entry.length === 4 &&
-      isCount(entry[0], limits.targetPieces.length - 1) &&
-      entry.slice(1).every(isNumber),
+  const mexidosCertos = moveu.every(
+    (entrada) =>
+      Array.isArray(entrada) &&
+      entrada.length === 4 &&
+      ehQuantidade(entrada[0], limites.pecasDoAlvo.length - 1) &&
+      entrada.slice(1).every(ehNumero),
   );
-  return targetsOk && movedOk;
+  return alvosCertos && mexidosCertos;
 }
 
 /** As folhas no rastelo: ausente (partida antiga) vale. */
-function hasValidRakeLoad({ rakeLoad }: Fields): boolean {
-  if (rakeLoad === undefined) return true;
-  if (!isObject(rakeLoad) || !Array.isArray(rakeLoad.pieces)) return false;
-  return rakeLoad.pieces.every((count) => isCount(count));
+function temCargaDoRasteloValido({ rakeLoad: cargaDoRastelo }: Campos): boolean {
+  if (cargaDoRastelo === undefined) return true;
+  if (!ehObjeto(cargaDoRastelo) || !Array.isArray(cargaDoRastelo.pieces)) return false;
+  return cargaDoRastelo.pieces.every((quantidade) => ehQuantidade(quantidade));
 }
 
 /** O carrinho da feira: ausente (partida antiga) vale. */
-function hasValidCart({ cart }: Fields, limits: SaveLimits): boolean {
-  if (cart === undefined) return true;
-  if (!isObject(cart) || !Array.isArray(cart.load)) return false;
+function temCarrinhoValido({ cart: carrinho }: Campos, limites: LimitesDoSalvamento): boolean {
+  if (carrinho === undefined) return true;
+  if (!ehObjeto(carrinho) || !Array.isArray(carrinho.load)) return false;
   return (
-    [cart.x, cart.z, cart.yaw].every(isNumber) &&
-    cart.load.length === limits.backpackLayers &&
-    cart.load.every((count) => isCount(count))
+    [carrinho.x, carrinho.z, carrinho.yaw].every(ehNumero) &&
+    carrinho.load.length === limites.areasDaMochila &&
+    carrinho.load.every((quantidade) => ehQuantidade(quantidade))
   );
 }
 
-function hasValidInventory(data: Fields, limits: SaveLimits): boolean {
-  const { levels, backpack } = data;
-  if (!isObject(levels) || !Array.isArray(backpack)) return false;
+function temInventarioValido(dados: Campos, limites: LimitesDoSalvamento): boolean {
+  const { levels: niveis, backpack: mochila } = dados;
+  if (!ehObjeto(niveis) || !Array.isArray(mochila)) return false;
   return (
-    Object.entries(limits.maxLevels).every(([id, max]) => isCount(levels[id], max)) &&
-    backpack.length === limits.backpackLayers &&
-    backpack.every((count) => isCount(count)) &&
-    hasValidRakeLoad(data) &&
-    hasValidCart(data, limits)
+    Object.entries(limites.niveisMaximos).every(([id, maximo]) =>
+      ehQuantidade(niveis[id], maximo),
+    ) &&
+    mochila.length === limites.areasDaMochila &&
+    mochila.every((quantidade) => ehQuantidade(quantidade)) &&
+    temCargaDoRasteloValido(dados) &&
+    temCarrinhoValido(dados, limites)
   );
 }
 
 /** As ferramentas: nível de cada uma e qual está na mão (ou nenhuma). */
-function hasValidTools({ tools }: Fields): boolean {
-  if (!isObject(tools) || !isObject(tools.levels)) return false;
-  const { levels, held } = tools;
+function temFerramentasValidas({ tools: ferramentas }: Campos): boolean {
+  if (!ehObjeto(ferramentas) || !ehObjeto(ferramentas.levels)) return false;
+  const { levels: niveis, held: segurado } = ferramentas;
   return (
-    Object.values(levels).every((value) => isCount(value, MAX_TOOL_LEVEL)) &&
-    (held === null || typeof held === 'string')
+    Object.values(niveis).every((valor) => ehQuantidade(valor, NIVEL_DA_FERRAMENTA_MAXIMA)) &&
+    (segurado === null || typeof segurado === 'string')
   );
 }
 
 /** Consertos, lojas e chamado: ausente (partida antiga) vale; presente, tem de ter o formato. */
-function hasValidRevival({ revival }: Fields): boolean {
-  if (revival === undefined) return true;
-  if (!isObject(revival)) return false;
-  const flags = ['repaired', 'shopOpen', 'shopPaid'];
+function temReaberturaValida({ revival: reabertura }: Campos): boolean {
+  if (reabertura === undefined) return true;
+  if (!ehObjeto(reabertura)) return false;
+  const marcas = ['repaired', 'shopOpen', 'shopPaid'];
   return (
-    flags.every(
-      (key) => Array.isArray(revival[key]) && revival[key].every((v) => typeof v === 'boolean'),
+    marcas.every(
+      (chave) =>
+        Array.isArray(reabertura[chave]) && reabertura[chave].every((v) => typeof v === 'boolean'),
     ) &&
-    isObject(revival.request) &&
-    isNumber(revival.incomeRate)
+    ehObjeto(reabertura.request) &&
+    ehNumero(reabertura.incomeRate)
   );
 }
 
 /** A região atual e as guardadas: ausentes (partida antiga) valem; presentes, têm o formato. */
-function hasValidRegions(data: Fields, limits: SaveLimits): boolean {
-  const { region, regionProgress, regionsOpen, regions } = data;
+function temRegioesValidas(dados: Campos, limites: LimitesDoSalvamento): boolean {
+  const {
+    region: regiao,
+    regionProgress: progressoDaRegiao,
+    regionsOpen: regioesAbertas,
+    regions: regioes,
+  } = dados;
   if (
-    regionsOpen !== undefined &&
+    regioesAbertas !== undefined &&
     !(
-      Array.isArray(regionsOpen) &&
-      regionsOpen.every((id) => limits.regionIds.includes(id as string))
+      Array.isArray(regioesAbertas) &&
+      regioesAbertas.every((id) => limites.idsDaRegiao.includes(id as string))
     )
   )
     return false;
-  if (region !== undefined && !limits.regionIds.includes(region as string)) return false;
-  if (regionProgress !== undefined) {
-    if (!isObject(regionProgress)) return false;
-    if (!Object.values(regionProgress).every((value) => isCount(value))) return false;
+  if (regiao !== undefined && !limites.idsDaRegiao.includes(regiao as string)) return false;
+  if (progressoDaRegiao !== undefined) {
+    if (!ehObjeto(progressoDaRegiao)) return false;
+    if (!Object.values(progressoDaRegiao).every((valor) => ehQuantidade(valor))) return false;
   }
-  if (regions === undefined) return true;
-  if (!isObject(regions)) return false;
-  return Object.entries(regions).every(
-    ([id, slot]) =>
-      limits.regionIds.includes(id) &&
-      isObject(slot) &&
-      Array.isArray(slot.areas) &&
-      Array.isArray(slot.targets) &&
-      typeof slot.sludge === 'string' &&
-      hasValidRevival({ revival: slot.revival }),
+  if (regioes === undefined) return true;
+  if (!ehObjeto(regioes)) return false;
+  return Object.entries(regioes).every(
+    ([id, lugar]) =>
+      limites.idsDaRegiao.includes(id) &&
+      ehObjeto(lugar) &&
+      Array.isArray(lugar.areas) &&
+      Array.isArray(lugar.targets) &&
+      typeof lugar.sludge === 'string' &&
+      temReaberturaValida({ revival: lugar.revival }),
   );
 }
 
-function hasValidRares({ raresFound }: Fields, limits: SaveLimits): boolean {
-  if (!Array.isArray(raresFound)) return false;
-  return raresFound.every((id) => limits.rareIds.includes(id as string));
+function temRarosValidos(
+  { raresFound: rarosAchados }: Campos,
+  limites: LimitesDoSalvamento,
+): boolean {
+  if (!Array.isArray(rarosAchados)) return false;
+  return rarosAchados.every((id) => limites.idsDoRaro.includes(id as string));
 }
 
-function hasValidStats({ stats }: Fields, limits: SaveLimits): boolean {
-  if (!isObject(stats) || !Array.isArray(stats.layerEndSeconds)) return false;
-  const { areaSeconds, activitySeconds } = stats;
-  if (!Array.isArray(areaSeconds) || !isObject(activitySeconds)) return false;
+function temNumerosValidos({ stats: numeros }: Campos, limites: LimitesDoSalvamento): boolean {
+  if (!ehObjeto(numeros) || !Array.isArray(numeros.layerEndSeconds)) return false;
+  const { areaSeconds: areaEmSegundos, activitySeconds: atividadeEmSegundos } = numeros;
+  if (!Array.isArray(areaEmSegundos) || !ehObjeto(atividadeEmSegundos)) return false;
   return (
-    isCount(stats.sales) &&
-    isNumber(stats.walkedMeters) &&
-    stats.walkedMeters >= 0 &&
-    stats.layerEndSeconds.every(isNumber) &&
-    areaSeconds.length === limits.areaCount &&
-    areaSeconds.every(isNumber) &&
-    limits.activityIds.every((id) => isNumber(activitySeconds[id]))
+    ehQuantidade(numeros.sales) &&
+    ehNumero(numeros.walkedMeters) &&
+    numeros.walkedMeters >= 0 &&
+    numeros.layerEndSeconds.every(ehNumero) &&
+    areaEmSegundos.length === limites.quantidadeDeAreas &&
+    areaEmSegundos.every(ehNumero) &&
+    limites.idsDaAtividade.every((id) => ehNumero(atividadeEmSegundos[id]))
   );
 }
 
 /** Os códigos guardados; o que não for texto é ignorado. */
-export function parseAchievements(text: string | null): string[] {
+export function interpretarConquistas(texto: string | null): string[] {
   try {
-    const raw: unknown = JSON.parse(text ?? '[]');
-    return Array.isArray(raw) ? raw.filter((code) => typeof code === 'string') : [];
-  } catch (error) {
-    console.warn('Conquistas ilegíveis', error);
+    const bruto: unknown = JSON.parse(texto ?? '[]');
+    return Array.isArray(bruto) ? bruto.filter((codigo) => typeof codigo === 'string') : [];
+  } catch (erro) {
+    console.warn('Conquistas ilegíveis', erro);
     return [];
   }
 }
 
 /** O melhor tempo fica separado da partida: novo jogo não apaga. */
-export function parseBestSeconds(text: string | null): number | null {
-  const value = Number(text ?? Number.NaN);
-  return Number.isFinite(value) && value > 0 ? value : null;
+export function interpretarMelhorEmSegundos(texto: string | null): number | null {
+  const valor = Number(texto ?? Number.NaN);
+  return Number.isFinite(valor) && valor > 0 ? valor : null;
 }
 
-function hasValidPlayer({ player, done }: Fields): boolean {
-  if (!isObject(player) || !isObject(done)) return false;
+function temJogadorValido({ player: jogador, done: pronto }: Campos): boolean {
+  if (!ehObjeto(jogador) || !ehObjeto(pronto)) return false;
   return (
-    ['x', 'y', 'z', 'yaw', 'pitch'].every((key) => isNumber(player[key])) &&
-    Object.values(done).every((value) => typeof value === 'boolean')
+    ['x', 'y', 'z', 'yaw', 'pitch'].every((chave) => ehNumero(jogador[chave])) &&
+    Object.values(pronto).every((valor) => typeof valor === 'boolean')
   );
 }
 
-function isSnapshot(data: Fields, limits: SaveLimits): data is Fields & PartidaNoArquivo {
-  const { seed, money, playSeconds } = data;
+function ehRetrato(
+  dados: Campos,
+  limites: LimitesDoSalvamento,
+): dados is Campos & PartidaNoArquivo {
+  const { seed: semente, money: dinheiro, playSeconds: segundosJogados } = dados;
   return (
-    isCount(seed) &&
-    data.mapVersion === limits.mapVersion &&
-    typeof data.sludge === 'string' &&
-    isCount(money) &&
-    isNumber(playSeconds) &&
-    playSeconds >= 0 &&
-    (data.watered === undefined || (Array.isArray(data.watered) && data.watered.every(isCount))) &&
-    hasValidTargets(data, limits) &&
-    hasValidInventory(data, limits) &&
-    hasValidTools(data) &&
-    hasValidRevival(data) &&
-    hasValidRegions(data, limits) &&
-    hasValidRares(data, limits) &&
-    ['none', 'plug', 'draining', 'done'].includes(data.finaleStage as string) &&
-    hasValidStats(data, limits) &&
-    hasValidPlayer(data)
+    ehQuantidade(semente) &&
+    dados.mapVersion === limites.versaoDoMapa &&
+    typeof dados.sludge === 'string' &&
+    ehQuantidade(dinheiro) &&
+    ehNumero(segundosJogados) &&
+    segundosJogados >= 0 &&
+    (dados.watered === undefined ||
+      (Array.isArray(dados.watered) && dados.watered.every(ehQuantidade))) &&
+    temAlvosValidos(dados, limites) &&
+    temInventarioValido(dados, limites) &&
+    temFerramentasValidas(dados) &&
+    temReaberturaValida(dados) &&
+    temRegioesValidas(dados, limites) &&
+    temRarosValidos(dados, limites) &&
+    ['none', 'plug', 'draining', 'done'].includes(dados.finaleStage as string) &&
+    temNumerosValidos(dados, limites) &&
+    temJogadorValido(dados)
   );
 }
 
 /** O maior nível de uma ferramenta de gari (o `TOOL_LEVEL_CAPS.park` de `config/tools.ts`). */
-const MAX_TOOL_LEVEL = 20;
+const NIVEL_DA_FERRAMENTA_MAXIMA = 20;
 
-export function serializeSave(snapshot: Snapshot): string {
-  return JSON.stringify({ version: SAVE_VERSION, ...partidaParaArquivo(snapshot) });
+export function empacotarSalvamento(retrato: Retrato): string {
+  return JSON.stringify({ version: VERSAO_DO_SALVAMENTO, ...partidaParaArquivo(retrato) });
 }
 
 /** O conteúdo é `unknown` até passar campo a campo. Devolve null se não servir. */
-export function parseSave(text: string, limits: SaveLimits): Snapshot | null {
-  let raw: unknown;
+export function interpretarSalvamento(texto: string, limites: LimitesDoSalvamento): Retrato | null {
+  let bruto: unknown;
   try {
-    raw = JSON.parse(text);
-  } catch (error) {
-    console.warn('Arquivo de partida ilegível', error);
+    bruto = JSON.parse(texto);
+  } catch (erro) {
+    console.warn('Arquivo de partida ilegível', erro);
     return null;
   }
-  const data = isObject(raw) ? migrate(raw) : null;
-  if (!data || !isSnapshot(data, limits)) return null;
-  return partidaDoArquivo(data);
+  const dados = ehObjeto(bruto) ? converter(bruto) : null;
+  if (!dados || !ehRetrato(dados, limites)) return null;
+  return partidaDoArquivo(dados);
 }

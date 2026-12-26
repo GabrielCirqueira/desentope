@@ -1,62 +1,65 @@
 // Os movimentos de uma pessoa, feitos por conta: andar, respirar, olhar, acenar, comemorar e sentar.
-import { RESIDENTS_VIEW as VIEW } from '#configuracao/moradores/moradores-na-tela';
-import type { Body } from '#desenho/moradores/multidao';
+import { DESENHO_DOS_MORADORES as VIEW } from '#configuracao/moradores/moradores-na-tela';
+import type { Corpo } from '#desenho/moradores/multidao';
 
-export interface Mood {
-  moving: boolean;
-  sitting: boolean;
+export interface Clima {
+  andando: boolean;
+  sentando: boolean;
   /** Segundos que faltam do aceno e da comemoração. */
-  waving: number;
-  cheering: number;
+  acenando: number;
+  comemorando: number;
 }
 
-const TURN = Math.PI * 2;
+const VIRADA = Math.PI * 2;
 
 /** Vira a cabeça para a pessoa que joga, se ela está perto. */
-export function lookAtPlayer(body: Body, player: { x: number; z: number }): void {
-  const dx = player.x - body.x;
-  const dz = player.z - body.z;
-  let angle = 0;
-  if (Math.hypot(dx, dz) < VIEW.look.meters) {
-    angle = Math.atan2(dx, dz) - body.facing;
-    angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+export function olharParaJogador(corpo: Corpo, jogador: { x: number; z: number }): void {
+  const dx = jogador.x - corpo.x;
+  const dz = jogador.z - corpo.z;
+  let angulo = 0;
+  if (Math.hypot(dx, dz) < VIEW.olhar.meters) {
+    angulo = Math.atan2(dx, dz) - corpo.virado;
+    angulo = Math.atan2(Math.sin(angulo), Math.cos(angulo));
   }
-  body.head = Math.max(-VIEW.look.radians, Math.min(VIEW.look.radians, angle));
+  corpo.cabeca = Math.max(-VIEW.olhar.radianos, Math.min(VIEW.olhar.radianos, angulo));
 }
 
-function walk(body: Body, clock: number): void {
-  const phase = clock * VIEW.swingHertz * TURN;
-  const swing = Math.sin(phase) * VIEW.swingRadians;
-  body.armL = swing;
-  body.armR = -swing;
-  body.legL = -swing;
-  body.legR = swing;
-  body.y += Math.abs(Math.sin(phase)) * VIEW.walkRiseMeters;
+function andar(corpo: Corpo, relogio: number): void {
+  const fase = relogio * VIEW.golpeEmHertz * VIRADA;
+  const golpe = Math.sin(fase) * VIEW.golpeEmRadianos;
+  corpo.lDoBraco = golpe;
+  corpo.rDoBraco = -golpe;
+  corpo.lDaPerna = -golpe;
+  corpo.rDaPerna = golpe;
+  corpo.y += Math.abs(Math.sin(fase)) * VIEW.subidaDaCaminhadaEmMetros;
 }
 
 /** Preenche braços, pernas e o sobe e desce; `body.x`, `y` e `z` já vêm com o lugar. */
-export function move(body: Body, mood: Mood, clock: number): void {
-  body.armL = 0;
-  body.armR = 0;
-  body.legL = 0;
-  body.legR = 0;
-  body.splay = 0;
-  body.breathe = 1 + Math.sin(clock * VIEW.idleBobHertz * TURN) * VIEW.breatheShare;
-  if (mood.moving) walk(body, clock);
-  if (mood.sitting) {
-    body.legL = VIEW.sitLegRadians;
-    body.legR = VIEW.sitLegRadians;
-    body.y -= VIEW.sitDropMeters;
+export function mover(corpo: Corpo, clima: Clima, relogio: number): void {
+  corpo.lDoBraco = 0;
+  corpo.rDoBraco = 0;
+  corpo.lDaPerna = 0;
+  corpo.rDaPerna = 0;
+  corpo.abertura = 0;
+  corpo.respirar = 1 + Math.sin(relogio * VIEW.balancoParadoEmHertz * VIRADA) * VIEW.respirarParte;
+  if (clima.andando) andar(corpo, relogio);
+  if (clima.sentando) {
+    corpo.lDaPerna = VIEW.pernaDaSentadaEmRadianos;
+    corpo.rDaPerna = VIEW.pernaDaSentadaEmRadianos;
+    corpo.y -= VIEW.quedaDaSentadaEmMetros;
   }
-  if (mood.waving > 0) {
-    body.armR = VIEW.wave.armRadians;
-    body.splay =
-      VIEW.wave.splayRadians + Math.sin(clock * VIEW.wave.hertz * TURN) * VIEW.wave.swayRadians;
+  if (clima.acenando > 0) {
+    corpo.rDoBraco = VIEW.onda.bracoEmRadianos;
+    corpo.abertura =
+      VIEW.onda.aberturaEmRadianos +
+      Math.sin(relogio * VIEW.onda.hertz * VIRADA) * VIEW.onda.gingadoEmRadianos;
   }
-  if (mood.cheering > 0) {
-    body.armL = VIEW.cheer.armRadians;
-    body.armR = VIEW.cheer.armRadians;
-    body.splay = VIEW.cheer.splayRadians;
-    body.y += Math.abs(Math.sin(clock * VIEW.cheer.hopHertz * Math.PI)) * VIEW.cheer.hopMeters;
+  if (clima.comemorando > 0) {
+    corpo.lDoBraco = VIEW.comemorar.bracoEmRadianos;
+    corpo.rDoBraco = VIEW.comemorar.bracoEmRadianos;
+    corpo.abertura = VIEW.comemorar.aberturaEmRadianos;
+    corpo.y +=
+      Math.abs(Math.sin(relogio * VIEW.comemorar.pulinhoEmHertz * Math.PI)) *
+      VIEW.comemorar.pulinhoEmMetros;
   }
 }

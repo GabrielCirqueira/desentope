@@ -9,130 +9,134 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { ModelName } from '#configuracao/cena/modelos';
-import { CROWD } from '#configuracao/moradores/moradores-na-tela';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import { MULTIDAO } from '#configuracao/moradores/moradores-na-tela';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 
 /** O corpo de uma pessoa neste quadro. Ângulos em radianos. */
-export interface Body {
-  model: ModelName;
+export interface Corpo {
+  model: NomeDoModelo;
   x: number;
   y: number;
   z: number;
-  facing: number;
+  virado: number;
   /** Tamanho: 0,95 a 1,05, para não parecer cópia. */
-  scale: number;
+  escala: number;
   /** Qual dos tons de roupa. */
-  tone: number;
-  breathe: number;
-  head: number;
-  armL: number;
-  armR: number;
-  legL: number;
-  legR: number;
+  tom: number;
+  respirar: number;
+  cabeca: number;
+  lDoBraco: number;
+  rDoBraco: number;
+  lDaPerna: number;
+  rDaPerna: number;
   /** Braços abertos para os lados, para aparecerem quando sobem. */
-  splay: number;
+  abertura: number;
 }
 
-export const restingBody = (model: ModelName, seat: number): Body => ({
-  model,
+export const corpoDescansando = (modelo: NomeDoModelo, assento: number): Corpo => ({
+  model: modelo,
   x: 0,
   y: 0,
   z: 0,
-  facing: 0,
-  scale: 0.95 + ((seat * 7) % 11) / 100,
-  tone: seat % CROWD.tones.length,
-  breathe: 1,
-  head: 0,
-  armL: 0,
-  armR: 0,
-  legL: 0,
-  legR: 0,
-  splay: 0,
+  virado: 0,
+  escala: 0.95 + ((assento * 7) % 11) / 100,
+  tom: assento % MULTIDAO.tons.length,
+  respirar: 1,
+  cabeca: 0,
+  lDoBraco: 0,
+  rDoBraco: 0,
+  lDaPerna: 0,
+  rDaPerna: 0,
+  abertura: 0,
 });
 
-interface Kind {
-  template: Object3D;
-  parts: { source: Mesh; mesh: InstancedMesh }[];
-  count: number;
+interface Tipo {
+  molde: Object3D;
+  partes: { origem: Mesh; malha: InstancedMesh }[];
+  quantidade: number;
 }
 
-const matrix = new Matrix4();
-const root = new Matrix4();
-const turn = new Quaternion();
-const up = new Vector3(0, 1, 0);
-const at = new Vector3();
-const size = new Vector3();
-const tint = new Color();
+const matriz = new Matrix4();
+const raiz = new Matrix4();
+const virada = new Quaternion();
+const paraCima = new Vector3(0, 1, 0);
+const lugar = new Vector3();
+const tamanho = new Vector3();
+const tom = new Color();
 
-function createKind(group: Group, models: ModelStore, name: ModelName): Kind {
-  const template = models.getLightModel(name).clone();
-  const parts: Kind['parts'] = [];
-  template.traverse((node) => {
-    const source = node as Mesh;
-    if (!source.isMesh) return;
-    const mesh = new InstancedMesh(source.geometry, source.material, CROWD.seats);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
+function criarTipo(grupo: Group, modelos: AcervoDeModelos, nome: NomeDoModelo): Tipo {
+  const molde = modelos.pegarModeloDaLuz(nome).clone();
+  const partes: Tipo['partes'] = [];
+  molde.traverse((no) => {
+    const origem = no as Mesh;
+    if (!origem.isMesh) return;
+    const malha = new InstancedMesh(origem.geometry, origem.material, MULTIDAO.assentos);
+    malha.frustumCulled = false;
+    malha.count = 0;
     // Gente não aparece na água suja: o reflexo dela custava uma chamada por parte (F43).
-    mesh.layers.set(DRAW.unreflectedLayer);
-    group.add(mesh);
-    parts.push({ source, mesh });
+    malha.layers.set(DESENHO.semReflexoArea);
+    grupo.add(malha);
+    partes.push({ origem, malha });
   });
-  return { template, parts, count: 0 };
+  return { molde, partes, quantidade: 0 };
 }
 
-function pose(kind: Kind, body: Body): void {
-  const rotate = (name: string, angle: number): void => {
-    const part = kind.template.getObjectByName(name);
-    if (!part) return;
-    if (name === 'head') part.rotation.y = angle;
-    else part.rotation.x = angle;
+function pose(tipo: Tipo, corpo: Corpo): void {
+  const girar = (nome: string, angulo: number): void => {
+    const parte = tipo.molde.getObjectByName(nome);
+    if (!parte) return;
+    if (nome === 'head') parte.rotation.y = angulo;
+    else parte.rotation.x = angulo;
   };
-  rotate('head', body.head);
-  rotate('arm-l', body.armL);
-  rotate('arm-r', body.armR);
-  rotate('leg-l', body.legL);
-  rotate('leg-r', body.legR);
-  const armL = kind.template.getObjectByName('arm-l');
-  const armR = kind.template.getObjectByName('arm-r');
-  if (armL) armL.rotation.z = -body.splay;
-  if (armR) armR.rotation.z = body.splay;
-  kind.template.updateMatrixWorld(true);
+  girar('head', corpo.cabeca);
+  girar('arm-l', corpo.lDoBraco);
+  girar('arm-r', corpo.rDoBraco);
+  girar('leg-l', corpo.lDaPerna);
+  girar('leg-r', corpo.rDaPerna);
+  const lDoBraco = tipo.molde.getObjectByName('arm-l');
+  const rDoBraco = tipo.molde.getObjectByName('arm-r');
+  if (lDoBraco) lDoBraco.rotation.z = -corpo.abertura;
+  if (rDoBraco) rDoBraco.rotation.z = corpo.abertura;
+  tipo.molde.updateMatrixWorld(true);
 }
 
-export function createCrowd(scene: Object3D, models: ModelStore, names: readonly ModelName[]) {
-  const group = new Group();
-  group.name = 'crowd';
-  scene.add(group);
-  const kinds = new Map(names.map((name) => [name, createKind(group, models, name)]));
+export function criarMultidao(
+  cena: Object3D,
+  modelos: AcervoDeModelos,
+  nomes: readonly NomeDoModelo[],
+) {
+  const grupo = new Group();
+  grupo.name = 'crowd';
+  cena.add(grupo);
+  const tipos = new Map(nomes.map((nome) => [nome, criarTipo(grupo, modelos, nome)]));
   return {
     /** Começa um quadro: ninguém desenhado ainda. */
-    clear(): void {
-      for (const kind of kinds.values()) kind.count = 0;
+    limpar(): void {
+      for (const tipo of tipos.values()) tipo.quantidade = 0;
     },
-    add(body: Body): void {
-      const kind = kinds.get(body.model);
-      if (!kind || kind.count >= CROWD.seats) return;
-      pose(kind, body);
-      turn.setFromAxisAngle(up, body.facing);
-      size.set(body.scale, body.scale * body.breathe, body.scale);
-      root.compose(at.set(body.x, body.y, body.z), turn, size);
-      tint.setHex(CROWD.tones[body.tone] ?? 0xffffff);
-      for (const { source, mesh } of kind.parts) {
-        mesh.setMatrixAt(kind.count, matrix.multiplyMatrices(root, source.matrixWorld));
-        mesh.setColorAt(kind.count, tint);
+    acrescentar(corpo: Corpo): void {
+      const tipo = tipos.get(corpo.model);
+      if (!tipo || tipo.quantidade >= MULTIDAO.assentos) return;
+      pose(tipo, corpo);
+      virada.setFromAxisAngle(paraCima, corpo.virado);
+      tamanho.set(corpo.escala, corpo.escala * corpo.respirar, corpo.escala);
+      raiz.compose(lugar.set(corpo.x, corpo.y, corpo.z), virada, tamanho);
+      tom.setHex(MULTIDAO.tons[corpo.tom] ?? 0xffffff);
+      for (const { origem, malha } of tipo.partes) {
+        malha.setMatrixAt(tipo.quantidade, matriz.multiplyMatrices(raiz, origem.matrixWorld));
+        malha.setColorAt(tipo.quantidade, tom);
       }
-      kind.count++;
+      tipo.quantidade++;
     },
-    commit(): void {
-      for (const kind of kinds.values()) {
-        for (const { mesh } of kind.parts) {
-          mesh.count = kind.count;
-          mesh.visible = kind.count > 0;
-          mesh.instanceMatrix.needsUpdate = true;
-          if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    confirmar(): void {
+      for (const tipo of tipos.values()) {
+        for (const { malha } of tipo.partes) {
+          malha.count = tipo.quantidade;
+          malha.visible = tipo.quantidade > 0;
+          malha.instanceMatrix.needsUpdate = true;
+          if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
         }
       }
     },

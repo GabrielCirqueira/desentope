@@ -1,30 +1,38 @@
-import { GESTURES, HANDS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
-import { AREA_TOTALS } from '#configuracao/lixo/areas-da-praca';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import { TIMING } from '#configuracao/partida/passo-fixo';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import { comboStep, gesturePower } from '#regras/ferramentas/comum/gestos';
-import { atLevel, levelOf } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { autoEmpty, runCrack, splashNeighbors } from '#regras/ferramentas/comum/niveis-altos';
-import { canBeWashed, neededTool, toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import { updateHook, yanked } from '#regras/ferramentas/gancho/gancho';
-import { isSwingTool, resetSwing, updateSwing } from '#regras/ferramentas/golpe/golpe';
-import { applyWash } from '#regras/ferramentas/mangueira/lavar';
-import { updateShovel } from '#regras/ferramentas/pa/pa';
-import { grabLoose, useHands } from '#regras/ferramentas/pegador/catar';
-import { applyDamage, type Power, type Target } from '#regras/lixo/alvos/alvos';
-import { useTarget } from '#regras/lixo/alvos/regra-por-tipo';
-import { areasToUnlock } from '#regras/lixo/areas/area-presa';
-import { pickUp } from '#regras/lixo/mochila/recolher-punhado';
-import { bigTotal } from '#regras/objetos-grandes/objetos-grandes';
-import { finaleBusy, type GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { collectRareInReach, getVisibleRareItems } from '#regras/raros/raros';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { GESTOS, MAOS } from '#configuracao/ferramentas/comum/ferramentas';
+import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { TOTAIS_DA_AREA } from '#configuracao/lixo/areas-da-praca';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { TEMPOS } from '#configuracao/partida/passo-fixo';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { passoDoCombo, potenciaDoGesto } from '#regras/ferramentas/comum/gestos';
+import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
+import {
+  molharVizinhos,
+  rodarRachadura,
+  vazioAutomatico,
+} from '#regras/ferramentas/comum/niveis-altos';
+import {
+  ferramentaNecessaria,
+  podeBeLavado,
+  tiraDaFerramenta,
+} from '#regras/ferramentas/comum/posse-e-troca';
+import { arrancado, atualizarGancho } from '#regras/ferramentas/gancho/gancho';
+import { atualizarGolpe, ehFerramentaDoGolpe, zerarGolpe } from '#regras/ferramentas/golpe/golpe';
+import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
+import { atualizarPa } from '#regras/ferramentas/pa/pa';
+import { agarrarSolto, usarMaos } from '#regras/ferramentas/pegador/catar';
+import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
+import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
+import { catar } from '#regras/lixo/mochila/recolher-punhado';
+import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
+import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { pegarItensDoRaroVisivel, recolherRaroNoAlcance } from '#regras/raros/raros';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-const takenByArea: number[] = [];
+const tiradoPorArea: number[] = [];
 
 /**
  * Ponte para o resto do jogo, que ainda fala em camadas: cada acontecimento dos alvos vira o
@@ -33,24 +41,29 @@ const takenByArea: number[] = [];
  * vira um evento só por área, para a tela não tremer uma vez por peça.
  * TODO(tópicos 55, 58 e 59): cada um passa a ouvir os eventos novos, e a ponte sai.
  */
-function bridge(state: GameState, from: number, events: GameEvent[], toBackpack: boolean): void {
-  const end = events.length;
-  let hit = -1;
-  takenByArea.length = 0;
-  for (let i = from; i < end; i++) {
-    const event = events[i];
-    if (event?.type === 'pieceTaken') {
-      takenByArea[event.area] = (takenByArea[event.area] ?? 0) + event.count;
+function ponte(
+  estado: EstadoDoJogo,
+  from: number,
+  eventos: EventoDoJogo[],
+  paraMochila: boolean,
+): void {
+  const fim = eventos.length;
+  let batida = -1;
+  tiradoPorArea.length = 0;
+  for (let i = from; i < fim; i++) {
+    const evento = eventos[i];
+    if (evento?.type === 'pieceTaken') {
+      tiradoPorArea[evento.area] = (tiradoPorArea[evento.area] ?? 0) + evento.quantidade;
     }
-    if (event?.type === 'targetHit') hit = state.targets[event.target]?.area ?? -1;
+    if (evento?.type === 'targetHit') batida = estado.alvos[evento.alvo]?.area ?? -1;
   }
-  let took = false;
-  for (const [area, count] of takenByArea.entries()) {
-    if (!count) continue;
-    took = true;
-    events.push({ type: 'pieceRemoved', layerIndex: area, count, toBackpack });
+  let tirou = false;
+  for (const [area, quantidade] of tiradoPorArea.entries()) {
+    if (!quantidade) continue;
+    tirou = true;
+    eventos.push({ type: 'pieceRemoved', indiceDaArea: area, quantidade, paraMochila });
   }
-  if (!took && hit >= 0) events.push({ type: 'pieceHit', layerIndex: hit });
+  if (!tirou && batida >= 0) eventos.push({ type: 'pieceHit', indiceDaArea: batida });
 }
 
 /**
@@ -58,216 +71,234 @@ function bridge(state: GameState, from: number, events: GameEvent[], toBackpack:
  * fração que falta da área, nas peças da camada de mesmo número, para a barra, os raros e a
  * música seguirem coerentes até os tópicos que os refazem.
  */
-export function followFocus(state: GameState, area: number, damage: number): void {
-  const left = state.areas[area]?.piecesLeft ?? 0;
-  const layerPieces = LAYERS[area]?.pieces ?? 0;
-  state.layerIndex = area;
-  state.piecesLeft = left === 0 ? 0 : Math.ceil((left / (AREA_TOTALS[area] ?? 1)) * layerPieces);
-  state.damage = damage;
+export function seguirFoco(estado: EstadoDoJogo, area: number, dano: number): void {
+  const esquerda = estado.areas[area]?.pecasRestantes ?? 0;
+  const pecasDaArea = MATERIAIS[area]?.pecas ?? 0;
+  estado.indiceDaArea = area;
+  estado.pecasRestantes =
+    esquerda === 0 ? 0 : Math.ceil((esquerda / (TOTAIS_DA_AREA[area] ?? 1)) * pecasDaArea);
+  estado.dano = dano;
 }
 
 /** Usa um alvo uma vez, como o botão faria: o deslize cata os soltos por onde passa. */
-export function useTargetOnce(state: GameState, target: Target, events: GameEvent[]): void {
-  useOnce(state, target, events);
+export function usarAlvoUmaVez(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
+  usarUmaVez(estado, alvo, eventos);
 }
 
-const powerOf = (state: GameState): Power => {
-  const { strength, capacity, reachMeters } = getStatsOf(state);
-  return gesturePower(state, { strength, capacity, reachMeters });
+const potenciaDe = (estado: EstadoDoJogo): Potencia => {
+  const { strength: forca, capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  return potenciaDoGesto(estado, { strength: forca, capacidade, alcanceEmMetros });
 };
 
 /** A ferramenta de chão passou no alvo: o solto é catado, a mancha gasta o tempo deste passo. */
-export function useByTool(
-  state: GameState,
-  target: Target,
-  dtSeconds: number,
-  events: GameEvent[],
+export function usarPorFerramenta(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
-  const power = powerOf(state);
-  const from = events.length;
-  if (target.kind === 'dirt') {
-    const amount = power.strength * getStatsOf(state).pullsPerSecond * dtSeconds;
-    applyWash(state, target.index, power, events, amount);
-  } else if (target.kind === 'pile') applyDamage(state, target.index, power, events);
-  else pickUp(state, target.index, power, events);
-  if (events.length === from) return;
-  bridge(state, from, events, TARGET_RULES[target.kind].usesBackpack);
-  followFocus(state, target.area, target.damage);
+  const potencia = potenciaDe(estado);
+  const from = eventos.length;
+  if (alvo.tipo === 'dirt') {
+    const quantia = potencia.strength * pegarNumerosDe(estado).puxadasPorSegundo * dtEmSegundos;
+    aplicarLavagem(estado, alvo.indice, potencia, eventos, quantia);
+  } else if (alvo.tipo === 'pile') aplicarDano(estado, alvo.indice, potencia, eventos);
+  else catar(estado, alvo.indice, potencia, eventos);
+  if (eventos.length === from) return;
+  ponte(estado, from, eventos, REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos);
+  seguirFoco(estado, alvo.area, alvo.dano);
 }
 
-interface Pull {
+interface Puxada {
   /** Quantas vezes a força de uma puxada comum. */
-  factor?: number;
+  fator?: number;
   /** A força mínima, seja qual for a da pessoa. */
-  least?: number;
+  menos?: number;
   /** As peças vão direto para a caçamba, vendidas. */
-  toDumpster?: boolean;
+  paraCacamba?: boolean;
 }
-const PLAIN: Pull = {};
+const SIMPLES: Puxada = {};
 
 /** Uma puxada no alvo, com a ferramenta da mão. */
-export function useOnce(
-  state: GameState,
-  target: Target | undefined,
-  events: GameEvent[],
-  { factor = 1, least = 0, toDumpster = false }: Pull = PLAIN,
+export function usarUmaVez(
+  estado: EstadoDoJogo,
+  alvo: Alvo | undefined,
+  eventos: EventoDoJogo[],
+  { fator = 1, menos = 0, paraCacamba = false }: Puxada = SIMPLES,
 ): void {
-  const power = powerOf(state);
-  power.strength = Math.max(power.strength * factor, least);
-  power.toDumpster = toDumpster;
-  const from = events.length;
+  const potencia = potenciaDe(estado);
+  potencia.strength = Math.max(potencia.strength * fator, menos);
+  potencia.paraCacamba = paraCacamba;
+  const from = eventos.length;
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
-  if (collectRareInReach(state, events)) {
-    bridge(state, from, events, false);
+  if (recolherRaroNoAlcance(estado, eventos)) {
+    ponte(estado, from, eventos, false);
     return;
   }
   // Ferramenta errada não tira nada: o jogo avisa, e a mira ensina qual pegar.
-  if (target && !toolTakes(state.tools.held, target)) {
-    events.push({ type: 'wrongTool', need: neededTool(target, state.tools) });
+  if (alvo && !tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
+    eventos.push({ type: 'wrongTool', precisar: ferramentaNecessaria(alvo, estado.ferramentas) });
     return;
   }
-  if (target && areasToUnlock(state, target) > 0) {
-    events.push({ type: 'targetLocked', target: target.index });
+  if (alvo && areasParaLiberar(estado, alvo) > 0) {
+    eventos.push({ type: 'targetLocked', alvo: alvo.indice });
     return;
   }
-  if (target) useTarget(state, target, power, events);
-  if (target) splashNeighbors(state, target, power, events);
-  const raking = state.tools.held === 'rake';
-  const toBackpack = !raking && !toDumpster && (!target || TARGET_RULES[target.kind].usesBackpack);
-  bridge(state, from, events, toBackpack);
-  followFocus(state, target?.area ?? state.layerIndex, target?.damage ?? 0);
+  if (alvo) usarAlvo(estado, alvo, potencia, eventos);
+  if (alvo) molharVizinhos(estado, alvo, potencia, eventos);
+  const rastelando = estado.ferramentas.segurado === 'rake';
+  const paraMochila =
+    !rastelando && !paraCacamba && (!alvo || REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos);
+  ponte(estado, from, eventos, paraMochila);
+  seguirFoco(estado, alvo?.area ?? estado.indiceDaArea, alvo?.dano ?? 0);
 }
 
 /** A força que derruba a parte do monte de madeira que o nível do machado promete. */
-function leastForWood(state: GameState, target: Target | undefined): number {
-  const area = dataOf(state).areas[target?.area ?? -1];
-  if (state.tools.held !== 'axe' || target?.kind !== 'pile' || !area) return 0;
-  const share = atLevel(MILESTONES.axe.pileShare, levelOf(state, 'axe'));
-  return Math.ceil(target.pieces * share) * area.resistance * TARGET_RULES.pile.resistanceFactor;
+function menosParaMadeira(estado: EstadoDoJogo, alvo: Alvo | undefined): number {
+  const area = dadosDe(estado).areas[alvo?.area ?? -1];
+  if (estado.ferramentas.segurado !== 'axe' || alvo?.tipo !== 'pile' || !area) return 0;
+  const parte = noNivel(MARCOS.axe.parteDoMonte, nivelDe(estado, 'axe'));
+  return Math.ceil(alvo.pecas * parte) * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
 }
 
 /** Machado e marreta: o golpe sobe, desce e só tira quando encosta. */
-function updateSwingUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
-  const { held: tool } = state.tools;
-  const pulls = updateSwing(state, held && !finaleBusy(state), dt);
-  if (pulls === 0 || !isSwingTool(tool)) return;
-  const target = state.targets[state.aimTarget];
-  const before = target?.piecesLeft ?? 0;
-  useOnce(state, target, events, { factor: pulls, least: leastForWood(state, target) });
-  if (!target || !toolTakes(tool, target) || areasToUnlock(state, target) > 0) return;
-  const from = events.length;
-  runCrack(state, target, events);
-  bridge(state, from, events, true);
-  const pieces = before - target.piecesLeft;
-  events.push({ type: 'swingStruck', tool, target: target.index, pieces });
+function atualizarUsoDoGolpe(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dt: number,
+  eventos: EventoDoJogo[],
+): void {
+  const { segurado: ferramenta } = estado.ferramentas;
+  const puxadas = atualizarGolpe(estado, segurado && !finalOcupado(estado), dt);
+  if (puxadas === 0 || !ehFerramentaDoGolpe(ferramenta)) return;
+  const alvo = estado.alvos[estado.alvoDaMira];
+  const antes = alvo?.pecasRestantes ?? 0;
+  usarUmaVez(estado, alvo, eventos, { fator: puxadas, menos: menosParaMadeira(estado, alvo) });
+  if (!alvo || !tiraDaFerramenta(ferramenta, alvo) || areasParaLiberar(estado, alvo) > 0) return;
+  const from = eventos.length;
+  rodarRachadura(estado, alvo, eventos);
+  ponte(estado, from, eventos, true);
+  const pecas = antes - alvo.pecasRestantes;
+  eventos.push({ type: 'swingStruck', ferramenta, alvo: alvo.indice, pecas });
 }
 
 /** Quantas puxadas por segundo: o pegador é mais rápido que a Velocidade. */
-const pullRate = (state: GameState): number =>
-  state.tools.held === 'grabber'
-    ? Math.max(GESTURES.grabber.pullsPerSecond, getStatsOf(state).pullsPerSecond)
-    : getStatsOf(state).pullsPerSecond;
+const puxarTaxa = (estado: EstadoDoJogo): number =>
+  estado.ferramentas.segurado === 'grabber'
+    ? Math.max(GESTOS.grabber.puxadasPorSegundo, pegarNumerosDe(estado).puxadasPorSegundo)
+    : pegarNumerosDe(estado).puxadasPorSegundo;
 
 /** O gancho só puxa depois de prender; as outras ferramentas puxam direto. */
-function isConnected(state: GameState, held: boolean, dt: number, events: GameEvent[]): boolean {
-  const stuck = updateHook(state, held && !finaleBusy(state), dt, events);
-  return stuck || state.tools.held !== 'hook';
+function estaLigado(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dt: number,
+  eventos: EventoDoJogo[],
+): boolean {
+  const preso = atualizarGancho(estado, segurado && !finalOcupado(estado), dt, eventos);
+  return preso || estado.ferramentas.segurado !== 'hook';
 }
 
 /** Pá, machado e marreta têm o próprio tempo. Devolve verdadeiro se é uma delas na mão. */
-function useWithOwnTiming(
-  state: GameState,
-  held: boolean,
+function usarComTemposProprios(
+  estado: EstadoDoJogo,
+  segurado: boolean,
   dt: number,
-  events: GameEvent[],
+  eventos: EventoDoJogo[],
 ): boolean {
-  if (state.tools.held === 'shovel') {
-    updateShovel(state, held, dt, events);
+  if (estado.ferramentas.segurado === 'shovel') {
+    atualizarPa(estado, segurado, dt, eventos);
     return true;
   }
-  state.gesture.shovelCharge = 0;
-  if (isSwingTool(state.tools.held)) {
-    updateSwingUse(state, held, dt, events);
+  estado.gesto.cargaDaPa = 0;
+  if (ehFerramentaDoGolpe(estado.ferramentas.segurado)) {
+    atualizarUsoDoGolpe(estado, segurado, dt, eventos);
     return true;
   }
-  resetSwing(state.gesture.swing);
+  zerarGolpe(estado.gesto.swing);
   return false;
 }
 
 /** Gancho 20: o segundo objeto preso leva a mesma puxada, e sai junto com o primeiro. */
-function pullPartner(state: GameState, first: Target, events: GameEvent[]): void {
-  const partner = state.targets[state.hook.partner];
-  if (!partner || partner.piecesLeft === 0) return;
-  const least = first.piecesLeft === 0 ? bigTotal(dataOf(state), partner) : 0;
-  useOnce(state, partner, events, { least });
+function puxarParceiro(estado: EstadoDoJogo, primeiro: Alvo, eventos: EventoDoJogo[]): void {
+  const parceiro = estado.alvos[estado.hook.parceiro];
+  if (!parceiro || parceiro.pecasRestantes === 0) return;
+  const menos = primeiro.pecasRestantes === 0 ? totalDoGrande(dadosDe(estado), parceiro) : 0;
+  usarUmaVez(estado, parceiro, eventos, { menos });
 }
 
 /** Pegador 20: o monte de garrafas sob a mira esvazia sem segurar. */
-function emptyBottles(state: GameState, dt: number, events: GameEvent[]): void {
-  if (finaleBusy(state)) return;
-  const from = events.length;
-  const pile = autoEmpty(state, dt, events);
-  if (!pile) return;
-  bridge(state, from, events, true);
-  followFocus(state, pile.area, pile.damage);
+function esvaziarGarrafas(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): void {
+  if (finalOcupado(estado)) return;
+  const from = eventos.length;
+  const monte = vazioAutomatico(estado, dt, eventos);
+  if (!monte) return;
+  ponte(estado, from, eventos, true);
+  seguirFoco(estado, monte.area, monte.dano);
 }
 
 /** O tranco do gancho no objeto grande: solta de uma vez. Verdadeiro se soltou. */
-function yank(state: GameState, dt: number, events: GameEvent[]): boolean {
-  const target = state.targets[state.hook.target];
-  if (!target || !yanked(state, dt)) return false;
-  useOnce(state, target, events, { least: bigTotal(dataOf(state), target) });
-  pullPartner(state, target, events);
+function arrancar(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): boolean {
+  const alvo = estado.alvos[estado.hook.alvo];
+  if (!alvo || !arrancado(estado, dt)) return false;
+  usarUmaVez(estado, alvo, eventos, { menos: totalDoGrande(dadosDe(estado), alvo) });
+  puxarParceiro(estado, alvo, eventos);
   return true;
 }
 
 /** Lavar é com o jato (sim/jet), não com puxadas. */
-const isWashing = (state: GameState, target: Target): boolean =>
-  state.tools.held === 'hose' && canBeWashed(target);
+const estaLavando = (estado: EstadoDoJogo, alvo: Alvo): boolean =>
+  estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo);
 
 /** Mãos vazias e pegador catam o solto do chão. Verdadeiro se isso gastou a puxada. */
-function pickLoose(
-  state: GameState,
-  target: Target | undefined,
+function escolherSolto(
+  estado: EstadoDoJogo,
+  alvo: Alvo | undefined,
   dt: number,
-  events: GameEvent[],
+  eventos: EventoDoJogo[],
 ): boolean {
-  const { held } = state.tools;
+  const { segurado } = estado.ferramentas;
   // Mãos vazias sem alvo de puxar: catam o solto mais perto, 4 por segundo.
-  if (!target && held === 'hands') {
-    if (useHands(state, dt, events)) state.pullCooldownSeconds = 1 / HANDS.pullsPerSecond;
+  if (!alvo && segurado === 'hands') {
+    if (usarMaos(estado, dt, eventos)) estado.esperaDaPuxadaEmSegundos = 1 / MAOS.puxadasPorSegundo;
     return true;
   }
   // O pegador recolhe o solto sob a mira e, do nível 15 em diante, o que ficou para trás.
-  if (held !== 'grabber' || !grabLoose(state, !target, events)) return false;
-  comboStep(state, true, 0, events);
-  state.pullCooldownSeconds = 1 / pullRate(state);
-  return !target;
+  if (segurado !== 'grabber' || !agarrarSolto(estado, !alvo, eventos)) return false;
+  passoDoCombo(estado, true, 0, eventos);
+  estado.esperaDaPuxadaEmSegundos = 1 / puxarTaxa(estado);
+  return !alvo;
 }
 
 /** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
-export function updateUse(state: GameState, held: boolean, dt: number, events: GameEvent[]): void {
-  state.pullCooldownSeconds -= dt;
-  if (useWithOwnTiming(state, held, dt, events)) return;
-  if (state.tools.held === 'grabber') comboStep(state, false, dt, events);
-  const connected = isConnected(state, held, dt, events);
-  if (yank(state, dt, events)) return;
-  if (!held) {
-    emptyBottles(state, dt, events);
-    state.pullCooldownSeconds = Math.max(state.pullCooldownSeconds, 0);
+export function atualizarUso(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dt: number,
+  eventos: EventoDoJogo[],
+): void {
+  estado.esperaDaPuxadaEmSegundos -= dt;
+  if (usarComTemposProprios(estado, segurado, dt, eventos)) return;
+  if (estado.ferramentas.segurado === 'grabber') passoDoCombo(estado, false, dt, eventos);
+  const ligado = estaLigado(estado, segurado, dt, eventos);
+  if (arrancar(estado, dt, eventos)) return;
+  if (!segurado) {
+    esvaziarGarrafas(estado, dt, eventos);
+    estado.esperaDaPuxadaEmSegundos = Math.max(estado.esperaDaPuxadaEmSegundos, 0);
     return;
   }
-  if (state.pullCooldownSeconds > 1e-9) return;
-  const target = state.targets[state.aimTarget];
-  const rare = getVisibleRareItems(state).length > 0;
-  if (finaleBusy(state)) return;
-  if (!rare && pickLoose(state, target, dt, events)) return;
-  if (!rare && (!target || !connected || isWashing(state, target))) return;
-  const before = events.length;
-  useOnce(state, target, events);
-  if (target && state.tools.held === 'hook') pullPartner(state, target, events);
-  if (state.tools.held === 'grabber' && events.length > before) comboStep(state, true, 0, events);
+  if (estado.esperaDaPuxadaEmSegundos > 1e-9) return;
+  const alvo = estado.alvos[estado.alvoDaMira];
+  const raro = pegarItensDoRaroVisivel(estado).length > 0;
+  if (finalOcupado(estado)) return;
+  if (!raro && escolherSolto(estado, alvo, dt, eventos)) return;
+  if (!raro && (!alvo || !ligado || estaLavando(estado, alvo))) return;
+  const antes = eventos.length;
+  usarUmaVez(estado, alvo, eventos);
+  if (alvo && estado.ferramentas.segurado === 'hook') puxarParceiro(estado, alvo, eventos);
+  if (estado.ferramentas.segurado === 'grabber' && eventos.length > antes)
+    passoDoCombo(estado, true, 0, eventos);
   // Guarda o atraso de até um passo, para o ritmo não cair por arredondamento.
-  const carry = Math.max(state.pullCooldownSeconds, -TIMING.stepSeconds);
-  state.pullCooldownSeconds = 1 / pullRate(state) + carry;
+  const resto = Math.max(estado.esperaDaPuxadaEmSegundos, -TEMPOS.passoEmSegundos);
+  estado.esperaDaPuxadaEmSegundos = 1 / puxarTaxa(estado) + resto;
 }

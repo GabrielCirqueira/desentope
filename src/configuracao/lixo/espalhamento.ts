@@ -1,10 +1,10 @@
 // Onde e como o lixo se espalha pela praça baixa. Os números da quantidade ficam em areas.ts.
 
-import type { ModelName } from '#configuracao/cena/modelos';
-import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
 
 /** Centro de cada área, na ordem de areas.ts: dá a volta pela praça, da caçamba para a esquerda. */
-export const AREA_CENTERS: readonly (readonly [number, number])[] = [
+export const CENTROS_DA_AREA: readonly (readonly [number, number])[] = [
   [0, 8],
   [-12, 8],
   [-12, -4],
@@ -15,10 +15,10 @@ export const AREA_CENTERS: readonly (readonly [number, number])[] = [
   [12, 8],
 ];
 
-export const AREA_HALF_METERS = 6;
+export const MEIA_AREA_EM_METROS = 6;
 
 /** Raio de cada tipo, para não nascer um em cima do outro nem do cenário. */
-export const TARGET_RADIUS_METERS: Record<TargetKind, number> = {
+export const RAIO_DO_ALVO_EM_METROS: Record<TipoDoAlvo, number> = {
   loose: 0.25,
   pile: 1.1,
   big: 1,
@@ -27,7 +27,7 @@ export const TARGET_RADIUS_METERS: Record<TargetKind, number> = {
 };
 
 /** Quanto o centro fica longe da borda da área. Os soltos podem chegar mais perto. */
-export const EDGE_MARGIN_METERS: Record<TargetKind, number> = {
+export const MARGEM_DA_BORDA_EM_METROS: Record<TipoDoAlvo, number> = {
   loose: 0.5,
   pile: 1.3,
   big: 1.3,
@@ -36,43 +36,43 @@ export const EDGE_MARGIN_METERS: Record<TargetKind, number> = {
 };
 
 /** Os primeiros soltos: uma fila reta à frente de quem começa, para catar já nos primeiros 10 s. */
-export const START_PATH = {
+export const CAMINHO_DO_COMECO = {
   /** A área das Folhas: a primeira, ao lado da caçamba. */
   area: 0,
-  count: 10,
-  fromMeters: 2,
-  toMeters: 10,
+  quantidade: 10,
+  inicioEmMetros: 2,
+  fimEmMetros: 10,
   /** Quanto cada um foge da linha, para não parecer régua. */
-  jitterMeters: 0.35,
+  variacaoEmMetros: 0.35,
 } as const;
 
 /** A faixa livre na frente de quem começa. */
-export const START_CLEAR = { lengthMeters: 10, halfWidthMeters: 1.5 } as const;
+export const COMECO_LIMPO = { comprimentoEmMetros: 10, meiaLarguraEmMetros: 1.5 } as const;
 
-export const PLACEMENT = {
+export const COLOCACAO = {
   /** Distância mínima entre montes e objetos grandes, de centro a centro. */
-  pileSpacingMeters: 2.6,
+  espacamentoDoMonteEmMetros: 2.6,
   /** Distância mínima de um monte ou objeto grande até o ralo. */
-  pileDrainMeters: 1.6,
-  attempts: 200,
+  raloDoMonteEmMetros: 1.6,
+  tentativas: 200,
   /** A cada rodada sem espaço, as distâncias encolhem por este fator. */
-  shrinkFactor: 0.9,
+  fatorDoEncolhimento: 0.9,
   /** Nenhum alvo fica a menos disto da linha entre a escada e o ralo. */
-  pathClearMeters: 0.8,
+  caminhoLimpoEmMetros: 0.8,
   /** Um alvo precisa ter, a esta distância, um ponto onde a pessoa pisa. */
-  reachMeters: 1.8,
+  alcanceEmMetros: 1.8,
   /** Quanto o monte `mixed` aparece: uma vez por área, a partir da área de número 3 (índice 2). */
-  mixedFromArea: 2,
+  misturadoDeArea: 2,
   /** Fração dos soltos que vai para um lugar de propósito. */
-  spotShare: 0.2,
+  parteDoPonto: 0.2,
   /** Nas regiões de fora, esta parte dos modelos de cada área vem do segundo material. */
-  secondMaterialShare: 0.3,
+  parteDoMaterialDoSegundo: 0.3,
   /** Nas regiões de fora, nenhum objeto grande aparece mais vezes que isto. */
-  bigMaxPerRegion: 2,
+  grandeMaximoPorRegiao: 2,
 } as const;
 
 /** Montes por material: um modelo próprio para cada área. */
-export const PILE_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DO_MONTE: readonly (readonly NomeDoModelo[])[] = [
   ['leaves-large', 'leaves-medium', 'leaves-small'],
   ['bags'],
   ['bottles'],
@@ -83,7 +83,7 @@ export const PILE_MODELS: readonly (readonly ModelName[])[] = [
   ['rubble'],
 ];
 
-export const LOOSE_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DO_SOLTO: readonly (readonly NomeDoModelo[])[] = [
   ['leaf-wide', 'leaf-thin', 'twig-leaves', 'apple-core', 'banana-peel'],
   ['bag-black', 'bag-white', 'bag-torn', 'snack-bag', 'newspaper'],
   ['bottle', 'bottle-crushed', 'can', 'jug', 'tin-can', 'paper-cup'],
@@ -94,7 +94,7 @@ export const LOOSE_MODELS: readonly (readonly ModelName[])[] = [
   ['concrete-block', 'concrete-rebar', 'stone', 'pizza-box'],
 ];
 
-export const BIG_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DO_GRANDE: readonly (readonly NomeDoModelo[])[] = [
   ['shopping-cart'],
   ['mattress'],
   ['old-tv', 'sofa'],
@@ -110,7 +110,7 @@ export const BIG_MODELS: readonly (readonly ModelName[])[] = [
  * novos (piano, máquina de refrigerante, mesa de sinuca, arquivo, betoneira, fliperama) entram
  * junto dos antigos. A praça fica como era.
  */
-export const MARKET_BIG_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DO_GRANDE_DA_FEIRA: readonly (readonly NomeDoModelo[])[] = [
   ['shopping-cart'],
   ['vending-machine', 'mattress'],
   ['arcade', 'old-tv', 'sofa'],
@@ -122,7 +122,7 @@ export const MARKET_BIG_MODELS: readonly (readonly ModelName[])[] = [
 ];
 
 /** Os do parque (tópico 191): o barco, a piscininha e a caixa-d'água. */
-export const PARK_BIG_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DO_GRANDE_DO_PARQUE: readonly (readonly NomeDoModelo[])[] = [
   ['rowboat', 'shopping-cart'],
   ['kiddie-pool', 'mattress'],
   ['water-tank', 'old-tv'],
@@ -133,7 +133,7 @@ export const PARK_BIG_MODELS: readonly (readonly ModelName[])[] = [
   ['rowboat', 'bathtub', 'fridge', 'wardrobe'],
 ];
 
-export const DIRT_MODELS: readonly (readonly ModelName[])[] = [
+export const MODELOS_DA_SUJEIRA: readonly (readonly NomeDoModelo[])[] = [
   ['weeds', 'moss-patch'],
   ['puddle', 'mud-splat-a'],
   ['puddle', 'mud-splat-b'],
@@ -145,10 +145,10 @@ export const DIRT_MODELS: readonly (readonly ModelName[])[] = [
 ];
 
 /** O ralo de cada área é sempre este, no centro. */
-export const DRAIN_MODEL: ModelName = 'drain-small';
+export const MODELO_DO_RALO: NomeDoModelo = 'drain-small';
 
 /** Soltos que boiam: a altura segue a água enquanto ela estiver acima do chão. */
-export const FLOATING_MODELS: readonly ModelName[] = [
+export const MODELOS_BOIANDO: readonly NomeDoModelo[] = [
   'leaf-wide',
   'leaf-thin',
   'twig-leaves',
@@ -167,28 +167,28 @@ export const FLOATING_MODELS: readonly ModelName[] = [
   'milk-carton',
 ];
 
-export interface PropSpot {
+export interface PontoDoEnfeite {
   /** O enfeite do mapa que dá o lugar. */
-  prop: ModelName;
-  kind: 'loose' | 'dirt';
+  enfeite: NomeDoModelo;
+  tipo: 'loose' | 'dirt';
   /** Posição no eixo do enfeite, antes do giro dele. */
   x: number;
   z: number;
   y: number;
   /** Para onde a sujeira aponta, no eixo do enfeite. Só a sujeira em pé usa. */
-  facing?: number;
+  virado?: number;
 }
 
 /** Lugares de propósito: embaixo do banco, atrás do carro e as sujeiras em pé. */
-export const PROP_SPOTS: readonly PropSpot[] = [
-  { prop: 'bench', kind: 'loose', x: 0, z: 0.05, y: 0 },
-  { prop: 'bench', kind: 'loose', x: 0.5, z: 0.05, y: 0 },
-  { prop: 'bench', kind: 'dirt', x: 0, z: 0.42, y: 0.55, facing: 0 },
-  { prop: 'car', kind: 'loose', x: 0, z: -2.5, y: 0 },
-  { prop: 'car', kind: 'loose', x: 1.3, z: -1.6, y: 0 },
-  { prop: 'car', kind: 'dirt', x: 0.95, z: 0.2, y: 0.55, facing: Math.PI / 2 },
-  { prop: 'newsstand', kind: 'dirt', x: 1.4, z: 0.3, y: 0.7, facing: Math.PI / 2 },
-  { prop: 'newsstand', kind: 'loose', x: 0, z: -1.5, y: 0 },
-  { prop: 'planter', kind: 'loose', x: 1.5, z: 0, y: 0 },
-  { prop: 'bicycle', kind: 'loose', x: 0.6, z: 0, y: 0 },
+export const PONTOS_DO_ENFEITE: readonly PontoDoEnfeite[] = [
+  { enfeite: 'bench', tipo: 'loose', x: 0, z: 0.05, y: 0 },
+  { enfeite: 'bench', tipo: 'loose', x: 0.5, z: 0.05, y: 0 },
+  { enfeite: 'bench', tipo: 'dirt', x: 0, z: 0.42, y: 0.55, virado: 0 },
+  { enfeite: 'car', tipo: 'loose', x: 0, z: -2.5, y: 0 },
+  { enfeite: 'car', tipo: 'loose', x: 1.3, z: -1.6, y: 0 },
+  { enfeite: 'car', tipo: 'dirt', x: 0.95, z: 0.2, y: 0.55, virado: Math.PI / 2 },
+  { enfeite: 'newsstand', tipo: 'dirt', x: 1.4, z: 0.3, y: 0.7, virado: Math.PI / 2 },
+  { enfeite: 'newsstand', tipo: 'loose', x: 0, z: -1.5, y: 0 },
+  { enfeite: 'planter', tipo: 'loose', x: 1.5, z: 0, y: 0 },
+  { enfeite: 'bicycle', tipo: 'loose', x: 0.6, z: 0, y: 0 },
 ];

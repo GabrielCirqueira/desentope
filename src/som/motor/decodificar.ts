@@ -1,5 +1,5 @@
-export async function decode(context: AudioContext, file: string): Promise<AudioBuffer> {
-  const response = await fetch(file);
-  if (!response.ok) throw new Error(`Falha ao carregar ${file}: ${response.status}`);
-  return context.decodeAudioData(await response.arrayBuffer());
+export async function decodificar(contexto: AudioContext, arquivo: string): Promise<AudioBuffer> {
+  const resposta = await fetch(arquivo);
+  if (!resposta.ok) throw new Error(`Falha ao carregar ${arquivo}: ${resposta.status}`);
+  return contexto.decodeAudioData(await resposta.arrayBuffer());
 }

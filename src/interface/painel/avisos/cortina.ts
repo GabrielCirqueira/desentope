@@ -1,33 +1,33 @@
-import { CURTAIN } from '#configuracao/regioes/cortina';
-import { createElement } from '#interface/pecas/escrever-no-html';
+import { CORTINA } from '#configuracao/regioes/cortina';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
 
-export interface Curtain {
+export interface Cortina {
   /** Desce, avisa que está coberta, espera um instante e sobe. */
-  play(title: string, onCovered: () => void | Promise<void>): void;
+  tocar(titulo: string, aoCoberto: () => void | Promise<void>): void;
 }
 
-const wait = (seconds: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+const esperar = (segundos: number): Promise<void> =>
+  new Promise((resolver) => setTimeout(resolver, segundos * 1000));
 
-export function createCurtain(parent: HTMLElement): Curtain {
-  const curtain = createElement(parent, 'cortina');
-  const sign = createElement(curtain, 'cortina-placa');
-  curtain.style.setProperty('--cortina-desce', `${CURTAIN.downSeconds}s`);
-  curtain.style.setProperty('--cortina-sobe', `${CURTAIN.upSeconds}s`);
-  let busy = false;
+export function criarCortina(pai: HTMLElement): Cortina {
+  const cortina = criarElemento(pai, 'cortina');
+  const placa = criarElemento(cortina, 'cortina-placa');
+  cortina.style.setProperty('--cortina-desce', `${CORTINA.paraBaixoEmSegundos}s`);
+  cortina.style.setProperty('--cortina-sobe', `${CORTINA.paraCimaEmSegundos}s`);
+  let ocupado = false;
   return {
-    play(title, onCovered) {
-      if (busy) return;
-      busy = true;
-      sign.textContent = title;
-      curtain.classList.add('desce');
+    tocar(titulo, aoCoberto) {
+      if (ocupado) return;
+      ocupado = true;
+      placa.textContent = titulo;
+      cortina.classList.add('desce');
       void (async () => {
-        await wait(CURTAIN.downSeconds);
-        await onCovered();
-        await wait(CURTAIN.holdSeconds);
-        curtain.classList.remove('desce');
-        await wait(CURTAIN.upSeconds);
-        busy = false;
+        await esperar(CORTINA.paraBaixoEmSegundos);
+        await aoCoberto();
+        await esperar(CORTINA.seguradaEmSegundos);
+        cortina.classList.remove('desce');
+        await esperar(CORTINA.paraCimaEmSegundos);
+        ocupado = false;
       })();
     },
   };

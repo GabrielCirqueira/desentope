@@ -1,39 +1,39 @@
 // Ao lado da mira: a barrinha da pá, com a faixa clara onde vale soltar.
 
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { levelOf, shovelBand } from '#regras/ferramentas/comum/marcos-de-nivel';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { faixaDaPa, nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
-const percent = (share: number): string => `${Math.round(share * 100)}%`;
+const porcentagem = (parte: number): string => `${Math.round(parte * 100)}%`;
 /** Quanto a cor de acertou ou errou fica depois de soltar. */
-const RESULT_SECONDS = 0.45;
+const RESULTADO_EM_SEGUNDOS = 0.45;
 
-export function createShovelGauge(parent: HTMLElement) {
-  const box = createElement(parent, 'barra-pa');
-  const good = createElement(box, 'zona', 'i');
-  const fill = createElement(box, 'carga', 'b');
-  box.hidden = true;
-  let resultUntil = 0;
+export function criarMedidorDaPa(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'barra-pa');
+  const bom = criarElemento(caixa, 'zona', 'i');
+  const enchimento = criarElemento(caixa, 'carga', 'b');
+  caixa.hidden = true;
+  let resultadoAte = 0;
   return {
-    react(event: GameEvent): void {
-      if (event.type !== 'shovelThrown') return;
-      resultUntil = performance.now() + RESULT_SECONDS * 1000;
-      box.dataset.resultado = event.quality;
-      fill.style.height = percent(event.charge);
+    reagir(evento: EventoDoJogo): void {
+      if (evento.type !== 'shovelThrown') return;
+      resultadoAte = performance.now() + RESULTADO_EM_SEGUNDOS * 1000;
+      caixa.dataset.resultado = evento.quality;
+      enchimento.style.height = porcentagem(evento.carga);
     },
-    update(state: GameState): void {
-      const { shovelCharge } = state.gesture;
-      const showing = performance.now() < resultUntil;
-      box.hidden = state.tools.held !== 'shovel' || (shovelCharge === 0 && !showing);
-      if (shovelCharge === 0) return;
-      delete box.dataset.resultado;
-      const { from, to } = shovelBand(levelOf(state, 'shovel'));
-      good.style.bottom = percent(from);
-      good.style.height = percent(to - from);
-      const inside = shovelCharge >= from && shovelCharge <= to;
-      box.classList.toggle('na-faixa', inside);
-      fill.style.height = percent(shovelCharge);
+    atualizar(estado: EstadoDoJogo): void {
+      const { cargaDaPa } = estado.gesto;
+      const mostrando = performance.now() < resultadoAte;
+      caixa.hidden = estado.ferramentas.segurado !== 'shovel' || (cargaDaPa === 0 && !mostrando);
+      if (cargaDaPa === 0) return;
+      delete caixa.dataset.resultado;
+      const { from, to: ate } = faixaDaPa(nivelDe(estado, 'shovel'));
+      bom.style.bottom = porcentagem(from);
+      bom.style.height = porcentagem(ate - from);
+      const dentro = cargaDaPa >= from && cargaDaPa <= ate;
+      caixa.classList.toggle('na-faixa', dentro);
+      enchimento.style.height = porcentagem(cargaDaPa);
     },
   };
 }

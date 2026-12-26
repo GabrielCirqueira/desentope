@@ -2,12 +2,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Receita } from '#aplicacao/desenvolvimento/palco';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
-import { GAME_PORT } from './porta.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { PORTA_DO_JOGO } from './porta.ts';
 
-const URL = `http://localhost:${GAME_PORT}/?nolock&soak&palco`;
-const SIZE = { width: 1280, height: 720 };
-const LOAD_ATTEMPTS = 300;
+const URL = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak&palco`;
+const TAMANHO = { width: 1280, height: 720 };
+const TENTATIVAS_DA_CARGA = 300;
 
 interface Evaluated {
   result?: { value?: unknown };
@@ -18,86 +18,89 @@ export type Palco = Awaited<ReturnType<typeof abrirPalco>>;
 
 /** `inicio`: código que roda na página antes do jogo, a cada abertura. */
 export async function abrirPalco(
-  folder: string,
-  query = '',
+  pasta: string,
+  consulta = '',
   inicio = '',
-  chrome: { flags?: readonly string[]; port?: number } = {},
+  chrome: { marcas?: readonly string[]; port?: number } = {},
 ) {
-  mkdirSync(folder, { recursive: true });
-  const page = await openBrowser('about:blank', chrome.flags, chrome.port);
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    ...SIZE,
+  mkdirSync(pasta, { recursive: true });
+  const pagina = await abrirNavegador('about:blank', chrome.marcas, chrome.port);
+  await pagina.enviar('Emulation.setDeviceMetricsOverride', {
+    ...TAMANHO,
     deviceScaleFactor: 1,
     mobile: false,
   });
   if (inicio) {
-    await page.send('Page.enable', {});
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: inicio });
+    await pagina.enviar('Page.enable', {});
+    await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: inicio });
   }
   /** Roda na página e estoura aqui se estourar lá. */
-  const rodar = async (code: string): Promise<unknown> => {
-    const reply = (await page.send('Runtime.evaluate', {
-      expression: code,
+  const rodar = async (codigo: string): Promise<unknown> => {
+    const reply = (await pagina.enviar('Runtime.evaluate', {
+      expression: codigo,
       awaitPromise: true,
       returnByValue: true,
     })) as Evaluated;
     if (reply.exceptionDetails) {
-      const { exception, text } = reply.exceptionDetails;
-      throw new Error(`${exception?.description ?? text}\n  em: ${code.slice(0, 200)}`);
+      const { exception, text: texto } = reply.exceptionDetails;
+      throw new Error(`${exception?.description ?? texto}\n  em: ${codigo.slice(0, 200)}`);
     }
     return reply.result?.value;
   };
   const esperar = async (): Promise<void> => {
-    for (let i = 0; i < LOAD_ATTEMPTS; i++) {
+    for (let i = 0; i < TENTATIVAS_DA_CARGA; i++) {
       if (await rodar('!!window.__palco')) return;
       await sleep(200);
     }
     throw new Error('O palco não abriu. O jogo carregou?');
   };
-  const abrir = async (extra = query): Promise<void> => {
-    await page.send('Page.navigate', { url: URL + extra });
+  const abrir = async (extra = consulta): Promise<void> => {
+    await pagina.enviar('Page.navigate', { url: URL + extra });
     await sleep(500);
     await esperar();
   };
   await abrir();
-  const chamar = (name: string, ...args: unknown[]) =>
-    rodar(`window.__palco.${name}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`);
+  const chamar = (nome: string, ...args: unknown[]) =>
+    rodar(`window.__palco.${nome}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`);
   return {
     rodar,
     abrir,
     /** `ajuste` é o texto de uma função `(s) => { ... }` que mexe no estado antes de gravar. */
-    montar: (recipe: Omit<Receita, 'ajuste'> = {}, ajuste = '() => {}') =>
-      rodar(`window.__palco.montar({ ...${JSON.stringify(recipe)}, ajuste: ${ajuste} })`),
-    passo: (count = 1) => chamar('passo', count),
-    segundos: (seconds: number) => chamar('passo', Math.round(seconds * 60)),
-    tecla: (code: string, ms?: number) => chamar('tecla', code, ms),
-    segurar: (code: string) => chamar('segurar', code),
-    soltar: (code: string) => chamar('soltar', code),
-    olharPara: (id: unknown, meters: number, side = 0) => chamar('olharPara', id, meters, side),
+    montar: (receita: Omit<Receita, 'ajuste'> = {}, ajuste = '() => {}') =>
+      rodar(`window.__palco.montar({ ...${JSON.stringify(receita)}, ajuste: ${ajuste} })`),
+    passo: (quantidade = 1) => chamar('passo', quantidade),
+    segundos: (segundos: number) => chamar('passo', Math.round(segundos * 60)),
+    tecla: (codigo: string, ms?: number) => chamar('tecla', codigo, ms),
+    segurar: (codigo: string) => chamar('segurar', codigo),
+    soltar: (codigo: string) => chamar('soltar', codigo),
+    olharPara: (id: unknown, metros: number, lado = 0) => chamar('olharPara', id, metros, lado),
     /** Passa quadros, sem ir e voltar até a página, até a condição valer. Devolve se valeu. */
-    ate: (condition: string, maxSteps = 6000) =>
+    ate: (condicao: string, passosMaximos = 6000) =>
       rodar(
-        `((s) => { for (let i = 0; i < ${maxSteps}; i++) { if (${condition}) return true; window.__palco.passo(1); } return false; })(window.__palco.estado)`,
+        `((s) => { for (let i = 0; i < ${passosMaximos}; i++) { if (${condicao}) return true; window.__palco.passo(1); } return false; })(window.__palco.estado)`,
       ),
     /** Lê do estado: `estado('s.money')`. */
-    estado: (code: string) => rodar(`((s) => (${code}))(window.__palco.estado)`),
+    estado: (codigo: string) => rodar(`((s) => (${codigo}))(window.__palco.estado)`),
     /** A tela como está, em texto base64. */
-    async capturar(format: 'webp' | 'jpeg', quality: number): Promise<string> {
-      const shot = await page.send('Page.captureScreenshot', { format, quality });
-      return String(shot.data);
+    async capturar(formato: 'webp' | 'jpeg', qualidade: number): Promise<string> {
+      const foto = await pagina.enviar('Page.captureScreenshot', {
+        format: formato,
+        quality: qualidade,
+      });
+      return String(foto.data);
     },
-    async foto(name: string): Promise<void> {
-      await chamar('foto', name);
+    async foto(nome: string): Promise<void> {
+      await chamar('foto', nome);
       // As transições da interface são do navegador, e não do jogo: dá tempo de assentarem.
       await sleep(350);
-      const shot = (await page.send('Page.captureScreenshot', {
+      const foto = (await pagina.enviar('Page.captureScreenshot', {
         format: 'jpeg',
         quality: 88,
       })) as { data: string };
-      writeFileSync(`${folder}/${name}.jpg`, Buffer.from(shot.data, 'base64'));
-      console.log(`foto ${name}`);
+      writeFileSync(`${pasta}/${nome}.jpg`, Buffer.from(foto.data, 'base64'));
+      console.log(`foto ${nome}`);
     },
-    erros: page.errors,
-    fechar: page.close,
+    erros: pagina.erros,
+    fechar: pagina.fechar,
   };
 }

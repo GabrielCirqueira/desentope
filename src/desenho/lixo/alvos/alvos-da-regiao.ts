@@ -1,31 +1,40 @@
 // Os alvos da região em que a pessoa está: ao trocar de região a reserva é refeita, porque cada
 // região tem a lista dela (lote 10, tópico 186).
 import type { PerspectiveCamera, Scene } from 'three';
-import { TARGET_COUNT } from '#configuracao/lixo/areas-da-praca';
-import type { QualityPreset } from '#configuracao/qualidade/niveis';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createTargetsView, type TargetsView } from '#desenho/lixo/alvos/alvos';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { QUANTIDADE_DE_ALVOS } from '#configuracao/lixo/areas-da-praca';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarDesenhoDosAlvos, type DesenhoDosAlvos } from '#desenho/lixo/alvos/alvos';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export function createTargetsHost(scene: Scene, models: ModelStore, preset: QualityPreset) {
-  let region: RegionId = 'plaza';
-  const make = (count: number): TargetsView =>
-    createTargetsView(scene, models, preset, count, regionData(region));
-  let view = make(TARGET_COUNT);
+export function criarAnfitriaoDosAlvos(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+  ajuste: AjusteDaQualidade,
+) {
+  let regiao: IdDaRegiao = 'plaza';
+  const fazer = (quantidade: number): DesenhoDosAlvos =>
+    criarDesenhoDosAlvos(cena, modelos, ajuste, quantidade, dadosDaRegiao(regiao));
+  let desenho = fazer(QUANTIDADE_DE_ALVOS);
   return {
-    update(state: GameState, camera: PerspectiveCamera, water: number, seconds: number): void {
-      if (state.region !== region) {
-        view.dispose();
-        region = state.region;
-        view = make(Math.max(TARGET_COUNT, state.targets.length));
+    atualizar(
+      estado: EstadoDoJogo,
+      camera: PerspectiveCamera,
+      agua: number,
+      segundos: number,
+    ): void {
+      if (estado.regiao !== regiao) {
+        desenho.dispose();
+        regiao = estado.regiao;
+        desenho = fazer(Math.max(QUANTIDADE_DE_ALVOS, estado.alvos.length));
       }
-      view.update(state.targets, camera, water, state.aimTarget, seconds);
+      desenho.atualizar(estado.alvos, camera, agua, estado.alvoDaMira, segundos);
     },
-    react(event: GameEvent, state: GameState): void {
-      view.react(event, state);
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      desenho.reagir(evento, estado);
     },
   };
 }

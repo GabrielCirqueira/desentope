@@ -1,338 +1,361 @@
-import type { Screens } from '#aplicacao/abertura/caminhos-entre-telas';
-import { createFlow, type SaveNotice } from '#aplicacao/abertura/fluxo-das-telas';
-import { createIntro, type Intro } from '#aplicacao/abertura/voo-do-comeco';
-import { createFrameGate, createLoop, type Loop } from '#aplicacao/ciclo/ciclo';
-import { createGame, type Game } from '#aplicacao/ciclo/jogo';
-import { createPause, type Pause } from '#aplicacao/ciclo/pausa';
-import { startQuickShop } from '#aplicacao/ligacoes/compra-rapida';
-import { type Controls, createControls } from '#aplicacao/ligacoes/entrada';
-import { applyLookSettings } from '#aplicacao/ligacoes/olhar';
-import type { QualityWatch } from '#aplicacao/ligacoes/qualidade';
-import { createFrameSounds, listenButtons, startAudio } from '#aplicacao/ligacoes/som';
-import { type Stored, writeBest, writeSettings } from '#aplicacao/partida/armazenamento';
-import { keepAchievements } from '#aplicacao/partida/conquistas';
-import { createSettingsStore, type SettingsStore } from '#aplicacao/partida/opcoes-guardadas';
-import { createAutosave } from '#aplicacao/partida/salvamento-automatico';
+import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
+import { type AvisoDoSalvamento, criarFluxo } from '#aplicacao/abertura/fluxo-das-telas';
+import { type Abertura, criarAbertura } from '#aplicacao/abertura/voo-do-comeco';
+import { type Ciclo, criarCiclo, criarPortaoDoQuadro } from '#aplicacao/ciclo/ciclo';
+import { criarJogo, type Jogo } from '#aplicacao/ciclo/jogo';
+import { criarPausa, type Pausa } from '#aplicacao/ciclo/pausa';
+import { comecarLojaRapida } from '#aplicacao/ligacoes/compra-rapida';
+import { type Controles, criarControles } from '#aplicacao/ligacoes/entrada';
+import { aplicarOpcoesDoOlhar } from '#aplicacao/ligacoes/olhar';
+import type { VigiaDaQualidade } from '#aplicacao/ligacoes/qualidade';
+import { comecarAudio, criarSonsDoQuadro, escutarBotoes } from '#aplicacao/ligacoes/som';
+import { escreverMelhor, escreverOpcoes, type Guardado } from '#aplicacao/partida/armazenamento';
+import { manterConquistas } from '#aplicacao/partida/conquistas';
 import {
-  createGatePreload,
-  exposeRegionHook,
-  goToRegion,
+  criarGuardadorDeOpcoes,
+  type GuardadorDeOpcoes,
+} from '#aplicacao/partida/opcoes-guardadas';
+import { criarSalvamentoAutomatico } from '#aplicacao/partida/salvamento-automatico';
+import {
+  criarCarregarAntesDoPortao,
+  exporGanchoDaRegiao,
+  irParaRegiao,
 } from '#aplicacao/partida/viagem-entre-regioes';
-import { AIM } from '#configuracao/jogador/pontos-de-uso';
-import { SETTINGS } from '#configuracao/partida/opcoes';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { SceneView } from '#desenho/cena/cena';
-import { createPlayerFeel } from '#desenho/jogador/balanco-da-mao';
+import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import { OPCOES } from '#configuracao/partida/opcoes';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { DesenhoDaCena } from '#desenho/cena/cena';
+import { criarSensacaoDoJogador } from '#desenho/jogador/balanco-da-mao';
 import {
-  applyFinaleCamera,
-  applyIntroCamera,
-  applyMenuCamera,
-  applyPlayerCamera,
+  aplicarCameraDaAbertura,
+  aplicarCameraDoFinal,
+  aplicarCameraDoJogador,
+  aplicarCameraDoMenu,
 } from '#desenho/jogador/camera';
-import { applyParkRide } from '#desenho/parque/camera-no-brinquedo';
-import { createToyRide } from '#desenho/parque/passeio-no-brinquedo';
-import { createRegionPhoto } from '#interface/painel/avisos/foto-da-regiao';
-import { createHud, type Hud } from '#interface/painel/painel';
-import { createUiRoot } from '#interface/raiz-da-interface';
-import type { LoadedSave } from '#plataforma/partida-salva/guardar-e-abrir';
-import { deleteGame } from '#plataforma/partida-salva/guardar-e-abrir';
-import type { Platform } from '#plataforma/plataforma';
-import { canBeWashed, neededTool, toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
-import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
-import { seatOf } from '#regras/parque/brinquedos';
-import { restoreState } from '#regras/partida/partida-salva';
-import { getCleanPercent } from '#regras/partida/progresso';
+import { aplicarPasseioDoParque } from '#desenho/parque/camera-no-brinquedo';
+import { criarPasseioDoBrinquedo } from '#desenho/parque/passeio-no-brinquedo';
+import { criarFotoDaRegiao } from '#interface/painel/avisos/foto-da-regiao';
+import { criarPainel, type Painel } from '#interface/painel/painel';
+import { criarRaizDoUi } from '#interface/raiz-da-interface';
+import type { SalvamentoCarregado } from '#plataforma/partida-salva/guardar-e-abrir';
+import { apagarJogo } from '#plataforma/partida-salva/guardar-e-abrir';
+import type { Plataforma } from '#plataforma/plataforma';
+import {
+  ferramentaNecessaria,
+  podeBeLavado,
+  tiraDaFerramenta,
+} from '#regras/ferramentas/comum/posse-e-troca';
+import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
+import { assentoDe } from '#regras/parque/brinquedos';
+import { restaurarEstado } from '#regras/partida/partida-salva';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { t } from '#textos/textos';
 
 /** O que o menu diz sobre a partida que encontrou. */
-function noticeFor(save: LoadedSave): SaveNotice {
-  if (save.status === 'ok') return save.changed ? 'changed' : null;
-  return save.status === 'empty' ? null : save.status;
+function avisoPara(salvar: SalvamentoCarregado): AvisoDoSalvamento {
+  if (salvar.situacao === 'ok') return salvar.mudou ? 'changed' : null;
+  return salvar.situacao === 'empty' ? null : salvar.situacao;
 }
 
-export interface SessionOptions {
-  root: HTMLElement;
+export interface OpcoesDaSessao {
+  raiz: HTMLElement;
   canvas: HTMLElement;
-  view: SceneView;
+  desenho: DesenhoDaCena;
   /** Câmera parada de conferência, só em desenvolvimento. */
-  fixedView: boolean;
+  desenhoFixo: boolean;
   /** `?water=1.5`, só em desenvolvimento. */
   water: number | undefined;
   /** Pula o menu, só em desenvolvimento. */
-  skipMenu: boolean;
+  pularMenu: boolean;
   /** O palco de provas (`?palco`) anda o relógio à mão, só em desenvolvimento. */
-  manualClock: boolean;
-  onFrame(frameSeconds: number): void;
-  watchQuality: QualityWatch;
-  platform: Platform;
-  stored: Stored;
+  relogioManual: boolean;
+  aoQuadro(quadroEmSegundos: number): void;
+  qualidadeDaVigia: VigiaDaQualidade;
+  plataforma: Plataforma;
+  guardado: Guardado;
 }
 
 // O sorteio nasce aqui: sim/ só recebe a semente.
-const newSeed = () => Math.floor(Math.random() * 2_147_483_646) + 1;
+const novoSemente = () => Math.floor(Math.random() * 2_147_483_646) + 1;
 
-function setFullscreen(on: boolean): void {
-  const change = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
-  Promise.resolve(change).catch((error: unknown) => console.warn(error));
+function definirTelaCheia(em: boolean): void {
+  const mudanca = em ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  Promise.resolve(mudanca).catch((erro: unknown) => console.warn(erro));
 }
 
-function watchFocus(pause: Pause, save: () => void): void {
-  document.addEventListener('visibilitychange', () => pause.set('hidden', document.hidden));
+function vigiarFoco(pausa: Pausa, salvar: () => void): void {
+  document.addEventListener('visibilitychange', () => pausa.set('hidden', document.hidden));
   window.addEventListener('blur', () => {
-    pause.set('blur', true);
-    save();
+    pausa.set('blur', true);
+    salvar();
   });
-  window.addEventListener('focus', () => pause.set('blur', false));
+  window.addEventListener('focus', () => pausa.set('blur', false));
 }
 
 /** Guarda o menor tempo de uma partida completa, à parte do arquivo da partida. */
-function trackBestTime(game: Game, platform: Platform, saved: number | null) {
-  const record = { bestSeconds: saved, isNew: false };
-  game.bus.subscribe((event) => {
-    if (event.type !== 'finaleEnded') return;
-    const seconds = game.state.playSeconds;
-    record.isNew = record.bestSeconds === null || seconds < record.bestSeconds;
-    if (!record.isNew) return;
-    record.bestSeconds = seconds;
-    writeBest(platform, seconds);
+function acompanharMelhorTempo(jogo: Jogo, plataforma: Plataforma, salvo: number | null) {
+  const registro = { melhorEmSegundos: salvo, ehNovo: false };
+  jogo.canal.escutar((evento) => {
+    if (evento.type !== 'finaleEnded') return;
+    const segundos = jogo.estado.segundosJogados;
+    registro.ehNovo = registro.melhorEmSegundos === null || segundos < registro.melhorEmSegundos;
+    if (!registro.ehNovo) return;
+    registro.melhorEmSegundos = segundos;
+    escreverMelhor(plataforma, segundos);
   });
-  return () => record;
+  return () => registro;
 }
 
 /** Com a opção ligada, mirar num alvo que pede outra ferramenta (já comprada) a põe na mão. */
-function createAutoTool(game: Game, settings: SettingsStore): () => void {
+function criarFerramentaAutomatica(jogo: Jogo, guardador: GuardadorDeOpcoes): () => void {
   return () => {
-    if (!settings.get().autoTool) return;
-    const { state } = game;
-    const target = state.targets[state.aimTarget];
-    if (!target || state.aimSeconds < AIM.dwellSeconds || toolTakes(state.tools.held, target))
+    if (!guardador.get().autoTool) return;
+    const { estado } = jogo;
+    const alvo = estado.alvos[estado.alvoDaMira];
+    if (
+      !alvo ||
+      estado.miraEmSegundos < MIRA.permanenciaEmSegundos ||
+      tiraDaFerramenta(estado.ferramentas.segurado, alvo)
+    )
       return;
     // Lavando um monte, a mangueira fica na mão.
-    if (state.tools.held === 'hose' && canBeWashed(target)) return;
-    const need = neededTool(target, state.tools);
-    if (state.tools.levels[need] === undefined) return;
-    game.dispatch({ type: 'selectTool', tool: need });
+    if (estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo)) return;
+    const precisar = ferramentaNecessaria(alvo, estado.ferramentas);
+    if (estado.ferramentas.niveis[precisar] === undefined) return;
+    jogo.enviar({ type: 'selectTool', ferramenta: precisar });
   };
 }
 
 /** O que roda depois de cada passo do jogo: a carga perto do portão, a troca de ferramenta e as telas. */
-function createAfterStep(
-  game: Game,
-  screens: Screens,
-  view: SceneView,
-  settings: SettingsStore,
+function criarDepoisPasso(
+  jogo: Jogo,
+  telas: Telas,
+  desenho: DesenhoDaCena,
+  guardador: GuardadorDeOpcoes,
 ): () => void {
-  const autoTool = createAutoTool(game, settings);
-  const preloadGate = createGatePreload(view, game);
-  return createStepWatcher(game, screens, () => {
-    preloadGate();
-    autoTool();
+  const ferramentaAutomatica = criarFerramentaAutomatica(jogo, guardador);
+  const carregarAntesPortao = criarCarregarAntesDoPortao(desenho, jogo);
+  return criarVigiaDoPasso(jogo, telas, () => {
+    carregarAntesPortao();
+    ferramentaAutomatica();
   });
 }
 
 /** Os botões que abrem uma tela: E na barraca e na prateleira; no controle, o mapa e a pausa. */
-function openByInput({ input, state }: Game, screens: Screens): void {
-  if (input.map) screens.go('map');
-  if (input.pause) screens.go('paused');
-  const nearby = input.interact ? getNearbyInteraction(state) : null;
-  if (nearby === 'shop') screens.go('shop');
-  if (nearby === 'shelf') screens.go('collection');
+function abrirPorEntrada({ entrada, estado }: Jogo, telas: Telas): void {
+  if (entrada.map) telas.go('map');
+  if (entrada.pausa) telas.go('paused');
+  const proximoDaqui = entrada.interagir ? pegarInteracaoProximoDaqui(estado) : null;
+  if (proximoDaqui === 'shop') telas.go('shop');
+  if (proximoDaqui === 'shelf') telas.go('collection');
 }
 
 /** Depois de cada passo: o que faz a tela mudar. */
-function createStepWatcher(game: Game, screens: Screens, onStep: () => void): () => void {
-  let resultShown = false;
-  let celebrated = false;
+function criarVigiaDoPasso(jogo: Jogo, telas: Telas, aoPasso: () => void): () => void {
+  let resultadoMostrado = false;
+  let comemorado = false;
   return () => {
-    onStep();
-    openByInput(game, screens);
-    if (!game.state.finished) {
-      resultShown = false;
-      celebrated = false;
-    } else if (!celebrated) {
-      celebrated = true;
-      game.perform({ type: 'celebrate' });
-    } else if (!resultShown && (game.state.revival.partySeconds ?? 0) <= 0) {
-      resultShown = screens.go('result');
+    aoPasso();
+    abrirPorEntrada(jogo, telas);
+    if (!jogo.estado.terminado) {
+      resultadoMostrado = false;
+      comemorado = false;
+    } else if (!comemorado) {
+      comemorado = true;
+      jogo.fazer({ type: 'celebrate' });
+    } else if (!resultadoMostrado && (jogo.estado.reabertura.festaEmSegundos ?? 0) <= 0) {
+      resultadoMostrado = telas.go('result');
     }
   };
 }
 
 /** Cada região limpa mostra o antes e depois dela; a última vai direto para a festa. */
-function showRegionPhotos(ui: HTMLElement, game: Game, view: SceneView): void {
-  const show = createRegionPhoto(ui);
-  game.bus.subscribe((event) => {
-    const plaza = event.type === 'finaleEnded';
-    if (!plaza && event.type !== 'regionCleaned') return;
-    if (!game.state.finished) show(view.compare(game.state));
+function mostrarFotosDaRegiao(ui: HTMLElement, jogo: Jogo, desenho: DesenhoDaCena): void {
+  const mostrar = criarFotoDaRegiao(ui);
+  jogo.canal.escutar((evento) => {
+    const praca = evento.type === 'finaleEnded';
+    if (!praca && evento.type !== 'regionCleaned') return;
+    if (!jogo.estado.terminado) mostrar(desenho.comparar(jogo.estado));
   });
 }
 
 /** Câmera de conferência (só em desenvolvimento): sem névoa e sem nada na mão. */
-function clearForInspection(view: SceneView): void {
+function limparParaConferencia(desenho: DesenhoDaCena): void {
   // O clima reescreve a névoa e os materiais contam com ela: afastar a cada quadro, e não tirar.
-  Object.assign(view.scene.fog ?? {}, { near: 1e4, far: 2e4 });
-  view.setToolVisible(false);
+  Object.assign(desenho.cena.fog ?? {}, { near: 1e4, far: 2e4 });
+  desenho.definirFerramentaVisivel(false);
 }
 
-function showScoreboard(view: SceneView, game: Game): void {
-  const value = getCleanPercent(game.state).toLocaleString('pt-BR', { minimumFractionDigits: 1 });
-  view.setScoreboard(t('world.scoreboard', { value }));
+function mostrarPlacar(desenho: DesenhoDaCena, jogo: Jogo): void {
+  const valor = pegarLimpoEmPorcentagem(jogo.estado).toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+  });
+  desenho.definirPlacar(t('world.scoreboard', { valor }));
 }
 
 /** A câmera nos olhos, com o balanço do passo e o voo do final por cima. */
-function createPlayerCamera(
-  view: SceneView,
-  game: Game,
-  settings: SettingsStore,
-  feel: ReturnType<typeof createPlayerFeel>,
+function criarCameraDoJogador(
+  desenho: DesenhoDaCena,
+  jogo: Jogo,
+  guardador: GuardadorDeOpcoes,
+  sensacao: ReturnType<typeof criarSensacaoDoJogador>,
 ) {
-  const ride = createToyRide();
-  game.bus.subscribe((event) => {
-    if (event.type !== 'toyUsed') return;
-    ride.start(event.id, seatOf(game.state, event.id), game.state.player);
+  const passeio = criarPasseioDoBrinquedo();
+  jogo.canal.escutar((evento) => {
+    if (evento.type !== 'toyUsed') return;
+    passeio.comecar(evento.id, assentoDe(jogo.estado, evento.id), jogo.estado.jogador);
   });
-  return (alpha: number, frameSeconds: number): void => {
-    applyPlayerCamera(view.camera, game.state, alpha);
-    const { fovDegrees, shakePercent } = settings.get();
+  return (alpha: number, quadroEmSegundos: number): void => {
+    aplicarCameraDoJogador(desenho.camera, jogo.estado, alpha);
+    const { fovDegrees: campoDeVisaoEmGraus, shakePercent: tremorEmPorcentagem } = guardador.get();
     // 50% é o balanço padrão; 100% o dobro; 0 desliga tudo.
-    const scale = shakePercent / SETTINGS.shakePercent.default;
-    const sway = feel.update(view.camera, game.state, fovDegrees, scale, frameSeconds);
-    view.setHandSway(sway.x, sway.y, sway.z);
-    ride.apply(view.camera, frameSeconds, scale, game.state.player);
-    applyParkRide(view.camera, game.state, scale);
-    applyFinaleCamera(view.camera, game.state);
+    const escala = tremorEmPorcentagem / OPCOES.shakePercent.default;
+    const gingado = sensacao.atualizar(
+      desenho.camera,
+      jogo.estado,
+      campoDeVisaoEmGraus,
+      escala,
+      quadroEmSegundos,
+    );
+    desenho.definirGingadoDaMao(gingado.x, gingado.y, gingado.z);
+    passeio.aplicar(desenho.camera, quadroEmSegundos, escala, jogo.estado.jogador);
+    aplicarPasseioDoParque(desenho.camera, jogo.estado, escala);
+    aplicarCameraDoFinal(desenho.camera, jogo.estado);
   };
 }
 
 /** O voo do começo: câmera, contador subindo e a mão escondida até pousar. */
-function showIntro(
-  intro: Intro,
-  view: SceneView,
-  hud: Hud,
-  screens: Screens,
-  frameSeconds: number,
+function mostrarAbertura(
+  abertura: Abertura,
+  desenho: DesenhoDaCena,
+  painel: Painel,
+  telas: Telas,
+  quadroEmSegundos: number,
 ): void {
-  if (screens.current() !== 'playing') return;
-  const was = intro.active();
-  intro.update(frameSeconds);
-  if (intro.active()) applyIntroCamera(view.camera, intro.seconds());
-  if (was) view.setToolVisible(!intro.active());
-  hud.setRise(intro.rise());
+  if (telas.atual() !== 'playing') return;
+  const era = abertura.ativo();
+  abertura.atualizar(quadroEmSegundos);
+  if (abertura.ativo()) aplicarCameraDaAbertura(desenho.camera, abertura.segundos());
+  if (era) desenho.definirFerramentaVisivel(!abertura.ativo());
+  painel.definirSubida(abertura.subida());
 }
 
-function runLoop(loop: Loop, settings: SettingsStore): void {
-  const passes = createFrameGate();
-  const tick = (timeMs: number) => {
+function rodarCiclo(ciclo: Ciclo, guardador: GuardadorDeOpcoes): void {
+  const passadas = criarPortaoDoQuadro();
+  const passo = (tempoEmMs: number) => {
     // 'none' vira NaN, e o NaN vira zero: sem limite.
-    if (passes(timeMs / 1000, Number(settings.get().frameLimit) || 0)) loop.frame(timeMs / 1000);
-    requestAnimationFrame(tick);
+    if (passadas(tempoEmMs / 1000, Number(guardador.get().frameLimit) || 0))
+      ciclo.quadro(tempoEmMs / 1000);
+    requestAnimationFrame(passo);
   };
-  requestAnimationFrame(tick);
+  requestAnimationFrame(passo);
 }
 
-function saveSettingsOnChange(settings: SettingsStore, game: Game, platform: Platform): void {
-  settings.subscribe((current) => {
-    game.setToggleClean(current.toggleClean);
-    game.setDogCompanion(current.dogCompanion);
-    writeSettings(platform, current);
+function salvarOpcoesNaMudanca(
+  guardador: GuardadorDeOpcoes,
+  jogo: Jogo,
+  plataforma: Plataforma,
+): void {
+  guardador.escutar((atual) => {
+    jogo.definirAlternarLimpo(atual.toggleClean);
+    jogo.definirCompanhiaDoCachorro(atual.dogCompanion);
+    escreverOpcoes(plataforma, atual);
   });
 }
 
 /** Junta regras, desenho, som e telas e põe o jogo para andar. */
-export function startSession(options: SessionOptions): {
-  game: Game;
-  screens: Screens;
-  loop: Loop;
+export function comecarSessao(opcoes: OpcoesDaSessao): {
+  jogo: Jogo;
+  telas: Telas;
+  ciclo: Ciclo;
 } {
-  const { root, canvas, view, platform, stored } = options;
-  const settings = createSettingsStore(stored.settings);
-  let controls: Controls | null = null;
-  const intro = createIntro();
-  const game = createGame(newSeed(), (out) => {
-    controls?.input.read(out);
-    applyLookSettings(out, settings.get());
-    intro.mute(out);
+  const { raiz, canvas, desenho, plataforma, guardado } = opcoes;
+  const guardador = criarGuardadorDeOpcoes(guardado.opcoes);
+  let controles: Controles | null = null;
+  const abertura = criarAbertura();
+  const jogo = criarJogo(novoSemente(), (paraFora) => {
+    controles?.entrada.ler(paraFora);
+    aplicarOpcoesDoOlhar(paraFora, guardador.get());
+    abertura.mudo(paraFora);
   });
-  if (stored.save.status === 'ok') game.load(restoreState(stored.save.snapshot));
-  game.bus.subscribe((event) => view.react(event, game.state));
-  const autosave = createAutosave(game, platform);
-  const audio = startAudio(game);
-  const ui = createUiRoot(root);
-  const hud = createHud(ui);
-  exposeRegionHook(hud, game, view);
+  if (guardado.salvar.situacao === 'ok') jogo.carregar(restaurarEstado(guardado.salvar.retrato));
+  jogo.canal.escutar((evento) => desenho.reagir(evento, jogo.estado));
+  const salvamentoAutomatico = criarSalvamentoAutomatico(jogo, plataforma);
+  const audio = comecarAudio(jogo);
+  const ui = criarRaizDoUi(raiz);
+  const painel = criarPainel(ui);
+  exporGanchoDaRegiao(painel, jogo, desenho);
   // O menu já pausa antes de o ciclo existir.
-  let loop: Loop | null = null;
-  const pause = createPause((paused) => loop?.setPaused(paused));
-  const getControls = (): Controls => {
-    controls ??= createControls(root, canvas, () => flow.screens.go('paused'));
-    return controls;
+  let ciclo: Ciclo | null = null;
+  const pausa = criarPausa((pausado) => ciclo?.definirPausado(pausado));
+  const pegarControles = (): Controles => {
+    controles ??= criarControles(raiz, canvas, () => fluxo.telas.go('paused'));
+    return controles;
   };
-  const getRecord = trackBestTime(game, platform, stored.bestSeconds);
-  listenButtons(ui, audio);
-  const achievements = keepAchievements(game, platform, stored.achievements, (code, done) => {
-    hud.achievement(code, done);
-    audio.play('prizeAchievement');
+  const pegarRegistro = acompanharMelhorTempo(jogo, plataforma, guardado.melhorEmSegundos);
+  escutarBotoes(ui, audio);
+  const conquistas = manterConquistas(jogo, plataforma, guardado.conquistas, (codigo, pronto) => {
+    painel.conquista(codigo, pronto);
+    audio.tocar('prizeAchievement');
   });
-  const flow = createFlow({
-    getRecord,
-    save: autosave.flush,
-    quit: platform.quit,
-    getAchievements: achievements.list,
-    ...{ ui, game, view, audio, settings, hud, pause, setFullscreen, newSeed },
-    setHintsEnabled: (enabled: boolean) => hud.setHintsEnabled(enabled),
-    goToRegion: (region: RegionId) => goToRegion(hud, game, view, region),
-    controls: getControls,
-    saveNotice: noticeFor(stored.save),
-    onNewGame() {
-      intro.start();
-      deleteGame(platform).catch((error: unknown) => console.warn(error));
+  const comuns = { ui, jogo, desenho, audio, painel, pausa, definirTelaCheia, novoSemente };
+  const fluxo = criarFluxo({
+    opcoes: guardador,
+    pegarRegistro,
+    salvar: salvamentoAutomatico.descarregar,
+    sair: plataforma.sair,
+    pegarConquistas: conquistas.listar,
+    ...comuns,
+    definirDicasLigadas: (ligado: boolean) => painel.definirDicasLigadas(ligado),
+    irParaRegiao: (regiao: IdDaRegiao) => irParaRegiao(painel, jogo, desenho, regiao),
+    controles: pegarControles,
+    avisoDoSalvamento: avisoPara(guardado.salvar),
+    aoNovoJogo() {
+      abertura.comecar();
+      apagarJogo(plataforma).catch((erro: unknown) => console.warn(erro));
     },
   });
-  saveSettingsOnChange(settings, game, platform);
-  const sounds = createFrameSounds(audio, game);
-  const feel = createPlayerFeel();
-  const afterStep = createAfterStep(game, flow.screens, view, settings);
-  const followPlayer = createPlayerCamera(view, game, settings, feel);
-  const playing = () => flow.screens.current() === 'playing';
-  const quickShop = startQuickShop(ui, game, playing, hud, (sound) => audio.play(sound));
-  game.bus.subscribe((event) => hud.react(event, game.state));
-  showRegionPhotos(ui, game, view);
-  let drawn = false;
-  loop = createLoop({
-    step(dtSeconds) {
-      game.step(dtSeconds);
-      afterStep();
-      quickShop.step();
+  salvarOpcoesNaMudanca(guardador, jogo, plataforma);
+  const sons = criarSonsDoQuadro(audio, jogo);
+  const depoisPasso = criarDepoisPasso(jogo, fluxo.telas, desenho, guardador);
+  const seguirJogador = criarCameraDoJogador(desenho, jogo, guardador, criarSensacaoDoJogador());
+  const tocando = () => fluxo.telas.atual() === 'playing';
+  const lojaRapida = comecarLojaRapida(ui, jogo, tocando, painel, (som) => audio.tocar(som));
+  jogo.canal.escutar((evento) => painel.reagir(evento, jogo.estado));
+  mostrarFotosDaRegiao(ui, jogo, desenho);
+  let desenhado = false;
+  ciclo = criarCiclo({
+    passo(dtEmSegundos) {
+      jogo.passo(dtEmSegundos);
+      depoisPasso();
+      lojaRapida.passo();
     },
-    render(alpha, frameSeconds) {
-      const held = flow.screens.current() === 'playing' && game.input.pull;
-      view.setPulling(held);
-      sounds(held, flow.screens.current(), flow.screens.overMenu());
+    desenhar(alpha, quadroEmSegundos) {
+      const segurado = tocando() && jogo.entrada.pull;
+      desenho.definirPuxando(segurado);
+      sons(segurado, fluxo.telas.atual(), fluxo.telas.sobreMenu());
       // Com o menu cobrindo a tela, o 3D para de desenhar (fica o último quadro).
-      const covered = drawn && flow.screens.overMenu();
-      if (!covered) view.update(game.state, frameSeconds, options.water);
-      if (!options.fixedView) {
-        if (flow.screens.overMenu()) applyMenuCamera(view.camera, performance.now() / 1000);
-        else {
-          followPlayer(alpha, frameSeconds);
-        }
-        view.shake(frameSeconds);
-      } else clearForInspection(view);
-      showScoreboard(view, game);
-      showIntro(intro, view, hud, flow.screens, frameSeconds);
-      if (!covered) view.render();
-      drawn = true;
-      hud.update(game.state);
-      quickShop.frame();
-      options.onFrame(frameSeconds);
-      const paused = flow.screens.current() === 'paused';
-      if (options.watchQuality(frameSeconds, paused)) hud.warnSlow();
+      const coberto = desenhado && fluxo.telas.sobreMenu();
+      if (!coberto) desenho.atualizar(jogo.estado, quadroEmSegundos, opcoes.water);
+      if (!opcoes.desenhoFixo) {
+        if (fluxo.telas.sobreMenu()) aplicarCameraDoMenu(desenho.camera, performance.now() / 1000);
+        else seguirJogador(alpha, quadroEmSegundos);
+        desenho.tremer(quadroEmSegundos);
+      } else limparParaConferencia(desenho);
+      mostrarPlacar(desenho, jogo);
+      mostrarAbertura(abertura, desenho, painel, fluxo.telas, quadroEmSegundos);
+      if (!coberto) desenho.desenhar();
+      desenhado = true;
+      painel.atualizar(jogo.estado);
+      lojaRapida.quadro();
+      opcoes.aoQuadro(quadroEmSegundos);
+      if (opcoes.qualidadeDaVigia(quadroEmSegundos, fluxo.telas.atual() === 'paused'))
+        painel.avisarLento();
     },
   });
-  loop.setPaused(pause.isPaused());
-  watchFocus(pause, autosave.now);
-  if (options.skipMenu) flow.screens.go('playing');
-  if (!options.manualClock) runLoop(loop, settings);
-  return { game, screens: flow.screens, loop };
+  ciclo.definirPausado(pausa.estaPausado());
+  vigiarFoco(pausa, salvamentoAutomatico.agora);
+  if (opcoes.pularMenu) fluxo.telas.go('playing');
+  if (!opcoes.relogioManual) rodarCiclo(ciclo, guardador);
+  return { jogo, telas: fluxo.telas, ciclo };
 }

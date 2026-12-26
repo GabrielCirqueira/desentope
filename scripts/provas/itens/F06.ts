@@ -10,22 +10,22 @@ const RECEITA = {
 export default async function prova(p: Palco): Promise<void> {
   await p.montar(RECEITA);
   // Um monte de sacolas, que tem cor para mostrar.
-  const pile = 23;
-  await p.olharPara(pile, 3);
+  const monte = 23;
+  await p.olharPara(monte, 3);
   await p.segundos(1.4);
   await p.foto('1-monte-sujo');
   await p.segurar('Mouse0');
-  await p.ate(`s.targets[${pile}].wash >= 0.55`);
+  await p.ate(`s.alvos[${monte}].lavagem >= 0.55`);
   await p.foto('2-metade');
-  await p.ate(`s.targets[${pile}].wash >= 1`);
+  await p.ate(`s.alvos[${monte}].lavagem >= 1`);
   await p.soltar('Mouse0');
   await p.segundos(0.8);
   await p.foto('3-lavado');
 
   await p.montar(RECEITA);
-  const bottle = 81;
-  await p.olharPara(bottle, 1.3);
-  const onde = () => p.estado(`[s.targets[${bottle}].x, s.targets[${bottle}].z]`);
+  const garrafa = 81;
+  await p.olharPara(garrafa, 1.3);
+  const onde = () => p.estado(`[s.alvos[${garrafa}].x, s.alvos[${garrafa}].z]`);
   const antes = await onde();
   await p.foto('4-garrafa-antes');
   await p.segurar('Mouse0');
@@ -37,7 +37,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.soltar('Mouse0');
 
   await p.montar(RECEITA);
-  await p.olharPara({ x: -6.5, z: 1, height: 0 }, 3);
+  await p.olharPara({ x: -6.5, z: 1, altura: 0 }, 3);
   await p.segurar('Mouse0');
   for (let i = 0; i < 50; i++) {
     await p.rodar('window.__palco.mouse(9, 0)');

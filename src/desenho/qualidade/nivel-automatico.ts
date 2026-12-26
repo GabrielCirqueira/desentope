@@ -1,55 +1,59 @@
-import { QUALITY } from '#configuracao/qualidade/niveis';
+import { QUALIDADE } from '#configuracao/qualidade/niveis';
 
-export interface SlowWatchOptions {
+export interface OpcoesDaVigiaLenta {
   /** No modo automático a primeira medida é curta; depois vale a lenta e longa. */
-  automatic: boolean;
+  automatico: boolean;
 }
 
 /**
  * Vigia os tempos de quadro e diz uma vez só quando o jogo está pesado demais.
  * Só sugere: quem decide é a pessoa.
  */
-export function createSlowWatch({ automatic }: SlowWatchOptions) {
-  const { suggest } = QUALITY;
-  let warmup = suggest.warmupSeconds;
-  let elapsed = 0;
-  let frames = 0;
-  let slowSeconds = 0;
-  let firstSampleDone = !automatic;
-  let said = false;
+export function criarVigiaLenta({ automatico }: OpcoesDaVigiaLenta) {
+  const { sugerir } = QUALIDADE;
+  let aquecimento = sugerir.aquecimentoEmSegundos;
+  let decorrido = 0;
+  let quadros = 0;
+  let lentoEmSegundos = 0;
+  let primeiraAmostraPronta = !automatico;
+  let dito = false;
 
-  const judgeWindow = (windowSeconds: number): boolean => {
-    const fps = frames / elapsed;
-    const slow = fps < suggest.slowAverageFps;
-    elapsed = 0;
-    frames = 0;
-    slowSeconds = slow ? slowSeconds + windowSeconds : 0;
-    return slow;
+  const julgarJanela = (janelaEmSegundos: number): boolean => {
+    const quadrosPorSegundo = quadros / decorrido;
+    const lento = quadrosPorSegundo < sugerir.quadrosDaMediaLenta;
+    decorrido = 0;
+    quadros = 0;
+    lentoEmSegundos = lento ? lentoEmSegundos + janelaEmSegundos : 0;
+    return lento;
   };
 
   return {
     /** Devolve true no momento em que vale sugerir baixar a qualidade. */
-    add(frameSeconds: number): boolean {
+    acrescentar(quadroEmSegundos: number): boolean {
       // Pausa e quadro de duração zero não contam; pausa longa também não.
-      if (said || frameSeconds <= 0 || frameSeconds > QUALITY.adaptive.ignoreFrameSeconds) {
+      if (
+        dito ||
+        quadroEmSegundos <= 0 ||
+        quadroEmSegundos > QUALIDADE.ajustavel.quadroDoDescarteEmSegundos
+      ) {
         return false;
       }
-      if (warmup > 0) {
-        warmup -= frameSeconds;
+      if (aquecimento > 0) {
+        aquecimento -= quadroEmSegundos;
         return false;
       }
-      elapsed += frameSeconds;
-      frames += 1;
-      if (!firstSampleDone) {
-        if (elapsed < suggest.firstSampleSeconds) return false;
-        firstSampleDone = true;
-        said = judgeWindow(suggest.firstSampleSeconds);
-        return said;
+      decorrido += quadroEmSegundos;
+      quadros += 1;
+      if (!primeiraAmostraPronta) {
+        if (decorrido < sugerir.primeiraAmostraEmSegundos) return false;
+        primeiraAmostraPronta = true;
+        dito = julgarJanela(sugerir.primeiraAmostraEmSegundos);
+        return dito;
       }
-      if (elapsed < 1) return false;
-      judgeWindow(1);
-      said = slowSeconds >= suggest.slowSeconds;
-      return said;
+      if (decorrido < 1) return false;
+      julgarJanela(1);
+      dito = lentoEmSegundos >= sugerir.lentoEmSegundos;
+      return dito;
     },
   };
 }

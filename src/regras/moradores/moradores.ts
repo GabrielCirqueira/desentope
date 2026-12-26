@@ -1,134 +1,138 @@
-import { SHOPPING } from '#configuracao/feira/fregueses';
-import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
+import { COMPRAS } from '#configuracao/feira/fregueses';
+import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import {
-  PARTY,
-  PASSERS,
-  RESIDENT,
-  RESIDENTS,
-  type ResidentId,
-  type ResidentRules,
-  STOPS_BY_REGION,
+  FESTA,
+  type IdDoMorador,
+  MORADOR,
+  MORADORES,
+  PARADAS_POR_REGIAO,
+  PASSANTES,
+  type RegrasDoMorador,
 } from '#configuracao/moradores/moradores';
-import { fishSellerPose, runnerPose, shoppingPose } from '#regras/feira/fregueses';
-import { circlingPose, seatedResident, seesawPartner } from '#regras/parque/visitantes';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { poseDasCompras, poseDoCorredor, poseDoVendedorDoPeixe } from '#regras/feira/fregueses';
+import { moradorSentado, parceiroDaGangorra, poseRodeando } from '#regras/parque/visitantes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export interface ResidentPose {
+export interface PoseDoMorador {
   /** Na roda da festa: vai direto para o lugar, sem vir andando. */
   party?: boolean;
   /** Passos mais ligeiros (o Léo na feira). */
-  running?: boolean;
-  sitting?: boolean;
+  correndo?: boolean;
+  sentando?: boolean;
   /** Assento mais alto que um banco comum, em metros. */
-  seatLift?: number;
+  elevacaoDoAssento?: number;
   x: number;
   z: number;
-  moving: boolean;
+  andando: boolean;
   /** Para onde olha, em radianos (0 = para +z). */
-  facing: number;
+  virado: number;
 }
 
 /** Quem já chegou à praça, pela regra de cada um (tópico 170). */
-export function residentArrived(state: GameState, id: ResidentId): boolean {
-  const { revival } = state;
+export function chegouDoMorador(estado: EstadoDoJogo, id: IdDoMorador): boolean {
+  const { reabertura } = estado;
   // Na feira todos vêm quando a primeira barraca é montada.
-  if (state.region !== 'plaza') return revival.repaired.some(Boolean);
+  if (estado.regiao !== 'plaza') return reabertura.consertado.some(Boolean);
   switch (id) {
     case 'cida':
-      return state.playSeconds >= RESIDENT.cidaArrivalSeconds;
+      return estado.segundosJogados >= MORADOR.chegadaDaCidaEmSegundos;
     case 'jorge':
-      return revival.repaired.some(Boolean);
+      return reabertura.consertado.some(Boolean);
     case 'manoel':
-      return revival.shopOpen[0] === true;
+      return reabertura.shopOpen[0] === true;
     case 'leo':
-      return state.areas[1]?.done === true;
+      return estado.areas[1]?.done === true;
   }
 }
 
-const partying = (state: GameState): boolean =>
-  state.region === 'plaza' && (state.revival.partySeconds ?? 0) > 0;
+const festejando = (estado: EstadoDoJogo): boolean =>
+  estado.regiao === 'plaza' && (estado.reabertura.festaEmSegundos ?? 0) > 0;
 
 /** Na festa, os quatro moradores e quem passeia fazem uma roda em volta da fonte. */
-function inParty(state: GameState, seat: number): ResidentPose {
-  const fountain = dataOf(state).repairs[PARTY.fountainRepair];
-  const { x, z } = fountain ?? REVIVAL.fountain;
-  const angle = (seat / (RESIDENTS.length + PASSERS.length)) * Math.PI * 2;
-  const dx = Math.sin(angle) * PARTY.radiusMeters;
-  const dz = Math.cos(angle) * PARTY.radiusMeters;
-  return { x: x + dx, z: z + dz, moving: false, facing: Math.atan2(-dx, -dz), party: true };
+function naFesta(estado: EstadoDoJogo, assento: number): PoseDoMorador {
+  const fonte = dadosDe(estado).consertos[FESTA.consertoDaFonte];
+  const { x, z } = fonte ?? REABERTURA.fountain;
+  const angulo = (assento / (MORADORES.length + PASSANTES.length)) * Math.PI * 2;
+  const dx = Math.sin(angulo) * FESTA.raioEmMetros;
+  const dz = Math.cos(angulo) * FESTA.raioEmMetros;
+  return { x: x + dx, z: z + dz, andando: false, virado: Math.atan2(-dx, -dz), party: true };
 }
 
 /** O vaivém entre duas paradas, esperando em cada uma. `t` é o tempo dentro do ciclo. */
-function pace(stops: ResidentRules['stops'], t: number): ResidentPose {
-  const [[ax, az], [bx, bz]] = stops;
-  const walk = Math.max(0.1, Math.hypot(bx - ax, bz - az)) / RESIDENT.walkMetersPerSecond;
-  const moment = t % (2 * (RESIDENT.pauseSeconds + walk));
-  const back = moment >= RESIDENT.pauseSeconds + walk;
-  const stretch = moment - (back ? RESIDENT.pauseSeconds + walk : 0);
-  const moving = stretch >= RESIDENT.pauseSeconds;
-  const share = moving ? (stretch - RESIDENT.pauseSeconds) / walk : 0;
-  const along = back ? 1 - share : share;
-  const dir = Math.atan2(bx - ax, bz - az);
+function ritmo(paradas: RegrasDoMorador['paradas'], t: number): PoseDoMorador {
+  const [[ax, az], [bx, bz]] = paradas;
+  const caminhada =
+    Math.max(0.1, Math.hypot(bx - ax, bz - az)) / MORADOR.caminhadaEmMetrosPorSegundo;
+  const momento = t % (2 * (MORADOR.pausaEmSegundos + caminhada));
+  const fundo = momento >= MORADOR.pausaEmSegundos + caminhada;
+  const esticar = momento - (fundo ? MORADOR.pausaEmSegundos + caminhada : 0);
+  const andando = esticar >= MORADOR.pausaEmSegundos;
+  const parte = andando ? (esticar - MORADOR.pausaEmSegundos) / caminhada : 0;
+  const aoLongo = fundo ? 1 - parte : parte;
+  const direcao = Math.atan2(bx - ax, bz - az);
   return {
-    x: ax + (bx - ax) * along,
-    z: az + (bz - az) * along,
-    moving,
-    facing: back ? dir + Math.PI : dir,
+    x: ax + (bx - ax) * aoLongo,
+    z: az + (bz - az) * aoLongo,
+    andando,
+    virado: fundo ? direcao + Math.PI : direcao,
   };
 }
 
 /** Na feira quem compra, atende ou corre não fica no vaivém. `null` = segue o vaivém. */
-function atMarket(state: GameState, id: ResidentId, frozen: boolean): ResidentPose | null {
-  if (state.region !== 'market') return null;
-  const seconds = frozen ? 0 : state.playSeconds;
-  if (id === 'cida') return shoppingPose(state, SHOPPING.cida, seconds);
-  if (id === 'jorge') return fishSellerPose(state);
-  if (id === 'leo') return frozen ? { ...runnerPose(0), moving: false } : runnerPose(seconds);
+function naFeira(estado: EstadoDoJogo, id: IdDoMorador, congelado: boolean): PoseDoMorador | null {
+  if (estado.regiao !== 'market') return null;
+  const segundos = congelado ? 0 : estado.segundosJogados;
+  if (id === 'cida') return poseDasCompras(estado, COMPRAS.cida, segundos);
+  if (id === 'jorge') return poseDoVendedorDoPeixe(estado);
+  if (id === 'leo')
+    return congelado ? { ...poseDoCorredor(0), andando: false } : poseDoCorredor(segundos);
   return null;
 }
 
 /** No parque o Seu Jorge e a Dona Cida sentam, e o Léo corre. */
-function atPark(state: GameState, id: ResidentId, frozen: boolean): ResidentPose | null {
-  if (state.region !== 'park') return null;
-  if (id !== 'leo') return seatedResident(state, id);
-  if (frozen) return { ...circlingPose(0), moving: false };
-  return seesawPartner(state) ?? circlingPose(state.playSeconds);
+function noParque(estado: EstadoDoJogo, id: IdDoMorador, congelado: boolean): PoseDoMorador | null {
+  if (estado.regiao !== 'park') return null;
+  if (id !== 'leo') return moradorSentado(estado, id);
+  if (congelado) return { ...poseRodeando(0), andando: false };
+  return parceiroDaGangorra(estado) ?? poseRodeando(estado.segundosJogados);
 }
 
 /** Os dois fregueses da feira. */
-export function customerPose(state: GameState, index: number): ResidentPose | null {
-  const who = SHOPPING.customers[index];
-  return who && state.region === 'market' ? shoppingPose(state, who) : null;
+export function poseDaFreguesa(estado: EstadoDoJogo, indice: number): PoseDoMorador | null {
+  const quem = COMPRAS.fregueses[indice];
+  return quem && estado.regiao === 'market' ? poseDasCompras(estado, quem) : null;
 }
 
 /** Onde o morador está agora: anda entre as duas paradas e espera em cada uma. */
-export function residentPose(state: GameState, id: ResidentId): ResidentPose | null {
+export function poseDoMorador(estado: EstadoDoJogo, id: IdDoMorador): PoseDoMorador | null {
   // Cidade limpa: todos ficam na roda, mesmo depois que a festa acaba.
-  if ((state.finished && state.region === 'plaza') || partying(state))
-    return inParty(
-      state,
-      RESIDENTS.findIndex((rules) => rules.id === id),
+  if ((estado.terminado && estado.regiao === 'plaza') || festejando(estado))
+    return naFesta(
+      estado,
+      MORADORES.findIndex((regras) => regras.id === id),
     );
-  if (!residentArrived(state, id)) return null;
-  const index = RESIDENTS.findIndex((rules) => rules.id === id);
-  const rules = RESIDENTS[index];
-  if (!rules) return null;
-  const stops = state.region === 'plaza' ? rules.stops : STOPS_BY_REGION[state.region][rules.id];
-  const { request } = state.revival;
-  const frozen = request.stage !== 'none' && request.giver === id;
-  const special = atMarket(state, id, frozen) ?? atPark(state, id, frozen);
-  return special ?? pace(stops, frozen ? 0 : state.playSeconds + index * 17);
+  if (!chegouDoMorador(estado, id)) return null;
+  const indice = MORADORES.findIndex((regras) => regras.id === id);
+  const regras = MORADORES[indice];
+  if (!regras) return null;
+  const paradas =
+    estado.regiao === 'plaza' ? regras.paradas : PARADAS_POR_REGIAO[estado.regiao][regras.id];
+  const { pedido } = estado.reabertura;
+  const congelado = pedido.etapa !== 'none' && pedido.mandante === id;
+  const especial = naFeira(estado, id, congelado) ?? noParque(estado, id, congelado);
+  return especial ?? ritmo(paradas, congelado ? 0 : estado.segundosJogados + indice * 17);
 }
 
 /** Quem veio passear na praça, se já há lojas abertas para isso. */
-export function passerPose(state: GameState, index: number): ResidentPose | null {
-  const rules = PASSERS[index];
-  if (!rules || state.region !== 'plaza') return null;
-  if (partying(state)) return inParty(state, RESIDENTS.length + index);
-  if (state.revival.shopOpen.filter(Boolean).length < rules.shops) return null;
-  return pace(rules.stops, state.playSeconds + index * 29 + 11);
+export function poseDoPassante(estado: EstadoDoJogo, indice: number): PoseDoMorador | null {
+  const regras = PASSANTES[indice];
+  if (!regras || estado.regiao !== 'plaza') return null;
+  if (festejando(estado)) return naFesta(estado, MORADORES.length + indice);
+  if (estado.reabertura.shopOpen.filter(Boolean).length < regras.lojas) return null;
+  return ritmo(regras.paradas, estado.segundosJogados + indice * 29 + 11);
 }
 
 /** Quem está pedindo ou já pediu o chamado de agora. */
-export const requestGiver = (state: GameState): ResidentId | null => state.revival.request.giver;
+export const mandanteDoPedido = (estado: EstadoDoJogo): IdDoMorador | null =>
+  estado.reabertura.pedido.mandante;

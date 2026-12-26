@@ -1,34 +1,40 @@
 // As barracas da feira (tópico 188): cada uma montada ajuda em algo, em qualquer região.
-import { SLOT_ACTIONS, STALL_PERK } from '#configuracao/regioes/regioes';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
+import { ACOES_DO_LUGAR, VANTAGEM_DA_BARRACA } from '#configuracao/regioes/regioes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Quais conserto/montagem da feira estão feitos, esteja a pessoa onde estiver. */
-function marketDone(state: GameState): readonly boolean[] {
-  const revival = state.region === 'market' ? state.revival : state.regionSlots.market?.revival;
-  return revival?.repaired ?? [];
+function feiraPronta(estado: EstadoDoJogo): readonly boolean[] {
+  const reabertura =
+    estado.regiao === 'market' ? estado.reabertura : estado.lugaresDaRegiao.market?.reabertura;
+  return reabertura?.consertado ?? [];
 }
 
 /** Quanto o material paga a mais por causa das barracas de fruta e de peixe montadas. */
-export function sellFactor(state: GameState, material: string): number {
-  const done = marketDone(state);
-  let factor = 1;
-  for (const [index, rules] of regionData('market').repairs.entries()) {
-    const perk = SLOT_ACTIONS[rules.slotId ?? '']?.perk;
-    if (done[index] === true && perk?.kind === 'sell' && perk.materials.includes(material)) {
-      factor += STALL_PERK.sellBonusShare;
+export function venderFator(estado: EstadoDoJogo, material: string): number {
+  const pronto = feiraPronta(estado);
+  let fator = 1;
+  for (const [indice, regras] of dadosDaRegiao('market').consertos.entries()) {
+    const vantagem = ACOES_DO_LUGAR[regras.idDoLugar ?? '']?.vantagem;
+    if (
+      pronto[indice] === true &&
+      vantagem?.tipo === 'sell' &&
+      vantagem.materials.includes(material)
+    ) {
+      fator += VANTAGEM_DA_BARRACA.parteDoBonusDaVenda;
     }
   }
-  return factor;
+  return fator;
 }
 
 /** Quanto se anda mais depressa por causa das barracas de pastel montadas. */
-export function walkFactor(state: GameState): number {
-  const done = marketDone(state);
-  let factor = 1;
-  for (const [index, rules] of regionData('market').repairs.entries()) {
-    const perk = SLOT_ACTIONS[rules.slotId ?? '']?.perk;
-    if (done[index] === true && perk?.kind === 'walk') factor += STALL_PERK.walkBonusShare;
+export function andarFator(estado: EstadoDoJogo): number {
+  const pronto = feiraPronta(estado);
+  let fator = 1;
+  for (const [indice, regras] of dadosDaRegiao('market').consertos.entries()) {
+    const vantagem = ACOES_DO_LUGAR[regras.idDoLugar ?? '']?.vantagem;
+    if (pronto[indice] === true && vantagem?.tipo === 'walk')
+      fator += VANTAGEM_DA_BARRACA.parteDoBonusDaCaminhada;
   }
-  return factor;
+  return fator;
 }

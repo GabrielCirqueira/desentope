@@ -2,161 +2,168 @@
 // mapa gravado, monta a entrada de 6 m com paredes, chão, fachada ao fundo e 3 peças da região,
 // e gira a grade na dobradiça com os cones saltando ao abrir.
 import { Group, type Object3D, type Scene } from 'three';
-import type { ModelName } from '#configuracao/cena/modelos';
-import { SHOPS } from '#configuracao/reabertura/lojas';
-import { PORTAL_SCENE, type PortalPiece } from '#configuracao/regioes/cenario-do-portao';
-import { PLAZA_BASE } from '#configuracao/regioes/mapa';
-import { PORTAL_VIEW as VIEW } from '#configuracao/regioes/portoes-na-tela';
-import { PLAZA_PORTALS, type Portal } from '#configuracao/regioes/regioes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { addMerged } from '#desenho/regioes/mapa';
-import type { GameState } from '#regras/partida/estado';
-import { regionData } from '#regras/regioes/dados-da-regiao';
-import { gateStage } from '#regras/regioes/regioes';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import { LOJAS } from '#configuracao/reabertura/lojas';
+import { CENA_DO_PORTAL, type PecaDoPortal } from '#configuracao/regioes/cenario-do-portao';
+import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import { DESENHO_DO_PORTAL as VIEW } from '#configuracao/regioes/portoes-na-tela';
+import { PORTAIS_DA_PRACA, type Portal } from '#configuracao/regioes/regioes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { acrescentarJuntado } from '#desenho/regioes/mapa';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import { etapaDoPortao } from '#regras/regioes/regioes';
 
-const GROUND = regionData('plaza').ground;
+const TERRENO = dadosDaRegiao('plaza').terreno;
 
-interface PortalState {
-  hinge: Object3D;
+interface EstadoDoPortal {
+  dobradica: Object3D;
   cones: Object3D[];
   /** 0 fechada a 1 aberta. */
-  open: number;
+  aberto: number;
   /** Segundos desde que abriu; -1 = ainda fechada. */
-  jump: number;
+  pulo: number;
 }
 
-const clone = (models: ModelStore, name: ModelName): Object3D => models.getLightModel(name).clone();
+const copiar = (modelos: AcervoDeModelos, nome: NomeDoModelo): Object3D =>
+  modelos.pegarModeloDaLuz(nome).clone();
 
-const approach = (value: number, target: number, step: number): number =>
-  value + Math.sign(target - value) * Math.min(Math.abs(target - value), step);
+const aproximar = (valor: number, alvo: number, passo: number): number =>
+  valor + Math.sign(alvo - valor) * Math.min(Math.abs(alvo - valor), passo);
 
-function wallCoord(portal: Portal): { x: number; z: number } {
+function coordenadaDaParede(portal: Portal): { x: number; z: number } {
   return {
-    x: Math.round(portal.x + Math.sin(portal.rotationY) * PORTAL_SCENE.wallOffsetMeters),
-    z: Math.round(portal.z + Math.cos(portal.rotationY) * PORTAL_SCENE.wallOffsetMeters),
+    x: Math.round(portal.x + Math.sin(portal.rotationY) * CENA_DO_PORTAL.desvioDaParedeEmMetros),
+    z: Math.round(portal.z + Math.cos(portal.rotationY) * CENA_DO_PORTAL.desvioDaParedeEmMetros),
   };
 }
 
 /** Os módulos de fachada comum atrás de cada portão que saem do desenho para abrir o vão. */
-export function portalHiddenItems(): typeof PLAZA_BASE.items {
-  return PLAZA_PORTALS.flatMap((portal) => {
-    const wall = wallCoord(portal);
-    return PLAZA_BASE.items.filter(
+export function itensEscondidosDoPortal(): typeof BASE_DA_PRACA.items {
+  return PORTAIS_DA_PRACA.flatMap((portal) => {
+    const parede = coordenadaDaParede(portal);
+    return BASE_DA_PRACA.items.filter(
       (item) =>
         item.model.startsWith('building-') &&
-        item.position[0] === wall.x &&
-        item.position[2] === wall.z &&
-        !SHOPS.some((shop) => shop.x === item.position[0] && shop.z === item.position[2]),
+        item.position[0] === parede.x &&
+        item.position[2] === parede.z &&
+        !LOJAS.some((loja) => loja.x === item.position[0] && loja.z === item.position[2]),
     );
   });
 }
 
 /** Todos os modelos leves usados pelos portões e pelos cenários de 6 m atrás deles. */
-export function getPortalModels(): ModelName[] {
-  const names = new Set<ModelName>(['fence-gate', 'cone', 'building-a-blank']);
-  for (const region of Object.values(PORTAL_SCENE.regions)) {
-    if (!region) continue;
-    for (const piece of [...region.floors, ...region.backFacade, ...region.pieces]) {
-      names.add(piece.model);
+export function pegarModelosDoPortal(): NomeDoModelo[] {
+  const nomes = new Set<NomeDoModelo>(['fence-gate', 'cone', 'building-a-blank']);
+  for (const regiao of Object.values(CENA_DO_PORTAL.regioes)) {
+    if (!regiao) continue;
+    for (const peca of [...regiao.chaos, ...regiao.fachadaDoFundo, ...regiao.pecas]) {
+      nomes.add(peca.model);
     }
   }
-  return [...names];
+  return [...nomes];
 }
 
-function addPiece(parent: Object3D, models: ModelStore, piece: PortalPiece): void {
-  const object = clone(models, piece.model);
-  object.position.set(piece.x, piece.y, piece.z);
-  object.rotation.y = piece.rotationY;
-  parent.add(object);
+function acrescentarPeca(pai: Object3D, modelos: AcervoDeModelos, peca: PecaDoPortal): void {
+  const objeto = copiar(modelos, peca.model);
+  objeto.position.set(peca.x, peca.y, peca.z);
+  objeto.rotation.y = peca.rotationY;
+  pai.add(objeto);
 }
 
 /** Monta a entrada de 6 m atrás do portão: chão, paredes dos dois lados, fachada e 3 peças. */
-function buildBackdrop(scene: Scene, models: ModelStore, portal: Portal, y: number): void {
-  const region = PORTAL_SCENE.regions[portal.to as keyof typeof PORTAL_SCENE.regions];
-  if (!region) return;
-  const wall = wallCoord(portal);
-  const entry = new Group();
-  entry.position.set(wall.x, y, wall.z);
-  entry.rotation.y = portal.rotationY;
-  for (const side of PORTAL_SCENE.sideWalls) {
-    for (const height of side.heights) {
-      addPiece(entry, models, {
+function montarFundo(cena: Scene, modelos: AcervoDeModelos, portal: Portal, y: number): void {
+  const regiao = CENA_DO_PORTAL.regioes[portal.to as keyof typeof CENA_DO_PORTAL.regioes];
+  if (!regiao) return;
+  const parede = coordenadaDaParede(portal);
+  const entrada = new Group();
+  entrada.position.set(parede.x, y, parede.z);
+  entrada.rotation.y = portal.rotationY;
+  for (const lado of CENA_DO_PORTAL.paredesDoLado) {
+    for (const altura of lado.alturas) {
+      acrescentarPeca(entrada, modelos, {
         model: 'building-a-blank',
-        x: side.x,
-        y: height,
-        z: side.z,
-        rotationY: side.rotationY,
+        x: lado.x,
+        y: altura,
+        z: lado.z,
+        rotationY: lado.rotationY,
       });
     }
   }
-  for (const piece of [...region.floors, ...region.backFacade, ...region.pieces]) {
-    addPiece(entry, models, piece);
+  for (const peca of [...regiao.chaos, ...regiao.fachadaDoFundo, ...regiao.pecas]) {
+    acrescentarPeca(entrada, modelos, peca);
   }
-  addMerged(scene, entry);
+  acrescentarJuntado(cena, entrada);
 }
 
 /** A grade gira na dobradiça até abrir e, na hora em que abre, os cones saltam uma vez. */
-function animate(
-  portal: PortalState,
-  rotationY: number,
-  opened: boolean,
-  settled: boolean,
+function animar(
+  portal: EstadoDoPortal,
+  yDoGiro: number,
+  aberto: boolean,
+  assentado: boolean,
   dt: number,
 ): void {
-  if (settled && opened) {
-    portal.open = 1;
-    portal.jump = VIEW.coneJumpSeconds;
+  if (assentado && aberto) {
+    portal.aberto = 1;
+    portal.pulo = VIEW.puloDoConeEmSegundos;
   }
-  if (opened && portal.jump < 0) portal.jump = 0;
-  portal.open = approach(portal.open, opened ? 1 : 0, dt / VIEW.openSeconds);
-  portal.hinge.rotation.y = rotationY + portal.open * VIEW.openAngle;
-  const jumping = portal.jump >= 0 && portal.jump < VIEW.coneJumpSeconds;
-  if (jumping) portal.jump += dt;
-  const arc = jumping ? Math.sin((portal.jump / VIEW.coneJumpSeconds) * Math.PI) : 0;
-  const lift = arc * VIEW.coneJumpMeters;
-  for (const [index, cone] of portal.cones.entries()) {
-    const ground = GROUND.heightAt(cone.position.x, cone.position.z) ?? 0;
-    cone.position.y = ground + lift;
-    cone.rotation.z = (index === 0 ? -1 : 1) * arc * PORTAL_SCENE.coneTiltRadians;
+  if (aberto && portal.pulo < 0) portal.pulo = 0;
+  portal.aberto = aproximar(portal.aberto, aberto ? 1 : 0, dt / VIEW.abertoEmSegundos);
+  portal.dobradica.rotation.y = yDoGiro + portal.aberto * VIEW.anguloAberto;
+  const pulando = portal.pulo >= 0 && portal.pulo < VIEW.puloDoConeEmSegundos;
+  if (pulando) portal.pulo += dt;
+  const arc = pulando ? Math.sin((portal.pulo / VIEW.puloDoConeEmSegundos) * Math.PI) : 0;
+  const elevacao = arc * VIEW.puloDoConeEmMetros;
+  for (const [indice, cone] of portal.cones.entries()) {
+    const terreno = TERRENO.alturaEm(cone.position.x, cone.position.z) ?? 0;
+    cone.position.y = terreno + elevacao;
+    cone.rotation.z = (indice === 0 ? -1 : 1) * arc * CENA_DO_PORTAL.inclinacaoDoConeEmRadianos;
   }
 }
 
-export function createPortals(scene: Scene, models: ModelStore) {
-  let first = true;
-  const portals = PLAZA_PORTALS.map((portal) => {
-    const y = GROUND.heightAt(portal.x, portal.z) ?? 0;
-    buildBackdrop(scene, models, portal, y);
-    const hinge = new Group();
-    const hingeX = Math.cos(portal.rotationY) * -PORTAL_SCENE.hingeMeters;
-    const hingeZ = -Math.sin(portal.rotationY) * -PORTAL_SCENE.hingeMeters;
-    hinge.position.set(portal.x + hingeX, y, portal.z + hingeZ);
-    hinge.rotation.y = portal.rotationY;
-    const gate = clone(models, 'fence-gate');
-    gate.position.x = PORTAL_SCENE.hingeMeters;
-    hinge.add(gate);
-    scene.add(hinge);
-    const cones = [-1, 1].map((side) => {
-      const cone = clone(models, 'cone');
+export function criarPortais(cena: Scene, modelos: AcervoDeModelos) {
+  let primeiro = true;
+  const portais = PORTAIS_DA_PRACA.map((portal) => {
+    const y = TERRENO.alturaEm(portal.x, portal.z) ?? 0;
+    montarFundo(cena, modelos, portal, y);
+    const dobradica = new Group();
+    const xDaDobradica = Math.cos(portal.rotationY) * -CENA_DO_PORTAL.dobradicaEmMetros;
+    const zDaDobradica = -Math.sin(portal.rotationY) * -CENA_DO_PORTAL.dobradicaEmMetros;
+    dobradica.position.set(portal.x + xDaDobradica, y, portal.z + zDaDobradica);
+    dobradica.rotation.y = portal.rotationY;
+    const portao = copiar(modelos, 'fence-gate');
+    portao.position.x = CENA_DO_PORTAL.dobradicaEmMetros;
+    dobradica.add(portao);
+    cena.add(dobradica);
+    const cones = [-1, 1].map((lado) => {
+      const cone = copiar(modelos, 'cone');
       // Os cones ficam de cada lado da grade, do lado de dentro da praça.
-      const sideX = Math.cos(portal.rotationY) * VIEW.coneSideMeters * side;
-      const sideZ = -Math.sin(portal.rotationY) * VIEW.coneSideMeters * side;
-      const inX = -Math.sin(portal.rotationY) * VIEW.coneInMeters;
-      const inZ = -Math.cos(portal.rotationY) * VIEW.coneInMeters;
-      cone.position.set(portal.x + sideX + inX, y, portal.z + sideZ + inZ);
-      scene.add(cone);
+      const xDoLado = Math.cos(portal.rotationY) * VIEW.ladoDoConeEmMetros * lado;
+      const zDoLado = -Math.sin(portal.rotationY) * VIEW.ladoDoConeEmMetros * lado;
+      const emX = -Math.sin(portal.rotationY) * VIEW.coneEmEmMetros;
+      const emZ = -Math.cos(portal.rotationY) * VIEW.coneEmEmMetros;
+      cone.position.set(portal.x + xDoLado + emX, y, portal.z + zDoLado + emZ);
+      cena.add(cone);
       return cone;
     });
-    return { hinge, cones, open: 0, jump: -1 } satisfies PortalState;
+    return { dobradica, cones, aberto: 0, pulo: -1 } satisfies EstadoDoPortal;
   });
   return {
-    update(state: GameState, dt: number): void {
-      for (const [index, portal] of portals.entries()) {
-        const rules = PLAZA_PORTALS[index];
-        if (rules) {
-          animate(portal, rules.rotationY, gateStage(state, rules.to) === 'enter', first, dt);
+    atualizar(estado: EstadoDoJogo, dt: number): void {
+      for (const [indice, portal] of portais.entries()) {
+        const regras = PORTAIS_DA_PRACA[indice];
+        if (regras) {
+          animar(
+            portal,
+            regras.rotationY,
+            etapaDoPortao(estado, regras.to) === 'enter',
+            primeiro,
+            dt,
+          );
         }
       }
-      first = false;
+      primeiro = false;
     },
   };
 }

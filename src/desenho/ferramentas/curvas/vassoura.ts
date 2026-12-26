@@ -1,8 +1,8 @@
-import type { Curve } from '#desenho/ferramentas/comum/comportamento';
+import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Esfregar: vai para a frente e volta, com o cabo balançando junto. */
-export const broomCurve: Curve = (progress, out) => {
-  const sweep = Math.sin(2 * Math.PI * progress);
-  out.reach = sweep;
-  out.tilt = sweep * 0.5;
+export const curvaDaVassoura: Curva = (progresso, paraFora) => {
+  const varrida = Math.sin(2 * Math.PI * progresso);
+  paraFora.alcance = varrida;
+  paraFora.inclinacao = varrida * 0.5;
 };

@@ -10,91 +10,98 @@ import {
   PlaneGeometry,
   Vector3,
 } from 'three';
-import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
-import { PLANTING } from '#configuracao/parque/plantio';
-import { clip } from '#desenho/feira/barraca-sendo-montada';
+import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
+import { PLANTIO } from '#configuracao/parque/plantio';
+import { cortar } from '#desenho/feira/barraca-sendo-montada';
 
-const size = new Vector3();
-const dummy = new Object3D();
+const tamanho = new Vector3();
+const provisorio = new Object3D();
 
-export interface PlantBuild {
+export interface MontagemDaPlanta {
   /** `seconds` desde o plantio; `scale` é o tamanho final (a regada é maior). */
-  pose(seconds: number, scale: number): void;
+  pose(segundos: number, escala: number): void;
   /** As folhas que caem, soltas no grupo da região. */
-  update(dtSeconds: number): void;
+  atualizar(dtEmSegundos: number): void;
   dispose(): void;
 }
 
-function createLeaves(x: number, y: number, z: number, heightMeters: number) {
-  const { leaves } = PLANTING;
-  const geometry = new PlaneGeometry(leaves.sizeMeters, leaves.sizeMeters * 0.6);
-  const material = new MeshBasicMaterial({ color: leaves.color, side: DoubleSide });
-  const mesh = new InstancedMesh(geometry, material, leaves.count);
-  mesh.visible = false;
-  mesh.frustumCulled = false;
-  let time: number = leaves.seconds;
+function criarFolhas(x: number, y: number, z: number, alturaEmMetros: number) {
+  const { leaves: folhas } = PLANTIO;
+  const geometria = new PlaneGeometry(folhas.sizeMeters, folhas.sizeMeters * 0.6);
+  const material = new MeshBasicMaterial({ color: folhas.cor, side: DoubleSide });
+  const malha = new InstancedMesh(geometria, material, folhas.quantidade);
+  malha.visible = false;
+  malha.frustumCulled = false;
+  let tempo: number = folhas.segundos;
   return {
-    mesh,
-    fall(): void {
-      time = 0;
-      mesh.visible = true;
+    malha,
+    cair(): void {
+      tempo = 0;
+      malha.visible = true;
     },
-    update(dtSeconds: number): void {
-      if (!mesh.visible) return;
-      time += dtSeconds;
-      for (let i = 0; i < leaves.count; i++) {
-        const angle = i * 2.4;
-        const reach = leaves.spreadMeters * (0.35 + (i % 4) * 0.2);
-        const start = heightMeters * (0.6 + (i % 5) * 0.08);
-        const down = Math.max(leaves.floorMeters, start - leaves.fallMetersPerSecond * time);
-        const sway = Math.sin(time * leaves.swayHertz * Math.PI * 2 + i) * leaves.swayMeters;
-        dummy.position.set(
-          x + Math.cos(angle) * reach + sway,
-          y + down,
-          z + Math.sin(angle) * reach,
+    atualizar(dtEmSegundos: number): void {
+      if (!malha.visible) return;
+      tempo += dtEmSegundos;
+      for (let i = 0; i < folhas.quantidade; i++) {
+        const angulo = i * 2.4;
+        const alcance = folhas.espalhamentoEmMetros * (0.35 + (i % 4) * 0.2);
+        const comeco = alturaEmMetros * (0.6 + (i % 5) * 0.08);
+        const paraBaixo = Math.max(
+          folhas.chaoEmMetros,
+          comeco - folhas.quedaEmMetrosPorSegundo * tempo,
         );
-        dummy.rotation.set(Math.sin(time * 4 + i), angle, time * 2);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+        const gingado =
+          Math.sin(tempo * folhas.gingadoEmHertz * Math.PI * 2 + i) * folhas.gingadoEmMetros;
+        provisorio.position.set(
+          x + Math.cos(angulo) * alcance + gingado,
+          y + paraBaixo,
+          z + Math.sin(angulo) * alcance,
+        );
+        provisorio.rotation.set(Math.sin(tempo * 4 + i), angulo, tempo * 2);
+        provisorio.updateMatrix();
+        malha.setMatrixAt(i, provisorio.matrix);
       }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.visible = time < leaves.seconds;
+      malha.instanceMatrix.needsUpdate = true;
+      malha.visible = tempo < folhas.segundos;
     },
     dispose(): void {
-      geometry.dispose();
+      geometria.dispose();
       material.dispose();
-      mesh.dispose();
+      malha.dispose();
     },
   };
 }
 
-export function createPlantBuild(group: Object3D, model: Object3D): PlantBuild {
-  const groundY = model.position.y;
-  new Box3().setFromObject(model).getSize(size);
-  const heightMeters = size.y;
-  const plane = new Plane(new Vector3(0, -1, 0), groundY + STALL_BUILD.openMeters);
-  const materials = clip(model, plane);
-  const leaves = createLeaves(model.position.x, groundY, model.position.z, heightMeters);
-  group.add(leaves.mesh);
-  let last: number | null = null;
+export function criarMontagemDaPlanta(grupo: Object3D, modelo: Object3D): MontagemDaPlanta {
+  const yDoTerreno = modelo.position.y;
+  new Box3().setFromObject(modelo).getSize(tamanho);
+  const alturaEmMetros = tamanho.y;
+  const plano = new Plane(new Vector3(0, -1, 0), yDoTerreno + MONTAGEM_DA_BARRACA.abertoEmMetros);
+  const materials = cortar(modelo, plano);
+  const folhas = criarFolhas(modelo.position.x, yDoTerreno, modelo.position.z, alturaEmMetros);
+  grupo.add(folhas.malha);
+  let ultimo: number | null = null;
   return {
-    pose(seconds, scale) {
-      const { riseSeconds, growSeconds, overshoot } = PLANTING;
-      const rise = seconds / riseSeconds;
-      plane.constant = groundY + (rise < 1 ? rise * heightMeters * scale : STALL_BUILD.openMeters);
-      const settle = Math.min(
+    pose(segundos, escala) {
+      const { subidaEmSegundos, crescimentoEmSegundos, passarDoPonto } = PLANTIO;
+      const subida = segundos / subidaEmSegundos;
+      plano.constant =
+        yDoTerreno +
+        (subida < 1 ? subida * alturaEmMetros * escala : MONTAGEM_DA_BARRACA.abertoEmMetros);
+      const assentamento = Math.min(
         1,
-        Math.max(0, (seconds - riseSeconds) / (growSeconds - riseSeconds)),
+        Math.max(0, (segundos - subidaEmSegundos) / (crescimentoEmSegundos - subidaEmSegundos)),
       );
-      model.scale.setScalar(scale * (1 + Math.sin(settle * Math.PI) * overshoot));
+      modelo.scale.setScalar(escala * (1 + Math.sin(assentamento * Math.PI) * passarDoPonto));
       // As folhas caem uma vez, quando a copa acaba de aparecer numa muda nova.
-      if (last !== null && last < riseSeconds && seconds >= riseSeconds) leaves.fall();
-      last = seconds;
+      if (ultimo !== null && ultimo < subidaEmSegundos && segundos >= subidaEmSegundos)
+        folhas.cair();
+      ultimo = segundos;
     },
-    update: leaves.update,
+    atualizar: folhas.atualizar,
     dispose() {
       for (const material of materials) material.dispose();
-      leaves.dispose();
+      folhas.dispose();
     },
   };
 }

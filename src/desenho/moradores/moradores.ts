@@ -1,101 +1,101 @@
 import type { Object3D } from 'three';
-import type { ModelName } from '#configuracao/cena/modelos';
-import { SHOPPING } from '#configuracao/feira/fregueses';
-import { PASSERS, RESIDENTS } from '#configuracao/moradores/moradores';
-import { COMPANY } from '#configuracao/moradores/moradores-na-tela';
-import { VISITORS } from '#configuracao/parque/visitantes';
-import type { ModelStore } from '#desenho/cena/modelos/carregador';
-import { createPetsView } from '#desenho/moradores/bichos';
-import { createPeople, type Townsfolk, type Wanted } from '#desenho/moradores/gente-andando';
-import { type Body, createCrowd } from '#desenho/moradores/multidao';
-import { createRequestMarks } from '#desenho/pedidos/marcas-no-mundo';
-import { createRequestTomatoes } from '#desenho/pedidos/tomates';
-import { hasSludgeAt } from '#regras/lodo/lodo';
-import { customerPose, passerPose, residentPose } from '#regras/moradores/moradores';
-import { visitorPose } from '#regras/parque/visitantes';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import type { NomeDoModelo } from '#configuracao/cena/modelos';
+import { COMPRAS } from '#configuracao/feira/fregueses';
+import { MORADORES, PASSANTES } from '#configuracao/moradores/moradores';
+import { COMPANHIA } from '#configuracao/moradores/moradores-na-tela';
+import { VISITANTES } from '#configuracao/parque/visitantes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarDesenhoDosBichos } from '#desenho/moradores/bichos';
+import { criarPessoas, type Desejado, type Moradores } from '#desenho/moradores/gente-andando';
+import { type Corpo, criarMultidao } from '#desenho/moradores/multidao';
+import { criarMarcasDoPedido } from '#desenho/pedidos/marcas-no-mundo';
+import { criarTomatesDoPedido } from '#desenho/pedidos/tomates';
+import { temLodoEm } from '#regras/lodo/lodo';
+import { poseDaFreguesa, poseDoMorador, poseDoPassante } from '#regras/moradores/moradores';
+import { poseDoVisitante } from '#regras/parque/visitantes';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /** Os modelos de gente e de bicho, para a carga da abertura. */
-export function getResidentModels(): ModelName[] {
-  return [...RESIDENTS.map((rules) => rules.model), 'dog', 'cat', 'shopping-trolley', 'bone'];
+export function pegarModelosDoMorador(): NomeDoModelo[] {
+  return [...MORADORES.map((regras) => regras.model), 'dog', 'cat', 'shopping-trolley', 'bone'];
 }
 
 /** Onde cada um quer estar: os quatro moradores, quem passeia e quem usa os consertos. */
-function wanted(state: GameState, index: number): Wanted | null {
-  const rules = RESIDENTS[index];
-  if (rules) {
-    const pose = residentPose(state, rules.id);
+function desejado(estado: EstadoDoJogo, indice: number): Desejado | null {
+  const regras = MORADORES[indice];
+  if (regras) {
+    const pose = poseDoMorador(estado, regras.id);
     // Morador não pisa em lodo: se o caminho sujou, ele para e espera.
-    if (pose?.moving && state.region === 'plaza' && hasSludgeAt(state.sludge, pose.x, pose.z))
+    if (pose?.andando && estado.regiao === 'plaza' && temLodoEm(estado.lodo, pose.x, pose.z))
       return null;
-    const { request } = state.revival;
-    const calling = request.stage === 'offered' && request.giver === rules.id;
-    return pose && { ...pose, calling };
+    const { pedido } = estado.reabertura;
+    const chamando = pedido.etapa === 'offered' && pedido.mandante === regras.id;
+    return pose && { ...pose, chamando };
   }
-  const extra = index - RESIDENTS.length;
-  const guest = extra - PASSERS.length - SHOPPING.customers.length;
-  if (guest >= 0) return visitorPose(state, guest);
-  if (extra >= PASSERS.length) return customerPose(state, extra - PASSERS.length);
-  const pose = passerPose(state, extra);
-  return pose?.moving && hasSludgeAt(state.sludge, pose.x, pose.z) ? null : pose;
+  const extra = indice - MORADORES.length;
+  const convidado = extra - PASSANTES.length - COMPRAS.fregueses.length;
+  if (convidado >= 0) return poseDoVisitante(estado, convidado);
+  if (extra >= PASSANTES.length) return poseDaFreguesa(estado, extra - PASSANTES.length);
+  const pose = poseDoPassante(estado, extra);
+  return pose?.andando && temLodoEm(estado.lodo, pose.x, pose.z) ? null : pose;
 }
 
-const CIDA = RESIDENTS.findIndex((rules) => rules.id === 'cida');
+const CIDA = MORADORES.findIndex((regras) => regras.id === 'cida');
 
 /** O carrinho de compras vai na frente da Dona Cida. */
-function createTrolley(scene: Object3D, models: ModelStore) {
-  const trolley = models.getLightModel('shopping-trolley').clone();
-  trolley.visible = false;
-  scene.add(trolley);
-  return (body: Body | null): void => {
-    trolley.visible = body !== null;
-    if (!body) return;
-    const ahead = SHOPPING.trolleyAheadMeters;
-    const x = body.x + Math.sin(body.facing) * ahead;
-    const z = body.z + Math.cos(body.facing) * ahead;
-    trolley.position.set(x, body.y, z);
-    trolley.rotation.y = body.facing;
+function criarCarrinho(cena: Object3D, modelos: AcervoDeModelos) {
+  const carrinho = modelos.pegarModeloDaLuz('shopping-trolley').clone();
+  carrinho.visible = false;
+  cena.add(carrinho);
+  return (corpo: Corpo | null): void => {
+    carrinho.visible = corpo !== null;
+    if (!corpo) return;
+    const adiante = COMPRAS.carrinhoAdianteEmMetros;
+    const x = corpo.x + Math.sin(corpo.virado) * adiante;
+    const z = corpo.z + Math.cos(corpo.virado) * adiante;
+    carrinho.position.set(x, corpo.y, z);
+    carrinho.rotation.y = corpo.virado;
   };
 }
 
-export interface ResidentsView {
-  update(state: GameState, seconds: number): void;
-  react(event: GameEvent): void;
+export interface DesenhoDosMoradores {
+  atualizar(estado: EstadoDoJogo, segundos: number): void;
+  reagir(evento: EventoDoJogo): void;
 }
 
 /** A gente da praça, o cachorro e o gato: só aparecem quando a regra do jogo os traz. */
-export function createResidents(scene: Object3D, models: ModelStore): ResidentsView {
-  const crowd = createCrowd(scene, models, ['grandma', 'man', 'baker', 'kid']);
-  const walkers: Townsfolk = createPeople([
-    ...RESIDENTS.map((rules) => rules.model),
-    ...PASSERS.map((rules) => rules.model),
-    ...SHOPPING.customers.map((who) => who.model),
-    ...VISITORS.map((who) => who.model),
+export function criarMoradores(cena: Object3D, modelos: AcervoDeModelos): DesenhoDosMoradores {
+  const multidao = criarMultidao(cena, modelos, ['grandma', 'man', 'baker', 'kid']);
+  const andarilhos: Moradores = criarPessoas([
+    ...MORADORES.map((regras) => regras.model),
+    ...PASSANTES.map((regras) => regras.model),
+    ...COMPRAS.fregueses.map((quem) => quem.model),
+    ...VISITANTES.map((quem) => quem.model),
   ]);
-  const trolley = createTrolley(scene, models);
-  const pets = createPetsView(scene, models);
-  const marks = createRequestMarks(scene);
-  const tomatoes = createRequestTomatoes(scene);
+  const carrinho = criarCarrinho(cena, modelos);
+  const bichos = criarDesenhoDosBichos(cena, modelos);
+  const marcas = criarMarcasDoPedido(cena);
+  const tomates = criarTomatesDoPedido(cena);
   return {
-    update(state, seconds) {
-      crowd.clear();
-      walkers.walk(crowd, state, (index) => wanted(state, index), seconds);
-      if (state.region === 'plaza') walkers.company(crowd, state, COMPANY, seconds);
-      crowd.commit();
-      trolley(state.region === 'market' ? walkers.bodyOf(CIDA) : null);
-      pets.update(state, seconds);
-      marks.update(state, seconds);
-      tomatoes(state);
+    atualizar(estado, segundos) {
+      multidao.limpar();
+      andarilhos.andar(multidao, estado, (indice) => desejado(estado, indice), segundos);
+      if (estado.regiao === 'plaza') andarilhos.companhia(multidao, estado, COMPANHIA, segundos);
+      multidao.confirmar();
+      carrinho(estado.regiao === 'market' ? andarilhos.corpoDe(CIDA) : null);
+      bichos.atualizar(estado, segundos);
+      marcas.atualizar(estado, segundos);
+      tomates(estado);
     },
-    react(event) {
+    reagir(evento) {
       if (
-        event.type === 'areaCleared' ||
-        event.type === 'shopOpened' ||
-        event.type === 'repairDone' ||
-        event.type === 'requestDone'
+        evento.type === 'areaCleared' ||
+        evento.type === 'shopOpened' ||
+        evento.type === 'repairDone' ||
+        evento.type === 'requestDone'
       )
-        walkers.celebrate();
+        andarilhos.comemorar();
     },
   };
 }

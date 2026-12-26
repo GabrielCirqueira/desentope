@@ -1,37 +1,37 @@
-import { createElement, createText } from '#interface/pecas/escrever-no-html';
-import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
-import { getBackpackCount } from '#regras/lixo/mochila/mochila';
-import type { GameState } from '#regras/partida/estado';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
 /** A mochila, embaixo à esquerda. Aparece na primeira peça recolhida. */
-export function createBackpack(parent: HTMLElement) {
-  const box = createElement(parent, 'chapa mochila');
-  const image = document.createElement('img');
-  image.src = '/icons/3d/upgrades/backpack.webp';
-  image.alt = t('upgrade.backpack.name');
-  box.append(image);
-  const column = createElement(box, '');
-  const line = createElement(column, '', 'strong');
-  const amount = createText(line, '', 'span');
-  const total = createText(line, '', 'small');
-  const fill = createElement(createElement(column, 'barra'), '', 'i');
-  let shown = '';
+export function criarMochila(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'chapa mochila');
+  const imagem = document.createElement('img');
+  imagem.src = '/icons/3d/upgrades/backpack.webp';
+  imagem.alt = t('upgrade.backpack.name');
+  caixa.append(imagem);
+  const coluna = criarElemento(caixa, '');
+  const linha = criarElemento(coluna, '', 'strong');
+  const quantia = criarTexto(linha, '', 'span');
+  const total = criarTexto(linha, '', 'small');
+  const enchimento = criarElemento(criarElemento(coluna, 'barra'), '', 'i');
+  let mostrado = '';
   return {
-    update(state: GameState): void {
-      const count = getBackpackCount(state);
-      const level = state.levels.backpack;
-      box.hidden = count === 0 && level === 0 && state.stats.sales === 0;
-      const next = `${count}|${level}`;
-      if (next === shown) return;
-      shown = next;
-      const { capacity } = getStatsOf(state);
-      const full = count >= capacity;
-      amount.set(full ? t('hud.full') : String(count));
-      total.set(full ? '' : t('hud.ofTotal', { capacity }));
-      fill.style.width = `${Math.min(100, (count / capacity) * 100)}%`;
+    atualizar(estado: EstadoDoJogo): void {
+      const quantidade = pegarQuantidadeDeMochilas(estado);
+      const nivel = estado.niveis.backpack;
+      caixa.hidden = quantidade === 0 && nivel === 0 && estado.numeros.vendas === 0;
+      const proximo = `${quantidade}|${nivel}`;
+      if (proximo === mostrado) return;
+      mostrado = proximo;
+      const { capacidade } = pegarNumerosDe(estado);
+      const cheio = quantidade >= capacidade;
+      quantia.set(cheio ? t('hud.full') : String(quantidade));
+      total.set(cheio ? '' : t('hud.ofTotal', { capacidade }));
+      enchimento.style.width = `${Math.min(100, (quantidade / capacidade) * 100)}%`;
       // A classe entra uma vez ao encher: o balanço toca uma vez só.
-      box.classList.toggle('cheia', full);
+      caixa.classList.toggle('cheia', cheio);
     },
   };
 }

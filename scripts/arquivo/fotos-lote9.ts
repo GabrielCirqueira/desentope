@@ -3,7 +3,7 @@
 // Chrome: CHROME=caminho do navegador. Sem placa de vídeo: ANGLE=d3d11-warp.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
+import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
 const topic = process.argv[2] ?? 'lote9';
@@ -11,19 +11,19 @@ const OUT = `docs/historico/progresso/fotos/${topic}`;
 const SETTLE_MS = 1200;
 const SHOT_WAIT_MS = 400;
 
-type Page = Awaited<ReturnType<typeof openBrowser>>;
+type Page = Awaited<ReturnType<typeof abrirNavegador>>;
 
 const boot = async (page: Page): Promise<void> => {
-  for (let i = 0; i < 100 && !(await page.run('!!window.__game')); i++) await sleep(300);
+  for (let i = 0; i < 100 && !(await page.rodar('!!window.__game')); i++) await sleep(300);
   await sleep(SETTLE_MS);
-  await page.run(
+  await page.rodar(
     "[...document.querySelectorAll('button')].find((b) => /novo|jogar/i.test(b.textContent ?? ''))?.click()",
   );
   await sleep(SETTLE_MS * 2);
 };
 
 const shot = async (page: Page, name: string): Promise<void> => {
-  const reply = (await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 86 })) as {
+  const reply = (await page.enviar('Page.captureScreenshot', { format: 'jpeg', quality: 86 })) as {
     data: string;
   };
   writeFileSync(`${OUT}/${name}.jpg`, Buffer.from(reply.data, 'base64'));
@@ -32,17 +32,17 @@ const shot = async (page: Page, name: string): Promise<void> => {
 /** Põe a pessoa num lugar e olha para um ponto. */
 const look = async (page: Page, x: number, z: number, toX: number, toZ: number): Promise<void> => {
   const yaw = Math.atan2(-(toX - x), -(toZ - z));
-  await page.run(`(() => { const g = window.__game; const p = g.state.player;
+  await page.rodar(`(() => { const g = window.__game; const p = g.state.player;
     Object.assign(p, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: -0.12 });
     Object.assign(g.state.previousPlayer, p); g.step(1 / 60); })()`);
 };
 
 const revival = (page: Page, code: string) =>
-  page.run(`(() => { const r = window.__game.state.revival; ${code} })()`);
+  page.rodar(`(() => { const r = window.__game.state.revival; ${code} })()`);
 
 mkdirSync(OUT, { recursive: true });
-const page = await openBrowser(URL);
-await page.send('Emulation.setDeviceMetricsOverride', {
+const page = await abrirNavegador(URL);
+await page.enviar('Emulation.setDeviceMetricsOverride', {
   width: 1920,
   height: 1080,
   deviceScaleFactor: 1,
@@ -85,7 +85,7 @@ await sleep(SETTLE_MS);
 await shot(page, '9-praca-8-lojas');
 // Moradores e avisos.
 await revival(page, 'r.shopOpen.fill(true); r.shopPlanks.fill(3);');
-await page.run('window.__game.state.playSeconds = 300; window.__game.step(1 / 60);');
+await page.rodar('window.__game.state.playSeconds = 300; window.__game.step(1 / 60);');
 await look(page, -8, 22, -8, 17);
 await sleep(SETTLE_MS);
 await shot(page, '10-dona-cida');
@@ -93,5 +93,5 @@ await look(page, -2.5, 20, -2.5, 26.5);
 await revival(page, 'r.repaired.fill(true);');
 await sleep(SETTLE_MS);
 await shot(page, '11-padeiro-na-porta');
-console.log(`${OUT}: erros no console: ${page.errors.length}`);
-page.close();
+console.log(`${OUT}: erros no console: ${page.erros.length}`);
+page.fechar();

@@ -26,12 +26,12 @@ export default async function prova(p: Palco): Promise<void> {
     ferramentas: { hook: 20 },
     mao: 'hook',
   });
-  const big = await p.estado(
-    "s.targets.findIndex((t) => ['arcade', 'pool-table', 'piano', 'vending-machine'].includes(t.model))",
+  const grande = await p.estado(
+    "s.alvos.findIndex((t) => ['arcade', 'pool-table', 'piano', 'vending-machine'].includes(t.model))",
   );
-  await p.olharPara(big, 2.5);
+  await p.olharPara(grande, 2.5);
   await p.segurar('Mouse0');
-  for (let i = 0; i < 1200 && (await p.estado(`s.targets[${big}].piecesLeft > 0`)); i++)
+  for (let i = 0; i < 1200 && (await p.estado(`s.alvos[${grande}].pecasRestantes > 0`)); i++)
     await p.passo(1);
   await p.soltar('Mouse0');
   await p.passo(26);
@@ -48,9 +48,9 @@ export default async function prova(p: Palco): Promise<void> {
   // 5 e 6. o cartão do pedido e a tecla J
   await p.montar({ limpo: 40, dinheiro: 500, minutos: 7 });
   await p.segundos(1);
-  console.log('pedido', await p.estado('JSON.stringify(s.revival.request)'));
-  const giver = await p.estado('s.revival.request.giver');
-  await p.olharPara(giver, 2);
+  console.log('pedido', await p.estado('JSON.stringify(s.reabertura.pedido)'));
+  const mandante = await p.estado('s.reabertura.pedido.mandante');
+  await p.olharPara(mandante, 2);
   await p.tecla('KeyE');
   await p.foto('5-cartao');
   await p.tecla('KeyJ');

@@ -1,38 +1,38 @@
-import { FINALE_VIEW } from '#configuracao/final/cena-final';
+import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { CAMERA } from '#configuracao/jogador/camera';
-import { AIM } from '#configuracao/jogador/pontos-de-uso';
-import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
-import { getStats } from '#regras/comercio/numeros-das-melhorias';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import { getFreeSpace } from '#regras/lixo/mochila/mochila';
-import { getFloorTool, headDistance } from '#regras/lodo/escovao';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf, regionData, type Station } from '#regras/regioes/dados-da-regiao';
-import { step } from './passo-vigiado';
+import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
+import { distanciaDaCabeca, pegarFerramentaDoChao } from '#regras/lodo/escovao';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDaRegiao, dadosDe, type Posto } from '#regras/regioes/dados-da-regiao';
+import { passo } from './passo-vigiado';
 
-const GROUND = regionData('plaza').ground;
+const TERRENO = dadosDaRegiao('plaza').terreno;
 
-const DISTANCE_METERS = 1.2;
+const DISTANCIA_EM_METROS = 1.2;
 
 /** Põe a pessoa a 1,2 m do alvo, olhando para o centro dele. */
-export function standAtTarget(state: GameState, target: Target): void {
-  const x = target.x;
-  const z = target.z + DISTANCE_METERS;
-  const y = GROUND.heightAt(x, z) ?? target.y;
-  const eye = y + CAMERA.eyeHeightMeters;
-  const center = target.y + AIM.centerHeightMeters[target.kind];
-  const pitch = Math.atan2(center - eye, DISTANCE_METERS);
-  Object.assign(state.player, { x, y, z, yaw: 0, pitch });
-  Object.assign(state.previousPlayer, state.player);
+export function ficarNoAlvo(estado: EstadoDoJogo, alvo: Alvo): void {
+  const x = alvo.x;
+  const z = alvo.z + DISTANCIA_EM_METROS;
+  const y = TERRENO.alturaEm(x, z) ?? alvo.y;
+  const olho = y + CAMERA.alturaDoOlhoEmMetros;
+  const centro = alvo.y + MIRA.alturaDoCentroEmMetros[alvo.tipo];
+  const inclinacao = Math.atan2(centro - olho, DISTANCIA_EM_METROS);
+  Object.assign(estado.jogador, { x, y, z, giro: 0, inclinacao });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
 }
 
 /** Os alvos que o robô consegue usar agora: com peças e com lugar na mochila. */
-export function usableTargets(state: GameState, skip: ReadonlySet<number>): Target[] {
-  const { capacity } = getStats(state.levels);
-  const full = getFreeSpace(state, capacity) === 0;
-  return state.targets.filter((target) => {
-    if (target.piecesLeft === 0 || skip.has(target.index)) return false;
-    return !(full && TARGET_RULES[target.kind].usesBackpack);
+export function alvosUtilizaveis(estado: EstadoDoJogo, pular: ReadonlySet<number>): Alvo[] {
+  const { capacidade } = pegarNumeros(estado.niveis);
+  const cheio = pegarEspacoLivre(estado, capacidade) === 0;
+  return estado.alvos.filter((alvo) => {
+    if (alvo.pecasRestantes === 0 || pular.has(alvo.indice)) return false;
+    return !(cheio && REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos);
   });
 }
 
@@ -40,67 +40,70 @@ export function usableTargets(state: GameState, skip: ReadonlySet<number>): Targ
  * O próximo alvo do robô: o de menor área com Força suficiente, preferindo o que enche a mochila.
  * `skip` guarda os que não deram resultado. As outras rotas ficam em `testes/robo/rotas.ts`.
  */
-export function nextTarget(state: GameState, skip: ReadonlySet<number>): Target | null {
-  let best: Target | null = null;
-  for (const target of usableTargets(state, skip)) {
+export function proximoAlvo(estado: EstadoDoJogo, pular: ReadonlySet<number>): Alvo | null {
+  let melhor: Alvo | null = null;
+  for (const alvo of alvosUtilizaveis(estado, pular)) {
     const better =
-      !best ||
-      target.area < best.area ||
-      (target.area === best.area &&
-        TARGET_RULES[target.kind].usesBackpack > TARGET_RULES[best.kind].usesBackpack);
-    if (better) best = target;
+      !melhor ||
+      alvo.area < melhor.area ||
+      (alvo.area === melhor.area &&
+        REGRAS_DO_ALVO[alvo.tipo].mochilaDosUsos > REGRAS_DO_ALVO[melhor.tipo].mochilaDosUsos);
+    if (better) melhor = alvo;
   }
-  return best;
+  return melhor;
 }
 
 /** Põe a pessoa ao lado do tampão do bueiro grande, no meio da praça. */
-export function standAtPlug(state: GameState): void {
-  const { x, z } = FINALE_VIEW.center;
-  const y = GROUND.heightAt(x, z + 1) ?? 0;
-  Object.assign(state.player, { x, y, z: z + 1, yaw: 0, pitch: 0 });
-  Object.assign(state.previousPlayer, state.player);
+export function ficarNoTampao(estado: EstadoDoJogo): void {
+  const { x, z } = DESENHO_DO_FINAL.center;
+  const y = TERRENO.alturaEm(x, z + 1) ?? 0;
+  Object.assign(estado.jogador, { x, y, z: z + 1, giro: 0, inclinacao: 0 });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
 }
 
 /** Põe a pessoa diante da coleta. */
 /** Põe a pessoa diante da barraca. */
 /** A estação: a primeira da praça (a de sempre); nas outras regiões, a mais perto. */
-function stationFor(state: GameState, kind: Station['kind']): Station {
-  const data = dataOf(state);
-  const list = data.stations.filter((station) => station.kind === kind);
-  const away = (s: Station): number => Math.hypot(s.x - state.player.x, s.z - state.player.z);
-  const near = list.reduce((best, s) => (away(s) < away(best) ? s : best), list[0] as Station);
-  return data.gate ? near : (list[0] as Station);
+function postoPara(estado: EstadoDoJogo, tipo: Posto['tipo']): Posto {
+  const dados = dadosDe(estado);
+  const lista = dados.postos.filter((posto) => posto.tipo === tipo);
+  const longe = (s: Posto): number => Math.hypot(s.x - estado.jogador.x, s.z - estado.jogador.z);
+  const perto = lista.reduce(
+    (melhor, s) => (longe(s) < longe(melhor) ? s : melhor),
+    lista[0] as Posto,
+  );
+  return dados.gate ? perto : (lista[0] as Posto);
 }
 
-export function standAtShop(state: GameState): GameState {
-  const { x, z } = stationFor(state, 'shop');
-  Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });
-  Object.assign(state.previousPlayer, state.player);
-  return state;
+export function ficarNaBarraca(estado: EstadoDoJogo): EstadoDoJogo {
+  const { x, z } = postoPara(estado, 'shop');
+  Object.assign(estado.jogador, { x, y: TERRENO.alturaEm(x, z) ?? 0, z, giro: 0, inclinacao: 0 });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
+  return estado;
 }
 
-export function standAtDumpster(state: GameState): GameState {
-  const { x, z } = stationFor(state, 'dumpster');
-  Object.assign(state.player, { x, y: GROUND.heightAt(x, z) ?? 0, z, yaw: 0, pitch: 0 });
-  Object.assign(state.previousPlayer, state.player);
-  return state;
+export function ficarNaCacamba(estado: EstadoDoJogo): EstadoDoJogo {
+  const { x, z } = postoPara(estado, 'dumpster');
+  Object.assign(estado.jogador, { x, y: TERRENO.alturaEm(x, z) ?? 0, z, giro: 0, inclinacao: 0 });
+  Object.assign(estado.jogadorAnterior, estado.jogador);
+  return estado;
 }
 
 /** Vai à coleta e vende, sem contar o tempo da viagem. */
-export function sellAndReturn(state: GameState): void {
-  step(standAtDumpster(state), [{ type: 'sell' }], 0);
+export function venderEVolta(estado: EstadoDoJogo): void {
+  passo(ficarNaCacamba(estado), [{ type: 'sell' }], 0);
 }
 
-const LOOK_DOWN = -1.2;
+const OLHAR_PARA_BAIXO = -1.2;
 
 /** A cabeça da ferramenta em (x, z), andando no sentido de +x ou -x. */
-export function placeAt(state: GameState, x: number, z: number, direction: 1 | -1): void {
-  const reach = headDistance(LOOK_DOWN, getFloorTool(state));
-  Object.assign(state.player, {
-    x: x - direction * reach,
+export function colocarEm(estado: EstadoDoJogo, x: number, z: number, direcao: 1 | -1): void {
+  const alcance = distanciaDaCabeca(OLHAR_PARA_BAIXO, pegarFerramentaDoChao(estado));
+  Object.assign(estado.jogador, {
+    x: x - direcao * alcance,
     z,
-    yaw: -direction * (Math.PI / 2),
-    pitch: LOOK_DOWN,
+    giro: -direcao * (Math.PI / 2),
+    inclinacao: OLHAR_PARA_BAIXO,
   });
-  Object.assign(state.previousPlayer, state.player);
+  Object.assign(estado.jogadorAnterior, estado.jogador);
 }

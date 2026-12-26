@@ -1,21 +1,25 @@
-import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 
 /** Os espaços da barra, na ordem: a tecla de cada um e o ícone da versão básica. */
-export const TOOLBAR_SLOTS: readonly { tool: GariToolId; key: string; icon: string | null }[] = [
-  { tool: 'scrubber', key: '1', icon: 'hand-brush' },
-  { tool: 'rake', key: '2', icon: 'rake' },
-  { tool: 'grabber', key: '3', icon: 'grabber' },
-  { tool: 'shovel', key: '4', icon: 'shovel' },
-  { tool: 'hook', key: '5', icon: 'hook' },
-  { tool: 'hose', key: '6', icon: 'hose' },
-  { tool: 'axe', key: '7', icon: 'axe' },
-  { tool: 'sledgehammer', key: '8', icon: 'sledgehammer' },
+export const LUGARES_DA_BARRA_DE_FERRAMENTAS: readonly {
+  ferramenta: IdDaFerramentaDeGari;
+  chave: string;
+  icone: string | null;
+}[] = [
+  { ferramenta: 'scrubber', chave: '1', icone: 'hand-brush' },
+  { ferramenta: 'rake', chave: '2', icone: 'rake' },
+  { ferramenta: 'grabber', chave: '3', icone: 'grabber' },
+  { ferramenta: 'shovel', chave: '4', icone: 'shovel' },
+  { ferramenta: 'hook', chave: '5', icone: 'hook' },
+  { ferramenta: 'hose', chave: '6', icone: 'hose' },
+  { ferramenta: 'axe', chave: '7', icone: 'axe' },
+  { ferramenta: 'sledgehammer', chave: '8', icone: 'sledgehammer' },
 ];
 
-export const TOOLBAR = {
-  handsKey: 'X',
-  handsIcon: 'hand',
-  iconFolder: 'icons/3d/tools',
-  nameSeconds: 1.2,
-  shakeSeconds: 0.6,
+export const BARRA_DE_FERRAMENTAS = {
+  chaveDasMaos: 'X',
+  iconeDasMaos: 'hand',
+  pastaDoIcone: 'icons/3d/tools',
+  nomeEmSegundos: 1.2,
+  tremorEmSegundos: 0.6,
 } as const;

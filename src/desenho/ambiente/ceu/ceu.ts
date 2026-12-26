@@ -12,17 +12,17 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { MOMENTS } from '#configuracao/ambiente/clima';
-import { LIGHTING } from '#configuracao/ambiente/luz-fixa';
-import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-import { createSkyImage } from '#desenho/ambiente/ceu/imagem-do-ceu';
-import { NOISE_UNIFORM, VALUE_NOISE_GLSL } from '#desenho/ambiente/materiais/ruido';
+import { MOMENTOS } from '#configuracao/ambiente/clima';
+import { ILUMINACAO } from '#configuracao/ambiente/luz-fixa';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { criarImagemDoCeu } from '#desenho/ambiente/ceu/imagem-do-ceu';
+import { GLSL_DO_RUIDO_DO_VALOR, UNIFORME_DO_RUIDO } from '#desenho/ambiente/materiais/ruido';
 
-const NOISE = /* glsl */ `
-${VALUE_NOISE_GLSL}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+const RUIDO = /* glsl */ `
+${GLSL_DO_RUIDO_DO_VALOR}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 `;
 
-const VERTEX = /* glsl */ `
+const VERTICE = /* glsl */ `
 varying vec3 vDir;
 void main(){
   vDir = position;
@@ -30,11 +30,11 @@ void main(){
   gl_Position = p.xyww;
 }`;
 
-const FRAGMENT = /* glsl */ `
+const FRAGMENTO = /* glsl */ `
 uniform float uTime, uCover;
 uniform vec3 uSun, uTop, uMid, uHorizon, uCloud, uCloudShade;
 varying vec3 vDir;
-${NOISE}
+${RUIDO}
 void main(){
   vec3 n = normalize(vDir);
   float y = max(n.y, 0.);
@@ -61,92 +61,96 @@ void main(){
 }`;
 
 /** O que o clima muda no céu a cada momento. */
-export interface SkyView {
-  readonly mesh: Mesh;
-  readonly top: Color;
-  readonly mid: Color;
-  readonly horizon: Color;
-  readonly sunDirection: Vector3;
-  setCover(cover: number): void;
-  tick(frameSeconds: number): void;
+export interface DesenhoDoCeu {
+  readonly malha: Mesh;
+  readonly topo: Color;
+  readonly meio: Color;
+  readonly horizonte: Color;
+  readonly direcaoDoSol: Vector3;
+  definirCobertura(cobertura: number): void;
+  passo(quadroEmSegundos: number): void;
   dispose(): void;
 }
 
-export function createSky(): SkyView {
-  const first = MOMENTS[0];
-  const time = { value: 0 };
-  const cover = { value: first?.cloudCover ?? 0.5 };
-  const top = new Color(first?.skyTopColor);
-  const mid = new Color(first?.skyColor);
-  const horizon = new Color(first?.horizonColor);
-  const sunDirection = new Vector3(0, 1, 0);
+export function criarCeu(): DesenhoDoCeu {
+  const primeiro = MOMENTOS[0];
+  const tempo = { value: 0 };
+  const cobertura = { value: primeiro?.coberturaDaNuvem ?? 0.5 };
+  const topo = new Color(primeiro?.corDoTopoDoCeu);
+  const meio = new Color(primeiro?.corDoCeu);
+  const horizonte = new Color(primeiro?.corDoHorizonte);
+  const direcaoDoSol = new Vector3(0, 1, 0);
   const material = new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
     fog: false,
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: VERTICE,
+    fragmentShader: FRAGMENTO,
     uniforms: {
-      uNoise: NOISE_UNIFORM,
-      uTime: time,
-      uCover: cover,
-      uSun: { value: sunDirection },
-      uTop: { value: top },
-      uMid: { value: mid },
-      uHorizon: { value: horizon },
-      uCloud: { value: new Color(LOOK.cloudColor) },
-      uCloudShade: { value: new Color(LOOK.cloudShadeColor) },
+      uNoise: UNIFORME_DO_RUIDO,
+      uTime: tempo,
+      uCover: cobertura,
+      uSun: { value: direcaoDoSol },
+      uTop: { value: topo },
+      uMid: { value: meio },
+      uHorizon: { value: horizonte },
+      uCloud: { value: new Color(OLHAR.corDaNuvem) },
+      uCloudShade: { value: new Color(OLHAR.corDaSombraDaNuvem) },
     },
   });
-  const { width, height } = LOOK.skyDomeSegments;
-  const geometry = new SphereGeometry(LOOK.skyDomeRadiusMeters, width, height);
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
+  const { largura, altura } = OLHAR.trechosDaCupulaDoCeu;
+  const geometria = new SphereGeometry(OLHAR.raioDaCupulaDoCeuEmMetros, largura, altura);
+  const malha = new Mesh(geometria, material);
+  malha.frustumCulled = false;
   // Por último entre os sólidos: só calcula as nuvens nos pixels em que o céu aparece.
-  mesh.renderOrder = 10;
+  malha.renderOrder = 10;
   return {
-    mesh,
-    top,
-    mid,
-    horizon,
-    sunDirection,
-    setCover(value) {
-      cover.value = value;
+    malha,
+    topo,
+    meio,
+    horizonte,
+    direcaoDoSol,
+    definirCobertura(valor) {
+      cobertura.value = valor;
     },
-    tick(frameSeconds) {
-      time.value += frameSeconds * LOOK.cloudDriftPerSecond;
+    passo(quadroEmSegundos) {
+      tempo.value += quadroEmSegundos * OLHAR.derivaDaNuvemPorSegundo;
     },
     dispose() {
-      geometry.dispose();
+      geometria.dispose();
       material.dispose();
     },
   };
 }
 
 /** A luz que o céu dá aos materiais com reflexo: gerada uma vez e guardada na cena. */
-function addEnvironment(scene: Scene, renderer: WebGLRenderer): void {
-  const sky = createSky();
-  const ground = new Mesh(
-    new CircleGeometry(LOOK.environmentGroundRadiusMeters, 32).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: LOOK.environmentGroundColor }),
+function acrescentarAmbiente(cena: Scene, desenhista: WebGLRenderer): void {
+  const ceu = criarCeu();
+  const terreno = new Mesh(
+    new CircleGeometry(OLHAR.raioDoTerrenoDoAmbienteEmMetros, 32).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: OLHAR.corDoTerrenoDoAmbiente }),
   );
-  ground.position.y = LOOK.environmentGroundYMeters;
-  const envScene = new Scene();
-  envScene.add(sky.mesh, ground);
-  const generator = new PMREMGenerator(renderer);
-  scene.environment = generator.fromScene(envScene, LOOK.environmentBlurSigma).texture;
-  generator.dispose();
-  sky.dispose();
-  ground.geometry.dispose();
-  ground.material.dispose();
+  terreno.position.y = OLHAR.yDoTerrenoDoAmbienteEmMetros;
+  const cenaDoAmbiente = new Scene();
+  cenaDoAmbiente.add(ceu.malha, terreno);
+  const gerador = new PMREMGenerator(desenhista);
+  cena.environment = gerador.fromScene(cenaDoAmbiente, OLHAR.sigmaDoDesfoqueDoAmbiente).texture;
+  gerador.dispose();
+  ceu.dispose();
+  terreno.geometry.dispose();
+  terreno.material.dispose();
 }
 
 /** O céu em cúpula, a névoa e o ambiente. O clima muda as cores depois (weather.ts). */
-export function addSky(scene: Scene, renderer: WebGLRenderer): SkyView {
-  const sky = createSkyImage(renderer, createSky());
-  scene.add(sky.mesh);
-  scene.background = new Color(LIGHTING.skyColor);
-  scene.fog = new Fog(LIGHTING.skyColor, LIGHTING.fogNearMeters, LIGHTING.fogFarMeters);
-  addEnvironment(scene, renderer);
-  return sky;
+export function acrescentarCeu(cena: Scene, desenhista: WebGLRenderer): DesenhoDoCeu {
+  const ceu = criarImagemDoCeu(desenhista, criarCeu());
+  cena.add(ceu.malha);
+  cena.background = new Color(ILUMINACAO.corDoCeu);
+  cena.fog = new Fog(
+    ILUMINACAO.corDoCeu,
+    ILUMINACAO.neblinaPertoEmMetros,
+    ILUMINACAO.neblinaLongeEmMetros,
+  );
+  acrescentarAmbiente(cena, desenhista);
+  return ceu;
 }

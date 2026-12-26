@@ -1,62 +1,62 @@
-import { WORLD } from '#configuracao/agua/agua-na-tela';
-import { FINALE } from '#configuracao/final/cena-final';
-import { LAYERS } from '#configuracao/lixo/resistencia';
-import { PLAZA_BASE } from '#configuracao/regioes/mapa';
-import { MARKET_LAYOUT } from '#configuracao/regioes/regioes';
-import { getPiecesLeft, getTotalPieces } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
+import { MUNDO } from '#configuracao/agua/agua-na-tela';
+import { FINAL } from '#configuracao/final/cena-final';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import { MAPA_DA_FEIRA } from '#configuracao/regioes/regioes';
+import { pegarPecasDoTotal, pegarPecasRestantes } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
 /** Altura da água depois de tantas camadas limpas. A última deixa um resto para o final. */
-function levelAfter(layersCleared: number): number {
-  const last = LAYERS.length - 1;
-  const lastDrop = WORLD.waterDropMetersPerLayer - FINALE.waterReserveMeters;
+function nivelDepois(camadasLimpas: number): number {
+  const ultimo = MATERIAIS.length - 1;
+  const ultimaQueda = MUNDO.quedaDaAguaEmMetrosPorArea - FINAL.reservaDaAguaEmMetros;
   return (
-    WORLD.initialWaterMeters -
-    WORLD.waterDropMetersPerLayer * Math.min(layersCleared, last) -
-    lastDrop * Math.max(0, layersCleared - last)
+    MUNDO.aguaInicialEmMetros -
+    MUNDO.quedaDaAguaEmMetrosPorArea * Math.min(camadasLimpas, ultimo) -
+    ultimaQueda * Math.max(0, camadasLimpas - ultimo)
   );
 }
 
 /** Altura da água, em metros. É um cálculo sobre o que já foi limpo, não um valor guardado. */
-export function getWaterLevel(state: GameState): number {
-  const { stage, seconds } = state.finale;
-  if (stage === 'draining') {
-    return FINALE.waterReserveMeters * Math.max(0, 1 - seconds / FINALE.drainSeconds);
+export function pegarNivelDaAgua(estado: EstadoDoJogo): number {
+  const { etapa, segundos } = estado.finale;
+  if (etapa === 'draining') {
+    return FINAL.reservaDaAguaEmMetros * Math.max(0, 1 - segundos / FINAL.raloEmSegundos);
   }
   // Com todas as camadas, só a cena do fim tira o resto.
-  if (stage === 'done' && state.layerCount === LAYERS.length) return 0;
+  if (etapa === 'done' && estado.quantidadeDeAreas === MATERIAIS.length) return 0;
   // A ordem das áreas é livre: a água acompanha o quanto da praça já foi limpo.
-  const cleared = (1 - getPiecesLeft(state) / getTotalPieces()) * LAYERS.length;
-  return levelAfter(cleared);
+  const limpo = (1 - pegarPecasRestantes(estado) / pegarPecasDoTotal()) * MATERIAIS.length;
+  return nivelDepois(limpo);
 }
 
 /** Aproxima a altura usada no jogo da altura calculada, sem passar da velocidade máxima. */
-export function settleWater(state: GameState, dtSeconds: number): void {
-  const maxMove = WORLD.waterMaxDropMetersPerSecond * dtSeconds;
-  const delta = getWaterLevel(state) - state.waterMeters;
-  state.waterMeters += Math.max(-maxMove, Math.min(maxMove, delta));
+export function assentarAgua(estado: EstadoDoJogo, dtEmSegundos: number): void {
+  const moverMaximo = MUNDO.quedaMaximaDaAguaEmMetrosPorSegundo * dtEmSegundos;
+  const diferenca = pegarNivelDaAgua(estado) - estado.waterMeters;
+  estado.waterMeters += Math.max(-moverMaximo, Math.min(moverMaximo, diferenca));
 }
 
 /**
  * A água da praça, em metros sobre o piso baixo. Cada ralo aberto baixa um degrau (5 cm): de 45
  * para 5 cm com os 8. O desenho desce o degrau devagar; o que sobra de 5 cm só sai na cena do fim.
  */
-export function getPlazaWaterMeters(state: GameState): number {
-  if (state.region === 'park') return 0;
-  let drains = 0;
-  let open = 0;
-  for (const target of state.targets) {
-    if (target.kind !== 'drain') continue;
-    drains++;
-    if (target.piecesLeft === 0) open++;
+export function pegarAguaDaPracaEmMetros(estado: EstadoDoJogo): number {
+  if (estado.regiao === 'park') return 0;
+  let ralos = 0;
+  let aberto = 0;
+  for (const alvo of estado.alvos) {
+    if (alvo.tipo !== 'drain') continue;
+    ralos++;
+    if (alvo.pecasRestantes === 0) aberto++;
   }
-  if (state.region === 'market') {
-    return drains === 0 ? 0 : (MARKET_LAYOUT.waterMeters * (drains - open)) / drains;
+  if (estado.regiao === 'market') {
+    return ralos === 0 ? 0 : (MAPA_DA_FEIRA.waterMeters * (ralos - aberto)) / ralos;
   }
-  const full = PLAZA_BASE.waterMeters;
-  const last = WORLD.plazaFinalWaterMeters;
-  const reserve = FINALE.waterReserveMeters;
-  const level = state.waterMeters;
-  if (level < reserve) return (last * level) / reserve;
-  return drains === 0 ? full : full - ((full - last) * open) / drains;
+  const cheio = BASE_DA_PRACA.waterMeters;
+  const ultimo = MUNDO.aguaDoFinalDaPracaEmMetros;
+  const reserva = FINAL.reservaDaAguaEmMetros;
+  const nivel = estado.waterMeters;
+  if (nivel < reserva) return (ultimo * nivel) / reserva;
+  return ralos === 0 ? cheio : cheio - ((cheio - ultimo) * aberto) / ralos;
 }

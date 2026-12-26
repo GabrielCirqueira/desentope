@@ -1,114 +1,115 @@
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
-import { MOMENTS, type Moment, WEATHER } from '#configuracao/ambiente/clima';
-import type { SkyView } from '#desenho/ambiente/ceu/ceu';
+import { CLIMA, MOMENTOS, type Momento } from '#configuracao/ambiente/clima';
+import type { DesenhoDoCeu } from '#desenho/ambiente/ceu/ceu';
 
-type ColorKey =
-  'skyTopColor' | 'skyColor' | 'horizonColor' | 'groundColor' | 'sunColor' | 'waterColor';
-type NumberKey = Exclude<keyof Moment, ColorKey | 'at'>;
+type ChaveDaCor =
+  'corDoTopoDoCeu' | 'corDoCeu' | 'corDoHorizonte' | 'corDoTerreno' | 'corDoSol' | 'corDaAgua';
+type ChaveDoNumero = Exclude<keyof Momento, ChaveDaCor | 'lugar'>;
 
-export type Weather = Record<ColorKey, Color> & Record<NumberKey, number>;
+export type Clima = Record<ChaveDaCor, Color> & Record<ChaveDoNumero, number>;
 
-const COLORS: readonly ColorKey[] = [
-  'skyTopColor',
-  'skyColor',
-  'horizonColor',
-  'groundColor',
-  'sunColor',
-  'waterColor',
+const CORES: readonly ChaveDaCor[] = [
+  'corDoTopoDoCeu',
+  'corDoCeu',
+  'corDoHorizonte',
+  'corDoTerreno',
+  'corDoSol',
+  'corDaAgua',
 ];
-const NUMBERS: readonly NumberKey[] = [
-  'ambientIntensity',
-  'sunIntensity',
-  'sunAzimuthDegrees',
-  'sunElevationDegrees',
-  'fogNearMeters',
-  'fogFarMeters',
-  'cloudCover',
+const NUMEROS: readonly ChaveDoNumero[] = [
+  'intensidadeDoAmbiente',
+  'intensidadeDoSol',
+  'azimuteDoSolEmGraus',
+  'elevacaoDoSolEmGraus',
+  'neblinaPertoEmMetros',
+  'neblinaLongeEmMetros',
+  'coberturaDaNuvem',
 ];
 
-export function createWeather(): Weather {
-  const weather = {} as Weather;
-  for (const key of COLORS) weather[key] = new Color();
-  for (const key of NUMBERS) weather[key] = 0;
-  return weather;
+export function criarClima(): Clima {
+  const clima = {} as Clima;
+  for (const chave of CORES) clima[chave] = new Color();
+  for (const chave of NUMEROS) clima[chave] = 0;
+  return clima;
 }
 
-const scratch = new Color();
+const rascunho = new Color();
 
 /** Mistura os dois momentos vizinhos. As cores do three já são lineares. */
-export function mixWeather(progress: number, out: Weather): Weather {
-  let next = MOMENTS.findIndex((moment) => moment.at >= progress);
-  if (next < 0) next = MOMENTS.length - 1;
-  const to = MOMENTS[next] as Moment;
-  const from = MOMENTS[next - 1] ?? to;
-  const span = to.at - from.at;
-  const amount = span > 0 ? Math.min(1, Math.max(0, (progress - from.at) / span)) : 1;
-  for (const key of COLORS) out[key].set(from[key]).lerp(scratch.set(to[key]), amount);
-  for (const key of NUMBERS) out[key] = from[key] + (to[key] - from[key]) * amount;
-  return out;
+export function misturarClima(progresso: number, paraFora: Clima): Clima {
+  let proximo = MOMENTOS.findIndex((momento) => momento.lugar >= progresso);
+  if (proximo < 0) proximo = MOMENTOS.length - 1;
+  const ate = MOMENTOS[proximo] as Momento;
+  const from = MOMENTOS[proximo - 1] ?? ate;
+  const vao = ate.lugar - from.lugar;
+  const quantia = vao > 0 ? Math.min(1, Math.max(0, (progresso - from.lugar) / vao)) : 1;
+  for (const chave of CORES)
+    paraFora[chave].set(from[chave]).lerp(rascunho.set(ate[chave]), quantia);
+  for (const chave of NUMEROS) paraFora[chave] = from[chave] + (ate[chave] - from[chave]) * quantia;
+  return paraFora;
 }
 
-export interface WeatherTargets {
-  scene: Scene;
-  sky: SkyView;
-  ambient: HemisphereLight;
-  sun: DirectionalLight;
+export interface AlvosDoClima {
+  cena: Scene;
+  ceu: DesenhoDoCeu;
+  ambiente: HemisphereLight;
+  sol: DirectionalLight;
   water: Color;
-  refreshShadows(): void;
+  atualizarSombras(): void;
 }
 
-function applyColors(weather: Weather, { scene, sky, ambient, sun, water }: WeatherTargets): void {
-  (scene.background as Color).copy(weather.horizonColor);
-  sky.top.copy(weather.skyTopColor);
-  sky.mid.copy(weather.skyColor);
-  sky.horizon.copy(weather.horizonColor);
-  sky.setCover(weather.cloudCover);
-  const fog = scene.fog as Fog;
-  fog.color.copy(weather.horizonColor);
-  fog.near = weather.fogNearMeters;
-  fog.far = weather.fogFarMeters;
-  ambient.color.copy(weather.skyColor);
-  ambient.groundColor.copy(weather.groundColor);
-  ambient.intensity = weather.ambientIntensity;
-  sun.color.copy(weather.sunColor);
-  sun.intensity = weather.sunIntensity;
-  water.copy(weather.waterColor);
+function aplicarCores(clima: Clima, { cena, ceu, ambiente, sol, water: agua }: AlvosDoClima): void {
+  (cena.background as Color).copy(clima.corDoHorizonte);
+  ceu.topo.copy(clima.corDoTopoDoCeu);
+  ceu.meio.copy(clima.corDoCeu);
+  ceu.horizonte.copy(clima.corDoHorizonte);
+  ceu.definirCobertura(clima.coberturaDaNuvem);
+  const neblina = cena.fog as Fog;
+  neblina.color.copy(clima.corDoHorizonte);
+  neblina.near = clima.neblinaPertoEmMetros;
+  neblina.far = clima.neblinaLongeEmMetros;
+  ambiente.color.copy(clima.corDoCeu);
+  ambiente.groundColor.copy(clima.corDoTerreno);
+  ambiente.intensity = clima.intensidadeDoAmbiente;
+  sol.color.copy(clima.corDoSol);
+  sol.intensity = clima.intensidadeDoSol;
+  agua.copy(clima.corDaAgua);
 }
 
-export function createWeatherView(targets: WeatherTargets) {
-  const weather = createWeather();
-  let wait = 0;
-  let shadowAzimuth = Number.POSITIVE_INFINITY;
-  let shadowElevation = 0;
+export function criarDesenhoDoClima(alvos: AlvosDoClima) {
+  const clima = criarClima();
+  let espera = 0;
+  let azimuteDaSombra = Number.POSITIVE_INFINITY;
+  let elevacaoDaSombra = 0;
 
-  const moveSun = (): void => {
-    const { sunAzimuthDegrees: azimuth, sunElevationDegrees: elevation } = weather;
-    const moved = Math.max(
-      Math.abs(azimuth - shadowAzimuth),
-      Math.abs(elevation - shadowElevation),
+  const moverSol = (): void => {
+    const { azimuteDoSolEmGraus: azimute, elevacaoDoSolEmGraus: elevacao } = clima;
+    const moveu = Math.max(
+      Math.abs(azimute - azimuteDaSombra),
+      Math.abs(elevacao - elevacaoDaSombra),
     );
-    if (moved <= WEATHER.shadowAngleDegrees) return;
-    shadowAzimuth = azimuth;
-    shadowElevation = elevation;
-    const a = (azimuth * Math.PI) / 180;
-    const e = (elevation * Math.PI) / 180;
-    const flat = Math.cos(e) * WEATHER.sunDistanceMeters;
-    targets.sun.position.set(
-      Math.sin(a) * flat,
-      Math.sin(e) * WEATHER.sunDistanceMeters,
-      Math.cos(a) * flat,
+    if (moveu <= CLIMA.anguloDaSombraEmGraus) return;
+    azimuteDaSombra = azimute;
+    elevacaoDaSombra = elevacao;
+    const a = (azimute * Math.PI) / 180;
+    const e = (elevacao * Math.PI) / 180;
+    const plano = Math.cos(e) * CLIMA.distanciaDoSolEmMetros;
+    alvos.sol.position.set(
+      Math.sin(a) * plano,
+      Math.sin(e) * CLIMA.distanciaDoSolEmMetros,
+      Math.cos(a) * plano,
     );
-    targets.sky.sunDirection.copy(targets.sun.position).normalize();
-    targets.refreshShadows();
+    alvos.ceu.direcaoDoSol.copy(alvos.sol.position).normalize();
+    alvos.atualizarSombras();
   };
 
   return {
-    update(progress: number, dtSeconds: number): void {
-      wait -= dtSeconds;
-      if (wait > 0) return;
-      wait = WEATHER.updateSeconds;
-      applyColors(mixWeather(progress, weather), targets);
-      moveSun();
+    atualizar(progresso: number, dtEmSegundos: number): void {
+      espera -= dtEmSegundos;
+      if (espera > 0) return;
+      espera = CLIMA.atualizacaoEmSegundos;
+      aplicarCores(misturarClima(progresso, clima), alvos);
+      moverSol();
     },
   };
 }

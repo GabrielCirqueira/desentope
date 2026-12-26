@@ -9,90 +9,98 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
-import { RESIDENTS_VIEW } from '#configuracao/moradores/moradores-na-tela';
-import { REQUEST_MARKS as MARKS } from '#configuracao/pedidos/cartao-do-pedido';
-import { REQUESTS } from '#configuracao/pedidos/pedidos';
-import { residentPose } from '#regras/moradores/moradores';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { DESENHO_DOS_MORADORES } from '#configuracao/moradores/moradores-na-tela';
+import { MARCAS_DO_PEDIDO as MARKS } from '#configuracao/pedidos/cartao-do-pedido';
+import { PEDIDOS } from '#configuracao/pedidos/pedidos';
+import { poseDoMorador } from '#regras/moradores/moradores';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-const dummy = new Object3D();
+const provisorio = new Object3D();
 
-function createBang(scene: Object3D, paint: MeshBasicMaterial): Group {
-  const { stemMeters, radiusMeters } = MARKS.bang;
-  const stem = new Mesh(
-    new CylinderGeometry(radiusMeters * 1.2, radiusMeters * 0.6, stemMeters, 8),
-    paint,
+function criarBatida(cena: Object3D, tinta: MeshBasicMaterial): Group {
+  const { cauleEmMetros, raioEmMetros } = MARKS.batida;
+  const caule = new Mesh(
+    new CylinderGeometry(raioEmMetros * 1.2, raioEmMetros * 0.6, cauleEmMetros, 8),
+    tinta,
   );
-  stem.position.y = stemMeters / 2 + radiusMeters * 2.6;
-  const dot = new Mesh(new SphereGeometry(radiusMeters, 8, 6), paint);
-  const bang = new Group();
-  bang.add(stem, dot);
-  bang.visible = false;
-  scene.add(bang);
-  return bang;
+  caule.position.y = cauleEmMetros / 2 + raioEmMetros * 2.6;
+  const dot = new Mesh(new SphereGeometry(raioEmMetros, 8, 6), tinta);
+  const batida = new Group();
+  batida.add(caule, dot);
+  batida.visible = false;
+  cena.add(batida);
+  return batida;
 }
 
 /** Onde o contorno fica e que raio tem; nada quando não há pedido aceito. */
-function markedSpot(state: GameState): { x: number; z: number; radius: number } | null {
-  const { request } = state.revival;
-  const rules = REQUESTS[request.rule];
-  if (request.stage !== 'accepted' || !rules) return null;
-  const target = state.targets[request.targetIndex];
-  const zone = ['cleanZone', 'cleanDoor', 'cleanPlaces'].includes(rules.goal);
-  if (!zone && target && request.targetIndex >= 0)
-    return { x: target.x, z: target.z, radius: MARKS.ring.targetRadiusMeters };
-  if (request.spotX === 0 && request.spotZ === 0) return null;
-  const radius = zone ? rules.amount : MARKS.ring.targetRadiusMeters;
-  return { x: request.spotX, z: request.spotZ, radius };
+function pontoMarcado(estado: EstadoDoJogo): { x: number; z: number; raio: number } | null {
+  const { pedido } = estado.reabertura;
+  const regras = PEDIDOS[pedido.regra];
+  if (pedido.etapa !== 'accepted' || !regras) return null;
+  const alvo = estado.alvos[pedido.indiceDoAlvo];
+  const zona = ['cleanZone', 'cleanDoor', 'cleanPlaces'].includes(regras.meta);
+  if (!zona && alvo && pedido.indiceDoAlvo >= 0)
+    return { x: alvo.x, z: alvo.z, raio: MARKS.anel.raioDoAlvoEmMetros };
+  if (pedido.xDoPonto === 0 && pedido.zDoPonto === 0) return null;
+  const raio = zona ? regras.quantia : MARKS.anel.raioDoAlvoEmMetros;
+  return { x: pedido.xDoPonto, z: pedido.zDoPonto, raio };
 }
 
-function drawRing(ring: InstancedMesh, radius: number, turn: number): void {
-  const { dashes, dashShare, widthMeters } = MARKS.ring;
-  const step = (Math.PI * 2) / dashes;
-  for (let i = 0; i < dashes; i++) {
-    const angle = i * step + turn;
-    dummy.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-    dummy.rotation.set(-Math.PI / 2, 0, -angle);
-    dummy.scale.set(widthMeters, radius * step * dashShare, 1);
-    dummy.updateMatrix();
-    ring.setMatrixAt(i, dummy.matrix);
+function desenharAnel(anel: InstancedMesh, raio: number, virada: number): void {
+  const { tracos, parteDoTraco, larguraEmMetros } = MARKS.anel;
+  const passo = (Math.PI * 2) / tracos;
+  for (let i = 0; i < tracos; i++) {
+    const angulo = i * passo + virada;
+    provisorio.position.set(Math.cos(angulo) * raio, 0, Math.sin(angulo) * raio);
+    provisorio.rotation.set(-Math.PI / 2, 0, -angulo);
+    provisorio.scale.set(larguraEmMetros, raio * passo * parteDoTraco, 1);
+    provisorio.updateMatrix();
+    anel.setMatrixAt(i, provisorio.matrix);
   }
-  ring.instanceMatrix.needsUpdate = true;
+  anel.instanceMatrix.needsUpdate = true;
 }
 
-export function createRequestMarks(scene: Object3D) {
-  const paint = new MeshBasicMaterial({ color: MARKS.bang.color });
+export function criarMarcasDoPedido(cena: Object3D) {
+  const tinta = new MeshBasicMaterial({ color: MARKS.batida.cor });
   // O "!" aparece por cima de árvore e parede: senão não se acha quem pede.
-  const above = new MeshBasicMaterial({ color: MARKS.bang.color, depthTest: false });
-  const bang = createBang(scene, above);
-  for (const part of bang.children) part.renderOrder = 2;
-  const ring = new InstancedMesh(new PlaneGeometry(1, 1), paint, MARKS.ring.dashes);
-  ring.frustumCulled = false;
-  ring.visible = false;
-  scene.add(ring);
-  let clock = 0;
+  const acima = new MeshBasicMaterial({ color: MARKS.batida.cor, depthTest: false });
+  const batida = criarBatida(cena, acima);
+  for (const parte of batida.children) parte.renderOrder = 2;
+  const anel = new InstancedMesh(new PlaneGeometry(1, 1), tinta, MARKS.anel.tracos);
+  anel.frustumCulled = false;
+  anel.visible = false;
+  cena.add(anel);
+  let relogio = 0;
   return {
-    update(state: GameState, seconds: number): void {
-      clock += seconds;
-      const { request } = state.revival;
-      const asking = request.stage === 'offered' && request.giver;
-      const pose = asking ? residentPose(state, asking) : null;
-      bang.visible = pose !== null;
-      const ground = dataOf(state).ground;
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      relogio += segundos;
+      const { pedido } = estado.reabertura;
+      const pedindo = pedido.etapa === 'offered' && pedido.mandante;
+      const pose = pedindo ? poseDoMorador(estado, pedindo) : null;
+      batida.visible = pose !== null;
+      const terreno = dadosDe(estado).terreno;
       if (pose) {
-        const bob = Math.sin(clock * RESIDENTS_VIEW.marker.bobHertz * Math.PI * 2);
-        const y = (ground.heightAt(pose.x, pose.z) ?? 0) + MARKS.bang.heightMeters;
-        bang.position.set(pose.x, y + bob * RESIDENTS_VIEW.marker.bobMeters, pose.z);
-        const away = Math.hypot(state.player.x - pose.x, state.player.z - pose.z);
-        bang.scale.setScalar(Math.min(MARKS.grow.max, Math.max(1, away / MARKS.grow.fromMeters)));
+        const balanco = Math.sin(
+          relogio * DESENHO_DOS_MORADORES.marcador.balancoEmHertz * Math.PI * 2,
+        );
+        const y = (terreno.alturaEm(pose.x, pose.z) ?? 0) + MARKS.batida.alturaEmMetros;
+        batida.position.set(
+          pose.x,
+          y + balanco * DESENHO_DOS_MORADORES.marcador.balancoEmMetros,
+          pose.z,
+        );
+        const longe = Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z);
+        batida.scale.setScalar(
+          Math.min(MARKS.crescimento.maximo, Math.max(1, longe / MARKS.crescimento.inicioEmMetros)),
+        );
       }
-      const spot = markedSpot(state);
-      ring.visible = spot !== null;
-      if (!spot) return;
-      const y = (ground.heightAt(spot.x, spot.z) ?? 0) + MARKS.ring.liftMeters;
-      ring.position.set(spot.x, y, spot.z);
-      drawRing(ring, spot.radius, clock * MARKS.ring.turnRadiansPerSecond);
+      const ponto = pontoMarcado(estado);
+      anel.visible = ponto !== null;
+      if (!ponto) return;
+      const y = (terreno.alturaEm(ponto.x, ponto.z) ?? 0) + MARKS.anel.elevacaoEmMetros;
+      anel.position.set(ponto.x, y, ponto.z);
+      desenharAnel(anel, ponto.raio, relogio * MARKS.anel.viradaEmRadianosPorSegundo);
     },
   };
 }

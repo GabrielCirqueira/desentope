@@ -2,7 +2,7 @@ import type { Palco } from '../../comum/palco.ts';
 
 // Onde estão as chamadas de desenho: conta por grupo de primeiro nível da cena.
 const contar = `(() => {
-  const scene = window.__palco.view.scene;
+  const scene = window.__palco.desenho.scene;
   const rows = new Map();
   const top = scene.children.flatMap((c) => (c.children.length > 5 ? c.children : [c]));
   for (const child of top) {
@@ -11,7 +11,7 @@ const contar = `(() => {
       if (!o.visible) return;
       if (o.isMesh && o.geometry && (o.count ?? 1) > 0) {
         const g = o.geometry;
-        const n = (g.index ? g.index.count : g.attributes.position.count) / 3;
+        const n = (g.indice ? g.indice.count : g.attributes.position.count) / 3;
         const passes = o.castShadow ? 2 : 1;
         calls += passes; tris += n * (o.count ?? 1) * passes;
         first ||= o.name || o.parent?.name || '';

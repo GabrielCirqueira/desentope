@@ -1,45 +1,55 @@
 import {
-  LATE_SIZE,
-  UPGRADE_LEVELS_PER_REGION,
-  UPGRADES,
-  UPGRADES_WITH_REGION_LEVELS,
-  type UpgradeId,
+  type IdDaMelhoria,
+  MELHORIAS,
+  MELHORIAS_COM_NIVEIS_DA_REGIAO,
+  NIVEIS_DA_MELHORIA_POR_REGIAO,
+  TAMANHO_ATRASADO,
 } from '#configuracao/comercio/melhorias';
-import { getTool } from '#regras/comercio/numeros-das-melhorias';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
+import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /** Preço para sair de `level` e chegar ao seguinte. */
-export function getUpgradeCost(id: UpgradeId, level: number): number {
-  const { baseCost, costGrowth } = UPGRADES[id];
-  const late = id === 'size' ? Math.max(0, level - LATE_SIZE.afterLevel) : 0;
-  return Math.round(baseCost * costGrowth ** (level - late) * LATE_SIZE.costGrowth ** late);
+export function pegarCustoDaMelhoria(id: IdDaMelhoria, nivel: number): number {
+  const { custoDaBase, crescimentoDoCusto } = MELHORIAS[id];
+  const atrasado = id === 'size' ? Math.max(0, nivel - TAMANHO_ATRASADO.depoisNivel) : 0;
+  return Math.round(
+    custoDaBase *
+      crescimentoDoCusto ** (nivel - atrasado) *
+      TAMANHO_ATRASADO.crescimentoDoCusto ** atrasado,
+  );
 }
 
 /** O nível mais alto que dá para comprar agora: a feira e o parque liberam 5 níveis cada. */
-export function upgradeCap(state: GameState, id: UpgradeId): number {
-  if (!UPGRADES_WITH_REGION_LEVELS.includes(id)) return UPGRADES[id].maxLevel;
-  const opened = ['market', 'park'].filter((region) => state.regionsOpen.includes(region as never));
-  const locked = 2 - opened.length;
-  return UPGRADES[id].maxLevel - locked * UPGRADE_LEVELS_PER_REGION;
+export function limiteDaMelhoria(estado: EstadoDoJogo, id: IdDaMelhoria): number {
+  if (!MELHORIAS_COM_NIVEIS_DA_REGIAO.includes(id)) return MELHORIAS[id].nivelMaximo;
+  const aberto = ['market', 'park'].filter((regiao) =>
+    estado.regioesAbertas.includes(regiao as never),
+  );
+  const preso = 2 - aberto.length;
+  return MELHORIAS[id].nivelMaximo - preso * NIVEIS_DA_MELHORIA_POR_REGIAO;
 }
 
 /** O último nível da praça: é ele que vale para a conquista de levar uma melhoria ao máximo. */
-export const plazaCap = (id: UpgradeId): number =>
-  UPGRADES[id].maxLevel -
-  (UPGRADES_WITH_REGION_LEVELS.includes(id) ? 2 * UPGRADE_LEVELS_PER_REGION : 0);
+export const limiteDaPraca = (id: IdDaMelhoria): number =>
+  MELHORIAS[id].nivelMaximo -
+  (MELHORIAS_COM_NIVEIS_DA_REGIAO.includes(id) ? 2 * NIVEIS_DA_MELHORIA_POR_REGIAO : 0);
 
-export function canBuy(state: GameState, id: UpgradeId): boolean {
-  const level = state.levels[id];
-  return level < upgradeCap(state, id) && state.money >= getUpgradeCost(id, level);
+export function podeComprar(estado: EstadoDoJogo, id: IdDaMelhoria): boolean {
+  const nivel = estado.niveis[id];
+  return nivel < limiteDaMelhoria(estado, id) && estado.dinheiro >= pegarCustoDaMelhoria(id, nivel);
 }
 
-export function buyUpgrade(state: GameState, id: UpgradeId, events: GameEvent[]): void {
-  if (!canBuy(state, id)) return;
-  const toolBefore = getTool(state.levels.strength);
-  state.money -= getUpgradeCost(id, state.levels[id]);
-  state.levels[id] += 1;
-  events.push({ type: 'upgradeBought', upgrade: id, level: state.levels[id] });
-  const tool = getTool(state.levels.strength);
-  if (tool !== toolBefore) events.push({ type: 'toolChanged', tool });
+export function comprarMelhoria(
+  estado: EstadoDoJogo,
+  id: IdDaMelhoria,
+  eventos: EventoDoJogo[],
+): void {
+  if (!podeComprar(estado, id)) return;
+  const ferramentaAntes = pegarFerramenta(estado.niveis.strength);
+  estado.dinheiro -= pegarCustoDaMelhoria(id, estado.niveis[id]);
+  estado.niveis[id] += 1;
+  eventos.push({ type: 'upgradeBought', melhoria: id, nivel: estado.niveis[id] });
+  const ferramenta = pegarFerramenta(estado.niveis.strength);
+  if (ferramenta !== ferramentaAntes) eventos.push({ type: 'toolChanged', ferramenta });
 }

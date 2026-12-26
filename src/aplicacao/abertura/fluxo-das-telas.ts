@@ -1,287 +1,309 @@
-import { createScreens, type Screen, type Screens } from '#aplicacao/abertura/caminhos-entre-telas';
-import type { Game } from '#aplicacao/ciclo/jogo';
-import type { Pause } from '#aplicacao/ciclo/pausa';
-import { startMenuPad } from '#aplicacao/ligacoes/controle-nos-menus';
-import type { Controls } from '#aplicacao/ligacoes/entrada';
-import type { AchievementList } from '#aplicacao/partida/conquistas';
-import type { SettingsStore } from '#aplicacao/partida/opcoes-guardadas';
-import { SHOP } from '#configuracao/painel/painel';
-import { REDUCED_GLOW, type SettingKey, UI_BIG_PERCENT } from '#configuracao/partida/opcoes';
-import type { RegionId } from '#configuracao/regioes/regioes';
-import type { SceneView } from '#desenho/cena/cena';
-import { setFieldOfView } from '#desenho/jogador/camera';
-import { getDevice } from '#entrada/aparelho-em-uso';
-import { createNotice } from '#interface/painel/avisos/aviso-de-qualidade';
-import type { Hud } from '#interface/painel/painel';
-import { createShop } from '#interface/telas/barraca/barraca';
-import { listenMenuArrows } from '#interface/telas/comum/andar-sem-mouse';
-import { createTitle } from '#interface/telas/entrada/abertura';
-import { createPlazaMap } from '#interface/telas/mapa/mapa-da-cidade';
-import { createHelp } from '#interface/telas/menu/como-jogar';
-import { createConfirm } from '#interface/telas/menu/confirmar';
-import { createCredits } from '#interface/telas/menu/creditos';
-import { createMenu } from '#interface/telas/menu/menu';
-import { createOptions } from '#interface/telas/menu/opcoes';
-import { createPauseScreen } from '#interface/telas/menu/pausa';
-import { createProgress } from '#interface/telas/progresso/progresso';
-import { createResult } from '#interface/telas/progresso/resultado';
-import { createInitialState } from '#regras/partida/estado';
-import { getCleanPercent } from '#regras/partida/progresso';
-import type { AudioEngine } from '#som/motor/motor-de-som';
+import { criarTelas, type Tela, type Telas } from '#aplicacao/abertura/caminhos-entre-telas';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import type { Pausa } from '#aplicacao/ciclo/pausa';
+import { comecarControleDoMenu } from '#aplicacao/ligacoes/controle-nos-menus';
+import type { Controles } from '#aplicacao/ligacoes/entrada';
+import type { ListaDaConquista } from '#aplicacao/partida/conquistas';
+import type { GuardadorDeOpcoes } from '#aplicacao/partida/opcoes-guardadas';
+import { LOJA } from '#configuracao/painel/painel';
+import {
+  BRILHO_REDUZIDO,
+  type ChaveDaOpcao,
+  GRANDE_DO_UI_EM_PORCENTAGEM,
+} from '#configuracao/partida/opcoes';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { DesenhoDaCena } from '#desenho/cena/cena';
+import { definirCampoDeVisao } from '#desenho/jogador/camera';
+import { pegarAparelho } from '#entrada/aparelho-em-uso';
+import { criarAviso } from '#interface/painel/avisos/aviso-de-qualidade';
+import type { Painel } from '#interface/painel/painel';
+import { criarLoja } from '#interface/telas/barraca/barraca';
+import { escutarSetasDoMenu } from '#interface/telas/comum/andar-sem-mouse';
+import { criarTitulo } from '#interface/telas/entrada/abertura';
+import { criarMapaDaPraca } from '#interface/telas/mapa/mapa-da-cidade';
+import { criarAjuda } from '#interface/telas/menu/como-jogar';
+import { criarConfirmar } from '#interface/telas/menu/confirmar';
+import { criarCreditos } from '#interface/telas/menu/creditos';
+import { criarMenu } from '#interface/telas/menu/menu';
+import { criarOpcoes } from '#interface/telas/menu/opcoes';
+import { criarTelaDaPausa } from '#interface/telas/menu/pausa';
+import { criarProgresso } from '#interface/telas/progresso/progresso';
+import { criarResultado } from '#interface/telas/progresso/resultado';
+import { criarEstadoInicial } from '#regras/partida/estado';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import type { MotorDoAudio } from '#som/motor/motor-de-som';
 import { t } from '#textos/textos';
 
-export interface FlowDeps {
+export interface DependenciasDoFluxo {
   ui: HTMLElement;
-  game: Game;
-  view: SceneView;
-  audio: AudioEngine;
-  settings: SettingsStore;
-  hud: Hud;
-  pause: Pause;
-  controls(): Controls;
-  setFullscreen(on: boolean): void;
-  newSeed(): number;
-  getRecord(): { bestSeconds: number | null; isNew: boolean };
-  getAchievements(): AchievementList;
+  jogo: Jogo;
+  desenho: DesenhoDaCena;
+  audio: MotorDoAudio;
+  opcoes: GuardadorDeOpcoes;
+  painel: Painel;
+  pausa: Pausa;
+  controles(): Controles;
+  definirTelaCheia(em: boolean): void;
+  novoSemente(): number;
+  pegarRegistro(): { melhorEmSegundos: number | null; ehNovo: boolean };
+  pegarConquistas(): ListaDaConquista;
   /** O arquivo da partida estava quebrado. */
   /** Por que não há partida salva para continuar, se havia um arquivo. */
-  saveNotice: SaveNotice;
-  setHintsEnabled(enabled: boolean): void;
+  avisoDoSalvamento: AvisoDoSalvamento;
+  definirDicasLigadas(ligado: boolean): void;
   /** Troca de região atrás da cortina (o mapa da cidade usa). */
-  goToRegion(region: RegionId): void;
+  irParaRegiao(regiao: IdDaRegiao): void;
   /** Grava a partida e espera terminar. */
-  save(): Promise<void>;
+  salvar(): Promise<void>;
   /** Fecha o programa; nulo no navegador. */
-  quit: (() => void) | null;
+  sair: (() => void) | null;
   /** Guarda já a partida que começa, por cima da anterior. */
-  onNewGame(): void;
+  aoNovoJogo(): void;
 }
 
-export interface Flow {
-  readonly screens: Screens;
+export interface Fluxo {
+  readonly telas: Telas;
 }
 
-function startNewGame(deps: FlowDeps, screens: Screens): void {
-  deps.game.load(createInitialState(deps.newSeed()));
-  deps.onNewGame();
-  screens.go('playing');
+function comecarJogoNovo(dependencias: DependenciasDoFluxo, telas: Telas): void {
+  dependencias.jogo.carregar(criarEstadoInicial(dependencias.novoSemente()));
+  dependencias.aoNovoJogo();
+  telas.go('playing');
 }
 
 /** O que houve com a partida salva. */
-export type SaveNotice = 'broken' | 'old' | 'changed' | null;
+export type AvisoDoSalvamento = 'broken' | 'old' | 'changed' | null;
 
 /** Há partida em andamento para perder? */
-const hasRun = (deps: FlowDeps) => deps.game.state.playSeconds > 0;
+const jaRodou = (dependencias: DependenciasDoFluxo) => dependencias.jogo.estado.segundosJogados > 0;
 
-function createViews(deps: FlowDeps, screens: Screens) {
-  const { ui, game, settings } = deps;
-  const newGame = () => {
-    if (hasRun(deps) && screens.go('confirm')) return;
-    startNewGame(deps, screens);
+function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
+  const { ui, jogo, opcoes } = dependencias;
+  const jogoNovo = () => {
+    if (jaRodou(dependencias) && telas.go('confirm')) return;
+    comecarJogoNovo(dependencias, telas);
   };
-  const toMenu = () => screens.go('menu');
-  const toOptions = () => screens.go('options');
-  const resume = () => screens.go('playing');
-  const onAchievements = () => screens.go('achievements');
+  const paraMenu = () => telas.go('menu');
+  const paraOpcoes = () => telas.go('options');
+  const retomar = () => telas.go('playing');
+  const aoConquistas = () => telas.go('achievements');
   return {
-    title: createTitle(ui, () => screens.go('menu')),
-    menu: createMenu(ui, {
-      onContinue: resume,
-      onNewGame: newGame,
-      onProgress: onAchievements,
-      onHelp: () => screens.go('help'),
-      onOptions: toOptions,
-      onCredits: () => screens.go('credits'),
-      onQuit: deps.quit,
+    titulo: criarTitulo(ui, () => telas.go('menu')),
+    menu: criarMenu(ui, {
+      aoContinuar: retomar,
+      aoNovoJogo: jogoNovo,
+      aoProgresso: aoConquistas,
+      aoAjuda: () => telas.go('help'),
+      aoOpcoes: paraOpcoes,
+      aoCreditos: () => telas.go('credits'),
+      aoSair: dependencias.sair,
     }),
-    paused: createPauseScreen(ui, {
-      onResume: resume,
-      onProgress: onAchievements,
-      onHelp: () => screens.go('help'),
-      onOptions: toOptions,
-      onMenu() {
-        deps
-          .save()
-          .catch((error: unknown) => console.warn(error))
-          .finally(toMenu);
+    pausado: criarTelaDaPausa(ui, {
+      aoRetomar: retomar,
+      aoProgresso: aoConquistas,
+      aoAjuda: () => telas.go('help'),
+      aoOpcoes: paraOpcoes,
+      aoMenu() {
+        dependencias
+          .salvar()
+          .catch((erro: unknown) => console.warn(erro))
+          .finally(paraMenu);
       },
     }),
-    result: createResult(ui, { onWalk: resume, onNewGame: newGame, onMenu: toMenu }),
-    confirm: createConfirm(
+    resultado: criarResultado(ui, { aoAndar: retomar, aoNovoJogo: jogoNovo, aoMenu: paraMenu }),
+    confirmar: criarConfirmar(
       ui,
-      () => startNewGame(deps, screens),
-      () => screens.back(),
+      () => comecarJogoNovo(dependencias, telas),
+      () => telas.fundo(),
     ),
-    options: createOptions(ui, {
-      onChange(key: SettingKey, value) {
-        settings.set(key, value);
-        if (key === 'fullscreen') deps.setFullscreen(value === true);
+    opcoes: criarOpcoes(ui, {
+      aoMudar(chave: ChaveDaOpcao, valor) {
+        opcoes.set(chave, valor);
+        if (chave === 'fullscreen') dependencias.definirTelaCheia(valor === true);
       },
-      onReset(keys) {
-        settings.reset(keys);
-        if (keys.includes('fullscreen')) deps.setFullscreen(false);
+      aoZerar(chaves) {
+        opcoes.zerar(chaves);
+        if (chaves.includes('fullscreen')) dependencias.definirTelaCheia(false);
       },
-      onBack: () => screens.back(),
+      aoFundo: () => telas.fundo(),
     }),
-    progress: createProgress(ui, () => screens.back()),
-    map: createPlazaMap(ui, {
-      onGo(region) {
-        screens.go('playing');
-        deps.goToRegion(region);
+    progresso: criarProgresso(ui, () => telas.fundo()),
+    map: criarMapaDaPraca(ui, {
+      aoIr(regiao) {
+        telas.go('playing');
+        dependencias.irParaRegiao(regiao);
       },
-      onAreas: () => screens.go('achievements'),
-      onClose: () => screens.go('playing'),
+      aoAreas: () => telas.go('achievements'),
+      aoFechar: () => telas.go('playing'),
     }),
-    help: createHelp(ui, () => screens.back()),
-    credits: createCredits(ui, () => screens.back()),
-    shop: createShop(ui, {
-      onBuy: (upgrade) => game.perform({ type: 'buyUpgrade', upgrade }),
-      onBuyTool: (tool) => {
-        const first = (game.state.tools.levels[tool] ?? 0) === 0;
-        game.perform({ type: 'buyTool', tool });
+    ajuda: criarAjuda(ui, () => telas.fundo()),
+    creditos: criarCreditos(ui, () => telas.fundo()),
+    shop: criarLoja(ui, {
+      aoComprar: (melhoria) => jogo.fazer({ type: 'buyUpgrade', melhoria }),
+      aoComprarFerramenta: (ferramenta) => {
+        const primeiro = (jogo.estado.ferramentas.niveis[ferramenta] ?? 0) === 0;
+        jogo.fazer({ type: 'buyTool', ferramenta });
         // Ferramenta nova vai para a mão e a loja fecha logo: a pessoa já experimenta.
-        if (first && game.state.tools.held === tool) {
+        if (primeiro && jogo.estado.ferramentas.segurado === ferramenta) {
           setTimeout(() => {
-            if (screens.current() === 'shop') resume();
-          }, SHOP.closeAfterBuyMs);
+            if (telas.atual() === 'shop') retomar();
+          }, LOJA.msParaFecharDepoisComprar);
         }
       },
-      onClose: resume,
+      aoFechar: retomar,
     }),
   };
 }
 
-type Views = ReturnType<typeof createViews>;
+type Desenhos = ReturnType<typeof criarDesenhos>;
 
 /** As telas que o menu abre por cima dele. */
-const OVER_MENU: readonly Screen[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
+const SOBRE_MENU: readonly Tela[] = ['options', 'confirm', 'achievements', 'credits', 'help'];
 
-function showMenu(views: Views, deps: FlowDeps, from: Screen): void {
-  views.menu.show({
-    canContinue: hasRun(deps),
-    cleanPercent: Math.floor(getCleanPercent(deps.game.state)),
-    fresh: !OVER_MENU.includes(from),
+function mostrarMenu(desenhos: Desenhos, dependencias: DependenciasDoFluxo, from: Tela): void {
+  desenhos.menu.mostrar({
+    podeContinuar: jaRodou(dependencias),
+    limpoEmPorcentagem: Math.floor(pegarLimpoEmPorcentagem(dependencias.jogo.estado)),
+    fresco: !SOBRE_MENU.includes(from),
   });
 }
 
 /** O que houve com a partida salva, dito uma vez, na primeira chegada ao menu. */
-function createSaveNotice(deps: FlowDeps, newGame: () => void): () => void {
-  let kind = deps.saveNotice;
+function criarAvisoDoSalvamento(
+  dependencias: DependenciasDoFluxo,
+  jogoNovo: () => void,
+): () => void {
+  let tipo = dependencias.avisoDoSalvamento;
   return () => {
-    if (!kind) return;
-    const restart = { label: 'menu.newGame', run: newGame } as const;
-    const buttons = {
-      changed: [{ label: 'notice.ok' } as const],
-      old: [restart],
-      broken: [restart, { label: 'result.menu' } as const],
-    }[kind];
-    createNotice(deps.ui, {
-      title: `notice.${kind}.title`,
-      text: t(`notice.${kind}.text`),
-      buttons,
+    if (!tipo) return;
+    const recomecar = { rotulo: 'menu.newGame', run: jogoNovo } as const;
+    const botoes = {
+      changed: [{ rotulo: 'notice.ok' } as const],
+      old: [recomecar],
+      broken: [recomecar, { rotulo: 'result.menu' } as const],
+    }[tipo];
+    criarAviso(dependencias.ui, {
+      titulo: `notice.${tipo}.title`,
+      texto: t(`notice.${tipo}.text`),
+      botoes,
     });
-    kind = null;
+    tipo = null;
   };
 }
 
 /** A tela abre na hora; os três pares entram quando as regiões terminam de carregar. */
-function showResult(views: Views, deps: FlowDeps): void {
-  const { state } = deps.game;
-  views.result.show(state, deps.getRecord(), deps.view.compare(state));
-  deps.view
-    .compareCity(state)
-    .then(views.result.photos)
-    .catch((error: unknown) => console.error('Fotos do antes e depois falharam', error));
+function mostrarResultado(desenhos: Desenhos, dependencias: DependenciasDoFluxo): void {
+  const { estado } = dependencias.jogo;
+  desenhos.resultado.mostrar(
+    estado,
+    dependencias.pegarRegistro(),
+    dependencias.desenho.comparar(estado),
+  );
+  dependencias.desenho
+    .compararCidade(estado)
+    .then(desenhos.resultado.fotos)
+    .catch((erro: unknown) => console.error('Fotos do antes e depois falharam', erro));
 }
 
-function showScreen(screen: Screen, views: Views, deps: FlowDeps, from: Screen): void {
-  const { state } = deps.game;
-  if (screen === 'title') views.title.show();
-  if (screen === 'menu') showMenu(views, deps, from);
-  if (screen === 'paused') views.paused.show(state);
-  if (screen === 'result') showResult(views, deps);
-  if (screen === 'shop') views.shop.open(state);
-  if (screen === 'collection') {
-    deps.game.perform({ type: 'openCollection' });
-    views.progress.show(state, deps.getAchievements(), 'rares');
+function mostrarTela(
+  tela: Tela,
+  desenhos: Desenhos,
+  dependencias: DependenciasDoFluxo,
+  from: Tela,
+): void {
+  const { estado } = dependencias.jogo;
+  if (tela === 'title') desenhos.titulo.mostrar();
+  if (tela === 'menu') mostrarMenu(desenhos, dependencias, from);
+  if (tela === 'paused') desenhos.pausado.mostrar(estado);
+  if (tela === 'result') mostrarResultado(desenhos, dependencias);
+  if (tela === 'shop') desenhos.shop.abrir(estado);
+  if (tela === 'collection') {
+    dependencias.jogo.fazer({ type: 'openCollection' });
+    desenhos.progresso.mostrar(estado, dependencias.pegarConquistas(), 'rares');
   }
-  if (screen === 'map') views.map.show(state);
-  if (screen === 'confirm') views.confirm.show(Math.floor(getCleanPercent(state)));
-  if (screen === 'achievements') views.progress.show(state, deps.getAchievements(), 'areas');
-  if (screen === 'options') views.options.show();
-  if (screen === 'credits') views.credits.show();
-  if (screen === 'help') views.help.show(getDevice(), state.regionsOpen);
+  if (tela === 'map') desenhos.map.mostrar(estado);
+  if (tela === 'confirm') desenhos.confirmar.mostrar(Math.floor(pegarLimpoEmPorcentagem(estado)));
+  if (tela === 'achievements')
+    desenhos.progresso.mostrar(estado, dependencias.pegarConquistas(), 'areas');
+  if (tela === 'options') desenhos.opcoes.mostrar();
+  if (tela === 'credits') desenhos.creditos.mostrar();
+  if (tela === 'help') desenhos.ajuda.mostrar(pegarAparelho(), estado.regioesAbertas);
 }
 
 /** A aba pedida pela foto (`?tela=Progresso-raros`), só em desenvolvimento. */
-function listenDevTabs(views: Views): void {
-  const tabs: Record<string, () => void> = {
-    raros: () => views.progress.pick('rares'),
-    conquistas: () => views.progress.pick('achievements'),
-    imagem: () => views.options.pick('video'),
-    jogo: () => views.options.pick('game'),
-    controles: () => views.options.pick('controls'),
-    acessibilidade: () => views.options.pick('accessibility'),
-    controle: () => views.help.pick('pad'),
+function escutarAbasDoDesenvolvimento(desenhos: Desenhos): void {
+  const abas: Record<string, () => void> = {
+    raros: () => desenhos.progresso.pick('rares'),
+    conquistas: () => desenhos.progresso.pick('achievements'),
+    imagem: () => desenhos.opcoes.pick('video'),
+    jogo: () => desenhos.opcoes.pick('game'),
+    controles: () => desenhos.opcoes.pick('controls'),
+    acessibilidade: () => desenhos.opcoes.pick('accessibility'),
+    controle: () => desenhos.ajuda.pick('pad'),
   };
-  window.addEventListener('dev:tab', (event) => tabs[(event as CustomEvent<string>).detail]?.());
+  window.addEventListener('dev:tab', (evento) => abas[(evento as CustomEvent<string>).detail]?.());
 }
 
 /** Liga a máquina de telas ao que aparece, à pausa e ao mouse. */
-export function createFlow(deps: FlowDeps): Flow {
-  const screens: Screens = createScreens((screen, from) => apply(screen, from));
-  const views = createViews(deps, screens);
-  const notifySave = createSaveNotice(deps, () => startNewGame(deps, screens));
+export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
+  const telas: Telas = criarTelas((tela, from) => aplicar(tela, from));
+  const desenhos = criarDesenhos(dependencias, telas);
+  const avisarSalvamento = criarAvisoDoSalvamento(dependencias, () =>
+    comecarJogoNovo(dependencias, telas),
+  );
 
-  const apply = (screen: Screen, from: Screen): void => {
-    for (const view of Object.values(views)) view.hide();
-    showScreen(screen, views, deps, from);
-    if (screen === 'menu') notifySave();
-    if (OVER_MENU.includes(screen) && screens.overMenu()) views.menu.keepBackdrop();
-    const playing = screen === 'playing';
-    deps.pause.set('menu', !playing);
-    deps.controls().setMenuOpen(!playing);
-    deps.view.setToolVisible(!screens.overMenu());
-    deps.hud.setVisible(playing);
+  const aplicar = (tela: Tela, from: Tela): void => {
+    for (const desenho of Object.values(desenhos)) desenho.esconder();
+    mostrarTela(tela, desenhos, dependencias, from);
+    if (tela === 'menu') avisarSalvamento();
+    if (SOBRE_MENU.includes(tela) && telas.sobreMenu()) desenhos.menu.manterFundo();
+    const tocando = tela === 'playing';
+    dependencias.pausa.set('menu', !tocando);
+    dependencias.controles().definirMenuAberto(!tocando);
+    dependencias.desenho.definirFerramentaVisivel(!telas.sobreMenu());
+    dependencias.painel.definirVisivel(tocando);
     // A câmera do menu mexe no campo de visão escolhido: repõe ao sair.
-    setFieldOfView(deps.view.camera, deps.settings.get().fovDegrees);
+    definirCampoDeVisao(dependencias.desenho.camera, dependencias.opcoes.get().fovDegrees);
   };
 
-  deps.settings.subscribe((settings) => {
-    views.options.update(settings);
-    setFieldOfView(deps.view.camera, settings.fovDegrees);
-    deps.view.setShakeScale(settings.shakePercent / 50);
-    deps.view.setGlowScale(settings.reduceGlow ? REDUCED_GLOW : 1);
-    deps.setHintsEnabled(settings.showHints);
-    document.documentElement.toggleAttribute('data-big', settings.uiScalePercent > UI_BIG_PERCENT);
+  dependencias.opcoes.escutar((opcoes) => {
+    desenhos.opcoes.atualizar(opcoes);
+    definirCampoDeVisao(dependencias.desenho.camera, opcoes.fovDegrees);
+    dependencias.desenho.definirEscalaDoTremor(opcoes.shakePercent / 50);
+    dependencias.desenho.definirEscalaDoBrilho(opcoes.reduceGlow ? BRILHO_REDUZIDO : 1);
+    dependencias.definirDicasLigadas(opcoes.showHints);
+    document.documentElement.toggleAttribute(
+      'data-big',
+      opcoes.uiScalePercent > GRANDE_DO_UI_EM_PORCENTAGEM,
+    );
     // Na raiz: é lá que `--tamanho-jogo` é calculado.
-    document.documentElement.style.setProperty('--escala', String(settings.uiScalePercent / 100));
-    deps.audio.setVolumes({
-      master: settings.masterVolume / 100,
-      music: settings.musicVolume / 100,
-      effects: settings.effectsVolume / 100,
-      ambience: settings.ambienceVolume / 100,
+    document.documentElement.style.setProperty('--escala', String(opcoes.uiScalePercent / 100));
+    dependencias.audio.definirVolumes({
+      geral: opcoes.masterVolume / 100,
+      musica: opcoes.musicVolume / 100,
+      efeitos: opcoes.effectsVolume / 100,
+      ambiente: opcoes.ambienceVolume / 100,
     });
   });
-  deps.game.bus.subscribe((event) => {
-    const bought = event.type === 'upgradeBought' || event.type === 'toolBought';
-    if (bought) views.shop.update(deps.game.state);
+  dependencias.jogo.canal.escutar((evento) => {
+    const comprado = evento.type === 'upgradeBought' || evento.type === 'toolBought';
+    if (comprado) desenhos.shop.atualizar(dependencias.jogo.estado);
   });
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyM' && !event.repeat) {
+  window.addEventListener('keydown', (evento) => {
+    if (evento.code === 'KeyM' && !evento.repeat) {
       // M abre o mapa da cidade jogando e fecha com a mesma tecla.
-      if (screens.current() === 'playing') screens.go('map');
-      else if (screens.current() === 'map') screens.back();
+      if (telas.atual() === 'playing') telas.go('map');
+      else if (telas.atual() === 'map') telas.fundo();
       return;
     }
-    if (event.code !== 'Escape' || event.repeat) return;
+    if (evento.code !== 'Escape' || evento.repeat) return;
     // Jogando, o Esc pausa; nas telas, volta um passo.
-    if (screens.current() === 'playing') screens.go('paused');
-    else screens.back();
+    if (telas.atual() === 'playing') telas.go('paused');
+    else telas.fundo();
   });
-  listenMenuArrows(deps.ui);
-  startMenuPad(deps.ui, screens);
-  if (import.meta.env.DEV) listenDevTabs(views);
-  apply('title', 'title');
-  return { screens };
+  escutarSetasDoMenu(dependencias.ui);
+  comecarControleDoMenu(dependencias.ui, telas);
+  if (import.meta.env.DEV) escutarAbasDoDesenvolvimento(desenhos);
+  aplicar('title', 'title');
+  return { telas };
 }

@@ -1,152 +1,169 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { COAT } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
-import { PILE } from '#configuracao/lixo/tipos-de-alvo';
-import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
-import type { QualityPreset } from '#configuracao/qualidade/niveis';
-import type { InstancePool } from '#desenho/cena/instancias/reserva-de-instancias';
-import type { Pools } from '#desenho/lixo/alvos/reservas-dos-alvos';
-import type { PileShape } from '#desenho/lixo/montes/sensacao-do-monte';
-import { createDirtFade, type DirtFade, dirtScale } from '#desenho/lodo/mancha';
-import type { Target } from '#regras/lixo/alvos/alvos';
-import { isCollapsed } from '#regras/lixo/alvos/alvos';
-import type { RegionData } from '#regras/regioes/dados-da-regiao';
+import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import { MONTE } from '#configuracao/lixo/tipos-de-alvo';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
+import type { ReservaDaInstancia } from '#desenho/cena/instancias/reserva-de-instancias';
+import type { Reservas } from '#desenho/lixo/alvos/reservas-dos-alvos';
+import type { FormaDoMonte } from '#desenho/lixo/montes/sensacao-do-monte';
+import {
+  criarEsmaecimentoDaSujeira,
+  type EsmaecimentoDaSujeira,
+  escalaDaSujeira,
+} from '#desenho/lodo/mancha';
+import type { Alvo } from '#regras/lixo/alvos/alvos';
+import { ehDesabou } from '#regras/lixo/alvos/alvos';
+import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export const HIDDEN = 0;
-export const FAR = 1;
-export const NEAR = 2;
+export const ESCONDIDO = 0;
+export const LONGE = 1;
+export const PERTO = 2;
 
-const matrix = new Matrix4();
-const position = new Vector3();
-const scale = new Vector3();
-const rotation = new Quaternion();
-const lean = new Quaternion();
-const leanAxis = new Vector3();
-const shake = new Vector3();
-const UP = new Vector3(0, 1, 0);
-const RIGHT = new Vector3(1, 0, 0);
+const matriz = new Matrix4();
+const posicao = new Vector3();
+const escala = new Vector3();
+const giro = new Quaternion();
+const inclinar = new Quaternion();
+const inclinarEixo = new Vector3();
+const tremor = new Vector3();
+const PARA_CIMA = new Vector3(0, 1, 0);
+const DIREITA = new Vector3(1, 0, 0);
 /** A sujeira em pé: o decalque deitado, erguido. */
-const standUp = new Quaternion().setFromAxisAngle(RIGHT, Math.PI / 2);
+const levantar = new Quaternion().setFromAxisAngle(DIREITA, Math.PI / 2);
 
 /** O que se sabe de cada alvo desde o último quadro. */
-export interface Tracking {
-  data: RegionData;
-  targets: readonly Target[];
+export interface Acompanhamento {
+  dados: DadosDaRegiao;
+  alvos: readonly Alvo[];
   /** Peças que o alvo tinha ao começar, para o monte murchar. */
   total: Int32Array;
-  mode: Uint8Array;
-  wantNear: Uint8Array;
-  lastPieces: Int32Array;
-  lastWater: Float32Array;
+  modo: Uint8Array;
+  quererPerto: Uint8Array;
+  ultimasPecas: Int32Array;
+  ultimaAgua: Float32Array;
   /** Quanto do monte já aparecia lavado. */
-  lastWash: Float32Array;
+  ultimaLavagem: Float32Array;
   /** Onde o solto foi escrito, para ele ser reescrito quando a varredura o move. */
-  lastX: Float32Array;
-  lastZ: Float32Array;
+  ultimoX: Float32Array;
+  ultimoZ: Float32Array;
   /** Para onde cada monte foi puxado, para tombar para esse lado. */
-  towardX: Float32Array;
-  towardZ: Float32Array;
+  emDirecaoX: Float32Array;
+  emDirecaoZ: Float32Array;
   /** Segundos desde o começo, para o tremor dos objetos grandes. */
-  time: number;
+  tempo: number;
   /** Manchas que acabaram de sair e estão sumindo. */
-  fade: DirtFade;
+  esmaecimento: EsmaecimentoDaSujeira;
   cursor: number;
 }
 
-export function track(data: RegionData, targets: readonly Target[]): Tracking {
+export function acompanhar(dados: DadosDaRegiao, alvos: readonly Alvo[]): Acompanhamento {
   return {
-    data,
-    targets,
-    total: Int32Array.from(targets, (t) => t.pieces),
-    mode: new Uint8Array(targets.length),
-    wantNear: new Uint8Array(targets.length),
-    lastPieces: new Int32Array(targets.length).fill(-1),
-    lastWater: new Float32Array(targets.length).fill(Number.NaN),
-    lastWash: new Float32Array(targets.length),
-    towardX: new Float32Array(targets.length),
-    towardZ: new Float32Array(targets.length),
-    time: 0,
-    fade: createDirtFade(),
-    lastX: Float32Array.from(targets, (t) => t.x),
-    lastZ: Float32Array.from(targets, (t) => t.z),
+    dados,
+    alvos,
+    total: Int32Array.from(alvos, (t) => t.pecas),
+    modo: new Uint8Array(alvos.length),
+    quererPerto: new Uint8Array(alvos.length),
+    ultimasPecas: new Int32Array(alvos.length).fill(-1),
+    ultimaAgua: new Float32Array(alvos.length).fill(Number.NaN),
+    ultimaLavagem: new Float32Array(alvos.length),
+    emDirecaoX: new Float32Array(alvos.length),
+    emDirecaoZ: new Float32Array(alvos.length),
+    tempo: 0,
+    esmaecimento: criarEsmaecimentoDaSujeira(),
+    ultimoX: Float32Array.from(alvos, (t) => t.x),
+    ultimoZ: Float32Array.from(alvos, (t) => t.z),
     cursor: 0,
   };
 }
 
-export const pick = (pair: Pools, mode: number): InstancePool | null =>
-  mode === NEAR ? pair.near : mode === FAR ? pair.far : null;
+export const escolher = (par: Reservas, modo: number): ReservaDaInstancia | null =>
+  modo === PERTO ? par.perto : modo === LONGE ? par.longe : null;
 
 /** Dentro da distância o modelo normal; a folga evita piscar na borda. */
-export function wantsNear(preset: QualityPreset, was: boolean, distance: number): boolean {
-  const normal = preset.normalDrawMeters;
+export function querPerto(ajuste: AjusteDaQualidade, era: boolean, distancia: number): boolean {
+  const normal = ajuste.desenhoDoNormalEmMetros;
   if (normal <= 0) return false;
-  return distance < (was ? normal + DRAW.hysteresisMeters : normal);
+  return distancia < (era ? normal + DESENHO.folgaDeTrocaEmMetros : normal);
 }
 
 /** O que falta do alvo, de 0 a 1, em relação ao que ele tinha ao começar. */
-export function remaining(track: Tracking, index: number, target: Target): number {
-  const initial = track.total[index] ?? 1;
-  return initial > 0 ? target.piecesLeft / initial : 0;
+export function restante(faixa: Acompanhamento, indice: number, alvo: Alvo): number {
+  const inicial = faixa.total[indice] ?? 1;
+  return inicial > 0 ? alvo.pecasRestantes / inicial : 0;
 }
 
-export const isLeafPile = (target: Target): boolean =>
-  target.kind === 'pile' && (target.model?.startsWith('leaves') ?? false);
+export const ehMonteDaFolha = (alvo: Alvo): boolean =>
+  alvo.tipo === 'pile' && (alvo.model?.startsWith('leaves') ?? false);
 
 /** O solto boia na linha da água; o monte de folhas também, um pouco afundado. */
-function heightOn(target: Target, water: number): number {
-  if (target.floats) return Math.max(target.y, water);
-  return isLeafPile(target) ? Math.max(target.y, water - FEEL.pile.leafSinkMeters) : target.y;
+function alturaEm(alvo: Alvo, agua: number): number {
+  if (alvo.boias) return Math.max(alvo.y, agua);
+  return ehMonteDaFolha(alvo)
+    ? Math.max(alvo.y, agua - SENSACAO.pile.afundarDaFolhaEmMetros)
+    : alvo.y;
 }
 
 /** A cada leva perdida o monte tomba mais um pouco para quem puxa, e fica assim. */
-function tiltByQuarter(track: Tracking, index: number, fraction: number): void {
-  const x = track.towardX[index] ?? 0;
-  const z = track.towardZ[index] ?? 0;
-  const fallen = Math.floor((1 - fraction) * PILE.falls + 0.001);
-  if (fallen <= 0 || (x === 0 && z === 0)) return;
-  lean.setFromAxisAngle(leanAxis.set(z, 0, -x), -fallen * FEEL.pile.quarterTiltRadians);
-  rotation.premultiply(lean);
+function inclinacaoPorQuarto(faixa: Acompanhamento, indice: number, fracao: number): void {
+  const x = faixa.emDirecaoX[indice] ?? 0;
+  const z = faixa.emDirecaoZ[indice] ?? 0;
+  const caido = Math.floor((1 - fracao) * MONTE.quedas + 0.001);
+  if (caido <= 0 || (x === 0 && z === 0)) return;
+  inclinar.setFromAxisAngle(
+    inclinarEixo.set(z, 0, -x),
+    -caido * SENSACAO.pile.inclinacaoDoQuartoEmRadianos,
+  );
+  giro.premultiply(inclinar);
 }
 
 /** Até onde a lama ainda cobre o monte: desce do topo ao chão enquanto se lava. */
-const coatMeters = (target: Target, topMeters: number): number =>
-  target.wash === 0
-    ? COAT.fullMeters
-    : Math.max(0, topMeters * (1 - target.wash) - (target.wash >= 1 ? 1 : 0));
+const camadaEmMetros = (alvo: Alvo, topoEmMetros: number): number =>
+  alvo.lavagem === 0
+    ? CAMADA.cheioEmMetros
+    : Math.max(0, topoEmMetros * (1 - alvo.lavagem) - (alvo.lavagem >= 1 ? 1 : 0));
 
-export function place(
-  track: Tracking,
-  index: number,
-  pool: InstancePool,
-  water: number,
-  shape: PileShape | null,
+export function colocar(
+  faixa: Acompanhamento,
+  indice: number,
+  reserva: ReservaDaInstancia,
+  agua: number,
+  forma: FormaDoMonte | null,
 ): void {
-  const target = track.targets[index];
-  if (!target) return;
+  const alvo = faixa.alvos[indice];
+  if (!alvo) return;
   // Um monte em movimento usa o tamanho suavizado; parado, o que falta de verdade.
-  const f = shape ? shape.fraction : remaining(track, index, target);
-  const pile = target.kind === 'pile';
+  const f = forma ? forma.fracao : restante(faixa, indice, alvo);
+  const monte = alvo.tipo === 'pile';
   // A sujeira encolhe das bordas para o centro; a que acabou de sair some em 0,3 s.
-  const wash =
-    target.kind === 'dirt' ? (track.fade.scale(index) ?? dirtScale(target, track.data)) : 1;
-  const width = pile ? DRAW.pileMinWidthScale + (1 - DRAW.pileMinWidthScale) * f : wash;
+  const lavagem =
+    alvo.tipo === 'dirt'
+      ? (faixa.esmaecimento.escalar(indice) ?? escalaDaSujeira(alvo, faixa.dados))
+      : 1;
+  const largura = monte
+    ? DESENHO.escalaDaLarguraMinimaDoMonte + (1 - DESENHO.escalaDaLarguraMinimaDoMonte) * f
+    : lavagem;
   // Desabado: o que sobrou fica espalhado, baixo.
-  const flat = isCollapsed(target) ? FEEL.pile.collapsedHeight : 1;
-  const grown = DRAW.pileMinHeightScale + (1 - DRAW.pileMinHeightScale) * f;
-  const height = pile ? grown * flat : wash;
-  position.set(target.x, heightOn(target, water), target.z);
-  if (shape) position.add(shake.set(shape.shakeX, 0, shape.shakeZ));
-  rotation.setFromAxisAngle(UP, target.rotationY);
+  const plano = ehDesabou(alvo) ? SENSACAO.pile.alturaDesabada : 1;
+  const crescido =
+    DESENHO.escalaDaAlturaMinimaDoMonte + (1 - DESENHO.escalaDaAlturaMinimaDoMonte) * f;
+  const altura = monte ? crescido * plano : lavagem;
+  posicao.set(alvo.x, alturaEm(alvo, agua), alvo.z);
+  if (forma) posicao.add(tremor.set(forma.xDoTremor, 0, forma.zDoTremor));
+  giro.setFromAxisAngle(PARA_CIMA, alvo.rotationY);
   // O balanço inclina o monte para o lado da puxada, em volta de um eixo na horizontal.
-  if (shape && shape.lean !== 0) {
-    lean.setFromAxisAngle(leanAxis.set(shape.dirZ, 0, -shape.dirX), shape.lean);
-    rotation.premultiply(lean);
+  if (forma && forma.inclinar !== 0) {
+    inclinar.setFromAxisAngle(
+      inclinarEixo.set(forma.zDaDirecao, 0, -forma.xDaDirecao),
+      forma.inclinar,
+    );
+    giro.premultiply(inclinar);
   }
-  if (pile) tiltByQuarter(track, index, f);
+  if (monte) inclinacaoPorQuarto(faixa, indice, f);
   // A sujeira em pé é o decalque deitado, erguido de frente para onde ela aponta.
-  if (target.upright) rotation.multiply(standUp);
-  scale.set(width, height, width);
-  pool.put(index, matrix.compose(position, rotation, scale));
-  if (pile) pool.setCoat(index, coatMeters(target, pool.heightMeters * height));
-  track.lastWash[index] = target.wash;
+  if (alvo.emPe) giro.multiply(levantar);
+  escala.set(largura, altura, largura);
+  reserva.por(indice, matriz.compose(posicao, giro, escala));
+  if (monte) reserva.definirCamada(indice, camadaEmMetros(alvo, reserva.alturaEmMetros * altura));
+  faixa.ultimaLavagem[indice] = alvo.lavagem;
 }

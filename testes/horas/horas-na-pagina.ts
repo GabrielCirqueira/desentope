@@ -1,117 +1,117 @@
 // Roda dentro da página (F45): horas de jogo aceleradas, com o jogo desenhando e trocando de região.
 
-import type { Game } from '#aplicacao/ciclo/jogo';
-import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
-import { getStats } from '#regras/comercio/numeros-das-melhorias';
-import { neededTool } from '#regras/ferramentas/comum/posse-e-troca';
-import { getBackpackCount } from '#regras/lixo/mochila/mochila';
-import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
-import { createInitialState, finaleBusy, type GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import type { Jogo } from '#aplicacao/ciclo/jogo';
+import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
+import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
+import { ferramentaNecessaria } from '#regras/ferramentas/comum/posse-e-troca';
+import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
+import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
+import { criarEstadoInicial, type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import {
-  nextTarget,
-  placeAt,
-  standAtDumpster,
-  standAtPlug,
-  standAtTarget,
+  colocarEm,
+  ficarNaCacamba,
+  ficarNoAlvo,
+  ficarNoTampao,
+  proximoAlvo,
 } from '../apoio/parar-diante';
 
-const TICK_SECONDS = 1 / 60;
-const STEPS_PER_FRAME = 20;
+const PASSO_EM_SEGUNDOS = 1 / 60;
+const PASSOS_POR_QUADRO = 20;
 /** Um alvo que não cede neste tanto de passos fica de lado. */
-const GIVE_UP_STEPS = 900;
-const GRID = 128;
+const PASSOS_ATE_DESISTIR = 900;
+const GRADE = 128;
 
-export interface Hours {
+export interface Horas {
   /** Anda `seconds` de jogo e para, para quem mede de fora. */
-  play(seconds: number): Promise<{ playSeconds: number; region: string; left: number }>;
+  tocar(segundos: number): Promise<{ segundosJogados: number; regiao: string; restante: number }>;
   /** Uma partida nova com as três ruas abertas. */
-  fresh(): void;
+  fresco(): void;
   /** Mais um conserto e mais uma loja nesta região: a rua vai enchendo de gente. */
   revive(): void;
 }
 
-function start(): GameState {
-  const state = createInitialState(7);
-  for (const id of GARI_TOOL_IDS) state.tools.levels[id] = 5;
-  state.levels = { size: 4, strength: 6, speed: 4, backpack: 5 };
-  state.money = 20_000;
-  state.regionsOpen = ['market', 'park'];
-  return state;
+function comecar(): EstadoDoJogo {
+  const estado = criarEstadoInicial(7);
+  for (const id of IDS_DAS_FERRAMENTAS_DE_GARI) estado.ferramentas.niveis[id] = 5;
+  estado.niveis = { size: 4, strength: 6, speed: 4, backpack: 5 };
+  estado.dinheiro = 20_000;
+  estado.regioesAbertas = ['market', 'park'];
+  return estado;
 }
 
-export function createHours(game: Game): Hours {
-  let skip = new Set<number>();
-  let last = -1;
+export function criarHoras(jogo: Jogo): Horas {
+  let pular = new Set<number>();
+  let ultimo = -1;
   let tries = 0;
-  let cell = 0;
+  let celula = 0;
 
   /** Sem alvo, esfrega a próxima casa suja. */
-  const scrub = (state: GameState): void => {
-    const { cells } = state.sludge;
-    for (let i = 0; i < cells.length && (cells[cell] ?? 0) === 0; i++)
-      cell = (cell + 1) % cells.length;
-    state.tools.held = 'scrubber';
-    const size = Math.round(Math.sqrt(cells.length)) || GRID;
-    placeAt(state, cellX(cell % size), cellZ(Math.floor(cell / size)), 1);
+  const esfregar = (estado: EstadoDoJogo): void => {
+    const { casas } = estado.lodo;
+    for (let i = 0; i < casas.length && (casas[celula] ?? 0) === 0; i++)
+      celula = (celula + 1) % casas.length;
+    estado.ferramentas.segurado = 'scrubber';
+    const tamanho = Math.round(Math.sqrt(casas.length)) || GRADE;
+    colocarEm(estado, xDaCelula(celula % tamanho), zDaCelula(Math.floor(celula / tamanho)), 1);
   };
 
-  const act = (state: GameState): void => {
-    if (finaleBusy(state)) {
-      standAtPlug(state);
-      game.dispatch({ type: 'use' });
+  const act = (estado: EstadoDoJogo): void => {
+    if (finalOcupado(estado)) {
+      ficarNoTampao(estado);
+      jogo.enviar({ type: 'use' });
       return;
     }
-    if (getBackpackCount(state) >= getStats(state.levels).capacity) {
-      standAtDumpster(state);
-      game.dispatch({ type: 'sellHold' });
+    if (pegarQuantidadeDeMochilas(estado) >= pegarNumeros(estado.niveis).capacidade) {
+      ficarNaCacamba(estado);
+      jogo.enviar({ type: 'sellHold' });
       return;
     }
-    const target = nextTarget(state, skip);
-    tries = target?.index === last ? tries + 1 : 0;
-    last = target?.index ?? -1;
-    if (target && tries > GIVE_UP_STEPS) skip.add(target.index);
-    if (target) {
-      state.tools.held = neededTool(target, state.tools);
-      standAtTarget(state, target);
-    } else scrub(state);
+    const alvo = proximoAlvo(estado, pular);
+    tries = alvo?.indice === ultimo ? tries + 1 : 0;
+    ultimo = alvo?.indice ?? -1;
+    if (alvo && tries > PASSOS_ATE_DESISTIR) pular.add(alvo.indice);
+    if (alvo) {
+      estado.ferramentas.segurado = ferramentaNecessaria(alvo, estado.ferramentas);
+      ficarNoAlvo(estado, alvo);
+    } else esfregar(estado);
     // Solta de vez em quando: o gancho e a pá só valem ao soltar.
-    if (tries % 90 < 75) game.dispatch({ type: 'use' });
+    if (tries % 90 < 75) jogo.enviar({ type: 'use' });
   };
 
   return {
-    play: (seconds) =>
-      new Promise((done) => {
-        let left = Math.round(seconds / TICK_SECONDS);
-        skip = new Set();
-        const frame = (): void => {
-          for (let i = 0; i < STEPS_PER_FRAME && left > 0; i++, left--) {
-            act(game.state);
-            game.step(TICK_SECONDS);
+    tocar: (segundos) =>
+      new Promise((pronto) => {
+        let restante = Math.round(segundos / PASSO_EM_SEGUNDOS);
+        pular = new Set();
+        const quadro = (): void => {
+          for (let i = 0; i < PASSOS_POR_QUADRO && restante > 0; i++, restante--) {
+            act(jogo.estado);
+            jogo.passo(PASSO_EM_SEGUNDOS);
           }
-          if (left > 0) requestAnimationFrame(frame);
+          if (restante > 0) requestAnimationFrame(quadro);
           else {
-            const { state } = game;
-            done({
-              playSeconds: state.playSeconds,
-              region: state.region,
-              left: state.targets.filter((target) => target.piecesLeft > 0).length,
+            const { estado } = jogo;
+            pronto({
+              segundosJogados: estado.segundosJogados,
+              regiao: estado.regiao,
+              restante: estado.alvos.filter((alvo) => alvo.pecasRestantes > 0).length,
             });
           }
         };
-        requestAnimationFrame(frame);
+        requestAnimationFrame(quadro);
       }),
-    fresh: () => game.load(start()),
+    fresco: () => jogo.carregar(comecar()),
     revive() {
-      const { state } = game;
-      const { repaired, shopOpen, shopPaid, shopPlanks } = state.revival;
-      const { repairs, shops } = dataOf(state);
-      const repair = repairs.findIndex((_, index) => !repaired[index]);
-      if (repair >= 0) repaired[repair] = true;
-      const shop = shops.findIndex((_, index) => !shopOpen[index]);
-      if (shop < 0) return;
-      shopOpen[shop] = shopPaid[shop] = true;
-      shopPlanks[shop] = 3;
+      const { estado } = jogo;
+      const { consertado, shopOpen: lojaAberta, lojaPaga, tabuasDaLoja } = estado.reabertura;
+      const { consertos, lojas } = dadosDe(estado);
+      const conserto = consertos.findIndex((_, indice) => !consertado[indice]);
+      if (conserto >= 0) consertado[conserto] = true;
+      const loja = lojas.findIndex((_, indice) => !lojaAberta[indice]);
+      if (loja < 0) return;
+      lojaAberta[loja] = lojaPaga[loja] = true;
+      tabuasDaLoja[loja] = 3;
     },
   };
 }

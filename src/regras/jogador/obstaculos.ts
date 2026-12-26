@@ -1,96 +1,96 @@
-import { PLAYER } from '#configuracao/jogador/corpo';
-import { FOOTPRINTS } from '#configuracao/regioes/espaco-ocupado';
-import type { Layout } from '#configuracao/regioes/mapa';
+import { JOGADOR } from '#configuracao/jogador/corpo';
+import { RASTROS } from '#configuracao/regioes/espaco-ocupado';
+import type { Mapa } from '#configuracao/regioes/mapa';
 
-interface Circle {
-  kind: 'circle';
+interface Circulo {
+  tipo: 'circle';
   x: number;
   z: number;
-  radius: number;
+  raio: number;
 }
 
-interface Box {
-  kind: 'box';
+interface Caixa {
+  tipo: 'box';
   x: number;
   z: number;
   cos: number;
   sin: number;
-  halfX: number;
-  halfZ: number;
+  meioX: number;
+  meioZ: number;
 }
 
-type Obstacle = Circle | Box;
+type Obstaculo = Circulo | Caixa;
 
-export interface Obstacles {
+export interface Obstaculos {
   /** A pessoa, no ponto, encostaria em algum obstáculo? */
-  hits(x: number, z: number): boolean;
+  batidas(x: number, z: number): boolean;
 }
 
-const margin = PLAYER.radiusMeters;
+const margem = JOGADOR.raioEmMetros;
 
-function circleHits(circle: Circle, x: number, z: number): boolean {
-  return Math.hypot(x - circle.x, z - circle.z) < circle.radius + margin;
+function batidasDoCirculo(circulo: Circulo, x: number, z: number): boolean {
+  return Math.hypot(x - circulo.x, z - circulo.z) < circulo.raio + margem;
 }
 
-function boxHits(box: Box, x: number, z: number): boolean {
-  const dx = x - box.x;
-  const dz = z - box.z;
-  const across = Math.abs(box.cos * dx - box.sin * dz) - box.halfX;
-  const along = Math.abs(box.sin * dx + box.cos * dz) - box.halfZ;
+function batidasDaCaixa(caixa: Caixa, x: number, z: number): boolean {
+  const dx = x - caixa.x;
+  const dz = z - caixa.z;
+  const deLado = Math.abs(caixa.cos * dx - caixa.sin * dz) - caixa.meioX;
+  const aoLongo = Math.abs(caixa.sin * dx + caixa.cos * dz) - caixa.meioZ;
   // Os cantos são arredondados pela folga da pessoa.
-  return Math.hypot(Math.max(across, 0), Math.max(along, 0)) < margin;
+  return Math.hypot(Math.max(deLado, 0), Math.max(aoLongo, 0)) < margem;
 }
 
-const hitsObstacle = (obstacle: Obstacle, x: number, z: number): boolean =>
-  obstacle.kind === 'circle' ? circleHits(obstacle, x, z) : boxHits(obstacle, x, z);
+const bateNoObstaculo = (obstaculo: Obstaculo, x: number, z: number): boolean =>
+  obstaculo.tipo === 'circle' ? batidasDoCirculo(obstaculo, x, z) : batidasDaCaixa(obstaculo, x, z);
 
 /** Do centro do obstáculo, o quanto ele alcança, folga da pessoa incluída. */
-const reachOf = (obstacle: Obstacle): number =>
-  (obstacle.kind === 'circle' ? obstacle.radius : Math.hypot(obstacle.halfX, obstacle.halfZ)) +
-  margin;
+const alcanceDe = (obstaculo: Obstaculo): number =>
+  (obstaculo.tipo === 'circle' ? obstaculo.raio : Math.hypot(obstaculo.meioX, obstaculo.meioZ)) +
+  margem;
 
-function buildObstacles(layout: Layout): Obstacle[] {
-  return layout.items.flatMap((item): Obstacle[] => {
-    const footprint = FOOTPRINTS[item.model];
-    if (!footprint) return [];
+function montarObstaculos(mapa: Mapa): Obstaculo[] {
+  return mapa.items.flatMap((item): Obstaculo[] => {
+    const rastro = RASTROS[item.model];
+    if (!rastro) return [];
     const [px, , pz] = item.position;
     const cos = Math.cos(item.rotationY);
     const sin = Math.sin(item.rotationY);
     // O centro da pegada, no eixo do modelo, vai para o mundo com o giro do mapa.
-    const x = px + cos * footprint.x + sin * footprint.z;
-    const z = pz - sin * footprint.x + cos * footprint.z;
-    if (footprint.kind === 'circle') return [{ kind: 'circle', x, z, radius: footprint.radius }];
-    return [{ kind: 'box', x, z, cos, sin, halfX: footprint.halfX, halfZ: footprint.halfZ }];
+    const x = px + cos * rastro.x + sin * rastro.z;
+    const z = pz - sin * rastro.x + cos * rastro.z;
+    if (rastro.tipo === 'circle') return [{ tipo: 'circle', x, z, raio: rastro.raio }];
+    return [{ tipo: 'box', x, z, cos, sin, meioX: rastro.meioX, meioZ: rastro.meioZ }];
   });
 }
 
-export function createObstacles(layout: Layout): Obstacles {
-  const grid = layout.gridMeters;
-  const cells = new Map<string, Obstacle[]>();
-  const key = (column: number, row: number) => `${column},${row}`;
-  for (const obstacle of buildObstacles(layout)) {
-    const reach = reachOf(obstacle);
+export function criarObstaculos(mapa: Mapa): Obstaculos {
+  const grade = mapa.gridMeters;
+  const casas = new Map<string, Obstaculo[]>();
+  const chave = (coluna: number, linha: number) => `${coluna},${linha}`;
+  for (const obstaculo of montarObstaculos(mapa)) {
+    const alcance = alcanceDe(obstaculo);
     // Cada obstáculo entra em todas as casas da grade que ele alcança.
     for (
-      let column = Math.floor((obstacle.x - reach) / grid);
-      column <= Math.floor((obstacle.x + reach) / grid);
-      column++
+      let coluna = Math.floor((obstaculo.x - alcance) / grade);
+      coluna <= Math.floor((obstaculo.x + alcance) / grade);
+      coluna++
     ) {
       for (
-        let row = Math.floor((obstacle.z - reach) / grid);
-        row <= Math.floor((obstacle.z + reach) / grid);
-        row++
+        let linha = Math.floor((obstaculo.z - alcance) / grade);
+        linha <= Math.floor((obstaculo.z + alcance) / grade);
+        linha++
       ) {
-        const list = cells.get(key(column, row));
-        if (list) list.push(obstacle);
-        else cells.set(key(column, row), [obstacle]);
+        const lista = casas.get(chave(coluna, linha));
+        if (lista) lista.push(obstaculo);
+        else casas.set(chave(coluna, linha), [obstaculo]);
       }
     }
   }
   return {
-    hits(x, z) {
-      const list = cells.get(key(Math.floor(x / grid), Math.floor(z / grid)));
-      return list?.some((obstacle) => hitsObstacle(obstacle, x, z)) ?? false;
+    batidas(x, z) {
+      const lista = casas.get(chave(Math.floor(x / grade), Math.floor(z / grade)));
+      return lista?.some((obstaculo) => bateNoObstaculo(obstaculo, x, z)) ?? false;
     },
   };
 }

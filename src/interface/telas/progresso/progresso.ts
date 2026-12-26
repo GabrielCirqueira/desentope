@@ -1,181 +1,184 @@
 // Uma tela só, com três abas (art/design/telas/Progresso.html).
-import type { AchievementCode } from '#configuracao/conquistas/conquistas';
-import type { LayerId } from '#configuracao/lixo/resistencia';
-import { RARES } from '#configuracao/raros/raros';
-import { createElement } from '#interface/pecas/escrever-no-html';
-import { formatCount, formatTime } from '#interface/pecas/formatar';
-import { getAreaPercent, getTotalPieces } from '#regras/lixo/areas/areas';
-import type { GameState } from '#regras/partida/estado';
-import { getCleanPercent, getDirtLeft, getRemainingPieces } from '#regras/partida/progresso';
-import { getLayerRares } from '#regras/raros/raros';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
+import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { RAROS } from '#configuracao/raros/raros';
+import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { formatarQuantidade, formatarTempo } from '#interface/pecas/formatar';
+import { pegarAreaEmPorcentagem, pegarPecasDoTotal } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import {
+  pegarLimpoEmPorcentagem,
+  pegarPecasDaPartida,
+  pegarSujeiraRestante,
+} from '#regras/partida/progresso';
+import { pegarRarosDaArea } from '#regras/raros/raros';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { t } from '#textos/textos';
 
-export interface AchievementItem {
-  code: AchievementCode;
+export interface ItemDaConquista {
+  codigo: CodigoDaConquista;
   done: boolean;
   /** Quanto já se andou, de 0 a 1. */
-  share: number;
+  parte: number;
 }
 
-export type ProgressTab = 'areas' | 'rares' | 'achievements';
-const TABS: readonly ProgressTab[] = ['areas', 'rares', 'achievements'];
+export type AbaDoProgresso = 'areas' | 'rares' | 'achievements';
+const ABAS: readonly AbaDoProgresso[] = ['areas', 'rares', 'achievements'];
 
-const CHECK =
+const CONFERIR =
   '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#17479E"/><path d="m9.5 17.5 5 5 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-const image = (parent: HTMLElement, source: string): void => {
-  const element = createElement(parent, '', 'img') as HTMLImageElement;
-  element.src = source;
-  element.alt = '';
+const imagem = (pai: HTMLElement, origem: string): void => {
+  const elemento = criarElemento(pai, '', 'img') as HTMLImageElement;
+  elemento.src = origem;
+  elemento.alt = '';
 };
 
-const bar = (parent: HTMLElement, percent: number): void => {
-  createElement(createElement(parent, 'barra'), '', 'i').style.width = `${percent}%`;
+const barra = (pai: HTMLElement, porcentagem: number): void => {
+  criarElemento(criarElemento(pai, 'barra'), '', 'i').style.width = `${porcentagem}%`;
 };
 
-const found = (state: GameState, rares: readonly string[]): number =>
-  rares.filter((id) => (state.raresFound as readonly string[]).includes(id)).length;
+const achado = (estado: EstadoDoJogo, raros: readonly string[]): number =>
+  raros.filter((id) => (estado.rarosAchados as readonly string[]).includes(id)).length;
 
-function drawAreas(body: HTMLElement, state: GameState): void {
-  const grid = createElement(body, 'progress-areas');
-  for (const [index, { id }] of dataOf(state).areas.entries()) {
-    const percent = getAreaPercent(state, index);
-    const card = createElement(grid, percent > 0 ? 'progress-area' : 'progress-area off');
-    image(card, `/icons/3d/areas/${id}.webp`);
-    const column = createElement(card, 'progress-area-text');
-    const head = createElement(column, 'progress-area-name');
-    createElement(head, '', 'span').textContent = t(`layer.${id as LayerId}`);
-    createElement(head, '', 'span').textContent = t('hud.percent', { percent });
-    bar(column, percent);
-    const rares = getLayerRares(index);
-    createElement(column, 'progress-area-rares').textContent = t('progress.areaRares', {
-      found: found(state, rares),
-      total: rares.length,
+function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
+  const grade = criarElemento(corpo, 'progress-areas');
+  for (const [indice, { id }] of dadosDe(estado).areas.entries()) {
+    const porcentagem = pegarAreaEmPorcentagem(estado, indice);
+    const cartao = criarElemento(grade, porcentagem > 0 ? 'progress-area' : 'progress-area off');
+    imagem(cartao, `/icons/3d/areas/${id}.webp`);
+    const coluna = criarElemento(cartao, 'progress-area-text');
+    const cabeca = criarElemento(coluna, 'progress-area-name');
+    criarElemento(cabeca, '', 'span').textContent = t(`layer.${id as IdDoMaterial}`);
+    criarElemento(cabeca, '', 'span').textContent = t('hud.percent', { porcentagem });
+    barra(coluna, porcentagem);
+    const raros = pegarRarosDaArea(indice);
+    criarElemento(coluna, 'progress-area-rares').textContent = t('progress.areaRares', {
+      achado: achado(estado, raros),
+      total: raros.length,
     });
   }
 }
 
-function drawRares(body: HTMLElement, state: GameState): void {
-  const grid = createElement(body, 'progress-rares');
-  for (const { id } of RARES) {
-    const has = state.raresFound.includes(id);
-    const card = createElement(grid, has ? 'progress-rare' : 'progress-rare off');
-    image(card, `/icons/3d/${has ? 'rares' : 'rares-locked'}/${id}.webp`);
-    createElement(card, '', 'span').textContent = has ? t(`rare.${id}`) : t('progress.missing');
+function desenharRaros(corpo: HTMLElement, estado: EstadoDoJogo): void {
+  const grade = criarElemento(corpo, 'progress-rares');
+  for (const { id } of RAROS) {
+    const tem = estado.rarosAchados.includes(id);
+    const cartao = criarElemento(grade, tem ? 'progress-rare' : 'progress-rare off');
+    imagem(cartao, `/icons/3d/${tem ? 'rares' : 'rares-locked'}/${id}.webp`);
+    criarElemento(cartao, '', 'span').textContent = tem ? t(`rare.${id}`) : t('progress.missing');
   }
-  createElement(body, 'progress-note', 'p').textContent = t('progress.rareHelp');
+  criarElemento(corpo, 'progress-note', 'p').textContent = t('progress.rareHelp');
 }
 
-function drawAchievements(body: HTMLElement, items: readonly AchievementItem[]): void {
-  const grid = createElement(body, 'progress-achievements');
-  for (const { code, done, share } of items) {
-    const row = createElement(grid, done ? 'progress-achievement' : 'progress-achievement off');
-    createElement(row, 'progress-achievement-name').textContent = t(`achievement.${code}`);
-    if (done) row.insertAdjacentHTML('beforeend', CHECK);
-    else bar(createElement(row, 'progress-achievement-bar'), Math.floor(share * 100));
+function desenharConquistas(corpo: HTMLElement, itens: readonly ItemDaConquista[]): void {
+  const grade = criarElemento(corpo, 'progress-achievements');
+  for (const { codigo, done: pronto, parte } of itens) {
+    const linha = criarElemento(
+      grade,
+      pronto ? 'progress-achievement' : 'progress-achievement off',
+    );
+    criarElemento(linha, 'progress-achievement-name').textContent = t(`achievement.${codigo}`);
+    if (pronto) linha.insertAdjacentHTML('beforeend', CONFERIR);
+    else barra(criarElemento(linha, 'progress-achievement-bar'), Math.floor(parte * 100));
   }
 }
 
 /** O painel azul da esquerda, com os números da partida. */
-function drawSummary(side: HTMLElement, state: GameState): void {
-  side.replaceChildren();
-  const percent = Math.floor(getCleanPercent(state));
-  createElement(side, 'progress-label').textContent = t('progress.clean');
-  createElement(side, 'progress-percent').textContent = t('hud.percent', { percent });
-  bar(side, percent);
-  const dirt = createElement(side, 'progress-dirt');
-  createElement(dirt, '', 'span').textContent = t('hud.dirtLeft');
-  createElement(dirt, '', 'b').textContent = formatCount(getDirtLeft(state));
-  const list = createElement(side, 'progress-numbers', 'dl');
-  const clean = state.areas.filter((area) => area.done).length;
-  const rows = [
-    ['progress.time', formatTime(state.playSeconds)],
-    ['progress.pieces', formatCount(getTotalPieces() - getRemainingPieces(state))],
-    ['progress.areas', t('find.count', { done: clean, total: dataOf(state).areas.length })],
-    ['progress.rares', t('find.count', { done: state.raresFound.length, total: RARES.length })],
+function desenharResumo(lado: HTMLElement, estado: EstadoDoJogo): void {
+  lado.replaceChildren();
+  const porcentagem = Math.floor(pegarLimpoEmPorcentagem(estado));
+  criarElemento(lado, 'progress-label').textContent = t('progress.clean');
+  criarElemento(lado, 'progress-percent').textContent = t('hud.percent', { porcentagem });
+  barra(lado, porcentagem);
+  const sujeira = criarElemento(lado, 'progress-dirt');
+  criarElemento(sujeira, '', 'span').textContent = t('hud.dirtLeft');
+  criarElemento(sujeira, '', 'b').textContent = formatarQuantidade(pegarSujeiraRestante(estado));
+  const lista = criarElemento(lado, 'progress-numbers', 'dl');
+  const limpo = estado.areas.filter((area) => area.done).length;
+  const linhas = [
+    ['progress.time', formatarTempo(estado.segundosJogados)],
+    ['progress.pieces', formatarQuantidade(pegarPecasDoTotal() - pegarPecasDaPartida(estado))],
+    ['progress.areas', t('find.count', { done: limpo, total: dadosDe(estado).areas.length })],
+    ['progress.rares', t('find.count', { done: estado.rarosAchados.length, total: RAROS.length })],
     [
       'progress.repairs',
       t('find.count', {
-        done: state.revival.repaired.filter(Boolean).length,
-        total: dataOf(state).repairs.length,
+        done: estado.reabertura.consertado.filter(Boolean).length,
+        total: dadosDe(estado).consertos.length,
       }),
     ],
     [
       'progress.shops',
       t('find.count', {
-        done: state.revival.shopOpen.filter(Boolean).length,
-        total: dataOf(state).shops.length,
+        done: estado.reabertura.shopOpen.filter(Boolean).length,
+        total: dadosDe(estado).lojas.length,
       }),
     ],
   ] as const;
-  for (const [label, value] of rows) {
-    createElement(list, '', 'dt').textContent = t(label);
-    createElement(list, '', 'dd').textContent = value;
+  for (const [rotulo, valor] of linhas) {
+    criarElemento(lista, '', 'dt').textContent = t(rotulo);
+    criarElemento(lista, '', 'dd').textContent = valor;
   }
 }
 
-function createTabs(screen: HTMLElement, onPick: (tab: ProgressTab) => void) {
-  const row = createElement(screen, 'progress-tabs');
-  return TABS.map((tab) => {
-    const button = createElement(row, 'aba', 'button') as HTMLButtonElement;
-    button.type = 'button';
-    button.addEventListener('click', () => onPick(tab));
-    return { tab, button };
+function criarAbas(tela: HTMLElement, aoEscolher: (aba: AbaDoProgresso) => void) {
+  const linha = criarElemento(tela, 'progress-tabs');
+  return ABAS.map((aba) => {
+    const botao = criarElemento(linha, 'aba', 'button') as HTMLButtonElement;
+    botao.type = 'button';
+    botao.addEventListener('click', () => aoEscolher(aba));
+    return { aba, button: botao };
   });
 }
 
 /** O título de um lado e o Voltar do outro. */
-function createHeader(screen: HTMLElement, onClose: () => void): HTMLButtonElement {
-  createElement(screen, 'titulo screen-title', 'h1').textContent = t('menu.progress');
-  const back = createElement(
-    screen,
-    'placa fixa centro screen-back',
-    'button',
-  ) as HTMLButtonElement;
-  back.type = 'button';
-  createElement(back, '', 'span').textContent = t('screen.back');
-  back.addEventListener('click', onClose);
-  return back;
+function criarCabecalho(tela: HTMLElement, aoFechar: () => void): HTMLButtonElement {
+  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.progress');
+  const fundo = criarElemento(tela, 'placa fixa centro screen-back', 'button') as HTMLButtonElement;
+  fundo.type = 'button';
+  criarElemento(fundo, '', 'span').textContent = t('screen.back');
+  fundo.addEventListener('click', aoFechar);
+  return fundo;
 }
 
-export function createProgress(parent: HTMLElement, onClose: () => void) {
-  const screen = createElement(parent, 'screen progress-screen');
-  screen.hidden = true;
-  const back = createHeader(screen, onClose);
-  const side = createElement(screen, 'progress-side');
-  let shown: { state: GameState; items: readonly AchievementItem[] } | null = null;
-  const tabs = createTabs(screen, (tab) => pick(tab));
-  const body = createElement(screen, 'quadro com-abas progress-body');
+export function criarProgresso(pai: HTMLElement, aoFechar: () => void) {
+  const tela = criarElemento(pai, 'screen progress-screen');
+  tela.hidden = true;
+  const fundo = criarCabecalho(tela, aoFechar);
+  const lado = criarElemento(tela, 'progress-side');
+  let mostrado: { estado: EstadoDoJogo; items: readonly ItemDaConquista[] } | null = null;
+  const abas = criarAbas(tela, (aba) => escolher(aba));
+  const corpo = criarElemento(tela, 'quadro com-abas progress-body');
 
-  const pick = (tab: ProgressTab): void => {
-    if (!shown) return;
-    const { state, items } = shown;
-    body.replaceChildren();
-    if (tab === 'areas') drawAreas(body, state);
-    if (tab === 'rares') drawRares(body, state);
-    if (tab === 'achievements') drawAchievements(body, items);
-    for (const item of tabs) item.button.setAttribute('aria-selected', String(item.tab === tab));
-    const done = items.filter((item) => item.done).length;
-    const labels: Record<ProgressTab, string> = {
+  const escolher = (aba: AbaDoProgresso): void => {
+    if (!mostrado) return;
+    const { estado, items: itens } = mostrado;
+    corpo.replaceChildren();
+    if (aba === 'areas') desenharAreas(corpo, estado);
+    if (aba === 'rares') desenharRaros(corpo, estado);
+    if (aba === 'achievements') desenharConquistas(corpo, itens);
+    for (const item of abas) item.button.setAttribute('aria-selected', String(item.aba === aba));
+    const pronto = itens.filter((item) => item.done).length;
+    const rotulos: Record<AbaDoProgresso, string> = {
       areas: t('progress.tabAreas'),
-      rares: t('progress.tabRares', { done: state.raresFound.length, total: RARES.length }),
-      achievements: t('progress.tabAchievements', { done, total: items.length }),
+      rares: t('progress.tabRares', { done: estado.rarosAchados.length, total: RAROS.length }),
+      achievements: t('progress.tabAchievements', { done: pronto, total: itens.length }),
     };
-    for (const item of tabs) item.button.textContent = labels[item.tab];
+    for (const item of abas) item.button.textContent = rotulos[item.aba];
   };
 
   return {
-    pick,
-    show(state: GameState, items: readonly AchievementItem[], tab: ProgressTab): void {
-      shown = { state, items };
-      drawSummary(side, state);
-      pick(tab);
-      screen.hidden = false;
-      back.focus();
+    pick: escolher,
+    mostrar(estado: EstadoDoJogo, itens: readonly ItemDaConquista[], aba: AbaDoProgresso): void {
+      mostrado = { estado, items: itens };
+      desenharResumo(lado, estado);
+      escolher(aba);
+      tela.hidden = false;
+      fundo.focus();
     },
-    hide(): void {
-      screen.hidden = true;
+    esconder(): void {
+      tela.hidden = true;
     },
   };
 }

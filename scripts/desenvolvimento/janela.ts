@@ -5,48 +5,49 @@ import { existsSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const PORT = 5280;
-const GAME_URL = `http://localhost:${PORT}/`;
-const WAIT_ATTEMPTS = 100;
-const WAIT_MS = 200;
-const root = new URL('../..', import.meta.url).pathname;
+const URL_DO_JOGO = `http://localhost:${PORT}/`;
+const TENTATIVAS_DA_ESPERA = 100;
+const ESPERA_EM_MS = 200;
+const raiz = new URL('../..', import.meta.url).pathname;
 
-const isWsl = (): boolean =>
+const ehWsl = (): boolean =>
   process.platform === 'linux' && /microsoft/i.test(readFileSync('/proc/version', 'utf8'));
 
-async function serverIsUp(): Promise<boolean> {
-  return fetch(GAME_URL).then(
+async function servidorEstaDePe(): Promise<boolean> {
+  return fetch(URL_DO_JOGO).then(
     () => true,
     () => false,
   );
 }
 
-async function startServer(): Promise<ChildProcess | null> {
-  if (await serverIsUp()) return null;
-  const server = spawn('npm', ['run', 'dev'], { cwd: root, stdio: 'inherit' });
-  for (let i = 0; i < WAIT_ATTEMPTS && !(await serverIsUp()); i++) await sleep(WAIT_MS);
+async function comecarServidor(): Promise<ChildProcess | null> {
+  if (await servidorEstaDePe()) return null;
+  const server = spawn('npm', ['run', 'dev'], { cwd: raiz, stdio: 'inherit' });
+  for (let i = 0; i < TENTATIVAS_DA_ESPERA && !(await servidorEstaDePe()); i++)
+    await sleep(ESPERA_EM_MS);
   return server;
 }
 
-function run(command: string, args: string[]): string {
-  const result = spawnSync(command, args, { encoding: 'utf8' });
-  return result.stdout.trim();
+function rodar(command: string, args: string[]): string {
+  const resultado = spawnSync(command, args, { encoding: 'utf8' });
+  return resultado.stdout.trim();
 }
 
 /** No WSL a janela abre no Windows, para usar a placa de vídeo de verdade. */
-function openOnWindows(): Promise<void> {
-  const local = run('cmd.exe', ['/c', 'echo %LOCALAPPDATA%']).split('\n').pop()?.trim() ?? '';
-  const folder = `${local}\\bueiro-dev`;
-  const version = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).devDependencies.electron;
-  const script = run('wslpath', ['-w', `${root}desktop/main.cjs`]);
+function abrirNoWindows(): Promise<void> {
+  const local = rodar('cmd.exe', ['/c', 'echo %LOCALAPPDATA%']).split('\n').pop()?.trim() ?? '';
+  const pasta = `${local}\\bueiro-dev`;
+  const versao = JSON.parse(readFileSync(`${raiz}package.json`, 'utf8')).devDependencies.electron;
+  const script = rodar('wslpath', ['-w', `${raiz}desktop/main.cjs`]);
   const powershell = `
     $ErrorActionPreference = 'Stop'
-    $exe = '${folder}\\node_modules\\electron\\dist\\electron.exe'
+    $exe = '${pasta}\\node_modules\\electron\\dist\\electron.exe'
     if (-not (Test-Path $exe)) {
       Write-Host 'Instalando o Electron no Windows (só na primeira vez)...'
-      New-Item -ItemType Directory -Force '${folder}' | Out-Null
-      Set-Location '${folder}'
+      New-Item -ItemType Directory -Force '${pasta}' | Out-Null
+      Set-Location '${pasta}'
       if (-not (Test-Path package.json)) { npm init -y | Out-Null }
-      npm install electron@'${version}' | Out-Null
+      npm install electron@'${versao}' | Out-Null
       # Alguns ambientes pulam o download do programa: o instalador do pacote faz de novo.
       if (-not (Test-Path $exe)) {
         Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
@@ -55,24 +56,24 @@ function openOnWindows(): Promise<void> {
     }
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
     Start-Process -Wait -FilePath $exe -ArgumentList '${script}'`;
-  return wait(
+  return esperar(
     spawn('powershell.exe', ['-NoProfile', '-Command', powershell], { stdio: 'inherit' }),
   );
 }
 
-function openNative(): Promise<void> {
-  const bin = `${root}node_modules/.bin/electron`;
-  if (!existsSync(bin)) throw new Error('Electron não instalado. Rode make setup.');
-  return wait(spawn(bin, [`${root}desktop/main.cjs`], { stdio: 'inherit' }));
+function abrirNativo(): Promise<void> {
+  const cuba = `${raiz}node_modules/.bin/electron`;
+  if (!existsSync(cuba)) throw new Error('Electron não instalado. Rode make setup.');
+  return esperar(spawn(cuba, [`${raiz}desktop/main.cjs`], { stdio: 'inherit' }));
 }
 
-function wait(child: ChildProcess): Promise<void> {
-  return new Promise((resolve) => child.on('exit', () => resolve()));
+function esperar(filho: ChildProcess): Promise<void> {
+  return new Promise((resolver) => filho.on('exit', () => resolver()));
 }
 
-const server = await startServer();
+const server = await comecarServidor();
 try {
-  await (isWsl() ? openOnWindows() : openNative());
+  await (ehWsl() ? abrirNoWindows() : abrirNativo());
 } finally {
   server?.kill();
 }

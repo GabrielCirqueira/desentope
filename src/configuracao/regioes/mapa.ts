@@ -1,31 +1,31 @@
 // O mapa da praça: peças do kit (docs/referencia/kit-modular.md) com posição e giro.
 // O JSON é gerado por art/geradores/mapas/layout.py e entra aqui como dado de fora: é conferido antes de usar.
 
-import { MODELS, type ModelName } from '#configuracao/cena/modelos';
+import { MODELOS, type NomeDoModelo } from '#configuracao/cena/modelos';
 import plazaBaseJson from './mapas/plaza-base.json';
 
-export interface LayoutItem {
-  model: ModelName;
+export interface ItemDoMapa {
+  model: NomeDoModelo;
   /** Metros, em coordenadas do jogo: Y para cima. */
   position: readonly [number, number, number];
   /** Radianos, em volta de Y. */
   rotationY: number;
 }
 
-export interface Layout {
+export interface Mapa {
   gridMeters: number;
   /** Altura da água no começo: na altura do joelho. */
   waterMeters: number;
   /** Uma letra por casa da grade (ver docs/referencia/kit-modular.md). */
   map: readonly string[];
-  items: readonly LayoutItem[];
+  items: readonly ItemDoMapa[];
 }
 
 /**
  * Modelos com partes que se mexem ou que outras partes do jogo procuram pelo nome
  * (`dumpster`, `shelf`, `drain`): não entram no agrupamento por instância.
  */
-export const UNGROUPED_MODELS: readonly ModelName[] = [
+export const SEM_GRUPO_MODELOS: readonly NomeDoModelo[] = [
   'dumpster',
   'shelf',
   'drain',
@@ -34,84 +34,91 @@ export const UNGROUPED_MODELS: readonly ModelName[] = [
 ];
 
 /** O mapa é agrupado em blocos deste tamanho, para a câmera descartar o que está atrás dela. */
-export const LAYOUT_BLOCK_METERS = 14;
+export const BLOCO_DO_MAPA_EM_METROS = 14;
 
-const MODEL_BY_PATH = new Map(
-  MODELS.map((entry) => [entry.path.replace(/\.glb$/, ''), entry.name]),
+const MODELO_POR_CAMINHO = new Map(
+  MODELOS.map((entrada) => [entrada.caminho.replace(/\.glb$/, ''), entrada.nome]),
 );
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
+const ehRegistro = (valor: unknown): valor is Record<string, unknown> =>
+  typeof valor === 'object' && valor !== null;
 
-function parseItem(raw: unknown, index: number): LayoutItem {
-  if (!isRecord(raw)) throw new Error(`Peça ${index} do mapa não é um objeto`);
-  const model = typeof raw.model === 'string' ? MODEL_BY_PATH.get(raw.model) : undefined;
-  if (!model) throw new Error(`Peça ${index} do mapa cita um modelo sem registro: ${raw.model}`);
-  const { position, rotationY } = raw;
-  if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) {
-    throw new Error(`Peça ${index} do mapa (${model}) tem posição inválida`);
+function interpretarItem(bruto: unknown, indice: number): ItemDoMapa {
+  if (!ehRegistro(bruto)) throw new Error(`Peça ${indice} do mapa não é um objeto`);
+  const modelo = typeof bruto.model === 'string' ? MODELO_POR_CAMINHO.get(bruto.model) : undefined;
+  if (!modelo)
+    throw new Error(`Peça ${indice} do mapa cita um modelo sem registro: ${bruto.model}`);
+  const { position: posicao, rotationY: yDoGiro } = bruto;
+  if (!Array.isArray(posicao) || posicao.length !== 3 || !posicao.every(Number.isFinite)) {
+    throw new Error(`Peça ${indice} do mapa (${modelo}) tem posição inválida`);
   }
-  if (typeof rotationY !== 'number' || !Number.isFinite(rotationY)) {
-    throw new Error(`Peça ${index} do mapa (${model}) tem giro inválido`);
+  if (typeof yDoGiro !== 'number' || !Number.isFinite(yDoGiro)) {
+    throw new Error(`Peça ${indice} do mapa (${modelo}) tem giro inválido`);
   }
-  const [x = 0, y = 0, z = 0] = position as number[];
-  return { model, position: [x, y, z], rotationY };
+  const [x = 0, y = 0, z = 0] = posicao as number[];
+  return { model: modelo, position: [x, y, z], rotationY: yDoGiro };
 }
 
-export function parseLayout(raw: unknown): Layout {
-  if (!isRecord(raw)) throw new Error('O mapa da praça não é um objeto');
-  const { gridMeters, waterMeters, map, items } = raw;
-  if (typeof gridMeters !== 'number' || typeof waterMeters !== 'number') {
+export function interpretarMapa(bruto: unknown): Mapa {
+  if (!ehRegistro(bruto)) throw new Error('O mapa da praça não é um objeto');
+  const { gridMeters: gradeEmMetros, waterMeters: aguaEmMetros, map: mapa, items: itens } = bruto;
+  if (typeof gradeEmMetros !== 'number' || typeof aguaEmMetros !== 'number') {
     throw new Error('O mapa da praça não tem gridMeters e waterMeters');
   }
-  if (!Array.isArray(map) || !map.every((row) => typeof row === 'string')) {
+  if (!Array.isArray(mapa) || !mapa.every((linha) => typeof linha === 'string')) {
     throw new Error('O mapa da praça não tem o desenho em letras');
   }
-  if (!Array.isArray(items)) throw new Error('O mapa da praça não tem a lista de peças');
-  return { gridMeters, waterMeters, map: map as string[], items: items.map(parseItem) };
+  if (!Array.isArray(itens)) throw new Error('O mapa da praça não tem a lista de peças');
+  return {
+    gridMeters: gradeEmMetros,
+    waterMeters: aguaEmMetros,
+    map: mapa as string[],
+    items: itens.map(interpretarItem),
+  };
 }
 
 /** O nome do modelo a partir do caminho dele no arquivo do mapa (`props/stall-fruit`). */
-export const modelOfPath = (path: string): ModelName | undefined => MODEL_BY_PATH.get(path);
+export const modeloDeCaminho = (caminho: string): NomeDoModelo | undefined =>
+  MODELO_POR_CAMINHO.get(caminho);
 
-export const PLAZA_BASE: Layout = parseLayout(plazaBaseJson);
+export const BASE_DA_PRACA: Mapa = interpretarMapa(plazaBaseJson);
 
 /** Os modelos que o mapa pede, sem repetir: é o que a abertura precisa carregar. */
-export function getLayoutModels(layout: Layout): ModelName[] {
-  return [...new Set(layout.items.map((item) => item.model))];
+export function pegarModelosDoMapa(mapa: Mapa): NomeDoModelo[] {
+  return [...new Set(mapa.items.map((item) => item.model))];
 }
 
-export interface LowArea {
-  centerX: number;
-  centerZ: number;
-  widthMeters: number;
-  depthMeters: number;
+export interface AreaBaixa {
+  xDoCentro: number;
+  zDoCentro: number;
+  larguraEmMetros: number;
+  profundidadeEmMetros: number;
 }
 
 /** Letras do mapa que não são piso baixo: calçada, árvore, rua e vazio. */
-const NOT_LOW = '#TRr ';
+const NAO_BAIXA = '#TRr ';
 
 /** A parte baixa da praça, onde a água fica: o retângulo que cobre as casas de piso. */
-export function getLowArea(layout: Layout): LowArea {
-  const columns = Math.max(...layout.map.map((row) => row.length));
-  const rows = layout.map.length;
-  let [minI, maxI, minJ, maxJ] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const [j, row] of layout.map.entries()) {
-    for (const [i, letter] of [...row].entries()) {
-      if (NOT_LOW.includes(letter)) continue;
-      [minI, maxI, minJ, maxJ] = [
-        Math.min(minI, i),
-        Math.max(maxI, i),
-        Math.min(minJ, j),
-        Math.max(maxJ, j),
+export function pegarAreaBaixa(mapa: Mapa): AreaBaixa {
+  const colunas = Math.max(...mapa.map.map((linha) => linha.length));
+  const linhas = mapa.map.length;
+  let [iMinimo, iMaximo, jMinimo, jMaximo] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const [j, linha] of mapa.map.entries()) {
+    for (const [i, letra] of [...linha].entries()) {
+      if (NAO_BAIXA.includes(letra)) continue;
+      [iMinimo, iMaximo, jMinimo, jMaximo] = [
+        Math.min(iMinimo, i),
+        Math.max(iMaximo, i),
+        Math.min(jMinimo, j),
+        Math.max(jMaximo, j),
       ];
     }
   }
-  const grid = layout.gridMeters;
+  const grade = mapa.gridMeters;
   return {
-    centerX: ((minI + maxI) / 2 - (columns - 1) / 2) * grid,
-    centerZ: ((minJ + maxJ) / 2 - (rows - 1) / 2) * grid,
-    widthMeters: (maxI - minI + 1) * grid,
-    depthMeters: (maxJ - minJ + 1) * grid,
+    xDoCentro: ((iMinimo + iMaximo) / 2 - (colunas - 1) / 2) * grade,
+    zDoCentro: ((jMinimo + jMaximo) / 2 - (linhas - 1) / 2) * grade,
+    larguraEmMetros: (iMaximo - iMinimo + 1) * grade,
+    profundidadeEmMetros: (jMaximo - jMinimo + 1) * grade,
   };
 }

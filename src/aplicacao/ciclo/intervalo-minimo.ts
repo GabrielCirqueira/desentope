@@ -1,21 +1,21 @@
 /** Roda na hora e, se pedirem de novo cedo demais, uma vez depois do intervalo. */
-export function createThrottle(run: () => void, intervalMs: number) {
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let last = Number.NEGATIVE_INFINITY;
-  const now = () => {
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
-    last = Date.now();
-    run();
+export function criarIntervaloMinimo(rodar: () => void, intervaloEmMs: number) {
+  let cronometro: ReturnType<typeof setTimeout> | null = null;
+  let ultimo = Number.NEGATIVE_INFINITY;
+  const agora = () => {
+    if (cronometro !== null) clearTimeout(cronometro);
+    cronometro = null;
+    ultimo = Date.now();
+    rodar();
   };
   return {
-    request(): void {
-      if (timer !== null) return;
-      const wait = last + intervalMs - Date.now();
-      if (wait <= 0) now();
-      else timer = setTimeout(now, wait);
+    pedido(): void {
+      if (cronometro !== null) return;
+      const espera = ultimo + intervaloEmMs - Date.now();
+      if (espera <= 0) agora();
+      else cronometro = setTimeout(agora, espera);
     },
     /** Sem esperar: a página está fechando. */
-    now,
+    agora,
   };
 }
