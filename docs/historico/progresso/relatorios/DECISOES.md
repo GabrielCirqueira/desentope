@@ -107,3 +107,6 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **320, região ainda não visitada:** aparece inteira na lista, presa pelo portão, mesmo depois de pago. Ela só passa a existir quando alguém entra.
 - **320, principal:** sem marca, o jogo mostra o primeiro capítulo por fazer da região onde a pessoa está, e não o da praça.
 - **320, prêmio do capítulo:** a vantagem da Barbearia não aumenta esse prêmio; ela é dos pedidos.
+- **321, passos no cartão:** no parque um capítulo tem até seis passos. O cartão mostra três por vez, para não passar de 30% da altura.
+- **321, tecla J:** deixou de esconder o pedido. Até o caderno existir (322), ela não faz nada.
+- **321, conferência de tamanhos:** `make tamanhos` passou a usar o Chrome do Windows e a gravar em `art/ensaios/tamanhos`, fora do Git.

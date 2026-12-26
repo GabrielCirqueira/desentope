@@ -1,0 +1,170 @@
+/* O cartão fixo das missões, no alto à esquerda. */
+.cartao-missoes {
+  position: absolute;
+  top: calc(18 * var(--u));
+  left: calc(18 * var(--u));
+  width: calc(382 * var(--u));
+  box-sizing: border-box;
+  padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u));
+  background: rgb(255 247 224 / 94%);
+  color: #14264d;
+  border: calc(3 * var(--u)) solid #14264d;
+  border-radius: calc(14 * var(--u));
+  font: 600 calc(22 * var(--u)) / 1.2 var(--texto);
+  pointer-events: none;
+}
+.missoes-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 800 calc(18 * var(--u)) / 1.1 var(--titulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #17479e;
+}
+.missao-nome {
+  font: 800 calc(25 * var(--u)) / 1.15 var(--titulo);
+}
+.vaga-missao.perto,
+.cartao-missoes .cartao-pedido {
+  margin-top: calc(6 * var(--u));
+  padding-top: calc(6 * var(--u));
+  border-top: calc(2 * var(--u)) solid rgb(20 38 77 / 25%);
+}
+.missao-rotulo {
+  font: 700 calc(17 * var(--u)) / 1.1 var(--titulo);
+  letter-spacing: 0.04em;
+  color: #4d5a78;
+}
+.linha-missao {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  margin-top: calc(3 * var(--u));
+  opacity: 0.72;
+}
+.linha-missao.da-vez {
+  opacity: 1;
+}
+.linha-missao.entra {
+  animation: missao-entra 0.3s ease-out;
+}
+.missao-icone {
+  flex: none;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border-radius: 50%;
+  background: #17479e;
+}
+.missao-icone svg {
+  display: block;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.missao-texto {
+  position: relative;
+  min-width: 0;
+}
+.missao-detalhe {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: calc(20 * var(--u));
+}
+[data-situacao="feita"] .missao-icone {
+  background: #2e9e50;
+}
+[data-situacao="feita"] .missao-texto {
+  text-decoration: line-through calc(2 * var(--u));
+}
+[data-situacao="sujo"] .missao-icone {
+  background: #8a5a2b;
+}
+[data-situacao="semDinheiro"] .missao-icone {
+  background: #b3261e;
+}
+[data-situacao="presa"] .missao-icone {
+  background: #5b6478;
+}
+[data-situacao="semDinheiro"] .missao-detalhe {
+  color: #b3261e;
+}
+@keyframes missao-entra {
+  from {
+    transform: translateX(calc(-14 * var(--u)));
+    opacity: 0;
+  }
+}
+
+/* Opções: "Missões na tela". */
+[data-missoes="main"] :is(.vaga-missao.perto, .cartao-missoes .cartao-pedido),
+[data-missoes="off"] .cartao-missoes {
+  display: none;
+}
+
+/* A terceira parte do cartão: o pedido. */
+.cartao-pedido.pronto {
+  margin-inline: calc(-8 * var(--u));
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  background: #2e9e50;
+  border-radius: calc(10 * var(--u));
+}
+.cartao-pedido .quem {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+.cartao-pedido .nome {
+  font-weight: 800;
+}
+.cartao-pedido .retrato {
+  flex: none;
+  padding: calc(3 * var(--u));
+  border-radius: 50%;
+}
+.cartao-pedido .retrato.com-prazo {
+  background: conic-gradient(#ff8a1e var(--resta), #d8cfb5 0);
+}
+.cartao-pedido .rosto,
+.cartao-pedido .rosto svg {
+  display: block;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+}
+.cartao-pedido .fala {
+  margin: calc(3 * var(--u)) 0;
+}
+.cartao-pedido .tecla {
+  float: right;
+  background: #ffc629;
+  border-radius: calc(8 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  font-weight: 800;
+}
+.cartao-pedido .barra {
+  height: calc(9 * var(--u));
+  background: #d8cfb5;
+  border-radius: calc(5 * var(--u));
+  margin: calc(4 * var(--u)) 0;
+  overflow: hidden;
+}
+.cartao-pedido .enche {
+  height: 100%;
+  background: #2e9e50;
+}
+.cartao-pedido .premio {
+  float: left;
+  color: #8a5a00;
+  font-weight: 800;
+}
+.cartao-pedido::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.cartao-pedido.pronto :is(.nome, .premio) {
+  color: #fff;
+}

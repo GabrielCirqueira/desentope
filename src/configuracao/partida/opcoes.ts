@@ -54,6 +54,8 @@ export const OPCOES = {
   fullscreen: alternar(false, ['options.fullscreen.on', 'options.fullscreen.off']),
   frameLimit: escolha(['30', '60', '120', 'none'], 'none'),
   showHints: alternar(true),
+  // O cartão do alto à esquerda: completo, só a principal ou nada.
+  missionCard: escolha(['full', 'main', 'off'], 'full'),
   dogCompanion: alternar(true),
   // Mirou num alvo que pede outra ferramenta que você já tem: o jogo a pega para você.
   autoTool: alternar(false),
@@ -87,7 +89,7 @@ export const ABAS_DA_OPCAO = [
     id: 'video',
     chaves: ['quality', 'lighting', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'],
   },
-  { id: 'game', chaves: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion'] },
+  { id: 'game', chaves: ['showHints', 'missionCard', 'autoTool', 'alwaysRun', 'dogCompanion'] },
   { id: 'controls', chaves: ['sensitivity', 'invertY'] },
   { id: 'accessibility', chaves: ['toggleClean', 'shakePercent', 'reduceGlow'] },
 ] as const satisfies readonly { id: string; chaves: readonly ChaveDaOpcao[] }[];

@@ -9,6 +9,7 @@ import { textosDaEntrada } from '#textos/pt-BR/entrada';
 import { textosDasFerramentas } from '#textos/pt-BR/ferramentas-e-raros';
 import { textosDoMenu } from '#textos/pt-BR/menu-e-pausa';
 import { textosDaMira } from '#textos/pt-BR/mira';
+import { textosDasMissoes } from '#textos/pt-BR/missoes';
 import { textosDosPedidos } from '#textos/pt-BR/moradores-e-pedidos';
 import { textosDoPainel } from '#textos/pt-BR/painel';
 import { textosDoProgresso } from '#textos/pt-BR/progresso';
@@ -22,6 +23,7 @@ export const ptBR = {
   ...textosDaMira,
   ...textosDosConsertos,
   ...textosDosPedidos,
+  ...textosDasMissoes,
   ...textosDasRegioes,
   ...textosDoMenu,
   ...textosDoProgresso,

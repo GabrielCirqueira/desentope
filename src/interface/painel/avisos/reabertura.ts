@@ -1,7 +1,6 @@
 // Os avisos de conserto, loja e região.
 import { FESTA } from '#configuracao/moradores/moradores';
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
-import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -100,11 +99,10 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
   }
 }
 
-/** Faixas de loja aberta, aluguel e prêmio, e o cartão do pedido de um morador. */
+/** Faixas de loja aberta, aluguel e prêmio. */
 export function criarPainelDaReabertura(pai: HTMLElement) {
   const avisos = criarElemento(pai, 'avisos-vida');
   avisos.setAttribute('role', 'status');
-  const cartao = criarCartaoDoPedido(pai);
   const faixa = criarElemento(pai, 'faixa-festa');
   linha(faixa, 'faixa-titulo', t('party.title'));
   linha(faixa, 'detalhe', t('party.text'));
@@ -124,7 +122,6 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       const texto = avisoDoEvento(evento, dadosDe(estado));
       if (texto) empurrar(texto.titulo, texto.detalhe, texto.tipo);
-      cartao.reagir(evento);
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       for (const [indice, item] of [...mostrado.entries()].reverse()) {
@@ -133,7 +130,6 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
         item.elemento.remove();
         mostrado.splice(indice, 1);
       }
-      cartao.atualizar(estado, segundos);
       // A faixa fica nos primeiros segundos da festa; a roda na fonte dura mais.
       const restante = estado.reabertura.festaEmSegundos ?? 0;
       faixa.hidden = restante <= FESTA.segundosParaJuntar - FESTA.faixaEmSegundos;

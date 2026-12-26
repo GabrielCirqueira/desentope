@@ -117,6 +117,12 @@ function pagarCapitulos(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   }
 }
 
+/** O capítulo do cartão andou um passo; o último passo quem avisa é o fim do capítulo. */
+function avisarPasso(antes: Missao | null, agora: Missao | null, eventos: EventoDoJogo[]): void {
+  if (!antes || !agora || antes.id !== agora.id || agora.passoAtual <= antes.passoAtual) return;
+  eventos.push({ type: 'passoPronto', regiao: agora.regiao, area: agora.indice });
+}
+
 /** Partida de antes das missões: o que já estava feito entra como pago, sem dinheiro nem festa. */
 export function darPorPagos(estado: EstadoDoJogo): void {
   estado.missoes.capitulosPagos = listarMissoes(estado)
@@ -145,7 +151,9 @@ export function atualizarMissoes(
     pagarCapitulos(estado, eventos);
     const marcada = missoes.lista.find(({ id }) => id === missoes.marcada);
     if (!marcada || !aberta(marcada)) missoes.marcada = null;
+    const antes = missoes.principal;
     missoes.principal = escolherPrincipal(estado);
+    avisarPasso(antes, missoes.principal, eventos);
   }
   trocarPerto(estado, dtEmSegundos);
 }

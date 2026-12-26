@@ -16,12 +16,8 @@ const CHAVES: Record<Dica | 'skip' | 'slow', readonly ChaveDoTexto[]> = {
   sell: [],
   buy: ['key.first', 'key.last'],
   collection: ['key.pause'],
-  repair: ['key.interact'],
-  shop: ['key.interact'],
   rake: [],
-  cida: [],
   hook: [],
-  area: [],
   skip: ['key.interact'],
   slow: [],
 };

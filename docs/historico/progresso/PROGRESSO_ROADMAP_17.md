@@ -105,8 +105,13 @@
 - **Pendente**: O prêmio do capítulo aumenta o dinheiro da partida; o ritmo do robô é acertado no 327.
 - **Arquivos**: `src/configuracao/missoes/capitulos.ts`, `src/regras/missoes/missoes.ts`, `src/regras/missoes/capitulos.ts`, `src/regras/missoes/lista-de-missoes.ts`, `src/regras/missoes/estado-das-missoes.ts`, `src/regras/missoes/situacao.ts`, `src/regras/partida/passo.ts`, `src/regras/partida/partida-salva.ts`, `scripts/conferir/regras/missoes.ts`, `docs/funcionalidades/missoes.md`
 
-### ⏳ Tópico 321 — O cartão fixo
-- **Status**: Pendente
+### ✅ Tópico 321 — O cartão fixo
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O alto à esquerda ganhou o cartão fixo com a missão principal e os passos dela, a mais perto e o pedido, que virou a terceira parte. Vaga vazia some. Passo cumprido é riscado, o seguinte entra em 0,3 s com um som curto. Há uma opção para mostrar completo, só a principal ou nada, e as dicas de baixo que o cartão cobre saíram.
+- **Verificação**: Fotos em 1280 × 720 de partida nova, 72% limpa, pedido chamando, pedido aceito, capítulo que termina, feira e parque, sem erro no console; o cartão ocupou 17% da largura e até 25% da altura, antes de a letra crescer um pouco. A conferência de tamanhos passou em 7 telas do jogo e na aba Jogo das Opções, em 6 tamanhos e 3 escalas, com 0 problemas. Os sons dos eventos passaram.
+- **Pendente**: A troca de passo foi vista em foto parada, não em movimento.
+- **Arquivos**: `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/painel/missoes/linha-da-missao.ts`, `src/interface/painel/pedidos/cartao-do-pedido.ts`, `src/interface/estilos/painel/missoes.css`, `src/interface/pecas/texto-da-missao.ts`, `src/textos/pt-BR/missoes.ts`, `src/regras/pedidos/dicas.ts`, `scripts/conferir/tamanhos-de-tela.ts`
 
 ### ⏳ Tópico 322 — O caderno de missões e o caminho até elas
 - **Status**: Pendente

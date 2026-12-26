@@ -9,9 +9,6 @@ import type { Painel } from '#interface/painel/painel';
 import { podeComprar } from '#regras/comercio/melhorias';
 import { finalOcupado } from '#regras/final/final-ocupado';
 
-/** Teclas que escondem partes da tela, e a classe que cada uma liga. */
-const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'modo-foto', KeyJ: 'sem-pedido' };
-
 /** A compra pelos cartões, que avisa quando falta dinheiro. */
 function criarCompra(jogo: Jogo, painel: Painel, tocar: (som: 'noMoney' | 'cardKey') => void) {
   /** Compra a melhoria pedida (os cartões do E). */
@@ -40,14 +37,9 @@ export function comecarLojaRapida(
     jogo.enviar({ type: 'escolherFerramenta', ferramenta });
   };
   const loja = criarLojaRapida(ui, comprar);
-  const alternarEscondido = (codigo: string, nome: string) => {
-    ui.classList.toggle(nome);
-    if (codigo === 'KeyJ') tocar('cardKey');
-  };
   window.addEventListener('keydown', (evento) => {
-    // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido.
-    const esconder = CHAVES_DO_ESCONDERIJO[evento.code];
-    if (esconder && !evento.repeat && estaTocando()) alternarEscondido(evento.code, esconder);
+    // H esconde a interface, para gravar vídeo.
+    if (evento.code === 'KeyH' && !evento.repeat && estaTocando()) ui.classList.toggle('modo-foto');
     if (!estaTocando() || evento.repeat || finalOcupado(jogo.estado)) return;
     const escolhido = LUGARES_DA_BARRA_DE_FERRAMENTAS[Number(evento.key) - 1];
     if (escolhido) escolher(escolhido.ferramenta);

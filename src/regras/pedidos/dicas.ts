@@ -11,7 +11,6 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { EstadoDaNovidade } from '#regras/pedidos/novidades';
 import { novidadeFresca } from '#regras/pedidos/novidades';
-import { pegarDicaDaReabertura } from '#regras/reabertura/o-que-mostrar-na-mira';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type MarcaPronta =
@@ -26,20 +25,7 @@ export interface ParteDasDicas {
 }
 
 export type Dica =
-  | 'wipe'
-  | 'run'
-  | 'pile'
-  | 'sell'
-  | 'buy'
-  | 'big'
-  | 'drain'
-  | 'collection'
-  | 'repair'
-  | 'shop'
-  | 'rake'
-  | 'cida'
-  | 'hook'
-  | 'area';
+  'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection' | 'rake' | 'hook';
 export type Convite = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
@@ -80,23 +66,10 @@ function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
   return null;
 }
 
-/** Loja e conserto: a tecla E só vale de perto, então a dica também. */
-function dicaDaReabertura(estado: EstadoDoJogo): Dica | null {
-  const { reabertura } = estado;
-  const naMira = pegarDicaDaReabertura(estado);
-  if (naMira.tipo === 'shop' && naMira.etapa === 'ready' && !reabertura.shopOpen.some(Boolean))
-    return 'shop';
-  if (naMira.tipo === 'repair' && naMira.etapa === 'ready' && !reabertura.consertado.some(Boolean))
-    return 'repair';
-  return null;
-}
-
-/** As novidades que não têm uma lição própria acima. */
+/** As novidades sem lição própria acima. Conserto, loja, área e quem chega: o cartão das missões diz. */
 function dicaDaNovidade(estado: EstadoDoJogo): Dica | null {
   const fresco = novidadeFresca(estado);
-  return fresco === 'rake' || fresco === 'cida' || fresco === 'hook' || fresco === 'area'
-    ? fresco
-    : null;
+  return fresco === 'rake' || fresco === 'hook' ? fresco : null;
 }
 
 const podeComprarAlgo = (estado: EstadoDoJogo): boolean =>
@@ -124,9 +97,7 @@ export function pegarDicaAtiva(
   if (vale(proximoDaqui, true)) return proximoDaqui;
   if (vale('collection', !pronto.collection && estado.rarosAchados.length > 0)) return 'collection';
   const novidade = dicaDaNovidade(estado);
-  if (vale(novidade, true)) return novidade;
-  const reabertura = dicaDaReabertura(estado);
-  return vale(reabertura, true) ? reabertura : null;
+  return vale(novidade, true) ? novidade : null;
 }
 
 /** O que a tecla de interagir faria agora. */

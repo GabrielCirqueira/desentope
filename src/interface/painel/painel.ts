@@ -16,6 +16,7 @@ import { criarGanhoDoChao } from '#interface/painel/mira/ganho-do-chao';
 import { criarMira } from '#interface/painel/mira/mira';
 import { criarRotuloDoAlvo } from '#interface/painel/mira/nome-do-alvo';
 import { criarSetaDaBussola } from '#interface/painel/mira/seta-da-cacamba';
+import { criarCartaoDasMissoes } from '#interface/painel/missoes/cartao-das-missoes';
 import { criarSetaDoPedido } from '#interface/painel/pedidos/seta-do-pedido';
 import { criarBarraDaArea } from '#interface/painel/progresso/barra-da-area';
 import { criarContador } from '#interface/painel/progresso/contador';
@@ -86,6 +87,7 @@ export function criarPainel(pai: HTMLElement): Painel {
   );
   const achados = criarAchados(raiz);
   const reabertura = criarPainelDaReabertura(raiz);
+  const missoes = criarCartaoDasMissoes(raiz);
   const cortina = criarCortina(raiz);
   let ultimo = performance.now();
   let cartoes = false;
@@ -112,6 +114,7 @@ export function criarPainel(pai: HTMLElement): Painel {
       barraDeFerramentas.reagir(evento);
       faixa.reagir(evento, estado);
       reabertura.reagir(evento, estado);
+      missoes.reagir(evento);
     },
     atualizar(estado) {
       for (const parte of partes) parte.atualizar(estado);
@@ -123,6 +126,7 @@ export function criarPainel(pai: HTMLElement): Painel {
       faixa.atualizar(estado, cartoes ? 0 : segundos);
       achados.atualizar(segundos);
       reabertura.atualizar(estado, segundos);
+      missoes.atualizar(estado, segundos);
     },
     definirVisivel(visivel) {
       raiz.hidden = !visivel;

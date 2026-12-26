@@ -34,9 +34,18 @@ Cada uma tem uma situação: pronta, falta limpar, falta dinheiro (ou adubo), pr
 
 A lista é refeita quando algo muda e, no mínimo, uma vez por segundo.
 
+## O cartão na tela
+
+Fica sempre no alto à esquerda, com as três vagas. Vaga sem nada some e o cartão encolhe. O capítulo mostra até três passos: o que acabou, riscado, o da vez e o seguinte. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
+
+- **H** esconde o cartão com o resto da interface.
+- Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, só a principal ou desligado.
+- As dicas de baixo não falam mais de conserto, loja, área limpa nem de quem chegou: o cartão já diz. Ficaram as que ensinam a jogar.
+
 ## Onde fica no código
 
 - Números: `src/configuracao/missoes/capitulos.ts`
 - Regras: `src/regras/missoes/`
+- Cartão: `src/interface/painel/missoes/`, com os textos em `src/interface/pecas/texto-da-missao.ts`
 - Arquivo salvo: `trackedMission` e `chaptersPaid`, os dois opcionais.
 - Conferência: `npx vite-node scripts/conferir/regras/missoes.ts` falha se algo das três regiões ficar sem missão.

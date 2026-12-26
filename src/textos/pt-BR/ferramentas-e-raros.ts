@@ -10,8 +10,6 @@ export const textosDasFerramentas = {
   'tool.hose': 'Mangueira',
   'tool.axe': 'Machado',
   'tool.sledgehammer': 'Marreta',
-  'hint.repair': 'Segure para consertar',
-  'hint.shop': 'Reabra a loja',
   'hint.collection': 'Veja os raros em Progresso',
   'rare.clover': 'Trevo de quatro folhas',
   'rare.nest': 'Ninho',

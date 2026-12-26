@@ -1,12 +1,13 @@
 // Abre cada tela em 6 tamanhos e 4 escalas num Chrome sem janela e procura corte e sobreposição.
 // Uso: make tamanhos [T=HudMonte,Pausa] [FOTOS=1]
-import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
+import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
+import { PORTA_DO_JOGO } from '../comum/porta.ts';
 
-const BASE = 'http://localhost:5280/?nolock&soak';
-const PARA_FORA = 'docs/historico/progresso/fotos/lote-7/133';
+const BASE = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak`;
+const PARA_FORA = 'art/ensaios/tamanhos';
 const TENTATIVAS_DA_ABERTURA = 120;
 const ASSENTAMENTO_EM_MS = 2000;
 const TAMANHOS = [
@@ -67,7 +68,7 @@ const CONFERIR = `(() => {
   for (const el of document.querySelectorAll('.progresso-body, .opcoes-corpo, .ajuda-corpo, .quadro')) {
     if (shown(el) && !el.classList.contains('progress-body') && el.scrollHeight > el.clientHeight + 2) found.push('rola: ' + el.className);
   }
-  const blocks = ['.contador', '.achados', '.dica', '.vagas', '.mochila', '.acao', '.bolsa', '.compra-rapida-cartoes', '.faixa']
+  const blocks = ['.contador', '.cartao-missoes', '.avisos-vida', '.achados', '.dica', '.vagas', '.mochila', '.acao', '.bolsa', '.compra-rapida-cartoes', '.faixa']
     .flatMap((selector) => [...document.querySelectorAll('.hud ' + selector)])
     .filter((el) => shown(el) && el.textContent.trim());
   for (let i = 0; i < blocks.length; i++) {
@@ -82,17 +83,17 @@ const CONFERIR = `(() => {
   return [...new Set(found)];
 })()`;
 
-const servidorEstaDePe = (): Promise<boolean> =>
-  fetch(BASE).then(
-    () => true,
-    () => false,
-  );
-
 mkdirSync(PARA_FORA, { recursive: true });
-const servidor: ChildProcess | null = (await servidorEstaDePe())
-  ? null
-  : spawn(process.execPath, ['node_modules/vite/bin/vite.js'], { stdio: 'ignore' });
-for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await servidorEstaDePe()); i++) await sleep(500);
+const servidor = await comecarServidor();
+if (noWsl) {
+  const codigo = rodarNoWindows('scripts/conferir/tamanhos-de-tela.ts', '', [
+    'DESLOCAR_PORTAS',
+    'T',
+    'FOTOS',
+  ]);
+  servidor?.kill();
+  process.exit(codigo);
+}
 const pagina = await abrirNavegador(BASE);
 const problems: string[] = [];
 
@@ -139,7 +140,10 @@ try {
     }
     console.log(nome);
   }
-  writeFileSync(`${PARA_FORA}/conferencia.txt`, `${problems.join('\n') || 'nada'}\n`);
+  writeFileSync(
+    `${PARA_FORA}/conferencia-${PORTA_DO_JOGO}.txt`,
+    `${problems.join('\n') || 'nada'}\n`,
+  );
   console.log(`${problems.length} problemas`);
   console.log(problems.slice(0, 80).join('\n'));
   console.log(`erros no console: ${pagina.erros.length}`, pagina.erros.slice(0, 3));
