@@ -191,12 +191,12 @@ Os números são o tamanho do arquivo em KB; **—** quer dizer que a pasta não
 
 | Modelo | Onde aparece | `models` | `models-light` | `models-detail` | `models-detail-far` | `models-ultra` | `models-ultra-far` |
 |---|---|---|---|---|---|---|---|
-| `baker` | Gente e bichos | 90 | 60 | 427 | 133 | 733 | 125 |
-| `cat` | Gente e bichos | 62 | 60 | 258 | 58 | 550 | 98 |
-| `dog` | Gente e bichos | 60 | 59 | 315 | 58 | 605 | 93 |
-| `grandma` | Gente e bichos | 94 | 60 | 522 | 120 | 811 | 137 |
-| `kid` | Gente e bichos | 91 | 60 | 489 | 117 | 785 | 142 |
-| `man` | Gente e bichos | 83 | 58 | 374 | 93 | 654 | 112 |
+| `baker` | Gente e bichos | 90 | 108 | 432 | 133 | 733 | 125 |
+| `cat` | Gente e bichos | 62 | 63 | 259 | 57 | 550 | 98 |
+| `dog` | Gente e bichos | 60 | 58 | 304 | 54 | 605 | 93 |
+| `grandma` | Gente e bichos | 94 | 80 | 523 | 108 | 811 | 137 |
+| `kid` | Gente e bichos | 91 | 93 | 489 | 118 | 785 | 142 |
+| `man` | Gente e bichos | 83 | 76 | 376 | 94 | 654 | 112 |
 
 ### `piles/` (28)
 

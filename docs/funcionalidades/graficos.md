@@ -247,12 +247,12 @@ Nas tabelas abaixo, o número é quantos triângulos o modelo tem naquela pasta,
 
 | Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
 |---|---|---|---|---|---|
-| `people/baker` | 1.459 | 11.796 | — | 13.700 | — |
-| `people/cat` | 1.470 | 7.844 | — | 11.754 | — |
-| `people/dog` | 1.472 | 9.545 | — | 12.587 | — |
-| `people/grandma` | 1.438 | 13.326 | — | 13.996 | — |
-| `people/kid` | 1.497 | 12.933 | — | 13.895 | — |
-| `people/man` | 1.457 | 10.489 | — | 12.525 | — |
+| `people/baker` | 2.722 | 11.877 | — | 13.700 | — |
+| `people/cat` | 1.368 | 7.832 | — | 11.754 | — |
+| `people/dog` | 1.413 | 9.245 | — | 12.587 | — |
+| `people/grandma` | 2.010 | 13.306 | — | 13.996 | — |
+| `people/kid` | 2.405 | 12.879 | — | 13.895 | — |
+| `people/man` | 1.945 | 10.496 | — | 12.525 | — |
 
 ### Cenário em blocos
 

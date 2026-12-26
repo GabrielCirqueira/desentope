@@ -7,17 +7,22 @@ export const DESENHO_DOS_MORADORES = {
   respirarParte: 0.01,
   balancoParadoEmHertz: 0.5,
   subidaDaCaminhadaEmMetros: 0.02,
-  /** A cabeça vira para a pessoa até 50 graus, a menos de 5 m. */
-  olhar: { metros: 5, radianos: 0.87 },
-  /** O aceno: braço direito a -150 graus, balançando 15. No máximo um a cada 30 s na praça. */
+  /** A cabeça acompanha quem passa a até 4 m, por um instante a cada tanto: ninguém encara. */
+  olhar: {
+    metros: 4,
+    radianos: 0.87,
+    olhandoEmSegundos: 3,
+    cicloEmSegundos: 8,
+    viradaPorSegundo: 5,
+  },
+  /** O aceno, ao chegar e quando algo perto é consertado: braço direito a -150 graus, balançando 15. */
   onda: {
     bracoEmRadianos: -2.62,
     gingadoEmRadianos: 0.26,
     aberturaEmRadianos: 0.6,
     hertz: 2,
     segundos: 2.5,
-    metros: 9,
-    intervaloEmSegundos: 30,
+    metros: 12,
   },
   /** A comemoração: braços para cima e pulinhos. */
   comemorar: {
@@ -43,6 +48,29 @@ export const DESENHO_DOS_MORADORES = {
   pernaDaSentadaEmRadianos: -1.48,
   /** O sinal sobre quem tem um pedido sobe e desce. */
   marcador: { balancoEmMetros: 0.08, balancoEmHertz: 1.2 },
+} as const;
+
+/**
+ * O que quem está parado faz, um gesto de cada vez. Braço para a frente é ângulo negativo; abertura
+ * negativa traz a mão para o meio do corpo. O braço do modelo é inteiro, sem cotovelo.
+ */
+export const DESCANSO = {
+  gestoEmSegundos: 9,
+  entradaEmSegundos: 0.8,
+  olharEmVoltaPorSegundo: 0.45,
+  olharEmVoltaEmRadianos: 0.45,
+  gestos: [
+    // Mãos cruzadas na frente.
+    { esquerdo: -0.55, direito: -0.62, lDaAbertura: -0.42, rDaAbertura: -0.42, queixo: 0 },
+    // Braços soltos.
+    { esquerdo: 0, direito: 0, lDaAbertura: 0, rDaAbertura: 0, queixo: 0 },
+    // Mãos no bolso.
+    { esquerdo: -0.16, direito: -0.16, lDaAbertura: -0.06, rDaAbertura: -0.06, queixo: 0 },
+    // Olhando o celular.
+    { esquerdo: 0, direito: -0.95, lDaAbertura: 0, rDaAbertura: -0.3, queixo: 0.32 },
+    // Mãos para trás.
+    { esquerdo: 0.42, direito: 0.42, lDaAbertura: -0.3, rDaAbertura: -0.3, queixo: 0 },
+  ],
 } as const;
 
 /** Quem senta num banco, numa mesa ou num degrau. */

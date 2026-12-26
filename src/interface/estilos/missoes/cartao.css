@@ -136,9 +136,10 @@
 .cartao-pedido .retrato.com-prazo {
   background: conic-gradient(#ff8a1e var(--resta), #d8cfb5 0);
 }
-.cartao-pedido .rosto,
-.cartao-pedido .rosto svg {
+.cartao-pedido .rosto {
   display: block;
+  border-radius: 50%;
+  background: #bfe3ff;
   width: calc(34 * var(--u));
   height: calc(34 * var(--u));
 }

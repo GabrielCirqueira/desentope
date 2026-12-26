@@ -4,7 +4,8 @@ import {
   type COMPANHIA,
   DESENHO_DOS_MORADORES as VIEW,
 } from '#configuracao/moradores/moradores-na-tela';
-import { mover, olharParaJogador } from '#desenho/moradores/movimentos';
+import { olhar } from '#desenho/moradores/descanso';
+import { mover } from '#desenho/moradores/movimentos';
 import type { Corpo } from '#desenho/moradores/multidao';
 import {
   type Desejado,
@@ -20,29 +21,13 @@ import {
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-interface Aceno {
-  /** Quanto falta para alguém poder acenar de novo. */
-  esperaEmSegundos: number;
-}
-
-/** Quem está parado perto da pessoa acena, um de cada vez. */
-function cumprimentar(aceno: Aceno, item: Pessoa, estado: EstadoDoJogo): void {
-  const { corpo, clima } = item;
-  if (aceno.esperaEmSegundos > 0 || clima.andando || clima.comemorando > 0) return;
-  if (Math.hypot(estado.jogador.x - corpo.x, estado.jogador.z - corpo.z) > VIEW.onda.metros) return;
-  clima.acenando = VIEW.onda.segundos;
-  aceno.esperaEmSegundos = VIEW.onda.intervaloEmSegundos;
-}
+/** A pessoa que joga está perto o bastante para ver o aceno. */
+const estaPerto = ({ corpo }: Pessoa, { jogador }: EstadoDoJogo): boolean =>
+  Math.hypot(jogador.x - corpo.x, jogador.z - corpo.z) <= VIEW.onda.metros;
 
 /** Um quadro de quem já apareceu: anda, gasta o aceno e a festa, e acena de novo. */
-function passo(
-  aceno: Aceno,
-  item: Pessoa,
-  pose: Desejado | null,
-  estado: EstadoDoJogo,
-  segundos: number,
-): void {
-  const { corpo, clima } = item;
+function passo(item: Pessoa, pose: Desejado | null, estado: EstadoDoJogo, segundos: number): void {
+  const { corpo, clima, chegando: vinhaChegando } = item;
   if (pose) seguir(item, pose, estado, segundos);
   else clima.andando = false;
   clima.sentando = pose?.sentando === true && !clima.andando;
@@ -50,13 +35,13 @@ function passo(
   clima.comemorando -= segundos;
   corpo.y =
     terreno(estado, corpo.x, corpo.z) + (clima.sentando ? (pose?.elevacaoDoAssento ?? 0) : 0);
-  if (pose?.chamando) clima.acenando = 1;
-  else cumprimentar(aceno, item, estado);
+  // Acena ao chegar; depois disso, só quando algo perto é consertado.
+  if (vinhaChegando && !item.chegando && estaPerto(item, estado))
+    clima.acenando = VIEW.onda.segundos;
 }
 
 /** Anda e mexe pernas e braços; quem corre balança mais depressa. */
 function passoComRitmo(
-  aceno: Aceno,
   item: Pessoa,
   pose: Desejado | null,
   estado: EstadoDoJogo,
@@ -64,16 +49,21 @@ function passoComRitmo(
   relogio: number,
   indice: number,
 ) {
-  passo(aceno, item, pose, estado, segundos);
+  passo(item, pose, estado, segundos);
   const ritmo = pose?.correndo ? VIEW.golpeDaCorridaMaisRapido : 1;
   mover(item.corpo, item.clima, relogio * ritmo + indice);
+}
+
+/** Quem acabou de vir usar o conserto cumprimenta quem consertou, uma vez só. */
+function cumprimentarAoChegar(item: Pessoa, estado: EstadoDoJogo): void {
+  if (!item.mostrado && estaPerto(item, estado)) item.clima.acenando = VIEW.onda.segundos;
+  item.mostrado = true;
 }
 
 export function criarPessoas(modelos: readonly NomeDoModelo[]) {
   const pessoas = modelos.map(pessoa);
   const convidados = new Map<number, Pessoa>();
   let relogio = 0;
-  const aceno: Aceno = { esperaEmSegundos: 0 };
   // Cada partida aberta traz uma lista de alvos nova; o objeto do estado é sempre o mesmo.
   let carregado: EstadoDoJogo['alvos'] | null = null;
 
@@ -85,19 +75,15 @@ export function criarPessoas(modelos: readonly NomeDoModelo[]) {
       segundos: number,
     ): void {
       relogio += segundos;
-      aceno.esperaEmSegundos -= segundos;
       const atrasado = carregado === estado.alvos;
-      if (!atrasado) {
-        aceno.esperaEmSegundos = 0;
-        sossegarPessoas(pessoas);
-      }
+      if (!atrasado) sossegarPessoas(pessoas);
       carregado = estado.alvos;
       for (const [indice, item] of pessoas.entries()) {
         const pose = poseDe(indice);
         if (pose && !item.mostrado) entrar(item, pose, atrasado);
         if (!item.mostrado) continue;
-        passoComRitmo(aceno, item, pose, estado, segundos, relogio, indice);
-        olharParaJogador(item.corpo, estado.jogador);
+        passoComRitmo(item, pose, estado, segundos, relogio, indice);
+        olhar(item.corpo, estado.jogador, relogio + indice, segundos);
         multidao.acrescentar(item.corpo);
       }
     },
@@ -114,16 +100,23 @@ export function criarPessoas(modelos: readonly NomeDoModelo[]) {
         convidados.set(indice, item);
         const { corpo } = item;
         porNoLugar(corpo, estado, ponto, quem);
+        cumprimentarAoChegar(item, estado);
         item.clima.sentando = quem.sentada;
         item.clima.comemorando -= segundos;
+        item.clima.acenando -= segundos;
         mover(corpo, item.clima, relogio + indice);
-        olharParaJogador(corpo, estado.jogador);
+        olhar(corpo, estado.jogador, relogio + indice, segundos);
         multidao.acrescentar(corpo);
       }
     },
     /** O corpo de quem está na tela, para o que ele leva junto. */
     corpoDe: (indice: number): Corpo | null =>
       pessoas[indice]?.mostrado ? pessoas[indice].corpo : null,
+    /** Algo foi consertado: quem está perto acena. */
+    acenar(estado: EstadoDoJogo): void {
+      for (const item of [...pessoas, ...convidados.values()])
+        if (item.mostrado && estaPerto(item, estado)) item.clima.acenando = VIEW.onda.segundos;
+    },
     comemorar(): void {
       for (const item of [...pessoas, ...convidados.values()])
         item.clima.comemorando = VIEW.comemorar.segundos;

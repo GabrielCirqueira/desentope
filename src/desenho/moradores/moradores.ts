@@ -31,9 +31,7 @@ function desejado(estado: EstadoDoJogo, indice: number): Desejado | null {
     // Morador não pisa em lodo: se o caminho sujou, ele para e espera.
     if (pose?.andando && estado.regiao === 'plaza' && temLodoEm(estado.lodo, pose.x, pose.z))
       return null;
-    const { pedido } = estado.reabertura;
-    const chamando = pedido.etapa === 'offered' && pedido.mandante === regras.id;
-    return pose && { ...pose, chamando };
+    return pose;
   }
   const extra = indice - MORADORES.length;
   const convidado = extra - PASSANTES.length - COMPRAS.fregueses.length;
@@ -63,7 +61,7 @@ function criarCarrinho(cena: Object3D, modelos: AcervoDeModelos) {
 
 export interface DesenhoDosMoradores {
   atualizar(estado: EstadoDoJogo, segundos: number): void;
-  reagir(evento: EventoDoJogo): void;
+  reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
 }
 
 /** A gente da praça, o cachorro e o gato: só aparecem quando a regra do jogo os traz. */
@@ -90,11 +88,11 @@ export function criarMoradores(cena: Object3D, modelos: AcervoDeModelos): Desenh
       marcas.atualizar(estado, segundos);
       tomates(estado);
     },
-    reagir(evento) {
+    reagir(evento, estado) {
+      if (evento.type === 'consertoPronto') andarilhos.acenar(estado);
       if (
         evento.type === 'areaLimpa' ||
         evento.type === 'lojaAberta' ||
-        evento.type === 'consertoPronto' ||
         evento.type === 'pedidoCumprido'
       )
         andarilhos.comemorar();

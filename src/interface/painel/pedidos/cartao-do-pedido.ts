@@ -4,7 +4,7 @@
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
 import type { RETRATOS } from '#configuracao/pedidos/cartao-do-pedido';
 import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
-import { svgDoRetrato } from '#interface/painel/pedidos/retrato';
+import { enderecoDoRetrato } from '#interface/painel/pedidos/retrato';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -19,7 +19,8 @@ function criarPartes(pai: HTMLElement) {
   cartao.hidden = true;
   const cabeca = criarElemento(cartao, 'quem');
   const rosto = criarElemento(cabeca, 'retrato');
-  const imagem = criarElemento(rosto, 'rosto');
+  const imagem = criarElemento(rosto, 'rosto', 'img') as HTMLImageElement;
+  imagem.alt = '';
   const nome = criarElemento(cabeca, 'nome', 'span');
   const metros = criarTexto(cabeca, 'missao-detalhe', 'span');
   const fala = criarElemento(cartao, 'fala', 'p');
@@ -80,7 +81,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
     const chave = `${pedido.etapa}-${pedido.regra}-${mandante}-${pedido.premioEmDinheiro}-${longe}`;
     if (chave === escrito) return;
     escrito = chave;
-    partes.imagem.innerHTML = svgDoRetrato(mandante);
+    partes.imagem.src = enderecoDoRetrato(mandante);
     const nome = t(`resident.${mandante}` as ChaveDoTexto);
     partes.nome.textContent = longe ? t('mission.calling', { nome }) : nome;
     partes.fala.textContent = t(regras.chaveDoTexto as ChaveDoTexto);

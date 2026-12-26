@@ -130,8 +130,14 @@
 - **Diferente do plano**: `vida-que-volta.ts` e `missoes.ts` não precisaram mudar: a vida já volta na hora e o aviso do fim do capítulo já existia.
 - **Arquivos**: `src/interface/painel/missoes/fim-do-capitulo.ts`, `src/interface/painel/avisos/faixas.ts`, `src/interface/telas/menu/pausa.ts`, `src/textos/pt-BR/missoes.ts`
 
-### ⏳ Tópico 324 — Gente e bichos
-- **Status**: Pendente
+### ✅ Tópico 324 — Gente e bichos
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Gente e bichos novos no Leve e no Normal, retratos novos no cartão do pedido e no resto da interface. O aceno só acontece na chegada e quando algo perto é consertado; parado, cada um cruza as mãos, põe no bolso, olha o celular ou em volta. A cabeça acompanha quem passa a até 4 m por 3 segundos e depois solta. O estilo visual troca "como brinquedo" por colorido, estilizado e com proporção de adulto.
+- **Verificação**: Comparei partes, encaixes, materiais e atributos dos 24 modelos com os do Git. Fotos no Chrome das quatro pessoas de pé, de lado, sentadas e em gestos, no Leve e no Normal, sem parte solta nem atravessando; gato e cachorro vistos no Normal. Depois de consertar a mesa, a Dona Cida acenou e parou.
+- **Pendente**: Os 6 modelos do Ultra voltaram ao antigo, porque os do pacote vieram sem o atributo de textura; falta o dono decidir.
+- **Diferente do plano**: O braço do modelo não dobra, então não há braço cruzado no peito nem mão no óculos.
+- **Arquivos**: `src/desenho/moradores/descanso.ts`, `src/desenho/moradores/movimentos.ts`, `src/desenho/moradores/gente-andando.ts`, `src/configuracao/moradores/moradores-na-tela.ts`, `src/interface/painel/pedidos/retrato.ts`, `docs/referencia/estilo-visual.md`
 
 ### ⏳ Tópico 325 — Música nova
 - **Status**: Pendente

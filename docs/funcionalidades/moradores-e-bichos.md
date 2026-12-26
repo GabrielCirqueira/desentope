@@ -9,7 +9,7 @@ A gente que volta quando a praça melhora, o cachorro Caramelo e o gato.
 | Seu Manoel | quando a padaria abre |
 | Léo | quando a segunda área fica pronta |
 
-Na feira e no parque, os quatro aparecem no primeiro conserto. Andam devagar entre dois pontos, param, olham para quem passa e acenam. A cada duas lojas abertas vem mais uma pessoa passear. Com as oito abertas, há festa na fonte.
+Na feira e no parque, os quatro aparecem no primeiro conserto. Andam devagar entre dois pontos, param e olham por um instante quem passa a até 4 metros. Acenam só ao chegar e quando algo perto é consertado; no resto do tempo cruzam as mãos, põem no bolso, olham em volta ou o celular (`src/desenho/moradores/descanso.ts`). A cada duas lojas abertas vem mais uma pessoa passear. Com as oito abertas, há festa na fonte.
 
 O **Caramelo** entra depois do pedido do Léo. Segue a pessoa a 3 metros, senta quando ela para e late para um raro escondido a até 10 metros. O **gato** dorme nos cantos limpos, muda de lugar a cada 5 minutos e foge de quem corre perto. E faz carinho nos dois.
 

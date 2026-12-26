@@ -1,11 +1,11 @@
 // O cartão e as marcas do pedido.
 
-/** As cores do retrato de cada morador: pele, cabelo ou chapéu, e roupa. */
+/** O modelo de cada morador, que dá nome à foto dele em `public/icons/3d/portraits/`. */
 export const RETRATOS = {
-  cida: { pele: '#f0b98d', cabelo: '#d9d9e0', camisa: '#9b59b6' },
-  jorge: { pele: '#a9683f', cabelo: '#1f1a17', camisa: '#3f9b46' },
-  manoel: { pele: '#e3a374', cabelo: '#ffffff', camisa: '#f4efe2' },
-  leo: { pele: '#c98a5c', cabelo: '#d8402f', camisa: '#f0a32c' },
+  cida: 'grandma',
+  jorge: 'man',
+  manoel: 'baker',
+  leo: 'kid',
 } as const;
 
 export const MARCAS_DO_PEDIDO = {

@@ -2,7 +2,7 @@
 A cara do jogo: o que manter ao criar um modelo, uma tela ou uma imagem.
 
 ## A ideia
-3D simples e colorido, como brinquedo: poucos polígonos, cores chapadas, cantos arredondados. O começo é coberto de lodo, mas nunca cinza e triste. Cada área limpa devolve cor, flores e gente.
+3D colorido e estilizado: formas simples, cor viva e cantos arredondados, sem imitar foto. As pessoas têm proporção de adulto (6,5 a 7 cabeças de altura; o Léo, 5,5), olho pequeno e boca fechada; a roupa é colorida, mas gasta. O começo é coberto de lodo, mas nunca cinza e triste. Cada área limpa devolve cor, flores e gente.
 
 ![A praça montada com os modelos](../../art/previews/scene_mid.png)
 

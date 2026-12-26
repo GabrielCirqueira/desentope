@@ -33,8 +33,11 @@ export interface Corpo {
   rDoBraco: number;
   lDaPerna: number;
   rDaPerna: number;
-  /** Braços abertos para os lados, para aparecerem quando sobem. */
-  abertura: number;
+  /** Cada braço para o lado; negativo, para o meio do corpo. */
+  lDaAbertura: number;
+  rDaAbertura: number;
+  /** A cabeça para baixo. */
+  queixo: number;
   /** O quadril fica no assento, e pernas e saia dobram. */
   sentado: boolean;
 }
@@ -53,7 +56,9 @@ export const corpoDescansando = (modelo: NomeDoModelo, assento: number): Corpo =
   rDoBraco: 0,
   lDaPerna: 0,
   rDaPerna: 0,
-  abertura: 0,
+  lDaAbertura: 0,
+  rDaAbertura: 0,
+  queixo: 0,
   sentado: false,
 });
 
@@ -130,8 +135,10 @@ function pose(tipo: Tipo, corpo: Corpo): void {
   girar('leg-r', corpo.rDaPerna);
   const lDoBraco = tipo.molde.getObjectByName('arm-l');
   const rDoBraco = tipo.molde.getObjectByName('arm-r');
-  if (lDoBraco) lDoBraco.rotation.z = -corpo.abertura;
-  if (rDoBraco) rDoBraco.rotation.z = corpo.abertura;
+  if (lDoBraco) lDoBraco.rotation.z = -corpo.lDaAbertura;
+  if (rDoBraco) rDoBraco.rotation.z = corpo.rDaAbertura;
+  const cabeca = tipo.molde.getObjectByName('head');
+  if (cabeca) cabeca.rotation.x = corpo.queixo;
   tipo.molde.updateMatrixWorld(true);
 }
 

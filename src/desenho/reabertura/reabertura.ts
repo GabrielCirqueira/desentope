@@ -38,7 +38,7 @@ export function acrescentarPraca(cena: Scene, modelos: AcervoDeModelos): Desenho
     },
     reagir(evento, estado) {
       vida.reagir(evento, estado);
-      moradores.reagir(evento);
+      moradores.reagir(evento, estado);
     },
   };
 }
