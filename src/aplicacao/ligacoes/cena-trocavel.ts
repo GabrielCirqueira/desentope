@@ -1,4 +1,5 @@
 // Uma cena que pode ser trocada por outra com o jogo aberto, sem ninguém que a usa perceber.
+import type { EstiloDeLuz } from '#configuracao/ambiente/estilos-de-luz';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { DesenhoDaCena } from '#desenho/cena/cena';
 
@@ -15,6 +16,7 @@ export function criarCenaTrocavel(primeira: DesenhoDaCena): CenaTrocavel {
   let atual = primeira;
   const regioes = new Set<IdDaRegiao>();
   const ajustes = { tremor: 1, brilho: 1, ferramentaVisivel: true };
+  let luz: EstiloDeLuz = 'realistic';
   const desenho: DesenhoDaCena = {
     get cena() {
       return atual.cena;
@@ -33,6 +35,10 @@ export function criarCenaTrocavel(primeira: DesenhoDaCena): CenaTrocavel {
     definirEscalaDoBrilho(escala) {
       ajustes.brilho = escala;
       atual.definirEscalaDoBrilho(escala);
+    },
+    definirEstiloDeLuz(estilo) {
+      luz = estilo;
+      atual.definirEstiloDeLuz(estilo);
     },
     definirFerramentaVisivel(visivel) {
       ajustes.ferramentaVisivel = visivel;
@@ -61,6 +67,7 @@ export function criarCenaTrocavel(primeira: DesenhoDaCena): CenaTrocavel {
       nova.camera.updateProjectionMatrix();
       nova.definirEscalaDoTremor(ajustes.tremor);
       nova.definirEscalaDoBrilho(ajustes.brilho);
+      nova.definirEstiloDeLuz(luz);
       nova.definirFerramentaVisivel(ajustes.ferramentaVisivel);
       atual = nova;
       anterior.dispose();

@@ -1,5 +1,6 @@
 // Opções do jogador: limites e padrões.
 
+import { ESTILOS_DE_LUZ } from '#configuracao/ambiente/estilos-de-luz';
 import { NIVEIS_DA_QUALIDADE } from '#configuracao/qualidade/niveis';
 export interface OpcaoDoNumero {
   tipo: 'number';
@@ -47,6 +48,8 @@ export const OPCOES = {
   fovDegrees: deslizante(60, 100, 75),
   // 'auto' escolhe pelo nome da placa de vídeo. Troca com o jogo aberto.
   quality: escolha(['auto', ...NIVEIS_DA_QUALIDADE], 'auto'),
+  // Troca com o jogo aberto, nos três níveis.
+  lighting: escolha(ESTILOS_DE_LUZ, 'realistic'),
   // O navegador só entra em tela cheia quando a pessoa pede.
   fullscreen: alternar(false, ['options.fullscreen.on', 'options.fullscreen.off']),
   frameLimit: escolha(['30', '60', '120', 'none'], 'none'),
@@ -80,7 +83,10 @@ export type Opcoes = { [K in ChaveDaOpcao]: ValorDe<(typeof OPCOES)[K]> };
 
 export const ABAS_DA_OPCAO = [
   { id: 'audio', chaves: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
-  { id: 'video', chaves: ['quality', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'] },
+  {
+    id: 'video',
+    chaves: ['quality', 'lighting', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'],
+  },
   { id: 'game', chaves: ['showHints', 'autoTool', 'alwaysRun', 'dogCompanion'] },
   { id: 'controls', chaves: ['sensitivity', 'invertY'] },
   { id: 'accessibility', chaves: ['toggleClean', 'shakePercent', 'reduceGlow'] },

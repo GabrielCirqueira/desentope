@@ -1,6 +1,7 @@
 // A cena do jogo: cria cada parte do desenho e a atualiza a cada quadro.
 
 import { type PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import type { EstiloDeLuz } from '#configuracao/ambiente/estilos-de-luz';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { ComparacaoDaRegiao } from '#desenho/cena/cena-das-regioes';
@@ -32,6 +33,8 @@ export interface DesenhoDaCena {
   definirEscalaDoTremor(escala: number): void;
   /** 1 é o normal; menos, com "reduzir brilhos". */
   definirEscalaDoBrilho(escala: number): void;
+  /** Realista ou Cartoon; vale na hora. */
+  definirEstiloDeLuz(estilo: EstiloDeLuz): void;
   definirFerramentaVisivel(visivel: boolean): void;
   /** A mão se desloca do lugar de sempre, em metros, no espaço dos olhos. */
   definirGingadoDaMao(x: number, y: number, z: number): void;
@@ -111,6 +114,7 @@ export function criarDesenhoDaCena(
       if (!visaoGeral) ferramenta.desenhar(desenhista);
     },
     prepararRegiao: regioes.preparar,
+    definirEstiloDeLuz: ceu.definirEstiloDeLuz,
     atualizar(estado, quadroEmSegundos, trocaDaAgua) {
       if (!atualizarPartes(partes, estado, quadroEmSegundos, trocaDaAgua)) return;
       visaoGeral = estado.finale.etapa === 'draining';

@@ -13,6 +13,7 @@ import {
   SOBRE_MENU,
 } from '#aplicacao/abertura/mostrar-telas';
 import { comecarControleDoMenu } from '#aplicacao/ligacoes/controle-nos-menus';
+import { pegarEstiloDeLuz } from '#configuracao/ambiente/estilos-de-luz';
 import { BRILHO_REDUZIDO, GRANDE_DO_UI_EM_PORCENTAGEM } from '#configuracao/partida/opcoes';
 import { definirCampoDeVisao } from '#desenho/jogador/camera';
 import { escutarSetasDoMenu } from '#interface/telas/comum/andar-sem-mouse';
@@ -48,6 +49,7 @@ export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
     definirCampoDeVisao(dependencias.desenho.camera, opcoes.fovDegrees);
     dependencias.desenho.definirEscalaDoTremor(opcoes.shakePercent / 50);
     dependencias.desenho.definirEscalaDoBrilho(opcoes.reduceGlow ? BRILHO_REDUZIDO : 1);
+    dependencias.desenho.definirEstiloDeLuz(pegarEstiloDeLuz(opcoes.lighting));
     dependencias.definirDicasLigadas(opcoes.showHints);
     document.documentElement.toggleAttribute(
       'data-big',

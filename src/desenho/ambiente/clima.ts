@@ -1,6 +1,7 @@
 // O clima do momento: cores e luz mudam com o quanto a praça está limpa.
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
 import { CLIMA, MOMENTOS, type Momento } from '#configuracao/ambiente/clima';
+import { AJUSTES_DO_ESTILO, type AjusteDoEstilo } from '#configuracao/ambiente/estilos-de-luz';
 import type { DesenhoDoCeu } from '#desenho/ambiente/ceu/ceu';
 
 type ChaveDaCor =
@@ -58,7 +59,11 @@ export interface AlvosDoClima {
   atualizarSombras(): void;
 }
 
-function aplicarCores(clima: Clima, { cena, ceu, ambiente, sol, water: agua }: AlvosDoClima): void {
+function aplicarCores(
+  clima: Clima,
+  { cena, ceu, ambiente, sol, water: agua }: AlvosDoClima,
+  estilo: AjusteDoEstilo,
+): void {
   (cena.background as Color).copy(clima.corDoHorizonte);
   ceu.topo.copy(clima.corDoTopoDoCeu);
   ceu.meio.copy(clima.corDoCeu);
@@ -68,11 +73,11 @@ function aplicarCores(clima: Clima, { cena, ceu, ambiente, sol, water: agua }: A
   neblina.color.copy(clima.corDoHorizonte);
   neblina.near = clima.neblinaPertoEmMetros;
   neblina.far = clima.neblinaLongeEmMetros;
-  ambiente.color.copy(clima.corDoCeu);
-  ambiente.groundColor.copy(clima.corDoTerreno);
-  ambiente.intensity = clima.intensidadeDoAmbiente;
-  sol.color.copy(clima.corDoSol);
-  sol.intensity = clima.intensidadeDoSol;
+  ambiente.color.copy(clima.corDoCeu).multiply(rascunho.set(estilo.corDoCeu));
+  ambiente.groundColor.copy(clima.corDoTerreno).multiply(rascunho.set(estilo.corDoTerreno));
+  ambiente.intensity = clima.intensidadeDoAmbiente * estilo.ceu;
+  // A cor do sol é de `ceu-e-agua.ts`, que a acerta a cada quadro.
+  sol.intensity = clima.intensidadeDoSol * estilo.sol;
   agua.copy(clima.corDaAgua);
 }
 
@@ -81,6 +86,7 @@ export function criarDesenhoDoClima(alvos: AlvosDoClima) {
   let espera = 0;
   let azimuteDaSombra = Number.POSITIVE_INFINITY;
   let elevacaoDaSombra = 0;
+  let estilo = AJUSTES_DO_ESTILO.realistic;
 
   const moverSol = (): void => {
     const { azimuteDoSolEmGraus: azimute, elevacaoDoSolEmGraus: elevacao } = clima;
@@ -104,11 +110,16 @@ export function criarDesenhoDoClima(alvos: AlvosDoClima) {
   };
 
   return {
+    /** Vale no próximo quadro. */
+    definirEstilo(novo: AjusteDoEstilo): void {
+      estilo = novo;
+      espera = 0;
+    },
     atualizar(progresso: number, dtEmSegundos: number): void {
       espera -= dtEmSegundos;
       if (espera > 0) return;
       espera = CLIMA.atualizacaoEmSegundos;
-      aplicarCores(misturarClima(progresso, clima), alvos);
+      aplicarCores(misturarClima(progresso, clima), alvos, estilo);
       moverSol();
     },
   };

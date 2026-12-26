@@ -1,4 +1,4 @@
-// Tira as fotos do menu, da ajuda e das capas da praça de verdade, no nível Alto, sem interface
+// Tira as fotos do menu, da ajuda e das capas da praça de verdade, no nível Ultra, sem interface
 // e sem ferramenta na mão. Uso: make fotos-ui [SO=menu,ajuda]
 
 import { statSync, writeFileSync } from 'node:fs';

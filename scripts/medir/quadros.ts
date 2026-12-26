@@ -11,6 +11,8 @@ import { PORTA_DO_JOGO } from '../comum/porta.ts';
 // `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `aplicacao/desenvolvimento/partidas-prontas.ts`).
 const URL_DO_JOGO = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
 const NIVEIS = process.env.NIVEIS?.split(',') ?? ['ultra', 'normal', 'light'];
+/** `LUZ=cartoon` mede com a outra iluminação. */
+const LUZ = process.env.LUZ ?? 'realistic';
 const ROTULO = process.argv[2] ?? 'sem rótulo';
 const RELATORIO = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
@@ -81,7 +83,7 @@ async function medir(
   pagina: Awaited<ReturnType<typeof abrirNavegador>>,
   nivel: string,
 ): Promise<string> {
-  const opcoes = JSON.stringify(JSON.stringify({ quality: nivel }));
+  const opcoes = JSON.stringify(`{"quality":"${nivel}","lighting":"${LUZ}"}`);
   await pagina.rodar(`localStorage.setItem('bueiro.settings', ${opcoes})`);
   // Sem isto, a página antiga ainda responde e a medição cai no meio da troca.
   await pagina.rodar('delete window.__jogo');
@@ -138,7 +140,7 @@ async function rodarAqui(): Promise<void> {
 
 const servidor = await comecarServidor();
 try {
-  const passou = ['NIVEIS', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI', 'DESLOCAR_PORTAS'];
+  const passou = ['NIVEIS', 'LUZ', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI', 'DESLOCAR_PORTAS'];
   if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/quadros.ts', ROTULO, passou);
   else await rodarAqui();
 } finally {
