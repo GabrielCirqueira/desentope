@@ -3,15 +3,15 @@ import {
   GRADE_FECHADA,
   PAREDES_MONTADAS,
   PROCURA_DE_PONTO_LIVRE as PROCURA,
-} from '#configuracao/regioes/paredes';
+} from '#configuracao/jogador/paredes';
 import { PORTAIS_DA_PRACA } from '#configuracao/regioes/portoes';
-import { bateNoObstaculo, type Obstaculo, porNoMundo } from '#regras/jogador/obstaculos';
+import { bateNoObstaculo, colocarRastro, type Obstaculo } from '#regras/jogador/obstaculos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 
 const GRADES = PORTAIS_DA_PRACA.map((portal) => ({
   to: portal.to,
-  obstaculo: porNoMundo(GRADE_FECHADA, portal.x, portal.z, portal.rotationY),
+  obstaculo: colocarRastro(GRADE_FECHADA, portal.x, portal.z, portal.rotationY),
 }));
 
 const barracas = new WeakMap<DadosDaRegiao, readonly (Obstaculo | null)[]>();
@@ -21,7 +21,7 @@ function barracasDe(dados: DadosDaRegiao): readonly (Obstaculo | null)[] {
   if (!lista) {
     lista = dados.consertos.map((regras) => {
       const rastro = regras.montar ? PAREDES_MONTADAS[regras.inteiro] : undefined;
-      return rastro ? porNoMundo(rastro, regras.x, regras.z, regras.rotationY ?? 0) : null;
+      return rastro ? colocarRastro(rastro, regras.x, regras.z, regras.rotationY ?? 0) : null;
     });
     barracas.set(dados, lista);
   }

@@ -4,11 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { METAS_DO_RITMO, ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
-import { type Corrida, pegarMaiorEspera, pegarMaiorPausa } from './corrida';
-import { comprarBem, type Strategy } from './estrategias';
-import { formatarRelatorio } from './relatorio';
-import { jogarCidade, jogarPraca } from './robo';
-import type { Rota } from './rotas';
+import { type Corrida, pegarMaiorEspera, pegarMaiorPausa } from '../corrida';
+import { comprarBem, type Strategy } from '../estrategias';
+import { formatarRelatorio } from '../relatorio';
+import { jogarCidade, jogarPraca } from '../robo';
+import type { Rota } from '../rotas';
 
 const metas = METAS_DO_RITMO;
 const tocar = (escolher: Strategy, rota: Rota): Corrida =>

@@ -33,11 +33,11 @@ Exemplo: correndo contra uma parede na diagonal, a pessoa não para. O passo é 
 | velocidade, pulo, deslize, degrau | `src/configuracao/jogador/corpo.ts` |
 | campo de visão, voo do começo, giro do menu | `src/configuracao/jogador/camera.ts` |
 | o balanço ao andar | `src/configuracao/jogador/balanco-do-corpo.ts` |
-| o que barra quem anda (fachada, barraca, portão) | `src/configuracao/regioes/paredes.ts` |
+| o que barra quem anda (fachada, barraca, portão) | `src/configuracao/jogador/paredes.ts` |
 | de que distância se usa a caçamba ou a barraca | `src/configuracao/jogador/pontos-de-uso.ts` |
 
 ## Cuidados
-- Prédio novo no térreo entra em `src/configuracao/regioes/paredes.ts`, e não em `espaco-ocupado.ts`: aquela lista também decide onde há lama, e mudar isso estraga partida salva. `npm run regras` anda contra todas as paredes.
+- Prédio novo no térreo entra em `src/configuracao/jogador/paredes.ts`, e não em `espaco-ocupado.ts`: aquela lista também decide onde há lama, e mudar isso estraga partida salva. `npm run regras` anda contra todas as paredes.
 - O balanço, a inclinação e o tremor obedecem às opções de quem joga. Tudo que mexe a câmera precisa parar quando a opção está em zero: há quem fique enjoado.
 - Aumentar o degrau máximo deixa a pessoa subir em muretas que hoje fecham o caminho.
 - A posição de começo está nos números do corpo. Se o mapa mudar, confira se ela não cai dentro de alguma coisa.

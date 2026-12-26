@@ -17,7 +17,7 @@ Ele anda, limpa em faixas, tira montes, vende quando enche, compra, conserta, re
 | `testes/robo/puxar-alvos.ts` | tira montes, objetos e ralos |
 | `testes/robo/comprar.ts` | decide e paga as compras |
 | `testes/robo/atender/pedidos.ts` | cumpre os pedidos |
-| `testes/robo/conferir-ritmo.ts` | as metas que ele tem de cumprir |
+| `testes/robo/ritmo/conferir-ritmo.ts` | as metas que ele tem de cumprir |
 
 As metas estão em `src/configuracao/partida/metas-de-ritmo.ts`. Os roteiros de `scripts/robo/` fazem perguntas maiores, como se a cidade chega a 100%.
 

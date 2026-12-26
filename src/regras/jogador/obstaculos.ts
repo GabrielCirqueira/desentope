@@ -51,9 +51,9 @@ const alcanceDe = (obstaculo: Obstaculo): number =>
   margem;
 
 /** A pegada de um modelo no lugar e no giro dele. */
-export function porNoMundo(rastro: Rastro, px: number, pz: number, rotationY: number): Obstaculo {
-  const cos = Math.cos(rotationY);
-  const sin = Math.sin(rotationY);
+export function colocarRastro(rastro: Rastro, px: number, pz: number, giro: number): Obstaculo {
+  const cos = Math.cos(giro);
+  const sin = Math.sin(giro);
   // O centro da pegada, no eixo do modelo, vai para o mundo com o giro do mapa.
   const x = px + cos * rastro.x + sin * rastro.z;
   const z = pz - sin * rastro.x + cos * rastro.z;
@@ -67,7 +67,7 @@ function montarObstaculos(mapa: Mapa, rastros: Rastros): Obstaculo[] {
   return mapa.items.flatMap((item): Obstaculo[] => {
     const rastro = rastros[item.model];
     if (!rastro) return [];
-    return [porNoMundo(rastro, item.position[0], item.position[2], item.rotationY)];
+    return [colocarRastro(rastro, item.position[0], item.position[2], item.rotationY)];
   });
 }
 

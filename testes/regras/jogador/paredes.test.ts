@@ -21,17 +21,23 @@ function preparar(regiao: (typeof idsDaRegiao)[number], aberto: boolean): Estado
 }
 
 /** A pessoa sai de 1,5 m da parede e insiste contra ela, reto e de lado. */
-function empurrar(estado: EstadoDoJogo, x: number, z: number, giro: number, run: boolean): void {
+function empurrar(
+  estado: EstadoDoJogo,
+  x: number,
+  z: number,
+  giro: number,
+  correndo: boolean,
+): void {
   const y = dadosDe(estado).terreno.alturaEm(x, z) ?? 0;
   Object.assign(estado.jogador, { x, y, z, giro, inclinacao: 0 });
   Object.assign(estado.movimento, { vx: 0, vz: 0, vy: 0, noChao: true, deslizeEmSegundos: 0 });
   for (let i = 0; i < 40; i++)
-    atualizarJogador(estado, [{ type: 'andar', x: 0, y: 1, run }], PASSO, []);
+    atualizarJogador(estado, [{ type: 'andar', x: 0, y: 1, run: correndo }], PASSO, []);
 }
 
 type Item = ReturnType<typeof dadosDe>['mapa']['items'][number];
 
-const JEITOS = [false, true].flatMap((run) => [0, 0.7].map((torto) => ({ run, torto })));
+const JEITOS = [false, true].flatMap((correndo) => [0, 0.7].map((torto) => ({ correndo, torto })));
 
 /** Empurra a pessoa contra uma peça, de 20 em 20 cm. Devolve quantas provas fez e onde passou. */
 function provarFachada(estado: EstadoDoJogo, item: Item, furos: string[]): number {
@@ -41,8 +47,8 @@ function provarFachada(estado: EstadoDoJogo, item: Item, furos: string[]): numbe
     const x = item.position[0] + cos * lado + sin * 1.5;
     const z = item.position[2] - sin * lado + cos * 1.5;
     if (!livreDeParede(estado, x, z)) continue;
-    for (const { run, torto } of JEITOS) {
-      empurrar(estado, x, z, item.rotationY + torto, run);
+    for (const { correndo, torto } of JEITOS) {
+      empurrar(estado, x, z, item.rotationY + torto, correndo);
       const dx = estado.jogador.x - item.position[0];
       const dz = estado.jogador.z - item.position[2];
       provas++;
@@ -75,11 +81,11 @@ const VIZINHOS = [
 
 /** Todos os pontos, de 25 em 25 cm, a que se chega andando desde a entrada. */
 function andarPorTudo(estado: EstadoDoJogo): (readonly [number, number])[] {
-  const { gate, terreno } = dadosDe(estado);
+  const { gate: portao, terreno } = dadosDe(estado);
   const chave = (x: number, z: number) => `${Math.round(x / 0.25)},${Math.round(z / 0.25)}`;
   const altura = (x: number, z: number) => terreno.alturaEm(x, z) ?? Number.NaN;
-  const inicio = gate
-    ? ([gate.position[0] + 1.5, gate.position[2]] as const)
+  const inicio = portao
+    ? ([portao.position[0] + 1.5, portao.position[2]] as const)
     : ([-2.5, 17.5] as const);
   const vistos = new Map([[chave(...inicio), inicio as readonly [number, number]]]);
   for (const [x, z] of vistos.values())

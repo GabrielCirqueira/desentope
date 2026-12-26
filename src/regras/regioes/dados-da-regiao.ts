@@ -3,6 +3,7 @@
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 
 import { AREAS_DA_FEIRA, TOTAIS_DA_AREA_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
+import { PAREDES } from '#configuracao/jogador/paredes';
 import { INTERACOES, USO_DOS_POSTOS } from '#configuracao/jogador/pontos-de-uso';
 import { AREAS, type RegrasDaArea, TOTAIS_DA_AREA } from '#configuracao/lixo/areas-da-praca';
 import { CENTROS_DA_AREA, MEIA_AREA_EM_METROS } from '#configuracao/lixo/espalhamento';
@@ -19,7 +20,6 @@ import {
 import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
 import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
 import { ACOES_DO_LUGAR } from '#configuracao/regioes/o-que-fazer-nos-lugares-vazios';
-import { PAREDES } from '#configuracao/regioes/paredes';
 import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarTerreno, type Terreno } from '#regras/jogador/chao';
 import { criarObstaculos, type Obstaculos } from '#regras/jogador/obstaculos';
