@@ -25,13 +25,13 @@ export function criarPecasTiradas(
   const rolando = criarPecasRolando(cena, modelos);
 
   /** Até a mochila, ou ao bocal da sucção. */
-  function voar(indiceDaArea: number, quantidade: number, from: Vector3): void {
+  function voar(indiceDaArea: number, quantidade: number, from: Vector3, espera: number): void {
     camera.updateMatrixWorld();
     const succao = ferramenta.pegarContinuo();
     const desvio = succao?.tipo === 'air' ? succao.boca : SENSACAO.voando.desvioDaMochila;
     const [x = 0, y = 0, z = 0] = desvio;
     camera.localToWorld(mochila.set(x, y, z));
-    voando.lancar(indiceDaArea, quantidade, from, mochila);
+    voando.lancar(indiceDaArea, quantidade, from, mochila, espera);
   }
 
   return {
@@ -40,7 +40,8 @@ export function criarPecasTiradas(
       if (estado.ferramentas.segurado === 'shovel') return;
       const area = MATERIAIS[indiceDaArea]?.id;
       if (estado.ferramentas.segurado !== 'hook' || !area || !ROLANDO.includes(area)) {
-        voar(indiceDaArea, quantidade, from);
+        const garra = estado.ferramentas.segurado === 'grabber';
+        voar(indiceDaArea, quantidade, from, garra ? SENSACAO.voando.esperaDaGarraEmSegundos : 0);
         return;
       }
       const terreno = Math.max(estado.jogador.y, pegarAguaDaPracaEmMetros(estado));

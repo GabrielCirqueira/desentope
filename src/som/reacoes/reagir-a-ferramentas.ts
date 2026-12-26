@@ -20,6 +20,12 @@ export function tocarFerramenta(audio: MotorDoAudio, ferramenta: IdDaFerramenta)
     audio.tocar(ferramenta);
 }
 
+/** A peça que o gancho solta do monte estala. */
+export function tocarEstalo(audio: MotorDoAudio, ferramenta: IdDaFerramenta): void {
+  const { volume, inclinacao } = AUDIO.estaloDoGancho;
+  if (ferramenta === 'hook') audio.tocar('pullWood', volume, 0, inclinacao);
+}
+
 /** A peça rachando soa cada vez mais grave. */
 export function tocarBatida(audio: MotorDoAudio, indiceDaArea: number, dano: number): void {
   const resistencia = MATERIAIS[indiceDaArea]?.resistencia ?? 1;
@@ -85,8 +91,9 @@ export function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
   if (evento.type === 'monteLavado') audio.tocar('cleanStep');
   reagirAGolpe(audio, evento);
   if (evento.type === 'paJogada') {
-    audio.tocar('shovel');
-    if (evento.qualidade === 'good') audio.tocar('cleanStep');
+    const boa = evento.qualidade === 'good';
+    audio.tocar('shovel', 1, 0, boa ? AUDIO.inclinacaoDaPaBoa : 1);
+    if (boa) audio.tocar('cleanStep');
   }
   if (evento.type === 'rasteloSolto') {
     audio.tocar('pullLeaves');

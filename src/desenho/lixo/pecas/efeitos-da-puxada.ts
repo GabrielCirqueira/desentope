@@ -1,7 +1,6 @@
 // Tudo que responde a uma puxada: lascas, tremor e peças voando.
 
 import type { PerspectiveCamera, Scene, Vector3 } from 'three';
-import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
 import { NIVEIS_DA_MANGUEIRA } from '#configuracao/ferramentas/mangueira/niveis-da-mangueira';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { pegarMaterial } from '#configuracao/lixo/materiais';
@@ -13,6 +12,7 @@ import { criarParticulas } from '#desenho/efeitos/particulas';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
 import { criarDesenhosDoGesto } from '#desenho/ferramentas/comum/gestos';
 import { criarTremorDaCamera } from '#desenho/jogador/tremor-da-camera';
+import { criarBatidas, reagirAoGrande } from '#desenho/lixo/pecas/batidas-e-folhas';
 import {
   criarEstouros,
   idDoMaterialDe,
@@ -118,26 +118,18 @@ export function criarEfeitosDaPuxada(
   const faiscas = criarParticulas(cena, true);
   const tirado = criarPecasTiradas(cena, camera, modelos, ferramenta, quantidadeDeAreas);
   const tremor = criarTremorDaCamera();
-  const gestos = criarDesenhosDoGesto(cena, camera, modelos, ferramenta, (tipo, lugar) => {
-    const { particula } = pegarMaterial(tipo === 'axe' ? 'wood' : 'concrete');
-    particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula);
-    particulas.avisar(lugar, DESENHO_DO_GOLPE.poeira, DESENHO_DO_GOLPE.po[tipo]);
-    tremor.empurrar(DESENHO_DO_GOLPE.tremor[tipo]);
-  });
+  const batidas = criarBatidas(particulas, tremor);
+  const gestos = criarDesenhosDoGesto(
+    cena,
+    camera,
+    modelos,
+    ferramenta,
+    batidas.aoBater,
+    batidas.aoSoltarFolhas,
+  );
   const continuo = criarEfeitosContinuos(cena, camera, ferramenta, particulas);
-  const { limpoEm, caiuEm } = criarEstouros(particulas, faiscas, tremor);
+  const estouros = criarEstouros(particulas, faiscas, tremor);
   let mirado: EstadoDoJogo | null = null;
-
-  /** O objeto grande sai com um tranco; quando só se arrasta, o lodo espirra em volta. */
-  function reagirAoGrande(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-    if (evento.type === 'grandeSolto') tremor.empurrar(SENSACAO.big.tremorDaSoltura);
-    if (evento.type !== 'grandeCedeu') return;
-    const alvo = estado.alvos[evento.alvo];
-    if (!alvo) return;
-    ponto.set(alvo.x, alvo.y + SENSACAO.big.alturaDoRespingoEmMetros, alvo.z);
-    particulas.avisar(ponto, SENSACAO.big.respingosAoCeder, pegarMaterial('mud').particula);
-    tremor.empurrar(SENSACAO.big.tremorAoCeder);
-  }
 
   const mexerEm = criarReacaoDaPuxada(ferramenta, particulas, faiscas, tirado, tremor);
 
@@ -147,10 +139,11 @@ export function criarEfeitosDaPuxada(
       // Batida seca: a ferramenta bate e nada sai.
       if (evento.type === 'ferramentaErrada' || evento.type === 'alvoPreso')
         ferramenta.empurrar(EMPURROES_SECOS_POR_SEGUNDO);
-      reagirAoGrande(evento, estado);
+      reagirAoGrande(evento, estado, particulas, tremor);
       if (evento.type === 'tabuaDaLoja') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
-      else if (evento.type === 'monteCaiu') caiuEm(estado, evento.alvo, evento.desabou);
-      else if (evento.type === 'alvoLimpo') limpoEm(estado, evento.alvo);
+      else if (evento.type === 'monteCaiu')
+        estouros.caiuEm(estado, evento.alvo, evento.leva, evento.desabou);
+      else if (evento.type === 'alvoLimpo') estouros.limpoEm(estado, evento.alvo);
       else if (evento.type === 'pecaTirada' || evento.type === 'pecaAtingida')
         mexerEm(evento, estado);
     },
@@ -171,6 +164,7 @@ export function criarEfeitosDaPuxada(
     atualizar(dtEmSegundos: number): void {
       const alvo = mirado && !mirado.terminado ? fimDoCorrente(mirado) : null;
       continuo.atualizar(dtEmSegundos, alvo, mirarCor(mirado), aguaDe(mirado));
+      estouros.atualizar(dtEmSegundos);
       particulas.atualizar(dtEmSegundos);
       faiscas.atualizar(dtEmSegundos);
       tirado.atualizar(dtEmSegundos);

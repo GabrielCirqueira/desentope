@@ -38,7 +38,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'alvoLimpo', alvo: 2 }, ['drainOpen', 'drainWhirl']],
   [{ type: 'grandeSolto', alvo: 1 }, ['bigRelease', 'truck', 'piano']],
   [{ type: 'areaLimpa', area: 0 }, []],
-  [{ type: 'monteCaiu', alvo: 0, desabou: true }, ['bigRelease']],
+  [{ type: 'monteCaiu', alvo: 0, leva: 2, desabou: true }, ['bigRelease']],
   [{ type: 'areaEsvaziada', indiceDaArea: 0 }, ['areaClean']],
   [{ type: 'mochilaCheia' }, ['backpackFull']],
   [{ type: 'tampaoPuxado' }, ['bigRelease']],

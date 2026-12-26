@@ -1,11 +1,11 @@
-// Pneu e metal puxados pelo gancho: saem do monte um atrás do outro e vêm rolando até a pessoa.
+// Madeira, pneu e metal puxados pelo gancho: saem do monte um atrás do outro e vêm rolando até a pessoa.
 import { Box3, Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 import { type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 
 const ROLAGEM = DESENHO_DO_GANCHO.rolagem;
-export const ROLANDO: readonly IdDoMaterial[] = ['tires', 'metal'];
+export const ROLANDO: readonly IdDoMaterial[] = ['wood', 'tires', 'metal'];
 
 interface Rolagem {
   /** Segundos desde a saída; negativo espera a vez. */
@@ -75,6 +75,9 @@ function rolarMatriz(rolagem: Rolagem, portador: Portador): Matrix4 {
   posicao.y +=
     portador.raio +
     Math.abs(Math.sin(Math.PI * ROLAGEM.pulinhos * t)) * ROLAGEM.pulinhoEmMetros * (1 - t);
+  // Solta do monte com um salto e só depois rola.
+  if (t < ROLAGEM.parteDoSalto)
+    posicao.y += Math.sin((Math.PI * t) / ROLAGEM.parteDoSalto) * ROLAGEM.saltoEmMetros;
   const metros = rolagem.from.distanceTo(rolagem.to) * t;
   const rumo = Math.atan2(rolagem.to.x - rolagem.from.x, rolagem.to.z - rolagem.from.z);
   giro.setFromEuler(euler.set(metros / portador.raio, rumo, 0));

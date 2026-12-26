@@ -192,6 +192,14 @@ export const JATO = {
   /** Do nível 5 em diante o jato abre em leque: a boca fica desta altura e a ponta, da largura do risco. */
   alturaDoLequeEmMetros: 0.06,
   gotasEmSegundos: 0.08,
+  /** Onde bate, a água abre em leque e a sujeira escorre. */
+  batida: { pontos: 7, raioEmMetros: 0.28, porPonto: 1, escorrido: 3 },
+  escorrido: {
+    cor: 0x4a3520,
+    forma: [0.5, 1.8, 0.5],
+    escalaDaGravidade: 0.7,
+    cambalhotaEmRadianosPorSegundo: 0,
+  },
   emVoltaPingos: 8,
   porQueda: 2,
   gotas: {

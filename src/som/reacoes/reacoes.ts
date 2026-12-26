@@ -13,6 +13,7 @@ import {
   type Tocado,
   tocarBatida,
   tocarEscolhas,
+  tocarEstalo,
   tocarFerramenta,
   tocarNaMochila,
 } from '#som/reacoes/reagir-a-ferramentas';
@@ -102,7 +103,11 @@ function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJ
     audio.tocar('drainOpen');
     audio.tocar('drainWhirl', 1, AUDIO.atrasoDoRedemoinhoDoRaloEmSegundos);
   }
-  if (evento.type === 'monteCaiu') audio.tocar('bigRelease', evento.desabou ? 1 : 0.5);
+  if (evento.type === 'monteCaiu') {
+    const { volume, aumentoPorLeva, graveza, atrasoEmSegundos } = AUDIO.queda;
+    const alto = volume + aumentoPorLeva * evento.leva;
+    audio.tocar('bigRelease', alto, atrasoEmSegundos, 1 - graveza * (evento.leva - 1));
+  }
   return false;
 }
 
@@ -125,6 +130,7 @@ export function criarReacoesDoSom(
       const escala = Math.min(extra, AUDIO.escalaDoVolumeMaximo);
       audio.tocar(material(evento.indiceDaArea).som, escala);
       tocarFerramenta(audio, pegarTocado().ferramenta);
+      tocarEstalo(audio, pegarTocado().ferramenta);
       tocarNaMochila(audio, pegarTocado().ferramenta, evento.paraMochila !== false);
     }
     const agoraTirado = performance.now() - ultimaRetiradaEmMs < AUDIO.batidaMudaEmSegundos * 1000;

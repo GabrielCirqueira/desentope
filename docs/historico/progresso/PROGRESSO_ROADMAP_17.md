@@ -72,8 +72,14 @@
 - **Diferente do plano**: A rachadura que cresce a cada golpe já existia e ficou como estava.
 - **Arquivos**: `src/configuracao/ferramentas/comum/ferramentas.ts`, `src/regras/ferramentas/golpe/golpe.ts`, `src/desenho/ferramentas/golpe/borda-acesa.ts`, `src/desenho/ferramentas/golpe/pose-do-golpe.ts`
 
-### ⏳ Tópico 317 — A receita da pá nas outras ferramentas
-- **Status**: Pendente
+### ✅ Tópico 317 — A receita da pá nas outras ferramentas
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Cada ferramenta ganhou o que faltava. A pá joga um torrão 40% maior e bate mais seca na faixa clara. O rastelo desce na mão conforme enche e estoura em folhas ao soltar. O pegador fecha antes de a peça sair do chão. O saco puxa a mão e balança. No gancho, a peça estala, salta do monte e rola, agora também a madeira. Na mangueira, a água abre em roda onde bate e a sujeira escorre. O monte treme 0,2 s antes de cada leva cair, com poeira baixa e um som mais grave a cada vez.
+- **Verificação**: Sequência de 6 fotos do rastelo, pegador, mãos, gancho, mangueira e pá, olhadas uma a uma, sem erro no console. Nenhum número de rendimento mudou.
+- **Pendente**: O estalo, o tchac e os sons das levas foram ligados, mas ninguém ouviu ainda.
+- **Diferente do plano**: O tremor vem entre a última peça da leva e a queda.
+- **Arquivos**: `src/desenho/ferramentas/comum/peso-na-mao.ts`, `src/configuracao/ferramentas/comum/peso-na-mao.ts`, `src/desenho/lixo/pecas/estouros-da-puxada.ts`, `src/desenho/lixo/montes/sensacao-do-monte.ts`, `src/desenho/ferramentas/gancho/pecas-rolando.ts`, `src/desenho/efeitos/efeito-continuo.ts`
 
 ### ⏳ Tópico 318 — Vender ainda melhor
 - **Status**: Pendente

@@ -92,6 +92,32 @@ function esvaziar(reservas: ReturnType<typeof criarReservas>) {
   }
 }
 
+type SensacaoDoMonte = ReturnType<typeof criarSensacaoDoMonte>;
+
+/** O monte puxado balança, treme antes de cair e a sujeira lavada some. */
+function mexerMonte(
+  estado: Acompanhamento,
+  sensacao: SensacaoDoMonte,
+  evento: EventoDoJogo,
+  jogo: EstadoDoJogo,
+): void {
+  if (evento.type === 'alvoLimpo' && jogo.alvos[evento.alvo]?.tipo === 'dirt') {
+    estado.esmaecimento.comecar(evento.alvo);
+    return;
+  }
+  if (evento.type === 'monteCaiu') sensacao.avisar(evento.alvo);
+  if (evento.type !== 'alvoAtingido') return;
+  const alvo = jogo.alvos[evento.alvo];
+  if (alvo?.tipo !== 'pile') return;
+  const dx = alvo.x - jogo.jogador.x;
+  const dz = alvo.z - jogo.jogador.z;
+  const comprimento = Math.hypot(dx, dz) || 1;
+  const f = restante(estado, alvo.indice, alvo);
+  estado.emDirecaoX[alvo.indice] = dx / comprimento;
+  estado.emDirecaoZ[alvo.indice] = dz / comprimento;
+  sensacao.bater(alvo.indice, dx / comprimento, dz / comprimento, f, alvo.pecasRestantes);
+}
+
 export function criarDesenhoDosAlvos(
   cena: Scene,
   modelos: AcervoDeModelos,
@@ -137,21 +163,7 @@ export function criarDesenhoDosAlvos(
       destaque(alvos, perto ? indiceMirado : -1);
     },
     reagir(evento, jogo) {
-      if (!estado) return;
-      if (evento.type === 'alvoLimpo' && jogo.alvos[evento.alvo]?.tipo === 'dirt') {
-        estado.esmaecimento.comecar(evento.alvo);
-        return;
-      }
-      if (evento.type !== 'alvoAtingido') return;
-      const alvo = jogo.alvos[evento.alvo];
-      if (alvo?.tipo !== 'pile') return;
-      const dx = alvo.x - jogo.jogador.x;
-      const dz = alvo.z - jogo.jogador.z;
-      const comprimento = Math.hypot(dx, dz) || 1;
-      const f = restante(estado, alvo.indice, alvo);
-      estado.emDirecaoX[alvo.indice] = dx / comprimento;
-      estado.emDirecaoZ[alvo.indice] = dz / comprimento;
-      sensacao.bater(alvo.indice, dx / comprimento, dz / comprimento, f, alvo.pecasRestantes);
+      if (estado) mexerMonte(estado, sensacao, evento, jogo);
     },
     dispose() {
       for (const par of reservas.values()) {

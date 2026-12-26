@@ -1,4 +1,5 @@
 // O monte encolhendo e balançando enquanto se mexe nele.
+import { QUEDA_DO_MONTE } from '#configuracao/lixo/queda-do-monte';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** O que se vê do monte neste quadro: o tamanho suavizado e o quanto ele se inclina. */
@@ -21,9 +22,33 @@ interface Movimento {
   fase: number;
   xDaDirecao: number;
   zDaDirecao: number;
+  /** Segundos que faltam do tremor antes de a leva cair. */
+  aviso: number;
 }
 
 const DESCANSO = 0.002;
+
+/** O vaivém do monte enquanto a leva não cai. */
+function tremorDoAviso(aviso: number): number {
+  if (aviso <= 0) return 0;
+  const { tremorDoAvisoEmMetros, ondasDoAvisoPorSegundo } = QUEDA_DO_MONTE;
+  return tremorDoAvisoEmMetros * Math.sin(aviso * ondasDoAvisoPorSegundo * Math.PI * 2);
+}
+
+/** Um quadro do balanço e do murchar. Verdadeiro quando o monte parou. */
+function avancarMovimento(movimento: Movimento, dtEmSegundos: number): boolean {
+  if (movimento.aviso > 0) {
+    movimento.aviso -= dtEmSegundos;
+    return false;
+  }
+  const { suaveEmSegundos, decaimentoDoGingadoEmSegundos, ondasDoGingadoPorSegundo } =
+    SENSACAO.pile;
+  movimento.mostrado +=
+    (movimento.meta - movimento.mostrado) * (1 - Math.exp(-dtEmSegundos / suaveEmSegundos));
+  movimento.amp *= Math.exp(-dtEmSegundos / decaimentoDoGingadoEmSegundos);
+  movimento.fase += dtEmSegundos * ondasDoGingadoPorSegundo * Math.PI * 2;
+  return Math.abs(movimento.meta - movimento.mostrado) < DESCANSO && movimento.amp < DESCANSO;
+}
 
 /**
  * O balanço e o murchar dos montes que estão sendo puxados. Só guarda quem se mexe: o monte
@@ -45,7 +70,15 @@ export function criarSensacaoDoMonte() {
       let movimento = movimentos.get(indice);
       if (!movimento) {
         // Começa do tamanho de antes da puxada, para a descida ser vista.
-        movimento = { mostrado: fracao, meta: fracao, amp: 0, fase: 0, xDaDirecao, zDaDirecao };
+        movimento = {
+          mostrado: fracao,
+          meta: fracao,
+          amp: 0,
+          fase: 0,
+          xDaDirecao,
+          zDaDirecao,
+          aviso: 0,
+        };
         movimentos.set(indice, movimento);
       }
       movimento.meta = fracao;
@@ -54,6 +87,11 @@ export function criarSensacaoDoMonte() {
       movimento.fase = 0;
       movimento.xDaDirecao = xDaDirecao;
       movimento.zDaDirecao = zDaDirecao;
+    },
+    /** Uma leva vai cair: o monte treme um instante e só depois desce. */
+    avisar(indice: number): void {
+      const movimento = movimentos.get(indice);
+      if (movimento) movimento.aviso = QUEDA_DO_MONTE.avisoDaQuedaEmSegundos;
     },
     ativo: (indice: number): boolean => movimentos.has(indice),
     /** Escreve em `out` o que desenhar. Falso se o monte está parado. */
@@ -65,21 +103,14 @@ export function criarSensacaoDoMonte() {
       saida.inclinar = movimento.amp * Math.sin(movimento.fase);
       saida.xDaDirecao = movimento.xDaDirecao;
       saida.zDaDirecao = movimento.zDaDirecao;
-      saida.xDoTremor = 0;
-      saida.zDoTremor = 0;
+      const tremor = tremorDoAviso(movimento.aviso);
+      saida.xDoTremor = tremor;
+      saida.zDoTremor = -tremor;
       return true;
     },
     atualizar(dtEmSegundos: number): void {
-      const { suaveEmSegundos, decaimentoDoGingadoEmSegundos, ondasDoGingadoPorSegundo } =
-        SENSACAO.pile;
-      for (const [indice, movimento] of movimentos) {
-        movimento.mostrado +=
-          (movimento.meta - movimento.mostrado) * (1 - Math.exp(-dtEmSegundos / suaveEmSegundos));
-        movimento.amp *= Math.exp(-dtEmSegundos / decaimentoDoGingadoEmSegundos);
-        movimento.fase += dtEmSegundos * ondasDoGingadoPorSegundo * Math.PI * 2;
-        if (Math.abs(movimento.meta - movimento.mostrado) < DESCANSO && movimento.amp < DESCANSO)
-          movimentos.delete(indice);
-      }
+      for (const [indice, movimento] of movimentos)
+        if (avancarMovimento(movimento, dtEmSegundos)) movimentos.delete(indice);
     },
     limpar(): void {
       movimentos.clear();

@@ -21,6 +21,8 @@ export const SENSACAO = {
     escalaInicial: 0.8,
     escalaFinal: 0.12,
     espalhamentoEmMetros: 0.5,
+    /** Com o pegador, a peça só sai do chão depois que a garra fecha. */
+    esperaDaGarraEmSegundos: 0.07,
     /** Onde a mochila fica, em relação aos olhos: direita, cima, frente negativa. */
     desvioDaMochila: [0.5, -1, -0.6],
   },

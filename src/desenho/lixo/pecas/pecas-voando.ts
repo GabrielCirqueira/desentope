@@ -63,7 +63,7 @@ function criarPortador(
 
 /** Curva do ponto puxado até a mochila, esticada no começo e encolhendo no fim. */
 function colocar(voo: Voo, estilo: Material['voo']): Matrix4 {
-  const t = voo.t;
+  const t = Math.max(0, voo.t);
   // Primeiro puxa e volta no lugar; só depois sai.
   const segurado = t < estilo.segurada ? Math.sin((Math.PI * t) / estilo.segurada) : 0;
   const viagem = Math.max(0, t - estilo.segurada) / (1 - estilo.segurada);
@@ -99,14 +99,14 @@ export function criarPecasVoando(cena: Scene, modelos: AcervoDeModelos, quantida
     criarPortador(cena, modelos, area, indice),
   );
 
-  const lancarUm = (indiceDaArea: number, from: Vector3, ate: Vector3): void => {
+  const lancarUm = (indiceDaArea: number, from: Vector3, ate: Vector3, espera: number): void => {
     const opcoes = portadores.filter((portador) => portador.indiceDaArea === indiceDaArea);
     const portador = opcoes[Math.floor(Math.random() * opcoes.length)];
     const voo = portador?.voos[portador.proximo];
     if (!portador || !voo) return;
     portador.proximo = (portador.proximo + 1) % portador.voos.length;
     const espalhamento = SENSACAO.voando.espalhamentoEmMetros;
-    voo.t = 0;
+    voo.t = -espera / portador.estilo.segundos;
     voo.from.copy(from);
     voo.from.x += (Math.random() - 0.5) * espalhamento;
     voo.from.z += (Math.random() - 0.5) * espalhamento;
@@ -117,10 +117,16 @@ export function criarPecasVoando(cena: Scene, modelos: AcervoDeModelos, quantida
   };
 
   return {
-    /** Uma puxada que tira 30 peças mostra só algumas voando. */
-    lancar(indiceDaArea: number, quantidade: number, from: Vector3, ate: Vector3): void {
+    /** `espera` em segundos: a peça fica no lugar antes de sair. Uma puxada que tira 30 peças mostra só algumas voando. */
+    lancar(
+      indiceDaArea: number,
+      quantidade: number,
+      from: Vector3,
+      ate: Vector3,
+      espera = 0,
+    ): void {
       const mostrado = Math.min(quantidade, SENSACAO.voando.maximoPorPuxada);
-      for (let i = 0; i < mostrado; i++) lancarUm(indiceDaArea, from, ate);
+      for (let i = 0; i < mostrado; i++) lancarUm(indiceDaArea, from, ate, espera);
     },
     atualizar(dtEmSegundos: number): void {
       for (const portador of portadores) avancar(portador, dtEmSegundos);

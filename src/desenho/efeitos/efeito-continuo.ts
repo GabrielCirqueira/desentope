@@ -1,7 +1,6 @@
 // Os efeitos que duram enquanto o botão está apertado.
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { JATO } from '#configuracao/ferramentas/comum/sensacao-na-mao';
-import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { criarCorrenteDaSuccao } from '#desenho/efeitos/fluxo-da-succao';
 import { criarJatoDaAgua } from '#desenho/efeitos/jato-de-agua';
 import type { Particulas } from '#desenho/efeitos/particulas';
@@ -27,13 +26,20 @@ export function criarEfeitosContinuos(
     return camera.localToWorld(boca.set(...desvio));
   };
 
-  /** Nível 10: a água espirra em roda, e se vê até onde ela lava. */
-  function molharEmVolta(alvo: Vector3, metros: number): void {
-    for (let i = 0; i < JATO.emVoltaPingos; i++) {
-      const angulo = ((i + Math.random()) / JATO.emVoltaPingos) * Math.PI * 2;
+  /** Respingos em roda, a `metros` do ponto. */
+  function espirrarEmRoda(alvo: Vector3, metros: number, pingos: number, porPonto: number): void {
+    for (let i = 0; i < pingos; i++) {
+      const angulo = ((i + Math.random()) / pingos) * Math.PI * 2;
       queda.set(Math.cos(angulo), 0, Math.sin(angulo)).multiplyScalar(metros);
-      particulas.avisar(queda.add(alvo), JATO.porQueda, JATO.gotas);
+      particulas.avisar(queda.add(alvo), porPonto, JATO.gotas);
     }
+  }
+
+  /** Onde o jato bate, a água abre em leque e a sujeira escorre. */
+  function baterEm(alvo: Vector3): void {
+    const { pontos, raioEmMetros, porPonto, escorrido } = JATO.batida;
+    espirrarEmRoda(alvo, raioEmMetros, pontos, porPonto);
+    particulas.avisar(alvo, escorrido, JATO.escorrido);
   }
 
   return {
@@ -56,8 +62,10 @@ export function criarEfeitosContinuos(
       desdeGotas += dtEmSegundos;
       if (ativo?.tipo !== 'water' || !alvo || desdeGotas < JATO.gotasEmSegundos) return;
       desdeGotas = 0;
-      particulas.avisar(alvo, SENSACAO.particulas.porBatida, JATO.gotas);
-      if (agua.emVoltaEmMetros > 0) molharEmVolta(alvo, agua.emVoltaEmMetros);
+      baterEm(alvo);
+      // Nível 10: a água espirra em roda, e se vê até onde ela lava.
+      if (agua.emVoltaEmMetros > 0)
+        espirrarEmRoda(alvo, agua.emVoltaEmMetros, JATO.emVoltaPingos, JATO.porQueda);
     },
   };
 }

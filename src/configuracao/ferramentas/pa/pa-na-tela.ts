@@ -24,6 +24,8 @@ export const DESENHO_DA_PA = {
   alturaDoArremessoEmMetros: 1.6,
   escalaDoVoo: 0.62,
   escalaDoFimDoVoo: 0.35,
+  /** Solta na faixa clara, a pá joga um torrão maior. */
+  fatorDoTorraoBom: 1.4,
   rodopioDoVooEmRadianos: 3,
 } as const;
 

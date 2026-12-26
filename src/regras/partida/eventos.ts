@@ -18,7 +18,7 @@ export type EventoDoJogo =
   | { type: 'grandeSolto'; alvo: number }
   | { type: 'areaLimpa'; area: number }
   /** Uma leva do monte caiu; `collapsed`: o resto ficou solto no chão. */
-  | { type: 'monteCaiu'; alvo: number; desabou: boolean }
+  | { type: 'monteCaiu'; alvo: number; leva: number; desabou: boolean }
   | { type: 'areaEsvaziada'; indiceDaArea: number }
   | { type: 'mochilaCheia' }
   | { type: 'tampaoPuxado' }

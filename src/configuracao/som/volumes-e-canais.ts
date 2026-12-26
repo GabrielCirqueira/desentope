@@ -67,6 +67,12 @@ export const AUDIO = {
   /** O objeto grande range quando cede, bem grave. */
   inclinacaoDoRangido: 0.55,
   silencioAntesDoBaqueEmSegundos: 0.08,
+  /** Cada leva do monte cai mais grave e mais alta, depois do tremor. */
+  queda: { volume: 0.35, aumentoPorLeva: 0.2, graveza: 0.12, atrasoEmSegundos: 0.2 },
+  /** Na faixa clara a pá bate mais seca. */
+  inclinacaoDaPaBoa: 1.3,
+  /** A peça que se solta do monte no gancho estala, baixinho. */
+  estaloDoGancho: { volume: 0.3, inclinacao: 1.7 },
   /** A marreta bate mais grave que a pá. */
   inclinacaoDaMarreta: 0.75,
   /** As folhas do rastelo chegam à mochila este tempo depois de soltar. */

@@ -72,8 +72,9 @@ function manterPecas(
 
 /** O monte que passou de um degrau de queda avisa. */
 function relatarQueda(alvo: Alvo, antes: number, eventos: EventoDoJogo[]): void {
-  if (quedasDe(alvo) <= antes) return;
-  eventos.push({ type: 'monteCaiu', alvo: alvo.indice, desabou: ehDesabou(alvo) });
+  const leva = quedasDe(alvo);
+  if (leva <= antes) return;
+  eventos.push({ type: 'monteCaiu', alvo: alvo.indice, leva, desabou: ehDesabou(alvo) });
 }
 
 /**

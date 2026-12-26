@@ -159,7 +159,9 @@ export function criarDesenhoDaPa(
       jogado = 0;
       if (evento.pecas === 0) return;
       voo = 0;
-      voou = Math.max(0.5, evento.carga);
+      voou =
+        Math.max(0.5, evento.carga) *
+        (evento.qualidade === 'good' ? DESENHO_DA_PA.fatorDoTorraoBom : 1);
       arremessado = evento.cacamba !== null;
       if (evento.cacamba)
         cacamba.set(evento.cacamba.x, DESENHO_DA_PA.alturaDoArremessoEmMetros, evento.cacamba.z);

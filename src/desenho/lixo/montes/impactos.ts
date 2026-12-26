@@ -1,5 +1,6 @@
 // O que a praça faz em resposta: o caminhão, o tranco e a marca dos montes.
 import type { Scene } from 'three';
+import { QUEDA_DO_MONTE } from '#configuracao/lixo/queda-do-monte';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { criarDesenhoDoRalo } from '#desenho/agua/ralo';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
@@ -36,18 +37,22 @@ function criarBalancoDoCaminhao(cena: Scene) {
 /** O tranco do desabamento: por um instante o desenho não anda. */
 function criarCongelamento() {
   let restante = 0;
+  let espera = 0;
   let forca = 1;
   return {
     definirEscala(valor: number): void {
       forca = valor;
     },
     reagir(evento: EventoDoJogo): void {
-      if (evento.type === 'monteCaiu' && evento.desabou && forca > 0)
+      if (evento.type === 'monteCaiu' && evento.desabou && forca > 0) {
         restante = SENSACAO.congelamentoDoDesabamentoEmSegundos;
+        espera = QUEDA_DO_MONTE.avisoDaQuedaEmSegundos;
+      }
     },
     /** Verdadeiro enquanto o desenho deve ficar parado. */
     seguradas(dtEmSegundos: number): boolean {
-      if (restante <= 0) return false;
+      espera -= dtEmSegundos;
+      if (restante <= 0 || espera > 0) return false;
       restante -= dtEmSegundos;
       return true;
     },

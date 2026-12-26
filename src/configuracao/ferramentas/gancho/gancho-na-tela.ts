@@ -36,6 +36,9 @@ export const DESENHO_DO_GANCHO = {
     escala: 1,
     escalaFinal: 0.3,
     encolhimentoDe: 0.85,
+    /** Ao se soltar do monte, a peça salta nesta parte do caminho. */
+    parteDoSalto: 0.25,
+    saltoEmMetros: 0.45,
     pulinhoEmMetros: 0.12,
     pulinhos: 3,
     espalhamentoEmMetros: 0.5,

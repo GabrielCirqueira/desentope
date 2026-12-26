@@ -106,6 +106,8 @@ export function criarAmontoadoDoRastelo(
   };
 
   return {
+    /** Onde está o amontoado. */
+    centro,
     reagir(evento: EventoDoJogo): void {
       if (evento.type !== 'rasteloSolto') return;
       voando = Math.min(mostrado, evento.guardado);
