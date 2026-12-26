@@ -1,7 +1,7 @@
 // Toca as músicas e passa de uma para outra no compasso.
 import { FAIXAS, MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
-import { decodificar } from '#som/motor/decodificar';
 import { tempoDaProximaBarra } from '#som/musica/escolha-da-musica';
+import { carregarFaixa, fimDaVolta, pontoDeEntrada } from '#som/musica/volta-da-musica';
 
 interface Voz {
   origem: AudioBufferSourceNode;
@@ -21,6 +21,21 @@ function esmaecer(voz: Voz, from: number, ate: number, comeco: number, segundos:
   voz.ganho.gain.linearRampToValueAtTime(ate, comeco + segundos);
 }
 
+/** Quando a troca começa e quanto dura: no compasso ou, mudando de região, na hora. */
+function quandoTrocar(
+  agora: number,
+  comecadoEm: number,
+  atual: NomeDaFaixa | undefined,
+  nova: NomeDaFaixa | null,
+) {
+  if ([nova, atual].some((faixa) => MUSICA.faixasDaRegiao.includes(faixa ?? '')))
+    return { lugar: agora, segundos: MUSICA.esmaecimentoDaRegiaoEmSegundos };
+  const lugar = atual
+    ? tempoDaProximaBarra(agora, comecadoEm, FAIXAS[atual].compassoEmSegundos)
+    : agora;
+  return { lugar, segundos: MUSICA.esmaecimentoEmSegundos };
+}
+
 /** Toca uma faixa por vez e passa de uma para outra no compasso, pelo relógio do áudio. */
 export function criarJogadorDaMusica(contexto: AudioContext, saida: AudioNode) {
   const abaixada = contexto.createGain();
@@ -31,16 +46,7 @@ export function criarJogadorDaMusica(contexto: AudioContext, saida: AudioNode) {
   let comecadoEm = 0;
 
   const mudar = (nome: NomeDaFaixa | null): void => {
-    const travessia = [nome, atual?.nome].some((faixa) =>
-      MUSICA.faixasDaRegiao.includes(faixa ?? ''),
-    );
-    const segundos = travessia
-      ? MUSICA.esmaecimentoDaRegiaoEmSegundos
-      : MUSICA.esmaecimentoEmSegundos;
-    const espera = atual !== null && !travessia;
-    const lugar = espera
-      ? tempoDaProximaBarra(contexto.currentTime, comecadoEm)
-      : contexto.currentTime;
+    const { lugar, segundos } = quandoTrocar(contexto.currentTime, comecadoEm, atual?.nome, nome);
     if (atual) {
       esmaecer(atual, FAIXAS[atual.nome].volume, 0, lugar, segundos);
       atual.origem.stop(lugar + segundos);
@@ -50,8 +56,9 @@ export function criarJogadorDaMusica(contexto: AudioContext, saida: AudioNode) {
     if (!nome || !memoria) return;
     const voz = criarVoz(contexto, abaixada, memoria);
     voz.origem.loop = FAIXAS[nome].ciclo;
+    voz.origem.loopEnd = fimDaVolta(memoria, FAIXAS[nome].compassoEmSegundos);
     // As faixas do jogo entram no mesmo ponto da melodia em que a outra saiu.
-    const desvio = voz.origem.loop && comecadoEm ? (lugar - comecadoEm) % memoria.duration : 0;
+    const desvio = comecadoEm ? pontoDeEntrada(memoria, FAIXAS[nome], lugar - comecadoEm) : 0;
     esmaecer(voz, 0, FAIXAS[nome].volume, lugar, segundos);
     voz.origem.start(lugar, desvio);
     comecadoEm = lugar - desvio;
@@ -62,7 +69,7 @@ export function criarJogadorDaMusica(contexto: AudioContext, saida: AudioNode) {
     async carregar() {
       await Promise.all(
         (Object.keys(FAIXAS) as NomeDaFaixa[]).map(async (nome) => {
-          memorias.set(nome, await decodificar(contexto, FAIXAS[nome].arquivo));
+          memorias.set(nome, await carregarFaixa(contexto, FAIXAS[nome]));
         }),
       );
       mudar(desejado);

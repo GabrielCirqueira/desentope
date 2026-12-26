@@ -1,6 +1,6 @@
 // Qual música toca agora.
 import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
-import { BARRA_DA_MUSICA_EM_SEGUNDOS, MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
+import { MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 /** O que toca agora; `null` é descanso, só com o som da praça. */
@@ -23,7 +23,7 @@ export function escolherFaixa(estado: EstadoDoJogo, noMenu: boolean): NomeDaFaix
 }
 
 /** O começo do próximo compasso de uma música que começou em `comecadoEm`. */
-export function tempoDaProximaBarra(agora: number, comecadoEm: number): number {
-  const barras = Math.ceil(Math.max(agora - comecadoEm, 0) / BARRA_DA_MUSICA_EM_SEGUNDOS);
-  return comecadoEm + barras * BARRA_DA_MUSICA_EM_SEGUNDOS;
+export function tempoDaProximaBarra(agora: number, comecadoEm: number, compasso: number): number {
+  const barras = Math.ceil(Math.max(agora - comecadoEm, 0) / compasso);
+  return comecadoEm + barras * compasso;
 }

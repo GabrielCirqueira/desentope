@@ -139,8 +139,13 @@
 - **Diferente do plano**: O braço do modelo não dobra, então não há braço cruzado no peito nem mão no óculos.
 - **Arquivos**: `src/desenho/moradores/descanso.ts`, `src/desenho/moradores/movimentos.ts`, `src/desenho/moradores/gente-andando.ts`, `src/configuracao/moradores/moradores-na-tela.ts`, `src/interface/painel/pedidos/retrato.ts`, `docs/referencia/estilo-visual.md`
 
-### ⏳ Tópico 325 — Música nova
-- **Status**: Pendente
+### ✅ Tópico 325 — Música nova
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Sete músicas novas a 96 batidas por minuto, com o compasso guardado em cada faixa e lido da tabela. Jogando, a música toca mais baixa (0,36 no lugar de 0,45) e descansa 75 segundos a cada 4 minutos. A feira e o parque usam a faixa nova deles. A emenda da volta foi amaciada: a `game-calm` dava um salto que estalaria.
+- **Verificação**: `make audio`: 22,5 MB de 28. No Chrome, as nove faixas carregam, voltam num número inteiro de compassos e o salto na emenda das que repetem é zero. Conta da troca conferida: entra no começo de um compasso. O volume médio medido dos arquivos novos é igual, -17 LUFS.
+- **Pendente**: Ninguém ouviu ainda: falta o dono dizer se a música cansa e se o volume está bom.
+- **Arquivos**: `src/configuracao/som/musicas.ts`, `src/som/musica/musica.ts`, `src/som/musica/volta-da-musica.ts`, `src/som/musica/escolha-da-musica.ts`, `docs/funcionalidades/som-e-musica.md`
 
 ### ⏳ Tópico 326 — Cor, festa e falas
 - **Status**: Pendente

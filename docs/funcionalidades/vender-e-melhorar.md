@@ -2,7 +2,7 @@
 De onde vem o dinheiro e no que ele vira.
 
 ## O que é
-**Vender.** Diante da caçamba, segurar E joga o lixo da mochila aos poucos. A peça só paga quando cai. Vender com a mochila cheia paga 10% a mais. Leva até 2 segundos, e dá para andar enquanto isso, a meia velocidade.
+**Vender.** Diante da caçamba, segurar E joga o lixo da mochila aos poucos. A peça só paga quando cai. Vender com a mochila cheia paga 10% a mais. Leva até 2 segundos, e dá para andar enquanto isso, a meia velocidade. Cada material cai com o próprio som, o monte na caçamba sobe e a carga cheia fecha com um som só dela.
 
 **Melhorar.** Quatro melhorias, compradas em qualquer lugar pelas teclas 1 a 4 depois de E:
 

@@ -345,7 +345,7 @@
 | 322 | O caderno de missões e o caminho até elas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 323 | O fim de um capítulo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 324 | Gente e bichos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 325 | Música nova | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 325 | Música nova | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 326 | Cor, festa e falas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 327 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 328 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
