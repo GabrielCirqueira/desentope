@@ -6,7 +6,7 @@ Há dois visuais no jogo. O **Leve** usa os modelos antigos, de cor lisa. **Norm
 
 | Troca | Os modelos mudam? | O que se nota |
 |---|---|---|
-| Leve ↔ Normal, Alto ou Ultra | **sim, todos os que têm versão detalhada** | outro jogo: prédio, árvore, gente, textura, cor e água |
+| Leve ↔ Normal, Alto ou Ultra | **sim, todos** | outro jogo: prédio, árvore, gente, textura, cor e água |
 | Normal ↔ Alto | não | o detalhe aparece mais longe; sombra e reflexo mais nítidos |
 | Alto ↔ Ultra | não | quase nada: só o cenário detalhado vai de 25 para 32 m |
 
@@ -36,7 +36,7 @@ O tamanho da diferença, em triângulos de cada modelo:
 
 Mais detalhado nem sempre é mais pesado: o banco da praça tem 3.400 triângulos no antigo e 1.440 no detalhado.
 
-O entupimento dos ralos é o modelo antigo em todos os níveis, porque não ganhou versão detalhada. Os outros sem versão detalhada (`building-a`, `-b` e `-c`, `platform`, `plaza-floor` e `sidewalk`) não aparecem em nenhum mapa. Ferramentas, raros, sujeira, ralos e entupimento não têm a versão detalhada de longe: usam a de perto. Quem resolve isso é `src/configuracao/qualidade/pastas-dos-modelos.ts`.
+Todo modelo que o jogo usa tem versão detalhada. Os 16 que não têm (`layer-1` a `layer-8`, `clog-leaves`, `clog-trash`, `building-a`, `-b` e `-c`, `platform`, `plaza-floor` e `sidewalk`) estão guardados, e o jogo não os carrega. Ferramentas, raros, sujeira, ralos e entupimento não têm a versão detalhada de longe: usam a de perto. Quem resolve isso é `src/configuracao/qualidade/pastas-dos-modelos.ts`.
 
 ## Perto e longe
 Nenhum objeto some pela distância. Ele só passa da versão de perto para a de longe.
@@ -61,8 +61,6 @@ A luz realista acompanha o modelo detalhado: não existe opção separada.
 | brilho | igual em quase tudo | pintura brilha, pedra é fosca, molhado reflete |
 | borda da sombra | mais dura | macia |
 | copa da árvore | cor única | partes claras e escuras |
-
-O entupimento do ralo, que é modelo antigo, fica com a cor lisa mesmo nesses três níveis.
 
 ## Água, sombra e nitidez
 | | Leve | Normal | Alto | Ultra |
