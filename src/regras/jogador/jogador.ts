@@ -1,6 +1,6 @@
 // Onde a pessoa está e onde pode ficar.
 import { COMECO_DO_JOGADOR, JOGADOR } from '#configuracao/jogador/corpo';
-import type { MovimentoDoJogador } from '#regras/jogador/movimento';
+import type { MovimentoDoJogador } from '#regras/jogador/estado-do-movimento';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** O corpo da pessoa: onde está e como se move. Parte do estado do jogo. */

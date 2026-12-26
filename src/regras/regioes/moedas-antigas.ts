@@ -6,7 +6,7 @@ import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import type { IdDoRaro } from '#configuracao/raros/raros';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { sorteioEm } from '#regras/partida/sorteio';

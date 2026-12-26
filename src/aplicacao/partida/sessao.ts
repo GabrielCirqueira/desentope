@@ -47,7 +47,7 @@ import {
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
-import { assentoDe } from '#regras/parque/brinquedos';
+import { assentoDe } from '#regras/parque/brinquedo-perto';
 import { restaurarEstado } from '#regras/partida/partida-salva';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { t } from '#textos/textos';

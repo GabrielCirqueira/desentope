@@ -5,7 +5,7 @@ import { LIMITES } from '#aplicacao/partida/armazenamento';
 import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
 import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';
 import { pularPara } from '#regras/desenvolvimento/pular-para';
-import { capacidadeDoCarrinho, estacionarCarrinhoNaPessoa } from '#regras/feira/carrinho';
+import { capacidadeDoCarrinho, estacionarCarrinhoNaPessoa } from '#regras/feira/carga-do-carrinho';
 import { ferramentaNecessaria } from '#regras/ferramentas/comum/posse-e-troca';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import type { Acao } from '#regras/partida/acoes';

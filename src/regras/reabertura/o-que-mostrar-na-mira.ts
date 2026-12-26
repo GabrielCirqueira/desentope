@@ -18,7 +18,7 @@ import {
   etapaDoPortao,
   portalProximoDaqui,
   precoDoPortao,
-} from '#regras/regioes/regioes';
+} from '#regras/regioes/portoes';
 
 export type DicaDaReabertura =
   | { tipo: 'none' }

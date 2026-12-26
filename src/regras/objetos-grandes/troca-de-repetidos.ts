@@ -1,7 +1,7 @@
 // Na praça nenhum objeto grande aparece três vezes. A troca é feita depois do
 // sorteio, sem gastar sorteio nenhum: as posições ficam as mesmas. Só partida nova ganha a troca.
 import { COLOCACAO, MODELOS_DO_GRANDE } from '#configuracao/lixo/espalhamento';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 export function trocarGrandeRepetido(alvos: readonly Alvo[]): void {
   const usado = new Map<string, number>();

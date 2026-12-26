@@ -9,7 +9,7 @@ import { criarAviso } from '#interface/painel/avisos/aviso-de-qualidade';
 import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { pularPara } from '#regras/desenvolvimento/pular-para';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';

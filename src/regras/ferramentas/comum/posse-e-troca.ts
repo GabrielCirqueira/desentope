@@ -11,7 +11,7 @@ import type { EstadoDoGesto } from '#regras/ferramentas/comum/gestos';
 import type { EstadoDoGancho } from '#regras/ferramentas/gancho/gancho';
 import type { EstadoDoJato } from '#regras/ferramentas/mangueira/jato';
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

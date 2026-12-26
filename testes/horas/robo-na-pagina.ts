@@ -5,7 +5,7 @@ import { LODO } from '#configuracao/lodo/lodo';
 import { TEMPOS } from '#configuracao/partida/passo-fixo';
 import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';

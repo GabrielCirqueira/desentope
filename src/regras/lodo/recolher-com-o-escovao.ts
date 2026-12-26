@@ -2,10 +2,10 @@
 import { CATAR } from '#configuracao/lixo/soltos';
 import { MONTE } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
-import { espacoDoCarrinho } from '#regras/feira/carrinho';
-import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvos';
+import { espacoDoCarrinho } from '#regras/feira/carga-do-carrinho';
+import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvo';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
-import { usarPorFerramenta } from '#regras/lixo/alvos/usar';
+import { usarPorFerramenta } from '#regras/lixo/alvos/uma-puxada';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
 import { empurrarSolto } from '#regras/lodo/empurrar-soltos';
 import type { EstadoDoJogo } from '#regras/partida/estado';

@@ -1,7 +1,7 @@
 // A mancha que encolhe ao ser lavada.
 import { LAVAGEM } from '#configuracao/lixo/tipos-de-alvo';
 import { lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { type DadosDaRegiao, dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 const PRACA = dadosDaRegiao('plaza');

@@ -10,7 +10,7 @@ import {
   enchimentoDoCarrinho,
   jogadorPertoDoCarrinho,
   quantidadeDeCarrinhos,
-} from '#regras/feira/carrinho';
+} from '#regras/feira/carga-do-carrinho';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

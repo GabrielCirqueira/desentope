@@ -2,7 +2,7 @@
 import { ConeGeometry, Group, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
 import { DESENHO_DOS_BICHOS as VIEW } from '#configuracao/moradores/moradores-na-tela';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import type { Bicho } from '#regras/moradores/bichos';
+import type { Bicho } from '#regras/moradores/estado-dos-bichos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

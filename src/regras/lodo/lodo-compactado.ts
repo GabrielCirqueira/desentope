@@ -1,7 +1,8 @@
 // O lodo no arquivo: poucos níveis por casa, comprimidos por repetição.
 import { LODO } from '#configuracao/lodo/lodo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
-import { criarLodo, type Lodo, recontar } from '#regras/lodo/lodo';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { criarLodo } from '#regras/lodo/criar-lodo';
+import { type Lodo, recontar } from '#regras/lodo/grade-do-lodo';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 const RADIX = 36;

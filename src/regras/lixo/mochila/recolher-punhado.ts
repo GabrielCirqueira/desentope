@@ -1,8 +1,9 @@
 // Catar os soltos do mesmo punhado de uma vez.
 import { CATAR } from '#configuracao/lixo/soltos';
-import { espacoDoCarrinho } from '#regras/feira/carrinho';
-import { aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import { espacoDoCarrinho } from '#regras/feira/carga-do-carrinho';
+import type { Potencia } from '#regras/lixo/alvos/alvo';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
+import { aplicarDano } from '#regras/lixo/alvos/tirar-pecas';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

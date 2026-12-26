@@ -2,7 +2,7 @@
 import type { Object3D } from 'three';
 import { DESENHO_DA_FERRAMENTA_DO_CHAO as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
-import { pegarEspessuraEm } from '#regras/lodo/lodo';
+import { pegarEspessuraEm } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const girar = (radianos: number) => Math.atan2(Math.sin(radianos), Math.cos(radianos));

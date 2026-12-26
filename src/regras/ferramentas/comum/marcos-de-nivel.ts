@@ -3,7 +3,7 @@
 import { GESTOS, type IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { MARCOS, type PorNivel } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 /** O valor do último marco que o nível já passou, ou 0 antes do primeiro. */

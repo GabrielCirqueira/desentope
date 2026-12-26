@@ -3,7 +3,7 @@ import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { type IdDoRaro, RARO, RAROS } from '#configuracao/raros/raros';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { sorteioEm } from '#regras/partida/sorteio';

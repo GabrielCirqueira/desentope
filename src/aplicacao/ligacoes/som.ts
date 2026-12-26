@@ -6,7 +6,7 @@ import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
 import type { NomeDoSom } from '#configuracao/som/sons';
 import { AUDIO } from '#configuracao/som/sons';
 import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
-import { pegarFerramentaDoChao } from '#regras/lodo/escovao';
+import { pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { criarAmbiente } from '#som/lugar/som-do-lugar';
 import { criarMotorDoAudio, type MotorDoAudio } from '#som/motor/motor-de-som';

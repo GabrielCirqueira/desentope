@@ -6,7 +6,7 @@ import { criarQuadroDoMapa } from '#interface/telas/mapa/desenho-do-mapa';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
-import { areasFaltando, areasProntas, etapaDoPortao } from '#regras/regioes/regioes';
+import { areasFaltando, areasProntas, etapaDoPortao } from '#regras/regioes/portoes';
 import { t } from '#textos/textos';
 
 export interface TratadoresDoMapa {

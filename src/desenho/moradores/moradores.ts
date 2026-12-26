@@ -11,7 +11,7 @@ import { criarPessoas, type Desejado, type Moradores } from '#desenho/moradores/
 import { type Corpo, criarMultidao } from '#desenho/moradores/multidao';
 import { criarMarcasDoPedido } from '#desenho/pedidos/marcas-no-mundo';
 import { criarTomatesDoPedido } from '#desenho/pedidos/tomates';
-import { temLodoEm } from '#regras/lodo/lodo';
+import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import { poseDaFreguesa, poseDoMorador, poseDoPassante } from '#regras/moradores/moradores';
 import { poseDoVisitante } from '#regras/parque/visitantes';
 import type { EstadoDoJogo } from '#regras/partida/estado';

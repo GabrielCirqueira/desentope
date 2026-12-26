@@ -1,7 +1,7 @@
 // Com a mochila cheia, a ferramenta empurra os soltos para a frente, num rolo pequeno.
 import { VARRIDA } from '#configuracao/lixo/soltos';
 import { podeFicarEm } from '#regras/jogador/jogador';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { mudarDeLugar } from '#regras/lixo/alvos/grade-de-alvos';
 import { blocosEm } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';

@@ -2,7 +2,8 @@
 
 import { aplicarRalo } from '#regras/agua/ralos';
 import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
-import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
+import { aplicarDano } from '#regras/lixo/alvos/tirar-pecas';
 import { catar } from '#regras/lixo/mochila/recolher-punhado';
 import { aplicarDanoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';

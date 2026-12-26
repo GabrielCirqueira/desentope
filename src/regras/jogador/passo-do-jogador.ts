@@ -4,10 +4,14 @@ import { JOGADOR } from '#configuracao/jogador/corpo';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { andarFator } from '#regras/feira/barracas';
-import { parteDaVelocidadeDoCarrinho, passoDosBlocosDoCarrinho } from '#regras/feira/carrinho';
+import {
+  parteDaVelocidadeDoCarrinho,
+  passoDosBlocosDoCarrinho,
+} from '#regras/feira/rampas-do-carrinho';
 import { recolherEnquantoDeslizando } from '#regras/jogador/deslize';
+import type { EntradaDoMover } from '#regras/jogador/estado-do-movimento';
 import { copiarPose, girarJogador } from '#regras/jogador/jogador';
-import { atualizarMovimento, type EntradaDoMover } from '#regras/jogador/movimento';
+import { atualizarMovimento } from '#regras/jogador/movimento';
 import { blocosEm } from '#regras/objetos-grandes/objetos-grandes';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';

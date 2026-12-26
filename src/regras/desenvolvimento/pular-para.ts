@@ -1,8 +1,10 @@
 // Pula a partida para um ponto qualquer, pelas próprias regras. Só o modo de desenvolvimento
 // importa este arquivo (app/dev-jump), então ele não entra na versão final.
 import { type IdDaMelhoria, MELHORIAS } from '#configuracao/comercio/melhorias';
-import { type Alvo, pagarInteiro, terminarAlvo } from '#regras/lixo/alvos/alvos';
-import { apagarParte, limparZona } from '#regras/lodo/lodo';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
+import { pagarInteiro } from '#regras/lixo/alvos/tirar-pecas';
+import { apagarParte, limparZona } from '#regras/lodo/limpar-de-uma-vez';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

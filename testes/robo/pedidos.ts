@@ -15,13 +15,13 @@ import {
   capacidadeDoCarrinho,
   estacionarCarrinhoNaPessoa,
   quantidadeDeCarrinhos,
-} from '#regras/feira/carrinho';
+} from '#regras/feira/carga-do-carrinho';
 import { materialDe, possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
-import { temLodoEm } from '#regras/lodo/lodo';
+import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

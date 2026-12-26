@@ -4,7 +4,7 @@ import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import { AUDIO, type NomeDoSom, VIDA_DO_SOM } from '#configuracao/som/sons';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
-import { temLodoEm } from '#regras/lodo/lodo';
+import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

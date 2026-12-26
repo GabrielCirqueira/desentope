@@ -17,13 +17,10 @@ import { ehMiraFirme, mirar } from '#regras/lixo/alvos/mirar';
 import { atualizarUso } from '#regras/lixo/alvos/usar';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import { atualizarFerramentaDoChao } from '#regras/lodo/escovao';
-import { limparZona } from '#regras/lodo/lodo';
+import { limparZona } from '#regras/lodo/limpar-de-uma-vez';
 import { atualizarBichos } from '#regras/moradores/bichos';
-import {
-  anunciarRegiaoLimpa,
-  atualizarAluguelDaBarraca,
-  atualizarBrinquedos,
-} from '#regras/parque/brinquedos';
+import { atualizarAluguelDaBarraca } from '#regras/parque/aluguel-das-barracas';
+import { anunciarRegiaoLimpa, atualizarBrinquedos } from '#regras/parque/brinquedos';
 import { atualizarRega } from '#regras/parque/rega';
 import type { Acao } from '#regras/partida/acoes';
 import { rodarComandos } from '#regras/partida/comandos';

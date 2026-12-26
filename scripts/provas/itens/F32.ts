@@ -12,7 +12,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.segundos(1);
   await p.foto('0-sujo');
   await p.rodar(`(async () => {
-    const { limparCirculo } = await import('#regras/lodo/lodo');
+    const { limparCirculo } = await import('#regras/lodo/limpar-de-uma-vez');
     limparCirculo(window.__palco.estado.lodo, 12, -9.5, 1.9);
   })()`);
   let antes = 0;
@@ -31,7 +31,7 @@ export default async function prova(p: Palco): Promise<void> {
   // O custo, com o relógio parado e um gramado grande recém-limpo na tela (o pior caso).
   const custo = await p.rodar(`(async () => {
     const { UNIFORMES_DO_LODO } = await import('#desenho/lodo/lodo');
-    const { limparCirculo } = await import('#regras/lodo/lodo');
+    const { limparCirculo } = await import('#regras/lodo/limpar-de-uma-vez');
     limparCirculo(window.__palco.estado.lodo, 12, -11, 8);
     window.__palco.passo(1);
     const medir = () => { const t = window.__palco.medirAgora(); for (let i = 0; i < 100; i++) window.__palco.passo(0); return (window.__palco.medirAgora() - t) / 200; };

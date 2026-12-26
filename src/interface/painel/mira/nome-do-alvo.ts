@@ -12,7 +12,7 @@ import { conviteDoCarrinho } from '#regras/feira/carrinho';
 import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
-import { brinquedoProximoDaqui } from '#regras/parque/brinquedos';
+import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
   type DicaDaReabertura,

@@ -1,6 +1,8 @@
 // Lavar a sujeira com a mangueira.
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
-import { type Alvo, type Potencia, pagarInteiro, terminarAlvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
+import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
+import { pagarInteiro } from '#regras/lixo/alvos/tirar-pecas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';

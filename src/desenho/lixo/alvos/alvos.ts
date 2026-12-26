@@ -20,7 +20,7 @@ import {
 import { criarReservas, type Reservas } from '#desenho/lixo/alvos/reservas-dos-alvos';
 import { criarSensacaoDoMonte, type FormaDoMonte } from '#desenho/lixo/montes/sensacao-do-monte';
 import { formaDoGrande } from '#desenho/objetos-grandes/objeto-grande';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';

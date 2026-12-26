@@ -1,6 +1,7 @@
 // O ralo de cada área: quando abre e o que limpa.
 import { RALO } from '#configuracao/lixo/tipos-de-alvo';
-import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
+import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
+import { aplicarDano } from '#regras/lixo/alvos/tirar-pecas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

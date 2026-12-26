@@ -5,7 +5,7 @@ import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
-import { areasProntas } from '#regras/regioes/regioes';
+import { areasProntas } from '#regras/regioes/portoes';
 
 /** Em que ponto do final a partida está. Parte do estado do jogo. */
 export interface ParteDoFinal {

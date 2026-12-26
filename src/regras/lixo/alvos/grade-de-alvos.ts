@@ -1,5 +1,5 @@
 // Uma grade para achar depressa os alvos por perto.
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 // Os alvos por casa de 4 m, para a mira olhar só os vizinhos em vez da lista inteira.
 const CELULA_EM_METROS = 4;

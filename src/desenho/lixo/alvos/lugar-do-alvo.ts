@@ -13,8 +13,8 @@ import {
   type EsmaecimentoDaSujeira,
   escalaDaSujeira,
 } from '#desenho/lodo/mancha';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
-import { ehDesabou } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { ehDesabou } from '#regras/lixo/alvos/alvo';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 export const ESCONDIDO = 0;

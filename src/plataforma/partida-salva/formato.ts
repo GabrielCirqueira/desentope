@@ -3,10 +3,10 @@
 // `estado-para-arquivo.ts` e `arquivo-para-estado.ts`.
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EtapaDoFinal } from '#regras/final/final';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { AlvoDoMoveu, AlvoSalvo, Retrato } from '#regras/partida/partida-salva';
 import type { EstadoDaReabertura, EtapaDoPedido } from '#regras/reabertura/reabertura';
-import type { RegioesSalvas } from '#regras/regioes/regioes';
+import type { RegioesSalvas } from '#regras/regioes/guardar-regioes';
 
 type Regiao = RegioesSalvas['regiao'];
 type Ferramenta = NonNullable<Retrato['ferramentas']['segurado']>;

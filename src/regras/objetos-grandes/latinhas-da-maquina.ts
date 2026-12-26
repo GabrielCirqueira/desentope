@@ -3,7 +3,7 @@
 
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { LATINHAS_DA_MAQUINA_DE_LATINHAS } from '#configuracao/objetos-grandes/espetaculo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { mudarDeLugar } from '#regras/lixo/alvos/grade-de-alvos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';

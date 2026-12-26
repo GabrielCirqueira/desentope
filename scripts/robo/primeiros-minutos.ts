@@ -5,7 +5,7 @@ import { CUSTO_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/f
 import { type IdDaNovidade, NOVIDADES } from '#configuracao/pedidos/novidades';
 import { CONSERTO, CONSERTOS } from '#configuracao/reabertura/consertos';
 import { LOJAS } from '#configuracao/reabertura/lojas';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { passo } from '#regras/partida/passo';

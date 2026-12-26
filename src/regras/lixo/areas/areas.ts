@@ -1,7 +1,7 @@
 // As áreas de uma região e quanto falta em cada uma.
 import { PECAS_DO_TOTAL } from '#configuracao/lixo/areas-da-praca';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 

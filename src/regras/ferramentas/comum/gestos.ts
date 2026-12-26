@@ -7,7 +7,7 @@ import {
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { faixaDaPa, pecasDoGancho } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { criarGolpe, type EstadoDoGolpe } from '#regras/ferramentas/golpe/golpe';
-import type { Potencia } from '#regras/lixo/alvos/alvos';
+import type { Potencia } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

@@ -20,7 +20,7 @@ import {
 } from '#regras/reabertura/consertos';
 import { atualizarAluguel, lojaProximoDaqui, segurarLoja } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-import { abrirRegiao, etapaDoPortao, portalProximoDaqui } from '#regras/regioes/regioes';
+import { abrirRegiao, etapaDoPortao, portalProximoDaqui } from '#regras/regioes/portoes';
 
 /** Para o que o E segurado serve agora: conserto, porta de loja ou nada. */
 function segurarAlvo(estado: EstadoDoJogo): {

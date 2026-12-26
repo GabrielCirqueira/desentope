@@ -15,7 +15,7 @@ import {
   espacoDoCarrinho,
   estacionarCarrinhoNaPessoa,
   quantidadeDeCarrinhos,
-} from '#regras/feira/carrinho';
+} from '#regras/feira/carga-do-carrinho';
 import {
   ferramentaNecessaria,
   pegarCustoDaFerramenta,
@@ -24,11 +24,11 @@ import {
 } from '#regras/ferramentas/comum/posse-e-troca';
 import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
 import { assentarCidade } from '#regras/final/final';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
-import { pegarFerramentaDoChao } from '#regras/lodo/escovao';
-import { temLodoEm } from '#regras/lodo/lodo';
+import { pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
+import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { Acao } from '#regras/partida/acoes';
@@ -37,7 +37,8 @@ import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 import { etapaDoConserto } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-import { abrirRegiao, entrarRegiao, etapaDoPortao } from '#regras/regioes/regioes';
+import { abrirRegiao, etapaDoPortao } from '#regras/regioes/portoes';
+import { entrarRegiao } from '#regras/regioes/regioes';
 import {
   colocarEm,
   ficarNaBarraca,

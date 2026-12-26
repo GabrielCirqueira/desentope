@@ -6,7 +6,7 @@ import {
 } from '#configuracao/moradores/moradores-na-tela';
 import { type Clima, mover, olharParaJogador } from '#desenho/moradores/movimentos';
 import { type Corpo, corpoDescansando, type criarMultidao } from '#desenho/moradores/multidao';
-import { temLodoEm } from '#regras/lodo/lodo';
+import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import type { PoseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

@@ -19,7 +19,7 @@ import {
 } from '#plataforma/partida-salva/conferir';
 import { carregarJogo, type SalvamentoCarregado } from '#plataforma/partida-salva/guardar-e-abrir';
 import { escreverComSeguranca, lerComSeguranca, type Plataforma } from '#plataforma/plataforma';
-import { criarAlvos } from '#regras/lixo/alvos/alvos';
+import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 const CHAVE_DAS_OPCOES = 'settings';

@@ -1,20 +1,20 @@
 // O estado do jogo inteiro. Cada assunto declara a parte dele no próprio arquivo; aqui elas se juntam.
 import type { ParteDoBolso } from '#regras/comercio/venda';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
-import type { EstadoDoCarrinho } from '#regras/feira/carrinho';
+import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import type { ParteDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import type { ParteDoFinal } from '#regras/final/final';
 import type { ParteDoJogador } from '#regras/jogador/jogador';
-import type { ParteDoLixo } from '#regras/lixo/alvos/alvos';
+import type { ParteDoLixo } from '#regras/lixo/alvos/alvo';
 import type { ParteDaMira } from '#regras/lixo/alvos/mirar';
-import type { ParteDoLodo } from '#regras/lodo/escovao';
-import type { EstadoDosBichos } from '#regras/moradores/bichos';
+import type { ParteDoLodo } from '#regras/lodo/estado-do-escovao';
+import type { EstadoDosBichos } from '#regras/moradores/estado-dos-bichos';
 import type { EstadoDosBrinquedos } from '#regras/parque/brinquedos';
 import type { EstadoDaRega } from '#regras/parque/rega';
 import type { ParteDasDicas } from '#regras/pedidos/dicas';
 import type { ParteDosRaros } from '#regras/raros/raros';
 import type { EstadoDaReabertura } from '#regras/reabertura/reabertura';
-import type { ParteDasRegioes } from '#regras/regioes/regioes';
+import type { ParteDasRegioes } from '#regras/regioes/guardar-regioes';
 
 export interface EstadoDoJogo
   extends ParteDoBolso,

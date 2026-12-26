@@ -2,7 +2,7 @@
 import { DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector3 } from 'three';
 import { MOLHADO } from '#configuracao/lixo/sensacao-da-puxada';
 import { LODO } from '#configuracao/lodo/lodo';
-import { type Lodo, pegarLodoLimpo } from '#regras/lodo/lodo';
+import { type Lodo, pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
 
 /** Antes de haver partida a praça aparece limpa: uma imagem de um ponto, zerada. */
 const textura = new DataTexture(new Uint8Array(1), 1, 1, RedFormat, UnsignedByteType);

@@ -6,7 +6,7 @@ import {
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type ChaveDoTexto, t } from '#textos/textos';

@@ -93,7 +93,7 @@ const lancar = (foto: Foto) => `(async () => {
   const view = window.__desenho;
   const { pularPara } = await import('#regras/desenvolvimento/pular-para');
   const { criarEstadoInicial } = await import('#regras/partida/estado-inicial');
-  const { recontar } = await import('#regras/lodo/lodo');
+  const { recontar } = await import('#regras/lodo/grade-do-lodo');
   const state = criarEstadoInicial(1);
   pularPara(state, { limpoEmPorcentagem: photo.percent });
   // Uma faixa limpa do sul para o norte, levemente torta.

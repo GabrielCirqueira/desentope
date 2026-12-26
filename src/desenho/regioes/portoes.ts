@@ -12,7 +12,7 @@ import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { acrescentarJuntado } from '#desenho/regioes/mapa';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
-import { etapaDoPortao } from '#regras/regioes/regioes';
+import { etapaDoPortao } from '#regras/regioes/portoes';
 
 const TERRENO = dadosDaRegiao('plaza').terreno;
 

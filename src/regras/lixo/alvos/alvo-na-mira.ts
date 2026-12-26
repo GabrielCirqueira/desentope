@@ -14,7 +14,7 @@ import {
 } from '#regras/ferramentas/comum/posse-e-troca';
 import { quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
 import { finalOcupado } from '#regras/final/final-ocupado';
-import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvos';
+import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvo';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';

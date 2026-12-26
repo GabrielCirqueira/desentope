@@ -1,6 +1,6 @@
 // O concreto da praça espera: montes e objetos grandes dele só saem com 4 áreas limpas.
 import { TRAVA_DA_AREA } from '#configuracao/lixo/areas-da-praca';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const estaPesado = (alvo: Alvo): boolean => alvo.tipo === 'pile' || alvo.tipo === 'big';

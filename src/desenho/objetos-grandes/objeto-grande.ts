@@ -5,7 +5,7 @@ import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import type { FormaDoMonte } from '#desenho/lixo/montes/sensacao-do-monte';
 import { esperando } from '#desenho/objetos-grandes/antes-de-voar';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

@@ -2,7 +2,7 @@
 // resto do lodo de uma vez, e a partida pronta solta o final.
 
 import { assentarCidade, comecarFinal } from '#regras/final/final';
-import { limpoAutomaticoEm } from '#regras/lodo/lodo';
+import { limpoAutomaticoEm } from '#regras/lodo/apagar-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarItensDoRaroVisivel, rarosPendentesEm } from '#regras/raros/raros';

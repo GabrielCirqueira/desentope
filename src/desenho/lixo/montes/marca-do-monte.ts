@@ -14,7 +14,7 @@ import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
 import { GLSL_DO_LODO, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 const VERTICE = /* glsl */ `
 #include <fog_pars_vertex>

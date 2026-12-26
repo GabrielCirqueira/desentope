@@ -2,7 +2,7 @@
 import { PONTOS_DA_SUJEIRA } from '#configuracao/lodo/lodo';
 import { pegarRegiao } from '#configuracao/regioes/regioes';
 import { pegarPecasDoTotal, pegarPecasRestantes } from '#regras/lixo/areas/areas';
-import { pegarLodoLimpo } from '#regras/lodo/lodo';
+import { pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

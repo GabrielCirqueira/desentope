@@ -11,7 +11,7 @@ import {
   capacidadeDoCarrinho,
   jogadorPertoDoCarrinho,
   quantidadeDeCarrinhos,
-} from '#regras/feira/carrinho';
+} from '#regras/feira/carga-do-carrinho';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';

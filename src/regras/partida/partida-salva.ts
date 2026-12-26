@@ -4,13 +4,13 @@ import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDoRaro } from '#configuracao/raros/raros';
 import { pegarNivelDaAgua } from '#regras/agua/agua';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
-import type { EstadoDoCarrinho } from '#regras/feira/carrinho';
+import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
 import { comecarFinal, type EtapaDoFinal } from '#regras/final/final';
 import { criarPoseDoJogador, type PoseDoJogador, podeFicarEm } from '#regras/jogador/jogador';
-import type { Alvo } from '#regras/lixo/alvos/alvos';
-import { seguirFoco } from '#regras/lixo/alvos/usar';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { seguirFoco } from '#regras/lixo/alvos/avisar-por-area';
 import { foiMexido } from '#regras/lixo/areas/area-presa';
 import { ehAreaPronta, todasAreasProntas } from '#regras/lixo/areas/area-pronta';
 import { criarAreas } from '#regras/lixo/areas/areas';
@@ -19,12 +19,8 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarAlvosColocados, criarEstadoInicial } from '#regras/partida/estado-inicial';
 import type { EstadoDaReabertura } from '#regras/reabertura/reabertura';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-import {
-  carregarRegioes,
-  lugarDe,
-  type RegioesSalvas,
-  salvarRegioes,
-} from '#regras/regioes/regioes';
+import { lugarDe, type RegioesSalvas } from '#regras/regioes/guardar-regioes';
+import { carregarRegioes, salvarRegioes } from '#regras/regioes/regioes';
 
 /** O que falta de cada alvo: peças, o dano da peça da vez e, no monte lavado, o quanto. */
 export type AlvoSalvo = [piecesLeft: number, damage: number, wash?: number];

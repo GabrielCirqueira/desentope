@@ -13,7 +13,7 @@ import { misturarPose } from '#desenho/ferramentas/pa/pa';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import { materialDe, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import { ehFerramentaDoGolpe, type FerramentaDoGolpe } from '#regras/ferramentas/golpe/golpe';
-import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvos';
+import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
