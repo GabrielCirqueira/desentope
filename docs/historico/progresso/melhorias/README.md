@@ -51,8 +51,8 @@ Rode `npm run progresso:check`. Ele acusa ID repetido, melhoria sem detalhe, cam
 
 ### 5. Atualizar o que mudou junto
 
-- Regra, preço, tempo ou quantidade → [jogo.md](../../../referencia/jogo.md)
-- Tela, controle, asset ou estilo → [tecnico.md](../../../referencia/tecnico.md)
+- Regra, preço, tempo ou quantidade → [jogo.md](../../../historico/jogo.md)
+- Tela, controle, asset ou estilo → [tecnico.md](../../../historico/tecnico.md)
 - Erro corrigido em `sim/` → teste que falhava antes
 
 ## Convenções

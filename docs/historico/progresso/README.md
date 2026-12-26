@@ -26,7 +26,7 @@ Esta pasta guarda o histórico do jogo. O `ROADMAP.md` da raiz diz o que **vai**
 2. Rode `npm run progresso`. Ele muda o status no índice e na página.
 3. Preencha os campos do tópico na página.
 4. Rode `npm run progresso:check`. Ele acusa tópico concluído sem registro.
-5. Mudou regra ou número do jogo, atualize [jogo.md](../../referencia/jogo.md). Mudou tela, controle, asset ou estilo, atualize [tecnico.md](../../referencia/tecnico.md).
+5. Mudou regra ou número do jogo, atualize [jogo.md](../../historico/jogo.md). Mudou tela, controle, asset ou estilo, atualize [tecnico.md](../../historico/tecnico.md).
 
 Sem `npm`, os comandos são `python3 docs/historico/progresso/update_roadmap.py` e o mesmo com `--check`.
 

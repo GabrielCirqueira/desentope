@@ -11,7 +11,7 @@ export interface Raro {
 const naArea = <const Id extends NomeDoModelo>(area: IdDoMaterial, ids: readonly Id[]) =>
   ids.map((id) => ({ id, area }));
 
-// A ordem é a dos nichos da prateleira. Ver a tabela em docs/referencia/jogo.md.
+// A ordem é a dos nichos da prateleira. Ver a tabela em docs/funcionalidades/raros-e-conquistas.md.
 export const RAROS = [
   ...naArea('leaves', ['clover', 'nest', 'kite']),
   ...naArea('bags', ['wallet', 'umbrella', 'flip-flop']),

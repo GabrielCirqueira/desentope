@@ -1,7 +1,8 @@
-# ui/
+# interface
+O que aparece por cima do jogo, em HTML e CSS: painel, telas e menus.
 
-Telas, menus e informações durante o jogo, em HTML e CSS.
+- **Entra:** criar, atualizar e esconder elementos da tela.
+- **Não entra:** texto escrito no código (vem de `textos`) e mudança no estado do jogo.
+- **Pode usar:** `regras`, só para ler, `configuracao` e `textos`.
 
-**Pode importar:** `sim` (só leitura), `config` e `locales`
-
-Nenhum texto visível escrito aqui: tudo vem de `locales/`. Começa no tópico 7, com a tela de carregamento.
+Exemplo: `telas/menu/creditos.ts` é a tela mais simples, boa para copiar. O painel fica em `painel/`, as peças repetidas em `pecas/` e os estilos em `estilos/`.

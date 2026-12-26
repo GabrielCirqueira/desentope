@@ -2,7 +2,7 @@
 
 > O histórico concluído vive em `docs/progresso/`. O lote 3 foi para `docs/roadmaps/lote-3.md`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
-> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) e [docs/kit-modular.md](../../referencia/kit-modular.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md), [docs/tecnico.md](../../historico/tecnico.md) e [docs/kit-modular.md](../../referencia/kit-modular.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 > **Alvo visual e de movimento: `art/prototipo/`.** É uma praça que já funciona, com os modelos do jogo. Leia o `LEIA.md` de lá antes do tópico 61.
 
 **Numeração:** tópicos 61–80.

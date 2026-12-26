@@ -2,7 +2,7 @@
 
 > Substitua o `ROADMAP.md` da raiz por este arquivo a cada novo lote.
 > O histórico concluído não fica aqui — ele vive em `docs/progresso/`.
-> Spec: [docs/jogo.md](../../referencia/jogo.md) e [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md) e [docs/tecnico.md](../../historico/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 
 **Numeração:** tópicos X–Y. Continua do último tópico já usado e nunca recomeça.
 

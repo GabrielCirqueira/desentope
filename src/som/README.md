@@ -1,7 +1,8 @@
-# audio/
+# som
+Sons e músicas, tocados em resposta ao que as regras avisam.
 
-Sons e músicas, tocados em resposta aos eventos de `sim`.
+- **Entra:** escolher, tocar, misturar e parar sons.
+- **Não entra:** decidir o que acontece no jogo.
+- **Pode usar:** `regras`, só para ler, e `configuracao`.
 
-**Pode importar:** `sim` (só leitura) e `config`
-
-Os arquivos de som ficam em `public/audio/`. Começa no tópico 13.
+Exemplo: `reacoes/reacoes.ts` liga `lojaAberta` ao som da porta. Os arquivos ficam em `public/audio/`, e a lista em `src/configuracao/som/sons.ts`.

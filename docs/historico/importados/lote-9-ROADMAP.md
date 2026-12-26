@@ -1,7 +1,7 @@
 # Roadmap — Lote 9: A praça volta a viver
 
 > O histórico concluído vive em `docs/progresso/`. O lote 8 vai para `docs/roadmaps/lote-8.md`.
-> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA-PRACA.md](../../../art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](modelos-lotes-9-e-10.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md), [docs/tecnico.md](../../historico/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA-PRACA.md](../../../art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](modelos-lotes-9-e-10.md)
 
 **Tópicos:** 161–180, no `PROGRESSO_ROADMAP_9.md`.
 

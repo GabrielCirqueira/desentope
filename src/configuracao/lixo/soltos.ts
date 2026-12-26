@@ -1,4 +1,4 @@
-// Catar e varrer os soltos. Ver "Áreas da praça" em docs/referencia/jogo.md.
+// Catar e varrer os soltos. Ver docs/funcionalidades/areas-e-lixo.md.
 export const CATAR = {
   /** A ferramenta alcança um pouco além da largura dela. */
   margemDaFerramentaEmMetros: 0.2,

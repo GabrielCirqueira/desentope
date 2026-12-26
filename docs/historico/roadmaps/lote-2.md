@@ -3,7 +3,7 @@
 > Este lote só começa se o teste do tópico 20 der certo.
 > Para começar, copie este arquivo para a raiz como `ROADMAP.md` e acerte os links.
 > O histórico concluído não fica aqui — ele vive em `docs/progresso/`.
-> Spec: [docs/jogo.md](../../referencia/jogo.md) e [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md) e [docs/tecnico.md](../../historico/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 
 **Numeração:** tópicos 21–40.
 

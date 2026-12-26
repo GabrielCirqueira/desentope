@@ -1,7 +1,8 @@
-# input/
+# entrada
+Teclado, mouse e controle viram ações do jogo.
 
-Teclado, mouse, controle e toque viram ações, como `pull` e `sell`.
+- **Entra:** ler o aparelho e dizer o que a pessoa quer: `usar`, `andar`, `olhar`.
+- **Não entra:** decidir se dá para fazer.
+- **Pode usar:** os tipos de `regras`.
 
-**Pode importar:** os tipos de `sim`
-
-Não decide nada do jogo. Começa no tópico 10.
+Exemplo: `teclado/teclas.ts` diz que o espaço é pular. `gerente-da-entrada.ts` junta teclado e controle, e o resto do jogo não sabe de onde veio.

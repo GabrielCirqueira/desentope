@@ -1,7 +1,7 @@
 # Roadmap — Lote 8: Ferramentas de gari
 
 > O histórico concluído vive em `docs/progresso/`. O lote 7 vai para `docs/roadmaps/lote-7.md`.
-> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA.md](../../../art/design/LEIA.md) e a parte da barra em [art/design/LEIA-BARRA.md](../../../art/design/LEIA-BARRA.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md), [docs/tecnico.md](../../historico/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA.md](../../../art/design/LEIA.md) e a parte da barra em [art/design/LEIA-BARRA.md](../../../art/design/LEIA-BARRA.md)
 
 **Tópicos:** 141–160, no `PROGRESSO_ROADMAP_8.md`.
 

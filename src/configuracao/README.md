@@ -1,7 +1,8 @@
-# config/
+# configuracao
+Os números do jogo: preços, tempos, medidas, cores e listas. É aqui que se muda o equilíbrio.
 
-Todos os números de equilíbrio: camadas, preços, tempos, medidas. Só dados e tipos, com a unidade no nome.
+- **Entra:** constante, tabela, tipo de tabela e leitura de arquivo de mapa.
+- **Não entra:** nada que mude o estado da partida, desenhe ou toque.
+- **Pode usar:** nada de outra camada.
 
-**Pode importar:** nada
-
-Começa no tópico 2, a partir de `docs/referencia/jogo.md`.
+Exemplo: `ferramentas/comum/ferramentas.ts` tem o preço de cada ferramenta. O nome diz a unidade: `alcanceEmMetros`, `voltaEmSegundos`.

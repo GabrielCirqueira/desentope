@@ -1,4 +1,4 @@
-// As metas de ritmo do robô. Ver docs/referencia/jogo.md.
+// As metas de ritmo do robô. Ver docs/guias/mudar-precos-e-ritmo.md.
 export const METAS_DO_RITMO = {
   /** A praça só limpando, na ordem comum. */
   pracaMinimaEmSegundos: 110 * 60,

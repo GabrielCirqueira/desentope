@@ -33,7 +33,7 @@ const LIMITES_DA_PASTA: Record<string, number> = {
   people: 4_500,
 };
 /** Os modelos da reabertura, da feira e do parque têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
-const LIMITES_DO_LOTE_9 = new Map<string, number>([
+const LIMITES_DA_CIDADE = new Map<string, number>([
   ['shop-bakery', 6000],
   ['shop-pharmacy', 6000],
   ['shop-market', 6000],
@@ -69,9 +69,9 @@ const LIMITES_DO_LOTE_9 = new Map<string, number>([
   ['pool-table', 5000],
   ['arcade', 5000],
 ]);
-// Peças de destaque do cenário têm limite maior. Ver docs/referencia/tecnico.md.
+// Peças de destaque do cenário têm limite maior. Ver docs/referencia/estilo-visual.md.
 const LIMITE_DO_DESTAQUE = 20_000;
-const HIGHLIGHTS = new Set([
+const DESTAQUES = new Set([
   'platform',
   'newsstand',
   'car',
@@ -129,9 +129,9 @@ for (const nomeDaPasta of PASTAS) {
       const glb = lerGlb(join(raiz, arquivo));
       const quantidade = contarTriangulos(glb.gltf);
       triangulos += quantidade;
-      const limite = HIGHLIGHTS.has(nome)
+      const limite = DESTAQUES.has(nome)
         ? LIMITE_DO_DESTAQUE
-        : (LIMITES_DO_LOTE_9.get(nome) ?? LIMITES_DA_PASTA[pasta]);
+        : (LIMITES_DA_CIDADE.get(nome) ?? LIMITES_DA_PASTA[pasta]);
       if (limite === undefined) problems.push(`${rotulo}: pasta sem limite definido`);
       else if (quantidade > limite)
         problems.push(`${rotulo}: ${quantidade} triângulos, limite ${limite}`);

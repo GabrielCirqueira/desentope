@@ -1,7 +1,7 @@
 # Roadmap — Lote 10: Rua da feira e parque
 
 > O histórico concluído vive em `docs/progresso/`. O lote 9 vai para `docs/roadmaps/lote-9.md`.
-> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA-PRACA.md](../../../art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](../importados/modelos-lotes-9-e-10.md)
+> Spec: [docs/jogo.md](../../historico/jogo.md), [docs/tecnico.md](../../historico/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA-PRACA.md](../../../art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](../importados/modelos-lotes-9-e-10.md)
 
 **Tópicos:** 181–200, no `PROGRESSO_ROADMAP_10.md`.
 

@@ -1,7 +1,8 @@
-# render/
+# desenho
+Tudo que aparece em 3D: cena, luz, modelos, ferramentas na mão e efeitos.
 
-Three.js: cena, câmera, luz, modelos e efeitos. Lê o estado e reage aos eventos, sem mudar nada do jogo.
+- **Entra:** o que lê o estado e mostra, e o que reage a um acontecimento.
+- **Não entra:** mudança no estado do jogo.
+- **Pode usar:** `regras`, só para ler, e `configuracao`.
 
-**Pode importar:** `sim` (só leitura) e `config`
-
-Os modelos ficam em `public/models/`. Começa no tópico 7.
+Exemplo: `agua/ralo.ts` gira a grade quando o ralo abre. Tudo é criado e ligado em `cena/tudo-que-se-ve.ts`.

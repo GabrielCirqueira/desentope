@@ -1,5 +1,5 @@
 // As 8 áreas da praça: uma por material, na ordem em que o jogo as apresenta (a ordem de jogo é
-// livre). As peças somam 10.000; só a posição de cada alvo é sorteada. Ver docs/referencia/jogo.md.
+// livre). As peças somam 10.000; só a posição de cada alvo é sorteada. Ver docs/funcionalidades/areas-e-lixo.md.
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
 export interface RegrasDaArea {

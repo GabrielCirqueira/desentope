@@ -2,7 +2,7 @@
 
 Deixar o código bonito, em português, em pastas organizadas e documentado. **O jogo continua idêntico.**
 
-O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos está em [mapa.csv](mapa.csv). As palavras estão em [glossario.csv](glossario.csv).
+O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos está em [mapa.csv](mapa.csv). As palavras estão em [glossario.csv](../referencia/glossario.csv).
 
 ## Como trabalhar
 

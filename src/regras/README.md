@@ -1,7 +1,8 @@
-# sim/
+# regras
+O que acontece no jogo. Recebe o que a pessoa quer fazer, muda o estado e avisa o que aconteceu.
 
-As regras do jogo: lixo, dinheiro, mochila, melhorias e água. Recebe ações, muda o estado e devolve eventos.
+- **Entra:** limpar, vender, comprar, consertar, andar.
+- **Não entra:** Three.js, HTML, relógio do computador e sorteio próprio. Tempo e semente chegam por parâmetro, para a partida poder se repetir igual.
+- **Pode usar:** `configuracao`.
 
-**Pode importar:** `config`
-
-Sem Three.js, sem HTML, sem relógio e sem sorteio próprio. Tempo e semente entram por parâmetro. Toda regra tem teste em `tests/sim/`. Começa no tópico 3.
+Exemplo: `comercio/venda.ts` soma o dinheiro e avisa `vendido`. Quem toca a moeda é `som`. Comece por `partida/passo.ts`, a lista do que roda em cada passo.
