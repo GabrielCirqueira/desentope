@@ -97,6 +97,9 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **315:** a lição da faixa clara vale até o terceiro objeto grande arrancado na praça.
 - **317:** o tremor de 0,2 s vem logo depois da peça que derruba a leva, e só então o monte desce. Prever a queda antes dela não daria certo com puxadas de várias peças.
 - **317:** a garra do pegador é uma peça só no modelo. O fechar é um giro curto da mão, e a peça espera 0,07 s no chão.
+- **319:** a barraca mostra a pá com o botão segurado, porque é o que qualquer pessoa consegue; o valor na faixa clara aparece ao lado, na comparação com a marreta.
+- **319:** o brilho no cabo vale para as ferramentas da mão. O Escovão não tem: a faixa dele já cresce à vista.
+- **319:** a mancha tem um tempo máximo, então o tempo da mangueira pode não cair de um nível para o outro. A linha do alcance mostra o que muda.
 - **318:** o placar que pisca na carga cheia é o visor da caçamba, junto com o total na tela: é para onde a pessoa está olhando. O placar da praça fica do outro lado.
 - **318:** lama cai com o som de pneu, e folhas, sacolas e garrafas com o som leve, porque o pacote traz cinco materiais.
 - **316:** a borda da marreta acende uma vez e fica acesa, em vez de piscar sem parar.

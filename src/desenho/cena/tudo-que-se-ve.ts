@@ -166,6 +166,7 @@ export function reagirPartes(partes: Partes, evento: EventoDoJogo, estado: Estad
   impactos.reagir(evento, estado);
   dinheiro.reagir(evento, estado);
   final.reagir(evento);
+  if (evento.type === 'ferramentaComprada') ferramenta.comprou(evento.ferramenta);
   // Cada batida da pá no plantio mexe a mão.
   if (evento.type === 'plantioBatida') ferramenta.empurrar(PLANTIO.batidasPorSegundo);
 }

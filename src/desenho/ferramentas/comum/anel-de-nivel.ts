@@ -13,7 +13,7 @@ import { ANEIS_DO_NIVEL as RINGS } from '#configuracao/ferramentas/comum/marcos-
 const cantos = [new Vector3(), new Vector3(), new Vector3()] as const;
 
 /** O meio e o raio do cabo na altura pedida: onde as arestas do modelo cruzam esse plano. */
-function fatiaEm(modelo: Object3D, altura: number): { x: number; z: number; raio: number } {
+export function fatiaEm(modelo: Object3D, altura: number): { x: number; z: number; raio: number } {
   let [xMinimo, xMaximo, zMinimo, zMaximo] = [Infinity, -Infinity, Infinity, -Infinity];
   const cruzar = (a: Vector3, b: Vector3): void => {
     if (a.y > altura === b.y > altura) return;

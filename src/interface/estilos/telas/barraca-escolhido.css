@@ -83,6 +83,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.escolhido p.extra {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  margin-top: calc(-14 * var(--u));
+  text-align: center;
+  font: 600 calc(21 * var(--u)) / 1.25 var(--texto);
+}
+
+.escolhido p.extra[hidden] {
+  display: none;
+}
+
 .efeito svg {
   width: calc(26 * var(--u));
   height: calc(18 * var(--u));

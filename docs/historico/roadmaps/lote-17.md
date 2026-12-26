@@ -116,7 +116,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **316. Marreta e machado que valem a compra**
 - [x] **317. A receita da pá nas outras ferramentas**
 - [x] **318. Vender ainda melhor**
-- [ ] **319. A loja mostra o que muda de verdade**
+- [x] **319. A loja mostra o que muda de verdade**
 - [ ] **320. Missões nas regras**
 - [ ] **321. O cartão fixo**
 - [ ] **322. O caderno de missões e o caminho até elas**

@@ -69,6 +69,7 @@ function criarControles(
   return {
     definirEscalaDoBrilho(escala: number) {
       definirBrilho(cena, escala);
+      ferramenta.definirEscalaDoBrilho(escala);
     },
     definirEscalaDoTremor(escala: number) {
       efeitos.definirEscalaDoTremor(escala);

@@ -11,6 +11,7 @@ import { CAMERA } from '#configuracao/jogador/camera';
 import { acrescentarLuzes } from '#desenho/ambiente/luzes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { soltarCena } from '#desenho/cena/soltar-cena';
+import { criarBrilhoDaCompra } from '#desenho/ferramentas/comum/brilho-da-compra';
 import type {
   ComportamentoDaFerramenta,
   DesvioDaMao,
@@ -22,6 +23,9 @@ export interface DesenhoDaFerramenta {
   definirFerramenta(ferramenta: IdDoDesenhoDaFerramenta | null): void;
   /** O nível da ferramenta da mão: o anel do cabo mostra o marco. */
   definirNivel(nivel: number): void;
+  /** Comprada agora: brilha no cabo no primeiro uso. */
+  comprou(ferramenta: string): void;
+  definirEscalaDoBrilho(escala: number): void;
   /** No menu a ferramenta não aparece. */
   definirVisivel(visivel: boolean): void;
   definirProporcao(proporcao: number): void;
@@ -54,9 +58,13 @@ function criarCenaDaMao() {
     CAMERA.pertoEmMetros,
     10,
   );
+  const brilho = criarBrilhoDaCompra();
   return {
     cena,
     camera,
+    brilho,
+    comprou: brilho.comprou,
+    definirEscalaDoBrilho: brilho.definirEscala,
     definirProporcao(proporcao: number): void {
       camera.aspect = proporcao;
       camera.updateProjectionMatrix();
@@ -66,7 +74,7 @@ function criarCenaDaMao() {
 }
 
 export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFerramenta {
-  const { cena, camera, ...comum } = criarCenaDaMao();
+  const { cena, camera, brilho, ...comum } = criarCenaDaMao();
   const ferramentas = new Map<IdDoDesenhoDaFerramenta, ComportamentoDaFerramenta>();
   const aneis = new Map<IdDoDesenhoDaFerramenta, (nivel: number) => void>();
   let mostrado: IdDoDesenhoDaFerramenta | null = null;
@@ -113,6 +121,7 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
     atualizar(dtEmSegundos) {
       if (trocaRestante > 0) animarTroca(dtEmSegundos);
       else atual?.atualizar(dtEmSegundos, 0, segurado);
+      if (atual) brilho.atualizar(mostrado, atual.objeto, segurado, dtEmSegundos);
     },
     definirPuxando(valor) {
       segurado = valor;

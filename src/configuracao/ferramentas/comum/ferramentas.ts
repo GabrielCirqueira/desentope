@@ -182,6 +182,8 @@ export const NIVEIS_DA_FERRAMENTA = {
   /** Nos níveis 15 e 20 o Pegador pega 4 e 6 peças por vez. */
   pegadorQuadruploEm: 15,
   seisDoPegadorEm: 20,
+  /** O que a barraca conta para a pessoa soltar e apertar de novo, na pá e na marreta. */
+  soltarEmSegundos: 0.05,
   /** Marcos que a barraca anuncia. */
   marcos: [5, 10, 15, 20],
 } as const;

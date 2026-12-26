@@ -15,7 +15,7 @@ De onde vem o dinheiro e no que ele vira.
 
 A Velocidade também apressa o passo. Cada região aberta libera 5 níveis a mais.
 
-**A barraca** vende as ferramentas e os níveis delas.
+**A barraca** vende as ferramentas e os níveis delas. Cada uma mostra primeiro o número que mais se sente: peças por segundo na pá, no pegador, no machado e na marreta, força do puxão no gancho, folhas por vez no rastelo, tempo por mancha na mangueira, e largura e passadas no Escovão. Embaixo vêm o alcance, o próximo marco com os níveis que faltam e, se duas ferramentas tiram o mesmo material, quanto cada uma rende hoje. A ferramenta comprada brilha no cabo no primeiro uso, até 10 segundos depois.
 
 ## Como funciona
 1. `src/regras/comercio/venda.ts` conta quantas peças já caíram e paga. Avisa com `vendaCaiu` e, no fim, `vendido`.
@@ -23,6 +23,8 @@ A Velocidade também apressa o passo. Cada região aberta libera 5 níveis a mai
 3. `src/regras/comercio/numeros-das-melhorias.ts` junta melhorias e lojas abertas nos números que o resto usa.
 4. `src/desenho/comercio/venda.ts` faz o lixo voar, e `src/desenho/comercio/tampa-da-cacamba.ts` bate a tampa.
 5. `src/interface/telas/barraca/barraca.ts` é a tela da barraca. `src/interface/painel/bolso/compra-rapida.ts` são os cartões rápidos.
+
+6. `src/regras/comercio/rendimento-das-ferramentas.ts` calcula os números que a barraca mostra. Mudou a força, o tempo ou o alcance de uma ferramenta, rode `npx vite-node scripts/medir/rendimento.ts`: ele joga pelas regras e reprova se o número mostrado não bater.
 
 Exemplo: Força no nível 3 custa 19 × 2,05³, perto de $164.
 

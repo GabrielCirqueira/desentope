@@ -89,8 +89,13 @@
 - **Pendente**: Ninguém ouviu ainda os sons novos da caçamba.
 - **Arquivos**: `src/configuracao/comercio/queda-na-cacamba.ts`, `src/desenho/comercio/lixo-na-cacamba.ts`, `src/desenho/comercio/cacamba.ts`, `src/desenho/comercio/visor-da-venda.ts`, `src/interface/painel/bolso/total-da-venda.ts`, `src/regras/comercio/venda.ts`, `src/som/reacoes/reacoes.ts`
 
-### ⏳ Tópico 319 — A loja mostra o que muda de verdade
-- **Status**: Pendente
+### ✅ Tópico 319 — A loja mostra o que muda de verdade
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Cada ferramenta mostra na barraca o número que mais se sente, com o do próximo nível: peças por segundo, força do puxão, folhas por vez, tempo por mancha ou largura e passadas. Embaixo vêm o alcance, o próximo marco com os níveis que faltam e a comparação entre duas ferramentas do mesmo material. As contas ficam nas regras. A ferramenta comprada brilha no cabo no primeiro uso.
+- **Verificação**: `scripts/medir/rendimento.ts` jogou pelas regras com as 7 ferramentas nos níveis 1, 5 e 10, e todos os números bateram, com diferença de até 6%. As 8 ferramentas foram abertas na barraca e o brilho no cabo da pá foi visto em foto, sem erro no console.
+- **Pendente**: As passadas do Escovão são a conta da regra do lodo e não foram medidas jogando.
+- **Arquivos**: `src/regras/comercio/rendimento-das-ferramentas.ts`, `src/interface/telas/barraca/rendimento-do-artigo.ts`, `src/interface/telas/barraca/artigos.ts`, `src/desenho/ferramentas/comum/brilho-da-compra.ts`, `scripts/medir/rendimento.ts`
 
 ### ⏳ Tópico 320 — Missões nas regras
 - **Status**: Pendente
