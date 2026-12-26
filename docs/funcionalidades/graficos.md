@@ -10,13 +10,7 @@ Cada nível tem o **próprio conjunto de modelos**. Trocar de nível troca todos
 | **Normal** | detalhados | molduras, folhas, relevo e reflexo |
 | **Ultra** | os mais detalhados | mais peças em cada modelo e textura de madeira, parede e pedra |
 
-À parte, a **Iluminação** é Realista ou Cartoon, em qualquer nível:
-
-| | Realista | Cartoon |
-|---|---|---|
-| Leve | ![](../historico/progresso/fotos/m38/leve-realista.jpg) | ![](../historico/progresso/fotos/m38/leve-cartoon.jpg) |
-| Normal | ![](../historico/progresso/fotos/m38/normal-realista.jpg) | ![](../historico/progresso/fotos/m38/normal-cartoon.jpg) |
-| Ultra | ![](../historico/progresso/fotos/m38/ultra-realista.jpg) | ![](../historico/progresso/fotos/m38/ultra-cartoon.jpg) |
+À parte, a **Iluminação** é Realista ou Cartoon, em qualquer nível.
 
 **Que arquivo cada nível usa, modelo por modelo:** [a lista está no fim](#cada-modelo-em-cada-nível).
 

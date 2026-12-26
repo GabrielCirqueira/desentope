@@ -5,6 +5,7 @@
 > Detalhes por página:
 > - **M1–M20** → [MELHORIAS_1.md](MELHORIAS_1.md)
 > - **M21–M40** → [MELHORIAS_2.md](MELHORIAS_2.md)
+> - **M41–M60** → [MELHORIAS_3.md](MELHORIAS_3.md)
 
 | ID | Melhoria / Tarefa | Status | Data | Detalhes |
 |---|---|---|---|---|
@@ -48,3 +49,4 @@
 | M38 | três níveis de gráfico, cada um com os próprios modelos | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M39 | textura nas superfícies do Ultra | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M40 | iluminação Realista ou Cartoon | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M41 | a dica dos raros some depois do Esc | 🔄 Em andamento | 26/12/2026 | [ver](MELHORIAS_3.md) |

@@ -3,6 +3,7 @@ import type { Tela } from '#aplicacao/abertura/caminhos-entre-telas';
 import { type DependenciasDoFluxo, type Desenhos, jaRodou } from '#aplicacao/abertura/criar-telas';
 import { pegarAparelho } from '#entrada/aparelho-em-uso';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import { pegarDicaAtiva } from '#regras/pedidos/dicas';
 
 /** As telas que o menu abre por cima dele. */
 export const SOBRE_MENU: readonly Tela[] = [
@@ -44,7 +45,11 @@ export function mostrarTela(
   const { estado } = dependencias.jogo;
   if (tela === 'title') desenhos.titulo.mostrar();
   if (tela === 'menu') mostrarMenu(desenhos, dependencias, from);
-  if (tela === 'paused') desenhos.pausado.mostrar(estado);
+  if (tela === 'paused') {
+    // A dica dos raros manda apertar Esc: apertou, já cumpriu.
+    if (pegarDicaAtiva(estado) === 'collection') dependencias.jogo.fazer({ type: 'abrirColecao' });
+    desenhos.pausado.mostrar(estado);
+  }
   if (tela === 'result') mostrarResultado(desenhos, dependencias);
   if (tela === 'shop') desenhos.shop.abrir(estado);
   if (tela === 'collection') {
