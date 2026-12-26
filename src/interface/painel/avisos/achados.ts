@@ -3,7 +3,7 @@ import { ACHIEVEMENTS, type AchievementCode } from '#configuracao/conquistas/con
 import { HUD } from '#configuracao/painel/painel';
 import { RARES, type RareId } from '#configuracao/raros/raros';
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 // Selo de art/design/telas/HudPecas.html.
 const SEAL =

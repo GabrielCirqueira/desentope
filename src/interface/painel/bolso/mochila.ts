@@ -2,7 +2,7 @@ import { createElement, createText } from '#interface/pecas/escrever-no-html';
 import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
 import { getBackpackCount } from '#regras/lixo/mochila/mochila';
 import type { GameState } from '#regras/partida/estado';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 /** A mochila, embaixo à esquerda. Aparece na primeira peça recolhida. */
 export function createBackpack(parent: HTMLElement) {

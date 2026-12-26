@@ -12,7 +12,7 @@ import { nearbyToy } from '#regras/parque/brinquedos';
 import type { GameState } from '#regras/partida/estado';
 import { getRevivalHint, type RevivalHint } from '#regras/reabertura/o-que-mostrar-na-mira';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 interface Action {
   /** A tecla desenhada; sem ela, é um aviso. */

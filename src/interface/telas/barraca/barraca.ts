@@ -6,7 +6,7 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import type { GameState } from '#regras/partida/estado';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/barraca.css';
 import { createShopDetail } from '#interface/telas/barraca/artigo-escolhido';
 import {

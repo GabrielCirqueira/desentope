@@ -1,7 +1,7 @@
 // Só aparece quando o navegador não deixa prender o mouse sozinho (art/design/telas/Clique.html).
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/entrada.css';
 
 export interface ClickToPlay {

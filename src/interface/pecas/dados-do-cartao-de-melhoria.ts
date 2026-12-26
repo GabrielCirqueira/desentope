@@ -4,7 +4,7 @@ import { formatMoney } from '#interface/pecas/formatar';
 import { getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
 import { getStats, type Stats } from '#regras/comercio/numeros-das-melhorias';
 import type { GameState } from '#regras/partida/estado';
-import { t } from '../../locales/index';
+import { t } from '#textos/textos';
 
 export interface CardModel {
   status: 'available' | 'expensive' | 'maxed';

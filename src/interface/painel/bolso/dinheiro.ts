@@ -2,7 +2,7 @@ import { HUD } from '#configuracao/painel/painel';
 import { createElement, createText } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import type { GameState } from '#regras/partida/estado';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 export function createMoney(parent: HTMLElement) {
   const box = createElement(parent, 'chapa dinheiro');

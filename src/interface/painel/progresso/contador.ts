@@ -3,7 +3,7 @@ import { createElement, createText } from '#interface/pecas/escrever-no-html';
 import { formatCount } from '#interface/pecas/formatar';
 import type { GameState } from '#regras/partida/estado';
 import { getDirtLeft } from '#regras/partida/progresso';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 /** As quedas grandes: somam no mesmo texto enquanto ele está na tela. */
 function createDrop(parent: HTMLElement) {

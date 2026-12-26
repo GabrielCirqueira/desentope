@@ -4,7 +4,7 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { createKey } from '#interface/pecas/tecla';
 import type { GameState } from '#regras/partida/estado';
 import { getActiveHint, getPrompt, type Hint } from '#regras/pedidos/dicas';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 /** As teclas de cada dica; duas viram "1 a 4". */
 const KEYS: Record<Hint | 'skip' | 'slow', readonly TextKey[]> = {

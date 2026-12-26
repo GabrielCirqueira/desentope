@@ -1,7 +1,9 @@
 // Salva e abre no meio de dez coisas (F47): nada some e nada duplica.
 // Cada caso compara a partida que seguiu sem fechar com a que foi salva e aberta.
 
+import { LIMITS } from '#aplicacao/partida/armazenamento';
 import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
+import { parseSave, serializeSave } from '#plataforma/partida-salva/conferir';
 import { jumpTo } from '#regras/desenvolvimento/pular-para';
 import { cartCapacity, parkCartAtPlayer } from '#regras/feira/carrinho';
 import { neededTool } from '#regras/ferramentas/comum/posse-e-troca';
@@ -15,8 +17,6 @@ import { doorPoint } from '#regras/reabertura/lojas';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { collectAllVisibleRegionCoins } from '#regras/regioes/moedas-antigas';
 import { enterRegion } from '#regras/regioes/regioes';
-import { LIMITS } from '../src/app/storage.ts';
-import { parseSave, serializeSave } from '../src/platform/save-schema.ts';
 import { acceptRequest } from '../tests/bot/revival.ts';
 import { placeAt, standAtTarget } from '../tests/helpers/stand.ts';
 

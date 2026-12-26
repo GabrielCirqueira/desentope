@@ -4,7 +4,7 @@ import { ARROW } from '#interface/pecas/cartao-de-melhoria';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import type { ShopItem } from '#interface/telas/barraca/artigos';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 const price = (value: number): string => t('hud.money', { value: formatMoney(value) });
 

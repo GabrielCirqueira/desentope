@@ -3,7 +3,7 @@ import type { UpgradeId } from '#configuracao/comercio/melhorias';
 import { UPGRADE_PICTURES } from '#interface/painel/bolso/proximas-melhorias';
 import type { CardModel } from '#interface/pecas/dados-do-cartao-de-melhoria';
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { t } from '../../locales/index';
+import { t } from '#textos/textos';
 
 // A seta "→" não existe na fonte: desenho de art/design/telas/HudCartoes.html.
 export const ARROW =

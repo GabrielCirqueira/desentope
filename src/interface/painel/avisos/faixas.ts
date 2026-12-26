@@ -10,7 +10,7 @@ import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
 import { getCleanPercent } from '#regras/partida/progresso';
 import { getLayerRares } from '#regras/raros/raros';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 interface Banner {
   title: string;

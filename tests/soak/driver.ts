@@ -1,5 +1,6 @@
 // Roda dentro da página do jogo: o robô do tópico 5 joga o jogo desenhado.
 
+import type { Game } from '#aplicacao/ciclo/jogo';
 import { SLUDGE } from '#configuracao/lodo/lodo';
 import { TIMING } from '#configuracao/partida/passo-fixo';
 import { drainLeftToClean } from '#regras/agua/ralos';
@@ -9,7 +10,6 @@ import { getBackpackCount } from '#regras/lixo/mochila/mochila';
 import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
 import { createInitialState, type GameState } from '#regras/partida/estado';
 import { getVisibleRareItems } from '#regras/raros/raros';
-import type { Game } from '../../src/app/game';
 import { buyWell, TRIP_SECONDS } from '../bot/strategies';
 import { nextTarget, placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 

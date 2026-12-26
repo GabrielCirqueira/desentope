@@ -1,4 +1,4 @@
-import { t } from '../../locales/index';
+import { t } from '#textos/textos';
 
 const UNITS = [
   { size: 1_000_000_000, key: 'number.billion' },

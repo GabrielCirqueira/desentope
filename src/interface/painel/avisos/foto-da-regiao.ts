@@ -1,7 +1,7 @@
 // O antes e depois da região limpa, embaixo da faixa com o nome dela, por alguns segundos.
 import { FINALE } from '#configuracao/final/cena-final';
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 export function createRegionPhoto(parent: HTMLElement) {
   const card = createElement(parent, 'faixa-foto');

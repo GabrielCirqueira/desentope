@@ -2,7 +2,7 @@
 
 import { createNotice } from '#interface/painel/avisos/aviso-de-qualidade';
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 import '../../estilos/base/geral.css';
 import '../../estilos/telas/entrada.css';
 

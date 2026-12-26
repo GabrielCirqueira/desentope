@@ -1,7 +1,7 @@
 // Abre o jogo no palco de provas (F01) e devolve o que os roteiros de `scripts/provas/` usam.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { Receita } from '../src/app/stage.ts';
+import type { Receita } from '#aplicacao/desenvolvimento/palco';
 import { openBrowser } from '../tests/soak/cdp.ts';
 import { GAME_PORT } from './porta.ts';
 

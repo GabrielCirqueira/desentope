@@ -30,7 +30,7 @@ async function readUsed(): Promise<Set<string>> {
     optimizeDeps: { noDiscovery: true },
   });
   try {
-    const module = await server.ssrLoadModule('/src/app/used-models.ts');
+    const module = await server.ssrLoadModule('/src/aplicacao/abertura/modelos-usados.ts');
     return new Set(module.usedFiles() as string[]);
   } finally {
     await server.close();

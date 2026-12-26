@@ -1,13 +1,13 @@
 // O robô joga a cidade fazendo tudo e guarda três pontos do caminho, para o F8 de desenvolvimento
 // (F51, tópico 200). O começo não precisa de arquivo. Uso: npx vite-node scripts/partidas-prontas.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { LIMITS } from '#aplicacao/partida/armazenamento';
+import { parseSave, serializeSave } from '#plataforma/partida-salva/conferir';
 import { takeSnapshot } from '#regras/partida/partida-salva';
-import { LIMITS } from '../src/app/storage.ts';
-import { parseSave, serializeSave } from '../src/platform/save-schema.ts';
 import { playCity } from '../tests/bot/bot.ts';
 import { buyWell } from '../tests/bot/strategies.ts';
 
-const FOLDER = 'src/app/dev-saves';
+const FOLDER = 'src/aplicacao/desenvolvimento/partidas';
 const LOOK_AHEAD = -0.1;
 const MOMENTS: Record<string, string> = {
   'praça 4': 'praca',

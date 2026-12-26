@@ -1,7 +1,7 @@
 // "Começar do zero?" (art/design/telas/NovaFaxina.html).
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/menu.css';
 
 function createButton(

@@ -5,7 +5,7 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatCount, formatDuration } from '#interface/pecas/formatar';
 import { getCitySummary } from '#regras/conquistas/resumo-da-partida';
 import type { GameState } from '#regras/partida/estado';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/moldura.css';
 import '../../estilos/telas/final.css';
 

@@ -1,7 +1,7 @@
 // Quem fez e com o quê (art/design/telas/Creditos.html).
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/moldura.css';
 import '../../estilos/telas/final.css';
 import '../../estilos/telas/progresso.css';

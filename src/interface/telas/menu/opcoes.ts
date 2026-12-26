@@ -6,7 +6,7 @@ import {
   type Settings,
 } from '#configuracao/partida/opcoes';
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/opcoes.css';
 
 export interface OptionsHandlers {

@@ -4,7 +4,7 @@ import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
 import { getFreeSpace } from '#regras/lixo/mochila/mochila';
 import type { GameState } from '#regras/partida/estado';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 const DEGREES = 180 / Math.PI;
 

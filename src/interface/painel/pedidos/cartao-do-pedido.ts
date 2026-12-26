@@ -8,7 +8,7 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { residentPose } from '#regras/moradores/moradores';
 import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 type Giver = keyof typeof PORTRAITS;
 const money = (value: number): string => `$${Math.round(value).toLocaleString('pt-BR')}`;

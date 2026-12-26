@@ -8,9 +8,9 @@ import { REPAIR } from '#configuracao/reabertura/consertos';
 import { REOPENING_VIEW } from '#configuracao/regioes/portoes-na-tela';
 import { SOUNDS, type SoundName } from '#configuracao/som/sons';
 import type { GameEvent } from '#regras/partida/eventos';
-import type { AudioEngine } from '../src/audio/audio-engine.ts';
-import { EVENT_SOUNDS } from '../src/audio/reaction-map.ts';
-import { createSoundReactions } from '../src/audio/sound-reactions.ts';
+import type { AudioEngine } from '#som/motor/motor-de-som';
+import { createSoundReactions } from '#som/reacoes/reacoes';
+import { EVENT_SOUNDS } from '#som/reacoes/som-de-cada-evento';
 
 const heard: string[] = [];
 const audio = {

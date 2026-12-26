@@ -3,7 +3,7 @@ import { HUD } from '#configuracao/painel/painel';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import type { GameEvent } from '#regras/partida/eventos';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 import '../../estilos/painel/total-da-venda.css';
 
 export function createSaleToast(parent: HTMLElement) {

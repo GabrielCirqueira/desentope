@@ -43,7 +43,7 @@ export default async function prova(p: Palco): Promise<void> {
   // Salva e abre pelo caminho de verdade.
   const salvo = await p.rodar(`(async () => {
     const snap = await import('#regras/partida/partida-salva');
-    const { serializeSave, parseSave } = await import('/src/platform/save-schema.ts');
+    const { serializeSave, parseSave } = await import('#plataforma/partida-salva/conferir');
     const s = window.__palco.estado;
     const copia = snap.restoreState(JSON.parse(JSON.stringify(snap.takeSnapshot(s))));
     window.__palco.game.load(copia);

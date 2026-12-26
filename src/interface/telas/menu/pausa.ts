@@ -4,7 +4,7 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
 import type { GameState } from '#regras/partida/estado';
 import { getCleanPercent } from '#regras/partida/progresso';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/menu.css';
 import { PLAY_ICON } from '#interface/telas/menu/menu';
 import { dataOf } from '#regras/regioes/dados-da-regiao';

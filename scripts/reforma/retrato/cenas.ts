@@ -1,14 +1,14 @@
 // As 40 cenas do retrato das telas. Roda dentro da página, com os tipos do jogo: quando um campo
 // muda de nome, o TypeScript acerta aqui também.
 
+import type { Screen } from '#aplicacao/abertura/caminhos-entre-telas';
+import type { Receita, Stage } from '#aplicacao/desenvolvimento/palco';
+import { openDevScreen } from '#aplicacao/desenvolvimento/telas-prontas';
 import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
 import type { RegionId } from '#configuracao/regioes/regioes';
 import type { GameState } from '#regras/partida/estado';
 import { regionData } from '#regras/regioes/dados-da-regiao';
 import { enterRegion } from '#regras/regioes/regioes';
-import { openDevScreen } from '../../../src/app/dev-screens';
-import type { Screen } from '../../../src/app/screens';
-import type { Receita, Stage } from '../../../src/app/stage';
 
 type Cena = (palco: Stage) => Promise<void> | void;
 

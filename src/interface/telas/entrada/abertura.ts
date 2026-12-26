@@ -1,7 +1,7 @@
 // A abertura: qualquer tecla, clique ou botão do controle. É o toque que libera o som.
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 import '../../estilos/telas/entrada.css';
 
 function createArt(screen: HTMLElement, source: string, className: string, alt = ''): void {

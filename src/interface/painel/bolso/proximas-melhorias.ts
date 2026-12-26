@@ -4,7 +4,7 @@ import { createElement, createText } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import { canBuy, getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
 import type { GameState } from '#regras/partida/estado';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 export const UPGRADE_PICTURES: Record<UpgradeId, string> = {
   size: '/icons/3d/tools/broom.webp',

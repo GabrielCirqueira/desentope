@@ -1,7 +1,7 @@
 // A tecla desenhada: a do teclado e, ao lado, a do controle. O CSS mostra uma das duas.
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 const PAD: Partial<Record<TextKey, TextKey>> = {
   'key.click': 'pad.rt',

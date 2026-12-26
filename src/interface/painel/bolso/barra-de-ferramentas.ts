@@ -4,7 +4,7 @@ import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Target } from '#regras/lixo/alvos/alvos';
 import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/painel/barra-de-ferramentas.css';
 import { createElement } from '#interface/pecas/escrever-no-html';
 

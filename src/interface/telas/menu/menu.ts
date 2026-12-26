@@ -1,7 +1,7 @@
 // O menu por cima da praça que se limpa (art/design/telas/Main.html e MenuPrimeira.html).
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/menu.css';
 import { createMenuWipe } from '#interface/telas/menu/praca-que-se-limpa';
 

@@ -6,7 +6,7 @@ import type { GameState } from '#regras/partida/estado';
 import { getCleanPercent } from '#regras/partida/progresso';
 import { regionData } from '#regras/regioes/dados-da-regiao';
 import { areasDone, areasMissing, gateStage } from '#regras/regioes/regioes';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 import '../../estilos/telas/mapa.css';
 import { createMapBoard } from '#interface/telas/mapa/desenho-do-mapa';
 import '../../estilos/telas/progresso.css';

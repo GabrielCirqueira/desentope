@@ -105,7 +105,7 @@ async function regions(): Promise<void> {
       ['parque', 'parque'],
     ] as const) {
       const save = JSON.stringify(
-        JSON.parse(readFileSync(`src/app/dev-saves/${file}.json`, 'utf8')),
+        JSON.parse(readFileSync(`src/aplicacao/desenvolvimento/partidas/${file}.json`, 'utf8')),
       );
       // Sair da página grava a partida aberta: a troca é feita já na página nova, antes de o jogo ler.
       const swap = await page.send('Page.addScriptToEvaluateOnNewDocument', {

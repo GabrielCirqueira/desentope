@@ -11,7 +11,7 @@ import { getLayerRares } from '#regras/raros/raros';
 import { type ShopStage, shopStage } from '#regras/reabertura/lojas';
 import { hasPerk } from '#regras/reabertura/vantagens-das-lojas';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 const DEGREES = 180 / Math.PI;
 const SPAN = { from: cellX(0), to: cellX(SLUDGE.gridSize - 1) };

@@ -2,7 +2,7 @@ import { PARTY } from '#configuracao/moradores/moradores';
 import { REVIVAL_HUD } from '#configuracao/painel/avisos-da-reabertura';
 import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/painel/reabertura.css';
 import { createRequestCard } from '#interface/painel/pedidos/cartao-do-pedido';
 import { createElement } from '#interface/pecas/escrever-no-html';

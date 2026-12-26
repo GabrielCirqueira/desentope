@@ -1,7 +1,7 @@
 // Como jogar: quatro páginas com quatro passos cada, e os botões (art/design/telas/Ajuda.html).
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/telas/opcoes.css';
 
 export type HelpTab = 'keyboard' | 'pad';

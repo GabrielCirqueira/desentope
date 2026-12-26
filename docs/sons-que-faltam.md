@@ -52,7 +52,7 @@ Todas têm 120 batidas por minuto e o mesmo compasso (2 s). A música abaixa num
 
 ## 2. O que o jogo toca hoje nos acontecimentos novos (provisório)
 
-Os acontecimentos dos lotes 9 e 10 reaproveitam sons que já existiam. Estão em `src/audio/reaction-map.ts` e `src/audio/sound-reactions.ts`. **Funcionam, mas soam como "outra coisa"**:
+Os acontecimentos dos lotes 9 e 10 reaproveitam sons que já existiam. Estão em `src/som/reacoes/som-de-cada-evento.ts` e `src/som/reacoes/reacoes.ts`. **Funcionam, mas soam como "outra coisa"**:
 
 | Acontecimento | Som atual (emprestado) | Deveria soar como |
 |---|---|---|

@@ -17,7 +17,7 @@ import { getToolCost, toolLevelCap } from '#regras/ferramentas/comum/posse-e-tro
 import { rakeLimitAt } from '#regras/ferramentas/rastelo/rastelo';
 import type { GameState } from '#regras/partida/estado';
 import { perkFactors } from '#regras/reabertura/vantagens-das-lojas';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 
 /** O Escovão sobe pela melhoria de Tamanho; as outras ferramentas têm nível próprio. */
 export type ItemId = GariToolId | Exclude<UpgradeId, 'size'>;

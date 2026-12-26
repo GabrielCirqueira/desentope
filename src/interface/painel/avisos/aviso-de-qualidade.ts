@@ -1,7 +1,7 @@
 // O aviso único do jogo (art/design/telas/Avisos.html): título, uma frase e um ou dois botões.
 
 import { createElement } from '#interface/pecas/escrever-no-html';
-import { type TextKey, t } from '../../../locales/index';
+import { type TextKey, t } from '#textos/textos';
 import '../../estilos/painel/aviso-de-qualidade.css';
 
 export interface NoticeButton {

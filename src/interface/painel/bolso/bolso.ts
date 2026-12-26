@@ -6,7 +6,7 @@ import { createSlots } from '#interface/painel/bolso/proximas-melhorias';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import type { GameState } from '#regras/partida/estado';
 import { compostOf } from '#regras/reabertura/consertos';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 export function createPocket(parent: HTMLElement) {
   const box = createElement(parent, 'bolso');

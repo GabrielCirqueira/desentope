@@ -8,7 +8,7 @@ import { getAreaPercent, getTotalPieces } from '#regras/lixo/areas/areas';
 import type { GameState } from '#regras/partida/estado';
 import { getCleanPercent, getDirtLeft, getRemainingPieces } from '#regras/partida/progresso';
 import { getLayerRares } from '#regras/raros/raros';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 import '../../estilos/telas/progresso.css';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
 

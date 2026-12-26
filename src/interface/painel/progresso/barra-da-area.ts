@@ -4,7 +4,7 @@ import { createElement, createText } from '#interface/pecas/escrever-no-html';
 import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
 import type { GameState } from '#regras/partida/estado';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { t } from '../../../locales/index';
+import { t } from '#textos/textos';
 
 /**
  * A barra presa embaixo da placa: desce ao entrar numa área e sobe ao sair. Espera meio segundo
