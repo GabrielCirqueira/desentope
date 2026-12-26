@@ -50,6 +50,11 @@ void main(){
   }
   #endif
   #include <project_vertex>
+  // Folha colada no olho taparia a tela: vai para além do fim da vista. Aqui, e não com descarte
+  // no outro sombreador: ele faria a placa pintar também tudo que está escondido.
+  #ifndef HELD
+  if (${TIPO_DA_FOLHAGEM} && distance(world.xyz, cameraPosition) < ${glsl(S.folhaEscondeEmMetros)}) gl_Position.z = 2. * gl_Position.w;
+  #endif
   #include <clipping_planes_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>

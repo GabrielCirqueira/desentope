@@ -78,7 +78,7 @@ export const OLHAR = {
     escurecerMolhado: 0.62,
     gingadoEmMetros: 0.045,
     /** Folha mais perto do olho que isto não aparece. */
-    folhaEscondeEmMetros: 0.6,
+    folhaEscondeEmMetros: 0.9,
     velocidadeDoGingado: 1.3,
   },
 } as const;
