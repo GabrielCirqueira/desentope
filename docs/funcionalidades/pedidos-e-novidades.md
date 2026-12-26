@@ -14,7 +14,7 @@ O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a c
 3. `src/regras/pedidos/andamento-do-pedido.ts` conta o que já foi feito.
 4. `src/interface/painel/pedidos/cartao-do-pedido.ts` mostra a fala, e `src/interface/painel/pedidos/seta-do-pedido.ts` aponta o lugar.
 5. `src/desenho/pedidos/marcas-no-mundo.ts` desenha o "!" e o contorno no chão.
-6. `src/regras/pedidos/novidades.ts` anda na fila das novidades, e `src/regras/pedidos/dicas.ts` escolhe a frase.
+6. `src/regras/pedidos/novidades.ts` anda na fila das novidades, e `src/regras/pedidos/dicas.ts` escolhe a frase. As que pedem a tecla E (pedido, loja e conserto) só aparecem ao alcance dela.
 
 Exemplo: "limpar a porta" só é oferecido se alguma loja tiver a porta suja.
 

@@ -18,3 +18,18 @@
 - **Commits**: o que traz "(M41)" no título
 
 ---
+
+### ✅ Melhoria 42 — as dicas da tecla E só aparecem de perto
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: "E: Fale com quem pede" ficava na tela longe de qualquer pessoa. "Reabra a loja" e "Segure para consertar" faziam o mesmo.
+- **Como reproduzir**: esperar alguém ter um pedido e andar para longe.
+- **Causa**: a dica só olhava se havia pedido, loja ou conserto disponível na região, sem olhar a distância.
+- **Solução**: as três usam a mesma regra de alcance da mira (`pegarDicaDaReabertura`). De longe, quem mostra o pedido é o "!" sobre a pessoa.
+- **Verificação**: no Chrome sem janela, pedido e loja: sem dica de longe (6 e 5 m), com dica de perto. `make check` passa.
+- **Pendente**: a do conserto usa a mesma regra, mas não foi testada na tela.
+- **Arquivos**: `src/regras/pedidos/dicas.ts`
+- **Commits**: o que traz "(M42)" no título
+
+---

@@ -50,3 +50,4 @@
 | M39 | textura nas superfícies do Ultra | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M40 | iluminação Realista ou Cartoon | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M41 | a dica dos raros some depois do Esc | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_3.md) |
+| M42 | as dicas da tecla E só aparecem de perto | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_3.md) |

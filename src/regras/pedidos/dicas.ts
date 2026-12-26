@@ -11,9 +11,7 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { EstadoDaNovidade } from '#regras/pedidos/novidades';
 import { novidadeFresca } from '#regras/pedidos/novidades';
-import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
-import { etapaDaLoja } from '#regras/reabertura/lojas';
-import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { pegarDicaDaReabertura } from '#regras/reabertura/o-que-mostrar-na-mira';
 
 /** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
 export type MarcaPronta =
@@ -83,18 +81,16 @@ function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
   return null;
 }
 
-/** As novidades da reabertura, uma de cada vez e só até a primeira vez. */
+/** Pedido, loja e conserto: a tecla E só vale de perto, então a dica também. */
 function dicaDaReabertura(estado: EstadoDoJogo): Dica | null {
   const { reabertura } = estado;
-  if (reabertura.pedido.etapa === 'offered') return 'request';
-  const primeiraLojaLivre = dadosDe(estado).lojas.some(
-    (_, indice) => etapaDaLoja(estado, indice) === 'freed',
-  );
-  if (primeiraLojaLivre && !reabertura.shopOpen.some(Boolean)) return 'shop';
-  const consertoLiberado = dadosDe(estado).consertos.some(
-    (_, indice) => etapaDoConserto(estado, indice) === 'ready' && podePagar(estado, indice),
-  );
-  return consertoLiberado && !reabertura.consertado.some(Boolean) ? 'repair' : null;
+  const naMira = pegarDicaDaReabertura(estado);
+  if (naMira.tipo === 'accept') return 'request';
+  if (naMira.tipo === 'shop' && naMira.etapa === 'ready' && !reabertura.shopOpen.some(Boolean))
+    return 'shop';
+  if (naMira.tipo === 'repair' && naMira.etapa === 'ready' && !reabertura.consertado.some(Boolean))
+    return 'repair';
+  return null;
 }
 
 /** As novidades que não têm uma lição própria acima. */
