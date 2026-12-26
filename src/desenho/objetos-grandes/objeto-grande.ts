@@ -31,10 +31,12 @@ export function formaDoGrande(
   saida: FormaDoMonte,
 ): boolean {
   if (alvo.dano <= 0) return false;
-  const progresso = Math.min(1, progressoDoGrande(dados, alvo));
+  const { arrasto } = alvo;
+  const progresso = Math.min(1, arrasto?.inclinado ?? progressoDoGrande(dados, alvo));
   const etapa = etapaDe(progresso);
   const onda = Math.sin(tempoEmSegundos * SENSACAO.big.ondasDoTremorPorSegundo * Math.PI * 2);
-  const amplitude = SENSACAO.big.tremorEmMetros[etapa] ?? 0;
+  // Só treme com a corda esticando.
+  const amplitude = (SENSACAO.big.tremorEmMetros[etapa] ?? 0) * (arrasto?.forca ?? 0);
   const dx = alvo.x - deX;
   const dz = alvo.z - deZ;
   const comprimento = Math.hypot(dx, dz) || 1;
@@ -43,8 +45,8 @@ export function formaDoGrande(
   saida.xDaDirecao = dx / comprimento;
   saida.zDaDirecao = dz / comprimento;
   // O tremor vai de lado, perpendicular a quem puxa.
-  saida.xDoTremor = (-dz / comprimento) * onda * amplitude;
-  saida.zDoTremor = (dx / comprimento) * onda * amplitude;
+  saida.xDoTremor = (-dz / comprimento) * onda * amplitude + (arrasto?.x ?? 0);
+  saida.zDoTremor = (dx / comprimento) * onda * amplitude + (arrasto?.z ?? 0);
   return true;
 }
 
@@ -85,6 +87,25 @@ function tirar(sobra: Map<string, Object3D[]>, modelos: AcervoDeModelos, nome: s
   return copiar;
 }
 
+/** Sai de onde o gancho o deixou, não de onde ele nasceu. */
+function comecarVoo(objeto: Object3D, alvo: Alvo, nome: string): Voo {
+  const x = alvo.x + (alvo.arrasto?.x ?? 0);
+  const z = alvo.z + (alvo.arrasto?.z ?? 0);
+  objeto.position.set(x, alvo.y, z);
+  objeto.rotation.set(0, alvo.rotationY, 0);
+  objeto.visible = true;
+  objeto.scale.setScalar(1);
+  return {
+    objeto,
+    model: nome,
+    from: new Vector3(x, alvo.y, z),
+    desligar: new Vector3(x, alvo.y, z),
+    segundos: -(ESPETACULO_DO_GRANDE.seguradaEmSegundos[nome] ?? 0),
+    rotationY: alvo.rotationY,
+    area: alvo.area,
+  };
+}
+
 /** Um quadro do voo. `t` vai de 0 (solto) a 1 (no caminhão). */
 function moverVoo(voo: Voo, t: number) {
   // Sobe primeiro e só depois anda: o caminhão pode estar atrás de quem puxa.
@@ -121,21 +142,9 @@ export function criarDesenhoDoObjetoDoGrande(
       const alvo = estado.alvos[evento.alvo];
       if (!alvo?.model) return;
       const objeto = tirar(sobra, modelos, alvo.model);
-      objeto.position.set(alvo.x, alvo.y, alvo.z);
-      objeto.rotation.set(0, alvo.rotationY, 0);
-      objeto.visible = true;
-      objeto.scale.setScalar(1);
       cena.add(objeto);
       if (alvo.model === 'arcade') objeto.add(vidro);
-      voos.push({
-        objeto,
-        model: alvo.model,
-        from: new Vector3(alvo.x, alvo.y, alvo.z),
-        desligar: new Vector3(alvo.x, alvo.y, alvo.z),
-        segundos: -(ESPETACULO_DO_GRANDE.seguradaEmSegundos[alvo.model] ?? 0),
-        rotationY: alvo.rotationY,
-        area: alvo.area,
-      });
+      voos.push(comecarVoo(objeto, alvo, alvo.model));
     },
     atualizar(dtEmSegundos: number): void {
       ate.copy(caminhao);

@@ -24,6 +24,18 @@ export interface ParteDoLixo {
   grandeTrocado?: boolean;
 }
 
+/** Quanto o objeto grande saiu do lugar, só para se ver: nas regras ele ocupa o de antes. */
+export interface ArrastoDoGrande {
+  x: number;
+  z: number;
+  metaX: number;
+  metaZ: number;
+  /** De 0 a 1: quanto ele já se inclinou. */
+  inclinado: number;
+  /** De 0 a 1: quanto a corda está esticada agora. */
+  forca: number;
+}
+
 export interface Alvo {
   /** Posição na lista, que não muda na partida. */
   indice: number;
@@ -48,6 +60,8 @@ export interface Alvo {
   dano: number;
   /** Quanto a mangueira já lavou do monte, de 0 a 1. */
   lavagem: number;
+  /** Objeto grande que o gancho já arrastou; não vai para o salvamento. */
+  arrasto?: ArrastoDoGrande;
 }
 
 export interface Potencia {

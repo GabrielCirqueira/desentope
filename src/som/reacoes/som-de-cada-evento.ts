@@ -26,6 +26,8 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   alvoPreso: 'backpackFull (som seco)',
   ganchoJogado: 'hook, mais agudo',
   ganchoPreso: 'hook',
+  trancoDado: 'hook, mais agudo na faixa clara; cleanStep junto',
+  grandeCedeu: 'pullWood bem grave, como um rangido, e mudClod',
   monteLavado: 'cleanStep',
   rachaduraCorreu: 'bigRelease, a rachadura correndo',
   golpeAcertou: 'pullWood ou pullConcrete, mais grave na marreta',

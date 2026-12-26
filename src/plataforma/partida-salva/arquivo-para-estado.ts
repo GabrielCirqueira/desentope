@@ -104,7 +104,7 @@ const areaDoArquivo = (arquivo: AreaNoArquivo): EstadoDaArea =>
   });
 
 const alvoDoArquivo = (arquivo: AlvoNoArquivo): Alvo =>
-  semAusentes<Alvo>({
+  semAusentes<Omit<Alvo, 'arrasto'>>({
     indice: arquivo.index,
     tipo: arquivo.kind,
     area: arquivo.area,

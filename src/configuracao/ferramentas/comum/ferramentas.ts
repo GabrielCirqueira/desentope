@@ -143,12 +143,14 @@ export const GESTOS = {
     golpeEmSegundos: 0.45,
     parteDaBatida: 0.55,
     /** Rende isto a mais do que puxar no mesmo tempo. */
-    fatorDaPotencia: 1.25,
+    fatorDaPotencia: 4.6,
+    /** Clicar nesta sobra de tempo já pede a machadada seguinte. */
+    pedidoAntesEmSegundos: 0.15,
   },
   sledgehammer: {
     elevacaoEmSegundos: 0.6,
     quedaEmSegundos: 0.15,
-    fatorDaPotencia: 1.5,
+    fatorDaPotencia: 4.8,
   },
   hose: {
     /** Um monte inteiro, no nível 1. */

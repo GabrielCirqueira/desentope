@@ -81,6 +81,10 @@ export const SENSACAO = {
     inclinacaoMaximaEmRadianos: 0.21,
     /** O tranco na câmera quando ele solta, em relação ao de uma puxada. */
     tremorDaSoltura: 2.5,
+    /** Cada vez que ele cede: o lodo espirra e a câmera sente. */
+    alturaDoRespingoEmMetros: 0.15,
+    respingosAoCeder: 26,
+    tremorAoCeder: 1.4,
     vooEmSegundos: 1.2,
     /** Altura do arco, acima da reta entre o ponto de saída e o caminhão. */
     arcoEmMetros: 4.5,

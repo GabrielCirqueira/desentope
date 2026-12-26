@@ -101,7 +101,9 @@ export function criarDesenhoDoGancho(
   /** Quanto falta para a corda esticar: solta no ar, meio frouxa parada, reta recuando. */
   function assentarFolga(estado: EstadoDoJogo, dtEmSegundos: number): void {
     const preso = estado.hook.etapa === 'stuck';
-    const desejado = !preso ? 1 : ehAndandoParaTras(estado) ? 0 : DESENHO_DO_GANCHO.emPeFolga;
+    const grande = estado.alvos[estado.hook.alvo]?.tipo === 'big';
+    const esticada = grande ? estado.hook.carga : ehAndandoParaTras(estado) ? 1 : 0;
+    const desejado = preso ? DESENHO_DO_GANCHO.emPeFolga * (1 - esticada) : 1;
     folga += (desejado - folga) * (1 - Math.exp(-dtEmSegundos / DESENHO_DO_GANCHO.folgaEmSegundos));
   }
 

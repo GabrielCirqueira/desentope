@@ -78,7 +78,7 @@ export function criarSonsDoQuadro(audio: MotorDoAudio, jogo: Jogo) {
     audio.somContinuo('suction', em && ferramenta === 'suction');
     const mirado = jogo.estado.alvos[jogo.estado.alvoDaMira] !== undefined;
     audio.somContinuo('rakeLoop', em && jogo.estado.ferramentas.segurado === 'rake' && mirado);
-    audio.somContinuo('bigStrain', em && jogo.estado.alvos[jogo.estado.alvoDaMira]?.tipo === 'big');
+    audio.somContinuo('bigStrain', jogo.estado.hook.carga > 0);
     audio.definirAbafado(tela === 'shop' || tela === 'collection');
     ambiente(jogo.estado, dtEmSegundos);
   };

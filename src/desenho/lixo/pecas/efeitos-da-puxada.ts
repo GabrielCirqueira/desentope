@@ -121,11 +121,23 @@ export function criarEfeitosDaPuxada(
   const gestos = criarDesenhosDoGesto(cena, camera, modelos, ferramenta, (tipo, lugar) => {
     const { particula } = pegarMaterial(tipo === 'axe' ? 'wood' : 'concrete');
     particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula);
+    particulas.avisar(lugar, DESENHO_DO_GOLPE.poeira, DESENHO_DO_GOLPE.po[tipo]);
     tremor.empurrar(DESENHO_DO_GOLPE.tremor[tipo]);
   });
   const continuo = criarEfeitosContinuos(cena, camera, ferramenta, particulas);
   const { limpoEm, caiuEm } = criarEstouros(particulas, faiscas, tremor);
   let mirado: EstadoDoJogo | null = null;
+
+  /** O objeto grande sai com um tranco; quando só se arrasta, o lodo espirra em volta. */
+  function reagirAoGrande(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+    if (evento.type === 'grandeSolto') tremor.empurrar(SENSACAO.big.tremorDaSoltura);
+    if (evento.type !== 'grandeCedeu') return;
+    const alvo = estado.alvos[evento.alvo];
+    if (!alvo) return;
+    ponto.set(alvo.x, alvo.y + SENSACAO.big.alturaDoRespingoEmMetros, alvo.z);
+    particulas.avisar(ponto, SENSACAO.big.respingosAoCeder, pegarMaterial('mud').particula);
+    tremor.empurrar(SENSACAO.big.tremorAoCeder);
+  }
 
   const mexerEm = criarReacaoDaPuxada(ferramenta, particulas, faiscas, tirado, tremor);
 
@@ -135,7 +147,7 @@ export function criarEfeitosDaPuxada(
       // Batida seca: a ferramenta bate e nada sai.
       if (evento.type === 'ferramentaErrada' || evento.type === 'alvoPreso')
         ferramenta.empurrar(EMPURROES_SECOS_POR_SEGUNDO);
-      if (evento.type === 'grandeSolto') tremor.empurrar(SENSACAO.big.tremorDaSoltura);
+      reagirAoGrande(evento, estado);
       if (evento.type === 'tabuaDaLoja') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
       else if (evento.type === 'monteCaiu') caiuEm(estado, evento.alvo, evento.desabou);
       else if (evento.type === 'alvoLimpo') limpoEm(estado, evento.alvo);

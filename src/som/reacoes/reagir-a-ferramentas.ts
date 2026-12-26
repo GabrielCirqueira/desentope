@@ -64,11 +64,24 @@ function reagirAGolpe(audio: MotorDoAudio, evento: EventoDoJogo): void {
   else audio.tocar('pullConcrete', 1, 0, AUDIO.inclinacaoDaMarreta);
 }
 
+/** O tranco no objeto grande, e ele rangendo quando se arrasta. */
+function reagirATranco(audio: MotorDoAudio, evento: EventoDoJogo): void {
+  if (evento.type === 'trancoDado') {
+    const bom = evento.qualidade === 'good';
+    audio.tocar('hook', 1, 0, bom ? AUDIO.inclinacaoDoTrancoBom : AUDIO.inclinacaoDoTrancoComum);
+    if (bom) audio.tocar('cleanStep');
+  }
+  if (evento.type !== 'grandeCedeu') return;
+  audio.tocar('pullWood', 1, 0, AUDIO.inclinacaoDoRangido);
+  audio.tocar('mudClod');
+}
+
 /** O gancho que sai e prende, e as folhas que o rastelo entrega. */
 export function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
   if (evento.type === 'ganchoJogado')
     audio.tocar('hook', AUDIO.volumeDoArremessoDoGancho, 0, AUDIO.inclinacaoDoArremessoDoGancho);
   if (evento.type === 'ganchoPreso') audio.tocar('hook');
+  reagirATranco(audio, evento);
   if (evento.type === 'monteLavado') audio.tocar('cleanStep');
   reagirAGolpe(audio, evento);
   if (evento.type === 'paJogada') {

@@ -25,7 +25,7 @@ export function puxarParceiro(estado: EstadoDoJogo, primeiro: Alvo, eventos: Eve
   const parceiro = estado.alvos[estado.hook.parceiro];
   if (!parceiro || parceiro.pecasRestantes === 0) return;
   const menos = primeiro.pecasRestantes === 0 ? totalDoGrande(dadosDe(estado), parceiro) : 0;
-  usarUmaVez(estado, parceiro, eventos, { menos });
+  usarUmaVez(estado, parceiro, eventos, { menos, semRaro: true });
 }
 
 /** O tranco do gancho no objeto grande: solta de uma vez. Verdadeiro se soltou. */

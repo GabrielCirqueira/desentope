@@ -7,6 +7,7 @@ import { ehFerramentaDoGolpe, zerarGolpe } from '#regras/ferramentas/golpe/golpe
 import { atualizarPa } from '#regras/ferramentas/pa/pa';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { atualizarTranco } from '#regras/lixo/usar/dar-tranco';
 import { usarUmaVez } from '#regras/lixo/usar/uma-puxada';
 import { arrancar, estaLigado, puxarParceiro } from '#regras/lixo/usar/usar-gancho';
 import { atualizarUsoDoGolpe } from '#regras/lixo/usar/usar-golpe';
@@ -39,6 +40,14 @@ function usarComTemposProprios(
 const estaLavando = (estado: EstadoDoJogo, alvo: Alvo): boolean =>
   estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo);
 
+/** Preso num objeto grande, o gancho puxa em trancos. */
+const puxarOGrande = (
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dt: number,
+  eventos: EventoDoJogo[],
+): boolean => arrancar(estado, dt, eventos) || atualizarTranco(estado, segurado, dt, eventos);
+
 /** Segurar o botão puxa o alvo mirado, no ritmo da melhoria de Velocidade. */
 export function atualizarUso(
   estado: EstadoDoJogo,
@@ -50,7 +59,7 @@ export function atualizarUso(
   if (usarComTemposProprios(estado, segurado, dt, eventos)) return;
   if (estado.ferramentas.segurado === 'grabber') passoDoCombo(estado, false, dt, eventos);
   const ligado = estaLigado(estado, segurado, dt, eventos);
-  if (arrancar(estado, dt, eventos)) return;
+  if (puxarOGrande(estado, segurado, dt, eventos)) return;
   if (!segurado) {
     esvaziarGarrafas(estado, dt, eventos);
     estado.esperaDaPuxadaEmSegundos = Math.max(estado.esperaDaPuxadaEmSegundos, 0);

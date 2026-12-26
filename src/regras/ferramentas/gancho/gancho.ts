@@ -2,6 +2,7 @@
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { NIVEIS_DO_GANCHO } from '#configuracao/ferramentas/gancho/niveis-do-gancho';
+import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
 import { ehAndandoParaTras } from '#regras/ferramentas/comum/gestos';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { parceiroDe } from '#regras/ferramentas/comum/niveis-altos';
@@ -22,6 +23,10 @@ export interface EstadoDoGancho {
   parceiro: number;
   /** Preso num objeto grande: há quanto tempo a pessoa recua sem parar. */
   arranqueEmSegundos: number;
+  /** Preso num objeto grande: de 0 a 1, quanto a corda está esticada. */
+  carga: number;
+  /** Preso num objeto grande: há quanto tempo o botão está solto. */
+  soltoEmSegundos: number;
   /** Já lançou neste clique: segurando, só sai de novo se houver outro alvo na mira. */
   gasto: boolean;
 }
@@ -32,6 +37,8 @@ export const criarGancho = (): EstadoDoGancho => ({
   alvo: -1,
   parceiro: -1,
   arranqueEmSegundos: 0,
+  carga: 0,
+  soltoEmSegundos: 0,
   gasto: false,
 });
 
@@ -39,6 +46,8 @@ function entrar(gancho: EstadoDoGancho, etapa: EtapaDoGancho): void {
   gancho.etapa = etapa;
   gancho.segundos = 0;
   gancho.arranqueEmSegundos = 0;
+  gancho.carga = 0;
+  gancho.soltoEmSegundos = 0;
 }
 
 function podeLancar(estado: EstadoDoJogo): boolean {
@@ -78,6 +87,14 @@ function pousar(estado: EstadoDoJogo, segurado: boolean, eventos: EventoDoJogo[]
   entrar(gancho, 'returning');
 }
 
+/** Num objeto grande, soltar é dar o tranco: o gancho espera um pouco pelo seguinte. */
+function largou(estado: EstadoDoJogo, segurado: boolean, dt: number): boolean {
+  const { hook: gancho } = estado;
+  gancho.soltoEmSegundos = segurado ? 0 : gancho.soltoEmSegundos + dt;
+  if (estado.alvos[gancho.alvo]?.tipo !== 'big') return !segurado;
+  return gancho.soltoEmSegundos > TRANCO.esperaEmSegundos;
+}
+
 /**
  * Anda com o gancho um passo. Devolve verdadeiro enquanto ele está preso e puxando: só então a
  * regra de puxar tira peças.
@@ -102,7 +119,7 @@ export function atualizarGancho(
   else if (gancho.etapa === 'stuck') {
     const alvo = estado.alvos[gancho.alvo];
     const livre = !alvo || alvo.pecasRestantes === 0 || estado.alvoDaMira !== gancho.alvo;
-    if (!segurado || livre) entrar(gancho, 'returning');
+    if (largou(estado, segurado, dtEmSegundos) || livre) entrar(gancho, 'returning');
   }
   return gancho.etapa === 'stuck';
 }

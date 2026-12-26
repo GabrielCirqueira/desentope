@@ -1,5 +1,15 @@
 // Como o golpe do machado e da marreta aparece.
+
 import type { DesvioDaPose } from '#configuracao/ferramentas/pa/pa-na-tela';
+import type { Material } from '#configuracao/lixo/materiais';
+
+/** Pó: grão leve, que quase flutua. */
+const poDe = (cor: number): Material['particula'] => ({
+  cor,
+  forma: [0.7, 0.7, 0.7],
+  escalaDaGravidade: 0.25,
+  cambalhotaEmRadianosPorSegundo: 3,
+});
 
 /** O machado e a marreta na mão, e a peça que eles quebram. */
 const POSES: Record<'axe' | 'sledgehammer', { erguido: DesvioDaPose; batido: DesvioDaPose }> = {
@@ -27,6 +37,12 @@ export const DESENHO_DA_RACHADURA = {
 
 export const DESENHO_DO_GOLPE = {
   poses: POSES,
+  /** Ao encostar, a ferramenta para este instante. */
+  pausaEmSegundos: 0.05,
+  /** A marreta no alto: a borda dela acende. */
+  borda: { cor: 0xffd23f, espessuraEmMetros: 0.007, acesaEmSegundos: 0.12 },
+  poeira: 14,
+  po: { axe: poDe(0xc9a878), sledgehammer: poDe(0xb8b2a6) },
   /** O machado sobe até esta parte do golpe; depois desce até encostar. */
   parteDaSubida: 0.4,
   /** A marreta volta à mão depois de bater. */

@@ -3,6 +3,7 @@
 export const textosDaMira = {
   'target.use.pile': 'Puxar',
   'target.use.big': 'Arrancar',
+  'target.use.bigLesson': 'Segure e solte na faixa clara',
   'target.use.drain': 'Abrir',
   'target.rakeLoad': '{quantidade} juntas',
   'target.rakeFull': '{quantidade} juntas: solte!',

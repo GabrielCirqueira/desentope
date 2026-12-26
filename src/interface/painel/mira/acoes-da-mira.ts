@@ -13,8 +13,9 @@ import {
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
-import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
+import { pegarDicaDoAlvo, type TipoPuxado } from '#regras/lixo/alvos/alvo-na-mira';
 import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
+import { aprendendoAArrancar } from '#regras/objetos-grandes/objetos-grandes';
 import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
@@ -123,11 +124,16 @@ function acaoDaFerramenta(precisar: IdDaFerramentaDeGari, possuido: boolean): Ac
   return { chave: null, chaveDoLugar, texto: t(`tool.${precisar}` as ChaveDoTexto), icone };
 }
 
+const verboDoAlvo = (estado: EstadoDoJogo, alvo: TipoPuxado): string =>
+  alvo === 'big' && aprendendoAArrancar(estado)
+    ? t('target.use.bigLesson')
+    : t(`target.use.${alvo}`);
+
 /** O que dizer do alvo mirado; `undefined` sem alvo. */
 function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
   const dica = pegarDicaDoAlvo(estado);
   if (dica.tipo === 'use') {
-    const uso = t(`target.use.${dica.alvo}`);
+    const uso = verboDoAlvo(estado, dica.alvo);
     const texto = dica.lavado ? `${uso} · ${t('target.washed')}` : uso;
     return { chave: 'key.click', texto };
   }

@@ -62,6 +62,11 @@ export const AUDIO = {
   volumeDaVenda: 0.5,
   subidaDaInclinacaoDaVenda: 0.9,
   volumeDaTampa: 0.6,
+  inclinacaoDoTrancoBom: 1.25,
+  inclinacaoDoTrancoComum: 0.9,
+  /** O objeto grande range quando cede, bem grave. */
+  inclinacaoDoRangido: 0.55,
+  silencioAntesDoBaqueEmSegundos: 0.08,
   /** A marreta bate mais grave que a pá. */
   inclinacaoDaMarreta: 0.75,
   /** As folhas do rastelo chegam à mochila este tempo depois de soltar. */

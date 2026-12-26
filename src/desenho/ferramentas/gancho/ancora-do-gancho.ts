@@ -26,6 +26,8 @@ export function ancoraDe(
     return;
   }
   pegarCentroDoAlvo(alvo, saida);
+  saida.x += alvo.arrasto?.x ?? 0;
+  saida.z += alvo.arrasto?.z ?? 0;
   fundo.set(camera.position.x - saida.x, 0, camera.position.z - saida.z).normalize();
   saida.addScaledVector(
     fundo,

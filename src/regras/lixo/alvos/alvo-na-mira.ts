@@ -78,6 +78,10 @@ function aindaPreso(atual: Alvo | undefined, alcance: number): boolean {
   return anguloPara(atual, alcance) <= MIRA.travaEmGraus * RADIANOS;
 }
 
+/** Entre um tranco e outro o botão está solto, mas o gancho continua no objeto grande. */
+const entreTrancos = (estado: EstadoDoJogo, atual: Alvo | undefined): boolean =>
+  estado.hook.etapa === 'stuck' && atual?.tipo === 'big';
+
 /**
  * O alvo que a pessoa quer usar, ou -1. Nota = ângulo e distância, com vantagem para o atual.
  * `held`: o botão está segurado, e então o alvo fica preso.
@@ -87,7 +91,8 @@ export function escolherAlvo(estado: EstadoDoJogo, segurado: boolean): number {
   lerOlho(estado);
   const atual = estado.alvos[estado.alvoDaMira];
   const alcance = alcanceDe(estado);
-  if (segurado && aindaPreso(atual, alcance + arrastoDe(estado))) return estado.alvoDaMira;
+  if ((segurado || entreTrancos(estado, atual)) && aindaPreso(atual, alcance + arrastoDe(estado)))
+    return estado.alvoDaMira;
   recolherProximoDaqui(estado.alvos, estado.jogador.x, estado.jogador.z, candidatos, alcance);
   let melhor = -1;
   let melhorPlacar = Number.POSITIVE_INFINITY;

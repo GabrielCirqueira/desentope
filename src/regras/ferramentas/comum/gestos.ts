@@ -4,6 +4,7 @@ import {
   type IdDaFerramentaDeGari,
   NIVEIS_DA_FERRAMENTA,
 } from '#configuracao/ferramentas/comum/ferramentas';
+import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { faixaDaPa, pecasDoGancho } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { criarGolpe, type EstadoDoGolpe } from '#regras/ferramentas/golpe/golpe';
@@ -93,7 +94,9 @@ export function potenciaDoGesto(estado: EstadoDoJogo, base: Potencia): Potencia 
   if (estado.ferramentas.segurado === 'rake') {
     fator = paraTras ? GESTOS.rake.paraTrasFator : GESTOS.rake.emPeFator;
   } else if (estado.ferramentas.segurado === 'hook') {
-    fator = paraTras ? GESTOS.hook.paraTrasFator : GESTOS.hook.emPeFator;
+    const grande = estado.alvos[estado.hook.alvo]?.tipo === 'big';
+    if (grande) fator = paraTras ? TRANCO.recuandoFator : 1;
+    else fator = paraTras ? GESTOS.hook.paraTrasFator : GESTOS.hook.emPeFator;
   }
   fator *= potenciaDoNivel(estado.ferramentas.segurado, nivelDaFerramenta(estado));
   return { ...base, strength: base.strength * fator, emUmaVez: emUmaVezDe(estado) };

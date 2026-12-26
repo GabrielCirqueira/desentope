@@ -79,7 +79,8 @@ function reagirAGrande(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
 function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo): boolean {
   if (evento.type === 'grandeSolto') {
-    audio.tocar('bigRelease');
+    // Um instante de silêncio antes do baque: o rangido da corda já parou.
+    audio.tocar('bigRelease', 1, AUDIO.silencioAntesDoBaqueEmSegundos);
     audio.tocar('truck', 1, AUDIO.atrasoDoCaminhaoEmSegundos);
   }
   reagirAGesto(audio, evento);

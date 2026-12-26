@@ -1,5 +1,6 @@
 // Arrancar um objeto grande.
 
+import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
@@ -13,6 +14,14 @@ export function totalDoGrande(dados: DadosDaRegiao, alvo: Alvo): number {
   const area = dados.areas[alvo.area];
   if (!area) return Number.POSITIVE_INFINITY;
   return area.resistencia * REGRAS_DO_ALVO.big.fatorDaResistencia * area.pecasPorGrande;
+}
+
+/** Os primeiros objetos grandes: a mira ainda ensina a faixa clara. */
+export function aprendendoAArrancar(estado: EstadoDoJogo): boolean {
+  let tirados = 0;
+  for (const alvo of estado.alvos)
+    if (alvo.tipo === 'big' && alvo.pecasRestantes === 0) tirados += 1;
+  return estado.regiao === 'plaza' && tirados < TRANCO.objetosDaLicao;
 }
 
 /** De 0 a 1: quanto do objeto grande já cedeu. */

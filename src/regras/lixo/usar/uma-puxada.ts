@@ -53,6 +53,8 @@ interface Puxada {
   menos?: number;
   /** As peças vão direto para a caçamba, vendidas. */
   paraCacamba?: boolean;
+  /** Não troca a puxada por um raro que esteja por perto. */
+  semRaro?: boolean;
 }
 
 const SIMPLES: Puxada = {};
@@ -62,14 +64,14 @@ export function usarUmaVez(
   estado: EstadoDoJogo,
   alvo: Alvo | undefined,
   eventos: EventoDoJogo[],
-  { fator = 1, menos = 0, paraCacamba = false }: Puxada = SIMPLES,
+  { fator = 1, menos = 0, paraCacamba = false, semRaro = false }: Puxada = SIMPLES,
 ): void {
   const potencia = potenciaDe(estado);
   potencia.strength = Math.max(potencia.strength * fator, menos);
   potencia.paraCacamba = paraCacamba;
   const from = eventos.length;
   // Um raro à vista e ao alcance vem primeiro: o mesmo clique o recolhe, sem usar a mochila.
-  if (recolherRaroNoAlcance(estado, eventos)) {
+  if (!semRaro && recolherRaroNoAlcance(estado, eventos)) {
     ponte(estado, from, eventos, false);
     return;
   }

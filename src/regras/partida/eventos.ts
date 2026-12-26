@@ -61,6 +61,10 @@ export type EventoDoJogo =
   /** O gancho saiu da mão (`target` -1: para o vazio) e o gancho prendeu. */
   | { type: 'ganchoJogado'; alvo: number }
   | { type: 'ganchoPreso'; alvo: number }
+  /** O tranco do gancho num objeto grande, com o quanto a corda estava esticada. */
+  | { type: 'trancoDado'; alvo: number; qualidade: 'good' | 'miss' | 'auto'; carga: number }
+  /** O objeto grande se arrastou um pouco: na primeira, na segunda ou na terceira vez. */
+  | { type: 'grandeCedeu'; alvo: number; etapa: number }
   /** A pá jogou: na faixa (o dobro), fora dela (metade) ou sozinha, no fim. */
   | {
       type: 'paJogada';
