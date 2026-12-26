@@ -83,11 +83,8 @@ def relativas(bases):
 
 def em_ingles(bases):
     import nomes
-    voltar = nomes.todo_o_projeto()
-    try:
-        linhas, _ = nomes.levantar([nome(a) for a in arquivos(*bases) if not livre(a)])
-    finally:
-        voltar()
+    # Só lê: cada pasta tem o próprio tsconfig.json, e nada precisa ser trocado no disco.
+    linhas, _ = nomes.levantar([nome(a) for a in arquivos(*bases) if not livre(a)])
     PRESOS[:] = [f"{x['onde']}: {x['atual']}" for x in linhas if x["aviso"]]
     return (f"{x['onde']}: {x['atual']}" for x in linhas if not x["aviso"])
 
