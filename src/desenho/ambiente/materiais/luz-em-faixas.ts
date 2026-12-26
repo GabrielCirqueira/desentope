@@ -34,8 +34,10 @@ float vivid = held ? 1. : ${glsl(LUZ_REALISTA.vivacidade)};
 #else
 float vivid = 1.;
 #endif
+// A lama fica com a cor dela, a mesma do manto.
+vivid = mix(vivid, 1., mudQ);
 if (!held) vivid *= mix(1., ${glsl(LUZ_REALISTA.vivacidadeDaFachada)}, vFacade);
-color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, mix(vivid, ${glsl(CARTOON.vivacidade)}, uCartoon)));`;
+color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, mix(vivid, ${glsl(CARTOON.vivacidade)}, uCartoon * (1. - mudQ))));`;
 
 /** Quanto o sol pega de frente. Fora de qualquer `if`: a borda da faixa compara pixels vizinhos. */
 export const DE_FRENTE = /* glsl */ `

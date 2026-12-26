@@ -22,7 +22,7 @@ import type { AreaBaixa } from '#configuracao/regioes/mapa';
 import { criarReflexo, type Reflexo } from '#desenho/agua/reflexo';
 import { FRAGMENTO, VERTICE, W } from '#desenho/agua/sombreador-da-agua';
 import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { SEM_AGUA, UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 
 export interface DesenhoDaAgua {
   readonly malha: Mesh;
@@ -77,10 +77,10 @@ function criarFolhaDaAgua(
       uColor: { value: new Color(MUNDO.corDaAgua) },
       uOpacity: { value: MUNDO.opacidadeDaAgua },
       ...valores,
+      ...UNIFORMES_DO_LODO,
       uSkyTop: { value: ceu.topo },
       uSkyHorizon: { value: ceu.horizonte },
       ...uniformesDoReflexo(reflexo),
-      ...UNIFORMES_DO_LODO,
     },
     transparent: true,
     depthWrite: false,
@@ -123,6 +123,7 @@ export function criarDesenhoDaAgua(
     uHalf: { value: meio },
   };
   const malha = criarFolhaDaAgua(area, ceu, reflexo, valores);
+  UNIFORMES_DO_LODO.uLugarDaAgua.value.set(centro.x, centro.y, meio.x, meio.y);
 
   return {
     malha,
@@ -137,12 +138,14 @@ export function criarDesenhoDaAgua(
       );
       centro.set(proximo.xDoCentro, proximo.zDoCentro);
       meio.set(proximo.larguraEmMetros / 2, proximo.profundidadeEmMetros / 2);
+      UNIFORMES_DO_LODO.uLugarDaAgua.value.set(centro.x, centro.y, meio.x, meio.y);
     },
     atualizar(alturaEmMetros, quadroEmSegundos, direcaoDoSol) {
       malha.position.y = alturaEmMetros;
       altura.value = alturaEmMetros;
       // Praça seca: sem a folha d'água piscando rente ao piso.
       malha.visible = alturaEmMetros > W.visivelAcimaEmMetros;
+      UNIFORMES_DO_LODO.uAguaDaLama.value = malha.visible ? alturaEmMetros : SEM_AGUA;
       tempo.value += quadroEmSegundos;
       sol.value.copy(direcaoDoSol);
     },

@@ -136,7 +136,7 @@ export function atualizarPartes(
   efeitos.atualizar(quadroEmSegundos);
   objetosGrandes.atualizar(quadroEmSegundos);
   dinheiro.atualizar(estado, quadroEmSegundos);
-  impactos.atualizar(estado, agua, quadroEmSegundos);
+  impactos.atualizar(estado, quadroEmSegundos);
   atualizarSombra(estado);
   return true;
 }

@@ -30,8 +30,14 @@
 - **Diferente do plano**: A imagem é feita no processador, e não na placa: assim dá para testar sem placa e mandar só o pedaço mexido. A conferência com a grade é feita a cada 0,1 s nas casas que mudaram, em vez de a cada 2 s em todas. O molhado continua na imagem de 10 cm que já existia. Arquivos em `src/desenho/lodo/lama/`, porque a pasta do lodo já tem 12.
 - **Arquivos**: `src/desenho/lodo/lama/`, `src/configuracao/lodo/mascara-da-lama.ts`, `src/regras/lodo/forma-da-passada.ts`, `src/desenho/lodo/lodo.ts`, `testes/desenho/lodo/mascara-da-lama.test.ts`
 
-### ⏳ Tópico 332 — Lama grossa e molhada
-- **Status**: Pendente
+### ✅ Tópico 332 — Lama grossa e molhada
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A lama tem altura de verdade: uma malha de 12 m em volta de quem joga (4 cm entre pontos no Ultra, 8 cm no Normal), com caroços, fundo escuro molhado, barranco na beirada e sombra no piso limpo. Fora dela o piso pinta a mesma lama. No Leve, cor lisa com beirada macia. No Cartoon, dois tons sem reflexo fino. Sumiram o risco branco da água e o halo escuro dos montes tirados. A lama afina em volta de lixo solto, mancha e ralo.
+- **Verificação**: Fotos no Ultra e no Leve nas duas luzes, e no Normal na realista, comparadas com lama-aprovada.png. Um quadro com a lama na tela toda (mediana): Ultra 7,1 a 7,5 ms (antes 8,2), Normal 4,5 a 4,7 (antes 5,1), Leve 3,0 a 3,2 (antes 3,0). Abrir no Ultra, já aquecido: 4,3 a 4,8 s (antes 4,1 a 4,3). Em 20 m andados a malha não saiu da própria grade. make check passa.
+- **Pendente**: O Cartoon do Normal não foi fotografado, e os pontos 4 e 6 só no Ultra, antes do último ajuste de cor. Ver em movimento, jogando.
+- **Diferente do plano**: O material ficou em src/desenho/lodo/lama/ (a pasta lodo já tem 12 arquivos). A luz-realista.ts e a espuma-da-borda.ts não precisaram mudar: o risco branco vinha do sombreador da água.
+- **Arquivos**: src/desenho/lodo/lama/, src/configuracao/lodo/aparencia-da-lama.ts, src/desenho/agua/sombreador-da-agua.ts, src/desenho/ambiente/materiais/
 
 ### ⏳ Tópico 333 — Passou, limpou
 - **Status**: Pendente

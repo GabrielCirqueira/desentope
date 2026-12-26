@@ -95,7 +95,7 @@ if (ultra > .01) {
 /** Tirado da altura da textura, sem mapa de normais; some com a distância. */
 export const RELEVO_DO_ULTRA = /* glsl */ `
 #ifdef COM_DETALHE
-float bump = ultra * (1. - uCartoon) * (1. - smoothstep(9., 20., distance(cameraPosition, vW)));
+float bump = (1. - mudQ) * ultra * (1. - uCartoon) * (1. - smoothstep(9., 20., distance(cameraPosition, vW)));
 if (bump > .01) {
   float upX = textureGrad(uUltra, vec3(vDetail.xy + detailX, layer), detailX, detailY).a - ultraHigh;
   float upY = textureGrad(uUltra, vec3(vDetail.xy + detailY, layer), detailX, detailY).a - ultraHigh;
@@ -105,5 +105,5 @@ if (bump > .01) {
   n = normalize(abs(det) * n - sign(det) * (upX * r1 + upY * r2) * (.009 * meters * bump));
   normal = normalize((viewMatrix * vec4(n, 0.)).xyz);
 }
-rough = clamp(rough + (.5 - ultraHigh) * .35 * ultra, .04, 1.);
+rough = clamp(rough + (.5 - ultraHigh) * .35 * ultra * (1. - mudQ), .04, 1.);
 #endif`;

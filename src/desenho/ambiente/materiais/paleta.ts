@@ -8,7 +8,8 @@ import {
   NearestFilter,
   type Object3D,
   type Texture,
-  type Vector3,
+  Vector3,
+  Vector4,
 } from 'three';
 import type { LuzGravada } from '#desenho/ambiente/luz-gravada';
 import {
@@ -17,7 +18,15 @@ import {
 } from '#desenho/ambiente/materiais/material-da-superficie';
 
 // Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
+/** A sombra gravada do chão e a direção do sol, para o manto de lama usar a mesma luz do piso. */
+const criarLuzDoChao = () => ({
+  uFloor: { value: null as Texture | null },
+  uFloorArea: { value: new Vector4(0, 0, 1, 0) },
+  uSun: { value: new Vector3(0, 1, 0) },
+});
+
 export interface Paleta {
+  readonly luzDoChao: ReturnType<typeof criarLuzDoChao>;
   /** `textura` é a do Ultra; nos outros níveis, nula. */
   aplicar(modelo: Object3D, gravado: LuzGravada, textura: DataArrayTexture | null): void;
   /** Vento, molhado e luz do sol nas superfícies. */
@@ -75,6 +84,11 @@ const chaveDoMaterial = ({ name: nome, vertexColors }: MeshStandardMaterial): st
 export function criarPaleta(): Paleta {
   const compartilhado = new Map<string, { origem: MeshStandardMaterial; simples: Material }>();
   const superficies: Superficie[] = [];
+  const luzDoChao = criarLuzDoChao();
+  const guardarChao = ({ floor, areaDoChao }: LuzGravada): void => {
+    luzDoChao.uFloor.value = floor;
+    luzDoChao.uFloorArea.value.copy(areaDoChao);
+  };
 
   const escolher = (
     material: Material,
@@ -99,14 +113,18 @@ export function criarPaleta(): Paleta {
   };
 
   return {
+    luzDoChao,
     atualizar(quadroEmSegundos, aguaEmMetros, direcaoDoSol) {
+      luzDoChao.uSun.value.copy(direcaoDoSol);
       for (const superficie of superficies)
         superficie.atualizar(quadroEmSegundos, aguaEmMetros, direcaoDoSol);
     },
     definirChao(gravado) {
+      guardarChao(gravado);
       for (const superficie of superficies) superficie.definirChao(gravado);
     },
     aplicar(modelo, gravado, textura) {
+      if (!luzDoChao.uFloor.value) guardarChao(gravado);
       modelo.traverse((objeto) => {
         if (objeto instanceof Mesh && !Array.isArray(objeto.material)) {
           objeto.material = escolher(objeto.material, gravado, textura);

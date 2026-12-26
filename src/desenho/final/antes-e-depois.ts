@@ -7,7 +7,8 @@ import { ABERTURA } from '#configuracao/jogador/camera';
 import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
-import { lodoDaPrevia, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+import { lodoDaPrevia } from '#desenho/lodo/lodo';
 import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 
 export interface Comparacao {

@@ -28,6 +28,8 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 4. `src/regras/lodo/escovao/pagar-lodo.ts` paga, e `src/regras/lodo/escovao/sem-parar.ts` cuida do multiplicador.
 5. `src/regras/lodo/fechar-bloco.ts` termina os blocos quase limpos e avisa com `blocoLimpo`.
 6. `src/desenho/lodo/lama/mascara-da-lama.ts` mantém uma imagem mais fina que a grade, só de desenho, e pinta nela a passada na largura exata do Escovão. `src/desenho/lodo/lodo.ts` a entrega ao chão e à água.
+7. `src/desenho/lodo/lama/manto-de-lama.ts` levanta essa imagem numa malha de 12 m em volta de quem joga: é a lama grossa, com barranco. Longe dela o piso pinta a mesma lama, sem altura. No Leve não há malha.
+8. `src/desenho/lodo/lama/assar-lama.ts` faz uma vez, ao abrir, a imagem dos caroços. Nada disso é calculado a cada quadro.
 
 A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). O que ela limpa continua igual: quem mostra a largura de verdade é a faixa no chão.
 
@@ -44,6 +46,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | a forma, a largura e o pagamento do Escovão | `src/configuracao/lodo/escovoes.ts` |
 | o que os níveis 15 e 20 fazem | `src/configuracao/lodo/niveis-do-escovao.ts` |
 | o ritmo do "Sem parar" | `src/configuracao/comercio/sem-parar.ts` |
+| a grossura, a cor, o brilho e a malha da lama | `src/configuracao/lodo/aparencia-da-lama.ts` |
 | a beirada da passada e a lama que junta nela | `src/configuracao/lodo/mascara-da-lama.ts` |
 | quantos pontos tem a imagem fina em cada nível | `src/configuracao/qualidade/niveis.ts` |
 | o preço e a largura por nível | `src/configuracao/comercio/melhorias.ts` |
@@ -51,6 +54,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | a aparência da espuma | `src/desenho/lodo/espuma-da-borda.ts` |
 
 ## Cuidados
+- A lama tem uns 14 cm: o que é baixo ficaria enterrado. `src/desenho/lodo/lama/afinar-embaixo.ts` a deixa fina em volta de lixo solto, mancha e ralo.
 - A imagem fina nunca decide nada: quem paga, conta e salva é a grade. Se as duas discordam, `corrigir-mascara.ts` refaz a imagem. A forma da passada é uma conta só, em `src/regras/lodo/forma-da-passada.ts`, usada pelas regras e pelo desenho.
 - A grade vai para o arquivo salvo, comprimida por `src/regras/lodo/lodo-compactado.ts`. Mudar o tamanho dela estraga as partidas guardadas.
 - Só o chão que a pessoa alcança conta para o placar: `src/regras/lodo/lodo-que-conta.ts`. Sem isso, a praça nunca chegaria a 100%.

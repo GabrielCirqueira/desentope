@@ -9,7 +9,7 @@ import {
   type Scene,
 } from 'three';
 import { ROLO_DE_LODO as ROLO } from '#configuracao/lodo/sensacao-de-limpar';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { criarTorroes } from '#desenho/lodo/torroes';
 import { criarRolo } from '#regras/lodo/encher-o-rolo';
 import type { EstadoDoJogo } from '#regras/partida/estado';

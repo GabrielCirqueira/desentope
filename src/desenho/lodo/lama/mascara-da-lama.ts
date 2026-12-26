@@ -25,6 +25,7 @@ export function criarMascara(lado: number) {
     dados,
     lado,
     mexido,
+    mexeu,
     /** Partida aberta ou região trocada: a imagem inteira nasce da grade. */
     montar(casas: Uint8Array): void {
       dados.fill(0);

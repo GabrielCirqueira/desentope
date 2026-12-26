@@ -16,7 +16,7 @@ import { UNIFORMES_DO_ESTILO } from '#desenho/ambiente/materiais/luz-em-faixas';
 import { FRAGMENTO } from '#desenho/ambiente/materiais/sombreador-da-luz';
 import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
 import { VERTICE } from '#desenho/ambiente/materiais/vertice-da-superficie';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 
 export interface Superficie {

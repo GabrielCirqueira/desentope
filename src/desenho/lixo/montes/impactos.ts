@@ -1,10 +1,9 @@
-// O que a praça faz em resposta: o caminhão, o tranco e a marca dos montes.
+// O que a praça faz em resposta: o caminhão, o tranco e os ralos.
 import type { Scene } from 'three';
 import { QUEDA_DO_MONTE } from '#configuracao/lixo/queda-do-monte';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { criarDesenhoDoRalo } from '#desenho/agua/ralo';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import { criarMarcasDoMonte } from '#desenho/lixo/montes/marca-do-monte';
 import { criarVidaDoAmbiente } from '#desenho/praca/vida-que-volta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -62,7 +61,6 @@ function criarCongelamento() {
 export function criarImpactos(cena: Scene, modelos: AcervoDeModelos) {
   const caminhao = criarBalancoDoCaminhao(cena);
   const congelamento = criarCongelamento();
-  const marcas = criarMarcasDoMonte(cena);
   const ralos = criarDesenhoDoRalo(cena, modelos);
   const vida = criarVidaDoAmbiente(cena, modelos);
   return {
@@ -76,9 +74,8 @@ export function criarImpactos(cena: Scene, modelos: AcervoDeModelos) {
       congelamento.reagir(evento);
       ralos.reagir(evento, estado);
     },
-    atualizar(estado: EstadoDoJogo, aguaEmMetros: number, dtEmSegundos: number): void {
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       caminhao.atualizar(dtEmSegundos);
-      marcas.atualizar(estado.alvos, aguaEmMetros);
       ralos.atualizar(estado, dtEmSegundos);
       vida(estado, dtEmSegundos);
     },

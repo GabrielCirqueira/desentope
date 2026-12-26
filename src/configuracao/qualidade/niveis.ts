@@ -32,6 +32,8 @@ export interface AjusteDaQualidade {
   tamanhoDoMapaDaSombra: number;
   /** Pontos por lado da imagem da lama: múltiplo da grade de 512, que tem casas de 10 cm. */
   ladoDaMascaraDaLama: number;
+  /** Distância entre os pontos da malha que dá altura à lama. Zero: sem malha, só pintada. */
+  malhaDaLamaEmMetros: number;
   /** A resolução começa (e não passa) daqui; 1 = a da tela. */
   escalaMaxima: number;
   /** Até onde a resolução automática pode baixar. Igual a `escalaMaxima`: nunca baixa. */
@@ -54,6 +56,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombrasDoDetalhe: false,
     tamanhoDoMapaDaSombra: 1_024,
     ladoDaMascaraDaLama: 512,
+    malhaDaLamaEmMetros: 0,
     escalaMaxima: 0.85,
     escalaMinima: 0.7,
   },
@@ -72,6 +75,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombrasDoDetalhe: true,
     tamanhoDoMapaDaSombra: 2_048,
     ladoDaMascaraDaLama: 1_024,
+    malhaDaLamaEmMetros: 0.08,
     escalaMaxima: 1,
     escalaMinima: 0.7,
   },
@@ -90,6 +94,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombrasDoDetalhe: true,
     tamanhoDoMapaDaSombra: 4_096,
     ladoDaMascaraDaLama: 2_048,
+    malhaDaLamaEmMetros: 0.04,
     escalaMaxima: 1,
     escalaMinima: 1,
   },

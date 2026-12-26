@@ -44,10 +44,6 @@ export const SENSACAO = {
     particulasDoEstouro: 36,
     /** A cada leva que cai, o monte tomba mais este tanto para quem puxa. */
     inclinacaoDoQuartoEmRadianos: 0.06,
-    /** A marca escura que fica no lodo, em volta de onde estava o monte. */
-    forcaDaMarca: 0.55,
-    fatorDoRaioDaMarca: 1.25,
-    elevacaoDaMarcaEmMetros: 0.05,
     /** Monte de folhas boia: a base fica este tanto abaixo da água, para não sumir dentro dela. */
     afundarDaFolhaEmMetros: 0.05,
   },

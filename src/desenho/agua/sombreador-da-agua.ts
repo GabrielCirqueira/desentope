@@ -2,7 +2,7 @@
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import { FRAGMENTO_DO_REDEMOINHO, VERTICE_DO_REDEMOINHO } from '#desenho/efeitos/redemoinho';
-import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
+import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 
 export const W = OLHAR.water;
 
@@ -34,6 +34,8 @@ varying vec4 vReflect;
 ${FRAGMENTO_DO_REDEMOINHO}
 ${GLSL_DO_LODO}
 void main() {
+  // Embaixo da lama inteira ninguém vê a água: não gasta nada com ela.
+  if (lamaEm(vWorld.xz).r > .8) discard;
   // Duas ondinhas da imagem de detalhe, andando em direções diferentes.
   vec2 a = texture2D(uDetail, vWorld.xz * ${g(W.escalaDaOndulacao * 0.19)} + uTime * vec2(.008, .005)).ba;
   vec2 b = texture2D(uDetail, vWorld.zx * ${g(W.escalaDaOndulacao * 0.31)} - uTime * vec2(.006, .01)).ab;
@@ -59,14 +61,6 @@ void main() {
   float puddle = uHeight < ${g(W.pocaEmMetros)}
     ? clamp(uHeight / ${g(W.pocaEmMetros)} * 1.6 + (patches - .6) * 1.6, 0., 1.) : 1.;
   color += whirlStripes(vWorld.xz, uTime);
-  // Na parte alagada o lodo é uma nata na superfície, com uma linha de espuma na borda.
-  float sludge = sludgeAt(vWorld.xz + q * .12);
-  if (sludge > 0.) {
-    vec3 scum = sludgeColor() * vec3(.62, .72, .5) * (.9 + .5 * max(n.y, 0.)) + mirror * fresnel * .18;
-    color = mix(color, scum, sludge);
-    color = mix(color, vec3(.6, .58, .48), smoothstep(0., .2, sludge) * (1. - smoothstep(.3, .5, sludge)) * .55);
-    alpha = mix(alpha, 1., sludge);
-  }
   gl_FragColor = vec4(color, alpha * puddle);
   ${NEBLINA_ENTAO_TOM}
 }`;

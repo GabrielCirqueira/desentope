@@ -6,7 +6,7 @@ import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { definirOclusao } from '#desenho/ambiente/luz-gravada';
-import { criarPaleta } from '#desenho/ambiente/materiais/paleta';
+import { criarPaleta, type Paleta } from '#desenho/ambiente/materiais/paleta';
 import { carregarTexturaUltra, garantirDetalhe } from '#desenho/ambiente/materiais/textura-ultra';
 import { definirTipos } from '#desenho/ambiente/materiais/tipo-da-superficie';
 import { carregarDaPasta } from '#desenho/cena/modelos/baixar-modelos';
@@ -14,6 +14,8 @@ import { criarLuzDasRegioes } from '#desenho/cena/modelos/luz-das-regioes';
 import { type Lugar, pegarLugares } from '#desenho/cena/modelos/pontos-de-encaixe';
 
 export interface AcervoDeModelos {
+  /** A luz do piso, para o manto de lama. */
+  readonly luzDoChao: Paleta['luzDoChao'];
   /** Se as peças pequenas fazem sombra (nível de qualidade). */
   readonly sombrasDoDetalhe: boolean;
   /** Até onde o cenário e os prédios usam o modelo de perto; zero, nunca. */
@@ -135,6 +137,7 @@ export function criarAcervoDeModelos({
   const carregarCenario = carregarFaltando(carregarLista, detalhado ? [longe, perto] : [longe]);
 
   return {
+    luzDoChao: paleta.luzDoChao,
     sombrasDoDetalhe,
     cenarioDePertoEmMetros,
     prediosDePertoEmMetros,

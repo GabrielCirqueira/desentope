@@ -15,7 +15,9 @@ import type { criarImpactos } from '#desenho/lixo/montes/impactos';
 import type { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
 import { criarBrilhoDoBloco } from '#desenho/lodo/brilho-do-bloco';
 import { criarDesenhoDaFerramentaDoChao } from '#desenho/lodo/escovao';
-import { criarDesenhoDoLodo, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+import { criarMantoDeLama } from '#desenho/lodo/lama/manto-de-lama';
+import { criarDesenhoDoLodo } from '#desenho/lodo/lodo';
 import { criarEstouroDaMoeda } from '#desenho/objetos-grandes/moedas-que-saltam';
 import { criarExtrasDoGrande } from '#desenho/objetos-grandes/notas-bolas-e-papeis';
 import { criarDesenhoDoObjetoDoGrande } from '#desenho/objetos-grandes/objeto-grande';
@@ -113,6 +115,7 @@ export function criarLimpando(
   ajuste: AjusteDaQualidade,
 ) {
   const lodo = criarDesenhoDoLodo(desenhista, ajuste);
+  const manto = criarMantoDeLama(todoLugar, modelos, ajuste.malhaDaLamaEmMetros);
   const ferramenta = criarDesenhoDaFerramentaDoChao(todoLugar, camera, modelos);
   const quadro = criarPlacar(cena, modelos);
   const brilho = criarBrilhoDoBloco(todoLugar);
@@ -126,6 +129,7 @@ export function criarLimpando(
       UNIFORMES_DO_LODO.uSludgeTint.value.set(r, g, b);
       UNIFORMES_DO_LODO.uGrass.value = estado.regiao === 'park' ? 1 : 0;
       lodo.atualizar(estado, dtEmSegundos);
+      manto.atualizar(estado);
       ferramenta.atualizar(estado, dtEmSegundos);
       brilho.atualizar(dtEmSegundos);
     },

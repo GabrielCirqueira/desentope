@@ -13,6 +13,7 @@ import {
 } from '#desenho/ambiente/materiais/luz-em-faixas';
 import {
   BRILHO,
+  BRILHO_DA_LAMA,
   FUNCOES_REALISTAS,
   RELEVO,
   SOMBRA_MACIA,
@@ -28,7 +29,7 @@ import {
   S,
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
-import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
+import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { COR_DA_MANCHA } from '#desenho/lodo/mancha';
 
 /** O detalhado tem a divisão dele entre luz geral e sol. */
@@ -74,6 +75,7 @@ void main(){
   float face = gl_FrontFacing ? 1. : -1.;
   vec3 n = vN * face;
   vec3 color = vColor0, glow = vGlow;
+  float mudQ = 0., mudTone = 0.;
   ${COR_DO_ULTRA}
   vec3 normal = vView * face;
   vec3 ambient = vec3(0.);
@@ -88,7 +90,7 @@ void main(){
   float drip = texture2D(uDetail, wall * vec2(.35, .08)).g;
   float coat = smoothstep(-.05, .06, vCoat + (drip - .5) * .3);
   color *= 1. + ${glsl(CAMADA.brilhoLavado)} * washed;
-  color = mix(color, sludgeColor(), coat * mix(${glsl(CAMADA.parteDoLado)}, ${glsl(CAMADA.parteDoTopo)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
+  color = mix(color, corDaCamada(), coat * mix(${glsl(CAMADA.parteDoLado)}, ${glsl(CAMADA.parteDoTopo)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
   #endif
   // O que está na mão não é cenário: não leva lodo nem os detalhes de parede e piso.
   #if !defined(USE_INSTANCING) && !defined(HELD)
@@ -104,6 +106,7 @@ void main(){
   #ifdef COATED
   wet *= 1. - washed;
   #endif
+  wet *= 1. - mudQ;
   color *= mix(1., ${glsl(S.escurecerMolhado)}, wet);
   // A marca na mureta mostra até onde a água chegava antes dos ralos.
   if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(BASE_DA_PRACA.aguaEmMetros)}) {
@@ -113,6 +116,7 @@ void main(){
   ${COR_DA_MANCHA}
   ${VIVACIDADE}
   ${RELEVO}
+  ${BRILHO_DA_LAMA}
   vec3 sun = vec3(0.);
   #if NUM_DIR_LIGHTS > 0
   ${DE_FRENTE}

@@ -1,6 +1,7 @@
 // Trechos do sombreador que só os modelos detalhados usam: relevo, brilho do material e sombra macia.
 // Quem tem cor nas pontas (`USE_COLOR_ALPHA`) é detalhado.
 import { LUZ_REALISTA } from '#configuracao/ambiente/luz-realista';
+import { LAMA } from '#configuracao/lodo/aparencia-da-lama';
 import { BRILHO_DO_CARTOON } from '#desenho/ambiente/materiais/luz-em-faixas';
 import { RELEVO_DO_ULTRA } from '#desenho/ambiente/materiais/textura-ultra';
 import { glsl, TIPO, TIPO_DA_FOLHAGEM } from '#desenho/ambiente/materiais/trechos-do-sombreador';
@@ -41,7 +42,7 @@ float rough = ${glsl(L.aspereza.fosca)};
   rough = mix(rough, ${glsl(L.aspereza.pintada)}, paint);
   if (leaf) rough = .55;
   // Na mão o relevo escorregaria; onde há a textura do Ultra seriam dois; o cartoon é liso.
-  float near = held ? 0. : (1. - ultra) * (1. - uCartoon) * (1. - smoothstep(${glsl(R.alcanceEmMetros * 0.4)}, ${glsl(R.alcanceEmMetros)}, distance(cameraPosition, vW)));
+  float near = held ? 0. : (1. - mudQ) * (1. - ultra) * (1. - uCartoon) * (1. - smoothstep(${glsl(R.alcanceEmMetros * 0.4)}, ${glsl(R.alcanceEmMetros)}, distance(cameraPosition, vW)));
   if (leaf) {
     // De três lados, pelo peso de cada um: de um lado só o desenho estica na curva da copa.
     vec3 side = abs(n) / (abs(n.x) + abs(n.y) + abs(n.z));
@@ -72,6 +73,15 @@ float rough = ${glsl(L.aspereza.fosca)};
   }
 }
 ${RELEVO_DO_ULTRA}
+#endif`;
+
+/** A lama molhada brilha no fundo; de longe, não: viraria pontinho piscando. */
+export const BRILHO_DA_LAMA = /* glsl */ `
+#ifdef USE_COLOR_ALPHA
+if (mudQ > 0.) {
+  float far = smoothstep(${glsl(LAMA.brilhoAcabaEmMetros.de)}, ${glsl(LAMA.brilhoAcabaEmMetros.ate)}, distance(cameraPosition, vW));
+  rough = mix(rough, mix(mix(${glsl(LAMA.aspereza.fundo)}, ${glsl(LAMA.aspereza.alto)}, mudTone), .75, far), mudQ);
+}
 #endif`;
 
 /** Oito leituras em círculo, giradas a cada pixel: a borda da sombra fica macia. */

@@ -3,6 +3,7 @@
 import { Color } from 'three';
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { MOLHADO, SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada';
+import { LAMA } from '#configuracao/lodo/aparencia-da-lama';
 
 // O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
 // do sol, a cor e o detalhe (art/prototipos/leve/src/fast.js).
@@ -109,10 +110,27 @@ if (up && vW.y > -.05 && vW.y < .6) {
 }
 // Abaixo do chão só está a ferramenta na mão, desenhada em volta da câmera.
 if (vW.y > -.05 && vW.y < 2.6) {
-  float height = 1. - smoothstep(.85, 2.3, vW.y + (streak - .5) * 1.7);
-  if (height > 0.) {
-    float q = sludgeAt(vW.xz + n.xz * .25) * height;
-    color = mix(color, sludgeColor(), up ? q : q * .94);
-    ambient *= 1. - .12 * q;
+  if (up && vW.y < 1.3) {
+    // O piso continua a mesma lama do manto, sem altura; perto dela, a beirada faz sombra.
+    vec4 m = lamaEm(vW.xz);
+    mudQ = smoothstep(.3, .55, m.r);
+    float casts = cobreDaLama(lamaEm(vW.xz + uSun.xz * ${glsl(LAMA.alcanceDaSombraEmMetros)}).r) * (1. - mudQ);
+    color *= 1. - ${glsl(LAMA.sombraDaBeirada)} * casts;
+    if (mudQ > 0.) {
+      vec4 b = assadaEm(vW.xz);
+      mudTone = tomDaLama(b.a, uCartoon);
+      color = mix(color, corDaLama(mudTone) * mix(.45, 1., smoothstep(.4, .9, m.r)), mudQ);
+      #ifdef USE_COLOR_ALPHA
+      n = normalize(mix(n, vec3(-b.g, .5, -b.b), mudQ));
+      normal = normalize((viewMatrix * vec4(n, 0.)).xyz);
+      #endif
+    }
+  } else {
+    float height = 1. - smoothstep(.85, 2.3, vW.y + (streak - .5) * 1.7);
+    if (height > 0.) {
+      float q = sludgeAt(vW.xz + n.xz * .25) * height * .94;
+      color = mix(color, sludgeColor(), q);
+      ambient *= 1. - .12 * q;
+    }
   }
 }`;
