@@ -135,8 +135,7 @@ export const DESENHO_DA_FERRAMENTA_DO_CHAO = {
   rodopioEmSegundos: 0.3,
   suavizarDoCrescimentoEmSegundos: 0.12,
   quantidadeDeGotas: 160,
-  gotasPorQuadro: 2,
-  corDasGotas: 0x6b4a26,
+  corDasGotas: 0x4f351c,
   gotasEmMetros: 0.06,
   gravidadeDasGotas: 9,
 } as const;

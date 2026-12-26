@@ -98,8 +98,11 @@ if (up && vW.y > -.05 && vW.y < .6) {
   if (fresh > .01) {
     vec3 eye = normalize(cameraPosition - vW);
     float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
-    color *= 1. - .22 * fresh;
+    color *= 1. - .3 * fresh;
+    // No Leve o molhado é só o chão mais escuro.
+    #ifdef COM_DETALHE
     glow += vec3(.5, .63, .78) * fresh * (.07 + .2 * pow(1. - abs(eye.y), 3.) + .5 * glint);
+    #endif
   }
 }
 // Abaixo do chão só está a ferramenta na mão, desenhada em volta da câmera.

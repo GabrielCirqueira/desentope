@@ -15,6 +15,8 @@ export interface CabecaDoChao {
   /** Onde o cabo encaixa, no espaço da cabeça. */
   encaixe: Object3D['position'];
   larguraDoModeloEmMetros: number;
+  /** Do meio até a borda da frente. */
+  frenteEmMetros: number;
   /** Mostra o anel do marco deste nível. */
   definirNivel(nivel: number): void;
 }
@@ -51,6 +53,7 @@ export function criarCabecasDoChao(
       ? cabo.position.clone()
       : new Box3().setFromObject(raiz).getCenter(raiz.position.clone());
     cabo?.removeFromParent();
+    const frenteEmMetros = -new Box3().setFromObject(raiz).min.z;
     raiz.visible = false;
     cena.add(raiz);
     if (cabo) {
@@ -58,7 +61,14 @@ export function criarCabecasDoChao(
       cena.add(cabo);
     }
     const definirNivel = tipo === 'machine' ? acrescentarAneisDaBarra(raiz) : () => {};
-    return { cabeca: raiz, cabo, encaixe, larguraDoModeloEmMetros: larguraEmMetros, definirNivel };
+    return {
+      cabeca: raiz,
+      cabo,
+      encaixe,
+      larguraDoModeloEmMetros: larguraEmMetros,
+      frenteEmMetros,
+      definirNivel,
+    };
   };
   const tipos = [...new Set(FERRAMENTAS_DO_CHAO.map((ferramenta) => ferramenta.tipo))];
   return new Map(tipos.map((tipo) => [tipo, montar(tipo)]));

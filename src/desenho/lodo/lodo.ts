@@ -1,63 +1,13 @@
 // O lodo no desenho: a grade das regras vira uma imagem que o chão e a água leem.
-import { DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector3 } from 'three';
-import { MOLHADO } from '#configuracao/lixo/sensacao-da-puxada';
+import { Vector3 } from 'three';
 import { LODO } from '#configuracao/lodo/lodo';
+import { CAMADAS_DO_LODO as CAMADAS } from '#configuracao/lodo/sensacao-de-limpar';
+import { criarGradeMostrada, criarImagemDaGrade, criarUmidade } from '#desenho/lodo/rastro-molhado';
 import { type Lodo, pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
 
 /** Antes de haver partida a praça aparece limpa: uma imagem de um ponto, zerada. */
-const textura = new DataTexture(new Uint8Array(1), 1, 1, RedFormat, UnsignedByteType);
-textura.magFilter = LinearFilter;
-textura.minFilter = LinearFilter;
-textura.unpackAlignment = 1;
-textura.needsUpdate = true;
-
-/** Quanto de brilho molhado resta em cada casa: acende onde o lodo saiu e apaga sozinho. */
-const texturaMolhada = new DataTexture(new Uint8Array(1), 1, 1, RedFormat, UnsignedByteType);
-texturaMolhada.magFilter = LinearFilter;
-texturaMolhada.minFilter = LinearFilter;
-texturaMolhada.unpackAlignment = 1;
-texturaMolhada.needsUpdate = true;
-
-function criarUmidade() {
-  const tamanho = LODO.tamanhoDaGrade;
-  const molhado = new Uint8Array(tamanho * tamanho);
-  const antes = new Uint8Array(tamanho * tamanho);
-  let secando = 0;
-  let quadros = 0;
-  let devido = 0;
-  texturaMolhada.dispose();
-  texturaMolhada.image = { data: molhado, width: tamanho, height: tamanho };
-  texturaMolhada.needsUpdate = true;
-  return {
-    zerar(casas: Uint8Array): void {
-      antes.set(casas);
-      molhado.fill(0);
-      secando = 0;
-      texturaMolhada.needsUpdate = true;
-    },
-    encharcar(casas: Uint8Array): void {
-      for (let k = 0; k < casas.length; k++) {
-        const agora = casas[k] ?? 0;
-        if (agora < (antes[k] ?? 0) && agora < MOLHADO.limpoAbaixo) {
-          molhado[k] = 255;
-          secando = MOLHADO.secoEmSegundos;
-        }
-        antes[k] = agora;
-      }
-    },
-    seco(dtEmSegundos: number): void {
-      if (secando <= 0) return;
-      devido += (255 * dtEmSegundos) / MOLHADO.secoEmSegundos;
-      if (++quadros % MOLHADO.quadrosDoIntervalo !== 0) return;
-      const passo = Math.floor(devido);
-      devido -= passo;
-      secando -= (passo / 255) * MOLHADO.secoEmSegundos;
-      for (let k = 0; k < molhado.length; k++)
-        if (molhado[k]) molhado[k] = Math.max(0, (molhado[k] ?? 0) - passo);
-      texturaMolhada.needsUpdate = true;
-    },
-  };
-}
+const textura = criarImagemDaGrade();
+const texturaMolhada = criarImagemDaGrade();
 
 /** Os mesmos para o material do chão e o da água. */
 export const UNIFORMES_DO_LODO = {
@@ -71,6 +21,8 @@ export const UNIFORMES_DO_LODO = {
   uGrass: { value: 0 },
 };
 
+const numero = (valor: number): string => valor.toFixed(3);
+
 /** Declaração e leitura do lodo nos materiais; quem usa já declara `uDetail`. */
 export const GLSL_DO_LODO = /* glsl */ `
 uniform sampler2D uSludge, uWet;
@@ -82,9 +34,13 @@ float wetAt(vec2 p) {
 float sludgeAt(vec2 p) {
   float m = texture2D(uSludge, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)}).r;
   if (m < .004) return 0.;
-  // A borda é irregular: o detalhe empurra o limite para um lado e para o outro.
   sludgeDetail = texture2D(uDetail, p * .27);
-  return m > .996 ? 1. : smoothstep(.42, .58, m + (sludgeDetail.b * .6 + sludgeDetail.a * .4 - .5) * .5);
+  if (m > .996) return 1.;
+  // Três estados de borda nítida: lodo grosso, película e chão. O detalhe entorta a borda só um pouco.
+  float edge = m + (sludgeDetail.b * .6 + sludgeDetail.a * .4 - .5) * ${numero(CAMADAS.irregularidade)};
+  float film = smoothstep(${numero(CAMADAS.peliculaAcimaDe)}, ${numero(CAMADAS.peliculaAcimaDe + CAMADAS.passagem)}, edge);
+  float thick = smoothstep(${numero(CAMADAS.grossoAcimaDe)}, ${numero(CAMADAS.grossoAcimaDe + CAMADAS.passagem)}, edge);
+  return mix(film * ${numero(CAMADAS.coberturaDaPelicula)}, 1., thick);
 }
 vec3 sludgeColor() {
   return mix(vec3(.085, .05, .024), vec3(.2, .13, .065), sludgeDetail.g * 1.15 - .12)
@@ -111,27 +67,24 @@ export function lodoDaPrevia(sujo: boolean): () => void {
 export function criarDesenhoDoLodo() {
   let mostrado: Uint8Array | null = null;
   let versao = -1;
-  const umidade = criarUmidade();
+  const umidade = criarUmidade(texturaMolhada);
+  const grade = criarGradeMostrada(textura, umidade.molhar);
   return {
-    /** Só reenvia a imagem no quadro em que a grade mudou. */
+    /** Só reenvia a imagem enquanto a tela ainda corre atrás da grade. */
     atualizar(lodo: Lodo, dtEmSegundos: number): void {
-      umidade.seco(dtEmSegundos);
+      umidade.secar(dtEmSegundos);
       if (mostrado !== lodo.casas) {
-        umidade.zerar(lodo.casas);
+        umidade.zerar();
         mostrado = lodo.casas;
-        textura.dispose();
-        textura.image = {
-          data: lodo.casas,
-          width: LODO.tamanhoDaGrade,
-          height: LODO.tamanhoDaGrade,
-        };
+        grade.copiar(lodo.casas);
         versao = -1;
       }
-      if (versao === lodo.version) return;
-      versao = lodo.version;
-      umidade.encharcar(lodo.casas);
-      textura.needsUpdate = true;
-      UNIFORMES_DO_LODO.uGrime.value = 1 - pegarLodoLimpo(lodo);
+      if (versao !== lodo.version) {
+        versao = lodo.version;
+        grade.comparar(lodo.casas);
+        UNIFORMES_DO_LODO.uGrime.value = 1 - pegarLodoLimpo(lodo);
+      }
+      grade.correr(lodo.casas, dtEmSegundos);
     },
   };
 }

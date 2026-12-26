@@ -20,8 +20,13 @@
 - **Diferente do plano**: O tronco das árvores já era obstáculo; só a folha precisava mudar.
 - **Arquivos**: `src/aplicacao/ligacoes/entrada.ts`, `src/aplicacao/abertura/fluxo-das-telas.ts`, `src/regras/pedidos/dicas.ts`, `src/interface/painel/avisos/dicas.ts`, `src/interface/painel/mira/nome-do-alvo.ts`, `src/desenho/praca/vida/flores.ts`, `src/desenho/praca/vida/lampadas-dos-postes.ts`
 
-### ⏳ Tópico 311 — O lodo sai em camadas e se junta na frente
-- **Status**: Pendente
+### ✅ Tópico 311 — O lodo sai em camadas e se junta na frente
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O lodo aparece em três estados de borda nítida (grosso, película e chão), com troca em 0,12 s numa cópia da grade feita só para a tela. Um rolo de lama cresce de 2 a 14 cm na frente da cabeça, na cor da região, e se desfaz em 8 a 14 torrões ao encher, ao virar mais de 60 graus ou ao soltar. As gotas saem das pontas conforme a velocidade. No Leve o molhado é só o chão mais escuro.
+- **Verificação**: Fotos do Escovão 1, 5 e 9 na praça e na feira, com e sem água: a listra fica nítida, com a película nas bordas, as pontas do rolo dos dois lados e os torrões depois de soltar. A grade é a mesma por construção: nenhum arquivo de `src/regras` mudou.
+- **Diferente do plano**: De trás, a cabeça tapa o meio do rolo, então ele passa um pouco das pontas e dobra para trás para ser visto. As gotas ficaram em `respingos.ts`, e a espuma não precisou mudar.
+- **Arquivos**: `src/configuracao/lodo/sensacao-de-limpar.ts`, `src/desenho/lodo/lodo.ts`, `src/desenho/lodo/rastro-molhado.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/desenho/lodo/torroes.ts`, `src/desenho/lodo/respingos.ts`, `src/desenho/lodo/escovao.ts`
 
 ### ⏳ Tópico 312 — O peso, o brilho e o fecho do Escovão
 - **Status**: Pendente

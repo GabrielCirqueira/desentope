@@ -64,7 +64,7 @@ void main() {
   if (sludge > 0.) {
     vec3 scum = sludgeColor() * vec3(.62, .72, .5) * (.9 + .5 * max(n.y, 0.)) + mirror * fresnel * .18;
     color = mix(color, scum, sludge);
-    color = mix(color, vec3(.6, .58, .48), sludge * (1. - sludge) * 2.2);
+    color = mix(color, vec3(.6, .58, .48), smoothstep(0., .2, sludge) * (1. - smoothstep(.3, .5, sludge)) * .55);
     alpha = mix(alpha, 1., sludge);
   }
   gl_FragColor = vec4(color, alpha * puddle);
