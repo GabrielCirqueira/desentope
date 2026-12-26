@@ -14,13 +14,16 @@ const suave = (t: number): number => t * t * (3 - 2 * t);
 export function machadoDaPose(segundos: number, saida: DesvioDaMao): void {
   const { erguido, batido } = DESENHO_DO_GOLPE.poses.axe;
   const t = Math.max(0, segundos) / GESTOS.axe.golpeEmSegundos;
-  const { parteDaSubida } = DESENHO_DO_GOLPE;
+  const { parteDaSubida, pausaEmSegundos } = DESENHO_DO_GOLPE;
   const { parteDaBatida } = GESTOS.axe;
   if (t < parteDaSubida) misturarPose(DESCANSO, erguido, suave(t / parteDaSubida), saida);
   else if (t < parteDaBatida) {
     const queda = (t - parteDaSubida) / (parteDaBatida - parteDaSubida);
     misturarPose(erguido, batido, queda * queda, saida);
-  } else misturarPose(batido, DESCANSO, suave((t - parteDaBatida) / (1 - parteDaBatida)), saida);
+  } else {
+    const parado = parteDaBatida + pausaEmSegundos / GESTOS.axe.golpeEmSegundos;
+    misturarPose(batido, DESCANSO, suave(Math.max(0, t - parado) / (1 - parado)), saida);
+  }
 }
 
 export function marretaDaPose(
@@ -38,7 +41,13 @@ export function marretaDaPose(
     misturarPose(
       batido,
       DESCANSO,
-      suave(Math.min(1, recuperacao / DESENHO_DO_GOLPE.recuperacaoEmSegundos)),
+      suave(
+        Math.min(
+          1,
+          Math.max(0, recuperacao - DESENHO_DO_GOLPE.pausaEmSegundos) /
+            DESENHO_DO_GOLPE.recuperacaoEmSegundos,
+        ),
+      ),
       saida,
     );
 }

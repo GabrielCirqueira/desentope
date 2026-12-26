@@ -33,6 +33,8 @@ export interface DesenhoDaFerramenta {
   definirPuxando(segurado: boolean): void;
   /** Uma parte da ferramenta da mão, pelo nome (a garra do gancho, o torrão da pá). */
   parte(nome: string): Object3D | null;
+  /** A ferramenta inteira que está na mão. */
+  naMao(): Object3D | null;
   /** O que o gesto soma ao lugar da ferramenta; nulo sem ferramenta. */
   desvioDaMao(): DesvioDaMao | null;
   /** O efeito contínuo ligado agora, se houver. */
@@ -116,6 +118,7 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
       segurado = valor;
     },
     parte: (nome) => atual?.objeto.getObjectByName(nome) ?? null,
+    naMao: () => atual?.objeto ?? null,
     desvioDaMao: () => atual?.desvio ?? null,
     pegarContinuo() {
       const pronto = segurado && cena.visible && trocaRestante === 0 && mostrado !== null;

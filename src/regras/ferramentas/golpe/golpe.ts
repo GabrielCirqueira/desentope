@@ -12,12 +12,18 @@ export interface EstadoDoGolpe {
   elevacao: number;
   /** Marreta: segundos de queda; -1 quando não está caindo. */
   quedaEmSegundos: number;
+  /** Machado: já clicou pedindo a próxima, no fim desta. */
+  pedido: boolean;
+  /** Marreta: quanto se segurou o botão enquanto ela caía. */
+  adiantadoEmSegundos: number;
 }
 
 export const criarGolpe = (): EstadoDoGolpe => ({
   machadadaEmSegundos: -1,
   elevacao: 0,
   quedaEmSegundos: -1,
+  pedido: false,
+  adiantadoEmSegundos: 0,
 });
 
 export const ehFerramentaDoGolpe = (
@@ -28,6 +34,8 @@ export function zerarGolpe(golpe: EstadoDoGolpe): void {
   golpe.machadadaEmSegundos = -1;
   golpe.elevacao = 0;
   golpe.quedaEmSegundos = -1;
+  golpe.pedido = false;
+  golpe.adiantadoEmSegundos = 0;
 }
 
 /**
@@ -40,7 +48,7 @@ const puxadasEm = (estado: EstadoDoJogo, segundos: number, fator: number): numbe
 /** Um clique, uma machadada inteira; segurando, vem outra em seguida. */
 function atualizarMachado(estado: EstadoDoJogo, segurado: boolean, dt: number): number {
   const { swing: golpe } = estado.gesto;
-  const { golpeEmSegundos, parteDaBatida, fatorDaPotencia } = GESTOS.axe;
+  const { golpeEmSegundos, parteDaBatida, fatorDaPotencia, pedidoAntesEmSegundos } = GESTOS.axe;
   if (golpe.machadadaEmSegundos < 0) {
     if (segurado) golpe.machadadaEmSegundos = 0;
     return 0;
@@ -49,7 +57,12 @@ function atualizarMachado(estado: EstadoDoJogo, segurado: boolean, dt: number): 
   golpe.machadadaEmSegundos += dt;
   const pontoDaBatida = golpeEmSegundos * parteDaBatida;
   const batidas = antes < pontoDaBatida && golpe.machadadaEmSegundos >= pontoDaBatida;
-  if (golpe.machadadaEmSegundos >= golpeEmSegundos) golpe.machadadaEmSegundos = segurado ? 0 : -1;
+  if (segurado && golpe.machadadaEmSegundos >= golpeEmSegundos - pedidoAntesEmSegundos)
+    golpe.pedido = true;
+  if (golpe.machadadaEmSegundos >= golpeEmSegundos) {
+    golpe.machadadaEmSegundos = golpe.pedido ? 0 : -1;
+    golpe.pedido = false;
+  }
   return batidas ? puxadasEm(estado, golpeEmSegundos, fatorDaPotencia) : 0;
 }
 
@@ -63,10 +76,13 @@ function atualizarMarreta(estado: EstadoDoJogo, segurado: boolean, dt: number): 
     return 0;
   }
   golpe.quedaEmSegundos += dt;
+  golpe.adiantadoEmSegundos = segurado ? golpe.adiantadoEmSegundos + dt : 0;
   if (golpe.quedaEmSegundos < quedaEmSegundos) return 0;
   const puxadas =
     puxadasEm(estado, elevacaoEmSegundos + quedaEmSegundos, fatorDaPotencia) * golpe.elevacao;
+  const adiantado = golpe.adiantadoEmSegundos;
   zerarGolpe(golpe);
+  golpe.elevacao = adiantado / elevacaoEmSegundos;
   return puxadas;
 }
 
