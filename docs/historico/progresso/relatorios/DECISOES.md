@@ -113,6 +113,9 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **322, botão do controle:** direcional para baixo, que estava livre durante o jogo.
 - **322, seta do pedido:** saiu da borda e passou a girar em volta da mira, a mesma da missão. Amarela é pedido, azul é missão.
 - **322, pedidos e raros:** aparecem no caderno, mas não se marcam: o pedido já tem seta própria e o raro é segredo.
+- **328, gente e bichos do Ultra:** `passa_detalhe.py` parou sem gravar: "man: _detalhe tem 8789 valores, nao parece numero de desenho". Ele espera um número de desenho por ponta, e o atributo do jogo traz três: a posição no desenho (x, y), que muda em cada ponta, e a camada com a força (z). O projeto não tem gerador próprio do Ultra. Os 6 antigos continuam.
+- **328, Como jogar:** o tranco e as missões ganharam uma página própria, a segunda, em vez de passos espremidos nas outras.
+- **328, interface pequena:** abaixo de 75% a barrinha do tranco caía sobre o anel da mira. O que fica colado na mira agora para em 75%, como ela.
 - **327, metas da cidade:** o dono deu as da praça. As da cidade baixaram na mesma proporção: 2h10 a 3h só limpando e 2h25 a 3h45 fazendo tudo. O mínimo de quem começa pelo difícil baixou os mesmos 30 minutos da praça, para 1h10.
 - **327, ajustes:** os três ajustes permitidos não ficaram no jogo: juntos somam cerca de 2 minutos e tiram dinheiro de quem joga. Esperam a escolha do dono sobre a duração.
 - **327, folha no olho:** some a 0,9 m, e não a 0,6 m, porque agora a conta é feita nas pontas da folha.

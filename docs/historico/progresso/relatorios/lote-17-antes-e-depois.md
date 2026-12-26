@@ -2,6 +2,24 @@
 
 Medido em 26/12/2026. "Antes" é a marca `antes-do-lote-17`.
 
+## Resumo (328)
+O robô joga com a mesma semente nas duas versões.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Praça só limpando | 2h13 | 1h39 (média de 10 sementes: 1h34) |
+| Praça fazendo tudo | 2h16 | 1h39 (média de 10 sementes: 1h36) |
+| Cidade inteira só limpando | 3h21 | 2h40 |
+| Cidade inteira fazendo tudo | 3h33 | 2h45 |
+| Pneu de trator, parado / recuando / na faixa | 9,8 / 4,1 / não havia | 3,6 / 2,8 / 1,7 s |
+| Geladeira | 20,8 / 8,6 / não havia | 7,6 / 6,0 / 3,5 s |
+| Armário | 29,7 / 12,2 / não havia | 10,0 / 8,4 / 4,1 s |
+| Marreta no concreto, nível 1 / 10 (peças por segundo) | 2,4 / 5,0 | 7,7 / 15,9 |
+| Machado na madeira, nível 1 / 10 | 16 / 34 | 59 / 124 |
+| Pá e gancho em monte | iguais | iguais |
+| Quadros por segundo: Leve / Normal / Ultra | 233 / 159 / 112 | 233 / 164 / 118 |
+| Testes do robô | 23 de 24 | 23 de 24, com as metas novas |
+
 ## Gancho num objeto grande
 
 `npx vite-node scripts/medir/ferramentas.ts`, com 4 áreas limpas, Escovão 9, Força 12, Velocidade 6 e Mochila 10.

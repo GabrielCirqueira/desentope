@@ -27,7 +27,7 @@ O robô reprova a mudança que sair destes limites, que estão em `src/configura
 | praça, só limpando | 1h20 a 1h50 |
 | praça, fazendo tudo | 1h25 a 1h55 |
 | cidade, só limpando | 2h10 a 3h |
-| cidade, fazendo tudo | 3h30 a 5h |
+| cidade, fazendo tudo | 2h25 a 3h45 |
 | primeira compra | até 60 segundos |
 | maior espera por algo novo | 8 minutos |
 | tempo mexendo na sujeira | pelo menos 60% |

@@ -170,7 +170,7 @@
   top: calc(648 * var(--u));
   left: calc(70 * var(--u));
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-content: center;
   gap: calc(24 * var(--u)) calc(26 * var(--u));
   width: calc(1460 * var(--u));

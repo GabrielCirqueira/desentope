@@ -4,6 +4,19 @@ Abra com `make dev`. **F8** mostra quatro partidas prontas: começo, praça na m
 
 O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pessoa jogou**. A partida de várias horas seguidas também ficou com você.
 
+## Primeiro: o lote 17, em 20 minutos
+
+| Onde | O que sentir | Nota (0 a 10) |
+|---|---|---|
+| 5 min de Escovão no lodo grosso | Dá vontade de continuar? O som cansa? | ____ |
+| um pneu, uma geladeira e um armário | O tranco é divertido na terceira vez? | ____ |
+| concreto com a pá e com a marreta | A marreta valeu o dinheiro? | ____ |
+| uma venda com a mochila cheia | Ficou melhor que antes ou exagerado? | ____ |
+| seguir só o cartão por 5 min | Em algum momento ficou sem saber o que fazer? | ____ |
+| ficar perto dos moradores com música | Ainda parece jogo de criança? | ____ |
+
+Ninguém ouviu ainda a música nova, o Escovão nem a venda: as conferências foram de volume e de arquivo.
+
 ## O que jogar, em ordem
 
 | # | Onde | O que fazer | Nota (0 a 10) |
@@ -27,6 +40,5 @@ O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pesso
 ## Preste atenção nisto
 
 - O pedido do piano não aparece em 2 de cada 10 partidas, porque nelas não há piano na feira.
-- "Reabra a loja" e "Fale com quem pede" podem aparecer uma por cima da outra.
 - Depois de uma hora ou mais, veja se o jogo fica mais lento: a medição de 4 horas não foi feita.
 - Com um controle de verdade: a conferência usou um simulado.

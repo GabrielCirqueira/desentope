@@ -6,7 +6,7 @@ export const LIMITES_DO_DETALHADO: Record<string, readonly [number, number]> = {
   dirt: [1_800, 0],
   drains: [3_600, 0],
   kit: [9_700, 1_310],
-  people: [13_400, 2_720],
+  people: [13_400, 2_800],
   piles: [11_700, 1_300],
   props: [9_300, 1_000],
   rares: [9_200, 0],

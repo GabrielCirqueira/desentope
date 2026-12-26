@@ -11,7 +11,7 @@ O que aparece na tela enquanto se joga.
 | embaixo, à esquerda | mochila |
 | embaixo, ao centro | barra de ferramentas e uma dica por vez |
 
-A mira muda de forma: ponto, anel da força, mochila cheia, cadeado. Em **Opções > Imagem** o tamanho do painel vai de 50% a 140%. Os menus não mudam.
+A mira muda de forma: ponto, anel da força, mochila cheia, cadeado. Em **Opções > Imagem** o tamanho do painel vai de 50% a 140%. Os menus não mudam. A mira, a barrinha, a ação e o "+$" do chão nunca ficam menores que 75%, para não caírem uns sobre os outros.
 
 ## Como funciona
 O painel é HTML por cima do desenho 3D. `src/interface/painel/painel.ts` cria as partes e, a cada quadro, entrega o estado para elas.

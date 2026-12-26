@@ -1,25 +1,26 @@
-// Como jogar: quatro páginas com quatro passos cada, e os botões (art/design/telas/Ajuda.html).
+// Como jogar: cinco páginas com quatro passos cada, e os botões (art/design/telas/Ajuda.html).
 
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
 export type AbaDaAjuda = 'keyboard' | 'pad';
 
-const PAGINAS = ['clean', 'plaza', 'market', 'park'] as const;
+const PAGINAS = ['clean', 'missions', 'plaza', 'market', 'park'] as const;
 type PaginaDaAjuda = (typeof PAGINAS)[number];
 
 /** Os passos de cada página: a foto `ajuda-<n>` e os textos `help.step<n>`. */
 const PASSOS = {
   clean: [1, 2, 3, 4],
+  missions: [17, 18, 19, 20],
   plaza: [5, 6, 7, 8],
   market: [9, 10, 11, 12],
   park: [13, 14, 15, 16],
 } as const;
 
 /** O nome do botão de cada aparelho dentro dos textos. */
-const NOMES: Record<AbaDaAjuda, Record<'use' | 'click' | 'map', ChaveDoTexto>> = {
-  keyboard: { use: 'key.interact', click: 'key.click', map: 'key.map' },
-  pad: { use: 'pad.x', click: 'pad.rt', map: 'pad.view' },
+const NOMES: Record<AbaDaAjuda, Record<'use' | 'click' | 'map' | 'book', ChaveDoTexto>> = {
+  keyboard: { use: 'key.interact', click: 'key.click', map: 'key.map', book: 'key.missions' },
+  pad: { use: 'pad.x', click: 'pad.rt', map: 'pad.view', book: 'pad.down' },
 };
 
 const BOTOES: Record<AbaDaAjuda, readonly (readonly [readonly ChaveDoTexto[], ChaveDoTexto])[]> = {
@@ -53,7 +54,12 @@ const BOTOES: Record<AbaDaAjuda, readonly (readonly [readonly ChaveDoTexto[], Ch
 function desenharPassos(linha: HTMLElement, pagina: PaginaDaAjuda, aparelho: AbaDaAjuda): void {
   linha.replaceChildren();
   const nomes = NOMES[aparelho];
-  const palavras = { uso: t(nomes.use), clique: t(nomes.click), map: t(nomes.map) };
+  const palavras = {
+    uso: t(nomes.use),
+    clique: t(nomes.click),
+    map: t(nomes.map),
+    caderno: t(nomes.book),
+  };
   for (const [indice, passo] of PASSOS[pagina].entries()) {
     const cartao = criarElemento(linha, 'ajuda-passo');
     const foto = criarElemento(cartao, '', 'img') as HTMLImageElement;

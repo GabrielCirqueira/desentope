@@ -44,7 +44,11 @@
   --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
 }
 
-/* A mira não encolhe abaixo do padrão: menor que isso, some no meio da praça. */
-.mira {
+/* A mira não encolhe abaixo do padrão: menor que isso, some no meio da praça.
+   O que fica colado nela acompanha, para não cair em cima do anel. */
+.mira,
+.acao,
+.ganho-chao,
+.barra-pa {
   --u: calc(min(100vw / 1600, 100vh / 900) * max(var(--tamanho-jogo), 0.75));
 }

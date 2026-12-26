@@ -163,5 +163,13 @@
 - **Pendente**: Começar pelas áreas mais difíceis limpa a praça em 1h00, abaixo do mínimo de 1h10 dessa rota. Uma das 10 sementes fazendo tudo levou 1h18, abaixo de 1h25.
 - **Arquivos**: `src/configuracao/partida/metas-de-ritmo.ts`, `scripts/medir/ritmo.ts`, `testes/robo/andar-e-vender.ts`, `testes/robo/puxar-alvos.ts`, `testes/robo/robo.ts`, `testes/robo/comprar.ts`, `src/desenho/ambiente/materiais/vertice-da-superficie.ts`
 
+### 🟡 Tópico 328 — Conferir tudo e entregar
+- **Status**: Parcial
+- **Data**: 26/12/2026
+- **Implementação**: Página nova em Como jogar, "Tranco e missões", com quatro passos e fotos. A lista de botões do controle voltou a caber sem rolar, e o nome da alavanca esquerda, que estava errado, foi corrigido. Com a interface abaixo de 75%, a barrinha do tranco e a ação não caem mais sobre o anel da mira. Relatório de antes e depois, roteiro de 20 minutos no TESTE-FINAL e a marca `gostoso-de-limpar`.
+- **Verificação**: As 9 partidas antigas abrem, o robô termina a praça em todas e nenhuma ganha prêmio em cascata. Quadros por segundo nos 3 níveis: 233, 164 e 118 (antes 233, 159 e 112). No Chrome: tremor em 0 não mexe a câmera, um clique dá os trancos sozinho, interface em 50, 60, 100 e 140%. Com controle simulado: caderno, tranco e venda. `make check`, `make audio` e `make models` passam. `make tamanhos` em todas as telas: só a lista de conquistas rola. `make balance`: 23 de 24.
+- **Pendente**: Um teste do robô falha: quem começa pelas áreas mais difíceis limpa a praça em 1h00, e o mínimo é 1h10. Os 6 modelos de gente e bichos do Ultra não entraram, porque `passa_detalhe.py` parou com erro. Falta o dono jogar o roteiro de 20 minutos e ouvir os sons.
+- **Arquivos**: `src/interface/telas/menu/como-jogar.ts`, `src/textos/pt-BR/ajuda.ts`, `src/interface/estilos/base/controle-e-tamanho.css`, `src/interface/estilos/telas/opcoes.css`, `scripts/conferir/limites-do-detalhado.ts`, `docs/historico/progresso/relatorios/lote-17-antes-e-depois.md`, `docs/historico/progresso/relatorios/TESTE-FINAL.md`
+
 ### ⏳ Tópico 328 — Conferir tudo e entregar
 - **Status**: Pendente
