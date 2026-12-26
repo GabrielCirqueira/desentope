@@ -8,7 +8,8 @@ import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { comecarFinal, type EtapaDoFinal } from '#regras/final/final';
-import { criarPoseDoJogador, type PoseDoJogador, podeFicarEm } from '#regras/jogador/jogador';
+import { criarPoseDoJogador, type PoseDoJogador } from '#regras/jogador/jogador';
+import { tirarDaParede } from '#regras/jogador/paredes-que-mudam';
 import { foiMexido } from '#regras/lixo/areas/area-presa';
 import { ehAreaPronta, todasAreasProntas } from '#regras/lixo/areas/area-pronta';
 import { criarAreas } from '#regras/lixo/areas/areas';
@@ -179,9 +180,8 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
   estado.missoes.marcada = missaoMarcada ?? null;
   if (capitulosPagos) estado.missoes.capitulosPagos = capitulosPagos;
   else darPorPagos(estado);
-  // Uma posição onde não dá para ficar volta ao ponto de partida.
-  if (!podeFicarEm(dadosDe(estado), estado.jogador.x, estado.jogador.z))
-    estado.jogador = criarPoseDoJogador();
+  // Quem salvou dentro de uma parede sai no ponto livre mais próximo; sem nenhum, volta ao começo.
+  if (!tirarDaParede(estado)) estado.jogador = criarPoseDoJogador();
   estado.jogadorAnterior = { ...estado.jogador };
   return estado;
 }

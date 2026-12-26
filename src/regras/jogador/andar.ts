@@ -53,15 +53,29 @@ function podeEntrar(
   bloqueado?: Bloqueado,
 ) {
   const terreno = dados.terreno.alturaEm(x, z);
-  if (terreno === null || dados.obstaculos.batidas(x, z) || bloqueado?.(x, z)) return false;
+  if (terreno === null || dados.obstaculos.batidas(x, z)) return false;
+  if (dados.paredes.batidas(x, z) || bloqueado?.(x, z)) return false;
   const alcance = movimento.noChao
     ? JOGADOR.degrauMaximoEmMetros
     : JOGADOR.toleranciaDoTerrenoEmMetros;
   return terreno <= pose.y + alcance;
 }
 
-/** Anda pelo que a velocidade pede; na parede, desliza por um eixo de cada vez. */
+/** Um passo longo é andado em pedaços menores que meio corpo: nenhuma parede fina é pulada. */
 export function moverHorizontal(
+  dados: DadosDaRegiao,
+  pose: PoseDoJogador,
+  movimento: MovimentoDoJogador,
+  dt: number,
+  bloqueado?: Bloqueado,
+): void {
+  const metros = Math.hypot(movimento.vx, movimento.vz) * dt;
+  const pedacos = Math.max(1, Math.ceil(metros / (JOGADOR.raioEmMetros / 2)));
+  for (let i = 0; i < pedacos; i++) moverUmPedaco(dados, pose, movimento, dt / pedacos, bloqueado);
+}
+
+/** Anda pelo que a velocidade pede; na parede, desliza por um eixo de cada vez. */
+function moverUmPedaco(
   dados: DadosDaRegiao,
   pose: PoseDoJogador,
   movimento: MovimentoDoJogador,

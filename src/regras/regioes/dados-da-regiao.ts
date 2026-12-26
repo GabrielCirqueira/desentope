@@ -19,6 +19,7 @@ import {
 import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
 import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
 import { ACOES_DO_LUGAR } from '#configuracao/regioes/o-que-fazer-nos-lugares-vazios';
+import { PAREDES } from '#configuracao/regioes/paredes';
 import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarTerreno, type Terreno } from '#regras/jogador/chao';
 import { criarObstaculos, type Obstaculos } from '#regras/jogador/obstaculos';
@@ -30,6 +31,8 @@ export interface DadosDaRegiao {
   gate: Portao | null;
   terreno: Terreno;
   obstaculos: Obstaculos;
+  /** As fachadas: barram quem anda e não entram na conta da lama nem no espalhamento. */
+  paredes: Obstaculos;
   /** O que cada área rende e quanto tem de cada alvo. */
   areas: readonly RegrasDaArea[];
   /** Centro de cada área e meia-largura do quadrado dela. */
@@ -84,6 +87,7 @@ function praca(): DadosDaRegiao {
     gate: null,
     terreno: criarTerreno(BASE_DA_PRACA),
     obstaculos: criarObstaculos(BASE_DA_PRACA),
+    paredes: criarObstaculos(BASE_DA_PRACA, PAREDES),
     areas: AREAS,
     centrosDaArea: CENTROS_DA_AREA,
     meiaAreaEmMetros: MEIA_AREA_EM_METROS,
@@ -141,6 +145,7 @@ function fora(
     gate: mapa.gate,
     terreno: criarTerreno(mapa),
     obstaculos: criarObstaculos(mapa),
+    paredes: criarObstaculos(mapa, PAREDES),
     areas: conteudo.areas,
     centrosDaArea: grade.map((area) => area.center),
     meiaAreaEmMetros: (grade[0]?.sizeMeters ?? 0) / 2,

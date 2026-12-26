@@ -86,7 +86,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 ## Checklist
 
 - [x] **329. Ponto de volta e números de hoje**
-- [ ] **330. Parede é parede**
+- [x] **330. Parede é parede**
 - [ ] **331. A máscara fina da lama**
 - [ ] **332. Lama grossa e molhada**
 - [ ] **333. Passou, limpou**

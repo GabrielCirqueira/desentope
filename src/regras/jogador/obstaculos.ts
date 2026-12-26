@@ -1,6 +1,6 @@
 // As paredes: o que impede de passar.
 import { JOGADOR } from '#configuracao/jogador/corpo';
-import { RASTROS } from '#configuracao/regioes/espaco-ocupado';
+import { RASTROS, type Rastro } from '#configuracao/regioes/espaco-ocupado';
 import type { Mapa } from '#configuracao/regioes/mapa';
 
 interface Circulo {
@@ -20,7 +20,7 @@ interface Caixa {
   meioZ: number;
 }
 
-type Obstaculo = Circulo | Caixa;
+export type Obstaculo = Circulo | Caixa;
 
 export interface Obstaculos {
   /** A pessoa, no ponto, encostaria em algum obstáculo? */
@@ -42,7 +42,7 @@ function batidasDaCaixa(caixa: Caixa, x: number, z: number): boolean {
   return Math.hypot(Math.max(deLado, 0), Math.max(aoLongo, 0)) < margem;
 }
 
-const bateNoObstaculo = (obstaculo: Obstaculo, x: number, z: number): boolean =>
+export const bateNoObstaculo = (obstaculo: Obstaculo, x: number, z: number): boolean =>
   obstaculo.tipo === 'circle' ? batidasDoCirculo(obstaculo, x, z) : batidasDaCaixa(obstaculo, x, z);
 
 /** Do centro do obstáculo, o quanto ele alcança, folga da pessoa incluída. */
@@ -50,26 +50,32 @@ const alcanceDe = (obstaculo: Obstaculo): number =>
   (obstaculo.tipo === 'circle' ? obstaculo.raio : Math.hypot(obstaculo.meioX, obstaculo.meioZ)) +
   margem;
 
-function montarObstaculos(mapa: Mapa): Obstaculo[] {
+/** A pegada de um modelo no lugar e no giro dele. */
+export function porNoMundo(rastro: Rastro, px: number, pz: number, rotationY: number): Obstaculo {
+  const cos = Math.cos(rotationY);
+  const sin = Math.sin(rotationY);
+  // O centro da pegada, no eixo do modelo, vai para o mundo com o giro do mapa.
+  const x = px + cos * rastro.x + sin * rastro.z;
+  const z = pz - sin * rastro.x + cos * rastro.z;
+  if (rastro.tipo === 'circle') return { tipo: 'circle', x, z, raio: rastro.raio };
+  return { tipo: 'box', x, z, cos, sin, meioX: rastro.meioX, meioZ: rastro.meioZ };
+}
+
+type Rastros = typeof RASTROS;
+
+function montarObstaculos(mapa: Mapa, rastros: Rastros): Obstaculo[] {
   return mapa.items.flatMap((item): Obstaculo[] => {
-    const rastro = RASTROS[item.model];
+    const rastro = rastros[item.model];
     if (!rastro) return [];
-    const [px, , pz] = item.position;
-    const cos = Math.cos(item.rotationY);
-    const sin = Math.sin(item.rotationY);
-    // O centro da pegada, no eixo do modelo, vai para o mundo com o giro do mapa.
-    const x = px + cos * rastro.x + sin * rastro.z;
-    const z = pz - sin * rastro.x + cos * rastro.z;
-    if (rastro.tipo === 'circle') return [{ tipo: 'circle', x, z, raio: rastro.raio }];
-    return [{ tipo: 'box', x, z, cos, sin, meioX: rastro.meioX, meioZ: rastro.meioZ }];
+    return [porNoMundo(rastro, item.position[0], item.position[2], item.rotationY)];
   });
 }
 
-export function criarObstaculos(mapa: Mapa): Obstaculos {
+export function criarObstaculos(mapa: Mapa, rastros: Rastros = RASTROS): Obstaculos {
   const grade = mapa.gridMeters;
   const casas = new Map<string, Obstaculo[]>();
   const chave = (coluna: number, linha: number) => `${coluna},${linha}`;
-  for (const obstaculo of montarObstaculos(mapa)) {
+  for (const obstaculo of montarObstaculos(mapa, rastros)) {
     const alcance = alcanceDe(obstaculo);
     // Cada obstáculo entra em todas as casas da grade que ele alcança.
     for (

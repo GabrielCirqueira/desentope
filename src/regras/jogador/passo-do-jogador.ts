@@ -12,6 +12,7 @@ import { recolherEnquantoDeslizando } from '#regras/jogador/deslize';
 import type { EntradaDoMover } from '#regras/jogador/estado-do-movimento';
 import { copiarPose, girarJogador } from '#regras/jogador/jogador';
 import { atualizarMovimento } from '#regras/jogador/movimento';
+import { barradoPorParedeQueMuda } from '#regras/jogador/paredes-que-mudam';
 import { blocosEm } from '#regras/objetos-grandes/grandes-no-caminho';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -76,7 +77,9 @@ export function atualizarJogador(
   };
   const grandeBloqueado = blocosEm(estado);
   const bloqueado = (x: number, z: number): boolean =>
-    grandeBloqueado(x, z) || passoDosBlocosDoCarrinho(estado, x, z);
+    grandeBloqueado(x, z) ||
+    passoDosBlocosDoCarrinho(estado, x, z) ||
+    barradoPorParedeQueMuda(estado, x, z);
   atualizarMovimento(
     dadosDe(estado),
     estado.jogador,

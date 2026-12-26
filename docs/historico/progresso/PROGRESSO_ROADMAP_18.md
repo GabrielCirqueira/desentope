@@ -13,8 +13,13 @@
 - **Diferente do plano**: As fotos ficam em `art/ensaios/lama-antes/`, fora do Git, porque a pasta de fotos do progresso foi esvaziada pelo dono.
 - **Arquivos**: `scripts/medir/lama.ts`, `testes/robo/`, `docs/historico/progresso/relatorios/lote-18-antes-e-depois.md`
 
-### ⏳ Tópico 330 — Parede é parede
-- **Status**: Pendente
+### ✅ Tópico 330 — Parede é parede
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Causa: as peças de fachada não tinham obstáculo nenhum, nas três regiões, e o limite do mapa cai em cima delas. `src/configuracao/regioes/paredes.ts` dá corpo a toda peça de térreo; `src/regras/jogador/paredes-que-mudam.ts` cuida da barraca montada e do portão fechado. O passo é andado em pedaços de até meio corpo. Partida salva dentro de parede abre no ponto livre mais próximo.
+- **Verificação**: `npm run regras`, 13 provas: contra cada fachada das três regiões, de 20 em 20 cm, andando e correndo, reto e torto, com tudo fechado e tudo aberto, zero passagens; sobram pelo menos 25 cm entre o olho e a parede. Postos, lojas, consertos, áreas, alvos e portões continuam alcançáveis a pé. O teste entrou no `make check`.
+- **Diferente do plano**: As paredes ficam numa lista separada da dos outros obstáculos, porque aquela também decide onde há lama e a grade salva depende dela. O corte próximo da câmera já era de 5 cm e não mudou. Mesas, coreto e brinquedos do parque continuam sem corpo: não estavam no pedido.
+- **Arquivos**: `src/configuracao/regioes/paredes.ts`, `src/regras/jogador/paredes-que-mudam.ts`, `src/regras/jogador/obstaculos.ts`, `src/regras/jogador/andar.ts`, `testes/regras/jogador/paredes.test.ts`
 
 ### ⏳ Tópico 331 — A máscara fina da lama
 - **Status**: Pendente

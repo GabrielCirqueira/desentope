@@ -22,7 +22,7 @@ Quem pula um instante depois de sair da borda ainda pula, e quem aperta um pouco
 1. A entrada transforma teclas e mouse nas ações `andar`, `pular` e `olhar`.
 2. `src/regras/jogador/passo-do-jogador.ts` gira a cabeça e calcula a velocidade do momento.
 3. `src/regras/jogador/movimento.ts` chama o que for o caso: `src/regras/jogador/andar.ts`, `src/regras/jogador/pular.ts` ou `src/regras/jogador/escorregar.ts`.
-4. `src/regras/jogador/chao.ts` diz a altura do chão em cada ponto. `src/regras/jogador/obstaculos.ts` diz onde não se passa.
+4. `src/regras/jogador/chao.ts` diz a altura do chão em cada ponto. `src/regras/jogador/obstaculos.ts` diz onde não se passa, e `src/regras/jogador/paredes-que-mudam.ts` cuida da barraca montada e do portão fechado.
 5. `src/desenho/jogador/camera.ts` põe a câmera nos olhos. `src/desenho/jogador/balanco-da-mao.ts` e `src/desenho/jogador/tremor-da-camera.ts` acrescentam o balanço e o tremor.
 
 Exemplo: correndo contra uma parede na diagonal, a pessoa não para. O passo é testado em cada direção separada, e ela desliza ao longo da parede.
@@ -33,9 +33,11 @@ Exemplo: correndo contra uma parede na diagonal, a pessoa não para. O passo é 
 | velocidade, pulo, deslize, degrau | `src/configuracao/jogador/corpo.ts` |
 | campo de visão, voo do começo, giro do menu | `src/configuracao/jogador/camera.ts` |
 | o balanço ao andar | `src/configuracao/jogador/balanco-do-corpo.ts` |
+| o que barra quem anda (fachada, barraca, portão) | `src/configuracao/regioes/paredes.ts` |
 | de que distância se usa a caçamba ou a barraca | `src/configuracao/jogador/pontos-de-uso.ts` |
 
 ## Cuidados
+- Prédio novo no térreo entra em `src/configuracao/regioes/paredes.ts`, e não em `espaco-ocupado.ts`: aquela lista também decide onde há lama, e mudar isso estraga partida salva. `npm run regras` anda contra todas as paredes.
 - O balanço, a inclinação e o tremor obedecem às opções de quem joga. Tudo que mexe a câmera precisa parar quando a opção está em zero: há quem fique enjoado.
 - Aumentar o degrau máximo deixa a pessoa subir em muretas que hoje fecham o caminho.
 - A posição de começo está nos números do corpo. Se o mapa mudar, confira se ela não cai dentro de alguma coisa.

@@ -6,7 +6,7 @@
 |---|---|
 | `make dev` | abre o jogo numa janela, atualizando a cada mudança |
 | `make dev-navegador` | o mesmo, no navegador |
-| `make check` | tipos, escrita, luz e links; rode antes de todo commit |
+| `make check` | tipos, escrita, provas das regras (`npm run regras`), luz e links; rode antes de todo commit |
 | `make fix` | formata e corrige o que dá |
 
 ## Conferir o jogo
