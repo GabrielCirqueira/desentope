@@ -3,10 +3,10 @@
 Jogo casual 3D em primeira pessoa. TypeScript + Three.js, sem engine.
 Um código só para navegador, Steam (Electron) e Android (Capacitor).
 
-> **O jogo agora é a praça aberta** (lote 3 do `docs/historico/roadmaps/ROADMAP.md`, montada com o kit modular de `docs/kit-modular.md`). O jogo de um ponto só (o bueiro entupido no centro) está guardado na tag `praca-unica`: `git switch --detach praca-unica` abre ele de novo. Partes de `docs/tecnico.md` ainda descrevem o jogo antigo; o resumo no começo dele vale.
+> **O jogo agora é a praça aberta** (lote 3 do `docs/historico/roadmaps/ROADMAP.md`, montada com o kit modular de `docs/referencia/kit-modular.md`). O jogo de um ponto só (o bueiro entupido no centro) está guardado na tag `praca-unica`: `git switch --detach praca-unica` abre ele de novo. Partes de `docs/referencia/tecnico.md` ainda descrevem o jogo antigo; o resumo no começo dele vale.
 
-- Regras do jogo e números: `docs/jogo.md`
-- Telas, assets, controles e estilo: `docs/tecnico.md`
+- Regras do jogo e números: `docs/referencia/jogo.md`
+- Telas, assets, controles e estilo: `docs/referencia/tecnico.md`
 
 Se o código e os documentos discordarem, pare e pergunte. Não escolha sozinho.
 
@@ -26,7 +26,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make models` | confere limites e paleta dos modelos 3D |
 | `make audio` | confere se os sons existem, duram pouco e cabem no tamanho (`scripts/conferir/sons.ts`) |
 | `make pacote-linux` | monta o jogo para instalar no Linux, em `dist-linux/` |
-| `make progresso` | sincroniza `docs/progresso/` com o checklist do `docs/historico/roadmaps/ROADMAP.md` |
+| `make progresso` | sincroniza `docs/historico/progresso/` com o checklist do `docs/historico/roadmaps/ROADMAP.md` |
 | `make progresso-check` | aponta o que foi concluído sem registro |
 | `make melhoria T="título"` | abre o registro da próxima melhoria |
 
@@ -40,16 +40,16 @@ O Biome cuida de lint e formatação. Não instale ESLint nem Prettier. Não des
 
 ```
 src/
-  sim/        regras: lixo, dinheiro, mochila, melhorias, água
-  config/     todos os números de equilíbrio
-  render/     Three.js: cena, câmera, luz, efeitos
-  ui/         telas e menus em HTML/CSS
-  input/      teclado, mouse, controle e toque viram ações
-  audio/      sons e músicas
-  platform/   salvamento, conquistas e o que muda entre web, Steam e Android
-  locales/    textos em pt-BR, en e es
-  app/        início, ciclo principal, liga as partes
-tests/        só o jogador automático (`bot/`), a partida longa (`soak/`) e o auxiliar deles
+  regras/       lixo, dinheiro, mochila, melhorias, água
+  configuracao/ todos os números de equilíbrio
+  desenho/      Three.js: cena, câmera, luz, efeitos
+  interface/    telas e menus em HTML/CSS
+  entrada/      teclado, mouse, controle e toque viram ações
+  som/          sons e músicas
+  plataforma/   salvamento, conquistas e o que muda entre web, Steam e Android
+  textos/       textos em pt-BR
+  aplicacao/    início, ciclo principal, liga as partes
+testes/       só o jogador automático (`robo/`), a partida longa (`horas/`) e o auxiliar deles
 public/       o que o jogo carrega pronto
   models/     modelos 3D em .glb
     clog/     bueiro e tampão
@@ -69,9 +69,12 @@ public/       o que o jogo carrega pronto
   fonts/      fontes
 scripts/      conferências e ferramentas de desenvolvimento
 art/          originais que geram os modelos (Blender e scripts)
-docs/         os dois documentos do jogo
-  roadmaps/   próximos lotes
-  progresso/  histórico: tópicos, melhorias e relatórios
+docs/         índice em docs/README.md
+  referencia/ regras do jogo, telas, mapa e modelos
+  loja/       página da Steam
+  reforma/    a arrumação do código
+  historico/  progresso, roadmaps, importados e decisões antigas
+arquivo/      pacotes recebidos (fora do Git)
 ```
 
 ## Modelos 3D
@@ -89,8 +92,8 @@ docs/         os dois documentos do jogo
 
 ### Kit modular da praça
 
-- A praça é montada com peças soltas numa grade de 4 m, lidas de um mapa (`docs/kit-modular.md`). Nenhum modelo tem a praça inteira.
-- Os 126 modelos do kit estão em `config/models.ts` no grupo `lote3`, com as pastas `kit`, `props`, `piles`, `big`, `dirt`, `drains` e os novos de `trash` e `tools`. O mapa carrega os que pede.
+- A praça é montada com peças soltas numa grade de 4 m, lidas de um mapa (`docs/referencia/kit-modular.md`). Nenhum modelo tem a praça inteira.
+- Os 126 modelos do kit estão em `configuracao/cena/modelos.ts` no grupo `lote3`, com as pastas `kit`, `props`, `piles`, `big`, `dirt`, `drains` e os novos de `trash` e `tools`. O mapa carrega os que pede.
 - O mapa é gerado por `art/layout.py`. Para aumentar a praça, mude as letras do mapa e rode de novo.
 
 ### Modelos leves
@@ -98,41 +101,41 @@ docs/         os dois documentos do jogo
 Cada modelo existe em duas versões: o original (`public/models/`, alvos de perto) e o leve (`public/models-light/`, cenário e alvos de longe). Os arquivos têm os mesmos nomes, partes e encaixes. **O cenário do mapa usa a versão leve em todos os níveis** (lote 5, tópico 82).
 
 - O código pede o modelo pelo nome (`car`) e não sabe qual versão veio. Nada de `if (leve)` nem de nome como `car-light`.
-- Só `render/model-loader.ts` junta a pasta com o caminho. A pasta de cada nível vem de `modelsDir` em `config/quality.ts`.
+- Só `desenho/cena/modelos/carregador.ts` junta a pasta com o caminho. A pasta de cada nível vem de `modelsDir` em `configuracao/qualidade/niveis.ts`.
 - As duas pastas ficam carregadas; a distância do modelo normal muda com o nível. A troca de nível vale ao reiniciar o jogo.
 - Nunca edite um modelo leve à mão. Mude o original e rode `make art-light G=car` (sem `G`, gera todos).
-- Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `config/models.ts` e rode `make models`, que compara as duas pastas.
+- Modelo novo: faça o original, rode `make art-light`, cadastre o nome uma vez em `configuracao/cena/modelos.ts` e rode `make models`, que compara as duas pastas.
 
 ## Quem pode importar quem
 
-| Pasta                   | Pode usar                    |
-| ----------------------- | ---------------------------- |
-| `config`                | nada                         |
-| `locales`               | nada                         |
-| `sim`                   | `config`                     |
-| `render`, `ui`, `audio` | `sim` (só leitura), `config` |
-| `ui`                    | também `locales`             |
-| `input`, `platform`     | os tipos de `sim`            |
-| `app`                   | todas                        |
+| Pasta                         | Pode usar                              |
+| ----------------------------- | -------------------------------------- |
+| `configuracao`                | nada                                   |
+| `textos`                      | nada                                   |
+| `regras`                      | `configuracao`                         |
+| `desenho`, `interface`, `som` | `regras` (só leitura), `configuracao`  |
+| `interface`                   | também `textos`                        |
+| `entrada`, `plataforma`       | os tipos de `regras`                   |
+| `aplicacao`                   | todas                                  |
 
 O Biome barra quem descumprir a tabela.
 
-- `sim/` nunca importa Three.js, HTML, `window`, `Date.now()` ou `Math.random()`.
-- Tempo e sorteio entram em `sim/` por parâmetro. Assim a mesma partida pode ser repetida em teste.
-- `render`, `ui` e `audio` nunca mudam o estado do jogo.
-- Só `platform/` sabe se está na Steam, no Android ou no navegador.
+- `regras/` nunca importa Three.js, HTML, `window`, `Date.now()` ou `Math.random()`.
+- Tempo e sorteio entram em `regras/` por parâmetro. Assim a mesma partida pode ser repetida em teste.
+- `desenho`, `interface` e `som` nunca mudam o estado do jogo.
+- Só `plataforma/` sabe se está na Steam, no Android ou no navegador.
 
 ## Como os dados andam
 
-1. `input` transforma tecla, botão ou toque em **ação**: `pull`, `sell`, `buyUpgrade`.
-2. `sim` recebe a ação, muda o estado e devolve **eventos**: `pieceRemoved`, `layerCleared`.
-3. `render`, `ui` e `audio` leem o estado e reagem aos eventos.
+1. `entrada` transforma tecla, botão ou toque em **ação**: `pull`, `sell`, `buyUpgrade`.
+2. `regras` recebe a ação, muda o estado e devolve **eventos**: `pieceRemoved`, `layerCleared`.
+3. `desenho`, `interface` e `som` leem o estado e reagem aos eventos.
 
-Exemplo: dinheiro muda só em `sim`. O som de moeda toca porque `audio` ouviu o evento `sold`.
+Exemplo: dinheiro muda só em `regras`. O som de moeda toca porque `som` ouviu o evento `sold`.
 
 ## Ciclo principal
 
-- `sim` roda em passo fixo de 60 vezes por segundo. O desenho roda na velocidade da tela.
+- `regras` roda em passo fixo de 60 vezes por segundo. O desenho roda na velocidade da tela.
 - Limite de 5 passos por quadro, para o jogo não travar tentando recuperar atraso.
 - Ao perder o foco ou ir para segundo plano: pausar e salvar.
 
@@ -141,8 +144,8 @@ Exemplo: dinheiro muda só em `sim`. O som de moeda toca porque `audio` ouviu o 
 - TypeScript com `strict` e `noUncheckedIndexedAccess` ligados.
 - Proibido: `any`, `@ts-ignore`, `!` para calar erro e variável global que muda.
 - Dado de fora (arquivo salvo, por exemplo) entra como `unknown` e é validado.
-- Nenhum número solto no código. Preço, tempo, velocidade e chance ficam em `config/`, com a unidade no nome: `tripSeconds`, `waterDropMeters`.
-- Nenhum texto visível no código. Tudo em `locales/`.
+- Nenhum número solto no código. Preço, tempo, velocidade e chance ficam em `configuracao/`, com a unidade no nome: `tripSeconds`, `waterDropMeters`.
+- Nenhum texto visível no código. Tudo em `textos/`.
 - Nomes de código em português, sem acento. Ver `docs/reforma/PADRAO.md`. Documentos e comentários em português.
 - Função faz uma coisa só. Passou de 40 linhas, considere dividir.
 - Arquivo passou de 300 linhas, divida por assunto.
@@ -178,18 +181,18 @@ Medidor de quadros disponível em modo de desenvolvimento.
 ## Testes
 
 - Não há testes unitários: o dono do projeto confere jogando (decisão de 23/12/2026, tópico 43). Não crie testes novos sem pedido.
-- Ficam o jogador automático (`make balance`: praça entre 1h50 e 2h20, cidade entre 3h e 3h50, primeira compra em até 60 s, nenhuma espera maior que 8 minutos, mexer na sujeira em 60% do tempo ou mais, vender até 10%) e a partida longa em `tests/soak/`.
+- Ficam o jogador automático (`make balance`: praça entre 1h50 e 2h20, cidade entre 3h e 3h50, primeira compra em até 60 s, nenhuma espera maior que 8 minutos, mexer na sujeira em 60% do tempo ou mais, vender até 10%) e a partida longa em `testes/horas/`.
 - A tarefa está pronta quando `make check` passa e o jogo foi aberto e olhado.
 
 ## Registro
 
-Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/README.md`.
+Tudo que muda no projeto fica escrito. Formato completo em `docs/historico/progresso/README.md`.
 
 | O que foi feito                             | Onde registrar                                    |
 | ------------------------------------------- | ------------------------------------------------- |
-| Tópico do roadmap                           | `docs/progresso/PROGRESSO_ROADMAP_N.md`           |
-| Correção, ajuste ou pedido fora do roadmap  | `docs/progresso/melhorias/`, com o próximo ID `M` |
-| Medição, teste com pessoas, captura de tela | `docs/progresso/relatorios/`                      |
+| Tópico do roadmap                           | `docs/historico/progresso/PROGRESSO_ROADMAP_N.md`           |
+| Correção, ajuste ou pedido fora do roadmap  | `docs/historico/progresso/melhorias/`, com o próximo ID `M` |
+| Medição, teste com pessoas, captura de tela | `docs/historico/progresso/relatorios/`                      |
 
 - Registre na mesma tarefa, antes de dizer que terminou. Rode `npm run progresso:check`.
 - Em **Verificação**, escreva só o que foi mesmo rodado ou visto, com o resultado.
@@ -198,7 +201,7 @@ Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/READM
 
 ## Jeito de trabalhar
 
-- Com duas IAs ao mesmo tempo, `docs/REGRAS-DUAS-IAS.md` diz de quem é cada arquivo e como fazer commit e envio. Leia antes do primeiro commit.
+- Com duas IAs ao mesmo tempo, `docs/historico/REGRAS-DUAS-IAS.md` diz de quem é cada arquivo e como fazer commit e envio. Leia antes do primeiro commit.
 
 - O trabalho segue o `docs/historico/roadmaps/ROADMAP.md`, um tópico por vez.
 - Mexa só nos arquivos listados no tópico, mais o registro dele. Precisou de outro, pare, explique e peça aprovação.

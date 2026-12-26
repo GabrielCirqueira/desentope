@@ -1,4 +1,4 @@
-// Opções do jogador: limites e padrões, como em docs/tecnico.md.
+// Opções do jogador: limites e padrões, como em docs/referencia/tecnico.md.
 
 import { QUALITY_LEVELS } from '#configuracao/qualidade/niveis';
 export interface NumberSetting {

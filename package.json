@@ -14,7 +14,7 @@
     "dev:rede": "vite --host",
     "build": "npm run types && vite build",
     "preview": "vite preview",
-    "check": "npm run types && npm run lint && npm run luz:check",
+    "check": "npm run types && npm run lint && npm run luz:check && npm run links:check",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "biome check --error-on-warnings .",
     "fix": "biome check --write .",
@@ -23,11 +23,12 @@
     "models:check": "node scripts/conferir/modelos.ts",
     "audio:check": "node scripts/conferir/sons.ts",
     "soak": "node testes/horas/partida-longa.ts",
-    "progresso": "python3 docs/progresso/update_roadmap.py",
-    "progresso:check": "python3 docs/progresso/update_roadmap.py --check",
+    "progresso": "python3 docs/historico/progresso/update_roadmap.py",
+    "progresso:check": "python3 docs/historico/progresso/update_roadmap.py --check",
     "medir": "node scripts/medir/quadros.ts",
     "retrato": "node scripts/reforma/retrato/regras.ts",
     "retrato:telas": "DESLOCAR_PORTAS=300 node scripts/reforma/retrato/telas.ts",
+    "links:check": "node scripts/conferir/links-dos-documentos.ts",
     "luz:check": "node scripts/conferir/luz.ts"
   },
   "dependencies": {

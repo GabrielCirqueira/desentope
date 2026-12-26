@@ -6,7 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
-const OUT = process.env.FOTOS_OUT ?? 'docs/progresso/fotos/lote10-184';
+const OUT = process.env.FOTOS_OUT ?? 'docs/historico/progresso/fotos/lote10-184';
 const TRIPS = 50;
 const CURTAIN_MS = 1400;
 const SETTLE_MS = 1200;

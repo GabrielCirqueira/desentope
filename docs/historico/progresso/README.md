@@ -26,9 +26,9 @@ Esta pasta guarda o histórico do jogo. O `ROADMAP.md` da raiz diz o que **vai**
 2. Rode `npm run progresso`. Ele muda o status no índice e na página.
 3. Preencha os campos do tópico na página.
 4. Rode `npm run progresso:check`. Ele acusa tópico concluído sem registro.
-5. Mudou regra ou número do jogo, atualize [jogo.md](../jogo.md). Mudou tela, controle, asset ou estilo, atualize [tecnico.md](../tecnico.md).
+5. Mudou regra ou número do jogo, atualize [jogo.md](../../referencia/jogo.md). Mudou tela, controle, asset ou estilo, atualize [tecnico.md](../../referencia/tecnico.md).
 
-Sem `npm`, os comandos são `python3 docs/progresso/update_roadmap.py` e o mesmo com `--check`.
+Sem `npm`, os comandos são `python3 docs/historico/progresso/update_roadmap.py` e o mesmo com `--check`.
 
 ## Formato do detalhamento
 
@@ -63,5 +63,5 @@ Número só entra se foi medido. "Deve rodar a 60" não é verificação.
 
 1. Confira se `npm run progresso:check` não aponta nada.
 2. Anote o primeiro tópico do lote novo em `LOTE_FIRST_TOPICS`, no `update_roadmap.py`.
-3. Copie `docs/roadmaps/lote-N.md` por cima do `ROADMAP.md` e acerte os links do topo, que passam a sair da raiz.
+3. Copie `docs/historico/roadmaps/lote-N.md` por cima do `ROADMAP.md` e acerte os links do topo, que passam a sair da raiz.
 4. Rode `npm run progresso`. Os tópicos antigos continuam no índice e a página nova é criada.

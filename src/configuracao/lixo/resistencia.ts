@@ -1,6 +1,6 @@
 import type { ModelName } from '#configuracao/cena/modelos';
 
-// Camadas do entupimento, de cima para baixo. Ver a tabela em docs/jogo.md.
+// Camadas do entupimento, de cima para baixo. Ver a tabela em docs/referencia/jogo.md.
 export interface Layer {
   id: string;
   pieces: number;

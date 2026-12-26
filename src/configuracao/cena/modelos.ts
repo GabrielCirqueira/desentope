@@ -1,5 +1,5 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
-// `lote3` é o kit modular da praça (docs/kit-modular.md). Cadastrar não é carregar:
+// `lote3` é o kit modular da praça (docs/referencia/kit-modular.md). Cadastrar não é carregar:
 // nenhum código pede esses modelos até o tópico 42.
 export type LoadGroup = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8' | 'lote9';
 
@@ -294,7 +294,7 @@ const FOLDERS = {
     drains: ['clog-leaves', 'clog-trash', 'drain-gutter', 'drain-small'],
     tools: ['broom', 'grabber', 'leaf-blower', 'rake', 'wheelbarrow'],
   },
-  // Lotes 9 e 10: guardados, nada os carrega ainda (docs/importados/modelos-lotes-9-e-10.md).
+  // Lotes 9 e 10: guardados, nada os carrega ainda (docs/historico/importados/modelos-lotes-9-e-10.md).
   lote9: {
     kit: [
       'shop-bakery',

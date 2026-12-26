@@ -75,11 +75,11 @@ art/prototipo-lodo/www/app.js
 /lote-6.zip
 /lote-7.zip
 # Vídeos das gravações: pesam, e saem de novo com make momentos.
-docs/progresso/fotos/**/*.mp4
+docs/historico/progresso/fotos/**/*.mp4
 # Pacotes recebidos: ficam só neste computador.
 /arquivo/pacotes/
 /art/ensaios/
 /scripts/arquivo/tmp-barraca.ts
 
-# Próprios de cada cópia do projeto (ver docs/GUIA-SEGUNDA-IA.md)
+# Próprios de cada cópia do projeto (ver docs/historico/GUIA-SEGUNDA-IA.md)
 /.local/

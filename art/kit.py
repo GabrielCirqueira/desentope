@@ -1,7 +1,7 @@
 """Peças de encaixe da praça. Grade de 4 m, frente da peça para -Y (no jogo, +Z).
 
 Piso: origem no centro da casa, topo em z=0. Borda, cerca, guia e prédio: origem no meio da linha da grade.
-Desnível padrão: 0,6 m. Regras de encaixe em docs/kit-modular.md.
+Desnível padrão: 0,6 m. Regras de encaixe em docs/referencia/kit-modular.md.
 """
 from lib import *
 random.seed(11)

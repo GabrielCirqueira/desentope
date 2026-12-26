@@ -1,4 +1,4 @@
-// Catar e varrer os soltos. Ver "Áreas da praça" em docs/jogo.md.
+// Catar e varrer os soltos. Ver "Áreas da praça" em docs/referencia/jogo.md.
 export const PICK_UP = {
   /** A ferramenta alcança um pouco além da largura dela. */
   toolMarginMeters: 0.2,

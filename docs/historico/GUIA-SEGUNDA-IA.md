@@ -12,7 +12,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 
 1. Confira que está na **sua** cópia (`desentope-2`), e não na pasta `desentope`. Nunca escreva na outra pasta.
 2. Confira que `.local/porta` tem `10` e que `.local/fila` tem os seus itens. Os dois ficam fora do git. Sem o `.local/porta`, as suas fotos podem sair do jogo da outra IA.
-3. Leia, nesta ordem: `docs/REGRAS-DUAS-IAS.md` (commit, envio e arquivos em comum), `CLAUDE.md`, `docs/DECISOES-DO-DONO.md`, o começo de `docs/FALTA.md`, e o texto do seu item (`python3 scripts/registro/falta.py` mostra o próximo). O tópico citado no item está em `ROADMAP.md` ou em `docs/roadmaps/`. Leia também.
+3. Leia, nesta ordem: `docs/historico/REGRAS-DUAS-IAS.md` (commit, envio e arquivos em comum), `CLAUDE.md`, `docs/historico/DECISOES-DO-DONO.md`, o começo de `docs/historico/FALTA.md`, e o texto do seu item (`python3 scripts/registro/falta.py` mostra o próximo). O tópico citado no item está em `ROADMAP.md` ou em `docs/historico/roadmaps/`. Leia também.
 4. Onde os documentos divergem: `DECISOES-DO-DONO.md` vale mais, depois `FALTA.md`, depois o código de hoje. O `CLAUDE.md` vale para todo o resto.
 
 ## O ciclo de cada item
@@ -23,7 +23,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 4. `npx biome check --write src scripts tests` e `npm run types`. Zero erros.
 5. Escreva o roteiro das fotos em `scripts/provas/itens/F24.ts` e rode `node scripts/provas/prova.ts F24`.
 6. **Abra cada foto e olhe.** A foto mostra mesmo o que o item pede? Se não mostra, o problema pode ser o jogo, e não a foto: descubra qual dos dois.
-7. Escreva `docs/progresso/provas/F24/prova.md`, com `## O que mudou` e `## O que vi` (o que há em cada foto, com números).
+7. Escreva `docs/historico/progresso/provas/F24/prova.md`, com `## O que mudou` e `## O que vi` (o que há em cada foto, com números).
 8. Feche: `bash scripts/registro/fechar.sh F24 "resumo curto"`. Ele confere a prova e o `make check`, faz o commit, junta com o que a outra IA enviou e envia.
 9. Passe ao próximo.
 
@@ -36,7 +36,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 - Teste novo de unidade.
 - `any`, `@ts-ignore`, `!` para calar erro, desligar regra do Biome, ou afrouxar uma conferência para ela passar.
 - Número solto no código (vai em `config/`, com a unidade no nome) e texto visível no código (vai em `locales/pt-BR.ts`).
-- Editar `.glb` à mão, `docs/progresso/PROGRESSO_ROADMAP.md`, `scripts/registro/falta.py` ou as marcas de `docs/FALTA.md`.
+- Editar `.glb` à mão, `docs/historico/progresso/PROGRESSO_ROADMAP.md`, `scripts/registro/falta.py` ou as marcas de `docs/historico/FALTA.md`.
 - Mexer em `arquivo/pacotes/`, em `scripts/arquivo/tmp-barraca.ts`, em `.claude/` ou em ajustes do sistema.
 - Abrir janela na tela do dono, ou encerrar processo que você não iniciou.
 - Rodar `make medir` ou medir desempenho: a outra IA está usando a mesma máquina e o número sairia errado.
@@ -79,7 +79,7 @@ Cuidados que já custaram tempo:
 
 ## Commit, envio e arquivos em comum
 
-Está tudo em `docs/REGRAS-DUAS-IAS.md`, e vale para as duas IAs. Na dúvida, ele vence este guia.
+Está tudo em `docs/historico/REGRAS-DUAS-IAS.md`, e vale para as duas IAs. Na dúvida, ele vence este guia.
 
 ## Se travar
 

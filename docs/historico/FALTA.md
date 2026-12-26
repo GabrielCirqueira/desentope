@@ -7,13 +7,13 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 1. `python3 scripts/registro/falta.py` mostra quantos faltam e o próximo item, com o texto inteiro.
 2. Faça **esse** item até o fim: regra, desenho, movimento, som, texto e partida salva. Só depois passe ao seguinte.
 3. Olhe primeiro o que já existe. Se já estiver pronto, só prove.
-4. Prove: `docs/progresso/provas/<item>/`, com as fotos (`.jpg`, 1280 × 720, tiradas no palco do F01) e um `prova.md` com as partes `## O que mudou` e `## O que vi`. **Abra e olhe cada foto antes de escrever.**
+4. Prove: `docs/historico/progresso/provas/<item>/`, com as fotos (`.jpg`, 1280 × 720, tiradas no palco do F01) e um `prova.md` com as partes `## O que mudou` e `## O que vi`. **Abra e olhe cada foto antes de escrever.**
 5. `python3 scripts/registro/falta.py feito <item>` confere a prova, roda o `make check` e marca. Não marque à mão.
 6. Commit e envio, com o número no texto: `F05: machado e marreta`. Vá para o próximo sem escrever resumo.
 
 **Travou?** Tente três jeitos diferentes de verdade. Escreva `Tentativa 1`, `Tentativa 2` e `Tentativa 3` no `prova.md` e rode `python3 scripts/registro/falta.py travado <item>`. Ele volta no fim da lista. Cabem no máximo 4 travados no total.
 
-**Não pergunte nada ao dono.** As decisões estão em `docs/DECISOES-DO-DONO.md`. Nada de relatório no meio: o único texto para ele é o do último item.
+**Não pergunte nada ao dono.** As decisões estão em `docs/historico/DECISOES-DO-DONO.md`. Nada de relatório no meio: o único texto para ele é o do último item.
 
 **Desempenho:** a cada 10 itens, `make medir` na praça, no Normal. Piorou mais de 10%, conserte antes de seguir.
 
@@ -575,7 +575,7 @@ O robô joga do começo à Cidade 100% no palco, com uma foto a cada 10 minutos 
 Tópico: 200 · Prova: saída
 
 1. Alinhe os registros dos lotes 8, 9 e 10 com esta lista: tópico coberto por item pronto vira "Concluído".
-2. Reescreva o `docs/jogo.md` com o jogo como é hoje.
+2. Reescreva o `docs/referencia/jogo.md` com o jogo como é hoje.
 3. `TESTE-FINAL.md` em uma página: o que jogar, em que ordem e as perguntas do tópico 200, com espaço para nota.
 4. `make check`, `make models`, `make audio`, `make balance` e `progresso:check` passam.
 5. Tag `pronto-para-jogar`, enviada.

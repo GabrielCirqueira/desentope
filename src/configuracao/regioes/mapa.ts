@@ -1,4 +1,4 @@
-// O mapa da praça: peças do kit (docs/kit-modular.md) com posição e giro.
+// O mapa da praça: peças do kit (docs/referencia/kit-modular.md) com posição e giro.
 // O JSON é gerado por art/layout.py e entra aqui como dado de fora: é conferido antes de usar.
 
 import { MODELS, type ModelName } from '#configuracao/cena/modelos';
@@ -16,7 +16,7 @@ export interface Layout {
   gridMeters: number;
   /** Altura da água no começo: na altura do joelho. */
   waterMeters: number;
-  /** Uma letra por casa da grade (ver docs/kit-modular.md). */
+  /** Uma letra por casa da grade (ver docs/referencia/kit-modular.md). */
   map: readonly string[];
   items: readonly LayoutItem[];
 }

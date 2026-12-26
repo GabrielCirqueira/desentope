@@ -1,4 +1,4 @@
-// Gera docs/modelos-3d.md: o que existe em public/models e public/models-light, o que o registro
+// Gera docs/referencia/modelos-3d.md: o que existe em public/models e public/models-light, o que o registro
 // conhece, o que o jogo carrega e o que de fato usa. Uso: npx vite-node scripts/registro/documento-dos-modelos.ts
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -207,5 +207,5 @@ out.push(
   `Chegaram ${lote8.length} (ferramentas, lixos e montes). Estão cadastrados e nas duas pastas, mas **nenhum entra no sorteio da praça nem é carregado**: lixos e montes novos dependem do tópico 157, e o machado, a marreta e as versões 2 e 3 das ferramentas dos tópicos 153 e 155.`,
   '',
 );
-writeFileSync('docs/modelos-3d.md', `${out.join('\n')}\n`);
+writeFileSync('docs/referencia/modelos-3d.md', `${out.join('\n')}\n`);
 console.log(`ok: ${rows.length} modelos`);

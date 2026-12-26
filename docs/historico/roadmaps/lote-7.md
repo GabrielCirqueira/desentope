@@ -2,7 +2,7 @@
 
 > O histórico concluído vive em `docs/progresso/`. O lote 6 vai para `docs/roadmaps/lote-6.md`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · **design aprovado: [art/design/LEIA.md](art/design/LEIA.md)** · nome e textos: [docs/loja/METADADOS.md](docs/loja/METADADOS.md)
+> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · **design aprovado: [art/design/LEIA.md](../../../art/design/LEIA.md)** · nome e textos: [docs/loja/METADADOS.md](../../loja/METADADOS.md)
 
 **Numeração:** tópicos 117–136, em seguida ao lote 6. O registro de todos fica no `PROGRESSO_ROADMAP_7.md`: cada lote tem o seu arquivo.
 

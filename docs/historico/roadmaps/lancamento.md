@@ -3,7 +3,7 @@
 > Este roadmap só começa com o jogo novo (praça aberta) aprovado no tópico 60 do lote 3. A numeração 41–60 abaixo é a de quando foi escrito e será refeita ao começar.
 > Para começar, copie este arquivo para a raiz como `ROADMAP.md` e acerte os links.
 > O histórico concluído não fica aqui — ele vive em `docs/progresso/`.
-> Spec: [docs/jogo.md](../jogo.md) e [docs/tecnico.md](../tecnico.md) · regras: [CLAUDE.md](../../CLAUDE.md)
+> Spec: [docs/jogo.md](../../referencia/jogo.md) e [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 
 **Numeração:** tópicos 41–60.
 

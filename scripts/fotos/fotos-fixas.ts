@@ -1,4 +1,4 @@
-// Tira 8 fotos fixas da praça em 1920 × 1080 e guarda em docs/progresso/fotos/<tópico>/.
+// Tira 8 fotos fixas da praça em 1920 × 1080 e guarda em docs/historico/progresso/fotos/<tópico>/.
 // Uso: make fotos T=61   (o jogo precisa estar rodando: make dev-navegador)
 // Chrome: CHROME=caminho do navegador. Sem placa de vídeo: ANGLE=d3d11-warp.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
 const topic = process.argv[2] ?? 'sem-topico';
-const OUT = process.env.FOTOS_OUT ?? `docs/progresso/fotos/${topic}`;
+const OUT = process.env.FOTOS_OUT ?? `docs/historico/progresso/fotos/${topic}`;
 const BOOT_ATTEMPTS = 100;
 const BOOT_WAIT_MS = 300;
 const SETTLE_MS = 1500;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""De quem é cada arquivo quando duas IAs trabalham juntas (docs/REGRAS-DUAS-IAS.md).
+"""De quem é cada arquivo quando duas IAs trabalham juntas (docs/historico/REGRAS-DUAS-IAS.md).
 
 python3 scripts/registro/donos.py             confere o que mudou nesta cópia
 python3 scripts/registro/donos.py a.ts b.ts   confere os arquivos dados
@@ -70,9 +70,9 @@ DE_A = [
     "package.json",
     "package-lock.json",
     "CLAUDE.md",
-    "docs/GUIA-SEGUNDA-IA.md",
-    "docs/REGRAS-DUAS-IAS.md",
-    "docs/progresso/relatorios/DECISOES.md",
+    "docs/historico/GUIA-SEGUNDA-IA.md",
+    "docs/historico/REGRAS-DUAS-IAS.md",
+    "docs/historico/progresso/relatorios/DECISOES.md",
 ]
 DE_B = [
     "src/desenho/regioes/portoes.ts",
@@ -99,18 +99,18 @@ DE_B = [
     "src/configuracao/regioes/mapas/region-park.json",
     "src/som/lugar/carrinho.ts",
     "src/interface/estilos/telas/barraca.css",
-    "docs/progresso/relatorios/DECISOES-SEGUNDA.md",
+    "docs/historico/progresso/relatorios/DECISOES-SEGUNDA.md",
 ]
 
 
 def b_terminou():
-    texto = (RAIZ / "docs/FALTA.md").read_text(encoding="utf-8")
+    texto = (RAIZ / "docs/historico/FALTA.md").read_text(encoding="utf-8")
     marcas = dict((int(n), m) for m, n in re.findall(r"^- \[(.)\] F(\d+) ", texto, re.M))
     return all(marcas.get(n) in ("x", "!") for n in ITENS_B)
 
 
 def dono(caminho):
-    prova = re.match(r"(?:docs/progresso/provas|scripts/provas/itens)/F0*(\d+)", caminho)
+    prova = re.match(r"(?:docs/historico/progresso/provas|scripts/provas/itens)/F0*(\d+)", caminho)
     if prova:
         return "B" if int(prova.group(1)) in ITENS_B else "A"
     if any(fnmatch(caminho, p) for p in DE_A):

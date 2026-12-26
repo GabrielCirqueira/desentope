@@ -7,7 +7,7 @@ import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
 const topic = process.argv[2] ?? 'lote9';
-const OUT = `docs/progresso/fotos/${topic}`;
+const OUT = `docs/historico/progresso/fotos/${topic}`;
 const SETTLE_MS = 1200;
 const SHOT_WAIT_MS = 400;
 

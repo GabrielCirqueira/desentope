@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Sincroniza docs/progresso/ com o checklist do ROADMAP.md.
+"""Sincroniza docs/historico/progresso/ com o checklist do ROADMAP.md.
 
-  python3 docs/progresso/update_roadmap.py           atualiza o índice e as páginas
-  python3 docs/progresso/update_roadmap.py --check   só confere, sem gravar; sai com erro se faltar registro
-  python3 docs/progresso/update_roadmap.py --melhoria "Título"   abre a próxima melhoria (M1, M2, …)
+  python3 docs/historico/progresso/update_roadmap.py           atualiza o índice e as páginas
+  python3 docs/historico/progresso/update_roadmap.py --check   só confere, sem gravar; sai com erro se faltar registro
+  python3 docs/historico/progresso/update_roadmap.py --melhoria "Título"   abre a próxima melhoria (M1, M2, …)
 """
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ class Topic(TypedDict):
 
 
 PROGRESSO_DIR_DEFAULT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(PROGRESSO_DIR_DEFAULT))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(PROGRESSO_DIR_DEFAULT)))
 ROADMAP_PATH = os.path.join(ROOT, "docs", "historico", "roadmaps", "ROADMAP.md")
-PROGRESSO_DIR = os.path.join(ROOT, "docs", "progresso")
+PROGRESSO_DIR = PROGRESSO_DIR_DEFAULT
 INDEX_PATH = os.path.join(PROGRESSO_DIR, "PROGRESSO_ROADMAP.md")
 MELHORIAS_DIR = os.path.join(PROGRESSO_DIR, "melhorias")
 
@@ -384,7 +384,7 @@ def new_improvement(title: str) -> None:
         handle.write(content)
     with open(index_path, "w", encoding="utf-8") as handle:
         handle.write(index)
-    print(f"M{item_id} aberta em docs/progresso/melhorias/{page_name}. Ao terminar, troque 🔄 por ✅ nos dois arquivos.")
+    print(f"M{item_id} aberta em docs/historico/progresso/melhorias/{page_name}. Ao terminar, troque 🔄 por ✅ nos dois arquivos.")
 
 
 def main() -> None:

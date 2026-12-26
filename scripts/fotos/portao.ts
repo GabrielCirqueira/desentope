@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
-const OUT = 'docs/progresso/fotos/lote10-185';
+const OUT = 'docs/historico/progresso/fotos/lote10-185';
 const page = await openBrowser(URL);
 for (let i = 0; i < 100 && !(await page.run('!!window.__game')); i++) await sleep(300);
 await sleep(1500);

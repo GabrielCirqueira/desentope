@@ -146,7 +146,7 @@ export const SOUNDS = {
   dog: life('cachorro', 3),
   bike: life('bicicleta', 3),
   bell: life('sino', 3),
-  // Lotes 9 e 10 (`docs/importados/sons-lote-10.md`).
+  // Lotes 9 e 10 (`docs/historico/importados/sons-lote-10.md`).
   curtainDown: plain('regiao/cortina_1', 0.7, SALE),
   curtainUp: plain('regiao/cortina_2', 0.7, SALE),
   cityClean: plain('festa/cidade_limpa', 0.9, PRIZE),

@@ -1,4 +1,4 @@
-// As metas de ritmo do robô (decisão D1, F41). Ver docs/jogo.md.
+// As metas de ritmo do robô (decisão D1, F41). Ver docs/referencia/jogo.md.
 export const BALANCE_GOALS = {
   /** A praça só limpando, na ordem comum. */
   plazaMinSeconds: 110 * 60,

@@ -8,7 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const BASE = 'http://localhost:5280/?nolock&soak';
-const OUT = `docs/progresso/fotos/lote-6/${process.argv[2] || '101'}`;
+const OUT = `docs/historico/progresso/fotos/lote-6/${process.argv[2] || '101'}`;
 const ONLY = process.env.SO ? process.env.SO.split(',') : undefined;
 const BOOT_ATTEMPTS = 120;
 const SETTLE_MS = 6000;

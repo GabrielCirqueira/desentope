@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lista única do que falta (docs/FALTA.md) e a trava que não deixa encerrar antes da hora.
+"""Lista única do que falta (docs/historico/FALTA.md) e a trava que não deixa encerrar antes da hora.
 
 python3 scripts/registro/falta.py                 quanto falta e o próximo item
 python3 scripts/registro/falta.py feito F05       confere a prova, roda o make check e marca
@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
-LISTA = RAIZ / "docs/FALTA.md"
-PROVAS = RAIZ / "docs/progresso/provas"
+LISTA = RAIZ / "docs/historico/FALTA.md"
+PROVAS = RAIZ / "docs/historico/progresso/provas"
 AJUSTES = RAIZ / ".claude/settings.json"
 PAUSA = RAIZ / ".claude/PAUSA"
 # Com duas IAs, cada cópia do projeto diz em `.local/fila` (fora do git) quais itens são dela.
@@ -35,7 +35,7 @@ REGRA = f"""
 
 Enquanto `python3 scripts/registro/falta.py` mostrar item aberto:
 
-- `docs/DECISOES-DO-DONO.md` e `docs/FALTA.md` valem mais que o resto deste arquivo. Onde aqui diz "pare e pergunte" ou "peça aprovação", use o que está lá e siga.
+- `docs/historico/DECISOES-DO-DONO.md` e `docs/historico/FALTA.md` valem mais que o resto deste arquivo. Onde aqui diz "pare e pergunte" ou "peça aprovação", use o que está lá e siga.
 - Um item por vez, até o fim. Sem resumo entre um e outro, sem perguntar e sem "feito em parte".
 <!-- fim-trabalho-direto -->
 """
@@ -170,7 +170,7 @@ def trava():
     motivo = (
         f"Ainda não acabou. {texto.splitlines()[0]}\n"
         f"Continue agora no {fila[0][1]} · {fila[0][2]}. Rode `python3 scripts/registro/falta.py` para ver o texto dele.\n"
-        "Não escreva resumo, não pergunte e não ofereça opções: as respostas estão em docs/DECISOES-DO-DONO.md. "
+        "Não escreva resumo, não pergunte e não ofereça opções: as respostas estão em docs/historico/DECISOES-DO-DONO.md. "
         "Se um comando em segundo plano está rodando, leia a saída dele ou adiante a prova do item."
     )
     print(json.dumps({"decision": "block", "reason": motivo}, ensure_ascii=False))
@@ -181,7 +181,7 @@ def retomar():
         return
     texto, fila = resumo()
     if fila:
-        print("Trabalho direto em andamento (docs/FALTA.md). Continue daqui, sem perguntar.\n\n" + texto)
+        print("Trabalho direto em andamento (docs/historico/FALTA.md). Continue daqui, sem perguntar.\n\n" + texto)
 
 
 GANCHOS = {

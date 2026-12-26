@@ -2,7 +2,7 @@
 
 > O histórico concluído vive em `docs/progresso/`. O lote 4 vai para `docs/roadmaps/lote-4.md`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) e [docs/kit-modular.md](docs/kit-modular.md) · regras: [CLAUDE.md](CLAUDE.md)
+> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) e [docs/kit-modular.md](../../referencia/kit-modular.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 > **Alvo: `art/prototipo-lodo/`.** É a praça coberta de lodo, já funcionando. Leia o `LEIA.md` de lá antes do tópico 81.
 
 **Numeração:** tópicos 81–100.

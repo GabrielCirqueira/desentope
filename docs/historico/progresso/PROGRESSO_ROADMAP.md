@@ -1,7 +1,7 @@
 # Progresso do Roadmap
 
 > [!IMPORTANT]
-> Todo tópico concluído precisa de **Implementação**, **Verificação** e **Arquivos**. Se mudou regra ou tela, atualize também [jogo.md](../jogo.md) ou [tecnico.md](../tecnico.md).
+> Todo tópico concluído precisa de **Implementação**, **Verificação** e **Arquivos**. Se mudou regra ou tela, atualize também [jogo.md](../../referencia/jogo.md) ou [tecnico.md](../../referencia/tecnico.md).
 > Correções e ajustes pontuais ficam em [MELHORIAS.md](melhorias/MELHORIAS.md).
 
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:

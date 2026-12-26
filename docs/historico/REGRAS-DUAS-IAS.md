@@ -26,7 +26,7 @@ A lista está em `scripts/registro/donos.py`, e o `fechar.sh` recusa o commit qu
 
 - **Só da A:** moradores, pedidos, mapa e vida da praça; os scripts de trabalho (`falta.py`, `fechar.sh`, `palco.ts`, `prova.ts`, portas), `package.json`, `CLAUDE.md`, estes documentos e `DECISOES.md`.
 - **Só da B:** portões, feira, parque, carrinho, barraca, objetos grandes, plantio, brinquedos, os mapas das regiões e `DECISOES-SEGUNDA.md`.
-- **Prova** (`scripts/provas/F##.ts` e `docs/progresso/provas/F##/`): de quem é o item.
+- **Prova** (`scripts/provas/F##.ts` e `docs/historico/progresso/provas/F##/`): de quem é o item.
 - Quando os itens da B estiverem todos marcados, os arquivos dela passam para a A terminar o jogo.
 - Precisou mudar um arquivo que é da outra: **não mude**. Diga ao dono o arquivo, a mudança e o porquê.
 
@@ -40,5 +40,5 @@ A lista está em `scripts/registro/donos.py`, e o `fechar.sh` recusa o commit qu
 4. Regra grande sua vai em arquivo seu, e o arquivo em comum só ganha a linha que o chama.
 5. Feche o item e envie logo. Quanto mais tempo parado, mais conflito.
 6. Conflito: fiquem **os dois lados**. Leia o commit da outra (`git log -p`) antes de resolver. Depois `npm run check`.
-7. `docs/FALTA.md`: só o `falta.py` marca. No conflito, ficam todas as marcas `x` das duas.
+7. `docs/historico/FALTA.md`: só o `falta.py` marca. No conflito, ficam todas as marcas `x` das duas.
 8. Não deu para juntar sem escolher um lado: pare (`git rebase --abort`), não envie e chame o dono.

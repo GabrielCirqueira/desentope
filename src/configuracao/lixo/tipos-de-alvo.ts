@@ -1,5 +1,5 @@
 // O que muda de um tipo de alvo para outro. Os números da área (resistência, valor da peça)
-// valem para o monte; cada tipo os multiplica. Ver a tabela em docs/jogo.md.
+// valem para o monte; cada tipo os multiplica. Ver a tabela em docs/referencia/jogo.md.
 export type TargetKind = 'loose' | 'pile' | 'big' | 'dirt' | 'drain';
 
 export interface TargetRules {

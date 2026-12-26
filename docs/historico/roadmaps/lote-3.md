@@ -2,7 +2,7 @@
 
 > O histórico concluído não fica aqui — ele vive em `docs/progresso/`.
 > Lançamento na Steam e no Android: `docs/roadmaps/lancamento.md`, pendente e sem data.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) e [docs/kit-modular.md](docs/kit-modular.md) · regras: [CLAUDE.md](CLAUDE.md)
+> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) e [docs/kit-modular.md](../../referencia/kit-modular.md) · regras: [CLAUDE.md](../../../CLAUDE.md)
 
 **Numeração:** tópicos 41–60.
 

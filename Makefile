@@ -87,7 +87,7 @@ balance: ## Joga a partida inteira no robô e mostra o ritmo
 medir: ## Mede quadros andando 30 s em cada nível (make medir T=rótulo), sem abrir janela
 	node scripts/medir/quadros.ts "$(T)"
 
-fotos: ## Tira 8 fotos fixas da praça em docs/progresso/fotos/T (make fotos T=61); o jogo precisa estar aberto
+fotos: ## Tira 8 fotos fixas da praça em docs/historico/progresso/fotos/T (make fotos T=61); o jogo precisa estar aberto
 	node scripts/fotos/fotos-fixas.ts $(T)
 
 comparar: ## tela do jogo ao lado da do design [T=HudMonte O=121]
@@ -110,15 +110,15 @@ momentos: ## Fotografa os momentos do jogo sem abrir janela (make momentos T=101
 proximo: ## Mostra o próximo tópico do roadmap
 	@grep -m1 -E '^- \[ \] \*\*' docs/historico/roadmaps/ROADMAP.md || echo "Lote completo."
 
-progresso: ## Sincroniza docs/progresso com o checklist do ROADMAP.md
-	@$(PYTHON) docs/progresso/update_roadmap.py
+progresso: ## Sincroniza docs/historico/progresso com o checklist do ROADMAP.md
+	@$(PYTHON) docs/historico/progresso/update_roadmap.py
 
 progresso-check: ## Aponta tópico ou melhoria concluída sem registro
-	@$(PYTHON) docs/progresso/update_roadmap.py --check
+	@$(PYTHON) docs/historico/progresso/update_roadmap.py --check
 
 melhoria: export MELHORIA_TITULO = $(T)
 melhoria: ## Abre a próxima melhoria: make melhoria T="Som da pá estourando"
-	@$(PYTHON) docs/progresso/update_roadmap.py --melhoria "$$MELHORIA_TITULO"
+	@$(PYTHON) docs/historico/progresso/update_roadmap.py --melhoria "$$MELHORIA_TITULO"
 
 ##@ Arte 3D
 

@@ -4,4 +4,4 @@ Todos os números de equilíbrio: camadas, preços, tempos, medidas. Só dados e
 
 **Pode importar:** nada
 
-Começa no tópico 2, a partir de `docs/jogo.md`.
+Começa no tópico 2, a partir de `docs/referencia/jogo.md`.

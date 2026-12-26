@@ -40,7 +40,7 @@ O visual é 3D simples, colorido e limpo, como brinquedo: poucos polígonos, cor
 
 A imagem abaixo é a referência de estilo. Ela mostra a praça no meio do jogo, montada com os modelos finais.
 
-![Praça no meio do jogo, montada com os modelos finais](../art/previews/scene_mid.png)
+![Praça no meio do jogo, montada com os modelos finais](../../art/previews/scene_mid.png)
 
 ### Regras dos modelos
 
@@ -495,7 +495,7 @@ O jogo sai em português, inglês e espanhol. Os textos são curtos: menus, 4 di
 | Tamanho do jogo | Até 1 GB |
 | Tempo para abrir | Até 10 segundos |
 
-Medido em 23/12/2026 (ver `docs/progresso/relatorios/desempenho-lote-2.md`): com placa, 60 quadros em todos os níveis; sem placa, só a mínima e a baixa passam de 30 na média. Os modelos leves já existem em `public/models-light/` (mínima e baixa), com 171 mil triângulos no total contra 574 mil dos originais.
+Medido em 23/12/2026 (ver `docs/historico/progresso/relatorios/desempenho-lote-2.md`): com placa, 60 quadros em todos os níveis; sem placa, só a mínima e a baixa passam de 30 na média. Os modelos leves já existem em `public/models-light/` (mínima e baixa), com 171 mil triângulos no total contra 574 mil dos originais.
 
 ## Total de assets e ordem de produção
 

@@ -1,6 +1,6 @@
 // Mede o jogo andando 30 s por uma rota fixa, em cada nível, na placa de vídeo do computador.
 // Uso: make medir [T=rótulo]. Roda num Chrome sem janela, para não atrapalhar quem está usando o
-// computador; o resultado vai para docs/progresso/relatorios/desempenho-lote-7.md.
+// computador; o resultado vai para docs/historico/progresso/relatorios/desempenho-lote-7.md.
 // `SEMUI=1` esconde a interface com a tecla H; o botão fica segurado, com o contador caindo.
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -12,7 +12,7 @@ const PORT = 5280;
 const GAME_URL = `http://localhost:${PORT}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
 const LEVELS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const LABEL = process.argv[2] ?? 'sem rótulo';
-const REPORT = 'docs/progresso/relatorios/desempenho-lote-7.md';
+const REPORT = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
 /** Sem o teto do monitor: o número mostra a folga, e não só se chegou a 60. */
 const UNCAPPED = ['--disable-gpu-vsync', '--disable-frame-rate-limit'];
 /** `TETO=1` mede como quem joga vê: no ritmo do monitor e sem esperar a placa a cada quadro. */

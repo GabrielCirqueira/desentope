@@ -10,7 +10,7 @@ export interface Rare {
 const inLayer = <const Id extends ModelName>(layer: LayerId, ids: readonly Id[]) =>
   ids.map((id) => ({ id, layer }));
 
-// A ordem é a dos nichos da prateleira. Ver a tabela em docs/jogo.md.
+// A ordem é a dos nichos da prateleira. Ver a tabela em docs/referencia/jogo.md.
 export const RARES = [
   ...inLayer('leaves', ['clover', 'nest', 'kite']),
   ...inLayer('bags', ['wallet', 'umbrella', 'flip-flop']),

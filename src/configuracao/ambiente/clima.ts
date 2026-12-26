@@ -1,4 +1,4 @@
-// Os 4 momentos do clima (docs/tecnico.md, "Luz e clima"). `at` é o progresso pelo
+// Os 4 momentos do clima (docs/referencia/tecnico.md, "Luz e clima"). `at` é o progresso pelo
 // total de peças: as camadas 1 e 2 acabam em 0,05 e a 5 em 0,38.
 export interface Moment {
   at: number;

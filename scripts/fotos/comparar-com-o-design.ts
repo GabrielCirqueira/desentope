@@ -7,7 +7,7 @@ import { openBrowser } from '../../testes/horas/chrome-sem-janela.ts';
 
 const BASE = 'http://localhost:5280/?nolock&soak';
 const DESIGN = 'art/design/fotos';
-const OUT = `docs/progresso/fotos/lote-7/${process.env.O || 'comparar'}`;
+const OUT = `docs/historico/progresso/fotos/lote-7/${process.env.O || 'comparar'}`;
 const BOOT_ATTEMPTS = 120;
 const SETTLE_MS = 3000;
 /** Folhas de referência: não são telas do jogo. */

@@ -43,7 +43,7 @@ export const EVENT_SOUNDS: Record<GameEvent['type'], string> = {
   plantWatered: 'water',
   stallRent: 'rent',
   regionCleaned: 'regionClean',
-  // Lotes 9 e 10: cada acontecimento tem o seu som (docs/importados/sons-lote-10.md).
+  // Lotes 9 e 10: cada acontecimento tem o seu som (docs/historico/importados/sons-lote-10.md).
   regionOpened: 'steelDoor',
   regionEnter: 'curtainDown',
   repairDone: 'hammer, stallBuild ou plant, conforme o que foi feito',

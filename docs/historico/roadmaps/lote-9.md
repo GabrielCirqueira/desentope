@@ -1,7 +1,7 @@
 # Roadmap — Lote 9: A praça volta a viver
 
 > O histórico concluído vive em `docs/progresso/`. O lote 8 vai para `docs/roadmaps/lote-8.md`.
-> Spec: [docs/jogo.md](docs/jogo.md), [docs/tecnico.md](docs/tecnico.md) · regras: [CLAUDE.md](CLAUDE.md) · design: [art/design/LEIA-PRACA.md](art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](docs/importados/modelos-lotes-9-e-10.md)
+> Spec: [docs/jogo.md](../../referencia/jogo.md), [docs/tecnico.md](../../referencia/tecnico.md) · regras: [CLAUDE.md](../../../CLAUDE.md) · design: [art/design/LEIA-PRACA.md](../../../art/design/LEIA-PRACA.md) · modelos: [docs/importados/modelos-lotes-9-e-10.md](../importados/modelos-lotes-9-e-10.md)
 
 **Tópicos:** 161–180, no `PROGRESSO_ROADMAP_9.md`.
 
@@ -389,7 +389,7 @@ Os modelos são `shop-bakery`, `-market`, `-icecream`, `-florist`, `-bookstore`,
 
 **Como fazer:**
 1. Quem quer pedir algo para, acena e ganha um **"!" amarelo** na cabeça, visível a 30 m.
-2. A menos de 2,5 m, abre o cartão de fala embaixo: retrato, nome, uma frase, o prêmio e "Aceitar" com E. **A partida não para.** Ir embora é recusar, e o morador pede de novo depois.
+2. A menos de 2,5 m, abre o cartão de fala à esquerda, sem cobrir quem fala: retrato, nome, uma frase, o prêmio e "Aceitar" com E. **A partida não para.** Ir embora é recusar, e o morador pede de novo depois.
 3. Aceitou: o cartão some e entra o aviso pequeno do 174.
 4. Cumpriu: o prêmio cai **na hora**, sem precisar voltar. O morador comemora, onde estiver.
 5. Primeiro no minuto 5. Depois, um novo de 3 a 5 minutos depois de terminar o anterior.

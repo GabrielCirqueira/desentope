@@ -69,7 +69,7 @@ const LOTE9_LIMITS = new Map<string, number>([
   ['pool-table', 5000],
   ['arcade', 5000],
 ]);
-// Peças de destaque do cenário têm limite maior. Ver docs/tecnico.md.
+// Peças de destaque do cenário têm limite maior. Ver docs/referencia/tecnico.md.
 const HIGHLIGHT_LIMIT = 20_000;
 const HIGHLIGHTS = new Set([
   'platform',

@@ -1,5 +1,5 @@
 // `node scripts/provas/prova.ts F05` roda `scripts/provas/itens/F05.ts` no Chrome sem janela e grava as fotos em
-// `docs/progresso/provas/F05/`. No WSL, passa o trabalho ao Chrome do Windows, que usa a placa.
+// `docs/historico/progresso/provas/F05/`. No WSL, passa o trabalho ao Chrome do Windows, que usa a placa.
 import { existsSync } from 'node:fs';
 import { onWsl, runOnWindows, startServer } from '../comum/chrome-do-windows.ts';
 import { abrirPalco, type Palco } from '../comum/palco.ts';
@@ -13,7 +13,9 @@ async function runHere(): Promise<number> {
     inicio?: string;
   };
   // `F01b` e outros com letra são ensaios: as fotos ficam fora da prova.
-  const pasta = /\d$/.test(item) ? `docs/progresso/provas/${item}` : `art/ensaios/${item}`;
+  const pasta = /\d$/.test(item)
+    ? `docs/historico/progresso/provas/${item}`
+    : `art/ensaios/${item}`;
   const palco = await abrirPalco(pasta, script.consulta, script.inicio);
   try {
     await script.default(palco);
