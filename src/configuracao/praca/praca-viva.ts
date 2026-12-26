@@ -31,8 +31,8 @@ export const VIDA_DA_PRACA = {
   papelColorido: {
     pecas: 60,
     segundos: 3,
-    festaEmSegundos: 10,
-    pecasDaFesta: 120,
+    /** Cai na frente de quem terminou o capítulo. */
+    adianteEmMetros: 4,
     quedaEmMetros: 4,
     espalhamentoEmMetros: 2.5,
     sizeMeters: 0.18,

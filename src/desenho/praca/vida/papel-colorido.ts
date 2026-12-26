@@ -1,4 +1,4 @@
-// O papel colorido da festa de abertura.
+// O papel colorido do fim de um capítulo.
 import { Color, InstancedMesh, Object3D, PlaneGeometry, type Scene } from 'three';
 import { VIDA_DA_PRACA as LIFE } from '#configuracao/praca/praca-viva';
 import { basic, type Efeito } from '#desenho/praca/vida/lugar-na-praca';
@@ -18,9 +18,9 @@ interface Estouro {
 
 export function papelColorido(
   cena: Scene,
-): Efeito & { estouro(x: number, y: number, z: number, festa: boolean): void } {
+): Efeito & { estouro(x: number, y: number, z: number): void } {
   const C = LIFE.papelColorido;
-  const maximo = C.pecasDaFesta;
+  const maximo = C.pecas;
   const malha = new InstancedMesh(
     new PlaneGeometry(C.sizeMeters, C.sizeMeters),
     basic(0xffffff),
@@ -33,14 +33,14 @@ export function papelColorido(
   cena.add(malha);
   const estouros: Estouro[] = [];
   return {
-    estouro(x, y, z, festa) {
+    estouro(x, y, z) {
       estouros.push({
         x,
         y,
         z,
-        restante: festa ? C.festaEmSegundos : C.segundos,
-        segundos: festa ? C.festaEmSegundos : C.segundos,
-        pecas: festa ? C.pecasDaFesta : C.pecas,
+        restante: C.segundos,
+        segundos: C.segundos,
+        pecas: C.pecas,
       });
     },
     atualizar(_estado, segundos) {

@@ -147,8 +147,13 @@
 - **Pendente**: Ninguém ouviu ainda: falta o dono dizer se a música cansa e se o volume está bom.
 - **Arquivos**: `src/configuracao/som/musicas.ts`, `src/som/musica/musica.ts`, `src/som/musica/volta-da-musica.ts`, `src/som/musica/escolha-da-musica.ts`, `docs/funcionalidades/som-e-musica.md`
 
-### ⏳ Tópico 326 — Cor, festa e falas
-- **Status**: Pendente
+### ✅ Tópico 326 — Cor, festa e falas
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Na luz Realista, prédios, lojas, toldos e barracas têm 13% menos cor viva; lodo, água, avisos, ferramentas e a luz Cartoon ficam iguais. Papel picado só no fim de capítulo, na frente da pessoa, e no fim da região. 23 falas e avisos infantis viraram frases curtas de adulto, listadas em `docs/historico/progresso/relatorios/lote-17-antes-e-depois.md`. Os créditos dizem que as músicas vêm do ElevenLabs.
+- **Verificação**: Seis fotos no Chrome, 3 níveis com as 2 luzes, na mesma câmera, e uma do papel picado ao terminar um capítulo. Sem erro na página.
+- **Diferente do plano**: A roupa já veio com menos cor nos modelos do 324, então o ajuste não mexe nela. No Leve, só a parede muda: o toldo divide a cor da paleta com outras coisas.
+- **Arquivos**: `src/configuracao/ambiente/luz-realista.ts`, `src/desenho/ambiente/materiais/luz-em-faixas.ts`, `src/desenho/ambiente/materiais/tipo-da-superficie.ts`, `src/desenho/praca/praca-viva.ts`, `src/textos/pt-BR/moradores-e-pedidos.ts`, `src/textos/pt-BR/brinquedos-e-final.ts`
 
 ### ⏳ Tópico 327 — Ritmo e dinheiro
 - **Status**: Pendente

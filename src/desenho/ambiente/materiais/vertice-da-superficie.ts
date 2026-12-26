@@ -1,7 +1,12 @@
 // A parte do sombreador que roda em cada ponta: posição, vento, cor da paleta e sombra gravada.
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { VERTICE_DO_ULTRA } from '#desenho/ambiente/materiais/textura-ultra';
-import { glsl, S, TIPO_DA_FOLHAGEM } from '#desenho/ambiente/materiais/trechos-do-sombreador';
+import {
+  glsl,
+  S,
+  TIPO_DA_FOLHAGEM,
+  TIPO_DA_PAREDE,
+} from '#desenho/ambiente/materiais/trechos-do-sombreador';
 
 export const VERTICE = /* glsl */ `
 #include <common>
@@ -10,14 +15,14 @@ export const VERTICE = /* glsl */ `
 #include <clipping_planes_pars_vertex>
 attribute float occlusion;
 #ifdef USE_COLOR_ALPHA
-attribute float kind;
+attribute float kind, facade;
 #endif
 ${VERTICE_DO_ULTRA}
 uniform sampler2D uPalette, uGlow;
 uniform vec3 uColor, uEmissive;
 uniform float uTime;
 varying vec3 vColor0, vGlow, vView, vW, vN;
-varying float vOpen, vKind;
+varying float vOpen, vKind, vFacade;
 #ifdef COATED
 varying float vCoat;
 #endif
@@ -28,6 +33,9 @@ void main(){
   vKind = floor((1. - uv.y) * 16.) * 16. + floor(uv.x * 16.);
   #ifdef USE_COLOR_ALPHA
   if (kind > .5) vKind = kind;
+  vFacade = facade;
+  #else
+  vFacade = ${TIPO_DA_PAREDE} ? 1. : 0.;
   #endif
   vec4 world = vec4(transformed, 1.);
   #ifdef USE_INSTANCING

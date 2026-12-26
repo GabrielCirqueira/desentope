@@ -123,7 +123,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **323. O fim de um capítulo**
 - [x] **324. Gente e bichos**
 - [x] **325. Música nova**
-- [ ] **326. Cor, festa e falas**
+- [x] **326. Cor, festa e falas**
 - [ ] **327. Ritmo e dinheiro**
 - [ ] **328. Conferir tudo e entregar**
 

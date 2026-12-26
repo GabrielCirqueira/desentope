@@ -5,6 +5,8 @@ export const LUZ_REALISTA = {
   escalaDoSol: 1.55,
   /** Quanto da cor viva sobra: 1 é a da paleta. */
   vivacidade: 1.1,
+  /** Quanto da cor da fachada e do toldo sobra: 13% menos que o resto. O Cartoon não muda. */
+  vivacidadeDaFachada: 0.87,
   relevo: {
     /** Quantas vezes a imagem de detalhe se repete por metro, no grão e nas ondas maiores. */
     graoPorMetro: 1.7,

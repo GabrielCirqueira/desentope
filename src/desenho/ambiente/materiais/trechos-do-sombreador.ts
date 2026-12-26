@@ -35,6 +35,8 @@ export const vetorDe = (hex: number): string => {
 
 export const TIPO_DA_FOLHAGEM = entre(TIPO.primeiraFolhagem, TIPO.ultimaFolhagem);
 
+export const TIPO_DA_PAREDE = entre(TIPO.primeiraParede, TIPO.ultimaParede);
+
 export const CHAO = /* glsl */ `
 if ((vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)}) && n.y > .7) {
   vec4 plate = texture2D(uDetail, vW.xz * .25);

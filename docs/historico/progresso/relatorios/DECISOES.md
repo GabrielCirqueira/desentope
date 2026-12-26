@@ -113,6 +113,7 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **322, botão do controle:** direcional para baixo, que estava livre durante o jogo.
 - **322, seta do pedido:** saiu da borda e passou a girar em volta da mira, a mesma da missão. Amarela é pedido, azul é missão.
 - **322, pedidos e raros:** aparecem no caderno, mas não se marcam: o pedido já tem seta própria e o raro é segredo.
+- **326, papel picado:** saiu da loja reaberta, do portão aberto e da festa das 8 lojas, porque o pedido é só fim de capítulo e de região. As bandeirinhas e a dança da festa continuam.
 - **325, música do coreto e da festa:** o pacote não traz uma nova, então continua a antiga (`festa.ogg`), com o compasso dela.
 - **324, Ultra com a gente antiga:** os 6 modelos do Ultra do pacote vieram sem o atributo de textura `_DETALHE`, que os atuais têm. O pacote manda voltar ao antigo quando um atributo difere, então o Ultra ficou com os antigos. Leve e Normal usam os novos.
 - **324, gestos:** o braço do modelo é inteiro, sem cotovelo. Braço cruzado virou mãos cruzadas na frente, e ajeitar o óculos ficou de fora, porque a mão não chega ao rosto.

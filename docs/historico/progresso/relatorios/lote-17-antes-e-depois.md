@@ -58,3 +58,33 @@ Mistura de 5 s de cada situação, com os volumes do jogo e um passo a cada 0,21
 | pá | −24,4 a −26,2 | igual |
 
 Medido com os sons do pacote do lote 17. No lodo, o Escovão fica de 4,0 a 6,4 dB acima dos passos no lodo, e a pá continua mais alta que ele.
+
+## Falas trocadas (326)
+| Texto | Antes | Agora |
+|---|---|---|
+| `toy.swing-1` | Balançou! | Ainda aguenta. |
+| `toy.swing-plaza` | Balançou! | Ainda aguenta. |
+| `toy.slide-1` | Wheee! | Desceu. |
+| `toy.seesaw-1` | Sobe e desce! | Sobe e desce. |
+| `toy.gazebo` | No coreto! | Boa vista daqui. |
+| `toy.cafe` | Um café quentinho. | Café forte. |
+| `big.bonus` | Tinha dinheiro dentro! | Tinha dinheiro dentro. |
+| `plant.watered` | Regou! Vai crescer mais. | Regou. Vai crescer mais. |
+| `result.thanks` | Dona Cida: "Obrigada por devolver a nossa cidade!" | Dona Cida: "Ficou melhor do que era. E olha que eu reclamo de tudo." |
+| `city.thanks` | Valeu de coração. A rua, a feira e o parque são de todo mundo de novo. | A rua, a feira e o parque são de todo mundo de novo. Agora é não sujar. |
+| `credits.soundsEleven` | Parte dos efeitos gerada com ElevenLabs | Músicas e parte dos efeitos gerados com ElevenLabs |
+| `credits.soundsOwn` | Outros efeitos e músicas sintetizados pelo projeto | Outros efeitos sintetizados pelo projeto |
+| `repair.thanks` | Valeu! | Valeu. |
+| `request.done` | Pedido cumprido! | Pedido cumprido |
+| `request.dogFound` | Caramelo foi achado! | O Caramelo voltou para casa |
+| `request.cidaDoor` | Não consigo chegar na padaria. Me ajuda com esse lodo? | Faz três meses que eu não vejo esse chão. Abre caminho até a padaria? |
+| `request.cidaWatch` | Perdi meu relógio por aqui! | Perdi meu relógio aí no meio. Ainda deve estar andando. |
+| `request.manoelCurb` | Preciso do chão brilhando até abrir! | Com a calçada desse jeito eu não abro. Dá um trato nela? |
+| `request.manoelSell` | Leva esse lixo todo, por favor? | Enche a mochila e some com isso daqui. |
+| `request.leoBall` | Minha bola caiu no monte! | Minha bola entrou naquele monte. Eu não vou lá buscar. |
+| `request.leoPiano` | Aposto que você não tira aquele piano! | Duvido que você tire aquele piano. |
+| `request.jorgeTomatoes` | Fugiu tudo do caixote! Me ajuda a catar? | O caixote abriu e os tomates foram embora. Me ajuda a catar? |
+| `request.leoSlide` | O escorregador tá grudando! | No escorregador ninguém escorrega. Gruda. |
+| `request.manoelPicnic` | Vamos fazer um piquenique? Limpa em volta das mesas. | Marquei um piquenique e só depois vi essas mesas. |
+
+O resto foi lido e ficou: avisos curtos, ajuda e nomes já eram neutros.

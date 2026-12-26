@@ -34,6 +34,7 @@ float vivid = held ? 1. : ${glsl(LUZ_REALISTA.vivacidade)};
 #else
 float vivid = 1.;
 #endif
+if (!held) vivid *= mix(1., ${glsl(LUZ_REALISTA.vivacidadeDaFachada)}, vFacade);
 color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, mix(vivid, ${glsl(CARTOON.vivacidade)}, uCartoon)));`;
 
 /** Quanto o sol pega de frente. Fora de qualquer `if`: a borda da faixa compara pixels vizinhos. */

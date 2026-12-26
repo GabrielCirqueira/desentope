@@ -60,7 +60,7 @@ const vec2 AREA_AT[8] = vec2[8](${AREA_EM});
 uniform vec3 uSun;
 ${GLSL_DO_LODO}
 varying vec3 vColor0, vGlow, vView, vW, vN;
-varying float vOpen, vKind;
+varying float vOpen, vKind, vFacade;
 #ifdef COATED
 varying float vCoat;
 #endif
