@@ -159,9 +159,22 @@
 - **Como reproduzir**: comprar Velocidade e cavar um monte de concreto com a pá: o tempo é o mesmo em qualquer nível.
 - **Causa**: a pá tem tempo próprio (0,7 s para encher) e a regra dela não lia a Velocidade. O machado e a marreta, que também têm tempo próprio, já liam.
 - **Solução**: em `src/regras/ferramentas/pa/pa.ts`, a Velocidade aumenta a força de cada jogada. O tempo de encher não muda, para a faixa verde não ficar difícil de acertar. Sem Velocidade comprada, a pá rende o mesmo de antes. Nenhum preço mudou.
-- **Verificação**: medido pelas regras, num monte de concreto de 176 peças, até ele desabar, com Força 11, pá no nível 1 e Velocidade 4: segurando, de 136 para 96 s; soltando na faixa verde, de 57 para 40 s. `npm run check` passa. O robô ainda estava conferindo o ritmo na hora do commit.
-- **Pendente**: o dono sentir a diferença jogando.
+- **Verificação**: medido pelas regras, num monte de concreto de 176 peças, até ele desabar, com Força 11, pá no nível 1 e Velocidade 4: segurando, de 136 para 96 s; soltando na faixa verde, de 57 para 40 s. `npm run check` passa. O robô passou em 23 dos 24 trabalhos.
+- **Pendente**: um trabalho do robô falha: gastando sem critério (rota `expensive`), ele limpa a praça em 97 minutos, e a meta é no mínimo 100. O dono decide entre baixar a meta ou enfraquecer o ganho da pá. Falta também sentir a diferença jogando.
 - **Arquivos**: `src/regras/ferramentas/pa/pa.ts`, `docs/funcionalidades/ferramentas/pa.md`
+- **Commits**: ver `git log`
+
+---
+
+### ✅ Melhoria 32 — Nível Ultra, com os modelos detalhados
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: pedido do dono: usar os modelos mais bonitos do pacote `modelos-detalhados.zip` num nível de imagem novo, acima dos de hoje, sem mudar os que existem.
+- **Solução**: entrou o nível **Ultra**, em Opções > Imagem > Qualidade (vale ao reabrir o jogo). Ele usa 303 modelos de perto e 234 de longe, e o cenário troca de um para o outro a 32 m. Leve, Normal e Alto usam os mesmos modelos de antes, e o automático nunca escolhe o Ultra. O sombreador reconhece folha, parede e piso nos modelos novos, para a árvore secar e a parede encardir na área suja. `make models` confere as quatro pastas: quantidade, triângulos, cor nas pontas e partes com nome.
+- **Verificação**: `npm run check`, `make models` e `npm run build` passam. Olhei fotos do Ultra nas três regiões: praça suja e limpa, morador, machado na mão, loja fechada, barraca, balanço e a tela de Opções. Medido em 1600 × 900, na RX 7600, sem teto: Ultra 120 quadros por segundo, Alto 167, Normal 185, Leve 204. Alto e Leve foram comparados com o código de antes, em rodadas alternadas, e não ficaram mais lentos. Fotos em `docs/historico/progresso/fotos/m32/`.
+- **Pendente**: o dono jogar no Ultra e olhar a troca de perto para longe em movimento, que só vi em foto parada. Não medi o Ultra na feira nem no parque, nem em placa fraca. O programa do Linux não foi montado de novo. A versão final foi de cerca de 60 para 107 MB. Três materiais ainda são preparados com o jogo já andando no Ultra (70 para 73), o que pode dar um engasgo curto; o Alto já fazia o mesmo. Os ícones do pacote não entraram, porque trocariam os de todos os níveis.
+- **Arquivos**: `public/models-detail/`, `public/models-detail-far/`, `src/configuracao/qualidade/`, `src/desenho/cena/modelos/`, `src/desenho/ambiente/materiais/`, `src/desenho/regioes/juntar-pecas.ts`, `scripts/conferir/modelos.ts`
 - **Commits**: ver `git log`
 
 ---

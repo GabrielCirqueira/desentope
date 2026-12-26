@@ -63,6 +63,7 @@ export function criarSuperficie(
   const material = new ShaderMaterial({
     name: origem.name,
     side: origem.side,
+    vertexColors: origem.vertexColors,
     lights: true,
     fog: true,
     clipping: true,

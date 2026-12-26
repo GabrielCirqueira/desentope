@@ -15,7 +15,7 @@ const ehPlano = (modelo: NomeDoModelo): boolean => modelo.includes('drain');
 
 /**
  * A praça inteira, montada pelo mapa. Nenhum modelo tem a praça toda.
- * O cenário usa os modelos leves em todos os níveis (quem chama carrega a versão leve deles).
+ * O cenário usa os modelos leves; no Ultra, os detalhados perto e a versão de longe deles depois.
  * A parte parada vira uma malha por bloco e por material: o mapa tem 116 modelos
  * diferentes, e uma instância por modelo passaria das 120 chamadas de desenho.
  * O bloco deixa a câmera descartar o que está atrás dela.

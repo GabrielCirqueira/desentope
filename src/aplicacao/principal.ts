@@ -18,12 +18,12 @@ import { type Guardado, lerGuardado, lerOpcoes } from '#aplicacao/partida/armaze
 import { sanearOpcoes } from '#aplicacao/partida/opcoes-guardadas';
 import { comecarSessao } from '#aplicacao/partida/sessao';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
-import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import { AJUSTES_DA_QUALIDADE } from '#configuracao/qualidade/niveis';
 import { criarDesenhoDaCena, type DesenhoDaCena } from '#desenho/cena/cena';
 import { criarDesenhista } from '#desenho/cena/desenhista';
+import { ErroDaCargaDoModelo } from '#desenho/cena/modelos/baixar-modelos';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import { criarAcervoDeModelos, ErroDaCargaDoModelo } from '#desenho/cena/modelos/carregador';
+import { criarAcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { resolverNivel } from '#desenho/qualidade/escolha-do-nivel';
 import { criarGravadorDoDesempenho } from '#desenho/qualidade/gravador-de-quadros';
 import { ehDesenhistaDoPrograma, sondarNomeDaPlaca } from '#desenho/qualidade/placa-de-video';
@@ -65,15 +65,12 @@ async function prepararRegiaoSalva(desenho: DesenhoDaCena, guardado: Guardado): 
 /** Carrega os modelos e a luz, enchendo a barra. Falso se faltou um arquivo: a tela já avisou. */
 async function carregarModelos(
   modelos: AcervoDeModelos,
-  ajuste: AjusteDaQualidade,
   adiante: readonly NomeDoModelo[],
   carregando: ReturnType<typeof criarTelaCarregando>,
   sair: Plataforma['sair'],
 ): Promise<boolean> {
   try {
     const usado = modelosPrincipais();
-    // No nível Leve a região salva usa a mesma pasta; nos outros, a leve, logo abaixo.
-    if (ajuste.direcaoDosModelos === 'models-light') usado.push(...adiante);
     await modelos.carregar(usado, (proporcao) => carregando.definirProgresso(proporcao * 0.8));
     await modelos.carregarLuz([...modelosDaLuz(), ...adiante], (proporcao) =>
       carregando.definirProgresso(0.8 + proporcao * 0.2),
@@ -121,11 +118,10 @@ async function principal(raiz: HTMLElement): Promise<void> {
   const qualidade = await prepararQualidade(raiz, plataforma);
   const { escolha, nomeDaPlaca, nivel, desenhista } = qualidade;
   const ajuste = AJUSTES_DA_QUALIDADE[nivel];
-  const modelos = criarAcervoDeModelos(ajuste.direcaoDosModelos, ajuste.sombrasDoDetalhe);
+  const modelos = criarAcervoDeModelos(ajuste);
   const guardado = await lerGuardado(plataforma);
   const carregou = await carregarModelos(
     modelos,
-    ajuste,
     modelosDaRegiaoSalva(guardado),
     carregando,
     plataforma.sair,

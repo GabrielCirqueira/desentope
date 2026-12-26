@@ -62,7 +62,7 @@ A lista inteira está em `docs/comecar/comandos.md`. **Uma tarefa só está pron
 - Meça antes e depois com `make medir`. Mais de 5% pior, ache a causa. Meta: 60 quadros em PC simples.
 
 ## Modelos 3D
-- O jogo só carrega `.glb` de `public/models/` e `public/models-light/`, com os mesmos nomes. O código pede pelo nome e não sabe qual veio.
+- O jogo só carrega `.glb` de `public/models/` e `public/models-light/` e, no nível Ultra, de `public/models-detail/` e `public/models-detail-far/`, com os mesmos nomes. O código pede pelo nome e não sabe qual veio.
 - Nunca edite um `.glb`: mude o original em `art/`, exporte e rode `make art-light G=nome`.
 - Todo modelo é cadastrado em `src/configuracao/cena/pastas/`. Posição se lê dos encaixes do modelo.
 - Medidas, cores e limites: `docs/referencia/estilo-visual.md`. Modelo de fora só com a licença em `art/LICENSES.md`.

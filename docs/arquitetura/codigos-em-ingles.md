@@ -37,7 +37,7 @@ O arquivo salvo tem o próprio formato em `src/plataforma/partida-salva/formato.
 | `save`, `settings`, `quality.auto`, `best.v5`, `achievements`, `samples.v1` | os nomes dos arquivos guardados |
 | as chaves de `SETTINGS`, em `src/configuracao/partida/opcoes.ts` | as opções de quem joga (`fovDegrees`, `showHints`, `uiScalePercent`...); também são a chave dos textos `options.` |
 | `ALL_RARES` e as outras de `src/configuracao/conquistas/conquistas.ts` | conquistas, com o mesmo código na Steam |
-| `light`, `normal`, `high`, `auto` | níveis de imagem; `models-light` é uma pasta |
+| `light`, `normal`, `high`, `ultra`, `auto` | níveis de imagem; `models-light`, `models-detail` e `models-detail-far` são pastas |
 | `level`, `gpuName`, `rule` | o nível de imagem que o jogo escolheu sozinho |
 
 ## Arquivos do jogo

@@ -108,7 +108,7 @@ function criarPar(
 ): Reservas {
   const capacidade = TOTAIS_DO_TIPO[tipo];
   const lod = TIPOS_DO_LOD.includes(tipo);
-  const origem = lod ? modelos.pegarModeloDaLuz(nome) : modelos.pegarModelo(nome);
+  const origem = lod ? modelos.pegarModeloDeLonge(nome) : modelos.pegarModelo(nome);
   const monte = tipo === 'pile';
   const olhar = {
     castShadow: ajuste.sombras && ajuste.sombrasDoDetalhe && (monte || tipo === 'big'),

@@ -39,3 +39,4 @@
 | M29 | Machado e marreta batem com o lado certo | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
 | M30 | Fundo do menu nítido | ✅ Concluído | 25/12/2026 | [ver](MELHORIAS_2.md) |
 | M31 | Pá acompanha a melhoria de Velocidade | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M32 | Nível Ultra, com os modelos detalhados | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |

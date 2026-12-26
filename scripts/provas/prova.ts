@@ -34,6 +34,8 @@ if (!/^F\d+[a-z]?$/.test(item) || !existsSync(`scripts/provas/itens/${item}.ts`)
   process.exit(2);
 }
 const servidor = await comecarServidor();
-const codigo = noWsl ? rodarNoWindows('scripts/provas/prova.ts', item) : await rodarAqui();
+const codigo = noWsl
+  ? rodarNoWindows('scripts/provas/prova.ts', item, ['DESLOCAR_PORTAS'])
+  : await rodarAqui();
 servidor?.kill();
 process.exit(codigo);

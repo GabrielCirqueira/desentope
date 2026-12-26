@@ -8,14 +8,15 @@ import {
   UnsignedByteType,
   Vector4,
 } from 'three';
-import type { DirecaoDosModelos } from '#configuracao/qualidade/niveis';
+import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 
 /** [onde começa, quantos bytes] de cada malha, na ordem em que o modelo é percorrido. */
 type Malhas = [number, number][];
 
+/** Os detalhados não têm luz gravada: a sombra dos cantos já vem na cor de cada ponta. */
 interface Indice {
-  items: Record<DirecaoDosModelos, Malhas[]>;
-  models: Record<DirecaoDosModelos, Record<string, Malhas>>;
+  items: Partial<Record<DirecaoDosModelos, Malhas[]>>;
+  models: Partial<Record<DirecaoDosModelos, Record<string, Malhas>>>;
   floor: { offset: number; size: number; minX: number; minZ: number; meters: number };
 }
 
@@ -62,8 +63,8 @@ export async function carregarLuzGravada(nome = 'light'): Promise<LuzGravada> {
   chao.minFilter = LinearFilter;
   chao.needsUpdate = true;
   return {
-    modelo: (direcao, caminho) => (indice.models[direcao][caminho] ?? []).map(fatia),
-    item: (direcao, posicao) => (indice.items[direcao][posicao] ?? []).map(fatia),
+    modelo: (direcao, caminho) => (indice.models[direcao]?.[caminho] ?? []).map(fatia),
+    item: (direcao, posicao) => (indice.items[direcao]?.[posicao] ?? []).map(fatia),
     floor: chao,
     areaDoChao: new Vector4(xMinimo, zMinimo, metros, 0),
   };

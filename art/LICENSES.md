@@ -2,6 +2,8 @@
 
 Os 84 modelos atuais foram criados por script para este jogo, sem modelo de terceiros.
 
+Os de `public/models-detail/` e `public/models-detail-far/` vieram no pacote `modelos-detalhados.zip`, também feitos por script para este jogo.
+
 Modelo de fora só entra com uma linha aqui:
 
 | Arquivo | Origem | Autor | Licença | Data |

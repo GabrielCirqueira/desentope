@@ -30,6 +30,7 @@ export const textosDasOpcoes = {
   'options.fovDegrees': 'Campo de visão',
   'options.quality': 'Qualidade (vale ao reiniciar)',
   'options.quality.high': 'Alto',
+  'options.quality.ultra': 'Ultra',
   'options.fullscreen': 'Tela',
   'options.fullscreen.on': 'Cheia',
   'options.fullscreen.off': 'Janela',

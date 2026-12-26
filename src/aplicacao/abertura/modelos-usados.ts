@@ -5,6 +5,7 @@ import { MODELOS, type NomeDoModelo } from '#configuracao/cena/modelos';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { MODELOS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { AJUSTES_DA_QUALIDADE } from '#configuracao/qualidade/niveis';
+import { type DirecaoDosModelos, pastaDoModelo } from '#configuracao/qualidade/pastas-dos-modelos';
 import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
 import { FAIXAS } from '#configuracao/som/musicas';
 import { SONS } from '#configuracao/som/sons';
@@ -47,13 +48,18 @@ export const modelosDaLuz = (): NomeDoModelo[] => [
 
 /** Todo modelo e todo som da versão final, pelo caminho dentro de `public/`. */
 export function arquivosUsados(): string[] {
-  const caminhos = (pasta: string, nomes: readonly NomeDoModelo[]): string[] =>
-    MODELOS.filter(({ nome }) => nomes.includes(nome)).map(({ caminho }) => `${pasta}/${caminho}`);
+  const caminhos = (pasta: DirecaoDosModelos, nomes: readonly NomeDoModelo[]): string[] =>
+    MODELOS.filter(({ nome }) => nomes.includes(nome)).map(
+      ({ caminho }) => `${pastaDoModelo(pasta, caminho)}/${caminho}`,
+    );
   const regioes = IDS_DA_REGIAO.flatMap((id) => (id === 'plaza' ? [] : pegarModelosDaRegiao(id)));
-  const pastas = Object.values(AJUSTES_DA_QUALIDADE).map((ajuste) => ajuste.direcaoDosModelos);
+  const cenario = [...modelosDaLuz(), ...regioes];
   const arquivos = [
-    ...pastas.flatMap((pasta) => caminhos(pasta, modelosPrincipais())),
-    ...caminhos('models-light', [...modelosDaLuz(), ...regioes]),
+    ...Object.values(AJUSTES_DA_QUALIDADE).flatMap((ajuste) => [
+      ...caminhos(ajuste.direcaoDosModelos, modelosPrincipais()),
+      ...caminhos(ajuste.direcaoDeLonge, cenario),
+      ...(ajuste.cenarioDePertoEmMetros > 0 ? caminhos(ajuste.direcaoDosModelos, cenario) : []),
+    ]),
     ...Object.values(SONS).flatMap((som) => som.arquivos),
     ...Object.values(FAIXAS).map((faixa) => faixa.arquivo),
   ];

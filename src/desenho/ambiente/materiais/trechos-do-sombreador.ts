@@ -8,7 +8,7 @@ import { MOLHADO, SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada'
 // do sol, a cor e o detalhe (art/prototipos/leve/src/fast.js).
 
 /** Números da paleta que o detalhe usa (art/geradores/comum/palette.json). */
-const TIPO = {
+export const TIPO = {
   ultimoChao: 5,
   primeiraPedra: 55,
   ultimaPedra: 56,

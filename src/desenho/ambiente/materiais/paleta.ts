@@ -66,18 +66,23 @@ function simplificar(origem: MeshStandardMaterial): MeshLambertMaterial {
   });
 }
 
+/** Quem não tem cor nas pontas sairia preto no material de quem tem: cada um usa o seu. */
+const chaveDoMaterial = ({ name: nome, vertexColors }: MeshStandardMaterial): string =>
+  (nome === 'glass' ? 'glass' : 'palette') + (vertexColors ? '-detalhado' : '');
+
 export function criarPaleta(): Paleta {
   const compartilhado = new Map<string, { origem: MeshStandardMaterial; simples: Material }>();
   const superficies: Superficie[] = [];
 
   const escolher = (material: Material, gravado: LuzGravada): Material => {
     if (!(material instanceof MeshStandardMaterial)) return material;
-    const chave = material.name === 'glass' ? 'glass' : 'palette';
+    const vidro = material.name === 'glass';
+    const chave = chaveDoMaterial(material);
     const atual = compartilhado.get(chave);
     if (!atual) {
       preparar(material);
       // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
-      const superficie = chave === 'palette' ? criarSuperficie(material, gravado) : null;
+      const superficie = vidro ? null : criarSuperficie(material, gravado);
       if (superficie) superficies.push(superficie);
       const simples = superficie?.material ?? simplificar(material);
       compartilhado.set(chave, { origem: material, simples });

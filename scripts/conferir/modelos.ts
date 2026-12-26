@@ -1,11 +1,13 @@
-// Confere os modelos de public/models e public/models-light: limite de triângulos, paleta única
-// (a mesma nas duas pastas) e quantidade.
+// Confere os modelos das quatro pastas de `public/`: limite de triângulos, paleta única (a mesma em
+// todas) e quantidade. Nos detalhados, também a cor das pontas e os nomes das partes.
 // Uso: npm run models:check
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { LIMITES_DO_DETALHADO } from './limites-do-detalhado.ts';
 
 interface Gltf {
+  nodes?: { name?: string }[];
   accessors: { count: number }[];
   bufferViews: { byteOffset?: number; byteLength: number }[];
   images?: { name?: string; bufferView?: number }[];
@@ -13,8 +15,14 @@ interface Gltf {
 }
 
 const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
-const PASTAS = ['models', 'models-light'];
-const MODELOS_ESPERADOS = 319;
+const PASTAS = ['models', 'models-light', 'models-detail', 'models-detail-far'];
+/** Quantos modelos cada pasta tem. O que falta nas detalhadas está em `pastas-dos-modelos.ts`. */
+const QUANTIDADE_ESPERADA: Record<string, number> = {
+  models: 319,
+  'models-light': 319,
+  'models-detail': 303,
+  'models-detail-far': 234,
+};
 const LIMITES_DA_PASTA: Record<string, number> = {
   trash: 900,
   rares: 5_000,
@@ -112,6 +120,29 @@ function hashDaPaleta({ gltf, cuba }: { gltf: Gltf; cuba: Buffer }): string {
 }
 
 const problems: string[] = [];
+
+function limiteDe(nomeDaPasta: string, pasta: string, nome: string): number | undefined {
+  if (nomeDaPasta.startsWith('models-detail'))
+    return LIMITES_DO_DETALHADO[pasta]?.[nomeDaPasta === 'models-detail' ? 0 : 1];
+  if (DESTAQUES.has(nome)) return LIMITE_DO_DESTAQUE;
+  return LIMITES_DA_CIDADE.get(nome) ?? LIMITES_DA_PASTA[pasta];
+}
+
+const nomesDasPartes = (gltf: Gltf): Set<string> =>
+  new Set((gltf.nodes ?? []).flatMap(({ name }) => (name ? [name] : [])));
+
+/** Sem a cor das pontas o modelo sai preto; sem uma parte com nome, ela não se mexe no jogo. */
+function conferirDetalhado(rotulo: string, arquivo: string, gltf: Gltf): void {
+  const pecas = (gltf.meshes ?? []).flatMap((malha) => malha.primitives);
+  if (pecas.some(({ attributes }) => attributes.COLOR_0 === undefined))
+    problems.push(`${rotulo}: falta a cor das pontas`);
+  const partes = nomesDasPartes(gltf);
+  const faltam = [...nomesDasPartes(lerGlb(join(PUBLIC, 'models', arquivo)).gltf)].filter(
+    (nome) => !partes.has(nome),
+  );
+  if (faltam.length > 0) problems.push(`${rotulo}: faltam as partes ${faltam.join(', ')}`);
+}
+
 const palettes = new Map<string, string>();
 const triangulosPorPasta: Record<string, number> = {};
 
@@ -129,9 +160,8 @@ for (const nomeDaPasta of PASTAS) {
       const glb = lerGlb(join(raiz, arquivo));
       const quantidade = contarTriangulos(glb.gltf);
       triangulos += quantidade;
-      const limite = DESTAQUES.has(nome)
-        ? LIMITE_DO_DESTAQUE
-        : (LIMITES_DA_CIDADE.get(nome) ?? LIMITES_DA_PASTA[pasta]);
+      const limite = limiteDe(nomeDaPasta, pasta, nome);
+      if (nomeDaPasta.startsWith('models-detail')) conferirDetalhado(rotulo, arquivo, glb.gltf);
       if (limite === undefined) problems.push(`${rotulo}: pasta sem limite definido`);
       else if (quantidade > limite)
         problems.push(`${rotulo}: ${quantidade} triângulos, limite ${limite}`);
@@ -141,18 +171,16 @@ for (const nomeDaPasta of PASTAS) {
     }
   }
   triangulosPorPasta[nomeDaPasta] = triangulos;
-  if (arquivos.length !== MODELOS_ESPERADOS) {
-    problems.push(
-      `${nomeDaPasta}: ${arquivos.length} modelos encontrados, esperados ${MODELOS_ESPERADOS}`,
-    );
-  }
+  const esperados = QUANTIDADE_ESPERADA[nomeDaPasta];
+  if (arquivos.length !== esperados)
+    problems.push(`${nomeDaPasta}: ${arquivos.length} modelos encontrados, esperados ${esperados}`);
 }
 
 if (palettes.size > 1) problems.push(`paletas diferentes: ${[...palettes.values()].join(', ')}`);
 
 for (const [nomeDaPasta, triangulos] of Object.entries(triangulosPorPasta)) {
   console.log(
-    `${nomeDaPasta}: ${MODELOS_ESPERADOS} modelos, ${triangulos.toLocaleString('pt-BR')} triângulos.`,
+    `${nomeDaPasta}: ${QUANTIDADE_ESPERADA[nomeDaPasta]} modelos, ${triangulos.toLocaleString('pt-BR')} triângulos.`,
   );
 }
 if (problems.length > 0) {
