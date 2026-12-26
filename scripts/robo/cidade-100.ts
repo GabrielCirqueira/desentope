@@ -1,4 +1,4 @@
-// O robô joga a cidade inteira fazendo tudo, e diz o que ficou sem fazer e por quê (F39, tópico 197).
+// O robô joga a cidade inteira fazendo tudo, e diz o que ficou sem fazer e por quê.
 
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
@@ -34,7 +34,7 @@ function porque(estado: EstadoDoJogo): void {
       if (ponto.done()) continue;
       colocarEm(estado, ponto.x, ponto.z, 1);
       passo(estado, [], 0.1);
-      for (let i = 0; i < 80 && !ponto.done(); i++) passo(estado, [{ type: 'sellHold' }], 0.1);
+      for (let i = 0; i < 80 && !ponto.done(); i++) passo(estado, [{ type: 'segurarE' }], 0.1);
       console.log(
         `  ${regiao} ${ponto.nome}: ${ponto.done() ? 'saiu' : 'não saiu'} | perto: ${pegarInteracaoProximoDaqui(estado)} | portão: ${portalProximoDaqui(estado)} | segurando: ${estado.reabertura.tipoDaSegurada} ${estado.reabertura.indiceDaSegurada} | em ${estado.jogador.x.toFixed(1)},${estado.jogador.z.toFixed(1)}`,
       );

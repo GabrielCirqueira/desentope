@@ -11,6 +11,7 @@ import { LATINHAS_DA_MAQUINA_DE_LATINHAS } from '#configuracao/objetos-grandes/e
 import { valorDaPeca, venderPecas } from '#regras/comercio/venda';
 import { espacoDoCarrinho, guardarColetado } from '#regras/feira/carrinho';
 import { espacoDoRastelo, porEmRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import type { EstadoDaArea } from '#regras/lixo/areas/areas';
 import { pegarEspacoLivre, porEmMochila } from '#regras/lixo/mochila/mochila';
 import { pagarCentavos } from '#regras/lodo/escovao';
 import { limparCirculo } from '#regras/lodo/lodo';
@@ -18,6 +19,24 @@ import { derramarLatinhas } from '#regras/objetos-grandes/latinhas-da-maquina';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
+
+/** As áreas, os alvos e a peça da vez. Parte do estado do jogo. */
+export interface ParteDoLixo {
+  /** Quantas camadas esta partida tem. */
+  quantidadeDeAreas: number;
+  indiceDaArea: number;
+  pecasRestantes: number;
+  /** Dano já feito na peça da vez. */
+  dano: number;
+  esperaDaPuxadaEmSegundos: number;
+  /** As 8 áreas e os alvos da praça.  */
+  areas: EstadoDaArea[];
+  alvos: Alvo[];
+  /** O concreto já nasce livre: partida antiga em que a pessoa tinha mexido nele. */
+  travaErguida: boolean;
+  /** A praça desta partida nasceu sem objeto grande repetido três vezes. Partida antiga, não. */
+  grandeTrocado?: boolean;
+}
 
 // Folga para a divisão não perder uma peça por erro de ponto flutuante.
 const EPSILON = 1e-9;
@@ -161,11 +180,11 @@ function aplicarEfeitoDoGrande(estado: EstadoDoJogo, alvo: Alvo, eventos: Evento
   const moedas = EFEITOS_DO_GRANDE.moedasEmDinheiro[alvo.model ?? ''] ?? 0;
   if (moedas <= 0) return;
   estado.dinheiro += moedas;
-  eventos.push({ type: 'bigBonus', dinheiro: moedas, x: alvo.x, z: alvo.z });
+  eventos.push({ type: 'bonusDoGrande', dinheiro: moedas, x: alvo.x, z: alvo.z });
 }
 
 export function terminarAlvo(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void {
-  eventos.push({ type: 'targetCleared', alvo: alvo.indice });
+  eventos.push({ type: 'alvoLimpo', alvo: alvo.indice });
   if (alvo.tipo === 'big') aplicarEfeitoDoGrande(estado, alvo, eventos);
   const area = estado.areas[alvo.area];
   if (!area) return;
@@ -208,7 +227,7 @@ function manterPecas(
 /** O monte que passou de um degrau de queda avisa. */
 function relatarQueda(alvo: Alvo, antes: number, eventos: EventoDoJogo[]): void {
   if (quedasDe(alvo) <= antes) return;
-  eventos.push({ type: 'pileFell', alvo: alvo.indice, desabou: ehDesabou(alvo) });
+  eventos.push({ type: 'monteCaiu', alvo: alvo.indice, desabou: ehDesabou(alvo) });
 }
 
 /**
@@ -230,7 +249,7 @@ export function aplicarDano(
     estado.ferramentas.segurado === 'rake' && regras.mochilaDosUsos && !potencia.direto;
   const espaco = espacoPara(estado, alvo, potencia, rastelando);
   if (espaco === 0) {
-    if (!rastelando) eventos.push({ type: 'backpackFull' });
+    if (!rastelando) eventos.push({ type: 'mochilaCheia' });
     return 0;
   }
   // Desabado, as peças estão soltas: saem sem dano.
@@ -238,7 +257,7 @@ export function aplicarDano(
   const dano = alvo.dano + potencia.strength;
   const mais = Math.min(espaco, potencia.mais ?? espaco);
   const quantidade = contarQuebravel(alvo, dano, resistencia, mais, potencia.emUmaVez);
-  eventos.push({ type: 'targetHit', alvo: indice });
+  eventos.push({ type: 'alvoAtingido', alvo: indice });
   // Parado por falta de lugar na mochila: o dano não se acumula além da peça da vez.
   alvo.dano = quantidade > 0 ? Math.max(0, dano - quantidade * resistencia) : dano;
   if (quantidade === 0) return 0;
@@ -249,7 +268,7 @@ export function aplicarDano(
   if (potencia.paraCacamba) venderPecas(estado, alvo.area, quantidade, eventos);
   else manterPecas(estado, alvo, quantidade, rastelando);
   pagarLavado(estado, alvo, quantidade);
-  eventos.push({ type: 'pieceTaken', alvo: indice, area: alvo.area, quantidade });
+  eventos.push({ type: 'pecaLevada', alvo: indice, area: alvo.area, quantidade });
   relatarQueda(alvo, caido, eventos);
   if (alvo.pecasRestantes === 0) {
     alvo.dano = 0;
@@ -269,6 +288,6 @@ export function pagarInteiro(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDo
   estado.dinheiro += Math.round(pecas * dinheiroDaPeca(dadosDe(estado), alvo));
   const estadoDaArea = estado.areas[alvo.area];
   if (estadoDaArea) estadoDaArea.pecasRestantes -= pecas * REGRAS_DO_ALVO[alvo.tipo].peso;
-  eventos.push({ type: 'pieceTaken', alvo: alvo.indice, area: alvo.area, quantidade: pecas });
+  eventos.push({ type: 'pecaLevada', alvo: alvo.indice, area: alvo.area, quantidade: pecas });
   return pecas;
 }

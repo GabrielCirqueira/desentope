@@ -16,21 +16,21 @@ import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Que acontecimento pode cumprir cada tipo de conquista. */
 const GATILHOS: Record<Condicao['tipo'], EventoDoJogo['type']> = {
-  pieces: 'pieceRemoved',
-  layer: 'layerCleared',
-  tool: 'upgradeBought',
-  allRares: 'rareCollected',
-  maxUpgrade: 'upgradeBought',
-  fastFinish: 'finaleEnded',
-  repairs: 'repairDone',
-  shops: 'shopOpened',
-  dog: 'dogFound',
-  requests: 'requestDone',
-  toys: 'toyUsed',
-  stalls: 'repairDone',
-  plants: 'repairDone',
-  regionOpen: 'regionOpened',
-  cityClean: 'cityCleaned',
+  pieces: 'pecaTirada',
+  layer: 'areaEsvaziada',
+  tool: 'melhoriaComprada',
+  allRares: 'raroColetado',
+  maxUpgrade: 'melhoriaComprada',
+  fastFinish: 'finalAcabou',
+  repairs: 'consertoPronto',
+  shops: 'lojaAberta',
+  dog: 'cachorroEncontrado',
+  requests: 'pedidoCumprido',
+  toys: 'brinquedoUsado',
+  stalls: 'consertoPronto',
+  plants: 'consertoPronto',
+  regionOpen: 'regiaoAberta',
+  cityClean: 'cidadeLimpa',
 };
 
 /** Quantas barracas (ou plantas) já estão montadas numa região, esteja a pessoa nela ou não. */

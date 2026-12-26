@@ -1,4 +1,4 @@
-// O rastelo (F02): segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
+// O rastelo: segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
@@ -8,12 +8,13 @@ import { valorDaPeca } from '#regras/comercio/venda';
 import { espacoDoCarrinho, guardarColetado } from '#regras/feira/carrinho';
 import { nivelDe, noNivel, varridasDoRastelo } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { type Alvo, aplicarDano } from '#regras/lixo/alvos/alvos';
 import { mudarDeLugar, recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre, porEmMochila } from '#regras/lixo/mochila/mochila';
 import { empurrarSolto } from '#regras/lodo/empurrar-soltos';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -176,8 +177,8 @@ export function soltarRastelo(estado: EstadoDoJogo, eventos: EventoDoJogo[]): vo
   // Rastelo cheio paga mais por folha: a diferença entra na hora.
   const dinheiro = Math.round(bonus);
   estado.dinheiro += dinheiro;
-  eventos.push({ type: 'rakeReleased', guardado, derramado, dinheiro });
-  if (derramado > 0) eventos.push({ type: 'backpackFull' });
+  eventos.push({ type: 'rasteloSolto', guardado, derramado, dinheiro });
+  if (derramado > 0) eventos.push({ type: 'mochilaCheia' });
 }
 
 /** A cada passo: segurando com o rastelo, varre o que está solto; senão, entrega a carga. */

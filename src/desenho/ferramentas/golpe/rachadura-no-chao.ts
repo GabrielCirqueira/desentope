@@ -49,7 +49,7 @@ export function criarDesenhoDaRachadura(cena: Scene) {
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'crackRan') return;
+      if (evento.type !== 'rachaduraCorreu') return;
       deitar(estado, evento.x, evento.y, evento.z, evento.giro);
       segundos = 0;
       malha.visible = true;

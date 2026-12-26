@@ -59,7 +59,7 @@ export function rodarRachadura(estado: EstadoDoJogo, batida: Alvo, eventos: Even
   const { giro } = estado.jogador;
   const [paraFrenteX, paraFrenteZ] = [-Math.sin(giro), -Math.cos(giro)];
   const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
-  eventos.push({ type: 'crackRan', x: batida.x, y: batida.y, z: batida.z, giro });
+  eventos.push({ type: 'rachaduraCorreu', x: batida.x, y: batida.y, z: batida.z, giro });
   for (const outro of estado.alvos) {
     if (!quebravel(estado, outro)) continue;
     const dx = outro.x - batida.x;

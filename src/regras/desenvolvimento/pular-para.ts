@@ -22,7 +22,7 @@ function limparAlvo(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): 
   terminarAlvo(estado, alvo, eventos);
 }
 
-/** Uma parte (0 a 1) da área: os primeiros alvos e o mesmo tanto do lodo. */
+/** Uma parte da área: os primeiros alvos e o mesmo tanto do lodo. */
 function limparArea(
   estado: EstadoDoJogo,
   area: number,

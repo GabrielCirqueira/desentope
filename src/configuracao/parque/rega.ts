@@ -1,4 +1,4 @@
-// Regar a muda recém-plantada com a mangueira (lote 10, tópico 192).
+// Regar a muda recém-plantada com a mangueira.
 export const REGA = {
   /** Quanto tempo depois de plantar o jato ainda vale. */
   janelaEmSegundos: 60,
@@ -10,7 +10,7 @@ export const REGA = {
   premioEmDinheiro: 120,
 } as const;
 
-/** O adubo do parque (tópico 192): folha e lama vendidas viram adubo, e a muda custa adubo. */
+/** O adubo do parque: folha e lama vendidas viram adubo, e a muda custa adubo. */
 export const COMPOST = {
   /** Os materiais que dão adubo ao vender uma peça (1 por peça). */
   materials: ['leaves', 'mud'],

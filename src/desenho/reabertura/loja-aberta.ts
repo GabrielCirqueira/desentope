@@ -1,4 +1,4 @@
-// A loja aberta (F15): a vitrine acesa, o morador na porta e o saquinho quando o aluguel está cheio.
+// A loja aberta: a vitrine acesa, o morador na porta e o saquinho quando o aluguel está cheio.
 import {
   AdditiveBlending,
   ConeGeometry,

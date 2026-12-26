@@ -6,10 +6,11 @@ import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { fatorDaPa } from '#regras/ferramentas/comum/gestos';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
 import { usarUmaVez } from '#regras/lixo/alvos/usar';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe, type Posto } from '#regras/regioes/dados-da-regiao';
 
@@ -61,7 +62,7 @@ function jogarPa(
   // Ferramenta errada ou área presa: a pá bate seco e não joga torrão.
   if (alvo && (!tiraDaFerramenta('shovel', alvo) || areasParaLiberar(estado, alvo) > 0)) return;
   const pecas = antes - (alvo?.pecasRestantes ?? 0);
-  eventos.push({ type: 'shovelThrown', quality: qualidade, carga, pecas, cacamba });
+  eventos.push({ type: 'paJogada', quality: qualidade, carga, pecas, cacamba });
 }
 
 /** Segurar enche; soltar joga. Encheu e continua segurando, joga sozinha com o valor normal. */

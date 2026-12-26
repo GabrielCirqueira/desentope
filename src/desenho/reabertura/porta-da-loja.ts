@@ -1,4 +1,4 @@
-// A porta fechada de uma loja (F14): as tábuas que soltam, giram e caem, o cartaz que voa, a lama
+// A porta fechada de uma loja: as tábuas que soltam, giram e caem, o cartaz que voa, a lama
 // que escorre e a porta de aço que sobe.
 import { Box3, type Mesh, type Object3D, Vector3 } from 'three';
 import { LOJA } from '#configuracao/reabertura/lojas';

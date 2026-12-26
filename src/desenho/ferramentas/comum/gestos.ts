@@ -29,7 +29,7 @@ export function criarDesenhosDoGesto(
       rachadura.reagir(evento, estado);
       amontoadoDoRastelo.reagir(evento);
       pa.reagir(evento);
-      if (evento.type === 'hookThrown') ferramenta.empurrar(1);
+      if (evento.type === 'ganchoJogado') ferramenta.empurrar(1);
     },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       amontoadoDoRastelo.atualizar(estado, dtEmSegundos);

@@ -1,4 +1,4 @@
-// Os primeiros 15 minutos (F23, tópico 177): as novidades, na ordem em que aparecem. Cada uma é
+// Os primeiros 15 minutos: as novidades, na ordem em que aparecem. Cada uma é
 // anunciada por uma dica, nunca antes da hora dela nem perto demais da anterior. Nada é travado:
 // quem fizer antes, fez.
 export const NOVIDADES = [

@@ -1,4 +1,4 @@
-// A tampa da caçamba, que bate no fim da venda (F08). O modelo não tem tampa: ela é montada aqui
+// A tampa da caçamba, que bate no fim da venda. O modelo não tem tampa: ela é montada aqui
 // com a cor e o material dele.
 import {
   BoxGeometry,

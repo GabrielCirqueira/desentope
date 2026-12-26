@@ -1,6 +1,6 @@
-// As regiões nas regras (lote 10, tópico 182): em que região a pessoa está e quando as outras abrem.
+// As regiões nas regras: em que região a pessoa está e quando as outras abrem.
 // Por enquanto só a praça existe como lugar jogável; as outras duas têm mapa e regras de abertura,
-// mas o estado delas (lodo, alvos, áreas) ainda não nasce (tópicos 186 e 191).
+// mas o estado delas (lodo, alvos, áreas) ainda não nasce.
 import { COMECO_DO_JOGADOR } from '#configuracao/jogador/corpo';
 import {
   ENTRADA_DA_REGIAO,
@@ -21,6 +21,18 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import { criarReabertura, type EstadoDaReabertura } from '#regras/reabertura/reabertura';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
+/** Onde a pessoa está e como ficaram as outras regiões. Parte do estado do jogo. */
+export interface ParteDasRegioes {
+  /** Em que região a pessoa está.  */
+  regiao: IdDaRegiao;
+  /** Áreas prontas das regiões que não estão carregadas; a atual lê de `areas`. */
+  progressoDaRegiao: Partial<Record<IdDaRegiao, number>>;
+  /** As regiões que a pessoa já pagou para abrir; a praça nunca está aqui. */
+  regioesAbertas: IdDaRegiao[];
+  /** As regiões que não estão carregadas, com o que é de cada uma. */
+  lugaresDaRegiao: Partial<Record<IdDaRegiao, LugarDaRegiao>>;
+}
+
 /** Quantas áreas da região já estão prontas. Só a região atual tem estado vivo. */
 export function areasProntas(estado: EstadoDoJogo, id: IdDaRegiao): number {
   if (id !== estado.regiao) return estado.progressoDaRegiao[id] ?? 0;
@@ -36,7 +48,7 @@ export type EtapaDoPortao = 'locked' | 'need' | 'ready' | 'enter';
 
 /**
  * Quanto o portão cobra agora. Com a região anterior toda limpa não há mais de onde ganhar: ele
- * fica com o que a pessoa tem, para ninguém ficar sem saída (F41).
+ * fica com o que a pessoa tem, para ninguém ficar sem saída.
  */
 export function precoDoPortao(estado: EstadoDoJogo, id: IdDaRegiao): number {
   const regra = pegarRegiao(id).aberto;
@@ -71,7 +83,7 @@ export function abrirRegiao(
   if (etapaDoPortao(estado, id) !== 'ready') return false;
   estado.dinheiro -= precoDoPortao(estado, id);
   estado.regioesAbertas.push(id);
-  eventos.push({ type: 'regionOpened', regiao: id });
+  eventos.push({ type: 'regiaoAberta', regiao: id });
   return true;
 }
 
@@ -91,7 +103,7 @@ export function portalProximoDaqui(estado: EstadoDoJogo): IdDaRegiao | null {
 export const abrirRegioes = (estado: EstadoDoJogo): IdDaRegiao[] =>
   REGIOES.filter((regiao) => ehRegiaoAberta(estado, regiao.id)).map((regiao) => regiao.id);
 
-/** O que pertence a uma região e fica guardado enquanto a pessoa está em outra (tópico 184). */
+/** O que pertence a uma região e fica guardado enquanto a pessoa está em outra. */
 export interface LugarDaRegiao {
   areas: EstadoDaArea[];
   alvos: Alvo[];
@@ -102,7 +114,7 @@ export interface LugarDaRegiao {
 /** O que cada região guarda no arquivo salvo: o mesmo, com o lodo comprimido. */
 export interface RegiaoSalva {
   areas: EstadoDaArea[];
-  // TODO(186): com alvos de verdade, guardar só peças e dano, como a praça.
+  // TODO: com alvos de verdade, guardar só peças e dano, como a praça.
   alvos: Alvo[];
   lodo: string;
   reabertura: EstadoDaReabertura;
@@ -141,7 +153,7 @@ function criarLugar(id: IdDaRegiao, semente: number): LugarDaRegiao {
  * Guarda a região de agora e põe a outra no lugar. Devolve falso se a região não está aberta ou
  * é a mesma. O resto do jogo (dinheiro, mochila, ferramentas, níveis) não muda de lugar.
  */
-/** O portão da região onde se entra; a praça não tem portão ainda (185), então volta ao começo. */
+/** O portão da região onde se entra; a praça não tem portão ainda, então volta ao começo. */
 function colocarNoPortao(estado: EstadoDoJogo, id: IdDaRegiao): void {
   const { gate: portao } = dadosDaRegiao(id);
   const jogador = estado.jogador;

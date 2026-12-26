@@ -1,6 +1,6 @@
 import type { DesvioDaPose } from '#configuracao/ferramentas/pa/pa-na-tela';
 
-/** O machado e a marreta na mão, e a peça que eles quebram (F05). */
+/** O machado e a marreta na mão, e a peça que eles quebram. */
 const POSES: Record<'axe' | 'sledgehammer', { erguido: DesvioDaPose; batido: DesvioDaPose }> = {
   axe: {
     erguido: { mover: [0.05, 0.27, 0.02], inclinacao: [0.62, 0, -0.15] },

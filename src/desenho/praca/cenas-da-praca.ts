@@ -1,4 +1,4 @@
-// Mais vida da praça (lote 9, tópico 165): o café, o cheiro da pipoca, a árvore e o carro.
+// Mais vida da praça: o café, o cheiro da pipoca, a árvore e o carro.
 import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
 import { VIDA_DA_PRACA as LIFE } from '#configuracao/praca/praca-viva';
 import { CONSERTOS } from '#configuracao/reabertura/consertos';

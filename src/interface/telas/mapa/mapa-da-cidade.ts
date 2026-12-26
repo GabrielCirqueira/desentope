@@ -1,4 +1,4 @@
-// O mapa da cidade (tópico 185, art/design/telas/Mapa.html): as três regiões, onde se está e como
+// O mapa da cidade (art/design/telas/Mapa.html): as três regiões, onde se está e como
 // ir. "Ir para lá" vale de qualquer lugar; a região fechada diz o que falta para abrir.
 import { type IdDaRegiao, pegarRegiao, REGIOES } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';

@@ -1,4 +1,4 @@
-// Câmera e mão de quem anda (tópico 69). Tudo vale a 100% no balanço padrão da opção; em 0 nada se mexe.
+// Câmera e mão de quem anda. Tudo vale a 100% no balanço padrão da opção; em 0 nada se mexe.
 export const SENSACAO_DO_CORPO = {
   balanco: {
     /** Balanço vertical, em metros, andando e correndo. */

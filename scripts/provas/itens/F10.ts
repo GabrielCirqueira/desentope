@@ -27,7 +27,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.olharPara(1, 2.2);
   for (const [mao, nome] of NOMES) {
     if (mao === 'hands') continue;
-    await p.rodar(`__palco.jogo.enviar({ type: 'selectTool', ferramenta: '${mao}' })`);
+    await p.rodar(`__palco.jogo.enviar({ type: 'escolherFerramenta', ferramenta: '${mao}' })`);
     await p.segundos(1);
     await par(p, nome);
   }

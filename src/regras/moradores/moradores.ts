@@ -29,7 +29,7 @@ export interface PoseDoMorador {
   virado: number;
 }
 
-/** Quem já chegou à praça, pela regra de cada um (tópico 170). */
+/** Quem já chegou à praça, pela regra de cada um. */
 export function chegouDoMorador(estado: EstadoDoJogo, id: IdDoMorador): boolean {
   const { reabertura } = estado;
   // Na feira todos vêm quando a primeira barraca é montada.

@@ -1,5 +1,5 @@
 // A ferramenta de chão: cresce com o nível de Tamanho. A cabeça fica à frente da pessoa e apaga
-// uma faixa da largura dela (tópicos 86 e 91).
+// uma faixa da largura dela.
 
 import { MELHORIAS, TAMANHO_ATRASADO } from '#configuracao/comercio/melhorias';
 

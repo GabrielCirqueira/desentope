@@ -1,4 +1,4 @@
-// O ritmo em várias sementes (F41): uma linha por semente, com o que o D1 pede.
+// O ritmo em várias sementes: uma linha por semente, com o que o D1 pede.
 // Uso: vite-node scripts/robo/ritmo.ts 1 2 3 (uma ou mais sementes).
 import { ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
 import { comprarBem } from '../../testes/robo/estrategias.ts';

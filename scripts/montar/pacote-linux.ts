@@ -1,4 +1,4 @@
-// Monta o jogo para instalar no Linux com o Electron que o projeto já usa (F50, decisão D3).
+// Monta o jogo para instalar no Linux com o Electron que o projeto já usa.
 // Uso: make pacote-linux
 import { spawnSync } from 'node:child_process';
 import {

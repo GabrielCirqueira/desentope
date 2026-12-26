@@ -1,4 +1,4 @@
-// O cachorro Caramelo e o gato (F18, tópico 171).
+// O cachorro Caramelo e o gato.
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 
 export const CACHORRO = {

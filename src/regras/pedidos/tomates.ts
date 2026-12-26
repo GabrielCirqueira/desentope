@@ -1,4 +1,4 @@
-// Catar os tomates que rolaram (F31). Os já catados ficam marcados em bits, e vão no salvamento.
+// Catar os tomates que rolaram. Os já catados ficam marcados em bits, e vão no salvamento.
 import { CACA_DO_TOMATE } from '#configuracao/pedidos/pedidos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -17,7 +17,7 @@ export function escolherTomates(estado: EstadoDoJogo, eventos: EventoDoJogo[]): 
     ) {
       pedido.escolhido = (pedido.escolhido ?? 0) | (1 << indice);
       escolhido += 1;
-      eventos.push({ type: 'tomatoPicked' });
+      eventos.push({ type: 'tomateCatado' });
     }
   }
   return escolhido;

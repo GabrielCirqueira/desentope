@@ -1,4 +1,4 @@
-// Quando uma área está quase limpa (tópico 75). Só o localizador por enquanto.
+// Quando uma área está quase limpa. Só o localizador por enquanto.
 export const LOCALIZADOR = {
   /** Com tantas peças ou menos na área, as que faltam ganham um feixe de luz. */
   pecasRestantesNoMais: 10,
@@ -22,7 +22,7 @@ export const ONDA = {
   parteDoAnel: 0.12,
 } as const;
 
-/** A praça voltando à vida, por área e pelo total limpo (tópico 109). */
+/** A praça voltando à vida, por área e pelo total limpo. */
 export const REABERTURA = {
   /** Cada mudança leva este tempo, na frente da pessoa. */
   mudancaEmSegundos: 4,

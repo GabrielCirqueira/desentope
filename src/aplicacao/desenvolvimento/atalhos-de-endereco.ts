@@ -3,7 +3,7 @@
 
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { pularPara } from '#regras/desenvolvimento/pular-para';
-import { criarEstadoInicial } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 
 const ler = (parametros: URLSearchParams, nome: string): number | undefined => {
   const valor = parametros.get(nome);

@@ -1,4 +1,4 @@
-// A gente da feira (F30, tópico 190): quem compra anda de barraca em barraca.
+// A gente da feira: quem compra anda de barraca em barraca.
 export const COMPRAS = {
   /** Os dois fregueses: de que barraca da volta cada um parte e com que atraso. */
   fregueses: [

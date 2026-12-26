@@ -91,7 +91,7 @@ export function ficarNaCacamba(estado: EstadoDoJogo): EstadoDoJogo {
 
 /** Vai à coleta e vende, sem contar o tempo da viagem. */
 export function venderEVolta(estado: EstadoDoJogo): void {
-  passo(ficarNaCacamba(estado), [{ type: 'sell' }], 0);
+  passo(ficarNaCacamba(estado), [{ type: 'vender' }], 0);
 }
 
 const OLHAR_PARA_BAIXO = -1.2;

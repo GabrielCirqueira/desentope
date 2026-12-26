@@ -1,4 +1,4 @@
-// Fotos do portão da praça nas 4 situações e do mapa da cidade (tópico 185).
+// Fotos do portão da praça nas 4 situações e do mapa da cidade.
 // Uso: node scripts/fotos/portao.ts   (o jogo precisa estar rodando em modo de desenvolvimento)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';

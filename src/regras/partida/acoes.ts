@@ -4,27 +4,27 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 
 /** `use` presente num passo significa botão segurado. */
 export type Acao =
-  | { type: 'use' }
+  | { type: 'usar' }
   /** `x` para a direita, `y` para a frente, de -1 a 1. `run`: o Shift está segurado. */
-  | { type: 'move'; x: number; y: number; run?: boolean; agachamento?: boolean }
+  | { type: 'andar'; x: number; y: number; run?: boolean; agachamento?: boolean }
   /** Um pulo, no passo em que se aperta. */
-  | { type: 'jump' }
+  | { type: 'pular' }
   /** Pontos que o mouse andou. */
-  | { type: 'look'; x: number; y: number }
-  | { type: 'sell' }
+  | { type: 'olhar'; x: number; y: number }
+  | { type: 'vender' }
   /** E segurado: vende diante da caçamba, aos poucos. */
-  | { type: 'sellHold' }
+  | { type: 'segurarE' }
   /** A opção "Cachorro acompanha" está desligada. */
-  | { type: 'dogStays' }
+  | { type: 'cachorroFica' }
   /** A tela de coleção foi aberta. */
-  | { type: 'openCollection' }
-  | { type: 'skipFinale' }
+  | { type: 'abrirColecao' }
+  | { type: 'pularFinal' }
   /** Passa a ferramenta para a mão (ou nenhuma). */
-  | { type: 'selectTool'; ferramenta: IdDaFerramentaDeGari | null }
-  /** Passa pelo portão para outra região (lote 10); só vale se ela estiver aberta. */
-  | { type: 'enterRegion'; regiao: IdDaRegiao }
+  | { type: 'escolherFerramenta'; ferramenta: IdDaFerramentaDeGari | null }
+  /** Passa pelo portão para outra região; só vale se ela estiver aberta. */
+  | { type: 'entrarNaRegiao'; regiao: IdDaRegiao }
   /** A cidade ficou limpa: a festa na fonte. */
-  | { type: 'celebrate' }
+  | { type: 'comemorar' }
   /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */
-  | { type: 'buyTool'; ferramenta: IdDaFerramentaDeGari }
-  | { type: 'buyUpgrade'; melhoria: IdDaMelhoria };
+  | { type: 'comprarFerramenta'; ferramenta: IdDaFerramentaDeGari }
+  | { type: 'comprarMelhoria'; melhoria: IdDaMelhoria };

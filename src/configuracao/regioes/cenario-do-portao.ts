@@ -1,4 +1,4 @@
-// Cenário de 6 m atrás de cada portão da praça (F24, tópico 185): paredes laterais, chão,
+// Cenário de 6 m atrás de cada portão da praça: paredes laterais, chão,
 // fachada ao fundo e 3 peças da região, sem alterar o mapa gravado nem a colisão.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';

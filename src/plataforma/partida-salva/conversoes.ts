@@ -48,7 +48,7 @@ export const CONVERSOES: Conversoes = {
   // versão nova faz o aviso aparecer uma vez.
   7: (dados) => dados,
   // 9: chegaram as ferramentas de gari. Quem já tem partida ganha as cinco no nível 1, para
-  // nenhum monte ficar preso, com o Escovão na mão (tópico 159).
+  // nenhum monte ficar preso, com o Escovão na mão.
   8: (dados) => ({
     ...dados,
     tools: {
@@ -56,10 +56,10 @@ export const CONVERSOES: Conversoes = {
       held: 'scrubber',
     },
   }),
-  // 10: chegaram consertos, lojas e chamados (lote 9). Quem já limpou uma área encontra a loja
+  // 10: chegaram consertos, lojas e chamados. Quem já limpou uma área encontra a loja
   // liberada e os consertos prontos, e nada é dado de graça: o estado novo nasce do padrão.
   9: (dados) => dados,
-  // 11: chegaram as regiões (lote 10). Sem os campos novos a partida abre na praça, sem perder nada.
+  // 11: chegaram as regiões. Sem os campos novos a partida abre na praça, sem perder nada.
   10: (dados) => dados,
 };
 

@@ -1,4 +1,4 @@
-// Os pedidos do parque (F35): a árvore, os móveis e o escorregador.
+// Os pedidos do parque: a árvore, os móveis e o escorregador.
 
 import type { RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { CONSERTO } from '#configuracao/reabertura/consertos';

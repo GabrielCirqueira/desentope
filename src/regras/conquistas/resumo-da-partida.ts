@@ -35,8 +35,8 @@ export function criarNumerosDaCorrida(): NumerosDaCorrida {
 
 export function registrarCorrida(estado: EstadoDoJogo, eventos: readonly EventoDoJogo[]): void {
   for (const evento of eventos) {
-    if (evento.type === 'sold') estado.numeros.vendas += 1;
-    if (evento.type === 'layerCleared')
+    if (evento.type === 'vendido') estado.numeros.vendas += 1;
+    if (evento.type === 'areaEsvaziada')
       estado.numeros.fimDaAreaEmSegundos.push(estado.segundosJogados);
   }
 }

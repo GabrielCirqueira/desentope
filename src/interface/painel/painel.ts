@@ -81,9 +81,9 @@ export function criarPainel(pai: HTMLElement): Painel {
     },
     reagir(evento, estado) {
       venda.reagir(evento);
-      if (evento.type === 'rareCollected') bolso.ganho(evento.dinheiro);
-      if (evento.type === 'rakeReleased' && evento.dinheiro > 0) bolso.ganho(evento.dinheiro);
-      if (evento.type === 'rareCollected') {
+      if (evento.type === 'raroColetado') bolso.ganho(evento.dinheiro);
+      if (evento.type === 'rasteloSolto' && evento.dinheiro > 0) bolso.ganho(evento.dinheiro);
+      if (evento.type === 'raroColetado') {
         if (estado.regiao === 'plaza') achados.raro(evento.id, estado.rarosAchados.length);
         else {
           const moedas = estado.reabertura.moedasAchadas?.filter(Boolean).length ?? 0;

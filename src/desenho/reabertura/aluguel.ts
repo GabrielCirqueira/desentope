@@ -1,4 +1,4 @@
-// O aluguel que se vê (F15): moedas voam em arco da porta da loja até o contador de dinheiro.
+// O aluguel que se vê: moedas voam em arco da porta da loja até o contador de dinheiro.
 import {
   CylinderGeometry,
   InstancedMesh,
@@ -38,7 +38,7 @@ export function criarDesenhoDoAluguel(cena: Scene, camera: PerspectiveCamera) {
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'rentPaid') return;
+      if (evento.type !== 'aluguelPago') return;
       const loja = dadosDe(estado).lojas[evento.indice];
       if (!loja) return;
       const paraFora = LOJA_ABERTA.pontoDoVendedor[2];

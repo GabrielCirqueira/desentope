@@ -1,5 +1,5 @@
 // O que o objeto grande faz no lugar antes de voar: a betoneira gira, o barco arrasta, a piscina
-// murcha (F28 e F29).
+// murcha.
 import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';
 import type { Voo } from '#desenho/objetos-grandes/objeto-grande';
 

@@ -1,4 +1,4 @@
-// As 6 áreas da feira (lote 10, tópico 186): cada uma tem um material principal e um segundo, e por
+// As 6 áreas da feira: cada uma tem um material principal e um segundo, e por
 // isso pede duas ferramentas. Parte das regras de cada material vem da praça (`areas.ts`); o que
 // muda aqui é a quantidade de montes, de objetos grandes e de sujeira, e o preço, que é maior.
 
@@ -6,13 +6,13 @@ import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
-/** A feira paga mais por peça que a praça (o tópico 197 acerta os preços). */
+/** A feira paga mais por peça que a praça . */
 export const FATOR_DO_DINHEIRO_DA_FEIRA = 1.5;
 
-/** Peças a mais em cada monte da feira: alonga a região sem pedir mais lugar no mapa (tópico 197). */
+/** Peças a mais em cada monte da feira: alonga a região sem pedir mais lugar no mapa. */
 export const FATOR_DO_MONTE_DA_FEIRA = 5;
 
-/** A moeda antiga escondida em cada área da feira e do parque: paga 90 s de ganho (F25). */
+/** A moeda antiga escondida em cada área da feira e do parque: paga 90 s de ganho. */
 export const MOEDA_DA_REGIAO = {
   rendaEmSegundos: 90,
   minimoEmDinheiro: 250,
@@ -30,7 +30,7 @@ export const MODELOS_DO_MONTE_DA_FEIRA: readonly (readonly NomeDoModelo[])[] = [
   ['rubble'],
 ];
 
-/** Os 8 soltos próprios da feira (F25, tópico 186), distribuídos pelos materiais das áreas. */
+/** Os 8 soltos próprios da feira, distribuídos pelos materiais das áreas. */
 export const MODELOS_DO_SOLTO_DA_FEIRA: readonly (readonly NomeDoModelo[])[] = [
   ['apple-core', 'banana-peel', 'fruit-net'],
   ['fruit-net', 'banana-peel', 'apple-core', 'egg-carton'],

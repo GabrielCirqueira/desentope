@@ -456,7 +456,7 @@
 .achados {
   position: absolute;
   right: calc(40 * var(--u));
-  /* Embaixo do dinheiro e das melhorias, que não podem sumir (F48). */
+  /* Embaixo do dinheiro e das melhorias, que não podem sumir. */
   top: calc(340 * var(--u));
   display: flex;
   flex-direction: column;

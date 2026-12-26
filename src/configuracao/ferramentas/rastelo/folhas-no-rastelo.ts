@@ -1,4 +1,4 @@
-/** O monte de folhas que o rastelo arrasta (F02). */
+/** O monte de folhas que o rastelo arrasta. */
 export const DESENHO_DO_RASTELO = {
   modeloDaFolha: 'leaf-wide',
   /** Do nível 5 em diante, a garrafa e o papel soltos aparecem no meio das folhas. */

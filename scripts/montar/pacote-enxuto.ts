@@ -1,4 +1,4 @@
-// Tira da versão final (`dist/`) o modelo, o som e o ícone que o código não usa (F49).
+// Tira da versão final (`dist/`) o modelo, o som e o ícone que o código não usa.
 // Nada sai de `public/`. Se faltar um arquivo usado, a montagem falha com o nome dele.
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';

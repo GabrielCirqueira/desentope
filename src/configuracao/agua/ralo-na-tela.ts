@@ -1,4 +1,4 @@
-// O ralo liberado, o ralo abrindo e a água baixando (tópico 107).
+// O ralo liberado, o ralo abrindo e a água baixando.
 export const DESENHO_DO_RALO = {
   /** A água da praça desce um degrau por ralo aberto, à vista, neste tempo. */
   passoEmMetros: 0.05,

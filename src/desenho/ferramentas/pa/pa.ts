@@ -143,7 +143,7 @@ export function criarDesenhoDaPa(
 
   return {
     reagir(evento: EventoDoJogo): void {
-      if (evento.type !== 'shovelThrown') return;
+      if (evento.type !== 'paJogada') return;
       jogado = 0;
       if (evento.pecas === 0) return;
       voo = 0;

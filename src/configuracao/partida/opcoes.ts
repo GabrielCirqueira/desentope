@@ -52,7 +52,7 @@ export const OPCOES = {
   frameLimit: escolha(['30', '60', '120', 'none'], 'none'),
   showHints: alternar(true),
   dogCompanion: alternar(true),
-  // Mirou num alvo que pede outra ferramenta que você já tem: o jogo a pega para você (tópico 145).
+  // Mirou num alvo que pede outra ferramenta que você já tem: o jogo a pega para você.
   autoTool: alternar(false),
   // Pisca do placar, feixe do ralo e clarões pela metade.
   reduceGlow: alternar(false),

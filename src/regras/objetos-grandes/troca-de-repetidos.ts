@@ -1,4 +1,4 @@
-// Na praça nenhum objeto grande aparece três vezes (F29, tópico 189). A troca é feita depois do
+// Na praça nenhum objeto grande aparece três vezes. A troca é feita depois do
 // sorteio, sem gastar sorteio nenhum: as posições ficam as mesmas. Só partida nova ganha a troca.
 import { COLOCACAO, MODELOS_DO_GRANDE } from '#configuracao/lixo/espalhamento';
 import type { Alvo } from '#regras/lixo/alvos/alvos';

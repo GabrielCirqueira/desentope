@@ -1,5 +1,5 @@
 /** O som da praça voltando à vida (`public/audio/ambient/LEIA.md`). Áreas na ordem de `AREAS`. */
-/** O som de cada região de fora (tópico 198): volume de cada contínuo, do começo ao fim da limpeza. */
+/** O som de cada região de fora: volume de cada contínuo, do começo ao fim da limpeza. */
 export const AMBIENTE_DA_REGIAO = {
   market: {
     marketAmbience: { from: 0.8, to: 0.8 },

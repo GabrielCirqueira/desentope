@@ -189,7 +189,7 @@ varying float vCoat;
 #endif
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
-  // Só a barraca em montagem tem plano de corte (F27).
+  // Só a barraca em montagem tem plano de corte.
   #include <clipping_planes_fragment>
   float face = gl_FrontFacing ? 1. : -1.;
   vec3 n = vN * face;

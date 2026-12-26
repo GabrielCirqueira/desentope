@@ -1,9 +1,10 @@
-// Confere as regras de região sem abrir o jogo (tópico 184): ida e volta, salvamento, partida antiga e
+// Confere as regras de região sem abrir o jogo: ida e volta, salvamento, partida antiga e
 // andar nas três regiões. Uso: npx vite-node scripts/conferir/regras-de-regiao.ts
 
 import { LIMITES } from '#aplicacao/partida/armazenamento';
 import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
 import { passo } from '#regras/partida/passo';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -95,7 +96,7 @@ for (const id of ['plaza', 'market', 'park'] as const) {
     const from = { x: s.jogador.x, z: s.jogador.z };
     const giro = Math.sin(i / 90) * 3 + (i % 400 < 200 ? 0 : Math.PI);
     s.jogador.giro = giro;
-    passo(s, [{ type: 'move', x: 0, y: 1, run: true }], DT);
+    passo(s, [{ type: 'andar', x: 0, y: 1, run: true }], DT);
     if (
       !dados.terreno.alturaEm(s.jogador.x, s.jogador.z) &&
       dados.terreno.alturaEm(s.jogador.x, s.jogador.z) !== 0

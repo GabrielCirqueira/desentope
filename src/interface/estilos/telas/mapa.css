@@ -1,4 +1,4 @@
-/* O mapa da cidade (tópico 185). `--u` é 1/1600 da tela: sempre `calc(N * var(--u))`. */
+/* O mapa da cidade. `--u` é 1/1600 da tela: sempre `calc(N * var(--u))`. */
 .mapa-screen {
   display: block;
 }
@@ -68,7 +68,7 @@
   justify-self: end;
 }
 
-/* O desenho da região (F21). */
+/* O desenho da região. */
 .mapa-quadro {
   position: absolute;
   left: calc(120 * var(--u));

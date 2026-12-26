@@ -95,7 +95,7 @@ export function criarDesenhoDoObjetoDoGrande(
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'bigReleased') return;
+      if (evento.type !== 'grandeSolto') return;
       const alvo = estado.alvos[evento.alvo];
       if (!alvo?.model) return;
       const objeto = tirar(alvo.model);

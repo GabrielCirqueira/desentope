@@ -297,13 +297,13 @@ export function criarVidaDaPraca(cena: Scene, modelos: AcervoDeModelos): VidaDaP
       for (const efeito of efeitos) efeito.atualizar(estado, segundos);
     },
     reagir(evento, estado) {
-      if (evento.type === 'regionOpened') {
-        // Papel colorido no portão que acabou de abrir (tópico 185).
+      if (evento.type === 'regiaoAberta') {
+        // Papel colorido no portão que acabou de abrir.
         const portal = PORTAIS_DA_PRACA.find((item) => item.to === evento.regiao);
         if (portal) papel.estouro(portal.x, 2.5, portal.z, true);
         return;
       }
-      if (evento.type !== 'shopOpened') return;
+      if (evento.type !== 'lojaAberta') return;
       const loja = LOJAS[evento.indice];
       if (!loja) return;
       papel.estouro(loja.x, loja.y + 2.5, loja.z + 1, false);

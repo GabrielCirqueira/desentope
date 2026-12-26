@@ -1,5 +1,5 @@
 // O lodo que cobre a praça: uma grade em que 255 é sujo e 0 é limpo. Os números vêm do
-// protótipo (art/prototipos/lodo) e do tópico 84 do roadmap.
+// protótipo (art/prototipos/lodo) e de medição em tela.
 
 export const LODO = {
   /** Casas por lado; com 52 m, cada casa tem perto de 10 cm. */
@@ -25,7 +25,7 @@ export const LODO = {
   /** Abaixo disto a casa fica limpa de vez. */
   encaixarNoLimpoAbaixo: 14,
   /**
-   * Faltando menos que esta fração numa zona, o resto sai sozinho: sem caça ao pontinho (F41).
+   * Faltando menos que esta fração numa zona, o resto sai sozinho: sem caça ao pontinho.
    * Uma por zona, na ordem dos materiais. Nos lodos pesados a fração é menor, para começar por
    * eles continuar custando.
    */

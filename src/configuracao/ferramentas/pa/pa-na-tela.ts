@@ -1,4 +1,4 @@
-/** A pá na mão e o torrão (F04). */
+/** A pá na mão e o torrão. */
 export const DESENHO_DA_PA = {
   /** O torrão de cada material, preso à lâmina. */
   torroes: { mud: 'mud-small', concrete: 'concrete-block' },

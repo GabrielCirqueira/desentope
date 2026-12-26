@@ -1,4 +1,4 @@
-// As três regiões do jogo (lote 10, tópicos 182 e 183). Cada uma é um lugar separado, com o
+// As três regiões do jogo. Cada uma é um lugar separado, com o
 // próprio mapa; só uma fica carregada. Região é dado: nenhum `if` com nome de região fora daqui.
 
 import { interpretarMapa, type Mapa } from '#configuracao/regioes/mapa';
@@ -25,7 +25,7 @@ export interface RegrasDaRegiao {
   aberto: RegraAberta | null;
 }
 
-/** Os preços de abertura são ponto de partida; o tópico 197 acerta. */
+/** Os preços de abertura são ponto de partida. */
 export const REGIOES: readonly RegrasDaRegiao[] = [
   {
     id: 'plaza',
@@ -54,10 +54,10 @@ export const pegarRegiao = (id: IdDaRegiao): RegrasDaRegiao =>
   REGIOES.find((regiao) => regiao.id === id) ?? (REGIOES[0] as RegrasDaRegiao);
 
 /** Onde a pessoa chega e por onde volta. */
-/** Fora da praça ainda não há alagamento (186 e 191): o chão não fica molhado nem escuro. */
+/** Fora da praça ainda não há alagamento: o chão não fica molhado nem escuro. */
 export const DESENHO_DA_REGIAO = { aguaSecaEmMetros: -10 } as const;
 
-/** O quanto o lodo de cada região escurece e puxa de cor: a feira é roxa (tópico 186). */
+/** O quanto o lodo de cada região escurece e puxa de cor: a feira é roxa. */
 export const TOM_DO_LODO: Record<IdDaRegiao, readonly [number, number, number]> = {
   plaza: [1, 1, 1],
   market: [0.82, 0.54, 2.65],
@@ -82,7 +82,7 @@ export interface Portal {
   rotationY: number;
 }
 
-/** A feira fica a leste e o parque a oeste (tópico 185), no meio de cada calçada. */
+/** A feira fica a leste e o parque a oeste, no meio de cada calçada. */
 export const PORTAIS_DA_PRACA: readonly Portal[] = [
   { to: 'market', x: 23.5, z: 0, rotationY: Math.PI / 2 },
   { to: 'park', x: -23.5, z: 0, rotationY: -Math.PI / 2 },
@@ -200,7 +200,7 @@ export function interpretarMapaDaRegiao(bruto: unknown): MapaDaRegiao {
 export const MAPA_DA_FEIRA: MapaDaRegiao = interpretarMapaDaRegiao(marketJson);
 export const MAPA_DO_PARQUE: MapaDaRegiao = interpretarMapaDaRegiao(parkJson);
 
-/** O que se faz em cada lugar vazio, pelo `id` dele no mapa (tópico 183). Não se deduz do modelo. */
+/** O que se faz em cada lugar vazio, pelo `id` dele no mapa. Não se deduz do modelo. */
 export interface AcaoDoLugar {
   acao: 'assemble';
   /** Chave de `locales` do nome mostrado na mira. */
@@ -216,7 +216,7 @@ const FRUTA = { tipo: 'sell', materials: ['wood', 'leaves'] } as const;
 const PEIXE = { tipo: 'sell', materials: ['bottles', 'metal'] } as const;
 const PASTEL = { tipo: 'walk' } as const;
 
-/** As 10 árvores, os 8 canteiros e o balanço do parque (tópico 192): do mais barato ao mais caro. */
+/** As 10 árvores, os 8 canteiros e o balanço do parque: do mais barato ao mais caro. */
 function plantios(): Record<string, AcaoDoLugar> {
   const paraFora: Record<string, AcaoDoLugar> = {};
   for (let i = 0; i < 10; i++) {

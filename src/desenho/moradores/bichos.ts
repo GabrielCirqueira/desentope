@@ -1,4 +1,4 @@
-// O cachorro e o gato na tela (F18): andar, sentar, dormir, apontar e o carinho.
+// O cachorro e o gato na tela: andar, sentar, dormir, apontar e o carinho.
 import { ConeGeometry, Group, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
 import { DESENHO_DOS_BICHOS as VIEW } from '#configuracao/moradores/moradores-na-tela';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';

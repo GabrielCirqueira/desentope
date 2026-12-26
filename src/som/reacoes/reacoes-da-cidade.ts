@@ -42,7 +42,7 @@ export function criarReacoesDaVida(audio: MotorDoAudio): (evento: EventoDoJogo) 
     audio.tocar(som);
     if (som === 'swing' || som === 'seesaw' || som === 'slide') risada(id);
   };
-  const consertado = (evento: Extract<EventoDoJogo, { type: 'repairDone' }>): void => {
+  const consertado = (evento: Extract<EventoDoJogo, { type: 'consertoPronto' }>): void => {
     audio.tocar(SOM_DO_CONSERTO[evento.tipo]);
     // A peça nova assenta no fim da troca: a última batida cai ali.
     if (evento.tipo === 'repair' || evento.tipo === 'toy') {
@@ -56,9 +56,9 @@ export function criarReacoesDaVida(audio: MotorDoAudio): (evento: EventoDoJogo) 
     if (evento.tipo === 'toy') risada(`built-${evento.indice}`);
   };
   return (evento) => {
-    if (evento.type === 'repairDone') {
+    if (evento.type === 'consertoPronto') {
       consertado(evento);
-    } else if (evento.type === 'toyUsed') brinquedoUsado(evento.id);
-    else if (evento.type === 'cityParty' && evento.perfeito) audio.tocar('fireworks');
+    } else if (evento.type === 'brinquedoUsado') brinquedoUsado(evento.id);
+    else if (evento.type === 'festaDaCidade' && evento.perfeito) audio.tocar('fireworks');
   };
 }

@@ -1,4 +1,4 @@
-// Troca de região 50 vezes (F44): a cena e a memória no fim têm de ficar iguais às da 5ª troca.
+// Troca de região 50 vezes: a cena e a memória no fim têm de ficar iguais às da 5ª troca.
 // Uso: node scripts/medir/troca-de-regiao.ts
 import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';

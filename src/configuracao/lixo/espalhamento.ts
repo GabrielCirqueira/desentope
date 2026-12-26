@@ -106,7 +106,7 @@ export const MODELOS_DO_GRANDE: readonly (readonly NomeDoModelo[])[] = [
 ];
 
 /**
- * Os objetos grandes da feira (lote 10, tópico 189), por material como a tabela da praça: os
+ * Os objetos grandes da feira, por material como a tabela da praça: os
  * novos (piano, máquina de refrigerante, mesa de sinuca, arquivo, betoneira, fliperama) entram
  * junto dos antigos. A praça fica como era.
  */
@@ -121,7 +121,7 @@ export const MODELOS_DO_GRANDE_DA_FEIRA: readonly (readonly NomeDoModelo[])[] = 
   ['concrete-mixer', 'bathtub', 'fridge', 'wardrobe'],
 ];
 
-/** Os do parque (tópico 191): o barco, a piscininha e a caixa-d'água. */
+/** Os do parque: o barco, a piscininha e a caixa-d'água. */
 export const MODELOS_DO_GRANDE_DO_PARQUE: readonly (readonly NomeDoModelo[])[] = [
   ['rowboat', 'shopping-cart'],
   ['kiddie-pool', 'mattress'],

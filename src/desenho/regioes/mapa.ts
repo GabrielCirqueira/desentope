@@ -22,7 +22,7 @@ const ehAlto = (modelo: NomeDoModelo): boolean => /building|tree|palm/.test(mode
 
 /**
  * No nível Leve o bloco se parte em quem faz sombra (prédio e árvore) e o resto, e nada dele
- * aparece no reflexo da água, que fica com o céu e os prédios ao longe (F42, D6).
+ * aparece no reflexo da água, que fica com o céu e os prédios ao longe.
  */
 function dividirPorDetalhe(
   bloco: readonly ItemDoMapa[],
@@ -142,7 +142,7 @@ function acrescentarBloco(
   }
 }
 
-/** Um cenário parado montado peça a peça vira uma malha por material (F42). */
+/** Um cenário parado montado peça a peça vira uma malha por material. */
 export function acrescentarJuntado(cena: Object3D, grupo: Object3D): void {
   grupo.updateMatrixWorld(true);
   const porMaterial = new Map<Material, BufferGeometry[]>();
@@ -197,7 +197,7 @@ export function acrescentarMapa(
     });
     objeto.position.set(...item.position);
     objeto.rotation.y = item.rotationY;
-    // Ralo é chapa no chão: a sombra dele não aparece e custa uma chamada (F42).
+    // Ralo é chapa no chão: a sombra dele não aparece e custa uma chamada.
     if (!ehPlano(item.model)) lancarSombras(objeto);
     congelamento(objeto);
     cena.add(objeto);

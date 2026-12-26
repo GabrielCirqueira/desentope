@@ -1,4 +1,4 @@
-// A fila das novidades: uma de cada vez, na ordem da tabela, com folga entre elas (tópico 177).
+// A fila das novidades: uma de cada vez, na ordem da tabela, com folga entre elas.
 import { type IdDaNovidade, NOVIDADE, NOVIDADES } from '#configuracao/pedidos/novidades';
 import { chegouDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';

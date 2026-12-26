@@ -22,7 +22,7 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-type EventoDaPuxada = EventoDoJogo & { type: 'pieceRemoved' | 'pieceHit' };
+type EventoDaPuxada = EventoDoJogo & { type: 'pecaTirada' | 'pecaAtingida' };
 
 const ponto = new Vector3();
 /** O estouro sai da altura do meio do monte. */
@@ -150,7 +150,7 @@ export function criarEfeitosDaPuxada(
   /** As lascas do golpe saem da peça que quebra (render/swing-view); aqui, só o que voa. */
   function golpeou(evento: EventoDaPuxada, estado: EstadoDoJogo): void {
     pegarPontoDaMira(estado, ponto);
-    if (evento.type !== 'pieceRemoved' || evento.paraMochila === false) return;
+    if (evento.type !== 'pecaTirada' || evento.paraMochila === false) return;
     const mirado = estado.alvos[estado.alvoDaMira];
     const material = idDoMaterialDe(estado, evento.indiceDaArea, mirado);
     tirado.lancar(estado, indiceDaAreaDe(material), evento.quantidade, ponto);
@@ -165,12 +165,12 @@ export function criarEfeitosDaPuxada(
     pegarPontoDaMira(estado, ponto);
     const alvoMirado = estado.alvos[estado.alvoDaMira];
     if (alvoMirado?.tipo === 'dirt') {
-      espumaEm(evento.type === 'pieceRemoved');
+      espumaEm(evento.type === 'pecaTirada');
       return;
     }
     const matId = idDoMaterialDe(estado, evento.indiceDaArea, alvoMirado);
-    soltarLascas(particulas, faiscas, matId, evento.type === 'pieceHit');
-    if (evento.type === 'pieceHit') return;
+    soltarLascas(particulas, faiscas, matId, evento.type === 'pecaAtingida');
+    if (evento.type === 'pecaAtingida') return;
     // Grande, sujeira e ralo pagam na hora: nada voa até a mochila.
     if (evento.paraMochila !== false)
       tirado.lancar(estado, indiceDaAreaDe(matId), evento.quantidade, ponto);
@@ -184,13 +184,13 @@ export function criarEfeitosDaPuxada(
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       gestos.reagir(evento, estado);
       // Batida seca: a ferramenta bate e nada sai.
-      if (evento.type === 'wrongTool' || evento.type === 'targetLocked')
+      if (evento.type === 'ferramentaErrada' || evento.type === 'alvoPreso')
         ferramenta.empurrar(EMPURROES_SECOS_POR_SEGUNDO);
-      if (evento.type === 'bigReleased') tremor.empurrar(SENSACAO.big.tremorDaSoltura);
-      if (evento.type === 'shopPlank') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
-      else if (evento.type === 'pileFell') caiuEm(estado, evento.alvo, evento.desabou);
-      else if (evento.type === 'targetCleared') limpoEm(estado, evento.alvo);
-      else if (evento.type === 'pieceRemoved' || evento.type === 'pieceHit')
+      if (evento.type === 'grandeSolto') tremor.empurrar(SENSACAO.big.tremorDaSoltura);
+      if (evento.type === 'tabuaDaLoja') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
+      else if (evento.type === 'monteCaiu') caiuEm(estado, evento.alvo, evento.desabou);
+      else if (evento.type === 'alvoLimpo') limpoEm(estado, evento.alvo);
+      else if (evento.type === 'pecaTirada' || evento.type === 'pecaAtingida')
         mexerEm(evento, estado);
     },
     /** O objeto grande pousa no caminhão: partículas do material dele. */

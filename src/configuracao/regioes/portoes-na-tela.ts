@@ -1,4 +1,4 @@
-/** Os portões da praça (tópico 185): grade, cones e a abertura. */
+/** Os portões da praça: grade, cones e a abertura. */
 export const DESENHO_DO_PORTAL = {
   ladoDoConeEmMetros: 1.6,
   coneEmEmMetros: 1,
@@ -9,7 +9,7 @@ export const DESENHO_DO_PORTAL = {
   puloDoConeEmMetros: 0.8,
 } as const;
 
-// Como a praça mostra consertos e portas (lote 9, tópicos 163, 164 e 166).
+// Como a praça mostra consertos e portas.
 export const DESENHO_DA_REABERTURA = {
   /** A peça quebrada treme, encolhe até este tamanho e some; a inteira nasce menor e assenta. */
   escalaDoFimQuebrado: 0.9,
@@ -36,7 +36,7 @@ export const DESENHO_DA_REABERTURA = {
   portaDeEnrolarAbertaEmSegundos: 2.2,
 } as const;
 
-/** O carrinho da feira (tópico 187): onde o lixo aparece dentro e como balança. */
+/** O carrinho da feira: onde o lixo aparece dentro e como balança. */
 export const DESENHO_DO_CARRINHO = {
   corDaCarga: 0x6b5a4a,
   /** A caçamba do carrinho, como parte do tamanho do modelo. */
@@ -49,7 +49,7 @@ export const DESENHO_DO_CARRINHO = {
   bamboleioEmHertz: 7,
 } as const;
 
-/** A marca no chão onde a barraca será montada (tópico 188). */
+/** A marca no chão onde a barraca será montada. */
 export const DESENHO_DA_BARRACA = {
   corDaMarca: 0x2a2f45,
   corDaSujeira: 0x4a3524,
@@ -57,7 +57,7 @@ export const DESENHO_DA_BARRACA = {
   elevacaoDaMarcaEmMetros: 0.03,
 } as const;
 
-/** O gramado que nasce em volta de cada planta do parque (tópico 192). */
+/** O gramado que nasce em volta de cada planta do parque. */
 export const GRAMADO = {
   raioEmMetros: 4,
   cor: 0x6cbf4a,
@@ -69,7 +69,7 @@ export const GRAMADO = {
   raioDaFlorEmMetros: 0.08,
 } as const;
 
-/** A loja aberta (F15). Medidas no modelo da loja: a frente é +z. */
+/** A loja aberta. Medidas no modelo da loja: a frente é +z. */
 export const LOJA_ABERTA = {
   /** A luz quente da vitrine: um plano claro por cima do vidro, sem luz nova na cena. */
   brilho: {

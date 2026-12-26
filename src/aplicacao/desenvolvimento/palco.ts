@@ -1,4 +1,4 @@
-// O palco de provas (`?palco`, item F01): só em desenvolvimento, em `window.__palco`. O relógio do
+// O palco de provas (`?palco`): só em desenvolvimento, em `window.__palco`. O relógio do
 // jogo fica parado e só anda quando o roteiro pede, para a foto sair sempre no momento certo.
 
 import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
@@ -24,7 +24,8 @@ import type { Plataforma } from '#plataforma/plataforma';
 import { pularPara } from '#regras/desenvolvimento/pular-para';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
 import { pegarRarosVisiveis } from '#regras/raros/raros';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

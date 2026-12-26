@@ -1,4 +1,4 @@
-// A praça viva (lote 9, tópicos 165, 167 e 176): jato da fonte, pipoca, poste aceso, luz da vitrine,
+// A praça viva: jato da fonte, pipoca, poste aceso, luz da vitrine,
 // papel colorido e bandeirinhas. Tudo desenhado de uma vez, sem partícula nova.
 export const VIDA_DA_PRACA = {
   fountain: {
@@ -52,7 +52,7 @@ export const VIDA_DA_PRACA = {
     marcaEmMetros: 0.45,
     cores: [0xff5a4d, 0xffc629, 0x2f6fe4, 0x4cc36b],
   },
-  /** O vapor do café na mesa consertada (tópico 165). */
+  /** O vapor do café na mesa consertada. */
   cafe: {
     baforadas: 10,
     subidaEmMetros: 0.8,

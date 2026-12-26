@@ -1,4 +1,4 @@
-// O desenho do mapa (F21, tópico 175): as cores da sujeira e o quanto de margem em volta.
+// O desenho do mapa: as cores da sujeira e o quanto de margem em volta.
 export const QUADRO_DO_MAPA = {
   /** Lado do desenho, em pontos; a tela o estica. */
   pixels: 480,

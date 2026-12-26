@@ -1,4 +1,4 @@
-// Os moradores (lote 9, tópico 162): quem são, quando chegam e por onde andam.
+// Os moradores: quem são, quando chegam e por onde andam.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 export type IdDoMorador = 'cida' | 'jorge' | 'manoel' | 'leo';
@@ -58,7 +58,7 @@ export const MORADOR = {
   pausaEmSegundos: 25,
 } as const;
 
-/** Na feira cada um anda por um corredor entre as barracas (lote 10, tópico 190). */
+/** Na feira cada um anda por um corredor entre as barracas. */
 export const PARADAS_DA_FEIRA: Record<IdDoMorador, RegrasDoMorador['paradas']> = {
   manoel: [
     [-8, -4],
@@ -78,7 +78,7 @@ export const PARADAS_DA_FEIRA: Record<IdDoMorador, RegrasDoMorador['paradas']> =
   ],
 };
 
-/** No parque eles andam pelos caminhos de pedra entre o coreto e as mesas (tópico 194). */
+/** No parque eles andam pelos caminhos de pedra entre o coreto e as mesas. */
 export const PARADAS_DO_PARQUE: Record<IdDoMorador, RegrasDoMorador['paradas']> = {
   manoel: [
     [-6, 6],
@@ -101,7 +101,7 @@ export const PARADAS_DO_PARQUE: Record<IdDoMorador, RegrasDoMorador['paradas']> 
 /** Os moradores de uma região de fora, pelas paradas dela. */
 export const PARADAS_POR_REGIAO = { market: PARADAS_DA_FEIRA, park: PARADAS_DO_PARQUE } as const;
 
-/** No final (tópico 196) todos se juntam na praça, em volta da fonte: deslocamentos em metros. */
+/** No final todos se juntam na praça, em volta da fonte: deslocamentos em metros. */
 export const DESVIOS_DO_JUNTAR: Record<IdDoMorador, readonly [number, number]> = {
   manoel: [-2.4, -1.2],
   jorge: [2.4, -1.2],
@@ -109,7 +109,7 @@ export const DESVIOS_DO_JUNTAR: Record<IdDoMorador, readonly [number, number]> =
   leo: [1.2, 2.4],
 };
 
-/** Quem vem passear quando as lojas reabrem (tópico 170): um a mais a cada duas lojas, até 8. */
+/** Quem vem passear quando as lojas reabrem: um a mais a cada duas lojas, até 8. */
 export const PASSANTES: readonly {
   model: NomeDoModelo;
   lojas: number;

@@ -1,4 +1,4 @@
-// As moedas que saltam de um objeto grande que guardava dinheiro (lote 10, tópico 189).
+// As moedas que saltam de um objeto grande que guardava dinheiro.
 export const ESTOURO_DA_MOEDA = {
   quantidade: 18,
   raioEmMetros: 0.07,

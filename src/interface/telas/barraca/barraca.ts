@@ -40,7 +40,7 @@ function criarCabecalho(tela: HTMLElement, aoFechar: () => void) {
   return dinheiro;
 }
 
-/** As vantagens das lojas já reabertas, numa linha só (tópico 168). */
+/** As vantagens das lojas já reabertas, numa linha só. */
 function mostrarVantagens(caixa: HTMLElement, estado: EstadoDoJogo): void {
   const linhas = dadosDe(estado)
     .lojas.filter((_, indice) => estado.reabertura.shopOpen[indice])

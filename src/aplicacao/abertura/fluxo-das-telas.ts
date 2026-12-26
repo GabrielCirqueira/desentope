@@ -29,7 +29,7 @@ import { criarOpcoes } from '#interface/telas/menu/opcoes';
 import { criarTelaDaPausa } from '#interface/telas/menu/pausa';
 import { criarProgresso } from '#interface/telas/progresso/progresso';
 import { criarResultado } from '#interface/telas/progresso/resultado';
-import { criarEstadoInicial } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
 import { t } from '#textos/textos';
@@ -139,10 +139,10 @@ function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     ajuda: criarAjuda(ui, () => telas.fundo()),
     creditos: criarCreditos(ui, () => telas.fundo()),
     shop: criarLoja(ui, {
-      aoComprar: (melhoria) => jogo.fazer({ type: 'buyUpgrade', melhoria }),
+      aoComprar: (melhoria) => jogo.fazer({ type: 'comprarMelhoria', melhoria }),
       aoComprarFerramenta: (ferramenta) => {
         const primeiro = (jogo.estado.ferramentas.niveis[ferramenta] ?? 0) === 0;
-        jogo.fazer({ type: 'buyTool', ferramenta });
+        jogo.fazer({ type: 'comprarFerramenta', ferramenta });
         // Ferramenta nova vai para a mão e a loja fecha logo: a pessoa já experimenta.
         if (primeiro && jogo.estado.ferramentas.segurado === ferramenta) {
           setTimeout(() => {
@@ -218,7 +218,7 @@ function mostrarTela(
   if (tela === 'result') mostrarResultado(desenhos, dependencias);
   if (tela === 'shop') desenhos.shop.abrir(estado);
   if (tela === 'collection') {
-    dependencias.jogo.fazer({ type: 'openCollection' });
+    dependencias.jogo.fazer({ type: 'abrirColecao' });
     desenhos.progresso.mostrar(estado, dependencias.pegarConquistas(), 'rares');
   }
   if (tela === 'map') desenhos.map.mostrar(estado);
@@ -286,7 +286,7 @@ export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
     });
   });
   dependencias.jogo.canal.escutar((evento) => {
-    const comprado = evento.type === 'upgradeBought' || evento.type === 'toolBought';
+    const comprado = evento.type === 'melhoriaComprada' || evento.type === 'ferramentaComprada';
     if (comprado) desenhos.shop.atualizar(dependencias.jogo.estado);
   });
   window.addEventListener('keydown', (evento) => {

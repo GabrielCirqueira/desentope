@@ -1,4 +1,4 @@
-// Cinco ordens de compra das ferramentas, e a rota cara (F40, tópicos 158 e 178).
+// Cinco ordens de compra das ferramentas, e a rota cara.
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { comprarBem } from '../../testes/robo/estrategias.ts';
 import { formatarTempo } from '../../testes/robo/relatorio.ts';

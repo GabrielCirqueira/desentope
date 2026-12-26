@@ -14,7 +14,8 @@ import { foiMexido } from '#regras/lixo/areas/area-presa';
 import { ehAreaPronta, todasAreasProntas } from '#regras/lixo/areas/area-pronta';
 import { criarAreas } from '#regras/lixo/areas/areas';
 import { codificarLodo, decodificarLodo } from '#regras/lodo/lodo-compactado';
-import { criarAlvosColocados, criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarAlvosColocados, criarEstadoInicial } from '#regras/partida/estado-inicial';
 import type { EstadoDaReabertura } from '#regras/reabertura/reabertura';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import {

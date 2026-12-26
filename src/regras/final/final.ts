@@ -6,6 +6,14 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import { areasProntas } from '#regras/regioes/regioes';
 
+/** Em que ponto do final a partida está. Parte do estado do jogo. */
+export interface ParteDoFinal {
+  terminado: boolean;
+  finale: Final;
+  /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
+  cidadePerfeita: boolean;
+}
+
 export type EtapaDoFinal = 'none' | 'plug' | 'draining' | 'done';
 
 export interface Final {
@@ -23,7 +31,7 @@ export function comecarFinal(estado: EstadoDoJogo): void {
 function terminar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   // O bueiro da praça é o primeiro final, não o último: o jogo só encerra com as três regiões limpas.
   estado.finale = { etapa: 'done', segundos: 0 };
-  eventos.push({ type: 'finaleEnded' });
+  eventos.push({ type: 'finalAcabou' });
   // Se o bueiro foi o que faltava (as outras regiões já limpas), a cidade fecha aqui.
   assentarCidade(estado, eventos);
 }
@@ -55,13 +63,16 @@ export function assentarCidade(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
     // Quem consertou o resto passeando ganha a cidade perfeita ali mesmo.
     if (estado.cidadePerfeita || !cidadePerfeita(estado)) return;
     estado.cidadePerfeita = true;
-    eventos.push({ type: 'cityCleaned', perfeito: true }, { type: 'cityParty', perfeito: true });
+    eventos.push(
+      { type: 'cidadeLimpa', perfeito: true },
+      { type: 'festaDaCidade', perfeito: true },
+    );
     return;
   }
   if (!regioesLimpas(estado)) return;
   estado.terminado = true;
   estado.cidadePerfeita = cidadePerfeita(estado);
-  eventos.push({ type: 'cityCleaned', perfeito: estado.cidadePerfeita });
+  eventos.push({ type: 'cidadeLimpa', perfeito: estado.cidadePerfeita });
 }
 /** O tampão fica no bueiro do meio; só se solta de perto dele. */
 export function ehTampaoPerto({ jogador }: EstadoDoJogo): boolean {
@@ -81,7 +92,7 @@ export function atualizarFinal(
     final.segundos = Math.max(0, final.segundos + mudanca);
     if (final.segundos < FINAL.seguradaEmSegundos) return;
     estado.finale = { etapa: 'draining', segundos: 0 };
-    eventos.push({ type: 'plugPulled' });
+    eventos.push({ type: 'tampaoPuxado' });
   } else if (final.etapa === 'draining') {
     final.segundos += dtEmSegundos;
     if (final.segundos >= FINAL.raloEmSegundos) terminar(estado, eventos);

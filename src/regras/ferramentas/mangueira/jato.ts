@@ -1,4 +1,4 @@
-// O jato da mangueira (F06): lava o monte, empurra o que é leve e abre um risco no lodo.
+// O jato da mangueira: lava o monte, empurra o que é leve e abre um risco no lodo.
 
 import { GESTOS, NIVEIS_DA_FERRAMENTA } from '#configuracao/ferramentas/comum/ferramentas';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
@@ -9,13 +9,14 @@ import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { alcanceDe } from '#regras/ferramentas/comum/gestos';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { materialDe, podeBeLavado } from '#regras/ferramentas/comum/posse-e-troca';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { podeFicarEm } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import { usarPorFerramenta } from '#regras/lixo/alvos/usar';
 import { empurrarSolto } from '#regras/lodo/empurrar-soltos';
 import { lavarLinha } from '#regras/lodo/escovao';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -75,7 +76,7 @@ function lavarMonte(estado: EstadoDoJogo, alvo: Alvo, dt: number, eventos: Event
   const nivel = estado.ferramentas.niveis.hose ?? 1;
   const velocidade = 1 + (nivel - 1) * NIVEIS_DA_FERRAMENTA.forcaPorNivel;
   alvo.lavagem = Math.min(1, alvo.lavagem + (dt / REGRAS.lavagemEmSegundos) * velocidade);
-  if (alvo.lavagem >= 1) eventos.push({ type: 'pileWashed', alvo: alvo.indice });
+  if (alvo.lavagem >= 1) eventos.push({ type: 'monteLavado', alvo: alvo.indice });
 }
 
 /** Folha e garrafa são leves: andam para longe da pessoa enquanto a água bate nelas. */

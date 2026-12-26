@@ -1,3 +1,4 @@
+import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
 import { VENDENDO } from '#configuracao/comercio/venda';
 import { FATOR_DO_DINHEIRO_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
@@ -17,6 +18,16 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import { ganharAdubo } from '#regras/reabertura/consertos';
 import { fatoresDaVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
+
+/** O dinheiro, as melhorias e o que está na mochila. Parte do estado do jogo. */
+export interface ParteDoBolso {
+  dinheiro: number;
+  niveis: NiveisDaMelhoria;
+  /** Peças na mochila, por camada. */
+  backpack: number[];
+  /** A venda em andamento: segurar E na caçamba. */
+  venda: EstadoDaVenda;
+}
 
 /**
  * O que uma peça da área paga aqui: o preço do material, mais caro na feira, com a vantagem das
@@ -52,7 +63,7 @@ export function venderTudo(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void 
     for (let i = 0; i < quantidade; i++) ganharAdubo(estado, indice);
   }
   estado.backpack.fill(0);
-  eventos.push({ type: 'sold', dinheiro, pecas, bonus: 0, carga: 'part' });
+  eventos.push({ type: 'vendido', dinheiro, pecas, bonus: 0, carga: 'part' });
 }
 
 /** Peças jogadas direto na caçamba: pagam o preço de sempre, sem o extra da carga cheia. */
@@ -65,7 +76,7 @@ export function venderPecas(
   const dinheiro = Math.round(pecas * valorDaPeca(estado, area));
   estado.dinheiro += dinheiro;
   for (let i = 0; i < pecas; i++) ganharAdubo(estado, area);
-  eventos.push({ type: 'sold', dinheiro, pecas, bonus: 0, carga: 'part' });
+  eventos.push({ type: 'vendido', dinheiro, pecas, bonus: 0, carga: 'part' });
 }
 
 /** O que já caiu na caçamba nesta venda. `seconds` > 0 enquanto segura. */
@@ -128,7 +139,7 @@ function tirarPecaDoUm(estado: EstadoDoJogo): number {
 function terminarVenda(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   const { dinheiro, pecas, bonus, carga } = estado.venda;
   if (pecas > 0)
-    eventos.push({ type: 'sold', dinheiro: Math.round(dinheiro), pecas, bonus, carga });
+    eventos.push({ type: 'vendido', dinheiro: Math.round(dinheiro), pecas, bonus, carga });
   Object.assign(estado.venda, criarVenda());
 }
 
@@ -175,5 +186,5 @@ export function atualizarVenda(
   }
   if (venda.pecas === from) return;
   const parte = Math.min(1, venda.pecas / Math.max(1, venda.total));
-  eventos.push({ type: 'saleLanded', pecas: venda.pecas - from, parte });
+  eventos.push({ type: 'vendaCaiu', pecas: venda.pecas - from, parte });
 }

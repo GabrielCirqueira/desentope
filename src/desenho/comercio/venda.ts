@@ -1,4 +1,4 @@
-// A venda que se vê (F08): a caçamba mais próxima recebe o lixo que sai da mochila.
+// A venda que se vê: a caçamba mais próxima recebe o lixo que sai da mochila.
 import type { Object3D, PerspectiveCamera, Scene } from 'three';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
@@ -71,8 +71,8 @@ export function criarDesenhoDasVendas(
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type === 'saleLanded') maisPerto(estado)?.pousar(evento.parte);
-      if (evento.type !== 'sold') return;
+      if (evento.type === 'vendaCaiu') maisPerto(estado)?.pousar(evento.parte);
+      if (evento.type !== 'vendido') return;
       const cacamba = maisPerto(estado);
       cacamba?.total(evento.dinheiro);
       cacamba?.batida();

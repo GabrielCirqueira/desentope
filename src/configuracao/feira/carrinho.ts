@@ -1,4 +1,4 @@
-// Números de movimento e de desenho do carrinho de mão (F26, tópico 187).
+// Números de movimento e de desenho do carrinho de mão.
 export const MOVER_DO_CARRINHO = {
   /** Atraso para o carrinho alinhar com o giro da pessoa. */
   atrasoDaViradaEmSegundos: 0.15,

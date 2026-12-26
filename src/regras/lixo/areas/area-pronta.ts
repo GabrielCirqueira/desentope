@@ -21,8 +21,8 @@ export function assentarAreas(estado: EstadoDoJogo, eventos: EventoDoJogo[]): vo
   for (const [indice, area] of estado.areas.entries()) {
     if (area.done || !ehAreaPronta(estado, indice)) continue;
     area.done = true;
-    eventos.push({ type: 'areaCleared', area: indice });
-    eventos.push({ type: 'layerCleared', indiceDaArea: indice });
+    eventos.push({ type: 'areaLimpa', area: indice });
+    eventos.push({ type: 'areaEsvaziada', indiceDaArea: indice });
   }
   if (estado.regiao === 'plaza' && estado.finale.etapa === 'none' && todasAreasProntas(estado))
     comecarFinal(estado);

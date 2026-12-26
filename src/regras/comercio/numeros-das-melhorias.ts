@@ -41,7 +41,7 @@ export function pegarNumeros(
     capacidade: Math.floor(
       pegarValorDaMelhoria('backpack', niveis.backpack) * vantagens.capacidade + 1e-9,
     ),
-    // Não há mais melhoria de preço; o campo some quando o ritmo for refeito (tópico 98).
+    // Não há mais melhoria de preço; o campo some quando o ritmo for refeito.
     caminhadaEmMetrosPorSegundo: JOGADOR.caminhadaEmMetrosPorSegundo * ritmo,
     corridaEmMetrosPorSegundo: JOGADOR.corridaEmMetrosPorSegundo * ritmo,
     alcanceEmMetros: ALCANCE.baseEmMetros,

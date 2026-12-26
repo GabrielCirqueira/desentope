@@ -19,7 +19,7 @@ type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
  * quadro roda vários passos, e só um receberia o comando.
  */
 const segurarBotao = (cada = '') => `const step = g.passo;
-  g.passo = (dt) => { ${cada} g.enviar({ type: 'use' }); step(dt); };`;
+  g.passo = (dt) => { ${cada} g.enviar({ type: 'usar' }); step(dt); };`;
 
 /** Põe a pessoa a `back` metros do alvo, mirando o centro dele, e segura o botão. */
 const seguradaEm = (tipo: string, fundo: number, centroEmMetros: number) => `(() => {
@@ -96,7 +96,7 @@ const MOMENTOS: Momento[] = [
   {
     nome: 'ferramenta',
     consulta: 'dinheiro=900000',
-    entre: "window.__game.fazer({ type: 'buyUpgrade', melhoria: 'size' })",
+    entre: "window.__game.fazer({ type: 'comprarMelhoria', melhoria: 'size' })",
     fotos: 10,
     intervaloEmMs: 1500,
   },

@@ -1,4 +1,4 @@
-// As barracas da feira (tópico 188): cada uma montada ajuda em algo, em qualquer região.
+// As barracas da feira: cada uma montada ajuda em algo, em qualquer região.
 import { ACOES_DO_LUGAR, VANTAGEM_DA_BARRACA } from '#configuracao/regioes/regioes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';

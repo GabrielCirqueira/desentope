@@ -1,4 +1,4 @@
-// Roda dentro da página do jogo: o robô do tópico 5 joga o jogo desenhado.
+// Roda dentro da página do jogo: o robô joga o jogo desenhado.
 
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { LODO } from '#configuracao/lodo/lodo';
@@ -8,7 +8,8 @@ import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
 import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 import {
   colocarEm,
@@ -34,10 +35,10 @@ function venderEComprar(jogo: Jogo): void {
   // A viagem passa de uma vez, como no robô dos testes.
   jogo.passo(VIAGEM_EM_SEGUNDOS);
   ficarNaCacamba(jogo.estado);
-  jogo.enviar({ type: 'sell' });
+  jogo.enviar({ type: 'vender' });
   jogo.passo(TEMPOS.passoEmSegundos);
   for (let melhoria = comprarBem(jogo.estado); melhoria; melhoria = comprarBem(jogo.estado)) {
-    jogo.fazer({ type: 'buyUpgrade', melhoria });
+    jogo.fazer({ type: 'comprarMelhoria', melhoria });
   }
 }
 
@@ -71,7 +72,7 @@ function limparPonto(jogo: Jogo): boolean {
   const x = xDaCelula(celulaSuja % LODO.tamanhoDaGrade);
   const z = zDaCelula(Math.floor(celulaSuja / LODO.tamanhoDaGrade));
   colocarEm(estado, x, z, 1);
-  jogo.enviar({ type: 'use' });
+  jogo.enviar({ type: 'usar' });
   jogo.passo(TEMPOS.passoEmSegundos);
   return true;
 }
@@ -93,7 +94,7 @@ function tocarPasso(jogo: Jogo): void {
   if (alvo?.tipo === 'loose' || alvo?.tipo === 'dirt') colocarEm(estado, alvo.x, alvo.z, 1);
   else if (alvo) ficarNoAlvo(estado, alvo);
   else ficarNoTampao(estado);
-  jogo.enviar({ type: 'use' });
+  jogo.enviar({ type: 'usar' });
   jogo.passo(TEMPOS.passoEmSegundos);
 }
 

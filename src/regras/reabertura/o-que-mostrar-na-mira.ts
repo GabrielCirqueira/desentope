@@ -1,8 +1,9 @@
 import { PEDIDO } from '#configuracao/pedidos/pedidos';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { poseDoMorador } from '#regras/moradores/moradores';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
   consertarPreco,
   consertoProximoDaqui,

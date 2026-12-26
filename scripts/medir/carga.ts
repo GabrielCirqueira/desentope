@@ -1,4 +1,4 @@
-// Quanto demora para abrir uma partida salva em cada região (F43). Uso: node scripts/medir/carga.ts
+// Quanto demora para abrir uma partida salva em cada região. Uso: node scripts/medir/carga.ts
 import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';

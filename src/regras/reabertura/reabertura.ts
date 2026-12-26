@@ -1,4 +1,4 @@
-// O estado do lote 9: consertos, lojas, chamados e moradores (tópico 162).
+// O estado da reabertura: consertos, lojas, chamados e moradores.
 
 import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { PEDIDO } from '#configuracao/pedidos/pedidos';
@@ -35,7 +35,7 @@ export interface EstadoDaReabertura {
   ossoAchado?: boolean;
   consertado: boolean[];
   shopOpen: boolean[];
-  /** Tábuas já soltas de cada loja (0 a 3), e o quanto da porta já subiu. */
+  /** Tábuas já soltas de cada loja, e o quanto da porta já subiu. */
   tabuasDaLoja: number[];
   lojaPaga: boolean[];
   /** Segundos de aluguel guardados em cada loja. */
@@ -56,7 +56,7 @@ export interface EstadoDaReabertura {
   ultimoDinheiro: number;
   /** Adubo guardado (só o parque usa). Salvamentos antigos não têm o campo: lê-se como 0. */
   compost?: number;
-  /** Moeda antiga por área da feira e do parque (F25). Ausente em partidas antigas. */
+  /** Moeda antiga por área da feira e do parque. Ausente em partidas antigas. */
   moedasAchadas?: boolean[];
   moedasAnunciadas?: boolean[];
 }

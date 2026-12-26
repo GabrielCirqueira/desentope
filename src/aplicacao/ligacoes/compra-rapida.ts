@@ -7,7 +7,7 @@ import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferra
 import { criarLojaRapida } from '#interface/painel/bolso/compra-rapida';
 import type { Painel } from '#interface/painel/painel';
 import { podeComprar } from '#regras/comercio/melhorias';
-import { finalOcupado } from '#regras/partida/estado';
+import { finalOcupado } from '#regras/final/final-ocupado';
 
 /** Teclas que escondem partes da tela, e a classe que cada uma liga. */
 const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
@@ -21,7 +21,8 @@ export function comecarLojaRapida(
 ) {
   /** Compra a melhoria pedida (os cartões do E). */
   const comprar = (melhoria: (typeof IDS_DA_MELHORIA)[number]) => {
-    if (podeComprar(jogo.estado, melhoria)) return jogo.enviar({ type: 'buyUpgrade', melhoria });
+    if (podeComprar(jogo.estado, melhoria))
+      return jogo.enviar({ type: 'comprarMelhoria', melhoria });
     painel.negar(melhoria);
     tocar('noMoney');
   };
@@ -30,7 +31,7 @@ export function comecarLojaRapida(
   const escolher = (ferramenta: IdDaFerramentaDeGari) => {
     const segurado = jogo.estado.ferramentas.segurado;
     if (segurado && segurado !== 'hands') ultimaFerramenta = segurado;
-    jogo.enviar({ type: 'selectTool', ferramenta });
+    jogo.enviar({ type: 'escolherFerramenta', ferramenta });
   };
   const loja = criarLojaRapida(ui, comprar);
   const alternarEscondido = (codigo: string, nome: string) => {
@@ -38,7 +39,7 @@ export function comecarLojaRapida(
     if (codigo === 'KeyJ') tocar('cardKey');
   };
   window.addEventListener('keydown', (evento) => {
-    // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido (tópico 174).
+    // H esconde a interface, para gravar vídeo; J esconde o cartão do pedido.
     const esconder = CHAVES_DO_ESCONDERIJO[evento.code];
     if (esconder && !evento.repeat && estaTocando()) alternarEscondido(evento.code, esconder);
     if (!estaTocando() || evento.repeat || finalOcupado(jogo.estado)) return;
@@ -68,7 +69,7 @@ export function comecarLojaRapida(
     { passive: true },
   );
   jogo.canal.escutar((evento) => {
-    if (evento.type === 'upgradeBought') loja.comemorar(evento.melhoria);
+    if (evento.type === 'melhoriaComprada') loja.comemorar(evento.melhoria);
   });
   return {
     /** Chamada depois de cada passo. */

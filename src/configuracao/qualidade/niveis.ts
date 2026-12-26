@@ -19,7 +19,7 @@ export interface AjusteDaQualidade {
   /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
   antialias: boolean;
   sombras: boolean;
-  /** Falso: só prédio e árvore fazem sombra (F42, decisão D6). */
+  /** Falso: só prédio e árvore fazem sombra. */
   sombrasDoDetalhe: boolean;
   /** Reflexo da água: largura da imagem e de quantos em quantos quadros ela é redesenhada. */
   reflexo: { larguraEmPixels: number; quadrosDoIntervalo: number };

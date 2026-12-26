@@ -61,7 +61,7 @@ export function alcanceEm(ferramenta: IdDaFerramentaDeGari | null, nivel: number
 export const alcanceDe = (estado: EstadoDoJogo): number =>
   alcanceEm(estado.ferramentas.segurado, nivelDaFerramenta(estado));
 
-/** Quantos marcos acima do 10 (15 e 20) este nível já passou. */
+/** Quantos marcos acima do 10 este nível já passou. */
 function marcasAcima(nivel: number): number {
   let marcas = 0;
   for (const marca of NIVEIS_DA_FERRAMENTA.marcos) if (marca > 10 && nivel >= marca) marcas += 1;
@@ -127,7 +127,7 @@ export function passoDoCombo(
   }
   gesto.combo = gesto.comboEmSegundos <= GESTOS.grabber.vaoDoComboEmSegundos ? gesto.combo + 1 : 1;
   gesto.comboEmSegundos = 0;
-  eventos.push({ type: 'combo', passo: gesto.combo });
+  eventos.push({ type: 'sequencia', passo: gesto.combo });
   if (gesto.combo >= GESTOS.grabber.comprimentoDoCombo) gesto.combo = 0;
 }
 

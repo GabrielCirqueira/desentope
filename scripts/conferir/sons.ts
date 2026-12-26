@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { FAIXAS } from '#configuracao/som/musicas';
 import { SONS } from '#configuracao/som/sons';
 
-// 28 MB por decisão do dono (D4); nenhum som antigo foi apagado.
+// 28 MB por decisão do dono; nenhum som antigo foi apagado.
 const BYTES_DO_TOTAL_MAXIMO = 28 * 1024 * 1024;
 const EFEITO_MAXIMO_EM_SEGUNDOS = 2.5;
 const ANTECIPACAO_MAXIMA_EM_SEGUNDOS = 0.05;

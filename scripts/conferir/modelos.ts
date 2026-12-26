@@ -22,7 +22,7 @@ const LIMITES_DA_PASTA: Record<string, number> = {
   scenery: 6_000,
   stations: 20_000,
   clog: 38_000,
-  // Kit modular da praça (tópico 41).
+  // Kit modular da praça.
   kit: 1_500,
   props: 2_500,
   big: 1_000,

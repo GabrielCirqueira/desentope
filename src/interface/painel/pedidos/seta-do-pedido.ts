@@ -1,4 +1,4 @@
-// A seta do chamado (lote 9, tópicos 172 e 173): na borda da tela, aponta para onde o pedido aceito
+// A seta do chamado: na borda da tela, aponta para onde o pedido aceito
 // pede ajuda, quando esse lugar está fora da vista.
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';

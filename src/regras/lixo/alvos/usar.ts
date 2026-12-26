@@ -22,12 +22,13 @@ import { atualizarGolpe, ehFerramentaDoGolpe, zerarGolpe } from '#regras/ferrame
 import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
 import { atualizarPa } from '#regras/ferramentas/pa/pa';
 import { agarrarSolto, usarMaos } from '#regras/ferramentas/pegador/catar';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { type Alvo, aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';
 import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { catar } from '#regras/lixo/mochila/recolher-punhado';
 import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarItensDoRaroVisivel, recolherRaroNoAlcance } from '#regras/raros/raros';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -39,7 +40,7 @@ const tiradoPorArea: number[] = [];
  * antigo da área correspondente (a área é a camada de mesmo número). Quem lê o evento antigo
  * (som, conquistas, tela de área limpa, dicas) segue funcionando. Um punhado catado de uma vez
  * vira um evento só por área, para a tela não tremer uma vez por peça.
- * TODO(tópicos 55, 58 e 59): cada um passa a ouvir os eventos novos, e a ponte sai.
+ * TODO: cada um passa a ouvir os eventos novos, e a ponte sai.
  */
 function ponte(
   estado: EstadoDoJogo,
@@ -52,18 +53,18 @@ function ponte(
   tiradoPorArea.length = 0;
   for (let i = from; i < fim; i++) {
     const evento = eventos[i];
-    if (evento?.type === 'pieceTaken') {
+    if (evento?.type === 'pecaLevada') {
       tiradoPorArea[evento.area] = (tiradoPorArea[evento.area] ?? 0) + evento.quantidade;
     }
-    if (evento?.type === 'targetHit') batida = estado.alvos[evento.alvo]?.area ?? -1;
+    if (evento?.type === 'alvoAtingido') batida = estado.alvos[evento.alvo]?.area ?? -1;
   }
   let tirou = false;
   for (const [area, quantidade] of tiradoPorArea.entries()) {
     if (!quantidade) continue;
     tirou = true;
-    eventos.push({ type: 'pieceRemoved', indiceDaArea: area, quantidade, paraMochila });
+    eventos.push({ type: 'pecaTirada', indiceDaArea: area, quantidade, paraMochila });
   }
-  if (!tirou && batida >= 0) eventos.push({ type: 'pieceHit', indiceDaArea: batida });
+  if (!tirou && batida >= 0) eventos.push({ type: 'pecaAtingida', indiceDaArea: batida });
 }
 
 /**
@@ -137,11 +138,14 @@ export function usarUmaVez(
   }
   // Ferramenta errada não tira nada: o jogo avisa, e a mira ensina qual pegar.
   if (alvo && !tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
-    eventos.push({ type: 'wrongTool', precisar: ferramentaNecessaria(alvo, estado.ferramentas) });
+    eventos.push({
+      type: 'ferramentaErrada',
+      precisar: ferramentaNecessaria(alvo, estado.ferramentas),
+    });
     return;
   }
   if (alvo && areasParaLiberar(estado, alvo) > 0) {
-    eventos.push({ type: 'targetLocked', alvo: alvo.indice });
+    eventos.push({ type: 'alvoPreso', alvo: alvo.indice });
     return;
   }
   if (alvo) usarAlvo(estado, alvo, potencia, eventos);
@@ -179,7 +183,7 @@ function atualizarUsoDoGolpe(
   rodarRachadura(estado, alvo, eventos);
   ponte(estado, from, eventos, true);
   const pecas = antes - alvo.pecasRestantes;
-  eventos.push({ type: 'swingStruck', ferramenta, alvo: alvo.indice, pecas });
+  eventos.push({ type: 'golpeAcertou', ferramenta, alvo: alvo.indice, pecas });
 }
 
 /** Quantas puxadas por segundo: o pegador é mais rápido que a Velocidade. */

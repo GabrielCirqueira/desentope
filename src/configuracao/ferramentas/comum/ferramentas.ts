@@ -9,7 +9,7 @@ export const FERRAMENTAS = [
 
 export type IdDaFerramenta = (typeof FERRAMENTAS)[number]['id'];
 
-// ---- Ferramentas de gari (lote 8, tópico 142) ----
+// ---- Ferramentas de gari ----
 // A barra de ferramentas e a barraca ainda não existem: por ora é só a regra de quem tira o quê.
 
 /** O que cada ferramenta de gari é. `hands` são as mãos vazias, que ninguém compra. */
@@ -43,7 +43,7 @@ export type Material =
 
 /**
  * Quem tira cada material. Madeira e concreto saem com o gancho e a pá, e mais depressa com o
- * machado e a marreta (tópico 153). Ralo e tampão abrem com qualquer uma, inclusive as mãos.
+ * machado e a marreta. Ralo e tampão abrem com qualquer uma, inclusive as mãos.
  */
 export const TIRADO_POR: Record<Material, readonly IdDaFerramentaDeGari[]> = {
   sludge: ['scrubber'],
@@ -60,10 +60,10 @@ export const TIRADO_POR: Record<Material, readonly IdDaFerramentaDeGari[]> = {
   drain: IDS_DAS_FERRAMENTAS_DE_GARI,
 };
 
-/** Número de níveis de cada ferramenta comprada; o preço sai no tópico 158. */
+/** Número de níveis de cada ferramenta comprada; o preço sai da tabela de custos. */
 export const NIVEIS_DAS_FERRAMENTAS_DE_GARI = 10;
 
-/** Os níveis 11 a 15 abrem com a feira e os 16 a 20 com o parque (tópico 195). */
+/** Os níveis 11 a 15 abrem com a feira e os 16 a 20 com o parque. */
 export const LIMITES_DO_NIVEL_DA_FERRAMENTA = { plaza: 10, market: 15, park: 20 } as const;
 
 /** Com o que a partida começa: o Escovão, nível 1, na mão. */
@@ -71,7 +71,7 @@ export const FERRAMENTA_INICIAL: IdDaFerramentaDeGari = 'scrubber';
 
 /**
  * Preço provisório das ferramentas: base × crescimento ^ nível atual. O nível 0 é comprar a
- * ferramenta. TODO(tópico 158): os preços de verdade saem da medição do ritmo.
+ * ferramenta. TODO: os preços de verdade saem da medição do ritmo.
  */
 export const CUSTO_DAS_FERRAMENTAS_DE_GARI: Partial<
   Record<IdDaFerramentaDeGari, { custoDaBase: number; crescimentoDoCusto: number }>
@@ -86,7 +86,7 @@ export const CUSTO_DAS_FERRAMENTAS_DE_GARI: Partial<
   sledgehammer: { custoDaBase: 6000, crescimentoDoCusto: 1.9 },
 };
 
-/** As mãos vazias (tópico 148): catam o solto mirado de perto, clicando ou segurando. */
+/** As mãos vazias: catam o solto mirado de perto, clicando ou segurando. */
 export const MAOS = {
   alcanceEmMetros: 2.5,
   puxadasPorSegundo: 4,
@@ -94,7 +94,7 @@ export const MAOS = {
   minimoParaFrenteProduto: 0.5,
 } as const;
 
-/** O gesto de cada ferramenta (tópicos 149 a 154). Os números de nível ficam no tópico 155. */
+/** O gesto de cada ferramenta. Os números de nível ficam mais abaixo. */
 export const GESTOS = {
   /** Alcance da mira com cada ferramenta, em metros (nunca menor que o da mira de sempre). */
   alcanceEmMetros: { grabber: 3.5, hook: 6, hose: 8 },
@@ -171,7 +171,7 @@ export const GESTOS = {
   paraTrasProduto: -0.3,
 } as const;
 
-/** O que cada nível de ferramenta soma (tópico 155). Os marcos 5 e 10 mudam o jeito de usar. */
+/** O que cada nível de ferramenta soma. Os marcos 5 e 10 mudam o jeito de usar. */
 export const NIVEIS_DA_FERRAMENTA = {
   /** Cada nível acima do 1 aumenta a força da ferramenta nesta parte. */
   forcaPorNivel: 0.12,

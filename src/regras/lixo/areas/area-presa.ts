@@ -1,4 +1,4 @@
-// O concreto da praça espera (D8): montes e objetos grandes dele só saem com 4 áreas limpas.
+// O concreto da praça espera: montes e objetos grandes dele só saem com 4 áreas limpas.
 import { TRAVA_DA_AREA } from '#configuracao/lixo/areas-da-praca';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
 import type { EstadoDoJogo } from '#regras/partida/estado';

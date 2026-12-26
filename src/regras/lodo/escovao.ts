@@ -11,14 +11,24 @@ import {
 import { LODO } from '#configuracao/lodo/lodo';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { PUXADO } from '#regras/lixo/alvos/alvo-na-mira';
+import type { Lodo } from '#regras/lodo/lodo';
 import { apagar, type Pincelada } from '#regras/lodo/lodo';
 import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import { recolherComFerramenta } from '#regras/lodo/recolher-com-o-escovao';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { temVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
+
+/** O lodo do chão e a ferramenta que o limpa. Parte do estado do jogo. */
+export interface ParteDoLodo {
+  /** O lodo que cobre a praça. */
+  lodo: Lodo;
+  /** A ferramenta de chão. */
+  ferramentaDoChao: EstadoDaFerramentaDoChao;
+}
 
 export interface EstadoDaFerramentaDoChao {
   /** Na mão: some quando a mira está num monte, objeto grande ou ralo. */

@@ -28,7 +28,7 @@ export default async function prova(p: Palco): Promise<void> {
 
   await p.rodar(ir(20.4, 6.4, Math.PI, 0.02));
   await p.rodar(
-    "window.__palco.desenho.reagir({ type: 'areaCleared', area: 0 }, window.__palco.estado)",
+    "window.__palco.desenho.reagir({ type: 'areaLimpa', area: 0 }, window.__palco.estado)",
   );
   await p.segundos(0.62);
   await p.foto('4-comemorando');

@@ -104,7 +104,7 @@ import.meta.hot?.accept((proximo) => {
   if (proximo) Object.assign(SENSACAO, proximo.FEEL);
 });
 
-/** A ferramenta de chão na tela, enquanto não há modelos (tópico 97). */
+/** A ferramenta de chão na tela, enquanto não há modelos. */
 export const DESENHO_DA_FERRAMENTA_DO_CHAO = {
   /** Onde o cabo sai da tela, no espaço da câmera. */
   pegada: { x: 0.42, y: -0.5, z: -0.62 },
@@ -171,7 +171,7 @@ export const MOLHADO = {
   limpoAbaixo: 64,
 } as const;
 
-/** A grama recém-limpa do parque (tópico 191): amarelada, e volta ao verde com um balanço leve. */
+/** A grama recém-limpa do parque: amarelada, e volta ao verde com um balanço leve. */
 export const SUBIDA_DA_GRAMA = {
   cor: 0xb5a14e,
   parteDoGingado: 0.14,

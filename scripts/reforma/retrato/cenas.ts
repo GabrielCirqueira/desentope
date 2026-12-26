@@ -51,7 +51,7 @@ const ferramenta =
   async (palco) => {
     await palco.montar({ limpo: 0, ferramentas: TODAS, mao: 'rake' });
     palco.olharPara(1, 2.2);
-    palco.jogo.enviar({ type: 'selectTool', ferramenta: mao });
+    palco.jogo.enviar({ type: 'escolherFerramenta', ferramenta: mao });
     palco.passo(SEGUNDO);
   };
 
@@ -94,7 +94,7 @@ async function venderNaCacamba(palco: Palco): Promise<void> {
 async function escovaoNaMao(palco: Palco): Promise<void> {
   await palco.montar({ limpo: 0, ferramentas: TODAS, mao: 'rake' });
   ir(palco.estado, 0, 20, -0.3, -0.15);
-  palco.jogo.enviar({ type: 'selectTool', ferramenta: 'scrubber' });
+  palco.jogo.enviar({ type: 'escolherFerramenta', ferramenta: 'scrubber' });
   palco.passo(SEGUNDO);
 }
 

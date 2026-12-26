@@ -46,7 +46,7 @@ export const OLHAR = {
     saturation: 1.1,
     contraste: 1.05,
   },
-  /** Água (tópico 65). */
+  /** Água. */
   water: {
     /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
     desvioDoRecorteEmMetros: 0.04,
@@ -81,7 +81,7 @@ export const OLHAR = {
   },
 } as const;
 
-/** A lama sobre os montes (F06). */
+/** A lama sobre os montes. */
 export const CAMADA = {
   /** Altura de lama quando nada foi lavado: passa de qualquer monte. */
   cheioEmMetros: 2.5,

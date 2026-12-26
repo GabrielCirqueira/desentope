@@ -40,7 +40,7 @@ export function catar(
 ): number {
   let espaco = pegarEspacoLivre(estado, potencia.capacidade) + espacoDoCarrinho(estado);
   if (espaco === 0) {
-    eventos.push({ type: 'backpackFull' });
+    eventos.push({ type: 'mochilaCheia' });
     return 0;
   }
   let tirado = 0;

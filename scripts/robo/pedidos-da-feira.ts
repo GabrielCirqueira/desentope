@@ -1,10 +1,11 @@
-// F31: o robô cumpre os 5 pedidos da feira (tópico 190), cada um oferecido pelo próprio jogo.
+// F31: o robô cumpre os 5 pedidos da feira, cada um oferecido pelo próprio jogo.
 // Uso: npx vite-node scripts/robo/pedidos-da-feira.ts
 
 import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { poseDoMorador } from '#regras/moradores/moradores';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { oferecerPedido } from '#regras/pedidos/pedidos';
 import { pegarRarosVisiveis } from '#regras/raros/raros';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

@@ -10,7 +10,8 @@ import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { pularPara } from '#regras/desenvolvimento/pular-para';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import { entrarRegiao } from '#regras/regioes/regioes';
 import { t } from '#textos/textos';
@@ -65,7 +66,7 @@ function miraEm(
 function segurar(jogo: Jogo): void {
   const passo = jogo.passo;
   jogo.passo = (dt) => {
-    jogo.enviar({ type: 'use' });
+    jogo.enviar({ type: 'usar' });
     passo(dt);
   };
 }
@@ -128,7 +129,7 @@ const ajuda: typeof pausado = (contexto) => {
   contexto.telas.go('help');
 };
 
-/** As 4 partidas prontas do tópico 200: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira`, `PartidaParque`. */
+/** As 4 partidas prontas: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira`, `PartidaParque`. */
 function corridaPronta(regiao: 'market' | 'park'): EstadoDoJogo {
   const estado = corridaDoMeio(40_000, 31, 80);
   estado.niveis = { size: 6, strength: 12, speed: 6, backpack: 8 };
@@ -138,7 +139,7 @@ function corridaPronta(regiao: 'market' | 'park'): EstadoDoJogo {
   return estado;
 }
 
-/** Tudo consertado, aberto e plantado: o pior caso de desenho de cada região (F43). */
+/** Tudo consertado, aberto e plantado: o pior caso de desenho de cada região. */
 function corridaCheia(regiao: 'plaza' | 'market' | 'park'): EstadoDoJogo {
   const todos = (quantidade: number) => Array.from({ length: quantidade }, (_, indice) => indice);
   return montarEstado({
@@ -214,7 +215,7 @@ const TELAS: Record<string, (contexto: Contexto) => void> = {
     tocar(contexto, corridaDoMeio(1284, 33));
     setTimeout(() => {
       contexto.jogo.estado.rarosAchados.push('garden-gnome');
-      contexto.jogo.canal.publicar([{ type: 'rareCollected', id: 'garden-gnome', dinheiro: 120 }]);
+      contexto.jogo.canal.publicar([{ type: 'raroColetado', id: 'garden-gnome', dinheiro: 120 }]);
     }, 500);
   },
   HudArea: (contexto) => {
@@ -224,7 +225,7 @@ const TELAS: Record<string, (contexto: Contexto) => void> = {
         contexto.jogo.estado.segundosJogados - 450,
       );
       contexto.jogo.estado.numeros.fimDaAreaEmSegundos.push(contexto.jogo.estado.segundosJogados);
-      contexto.jogo.canal.publicar([{ type: 'layerCleared', indiceDaArea: 1 }]);
+      contexto.jogo.canal.publicar([{ type: 'areaEsvaziada', indiceDaArea: 1 }]);
     }, 1800);
   },
   Main: (contexto) => menu(contexto, corridaDoMeio()),

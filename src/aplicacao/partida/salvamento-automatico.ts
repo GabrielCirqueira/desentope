@@ -14,7 +14,7 @@ export function criarSalvamentoAutomatico(jogo: Jogo, plataforma: Plataforma) {
   }, SALVAMENTO.minimoEmSegundosEntreSalvamentos * 1000);
 
   jogo.canal.escutar(({ type }) => {
-    if (type === 'sold' || type === 'upgradeBought' || type === 'layerCleared')
+    if (type === 'vendido' || type === 'melhoriaComprada' || type === 'areaEsvaziada')
       intervaloMinimo.pedido();
   });
   document.addEventListener('visibilitychange', () => {

@@ -1,4 +1,4 @@
-// A vida do parque que cresce com as plantas (lote 10, tópico 192): borboletas e passarinhos.
+// A vida do parque que cresce com as plantas: borboletas e passarinhos.
 export const VIDA_DO_PARQUE = {
   /** Com todas as plantas, quantos pontos coloridos voam (até 12). */
   bichinhosMaximos: 12,
@@ -14,7 +14,7 @@ export const VIDA_DO_PARQUE = {
   cores: [0xffd23f, 0xff7aa8, 0x8fd3ff, 0xffffff, 0xff9f40, 0xc7a3ff],
 } as const;
 
-/** As lâmpadas do coreto, que acendem na primeira vez que a pessoa sobe nele (tópico 193). */
+/** As lâmpadas do coreto, que acendem na primeira vez que a pessoa sobe nele. */
 export const LUZES_DO_CORETO = {
   quantidade: 12,
   raioEmMetros: 3.2,
@@ -25,16 +25,16 @@ export const LUZES_DO_CORETO = {
   piscadaEmSegundos: 1.2,
 } as const;
 
-/** A luz do parque esquenta com as plantas (tópico 192): o sol vai para esta cor com todas feitas. */
+/** A luz do parque esquenta com as plantas: o sol vai para esta cor com todas feitas. */
 export const CALOR_DO_PARQUE = {
   corDoSol: 0xffc98a,
-  /** Quanto da cor chega ao total (0 a 1) com as 18 plantas. */
+  /** Quanto da cor chega ao total com as 18 plantas. */
   parteMaxima: 0.6,
   /** Quanto a luz anda por segundo em direção ao alvo, para não dar salto. */
   acompanhamentoPorSegundo: 0.8,
 } as const;
 
-/** As crianças brincando nos brinquedos prontos (tópico 193): onde cada uma fica, em metros. */
+/** As crianças brincando nos brinquedos prontos: onde cada uma fica, em metros. */
 export const CRIANCAS_BRINCANDO = {
   model: 'kid',
   /** Vêm quando esta parte das áreas do parque está limpa. */

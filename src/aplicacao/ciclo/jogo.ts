@@ -1,7 +1,8 @@
 import { type CanalDoEvento, criarCanalDoEvento } from '#aplicacao/ciclo/canal-de-eventos';
 import { criarEstadoDaEntrada, type EstadoDaEntrada } from '#entrada/intencao';
 import type { Acao } from '#regras/partida/acoes';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { passo } from '#regras/partida/passo';
 
@@ -26,18 +27,18 @@ function empurrarEntrada(
   { mover, olhar, pull: puxada, run: rodar, agachamento, pulo, interagirSegurado }: EstadoDaEntrada,
   acoes: Acao[],
 ): void {
-  if (olhar.x !== 0 || olhar.y !== 0) acoes.push({ type: 'look', x: olhar.x, y: olhar.y });
+  if (olhar.x !== 0 || olhar.y !== 0) acoes.push({ type: 'olhar', x: olhar.x, y: olhar.y });
   if (mover.x !== 0 || mover.y !== 0) {
-    acoes.push({ type: 'move', x: mover.x, y: mover.y, run: rodar, agachamento });
+    acoes.push({ type: 'andar', x: mover.x, y: mover.y, run: rodar, agachamento });
   } else if (agachamento) {
-    acoes.push({ type: 'move', x: 0, y: 0, run: false, agachamento });
+    acoes.push({ type: 'andar', x: 0, y: 0, run: false, agachamento });
   }
-  if (pulo) acoes.push({ type: 'jump' });
-  if (puxada) acoes.push({ type: 'use' });
-  if (interagirSegurado) acoes.push({ type: 'sellHold' });
+  if (pulo) acoes.push({ type: 'pular' });
+  if (puxada) acoes.push({ type: 'usar' });
+  if (interagirSegurado) acoes.push({ type: 'segurarE' });
 }
 
-const CACHORRO_FICA: Acao = { type: 'dogStays' };
+const CACHORRO_FICA: Acao = { type: 'cachorroFica' };
 
 export function criarJogo(
   semente: number,
@@ -89,7 +90,7 @@ export function criarJogo(
       empurrarEntrada(entrada, acoes);
       if (paradasDoCachorro) acoes.push(CACHORRO_FICA);
       if (entrada.interagir && estado.finale.etapa === 'draining')
-        acoes.push({ type: 'skipFinale' });
+        acoes.push({ type: 'pularFinal' });
       passo(estado, acoes, dtEmSegundos, eventos);
       acoes.length = 0;
       canal.publicar(eventos);

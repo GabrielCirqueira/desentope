@@ -1,4 +1,4 @@
-// O carrinho rodando (lote 10): volume e tom seguem a velocidade; parou, some em 0,2 s.
+// O carrinho rodando: volume e tom seguem a velocidade; parou, some em 0,2 s.
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { VIDA_DO_SOM } from '#configuracao/som/sons';
 import type { EstadoDoJogo } from '#regras/partida/estado';

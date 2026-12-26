@@ -32,7 +32,8 @@ import { temLodoEm } from '#regras/lodo/lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { Acao } from '#regras/partida/acoes';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 import { etapaDoConserto } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -54,7 +55,7 @@ export interface Corrida {
   /** Momento em que cada área acabou. */
   fimDaAreaEmSegundos: number[];
   compraEmSegundos: number[];
-  /** Quando apareceu algo novo: compra, área, região, conserto, loja ou pedido (F41). */
+  /** Quando apareceu algo novo: compra, área, região, conserto, loja ou pedido. */
   novidadesEmSegundos: number[];
   /** Quantas dessas coisas já tinham acontecido na última olhada. */
   quantidadeDeNovidades: number;
@@ -77,7 +78,7 @@ export interface Corrida {
   estado: EstadoDoJogo;
 }
 
-const USO: readonly Acao[] = [{ type: 'use' }];
+const USO: readonly Acao[] = [{ type: 'usar' }];
 /** Passo do robô: a ferramenta apaga em linha, então não precisa de 60 por segundo. */
 const PASSO_EM_SEGUNDOS = 0.1;
 /** Mirar ou virar para o próximo ponto leva este tempo. */
@@ -193,7 +194,7 @@ function comprar(sessao: Sessao): void {
   gastar(sessao, 'walk', segundos);
   for (; melhoria; melhoria = daVez()) {
     const antes = estado.dinheiro;
-    passo(estado, [{ type: 'buyUpgrade', melhoria }], 0);
+    passo(estado, [{ type: 'comprarMelhoria', melhoria }], 0);
     rodar.compraGasta += antes - estado.dinheiro;
     rodar.compraEmSegundos.push(rodar.totalEmSegundos);
   }
@@ -242,7 +243,7 @@ function comprarProximaFerramenta(sessao: Sessao): void {
     metros / pegarNumeros(estado.niveis).corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
   passo(estado, [], segundos);
   gastar(sessao, 'walk', segundos);
-  passo(estado, [{ type: 'buyTool', ferramenta }], 0);
+  passo(estado, [{ type: 'comprarFerramenta', ferramenta }], 0);
   rodar.compraGasta += preco;
   rodar.compraEmSegundos.push(rodar.totalEmSegundos);
   Object.assign(estado.jogador, { x, z });
@@ -259,7 +260,7 @@ function duroDemais(estado: EstadoDoJogo, alvo: Alvo): boolean {
 /** O alvo sai com o que a pessoa tem (o solto sai passando o Escovão). */
 const podeTirar = (sessao: Sessao, alvo: Alvo): boolean =>
   !sessao.ordemDaFerramenta ||
-  // O concreto ainda preso (D8) espera como o que pede ferramenta.
+  // O concreto ainda preso espera como o que pede ferramenta.
   (areasParaLiberar(sessao.estado, alvo) === 0 &&
     (alvo.tipo === 'loose' ||
       (possuiFerramenta(
@@ -268,7 +269,7 @@ const podeTirar = (sessao: Sessao, alvo: Alvo): boolean =>
       ) &&
         !duroDemais(sessao.estado, alvo))));
 
-/** O robô é dono de todas as ferramentas (a compra delas ainda não entra na conta, tópico 158). */
+/** O robô é dono de todas as ferramentas (a compra delas ainda não entra na conta). */
 function todasFerramentasProprias(estado: EstadoDoJogo): void {
   for (const ferramenta of IDS_DAS_FERRAMENTAS_DE_GARI) estado.ferramentas.niveis[ferramenta] ??= 1;
 }
@@ -280,7 +281,7 @@ function equiparPara(sessao: Sessao, alvo: Alvo): void {
   if (tiraDaFerramenta(estado.ferramentas.segurado, alvo)) return;
   passo(
     estado,
-    [{ type: 'selectTool', ferramenta: ferramentaNecessaria(alvo, estado.ferramentas) }],
+    [{ type: 'escolherFerramenta', ferramenta: ferramentaNecessaria(alvo, estado.ferramentas) }],
     0,
   );
   passo(estado, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
@@ -292,7 +293,7 @@ function equiparEscovao(sessao: Sessao): void {
   const { estado } = sessao;
   if (!sessao.ordemDaFerramenta) todasFerramentasProprias(estado);
   if (estado.ferramentas.segurado === 'scrubber') return;
-  passo(estado, [{ type: 'selectTool', ferramenta: 'scrubber' }], 0);
+  passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
   passo(estado, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
   gastar(sessao, 'swap', TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
 }
@@ -302,7 +303,7 @@ function segurar(sessao: Sessao, atividade: string): void {
   const { estado, run: rodar } = sessao;
   const antes = estado.dinheiro;
   for (const evento of passo(estado, USO, PASSO_EM_SEGUNDOS)) {
-    if (evento.type === 'areaCleared') rodar.fimDaAreaEmSegundos.push(rodar.totalEmSegundos);
+    if (evento.type === 'areaLimpa') rodar.fimDaAreaEmSegundos.push(rodar.totalEmSegundos);
   }
   // Segurando a ferramenta de chão: limpar só conta quando sai lodo.
   const limpando = atividade === 'clean';
@@ -337,13 +338,13 @@ function vender(sessao: Sessao): void {
   const metros = 2 * Math.hypot(x - estado.jogador.x, z - estado.jogador.z);
   const andando = metros / corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
   passo(estado, [], andando);
-  // Segura E até a mochila esvaziar (tópico 147).
+  // Segura E até a mochila esvaziar.
   let venda = 0;
   while (
     pegarQuantidadeDeMochilas(estado) + quantidadeDeCarrinhos(estado) > 0 &&
     venda < SEGUNDOS_ATE_DESISTIR_DE_VENDER
   ) {
-    passo(estado, [{ type: 'sellHold' }], PASSO_EM_SEGUNDOS);
+    passo(estado, [{ type: 'segurarE' }], PASSO_EM_SEGUNDOS);
     venda += PASSO_EM_SEGUNDOS;
   }
   passo(estado, [], PASSO_EM_SEGUNDOS);
@@ -620,7 +621,7 @@ export function jogarPraca(
 }
 
 /**
- * A feira sozinha (tópico 186): a praça já está limpa e a feira aberta, e o robô limpa as 6 áreas
+ * A feira sozinha: a praça já está limpa e a feira aberta, e o robô limpa as 6 áreas
  * dela, vendendo nas caçambas dela. Serve para ver que a região se limpa inteira.
  */
 export function jogarFeira(
@@ -669,7 +670,7 @@ export function jogarFeira(
 }
 
 /**
- * A cidade inteira (tópico 197): a praça, depois a feira e o parque na mesma partida, com o mesmo
+ * A cidade inteira: a praça, depois a feira e o parque na mesma partida, com o mesmo
  * dinheiro e as mesmas melhorias. Devolve também em que momento cada região abriu e fechou.
  */
 export function jogarCidade(

@@ -153,7 +153,7 @@ export function limparZona(lodo: Lodo, zona: number): void {
   lodo.version += 1;
 }
 
-/** Limpa uma parte (0 a 1) das casas de uma zona, em faixas. Usado para pular no desenvolvimento. */
+/** Limpa uma parte das casas de uma zona, em faixas. Usado para pular no desenvolvimento. */
 export function apagarParte(lodo: Lodo, zona: number, parte: number): void {
   const { zonas } = lodo;
   const limite = (lodo.total[zona] ?? 0) / LODO.full;

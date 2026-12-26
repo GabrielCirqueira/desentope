@@ -214,7 +214,7 @@ function criarCamera({ clientWidth, clientHeight }: HTMLCanvasElement): Perspect
 
 /**
  * A sombra é parada: só se redesenha quando a água ou a área mudam.
- * No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando (F42).
+ * No nível Leve só prédio e árvore fazem sombra: nada se mexe, e ela não se refaz limpando.
  */
 function criarAtualizacaoDaSombra(desenhista: WebGLRenderer, segue: boolean) {
   let areaDaSombra = -1;
@@ -365,7 +365,7 @@ export function criarDesenhoDaCena(
       dinheiro.reagir(evento, estado);
       final.reagir(evento);
       // Cada batida da pá no plantio mexe a mão.
-      if (evento.type === 'plantStrike') ferramenta.empurrar(PLANTIO.batidasPorSegundo);
+      if (evento.type === 'plantioBatida') ferramenta.empurrar(PLANTIO.batidasPorSegundo);
     },
     tremer: efeitos.tremer,
     ...criarControles(cena, desenhista, { efeitos, impactos, ferramenta, limpando }),

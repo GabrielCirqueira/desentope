@@ -1,4 +1,4 @@
-// O cartão do pedido (F19): a fala de perto, o aviso pequeno depois de aceito e o verde do final.
+// O cartão do pedido: a fala de perto, o aviso pequeno depois de aceito e o verde do final.
 
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
 import type { RETRATOS } from '#configuracao/pedidos/cartao-do-pedido';
@@ -89,7 +89,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
 
   return {
     reagir(evento: EventoDoJogo): void {
-      if (evento.type === 'requestDone') comemorar(evento.dinheiro);
+      if (evento.type === 'pedidoCumprido') comemorar(evento.dinheiro);
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       const { pedido } = estado.reabertura;

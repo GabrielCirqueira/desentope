@@ -219,7 +219,7 @@ export function criarDesenhoDoRalo(cena: Scene, modelos: AcervoDeModelos) {
       redemoinho.atualizar(agua, dtEmSegundos);
     },
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'targetCleared') return;
+      if (evento.type !== 'alvoLimpo') return;
       const alvo = estado.alvos[evento.alvo];
       if (alvo?.tipo !== 'drain') return;
       grelha.comecar(alvo.x, Math.max(alvo.y, agua), alvo.z);

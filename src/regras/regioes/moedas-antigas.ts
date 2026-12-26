@@ -1,4 +1,4 @@
-// Uma moeda antiga (`rares/old-coin`) escondida por área na feira e no parque (F25, tópico 186).
+// Uma moeda antiga (`rares/old-coin`) escondida por área na feira e no parque.
 // Paga 90 segundos de ganho na hora e não entra nos 24 raros da prateleira da praça.
 
 import { MOEDA_DA_REGIAO } from '#configuracao/feira/areas-da-feira';
@@ -118,7 +118,7 @@ export function anunciarMoedasDaRegiao(estado: EstadoDoJogo, eventos: EventoDoJo
   for (const moeda of pegarMoedasDaRegiaoVisivel(estado)) {
     if (anunciado[moeda.area]) continue;
     anunciado[moeda.area] = true;
-    eventos.push({ type: 'rareRevealed', id: 'old-coin' });
+    eventos.push({ type: 'raroRevelado', id: 'old-coin' });
   }
 }
 
@@ -140,7 +140,7 @@ export function recolherMoedaDaRegiaoNoAlcance(
     const dinheiro = pegarPremioDaMoedaDaRegiao(estado, moeda.area);
     estado.dinheiro += dinheiro;
     achado[moeda.area] = true;
-    eventos.push({ type: 'rareCollected', id: 'old-coin', dinheiro, chave: moeda.chave });
+    eventos.push({ type: 'raroColetado', id: 'old-coin', dinheiro, chave: moeda.chave });
     return true;
   }
   return false;

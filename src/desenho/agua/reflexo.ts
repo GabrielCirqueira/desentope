@@ -98,7 +98,7 @@ export function criarReflexo(
     textura: memoria.texture,
     matriz,
     desenhar(cena, camera, aguaEmMetros, agua) {
-      // Quadro em que a sombra se refaz já é o mais caro: o reflexo fica para o seguinte (F42).
+      // Quadro em que a sombra se refaz já é o mais caro: o reflexo fica para o seguinte.
       if (desenhista.shadowMap.needsUpdate) return;
       // Nos quadros do meio fica a imagem anterior, com a matriz com que ela foi desenhada.
       if (quadro++ % qualidade.quadrosDoIntervalo !== 0) return;

@@ -61,7 +61,7 @@ export function criarBarraDeFerramentas(pai: HTMLElement) {
   return {
     /** Clicou com a ferramenta errada: o espaço da certa balança. */
     reagir(evento: EventoDoJogo): void {
-      if (evento.type !== 'wrongTool') return;
+      if (evento.type !== 'ferramentaErrada') return;
       tremendo = evento.precisar;
       tremorAte = performance.now() + BARRA_DE_FERRAMENTAS.tremorEmSegundos * 1000;
     },

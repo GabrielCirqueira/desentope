@@ -1,11 +1,11 @@
-// As 6 áreas do parque (lote 10, tópico 191): materiais do mapa `region-park.json`. O parque paga
-// mais que a feira; o tópico 197 acerta os preços.
+// As 6 áreas do parque: materiais do mapa `region-park.json`. O parque paga
+// mais que a feira.
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
 export const FATOR_DO_DINHEIRO_DO_PARQUE = 2;
 
-/** Peças a mais em cada monte do parque (tópico 197). */
+/** Peças a mais em cada monte do parque. */
 export const FATOR_DO_MONTE_DO_PARQUE = 8;
 
 interface AreaDoParque {

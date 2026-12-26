@@ -116,7 +116,7 @@ function plantarIndice(i: number): number {
   return -1;
 }
 
-/** Quanto das plantas do parque já foi feito (0 a 1), para a luz e a vida em volta. */
+/** Quanto das plantas do parque já foi feito, para a luz e a vida em volta. */
 export function parteDaPlantaDoParque(estado: EstadoDoJogo): number {
   const { consertos } = dadosDaRegiao('park');
   const total = consertos.filter((conserto) => conserto.plant).length;

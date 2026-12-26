@@ -1,4 +1,4 @@
-// A gente da cidade desenhada por instâncias: cada parte de cada modelo sai numa chamada só (F17).
+// A gente da cidade desenhada por instâncias: cada parte de cada modelo sai numa chamada só.
 import {
   Color,
   Group,
@@ -75,7 +75,7 @@ function criarTipo(grupo: Group, modelos: AcervoDeModelos, nome: NomeDoModelo): 
     const malha = new InstancedMesh(origem.geometry, origem.material, MULTIDAO.assentos);
     malha.frustumCulled = false;
     malha.count = 0;
-    // Gente não aparece na água suja: o reflexo dela custava uma chamada por parte (F43).
+    // Gente não aparece na água suja: o reflexo dela custava uma chamada por parte.
     malha.layers.set(DESENHO.semReflexoArea);
     grupo.add(malha);
     partes.push({ origem, malha });

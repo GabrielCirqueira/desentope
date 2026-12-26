@@ -19,7 +19,7 @@ const caixa = (meioX: number, meioZ: number, x = 0, z = 0): Rastro => ({
 export const RASTROS: Partial<Record<NomeDoModelo, Rastro>> = {
   // O bueiro grande é um domo de 29 cm: alto demais para subir andando.
   drain: circulo(2.98),
-  // A borda da calçada não é mais parede: sobe-se e desce-se andando ou pulando (tópico 68).
+  // A borda da calçada não é mais parede: sobe-se e desce-se andando ou pulando.
   dumpster: caixa(1.725, 1.4, 0.075, 0.23),
   shop: caixa(1.95, 1.325, 0, 0.195),
   shelf: caixa(1.85, 0.31),

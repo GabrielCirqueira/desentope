@@ -164,7 +164,7 @@ export function atualizarBrinquedos(
   const brinquedo = (IDS_DO_BRINQUEDO as readonly string[]).includes(id);
   if (brinquedo && !estado.brinquedos.usado.includes(id)) estado.brinquedos.usado.push(id);
   if (brinquedo) prender(estado, id);
-  eventos.push({ type: 'toyUsed', id });
+  eventos.push({ type: 'brinquedoUsado', id });
 }
 
 /** A faixa de região limpa: sai uma vez, na feira e no parque, quando a última área termina. */
@@ -173,7 +173,7 @@ export function anunciarRegiaoLimpa(estado: EstadoDoJogo, eventos: EventoDoJogo[
   if (regiao === 'plaza' || estado.brinquedos.anunciado.includes(regiao)) return;
   if (areasProntas(estado, regiao) < dadosDe(estado).areas.length) return;
   estado.brinquedos.anunciado.push(regiao);
-  eventos.push({ type: 'regionCleaned', regiao });
+  eventos.push({ type: 'regiaoLimpa', regiao });
 }
 
 /** O aluguel das barracas montadas: junta com o tempo e cai na mão de quem passa perto. */
@@ -201,6 +201,6 @@ export function atualizarAluguelDaBarraca(
     if (dinheiro <= 0) continue;
     estado.dinheiro += dinheiro;
     aluguelDaBarracaEmSegundos[indice] = 0;
-    eventos.push({ type: 'stallRent', dinheiro });
+    eventos.push({ type: 'aluguelDaBarraca', dinheiro });
   }
 }

@@ -1,4 +1,4 @@
-// Avisos e cartão de pedido do lote 9 (tópicos 167, 168, 172 a 174).
+// Avisos de conserto e de loja, e o cartão do pedido.
 export const PAINEL_DA_REABERTURA = {
   /** Cada aviso de loja, aluguel ou prêmio fica este tempo. */
   avisoEmSegundos: 3,

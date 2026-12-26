@@ -18,7 +18,7 @@ export interface RegistroDaPartida {
   areaEmSegundos: number[];
 }
 
-/** Soma o que a pessoa fez e guarda em `window.__playLog`, para o relatório do tópico 53. */
+/** Soma o que a pessoa fez e guarda em `window.__playLog`, para o relatório. */
 export function criarRegistroDaPartida(jogo: Jogo) {
   const registro: RegistroDaPartida = {
     usoEmSegundos: {},
@@ -34,12 +34,12 @@ export function criarRegistroDaPartida(jogo: Jogo) {
   let ultimoX = jogo.estado.jogador.x;
   let ultimoZ = jogo.estado.jogador.z;
   jogo.canal.escutar((evento) => {
-    if (evento.type === 'sold') registro.vendas += 1;
-    if (evento.type === 'upgradeBought') {
+    if (evento.type === 'vendido') registro.vendas += 1;
+    if (evento.type === 'melhoriaComprada') {
       registro.compras += 1;
       registro.compraEmSegundos.push(Math.round(registro.totalEmSegundos));
     }
-    if (evento.type === 'areaCleared')
+    if (evento.type === 'areaLimpa')
       registro.areaEmSegundos.push(Math.round(registro.totalEmSegundos));
   });
   Object.assign(window, { __playLog: registro });

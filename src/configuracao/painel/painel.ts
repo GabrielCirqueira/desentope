@@ -29,7 +29,7 @@ export const PAINEL = {
   dicaLentaEmSegundos: 6,
 } as const;
 
-/** A barraca (tópico 146). */
+/** A barraca. */
 export const LOJA = {
   /** Comprou ferramenta nova: a loja fecha depois deste tempo, para a pessoa experimentar. */
   msParaFecharDepoisComprar: 800,

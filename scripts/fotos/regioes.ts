@@ -1,4 +1,4 @@
-// Entra na feira e no parque, tira uma foto de cada e mede 50 idas e voltas (tópico 184).
+// Entra na feira e no parque, tira uma foto de cada e mede 50 idas e voltas.
 // Uso: node scripts/fotos/regioes.ts   (o jogo precisa estar rodando em modo de desenvolvimento)
 // O Chrome abre com --js-flags=--expose-gc: o coletor de lixo é forçado antes de cada medida.
 import { mkdirSync, writeFileSync } from 'node:fs';

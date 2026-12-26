@@ -59,7 +59,7 @@ function criarTrofeu(prateleira: Object3D, modelos: AcervoDeModelos): Object3D {
   return trofeu;
 }
 
-/** As silhuetas dos que faltam, juntas numa chamada só (F42): têm todas a mesma cor. */
+/** As silhuetas dos que faltam, juntas numa chamada só: têm todas a mesma cor. */
 function juntarSilhuetas(prateleira: Object3D, meshes: readonly Mesh[]): BufferGeometry | null {
   prateleira.updateMatrixWorld(true);
   const local = new Matrix4().copy(prateleira.matrixWorld).invert();
@@ -88,7 +88,7 @@ export function criarDesenhoDaPrateleira(prateleira: Object3D, modelos: AcervoDe
     objetos.push(objeto);
     return nicho;
   });
-  // Cidade 100%: o troféu em cima da prateleira (tópico 196).
+  // Cidade 100%: o troféu em cima da prateleira.
   const trofeu = criarTrofeu(prateleira, modelos);
   let mostrado = -1;
   const faltando = new Mesh(new BufferGeometry(), silhueta);

@@ -1,4 +1,4 @@
-// Controle de videogame (tópico 70). Botões do mapeamento padrão do navegador.
+// Controle de videogame. Botões do mapeamento padrão do navegador.
 export const CONTROLE = {
   /** Abaixo disto o analógico conta como parado. */
   zonaMorta: 0.15,

@@ -1,5 +1,5 @@
-// O robô do lote 9: conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
-// aparecem, contando a ida, a volta e o tempo de segurar o E (tópico 178).
+// O robô que conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
+// aparecem, contando a ida, a volta e o tempo de segurar o E.
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
@@ -11,7 +11,7 @@ import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { colocarEm } from '../apoio/parar-diante';
 import { passo } from '../apoio/passo-vigiado';
 
-const SEGURADA: readonly { type: 'sellHold' }[] = [{ type: 'sellHold' }];
+const SEGURADA: readonly { type: 'segurarE' }[] = [{ type: 'segurarE' }];
 const PASSO_EM_SEGUNDOS = 0.1;
 const MIRA_EM_SEGUNDOS = 0.4;
 /** Segurar o E por tanto tempo e desistir. */
@@ -120,7 +120,7 @@ export function aceitarPedido(spender: Spender): boolean {
   return pedido.etapa !== 'offered';
 }
 
-/** Faz uma coisa do lote 9 que esteja ao alcance; devolve se fez. */
+/** Faz um conserto, loja ou pedido que esteja ao alcance; devolve se fez. */
 export function reviverUmaVez(spender: Spender): boolean {
   if (aceitarPedido(spender)) return true;
   const dados = dadosDe(spender.estado);

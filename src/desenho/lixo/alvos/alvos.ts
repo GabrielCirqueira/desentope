@@ -238,11 +238,11 @@ export function criarDesenhoDosAlvos(
     },
     reagir(evento, jogo) {
       if (!estado) return;
-      if (evento.type === 'targetCleared' && jogo.alvos[evento.alvo]?.tipo === 'dirt') {
+      if (evento.type === 'alvoLimpo' && jogo.alvos[evento.alvo]?.tipo === 'dirt') {
         estado.esmaecimento.comecar(evento.alvo);
         return;
       }
-      if (evento.type !== 'targetHit') return;
+      if (evento.type !== 'alvoAtingido') return;
       const alvo = jogo.alvos[evento.alvo];
       if (alvo?.tipo !== 'pile') return;
       const dx = alvo.x - jogo.jogador.x;

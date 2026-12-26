@@ -4,7 +4,7 @@ import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 export type Interacao = 'dumpster' | 'shop' | 'shelf';
 
-/** Um conserto pronto, ao alcance e mais perto que a estação, fica com o E (F39). */
+/** Um conserto pronto, ao alcance e mais perto que a estação, fica com o E. */
 function consertarMaisPerto(estado: EstadoDoJogo, postoEmMetros: number): boolean {
   const indice = consertoProximoDaqui(estado);
   const regras = dadosDe(estado).consertos[indice];

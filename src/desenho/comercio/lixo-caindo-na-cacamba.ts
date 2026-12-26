@@ -1,4 +1,4 @@
-// O lixo que sai da mochila em arco e cai na caçamba enquanto se segura E (F08).
+// O lixo que sai da mochila em arco e cai na caçamba enquanto se segura E.
 import {
   Euler,
   InstancedMesh,

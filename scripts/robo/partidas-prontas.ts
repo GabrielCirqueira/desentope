@@ -1,5 +1,5 @@
 // O robô joga a cidade fazendo tudo e guarda três pontos do caminho, para o F8 de desenvolvimento
-// (F51, tópico 200). O começo não precisa de arquivo. Uso: npx vite-node scripts/robo/partidas-prontas.ts
+//. O começo não precisa de arquivo. Uso: npx vite-node scripts/robo/partidas-prontas.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { LIMITES } from '#aplicacao/partida/armazenamento';
 import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';

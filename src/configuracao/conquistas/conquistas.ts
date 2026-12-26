@@ -1,6 +1,6 @@
 import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
 
-// As 24 conquistas (5 delas do lote 9). O código nunca muda depois de publicado: a Steam vai guardá-lo.
+// As 24 conquistas. O código nunca muda depois de publicado: a Steam vai guardá-lo.
 export type Condicao =
   | { tipo: 'pieces'; quantidade: number }
   | { tipo: 'layer'; number: number }

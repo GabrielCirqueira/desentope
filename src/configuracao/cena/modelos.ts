@@ -1,6 +1,6 @@
 // Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
 // `lote3` é o kit modular da praça (docs/referencia/kit-modular.md). Cadastrar não é carregar:
-// nenhum código pede esses modelos até o tópico 42.
+// o mapa carrega os que pede.
 export type GrupoDaCarga = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8' | 'lote9';
 
 const PASTAS = {

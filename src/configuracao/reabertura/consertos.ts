@@ -1,4 +1,4 @@
-// Os 8 consertos da praça (lote 9, tópico 162): um por área, na ordem das áreas.
+// Os 8 consertos da praça: um por área, na ordem das áreas.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 export interface RegrasDoConserto {
@@ -15,7 +15,7 @@ export interface RegrasDoConserto {
   montar?: boolean;
   /** Plantar (árvore, canteiro): muda o texto e a marca no chão. */
   plant?: boolean;
-  /** O `id` do lugar no mapa, quando a peça nasce de um (tópico 183). */
+  /** O `id` do lugar no mapa, quando a peça nasce de um. */
   idDoLugar?: string;
 }
 

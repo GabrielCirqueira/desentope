@@ -1,4 +1,4 @@
-// F23: o minuto de cada novidade dos primeiros 15 minutos (tópico 177), em 10 sementes.
+// F23: o minuto de cada novidade dos primeiros 15 minutos, em 10 sementes.
 // Uso: npx vite-node scripts/robo/primeiros-minutos.ts
 
 import { CUSTO_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
@@ -52,7 +52,7 @@ function seguradaEm(estado: EstadoDoJogo, x: number, z: number, pronto: () => bo
   const from = { x: estado.jogador.x, z: estado.jogador.z };
   colocarEm(estado, x, z, 1);
   passo(estado, [], 0.1);
-  for (let t = 0; t < 8 && !pronto(); t += 0.1) passo(estado, [{ type: 'sellHold' }], 0.1);
+  for (let t = 0; t < 8 && !pronto(); t += 0.1) passo(estado, [{ type: 'segurarE' }], 0.1);
   passo(estado, [], 0.1);
   Object.assign(estado.jogador, from);
 }

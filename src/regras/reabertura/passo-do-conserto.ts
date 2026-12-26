@@ -43,7 +43,7 @@ function segurarPortao(
   const ate = portalProximoDaqui(estado);
   if (ate === null) return;
   const etapa = etapaDoPortao(estado, ate);
-  if (etapa === 'enter' && apertado) eventos.push({ type: 'regionEnter', regiao: ate });
+  if (etapa === 'enter' && apertado) eventos.push({ type: 'passarPeloPortao', regiao: ate });
   if (etapa !== 'ready') {
     estado.reabertura.seguradaEmSegundos = 0;
     return;
@@ -57,7 +57,7 @@ function segurarPortao(
 /** As batidas da pá, no ritmo. */
 function batida(antes: number, depois: number, eventos: EventoDoJogo[]): void {
   for (const lugar of PLANTIO.batidaEmSegundos) {
-    if (antes < lugar && depois >= lugar) eventos.push({ type: 'plantStrike' });
+    if (antes < lugar && depois >= lugar) eventos.push({ type: 'plantioBatida' });
   }
 }
 
@@ -82,7 +82,7 @@ function segurarConserto(
   terminarConserto(estado, indice, eventos);
 }
 
-/** Único lugar do lote 9 que muda o estado a cada passo. `holdE`: E segurado. */
+/** Único lugar da reabertura que muda o estado a cada passo. `segurarE`: a tecla E está segurada. */
 export function atualizarReabertura(
   estado: EstadoDoJogo,
   segurarE: boolean,

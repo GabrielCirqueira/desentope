@@ -183,7 +183,7 @@ export function criarDesenhoDoGolpe(
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'swingStruck') return;
+      if (evento.type !== 'golpeAcertou') return;
       recuperacao = 0;
       const alvo = estado.alvos[evento.alvo];
       const id = alvo ? materialDe(alvo) : null;

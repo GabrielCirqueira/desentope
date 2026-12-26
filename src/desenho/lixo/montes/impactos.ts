@@ -42,7 +42,7 @@ function criarCongelamento() {
       forca = valor;
     },
     reagir(evento: EventoDoJogo): void {
-      if (evento.type === 'pileFell' && evento.desabou && forca > 0)
+      if (evento.type === 'monteCaiu' && evento.desabou && forca > 0)
         esquerda = SENSACAO.congelamentoDoDesabamentoEmSegundos;
     },
     /** Verdadeiro enquanto o desenho deve ficar parado. */

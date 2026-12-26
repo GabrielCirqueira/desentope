@@ -109,7 +109,7 @@ export function terminarConserto(
   estado.reabertura.consertado[indice] = true;
   const ponta = pagaAdubo(estado, indice) ? 0 : gorjetaDoMorador(estado, indice, preco);
   estado.dinheiro += ponta;
-  eventos.push({ type: 'repairDone', indice, ponta, tipo: consertarTipo(estado, indice) });
+  eventos.push({ type: 'consertoPronto', indice, ponta, tipo: consertarTipo(estado, indice) });
   return true;
 }
 

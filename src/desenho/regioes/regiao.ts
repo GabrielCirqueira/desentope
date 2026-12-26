@@ -1,4 +1,4 @@
-// O desenho de uma região fora da praça (lote 10, tópico 184): monta o mapa dela por inteiro e se
+// O desenho de uma região fora da praça: monta o mapa dela por inteiro e se
 // solta por inteiro. Modelos e materiais comuns ficam no carregador, então soltar só libera o que
 // este desenho criou: as malhas juntadas do mapa.
 
@@ -53,7 +53,7 @@ export function criarDesenhoDaRegiao(
         ? criarVidaDaFeira(grupo, modelos)
         : null;
   cena.add(grupo);
-  // Barracas, balanças, caixotes e vendedores iguais saem numa chamada só (F43).
+  // Barracas, balanças, caixotes e vendedores iguais saem numa chamada só.
   const lotes = loteRepetido(grupo, [grupo]);
   if (!modelos.sombrasDoDetalhe) manterParaForaDeReflexo(grupo);
   return {

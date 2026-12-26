@@ -101,7 +101,7 @@ function exporDepuracao(
   });
 }
 
-/** Os modelos da região salva, para virem junto com os da praça (F43). */
+/** Os modelos da região salva, para virem junto com os da praça. */
 function modelosDaRegiaoSalva(guardado: Guardado) {
   const regiao = guardado.salvar.situacao === 'ok' ? guardado.salvar.retrato.regiao : undefined;
   return regiao && regiao !== 'plaza' ? pegarModelosDaRegiao(regiao) : [];
@@ -223,7 +223,7 @@ async function principal(raiz: HTMLElement): Promise<void> {
       { desenho, jogo, telas, ciclo, plataforma },
       desenvolvimento.palco,
     );
-  // Só em desenvolvimento: o que a pessoa fez, para o relatório do tópico 53 (`window.__playLog`).
+  // Só em desenvolvimento: o que a pessoa fez, para o relatório (`window.__playLog`).
   if (import.meta.env.DEV) registroDaPartida = criarRegistroDaPartida(jogo);
 }
 

@@ -96,7 +96,7 @@ function vigiarFoco(pausa: Pausa, salvar: () => void): void {
 function acompanharMelhorTempo(jogo: Jogo, plataforma: Plataforma, salvo: number | null) {
   const registro = { melhorEmSegundos: salvo, ehNovo: false };
   jogo.canal.escutar((evento) => {
-    if (evento.type !== 'finaleEnded') return;
+    if (evento.type !== 'finalAcabou') return;
     const segundos = jogo.estado.segundosJogados;
     registro.ehNovo = registro.melhorEmSegundos === null || segundos < registro.melhorEmSegundos;
     if (!registro.ehNovo) return;
@@ -122,7 +122,7 @@ function criarFerramentaAutomatica(jogo: Jogo, guardador: GuardadorDeOpcoes): ()
     if (estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo)) return;
     const precisar = ferramentaNecessaria(alvo, estado.ferramentas);
     if (estado.ferramentas.niveis[precisar] === undefined) return;
-    jogo.enviar({ type: 'selectTool', ferramenta: precisar });
+    jogo.enviar({ type: 'escolherFerramenta', ferramenta: precisar });
   };
 }
 
@@ -162,7 +162,7 @@ function criarVigiaDoPasso(jogo: Jogo, telas: Telas, aoPasso: () => void): () =>
       comemorado = false;
     } else if (!comemorado) {
       comemorado = true;
-      jogo.fazer({ type: 'celebrate' });
+      jogo.fazer({ type: 'comemorar' });
     } else if (!resultadoMostrado && (jogo.estado.reabertura.festaEmSegundos ?? 0) <= 0) {
       resultadoMostrado = telas.go('result');
     }
@@ -173,8 +173,8 @@ function criarVigiaDoPasso(jogo: Jogo, telas: Telas, aoPasso: () => void): () =>
 function mostrarFotosDaRegiao(ui: HTMLElement, jogo: Jogo, desenho: DesenhoDaCena): void {
   const mostrar = criarFotoDaRegiao(ui);
   jogo.canal.escutar((evento) => {
-    const praca = evento.type === 'finaleEnded';
-    if (!praca && evento.type !== 'regionCleaned') return;
+    const praca = evento.type === 'finalAcabou';
+    if (!praca && evento.type !== 'regiaoLimpa') return;
     if (!jogo.estado.terminado) mostrar(desenho.comparar(jogo.estado));
   });
 }
@@ -202,7 +202,7 @@ function criarCameraDoJogador(
 ) {
   const passeio = criarPasseioDoBrinquedo();
   jogo.canal.escutar((evento) => {
-    if (evento.type !== 'toyUsed') return;
+    if (evento.type !== 'brinquedoUsado') return;
     passeio.comecar(evento.id, assentoDe(jogo.estado, evento.id), jogo.estado.jogador);
   });
   return (alpha: number, quadroEmSegundos: number): void => {

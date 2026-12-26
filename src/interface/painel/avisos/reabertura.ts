@@ -24,10 +24,10 @@ interface TextoDoAviso {
   tipo: string;
 }
 
-/** O aviso que cada evento do lote 9 mostra, se mostrar algum. */
+/** O aviso que cada evento da reabertura mostra, se mostrar algum. */
 function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso | null {
   switch (evento.type) {
-    case 'shopOpened': {
+    case 'lojaAberta': {
       const loja = dados.lojas[evento.indice];
       if (!loja) return null;
       const nome = t(loja.chaveDoNome as ChaveDoTexto).toUpperCase();
@@ -37,54 +37,54 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
         tipo: 'loja',
       };
     }
-    case 'regionOpened':
+    case 'regiaoAberta':
       return {
         titulo: t('region.opened', { nome: t(`region.${evento.regiao}`).toUpperCase() }),
         detalhe: '',
         tipo: 'loja',
       };
-    case 'regionCleaned':
+    case 'regiaoLimpa':
       return {
         titulo: t(`regionClean.${evento.regiao}` as ChaveDoTexto),
         detalhe: '',
         tipo: 'aluguel',
       };
-    case 'stallRent':
+    case 'aluguelDaBarraca':
       return { titulo: t('stall.rent'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
-    case 'plantWatered':
+    case 'plantaRegada':
       return {
         titulo: t('plant.watered'),
         detalhe: `+${dinheiro(evento.dinheiro)}`,
         tipo: 'aluguel',
       };
-    case 'bigBonus':
+    case 'bonusDoGrande':
       return { titulo: t('big.bonus'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
-    case 'toyUsed':
+    case 'brinquedoUsado':
       return { titulo: t(`toy.${evento.id}` as ChaveDoTexto), detalhe: '', tipo: 'pedido' };
-    case 'finaleEnded':
+    case 'finalAcabou':
       return { titulo: t('city.plaza'), detalhe: t('city.plazaDetail'), tipo: 'loja' };
-    case 'cityCleaned':
+    case 'cidadeLimpa':
       return {
         titulo: t(evento.perfeito ? 'city.perfect' : 'city.cleaned'),
         detalhe: t('city.thanks'),
         tipo: 'loja',
       };
-    case 'rentPaid':
+    case 'aluguelPago':
       return { titulo: `+${dinheiro(evento.dinheiro)}`, detalhe: t('shop.rent'), tipo: 'aluguel' };
-    case 'repairDone': {
+    case 'consertoPronto': {
       return {
         titulo: t('repair.thanks'),
         detalhe: evento.ponta > 0 ? `+${dinheiro(evento.ponta)}` : '',
         tipo: 'conserto',
       };
     }
-    case 'requestDone':
+    case 'pedidoCumprido':
       return {
         titulo: t('request.done'),
         detalhe: `+${dinheiro(evento.dinheiro)}`,
         tipo: 'pedido',
       };
-    case 'dogFound':
+    case 'cachorroEncontrado':
       return { titulo: t('request.dogFound'), detalhe: '', tipo: 'pedido' };
     default:
       return null;

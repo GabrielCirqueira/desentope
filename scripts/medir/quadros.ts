@@ -42,7 +42,7 @@ const caminhada = `new Promise((done) => {
   // Limpando o caminho todo, para o contador e as barras mudarem.
   const g = window.__game;
   const step = g.step;
-  g.step = (dt) => { g.enviar({ type: 'use' }); step(dt); };
+  g.step = (dt) => { g.enviar({ type: 'usar' }); step(dt); };
   if (${process.env.SEMUI === '1'}) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   const frame = () => {
     if (!${CAPPED}) window.__sync();

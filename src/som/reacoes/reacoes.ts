@@ -16,37 +16,37 @@ const material = (indiceDaArea: number) => pegarMaterial(MATERIAIS[indiceDaArea]
 
 /** Acontecimentos que têm um som só, sempre o mesmo. */
 const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
-  layerCleared: 'areaClean',
-  backpackFull: 'backpackFull',
-  upgradeBought: 'buy',
-  sold: 'sell',
-  toolChanged: 'prizeTool',
-  toolBought: 'buy',
-  wrongTool: 'backpackFull',
-  targetLocked: 'backpackFull',
-  rareRevealed: 'prizeRare',
-  rareCollected: 'coin',
-  plugPulled: 'bigRelease',
-  finaleEnded: 'prizeCount',
-  cityCleaned: 'cityClean',
-  bigBonus: 'coinsBounce',
-  plantStrike: 'spade',
-  tomatoPicked: 'coin',
-  plantWatered: 'water',
-  stallRent: 'rent',
-  regionCleaned: 'regionClean',
-  shopStrain: 'pry',
-  shopPlank: 'plank',
-  shopOpened: 'steelDoor',
-  regionOpened: 'steelDoor',
-  rentPaid: 'rent',
-  requestOffered: 'requestOffer',
-  requestAccepted: 'requestAccept',
-  requestDone: 'requestDone',
-  dogFound: 'dog',
-  dogBarked: 'dog',
-  regionEnter: 'curtainDown',
-  regionEntered: 'curtainUp',
+  areaEsvaziada: 'areaClean',
+  mochilaCheia: 'backpackFull',
+  melhoriaComprada: 'buy',
+  vendido: 'sell',
+  ferramentaTrocada: 'prizeTool',
+  ferramentaComprada: 'buy',
+  ferramentaErrada: 'backpackFull',
+  alvoPreso: 'backpackFull',
+  raroRevelado: 'prizeRare',
+  raroColetado: 'coin',
+  tampaoPuxado: 'bigRelease',
+  finalAcabou: 'prizeCount',
+  cidadeLimpa: 'cityClean',
+  bonusDoGrande: 'coinsBounce',
+  plantioBatida: 'spade',
+  tomateCatado: 'coin',
+  plantaRegada: 'water',
+  aluguelDaBarraca: 'rent',
+  regiaoLimpa: 'regionClean',
+  lojaForcada: 'pry',
+  tabuaDaLoja: 'plank',
+  lojaAberta: 'steelDoor',
+  regiaoAberta: 'steelDoor',
+  aluguelPago: 'rent',
+  pedidoOferecido: 'requestOffer',
+  pedidoAceito: 'requestAccept',
+  pedidoCumprido: 'requestDone',
+  cachorroEncontrado: 'dog',
+  cachorroLatiu: 'dog',
+  passarPeloPortao: 'curtainDown',
+  entrouNaRegiao: 'curtainUp',
 };
 
 /** Mão, pá e gancho soam a cada puxada; mangueira e sucção soam enquanto ligadas. */
@@ -93,24 +93,24 @@ function tocarEscolhas(audio: MotorDoAudio, quantidade: number): void {
 
 /** O golpe do machado e da marreta, e a rachadura que corre. */
 function reagirAGolpe(audio: MotorDoAudio, evento: EventoDoJogo): void {
-  if (evento.type === 'crackRan') audio.tocar('bigRelease');
-  if (evento.type !== 'swingStruck') return;
+  if (evento.type === 'rachaduraCorreu') audio.tocar('bigRelease');
+  if (evento.type !== 'golpeAcertou') return;
   if (evento.ferramenta === 'axe') audio.tocar('pullWood');
   else audio.tocar('pullConcrete', 1, 0, AUDIO.inclinacaoDaMarreta);
 }
 
 /** O gancho que sai e prende, e as folhas que o rastelo entrega. */
 function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
-  if (evento.type === 'hookThrown')
+  if (evento.type === 'ganchoJogado')
     audio.tocar('hook', AUDIO.volumeDoArremessoDoGancho, 0, AUDIO.inclinacaoDoArremessoDoGancho);
-  if (evento.type === 'hookStuck') audio.tocar('hook');
-  if (evento.type === 'pileWashed') audio.tocar('cleanStep');
+  if (evento.type === 'ganchoPreso') audio.tocar('hook');
+  if (evento.type === 'monteLavado') audio.tocar('cleanStep');
   reagirAGolpe(audio, evento);
-  if (evento.type === 'shovelThrown') {
+  if (evento.type === 'paJogada') {
     audio.tocar('shovel');
     if (evento.quality === 'good') audio.tocar('cleanStep');
   }
-  if (evento.type === 'rakeReleased') {
+  if (evento.type === 'rasteloSolto') {
     audio.tocar('pullLeaves');
     if (evento.guardado > 0) audio.tocar('backpackIn', 1, AUDIO.pousoDoRasteloEmSegundos);
     if (evento.dinheiro > 0) audio.tocar('coin', 1, AUDIO.pousoDoRasteloEmSegundos);
@@ -121,9 +121,9 @@ function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
 function criarSomDaVenda(audio: MotorDoAudio): (evento: EventoDoJogo) => void {
   let ultimoEmMs = 0;
   return (evento) => {
-    if (evento.type === 'sold')
+    if (evento.type === 'vendido')
       audio.tocar('truck', AUDIO.volumeDaTampa, DESENHO_DA_VENDA.tampa.quedaEmSegundos);
-    if (evento.type !== 'saleLanded') return;
+    if (evento.type !== 'vendaCaiu') return;
     const agora = performance.now();
     if (agora - ultimoEmMs < AUDIO.vaoDaVendaEmSegundos * 1000) return;
     ultimoEmMs = agora;
@@ -133,40 +133,40 @@ function criarSomDaVenda(audio: MotorDoAudio): (evento: EventoDoJogo) => void {
 
 /** O piano desafina a cada tranco; o fliperama apita ao sair. */
 function reagirAGrande(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo): void {
-  if (evento.type !== 'bigReleased' && evento.type !== 'targetHit') return;
+  if (evento.type !== 'grandeSolto' && evento.type !== 'alvoAtingido') return;
   const modelo = tocado.descrever(evento.alvo)?.model;
   if (modelo === 'piano') audio.tocar('piano');
-  if (evento.type !== 'bigReleased') return;
+  if (evento.type !== 'grandeSolto') return;
   if (modelo === 'arcade') audio.tocar('arcade');
   if (modelo === 'kiddie-pool') audio.tocar('poolDeflate');
 }
 
 /** Os sons de cada atividade da praça. Devolve verdadeiro se catou um solto neste evento. */
 function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJogo): boolean {
-  if (evento.type === 'bigReleased') {
+  if (evento.type === 'grandeSolto') {
     audio.tocar('bigRelease');
     audio.tocar('truck', 1, AUDIO.atrasoDoCaminhaoEmSegundos);
   }
   reagirAGesto(audio, evento);
   reagirAGrande(audio, tocado, evento);
-  if (evento.type === 'combo')
+  if (evento.type === 'sequencia')
     audio.tocar(
       'pick',
       1,
       0,
       AUDIO.baseDaInclinacaoDoCombo * AUDIO.passoDaInclinacaoDoCombo ** evento.passo,
     );
-  if (evento.type === 'pieceTaken' && tocado.descrever(evento.alvo)?.tipo === 'loose') {
+  if (evento.type === 'pecaLevada' && tocado.descrever(evento.alvo)?.tipo === 'loose') {
     tocarEscolhas(audio, evento.quantidade);
     audio.tocar('backpackIn', 1, 0.15);
     return true;
   }
   const dados = 'alvo' in evento ? tocado.descrever(evento.alvo) : null;
-  if (evento.type === 'targetCleared' && dados?.tipo === 'drain') {
+  if (evento.type === 'alvoLimpo' && dados?.tipo === 'drain') {
     audio.tocar('drainOpen');
     audio.tocar('drainWhirl', 1, AUDIO.atrasoDoRedemoinhoDoRaloEmSegundos);
   }
-  if (evento.type === 'pileFell') audio.tocar('bigRelease', evento.desabou ? 1 : 0.5);
+  if (evento.type === 'monteCaiu') audio.tocar('bigRelease', evento.desabou ? 1 : 0.5);
   return false;
 }
 
@@ -183,7 +183,7 @@ export function criarReacoesDoSom(
     if (reagirAAtividade(audio, pegarTocado(), evento)) ultimaEscolhaEmMs = performance.now();
     // Um solto catado já tem o som dele: o do material não soa por cima.
     const escolhido = performance.now() - ultimaEscolhaEmMs < PULAR_DA_ESCOLHA_EM_MS;
-    if (evento.type === 'pieceRemoved' && !escolhido) {
+    if (evento.type === 'pecaTirada' && !escolhido) {
       ultimaRetiradaEmMs = performance.now();
       const extra = 1 + (evento.quantidade - 1) * AUDIO.volumePorPecaDaExtra;
       const escala = Math.min(extra, AUDIO.escalaDoVolumeMaximo);
@@ -192,7 +192,7 @@ export function criarReacoesDoSom(
       tocarNaMochila(audio, pegarTocado().ferramenta, evento.paraMochila !== false);
     }
     const agoraTirado = performance.now() - ultimaRetiradaEmMs < AUDIO.batidaMudaEmSegundos * 1000;
-    if (evento.type === 'pieceHit' && !agoraTirado) {
+    if (evento.type === 'pecaAtingida' && !agoraTirado) {
       tocarBatida(audio, evento.indiceDaArea, pegarTocado().dano);
       tocarFerramenta(audio, pegarTocado().ferramenta);
     }

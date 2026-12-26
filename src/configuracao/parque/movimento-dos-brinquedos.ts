@@ -1,4 +1,4 @@
-// Como se anda em cada brinquedo do parque (F34, tópico 193). Posições nas medidas do modelo:
+// Como se anda em cada brinquedo do parque. Posições nas medidas do modelo:
 // x de lado, y do chão para cima, z para a frente.
 export const MOVIMENTO_DO_BRINQUEDO = {
   swing: {

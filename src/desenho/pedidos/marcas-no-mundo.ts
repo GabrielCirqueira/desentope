@@ -1,4 +1,4 @@
-// As marcas do pedido no mundo (F19): o "!" sobre quem pede e o contorno pontilhado no chão.
+// As marcas do pedido no mundo: o "!" sobre quem pede e o contorno pontilhado no chão.
 import {
   CylinderGeometry,
   Group,

@@ -1,4 +1,4 @@
-// Abre o jogo no palco de provas (F01) e devolve o que os roteiros de `scripts/provas/itens/` usam.
+// Abre o jogo no palco de provas e devolve o que os roteiros de `scripts/provas/itens/` usam.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Receita } from '#aplicacao/desenvolvimento/palco';

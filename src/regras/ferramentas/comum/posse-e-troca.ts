@@ -6,9 +6,27 @@ import {
   type Material,
   TIRADO_POR,
 } from '#configuracao/ferramentas/comum/ferramentas';
+import type { EstadoDoGesto } from '#regras/ferramentas/comum/gestos';
+import type { EstadoDoGancho } from '#regras/ferramentas/gancho/gancho';
+import type { EstadoDoJato } from '#regras/ferramentas/mangueira/jato';
+import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+
+/** As ferramentas da pessoa e o que cada gesto guarda. Parte do estado do jogo. */
+export interface ParteDasFerramentas {
+  /** As ferramentas de gari: as compradas e a da mão. */
+  ferramentas: EstadoDasFerramentas;
+  /** O que cada gesto de ferramenta guarda (pá cheia, sequência do pegador). */
+  gesto: EstadoDoGesto;
+  /** O gancho no ar, preso ou voltando. */
+  hook: EstadoDoGancho;
+  /** O jato da mangueira. */
+  jato: EstadoDoJato;
+  /** As folhas presas no rastelo, até soltar o botão. */
+  cargaDoRastelo: CargaDoRastelo;
+}
 
 /** As ferramentas que a pessoa tem e a que está na mão (ou nenhuma). */
 export interface EstadoDasFerramentas {
@@ -103,5 +121,5 @@ export function comprarFerramenta(
   const nivel = (estado.ferramentas.niveis[ferramenta] ?? 0) + 1;
   estado.ferramentas.niveis[ferramenta] = nivel;
   if (nivel === 1) estado.ferramentas.segurado = ferramenta;
-  eventos.push({ type: 'toolBought', ferramenta, nivel });
+  eventos.push({ type: 'ferramentaComprada', ferramenta, nivel });
 }

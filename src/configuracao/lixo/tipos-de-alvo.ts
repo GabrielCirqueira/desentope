@@ -70,13 +70,13 @@ export const MONTE = {
   raioDoSoltoEmMetros: 0.6,
 } as const;
 
-/** O que alguns objetos grandes fazem ao soltar (lote 10, tópico 189). */
+/** O que alguns objetos grandes fazem ao soltar. */
 export const EFEITOS_DO_GRANDE = {
   /** A caixa-d'água derrama e lava este raio em volta. */
   lavagemDaCaixaDaguaEmMetros: 3,
   /** A piscininha derrama menos. */
   lavagemDaPiscinaInfantilEmMetros: 2,
-  /** Quem tinha dinheiro dentro: ao arrancar, cai este tanto, em dólares (tópico 189). */
+  /** Quem tinha dinheiro dentro: ao arrancar, cai este tanto, em dólares. */
   moedasEmDinheiro: {
     'vending-machine': 60,
     arcade: 90,

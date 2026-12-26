@@ -1,4 +1,4 @@
-// As 8 lojas da praça (lote 9, tópico 162): uma por área, na fachada mais perto dela.
+// As 8 lojas da praça: uma por área, na fachada mais perto dela.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 /** O que a loja aberta dá, para sempre. */

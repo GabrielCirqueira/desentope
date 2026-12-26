@@ -30,7 +30,7 @@ export function aplicarLavagem(
   if (alvo?.tipo !== 'dirt' || alvo.pecasRestantes === 0) return 0;
   alvo.dano += quantia;
   if (alvo.dano < lavarTotal(dadosDe(estado), alvo)) return 0;
-  eventos.push({ type: 'targetHit', alvo: indice });
+  eventos.push({ type: 'alvoAtingido', alvo: indice });
   const pecas = pagarInteiro(estado, alvo, eventos);
   terminarAlvo(estado, alvo, eventos);
   return pecas;

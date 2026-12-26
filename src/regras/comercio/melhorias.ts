@@ -49,7 +49,7 @@ export function comprarMelhoria(
   const ferramentaAntes = pegarFerramenta(estado.niveis.strength);
   estado.dinheiro -= pegarCustoDaMelhoria(id, estado.niveis[id]);
   estado.niveis[id] += 1;
-  eventos.push({ type: 'upgradeBought', melhoria: id, nivel: estado.niveis[id] });
+  eventos.push({ type: 'melhoriaComprada', melhoria: id, nivel: estado.niveis[id] });
   const ferramenta = pegarFerramenta(estado.niveis.strength);
-  if (ferramenta !== ferramentaAntes) eventos.push({ type: 'toolChanged', ferramenta });
+  if (ferramenta !== ferramentaAntes) eventos.push({ type: 'ferramentaTrocada', ferramenta });
 }

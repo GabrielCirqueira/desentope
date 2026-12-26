@@ -12,11 +12,12 @@ import {
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
 import { quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvos';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
-import { type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
 export interface Ponto {
   x: number;
@@ -146,7 +147,7 @@ export type DicaDoAlvo =
   | { tipo: 'wash'; done: boolean }
   /** O ralo ainda não liberou: faltam estas peças da área. */
   | { tipo: 'locked'; esquerda: number }
-  /** O concreto espera: faltam estas áreas limpas (D8). */
+  /** O concreto espera: faltam estas áreas limpas. */
   | { tipo: 'areaLocked'; faltando: number }
   /** Há um alvo na mira, mas longe demais. */
   | { tipo: 'far' }

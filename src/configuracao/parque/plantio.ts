@@ -1,4 +1,4 @@
-// O plantio no parque (F33, tópico 192).
+// O plantio no parque.
 export const PLANTIO = {
   /** Segurar o E para plantar, e quando a pá bate na terra. */
   seguradaEmSegundos: 1,

@@ -1,5 +1,5 @@
 // Peças iguais que se mexem cada uma por si (as tábuas das 8 lojas): desenhadas numa chamada só.
-// Quem anima continua mexendo na peça de sempre; aqui só se copia onde ela está (F42).
+// Quem anima continua mexendo na peça de sempre; aqui só se copia onde ela está.
 import { InstancedMesh, Matrix4, Mesh, type Object3D } from 'three';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 
@@ -58,7 +58,7 @@ export function loteRepetido(cena: Object3D, raizes: readonly Object3D[]): Lote[
     .map((partes) => criarLote(cena, partes));
 }
 
-/** No nível Leve a água só reflete o céu: nada do cenário se desenha duas vezes (F43). */
+/** No nível Leve a água só reflete o céu: nada do cenário se desenha duas vezes. */
 export function manterParaForaDeReflexo(raiz: Object3D): void {
   raiz.traverse((objeto) => {
     if (objeto instanceof Mesh && objeto.layers.mask === 1)

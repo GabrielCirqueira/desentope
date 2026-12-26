@@ -60,7 +60,7 @@
      Os menus usam esta medida, sempre inteira. */
   --u: calc(min(100vw / 1600, 100vh / 900));
 
-  /* O que fica por cima do jogo é menor que no design, para não tapar a praça (M26).
+  /* O que fica por cima do jogo é menor que no design, para não tapar a praça.
      --escala vem da opção "Tamanho da interface" (0.5 a 1.4). */
   --escala: 1;
   --tamanho-jogo: calc(0.75 * var(--escala));

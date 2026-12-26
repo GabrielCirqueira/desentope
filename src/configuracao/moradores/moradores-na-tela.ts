@@ -1,4 +1,4 @@
-// Como os moradores e os bichos aparecem na praça (lote 9, tópicos 169 e 171).
+// Como os moradores e os bichos aparecem na praça.
 export const DESENHO_DOS_MORADORES = {
   /** Braços e pernas balançam neste ritmo e até este ângulo enquanto andam. */
   golpeEmHertz: 1.8,
@@ -61,7 +61,7 @@ export const COMPANHIA = [
   { repair: 5, model: 'kid', dx: 0.5, dz: -0.1, virado: Math.PI, sentada: false },
 ] as const;
 
-/** O cachorro e o gato na tela (F18). */
+/** O cachorro e o gato na tela. */
 export const DESENHO_DOS_BICHOS = {
   passoEmHertz: 2.6,
   /** O osso atravessado na boca, no sistema do cachorro, em metros. */

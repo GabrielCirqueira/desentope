@@ -39,7 +39,7 @@ export function atualizarRega(
   eventos: EventoDoJogo[],
 ): void {
   for (const evento of eventos) {
-    if (evento.type === 'repairDone' && dadosDe(estado).consertos[evento.indice]?.plant)
+    if (evento.type === 'consertoPronto' && dadosDe(estado).consertos[evento.indice]?.plant)
       estado.rega.plantadoEm[evento.indice] = estado.segundosJogados;
   }
   for (const [chave, lugar] of Object.entries(estado.rega.plantadoEm)) {
@@ -51,5 +51,5 @@ export function atualizarRega(
   if (indice < 0) return;
   estado.rega.regado[indice] = true;
   estado.dinheiro += REGA.premioEmDinheiro;
-  eventos.push({ type: 'plantWatered', indice, dinheiro: REGA.premioEmDinheiro });
+  eventos.push({ type: 'plantaRegada', indice, dinheiro: REGA.premioEmDinheiro });
 }

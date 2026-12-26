@@ -47,7 +47,7 @@ export const PRATELEIRA = {
   corDaSilhueta: 0x2b2b33,
   /** Longe disto, os 24 raros da prateleira nem são desenhados (somam uns 17 mil triângulos). */
   distanciaDoDesenhoEmMetros: 12,
-  /** No nível Leve: os raros só aparecem ao chegar na prateleira (F42). */
+  /** No nível Leve: os raros só aparecem ao chegar na prateleira. */
   distanciaDoDesenhoDaLuzEmMetros: 6,
 } as const;
 
@@ -83,7 +83,7 @@ export const DESENHO_DA_VENDA = {
   },
 } as const;
 
-/** O carrinho da feira (lote 10, tópico 187): empurrado, enche direto, vira na caçamba. */
+/** O carrinho da feira: empurrado, enche direto, vira na caçamba. */
 export const CARRINHO = {
   /** Cabe tantas mochilas. */
   mochilas: 4,

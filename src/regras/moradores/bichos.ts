@@ -1,4 +1,4 @@
-// Onde estão o cachorro e o gato e o que fazem (F18). Não são salvos: voltam sozinhos.
+// Onde estão o cachorro e o gato e o que fazem. Não são salvos: voltam sozinhos.
 
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { BICHOS, CACHORRO, GATO } from '#configuracao/moradores/bichos';
@@ -111,7 +111,7 @@ function apontar(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): boo
     const antes = CACHORRO.pontoEmSegundos - cachorro.apontando;
     cachorro.apontando -= dt;
     const segundo = CACHORRO.latidoDoSegundoEmSegundos;
-    if (antes < segundo && antes + dt >= segundo) eventos.push({ type: 'dogBarked' });
+    if (antes < segundo && antes + dt >= segundo) eventos.push({ type: 'cachorroLatiu' });
     return true;
   }
   if (cachorro.esperaDoPonto > 0) return false;
@@ -122,7 +122,7 @@ function apontar(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): boo
   cachorro.virado = Math.atan2(raro.x - cachorro.x, raro.z - cachorro.z);
   cachorro.andando = false;
   cachorro.sentando = false;
-  eventos.push({ type: 'dogBarked' });
+  eventos.push({ type: 'cachorroLatiu' });
   return true;
 }
 
@@ -145,7 +145,7 @@ function procurarOsso(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[])
   cachorro.esperaDoPonto -= dt;
   if (cachorro.esperaDoPonto <= 0) {
     cachorro.esperaDoPonto = intervaloDoLatidoEmSegundos;
-    eventos.push({ type: 'dogBarked' });
+    eventos.push({ type: 'cachorroLatiu' });
   }
   return true;
 }
@@ -253,7 +253,7 @@ function pincelada(estado: EstadoDoJogo, segurarE: boolean, eventos: EventoDoJog
     )
       continue;
     corpo.acariciado = BICHOS.bichoEmSegundos;
-    eventos.push({ type: 'petted', bicho: quem });
+    eventos.push({ type: 'bichoAcariciado', bicho: quem });
     return;
   }
 }

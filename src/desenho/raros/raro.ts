@@ -170,7 +170,7 @@ export function criarDesenhoDoRaro(
       }
     },
     reagir(evento, estouro) {
-      if (evento.type !== 'rareCollected') return;
+      if (evento.type !== 'raroColetado') return;
       const raro = mostrado.get(evento.chave ?? evento.id);
       if (!raro) return;
       raro.voo = 0;

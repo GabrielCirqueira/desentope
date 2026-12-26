@@ -1,4 +1,4 @@
-// O anel no cabo: uma cinta da cor do último marco que a ferramenta passou (5, 10, 15 e 20).
+// O anel no cabo: uma cinta da cor do último marco que a ferramenta passou.
 import {
   BufferAttribute,
   type BufferGeometry,

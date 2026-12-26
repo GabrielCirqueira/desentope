@@ -196,7 +196,7 @@ export function criarAmontoadoDoRastelo(
 
   return {
     reagir(evento: EventoDoJogo): void {
-      if (evento.type !== 'rakeReleased') return;
+      if (evento.type !== 'rasteloSolto') return;
       voando = Math.min(mostrado, evento.guardado);
       decorrido = 0;
     },

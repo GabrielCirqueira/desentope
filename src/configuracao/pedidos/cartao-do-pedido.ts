@@ -1,4 +1,4 @@
-// O cartão e as marcas do pedido (F19, tópicos 172 a 174).
+// O cartão e as marcas do pedido.
 
 /** As cores do retrato de cada morador: pele, cabelo ou chapéu, e roupa. */
 export const RETRATOS = {

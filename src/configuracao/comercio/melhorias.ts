@@ -54,7 +54,7 @@ export const TAMANHO_ATRASADO = {
   crescimentoDoCusto: 1.3,
 } as const;
 
-/** Cada região aberta libera estes níveis a mais em cada melhoria (tópico 195). */
+/** Cada região aberta libera estes níveis a mais em cada melhoria. */
 export const NIVEIS_DA_MELHORIA_POR_REGIAO = 5;
 export const MELHORIAS_COM_NIVEIS_DA_REGIAO: readonly IdDaMelhoria[] = [
   'size',

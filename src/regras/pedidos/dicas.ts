@@ -8,10 +8,23 @@ import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import type { EstadoDaNovidade } from '#regras/pedidos/novidades';
 import { novidadeFresca } from '#regras/pedidos/novidades';
 import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
 import { etapaDaLoja } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
+
+/** Coisas que a pessoa já fez pela primeira vez, para as dicas não voltarem. */
+export type MarcaPronta =
+  'wipe' | 'pull' | 'sell' | 'buy' | 'collection' | 'run' | 'pile' | 'big' | 'drain';
+
+/** O que a pessoa já fez uma vez e a fila das novidades. Parte do estado do jogo. */
+export interface ParteDasDicas {
+  /** O que já foi feito pela primeira vez. */
+  done: Record<MarcaPronta, boolean>;
+  /** A fila das novidades do começo; não vai para o salvamento. */
+  novidade: EstadoDaNovidade;
+}
 
 export type Dica =
   | 'wipe'
@@ -43,10 +56,10 @@ export function lembrarAcoes(estado: EstadoDoJogo, eventos: readonly EventoDoJog
   if (estado.correndo) estado.done.run = true;
   if (estado.ferramentaDoChao.tirado > 0) estado.done.wipe = true;
   for (const evento of eventos) {
-    if (evento.type === 'pieceRemoved') estado.done.pull = true;
-    if (evento.type === 'sold') estado.done.sell = true;
-    if (evento.type === 'upgradeBought') estado.done.buy = true;
-    if (evento.type !== 'targetHit') continue;
+    if (evento.type === 'pecaTirada') estado.done.pull = true;
+    if (evento.type === 'vendido') estado.done.sell = true;
+    if (evento.type === 'melhoriaComprada') estado.done.buy = true;
+    if (evento.type !== 'alvoAtingido') continue;
     const tipo = estado.alvos[evento.alvo]?.tipo;
     const aprendido = tipo ? APRENDIDO_POR[tipo] : undefined;
     if (aprendido) estado.done[aprendido] = true;
@@ -69,7 +82,7 @@ function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
   return null;
 }
 
-/** As novidades do lote 9, uma de cada vez e só até a primeira vez. */
+/** As novidades da reabertura, uma de cada vez e só até a primeira vez. */
 function dicaDaReabertura(estado: EstadoDoJogo): Dica | null {
   const { reabertura } = estado;
   if (reabertura.pedido.etapa === 'offered') return 'request';

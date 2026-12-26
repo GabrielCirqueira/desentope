@@ -132,7 +132,7 @@
   display: none;
 }
 
-/* A cortina da troca de região (tópico 184). */
+/* A cortina da troca de região. */
 .cortina {
   position: fixed;
   inset: 0;

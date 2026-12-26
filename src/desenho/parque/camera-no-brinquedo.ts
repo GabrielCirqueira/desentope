@@ -1,4 +1,4 @@
-// A câmera dentro do balanço, da gangorra e do escorregador (F34).
+// A câmera dentro do balanço, da gangorra e do escorregador.
 import type { PerspectiveCamera } from 'three';
 import { inclinacaoDoBrinquedo, olhoDoBrinquedo } from '#regras/parque/movimento-dos-brinquedos';
 import type { EstadoDoJogo } from '#regras/partida/estado';

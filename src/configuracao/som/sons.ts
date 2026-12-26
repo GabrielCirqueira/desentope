@@ -9,7 +9,7 @@ export interface Som {
   espalhamentoDaInclinacao?: number;
 }
 
-/** Sons novos (lotes 9 e 10) variam o tom em até 4%. */
+/** Sons novos variam o tom em até 4%. */
 const ESPALHAMENTO = 0.08;
 const PREMIO = 3;
 const VENDA = 2;
@@ -18,7 +18,7 @@ const AMBIENTE = 0;
 
 const sfx = (caminho: string) => `audio/sfx/${caminho}.wav`;
 const ogg = (caminho: string) => `audio/sfx/${caminho}.ogg`;
-/** `name_1.ogg`, `name_2.ogg`… (os sons do lote 10). */
+/** `name_1.ogg`, `name_2.ogg`… (os sons da cidade). */
 const fresco = (
   caminho: string,
   quantidade: number,
@@ -211,7 +211,7 @@ export const FANFARRAS: readonly string[] = [
   'requestDone',
 ];
 
-/** Os sons de vida das regiões (lotes 9 e 10): tempos e distâncias. */
+/** Os sons de vida das regiões: tempos e distâncias. */
 export const VIDA_DO_SOM = {
   /** O vendedor fala de vez em quando, só com barraca montada. */
   intervaloDoVendedorEmSegundos: [40, 90],

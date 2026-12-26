@@ -1,4 +1,4 @@
-// A montagem da barraca em etapas (F27, tópico 188). Alturas em metros, a contar do chão.
+// A montagem da barraca em etapas. Alturas em metros, a contar do chão.
 export const MONTAGEM_DA_BARRACA = {
   segundos: 1.6,
   /** O corte sobe: os pés, o tampo e a lona, cada um até o seu momento e a sua altura. */

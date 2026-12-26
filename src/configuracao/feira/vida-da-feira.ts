@@ -1,6 +1,6 @@
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
-// As bandeirinhas da feira, que sobem quando as 8 barracas estão montadas (lote 10, tópico 188).
+// As bandeirinhas da feira, que sobem quando as 8 barracas estão montadas.
 export const VIDA_DA_FEIRA = {
   marcas: 28,
   marcaEmMetros: 0.5,
@@ -13,7 +13,7 @@ export const VIDA_DA_FEIRA = {
   beiralEmMetros: 2,
 } as const;
 
-/** As caixas de tomate e a balança ao lado de cada barraca montada (tópico 188). */
+/** As caixas de tomate e a balança ao lado de cada barraca montada. */
 export const ENFEITES_DA_BARRACA = {
   caixote: 'crate-tomato',
   escala: 'market-scale',

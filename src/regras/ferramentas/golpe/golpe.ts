@@ -1,4 +1,4 @@
-// Machado e marreta (F05): o golpe tem tempo de subir e de descer, e só tira quando encosta.
+// Machado e marreta: o golpe tem tempo de subir e de descer, e só tira quando encosta.
 import { GESTOS, type IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import type { EstadoDoJogo } from '#regras/partida/estado';

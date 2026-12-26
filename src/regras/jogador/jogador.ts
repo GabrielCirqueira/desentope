@@ -1,5 +1,17 @@
 import { COMECO_DO_JOGADOR, JOGADOR } from '#configuracao/jogador/corpo';
+import type { MovimentoDoJogador } from '#regras/jogador/movimento';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+
+/** O corpo da pessoa: onde está e como se move. Parte do estado do jogo. */
+export interface ParteDoJogador {
+  jogador: PoseDoJogador;
+  /** Posição no passo anterior, para o desenho suavizar. */
+  jogadorAnterior: PoseDoJogador;
+  /** Velocidade, pulo e deslize: muda a cada passo e não é salvo. */
+  movimento: MovimentoDoJogador;
+  /** O Shift estava segurado e a pessoa andou neste passo. Só o desenho lê: abre o campo de visão. */
+  correndo: boolean;
+}
 
 export interface PoseDoJogador {
   x: number;

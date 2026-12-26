@@ -1,4 +1,4 @@
-// O jeito novo de usar de cada ferramenta nos níveis 5, 10, 15 e 20 (tópicos 155 e 195).
+// O jeito novo de usar de cada ferramenta nos níveis 5, 10, 15 e 20.
 
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { FERRAMENTAS_DO_CHAO } from '#configuracao/lodo/escovoes';
@@ -108,7 +108,7 @@ export const MARCOS = {
   },
 } as const;
 
-/** O anel no cabo diz o nível de longe (D7). `cell` é o quadradinho da cor em `art/geradores/comum/palette.json`. */
+/** O anel no cabo diz o nível de longe. `cell` é o quadradinho da cor em `art/geradores/comum/palette.json`. */
 export const ANEIS_DO_NIVEL = {
   marcas: [
     { nivel: 5, celula: 22 },

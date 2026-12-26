@@ -1,4 +1,4 @@
-// Os dados de cada região (lote 10, tópico 184): o que as regras leem pela região do estado, em
+// Os dados de cada região: o que as regras leem pela região do estado, em
 // vez de constantes da praça. A praça recebe exatamente os valores de sempre; a feira e o parque
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 
@@ -31,7 +31,7 @@ import { criarObstaculos, type Obstaculos } from '#regras/jogador/obstaculos';
 export interface DadosDaRegiao {
   id: IdDaRegiao;
   mapa: Mapa;
-  /** Por onde se entra na região; a praça ainda não tem portão (tópico 185). */
+  /** Por onde se entra na região; a praça ainda não tem portão. */
   gate: Portao | null;
   terreno: Terreno;
   obstaculos: Obstaculos;

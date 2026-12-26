@@ -1,4 +1,4 @@
-// O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem (F20, tópico 173).
+// O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem.
 
 import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
 import { CAMERA } from '#configuracao/jogador/camera';
@@ -29,8 +29,8 @@ import { colocarEm, ficarNaCacamba, ficarNoAlvo } from '../apoio/parar-diante';
 import { passo } from '../apoio/passo-vigiado';
 import { reviverUmaVez } from './reabertura';
 
-const USO: readonly Acao[] = [{ type: 'use' }];
-const VENDA: readonly Acao[] = [{ type: 'sellHold' }];
+const USO: readonly Acao[] = [{ type: 'usar' }];
+const VENDA: readonly Acao[] = [{ type: 'segurarE' }];
 const PASSO_EM_SEGUNDOS = 0.1;
 /** Desiste de um alvo depois deste tempo. */
 const SEGUNDOS_ATE_DESISTIR = 420;
@@ -63,7 +63,7 @@ function equip(estado: EstadoDoJogo, alvo: Alvo): boolean {
   const opcoes = alvo.tipo === 'loose' ? (['scrubber'] as const) : TIRADO_POR[materialDe(alvo)];
   const ferramenta = opcoes.find((opcao) => possuiFerramenta(estado.ferramentas, opcao));
   if (!ferramenta) return false;
-  passo(estado, [{ type: 'selectTool', ferramenta }], 0);
+  passo(estado, [{ type: 'escolherFerramenta', ferramenta }], 0);
   passo(estado, [], 0.5);
   return true;
 }
@@ -98,7 +98,7 @@ function limpar(estado: EstadoDoJogo, alvo: Alvo, going = abrir): void {
   const ticks = SEGUNDOS_ATE_DESISTIR / PASSO_EM_SEGUNDOS;
   for (let i = 0; i < ticks && alvo.pecasRestantes > 0 && going(estado); i++) {
     if (ehCheio(estado)) vender(estado);
-    if (caido(alvo)) passo(estado, [{ type: 'selectTool', ferramenta: 'scrubber' }], 0);
+    if (caido(alvo)) passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
     mirar(estado, alvo, i);
     // Solta quando o rastelo enche e quando a marreta chega ao alto: é soltando que ela bate.
     const erguido =
@@ -128,7 +128,7 @@ export function limparCirculo(
       Math.hypot(t.x - x, t.z - z) <= raio + RAIO_DO_ALVO_EM_METROS.pile,
     going,
   );
-  passo(estado, [{ type: 'selectTool', ferramenta: 'scrubber' }], 0);
+  passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
   passo(estado, [], 0.5);
   for (const ponto of pontosEm(x, z, raio)) {
     for (let t = 0; t < SEGUNDOS_ATE_DESISTIR_DO_PONTO && going(estado); t += PASSO_EM_SEGUNDOS) {
@@ -208,7 +208,7 @@ function brincarDeslize(estado: EstadoDoJogo): void {
   Object.assign(estado.jogador, { x: xDoPonto, z: zDoPonto });
   Object.assign(estado.jogadorAnterior, estado.jogador);
   passo(estado, [], PASSO_EM_SEGUNDOS);
-  passo(estado, [{ type: 'sellHold' }], PASSO_EM_SEGUNDOS);
+  passo(estado, [{ type: 'segurarE' }], PASSO_EM_SEGUNDOS);
   passo(estado, [], PASSO_EM_SEGUNDOS);
 }
 

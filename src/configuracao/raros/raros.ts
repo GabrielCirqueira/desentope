@@ -52,7 +52,7 @@ export const DESENHO_DO_RARO = {
   faiscas: 24,
 } as const;
 
-/** A pista de um raro escondido (tópico 110): som e um brilho rápido, a poucos metros. */
+/** A pista de um raro escondido: som e um brilho rápido, a poucos metros. */
 export const DICA_DO_RARO = {
   meters: 4,
   intervaloEmSegundos: 3.5,

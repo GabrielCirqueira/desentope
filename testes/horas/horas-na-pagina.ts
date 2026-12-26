@@ -1,12 +1,14 @@
-// Roda dentro da página (F45): horas de jogo aceleradas, com o jogo desenhando e trocando de região.
+// Roda dentro da página: horas de jogo aceleradas, com o jogo desenhando e trocando de região.
 
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import { ferramentaNecessaria } from '#regras/ferramentas/comum/posse-e-troca';
+import { finalOcupado } from '#regras/final/final-ocupado';
 import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
-import { criarEstadoInicial, type EstadoDoJogo, finalOcupado } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import {
   colocarEm,
@@ -59,12 +61,12 @@ export function criarHoras(jogo: Jogo): Horas {
   const act = (estado: EstadoDoJogo): void => {
     if (finalOcupado(estado)) {
       ficarNoTampao(estado);
-      jogo.enviar({ type: 'use' });
+      jogo.enviar({ type: 'usar' });
       return;
     }
     if (pegarQuantidadeDeMochilas(estado) >= pegarNumeros(estado.niveis).capacidade) {
       ficarNaCacamba(estado);
-      jogo.enviar({ type: 'sellHold' });
+      jogo.enviar({ type: 'segurarE' });
       return;
     }
     const alvo = proximoAlvo(estado, pular);
@@ -76,7 +78,7 @@ export function criarHoras(jogo: Jogo): Horas {
       ficarNoAlvo(estado, alvo);
     } else esfregar(estado);
     // Solta de vez em quando: o gancho e a pá só valem ao soltar.
-    if (tries % 90 < 75) jogo.enviar({ type: 'use' });
+    if (tries % 90 < 75) jogo.enviar({ type: 'usar' });
   };
 
   return {

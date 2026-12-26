@@ -1,4 +1,4 @@
-// O que cada chamado exige para poder ser oferecido, e o lugar ou o alvo que ele marca (tópico 172:
+// O que cada chamado exige para poder ser oferecido, e o lugar ou o alvo que ele marca (
 // só se pede o que dá para fazer agora, com a ferramenta que a pessoa tem e um lugar ainda sujo).
 
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
@@ -69,7 +69,7 @@ function portaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: number }
 
 /**
  * O pedaço de chão com lodo mais perto da pessoa, que ela consiga limpar. Olha só uma célula a cada
- * tantas: a grade tem 262 mil, e olhar todas travava a tela (F31).
+ * tantas: a grade tem 262 mil, e olhar todas travava a tela.
  */
 function zonaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: number } | null {
   const { casas } = estado.lodo;

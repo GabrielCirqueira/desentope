@@ -37,15 +37,15 @@ export function irParaRegiao(
 ): void {
   painel.cortina.tocar(t(`region.${regiao}`), async () => {
     await desenho.prepararRegiao(regiao);
-    jogo.enviar({ type: 'enterRegion', regiao });
+    jogo.enviar({ type: 'entrarNaRegiao', regiao });
   });
 }
 
 export function exporGanchoDaRegiao(painel: Painel, jogo: Jogo, desenho: DesenhoDaCena): void {
   jogo.canal.escutar((evento) => {
-    if (evento.type === 'regionEnter') irParaRegiao(painel, jogo, desenho, evento.regiao);
+    if (evento.type === 'passarPeloPortao') irParaRegiao(painel, jogo, desenho, evento.regiao);
     // O final termina na praça, com todo mundo em volta da fonte.
-    if (evento.type === 'cityCleaned' && jogo.estado.regiao !== 'plaza')
+    if (evento.type === 'cidadeLimpa' && jogo.estado.regiao !== 'plaza')
       irParaRegiao(painel, jogo, desenho, 'plaza');
   });
   if (!import.meta.env.DEV) return;

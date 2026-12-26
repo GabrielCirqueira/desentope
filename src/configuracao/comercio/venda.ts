@@ -1,4 +1,4 @@
-// Vender segurando E na caçamba (lote 8, tópico 147; F08).
+// Vender segurando E na caçamba.
 export const VENDENDO = {
   /** A peça sai da mochila e cai na caçamba neste tempo: só paga quando cai. */
   vooEmSegundos: 0.45,

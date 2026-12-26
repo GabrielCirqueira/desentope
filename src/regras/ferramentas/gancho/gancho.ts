@@ -1,4 +1,4 @@
-// O gancho (F03): o clique o lança, ele prende no alvo e puxa pela corda enquanto se segura.
+// O gancho: o clique o lança, ele prende no alvo e puxa pela corda enquanto se segura.
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
@@ -52,7 +52,7 @@ function lancar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   gancho.parceiro = -1;
   gancho.gasto = true;
   entrar(gancho, 'flying');
-  eventos.push({ type: 'hookThrown', alvo: gancho.alvo });
+  eventos.push({ type: 'ganchoJogado', alvo: gancho.alvo });
 }
 
 /** Chegou na ponta do voo: prende no que a ferramenta tira; no resto, bate e volta. */
@@ -63,13 +63,16 @@ function pousar(estado: EstadoDoJogo, segurado: boolean, eventos: EventoDoJogo[]
   const preso = ali && areasParaLiberar(estado, alvo) > 0;
   const batidas = ali && !preso && tiraDaFerramenta('hook', alvo);
   // Bateu no que ele não tira: a batida seca de sempre, e a mira ensina qual pegar.
-  if (preso) eventos.push({ type: 'targetLocked', alvo: gancho.alvo });
+  if (preso) eventos.push({ type: 'alvoPreso', alvo: gancho.alvo });
   else if (ali && !batidas)
-    eventos.push({ type: 'wrongTool', precisar: ferramentaNecessaria(alvo, estado.ferramentas) });
+    eventos.push({
+      type: 'ferramentaErrada',
+      precisar: ferramentaNecessaria(alvo, estado.ferramentas),
+    });
   if (batidas && segurado && estado.alvoDaMira === gancho.alvo) {
     entrar(gancho, 'stuck');
     gancho.parceiro = parceiroDe(estado, gancho.alvo);
-    eventos.push({ type: 'hookStuck', alvo: gancho.alvo });
+    eventos.push({ type: 'ganchoPreso', alvo: gancho.alvo });
     return;
   }
   entrar(gancho, 'returning');

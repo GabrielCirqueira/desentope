@@ -147,7 +147,7 @@ function criarLampadas(cena: Scene) {
     for (const [i, lampada] of lampadas.entries()) {
       const [x, y, z] = lampada.position;
       const aceso = Math.max(terminado, vivo[areaDe(x, z)] ?? 0);
-      // O poste consertado acende os da área dele, mais fortes (tópico 165).
+      // O poste consertado acende os da área dele, mais fortes.
       const reforcado = consertado && areaDe(x, z) === areaDe(poste.x, poste.z);
       escala.setScalar(reforcado ? Math.max(1, aceso) * l.reforco : aceso);
       malha.setMatrixAt(

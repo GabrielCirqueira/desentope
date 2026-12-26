@@ -50,7 +50,7 @@ export function recolherComFerramenta(
       usarPorFerramenta(estado, alvo, dtEmSegundos, eventos);
     } else if (alvo.tipo === 'loose' && empurrado < CATAR.pecasMaximasDoEmpurrao) {
       // Um aviso só, no começo do empurrão.
-      if (!cabeca.empurrando && empurrado === 0) eventos.push({ type: 'backpackFull' });
+      if (!cabeca.empurrando && empurrado === 0) eventos.push({ type: 'mochilaCheia' });
       empurrado += 1;
       empurrarAdiante(estado, alvo, raio);
     }

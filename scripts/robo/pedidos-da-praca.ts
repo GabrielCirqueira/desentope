@@ -4,7 +4,8 @@
 import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { poseDoMorador } from '#regras/moradores/moradores';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { oferecerPedido } from '#regras/pedidos/pedidos';
 import { cumprir } from '../../testes/robo/pedidos';
 import { aceitarPedido } from '../../testes/robo/reabertura';
@@ -34,7 +35,7 @@ function limparArea(estado: EstadoDoJogo, area: number): void {
 /** Uma praça adiantada: áreas limpas, moradores presentes e algumas ferramentas. */
 function etapa(semente: number, areas: number, ferramentas: readonly string[]): EstadoDoJogo {
   const estado = criarEstadoInicial(semente);
-  // Como quem já fez um pedido: o primeiro de todos só vem de quem está perto (F23).
+  // Como quem já fez um pedido: o primeiro de todos só vem de quem está perto.
   estado.reabertura.pedidosProntos = 1;
   for (let area = 0; area < areas; area++) limparArea(estado, area);
   estado.reabertura.consertado[3] = true;

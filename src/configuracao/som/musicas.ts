@@ -20,10 +20,10 @@ export const FAIXAS = {
   percussion: acompanhar('game-percussion', 0.45),
   full: acompanhar('game-full', 0.45),
   finale: acompanhar('finale', 0.6, false),
-  // A feira e o parque têm a música deles (lote 10, `.ogg`, no mesmo compasso das outras).
+  // A feira e o parque têm a música deles (`.ogg`, no mesmo compasso das outras).
   market: acompanhar('feira', 0.45, true, 'ogg'),
   park: acompanhar('parque', 0.45, true, 'ogg'),
-  /** No coreto, a música da festa, baixa (F34). */
+  /** No coreto, a música da festa, baixa. */
   party: acompanhar('festa', 0.25, true, 'ogg'),
   /** A mesma, alta, na festa da cidade limpa. */
   festival: acompanhar('festa', 0.55, true, 'ogg'),
@@ -32,7 +32,7 @@ export const FAIXAS = {
 export type NomeDaFaixa = keyof typeof FAIXAS;
 
 export const MUSICA = {
-  /** Com quantas áreas prontas entra cada faixa do jogo (0 a 2, 3 a 5 e 6 a 8). */
+  /** Com quantas áreas prontas entra cada faixa do jogo. */
   percussaoDeAreas: 3,
   cheioDeAreas: 6,
   esmaecimentoEmSegundos: 2,

@@ -1,5 +1,5 @@
 // Os modelos que o jogo carrega, num lugar só: a abertura os pede daqui, e a montagem da versão
-// final leva só estes (F49).
+// final leva só estes.
 
 import { MODELOS, type NomeDoModelo } from '#configuracao/cena/modelos';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';

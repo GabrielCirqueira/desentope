@@ -1,4 +1,4 @@
-// O vendedor da feira (lote 10): uma fala de vez em quando, vinda da barraca montada mais perto.
+// O vendedor da feira: uma fala de vez em quando, vinda da barraca montada mais perto.
 import { VIDA_DO_SOM } from '#configuracao/som/sons';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

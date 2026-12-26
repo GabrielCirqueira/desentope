@@ -13,7 +13,7 @@ export function criarAvisoDaVenda(pai: HTMLElement) {
   let ate = 0;
   return {
     reagir(evento: EventoDoJogo): void {
-      if (evento.type !== 'sold') return;
+      if (evento.type !== 'vendido') return;
       ate = performance.now() + PAINEL.vendaEmSegundos * 1000;
       total.textContent = t('hud.gain', { valor: formatarDinheiro(evento.dinheiro) });
       extra.hidden = evento.carga === 'part';

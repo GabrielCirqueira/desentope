@@ -1,4 +1,4 @@
-// Quatro horas de jogo aceleradas (F45): a memória da última hora tem de ficar perto da segunda.
+// Quatro horas de jogo aceleradas: a memória da última hora tem de ficar perto da segunda.
 // Uso: node scripts/medir/horas.ts
 import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';

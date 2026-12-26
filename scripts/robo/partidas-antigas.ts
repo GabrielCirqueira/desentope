@@ -1,4 +1,4 @@
-// As partidas salvas por versões antigas abrem, continuam e terminam no robô (F46).
+// As partidas salvas por versões antigas abrem, continuam e terminam no robô.
 // Os arquivos de `testes/partidas-antigas/` saíram do robô de cada versão, nas marcas `antes-do-lote-*`.
 import { readFileSync } from 'node:fs';
 import { LIMITES } from '#aplicacao/partida/armazenamento';

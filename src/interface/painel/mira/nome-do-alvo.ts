@@ -76,7 +76,7 @@ function consertarAcao(
   return { chave: 'key.interact', texto: t(`target.${tipo}Ready`, { nome, preco }) };
 }
 
-/** Conserto, porta de loja e pedido de morador (lote 9). */
+/** Conserto, porta de loja e pedido de morador. */
 function acaoDaReabertura(estado: EstadoDoJogo): Acao | null {
   const dica = pegarDicaDaReabertura(estado);
   if (dica.tipo === 'accept') return { chave: 'key.interact', texto: t('target.accept') };
@@ -94,7 +94,7 @@ function acaoDaReabertura(estado: EstadoDoJogo): Acao | null {
   return null;
 }
 
-/** O tampão e o ralo do final são só da praça (tópico 186): `undefined` quando o final não manda. */
+/** O tampão e o ralo do final são só da praça: `undefined` quando o final não manda. */
 function acaoDoFinal(estado: EstadoDoJogo): Acao | null | undefined {
   if (estado.regiao !== 'plaza') return undefined;
   if (estado.finale.etapa === 'plug') return { chave: 'key.click', texto: t('target.plug') };

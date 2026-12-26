@@ -1,4 +1,4 @@
-// O carrinho da feira (F26, tópico 187): `wheelbarrow` com as alças viradas para a pessoa,
+// O carrinho da feira: `wheelbarrow` com as alças viradas para a pessoa,
 // carga visível em 4 alturas distintas e caçamba que vira sobre a roda ao descarregar.
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial, type Scene } from 'three';
 import { DESENHO_DA_CARGA_DO_CARRINHO } from '#configuracao/feira/carrinho';

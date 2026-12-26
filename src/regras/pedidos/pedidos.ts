@@ -67,7 +67,7 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   pedido.mandante = escolha.mandante;
   comecarMeta(estado, regras, escolha.regra);
   pedido.premioEmDinheiro = premioPara(estado);
-  eventos.push({ type: 'requestOffered', regra: escolha.regra });
+  eventos.push({ type: 'pedidoOferecido', regra: escolha.regra });
 }
 
 /** Ir embora é recusar: o morador pede de novo depois. */
@@ -95,7 +95,7 @@ export function aceitarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): bo
     return false;
   pedido.etapa = 'accepted';
   pedido.aceitoEmSegundos = estado.segundosJogados;
-  eventos.push({ type: 'requestAccepted', regra: pedido.regra });
+  eventos.push({ type: 'pedidoAceito', regra: pedido.regra });
   return true;
 }
 
@@ -116,13 +116,13 @@ function ganhou(
 
 function ganhoDoEvento(estado: EstadoDoJogo, regras: RegrasDoPedido, evento: EventoDoJogo): number {
   switch (evento.type) {
-    case 'pieceTaken':
+    case 'pecaLevada':
       return regras.meta === 'material' ? evento.quantidade : 0;
-    case 'repairDone':
+    case 'consertoPronto':
       return regras.meta === 'repairAny' ? 1 : 0;
-    case 'targetCleared':
+    case 'alvoLimpo':
       return regras.meta === 'washStains' && estado.alvos[evento.alvo]?.tipo === 'dirt' ? 1 : 0;
-    case 'sold':
+    case 'vendido':
       return regras.meta === 'sellFull' && evento.pecas >= cargaCheia(estado, regras) ? 1 : 0;
     default:
       return 0;
@@ -194,8 +194,8 @@ export function atualizarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): 
     ((estado.reabertura.pedidosProntos * 37) %
       (PEDIDO.vaoMaximoEmSegundos - PEDIDO.vaoMinimoEmSegundos));
   pedido.proximaOfertaEmSegundos = estado.segundosJogados + vao;
-  eventos.push({ type: 'requestDone', regra: pedido.ultimaRegra, dinheiro });
-  if (regras.umaVez && !regras.osso) eventos.push({ type: 'dogFound' });
+  eventos.push({ type: 'pedidoCumprido', regra: pedido.ultimaRegra, dinheiro });
+  if (regras.umaVez && !regras.osso) eventos.push({ type: 'cachorroEncontrado' });
 }
 
 /** Média móvel do que a pessoa ganha por segundo, para o prêmio acompanhar o ritmo dela. */

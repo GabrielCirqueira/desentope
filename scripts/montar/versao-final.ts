@@ -1,6 +1,6 @@
 // Abre a versão final e joga nela, sem janela.
-//   node scripts/montar/versao-final.ts regioes   a de `dist/`, nas três regiões (F49)
-//   node scripts/montar/versao-final.ts linux     a de `dist-linux/`: joga 1 minuto, fecha e reabre (F50)
+//   node scripts/montar/versao-final.ts regioes   a de `dist/`, nas três regiões
+//   node scripts/montar/versao-final.ts linux     a de `dist-linux/`: joga 1 minuto, fecha e reabre
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -1,4 +1,4 @@
-// As latinhas da máquina de bebida (F28): soltos guardados no fim da lista, já contados como
+// As latinhas da máquina de bebida: soltos guardados no fim da lista, já contados como
 // catados, que voltam ao chão quando a máquina sai.
 
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';

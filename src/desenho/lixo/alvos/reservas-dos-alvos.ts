@@ -111,7 +111,7 @@ function criarPar(
   const monte = tipo === 'pile';
   const olhar = {
     castShadow: ajuste.sombras && ajuste.sombrasDoDetalhe && (monte || tipo === 'big'),
-    // No nível Leve, nada pequeno entra no reflexo da água (F42).
+    // No nível Leve, nada pequeno entra no reflexo da água.
     area:
       tipo === 'loose' || tipo === 'dirt' || !ajuste.sombrasDoDetalhe ? DESENHO.semReflexoArea : 0,
     coberto: monte && camada !== undefined,

@@ -10,7 +10,7 @@ const PARA_FORA = 'public/ui';
 const DESIGN = 'art/design/telas/img';
 const TENTATIVAS_DA_ABERTURA = 120;
 const ASSENTAMENTO_EM_MS = 7000;
-/** As que enchem a tela pesam mais: comprimidas demais, mancham (M30). */
+/** As que enchem a tela pesam mais: comprimidas demais, mancham. */
 const BYTES_MAXIMOS = { full: 900_000, pequeno: 200_000 };
 
 type Vetor = readonly [number, number, number];
@@ -92,7 +92,7 @@ const lancar = (foto: Foto) => `(async () => {
   const g = window.__game;
   const view = window.__view;
   const { pularPara } = await import('#regras/desenvolvimento/pular-para');
-  const { criarEstadoInicial } = await import('#regras/partida/estado');
+  const { criarEstadoInicial } = await import('#regras/partida/estado-inicial');
   const { recontar } = await import('#regras/lodo/lodo');
   const state = criarEstadoInicial(1);
   pularPara(state, { limpoEmPorcentagem: photo.percent });

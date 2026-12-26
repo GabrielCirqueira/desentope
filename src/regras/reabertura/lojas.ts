@@ -50,18 +50,18 @@ export function segurarLoja(
   const tabuas = reabertura.tabuasDaLoja[indice] ?? 0;
   // O esforço do pé de cabra, no começo de cada tábua.
   if (tabuas < LOJA.tabuas && reabertura.seguradaEmSegundos === 0)
-    eventos.push({ type: 'shopStrain', indice });
+    eventos.push({ type: 'lojaForcada', indice });
   reabertura.seguradaEmSegundos += dtEmSegundos;
   if (tabuas < LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.tabuaEmSegundos) {
     reabertura.tabuasDaLoja[indice] = tabuas + 1;
     reabertura.seguradaEmSegundos = 0;
-    eventos.push({ type: 'shopPlank', indice, plank: tabuas + 1 });
+    eventos.push({ type: 'tabuaDaLoja', indice, plank: tabuas + 1 });
     return;
   }
   if (tabuas >= LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.portaDeEnrolarEmSegundos) {
     reabertura.shopOpen[indice] = true;
     reabertura.seguradaEmSegundos = 0;
-    eventos.push({ type: 'shopOpened', indice });
+    eventos.push({ type: 'lojaAberta', indice });
     // A festa é da última porta: cada porta abre uma vez só, e a festa também.
     if (dadosDe(estado).lojas.every((_, i) => reabertura.shopOpen[i])) {
       reabertura.festaEmSegundos = FESTA.segundosParaJuntar;
@@ -91,6 +91,6 @@ export function atualizarAluguel(
     if (dinheiro <= 0) continue;
     estado.dinheiro += dinheiro;
     reabertura.aluguelEmSegundos[indice] = 0;
-    eventos.push({ type: 'rentPaid', indice, dinheiro });
+    eventos.push({ type: 'aluguelPago', indice, dinheiro });
   }
 }

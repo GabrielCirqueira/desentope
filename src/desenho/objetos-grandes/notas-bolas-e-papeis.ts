@@ -1,4 +1,4 @@
-// Notas do piano, bolas da sinuca e papéis do arquivo (F28). Cada um é uma instância só, criada na
+// Notas do piano, bolas da sinuca e papéis do arquivo. Cada um é uma instância só, criada na
 // carga; nada nasce no meio da partida.
 import {
   BoxGeometry,
@@ -213,12 +213,12 @@ export function criarExtrasDoGrande(cena: Scene) {
   let relogio = 0;
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'bigReleased' && evento.type !== 'targetHit') return;
+      if (evento.type !== 'grandeSolto' && evento.type !== 'alvoAtingido') return;
       const alvo = estado.alvos[evento.alvo];
       const mostrar = porModelo[alvo?.model ?? ''];
       if (!alvo || !mostrar) return;
       // Só o piano reage a cada tranco; os outros, quando saem.
-      if (evento.type === 'targetHit' && (mostrar !== notas || relogio < quietoAte)) return;
+      if (evento.type === 'alvoAtingido' && (mostrar !== notas || relogio < quietoAte)) return;
       quietoAte = relogio + ESPETACULO_DO_GRANDE.notas.vaoEmSegundos;
       // Com o chão alagado, as coisas caem na água, e não debaixo dela.
       mostrar.comecar(alvo.x, Math.max(alvo.y, pegarAguaDaPracaEmMetros(estado)), alvo.z);

@@ -1,4 +1,4 @@
-/** O gancho lançado (F03): a garra que voa, a corda e o que vem rolando. */
+/** O gancho lançado: a garra que voa, a corda e o que vem rolando. */
 export const DESENHO_DO_GANCHO = {
   /** Abaixo desta altura do modelo é a garra; acima, o cabo que fica na mão. */
   topoDaGarraEmMetros: 0.42,

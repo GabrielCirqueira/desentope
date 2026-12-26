@@ -1,4 +1,4 @@
-// Uma peça que se vê quebrar (F05): inteira, com riscos, e depois em pedaços que caem.
+// Uma peça que se vê quebrar: inteira, com riscos, e depois em pedaços que caem.
 import {
   Box3,
   BufferGeometry,

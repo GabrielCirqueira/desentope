@@ -1,4 +1,4 @@
-// Quem se senta no parque (F35, tópico 194). Os lugares saem das mesas e do coreto do mapa.
+// Quem se senta no parque. Os lugares saem das mesas e do coreto do mapa.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 export interface Assento {

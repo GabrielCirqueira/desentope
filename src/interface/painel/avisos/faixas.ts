@@ -58,7 +58,7 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'layerCleared') return;
+      if (evento.type !== 'areaEsvaziada') return;
       const material = areas[evento.indiceDaArea];
       if (material) fila.push(faixaDaArea(estado, evento.indiceDaArea, material));
     },

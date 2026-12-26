@@ -29,12 +29,12 @@ export function aplicarDanoDoGrande(
   const alvo = estado.alvos[indice];
   const area = dadosDe(estado).areas[alvo?.area ?? -1];
   if (alvo?.tipo !== 'big' || !area || alvo.pecasRestantes === 0) return 0;
-  eventos.push({ type: 'targetHit', alvo: indice });
+  eventos.push({ type: 'alvoAtingido', alvo: indice });
   alvo.dano += potencia.strength;
   if (alvo.dano < totalDoGrande(dadosDe(estado), alvo)) return 0;
   // O dinheiro entra agora, ao soltar, e não quando o objeto termina de voar.
   const pecas = pagarInteiro(estado, alvo, eventos);
-  eventos.push({ type: 'bigReleased', alvo: indice });
+  eventos.push({ type: 'grandeSolto', alvo: indice });
   terminarAlvo(estado, alvo, eventos);
   return pecas;
 }

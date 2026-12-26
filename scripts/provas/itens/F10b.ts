@@ -6,7 +6,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.olharPara({ x: -6.5, z: 1, altura: 0 }, 4);
   await p.segundos(1);
   for (const mao of ['hook', 'scrubber']) {
-    await p.rodar(`__palco.jogo.enviar({ type: 'selectTool', ferramenta: '${mao}' })`);
+    await p.rodar(`__palco.jogo.enviar({ type: 'escolherFerramenta', ferramenta: '${mao}' })`);
     for (const quadro of [1, 5, 11, 16]) {
       await p.passo(quadro === 1 ? 1 : quadro === 5 ? 4 : quadro === 11 ? 6 : 5);
       await p.foto(`${mao}-${String(quadro).padStart(2, '0')}`);

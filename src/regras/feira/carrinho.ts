@@ -1,4 +1,4 @@
-// O carrinho da feira (F26, tópico 187): empurrado, vira com atraso de 0,15 s, desce rampa 15%
+// O carrinho da feira: empurrado, vira com atraso de 0,15 s, desce rampa 15%
 // mais rápido, não sobe escada nem mureta, puxa o lixo parado a 6 m e volta chamado com E a >20 m.
 
 import { MOVER_DO_CARRINHO } from '#configuracao/feira/carrinho';

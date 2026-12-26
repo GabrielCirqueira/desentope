@@ -54,7 +54,7 @@ export function criarFinal(cena: Scene, todoLugar: Scene, modelos: AcervoDeModel
   const tampao = criarDesenhoDoFinal(cena, modelos);
   const papelColorido = criarPapelColorido(cena);
   const fogos = criarFogos(todoLugar);
-  // O troféu do Cidade 100% (tópico 196).
+  // O troféu do Cidade 100%.
   const trofeu = modelos.pegarModelo('trophy').clone();
   trofeu.position.set(
     REABERTURA.fountain.x + DESENHO_DO_FINAL.trophy.dx,
@@ -72,8 +72,8 @@ export function criarFinal(cena: Scene, todoLugar: Scene, modelos: AcervoDeModel
       fogos.atualizar(dtEmSegundos);
     },
     reagir(evento: EventoDoJogo): void {
-      if (evento.type === 'finaleEnded' || evento.type === 'cityParty') papelColorido.estouro();
-      if (evento.type === 'cityParty' && evento.perfeito) {
+      if (evento.type === 'finalAcabou' || evento.type === 'festaDaCidade') papelColorido.estouro();
+      if (evento.type === 'festaDaCidade' && evento.perfeito) {
         fogos.comecar(DESENHO_DO_FINAL.fogosEmSegundos);
       }
     },
@@ -86,7 +86,7 @@ export function criarReabertura(cena: Scene) {
   const onda = criarOnda(cena);
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'areaCleared') return;
+      if (evento.type !== 'areaLimpa') return;
       const ralo = estado.alvos.find((t) => t.tipo === 'drain' && t.area === evento.area);
       if (ralo) onda.comecar(ralo.x, ralo.y, ralo.z);
     },
@@ -159,7 +159,7 @@ export function criarDesenhoDoDinheiro(
   const vendas = criarDesenhoDasVendas(cena, camera, modelos);
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type === 'bigBonus') moedas.estouro(evento.x, 0, evento.z);
+      if (evento.type === 'bonusDoGrande') moedas.estouro(evento.x, 0, evento.z);
       vendas.reagir(evento, estado);
       aluguel.reagir(evento, estado);
     },

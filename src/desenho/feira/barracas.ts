@@ -1,4 +1,4 @@
-// As barracas da feira (tópico 188): um retângulo pintado no chão onde falta montar; montada, ela
+// As barracas da feira: um retângulo pintado no chão onde falta montar; montada, ela
 // cresce de baixo para cima. Fica no grupo da região, que se solta ao sair dela.
 
 import {

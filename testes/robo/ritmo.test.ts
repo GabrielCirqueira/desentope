@@ -52,14 +52,14 @@ describe.each(runs)('ritmo: %s', (_nome, route, rodar) => {
     expect(pegarMaisLongoParado(rodar)).toBeLessThanOrEqual(metas.paradoMaximoEmSegundos);
   });
 
-  // Era "limpar é metade do jogo": hoje limpar lodo é uma ferramenta entre nove (lote 8).
+  // Era "limpar é metade do jogo": hoje limpar lodo é uma ferramenta entre nove.
   it('o jogo é mexer na sujeira, e vender é pouco', () => {
     const trabalho = parte(rodar, 'clean', 'pass', 'pile', 'big', 'drain');
     expect(trabalho).toBeGreaterThanOrEqual(metas.parteDoTrabalhoMinimo);
     expect(parte(rodar, 'sell')).toBeLessThanOrEqual(metas.parteDaVendaMaxima);
   });
 
-  // Era de 3 minutos por ação; o lote 8 pede até 4 com a mesma ferramenta.
+  // Até 4 minutos com a mesma ferramenta.
   it('nada dura tempo demais seguido', () => {
     expect(rodar.maisLongoSequenciaEmSegundos).toBeLessThanOrEqual(metas.sequenciaMaximaEmSegundos);
   });

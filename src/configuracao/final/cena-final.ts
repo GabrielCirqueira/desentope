@@ -22,7 +22,7 @@ export const DESENHO_DO_FINAL = {
   etapasDaRachadura: 3,
   /** Cidade 100%: fogos durante estes segundos. */
   fogosEmSegundos: 10,
-  /** O troféu do Cidade 100%, ao lado da fonte da praça (tópico 196). */
+  /** O troféu do Cidade 100%, ao lado da fonte da praça. */
   trophy: { dx: 3.2, dz: 0.6, escala: 2.2 },
   tremorEmMetros: 0.04,
   /** Quanto cada pedaço se afasta a cada estágio de rachadura. */

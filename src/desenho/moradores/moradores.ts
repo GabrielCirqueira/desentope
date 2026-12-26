@@ -90,10 +90,10 @@ export function criarMoradores(cena: Object3D, modelos: AcervoDeModelos): Desenh
     },
     reagir(evento) {
       if (
-        evento.type === 'areaCleared' ||
-        evento.type === 'shopOpened' ||
-        evento.type === 'repairDone' ||
-        evento.type === 'requestDone'
+        evento.type === 'areaLimpa' ||
+        evento.type === 'lojaAberta' ||
+        evento.type === 'consertoPronto' ||
+        evento.type === 'pedidoCumprido'
       )
         andarilhos.comemorar();
     },

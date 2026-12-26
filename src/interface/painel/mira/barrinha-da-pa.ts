@@ -17,7 +17,7 @@ export function criarMedidorDaPa(pai: HTMLElement) {
   let resultadoAte = 0;
   return {
     reagir(evento: EventoDoJogo): void {
-      if (evento.type !== 'shovelThrown') return;
+      if (evento.type !== 'paJogada') return;
       resultadoAte = performance.now() + RESULTADO_EM_SEGUNDOS * 1000;
       caixa.dataset.resultado = evento.quality;
       enchimento.style.height = porcentagem(evento.carga);

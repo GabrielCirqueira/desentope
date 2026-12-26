@@ -15,6 +15,14 @@ import {
   recolherMoedaDaRegiaoNoAlcance,
 } from '#regras/regioes/moedas-antigas';
 
+/** Os raros já achados e os já anunciados. Parte do estado do jogo. */
+export interface ParteDosRaros {
+  /** Raros já coletados. Os que esperam coleta saem da semente e das peças tiradas. */
+  rarosAchados: IdDoRaro[];
+  /** Raros que já foram avisados como aparecidos. Não vai para o arquivo: ao abrir, avisa de novo. */
+  rarosAnunciados: IdDoRaro[];
+}
+
 /** Os raros de uma área, na ordem da prateleira. */
 export function pegarRarosDaArea(indiceDaArea: number): IdDoRaro[] {
   const area = MATERIAIS[indiceDaArea]?.id;
@@ -125,7 +133,7 @@ export function anunciarRaros(estado: EstadoDoJogo, eventos: EventoDoJogo[]): vo
   for (const id of pegarRarosVisiveis(estado)) {
     if (estado.rarosAnunciados.includes(id)) continue;
     estado.rarosAnunciados.push(id);
-    eventos.push({ type: 'rareRevealed', id });
+    eventos.push({ type: 'raroRevelado', id });
   }
 }
 
@@ -156,7 +164,7 @@ export function recolherRaroNoAlcance(estado: EstadoDoJogo, eventos: EventoDoJog
   const dinheiro = pegarPremioDoRaro(alvo.area);
   estado.dinheiro += dinheiro;
   estado.rarosAchados.push(id);
-  eventos.push({ type: 'rareCollected', id, dinheiro });
+  eventos.push({ type: 'raroColetado', id, dinheiro });
   return true;
 }
 

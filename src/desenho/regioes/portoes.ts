@@ -1,4 +1,4 @@
-// Os dois portões da praça (F24, tópico 185): esconde o prédio atrás de cada grade sem mexer no
+// Os dois portões da praça: esconde o prédio atrás de cada grade sem mexer no
 // mapa gravado, monta a entrada de 6 m com paredes, chão, fachada ao fundo e 3 peças da região,
 // e gira a grade na dobradiça com os cones saltando ao abrir.
 import { Group, type Object3D, type Scene } from 'three';

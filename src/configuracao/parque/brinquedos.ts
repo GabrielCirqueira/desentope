@@ -1,4 +1,4 @@
-// Os brinquedos do parque (lote 10, tópico 193): E perto de um deles já montado o usa.
+// Os brinquedos do parque: E perto de um deles já montado o usa.
 export const BRINQUEDOS = {
   alcanceEmMetros: 2.6,
   /** O coreto fica no meio do parque, no mapa (`region-park.json`). */
@@ -7,7 +7,7 @@ export const BRINQUEDOS = {
   idsDoLugar: ['swing-1', 'slide-1', 'seesaw-1'],
 } as const;
 
-/** Banco consertado, em qualquer região: E senta (tópico 165). Não conta como brinquedo. */
+/** Banco consertado, em qualquer região: E senta. Não conta como brinquedo. */
 export const BANCO = { id: 'bench', alcanceEmMetros: 2.4, model: 'bench' } as const;
 
 /** Peças consertadas em que E senta ou balança, na praça e fora dela: o modelo inteiro e o movimento. */
@@ -27,7 +27,7 @@ export const PASSEIOS_DO_BRINQUEDO: Record<
     alturaEmMetros: number;
     inclinacaoEmRadianos: number;
     tipo: 'swing' | 'descent' | 'hop';
-    /** Fica nele até a pessoa andar (tópico 165). */
+    /** Fica nele até a pessoa andar. */
     segurada?: boolean;
   }
 > = {
@@ -72,7 +72,7 @@ export const SENTAR = {
 /** Quantas idas e vindas o balanço e a gangorra dão no tempo todo. */
 export const CICLOS_DO_PASSEIO_DO_BRINQUEDO = 2;
 
-/** O aluguel das barracas da feira (tópico 188): junta até o limite e se recebe passando perto. */
+/** O aluguel das barracas da feira: junta até o limite e se recebe passando perto. */
 export const ALUGUEL_DA_BARRACA = {
   aluguelPorParteDoMinuto: 0.02,
   maximoEmMinutos: 8,

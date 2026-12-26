@@ -1,4 +1,4 @@
-// Salva e abre no meio de dez coisas (F47): nada some e nada duplica.
+// Salva e abre no meio de dez coisas: nada some e nada duplica.
 // Cada caso compara a partida que seguiu sem fechar com a que foi salva e aberta.
 
 import { LIMITES } from '#aplicacao/partida/armazenamento';
@@ -9,7 +9,8 @@ import { capacidadeDoCarrinho, estacionarCarrinhoNaPessoa } from '#regras/feira/
 import { ferramentaNecessaria } from '#regras/ferramentas/comum/posse-e-troca';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import type { Acao } from '#regras/partida/acoes';
-import { criarEstadoInicial, type EstadoDoJogo } from '#regras/partida/estado';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
 import { passo } from '#regras/partida/passo';
 import { pegarRarosVisiveis } from '#regras/raros/raros';
@@ -21,8 +22,8 @@ import { colocarEm, ficarNoAlvo } from '../../testes/apoio/parar-diante.ts';
 import { aceitarPedido } from '../../testes/robo/reabertura.ts';
 
 const PASSO = 1 / 60;
-const SEGURAR_E: Acao[] = [{ type: 'sellHold' }];
-const USO: Acao[] = [{ type: 'use' }];
+const SEGURAR_E: Acao[] = [{ type: 'segurarE' }];
+const USO: Acao[] = [{ type: 'usar' }];
 
 const total = (lista: readonly (number | undefined)[]): number =>
   lista.reduce<number>((todos, valor) => todos + (valor ?? 0), 0);

@@ -1,5 +1,5 @@
 // Os alvos da região em que a pessoa está: ao trocar de região a reserva é refeita, porque cada
-// região tem a lista dela (lote 10, tópico 186).
+// região tem a lista dela.
 import type { PerspectiveCamera, Scene } from 'three';
 import { QUANTIDADE_DE_ALVOS } from '#configuracao/lixo/areas-da-praca';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';

@@ -1,4 +1,4 @@
-// O que cada objeto grande da feira faz ao ser arrancado (F28, tópico 189).
+// O que cada objeto grande da feira faz ao ser arrancado.
 
 /** As latinhas que caem da máquina de bebida: soltos de verdade, que se catam. */
 export const LATINHAS_DA_MAQUINA_DE_LATINHAS = {

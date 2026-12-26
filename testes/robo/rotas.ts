@@ -5,7 +5,7 @@ export type Route = 'easy' | 'expensive' | 'random';
 
 export const ROUTES: readonly Route[] = ['easy', 'expensive', 'random'];
 
-/** O concreto só abre com 4 áreas limpas (D8): se viria antes, vai para logo depois delas. */
+/** O concreto só abre com 4 áreas limpas: se viria antes, vai para logo depois delas. */
 function esperarTrava(ordem: number[]): number[] {
   const lugar = ordem.indexOf(TRAVA_DA_AREA.area);
   if (lugar >= TRAVA_DA_AREA.areasNecessarias) return ordem;

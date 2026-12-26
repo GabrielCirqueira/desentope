@@ -1,4 +1,4 @@
-// Quem mostra a região em que a pessoa está (lote 10, tópico 184): a praça fica escondida enquanto
+// Quem mostra a região em que a pessoa está: a praça fica escondida enquanto
 // se está fora, e a região de fora se monta ao entrar e se solta ao sair.
 import { Group, type Object3D, type Scene } from 'three';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';

@@ -153,5 +153,5 @@ export const QUANTIDADE_DE_ALVOS = AREAS.reduce(
   0,
 );
 
-/** O concreto rende muito: os montes e objetos grandes dele esperam estas áreas prontas (D8). */
+/** O concreto rende muito: os montes e objetos grandes dele esperam estas áreas prontas. */
 export const TRAVA_DA_AREA = { area: 7, areasNecessarias: 4 } as const;

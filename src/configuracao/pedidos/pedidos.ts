@@ -1,4 +1,4 @@
-// Os 10 chamados dos moradores (lote 9, tópico 173). Cada um é uma linha da tabela.
+// Os 10 chamados dos moradores. Cada um é uma linha da tabela.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 export type TipoDaMeta =
@@ -118,7 +118,7 @@ export const PEDIDOS: readonly RegrasDoPedido[] = [
     meta: 'washStains',
     quantia: 3,
   },
-  // A feira (tópico 190): cada um pede a seu jeito.
+  // A feira: cada um pede a seu jeito.
   {
     id: 'manoel-space',
     mandante: 'manoel',
@@ -161,7 +161,7 @@ export const PEDIDOS: readonly RegrasDoPedido[] = [
     quantia: 1,
     model: 'piano',
   },
-  // O parque (tópico 194).
+  // O parque.
   {
     id: 'cida-shade',
     mandante: 'cida',
@@ -231,7 +231,7 @@ export const PEDIDO = {
   ],
 } as const;
 
-/** Os tomates do Seu Jorge (F31): rolaram pelo corredor e em volta, e se catam passando por cima. */
+/** Os tomates do Seu Jorge: rolaram pelo corredor e em volta, e se catam passando por cima. */
 export const CACA_DO_TOMATE = {
   pontos: [
     [-12, -4.8],

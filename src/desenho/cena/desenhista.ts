@@ -39,7 +39,7 @@ export function criarDesenhista(pai: HTMLElement, nivel: NivelDaQualidade): WebG
     powerPreference: 'high-performance',
   });
   desenhista.shadowMap.enabled = ajuste.sombras;
-  // A barraca da feira é montada com um corte que sobe (tópico 188).
+  // A barraca da feira é montada com um corte que sobe.
   desenhista.localClippingEnabled = true;
   instalarTom(desenhista);
   desenhista.shadowMap.type = PCFShadowMap;
