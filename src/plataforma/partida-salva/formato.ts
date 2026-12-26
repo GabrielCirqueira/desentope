@@ -4,7 +4,8 @@
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EtapaDoFinal } from '#regras/final/final';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import type { AlvoDoMoveu, AlvoSalvo, Retrato } from '#regras/partida/partida-salva';
+import type { AlvoDoMoveu, AlvoSalvo } from '#regras/partida/alvos-e-carrinho-salvos';
+import type { Retrato } from '#regras/partida/partida-salva';
 import type { EstadoDaReabertura, EtapaDoPedido } from '#regras/reabertura/reabertura';
 import type { RegioesSalvas } from '#regras/regioes/guardar-regioes';
 
@@ -141,6 +142,8 @@ export interface PartidaNoArquivo {
   regionProgress?: Partial<Record<Regiao, number>> | undefined;
   regionsOpen?: Regiao[] | undefined;
   regions?: RegioesNoArquivo | undefined;
+  trackedMission?: string | null | undefined;
+  chaptersPaid?: string[] | undefined;
 }
 
 /** Uma linha das amostras de ritmo, guardadas à parte (`samples.v1`). */

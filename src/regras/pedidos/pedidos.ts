@@ -19,11 +19,14 @@ function presente(estado: EstadoDoJogo): IdDoMorador[] {
   return MANDANTES.filter((id) => chegouDoMorador(estado, id));
 }
 
-/** O que a pessoa ganharia nos segundos do prêmio jogando normal, medido nos últimos 5 minutos. */
+/** O que a pessoa ganharia neste tempo jogando normal, medido nos últimos 5 minutos. */
+export const ganhoPeloRitmo = (estado: EstadoDoJogo, segundos: number): number =>
+  Math.round(estado.reabertura.taxaDaRenda * segundos);
+
 function premioPara(estado: EstadoDoJogo): number {
   const premio = Math.max(
     PEDIDO.premioMinimoEmDinheiro,
-    Math.round(estado.reabertura.taxaDaRenda * PEDIDO.premioEmSegundos),
+    ganhoPeloRitmo(estado, PEDIDO.premioEmSegundos),
   );
   return temVantagem(estado, 'requestPay')
     ? Math.round(premio * VANTAGENS.fatorDoPagamentoDoPedido)

@@ -48,6 +48,7 @@ const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
   aluguelPago: 'rent',
   pedidoOferecido: 'requestOffer',
   pedidoAceito: 'requestAccept',
+  capituloPronto: 'requestDone',
   pedidoCumprido: 'requestDone',
   cachorroEncontrado: 'dog',
   cachorroLatiu: 'dog',

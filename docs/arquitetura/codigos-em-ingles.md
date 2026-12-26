@@ -27,6 +27,7 @@ O arquivo salvo tem o próprio formato em `src/plataforma/partida-salva/formato.
 | `none`, `plug`, `draining`, `done` | nenhuma, tampão, escoando, acabou (etapas do final) | |
 | `none`, `offered`, `accepted` | nenhum, oferecido, aceito (etapas do pedido) | |
 | `none`, `repair`, `shop`, `gate` | nada, conserto, loja, portão (o que E segura) | |
+| `chapter`, `repair`, `shop`, `gate`, `plug` | capítulo, conserto, loja, portão, tampão (começo do código da missão marcada: `repair/plaza/1`) | |
 | `cida`, `jorge`, `manoel`, `leo` | os moradores | modelos, textos |
 | `wipe`, `pull`, `sell`, `buy`, `collection`, `run`, `pile`, `big`, `drain` | esfregar, puxar, vender, comprar, coleção, correr, monte, grande, ralo (o que a pessoa já fez) | dicas (textos) |
 

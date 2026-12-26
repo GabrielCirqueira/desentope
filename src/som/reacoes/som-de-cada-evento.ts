@@ -58,6 +58,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   pedidoOferecido: 'requestOffer',
   pedidoAceito: 'requestAccept',
   tomateCatado: 'coin, mais agudo',
+  capituloPronto: 'requestDone',
   pedidoCumprido: 'requestDone',
   cachorroEncontrado: 'dog',
   cachorroLatiu: 'dog',

@@ -97,8 +97,13 @@
 - **Pendente**: As passadas do Escovão são a conta da regra do lodo e não foram medidas jogando.
 - **Arquivos**: `src/regras/comercio/rendimento-das-ferramentas.ts`, `src/interface/telas/barraca/rendimento-do-artigo.ts`, `src/interface/telas/barraca/artigos.ts`, `src/desenho/ferramentas/comum/brilho-da-compra.ts`, `scripts/medir/rendimento.ts`
 
-### ⏳ Tópico 320 — Missões nas regras
-- **Status**: Pendente
+### ✅ Tópico 320 — Missões nas regras
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: As missões nasceram nas regras: um capítulo por área nas três regiões, com limpar, abrir o ralo e consertar, mais cada conserto, barraca, muda, brinquedo, loja, portão e o tampão. Tudo é lido das regras que já existiam. O jogo escolhe a principal e a mais perto, paga o fim do capítulo uma vez e guarda a missão marcada e os capítulos pagos em campos opcionais do arquivo.
+- **Verificação**: `scripts/conferir/regras/missoes.ts` passou inteiro: as 68 missões cobrem todas as áreas, ralos, consertos e lojas, os 2 portões e o tampão; partida nova, 72% com a mesa quebrada, marcar e desmarcar, marcada que termina, ida à feira, gravar e reabrir, e as 9 partidas antigas sem prêmio repetido. Refazer a lista levou 0,44 ms.
+- **Pendente**: O prêmio do capítulo aumenta o dinheiro da partida; o ritmo do robô é acertado no 327.
+- **Arquivos**: `src/configuracao/missoes/capitulos.ts`, `src/regras/missoes/missoes.ts`, `src/regras/missoes/capitulos.ts`, `src/regras/missoes/lista-de-missoes.ts`, `src/regras/missoes/estado-das-missoes.ts`, `src/regras/missoes/situacao.ts`, `src/regras/partida/passo.ts`, `src/regras/partida/partida-salva.ts`, `scripts/conferir/regras/missoes.ts`, `docs/funcionalidades/missoes.md`
 
 ### ⏳ Tópico 321 — O cartão fixo
 - **Status**: Pendente

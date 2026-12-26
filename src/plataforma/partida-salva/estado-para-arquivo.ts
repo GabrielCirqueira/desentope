@@ -162,4 +162,6 @@ export const partidaParaArquivo = (estado: Retrato): PartidaNoArquivo =>
     regionProgress: estado.progressoDaRegiao,
     regionsOpen: estado.regioesAbertas,
     regions: estado.regioes && regioesParaArquivo(estado.regioes),
+    trackedMission: estado.missaoMarcada,
+    chaptersPaid: estado.capitulosPagos,
   });

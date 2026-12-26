@@ -161,4 +161,6 @@ export const partidaDoArquivo = (arquivo: PartidaNoArquivo): Retrato =>
     progressoDaRegiao: arquivo.regionProgress,
     regioesAbertas: arquivo.regionsOpen,
     regioes: arquivo.regions && regioesDoArquivo(arquivo.regions),
+    missaoMarcada: arquivo.trackedMission,
+    capitulosPagos: arquivo.chaptersPaid,
   });

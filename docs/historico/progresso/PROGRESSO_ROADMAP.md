@@ -340,7 +340,7 @@
 | 317 | A receita da pá nas outras ferramentas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 318 | Vender ainda melhor | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 319 | A loja mostra o que muda de verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 320 | Missões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 320 | Missões nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 321 | O cartão fixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 322 | O caderno de missões e o caminho até elas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 323 | O fim de um capítulo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

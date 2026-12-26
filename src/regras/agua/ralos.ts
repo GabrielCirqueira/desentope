@@ -7,7 +7,7 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** O ralo da área, que é sempre um só. */
-function raloDe(estado: EstadoDoJogo, area: number): Alvo | undefined {
+export function raloDe(estado: EstadoDoJogo, area: number): Alvo | undefined {
   return estado.alvos.find((alvo) => alvo.tipo === 'drain' && alvo.area === area);
 }
 

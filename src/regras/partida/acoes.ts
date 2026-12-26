@@ -24,6 +24,8 @@ export type Acao =
   | { type: 'escolherFerramenta'; ferramenta: IdDaFerramentaDeGari | null }
   /** Passa pelo portão para outra região; só vale se ela estiver aberta. */
   | { type: 'entrarNaRegiao'; regiao: IdDaRegiao }
+  /** Marca uma missão no caderno (ou desmarca, com nulo). */
+  | { type: 'marcarMissao'; missao: string | null }
   /** A cidade ficou limpa: a festa na fonte. */
   | { type: 'comemorar' }
   /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */

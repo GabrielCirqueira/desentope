@@ -101,6 +101,8 @@ export type EventoDoJogo =
   | { type: 'regiaoAberta'; regiao: IdDaRegiao }
   | { type: 'passarPeloPortao'; regiao: IdDaRegiao }
   | { type: 'aluguelPago'; indice: number; dinheiro: number }
+  /** Um capítulo acabou: área limpa, ralo aberto e tudo dela consertado. */
+  | { type: 'capituloPronto'; regiao: IdDaRegiao; area: number; dinheiro: number }
   | { type: 'pedidoOferecido'; regra: number }
   | { type: 'pedidoAceito'; regra: number }
   | { type: 'tomateCatado' }

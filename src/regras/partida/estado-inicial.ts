@@ -17,6 +17,7 @@ import { criarAreas } from '#regras/lixo/areas/areas';
 import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
 import { criarLodo } from '#regras/lodo/criar-lodo';
 import { criarFerramentaDoChao } from '#regras/lodo/escovao/estado-do-escovao';
+import { criarMissoes } from '#regras/missoes/estado-das-missoes';
 import { criarBichos } from '#regras/moradores/estado-dos-bichos';
 import { trocarGrandeRepetido } from '#regras/objetos-grandes/troca-de-repetidos';
 import { criarBrinquedos } from '#regras/parque/brinquedos';
@@ -45,6 +46,12 @@ const nadaFeito = (): EstadoDoJogo['done'] => ({
   drain: false,
 });
 
+const bolsoVazio = () => ({
+  dinheiro: 0,
+  niveis: { size: 0, strength: 0, speed: 0, backpack: 0 },
+  backpack: MATERIAIS.map(() => 0),
+});
+
 export function criarEstadoInicial(
   semente: number,
   quantidadeDeAreas: number = MATERIAIS.length,
@@ -59,9 +66,7 @@ export function criarEstadoInicial(
     pecasRestantes: MATERIAIS[0].pecas,
     dano: 0,
     esperaDaPuxadaEmSegundos: 0,
-    dinheiro: 0,
-    niveis: { size: 0, strength: 0, speed: 0, backpack: 0 },
-    backpack: MATERIAIS.map(() => 0),
+    ...bolsoVazio(),
     terminado: false,
     rarosAchados: [],
     rarosAnunciados: [],
@@ -87,6 +92,7 @@ export function criarEstadoInicial(
     progressoDaRegiao: {},
     cidadePerfeita: false,
     brinquedos: criarBrinquedos(),
+    missoes: criarMissoes(),
     bichos: criarBichos(),
     rega: criarRega(),
     regioesAbertas: [],

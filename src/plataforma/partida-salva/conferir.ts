@@ -51,6 +51,14 @@ function temRegioesValidas(dados: Campos, limites: LimitesDoSalvamento): boolean
   );
 }
 
+/** Missão marcada e capítulos pagos: ausentes (partida antiga) valem. */
+function temMissoesValidas({ trackedMission: marcada, chaptersPaid: pagos }: Campos): boolean {
+  if (marcada !== undefined && marcada !== null && typeof marcada !== 'string') return false;
+  return (
+    pagos === undefined || (Array.isArray(pagos) && pagos.every((id) => typeof id === 'string'))
+  );
+}
+
 function temRarosValidos(
   { raresFound: rarosAchados }: Campos,
   limites: LimitesDoSalvamento,
@@ -118,6 +126,7 @@ function ehRetrato(
     temFerramentasValidas(dados) &&
     temReaberturaValida(dados) &&
     temRegioesValidas(dados, limites) &&
+    temMissoesValidas(dados) &&
     temRarosValidos(dados, limites) &&
     ['none', 'plug', 'draining', 'done'].includes(dados.finaleStage as string) &&
     temNumerosValidos(dados, limites) &&

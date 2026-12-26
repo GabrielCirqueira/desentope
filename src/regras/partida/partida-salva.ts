@@ -9,23 +9,25 @@ import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-tro
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { comecarFinal, type EtapaDoFinal } from '#regras/final/final';
 import { criarPoseDoJogador, type PoseDoJogador, podeFicarEm } from '#regras/jogador/jogador';
-import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { foiMexido } from '#regras/lixo/areas/area-presa';
 import { ehAreaPronta, todasAreasProntas } from '#regras/lixo/areas/area-pronta';
 import { criarAreas } from '#regras/lixo/areas/areas';
 import { seguirFoco } from '#regras/lixo/usar/avisar-por-area';
 import { codificarLodo, decodificarLodo } from '#regras/lodo/lodo-compactado';
+import { darPorPagos } from '#regras/missoes/missoes';
+import {
+  type AlvoDoMoveu,
+  type AlvoSalvo,
+  arredondar,
+  salvarAlvo,
+  salvarCarrinho,
+} from '#regras/partida/alvos-e-carrinho-salvos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarAlvosColocados, criarEstadoInicial } from '#regras/partida/estado-inicial';
 import type { EstadoDaReabertura } from '#regras/reabertura/reabertura';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { lugarDe, type RegioesSalvas } from '#regras/regioes/guardar-regioes';
 import { carregarRegioes, salvarRegioes } from '#regras/regioes/regioes';
-
-/** O que falta de cada alvo: peças, o dano da peça da vez e, no monte lavado, o quanto. */
-export type AlvoSalvo = [piecesLeft: number, damage: number, wash?: number];
-/** Um solto que saiu do lugar (varrido): índice, x, y e z. */
-export type AlvoDoMoveu = [index: number, x: number, y: number, z: number];
 
 /** Só o necessário para retomar a partida. O que é calculado ou sorteado pela semente não entra. */
 export interface Retrato {
@@ -62,31 +64,10 @@ export interface Retrato {
   progressoDaRegiao?: RegioesSalvas['progressoDaRegiao'];
   regioesAbertas?: RegioesSalvas['regioesAbertas'];
   regioes?: RegioesSalvas['regioes'];
+  /** A missão marcada e os capítulos já pagos; partida antiga não tem. */
+  missaoMarcada?: string | null;
+  capitulosPagos?: string[];
 }
-
-const arredondar = (valor: number, lugares: number): number => {
-  const escala = 10 ** lugares;
-  return Math.round(valor * escala) / escala;
-};
-
-function salvarAlvo({ pecasRestantes, dano, lavagem }: Alvo): AlvoSalvo {
-  const mantido = arredondar(dano, 3);
-  return lavagem > 0
-    ? [pecasRestantes, mantido, arredondar(lavagem, 2)]
-    : [pecasRestantes, mantido];
-}
-
-const salvarCarrinho = ({
-  x,
-  z,
-  giro,
-  carga,
-}: EstadoDoCarrinho): NonNullable<Retrato['carrinho']> => ({
-  x: arredondar(x, 2),
-  z: arredondar(z, 2),
-  giro: arredondar(giro, 3),
-  carga: [...carga],
-});
 
 export function tirarRetrato(estado: EstadoDoJogo): Retrato {
   const comeco = criarAlvosColocados(estado.semente);
@@ -130,6 +111,8 @@ export function tirarRetrato(estado: EstadoDoJogo): Retrato {
     jogador: { ...estado.jogador },
     segundosJogados: estado.segundosJogados,
     done: { ...estado.done },
+    missaoMarcada: estado.missoes.marcada,
+    capitulosPagos: [...estado.missoes.capitulosPagos],
     ...salvarRegioes(estado),
   };
 }
@@ -175,6 +158,8 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
     regioesAbertas,
     regioes,
     carrinho,
+    missaoMarcada,
+    capitulosPagos,
     ...salvo
   } = structuredClone(retrato);
   Object.assign(estado, salvo);
@@ -191,6 +176,9 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
   retomarFinal(estado);
   estado.aguaEmMetros = pegarNivelDaAgua(estado);
   carregarRegioes(estado, { regiao, progressoDaRegiao, regioesAbertas, regioes });
+  estado.missoes.marcada = missaoMarcada ?? null;
+  if (capitulosPagos) estado.missoes.capitulosPagos = capitulosPagos;
+  else darPorPagos(estado);
   // Uma posição onde não dá para ficar volta ao ponto de partida.
   if (!podeFicarEm(dadosDe(estado), estado.jogador.x, estado.jogador.z))
     estado.jogador = criarPoseDoJogador();

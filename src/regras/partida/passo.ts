@@ -18,6 +18,7 @@ import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import { atualizarUso } from '#regras/lixo/usar/usar';
 import { atualizarFerramentaDoChao } from '#regras/lodo/escovao/escovao';
 import { limparZona } from '#regras/lodo/limpar-de-uma-vez';
+import { atualizarMissoes } from '#regras/missoes/missoes';
 import { atualizarBichos } from '#regras/moradores/bichos';
 import { atualizarAluguelDaBarraca } from '#regras/parque/aluguel-das-barracas';
 import { anunciarRegiaoLimpa, atualizarBrinquedos } from '#regras/parque/brinquedos';
@@ -105,5 +106,6 @@ export function passo(
   lembrarAcoes(estado, eventos);
   atualizarNovidade(estado);
   registrarCorrida(estado, eventos);
+  atualizarMissoes(estado, acoes, dtEmSegundos, eventos);
   return eventos;
 }

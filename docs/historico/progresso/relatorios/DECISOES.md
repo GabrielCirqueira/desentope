@@ -103,3 +103,7 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **318:** o placar que pisca na carga cheia é o visor da caçamba, junto com o total na tela: é para onde a pessoa está olhando. O placar da praça fica do outro lado.
 - **318:** lama cai com o som de pneu, e folhas, sacolas e garrafas com o som leve, porque o pacote traz cinco materiais.
 - **316:** a borda da marreta acende uma vez e fica acesa, em vez de piscar sem parar.
+- **320, ordem do capítulo:** todos os consertos, barracas, mudas e brinquedos são de algum capítulo. O que se monta vai para a área mais próxima, porque o mapa não diz a área dele.
+- **320, região ainda não visitada:** aparece inteira na lista, presa pelo portão, mesmo depois de pago. Ela só passa a existir quando alguém entra.
+- **320, principal:** sem marca, o jogo mostra o primeiro capítulo por fazer da região onde a pessoa está, e não o da praça.
+- **320, prêmio do capítulo:** a vantagem da Barbearia não aumenta esse prêmio; ela é dos pedidos.
