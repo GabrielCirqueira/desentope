@@ -2,7 +2,6 @@
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/opcoes.css';
 
 export type HelpTab = 'keyboard' | 'pad';
 

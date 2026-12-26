@@ -24,6 +24,7 @@ import { getRegionModels } from '#desenho/regioes/regiao';
 import { createLoadingScreen } from '#interface/telas/entrada/carregando';
 import { createWebPlatform } from '#plataforma/navegador';
 import type { Platform } from '#plataforma/plataforma';
+import '../interface/estilos/estilos.css';
 
 /** Atalhos de endereço: `?camera=mid`, `?water=2`, `?nolock`. Só em desenvolvimento. */
 function readDevParams() {

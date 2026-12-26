@@ -2,11 +2,10 @@
 import { UPGRADE_IDS, type UpgradeId } from '#configuracao/comercio/melhorias';
 import { createUpgradeCard } from '#interface/pecas/cartao-de-melhoria';
 import { getCardModel } from '#interface/pecas/dados-do-cartao-de-melhoria';
-import type { GameState } from '#regras/partida/estado';
-import { t } from '#textos/textos';
-import '../../estilos/painel/cartoes.css';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { createKey } from '#interface/pecas/tecla';
+import type { GameState } from '#regras/partida/estado';
+import { t } from '#textos/textos';
 
 export function createQuickShop(parent: HTMLElement, onBuy: (upgrade: UpgradeId) => void) {
   const root = createElement(parent, 'quick-shop');

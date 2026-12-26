@@ -4,10 +4,6 @@ import type { UpgradeId } from '#configuracao/comercio/melhorias';
 import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
-import type { GameState } from '#regras/partida/estado';
-import { dataOf } from '#regras/regioes/dados-da-regiao';
-import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/barraca.css';
 import { createShopDetail } from '#interface/telas/barraca/artigo-escolhido';
 import {
   getShopItem,
@@ -15,6 +11,9 @@ import {
   PERSON_ITEMS,
   TOOL_ITEMS,
 } from '#interface/telas/barraca/artigos';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { type TextKey, t } from '#textos/textos';
 
 export interface ShopHandlers {
   onBuy(upgrade: UpgradeId): void;

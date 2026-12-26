@@ -2,9 +2,6 @@
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/moldura.css';
-import '../../estilos/telas/final.css';
-import '../../estilos/telas/progresso.css';
 
 const BLOCKS: readonly (readonly [TextKey, readonly TextKey[]])[] = [
   ['credits.creation', ['credits.name', 'credits.studio']],

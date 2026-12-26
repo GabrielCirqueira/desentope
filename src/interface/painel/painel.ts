@@ -1,9 +1,6 @@
 import type { UpgradeId } from '#configuracao/comercio/melhorias';
 import type { AchievementCode } from '#configuracao/conquistas/conquistas';
 import { LAYERS } from '#configuracao/lixo/resistencia';
-import type { GameState } from '#regras/partida/estado';
-import type { GameEvent } from '#regras/partida/eventos';
-import '../estilos/painel/painel.css';
 import { createFinds } from '#interface/painel/avisos/achados';
 import { type Curtain, createCurtain } from '#interface/painel/avisos/cortina';
 import { createHints } from '#interface/painel/avisos/dicas';
@@ -21,6 +18,8 @@ import { createRequestArrow } from '#interface/painel/pedidos/seta-do-pedido';
 import { createAreaBar } from '#interface/painel/progresso/barra-da-area';
 import { createCounter } from '#interface/painel/progresso/contador';
 import { createElement } from '#interface/pecas/escrever-no-html';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 
 export interface Hud {
   /** A cortina da troca de região. */

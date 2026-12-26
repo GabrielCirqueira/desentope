@@ -1,0 +1,19 @@
+/* Todos os estilos do jogo, na ordem em que valem. É o único lugar que os importa.
+   A ordem importa: com duas regras de mesma força, ganha a de baixo. Estilo novo entra no fim. */
+@import "./painel/aviso-de-qualidade.css";
+@import "./base/geral.css";
+@import "./telas/entrada.css";
+@import "./painel/painel.css";
+@import "./painel/mira.css";
+@import "./painel/reabertura.css";
+@import "./painel/total-da-venda.css";
+@import "./painel/barrinha-da-pa.css";
+@import "./painel/barra-de-ferramentas.css";
+@import "./telas/menu.css";
+@import "./telas/moldura.css";
+@import "./telas/final.css";
+@import "./telas/progresso.css";
+@import "./telas/opcoes.css";
+@import "./telas/mapa.css";
+@import "./telas/barraca.css";
+@import "./painel/cartoes.css";

@@ -8,3 +8,4 @@ Decisões que afetam vários arquivos.
 - O retrato das telas tem 43 cenas. Cada uma abre a página de novo, com sorteio e relógio marcados, para não sobrar nada da cena anterior. As cenas ficam em `scripts/reforma/retrato/cenas.ts`, com os tipos do jogo, para o TypeScript acertar os nomes dos campos nelas também.
 - Os passos do robô passam por `passo-vigiado.ts`, que só repassa ao passo do jogo e deixa o retrato ler a partida a cada minuto.
 - `src/app/stage.ts` (só de desenvolvimento) ganhou `relogioEm`, que o retrato das telas usa.
+- **Estilos numa lista só (R06).** Ao trocar os caminhos, o Biome reordenou as importações e a interface mudou: o jogo dependia, por acaso, da ordem em que cada tela importava o seu `.css`. O retrato das telas acusou 21 cenas. Agora `src/interface/estilos/estilos.css` importa todos, na ordem que valia antes, e `principal.ts` importa só ele. O `.css` da versão final ficou idêntico, byte a byte, ao da marca `antes-da-reforma-do-codigo`.

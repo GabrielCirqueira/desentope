@@ -1,13 +1,12 @@
 // A pausa: placas à esquerda e o cartão da praça à direita (art/design/telas/Pausa.html).
 import type { LayerId } from '#configuracao/lixo/resistencia';
 import { createElement } from '#interface/pecas/escrever-no-html';
+import { PLAY_ICON } from '#interface/telas/menu/menu';
 import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
 import type { GameState } from '#regras/partida/estado';
 import { getCleanPercent } from '#regras/partida/progresso';
-import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/menu.css';
-import { PLAY_ICON } from '#interface/telas/menu/menu';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { type TextKey, t } from '#textos/textos';
 
 export interface PauseHandlers {
   onResume(): void;

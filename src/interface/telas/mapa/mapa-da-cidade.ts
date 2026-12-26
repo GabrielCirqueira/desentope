@@ -2,14 +2,12 @@
 // ir. "Ir para lá" vale de qualquer lugar; a região fechada diz o que falta para abrir.
 import { getRegion, REGIONS, type RegionId } from '#configuracao/regioes/regioes';
 import { createElement } from '#interface/pecas/escrever-no-html';
+import { createMapBoard } from '#interface/telas/mapa/desenho-do-mapa';
 import type { GameState } from '#regras/partida/estado';
 import { getCleanPercent } from '#regras/partida/progresso';
 import { regionData } from '#regras/regioes/dados-da-regiao';
 import { areasDone, areasMissing, gateStage } from '#regras/regioes/regioes';
 import { t } from '#textos/textos';
-import '../../estilos/telas/mapa.css';
-import { createMapBoard } from '#interface/telas/mapa/desenho-do-mapa';
-import '../../estilos/telas/progresso.css';
 
 export interface MapHandlers {
   onGo(region: RegionId): void;

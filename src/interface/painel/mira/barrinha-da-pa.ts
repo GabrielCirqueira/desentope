@@ -4,7 +4,6 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { levelOf, shovelBand } from '#regras/ferramentas/comum/marcos-de-nivel';
 import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
-import '../../estilos/painel/barrinha-da-pa.css';
 
 const percent = (share: number): string => `${Math.round(share * 100)}%`;
 /** Quanto a cor de acertou ou errou fica depois de soltar. */

@@ -1,12 +1,11 @@
 import { TOOLBAR, TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
 import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { createElement } from '#interface/pecas/escrever-no-html';
 import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Target } from '#regras/lixo/alvos/alvos';
 import type { GameState } from '#regras/partida/estado';
 import type { GameEvent } from '#regras/partida/eventos';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/painel/barra-de-ferramentas.css';
-import { createElement } from '#interface/pecas/escrever-no-html';
 
 /** O estado do espaço: na mão, pede (o alvo mirado precisa dela), tem ou falta comprar. */
 function slotClass(state: GameState, tool: GariToolId, aimed: Target | undefined): string {

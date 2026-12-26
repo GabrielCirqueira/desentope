@@ -1,5 +1,4 @@
 // Andar pelas telas sem mouse: o que está aberto, o foco, as abas e as barras.
-import '../../estilos/telas/moldura.css';
 
 /** O que está por cima: um aviso, ou a tela aberta. Nulo no meio do jogo. */
 export function openScope(root: HTMLElement): HTMLElement | null {

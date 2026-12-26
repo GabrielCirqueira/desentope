@@ -7,7 +7,6 @@ import {
 } from '#configuracao/partida/opcoes';
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/opcoes.css';
 
 export interface OptionsHandlers {
   onChange(key: SettingKey, value: number | boolean | string): void;

@@ -4,7 +4,6 @@ import { createElement } from '#interface/pecas/escrever-no-html';
 import { formatMoney } from '#interface/pecas/formatar';
 import type { GameEvent } from '#regras/partida/eventos';
 import { t } from '#textos/textos';
-import '../../estilos/painel/total-da-venda.css';
 
 export function createSaleToast(parent: HTMLElement) {
   const box = createElement(parent, 'venda-total');

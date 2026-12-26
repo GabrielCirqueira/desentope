@@ -9,7 +9,6 @@ import { rakeCount, rakeLimit } from '#regras/ferramentas/rastelo/rastelo';
 import { getTargetHint } from '#regras/lixo/alvos/alvo-na-mira';
 import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
 import type { GameState } from '#regras/partida/estado';
-import '../../estilos/painel/mira.css';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 // Muda só quando o anel anda este tanto (de 0 a 100): escrever a cada quadro custa caro.

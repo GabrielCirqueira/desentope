@@ -6,8 +6,6 @@ import { formatCount, formatDuration } from '#interface/pecas/formatar';
 import { getCitySummary } from '#regras/conquistas/resumo-da-partida';
 import type { GameState } from '#regras/partida/estado';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/moldura.css';
-import '../../estilos/telas/final.css';
 
 export interface ResultHandlers {
   onWalk(): void;

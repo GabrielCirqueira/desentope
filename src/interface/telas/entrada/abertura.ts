@@ -2,7 +2,6 @@
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { t } from '#textos/textos';
-import '../../estilos/telas/entrada.css';
 
 function createArt(screen: HTMLElement, source: string, className: string, alt = ''): void {
   const image = createElement(screen, className, 'img') as HTMLImageElement;

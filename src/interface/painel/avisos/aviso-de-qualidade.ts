@@ -2,7 +2,6 @@
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/painel/aviso-de-qualidade.css';
 
 export interface NoticeButton {
   label: TextKey;

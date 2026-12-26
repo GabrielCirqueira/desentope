@@ -2,7 +2,6 @@
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { type TextKey, t } from '#textos/textos';
-import '../../estilos/telas/entrada.css';
 
 export interface ClickToPlay {
   setVisible(visible: boolean): void;
