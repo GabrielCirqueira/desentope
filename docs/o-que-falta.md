@@ -27,7 +27,7 @@ Este documento junta tudo o que está aberto nos lotes 8, 9 e 10: o que depende 
 - **A partida de 30 minutos do tópico 141**, para eu ajustar o robô com os seus números.
 - **Ouvir os sons.** Volume, tempo da porta de aço e da martelada, se o vendedor fala demais ou de menos, se a música da feira e do parque combinam. Está em `docs/progresso/relatorios/SONS.md`.
 - **Marcar na Steam** que o jogo usa conteúdo gerado por IA, e guardar o comprovante da assinatura da ElevenLabs.
-- **Apagar o `scripts/tmp-barraca.ts`.** Ele é temporário, está ignorado pelo git, e o sistema bloqueou a minha remoção.
+- **Apagar o `scripts/arquivo/tmp-barraca.ts`.** Ele é temporário, está ignorado pelo git, e o sistema bloqueou a minha remoção.
 
 ---
 

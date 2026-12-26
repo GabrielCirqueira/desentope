@@ -120,7 +120,7 @@
           }
         }
       },
-      "plugins": ["./scripts/biome/no-clock-or-random.grit"]
+      "plugins": ["./scripts/biome/sem-relogio-nem-sorteio.grit"]
     },
     {
       "includes": ["src/regras/**"],
@@ -172,7 +172,7 @@
           }
         }
       },
-      "plugins": ["./scripts/biome/no-clock-or-random.grit"]
+      "plugins": ["./scripts/biome/sem-relogio-nem-sorteio.grit"]
     },
     {
       "includes": ["src/desenho/**"],
@@ -360,7 +360,7 @@
       }
     },
     {
-      "includes": ["tests/**", "scripts/**"],
+      "includes": ["testes/**", "scripts/**"],
       "linter": {
         "rules": {
           "suspicious": {

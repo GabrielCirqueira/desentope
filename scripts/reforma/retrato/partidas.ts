@@ -7,12 +7,12 @@ import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
 import { parseSave, serializeSave } from '#plataforma/partida-salva/conferir';
 import type { GameState } from '#regras/partida/estado';
 import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
-import { playCity, playGame } from '../../../tests/bot/bot.ts';
-import type { Route } from '../../../tests/bot/routes.ts';
-import { buyAtRandom, buyWell } from '../../../tests/bot/strategies.ts';
-import { vigiarPassos } from '../../../tests/helpers/passo-vigiado.ts';
+import { vigiarPassos } from '../../../testes/apoio/passo-vigiado.ts';
+import { buyAtRandom, buyWell } from '../../../testes/robo/estrategias.ts';
+import { playCity, playGame } from '../../../testes/robo/robo.ts';
+import type { Route } from '../../../testes/robo/rotas.ts';
 
-const PASTA_DAS_ANTIGAS = 'tests/saves';
+const PASTA_DAS_ANTIGAS = 'testes/partidas-antigas';
 const MINUTOS_DA_ANTIGA = 10;
 const LETRAS_DO_RESUMO = 16;
 

@@ -129,7 +129,7 @@ async function openDevHooks(deps: StageDeps, stage: boolean): Promise<void> {
   const tela = new URLSearchParams(search).get('tela');
   if (tela) await openDevTela(tela, deps);
   if (stage) (await import('#aplicacao/desenvolvimento/palco')).openStage(deps);
-  // Só para a partida automática de `tests/soak`.
+  // Só para a partida automática de `testes/horas`.
   if (search.includes('soak')) Object.assign(window, { __game: deps.game });
 }
 

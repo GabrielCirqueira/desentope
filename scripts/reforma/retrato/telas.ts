@@ -4,9 +4,9 @@
 //   npm run retrato:telas -- --gravar           guarda (uma vez só, antes da reforma)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { abrirPalco, type Palco } from '../../palco.ts';
-import { BROWSER_PORT } from '../../porta.ts';
-import { onWsl, runOnWindows, startServer } from '../../windows.ts';
+import { onWsl, runOnWindows, startServer } from '../../comum/chrome-do-windows.ts';
+import { abrirPalco, type Palco } from '../../comum/palco.ts';
+import { BROWSER_PORT } from '../../comum/porta.ts';
 
 const ESTE = 'scripts/reforma/retrato/telas.ts';
 const MODULO_DAS_CENAS = '/scripts/reforma/retrato/cenas.ts';

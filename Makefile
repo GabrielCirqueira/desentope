@@ -85,25 +85,25 @@ balance: ## Joga a partida inteira no robô e mostra o ritmo
 	npm run balance
 
 medir: ## Mede quadros andando 30 s em cada nível (make medir T=rótulo), sem abrir janela
-	node scripts/medir.ts "$(T)"
+	node scripts/medir/quadros.ts "$(T)"
 
 fotos: ## Tira 8 fotos fixas da praça em docs/progresso/fotos/T (make fotos T=61); o jogo precisa estar aberto
-	node scripts/fotos.ts $(T)
+	node scripts/fotos/fotos-fixas.ts $(T)
 
 comparar: ## tela do jogo ao lado da do design [T=HudMonte O=121]
-	node scripts/comparar.ts
+	node scripts/fotos/comparar-com-o-design.ts
 
 fotos-ui: ## Fotos do menu, da ajuda e das capas, da praça de verdade (SO=menu)
-	SO=$(SO) node scripts/fotos-ui.ts
+	SO=$(SO) node scripts/fotos/fotos-das-telas.ts
 
 capas: ## Capas da loja em docs/loja/imagens
-	node scripts/capas.ts
+	node scripts/fotos/capas.ts
 
 tamanhos: ## Procura corte e sobreposição nos tamanhos (T=telas FOTOS=1)
-	node scripts/tamanhos.ts
+	node scripts/conferir/tamanhos-de-tela.ts
 
 momentos: ## Fotografa os momentos do jogo sem abrir janela (make momentos T=101 SO=monte)
-	SO=$(SO) node scripts/momentos.ts $(T)
+	SO=$(SO) node scripts/fotos/momentos.ts $(T)
 
 ##@ Registro
 
@@ -130,7 +130,7 @@ $(LIGHT_PY):
 
 pacote-linux: ## Monta o jogo para instalar no Linux, em dist-linux/
 	npm run build
-	node scripts/pacote-linux.ts
+	node scripts/montar/pacote-linux.ts
 
 luz: $(LIGHT_PY) ## Grava a luz da praça parada em public/baked (refazer quando o mapa mudar)
 	$(LIGHT_PY) art/bake_light.py

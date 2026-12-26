@@ -23,13 +23,13 @@ Leia isto primeiro, depois o `CLAUDE.md` e o `docs/o-que-falta.md`. Aqui está c
 - **Commit** curto no formato `feat:`, `fix:`, `docs:`, `balance:`, `refactor:`, `test:`, `perf:`, com o número do tópico no texto. Termine com `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - **Nunca apague** modelos 3D, sons ou arquivos antigos, mesmo sem uso. Ele pediu isso mais de uma vez.
 - **Nunca mude preço, resistência ou ritmo** sem ele decidir. O `make balance` falha desde o lote 8 e isso é decisão dele.
-- **Sem testes unitários** e sem testes novos. Ficam só o robô (`tests/bot/`), a partida longa (`tests/soak/`) e o auxiliar `tests/helpers/stand.ts`. Os scripts de conferência soltos (`scripts/regioes-regras.ts`, `scripts/sons-eventos.ts`) foram pedidos e podem ficar.
+- **Sem testes unitários** e sem testes novos. Ficam só o robô (`tests/bot/`), a partida longa (`tests/soak/`) e o auxiliar `testes/apoio/parar-diante.ts`. Os scripts de conferência soltos (`scripts/conferir/regras-de-regiao.ts`, `scripts/conferir/sons-dos-eventos.ts`) foram pedidos e podem ficar.
 - **Sem biblioteca nova** sem aprovação. Hoje isso trava a versão instalável do Linux.
 - **Não mexa em `settings.json`** nem em permissões, driver ou sistema. Não abra janela na tela dele. Pare só processo que você mesmo iniciou, pelo PID.
 - **Não use flags do Electron.**
 - **Privacidade:** não ponha nome, e-mail ou dados dele em serviço externo.
 - **`lote-10.zip`** está no `.gitignore`: não apague e não commite. Outros zips importados saem da raiz depois de extraídos.
-- Um `rm` de `scripts/tmp-barraca.ts` foi bloqueado pelo sistema. Não repita nem contorne: avise o dono. Arquivos temporários novos vão para o scratchpad.
+- Um `rm` de `scripts/arquivo/tmp-barraca.ts` foi bloqueado pelo sistema. Não repita nem contorne: avise o dono. Arquivos temporários novos vão para o scratchpad.
 
 ## 4. Regras do `CLAUDE.md` que mais importam
 
@@ -47,21 +47,21 @@ Leia isto primeiro, depois o `CLAUDE.md` e o `docs/o-que-falta.md`. Aqui está c
 3. **`make fix`, depois `make check`** antes de cada commit. Conserte o que o Biome apontar.
 4. **Conferir:**
    - Robô da praça: `npx vite-node <scratchpad>/bot9.ts easy sem` deve dar **2h02m57**, e `easy tudo` **2h15m10**. Se mudou, algo quebrou a regra.
-   - `npx vite-node scripts/regioes-regras.ts` deve dar TUDO OK.
-   - `scripts/sons-eventos.ts` confere a ligação de cada evento a um som.
+   - `npx vite-node scripts/conferir/regras-de-regiao.ts` deve dar TUDO OK.
+   - `scripts/conferir/sons-dos-eventos.ts` confere a ligação de cada evento a um som.
    - Foto no Chrome sem janela (ver abaixo). Olhe a foto de verdade (ferramenta Read) antes de dizer que viu.
 5. **Registrar** no mesmo passo: linha no tópico em `docs/progresso/PROGRESSO_ROADMAP_N.md`, `python3 docs/progresso/update_roadmap.py`, `npm run progresso:check`. Correção fora do roadmap vai em `make melhoria T="título"`. Medição vai em `docs/progresso/relatorios/`.
 6. **Commit e push.**
 
 ### Fotos e medições (RX 7600, sem abrir janela)
 
-O servidor Vite sobe com `npm run dev` em segundo plano (guarde o PID para parar). Os scripts importam `tests/soak/cdp.ts` (`openBrowser(url)`). A página `?nolock&soak` expõe `window.__game`, `__view`, `__enterRegion`. `?tela=PartidaPraca|PartidaFeira|PartidaParque|PartidaComeco|Ajuda` abre telas prontas. Comando:
+O servidor Vite sobe com `npm run dev` em segundo plano (guarde o PID para parar). Os scripts importam `testes/horas/chrome-sem-janela.ts` (`openBrowser(url)`). A página `?nolock&soak` expõe `window.__game`, `__view`, `__enterRegion`. `?tela=PartidaPraca|PartidaFeira|PartidaParque|PartidaComeco|Ajuda` abre telas prontas. Comando:
 
 ```
-cd /tmp && timeout 120 powershell.exe -NoProfile -c "\$env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'; \$env:ANGLE='d3d11'; cd '\\\\wsl.localhost\\Ubuntu-22.04\\home\\gabriel\\dev\\desentope'; node scripts/tmp-barraca.ts"
+cd /tmp && timeout 120 powershell.exe -NoProfile -c "\$env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'; \$env:ANGLE='d3d11'; cd '\\\\wsl.localhost\\Ubuntu-22.04\\home\\gabriel\\dev\\desentope'; node scripts/arquivo/tmp-barraca.ts"
 ```
 
-Medição de quadros: `TELA_DEV=PartidaParque node scripts/medir.ts <rótulo>` do mesmo jeito. Cuidado: o estado forçado numa foto (por exemplo `holdSeconds`) pode ser zerado a cada passo do jogo e a foto não prova nada.
+Medição de quadros: `TELA_DEV=PartidaParque node scripts/medir/quadros.ts <rótulo>` do mesmo jeito. Cuidado: o estado forçado numa foto (por exemplo `holdSeconds`) pode ser zerado a cada passo do jogo e a foto não prova nada.
 
 ## 6. Como dizer o que foi feito (importa muito)
 
@@ -78,7 +78,7 @@ Medição de quadros: `TELA_DEV=PartidaParque node scripts/medir.ts <rótulo>` d
 - Mostrar no aviso um dinheiro que a regra nunca devolvia (a caixinha do conserto).
 - Esquecer de carregar um modelo e deixar o jogo sem abrir. Sempre abra o jogo depois de mexer em carga.
 - Deixar o final do bueiro travar as outras regiões (`finaleBusy`).
-- Depender de arquivos temporários no scratchpad: ele foi limpo no meio de uma sessão. Os auxiliares que eu usava (`ship.py`, `bot9.ts`, `cityrun*.ts`) precisam ser recriados se sumirem. `bot9.ts` chama `playGame(buyWell, semente, rota, faz-tudo)` de `tests/bot/bot.ts` e imprime `formatReport`.
+- Depender de arquivos temporários no scratchpad: ele foi limpo no meio de uma sessão. Os auxiliares que eu usava (`ship.py`, `bot9.ts`, `cityrun*.ts`) precisam ser recriados se sumirem. `bot9.ts` chama `playGame(buyWell, semente, rota, faz-tudo)` de `testes/robo/robo.ts` e imprime `formatReport`.
 - Registrar duas vezes a mesma linha quando o `make check` falha no meio. Confira o registro antes de repetir.
 
 ## 8. Onde está cada coisa

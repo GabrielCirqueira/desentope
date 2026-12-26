@@ -9,7 +9,7 @@ import { createServer, type ViteDevServer } from 'vite';
 const GUARDADO = 'docs/reforma/retrato/regras.json';
 const ESTE = 'scripts/reforma/retrato/regras.ts';
 const PARTIDAS = '/scripts/reforma/retrato/partidas.ts';
-const ROTEIRO_DOS_SONS = '/scripts/sons-eventos.ts';
+const ROTEIRO_DOS_SONS = '/scripts/conferir/sons-dos-eventos.ts';
 const TABELA_DE_SONS = '/src/configuracao/som/sons.ts';
 const MARCA = '@@retrato@@';
 const PASTAS_DO_PACOTE = ['dist/models', 'dist/audio', 'dist/icons'];

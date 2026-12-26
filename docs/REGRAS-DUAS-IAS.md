@@ -14,15 +14,15 @@ Valem para as duas. **A** é o Claude Code, na pasta `desentope`. **B** é a seg
 1. Cada uma faz commit **só na própria pasta** e **só do que ela mesma mudou**. Nunca se escreve, se roda git ou se apaga na pasta da outra.
 2. Só a `main`. Sem branch.
 3. Antes de começar um item: `git pull --rebase`, com a pasta limpa.
-4. Item pronto: `bash scripts/fechar.sh F24 "resumo"`. Não faça commit de item por outro caminho.
-5. Commit que não é de item (documento, conserto): `python3 scripts/donos.py`, depois `git add` arquivo por arquivo, commit, `git pull --rebase`, `npm run check`, `git push origin main`.
+4. Item pronto: `bash scripts/registro/fechar.sh F24 "resumo"`. Não faça commit de item por outro caminho.
+5. Commit que não é de item (documento, conserto): `python3 scripts/registro/donos.py`, depois `git add` arquivo por arquivo, commit, `git pull --rebase`, `npm run check`, `git push origin main`.
 6. O texto do commit começa com o item (`F24: ...`). É assim que se sabe de quem é.
 7. Proibido: `push --force`, `commit --amend` ou `rebase` em commit já enviado, `reset --hard`, `checkout .`, `stash`, e desfazer commit da outra.
 8. Envio recusado porque a outra enviou antes: `git pull --rebase`, `npm run check`, `git push`. Quem envia por último é quem junta.
 
 ## De quem é cada arquivo
 
-A lista está em `scripts/donos.py`, e o `fechar.sh` recusa o commit que desrespeite.
+A lista está em `scripts/registro/donos.py`, e o `fechar.sh` recusa o commit que desrespeite.
 
 - **Só da A:** moradores, pedidos, mapa e vida da praça; os scripts de trabalho (`falta.py`, `fechar.sh`, `palco.ts`, `prova.ts`, portas), `package.json`, `CLAUDE.md`, estes documentos e `DECISOES.md`.
 - **Só da B:** portões, feira, parque, carrinho, barraca, objetos grandes, plantio, brinquedos, os mapas das regiões e `DECISOES-SEGUNDA.md`.

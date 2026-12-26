@@ -183,7 +183,7 @@ export function openStage(deps: StageDeps) {
       passo(1);
       return result;
     },
-    /** Redesenha o momento e deixa o nome para quem tira a foto (`scripts/prova.ts`). */
+    /** Redesenha o momento e deixa o nome para quem tira a foto (`scripts/provas/prova.ts`). */
     foto(name: string): string {
       passo(0);
       return name;

@@ -4,14 +4,14 @@ Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP
 
 ## Como trabalhar
 
-1. `python3 scripts/falta.py` mostra quantos faltam e o próximo item, com o texto inteiro.
+1. `python3 scripts/registro/falta.py` mostra quantos faltam e o próximo item, com o texto inteiro.
 2. Faça **esse** item até o fim: regra, desenho, movimento, som, texto e partida salva. Só depois passe ao seguinte.
 3. Olhe primeiro o que já existe. Se já estiver pronto, só prove.
 4. Prove: `docs/progresso/provas/<item>/`, com as fotos (`.jpg`, 1280 × 720, tiradas no palco do F01) e um `prova.md` com as partes `## O que mudou` e `## O que vi`. **Abra e olhe cada foto antes de escrever.**
-5. `python3 scripts/falta.py feito <item>` confere a prova, roda o `make check` e marca. Não marque à mão.
+5. `python3 scripts/registro/falta.py feito <item>` confere a prova, roda o `make check` e marca. Não marque à mão.
 6. Commit e envio, com o número no texto: `F05: machado e marreta`. Vá para o próximo sem escrever resumo.
 
-**Travou?** Tente três jeitos diferentes de verdade. Escreva `Tentativa 1`, `Tentativa 2` e `Tentativa 3` no `prova.md` e rode `python3 scripts/falta.py travado <item>`. Ele volta no fim da lista. Cabem no máximo 4 travados no total.
+**Travou?** Tente três jeitos diferentes de verdade. Escreva `Tentativa 1`, `Tentativa 2` e `Tentativa 3` no `prova.md` e rode `python3 scripts/registro/falta.py travado <item>`. Ele volta no fim da lista. Cabem no máximo 4 travados no total.
 
 **Não pergunte nada ao dono.** As decisões estão em `docs/DECISOES-DO-DONO.md`. Nada de relatório no meio: o único texto para ele é o do último item.
 
@@ -87,7 +87,7 @@ Tópico: base · Prova: fotos 6
 - Com o palco ligado, o relógio do jogo para. `passo(n)` anda n passos e desenha um quadro. A foto sai sempre no momento certo.
 - `olharPara` acha o alvo pelo id, escolhe um ponto a essa distância **sem nada na frente** e vira a câmera.
 - As teclas entram pelo mesmo caminho do teclado.
-- `node scripts/prova.ts F05` roda `scripts/provas/F05.ts` no Chrome sem janela e grava as fotos na pasta da prova.
+- `node scripts/provas/prova.ts F05` roda `scripts/provas/itens/F05.ts` no Chrome sem janela e grava as fotos na pasta da prova.
 
 **Pronto quando:** seis fotos: uma barraca montada de frente, uma criança num brinquedo, moedas no ar, o pé de cabra na mão, o cartão do pedido visível e o mesmo cartão escondido depois da tecla J.
 
@@ -504,7 +504,7 @@ Tópico: 184 · Prova: saída
 **Pronto quando:** os números na prova.
 
 ### F45 · Horas seguidas
-**Com o dono (25/12/2026):** ele vai jogar. O roteiro automático está pronto em `scripts/horas.ts`, mas não chegou a completar nenhuma hora.
+**Com o dono (25/12/2026):** ele vai jogar. O roteiro automático está pronto em `scripts/medir/horas.ts`, mas não chegou a completar nenhuma hora.
 
 Tópico: 180 e 198 · Prova: saída
 

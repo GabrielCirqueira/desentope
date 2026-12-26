@@ -1,6 +1,6 @@
 # Modelos 3D: pastas, registro, carga e uso
 
-Gerado por `scripts/models-doc.ts` em 2026-12-24. Para refazer: `npx vite-node scripts/models-doc.ts`.
+Gerado por `scripts/registro/documento-dos-modelos.ts` em 2026-12-24. Para refazer: `npx vite-node scripts/registro/documento-dos-modelos.ts`.
 
 ## Como o jogo usa as duas pastas
 

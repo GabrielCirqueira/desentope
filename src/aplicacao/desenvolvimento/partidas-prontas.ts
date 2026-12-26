@@ -1,5 +1,5 @@
 // Só em desenvolvimento: F8 lista as quatro partidas prontas, jogadas pelo robô
-// (`scripts/partidas-prontas.ts`). Elas moram numa gaveta à parte: a partida da pessoa não muda.
+// (`scripts/robo/partidas-prontas.ts`). Elas moram numa gaveta à parte: a partida da pessoa não muda.
 
 import { createElement } from '#interface/pecas/escrever-no-html';
 import { createWebPlatform } from '#plataforma/navegador';
