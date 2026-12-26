@@ -18,7 +18,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   areaLimpa: 'prizeLayer',
   mochilaCheia: 'backpackFull',
   vendido: 'sell e truck (a tampa)',
-  vendaCaiu: 'coin, cada vez mais agudo',
+  vendaCaiu: 'coin, cada vez mais agudo, e o som do material (bin…)',
   melhoriaComprada: 'buy',
   ferramentaTrocada: 'prizeTool',
   ferramentaComprada: 'buy',

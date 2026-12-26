@@ -1,5 +1,6 @@
 // A venda que se vê: a caçamba mais próxima recebe o lixo que sai da mochila.
 import type { Object3D, PerspectiveCamera, Scene } from 'three';
+import { QUEDA_POR_MATERIAL } from '#configuracao/comercio/queda-na-cacamba';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
@@ -46,11 +47,11 @@ export function criarDesenhoDasVendas(
     }
     const raiz = cena.getObjectByName(id === 'plaza' ? 'praca' : `regiao-${id}`);
     // Só o objeto de fora: a malha dentro do modelo tem o mesmo nome.
-    const modelos: Object3D[] = [];
+    const achados: Object3D[] = [];
     raiz?.traverse((filho) => {
-      if (filho.name === 'dumpster' && filho.parent?.name !== 'dumpster') modelos.push(filho);
+      if (filho.name === 'dumpster' && filho.parent?.name !== 'dumpster') achados.push(filho);
     });
-    const achado = modelos.map(criarDesenhoDaCacamba);
+    const achado = achados.map((objeto) => criarDesenhoDaCacamba(objeto, modelos));
     if (achado.length === 0) throw new Error(`A região ${id} não tem caçamba`);
     cacambas = achado;
     if (id === 'plaza') praca = achado;
@@ -72,11 +73,15 @@ export function criarDesenhoDasVendas(
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type === 'vendaCaiu') maisPerto(cacambas, estado)?.pousar(evento.parte);
+      if (evento.type === 'vendaCaiu') {
+        const id = MATERIAIS[evento.area]?.id;
+        const peso = id ? QUEDA_POR_MATERIAL[id].peso : 1;
+        maisPerto(cacambas, estado)?.pousar(evento.parte, peso, evento.cheio);
+      }
       if (evento.type !== 'vendido') return;
       const cacamba = maisPerto(cacambas, estado);
       cacamba?.total(evento.dinheiro);
-      cacamba?.batida();
+      cacamba?.batida(evento.carga !== 'part');
     },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       if (estado.regiao !== regiao) entrar(estado.regiao);

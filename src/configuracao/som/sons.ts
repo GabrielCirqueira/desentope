@@ -81,6 +81,13 @@ export const SONS = {
   rareHint: muitos('achados/raro', 3, 0.2, PREMIO),
   prizeTool: um('prizes/tool', 0.7, PREMIO),
   prizeAchievement: um('prizes/achievement', 0.6, PREMIO),
+  // O que cai na caçamba, por material, e a carga cheia.
+  binMetal: fresco('venda/metal', 3, 0.35, VENDA),
+  binConcrete: fresco('venda/concreto', 3, 0.35, VENDA),
+  binTire: fresco('venda/pneu', 3, 0.35, VENDA),
+  binWood: fresco('venda/madeira', 3, 0.35, VENDA),
+  binLight: fresco('venda/leve', 3, 0.35, VENDA),
+  fullLoad: simples('venda/cheia', 0.7, VENDA),
   prizeCount: um('prizes/count', 0.8, PREMIO),
   wind: natureza('vento', 1),
   city: natureza('cidade', 1),

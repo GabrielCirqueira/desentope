@@ -17,6 +17,7 @@ export const PAINEL = {
   ganhoEmSegundos: 1,
   /** O total da venda, acima da mira. */
   vendaEmSegundos: 1.8,
+  vendaCheiaEmSegundos: 2.6,
   /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
   setaAtrasEmGraus: 150,
   /** O texto de ação só entra depois deste tempo no mesmo alvo. */

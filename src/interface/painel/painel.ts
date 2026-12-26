@@ -102,7 +102,7 @@ export function criarPainel(pai: HTMLElement): Painel {
       raiz.classList.toggle('com-cartoes', aberto);
     },
     reagir(evento, estado) {
-      venda.reagir(evento);
+      venda.reagir(evento, estado);
       if (evento.type === 'raroColetado') bolso.ganho(evento.dinheiro);
       if (evento.type === 'rasteloSolto' && evento.dinheiro > 0) bolso.ganho(evento.dinheiro);
       if (evento.type === 'raroColetado') {

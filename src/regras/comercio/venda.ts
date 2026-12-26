@@ -177,9 +177,12 @@ export function atualizarVenda(
   venda.segundos += dtEmSegundos;
   const pousou = pecasParaFora(venda, venda.segundos - VENDENDO.vooEmSegundos);
   const from = venda.pecas;
+  let area = -1;
   while (venda.pecas + 1 <= pousou) {
+    const daVez = areaNaLinha(estado, 0);
     const preco = tirarPecaDoUm(estado);
     if (preco === 0) break;
+    area = daVez;
     const antes = Math.round(venda.dinheiro);
     venda.dinheiro += preco * (1 + venda.bonus);
     venda.pecas += 1;
@@ -187,5 +190,6 @@ export function atualizarVenda(
   }
   if (venda.pecas === from) return;
   const parte = Math.min(1, venda.pecas / Math.max(1, venda.total));
-  eventos.push({ type: 'vendaCaiu', pecas: venda.pecas - from, parte });
+  const cheio = Math.min(1, venda.pecas / pegarNumerosDe(estado).capacidade);
+  eventos.push({ type: 'vendaCaiu', pecas: venda.pecas - from, parte, area, cheio });
 }

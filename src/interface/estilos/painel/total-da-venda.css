@@ -31,6 +31,41 @@
   font: 900 calc(28 * var(--u)) / 1 var(--titulo);
 }
 
+.venda-total .moeda {
+  animation: venda-moeda 0.12s ease-out;
+}
+
+.venda-total .estalo {
+  animation: venda-estalo 0.28s ease-out;
+}
+
+/* Carga cheia: o total pisca com o visor da caçamba. */
+.venda-total.cheia .solto {
+  font-size: calc(96 * var(--u));
+  animation: venda-pisca 0.32s steps(2, jump-none) 4;
+}
+
+@keyframes venda-moeda {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes venda-estalo {
+  from {
+    transform: scale(1.45);
+  }
+  60% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes venda-pisca {
+  from {
+    color: #fff;
+  }
+}
+
 @keyframes venda-entra {
   from {
     transform: translate(-50%, calc(30 * var(--u))) scale(0.6);

@@ -1,6 +1,8 @@
 // Qual som cada acontecimento toca.
 
+import { QUEDA_POR_MATERIAL } from '#configuracao/comercio/queda-na-cacamba';
 import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { NomeDoSom } from '#configuracao/som/sons';
 import { AUDIO } from '#configuracao/som/volumes-e-canais';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -57,13 +59,19 @@ const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
 function criarSomDaVenda(audio: MotorDoAudio): (evento: EventoDoJogo) => void {
   let ultimoEmMs = 0;
   return (evento) => {
-    if (evento.type === 'vendido')
-      audio.tocar('truck', AUDIO.volumeDaTampa, DESENHO_DA_VENDA.tampa.quedaEmSegundos);
+    if (evento.type === 'vendido') {
+      const { quedaEmSegundos } = DESENHO_DA_VENDA.tampa;
+      const cheia = evento.carga !== 'part';
+      audio.tocar('truck', cheia ? 1 : AUDIO.volumeDaTampa, quedaEmSegundos);
+      if (cheia) audio.tocar('fullLoad', 1, quedaEmSegundos);
+    }
     if (evento.type !== 'vendaCaiu') return;
     const agora = performance.now();
     if (agora - ultimoEmMs < AUDIO.vaoDaVendaEmSegundos * 1000) return;
     ultimoEmMs = agora;
     audio.tocar('coin', AUDIO.volumeDaVenda, 0, 1 + evento.parte * AUDIO.subidaDaInclinacaoDaVenda);
+    const id = MATERIAIS[evento.area]?.id;
+    if (id) audio.tocar(QUEDA_POR_MATERIAL[id].som);
   };
 }
 

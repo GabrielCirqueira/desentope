@@ -72,6 +72,8 @@ export function criarTampa(cacamba: Object3D, cuba: Object3D) {
   dobradica.updateMatrixWorld(true);
   // -1: aberta, parada.
   let segundos = -1;
+  /** Com a carga cheia ela quica mais alto. */
+  let forca = 1;
 
   /** O quanto está aberta: cai, quica, descansa fechada e abre devagar. */
   const angulo = (): number => {
@@ -79,7 +81,7 @@ export function criarTampa(cacamba: Object3D, cuba: Object3D) {
       return TAMPA.abertoEmRadianos * (1 - (segundos / TAMPA.quedaEmSegundos) ** 2);
     const quicou = segundos - TAMPA.quedaEmSegundos;
     if (quicou < TAMPA.quiqueEmSegundos)
-      return TAMPA.quiqueEmRadianos * Math.sin((Math.PI * quicou) / TAMPA.quiqueEmSegundos);
+      return forca * TAMPA.quiqueEmRadianos * Math.sin((Math.PI * quicou) / TAMPA.quiqueEmSegundos);
     const abertura = quicou - TAMPA.quiqueEmSegundos - TAMPA.descansoEmSegundos;
     if (abertura <= 0) return 0;
     const parte = Math.min(1, abertura / TAMPA.abertoEmSegundos);
@@ -87,8 +89,9 @@ export function criarTampa(cacamba: Object3D, cuba: Object3D) {
   };
 
   return {
-    batida(): void {
+    batida(vezes: number): void {
       segundos = 0;
+      forca = vezes;
     },
     /** Vai vender de novo: não espera a tampa abrir sozinha. */
     abrir(): void {

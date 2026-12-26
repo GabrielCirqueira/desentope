@@ -57,7 +57,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'raroRevelado', id: 'watch' }, ['prizeRare']],
   [{ type: 'raroColetado', id: 'watch', dinheiro: 5 }, ['coin']],
   [{ type: 'vendido', dinheiro: 5, pecas: 5, bonus: 0, carga: 'part' }, ['sell', 'truck']],
-  [{ type: 'vendaCaiu', pecas: 1, parte: 0.5 }, ['coin']],
+  [{ type: 'vendaCaiu', pecas: 1, parte: 0.5, area: 0, cheio: 0.1 }, ['coin', 'binLight']],
   [{ type: 'melhoriaComprada', melhoria: 'strength', nivel: 1 }, ['buy']],
   [{ type: 'ferramentaTrocada', ferramenta: 'shovel' }, ['prizeTool']],
   [{ type: 'entrouNaRegiao', regiao: 'market' }, ['curtainUp']],

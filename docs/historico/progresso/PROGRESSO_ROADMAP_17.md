@@ -81,8 +81,13 @@
 - **Diferente do plano**: O tremor vem entre a última peça da leva e a queda.
 - **Arquivos**: `src/desenho/ferramentas/comum/peso-na-mao.ts`, `src/configuracao/ferramentas/comum/peso-na-mao.ts`, `src/desenho/lixo/pecas/estouros-da-puxada.ts`, `src/desenho/lixo/montes/sensacao-do-monte.ts`, `src/desenho/ferramentas/gancho/pecas-rolando.ts`, `src/desenho/efeitos/efeito-continuo.ts`
 
-### ⏳ Tópico 318 — Vender ainda melhor
-- **Status**: Pendente
+### ✅ Tópico 318 — Vender ainda melhor
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Cada material cai na caçamba com o próprio som, do pacote do lote 17. A caçamba balança conforme o peso da peça e um monte de lixo sobe dentro dela. O total ao lado da mira cresce a cada moeda e para com um estalo. Com a carga cheia, a tampa quica mais alto, o visor e o total piscam, aparece "Carga cheia +10%" e toca o som próprio.
+- **Verificação**: Três vendas em foto e com os sons anotados: 5 peças em 0,9 s, meia mochila em 1,45 s e mochila cheia em 2,1 s contando o voo da última peça, o mesmo tempo de antes. Só a cheia tocou o som de carga cheia e mostrou o aviso. Sem erro no console.
+- **Pendente**: Ninguém ouviu ainda os sons novos da caçamba.
+- **Arquivos**: `src/configuracao/comercio/queda-na-cacamba.ts`, `src/desenho/comercio/lixo-na-cacamba.ts`, `src/desenho/comercio/cacamba.ts`, `src/desenho/comercio/visor-da-venda.ts`, `src/interface/painel/bolso/total-da-venda.ts`, `src/regras/comercio/venda.ts`, `src/som/reacoes/reacoes.ts`
 
 ### ⏳ Tópico 319 — A loja mostra o que muda de verdade
 - **Status**: Pendente

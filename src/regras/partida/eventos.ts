@@ -48,7 +48,8 @@ export type EventoDoJogo =
       carga: 'part' | 'backpack' | 'cart';
     }
   /** Peças caíram na caçamba neste passo; `share` é o quanto da venda já caiu. */
-  | { type: 'vendaCaiu'; pecas: number; parte: number }
+  /** `parte`: da venda. `cheio`: o quanto já caiu, medido em mochilas cheias. */
+  | { type: 'vendaCaiu'; pecas: number; parte: number; area: number; cheio: number }
   | { type: 'melhoriaComprada'; melhoria: IdDaMelhoria; nivel: number }
   | { type: 'ferramentaTrocada'; ferramenta: IdDaFerramenta }
   | { type: 'entrouNaRegiao'; regiao: IdDaRegiao }

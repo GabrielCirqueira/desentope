@@ -338,7 +338,7 @@
 | 315 | Gancho em trancos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 316 | Marreta e machado que valem a compra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 317 | A receita da pá nas outras ferramentas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 318 | Vender ainda melhor | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 318 | Vender ainda melhor | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 319 | A loja mostra o que muda de verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 320 | Missões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 321 | O cartão fixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
