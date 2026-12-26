@@ -7,7 +7,7 @@ import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
 import { AJUDA, FOTOS, type Foto } from './lista-de-fotos.ts';
 
-const BASE = 'http://localhost:5280/?nolock&soak&camera=top&nivel=high';
+const BASE = 'http://localhost:5280/?nolock&soak&camera=top&nivel=ultra';
 
 const PARA_FORA = 'public/ui';
 

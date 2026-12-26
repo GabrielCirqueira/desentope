@@ -683,3 +683,41 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | high | 6.5 | 7.9 | 8.7 | 153.8 | 1499852 | 234 | 55→68 | 1600×900 |
 | normal | 5.4 | 6.9 | 7.7 | 185.2 | 841926 | 215 | 55→68 | 1600×900 |
 | light | 3.7 | 4.7 | 5.2 | 270.3 | 360332 | 125 | 46→49 | 1360×765 |
+
+## M38: antes dos três níveis (26/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| ultra | 6.8 | 8.3 | 9.4 | 147.1 | 1657874 | 235 | 66→69 | 1600×900 |
+| high | 6.7 | 7.9 | 8.6 | 149.3 | 1457015 | 224 | 56→68 | 1600×900 |
+| normal | 6.3 | 10.0 | 12.9 | 158.7 | 837237 | 213 | 56→68 | 1600×900 |
+| light | 4.4 | 5.5 | 6.5 | 227.3 | 358057 | 126 | 46→49 | 1360×765 |
+
+## M40: três níveis, luz Realista (26/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| ultra | 8.1 | 9.6 | 10.4 | 123.5 | 2212823 | 240 | 64→69 | 1600×900 |
+
+## M40: três níveis, luz Realista (Normal e Leve) (26/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 5.7 | 7.3 | 8.0 | 175.4 | 1217211 | 218 | 66→69 | 1600×900 |
+| light | 3.7 | 4.6 | 5.2 | 270.3 | 341567 | 125 | 46→49 | 1360×765 |
+
+## M40: três níveis, luz Cartoon (26/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| ultra | 7.5 | 9.2 | 10.5 | 133.3 | 2129673 | 241 | 66→69 | 1600×900 |
+| normal | 5.3 | 7.1 | 8.1 | 188.7 | 1102826 | 213 | 56→69 | 1600×900 |
+| light | 3.7 | 4.7 | 5.4 | 270.3 | 343139 | 126 | 46→49 | 1360×765 |

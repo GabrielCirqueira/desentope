@@ -20,6 +20,14 @@ O jogo precisa rodar em computador simples. Por isso quase nada de luz é calcul
 | `src/desenho/ambiente/materiais/sombreador-da-luz.ts` | o programa que roda na placa de vídeo |
 | `src/desenho/ambiente/materiais/trechos-do-sombreador.ts` | os pedaços dele: chão, janela, parede, folha, lodo |
 | `src/desenho/ambiente/materiais/superficie-realista.ts` | do Normal para cima: relevo, brilho do material, reflexo do céu e sombra macia |
+| `src/desenho/ambiente/materiais/vertice-da-superficie.ts` | a parte dele que roda em cada ponta do modelo |
+| `src/desenho/ambiente/materiais/textura-ultra.ts` | a textura do Ultra |
+| `src/desenho/ambiente/materiais/luz-em-faixas.ts` | a luz Cartoon |
+
+## Realista e Cartoon
+`src/configuracao/ambiente/estilos-de-luz.ts` tem os dois estilos. O clima calcula o sol e o céu do momento e multiplica pelo estilo a cada acerto, sempre a partir da tabela: trocar várias vezes não acumula. O sombreador lê `uCartoon`, um valor só para todos os materiais, e por isso a troca é na hora.
+
+A cor do sol é escrita só por `src/desenho/cena/ceu-e-agua.ts`, que também a esquenta no parque.
 
 ## O clima
 São 4 momentos, em `src/configuracao/ambiente/clima.ts`: manhã com nuvens, nuvens abrindo, azul de fim de tarde e o final dourado. Cada um diz a cor do céu, a do sol, a altura dele, a névoa e as nuvens. O jogo mistura os dois mais próximos do progresso atual. Nada muda de repente.

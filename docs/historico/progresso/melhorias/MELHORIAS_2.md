@@ -255,41 +255,47 @@
 
 ---
 
-### 🔄 Melhoria 38 — três níveis de gráfico, cada um com os próprios modelos
+### ✅ Melhoria 38 — três níveis de gráfico, cada um com os próprios modelos
 
-- **Status**: Em andamento
+- **Status**: Concluído
 - **Data**: 26 de dezembro de 2026
-- **Problema**:
-- **Como reproduzir**:
-- **Causa**:
-- **Solução**:
-- **Arquivos**:
-- **Commits**:
+- **Problema**: Normal, Alto e Ultra usavam os mesmos modelos, e o Alto e o Ultra eram quase iguais.
+- **Como reproduzir**: Opções > Imagem > Qualidade, comparando Alto e Ultra.
+- **Causa**: só havia dois conjuntos de modelos em uso para quatro níveis.
+- **Solução**: pacote `tres-niveis.zip`: Leve usa `models-light`, Normal usa `models-detail` e Ultra usa `models-ultra`. O Alto saiu, e quem o tinha salvo passa para o Ultra. `public/models` ficou no disco e ninguém o carrega. Os prédios têm distância própria para o modelo de perto.
+- **Verificação**: `make check` passa, com a prova de pasta dos 226 modelos e o `conferir-tres-niveis.mjs`. Na praça, a 1600 × 900: Leve de 227 para 270 quadros por segundo, Normal de 159 para 175 (o Alto fazia 149) e Ultra de 147 para 123. Em 21 trocas de nível, a memória da placa voltou sempre aos mesmos números. Fotos das três regiões nos três níveis, sem erro na página.
+- **Pendente**: não montei o programa do Linux nem medi a feira e o parque. A troca de perto para longe só foi vista em fotos paradas.
+- **Arquivos**: `src/configuracao/qualidade/`, `src/desenho/cena/modelos/`, `src/desenho/regioes/blocos-do-mapa.ts`, `scripts/conferir/`, `scripts/registro/`
+- **Commits**: o que traz "(M38)" no título
 
 ---
 
-### 🔄 Melhoria 39 — textura nas superfícies do Ultra
+### ✅ Melhoria 39 — textura nas superfícies do Ultra
 
-- **Status**: Em andamento
+- **Status**: Concluído
 - **Data**: 26 de dezembro de 2026
-- **Problema**:
-- **Como reproduzir**:
-- **Causa**:
-- **Solução**:
-- **Arquivos**:
-- **Commits**:
+- **Problema**: de perto, as superfícies do Ultra ainda eram lisas.
+- **Como reproduzir**: chegar perto de madeira, parede ou pedra.
+- **Causa**: os modelos não tinham desenho de superfície.
+- **Solução**: 16 desenhos em `public/texturas/`, só carregados no Ultra e soltos ao sair dele. O pacote trazia um código para o material padrão do Three.js; o jogo tem um sombreador próprio, então o efeito foi reescrito nele. O grão do Normal não entra onde há textura.
+- **Verificação**: fotos de perto: veio da madeira no machado, manchas na parede e grão na pedra. `make check` passa.
+- **Pendente**: não vi em movimento.
+- **Arquivos**: `src/desenho/ambiente/materiais/textura-ultra.ts`, `vertice-da-superficie.ts`, `superficie-realista.ts`, `src/desenho/cena/modelos/carregador.ts`
+- **Commits**: o que traz "(M39)" no título
 
 ---
 
-### 🔄 Melhoria 40 — iluminação Realista ou Cartoon
+### ✅ Melhoria 40 — iluminação Realista ou Cartoon
 
-- **Status**: Em andamento
+- **Status**: Concluído
 - **Data**: 26 de dezembro de 2026
-- **Problema**:
-- **Como reproduzir**:
-- **Causa**:
-- **Solução**:
-- **Arquivos**:
-- **Commits**:
+- **Problema**: não havia como escolher o estilo da luz.
+- **Como reproduzir**: Opções > Imagem.
+- **Causa**: a luz era uma só por nível.
+- **Solução**: opção Iluminação, com Realista como padrão. O Cartoon deixa a cor mais viva, põe o sol em faixas, recorta a sombra e tira relevo e brilho. Troca na hora, sem acumular. De quebra, a cor do sol passou a ser escrita num lugar só: o clima a trocava e o quadro seguinte a desfazia.
+- **Verificação**: seis fotos da mesma câmera, 3 níveis × 2 luzes, em `docs/historico/progresso/fotos/m38/`. Troca pelos botões das Opções. Cartoon: Leve 270, Normal 189 e Ultra 133 quadros por segundo.
+- **Pendente**: o gosto é do dono: a força do Cartoon se ajusta em `estilos-de-luz.ts`.
+- **Arquivos**: `src/configuracao/ambiente/estilos-de-luz.ts`, `src/desenho/ambiente/materiais/luz-em-faixas.ts`, `src/desenho/ambiente/clima.ts`, `src/desenho/cena/ceu-e-agua.ts`, `src/aplicacao/ligacoes/cena-trocavel.ts`, `src/configuracao/partida/opcoes.ts`
+- **Commits**: o que traz "(M40)" no título
 
 ---
