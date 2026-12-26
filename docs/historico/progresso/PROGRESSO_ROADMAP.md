@@ -335,8 +335,8 @@
 | 312 | O peso, o brilho e o fecho do Escovão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 313 | O som de limpar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 314 | Mancha que parece mancha | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 315 | Gancho em trancos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
-| 316 | Marreta e machado que valem a compra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 315 | Gancho em trancos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
+| 316 | Marreta e machado que valem a compra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 317 | A receita da pá nas outras ferramentas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 318 | Vender ainda melhor | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 319 | A loja mostra o que muda de verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

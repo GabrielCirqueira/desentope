@@ -40,11 +40,10 @@
 ### ✅ Tópico 313 — O som de limpar
 - **Status**: Concluído
 - **Data**: 26/12/2026
-- **Implementação**: O laço único virou camadas que seguem o que acontece: atrito que sobe de tom com a velocidade e fica grave no lodo grosso, lama empurrada conforme a espessura, chiado curto no chão limpo, torrão quando o rolo se desfaz e uma nota que sobe a cada bloco. São no máximo um contínuo e três toques juntos. A conta do rolo de lama foi para as regras, e o desenho e o som usam a mesma.
-- **Verificação**: Mistura de 5 s medida em LUFS: o Escovão fica de 4,4 a 5,5 dB acima dos passos no lodo, e a pá continua mais alta. No jogo, foram anotados os sons que começam enquanto se limpa e se vira: a lama e o torrão tocaram, sem erro no console.
-- **Pendente**: Os sons próprios (pasta `escovao`) e o motor da máquina esperam o pacote de sons; por enquanto tocam sons que já existiam. Ninguém ouviu ainda: a medida não diz se é gostoso.
-- **Diferente do plano**: O motor do nível 9 não tem som provisório, como o plano previa.
-- **Arquivos**: `src/som/lugar/escovao.ts`, `src/configuracao/som/escovao.ts`, `src/regras/lodo/encher-o-rolo.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/configuracao/som/sons.ts`, `src/aplicacao/ligacoes/som.ts`
+- **Implementação**: O laço único virou camadas que seguem o que acontece: atrito que sobe de tom com a velocidade e fica grave no lodo grosso, lama empurrada conforme a espessura, motor do nível 9 em diante, chiado curto no chão limpo, torrão quando o rolo se desfaz e uma nota que sobe a cada bloco. Com o pacote do lote 17, todas usam os sons próprios. São no máximo quatro vozes juntas.
+- **Verificação**: Mistura de 5 s medida em LUFS com os sons do pacote: o Escovão fica de 4,0 a 6,4 dB acima dos passos no lodo, e a pá continua mais alta. No jogo, com a máquina, começaram os três contínuos, os torrões, o chiado e os blocos, sem erro no console.
+- **Pendente**: Ninguém ouviu ainda: a medida não diz se é gostoso.
+- **Arquivos**: `src/som/lugar/escovao.ts`, `src/configuracao/som/escovao.ts`, `src/configuracao/som/sons.ts`, `src/regras/lodo/encher-o-rolo.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/aplicacao/ligacoes/som.ts`
 
 ### ✅ Tópico 314 — Mancha que parece mancha
 - **Status**: Concluído
@@ -55,11 +54,23 @@
 - **Diferente do plano**: Quem ainda não tem a mangueira vê a tecla do Escovão, que também resolve.
 - **Arquivos**: `src/regras/lixo/alvos/mancha-na-mira.ts`, `src/regras/ferramentas/mangueira/lavar.ts`, `src/desenho/lodo/mancha.ts`, `src/desenho/lixo/alvos/lugar-do-alvo.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/mira.ts`
 
-### ⏳ Tópico 315 — Gancho em trancos
-- **Status**: Pendente
+### ✅ Tópico 315 — Gancho em trancos
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: No objeto grande, segurar estica a corda por 0,8 s, com a barrinha da pá ao lado da mira. Soltar na faixa clara puxa o dobro, fora dela metade, e sem soltar o tranco sai sozinho. O gancho fica preso entre um tranco e outro, recuar soma 30% e ficar parado não castiga. Em 25%, 50% e 75% o objeto se arrasta até a pessoa, inclina, range e espirra lodo. O rangido da corda para 0,08 s antes do baque.
+- **Verificação**: Tempos medidos só segurando e na faixa: pneu de trator 3,6 e 1,7 s; geladeira 7,6 e 3,5 s; armário 10,0 e 4,1 s. Conferidos por roteiro: alvo que some, corda que solta pela distância, gravar no meio, dois objetos no nível 20 e clicar sem parar, que não vira atalho. Fotos da máquina de lavar em quatro lugares antes de sair.
+- **Pendente**: Sentir o ritmo dos trancos jogando.
+- **Diferente do plano**: No nível 20, o segundo objeto podia ficar para trás quando havia um raro por perto; isso já acontecia antes e foi corrigido.
+- **Arquivos**: `src/configuracao/ferramentas/gancho/tranco.ts`, `src/regras/lixo/usar/dar-tranco.ts`, `src/regras/ferramentas/gancho/gancho.ts`, `src/desenho/objetos-grandes/objeto-grande.ts`, `src/interface/painel/mira/barrinha-da-pa.ts`
 
-### ⏳ Tópico 316 — Marreta e machado que valem a compra
-- **Status**: Pendente
+### ✅ Tópico 316 — Marreta e machado que valem a compra
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O golpe do machado e o da marreta passaram a render bem mais. A pá e o gancho não mudaram. Ao encostar, a ferramenta para 0,05 s e levanta pó. A borda da marreta acende no ponto mais alto, e o golpe seguinte pode ser pedido 0,15 s antes de o anterior acabar.
+- **Verificação**: Peças por segundo nos níveis 1, 3, 7 e 10: marreta 7,67, 9,50, 13,17 e 15,93; pá na faixa 3,90, 4,83, 7,33 e 89,47; machado 59,37, 73,63, 102,13 e 123,53; gancho na madeira 13,27, 16,47, 45,73 e 55,30. As três metas fecham. Fotos da marreta subindo, no alto e batendo.
+- **Pendente**: Sentir o peso do golpe jogando.
+- **Diferente do plano**: A rachadura que cresce a cada golpe já existia e ficou como estava.
+- **Arquivos**: `src/configuracao/ferramentas/comum/ferramentas.ts`, `src/regras/ferramentas/golpe/golpe.ts`, `src/desenho/ferramentas/golpe/borda-acesa.ts`, `src/desenho/ferramentas/golpe/pose-do-golpe.ts`
 
 ### ⏳ Tópico 317 — A receita da pá nas outras ferramentas
 - **Status**: Pendente

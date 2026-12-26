@@ -22,12 +22,7 @@ const ATRITOS: Record<TipoDaFerramentaDoChao, NomeDoSom> = {
 /** Só deixa tocar enquanto há lugar: muitos toques juntos viram ruído. */
 function criarToques(audio: MotorDoAudio) {
   const fins: number[] = [];
-  return (
-    nome: NomeDoSom,
-    volume: number,
-    inclinacao: number,
-    lugares: number = SOM.toquesMaximos,
-  ): void => {
+  return (nome: NomeDoSom, volume: number, inclinacao: number, lugares: number): void => {
     const agora = performance.now();
     while (fins.length > 0 && (fins[0] ?? 0) <= agora) fins.shift();
     if (fins.length >= lugares) return;
@@ -56,24 +51,36 @@ export function criarSomDoEscovao(audio: MotorDoAudio) {
   let tocando: NomeDoSom = 'floorScrub';
   let esperaDoToque = 0;
   let ultimoBlocoEmMs = 0;
+  let continuos = 0;
+  const lugares = (): number => SOM.vozesMaximas - continuos;
 
-  /** A lama que se empurra, ou a borracha chiando onde já está limpo. */
-  const tocarContato = (estado: EstadoDoJogo, andando: number, dtEmSegundos: number): void => {
-    esperaDoToque -= dtEmSegundos;
+  /** O contínuo do piso, a lama que se empurra e o motor. Conta quantos ficaram ligados. */
+  const tocarContinuos = (estado: EstadoDoJogo, limpando: boolean, andando: number): void => {
     const cabeca = estado.ferramentaDoChao;
-    if (!cabeca.limpando || andando < 0.1 || esperaDoToque > 0) return;
-    if (cabeca.tirado === 0) {
-      esperaDoToque = SOM.limpo.vaoEmSegundos;
-      tocar('cleanSqueak', 1, SOM.limpo.inclinacao, SOM.toquesDaLama);
-      return;
-    }
-    esperaDoToque = SOM.lama.vaoEmSegundos;
-    const grosso = Math.min(
-      1,
-      pegarEspessuraEm(estado.lodo, cabeca.x, cabeca.z) / SOM.lama.espessuraCheia,
-    );
-    const volume = SOM.lama.volumeMinimo + (1 - SOM.lama.volumeMinimo) * grosso;
-    tocar('mudPush', volume, SOM.lama.inclinacao, SOM.toquesDaLama);
+    const { atrito, lama, motor } = SOM;
+    const desejado = ATRITOS[pegarFerramentaDoChao(estado).tipo];
+    if (desejado !== tocando) audio.somContinuo(tocando, false);
+    tocando = desejado;
+    const grosso = ehLodoGrosso(estado);
+    const nivel = grosso ? atrito.grosso : cabeca.tirado > 0 ? atrito.pelicula : atrito.limpo;
+    const taxa = (1 + SOM.subidaComAVelocidade * andando) * (grosso ? SOM.inclinacaoDoGrosso : 1);
+    audio.somContinuo(tocando, limpando, nivel, taxa);
+    const empurrando = limpando && cabeca.tirado > 0;
+    const espessura = empurrando ? pegarEspessuraEm(estado.lodo, cabeca.x, cabeca.z) : 0;
+    const cheio = Math.min(1, espessura / lama.espessuraCheia);
+    audio.somContinuo('mudPush', empurrando, lama.volumeMinimo + (1 - lama.volumeMinimo) * cheio);
+    const motorizado = limpando && estado.niveis.size >= motor.doNivel;
+    audio.somContinuo('washerMotor', motorizado, 1, 1 + motor.subidaAndando * andando);
+    continuos = Number(limpando) + Number(empurrando) + Number(motorizado);
+  };
+
+  /** A borracha chiando onde já está limpo. */
+  const chiar = (estado: EstadoDoJogo, andando: number, dtEmSegundos: number): void => {
+    esperaDoToque -= dtEmSegundos;
+    const { limpando, tirado } = estado.ferramentaDoChao;
+    if (!limpando || tirado > 0 || andando < 0.1 || esperaDoToque > 0) return;
+    esperaDoToque = SOM.limpo.vaoEmSegundos;
+    tocar('cleanSqueak', 1, SOM.limpo.inclinacao, lugares());
   };
 
   return {
@@ -83,25 +90,17 @@ export function criarSomDoEscovao(audio: MotorDoAudio) {
       if (agora - ultimoBlocoEmMs < SOM.bloco.vaoEmSegundos * 1000) return;
       ultimoBlocoEmMs = agora;
       const { base, passoDaInclinacao } = SOM.bloco;
-      tocar('blockClean', 1, base * passoDaInclinacao ** evento.nota);
+      tocar('blockClean', 1, base * passoDaInclinacao ** evento.nota, lugares());
     },
     atualizar(estado: EstadoDoJogo, segurado: boolean, dtEmSegundos: number): void {
-      const cabeca = estado.ferramentaDoChao;
-      const ferramenta = pegarFerramentaDoChao(estado);
-      const desejado = ATRITOS[ferramenta.tipo];
-      if (desejado !== tocando) audio.somContinuo(tocando, false);
-      tocando = desejado;
       const andando = velocidade(estado, dtEmSegundos);
-      const grosso = ehLodoGrosso(estado);
-      const { atrito } = SOM;
-      const nivel = grosso ? atrito.grosso : cabeca.tirado > 0 ? atrito.pelicula : atrito.limpo;
-      const taxa = (1 + SOM.subidaComAVelocidade * andando) * (grosso ? SOM.inclinacaoDoGrosso : 1);
-      audio.somContinuo(tocando, segurado && cabeca.limpando, nivel, taxa);
-      tocarContato(estado, andando, dtEmSegundos);
-      const { soltou } = encher(estado, ferramenta.larguraEmMetros, dtEmSegundos);
+      tocarContinuos(estado, segurado && estado.ferramentaDoChao.limpando, andando);
+      chiar(estado, andando, dtEmSegundos);
+      const { larguraEmMetros } = pegarFerramentaDoChao(estado);
+      const { soltou } = encher(estado, larguraEmMetros, dtEmSegundos);
       if (soltou === 0) return;
       const { volumeMinimo, inclinacao } = SOM.torrao;
-      tocar('mudClod', volumeMinimo + (1 - volumeMinimo) * soltou, inclinacao);
+      tocar('mudClod', volumeMinimo + (1 - volumeMinimo) * soltou, inclinacao, lugares());
     },
   };
 }

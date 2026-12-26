@@ -3,7 +3,7 @@ O que se ouve ao tirar, vender e andar, e a praça que ganha voz conforme fica l
 
 ## O que é
 - **Efeitos:** cada material tem o próprio som. Várias gravações se revezam e o tom varia um pouco, para não cansar.
-- **Escovão:** o atrito no piso, a lama empurrada (mais forte no lodo espesso), o chiado curto no chão limpo, o torrão que se solta e a nota que sobe a cada bloco. Tudo sai do que está acontecendo, sem a pessoa escolher nada.
+- **Escovão:** o atrito no piso, a lama empurrada (mais forte no lodo espesso), o chiado curto no chão limpo, o motor da máquina do nível 9 em diante, o torrão que se solta e a nota que sobe a cada bloco. Tudo sai do que está acontecendo, sem a pessoa escolher nada.
 - **Ambiente:** a praça começa abafada, só com vento e cidade. Cada área limpa traz um som: folhas, pássaros, cachorro, bicicleta, sino.
 - **Música:** muda conforme o momento e troca no compasso, sem corte.
 - **Fanfarras:** área limpa, raro, conquista. Uma por vez, em fila, com a música mais baixa.
@@ -16,7 +16,7 @@ Há quatro volumes nas opções: geral, limpeza e lixo, som da praça e música.
 3. `src/som/motor/motor-de-som.ts` toca, sorteando a gravação com `src/som/motor/variacao.ts`.
 4. `src/som/motor/vozes-e-canais.ts` mistura até 24 sons. Lotou, sai o menos importante.
 5. `src/som/lugar/som-do-lugar.ts` cuida do fundo, `src/som/lugar/passos.ts` dos passos e `src/som/lugar/natureza.ts` do que a praça ganha.
-6. `src/som/lugar/escovao.ts` cuida das camadas de limpar: um contínuo e no máximo três toques juntos.
+6. `src/som/lugar/escovao.ts` cuida das camadas de limpar: até três contínuos (atrito, lama e motor) e os toques curtos, com no máximo quatro vozes juntas.
 7. `src/som/musica/musica.ts` toca as faixas.
 
 Exemplo: vendendo, cada queda na caçamba toca uma moeda mais aguda que a anterior. No fim a tampa bate.

@@ -3,6 +3,7 @@ import {
   AMBIENTE,
   ciclo,
   fresco,
+  laco,
   muitos,
   natureza,
   numerado,
@@ -40,14 +41,15 @@ export const SONS = {
   /** No lodo: o passo molhado, tocado mais grave. */
   stepSludge: muitos('passos/molhado', 3, 0.55, AMBIENTE),
   // A ferramenta de chão: um contínuo por tipo e o prêmio a cada 1% da praça.
-  floorScrub: ciclo('lavar/esfregar_loop', 0.8),
-  floorBroom: ciclo('varrer/vassoura_loop', 1),
-  floorJet: ciclo('lavar/jato_loop', 0.9),
-  // As camadas de limpar: provisórias, feitas de sons que já existiam.
-  mudPush: muitos('passos/molhado', 3, 1, AMBIENTE),
-  mudClod: muitos('monte/lama', 4, 0.45, AMBIENTE),
-  cleanSqueak: um('plaza/scrub', 0.08, AMBIENTE),
-  blockClean: muitos('lavar/limpo', 3, 0.4, PUXADA),
+  floorScrub: laco('escovao/atrito_1', 0.15),
+  floorBroom: laco('escovao/atrito_2', 0.155),
+  floorJet: laco('escovao/atrito_3', 0.135),
+  // As camadas de limpar.
+  mudPush: laco('escovao/lama_1', 0.18),
+  washerMotor: laco('escovao/motor', 0.04),
+  mudClod: fresco('escovao/torrao', 5, 0.2, AMBIENTE),
+  cleanSqueak: fresco('escovao/limpo', 4, 0.1, AMBIENTE),
+  blockClean: simples('escovao/bloco_1', 0.25, AMBIENTE),
   cleanStep: muitos('lavar/limpo', 3, 0.25, PREMIO),
   cleanQuarter: um('prizes/achievement', 0.8, PREMIO),
   // As atividades da praça.

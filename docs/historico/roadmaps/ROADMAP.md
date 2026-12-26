@@ -112,8 +112,8 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **312. O peso, o brilho e o fecho do Escovão**
 - [x] **313. O som de limpar**
 - [x] **314. Mancha que parece mancha**
-- [ ] **315. Gancho em trancos**
-- [ ] **316. Marreta e machado que valem a compra**
+- [x] **315. Gancho em trancos**
+- [x] **316. Marreta e machado que valem a compra**
 - [ ] **317. A receita da pá nas outras ferramentas**
 - [ ] **318. Vender ainda melhor**
 - [ ] **319. A loja mostra o que muda de verdade**

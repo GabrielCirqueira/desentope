@@ -53,6 +53,13 @@ export const um = (caminho: string, volume: number, prioridade: Som['prioridade'
   prioridade,
 });
 
+/** Um contínuo novo, já emendado no próprio arquivo. */
+export const laco = (caminho: string, volume: number): Som => ({
+  arquivos: [ogg(caminho)],
+  volume,
+  prioridade: AMBIENTE,
+});
+
 /** `nome_1.wav`, `nome_2.wav`… */
 export const numerado = (caminho: string, quantidade: number) =>
   Array.from({ length: quantidade }, (_, i) => sfx(`${caminho}_${i + 1}`));

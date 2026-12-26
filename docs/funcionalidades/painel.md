@@ -19,7 +19,7 @@ O painel é HTML por cima do desenho 3D. `src/interface/painel/painel.ts` cria a
 | Pasta | O que tem |
 |---|---|
 | `src/interface/painel/bolso/` | dinheiro, mochila, ferramentas e compra rápida |
-| `src/interface/painel/mira/` | mira, nome do alvo, barrinha da pá |
+| `src/interface/painel/mira/` | mira, nome do alvo, barrinha da pá e do tranco do gancho |
 | `src/interface/painel/progresso/` | contador e barra da área |
 | `src/interface/painel/avisos/` | faixas, dicas, achados e cortina |
 | `src/interface/painel/pedidos/` | cartão, retrato e seta |

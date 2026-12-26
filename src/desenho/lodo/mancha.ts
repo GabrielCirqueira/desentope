@@ -24,7 +24,10 @@ export const definirMancha = (nome: NomeDoModelo): Record<string, number> => {
 /** A cor e o recorte de cada mancha: nenhuma parece lodo, nem em preto e branco. */
 export const COR_DA_MANCHA = /* glsl */ `
 #ifdef MANCHA
-float blot = texture2D(uDetail, vW.xz * .45).b, speck = texture2D(uDetail, vW.xz * 1.7).g;
+// Na mancha em pé, o desenho segue a parede: pelo chão ele esticaria em listras.
+bool deitada = abs(normalize(cross(dFdx(vW), dFdy(vW))).y) > .5;
+vec2 onde = deitada ? vW.xz : vec2(vW.x + vW.z, vW.y);
+float blot = texture2D(uDetail, onde * .45).b, speck = texture2D(uDetail, onde * 1.7).g;
 #if MANCHA == 1
 // Óleo: quase preto, com o arco-íris em faixas que mudam com o lugar de onde se olha.
 vec3 toEye = normalize(cameraPosition - vW);
@@ -33,11 +36,11 @@ vec3 film = .5 + .5 * cos(6.283 * (band * .5 + vec3(0., .33, .67)));
 color = mix(vec3(.012, .012, .016), film * vec3(.085, .07, .12), smoothstep(.42, .68, blot + (speck - .5) * .2) * .6);
 #elif MANCHA == 2
 // Limo: tufos verdes, com o miolo claro.
-color = mix(vec3(.012, .035, .006), vec3(.075, .14, .022), smoothstep(.3, .75, speck));
+color = mix(vec3(.014, .026, .007), vec3(.055, .085, .02), smoothstep(.3, .75, speck));
 #else
 // Ferrugem: laranja queimado em flocos, com falhas por onde se vê o piso.
 if (speck < .3 && blot < .55) discard;
-color = mix(vec3(.06, .014, .005), vec3(.23, .068, .016), smoothstep(.35, .75, speck * .6 + blot * .4));
+color = mix(vec3(.034, .015, .008), vec3(.105, .044, .02), smoothstep(.35, .75, speck * .6 + blot * .4));
 #endif
 #endif`;
 

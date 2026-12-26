@@ -91,3 +91,8 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **312:** a cabeça do Escovão para antes da parede só no desenho. A regra continua limpando na distância de sempre, para o ritmo não mudar.
 - **312:** de frente para uma parede a cabeça volta mais que os 60 cm do plano, senão ela aparecia do outro lado.
 - **312:** o lodo salvo pela metade subia um nível de espessura a cada vez que a partida era gravada e aberta. O arredondamento foi corrigido; partidas antigas abrem igual.
+- **314:** onde está alagado, a mancha boia, senão ninguém a vê. Sem a mangueira comprada, a mira aponta o Escovão. Óleo é a poça e a mancha de óleo; ferrugem são os três respingos.
+- **315:** nenhum objeto grande passa de 14 trancos normais, por mais dura que seja a área. É o que garante o limite de 12 segundos do plano.
+- **315:** soltar muito cedo rende menos que metade, na proporção do que a corda esticou. Senão clicar sem parar seria o jeito mais rápido.
+- **315:** a lição da faixa clara vale até o terceiro objeto grande arrancado na praça.
+- **316:** a borda da marreta acende uma vez e fica acesa, em vez de piscar sem parar.

@@ -52,9 +52,9 @@ Mistura de 5 s de cada situação, com os volumes do jogo e um passo a cada 0,21
 |---|---|---|
 | passos no lodo | −34,8 | −34,8 |
 | passos na pedra | −37,5 | −37,5 |
-| Escovão no lodo grosso | cerca de −36 | −29,3 a −29,7 |
-| Escovão no lodo fino | cerca de −36 | −30,0 a −30,4 |
-| Escovão no chão limpo | cerca de −45 | −34,8 a −35,0 |
+| Escovão no lodo grosso | cerca de −36 | −28,4 a −29,0 |
+| Escovão no lodo fino | cerca de −36 | −29,8 a −30,8 |
+| Escovão no chão limpo | cerca de −45 | −32,9 a −34,2 |
 | pá | −24,4 a −26,2 | igual |
 
-No lodo, o Escovão fica de 4,4 a 5,5 dB acima dos passos no lodo, e a pá continua mais alta que ele.
+Medido com os sons do pacote do lote 17. No lodo, o Escovão fica de 4,0 a 6,4 dB acima dos passos no lodo, e a pá continua mais alta que ele.
