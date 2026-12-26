@@ -90,26 +90,26 @@ Os modelos são `shop-bakery`, `-market`, `-icecream`, `-florist`, `-bookstore`,
 
 ## Checklist
 
-- [ ] **161. Fechar o lote 8 e guardar o ponto de volta**
-- [ ] **162. Consertos, lojas e chamados nas regras**
-- [ ] **163. A praça começa quebrada e fechada**
-- [ ] **164. Consertar com E**
-- [ ] **165. Os 8 consertos em uso**
-- [ ] **166. Abrir a porta com o pé de cabra**
-- [ ] **167. A loja aberta**
-- [ ] **168. Vantagens e aluguel**
-- [ ] **169. Moradores de pé e andando**
-- [ ] **170. A praça enche aos poucos**
-- [ ] **171. Cachorro Caramelo e o gato**
-- [ ] **172. Pedir, aceitar e entregar**
-- [ ] **173. Os 10 chamados**
-- [ ] **174. O cartão e a seta**
-- [ ] **175. Mapa e progresso**
-- [ ] **176. Som e festa**
-- [ ] **177. Os primeiros 15 minutos**
-- [ ] **178. Ritmo e preços**
-- [ ] **179. Partida antiga, controle, ajuda e conquistas**
-- [ ] **180. Jogar com o robô e fechar**
+- [x] **161. Fechar o lote 8 e guardar o ponto de volta**
+- [x] **162. Consertos, lojas e chamados nas regras**
+- [x] **163. A praça começa quebrada e fechada**
+- [x] **164. Consertar com E**
+- [x] **165. Os 8 consertos em uso**
+- [x] **166. Abrir a porta com o pé de cabra**
+- [x] **167. A loja aberta**
+- [x] **168. Vantagens e aluguel**
+- [x] **169. Moradores de pé e andando**
+- [x] **170. A praça enche aos poucos**
+- [x] **171. Cachorro Caramelo e o gato**
+- [x] **172. Pedir, aceitar e entregar**
+- [x] **173. Os 10 chamados**
+- [x] **174. O cartão e a seta**
+- [x] **175. Mapa e progresso**
+- [x] **176. Som e festa**
+- [x] **177. Os primeiros 15 minutos**
+- [x] **178. Ritmo e preços**
+- [x] **179. Partida antiga, controle, ajuda e conquistas**
+- [x] **180. Jogar com o robô e fechar**
 
 ## Detalhamento
 

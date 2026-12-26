@@ -1,5 +1,7 @@
 # Reforma do código
 
+> **Encerrada em 26/12/2026.** Os itens R01 a R55 viraram os tópicos 254 a 308, nos lotes [14](../historico/progresso/PROGRESSO_ROADMAP_14.md), [15](../historico/progresso/PROGRESSO_ROADMAP_15.md) e [16](../historico/progresso/PROGRESSO_ROADMAP_16.md) do progresso.
+
 Deixar o código bonito, em português, em pastas organizadas e documentado. **O jogo continua idêntico.**
 
 O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos está em [mapa.csv](mapa.csv). As palavras estão em [glossario.csv](../referencia/glossario.csv).
@@ -95,8 +97,8 @@ O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos
 - [x] R51 · Documentos gerais
 - [x] R52 · Guias
 - [x] R53 · CLAUDE.md novo
-- [ ] R54 · Conferência geral
-- [ ] R55 · Entregar
+- [x] R54 · Conferência geral
+- [x] R55 · Entregar
 
 ## Fase 1: proteger
 

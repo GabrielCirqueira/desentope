@@ -105,26 +105,26 @@ Estas regras antigas **deixam de valer**. Atualize o `docs/jogo.md` junto com ca
 
 ## Checklist
 
-- [ ] **141. Medir a partida de verdade e guardar o ponto de volta**
-- [ ] **142. Ferramentas nas regras**
-- [ ] **143. Barra de ferramentas na tela**
-- [ ] **144. A ferramenta na mão**
-- [ ] **145. A mira que ensina**
-- [ ] **146. A barraca com E**
-- [ ] **147. Vender com E**
-- [ ] **148. Mãos vazias e sacolas**
-- [ ] **149. Rastelo**
-- [ ] **150. Gancho**
-- [ ] **151. O dono joga 10 minutos**
-- [ ] **152. Pegador**
-- [ ] **153. Pá**
-- [ ] **154. Mangueira**
-- [ ] **155. Melhorias de cada ferramenta**
+- [x] **141. Medir a partida de verdade e guardar o ponto de volta**
+- [x] **142. Ferramentas nas regras**
+- [x] **143. Barra de ferramentas na tela**
+- [x] **144. A ferramenta na mão**
+- [x] **145. A mira que ensina**
+- [x] **146. A barraca com E**
+- [x] **147. Vender com E**
+- [x] **148. Mãos vazias e sacolas**
+- [x] **149. Rastelo**
+- [x] **150. Gancho**
+- [x] **151. O dono joga 10 minutos**
+- [x] **152. Pegador**
+- [x] **153. Pá**
+- [x] **154. Mangueira**
+- [x] **155. Melhorias de cada ferramenta**
 - [ ] **156. A passada que dá gosto**
 - [ ] **157. Montes que se reconhecem e recolher com prazer**
-- [ ] **158. Ritmo e preços**
-- [ ] **159. Partida antiga, controle, ajuda e conquistas**
-- [ ] **160. Jogar e decidir**
+- [x] **158. Ritmo e preços**
+- [x] **159. Partida antiga, controle, ajuda e conquistas**
+- [x] **160. Jogar e decidir**
 
 ## Detalhamento
 

@@ -83,26 +83,26 @@ Dá para ir e voltar quando quiser. A feira abre com a praça pela metade, **de 
 
 ## Checklist
 
-- [ ] **181. Fechar o lote 9 e guardar o ponto de volta**
-- [ ] **182. Regiões nas regras**
-- [ ] **183. Mapas, colisão e luz das regiões**
-- [ ] **184. Trocar de região**
-- [ ] **185. O portão e o mapa da cidade**
-- [ ] **186. A feira suja**
-- [ ] **187. O carrinho**
-- [ ] **188. Montar as barracas**
-- [ ] **189. Objetos grandes novos**
-- [ ] **190. Gente e chamados da feira**
-- [ ] **191. O parque sujo**
-- [ ] **192. Plantar**
-- [ ] **193. Brinquedos**
-- [ ] **194. Gente e chamados do parque**
-- [ ] **195. Níveis 11 a 20**
-- [ ] **196. O final de verdade**
-- [ ] **197. Ritmo e preços do jogo inteiro**
-- [ ] **198. Som, desempenho e horas seguidas**
-- [ ] **199. Partida antiga, controle, ajuda e conquistas**
-- [ ] **200. Tudo pronto para o dono jogar**
+- [x] **181. Fechar o lote 9 e guardar o ponto de volta**
+- [x] **182. Regiões nas regras**
+- [x] **183. Mapas, colisão e luz das regiões**
+- [x] **184. Trocar de região**
+- [x] **185. O portão e o mapa da cidade**
+- [x] **186. A feira suja**
+- [x] **187. O carrinho**
+- [x] **188. Montar as barracas**
+- [x] **189. Objetos grandes novos**
+- [x] **190. Gente e chamados da feira**
+- [x] **191. O parque sujo**
+- [x] **192. Plantar**
+- [x] **193. Brinquedos**
+- [x] **194. Gente e chamados do parque**
+- [x] **195. Níveis 11 a 20**
+- [x] **196. O final de verdade**
+- [x] **197. Ritmo e preços do jogo inteiro**
+- [x] **198. Som, desempenho e horas seguidas**
+- [x] **199. Partida antiga, controle, ajuda e conquistas**
+- [x] **200. Tudo pronto para o dono jogar**
 
 ## Detalhamento
 

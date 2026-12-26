@@ -1,6 +1,6 @@
 # O que falta para o jogo ficar pronto
 
-Esta é a **única** lista que vale. As linhas "Pendente" dos `PROGRESSO_ROADMAP_8`, `_9` e `_10` e o `o-que-falta.md` ficam só como histórico.
+> **Lista encerrada em 25/12/2026.** Os itens F01 a F53 viraram os tópicos 201 a 253, nos lotes [11](progresso/PROGRESSO_ROADMAP_11.md), [12](progresso/PROGRESSO_ROADMAP_12.md) e [13](progresso/PROGRESSO_ROADMAP_13.md) do progresso. O que ainda está aberto se vê lá. Este arquivo fica como histórico.
 
 ## Como trabalhar
 

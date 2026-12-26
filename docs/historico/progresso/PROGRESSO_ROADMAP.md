@@ -1,7 +1,7 @@
 # Progresso do Roadmap
 
 > [!IMPORTANT]
-> Todo tópico concluído precisa de **Implementação**, **Verificação** e **Arquivos**. Se mudou regra ou tela, atualize também [jogo.md](../../historico/jogo.md) ou [tecnico.md](../../historico/tecnico.md).
+> Todo tópico concluído precisa de **Implementação**, **Verificação** e **Arquivos**. Se mudou regra ou tela, atualize também [jogo.md](../jogo.md) ou [tecnico.md](../tecnico.md).
 > Correções e ajustes pontuais ficam em [MELHORIAS.md](melhorias/MELHORIAS.md).
 
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
@@ -15,6 +15,12 @@
 > - **Lote 8, tópicos 141–160** → [PROGRESSO_ROADMAP_8.md](PROGRESSO_ROADMAP_8.md)
 > - **Lote 9, tópicos 161–180** → [PROGRESSO_ROADMAP_9.md](PROGRESSO_ROADMAP_9.md)
 > - **Lote 10, tópicos 181–200** → [PROGRESSO_ROADMAP_10.md](PROGRESSO_ROADMAP_10.md)
+> - **Lote 11, tópicos 201–220** → [PROGRESSO_ROADMAP_11.md](PROGRESSO_ROADMAP_11.md)
+> - **Lote 12, tópicos 221–240** → [PROGRESSO_ROADMAP_12.md](PROGRESSO_ROADMAP_12.md)
+> - **Lote 13, tópicos 241–253** → [PROGRESSO_ROADMAP_13.md](PROGRESSO_ROADMAP_13.md)
+> - **Lote 14, tópicos 254–273** → [PROGRESSO_ROADMAP_14.md](PROGRESSO_ROADMAP_14.md)
+> - **Lote 15, tópicos 274–293** → [PROGRESSO_ROADMAP_15.md](PROGRESSO_ROADMAP_15.md)
+> - **Lote 16, tópicos 294–308** → [PROGRESSO_ROADMAP_16.md](PROGRESSO_ROADMAP_16.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -154,30 +160,30 @@
 | 134 | Fotos da praça de verdade e capas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 135 | Interface leve e sobras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
 | 136 | Conferir tudo e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_7.md) |
-| 141 | Medir a partida de verdade e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 142 | Ferramentas nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 143 | Barra de ferramentas na tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 141 | Medir a partida de verdade e guardar o ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 142 | Ferramentas nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 143 | Barra de ferramentas na tela | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 144 | A ferramenta na mão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 145 | A mira que ensina | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 146 | A barraca com E | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 147 | Vender com E | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
-| 148 | Mãos vazias e sacolas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 148 | Mãos vazias e sacolas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 149 | Rastelo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 150 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
-| 151 | O dono joga 10 minutos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 152 | Pegador | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 151 | O dono joga 10 minutos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 152 | Pegador | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 153 | Pá | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 154 | Mangueira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 155 | Melhorias de cada ferramenta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 156 | A passada que dá gosto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
 | 157 | Montes que se reconhecem e recolher com prazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 158 | Ritmo e preços | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
+| 158 | Ritmo e preços | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
 | 159 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
-| 160 | Jogar e decidir | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_8.md) |
-| 161 | Fechar o lote 8 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 162 | Consertos, lojas e chamados nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 163 | A praça começa quebrada e fechada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 164 | Consertar com E | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
+| 160 | Jogar e decidir | ✅ Concluído | [ver](PROGRESSO_ROADMAP_8.md) |
+| 161 | Fechar o lote 8 e guardar o ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 162 | Consertos, lojas e chamados nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 163 | A praça começa quebrada e fechada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 164 | Consertar com E | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 165 | Os 8 consertos em uso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 166 | Abrir a porta com o pé de cabra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 167 | A loja aberta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
@@ -193,10 +199,10 @@
 | 177 | Os primeiros 15 minutos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 178 | Ritmo e preços | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
 | 179 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
-| 180 | Jogar com o robô e fechar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_9.md) |
-| 181 | Fechar o lote 9 e guardar o ponto de volta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 182 | Regiões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
-| 183 | Mapas, colisão e luz das regiões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 180 | Jogar com o robô e fechar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_9.md) |
+| 181 | Fechar o lote 9 e guardar o ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 182 | Regiões nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 183 | Mapas, colisão e luz das regiões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 184 | Trocar de região | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 185 | O portão e o mapa da cidade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 186 | A feira suja | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
@@ -211,6 +217,114 @@
 | 195 | Níveis 11 a 20 | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 196 | O final de verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 197 | Ritmo e preços do jogo inteiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
-| 198 | Som, desempenho e horas seguidas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 198 | Som, desempenho e horas seguidas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
 | 199 | Partida antiga, controle, ajuda e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
-| 200 | Tudo pronto para o dono jogar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_10.md) |
+| 200 | Tudo pronto para o dono jogar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_10.md) |
+| 201 | Palco de provas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 202 | Rastelo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 203 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 204 | Pá | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 205 | Machado e marreta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 206 | Mangueira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 207 | A mira explica | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 208 | Vender com gosto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 209 | Barraca: antes e depois | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 210 | Todas as ferramentas na mão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 211 | Níveis 5 e 10 | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 212 | Níveis 15 | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 213 | Níveis 20 | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 214 | Porta com o pé de cabra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 215 | Loja aberta, moedas e aluguel | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 216 | Os 8 consertos em uso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 217 | Moradores | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 218 | Caramelo e o gato | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 219 | Pedidos completos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 220 | O robô cumpre os 10 pedidos da praça | ✅ Concluído | [ver](PROGRESSO_ROADMAP_11.md) |
+| 221 | Mapa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 222 | Festa das 8 lojas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 223 | Os primeiros 15 minutos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 224 | Os portões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 225 | A feira com cara de feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 226 | Carrinho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 227 | Montar a barraca em etapas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 228 | Objetos grandes da feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 229 | Objetos grandes do parque e a repetição | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 230 | Gente na feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 231 | Os 5 pedidos da feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 232 | A grama levanta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 233 | Plantar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 234 | Brinquedos de verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 235 | Gente no parque e os 5 pedidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 236 | O final | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 237 | Sons que faltam ligar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 238 | Som preso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 239 | O robô termina tudo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 240 | Área 8 presa no começo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_12.md) |
+| 241 | Ritmo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 242 | Nível Leve para computador fraco | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 243 | Praça cheia | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 244 | Trocar de região | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 245 | Horas seguidas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_13.md) |
+| 246 | Partidas antigas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 247 | Salvar no meio | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 248 | Como jogar e controle | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 249 | Pacote enxuto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 250 | Versão instalável do Linux | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 251 | Quatro partidas prontas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 252 | A partida inteira, olhada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_13.md) |
+| 253 | Fechar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_13.md) |
+| 254 | Ponto de volta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 255 | Retrato das regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 256 | Retrato das telas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 257 | Configuração e regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 258 | Desenho e interface | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 259 | As camadas pequenas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 260 | Testes e roteiros | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 261 | Raiz do projeto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 262 | Documentos nas pastas certas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 263 | Pasta da arte | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 264 | Conferir o glossário | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 265 | Os códigos guardados | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 266 | Onde o tipo não protege | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 267 | Blindar o arquivo salvo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 268 | O estado e o passo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 269 | Jogador e câmera | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 270 | Lodo e Escovão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 271 | Lixo: áreas e espalhamento | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 272 | Lixo: alvos, montes e mochila | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 273 | Objetos grandes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_14.md) |
+| 274 | Ferramentas: a base | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 275 | Rastelo, pegador e mãos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 276 | Gancho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 277 | Pá e mangueira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 278 | Machado e marreta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 279 | Dinheiro: vender e melhorar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 280 | Ralos, água e final | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 281 | Raros e conquistas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 282 | Regiões, portões e mapas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 283 | Consertos e lojas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 284 | Moradores e bichos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 285 | Pedidos e novidades | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 286 | Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 287 | Parque | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 288 | Praça viva e efeitos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 289 | Luz, céu e clima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 290 | A cena e os modelos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 291 | Qualidade e desempenho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 292 | Som | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 293 | Teclado, mouse e controle | ✅ Concluído | [ver](PROGRESSO_ROADMAP_15.md) |
+| 294 | Painel do jogo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 295 | Telas e textos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 296 | Estilos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 297 | Arquivo salvo e plataforma | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 298 | Abrir o jogo e ligar as partes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 299 | Desenvolvimento e robô | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 300 | Roteiros | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 301 | Sem círculos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 302 | Sobras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 303 | A regra passa a valer sozinha | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 304 | Documentos gerais | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 305 | Guias | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 306 | CLAUDE.md novo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 307 | Conferência geral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 308 | Entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
