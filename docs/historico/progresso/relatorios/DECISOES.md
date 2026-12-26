@@ -113,3 +113,4 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **322, botão do controle:** direcional para baixo, que estava livre durante o jogo.
 - **322, seta do pedido:** saiu da borda e passou a girar em volta da mira, a mesma da missão. Amarela é pedido, azul é missão.
 - **322, pedidos e raros:** aparecem no caderno, mas não se marcam: o pedido já tem seta própria e o raro é segredo.
+- **323, tempo do capítulo:** é o tempo passado dentro da área, e só na praça. O jogo soma o tempo das três regiões no mesmo número, então na feira e no parque a faixa não diz o tempo.

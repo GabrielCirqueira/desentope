@@ -122,8 +122,13 @@
 - **Diferente do plano**: `teclas.ts` não mudou, porque as teclas de tela ficam em `fluxo-das-telas.ts`. Pedidos e raros aparecem no caderno, mas não se marcam.
 - **Arquivos**: `src/interface/telas/missoes/caderno.ts`, `src/interface/telas/missoes/linhas-do-caderno.ts`, `src/interface/telas/mapa/missoes-no-mapa.ts`, `src/interface/painel/pedidos/seta-do-pedido.ts`, `src/desenho/pedidos/feixe-da-missao.ts`, `src/regras/missoes/ponto-da-missao.ts`, `src/configuracao/missoes/caminho.ts`, `src/interface/estilos/missoes/caderno.css`
 
-### ⏳ Tópico 323 — O fim de um capítulo
-- **Status**: Pendente
+### ✅ Tópico 323 — O fim de um capítulo
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Terminar um capítulo mostra duas faixas de 4 segundos, na fila que já existia: a do que acabou (prêmio, tempo na área, o que mudou) e a do próximo, com a loja que ele libera. A Pausa ganhou a linha "Falta 4% para terminar Madeira", só com 85% ou mais da área limpa.
+- **Verificação**: No Chrome, consertar a mesa de café numa partida com a área limpa mostrou "Capítulo 2 · Sacolas: pronto! Prêmio $68, em 6:54" e depois "Capítulo 3 · Garrafas", uma faixa por vez e sem abrir tela. A linha da Pausa apareceu com 4% por limpar.
+- **Diferente do plano**: `vida-que-volta.ts` e `missoes.ts` não precisaram mudar: a vida já volta na hora e o aviso do fim do capítulo já existia.
+- **Arquivos**: `src/interface/painel/missoes/fim-do-capitulo.ts`, `src/interface/painel/avisos/faixas.ts`, `src/interface/telas/menu/pausa.ts`, `src/textos/pt-BR/missoes.ts`
 
 ### ⏳ Tópico 324 — Gente e bichos
 - **Status**: Pendente

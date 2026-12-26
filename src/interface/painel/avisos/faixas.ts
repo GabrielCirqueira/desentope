@@ -1,9 +1,10 @@
-// Uma fila só para as faixas: área limpa e os quartos da praça, uma de cada vez.
+// Uma fila só para as faixas: área limpa, fim de capítulo e os quartos da praça, uma de cada vez.
 
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PAINEL } from '#configuracao/painel/painel';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarFimDoCapitulo } from '#interface/painel/missoes/fim-do-capitulo';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarTempo } from '#interface/pecas/formatar';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -12,9 +13,11 @@ import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { pegarRarosDaArea } from '#regras/raros/raros';
 import { t } from '#textos/textos';
 
-interface Faixa {
+export interface Faixa {
   titulo: string;
   detalhe: string;
+  /** Tempo na tela, quando não é o das outras. */
+  segundos?: number;
 }
 
 function faixaDaArea(estado: EstadoDoJogo, area: number, material: IdDoMaterial): Faixa {
@@ -38,6 +41,7 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
   const detalhe = criarTexto(caixa, '', 'small');
   caixa.hidden = true;
   const fila: Faixa[] = [];
+  const fimDoCapitulo = criarFimDoCapitulo();
   let restante = 0;
   let alcancado = -1;
   let regiao: IdDaRegiao | null = null;
@@ -58,6 +62,8 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type === 'capituloPronto')
+        fila.push(...fimDoCapitulo(estado, evento.area, evento.dinheiro));
       if (evento.type !== 'areaEsvaziada') return;
       const material = areas[evento.indiceDaArea];
       if (material) fila.push(faixaDaArea(estado, evento.indiceDaArea, material));
@@ -72,7 +78,8 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
         if (segundos > 0) caixa.hidden = true;
         return;
       }
-      restante = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
+      const padrao = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
+      restante = proximo.segundos ?? padrao;
       titulo.set(proximo.titulo);
       detalhe.set(proximo.detalhe);
       caixa.hidden = false;

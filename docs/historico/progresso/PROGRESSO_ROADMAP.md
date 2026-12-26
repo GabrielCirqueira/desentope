@@ -343,7 +343,7 @@
 | 320 | Missões nas regras | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 321 | O cartão fixo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 322 | O caderno de missões e o caminho até elas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 323 | O fim de um capítulo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 323 | O fim de um capítulo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 324 | Gente e bichos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 325 | Música nova | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 326 | Cor, festa e falas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

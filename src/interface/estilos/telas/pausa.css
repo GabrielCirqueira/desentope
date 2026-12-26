@@ -60,6 +60,11 @@
   height: calc(28 * var(--u));
 }
 
+.pausa-quase {
+  color: #17479e;
+  font: 800 calc(26 * var(--u)) / 1.2 var(--titulo);
+}
+
 .pausa-area {
   display: flex;
   align-items: center;

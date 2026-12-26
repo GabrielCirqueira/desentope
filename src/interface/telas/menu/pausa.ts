@@ -1,5 +1,6 @@
 // A pausa: placas à restante e o cartão da praça à direita (art/design/telas/Pausa.html).
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { MISSOES } from '#configuracao/missoes/capitulos';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { ICONE_DA_PARTIDA } from '#interface/telas/menu/menu';
 import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
@@ -47,6 +48,19 @@ const barra = (pai: HTMLElement, porcentagem: number): void => {
   criarElemento(criarElemento(pai, 'barra'), '', 'i').style.width = `${porcentagem}%`;
 };
 
+/** O capítulo mais perto de acabar, se já falta pouco para limpar a área dele. */
+function textoDoQuase(estado: EstadoDoJogo): string {
+  let menor: number = MISSOES.faltaPoucoEmPorcentagem + 1;
+  let nome = '';
+  for (const { regiao, passos, chaveDoNome } of estado.missoes.lista) {
+    const falta = passos.find(({ tipo }) => tipo === 'clean')?.falta ?? 0;
+    if (regiao !== estado.regiao || falta <= 0 || falta >= menor) continue;
+    menor = falta;
+    nome = t(chaveDoNome as ChaveDoTexto);
+  }
+  return nome ? t('mission.almost', { falta: menor, nome }) : '';
+}
+
 function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
   cartao.replaceChildren();
   const limpo = Math.floor(pegarLimpoEmPorcentagem(estado));
@@ -70,6 +84,8 @@ function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
     criarElemento(nome, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
   }
+  const quase = textoDoQuase(estado);
+  if (quase) criarElemento(cartao, 'pausa-quase').textContent = quase;
   criarElemento(cartao, 'pausa-numeros').textContent = t('pause.info', {
     minutos: Math.floor(estado.segundosJogados / 60),
     raros: estado.rarosAchados.length,

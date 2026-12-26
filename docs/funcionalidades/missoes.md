@@ -42,6 +42,10 @@ Fica sempre no alto à esquerda, com as três vagas. Vaga sem nada some e o cart
 - Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, só a principal ou desligado.
 - As dicas de baixo não falam mais de conserto, loja, área limpa nem de quem chegou: o cartão já diz. Ficaram as que ensinam a jogar.
 
+## O fim de um capítulo
+
+Duas faixas seguidas, sem parar o jogo, na mesma fila das outras: a primeira diz o capítulo, o prêmio, o tempo gasto na área e o que mudou; a segunda apresenta o próximo e a loja que ele libera. Na Pausa, uma linha diz quanto falta para o capítulo mais adiantado, só quando faltam 15% ou menos. Não há contagem regressiva, missão diária nem castigo por parar.
+
 ## O caderno e o caminho
 
 **J** (no controle, direcional para baixo) abre o caderno; também há uma placa na Pausa. São seis abas: Capítulos, Consertos, Lojas, Pedidos, Raros e Cidade. Cada linha diz a situação, o preço, a distância e o que a pessoa ganha; a loja mostra a vantagem desde o começo.

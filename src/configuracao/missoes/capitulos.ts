@@ -12,4 +12,6 @@ export const MISSOES = {
   /** "Perto de você": até onde procura e quanto a outra precisa ficar mais perto. */
   pertoEmMetros: 25,
   trocaDaPertoEmSegundos: 3,
+  /** Na Pausa, a linha "falta pouco" só aparece com isto ou menos por limpar. */
+  faltaPoucoEmPorcentagem: 15,
 } as const;

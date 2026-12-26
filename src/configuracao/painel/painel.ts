@@ -25,6 +25,8 @@ export const PAINEL = {
   /** Cada faixa fica este tempo; com mais de duas na fila, o tempo curto. */
   faixaEmSegundos: 2.5,
   pressaDaFaixaEmSegundos: 1.5,
+  /** As do fim de capítulo têm mais para ler. */
+  faixaDoCapituloEmSegundos: 4,
   /** Raros e conquistas à vista ao mesmo tempo, e por quanto. */
   achadosMostrados: 2,
   segundosParaAchar: 4,
