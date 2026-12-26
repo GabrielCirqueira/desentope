@@ -1,9 +1,16 @@
 // O programa da placa de vídeo que pinta as superfícies.
 
+import { LUZ_REALISTA } from '#configuracao/ambiente/luz-realista';
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
 import { SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import {
+  BRILHO,
+  FUNCOES_REALISTAS,
+  RELEVO,
+  SOMBRA_MACIA,
+} from '#desenho/ambiente/materiais/superficie-realista';
 import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import {
   CHAO,
@@ -16,6 +23,16 @@ import {
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
+
+/** O detalhado tem a divisão dele entre luz geral e sol. */
+const ESCALAS = `
+#ifdef USE_COLOR_ALPHA
+#define AMBIENT_SCALE ${glsl(LUZ_REALISTA.escalaDoAmbiente)}
+#define SUN_SCALE ${glsl(LUZ_REALISTA.escalaDoSol)}
+#else
+#define AMBIENT_SCALE ${glsl(S.escalaDoAmbiente)}
+#define SUN_SCALE ${glsl(S.escalaDoSol)}
+#endif`;
 
 const AREA_EM = CENTROS_DA_AREA.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
 
@@ -102,6 +119,8 @@ varying float vOpen, vKind;
 #ifdef COATED
 varying float vCoat;
 #endif
+${ESCALAS}
+${FUNCOES_REALISTAS}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   // Só a barraca em montagem tem plano de corte.
@@ -113,7 +132,7 @@ void main(){
   vec3 ambient = vec3(0.);
   #if NUM_HEMI_LIGHTS > 0
   HemisphereLight hemi = hemisphereLights[0];
-  ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * ${glsl(S.escalaDoAmbiente)});
+  ambient = mix(hemi.groundColor, hemi.skyColor, .5 * dot(normal, hemi.direction) + .5) * (vOpen * AMBIENT_SCALE);
   #endif
   vec2 wall = abs(n.x) > abs(n.z) ? vW.zy : vW.xy;
   #ifdef COATED
@@ -144,6 +163,7 @@ void main(){
     color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.aguaEmMetros)} - .035, vW.y));
   }
   #endif
+  ${RELEVO}
   vec3 sun = vec3(0.);
   #if NUM_DIR_LIGHTS > 0
   float facing = dot(normal, directionalLights[0].direction);
@@ -154,12 +174,18 @@ void main(){
     // Uma leitura só: o filtro da própria placa já mistura os 4 vizinhos.
     vec3 spot = vDirectionalShadowCoord[0].xyz / vDirectionalShadowCoord[0].w;
     spot.z += light.shadowBias;
-    if (receiveShadow && all(greaterThan(spot, vec3(0.))) && all(lessThan(spot, vec3(1.))))
+    if (receiveShadow && all(greaterThan(spot, vec3(0.))) && all(lessThan(spot, vec3(1.)))) {
+      #ifdef USE_COLOR_ALPHA
+      ${SOMBRA_MACIA}
+      #else
       shade = texture(directionalShadowMap[0], spot);
+      #endif
+    }
     #endif
-    sun = directionalLights[0].color * (facing * shade * ${glsl(S.escalaDoSol)});
+    sun = directionalLights[0].color * (facing * shade * SUN_SCALE);
   }
   #endif
+  ${BRILHO}
   gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);
   ${NEBLINA_ENTAO_TOM}
 }`;

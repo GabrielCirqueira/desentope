@@ -208,3 +208,19 @@
 - **Commits**: o que traz "(M34)" no título
 
 ---
+
+### ✅ Melhoria 35 — Luz mais realista
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: tudo parecia desenho animado e massinha: superfície lisa, sem brilho próprio, sombra de borda dura.
+- **Como reproduzir**: olhar a praça no Normal, Alto ou Ultra.
+- **Causa**: o sombreador pintava cada cor chapada e só somava luz geral e sol.
+- **Solução**: `superficie-realista.ts` dá relevo fino, brilho conforme o material, reflexo do céu, sombra macia e tufos na copa a quem usa modelo detalhado. Cores menos vivas e água com reflexo menos torcido (esta, também no Leve). É uma primeira versão, para o dono dizer o que ajustar.
+- **Ajuste depois de o dono olhar**: a máquina de lavar parecia pixelada, porque o ruído é uma grade reta e escorregava no que se move. Ferramenta na mão, pintura e plástico ficam lisos; no resto o ruído sai girado e mais fraco. As gotas da máquina, que eram quadradas, são cortadas em círculo.
+- **Verificação**: `make check` passa. Olhei fotos da praça, da feira e do parque no Ultra, da praça no Leve e, de perto, da máquina, da caçamba e das peças do monte. Quadros por segundo na primeira versão: Normal 208 e 156, Ultra 156 e 116.
+- **Pendente**: as gotas redondas não apareceram em nenhuma foto. Não medi de novo depois do ajuste. A perda de uns 25% ainda pede economia.
+- **Arquivos**: `src/configuracao/ambiente/luz-realista.ts`, `src/desenho/ambiente/materiais/superficie-realista.ts`, `sombreador-da-luz.ts`, `tom-de-cor.ts`, `src/desenho/cena/desenhista.ts`
+- **Commits**: o que traz "(M35)" no título
+
+---

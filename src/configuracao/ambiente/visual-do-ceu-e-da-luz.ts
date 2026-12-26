@@ -50,7 +50,7 @@ export const OLHAR = {
   water: {
     /** O corte do reflexo fica um pouco abaixo da água, para a borda não aparecer. */
     desvioDoRecorteEmMetros: 0.04,
-    forcaDaOndulacao: 0.03,
+    forcaDaOndulacao: 0.013,
     escalaDaOndulacao: 0.55,
     espumaEmMetros: 0.16,
     /** Até esta altura a água vira poça, com a borda irregular. */

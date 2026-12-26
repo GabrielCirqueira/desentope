@@ -42,3 +42,4 @@
 | M32 | Nível Ultra, com os modelos detalhados | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M33 | Quem senta não atravessa mais o banco | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
 | M34 | Fachadas corrigidas, e Normal e Alto com os modelos detalhados | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |
+| M35 | Luz mais realista | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_2.md) |

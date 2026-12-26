@@ -663,3 +663,12 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
 |---|---|---|---|---|---|---|---|---|
 | normal | 4.9 | 6.6 | 7.9 | 204.1 | 864611 | 215 | 66→69 | 1600×900 |
+
+## M35: primeira luz realista (26/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| normal | 6.4 | 8.5 | 9.8 | 156.2 | 975182 | 213 | 66→69 | 1600×900 |
+| ultra | 8.6 | 11.3 | 12.9 | 116.3 | 1702909 | 226 | 56→69 | 1600×900 |

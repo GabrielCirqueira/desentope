@@ -47,7 +47,7 @@ export function criarDesenhista(pai: HTMLElement, nivel: NivelDaQualidade): WebG
   desenhista.shadowMap.enabled = ajuste.sombras;
   // A barraca da feira é montada com um corte que sobe.
   desenhista.localClippingEnabled = true;
-  instalarTom(desenhista);
+  instalarTom(desenhista, ajuste.direcaoDosModelos === 'models-detail');
   desenhista.shadowMap.type = PCFShadowMap;
   caberDesenhista(desenhista, pai, ajuste);
   pai.append(desenhista.domElement);

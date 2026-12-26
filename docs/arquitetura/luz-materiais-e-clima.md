@@ -19,6 +19,7 @@ O jogo precisa rodar em computador simples. Por isso quase nada de luz é calcul
 | `src/desenho/ambiente/materiais/paleta.ts` | a paleta e quem usa qual cor |
 | `src/desenho/ambiente/materiais/sombreador-da-luz.ts` | o programa que roda na placa de vídeo |
 | `src/desenho/ambiente/materiais/trechos-do-sombreador.ts` | os pedaços dele: chão, janela, parede, folha, lodo |
+| `src/desenho/ambiente/materiais/superficie-realista.ts` | do Normal para cima: relevo, brilho do material, reflexo do céu e sombra macia |
 
 ## O clima
 São 4 momentos, em `src/configuracao/ambiente/clima.ts`: manhã com nuvens, nuvens abrindo, azul de fim de tarde e o final dourado. Cada um diz a cor do céu, a do sol, a altura dele, a névoa e as nuvens. O jogo mistura os dois mais próximos do progresso atual. Nada muda de repente.
@@ -38,6 +39,7 @@ Mudou o mapa ou um modelo? A luz fica velha, e `npm run check` reprova até roda
 |---|---|
 | cor do céu, do sol e da névoa | `src/configuracao/ambiente/clima.ts` |
 | força da sombra gravada, nuvens e detalhes | `src/configuracao/ambiente/visual-do-ceu-e-da-luz.ts` |
+| relevo, brilho, sombra macia e cor do Normal para cima | `src/configuracao/ambiente/luz-realista.ts` |
 | vento, molhado, janela acesa | `src/desenho/ambiente/materiais/trechos-do-sombreador.ts` |
 
 ## Cuidados

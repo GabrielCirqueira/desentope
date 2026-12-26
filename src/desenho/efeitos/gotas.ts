@@ -10,6 +10,13 @@ export function criarGotas(cena: Scene) {
   const geometria = new BufferGeometry();
   geometria.setAttribute('position', new BufferAttribute(posicao, 3));
   const material = new PointsMaterial({ color: VIEW.corDasGotas, size: VIEW.gotasEmMetros });
+  // O ponto da placa de vídeo é um quadrado: corta os cantos para a gota sair redonda.
+  material.onBeforeCompile = (programa) => {
+    programa.fragmentShader = programa.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      'if (distance(gl_PointCoord, vec2(.5)) > .5) discard;\n#include <clipping_planes_fragment>',
+    );
+  };
   const pontos = new Points(geometria, material);
   pontos.frustumCulled = false;
   cena.add(pontos);

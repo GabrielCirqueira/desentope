@@ -1,5 +1,6 @@
 // O ajuste final de cor da imagem.
 import { CustomToneMapping, ShaderChunk, type WebGLRenderer } from 'three';
+import { LUZ_REALISTA } from '#configuracao/ambiente/luz-realista';
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 const ORIGINAL = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
@@ -8,8 +9,8 @@ const ORIGINAL = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
  * O tom e a cor saem no próprio material, sem passar a tela de novo: o mesmo ACES de antes, com a
  * saturação e o contraste aplicados já na escala da tela.
  */
-export function instalarTom(desenhista: WebGLRenderer): void {
-  const { saturation, contraste, exposicao } = OLHAR.grade;
+export function instalarTom(desenhista: WebGLRenderer, realista: boolean): void {
+  const { saturation, contraste, exposicao } = realista ? LUZ_REALISTA.grade : OLHAR.grade;
   const corrigido = `vec3 CustomToneMapping( vec3 color ) {
     vec3 c = pow(ACESFilmicToneMapping(color), vec3(1. / 2.2));
     c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, ${saturation.toFixed(2)});
