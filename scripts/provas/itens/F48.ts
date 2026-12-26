@@ -160,7 +160,7 @@ async function naAjuda(p: Palco, { conferir, aperta }: Ferramentas): Promise<voi
   await p.montar({ limpo: 20 });
   await p.rodar("window.__palco.telas.ir('paused'); window.__palco.telas.ir('help')");
   const vistas = await p.rodar(
-    "document.querySelectorAll('.help-pages .aba:not([hidden])').length",
+    "document.querySelectorAll('.ajuda-paginas .aba:not([hidden])').length",
   );
   conferir('sem abrir a feira e o parque, só duas páginas', vistas === 2);
 }

@@ -1,0 +1,89 @@
+/* A tela de pausa. */
+/* A pausa. */
+.tela-de-pausa.tela {
+  background: rgba(14, 24, 50, 0.45);
+}
+
+.pausa-poste {
+  top: calc(120 * var(--u));
+}
+
+.tela-de-pausa .pausa-titulo {
+  position: absolute;
+  top: calc(58 * var(--u));
+  left: calc(64 * var(--u));
+  width: calc(440 * var(--u));
+  margin: 0;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.pausa-botoes {
+  top: calc(188 * var(--u));
+  gap: calc(22 * var(--u));
+  text-align: left;
+}
+
+.pausa-botoes .placa:not(.grande) {
+  height: calc(66 * var(--u));
+  font-size: calc(32 * var(--u));
+}
+
+.pausa-cartao {
+  position: absolute;
+  right: calc(70 * var(--u));
+  bottom: calc(58 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  width: calc(560 * var(--u));
+  padding: calc(32 * var(--u)) calc(36 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.pausa-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  font: 700 calc(22 * var(--u)) / 1.2 var(--texto);
+}
+
+.pausa-porcentagem {
+  font: 900 calc(84 * var(--u)) / 0.85 var(--titulo);
+}
+
+.pausa-cartao .barra {
+  height: calc(28 * var(--u));
+}
+
+.pausa-area {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+}
+
+.pausa-cartao .pausa-area img {
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+}
+
+.pausa-area-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
+}
+
+.pausa-area-nome {
+  display: flex;
+  justify-content: space-between;
+  font: 800 calc(26 * var(--u)) / 1 var(--titulo);
+}
+
+.pausa-area-texto .barra {
+  height: calc(18 * var(--u));
+}
+
+.pausa-numeros {
+  font: 600 calc(20 * var(--u)) / 1.3 var(--texto);
+}

@@ -1,9 +1,11 @@
+// Em que ordem o robô limpa as áreas.
+
 import { AREAS, TRAVA_DA_AREA } from '#configuracao/lixo/areas-da-praca';
 
 /** Em que ordem o robô faz as áreas. */
-export type Route = 'easy' | 'expensive' | 'random';
+export type Rota = 'easy' | 'expensive' | 'random';
 
-export const ROUTES: readonly Route[] = ['easy', 'expensive', 'random'];
+export const ROTAS: readonly Rota[] = ['easy', 'expensive', 'random'];
 
 /** O concreto só abre com 4 áreas limpas: se viria antes, vai para logo depois delas. */
 function esperarTrava(ordem: number[]): number[] {
@@ -14,10 +16,10 @@ function esperarTrava(ordem: number[]): number[] {
   return ordem;
 }
 
-export function ordemDaArea(route: Route, semente: number): number[] {
+export function ordemDaArea(rota: Rota, semente: number): number[] {
   const ordem = AREAS.map((_, indice) => indice);
-  if (route === 'expensive') return esperarTrava(ordem.reverse());
-  if (route === 'random') {
+  if (rota === 'expensive') return esperarTrava(ordem.reverse());
+  if (rota === 'random') {
     let valor = semente;
     for (let i = ordem.length - 1; i > 0; i--) {
       valor = (valor * 48_271) % 2_147_483_647;

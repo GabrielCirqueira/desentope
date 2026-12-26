@@ -1,7 +1,7 @@
 // O rastelo: segurar gruda as folhas nele, soltar manda todas para a mochila de uma vez.
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DO_RASTELO } from '#configuracao/ferramentas/rastelo/niveis-do-rastelo';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { valorDaPeca } from '#regras/comercio/venda';
@@ -44,7 +44,7 @@ function tirar(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): void 
 /** Nível 10: a folha anda até os dentes, girando em volta deles. */
 function redemoinho(estado: EstadoDoJogo, alvo: Alvo, dt: number): void {
   const { x, z } = cabeca;
-  const { puxadaEmMetrosPorSegundo, parteDoRedemoinho } = MARCOS.rake;
+  const { puxadaEmMetrosPorSegundo, parteDoRedemoinho } = NIVEIS_DO_RASTELO;
   const dx = x - alvo.x;
   const dz = z - alvo.z;
   const passo = (puxadaEmMetrosPorSegundo * dt) / (Math.hypot(dx, dz) || 1);
@@ -60,7 +60,7 @@ function redemoinho(estado: EstadoDoJogo, alvo: Alvo, dt: number): void {
 function varrerSolto(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]): void {
   const { x, z } = cabecaDe(estado);
   const nivel = nivelDe(estado, 'rake');
-  const puxada = noNivel(MARCOS.rake.puxadaEmMetros, nivel);
+  const puxada = noNivel(NIVEIS_DO_RASTELO.puxadaEmMetros, nivel);
   recolherProximoDaqui(estado.alvos, x, z, proximoDaqui);
   for (const indice of proximoDaqui) {
     if (espacoDoRastelo(estado) === 0) return;
@@ -114,7 +114,10 @@ function derramar(estado: EstadoDoJogo, area: number, quantidade: number): numbe
 function tirarMonteMirado(estado: EstadoDoJogo, eventos: EventoDoJogo[]): number {
   const alvo = estado.alvos[estado.alvoDaMira];
   const area = dadosDe(estado).areas[alvo?.area ?? -1];
-  if (estado.ferramentas.segurado !== 'rake' || nivelDe(estado, 'rake') < MARCOS.rake.inteiroEm)
+  if (
+    estado.ferramentas.segurado !== 'rake' ||
+    nivelDe(estado, 'rake') < NIVEIS_DO_RASTELO.inteiroEm
+  )
     return 0;
   if (alvo?.tipo !== 'pile' || !area || !tiraDaFerramenta('rake', alvo)) return 0;
   if (areasParaLiberar(estado, alvo) > 0) return 0;

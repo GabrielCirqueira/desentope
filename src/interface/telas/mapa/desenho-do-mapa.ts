@@ -69,10 +69,16 @@ function textoDaLoja(estado: EstadoDoJogo, indice: number, etapa: EtapaDaLoja): 
   return t('map.shopFreed', { preco: dinheiro(preco) });
 }
 
+const ESTILO_DA_LOJA = { closed: 'fechada', freed: 'liberada', open: 'aberta' } as const;
+
 function marcarLojas(quadro: HTMLElement, estado: EstadoDoJogo, ponta: HTMLElement): void {
   for (const [indice, loja] of dadosDe(estado).lojas.entries()) {
     const etapa = etapaDaLoja(estado, indice);
-    const marca = criarElemento(quadro, `mapa-loja ${etapa}`, 'button') as HTMLButtonElement;
+    const marca = criarElemento(
+      quadro,
+      `mapa-loja ${ESTILO_DA_LOJA[etapa]}`,
+      'button',
+    ) as HTMLButtonElement;
     marca.type = 'button';
     const nome = t(loja.chaveDoNome as ChaveDoTexto);
     marca.textContent = nome;

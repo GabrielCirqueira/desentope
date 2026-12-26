@@ -64,10 +64,10 @@ const CONFERIR = `(() => {
     const r = el.getBoundingClientRect();
     if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) found.push('cortado: ' + name(el));
   }
-  for (const el of document.querySelectorAll('.progresso-body, .options-body, .help-body, .quadro')) {
+  for (const el of document.querySelectorAll('.progresso-body, .opcoes-corpo, .ajuda-corpo, .quadro')) {
     if (shown(el) && !el.classList.contains('progress-body') && el.scrollHeight > el.clientHeight + 2) found.push('rola: ' + el.className);
   }
-  const blocks = ['.contador', '.achados', '.dica', '.vagas', '.mochila', '.acao', '.bolsa', '.quick-cards', '.faixa']
+  const blocks = ['.contador', '.achados', '.dica', '.vagas', '.mochila', '.acao', '.bolsa', '.compra-rapida-cartoes', '.faixa']
     .flatMap((selector) => [...document.querySelectorAll('.hud ' + selector)])
     .filter((el) => shown(el) && el.textContent.trim());
   for (let i = 0; i < blocks.length; i++) {
@@ -89,7 +89,7 @@ const servidorEstaDePe = (): Promise<boolean> =>
   );
 
 mkdirSync(PARA_FORA, { recursive: true });
-const server: ChildProcess | null = (await servidorEstaDePe())
+const servidor: ChildProcess | null = (await servidorEstaDePe())
   ? null
   : spawn(process.execPath, ['node_modules/vite/bin/vite.js'], { stdio: 'ignore' });
 for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await servidorEstaDePe()); i++) await sleep(500);
@@ -145,5 +145,5 @@ try {
   console.log(`erros no console: ${pagina.erros.length}`, pagina.erros.slice(0, 3));
 } finally {
   pagina.fechar();
-  server?.kill();
+  servidor?.kill();
 }

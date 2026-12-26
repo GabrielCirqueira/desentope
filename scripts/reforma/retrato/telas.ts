@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { comecarServidor, noWsl, rodarNoWindows } from '../../comum/chrome-do-windows.ts';
 import { abrirPalco, type Palco } from '../../comum/palco.ts';
-import { BROWSER_PORT } from '../../comum/porta.ts';
+import { PORTA_DO_CHROME } from '../../comum/porta.ts';
 
 const ESTE = 'scripts/reforma/retrato/telas.ts';
 const MODULO_DAS_CENAS = '/scripts/reforma/retrato/cenas.ts';
@@ -15,7 +15,7 @@ const GUARDADAS = 'docs/reforma/retrato/telas';
 const DIFERENTES = 'art/ensaios/retrato';
 /** Várias janelas ao mesmo tempo, para a rodada inteira caber em pouco mais de um minuto. */
 const NAVEGADORES = 3;
-const PRIMEIRA_PORTA = BROWSER_PORT;
+const PRIMEIRA_PORTA = PORTA_DO_CHROME;
 const MAXIMO_DIFERENTE = 0.002;
 /** De 0 a 255: abaixo disto é a compressão da foto, e não o jogo. */
 const FOLGA_DE_COR = 12;

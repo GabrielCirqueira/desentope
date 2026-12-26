@@ -98,10 +98,10 @@ const CASES: readonly Amostra[] = [
 ];
 
 let bad = 0;
-for (const [evento, expected] of CASES) {
+for (const [evento, esperado] of CASES) {
   heard.length = 0;
   reagir(evento);
-  const ok = expected.every((nome) => heard.includes(nome));
+  const ok = esperado.every((nome) => heard.includes(nome));
   if (!ok) bad++;
   console.log(
     `${ok ? 'ok ' : 'ERRO'} ${evento.type}${'id' in evento ? ` ${evento.id}` : ''}: ${heard.join(', ')}`,

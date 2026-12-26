@@ -26,7 +26,7 @@ function criarPlaca(pai: HTMLElement, estilo: string, rotulo: ChaveDoTexto, aoCl
 }
 
 function criarNav(tela: HTMLElement, tratadores: TratadoresDaPausa): HTMLButtonElement {
-  const nav = criarElemento(tela, 'menu-nav pause-nav', 'nav');
+  const nav = criarElemento(tela, 'menu-botoes pausa-botoes', 'nav');
   const retomar = criarElemento(nav, 'placa amarela grande', 'button') as HTMLButtonElement;
   retomar.type = 'button';
   const texto = criarElemento(retomar, '', 'span');
@@ -34,10 +34,10 @@ function criarNav(tela: HTMLElement, tratadores: TratadoresDaPausa): HTMLButtonE
   criarElemento(texto, '', 'small').textContent = t('pause.back');
   retomar.insertAdjacentHTML('beforeend', ICONE_DA_PARTIDA);
   retomar.addEventListener('click', tratadores.aoRetomar);
-  criarPlaca(nav, 'menu-progress', 'menu.progress', tratadores.aoProgresso);
-  criarPlaca(nav, 'menu-help', 'menu.help', tratadores.aoAjuda);
-  criarPlaca(nav, 'menu-options', 'menu.options', tratadores.aoOpcoes);
-  criarPlaca(nav, 'menu-quit', 'pause.quit', tratadores.aoMenu);
+  criarPlaca(nav, 'menu-progresso', 'menu.progress', tratadores.aoProgresso);
+  criarPlaca(nav, 'menu-ajuda', 'menu.help', tratadores.aoAjuda);
+  criarPlaca(nav, 'menu-opcoes', 'menu.options', tratadores.aoOpcoes);
+  criarPlaca(nav, 'menu-sair', 'pause.quit', tratadores.aoMenu);
   return retomar;
 }
 
@@ -48,8 +48,8 @@ const barra = (pai: HTMLElement, porcentagem: number): void => {
 function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
   cartao.replaceChildren();
   const limpo = Math.floor(pegarLimpoEmPorcentagem(estado));
-  const cabeca = criarElemento(cartao, 'pause-head');
-  criarElemento(cabeca, 'pause-percent', 'span').textContent = t('hud.percent', {
+  const cabeca = criarElemento(cartao, 'pausa-topo');
+  criarElemento(cabeca, 'pausa-porcentagem', 'span').textContent = t('hud.percent', {
     porcentagem: limpo,
   });
   criarElemento(cabeca, '', 'span').textContent = t('pause.clean');
@@ -57,30 +57,30 @@ function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
   const area = areaNoPonto(dadosDe(estado), estado.jogador.x, estado.jogador.z);
   const regras = dadosDe(estado).areas[area];
   if (regras) {
-    const linha = criarElemento(cartao, 'pause-area');
+    const linha = criarElemento(cartao, 'pausa-area');
     const icone = criarElemento(linha, '', 'img') as HTMLImageElement;
     icone.src = `/icons/3d/areas/${regras.id}.webp`;
     icone.alt = '';
-    const coluna = criarElemento(linha, 'pause-area-text');
-    const nome = criarElemento(coluna, 'pause-area-name');
+    const coluna = criarElemento(linha, 'pausa-area-texto');
+    const nome = criarElemento(coluna, 'pausa-area-nome');
     const porcentagem = pegarAreaEmPorcentagem(estado, area);
     criarElemento(nome, '', 'span').textContent = t(`layer.${regras.id as IdDoMaterial}`);
     criarElemento(nome, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
   }
-  criarElemento(cartao, 'pause-numbers').textContent = t('pause.info', {
+  criarElemento(cartao, 'pausa-numeros').textContent = t('pause.info', {
     minutos: Math.floor(estado.segundosJogados / 60),
     raros: estado.rarosAchados.length,
   });
 }
 
 export function criarTelaDaPausa(pai: HTMLElement, tratadores: TratadoresDaPausa) {
-  const tela = criarElemento(pai, 'screen pause-screen');
+  const tela = criarElemento(pai, 'tela tela-de-pausa');
   tela.hidden = true;
-  criarElemento(tela, 'menu-pole pause-pole');
-  criarElemento(tela, 'titulo pause-title', 'h1').textContent = t('pause.title');
+  criarElemento(tela, 'menu-poste pausa-poste');
+  criarElemento(tela, 'titulo pausa-titulo', 'h1').textContent = t('pause.title');
   const retomar = criarNav(tela, tratadores);
-  const cartao = criarElemento(tela, 'quadro pause-card');
+  const cartao = criarElemento(tela, 'quadro pausa-cartao');
   return {
     mostrar(estado: EstadoDoJogo): void {
       desenharCartao(cartao, estado);

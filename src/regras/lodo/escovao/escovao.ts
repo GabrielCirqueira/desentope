@@ -1,7 +1,7 @@
 // Segurar e andar: a cabeça da ferramenta vai à frente da pessoa e apaga o lodo por onde passa.
 
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
+import { NIVEIS_DO_ESCOVAO } from '#configuracao/lodo/niveis-do-escovao';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import { PUXADO } from '#regras/lixo/alvos/alvo-na-mira';
@@ -19,7 +19,7 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /** Correndo, a passada é rasa; o Escovão 20 limpa igual andando ou correndo. */
 function rodarParte(estado: EstadoDoJogo): number {
-  const { corridaLivreEm, parteDaForcaDaCorrida } = MARCOS.scrubber;
+  const { corridaLivreEm, parteDaForcaDaCorrida } = NIVEIS_DO_ESCOVAO;
   return estado.correndo && estado.niveis.size + 1 < corridaLivreEm ? parteDaForcaDaCorrida : 1;
 }
 

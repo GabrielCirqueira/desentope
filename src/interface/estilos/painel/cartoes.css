@@ -76,19 +76,19 @@
 }
 
 /* Os cartões por cima do jogo: sem véu e sem pausar. */
-.quick-shop {
+.compra-rapida {
   position: fixed;
   inset: 0;
   z-index: 5;
   pointer-events: none;
 }
 
-.quick-shop[hidden],
-.shop[hidden] {
+.compra-rapida[hidden],
+.barraca[hidden] {
   display: none;
 }
 
-.quick-cards {
+.compra-rapida-cartoes {
   position: absolute;
   left: calc(82 * var(--u));
   right: calc(82 * var(--u));
@@ -97,7 +97,7 @@
   justify-content: space-between;
 }
 
-.quick-shop .carta {
+.compra-rapida .carta {
   justify-content: space-between;
   width: calc(340 * var(--u));
   height: calc(246 * var(--u));
@@ -110,18 +110,18 @@
     inset 0 0 0 calc(3 * var(--u)) #fff;
 }
 
-.quick-shop .carta-topo {
+.compra-rapida .carta-topo {
   align-items: center;
   gap: calc(14 * var(--u));
   text-align: left;
 }
 
-.quick-shop .carta img {
+.compra-rapida .carta img {
   width: calc(96 * var(--u));
   height: calc(96 * var(--u));
 }
 
-.quick-shop .carta u {
+.compra-rapida .carta u {
   position: absolute;
   left: calc(-9 * var(--u));
   top: calc(-11 * var(--u));
@@ -138,18 +138,18 @@
   text-decoration: none;
 }
 
-.quick-shop .carta.carta-escolhida {
+.compra-rapida .carta.carta-escolhida {
   outline: calc(6 * var(--u)) solid var(--amarelo);
   outline-offset: calc(6 * var(--u));
 }
 
-.quick-close {
+.compra-rapida-fechar {
   position: absolute;
   left: calc(82 * var(--u));
   bottom: calc(338 * var(--u));
 }
 
-.shop-chip {
+.barraca-ficha {
   display: flex;
   align-items: center;
   gap: calc(12 * var(--u));

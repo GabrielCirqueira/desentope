@@ -52,32 +52,32 @@ function criarPrincipal(pai: HTMLElement, aoClique: () => void) {
 }
 
 function criarNav(tela: HTMLElement, tratadores: TratadoresDoMenu) {
-  const nav = criarElemento(tela, 'menu-nav', 'nav');
+  const nav = criarElemento(tela, 'menu-botoes', 'nav');
   const principal = criarPrincipal(nav, tratadores.aoContinuar);
-  const recomecar = criarPlaca(nav, 'menu-new', 'menu.newGame', tratadores.aoNovoJogo);
-  const progresso = criarPlaca(nav, 'menu-progress', 'menu.progress', tratadores.aoProgresso);
-  criarPlaca(nav, 'menu-help', 'menu.help', tratadores.aoAjuda);
-  criarPlaca(nav, 'menu-options', 'menu.options', tratadores.aoOpcoes);
-  if (tratadores.aoSair) criarPlaca(nav, 'menu-quit', 'menu.quit', tratadores.aoSair);
+  const recomecar = criarPlaca(nav, 'menu-nova', 'menu.newGame', tratadores.aoNovoJogo);
+  const progresso = criarPlaca(nav, 'menu-progresso', 'menu.progress', tratadores.aoProgresso);
+  criarPlaca(nav, 'menu-ajuda', 'menu.help', tratadores.aoAjuda);
+  criarPlaca(nav, 'menu-opcoes', 'menu.options', tratadores.aoOpcoes);
+  if (tratadores.aoSair) criarPlaca(nav, 'menu-sair', 'menu.quit', tratadores.aoSair);
   return { nav, principal, recomecar, progresso };
 }
 
 export function criarMenu(pai: HTMLElement, tratadores: TratadoresDoMenu) {
-  const tela = criarElemento(pai, 'menu-screen');
+  const tela = criarElemento(pai, 'tela-do-menu');
   tela.hidden = true;
   const limpeza = criarLimpezaDoMenu(tela);
-  criarElemento(tela, 'menu-pole');
-  const frente = criarElemento(tela, 'menu-front');
-  const logo = criarElemento(frente, 'menu-logo', 'img') as HTMLImageElement;
+  criarElemento(tela, 'menu-poste');
+  const frente = criarElemento(tela, 'menu-frente');
+  const logo = criarElemento(frente, 'menu-placa', 'img') as HTMLImageElement;
   logo.src = '/ui/logo.webp';
   logo.alt = t('game.title');
   const { nav, principal, recomecar, progresso } = criarNav(frente, tratadores);
-  const canto = criarElemento(frente, 'menu-corner');
-  const creditos = criarElemento(canto, 'menu-chip', 'button') as HTMLButtonElement;
+  const canto = criarElemento(frente, 'menu-canto');
+  const creditos = criarElemento(canto, 'menu-ficha', 'button') as HTMLButtonElement;
   creditos.type = 'button';
   creditos.textContent = t('credits.title');
   creditos.addEventListener('click', tratadores.aoCreditos);
-  criarElemento(canto, 'menu-chip', 'span').textContent = t('menu.wipe');
+  criarElemento(canto, 'menu-ficha', 'span').textContent = t('menu.wipe');
 
   const escrever = (desenho: DesenhoDoMenu): void => {
     const { podeContinuar, limpoEmPorcentagem } = desenho;
@@ -94,7 +94,7 @@ export function criarMenu(pai: HTMLElement, tratadores: TratadoresDoMenu) {
     mostrar(desenho: DesenhoDoMenu): void {
       escrever(desenho);
       if (desenho.fresco) limpeza.zerar();
-      tela.classList.add('screen');
+      tela.classList.add('tela');
       tela.hidden = false;
       frente.hidden = false;
       limpeza.comecar();
@@ -102,7 +102,7 @@ export function criarMenu(pai: HTMLElement, tratadores: TratadoresDoMenu) {
     },
     esconder(): void {
       tela.hidden = true;
-      tela.classList.remove('screen');
+      tela.classList.remove('tela');
       limpeza.parar();
     },
     /** Por baixo das telas abertas pelo menu fica só a foto, como a pessoa a deixou. */

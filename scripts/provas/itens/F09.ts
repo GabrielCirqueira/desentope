@@ -23,11 +23,11 @@ export default async function prova(p: Palco): Promise<void> {
   const compra = await p.rodar(`(async () => {
     document.querySelector('.comprar').click();
     const mao = window.__palco.estado.ferramentas.segurado;
-    const aberta = !document.querySelector('.shop').hidden;
+    const aberta = !document.querySelector('.barraca').hidden;
     await new Promise((done) => setTimeout(done, 700));
-    const antes = !document.querySelector('.shop').hidden;
+    const antes = !document.querySelector('.barraca').hidden;
     await new Promise((done) => setTimeout(done, 200));
-    return { mao, aberta, em700ms: antes, em900ms: !document.querySelector('.shop').hidden };
+    return { mao, aberta, em700ms: antes, em900ms: !document.querySelector('.barraca').hidden };
   })()`);
   console.log('comprou o machado', compra);
   await abre(p, { dinheiro: 5000, ferramentas: tem, niveis: { size: 4, backpack: 4 } }, 10);

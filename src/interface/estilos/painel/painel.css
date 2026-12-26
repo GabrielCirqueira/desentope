@@ -13,7 +13,7 @@
 
 /* Sem interface, para gravar vídeo: tecla H. */
 /* H: some tudo por cima do jogo, menos as telas. */
-.photo > :not(.screen) {
+.modo-foto > :not(.tela) {
   visibility: hidden;
 }
 

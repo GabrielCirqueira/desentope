@@ -9,12 +9,38 @@ const URL = `http://localhost:${PORTA_DO_JOGO}/?nolock&soak&palco`;
 const TAMANHO = { width: 1280, height: 720 };
 const TENTATIVAS_DA_CARGA = 300;
 
-interface Evaluated {
+interface Avaliado {
   result?: { value?: unknown };
   exceptionDetails?: { text?: string; exception?: { description?: string } };
 }
 
 export type Palco = Awaited<ReturnType<typeof abrirPalco>>;
+
+type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
+
+/** Roda na página e estoura aqui se estourar lá. */
+const criarRodar =
+  (pagina: Pagina) =>
+  async (codigo: string): Promise<unknown> => {
+    const resposta = (await pagina.enviar('Runtime.evaluate', {
+      expression: codigo,
+      awaitPromise: true,
+      returnByValue: true,
+    })) as Avaliado;
+    if (resposta.exceptionDetails) {
+      const { exception, text: texto } = resposta.exceptionDetails;
+      throw new Error(`${exception?.description ?? texto}\n  em: ${codigo.slice(0, 200)}`);
+    }
+    return resposta.result?.value;
+  };
+
+async function esperarPalco(rodar: ReturnType<typeof criarRodar>): Promise<void> {
+  for (let i = 0; i < TENTATIVAS_DA_CARGA; i++) {
+    if (await rodar('!!window.__palco')) return;
+    await sleep(200);
+  }
+  throw new Error('O palco não abriu. O jogo carregou?');
+}
 
 /** `inicio`: código que roda na página antes do jogo, a cada abertura. */
 export async function abrirPalco(
@@ -34,30 +60,11 @@ export async function abrirPalco(
     await pagina.enviar('Page.enable', {});
     await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: inicio });
   }
-  /** Roda na página e estoura aqui se estourar lá. */
-  const rodar = async (codigo: string): Promise<unknown> => {
-    const reply = (await pagina.enviar('Runtime.evaluate', {
-      expression: codigo,
-      awaitPromise: true,
-      returnByValue: true,
-    })) as Evaluated;
-    if (reply.exceptionDetails) {
-      const { exception, text: texto } = reply.exceptionDetails;
-      throw new Error(`${exception?.description ?? texto}\n  em: ${codigo.slice(0, 200)}`);
-    }
-    return reply.result?.value;
-  };
-  const esperar = async (): Promise<void> => {
-    for (let i = 0; i < TENTATIVAS_DA_CARGA; i++) {
-      if (await rodar('!!window.__palco')) return;
-      await sleep(200);
-    }
-    throw new Error('O palco não abriu. O jogo carregou?');
-  };
+  const rodar = criarRodar(pagina);
   const abrir = async (extra = consulta): Promise<void> => {
     await pagina.enviar('Page.navigate', { url: URL + extra });
     await sleep(500);
-    await esperar();
+    await esperarPalco(rodar);
   };
   await abrir();
   const chamar = (nome: string, ...args: unknown[]) =>

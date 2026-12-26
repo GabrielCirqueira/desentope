@@ -171,7 +171,7 @@ const servidorEstaDePe = (): Promise<boolean> =>
   );
 
 mkdirSync(PARA_FORA, { recursive: true });
-const server: ChildProcess | null = (await servidorEstaDePe())
+const servidor: ChildProcess | null = (await servidorEstaDePe())
   ? null
   : spawn('npm', ['run', 'dev'], { stdio: 'ignore', detached: true });
 for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await servidorEstaDePe()); i++) await sleep(500);
@@ -193,5 +193,5 @@ try {
   console.log(`erros no console: ${pagina.erros.length}`, pagina.erros.slice(0, 3));
 } finally {
   pagina.fechar();
-  if (server?.pid) process.kill(-server.pid);
+  if (servidor?.pid) process.kill(-servidor.pid);
 }

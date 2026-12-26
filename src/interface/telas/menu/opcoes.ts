@@ -37,7 +37,7 @@ function criarBotoes(
   valores: readonly (readonly [string | boolean, ChaveDoTexto])[],
   tratadores: TratadoresDasOpcoes,
 ): Atualizar {
-  const grupo = criarElemento(linha, 'option-group');
+  const grupo = criarElemento(linha, 'opcoes-grupo');
   const botoes = valores.map(([valor, rotulo]) => {
     const botao = criarBotao(grupo, 'opcao', t(rotulo));
     botao.addEventListener('click', () => tratadores.aoMudar(chave, valor));
@@ -58,7 +58,7 @@ function criarDeslizante(
 ): Atualizar {
   const opcao = OPCOES[chave];
   if (opcao.tipo !== 'number') throw new Error(`Opção sem barra: ${chave}`);
-  const faixa = criarElemento(linha, 'option-slider');
+  const faixa = criarElemento(linha, 'opcoes-deslizante');
   const enchimento = criarElemento(criarElemento(faixa, 'barra'), '', 'i');
   const entrada = criarElemento(faixa, '', 'input') as HTMLInputElement;
   Object.assign(entrada, {
@@ -68,7 +68,7 @@ function criarDeslizante(
     step: opcao.passo,
   });
   entrada.setAttribute('aria-label', t(`options.${chave}` as ChaveDoTexto));
-  const valor = criarElemento(linha, 'option-value', 'output');
+  const valor = criarElemento(linha, 'opcoes-valor', 'output');
   entrada.addEventListener('input', () => tratadores.aoMudar(chave, Number(entrada.value)));
   return (opcoes) => {
     const atual = Number(opcoes[chave]);
@@ -84,8 +84,8 @@ function criarLinha(
   chave: ChaveDaOpcao,
   tratadores: TratadoresDasOpcoes,
 ): Atualizar {
-  const linha = criarElemento(pai, 'option-row');
-  criarElemento(linha, 'option-name', 'span').textContent = t(`options.${chave}` as ChaveDoTexto);
+  const linha = criarElemento(pai, 'opcoes-linha');
+  criarElemento(linha, 'opcoes-nome', 'span').textContent = t(`options.${chave}` as ChaveDoTexto);
   const opcao = OPCOES[chave];
   if (opcao.tipo === 'number') return criarDeslizante(linha, chave, tratadores);
   if (opcao.tipo === 'choice') {
@@ -107,24 +107,24 @@ function criarLinha(
 }
 
 function criarCabecalho(tela: HTMLElement, aoFundo: () => void): HTMLButtonElement {
-  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.options');
-  const fundo = criarBotao(tela, 'placa fixa centro screen-back', t('screen.back'));
+  criarElemento(tela, 'titulo tela-titulo', 'h1').textContent = t('menu.options');
+  const fundo = criarBotao(tela, 'placa fixa centro tela-voltar', t('screen.back'));
   fundo.addEventListener('click', aoFundo);
   return fundo;
 }
 
 export function criarOpcoes(pai: HTMLElement, tratadores: TratadoresDasOpcoes) {
-  const tela = criarElemento(pai, 'screen options-screen');
+  const tela = criarElemento(pai, 'tela tela-de-opcoes');
   tela.hidden = true;
   criarCabecalho(tela, tratadores.aoFundo);
-  const abas = criarElemento(tela, 'options-tabs');
-  const corpo = criarElemento(tela, 'quadro com-abas options-body');
+  const abas = criarElemento(tela, 'opcoes-abas');
+  const corpo = criarElemento(tela, 'quadro com-abas opcoes-corpo');
   const atualizacoes: Atualizar[] = [];
   let aberto: IdDaAba = ABAS_DA_OPCAO[0].id;
 
   const paginas = ABAS_DA_OPCAO.map(({ id, chaves }) => {
     const aba = criarBotao(abas, 'aba', t(`options.tab.${id}`));
-    const pagina = criarElemento(corpo, 'options-page');
+    const pagina = criarElemento(corpo, 'opcoes-pagina');
     for (const chave of chaves) atualizacoes.push(criarLinha(pagina, chave, tratadores));
     aba.addEventListener('click', () => escolher(id));
     return { id, chaves, aba, pagina };
@@ -138,7 +138,7 @@ export function criarOpcoes(pai: HTMLElement, tratadores: TratadoresDasOpcoes) {
     }
   };
 
-  const zerar = criarBotao(tela, 'placa fixa centro options-reset', t('options.reset'));
+  const zerar = criarBotao(tela, 'placa fixa centro opcoes-restaurar', t('options.reset'));
   zerar.addEventListener('click', () => {
     tratadores.aoZerar(paginas.find((item) => item.id === aberto)?.chaves ?? []);
   });

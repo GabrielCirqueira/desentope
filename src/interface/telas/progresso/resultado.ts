@@ -43,11 +43,11 @@ export interface FotosDaRegiao {
 
 /** Os três pares, pequenos: tocar em um põe o dele no fundo, com o rodo. */
 function criarPares(tela: HTMLElement, escolher: (images: FotosDaRegiao['images']) => void) {
-  const linha = criarElemento(tela, 'result-pairs');
+  const linha = criarElemento(tela, 'resultado-pares');
   return (pares: readonly FotosDaRegiao[]): void => {
     linha.replaceChildren();
     for (const { regiao, images } of pares) {
-      const botao = criarElemento(linha, 'result-pair', 'button') as HTMLButtonElement;
+      const botao = criarElemento(linha, 'resultado-par', 'button') as HTMLButtonElement;
       botao.type = 'button';
       for (const [origem, rotulo] of [
         [images.antes, 'result.before'],
@@ -70,11 +70,11 @@ function criarComparar(tela: HTMLElement) {
     elemento.alt = alt;
     return elemento;
   };
-  const depois = imagem(tela, 'result-photo', t('result.after'));
-  const antes = imagem(criarElemento(tela, 'result-dirty'), 'result-photo', t('result.before'));
-  imagem(tela, 'result-squeegee', '').src = '/ui/rodo.webp';
-  criarElemento(tela, 'result-hint', 'span').textContent = t('result.drag');
-  const deslizante = criarElemento(tela, 'result-slider', 'input') as HTMLInputElement;
+  const depois = imagem(tela, 'resultado-foto', t('result.after'));
+  const antes = imagem(criarElemento(tela, 'resultado-sujo'), 'resultado-foto', t('result.before'));
+  imagem(tela, 'resultado-rodo', '').src = '/ui/rodo.webp';
+  criarElemento(tela, 'resultado-dica', 'span').textContent = t('result.drag');
+  const deslizante = criarElemento(tela, 'resultado-deslizante', 'input') as HTMLInputElement;
   deslizante.type = 'range';
   deslizante.setAttribute('aria-label', t('result.drag'));
   const cortar = (): void => tela.style.setProperty('--cut', `${deslizante.value}%`);
@@ -88,7 +88,7 @@ function criarComparar(tela: HTMLElement) {
 }
 
 function criarBotoes(cartao: HTMLElement, tratadores: TratadoresDoResultado): HTMLButtonElement {
-  const linha = criarElemento(cartao, 'result-buttons');
+  const linha = criarElemento(cartao, 'resultado-botoes');
   const acrescentar = (
     estilo: string,
     rotulo: ChaveDoTexto,
@@ -104,21 +104,21 @@ function criarBotoes(cartao: HTMLElement, tratadores: TratadoresDoResultado): HT
     botao.addEventListener('click', aoClique);
     return botao;
   };
-  const caminhada = acrescentar('amarela result-walk', 'result.walk', tratadores.aoAndar);
-  acrescentar('result-new', 'menu.newGame', tratadores.aoNovoJogo);
-  acrescentar('result-menu', 'result.menu', tratadores.aoMenu);
+  const caminhada = acrescentar('amarela resultado-passear', 'result.walk', tratadores.aoAndar);
+  acrescentar('resultado-nova', 'menu.newGame', tratadores.aoNovoJogo);
+  acrescentar('resultado-menu', 'result.menu', tratadores.aoMenu);
   return caminhada;
 }
 
 export function criarResultado(pai: HTMLElement, tratadores: TratadoresDoResultado) {
-  const tela = criarElemento(pai, 'screen result-screen');
+  const tela = criarElemento(pai, 'tela tela-de-resultado');
   tela.hidden = true;
   const comparar = criarComparar(tela);
   const pares = criarPares(tela, comparar);
-  const titulo = criarElemento(tela, 'titulo result-title', 'h1');
-  const agradecimento = criarElemento(tela, 'result-thanks', 'p');
-  const cartao = criarElemento(tela, 'quadro result-card');
-  const lista = criarElemento(cartao, 'result-stats', 'dl');
+  const titulo = criarElemento(tela, 'titulo resultado-titulo', 'h1');
+  const agradecimento = criarElemento(tela, 'resultado-obrigado', 'p');
+  const cartao = criarElemento(tela, 'quadro resultado-cartao');
+  const lista = criarElemento(cartao, 'resultado-numeros', 'dl');
   const caminhada = criarBotoes(cartao, tratadores);
   return {
     fotos(todos: readonly FotosDaRegiao[]): void {

@@ -8,12 +8,12 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
 export function criarLojaRapida(pai: HTMLElement, aoComprar: (melhoria: IdDaMelhoria) => void) {
-  const raiz = criarElemento(pai, 'quick-shop');
+  const raiz = criarElemento(pai, 'compra-rapida');
   raiz.hidden = true;
-  const fechar = criarElemento(raiz, 'shop-chip quick-close');
+  const fechar = criarElemento(raiz, 'barraca-ficha compra-rapida-fechar');
   criarChave(fechar, 'key.interact');
   criarElemento(fechar, '', 'span').textContent = t('shop.close');
-  const linha = criarElemento(raiz, 'quick-cards');
+  const linha = criarElemento(raiz, 'compra-rapida-cartoes');
   const cartoes = IDS_DA_MELHORIA.map((id, indice) => ({
     id,
     cartao: criarCartaoDaMelhoria(linha, id, indice + 1, () => aoComprar(id)),

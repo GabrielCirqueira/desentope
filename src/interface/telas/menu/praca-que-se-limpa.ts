@@ -64,13 +64,13 @@ function criarPintor(canvas: HTMLCanvasElement) {
 }
 
 export function criarLimpezaDoMenu(tela: HTMLElement) {
-  const foto = criarElemento(tela, 'menu-photo', 'img') as HTMLImageElement;
+  const foto = criarElemento(tela, 'menu-foto', 'img') as HTMLImageElement;
   foto.src = '/ui/menu-limpo.webp';
   foto.alt = '';
-  const canvas = criarElemento(tela, 'menu-photo', 'canvas') as HTMLCanvasElement;
+  const canvas = criarElemento(tela, 'menu-foto', 'canvas') as HTMLCanvasElement;
   canvas.width = LARGURA * NITIDEZ;
   canvas.height = ALTURA * NITIDEZ;
-  const rodo = criarElemento(tela, 'menu-squeegee', 'img') as HTMLImageElement;
+  const rodo = criarElemento(tela, 'menu-rodo', 'img') as HTMLImageElement;
   rodo.src = '/ui/rodo.webp';
   rodo.alt = '';
   const pintor = criarPintor(canvas);

@@ -1,8 +1,8 @@
 // Tudo que responde a uma puxada: lascas, tremor e peças voando.
 
 import type { PerspectiveCamera, Scene, Vector3 } from 'three';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
+import { NIVEIS_DA_MANGUEIRA } from '#configuracao/ferramentas/mangueira/niveis-da-mangueira';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { pegarMaterial } from '#configuracao/lixo/materiais';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
@@ -45,8 +45,8 @@ const agua = { lequeEmMetros: 0, emVoltaEmMetros: 0 };
 /** O que o nível da mangueira mostra: o leque e a roda de respingos. */
 function aguaDe(estado: EstadoDoJogo | null): typeof agua {
   const nivel = estado ? nivelDe(estado, 'hose') : 1;
-  const { linhaEmMetros, respingoEmMetros, emVoltaEm } = MARCOS.hose;
-  agua.lequeEmMetros = nivel >= MARCOS.hose.lequeEm ? noNivel(linhaEmMetros, nivel) : 0;
+  const { linhaEmMetros, respingoEmMetros, emVoltaEm } = NIVEIS_DA_MANGUEIRA;
+  agua.lequeEmMetros = nivel >= NIVEIS_DA_MANGUEIRA.lequeEm ? noNivel(linhaEmMetros, nivel) : 0;
   agua.emVoltaEmMetros = nivel >= emVoltaEm ? noNivel(respingoEmMetros, nivel) : 0;
   return agua;
 }

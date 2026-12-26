@@ -1,96 +1,29 @@
 // Abre a versão final e joga nela, sem janela.
 //   node scripts/montar/versao-final.ts regioes   a de `dist/`, nas três regiões
 //   node scripts/montar/versao-final.ts linux     a de `dist-linux/`: joga 1 minuto, fecha e reabre
+
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador, ligar } from '../../testes/horas/chrome-sem-janela.ts';
 import { noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
-import { BROWSER_PORT, PORTA_DA_PREVIA } from '../comum/porta.ts';
+import { PORTA_DA_PREVIA, PORTA_DO_CHROME } from '../comum/porta.ts';
+import { andar, entrar, esperar, foto, PREPARAR, recarregar } from './entrar-no-jogo.ts';
 
 const SEGUNDOS_JOGADOS = 60;
+
 /** Longe da porta das fotos, que podem estar rodando ao mesmo tempo. */
-const PROGRAM_PORT = BROWSER_PORT + 100;
+const PORTA_DO_PROGRAMA = PORTA_DO_CHROME + 100;
+
 /** A conferência roda onde não há placa de vídeo: o desenho sai pelo processador. */
 const PROGRAMA = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
 /** Sem placa, só uma imagem pequena chega a andar. */
 const PEQUENO = { width: 240, height: 135, deviceScaleFactor: 1, mobile: false };
-const FOTOS = 'art/ensaios/versao-final';
+
 const CHAVE_DO_SALVAMENTO = 'bueiro.save';
-
-/** Um controle simulado, que não precisa prender o mouse, e a lista do que não carregou. */
-const PREPARAR = `(() => {
-  const pad = { connected: true, id: 'conferencia', index: 0, mapping: 'standard',
-    axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
-  navigator.getGamepads = () => [pad];
-  window.__pad = pad;
-  window.__missing = [];
-  addEventListener('error', (event) => {
-    const url = event.target?.src ?? event.target?.href;
-    if (url) window.__missing.push(url);
-  }, true);
-  const original = window.fetch;
-  window.fetch = async (...args) => {
-    const reply = await original(...args);
-    const page = (reply.headers.get('content-type') ?? '').includes('text/html');
-    if (!reply.ok || page) window.__missing.push(String(args[0]?.url ?? args[0]));
-    return reply;
-  };
-})()`;
-
-type Pagina = Awaited<ReturnType<typeof ligar>>;
-
-const clique = (texto: string): string =>
-  `(() => { const all = [...document.querySelectorAll('button')].filter((b) => b.offsetParent);
-    const found = all.find((b) => b.textContent.trim().toLowerCase().startsWith('${texto}'));
-    found?.click(); return !!found; })()`;
-
-async function esperar(pagina: Pagina, expression: string, que: string): Promise<void> {
-  for (let i = 0; i < 200; i++) {
-    if (await pagina.rodar(expression)) return;
-    await sleep(200);
-  }
-  await foto(pagina, 'parou-aqui');
-  const visto = await pagina.rodar(
-    'JSON.stringify({ url: location.href, texto: document.body.innerText.slice(0, 300), falta: window.__missing })',
-  );
-  throw new Error(`Não apareceu: ${que}. Na tela: ${visto} ${pagina.erros.join(' ')}`);
-}
-
-/** Passa da abertura e aperta um botão do menu. */
-async function entrar(pagina: Pagina, botao: string): Promise<void> {
-  await esperar(pagina, '/aperte qualquer/i.test(document.body.innerText)', 'a abertura');
-  // O aviso de que não há placa de vídeo, quando não há.
-  await pagina.rodar(clique('entendi'));
-  await pagina.rodar(
-    "window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }))",
-  );
-  await pagina.rodar('document.body.firstElementChild?.click()');
-  await esperar(pagina, clique(botao), `o botão ${botao}`);
-}
-
-async function foto(pagina: Pagina, nome: string): Promise<void> {
-  const reply = await pagina.enviar('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
-  mkdirSync(FOTOS, { recursive: true });
-  writeFileSync(join(FOTOS, `${nome}.jpg`), Buffer.from(String(reply.data), 'base64'));
-}
-
-async function recarregar(pagina: Pagina): Promise<void> {
-  await pagina.enviar('Page.reload');
-  await sleep(500);
-}
-
-async function andar(pagina: Pagina, segundos: number): Promise<void> {
-  await pagina.rodar(
-    '__pad.axes[1] = -0.7; __pad.axes[2] = 0.25; __pad.buttons[7] = { pressed: true, value: 1 }',
-  );
-  await sleep(segundos * 1000);
-  await pagina.rodar(
-    '__pad.axes[1] = 0; __pad.axes[2] = 0; __pad.buttons[7] = { pressed: false, value: 0 }',
-  );
-}
 
 async function regioes(): Promise<void> {
   const pagina = await abrirNavegador('about:blank');
@@ -132,30 +65,30 @@ async function regioes(): Promise<void> {
 
 /** Abre o programa montado, com a pasta de partida num lugar temporário. */
 async function abrirPrograma(casa: string) {
-  const program = spawn(
+  const programa = spawn(
     resolve('dist-linux/simulador-de-gari/simulador-de-gari'),
     [
       '--ozone-platform=headless',
       '--mute-audio',
       ...PROGRAMA,
-      `--remote-debugging-port=${PROGRAM_PORT}`,
+      `--remote-debugging-port=${PORTA_DO_PROGRAMA}`,
     ],
     { env: { ...process.env, XDG_CONFIG_HOME: casa }, stdio: ['ignore', 'pipe', 'pipe'] },
   );
   const registro: string[] = [];
-  program.stdout.on('data', (dados) => registro.push(String(dados)));
-  program.stderr.on('data', (dados) => registro.push(String(dados)));
-  const acabou = new Promise<number | null>((pronto) => program.on('exit', pronto));
-  process.on('exit', () => program.kill());
+  programa.stdout.on('data', (dados) => registro.push(String(dados)));
+  programa.stderr.on('data', (dados) => registro.push(String(dados)));
+  const acabou = new Promise<number | null>((pronto) => programa.on('exit', pronto));
+  process.on('exit', () => programa.kill());
   try {
-    const pagina = await ligar(PROGRAM_PORT);
+    const pagina = await ligar(PORTA_DO_PROGRAMA);
     await pagina.enviar('Page.enable');
     await pagina.enviar('Emulation.setDeviceMetricsOverride', PEQUENO);
     await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: PREPARAR });
     await recarregar(pagina);
     return { pagina, registro, acabou };
   } catch (erro) {
-    program.kill();
+    programa.kill();
     throw new Error(`O programa não abriu:\n${registro.join('')}`, { cause: erro });
   }
 }
@@ -205,13 +138,15 @@ async function linux(): Promise<void> {
 }
 
 const modo = process.argv[2];
+
 if (modo === 'linux') await linux();
 else if (noWsl) {
-  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview'], {
+  const servidor = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview'], {
     stdio: 'ignore',
   });
   await sleep(2000);
   process.exitCode = rodarNoWindows('scripts/montar/versao-final.ts', 'regioes');
-  server.kill();
+  servidor.kill();
 } else await regioes();
+
 process.exit();

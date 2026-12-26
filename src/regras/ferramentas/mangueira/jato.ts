@@ -1,7 +1,7 @@
 // O jato da mangueira: lava o monte, empurra o que é leve e abre um risco no lodo.
 
 import { GESTOS, NIVEIS_DA_FERRAMENTA } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DA_MANGUEIRA } from '#configuracao/ferramentas/mangueira/niveis-da-mangueira';
 import { CAMERA } from '#configuracao/jogador/camera';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
@@ -102,8 +102,8 @@ function tocarAlvos(
 ): void {
   const { jato } = estado;
   const nivel = nivelDe(estado, 'hose');
-  const respingo = noNivel(MARCOS.hose.respingoEmMetros, nivel);
-  const emVolta = nivel >= MARCOS.hose.emVoltaEm;
+  const respingo = noNivel(NIVEIS_DA_MANGUEIRA.respingoEmMetros, nivel);
+  const emVolta = nivel >= NIVEIS_DA_MANGUEIRA.emVoltaEm;
   recolherProximoDaqui(estado.alvos, jato.x, jato.z, proximoDaqui);
   for (const indice of proximoDaqui) {
     const alvo = estado.alvos[indice];
@@ -145,16 +145,25 @@ export function atualizarJato(
   if (mirado && podeBeLavado(mirado)) {
     jato.y = Math.max(jato.y, mirado.y + REGRAS.batidaDoMonteEmMetros);
     lavarMonte(estado, mirado, dt, eventos);
-    if (nivelDe(estado, 'hose') >= MARCOS.hose.emVoltaEm) tocarAlvos(estado, dt, eventos, mirado);
-    if (nivelDe(estado, 'hose') >= MARCOS.hose.chaoEm)
-      lavarChao(estado, mirado.x, mirado.z, mirado.x, mirado.z, MARCOS.hose.chaoEmMetros, dt);
+    if (nivelDe(estado, 'hose') >= NIVEIS_DA_MANGUEIRA.emVoltaEm)
+      tocarAlvos(estado, dt, eventos, mirado);
+    if (nivelDe(estado, 'hose') >= NIVEIS_DA_MANGUEIRA.chaoEm)
+      lavarChao(
+        estado,
+        mirado.x,
+        mirado.z,
+        mirado.x,
+        mirado.z,
+        NIVEIS_DA_MANGUEIRA.chaoEmMetros,
+        dt,
+      );
     return;
   }
   tocarAlvos(estado, dt, eventos);
   const terreno = dadosDe(estado).terreno.alturaEm(jato.x, jato.z);
   const chao = Math.max(terreno ?? 0, pegarAguaDaPracaEmMetros(estado));
   if (terreno === null || jato.y > chao + REGRAS.passoEmMetros) return;
-  const largura = noNivel(MARCOS.hose.linhaEmMetros, nivelDe(estado, 'hose'));
+  const largura = noNivel(NIVEIS_DA_MANGUEIRA.linhaEmMetros, nivelDe(estado, 'hose'));
   lavarChao(
     estado,
     estavaLigado ? deX : jato.x,

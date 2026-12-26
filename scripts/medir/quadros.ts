@@ -7,9 +7,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
 
-const PORT = 5280;
+const PORTA = 5280;
 // `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `app/dev-screens.ts`).
-const URL_DO_JOGO = `http://localhost:${PORT}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
+const URL_DO_JOGO = `http://localhost:${PORTA}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
 const NIVEIS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const ROTULO = process.argv[2] ?? 'sem rótulo';
 const RELATORIO = 'docs/historico/progresso/relatorios/desempenho-lote-7.md';
@@ -24,7 +24,7 @@ const TENTATIVAS_DA_CARGA = 120;
 const AQUECIMENTO_EM_MS = 8000;
 const ROTA_EM_SEGUNDOS = 30;
 /** Volta pela praça: cada ponto é x e z, em metros. A câmera olha para onde vai. */
-const ROUTE = [
+const ROTA = [
   [0, 19],
   [-12, 12],
   [-12, -12],
@@ -35,7 +35,7 @@ const ROUTE = [
 const caminhada = `new Promise((done) => {
   const times = [];
   let last = 0;
-  const route = ${JSON.stringify(ROUTE)};
+  const route = ${JSON.stringify(ROTA)};
   const state = window.__jogo.estado;
   const start = performance.now();
   window.__desempenho.zerar();
@@ -136,11 +136,11 @@ async function rodarAqui(): Promise<void> {
   }
 }
 
-const server = await comecarServidor();
+const servidor = await comecarServidor();
 try {
   const passou = ['NIVEIS', 'TELA', 'TELA_DEV', 'TETO', 'SEMUI'];
   if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/quadros.ts', ROTULO, passou);
   else await rodarAqui();
 } finally {
-  server?.kill();
+  servidor?.kill();
 }

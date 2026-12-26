@@ -1,5 +1,5 @@
 /* As telas de entrada: carregando, abertura e "clique para jogar". */
-.loading {
+.carregando {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -12,8 +12,8 @@
   --borda: calc((var(--feito) * 1.05 - 2.5) * 1%);
 }
 
-.loading-photo,
-.title-photo {
+.carregando-foto,
+.entrada-foto {
   position: absolute;
   top: 0;
   right: 0;
@@ -22,7 +22,7 @@
   object-fit: cover;
 }
 
-.loading-dirty {
+.carregando-sujo {
   position: absolute;
   top: 0;
   right: 0;
@@ -32,7 +32,7 @@
   transition: width 0.3s;
 }
 
-.loading-drips {
+.carregando-pingos {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -42,7 +42,7 @@
   transition: left 0.3s;
 }
 
-.loading-drips img {
+.carregando-pingos img {
   position: absolute;
   top: 0;
   left: 0;
@@ -52,7 +52,7 @@
   transform: rotate(-90deg) translate(calc(-950 * var(--u)), 0);
 }
 
-.loading-squeegee {
+.carregando-rodo {
   position: absolute;
   top: calc(-10 * var(--u));
   left: calc(var(--borda) - 1450 * var(--u));
@@ -62,7 +62,7 @@
   transition: left 0.3s;
 }
 
-.loading-card {
+.carregando-cartao {
   position: absolute;
   left: calc(60 * var(--u));
   right: calc(60 * var(--u));
@@ -80,29 +80,29 @@
     0 calc(14 * var(--u)) 0 rgba(11, 25, 55, 0.85);
 }
 
-.loading-percent {
+.carregando-porcentagem {
   width: calc(172 * var(--u));
   font: 900 calc(74 * var(--u)) / 1 var(--titulo);
   font-variant-numeric: tabular-nums;
 }
 
-.loading-column {
+.carregando-coluna {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: calc(14 * var(--u));
 }
 
-.loading-column .barra {
+.carregando-coluna .barra {
   height: calc(28 * var(--u));
 }
 
-.loading-tip {
+.carregando-dica {
   font: 600 calc(23 * var(--u)) / 1.25 var(--texto);
 }
 
 /* A abertura. */
-.title-screen {
+.tela-de-entrada {
   position: fixed;
   inset: 0;
   z-index: 7;
@@ -110,19 +110,19 @@
   cursor: pointer;
 }
 
-.title-screen[hidden],
-.click-to-play[hidden] {
+.tela-de-entrada[hidden],
+.clique-para-jogar[hidden] {
   display: none;
 }
 
-.title-drips {
+.entrada-pingos {
   position: absolute;
   top: calc(-14 * var(--u));
   left: 0;
   width: 100%;
 }
 
-.title-logo {
+.entrada-placa {
   position: absolute;
   top: calc(128 * var(--u));
   left: 50%;
@@ -131,7 +131,7 @@
   filter: drop-shadow(0 16px 14px rgba(20, 12, 4, 0.45));
 }
 
-.title-screen .title-press.placa {
+.tela-de-entrada .entrada-aperte.placa {
   position: absolute;
   bottom: calc(92 * var(--u));
   left: calc(50% - 235 * var(--u));
@@ -142,7 +142,7 @@
   text-transform: uppercase;
 }
 
-.title-note {
+.entrada-nota {
   position: absolute;
   bottom: calc(34 * var(--u));
   left: 50%;
@@ -156,7 +156,7 @@
 }
 
 /* "Clique para jogar". */
-.click-to-play {
+.clique-para-jogar {
   position: fixed;
   inset: 0;
   z-index: 5;
@@ -171,7 +171,7 @@
   cursor: pointer;
 }
 
-.click-to-play .placa {
+.clique-para-jogar .placa {
   justify-content: center;
   width: calc(470 * var(--u));
   height: calc(92 * var(--u));
@@ -179,15 +179,15 @@
   text-transform: uppercase;
 }
 
-.click-label {
+.rotulo-do-clique {
   margin-right: calc(18 * var(--u));
 }
 
 /* Troca de tela com transparência; quem pede menos movimento vê a troca seca. */
-.title-screen,
-.screen,
-.shop,
-.click-to-play {
+.tela-de-entrada,
+.tela,
+.barraca,
+.clique-para-jogar {
   animation: tela 0.2s ease-out;
 }
 
@@ -198,16 +198,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .title-screen,
-  .screen,
-  .shop,
-  .click-to-play {
+  .tela-de-entrada,
+  .tela,
+  .barraca,
+  .clique-para-jogar {
     animation: none;
   }
 }
 
 /* Quem joga no controle não precisa do mouse preso. */
-:root[data-device="pad"] .click-to-play {
+:root[data-device="pad"] .clique-para-jogar {
   display: none;
 }
 

@@ -10,7 +10,7 @@ import { restaurarEstado, tirarRetrato } from '#regras/partida/partida-salva';
 import { vigiarPassos } from '../../../testes/apoio/passo-vigiado.ts';
 import { comprarBem, comprarNoSorteio } from '../../../testes/robo/estrategias.ts';
 import { jogarCidade, jogarPraca } from '../../../testes/robo/robo.ts';
-import type { Route } from '../../../testes/robo/rotas.ts';
+import type { Rota } from '../../../testes/robo/rotas.ts';
 
 const PASTA_DAS_ANTIGAS = 'testes/partidas-antigas';
 const MINUTOS_DA_ANTIGA = 10;
@@ -26,7 +26,7 @@ const ORDENS: readonly (readonly IdDaFerramentaDeGari[])[] = [
 ];
 
 /** Na praça sozinha, uma semente para cada caminho do robô. */
-const PRACAS: readonly { semente: number; rota: Route; tudo: boolean; aoAcaso: boolean }[] = [
+const PRACAS: readonly { semente: number; rota: Rota; tudo: boolean; aoAcaso: boolean }[] = [
   { semente: 4, rota: 'easy', tudo: false, aoAcaso: false },
   { semente: 5, rota: 'random', tudo: true, aoAcaso: false },
   { semente: 6, rota: 'expensive', tudo: false, aoAcaso: false },

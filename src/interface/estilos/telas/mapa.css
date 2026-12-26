@@ -1,8 +1,8 @@
 /* O mapa da cidade. `--u` é 1/1600 da tela: sempre `calc(N * var(--u))`. */
-.mapa-screen {
+.tela-do-mapa {
   display: block;
 }
-.mapa-screen > h1.titulo {
+.tela-do-mapa > h1.titulo {
   width: calc(330 * var(--u));
   text-align: center;
   position: absolute;
@@ -109,10 +109,10 @@
   color: #14264d;
   cursor: pointer;
 }
-.mapa-loja.freed {
+.mapa-loja.liberada {
   background: #ffc629;
 }
-.mapa-loja.open {
+.mapa-loja.aberta {
   background: #4cc36b;
 }
 .mapa-loja:hover,

@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { BROWSER_PORT } from '../../scripts/comum/porta.ts';
+import { PORTA_DO_CHROME } from '../../scripts/comum/porta.ts';
 
-const PORT = BROWSER_PORT;
+const PORTA = PORTA_DO_CHROME;
 const TENTATIVAS = 50;
 
 interface Reply {
@@ -30,7 +30,7 @@ async function acharPagina(port: number): Promise<string> {
   throw new Error('O Chrome não abriu. Confira a variável CHROME.');
 }
 
-export async function abrirNavegador(url: string, marcas: readonly string[] = [], port = PORT) {
+export async function abrirNavegador(url: string, marcas: readonly string[] = [], port = PORTA) {
   const profile = mkdtempSync(join(tmpdir(), 'soak-'));
   const chrome = spawn(
     process.env.CHROME ?? 'google-chrome',
@@ -65,7 +65,7 @@ export async function abrirNavegador(url: string, marcas: readonly string[] = []
 }
 
 /** Liga na página de um navegador que já está aberto com a porta de comando. */
-export async function ligar(port = PORT) {
+export async function ligar(port = PORTA) {
   const encaixe = new WebSocket(await acharPagina(port));
   await new Promise((resolver, reject) => {
     encaixe.onopen = resolver;

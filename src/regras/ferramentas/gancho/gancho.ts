@@ -1,7 +1,7 @@
 // O gancho: o clique o lança, ele prende no alvo e puxa pela corda enquanto se segura.
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DO_GANCHO } from '#configuracao/ferramentas/gancho/niveis-do-gancho';
 import { ehAndandoParaTras } from '#regras/ferramentas/comum/gestos';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { parceiroDe } from '#regras/ferramentas/comum/niveis-altos';
@@ -110,7 +110,7 @@ export function atualizarGancho(
 /** Nível 10: preso num objeto grande, recuar com força o arranca de uma vez. Verdadeiro no tranco. */
 export function arrancado(estado: EstadoDoJogo, dtEmSegundos: number): boolean {
   const { hook: gancho } = estado;
-  const { arranqueEm, arranqueEmSegundos } = MARCOS.hook;
+  const { arranqueEm, arranqueEmSegundos } = NIVEIS_DO_GANCHO;
   const grande = estado.alvos[gancho.alvo]?.tipo === 'big';
   if (gancho.etapa !== 'stuck' || !grande || nivelDe(estado, 'hook') < arranqueEm) return false;
   gancho.arranqueEmSegundos = ehAndandoParaTras(estado)

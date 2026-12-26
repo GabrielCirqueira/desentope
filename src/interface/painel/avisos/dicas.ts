@@ -37,11 +37,11 @@ export function criarDicas(pai: HTMLElement) {
   const desenhar = (dica: keyof typeof CHAVES): void => {
     caixa.replaceChildren();
     for (const [indice, chave] of CHAVES[dica].entries()) {
-      if (indice > 0) criarElemento(caixa, 'on-keyboard', 'span').textContent = t('key.range');
+      if (indice > 0) criarElemento(caixa, 'no-teclado', 'span').textContent = t('key.range');
       criarChave(caixa, chave);
     }
     // No controle, comprar começa abrindo os cartões.
-    if (dica === 'buy') criarElemento(caixa, 'tecla on-pad', 'span').textContent = t('pad.x');
+    if (dica === 'buy') criarElemento(caixa, 'tecla no-controle', 'span').textContent = t('pad.x');
     criarElemento(caixa, '', 'span').textContent = t(`hint.${dica}`);
   };
 

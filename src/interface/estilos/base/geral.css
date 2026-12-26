@@ -1,7 +1,17 @@
 @import "./cores-e-letras.css";
-@import "./pecas.css";
-@import "./nomes-antigos.css";
+@import "./placa.css";
+@import "./barra.css";
+@import "./quadro-e-abas.css";
+@import "./contador.css";
+@import "./vagas-e-mira.css";
+@import "./faixa-e-setas.css";
+@import "./controle-e-tamanho.css";
 @import "./icones.css";
+
+/* A letra de tudo. */
+:root {
+  font-family: var(--texto);
+}
 
 html,
 body,
@@ -10,7 +20,7 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--ui-backdrop);
+  background: #3a3f47;
 }
 
 #app canvas {

@@ -1,4 +1,4 @@
-.notice {
+.aviso-central {
   position: fixed;
   inset: 0;
   z-index: 11;
@@ -8,7 +8,7 @@
   background: rgba(14, 24, 50, 0.5);
 }
 
-.notice-card {
+.aviso-central-cartao {
   display: flex;
   flex-direction: column;
   gap: calc(16 * var(--u));
@@ -17,24 +17,24 @@
   color: var(--tinta);
 }
 
-.notice-title {
+.aviso-central-titulo {
   margin: 0;
   font: 900 calc(38 * var(--u)) / 1.05 var(--titulo);
 }
 
-.notice-text {
+.aviso-central-texto {
   margin: 0;
   font: 600 calc(22 * var(--u)) / 1.4 var(--texto);
 }
 
-.notice-buttons {
+.aviso-central-botoes {
   display: flex;
   gap: calc(24 * var(--u));
   margin-top: calc(10 * var(--u));
   text-transform: uppercase;
 }
 
-.notice-buttons .placa {
+.aviso-central-botoes .placa {
   min-width: calc(170 * var(--u));
   height: calc(58 * var(--u));
   font-size: calc(26 * var(--u));

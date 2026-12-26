@@ -10,4 +10,4 @@ if (!Number.isInteger(desvio)) throw new Error('.local/porta deve ter só um nú
 
 export const PORTA_DO_JOGO = 5280 + desvio;
 export const PORTA_DA_PREVIA = 5281 + desvio;
-export const BROWSER_PORT = 9334 + desvio;
+export const PORTA_DO_CHROME = 9334 + desvio;

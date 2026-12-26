@@ -21,20 +21,20 @@ function criarImagem(pai: HTMLElement, origem: string, className = ''): void {
 
 /** O quadro de baixo: a porcentagem, o rodo que é barra e a dica. */
 function criarSituacao(raiz: HTMLElement) {
-  const cartao = criarElemento(raiz, 'loading-card');
-  const porcentagem = criarElemento(cartao, 'loading-percent');
-  const coluna = criarElemento(cartao, 'loading-column');
+  const cartao = criarElemento(raiz, 'carregando-cartao');
+  const porcentagem = criarElemento(cartao, 'carregando-porcentagem');
+  const coluna = criarElemento(cartao, 'carregando-coluna');
   const enchimento = criarElemento(criarElemento(coluna, 'barra'), '', 'i');
-  const ponta = criarElemento(coluna, 'loading-tip');
+  const ponta = criarElemento(coluna, 'carregando-dica');
   return { porcentagem, enchimento, ponta };
 }
 
 export function criarTelaCarregando(pai: HTMLElement): TelaCarregando {
-  const raiz = criarElemento(pai, 'loading');
-  criarImagem(raiz, 'alto-limpo', 'loading-photo');
-  criarImagem(criarElemento(raiz, 'loading-dirty'), 'alto-sujo', 'loading-photo');
-  criarImagem(criarElemento(raiz, 'loading-drips'), 'pingos');
-  criarImagem(raiz, 'rodo', 'loading-squeegee');
+  const raiz = criarElemento(pai, 'carregando');
+  criarImagem(raiz, 'alto-limpo', 'carregando-foto');
+  criarImagem(criarElemento(raiz, 'carregando-sujo'), 'alto-sujo', 'carregando-foto');
+  criarImagem(criarElemento(raiz, 'carregando-pingos'), 'pingos');
+  criarImagem(raiz, 'rodo', 'carregando-rodo');
   const { porcentagem, enchimento, ponta } = criarSituacao(raiz);
   let mostrado = -1;
 

@@ -10,14 +10,14 @@ function criarArte(tela: HTMLElement, origem: string, className: string, alt = '
 }
 
 export function criarTitulo(pai: HTMLElement, aoComecar: () => void) {
-  const tela = criarElemento(pai, 'title-screen');
+  const tela = criarElemento(pai, 'tela-de-entrada');
   tela.hidden = true;
-  criarArte(tela, 'capa-alta', 'title-photo');
-  criarArte(tela, 'pingos', 'title-drips');
-  criarArte(tela, 'logo', 'title-logo', t('game.title'));
-  const botao = criarElemento(tela, 'placa amarela fixa title-press', 'button');
+  criarArte(tela, 'capa-alta', 'entrada-foto');
+  criarArte(tela, 'pingos', 'entrada-pingos');
+  criarArte(tela, 'logo', 'entrada-placa', t('game.title'));
+  const botao = criarElemento(tela, 'placa amarela fixa entrada-aperte', 'button');
   criarElemento(botao, '', 'span').textContent = t('title.press');
-  criarElemento(tela, 'title-note').textContent = t('title.headphones');
+  criarElemento(tela, 'entrada-nota').textContent = t('title.headphones');
   let consultando = 0;
 
   const comecar = (evento?: Event): void => {

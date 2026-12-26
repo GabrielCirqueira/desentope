@@ -52,7 +52,7 @@ export function criarBarraDeFerramentas(pai: HTMLElement) {
   for (const chave of ['pad.lb', 'pad.rb'] as const)
     criarElemento(
       barra,
-      `tecla on-pad ${chave === 'pad.lb' ? 'antes' : 'depois'}`,
+      `tecla no-controle ${chave === 'pad.lb' ? 'antes' : 'depois'}`,
       'span',
     ).textContent = t(chave);
   let mostrado: IdDaFerramentaDeGari | null | undefined;

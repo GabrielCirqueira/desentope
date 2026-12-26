@@ -3,8 +3,8 @@
 /** O que está por cima: um aviso, ou a tela aberta. Nulo no meio do jogo. */
 export function abrirEscopo(raiz: HTMLElement): HTMLElement | null {
   return (
-    raiz.querySelector<HTMLElement>('.notice') ??
-    raiz.querySelector<HTMLElement>('.screen:not([hidden]), .shop:not([hidden])')
+    raiz.querySelector<HTMLElement>('.aviso-central') ??
+    raiz.querySelector<HTMLElement>('.tela:not([hidden]), .barraca:not([hidden])')
   );
 }
 
@@ -29,7 +29,7 @@ export function ajustarDeslizante(passo: number): boolean {
 }
 
 export function fundoDoClique(escopo: HTMLElement): boolean {
-  const fundo = escopo.querySelector<HTMLElement>('.screen-back');
+  const fundo = escopo.querySelector<HTMLElement>('.tela-voltar');
   fundo?.click();
   return fundo !== null;
 }

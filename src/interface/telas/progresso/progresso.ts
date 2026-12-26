@@ -42,18 +42,21 @@ const achado = (estado: EstadoDoJogo, raros: readonly string[]): number =>
   raros.filter((id) => (estado.rarosAchados as readonly string[]).includes(id)).length;
 
 function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
-  const grade = criarElemento(corpo, 'progress-areas');
+  const grade = criarElemento(corpo, 'progresso-areas');
   for (const [indice, { id }] of dadosDe(estado).areas.entries()) {
     const porcentagem = pegarAreaEmPorcentagem(estado, indice);
-    const cartao = criarElemento(grade, porcentagem > 0 ? 'progress-area' : 'progress-area off');
+    const cartao = criarElemento(
+      grade,
+      porcentagem > 0 ? 'progresso-area' : 'progresso-area apagado',
+    );
     imagem(cartao, `/icons/3d/areas/${id}.webp`);
-    const coluna = criarElemento(cartao, 'progress-area-text');
-    const cabeca = criarElemento(coluna, 'progress-area-name');
+    const coluna = criarElemento(cartao, 'progresso-area-texto');
+    const cabeca = criarElemento(coluna, 'progresso-area-nome');
     criarElemento(cabeca, '', 'span').textContent = t(`layer.${id as IdDoMaterial}`);
     criarElemento(cabeca, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
     const raros = pegarRarosDaArea(indice);
-    criarElemento(coluna, 'progress-area-rares').textContent = t('progress.areaRares', {
+    criarElemento(coluna, 'progresso-area-raros').textContent = t('progress.areaRares', {
       achado: achado(estado, raros),
       total: raros.length,
     });
@@ -61,26 +64,26 @@ function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
 }
 
 function desenharRaros(corpo: HTMLElement, estado: EstadoDoJogo): void {
-  const grade = criarElemento(corpo, 'progress-rares');
+  const grade = criarElemento(corpo, 'progresso-raros');
   for (const { id } of RAROS) {
     const tem = estado.rarosAchados.includes(id);
-    const cartao = criarElemento(grade, tem ? 'progress-rare' : 'progress-rare off');
+    const cartao = criarElemento(grade, tem ? 'progresso-raro' : 'progresso-raro apagado');
     imagem(cartao, `/icons/3d/${tem ? 'rares' : 'rares-locked'}/${id}.webp`);
     criarElemento(cartao, '', 'span').textContent = tem ? t(`rare.${id}`) : t('progress.missing');
   }
-  criarElemento(corpo, 'progress-note', 'p').textContent = t('progress.rareHelp');
+  criarElemento(corpo, 'progresso-nota', 'p').textContent = t('progress.rareHelp');
 }
 
 function desenharConquistas(corpo: HTMLElement, itens: readonly ItemDaConquista[]): void {
-  const grade = criarElemento(corpo, 'progress-achievements');
+  const grade = criarElemento(corpo, 'progresso-conquistas');
   for (const { codigo, done: pronto, parte } of itens) {
     const linha = criarElemento(
       grade,
-      pronto ? 'progress-achievement' : 'progress-achievement off',
+      pronto ? 'progresso-conquista' : 'progresso-conquista apagado',
     );
-    criarElemento(linha, 'progress-achievement-name').textContent = t(`achievement.${codigo}`);
+    criarElemento(linha, 'progresso-conquista-nome').textContent = t(`achievement.${codigo}`);
     if (pronto) linha.insertAdjacentHTML('beforeend', CONFERIR);
-    else barra(criarElemento(linha, 'progress-achievement-bar'), Math.floor(parte * 100));
+    else barra(criarElemento(linha, 'progresso-conquista-barra'), Math.floor(parte * 100));
   }
 }
 
@@ -88,13 +91,13 @@ function desenharConquistas(corpo: HTMLElement, itens: readonly ItemDaConquista[
 function desenharResumo(lado: HTMLElement, estado: EstadoDoJogo): void {
   lado.replaceChildren();
   const porcentagem = Math.floor(pegarLimpoEmPorcentagem(estado));
-  criarElemento(lado, 'progress-label').textContent = t('progress.clean');
-  criarElemento(lado, 'progress-percent').textContent = t('hud.percent', { porcentagem });
+  criarElemento(lado, 'progresso-rotulo').textContent = t('progress.clean');
+  criarElemento(lado, 'progresso-porcentagem').textContent = t('hud.percent', { porcentagem });
   barra(lado, porcentagem);
-  const sujeira = criarElemento(lado, 'progress-dirt');
+  const sujeira = criarElemento(lado, 'progresso-sujeira');
   criarElemento(sujeira, '', 'span').textContent = t('hud.dirtLeft');
   criarElemento(sujeira, '', 'b').textContent = formatarQuantidade(pegarSujeiraRestante(estado));
-  const lista = criarElemento(lado, 'progress-numbers', 'dl');
+  const lista = criarElemento(lado, 'progresso-numeros', 'dl');
   const limpo = estado.areas.filter((area) => area.done).length;
   const linhas = [
     ['progress.time', formatarTempo(estado.segundosJogados)],
@@ -123,7 +126,7 @@ function desenharResumo(lado: HTMLElement, estado: EstadoDoJogo): void {
 }
 
 function criarAbas(tela: HTMLElement, aoEscolher: (aba: AbaDoProgresso) => void) {
-  const linha = criarElemento(tela, 'progress-tabs');
+  const linha = criarElemento(tela, 'progresso-abas');
   return ABAS.map((aba) => {
     const botao = criarElemento(linha, 'aba', 'button') as HTMLButtonElement;
     botao.type = 'button';
@@ -134,8 +137,8 @@ function criarAbas(tela: HTMLElement, aoEscolher: (aba: AbaDoProgresso) => void)
 
 /** O título de um lado e o Voltar do outro. */
 function criarCabecalho(tela: HTMLElement, aoFechar: () => void): HTMLButtonElement {
-  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.progress');
-  const fundo = criarElemento(tela, 'placa fixa centro screen-back', 'button') as HTMLButtonElement;
+  criarElemento(tela, 'titulo tela-titulo', 'h1').textContent = t('menu.progress');
+  const fundo = criarElemento(tela, 'placa fixa centro tela-voltar', 'button') as HTMLButtonElement;
   fundo.type = 'button';
   criarElemento(fundo, '', 'span').textContent = t('screen.back');
   fundo.addEventListener('click', aoFechar);
@@ -143,13 +146,13 @@ function criarCabecalho(tela: HTMLElement, aoFechar: () => void): HTMLButtonElem
 }
 
 export function criarProgresso(pai: HTMLElement, aoFechar: () => void) {
-  const tela = criarElemento(pai, 'screen progress-screen');
+  const tela = criarElemento(pai, 'tela tela-de-progresso');
   tela.hidden = true;
   const fundo = criarCabecalho(tela, aoFechar);
-  const lado = criarElemento(tela, 'progress-side');
+  const lado = criarElemento(tela, 'progresso-lado');
   let mostrado: { estado: EstadoDoJogo; items: readonly ItemDaConquista[] } | null = null;
   const abas = criarAbas(tela, (aba) => escolher(aba));
-  const corpo = criarElemento(tela, 'quadro com-abas progress-body');
+  const corpo = criarElemento(tela, 'quadro com-abas progresso-corpo');
 
   const escolher = (aba: AbaDoProgresso): void => {
     if (!mostrado) return;

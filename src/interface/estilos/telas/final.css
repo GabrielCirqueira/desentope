@@ -1,11 +1,11 @@
 /* O resultado e os créditos. */
-.result-screen.screen {
+.tela-de-resultado.tela {
   overflow: hidden;
   background: #3b2413;
   --cut: 50%;
 }
 
-.result-photo {
+.resultado-foto {
   position: absolute;
   top: 0;
   left: 0;
@@ -14,7 +14,7 @@
   object-fit: cover;
 }
 
-.result-dirty {
+.resultado-sujo {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -23,7 +23,7 @@
   overflow: hidden;
 }
 
-.result-squeegee {
+.resultado-rodo {
   position: absolute;
   top: calc(96 * var(--u));
   left: calc(var(--cut) - 8 * var(--u));
@@ -36,7 +36,7 @@
   filter: drop-shadow(8px 16px 12px rgba(20, 12, 4, 0.4));
 }
 
-.result-hint {
+.resultado-dica {
   position: absolute;
   bottom: calc(274 * var(--u));
   left: 50%;
@@ -50,7 +50,7 @@
   pointer-events: none;
 }
 
-.result-slider {
+.resultado-deslizante {
   position: absolute;
   top: 18%;
   left: 0;
@@ -61,7 +61,7 @@
   cursor: ew-resize;
 }
 
-.result-screen .result-title {
+.tela-de-resultado .resultado-titulo {
   position: absolute;
   top: calc(34 * var(--u));
   left: 50%;
@@ -74,7 +74,7 @@
   text-transform: uppercase;
 }
 
-.result-card {
+.resultado-cartao {
   position: absolute;
   left: calc(70 * var(--u));
   right: calc(70 * var(--u));
@@ -85,56 +85,56 @@
   padding: calc(26 * var(--u)) calc(40 * var(--u)) calc(30 * var(--u));
 }
 
-.result-stats {
+.resultado-numeros {
   display: flex;
   justify-content: space-between;
   margin: 0;
 }
 
-.result-stats div {
+.resultado-numeros div {
   display: flex;
   flex-direction: column-reverse;
   gap: calc(3 * var(--u));
 }
 
-.result-stats dt {
+.resultado-numeros dt {
   font: 600 calc(19 * var(--u)) / 1.2 var(--texto);
 }
 
-.result-stats dd {
+.resultado-numeros dd {
   margin: 0;
   font: 900 calc(50 * var(--u)) / 1 var(--titulo);
 }
 
-.result-buttons {
+.resultado-botoes {
   display: flex;
   gap: calc(28 * var(--u));
 }
 
-.result-buttons .placa {
+.resultado-botoes .placa {
   height: calc(66 * var(--u));
   text-transform: uppercase;
 }
 
-.result-walk {
+.resultado-passear {
   width: calc(330 * var(--u));
 }
 
-.result-new {
+.resultado-nova {
   width: calc(260 * var(--u));
 }
 
-.result-menu {
+.resultado-menu {
   width: calc(170 * var(--u));
 }
 
-.credits-screen.screen {
+.tela-de-creditos.tela {
   background:
     linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
     url("/ui/menu-pronto.webp") center / cover;
 }
 
-.credits-card {
+.creditos-cartao {
   position: absolute;
   top: calc(180 * var(--u));
   left: calc(70 * var(--u));
@@ -148,22 +148,22 @@
   font: 600 calc(22 * var(--u)) / 1.5 var(--texto);
 }
 
-.credits-block {
+.creditos-bloco {
   display: flex;
   flex-direction: column;
   gap: calc(6 * var(--u));
 }
 
-.credits-block:last-child {
+.creditos-bloco:last-child {
   grid-column: 1 / -1;
 }
 
-.credits-block h2 {
+.creditos-bloco h2 {
   margin: 0 0 calc(4 * var(--u));
   font: 900 calc(34 * var(--u)) / 1 var(--titulo);
 }
 
-.result-pairs {
+.resultado-pares {
   position: absolute;
   top: calc(168 * var(--u));
   left: 50%;
@@ -172,7 +172,7 @@
   transform: translateX(-50%);
 }
 
-.result-pair {
+.resultado-par {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: calc(4 * var(--u));
@@ -185,18 +185,18 @@
   cursor: pointer;
 }
 
-.result-pair img {
+.resultado-par img {
   width: calc(200 * var(--u));
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
-.result-pair span {
+.resultado-par span {
   grid-column: 1 / -1;
 }
 
 /* O painel do fim cobre a tela: o arrasto do rodo fica abaixo dos pares. */
-.result-screen .result-slider {
+.tela-de-resultado .resultado-deslizante {
   top: 38%;
   height: 32%;
 }

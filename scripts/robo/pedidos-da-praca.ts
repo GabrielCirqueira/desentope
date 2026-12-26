@@ -7,8 +7,8 @@ import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import { oferecerPedido } from '#regras/pedidos/pedidos';
-import { cumprir } from '../../testes/robo/pedidos';
-import { aceitarPedido } from '../../testes/robo/reabertura';
+import { cumprir } from '../../testes/robo/atender/pedidos';
+import { aceitarPedido } from '../../testes/robo/atender/reabertura';
 
 const REGRAS_DA_PRACA = 10;
 const DRAWS = 200;

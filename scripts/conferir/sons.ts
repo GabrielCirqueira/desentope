@@ -17,10 +17,16 @@ function inspect(arquivo: string): { segundos: number; antecipacaoEmSegundos: nu
   const channels = dados.readUInt16LE(22);
   const taxa = dados.readUInt32LE(24);
   const amostras = (dados.length - BYTES_DO_CABECALHO) / 2;
-  let lead = 0;
-  while (lead < amostras && Math.abs(dados.readInt16LE(BYTES_DO_CABECALHO + lead * 2)) < 200)
-    lead++;
-  return { segundos: amostras / channels / taxa, antecipacaoEmSegundos: lead / channels / taxa };
+  let silencioDoComeco = 0;
+  while (
+    silencioDoComeco < amostras &&
+    Math.abs(dados.readInt16LE(BYTES_DO_CABECALHO + silencioDoComeco * 2)) < 200
+  )
+    silencioDoComeco++;
+  return {
+    segundos: amostras / channels / taxa,
+    antecipacaoEmSegundos: silencioDoComeco / channels / taxa,
+  };
 }
 
 const problems: string[] = [];

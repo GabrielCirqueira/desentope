@@ -5,13 +5,13 @@ import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PORTA_DO_JOGO } from './porta.ts';
 
-const SERVER = `http://localhost:${PORTA_DO_JOGO}/`;
+const ENDERECO_DO_SERVIDOR = `http://localhost:${PORTA_DO_JOGO}/`;
 const CHROME_DO_WINDOWS = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 export const noWsl = process.platform === 'linux' && existsSync('/mnt/c/Windows');
 
 const answers = (): Promise<boolean> =>
-  fetch(SERVER).then(
+  fetch(ENDERECO_DO_SERVIDOR).then(
     (reply) => reply.ok,
     () => false,
   );

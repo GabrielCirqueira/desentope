@@ -13,8 +13,8 @@ import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
 import { pontoDaPorta } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { colocarEm } from '../../testes/apoio/parar-diante';
+import { limparCirculo } from '../../testes/robo/atender/limpar-para-o-pedido';
 import { comprarBem } from '../../testes/robo/estrategias';
-import { limparCirculo } from '../../testes/robo/pedidos';
 import { jogarPraca } from '../../testes/robo/robo';
 
 const SEEDS = 10;
@@ -126,8 +126,8 @@ function tocar(number: number): Semente {
     if (estado.segundosJogados > PARADA_EM_SEGUNDOS || sobre) throw new Pronto();
     // E junta para o conserto e a loja anunciados, em vez de gastar tudo em melhoria.
     const banco = anunciado(estado, 'repair') && semente.deeds[1] === undefined;
-    const bakery = anunciado(estado, 'shop') && semente.deeds[3] === undefined;
-    return rastelo && gancho && !banco && !bakery ? comprarBem(estado) : null;
+    const padaria = anunciado(estado, 'shop') && semente.deeds[3] === undefined;
+    return rastelo && gancho && !banco && !padaria ? comprarBem(estado) : null;
   };
   try {
     jogarPraca(seguir, number);

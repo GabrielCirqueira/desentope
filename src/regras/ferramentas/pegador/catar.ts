@@ -1,7 +1,7 @@
 // Catar o solto do chão: as mãos vazias e o pegador.
 
 import { MAOS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DO_PEGADOR } from '#configuracao/ferramentas/pegador/niveis-do-pegador';
 import { alcanceDe, emUmaVezDe } from '#regras/ferramentas/comum/gestos';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
@@ -20,7 +20,7 @@ interface Busca {
 }
 
 const ATRAS: Busca = {
-  alcanceEmMetros: MARCOS.grabber.atrasEmMetros,
+  alcanceEmMetros: NIVEIS_DO_PEGADOR.atrasEmMetros,
   deProduto: -1,
   paraProduto: 0,
 };
@@ -77,7 +77,7 @@ export const usarMaos = (
 
 const sobMira: Busca = {
   alcanceEmMetros: 0,
-  deProduto: Math.cos((MARCOS.grabber.miraEmGraus * Math.PI) / 180),
+  deProduto: Math.cos((NIVEIS_DO_PEGADOR.miraEmGraus * Math.PI) / 180),
   paraProduto: 1,
 };
 
@@ -88,7 +88,7 @@ export function agarrarSolto(
   eventos: EventoDoJogo[],
 ): boolean {
   sobMira.alcanceEmMetros = alcanceDe(estado);
-  const atras = nivelDe(estado, 'grabber') >= MARCOS.grabber.atrasEm;
+  const atras = nivelDe(estado, 'grabber') >= NIVEIS_DO_PEGADOR.atrasEm;
   let tirou = false;
   for (let i = 0; i < emUmaVezDe(estado); i++) {
     if (adiante && tirarMaisPerto(estado, sobMira, 0, eventos)) tirou = true;

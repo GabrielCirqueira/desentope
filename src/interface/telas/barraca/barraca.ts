@@ -30,10 +30,10 @@ export interface Loja {
 
 /** No alto: o título de um lado, o dinheiro e o Fechar do outro. */
 function criarCabecalho(tela: HTMLElement, aoFechar: () => void) {
-  criarElemento(tela, 'titulo shop-title', 'h1').textContent = t('shop.title');
-  const lado = criarElemento(tela, 'shop-side');
-  const dinheiro = criarElemento(lado, 'shop-money');
-  const fechar = criarElemento(lado, 'placa fixa shop-close', 'button') as HTMLButtonElement;
+  criarElemento(tela, 'titulo barraca-titulo', 'h1').textContent = t('shop.title');
+  const lado = criarElemento(tela, 'barraca-lado');
+  const dinheiro = criarElemento(lado, 'barraca-dinheiro');
+  const fechar = criarElemento(lado, 'placa fixa barraca-fechar', 'button') as HTMLButtonElement;
   fechar.type = 'button';
   criarElemento(fechar, '', 'span').textContent = t('shop.close');
   fechar.addEventListener('click', aoFechar);
@@ -80,7 +80,7 @@ function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoT
 }
 
 export function criarLoja(pai: HTMLElement, tratadores: TratadoresDaLoja): Loja {
-  const tela = criarElemento(pai, 'shop');
+  const tela = criarElemento(pai, 'barraca');
   tela.hidden = true;
   const dinheiro = criarCabecalho(tela, tratadores.aoFechar);
   const lista = criarElemento(tela, 'artigos');
@@ -94,7 +94,7 @@ export function criarLoja(pai: HTMLElement, tratadores: TratadoresDaLoja): Loja 
     else tratadores.aoComprar(escolhido as IdDaMelhoria);
   };
   const detalhe = criarDetalheDaLoja(tela, comprar);
-  const vantagens = criarElemento(tela, 'shop-perks');
+  const vantagens = criarElemento(tela, 'barraca-vantagens');
 
   const desenhar = (estado: EstadoDoJogo): void => {
     mostrado = estado;

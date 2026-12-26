@@ -1,0 +1,88 @@
+/* Botões em placa, com a lama que sai ao passar o mouse. */
+/* Botões em placa: .placa, com .amarela para a ação principal. A lama sai com o mouse ou com o foco. */
+.placa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(60 * var(--u));
+  padding: 0 calc(26 * var(--u));
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  color: #fff;
+  background: var(--placa);
+  border-radius: calc(14 * var(--u));
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--azul-escuro),
+    0 calc(10 * var(--u)) 0 0 rgba(11, 35, 80, 0.9);
+  font: 800 calc(30 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(1 * var(--u));
+  transition: transform 0.16s ease-out;
+}
+.placa::before {
+  content: "";
+  position: absolute;
+  inset: calc(5 * var(--u));
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: calc(10 * var(--u));
+  pointer-events: none;
+}
+.placa > span:first-child {
+  position: relative;
+  z-index: 1;
+}
+.placa.amarela {
+  color: var(--tinta);
+  background: linear-gradient(170deg, #ffd65c, #ffc629 55%, #f2b010);
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--tinta),
+    0 calc(10 * var(--u)) 0 0 rgba(11, 25, 55, 0.9);
+  font-weight: 900;
+}
+.placa.amarela::before {
+  border-color: var(--tinta);
+}
+.placa.centro {
+  justify-content: center;
+}
+.placa.grande {
+  width: calc(440 * var(--u));
+  height: calc(104 * var(--u));
+  padding: 0 calc(28 * var(--u));
+  justify-content: space-between;
+  font-size: calc(46 * var(--u));
+}
+.placa.grande small {
+  display: block;
+  margin-top: calc(3 * var(--u));
+  font: 700 calc(18 * var(--u)) / 1.2 var(--texto);
+  letter-spacing: 0;
+}
+.placa:hover,
+.placa:focus-visible {
+  transform: translateX(calc(16 * var(--u)));
+  outline: none;
+}
+.placa.fixa:hover,
+.placa.fixa:focus-visible {
+  transform: translateY(calc(-3 * var(--u)));
+}
+.lama {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(14 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.3s ease-out;
+}
+.lama img {
+  position: absolute;
+}
+.placa:hover .lama,
+.placa:focus-visible .lama {
+  opacity: 0;
+  transform: translateX(calc(50 * var(--u)));
+}

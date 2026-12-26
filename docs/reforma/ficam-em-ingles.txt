@@ -180,3 +180,24 @@ raroNoAlcance          português: a palavra existe igual em inglês (pose, no)
 recolherMoedaDaRegiaoNoAlcance português: a palavra existe igual em inglês (pose, no)
 recolherRaroNoAlcance  português: a palavra existe igual em inglês (pose, no)
 relogioManual          português: a palavra existe igual em inglês (pose, no)
+format                 foto do Chrome
+source                 Chrome
+port                   Chrome
+text                   Chrome
+description            Chrome
+params                 Chrome
+mapSha256              campo de public/baked
+count                  arquivo .glb
+name                   package.json e .glb
+main                   package.json
+attributes             arquivo .glb
+CHROME_DO_WINDOWS      nome do sistema
+noWsl                  nome do sistema
+rodarNoWindows         nome do sistema
+abrirNoWindows         nome do sistema
+ficarNoAlvo            português: a palavra existe igual em inglês (pose, no)
+ficarNoTampao          português: a palavra existe igual em inglês (pose, no)
+comprarNoSorteio       português: a palavra existe igual em inglês (pose, no)
+AcaoNoLugar            português: a palavra existe igual em inglês (pose, no)
+aumentoNoPasso         português: a palavra existe igual em inglês (pose, no)
+porNoAssento           português: a palavra existe igual em inglês (pose, no)

@@ -32,7 +32,7 @@ const DESENHOS: Desenho[] = [
   { nome: '7-centro', x: 5, z: 2, giro: Math.PI / 2, inclinacao: -0.1 },
 ];
 
-const boot = async (pagina: Awaited<ReturnType<typeof abrirNavegador>>): Promise<void> => {
+const preparar = async (pagina: Awaited<ReturnType<typeof abrirNavegador>>): Promise<void> => {
   for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__jogo')); i++) {
     await sleep(ESPERA_DA_ABERTURA_EM_MS);
   }
@@ -61,7 +61,7 @@ await pagina.enviar('Emulation.setDeviceMetricsOverride', {
   deviceScaleFactor: 1,
   mobile: false,
 });
-await boot(pagina);
+await preparar(pagina);
 for (const desenho of DESENHOS) {
   await pagina.rodar(`(() => { const g = window.__jogo; const p = g.estado.jogador;
     Object.assign(p, { x: ${desenho.x}, z: ${desenho.z}, giro: ${desenho.giro}, inclinacao: ${desenho.inclinacao} });
@@ -71,7 +71,7 @@ for (const desenho of DESENHOS) {
 }
 // Vista de cima: a câmera fixa de conferência.
 await pagina.enviar('Page.navigate', { url: `${URL}&camera=top` });
-await boot(pagina);
+await preparar(pagina);
 await foto(pagina, '8-de-cima');
 console.log(`quality`, await pagina.rodar('JSON.stringify(window.__qualidade)'));
 console.log(

@@ -1,0 +1,153 @@
+/* Contador de sujeira, área, mochila e dinheiro, durante o jogo. */
+/* Durante o jogo */
+.hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.chapa {
+  box-sizing: border-box;
+  border-radius: calc(16 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--azul-escuro),
+    0 calc(7 * var(--u)) 0 rgba(11, 35, 80, 0.9),
+    inset 0 0 0 calc(3 * var(--u)) #fff;
+  color: #fff;
+}
+.contador {
+  position: absolute;
+  left: 50%;
+  top: calc(26 * var(--u));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.contador-placa {
+  position: relative;
+  z-index: 1;
+  width: calc(372 * var(--u));
+  border-radius: calc(18 * var(--u));
+  overflow: hidden;
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--azul-escuro),
+    0 calc(9 * var(--u)) 0 rgba(11, 35, 80, 0.9);
+  text-align: center;
+}
+.contador-placa b {
+  height: calc(36 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--laranja);
+  color: var(--tinta);
+  font: 900 calc(23 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(2.5 * var(--u));
+}
+.contador-placa b + i {
+  display: block;
+  height: calc(6 * var(--u));
+  background: linear-gradient(180deg, #f4f7fa, #aeb9c6);
+}
+.contador .contador-placa span {
+  display: block;
+  padding: calc(5 * var(--u)) 0 calc(9 * var(--u));
+  font: 900 calc(76 * var(--u)) / 1 var(--titulo);
+}
+.area {
+  width: calc(316 * var(--u));
+  margin-top: calc(5 * var(--u));
+  box-sizing: border-box;
+  padding: calc(15 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u));
+  border-radius: 0 0 calc(14 * var(--u)) calc(14 * var(--u));
+  background: var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+}
+.area[hidden] {
+  display: flex;
+  transform: translateY(-100%);
+  opacity: 0;
+}
+.area p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  font: 800 calc(24 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(0.5 * var(--u));
+  text-transform: uppercase;
+}
+.solto {
+  font: 900 calc(40 * var(--u)) / 1 var(--titulo);
+  color: #fff;
+  -webkit-text-stroke: calc(8 * var(--u)) var(--tinta);
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+.queda {
+  position: absolute;
+  left: 100%;
+  top: calc(58 * var(--u));
+  margin-left: calc(24 * var(--u));
+}
+.mochila {
+  position: absolute;
+  left: calc(36 * var(--u));
+  bottom: calc(40 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(11 * var(--u)) calc(24 * var(--u)) calc(12 * var(--u)) calc(13 * var(--u));
+}
+.mochila img {
+  width: calc(70 * var(--u));
+  height: calc(70 * var(--u));
+}
+.mochila div:not(.barra) {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
+  width: calc(178 * var(--u));
+}
+.mochila strong {
+  font: 900 calc(40 * var(--u)) / 1 var(--titulo);
+}
+.chapa.mochila small {
+  font: 700 calc(25 * var(--u)) / 1 var(--titulo);
+}
+.mochila.cheia {
+  background: var(--vermelho);
+}
+.bolso {
+  position: absolute;
+  right: calc(40 * var(--u));
+  /* Em cima: embaixo à direita fica a ferramenta, que precisa aparecer inteira. */
+  top: calc(40 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(30 * var(--u));
+}
+.dinheiro {
+  position: relative;
+  padding: calc(8 * var(--u)) calc(24 * var(--u)) calc(9 * var(--u));
+  color: var(--amarelo);
+  font: 900 calc(52 * var(--u)) / 1 var(--titulo);
+}
+.dinheiro .solto {
+  position: absolute;
+  right: 100%;
+  top: calc(4 * var(--u));
+  margin-right: calc(22 * var(--u));
+  font-size: calc(46 * var(--u));
+  color: var(--amarelo);
+}

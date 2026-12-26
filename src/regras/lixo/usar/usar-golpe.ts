@@ -1,6 +1,6 @@
 // O botão de usar com o machado ou a marreta na mão.
 
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DO_MACHADO } from '#configuracao/ferramentas/golpe/niveis-do-machado';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { rodarRachadura } from '#regras/ferramentas/comum/niveis-altos';
@@ -19,7 +19,7 @@ import { dadosDe } from '#regras/regioes/dados-da-regiao';
 function menosParaMadeira(estado: EstadoDoJogo, alvo: Alvo | undefined): number {
   const area = dadosDe(estado).areas[alvo?.area ?? -1];
   if (estado.ferramentas.segurado !== 'axe' || alvo?.tipo !== 'pile' || !area) return 0;
-  const parte = noNivel(MARCOS.axe.parteDoMonte, nivelDe(estado, 'axe'));
+  const parte = noNivel(NIVEIS_DO_MACHADO.parteDoMonte, nivelDe(estado, 'axe'));
   return Math.ceil(alvo.pecas * parte) * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
 }
 

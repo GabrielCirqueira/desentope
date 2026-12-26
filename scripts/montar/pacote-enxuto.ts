@@ -27,7 +27,7 @@ const megabytes = (arquivos: readonly string[]): string =>
 
 /** A lista sai do próprio jogo: a mesma função que a abertura usa. */
 async function lerUsado(): Promise<Set<string>> {
-  const server = await createServer({
+  const servidor = await createServer({
     configFile: false,
     server: { middlewareMode: true, watch: null },
     appType: 'custom',
@@ -35,10 +35,10 @@ async function lerUsado(): Promise<Set<string>> {
     optimizeDeps: { noDiscovery: true },
   });
   try {
-    const module = await server.ssrLoadModule('/src/aplicacao/abertura/modelos-usados.ts');
+    const module = await servidor.ssrLoadModule('/src/aplicacao/abertura/modelos-usados.ts');
     return new Set(module.arquivosUsados() as string[]);
   } finally {
-    await server.close();
+    await servidor.close();
   }
 }
 

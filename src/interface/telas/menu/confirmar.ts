@@ -17,15 +17,15 @@ function criarBotao(
 }
 
 export function criarConfirmar(pai: HTMLElement, aoAceitar: () => void, aoCancelar: () => void) {
-  const tela = criarElemento(pai, 'screen confirm-screen');
+  const tela = criarElemento(pai, 'tela tela-de-confirmar');
   tela.hidden = true;
-  const cartao = criarElemento(tela, 'quadro confirm-card');
-  criarElemento(cartao, 'titulo confirm-title', 'h1').textContent = t('confirm.title');
-  const pergunta = criarElemento(cartao, 'confirm-question', 'p');
-  criarElemento(cartao, 'confirm-loss', 'p').textContent = t('confirm.loss');
-  const linha = criarElemento(cartao, 'confirm-buttons');
-  const manter = criarBotao(linha, 'amarela confirm-keep', 'confirm.cancel', aoCancelar);
-  const queda = criarBotao(linha, 'confirm-drop', 'confirm.accept', aoAceitar);
+  const cartao = criarElemento(tela, 'quadro confirmar-cartao');
+  criarElemento(cartao, 'titulo confirmar-titulo', 'h1').textContent = t('confirm.title');
+  const pergunta = criarElemento(cartao, 'confirmar-pergunta', 'p');
+  criarElemento(cartao, 'confirmar-perda', 'p').textContent = t('confirm.loss');
+  const linha = criarElemento(cartao, 'confirmar-botoes');
+  const manter = criarBotao(linha, 'amarela confirmar-manter', 'confirm.cancel', aoCancelar);
+  const queda = criarBotao(linha, 'confirmar-apagar', 'confirm.accept', aoAceitar);
   criarElemento(queda, 'lama', 'span').append(document.createElement('img'));
   return {
     mostrar(limpoEmPorcentagem: number): void {

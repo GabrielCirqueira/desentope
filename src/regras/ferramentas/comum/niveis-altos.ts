@@ -2,7 +2,9 @@
 // gancho e o monte de garrafas que o pegador esvazia.
 
 import { USOS_ALTOS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DO_GANCHO } from '#configuracao/ferramentas/gancho/niveis-do-gancho';
+import { NIVEIS_DA_MARRETA } from '#configuracao/ferramentas/golpe/niveis-da-marreta';
+import { NIVEIS_DO_PEGADOR } from '#configuracao/ferramentas/pegador/niveis-do-pegador';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
@@ -51,7 +53,7 @@ function forcaCheia(estado: EstadoDoJogo, alvo: Alvo): number {
 
 /** Marreta 20: a rachadura corre em linha a partir do que foi batido e quebra o que está nela. */
 export function rodarRachadura(estado: EstadoDoJogo, batida: Alvo, eventos: EventoDoJogo[]): void {
-  const { rachaduraEm, rachaduraEmMetros, meiaRachaduraEmMetros } = MARCOS.sledgehammer;
+  const { rachaduraEm, rachaduraEmMetros, meiaRachaduraEmMetros } = NIVEIS_DA_MARRETA;
   if (
     estado.ferramentas.segurado !== 'sledgehammer' ||
     nivelDe(estado, 'sledgehammer') < rachaduraEm
@@ -81,7 +83,7 @@ export function rodarRachadura(estado: EstadoDoJogo, batida: Alvo, eventos: Even
 
 /** Gancho 20: o outro objeto grande a até alguns metros do que foi preso, ou -1. */
 export function parceiroDe(estado: EstadoDoJogo, indice: number): number {
-  const { parEm, parEmMetros } = MARCOS.hook;
+  const { parEm, parEmMetros } = NIVEIS_DO_GANCHO;
   const primeiro = estado.alvos[indice];
   if (primeiro?.tipo !== 'big' || nivelDe(estado, 'hook') < parEm) return -1;
   let melhor = -1;
@@ -100,7 +102,7 @@ export function parceiroDe(estado: EstadoDoJogo, indice: number): number {
 function sobreGarrafas(estado: EstadoDoJogo): Alvo | null {
   const alvo = estado.alvos[estado.alvoDaMira];
   if (estado.ferramentas.segurado !== 'grabber' || alvo?.tipo !== 'pile') return null;
-  if (nivelDe(estado, 'grabber') < MARCOS.grabber.vazioEm) return null;
+  if (nivelDe(estado, 'grabber') < NIVEIS_DO_PEGADOR.vazioEm) return null;
   if (materialDe(alvo) !== 'bottles' || !tiraDaFerramenta('grabber', alvo)) return null;
   return alvo.pecasRestantes > 0 && areasParaLiberar(estado, alvo) === 0 ? alvo : null;
 }
@@ -117,7 +119,7 @@ export function vazioAutomatico(
     gesto.esvaziando = 0;
     return null;
   }
-  gesto.esvaziando += dtEmSegundos * MARCOS.grabber.vazioPorSegundo;
+  gesto.esvaziando += dtEmSegundos * NIVEIS_DO_PEGADOR.vazioPorSegundo;
   const mais = Math.floor(gesto.esvaziando);
   if (mais < 1) return null;
   gesto.esvaziando -= mais;

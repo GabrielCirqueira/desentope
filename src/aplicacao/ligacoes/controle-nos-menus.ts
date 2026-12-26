@@ -31,7 +31,7 @@ export function comecarControleDoMenu(raiz: HTMLElement, telas: Telas): void {
     },
     back: (escopo) => {
       // Um aviso só se fecha pelos botões dele.
-      if (escopo.classList.contains('notice')) return;
+      if (escopo.classList.contains('aviso-central')) return;
       if (!fundoDoClique(escopo)) telas.fundo();
     },
     prevTab: (escopo) => trocarAba(escopo, -1),

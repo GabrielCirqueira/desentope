@@ -12,16 +12,16 @@ const BLOCOS: readonly (readonly [ChaveDoTexto, readonly ChaveDoTexto[]])[] = [
 ];
 
 export function criarCreditos(pai: HTMLElement, aoFundo: () => void) {
-  const tela = criarElemento(pai, 'screen credits-screen');
+  const tela = criarElemento(pai, 'tela tela-de-creditos');
   tela.hidden = true;
-  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('credits.title');
-  const fundo = criarElemento(tela, 'placa fixa centro screen-back', 'button') as HTMLButtonElement;
+  criarElemento(tela, 'titulo tela-titulo', 'h1').textContent = t('credits.title');
+  const fundo = criarElemento(tela, 'placa fixa centro tela-voltar', 'button') as HTMLButtonElement;
   fundo.type = 'button';
   criarElemento(fundo, '', 'span').textContent = t('screen.back');
   fundo.addEventListener('click', aoFundo);
-  const cartao = criarElemento(tela, 'quadro credits-card');
+  const cartao = criarElemento(tela, 'quadro creditos-cartao');
   for (const [titulo, linhas] of BLOCOS) {
-    const bloco = criarElemento(cartao, 'credits-block');
+    const bloco = criarElemento(cartao, 'creditos-bloco');
     criarElemento(bloco, '', 'h2').textContent = t(titulo);
     for (const linha of linhas) criarElemento(bloco, '', 'span').textContent = t(linha);
   }

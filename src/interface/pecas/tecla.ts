@@ -11,7 +11,7 @@ const CONTROLE: Partial<Record<ChaveDoTexto, ChaveDoTexto>> = {
 };
 
 export function criarChave(pai: HTMLElement, chave: ChaveDoTexto): void {
-  criarElemento(pai, 'tecla on-keyboard', 'span').textContent = t(chave);
+  criarElemento(pai, 'tecla no-teclado', 'span').textContent = t(chave);
   const controle = CONTROLE[chave];
-  if (controle) criarElemento(pai, 'tecla on-pad', 'span').textContent = t(controle);
+  if (controle) criarElemento(pai, 'tecla no-controle', 'span').textContent = t(controle);
 }

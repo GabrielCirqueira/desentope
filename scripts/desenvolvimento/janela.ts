@@ -4,8 +4,8 @@ import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const PORT = 5280;
-const URL_DO_JOGO = `http://localhost:${PORT}/`;
+const PORTA = 5280;
+const URL_DO_JOGO = `http://localhost:${PORTA}/`;
 const TENTATIVAS_DA_ESPERA = 100;
 const ESPERA_EM_MS = 200;
 const raiz = new URL('../..', import.meta.url).pathname;
@@ -22,10 +22,10 @@ async function servidorEstaDePe(): Promise<boolean> {
 
 async function comecarServidor(): Promise<ChildProcess | null> {
   if (await servidorEstaDePe()) return null;
-  const server = spawn('npm', ['run', 'dev'], { cwd: raiz, stdio: 'inherit' });
+  const servidor = spawn('npm', ['run', 'dev'], { cwd: raiz, stdio: 'inherit' });
   for (let i = 0; i < TENTATIVAS_DA_ESPERA && !(await servidorEstaDePe()); i++)
     await sleep(ESPERA_EM_MS);
-  return server;
+  return servidor;
 }
 
 function rodar(command: string, args: string[]): string {
@@ -71,9 +71,9 @@ function esperar(filho: ChildProcess): Promise<void> {
   return new Promise((resolver) => filho.on('exit', () => resolver()));
 }
 
-const server = await comecarServidor();
+const servidor = await comecarServidor();
 try {
   await (ehWsl() ? abrirNoWindows() : abrirNativo());
 } finally {
-  server?.kill();
+  servidor?.kill();
 }

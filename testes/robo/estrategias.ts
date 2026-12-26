@@ -1,3 +1,5 @@
+// Em que ordem o robô compra as melhorias.
+
 import { IDS_DA_MELHORIA, type IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import { limiteDaMelhoria, pegarCustoDaMelhoria, podeComprar } from '#regras/comercio/melhorias';
 import type { EstadoDoJogo } from '#regras/partida/estado';

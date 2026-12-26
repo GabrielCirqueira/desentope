@@ -30,7 +30,7 @@ export interface Horas {
   /** Uma partida nova com as três ruas abertas. */
   fresco(): void;
   /** Mais um conserto e mais uma loja nesta região: a rua vai enchendo de gente. */
-  revive(): void;
+  reabrir(): void;
 }
 
 function comecar(): EstadoDoJogo {
@@ -42,10 +42,23 @@ function comecar(): EstadoDoJogo {
   return estado;
 }
 
-export function criarHoras(jogo: Jogo): Horas {
+/** Conserta o próximo conserto e abre a próxima loja da região. */
+function reabrirMaisUm(estado: EstadoDoJogo): void {
+  const { consertado, shopOpen: lojaAberta, lojaPaga, tabuasDaLoja } = estado.reabertura;
+  const { consertos, lojas } = dadosDe(estado);
+  const conserto = consertos.findIndex((_, indice) => !consertado[indice]);
+  if (conserto >= 0) consertado[conserto] = true;
+  const loja = lojas.findIndex((_, indice) => !lojaAberta[indice]);
+  if (loja < 0) return;
+  lojaAberta[loja] = lojaPaga[loja] = true;
+  tabuasDaLoja[loja] = 3;
+}
+
+/** Decide o que fazer a cada passo: o final, vender, o alvo da vez ou o lodo. */
+function criarMao(jogo: Jogo) {
   let pular = new Set<number>();
   let ultimo = -1;
-  let tries = 0;
+  let tentativas = 0;
   let celula = 0;
 
   /** Sem alvo, esfrega a próxima casa suja. */
@@ -58,7 +71,7 @@ export function criarHoras(jogo: Jogo): Horas {
     colocarEm(estado, xDaCelula(celula % tamanho), zDaCelula(Math.floor(celula / tamanho)), 1);
   };
 
-  const act = (estado: EstadoDoJogo): void => {
+  const agir = (estado: EstadoDoJogo): void => {
     if (finalOcupado(estado)) {
       ficarNoTampao(estado);
       jogo.enviar({ type: 'usar' });
@@ -70,25 +83,35 @@ export function criarHoras(jogo: Jogo): Horas {
       return;
     }
     const alvo = proximoAlvo(estado, pular);
-    tries = alvo?.indice === ultimo ? tries + 1 : 0;
+    tentativas = alvo?.indice === ultimo ? tentativas + 1 : 0;
     ultimo = alvo?.indice ?? -1;
-    if (alvo && tries > PASSOS_ATE_DESISTIR) pular.add(alvo.indice);
+    if (alvo && tentativas > PASSOS_ATE_DESISTIR) pular.add(alvo.indice);
     if (alvo) {
       estado.ferramentas.segurado = ferramentaNecessaria(alvo, estado.ferramentas);
       ficarNoAlvo(estado, alvo);
     } else esfregar(estado);
     // Solta de vez em quando: o gancho e a pá só valem ao soltar.
-    if (tries % 90 < 75) jogo.enviar({ type: 'usar' });
+    if (tentativas % 90 < 75) jogo.enviar({ type: 'usar' });
   };
 
+  return {
+    agir,
+    esquecerPulados(): void {
+      pular = new Set();
+    },
+  };
+}
+
+export function criarHoras(jogo: Jogo): Horas {
+  const { agir, esquecerPulados } = criarMao(jogo);
   return {
     tocar: (segundos) =>
       new Promise((pronto) => {
         let restante = Math.round(segundos / PASSO_EM_SEGUNDOS);
-        pular = new Set();
+        esquecerPulados();
         const quadro = (): void => {
           for (let i = 0; i < PASSOS_POR_QUADRO && restante > 0; i++, restante--) {
-            act(jogo.estado);
+            agir(jogo.estado);
             jogo.passo(PASSO_EM_SEGUNDOS);
           }
           if (restante > 0) requestAnimationFrame(quadro);
@@ -104,16 +127,6 @@ export function criarHoras(jogo: Jogo): Horas {
         requestAnimationFrame(quadro);
       }),
     fresco: () => jogo.carregar(comecar()),
-    revive() {
-      const { estado } = jogo;
-      const { consertado, shopOpen: lojaAberta, lojaPaga, tabuasDaLoja } = estado.reabertura;
-      const { consertos, lojas } = dadosDe(estado);
-      const conserto = consertos.findIndex((_, indice) => !consertado[indice]);
-      if (conserto >= 0) consertado[conserto] = true;
-      const loja = lojas.findIndex((_, indice) => !lojaAberta[indice]);
-      if (loja < 0) return;
-      lojaAberta[loja] = lojaPaga[loja] = true;
-      tabuasDaLoja[loja] = 3;
-    },
+    reabrir: () => reabrirMaisUm(jogo.estado),
   };
 }

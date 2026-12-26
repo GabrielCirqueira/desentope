@@ -77,10 +77,10 @@ async function rodarAqui(): Promise<void> {
   }
 }
 
-const server = await comecarServidor();
+const servidor = await comecarServidor();
 try {
   if (noWsl) process.exitCode = rodarNoWindows('scripts/medir/troca-de-regiao.ts', '', []);
   else await rodarAqui();
 } finally {
-  server?.kill();
+  servidor?.kill();
 }

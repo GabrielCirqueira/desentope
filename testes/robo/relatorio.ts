@@ -1,4 +1,6 @@
-import { type Corrida, pegarMaisLongoEspera } from './robo';
+// O resumo de uma partida do robô, em texto.
+
+import { type Corrida, pegarMaiorEspera } from './corrida';
 
 export function formatarTempo(segundos: number): string {
   const total = Math.round(segundos);
@@ -27,8 +29,8 @@ export function formatarRelatorio(nome: string, rodar: Corrida): string {
     `${nome}: ${formatarTempo(rodar.totalEmSegundos)}${rodar.estado.finale.etapa === 'done' ? '' : ' (NÃO TERMINOU)'}`,
     `  áreas prontas em: ${rodar.fimDaAreaEmSegundos.map(formatarTempo).join(' ')}`,
     `  tempo: ${shares}`,
-    `  compras: ${rodar.compraEmSegundos.length}; 1ª ${formatarTempo(rodar.compraEmSegundos[0] ?? 0)}; maior espera ${formatarTempo(pegarMaisLongoEspera(rodar))}`,
-    `  maior tempo na mesma ação: ${formatarTempo(rodar.maisLongoSequenciaEmSegundos)}`,
+    `  compras: ${rodar.compraEmSegundos.length}; 1ª ${formatarTempo(rodar.compraEmSegundos[0] ?? 0)}; maior espera ${formatarTempo(pegarMaiorEspera(rodar))}`,
+    `  maior tempo na mesma ação: ${formatarTempo(rodar.maiorSequenciaEmSegundos)}`,
     `  dinheiro do lodo: ${rodar.dinheiroDoLodo} (no bolso ao fim: ${rodar.estado.dinheiro})`,
     ...rodar.areaEmSegundos.map((segundos, area) => formatarArea(area, segundos)),
     `  consertos ${rodar.estado.reabertura.consertado.filter(Boolean).length}/8, lojas ${rodar.estado.reabertura.shopOpen.filter(Boolean).length}/8, pedidos ${rodar.estado.reabertura.pedidosProntos}, gasto em consertos e lojas ${rodar.reaberturaGasta} (${Math.round((100 * rodar.reaberturaGasta) / Math.max(1, rodar.reaberturaGasta + rodar.compraGasta))}% do gasto)`,

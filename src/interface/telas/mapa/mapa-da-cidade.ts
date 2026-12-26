@@ -73,10 +73,10 @@ function encherCartao(
 }
 
 export function criarMapaDaPraca(pai: HTMLElement, tratadores: TratadoresDoMapa) {
-  const tela = criarElemento(pai, 'screen mapa-screen');
+  const tela = criarElemento(pai, 'tela tela-do-mapa');
   tela.hidden = true;
   criarElemento(tela, 'titulo', 'h1').textContent = t('map.title');
-  const fechar = criarBotao(tela, 'placa fixa centro screen-back', t('map.close'));
+  const fechar = criarBotao(tela, 'placa fixa centro tela-voltar', t('map.close'));
   fechar.addEventListener('click', tratadores.aoFechar);
   const quadro = criarQuadroDoMapa(tela);
   const linha = criarElemento(tela, 'mapa-cartoes');

@@ -86,7 +86,7 @@ const TELAS: Record<string, (contexto: Contexto) => void> = {
   Clique: (contexto) => {
     tocar(contexto, corridaDoMeio());
     setTimeout(() => {
-      const camada = document.querySelector<HTMLElement>('.click-to-play');
+      const camada = document.querySelector<HTMLElement>('.clique-para-jogar');
       if (camada) camada.hidden = false;
     }, 800);
   },

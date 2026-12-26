@@ -53,12 +53,12 @@ function desenharPassos(linha: HTMLElement, pagina: PaginaDaAjuda, aparelho: Aba
   const nomes = NOMES[aparelho];
   const palavras = { uso: t(nomes.use), clique: t(nomes.click), map: t(nomes.map) };
   for (const [indice, passo] of PASSOS[pagina].entries()) {
-    const cartao = criarElemento(linha, 'help-step');
+    const cartao = criarElemento(linha, 'ajuda-passo');
     const foto = criarElemento(cartao, '', 'img') as HTMLImageElement;
     foto.src = `/ui/ajuda-${passo}.webp`;
     foto.alt = '';
-    const cabeca = criarElemento(cartao, 'help-step-head');
-    criarElemento(cabeca, 'help-step-number', 'span').textContent = String(indice + 1);
+    const cabeca = criarElemento(cartao, 'ajuda-passo-topo');
+    criarElemento(cabeca, 'ajuda-passo-numero', 'span').textContent = String(indice + 1);
     criarElemento(cabeca, '', 'h2').textContent = t(`help.step${passo}`);
     criarElemento(cartao, '', 'p').textContent = t(`help.step${passo}Text`, palavras);
   }
@@ -72,17 +72,17 @@ function criarBotao(pai: HTMLElement, className: string, rotulo: string): HTMLBu
 }
 
 export function criarAjuda(pai: HTMLElement, aoFundo: () => void) {
-  const tela = criarElemento(pai, 'screen help-screen');
+  const tela = criarElemento(pai, 'tela tela-de-ajuda');
   tela.hidden = true;
-  criarElemento(tela, 'titulo screen-title', 'h1').textContent = t('menu.help');
-  const fundo = criarBotao(tela, 'placa fixa centro screen-back', t('screen.back'));
+  criarElemento(tela, 'titulo tela-titulo', 'h1').textContent = t('menu.help');
+  const fundo = criarBotao(tela, 'placa fixa centro tela-voltar', t('screen.back'));
   fundo.addEventListener('click', aoFundo);
   let aparelho: AbaDaAjuda = 'keyboard';
   let pagina: PaginaDaAjuda = 'clean';
-  const abasDaPagina = criarElemento(tela, 'options-tabs help-pages');
-  const linha = criarElemento(tela, 'help-steps');
-  const abas = criarElemento(tela, 'options-tabs help-tabs');
-  const corpo = criarElemento(tela, 'quadro com-abas help-body');
+  const abasDaPagina = criarElemento(tela, 'opcoes-abas ajuda-paginas');
+  const linha = criarElemento(tela, 'ajuda-passos');
+  const abas = criarElemento(tela, 'opcoes-abas ajuda-abas');
+  const corpo = criarElemento(tela, 'quadro com-abas ajuda-corpo');
 
   const paginas = PAGINAS.map((id) => {
     const botao = criarBotao(abasDaPagina, 'aba', t(`help.page.${id}`));
@@ -100,7 +100,7 @@ export function criarAjuda(pai: HTMLElement, aoFundo: () => void) {
     girar(pagina);
     corpo.replaceChildren();
     for (const [chaves, rotulo] of BOTOES[id]) {
-      const item = criarElemento(corpo, 'help-button');
+      const item = criarElemento(corpo, 'ajuda-botao');
       for (const chave of chaves) criarElemento(item, 'tecla', 'span').textContent = t(chave);
       criarElemento(item, '', 'span').textContent = t(rotulo);
     }

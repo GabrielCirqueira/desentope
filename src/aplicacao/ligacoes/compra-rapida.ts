@@ -10,7 +10,7 @@ import { podeComprar } from '#regras/comercio/melhorias';
 import { finalOcupado } from '#regras/final/final-ocupado';
 
 /** Teclas que escondem partes da tela, e a classe que cada uma liga. */
-const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
+const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'modo-foto', KeyJ: 'sem-pedido' };
 
 /** A compra pelos cartões, que avisa quando falta dinheiro. */
 function criarCompra(jogo: Jogo, painel: Painel, tocar: (som: 'noMoney' | 'cardKey') => void) {

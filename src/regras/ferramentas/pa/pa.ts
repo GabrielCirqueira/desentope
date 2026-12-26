@@ -1,7 +1,7 @@
 // A pá: segurar enche, soltar joga. Do nível 15 em diante, cheia, ela arremessa direto na caçamba.
 
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { NIVEIS_DA_PA } from '#configuracao/ferramentas/pa/niveis-da-pa';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { fatorDaPa } from '#regras/ferramentas/comum/gestos';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
@@ -17,7 +17,7 @@ import { dadosDe, type Posto } from '#regras/regioes/dados-da-regiao';
 /** A caçamba para onde a pessoa olha, até onde a pá arremessa. */
 export function cacambaNaMira(estado: EstadoDoJogo): Posto | null {
   const { jogador } = estado;
-  const { arremessoEmMetros, arremessoEmGraus } = MARCOS.shovel;
+  const { arremessoEmMetros, arremessoEmGraus } = NIVEIS_DA_PA;
   for (const ponto of dadosDe(estado).postos) {
     if (ponto.tipo !== 'dumpster') continue;
     const dx = ponto.x - jogador.x;
@@ -34,13 +34,13 @@ export function cacambaNaMira(estado: EstadoDoJogo): Posto | null {
 export const levaCarga = (estado: EstadoDoJogo): boolean =>
   estado.ferramentas.segurado === 'shovel' &&
   estado.gesto.cargaDaPa > 0 &&
-  nivelDe(estado, 'shovel') >= MARCOS.shovel.arremessoEm;
+  nivelDe(estado, 'shovel') >= NIVEIS_DA_PA.arremessoEm;
 
 /** A força que tira no mínimo a parte do monte que o nível promete. */
 function menosParaMonte(estado: EstadoDoJogo, alvo: Alvo | undefined): number {
   const area = dadosDe(estado).areas[alvo?.area ?? -1];
   if (alvo?.tipo !== 'pile' || !area) return 0;
-  const parte = noNivel(MARCOS.shovel.parteDoMonte, nivelDe(estado, 'shovel'));
+  const parte = noNivel(NIVEIS_DA_PA.parteDoMonte, nivelDe(estado, 'shovel'));
   return Math.ceil(alvo.pecas * parte) * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
 }
 
@@ -55,7 +55,7 @@ function jogarPa(
   const qualidade = cheio ? 'auto' : fator === GESTOS.shovel.fatorBom ? 'good' : 'miss';
   const bom = qualidade === 'good';
   const antes = alvo?.pecasRestantes ?? 0;
-  const arremessos = bom && nivelDe(estado, 'shovel') >= MARCOS.shovel.arremessoEm;
+  const arremessos = bom && nivelDe(estado, 'shovel') >= NIVEIS_DA_PA.arremessoEm;
   const cacamba = arremessos ? cacambaNaMira(estado) : null;
   const menos = bom ? menosParaMonte(estado, alvo) : 0;
   usarUmaVez(estado, alvo, eventos, { fator, menos, paraCacamba: cacamba !== null });

@@ -1,11 +1,11 @@
 /* A tela Progresso e o alto das telas cheias. */
-.progress-screen.screen {
+.tela-de-progresso.tela {
   background:
     linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
     url("/ui/alto-sujo.webp") center / cover;
 }
 
-.screen-title {
+.tela-titulo {
   position: absolute;
   top: calc(38 * var(--u));
   left: calc(70 * var(--u));
@@ -14,11 +14,11 @@
   text-transform: uppercase;
 }
 
-.screen .screen-title {
+.tela .tela-titulo {
   color: #fff;
 }
 
-.screen-back {
+.tela-voltar {
   position: absolute;
   top: calc(50 * var(--u));
   right: calc(70 * var(--u));
@@ -26,7 +26,7 @@
   text-transform: uppercase;
 }
 
-.progress-side {
+.progresso-lado {
   position: absolute;
   top: calc(166 * var(--u));
   left: calc(70 * var(--u));
@@ -46,32 +46,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-.progress-label {
+.progresso-rotulo {
   font: 800 calc(25 * var(--u)) / 1 var(--titulo);
   letter-spacing: calc(1 * var(--u));
   text-transform: uppercase;
   color: var(--amarelo);
 }
 
-.progress-percent {
+.progresso-porcentagem {
   font: 900 calc(128 * var(--u)) / 0.86 var(--titulo);
 }
 
-.progress-side .barra {
+.progresso-lado .barra {
   flex: none;
   height: calc(30 * var(--u));
 }
 
-.progress-dirt {
+.progresso-sujeira {
   font: 600 calc(18 * var(--u)) / 1.3 var(--texto);
 }
 
-.progress-dirt b {
+.progresso-sujeira b {
   display: block;
   font: 900 calc(44 * var(--u)) / 1.15 var(--titulo);
 }
 
-.progress-numbers {
+.progresso-numeros {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: calc(11 * var(--u)) calc(12 * var(--u));
@@ -79,12 +79,12 @@
   font: 600 calc(19 * var(--u)) / 1.2 var(--texto);
 }
 
-.progress-numbers dd {
+.progresso-numeros dd {
   margin: 0;
   font-weight: 700;
 }
 
-.progress-tabs {
+.progresso-abas {
   position: absolute;
   top: calc(156 * var(--u));
   left: calc(436 * var(--u));
@@ -93,11 +93,11 @@
   text-transform: uppercase;
 }
 
-.progress-tabs .aba {
+.progresso-abas .aba {
   text-transform: uppercase;
 }
 
-.progress-body {
+.progresso-corpo {
   position: absolute;
   top: calc(210 * var(--u));
   left: calc(436 * var(--u));
@@ -107,14 +107,14 @@
   scrollbar-color: var(--tinta) transparent;
 }
 
-.progress-areas,
-.progress-achievements {
+.progresso-areas,
+.progresso-conquistas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(20 * var(--u)) calc(22 * var(--u));
 }
 
-.progress-area {
+.progresso-area {
   display: flex;
   align-items: center;
   gap: calc(18 * var(--u));
@@ -123,17 +123,17 @@
   background: #fff;
 }
 
-.progress-area.off,
-.progress-achievement.off {
+.progresso-area.apagado,
+.progresso-conquista.apagado {
   background: #ebe2cb;
 }
 
-.progress-area img {
+.progresso-area img {
   width: calc(92 * var(--u));
   height: calc(92 * var(--u));
 }
 
-.progress-area-text {
+.progresso-area-texto {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -141,27 +141,27 @@
   min-width: 0;
 }
 
-.progress-area-name {
+.progresso-area-nome {
   display: flex;
   justify-content: space-between;
   font: 800 calc(27 * var(--u)) / 1 var(--titulo);
 }
 
-.progress-area .barra {
+.progresso-area .barra {
   height: calc(20 * var(--u));
 }
 
-.progress-area-rares {
+.progresso-area-raros {
   font: 600 calc(17 * var(--u)) / 1 var(--texto);
 }
 
-.progress-rares {
+.progresso-raros {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: calc(14 * var(--u));
 }
 
-.progress-rare {
+.progresso-raro {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -173,29 +173,29 @@
   font: 600 calc(16 * var(--u)) / 1.1 var(--texto);
 }
 
-.progress-rare.off {
+.progresso-raro.apagado {
   background: #e4dac0;
 }
 
-.progress-rare img {
+.progresso-raro img {
   width: calc(104 * var(--u));
   height: calc(104 * var(--u));
 }
 
-.progress-rare.off img {
+.progresso-raro.apagado img {
   filter: brightness(0) opacity(0.42);
 }
 
-.progress-note {
+.progresso-nota {
   margin: calc(22 * var(--u)) 0 0;
   font: 600 calc(20 * var(--u)) / 1.4 var(--texto);
 }
 
-.progress-achievements {
+.progresso-conquistas {
   gap: calc(17 * var(--u)) calc(20 * var(--u));
 }
 
-.progress-achievement {
+.progresso-conquista {
   display: flex;
   align-items: center;
   gap: calc(18 * var(--u));
@@ -207,15 +207,15 @@
   font: 700 calc(21 * var(--u)) / 1.2 var(--texto);
 }
 
-.progress-achievement svg {
+.progresso-conquista svg {
   width: calc(34 * var(--u));
   height: calc(34 * var(--u));
 }
 
-.progress-achievement-name {
+.progresso-conquista-nome {
   flex: 1;
 }
 
-.progress-achievement-bar {
+.progresso-conquista-barra {
   width: calc(170 * var(--u));
 }

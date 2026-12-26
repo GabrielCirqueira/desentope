@@ -33,7 +33,7 @@ if (!/^F\d+[a-z]?$/.test(item) || !existsSync(`scripts/provas/itens/${item}.ts`)
   console.error('Uso: node scripts/provas/prova.ts F05 (com scripts/provas/itens/F05.ts)');
   process.exit(2);
 }
-const server = await comecarServidor();
+const servidor = await comecarServidor();
 const codigo = noWsl ? rodarNoWindows('scripts/provas/prova.ts', item) : await rodarAqui();
-server?.kill();
+servidor?.kill();
 process.exit(codigo);

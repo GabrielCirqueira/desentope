@@ -38,7 +38,7 @@ function escutarPainel(): void {
       return;
     }
     document.exitPointerLock();
-    painel = criarElemento(document.body, 'dev-games');
+    painel = criarElemento(document.body, 'partidas-prontas');
     criarElemento(painel, '', 'h2').textContent = t('dev.title');
     criarElemento(painel, '', 'p').textContent = t('dev.text');
     for (const nome of [...NOMES, null]) {

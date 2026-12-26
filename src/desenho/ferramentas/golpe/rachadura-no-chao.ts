@@ -1,7 +1,7 @@
 // A rachadura da marreta 20: corre pelo chão a partir da batida e some.
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, type Scene } from 'three';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DA_RACHADURA } from '#configuracao/ferramentas/golpe/golpe-na-tela';
+import { NIVEIS_DA_MARRETA } from '#configuracao/ferramentas/golpe/niveis-da-marreta';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -32,7 +32,7 @@ export function criarDesenhoDaRachadura(cena: Scene) {
     const [paraFrenteX, paraFrenteZ] = [-Math.sin(giro), -Math.cos(giro)];
     const { terreno } = dadosDe(estado);
     for (let i = 0; i < PONTOS; i++) {
-      const aoLongo = (i / DESENHO_DA_RACHADURA.trechos) * MARCOS.sledgehammer.rachaduraEmMetros;
+      const aoLongo = (i / DESENHO_DA_RACHADURA.trechos) * NIVEIS_DA_MARRETA.rachaduraEmMetros;
       const zig =
         (i % 2 === 0 ? -1 : 1) * DESENHO_DA_RACHADURA.ziguezagueEmMetros * (i === 0 ? 0 : 1);
       // Mais fina na ponta.

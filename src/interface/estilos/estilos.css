@@ -10,10 +10,13 @@
 @import "./painel/barrinha-da-pa.css";
 @import "./painel/barra-de-ferramentas.css";
 @import "./telas/menu.css";
+@import "./telas/nova-faxina.css";
+@import "./telas/pausa.css";
 @import "./telas/moldura.css";
 @import "./telas/final.css";
 @import "./telas/progresso.css";
 @import "./telas/opcoes.css";
 @import "./telas/mapa.css";
 @import "./telas/barraca.css";
+@import "./telas/barraca-escolhido.css";
 @import "./painel/cartoes.css";

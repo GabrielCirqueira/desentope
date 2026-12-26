@@ -8,8 +8,8 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DA_FERRAMENTA_DO_CHAO } from '#configuracao/lixo/sensacao-da-puxada';
+import { NIVEIS_DO_ESCOVAO } from '#configuracao/lodo/niveis-do-escovao';
 import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
@@ -45,7 +45,7 @@ export function criarEspumaDaBorda(cena: Scene) {
       tempo += dtEmSegundos;
       const { giro } = estado.jogador;
       const meio = pegarFerramentaDoChao(estado).larguraEmMetros / 2;
-      const faixa = MARCOS.scrubber.espalhamentoEmMetros * espalhamento;
+      const faixa = NIVEIS_DO_ESCOVAO.espalhamentoEmMetros * espalhamento;
       for (let i = 0; i < quantidade; i++) {
         const lado = i % 2 === 0 ? 1 : -1;
         const deLado = lado * (meio + ruido(i) * faixa);

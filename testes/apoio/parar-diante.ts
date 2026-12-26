@@ -1,3 +1,5 @@
+// Põe o robô de frente para um alvo, a caçamba, a barraca ou o tampão.
+
 import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';

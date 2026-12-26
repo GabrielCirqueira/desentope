@@ -17,12 +17,12 @@ export interface OpcoesDoAviso {
 }
 
 export function criarAviso(pai: HTMLElement, { titulo, texto, botoes }: OpcoesDoAviso) {
-  const veu = criarElemento(pai, 'notice');
+  const veu = criarElemento(pai, 'aviso-central');
   veu.setAttribute('role', 'alertdialog');
-  const cartao = criarElemento(veu, 'quadro notice-card');
-  criarElemento(cartao, 'notice-title', 'h2').textContent = t(titulo);
-  criarElemento(cartao, 'notice-text', 'p').textContent = texto;
-  const linha = criarElemento(cartao, 'notice-buttons');
+  const cartao = criarElemento(veu, 'quadro aviso-central-cartao');
+  criarElemento(cartao, 'aviso-central-titulo', 'h2').textContent = t(titulo);
+  criarElemento(cartao, 'aviso-central-texto', 'p').textContent = texto;
+  const linha = criarElemento(cartao, 'aviso-central-botoes');
   const fechar = () => veu.remove();
   const criado = botoes.map(({ rotulo, run: rodar }, indice) => {
     const estilo = indice === 0 ? 'placa fixa centro amarela' : 'placa fixa centro';

@@ -64,9 +64,9 @@ export default async function prova(p: Palco): Promise<void> {
   await andar(500);
   await p.segundos(5);
   await p.foto('6-tela-final');
-  await p.rodar(`document.querySelectorAll('.result-pair')[1]?.click()`);
+  await p.rodar(`document.querySelectorAll('.resultado-par')[1]?.click()`);
   await p.foto('7-tela-final-par-da-feira');
-  await p.rodar(`document.querySelector('.result-walk').click()`);
+  await p.rodar(`document.querySelector('.resultado-passear').click()`);
   await p.rodar(
     `(() => { const s = window.__palco.estado; Object.assign(s.jogador, { x: 8, z: 8, giro: 1.2, inclinacao: -0.05 }); Object.assign(s.jogadorAnterior, s.jogador); })()`,
   );

@@ -8,8 +8,8 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import { etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
 import { etapaDaLoja, pontoDaPorta } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-import { colocarEm } from '../apoio/parar-diante';
-import { passo } from '../apoio/passo-vigiado';
+import { colocarEm } from '../../apoio/parar-diante';
+import { passo } from '../../apoio/passo-vigiado';
 
 const SEGURADA: readonly { type: 'segurarE' }[] = [{ type: 'segurarE' }];
 const PASSO_EM_SEGUNDOS = 0.1;

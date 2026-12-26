@@ -1,11 +1,11 @@
 // Onde a cabeça do Escovão está e a largura que ela limpa.
 
-import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import {
   FERRAMENTA_DO_CHAO,
   FERRAMENTAS_DO_CHAO,
   type FerramentaDoChao,
 } from '#configuracao/lodo/escovoes';
+import { NIVEIS_DO_ESCOVAO } from '#configuracao/lodo/niveis-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -20,7 +20,7 @@ export function atualizarEspalhamento(
   limpando: boolean,
   dtEmSegundos: number,
 ): void {
-  const { espalhamentoEm, espalhamentoEmSegundos } = MARCOS.scrubber;
+  const { espalhamentoEm, espalhamentoEmSegundos } = NIVEIS_DO_ESCOVAO;
   const cabeca = estado.ferramentaDoChao;
   const cresce = limpando && estado.niveis.size + 1 >= espalhamentoEm;
   const mudanca = dtEmSegundos / espalhamentoEmSegundos;
@@ -33,7 +33,7 @@ export function atualizarEspalhamento(
 /** A largura que sai limpa agora: a da cabeça e, no nível 15, a espuma dos lados. */
 export const esfregarLargura = (estado: EstadoDoJogo): number =>
   pegarFerramentaDoChao(estado).larguraEmMetros +
-  2 * MARCOS.scrubber.espalhamentoEmMetros * estado.ferramentaDoChao.espalhamento;
+  2 * NIVEIS_DO_ESCOVAO.espalhamentoEmMetros * estado.ferramentaDoChao.espalhamento;
 
 /** A gigante chega mais perto quanto mais se olha para baixo, para nunca ficar na frente da mira. */
 function distanciaGigante(paraBaixo: number): number {

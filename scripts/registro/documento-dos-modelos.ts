@@ -1,5 +1,6 @@
 // Gera docs/referencia/modelos-3d.md: o que existe em public/models e public/models-light, o que o registro
 // conhece, o que o jogo carrega e o que de fato usa. Uso: npx vite-node scripts/registro/documento-dos-modelos.ts
+
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODELOS } from '#configuracao/cena/modelos';
@@ -13,6 +14,8 @@ import {
   pegarModelosDoAlvoDetalhado,
   pegarModelosDoRaro,
 } from '#desenho/lixo/pecas/modelos-dos-lixos';
+import { COMO_O_JOGO_USA } from './como-o-jogo-usa-os-modelos.ts';
+import type { Linha } from './linha-do-modelo.ts';
 
 const RAIZ = 'public';
 const DIRS = ['models', 'models-light'] as const;
@@ -59,7 +62,11 @@ function andar(direcao: string): void {
   for (const entrada of readdirSync(direcao, { withFileTypes: true })) {
     const caminho = join(direcao, entrada.name);
     if (entrada.isDirectory()) andar(caminho);
-    else if (/\.(ts|json)$/.test(entrada.name) && !caminho.endsWith('config/models.ts'))
+    else if (
+      /\.(ts|json)$/.test(entrada.name) &&
+      !caminho.endsWith('configuracao/cena/modelos.ts') &&
+      !caminho.includes('configuracao/cena/pastas/')
+    )
       sources.push(readFileSync(caminho, 'utf8'));
   }
 }
@@ -67,20 +74,6 @@ andar('src');
 const haystack = sources.join('\n');
 const mentioned = (nome: string): boolean =>
   haystack.includes(`'${nome}'`) || haystack.includes(`"${nome}"`);
-
-interface Linha {
-  caminho: string;
-  nome: string;
-  grupo: string;
-  temNormal: boolean;
-  temLuz: boolean;
-  registered: boolean;
-  nCarregado: boolean;
-  lCarregado: boolean;
-  texto: boolean;
-  role: string;
-  verdict: string;
-}
 
 function papelDe(nome: string): string {
   if (praca.has(nome)) return 'mapa da praça: desenhado com a versão leve';
@@ -128,19 +121,12 @@ paraFora.push(
   `Gerado por \`scripts/registro/documento-dos-modelos.ts\` em ${new Date().toISOString().slice(0, 10)}. Para refazer: \`npx vite-node scripts/registro/documento-dos-modelos.ts\`.`,
   '',
 );
-paraFora.push('## Como o jogo usa as duas pastas', '');
-paraFora.push(
-  '- `public/models/` é o original (alvos vistos de perto, ferramentas, raros, estações). `public/models-light/` é o leve, com os mesmos nomes, partes e encaixes.',
-  "- `config/quality.ts` aponta `modelsDir: 'models'` nos três níveis (Leve, Normal, Alta): a pasta do nível é sempre a normal. A leve é carregada à parte (`ModelStore.loadLight`, em `render/model-loader.ts`).",
-  '- Carga na abertura (`app/main.ts`): a pasta normal recebe as camadas, ferramentas, raros, alvos e ferramentas de chão; a leve recebe os alvos com detalhe e o mapa da praça. O mapa só existe na versão leve: a normal dele não é carregada.',
-  '- O mapa (`render/layout-view.ts`) desenha **sempre a leve**. Solto, monte e objeto grande (`render/target-pools.ts`) usam a leve de longe e a normal dentro de `normalDrawMeters` (5, 9 ou 25 m por nível). Sujeira e ralo ficam na normal.',
-  '',
-);
+paraFora.push(...COMO_O_JOGO_USA);
 paraFora.push('## Resumo', '');
 paraFora.push(`| O quê | Quantidade |`, `|---|---|`);
 paraFora.push(`| Arquivos em \`public/models/\` | ${normal.size} |`);
 paraFora.push(`| Arquivos em \`public/models-light/\` | ${luz.size} |`);
-paraFora.push(`| Modelos no registro (\`config/models.ts\`) | ${registro.size} |`);
+paraFora.push(`| Modelos no registro (\`src/configuracao/cena/modelos.ts\`) | ${registro.size} |`);
 paraFora.push(`| Com as duas versões | ${contar((r) => r.temNormal && r.temLuz)} |`);
 paraFora.push(`| Carregados no jogo (normal) | ${contar((r) => r.nCarregado)} |`);
 paraFora.push(`| Carregados no jogo (leve) | ${contar((r) => r.lCarregado)} |`);
@@ -155,14 +141,14 @@ paraFora.push(
 const pastas = [...new Set(linhas.map((r) => r.caminho.split('/')[0]))];
 paraFora.push('## Tabela completa', '');
 paraFora.push(
-  'Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `config/models.ts`. **Carga N / L** = o jogo carrega a versão. **Código** = o nome aparece entre aspas em `src/`. **Papel** = como o desenho usa. **Achado** = o que revisar.',
+  'Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `src/configuracao/cena/modelos.ts`. **Carga N / L** = o jogo carrega a versão. **Código** = o nome aparece entre aspas em `src/`. **Papel** = como o desenho usa. **Achado** = o que revisar.',
   '',
 );
 for (const pasta of pastas) {
   const lista = linhas.filter((r) => r.caminho.startsWith(`${pasta}/`));
   paraFora.push(`### \`${pasta}/\` (${lista.length})`, '');
   paraFora.push(
-    '| Modelo | Grupo | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |',
+    '| Modelo | Pasta | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |',
     '|---|---|---|---|---|---|---|---|---|---|',
   );
   for (const r of lista) {
