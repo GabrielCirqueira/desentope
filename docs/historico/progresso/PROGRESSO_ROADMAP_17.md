@@ -37,8 +37,14 @@
 - **Diferente do plano**: O recuo da cabeça é só no desenho. Nos níveis 8 e 9, olhando para longe, a mira ainda cai sobre o guidão da lavadora.
 - **Arquivos**: `src/regras/lodo/fechar-bloco.ts`, `src/regras/lodo/apagar-lodo.ts`, `src/desenho/lodo/cabeca-na-tela.ts`, `src/desenho/lodo/brilho-do-bloco.ts`, `src/desenho/ferramentas/comum/peso-da-ferramenta.ts`, `src/interface/painel/mira/ganho-do-chao.ts`, `src/entrada/controle/vibracao.ts`, `src/aplicacao/ligacoes/vibracao.ts`
 
-### ⏳ Tópico 313 — O som de limpar
-- **Status**: Pendente
+### ✅ Tópico 313 — O som de limpar
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O laço único virou camadas que seguem o que acontece: atrito que sobe de tom com a velocidade e fica grave no lodo grosso, lama empurrada conforme a espessura, chiado curto no chão limpo, torrão quando o rolo se desfaz e uma nota que sobe a cada bloco. São no máximo um contínuo e três toques juntos. A conta do rolo de lama foi para as regras, e o desenho e o som usam a mesma.
+- **Verificação**: Mistura de 5 s medida em LUFS: o Escovão fica de 4,4 a 5,5 dB acima dos passos no lodo, e a pá continua mais alta. No jogo, foram anotados os sons que começam enquanto se limpa e se vira: a lama e o torrão tocaram, sem erro no console.
+- **Pendente**: Os sons próprios (pasta `escovao`) e o motor da máquina esperam o pacote de sons; por enquanto tocam sons que já existiam. Ninguém ouviu ainda: a medida não diz se é gostoso.
+- **Diferente do plano**: O motor do nível 9 não tem som provisório, como o plano previa.
+- **Arquivos**: `src/som/lugar/escovao.ts`, `src/configuracao/som/escovao.ts`, `src/regras/lodo/encher-o-rolo.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/configuracao/som/sons.ts`, `src/aplicacao/ligacoes/som.ts`
 
 ### ⏳ Tópico 314 — Mancha que parece mancha
 - **Status**: Pendente

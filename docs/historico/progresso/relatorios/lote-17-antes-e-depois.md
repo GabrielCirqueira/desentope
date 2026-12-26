@@ -44,3 +44,17 @@ Antes: 23 de 24 testes passam. A falha é antiga (M31), e não deste lote: a rot
 | Leve | 233 |
 | Normal | 159 |
 | Ultra | 112 |
+
+## Volume do Escovão (313)
+Mistura de 5 s de cada situação, com os volumes do jogo e um passo a cada 0,21 s, medida em LUFS com o `ebur128` do ffmpeg. Quanto mais perto de zero, mais alto.
+
+| Situação | Antes (só o laço) | Agora |
+|---|---|---|
+| passos no lodo | −34,8 | −34,8 |
+| passos na pedra | −37,5 | −37,5 |
+| Escovão no lodo grosso | cerca de −36 | −29,3 a −29,7 |
+| Escovão no lodo fino | cerca de −36 | −30,0 a −30,4 |
+| Escovão no chão limpo | cerca de −45 | −34,8 a −35,0 |
+| pá | −24,4 a −26,2 | igual |
+
+No lodo, o Escovão fica de 4,4 a 5,5 dB acima dos passos no lodo, e a pá continua mais alta que ele.

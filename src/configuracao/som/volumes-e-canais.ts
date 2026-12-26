@@ -46,10 +46,8 @@ export const AUDIO = {
   baseDaInclinacaoDoCombo: 0.9,
   passoDaInclinacaoDoCombo: 1.0595,
   /** Entrada e saída dos sons contínuos, para não estalar. */
-  somContinuoEmEmSegundos: 0.06,
+  somContinuoEmEmSegundos: 0.08,
   somContinuoParaForaEmSegundos: 0.2,
-  /** O contínuo da ferramenta fica até esta fração mais agudo correndo. */
-  inclinacaoDaVelocidade: 0.04,
   /** Entre dois prêmios de 1%, no mínimo. */
   vaoDoPassoLimpoEmSegundos: 20,
   /** O passo no lodo sai mais grave: grudento e abafado. */
@@ -87,6 +85,4 @@ export const AUDIO = {
   atrasoDoCaminhaoEmSegundos: 1.1,
   /** Água acima disto, sobre o chão, troca o passo pelo chape. */
   aguaRasaEmMetros: 0.05,
-  /** Passando no já limpo, a ferramenta soa a esta parte do volume. */
-  volumeDaPassadaLimpa: 0.35,
 } as const;

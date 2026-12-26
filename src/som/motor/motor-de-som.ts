@@ -26,6 +26,8 @@ export interface MotorDoAudio {
     inclinacao?: number,
     pan?: number,
   ): void;
+  /** Quanto dura a primeira gravação de um som; 0 enquanto não carregou. */
+  duracaoEmSegundos(nome: NomeDoSom): number;
   musica: ReturnType<typeof criarJogadorDaMusica>;
   /** Abafa o mundo, com uma tela aberta por cima. */
   definirAbafado(em: boolean): void;
@@ -106,6 +108,7 @@ export function criarMotorDoAudio(): MotorDoAudio {
           som.espalhamentoDaInclinacao,
         );
     },
+    duracaoEmSegundos: (nome) => memorias.get(nome)?.[0]?.duration ?? 0,
     definirAbafado(em) {
       const alvo = em ? AUDIO.abafamentoEmHertz : AUDIO.abertoEmHertz;
       canais.abafamento.frequency.setTargetAtTime(alvo, contexto.currentTime, 0.1);

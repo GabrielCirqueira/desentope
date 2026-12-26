@@ -1,13 +1,10 @@
 // Liga o som ao jogo e aos botões das telas.
 import type { Tela } from '#aplicacao/abertura/caminhos-entre-telas';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
-import { JOGADOR } from '#configuracao/jogador/corpo';
-import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
-import type { NomeDoSom } from '#configuracao/som/sons';
 import { AUDIO } from '#configuracao/som/volumes-e-canais';
 import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
-import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import { criarSomDoEscovao } from '#som/lugar/escovao';
 import { criarAmbiente } from '#som/lugar/som-do-lugar';
 import { criarMotorDoAudio, type MotorDoAudio } from '#som/motor/motor-de-som';
 import { escolherFaixa } from '#som/musica/escolha-da-musica';
@@ -35,35 +32,10 @@ export function comecarAudio(jogo: Jogo): MotorDoAudio {
   return audio;
 }
 
-const CICLOS_DO_CHAO: Record<TipoDaFerramentaDoChao, NomeDoSom> = {
-  brush: 'floorScrub',
-  broom: 'floorBroom',
-  mop: 'floorScrub',
-  squeegee: 'floorJet',
-  washer: 'floorJet',
-  machine: 'floorJet',
-};
-
-/** Correndo, a ferramenta soa um pouco mais aguda. */
-function criarRitmo(jogo: Jogo) {
-  let x = 0;
-  let z = 0;
-  return (dtEmSegundos: number): number => {
-    const { jogador } = jogo.estado;
-    const velocidade = Math.hypot(jogador.x - x, jogador.z - z) / Math.max(dtEmSegundos, 1e-3);
-    x = jogador.x;
-    z = jogador.z;
-    const parte = Math.min(1, velocidade / JOGADOR.corridaEmMetrosPorSegundo);
-    return 1 + AUDIO.inclinacaoDaVelocidade * parte;
-  };
-}
-
-/** A ferramenta soa baixo no limpo e cheia no sujo; a cada 1% da praça, um prêmio baixinho. */
-function criarSonsDoChao(audio: MotorDoAudio, jogo: Jogo) {
-  let tocando: NomeDoSom = 'floorScrub';
+/** A cada 1% da praça, um prêmio baixinho. */
+function criarPremioDoLimpo(audio: MotorDoAudio, jogo: Jogo) {
   let porcentagem = -1;
   let premiadoEm = Number.NEGATIVE_INFINITY;
-  const ritmo = criarRitmo(jogo);
   /** A cada quarto o prêmio é o especial; entre os de 1%, um intervalo mínimo. */
   const premio = (agora: number): void => {
     // Partida nova ou carregada só acerta o número, sem prêmio.
@@ -77,19 +49,8 @@ function criarSonsDoChao(audio: MotorDoAudio, jogo: Jogo) {
     premiadoEm = tempo;
     audio.tocar('cleanStep');
   };
-  return (segurado: boolean, dtEmSegundos: number): void => {
-    const { estado } = jogo;
-    const desejado = CICLOS_DO_CHAO[pegarFerramentaDoChao(estado).tipo];
-    if (desejado !== tocando) audio.somContinuo(tocando, false);
-    tocando = desejado;
-    const nivel = estado.ferramentaDoChao.tirado > 0 ? 1 : AUDIO.volumeDaPassadaLimpa;
-    audio.somContinuo(
-      tocando,
-      segurado && estado.ferramentaDoChao.limpando,
-      nivel,
-      ritmo(dtEmSegundos),
-    );
-    const agora = Math.floor(pegarLimpoEmPorcentagem(estado));
+  return (): void => {
+    const agora = Math.floor(pegarLimpoEmPorcentagem(jogo.estado));
     premio(agora);
     porcentagem = agora;
   };
@@ -98,7 +59,9 @@ function criarSonsDoChao(audio: MotorDoAudio, jogo: Jogo) {
 /** O que soa a cada quadro: o lugar, a ferramenta ligada e o abafado das telas. */
 export function criarSonsDoQuadro(audio: MotorDoAudio, jogo: Jogo) {
   const ambiente = criarAmbiente(audio);
-  const chao = criarSonsDoChao(audio, jogo);
+  const escovao = criarSomDoEscovao(audio);
+  jogo.canal.escutar(escovao.reagir);
+  const premiarLimpo = criarPremioDoLimpo(audio, jogo);
   let mostrado: Tela | null = null;
   let ultimo = performance.now();
   return (segurado: boolean, tela: Tela, noMenu: boolean): void => {
@@ -110,7 +73,8 @@ export function criarSonsDoQuadro(audio: MotorDoAudio, jogo: Jogo) {
     audio.musica.tocar(escolherFaixa(jogo.estado, noMenu));
     const ferramenta = pegarFerramenta(jogo.estado.niveis.strength);
     const em = segurado && !jogo.estado.terminado;
-    chao(em, dtEmSegundos);
+    escovao.atualizar(jogo.estado, em, dtEmSegundos);
+    premiarLimpo();
     audio.somContinuo('suction', em && ferramenta === 'suction');
     const mirado = jogo.estado.alvos[jogo.estado.alvoDaMira] !== undefined;
     audio.somContinuo('rakeLoop', em && jogo.estado.ferramentas.segurado === 'rake' && mirado);

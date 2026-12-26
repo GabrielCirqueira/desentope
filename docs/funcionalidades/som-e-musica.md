@@ -3,6 +3,7 @@ O que se ouve ao tirar, vender e andar, e a praça que ganha voz conforme fica l
 
 ## O que é
 - **Efeitos:** cada material tem o próprio som. Várias gravações se revezam e o tom varia um pouco, para não cansar.
+- **Escovão:** o atrito no piso, a lama empurrada (mais forte no lodo espesso), o chiado curto no chão limpo, o torrão que se solta e a nota que sobe a cada bloco. Tudo sai do que está acontecendo, sem a pessoa escolher nada.
 - **Ambiente:** a praça começa abafada, só com vento e cidade. Cada área limpa traz um som: folhas, pássaros, cachorro, bicicleta, sino.
 - **Música:** muda conforme o momento e troca no compasso, sem corte.
 - **Fanfarras:** área limpa, raro, conquista. Uma por vez, em fila, com a música mais baixa.
@@ -15,7 +16,8 @@ Há quatro volumes nas opções: geral, limpeza e lixo, som da praça e música.
 3. `src/som/motor/motor-de-som.ts` toca, sorteando a gravação com `src/som/motor/variacao.ts`.
 4. `src/som/motor/vozes-e-canais.ts` mistura até 24 sons. Lotou, sai o menos importante.
 5. `src/som/lugar/som-do-lugar.ts` cuida do fundo, `src/som/lugar/passos.ts` dos passos e `src/som/lugar/natureza.ts` do que a praça ganha.
-6. `src/som/musica/musica.ts` toca as faixas.
+6. `src/som/lugar/escovao.ts` cuida das camadas de limpar: um contínuo e no máximo três toques juntos.
+7. `src/som/musica/musica.ts` toca as faixas.
 
 Exemplo: vendendo, cada queda na caçamba toca uma moeda mais aguda que a anterior. No fim a tampa bate.
 
@@ -23,6 +25,7 @@ Exemplo: vendendo, cada queda na caçamba toca uma moeda mais aguda que a anteri
 | Quero mudar | Arquivo |
 |---|---|
 | arquivo e volume de um som | `src/configuracao/som/sons.ts` |
+| quando e com que força cada camada do Escovão toca | `src/configuracao/som/escovao.ts` |
 | volumes gerais, tom, fila e vozes | `src/configuracao/som/volumes-e-canais.ts` |
 | o que cada área traz | `src/configuracao/som/natureza.ts` |
 | as faixas | `src/configuracao/som/musicas.ts` |

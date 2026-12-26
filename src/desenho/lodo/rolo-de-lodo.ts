@@ -8,11 +8,10 @@ import {
   MeshLambertMaterial,
   type Scene,
 } from 'three';
-import { LODO } from '#configuracao/lodo/lodo';
 import { ROLO_DE_LODO as ROLO } from '#configuracao/lodo/sensacao-de-limpar';
 import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
 import { criarTorroes } from '#desenho/lodo/torroes';
-import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
+import { criarRolo } from '#regras/lodo/encher-o-rolo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const COLUNAS = ROLO.partesNaLargura + 1;
@@ -64,44 +63,9 @@ function deformar(malha: Mesh, largura: number, altura: number, girado: number):
   malha.geometry.computeVertexNormals();
 }
 
-const somar = (valores: readonly number[]): number => {
-  let soma = 0;
-  for (const valor of valores) soma += valor;
-  return soma;
-};
-
-const virar = (radianos: number) => Math.atan2(Math.sin(radianos), Math.cos(radianos));
-
-/** Quanto lodo saiu desde o quadro anterior, em metros quadrados. */
-function criarMedidorDoLodo() {
-  let casas: Uint8Array | null = null;
-  let antes = 0;
-  return ({ lodo }: EstadoDoJogo): number => {
-    const agora = somar(lodo.restante);
-    const saiu = casas === lodo.casas ? Math.max(0, antes - agora) : 0;
-    casas = lodo.casas;
-    antes = agora;
-    return (saiu / LODO.full) * CELULA_EM_METROS * CELULA_EM_METROS;
-  };
-}
-
 const alturaDoRolo = (cheio: number): number =>
   ROLO.alturaMinimaEmMetros +
   (ROLO.alturaMaximaEmMetros - ROLO.alturaMinimaEmMetros) * Math.sqrt(Math.min(1, cheio));
-
-/** Verdadeiro quando a pessoa virou demais de uma vez: a direção guardada segue a dela com atraso. */
-function criarAvisoDeVirada() {
-  let guardado = 0;
-  return (giro: number, dtEmSegundos: number): boolean => {
-    const diferenca = virar(giro - guardado);
-    if (Math.abs(diferenca) > (ROLO.viradaQueDesfazEmGraus * Math.PI) / 180) {
-      guardado = giro;
-      return true;
-    }
-    guardado += diferenca * Math.min(1, ROLO.acompanhamentoPorSegundo * dtEmSegundos);
-    return false;
-  };
-}
 
 /** Quanto a cabeça andou desde o quadro anterior. */
 function criarMedidorDoPasso() {
@@ -119,11 +83,9 @@ export function criarRoloDeLodo(cena: Scene) {
   const malha = criarMalha();
   cena.add(malha);
   const torroes = criarTorroes(cena);
-  const medir = criarMedidorDoLodo();
+  const encher = criarRolo();
   const cor = new Color();
-  let cheio = 0;
   let girado = 0;
-  const virouDemais = criarAvisoDeVirada();
   const passo = criarMedidorDoPasso();
 
   const pintar = (): void => {
@@ -131,11 +93,6 @@ export function criarRoloDeLodo(cena: Scene) {
     cor.setRGB(ROLO.cor[0] * x, ROLO.cor[1] * y, ROLO.cor[2] * z);
     malha.material.color.copy(cor);
     torroes.pintar(cor);
-  };
-  const desfazer = (largura: number): void => {
-    if (cheio >= ROLO.parteMinimaParaTorroes)
-      torroes.soltar(malha.position, malha.rotation.y, largura, cheio);
-    cheio = 0;
   };
 
   return {
@@ -147,11 +104,10 @@ export function criarRoloDeLodo(cena: Scene) {
       dtEmSegundos: number,
     ): void {
       const { ferramentaDoChao: cabeca, jogador } = estado;
-      const saiu = medir(estado);
+      const { cheio, soltou } = encher(estado, larguraEmMetros, dtEmSegundos);
       girado += passo(cabeca) * ROLO.giroPorMetro;
       torroes.atualizar(dtEmSegundos);
-      if (virouDemais(jogador.giro, dtEmSegundos) || !cabeca.limpando) desfazer(larguraEmMetros);
-      if (cabeca.limpando) cheio += saiu / (larguraEmMetros * ROLO.metrosAteEncher);
+      if (soltou > 0) torroes.soltar(malha.position, malha.rotation.y, larguraEmMetros, soltou);
       malha.visible = cabeca.limpando && cheio > 0;
       if (!malha.visible) return;
       pintar();
@@ -165,7 +121,6 @@ export function criarRoloDeLodo(cena: Scene) {
       );
       malha.rotation.y = jogador.giro;
       deformar(malha, larguraEmMetros * ROLO.larguraPelaCabeca, altura, girado);
-      if (cheio >= 1) desfazer(larguraEmMetros);
     },
   };
 }
