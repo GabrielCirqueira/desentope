@@ -487,7 +487,7 @@ Conferir o arquivo, converter versões antigas, guardar e abrir. `conferir.ts` (
 ## Fase 5: fechar
 
 ### R48 · Sem círculos
-- Rodar: python3 scripts/reforma/medir.py --circulos
+- Rodar: python3 scripts/arrumacao/medir.py --circulos
 - Retrato: tudo
 
 Nenhum grupo de arquivos dependendo uns dos outros. O caminho comum: mover o tipo para um arquivo só dele, ou passar a função como parâmetro.

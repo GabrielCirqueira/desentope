@@ -1,4 +1,4 @@
-"""O que as ferramentas da reforma dividem: achar arquivos, ler TypeScript e falar com o servidor do tsc.
+"""O que as ferramentas de arrumação dividem: achar arquivos, ler TypeScript e falar com o servidor do tsc.
 
 Nada de biblioteca nova: o servidor (`tsc --lsp`) já vem no TypeScript 7 do projeto.
 """
@@ -9,7 +9,8 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
-DOCS = RAIZ / "docs/reforma"
+REFERENCIA = RAIZ / "docs/referencia"
+LISTAS = RAIZ / "scripts/arrumacao"
 FORA = {"node_modules", "dist", "dist-linux", ".git", "art", "arte", "coverage", ".claude"}
 CAMADAS = ("configuracao", "regras", "desenho", "interface", "som", "entrada", "textos", "plataforma", "aplicacao")
 

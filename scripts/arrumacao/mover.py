@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Muda arquivos de pasta e acerta todas as importações.
 
-python3 scripts/reforma/mover.py src/config        mostra o que faria
-python3 scripts/reforma/mover.py src/config --ja   faz
+python3 scripts/arrumacao/mover.py src/config        mostra o que faria
+python3 scripts/arrumacao/mover.py src/config --ja   faz
 
-O caminho novo de cada arquivo está em docs/reforma/mapa.csv. Dentro de `src/`, toda importação passa a usar
+O caminho novo de cada arquivo está em scripts/arrumacao/mapa.csv (antes;depois). Dentro de `src/`, toda importação passa a usar
 o atalho da camada (`#regras/lodo/lodo`): assim, mudar um arquivo de lugar não quebra o vizinho.
 """
 import csv
@@ -14,18 +14,18 @@ import re
 import subprocess
 import sys
 
-from base import CAMADAS, DOCS, FORA, RAIZ, arquivos, nome
+from base import CAMADAS, FORA, LISTAS, RAIZ, arquivos, nome
 
 IMPORTACAO = re.compile(
     r"""(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\bnew\s+URL\(\s*|\bglob(?:<[^>]*>)?\(\s*|@import\s+(?:url\()?\s*)(['"])([^'"\n]+)\2""")
 TERMINACOES = ("", ".ts", ".json", ".css", "/index.ts")
 TEXTO_VIVO = ("Makefile", "package.json", "biome.json", "tsconfig.json", "tsconfig.node.json", "vite.config.ts",
               "index.html", "CLAUDE.md", "README.md", ".gitignore")
-HISTORICO = ("docs/progresso", "docs/historico", "docs/roadmaps", "docs/importados", "docs/reforma", "art/", "arte/")
+HISTORICO = ("docs/progresso", "docs/historico", "docs/roadmaps", "docs/importados", "docs/reforma", "scripts/arrumacao", "art/", "arte/")
 
 
 def ler_mapa(prefixos):
-    with open(DOCS / "mapa.csv", encoding="utf-8") as f:
+    with open(LISTAS / "mapa.csv", encoding="utf-8") as f:
         linhas = list(csv.DictReader(f, delimiter=";"))
     return {x["antes"]: x["depois"] for x in linhas
             if any(x["antes"] == p or x["antes"].startswith(p.rstrip("/") + "/") for p in prefixos)}

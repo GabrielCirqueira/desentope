@@ -15,10 +15,12 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from base import DOCS, RAIZ, Servidor, arquivos, ler_ts, nome
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "arrumacao"))
+from base import RAIZ, REFERENCIA, Servidor, arquivos, ler_ts, nome
 from nomes import FORMATO, RESERVADAS, VALIDO, codigos, em_ingles, glossario, todo_o_projeto
 from palpite import palpite
 
+DOCS = RAIZ / "docs/reforma"
 LOTE = DOCS / "lote.csv"
 SERVIDORES = 8
 ONDE = ("src", "testes", "scripts")
@@ -56,7 +58,7 @@ def definicao(servidor, uso):
 
 def listar():
     palavras, guardados = glossario(), codigos()
-    ficam = {x.split()[0] for x in (DOCS / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
+    ficam = {x.split()[0] for x in (REFERENCIA / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
     escolhidos = {x["atual"]: x["novo"] for x in csv.DictReader(open(DOCS / "nomes-escolhidos.csv", encoding="utf-8"), delimiter=";")}
     textos = {a: a.read_text(encoding="utf-8") for a in meus()}
     usos = [u for u in usos_de(textos) if u[1] not in ficam and em_ingles(u[1], palavras)]
@@ -82,7 +84,7 @@ def repensar():
     with open(LOTE, encoding="utf-8") as f:
         linhas = list(csv.DictReader(f, delimiter=";"))
     textos, fixos = {}, set((DOCS / "codigos-fixos.txt").read_text(encoding="utf-8").split("\n")[1:])
-    ficam = {x.split()[0] for x in (DOCS / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
+    ficam = {x.split()[0] for x in (REFERENCIA / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
     with open(LOTE, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";", lineterminator="\n")
         w.writerow(["atual", "novo", "aviso", "onde"])

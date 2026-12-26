@@ -83,3 +83,4 @@ docs/historico/progresso/fotos/**/*.mp4
 
 # Próprios de cada cópia do projeto (ver docs/historico/GUIA-SEGUNDA-IA.md)
 /.local/
+scripts/arrumacao/nomes.csv

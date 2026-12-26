@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Passa os nomes do código para português, com o próprio TypeScript trocando cada uso.
 
-python3 scripts/reforma/nomes.py listar src/regras/lodo     escreve docs/reforma/nomes.csv com os nomes em inglês
-python3 scripts/reforma/nomes.py aplicar                    troca pelos da coluna `novo` e confere
-python3 scripts/reforma/nomes.py contar [pasta...]          quantos nomes em inglês ainda há
+python3 scripts/arrumacao/nomes.py listar src/regras/lodo     escreve scripts/arrumacao/nomes.csv com os nomes em inglês
+python3 scripts/arrumacao/nomes.py aplicar                    troca pelos da coluna `novo` e confere
+python3 scripts/arrumacao/nomes.py contar [pasta...]          quantos nomes em inglês ainda há
 
 Na lista, a coluna `novo` vem com um palpite pelo glossário: leia e corrija, porque a ordem das palavras muda.
 Deixe `novo` vazio para não mexer. Aviso TEXTO: é um campo, e o mesmo nome aparece entre aspas ou num .json; pode ser
@@ -14,12 +14,12 @@ import re
 import sys
 import unicodedata
 
-from base import DOCS, RAIZ, Servidor, arquivos, ler_ts, nome, partes
+from base import LISTAS, RAIZ, REFERENCIA, Servidor, arquivos, ler_ts, nome, partes
 
-# O formato do arquivo salvo fica em inglês. Quando ele existir (item R14), o que é guardado não prende mais o resto.
+# O formato do arquivo salvo fica em inglês.
 FORMATO = "src/plataforma/partida-salva/formato"
 GUARDADOS = ("src/plataforma/partida-salva/", "src/aplicacao/desenvolvimento/partidas/", "tests/saves/", "testes/partidas-antigas/")
-LISTA = DOCS / "nomes.csv"
+LISTA = LISTAS / "nomes.csv"
 CAMPOS = ["atual", "novo", "usos", "aviso", "onde"]
 VALIDO = re.compile(r"^[A-Za-z_$][\w$]*$")
 RESERVADAS = {"true", "false", "null", "undefined", "async", "await", "type", "interface", "const", "let", "function",
@@ -32,7 +32,7 @@ RESERVADAS = {"true", "false", "null", "undefined", "async", "await", "type", "i
 def glossario():
     """{ingles: {tipo: portugues}}: v verbo, n nome, a qualidade, p ligação. `water` é regar e também água."""
     palavras = {}
-    with open(DOCS / "glossario.csv", encoding="utf-8") as f:
+    with open(REFERENCIA / "glossario.csv", encoding="utf-8") as f:
         for x in csv.DictReader(f, delimiter=";"):
             palavras.setdefault(x["ingles"], {})[x["tipo"]] = x["portugues"]
     return palavras
@@ -88,7 +88,7 @@ def todo_o_projeto():
 def levantar(bases):
     """Os nomes em inglês que nascem nestas pastas, e as palavras que o glossário não conhece."""
     palavras, guardados, servidor = glossario(), codigos(), Servidor()
-    ficam = {x.split()[0] for x in (DOCS / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
+    ficam = {x.split()[0] for x in (REFERENCIA / "ficam-em-ingles.txt").read_text(encoding="utf-8").splitlines() if x and x[0] != "#"}
     vistos, linhas, novas = set(), [], {}
     conhecidas = {q for tipos in palavras.values() for p in tipos.values() for q in p.split()}
     pastas = [(RAIZ / b).resolve() for b in bases]
@@ -131,9 +131,9 @@ def listar(bases):
         w = csv.DictWriter(f, CAMPOS, delimiter=";", lineterminator="\n")
         w.writeheader()
         w.writerows(linhas)
-    print(f"{len(linhas)} nomes em {nome(LISTA)}. Corrija a coluna `novo` e rode: python3 scripts/reforma/nomes.py aplicar")
+    print(f"{len(linhas)} nomes em {nome(LISTA)}. Corrija a coluna `novo` e rode: python3 scripts/arrumacao/nomes.py aplicar")
     if novas:
-        print("Palavras que o glossário não conhece (se for inglês, acrescente em docs/reforma/glossario.csv e liste de novo):")
+        print("Palavras que o glossário não conhece (se for inglês, acrescente em docs/referencia/glossario.csv e liste de novo):")
         print("  " + ", ".join(f"{p} ({e})" for p, e in sorted(novas.items())[:80]))
 
 

@@ -12,9 +12,12 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-from base import DOCS, RAIZ
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "arrumacao"))
+from base import RAIZ  # noqa: E402
 
+DOCS = RAIZ / "docs/reforma"
 LISTA = DOCS / "ROADMAP.md"
 AJUSTES = RAIZ / ".claude/settings.json"
 PAUSA = RAIZ / ".claude/PAUSA"

@@ -15,7 +15,7 @@ Registre a leitura dele em `src/configuracao/regioes/mapas-das-regioes.ts`.
 - `src/configuracao/regioes/aparencia-das-regioes.ts`: cor do lodo, água e ponto de chegada.
 
 ## 3. As áreas
-Crie `src/configuracao/praia/` com a tabela de áreas. Copie a forma de `src/configuracao/parque/areas-do-parque.ts`.
+Dentro de `src/configuracao/`, crie a pasta `praia` com a tabela de áreas. Copie a forma de `src/configuracao/parque/areas-do-parque.ts`.
 
 ## 4. Juntar para as regras
 Acrescente a região em `src/regras/regioes/dados-da-regiao.ts`. Rode `npm run check`: o TypeScript aponta cada tabela que ainda não conhece `beach`, como as paradas dos moradores e os lugares do gato.

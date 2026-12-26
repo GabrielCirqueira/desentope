@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Diz o que ainda está desarrumado.
 
-python3 scripts/reforma/medir.py                    resumo do projeto inteiro
-python3 scripts/reforma/medir.py src/regras/lodo    só estas pastas, com a lista do que falta
-python3 scripts/reforma/medir.py --circulos         dependências em círculo
+python3 scripts/arrumacao/medir.py                    resumo do projeto inteiro
+python3 scripts/arrumacao/medir.py src/regras/lodo    só estas pastas, com a lista do que falta
+python3 scripts/arrumacao/medir.py --circulos         dependências em círculo
+python3 scripts/arrumacao/medir.py --todos            tudo, com a lista: é o `npm run arrumado`
 """
 import json
 import re
@@ -16,9 +17,9 @@ from base import CAMADAS, RAIZ, arquivos, nome
 from mover import IMPORTACAO
 
 LINHAS, LINHAS_TABELA, LINHAS_CSS, FUNCAO, POR_PASTA = 200, 400, 250, 50, 12
-# Roteiros de conferência de lotes passados e textos do jogo: valem outras regras.
 # Campos em inglês que podem ser código guardado: não reprovam, mas alguém tem de olhar.
 PRESOS = []
+# Roteiros de conferência antigos e textos do jogo: valem outras regras.
 LIVRES = ("scripts/provas", "scripts/arquivo", "scripts/reforma", "src/textos/pt-BR")
 
 
@@ -143,15 +144,16 @@ def principal():
         achados = circulos()
         print("\n".join(achados) or "Nenhum círculo.")
         sys.exit(1 if achados else 0)
-    resultado = medir(bases or ["src", "tests", "testes", "scripts"])
+    com_lista = bool(bases) or "--todos" in sys.argv
+    resultado = medir(bases or ["src", "testes", "scripts"])
+    resultado["círculos no projeto"] = circulos()
     for titulo, achados in resultado.items():
         print(f"{len(achados):5}  {titulo}")
-        if bases:
+        if com_lista:
             print("".join(f"         {x}\n" for x in achados), end="")
-    print(f"{len(PRESOS):5}  campos com aviso TEXTO (não reprovam: confira em docs/arquitetura/codigos-em-ingles.md)")
+    print(f"{len(PRESOS):5}  campos em inglês que são código guardado (não reprovam: docs/arquitetura/codigos-em-ingles.md)")
     if bases:
         print("".join(f"         {x}\n" for x in PRESOS), end="")
-    print(f"{len(circulos()):5}  círculos no projeto (--circulos mostra)")
     sys.exit(1 if any(resultado.values()) else 0)
 
 

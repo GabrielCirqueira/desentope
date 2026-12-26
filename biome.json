@@ -42,7 +42,8 @@
         "noExcessiveLinesPerFunction": {
           "level": "error",
           "options": {
-            "maxLines": 80
+            "maxLines": 50,
+            "skipBlankLines": true
           }
         }
       },
@@ -69,6 +70,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["scripts/provas/**", "scripts/arquivo/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 80 } }
+          }
+        }
+      }
+    },
     {
       "includes": ["src/configuracao/**"],
       "linter": {

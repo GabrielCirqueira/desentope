@@ -7,7 +7,7 @@ Exemplo: uma tela de **Novidades da versão**, com o código `news`. A mais simp
 Em `src/textos/pt-BR/menu-e-pausa.ts`, acrescente `news.title` e as frases. Nenhum texto visível fica no código.
 
 ## 2. A tela
-Crie `src/interface/telas/menu/novidades.ts`:
+Dentro de `src/interface/telas/menu/`, crie `novidades.ts`:
 
 ```ts
 // O que mudou nesta versão.
