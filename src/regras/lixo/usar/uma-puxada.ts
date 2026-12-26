@@ -5,7 +5,7 @@ import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { potenciaDoGesto } from '#regras/ferramentas/comum/gestos';
 import { molharVizinhos } from '#regras/ferramentas/comum/niveis-altos';
 import { ferramentaNecessaria, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
+import { aplicarLavagem, danoDaLavagem } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
 import { aplicarDano } from '#regras/lixo/alvos/tirar-pecas';
@@ -36,7 +36,8 @@ export function usarPorFerramenta(
   const potencia = potenciaDe(estado);
   const from = eventos.length;
   if (alvo.tipo === 'dirt') {
-    const quantia = potencia.strength * pegarNumerosDe(estado).puxadasPorSegundo * dtEmSegundos;
+    const forca = potencia.strength * pegarNumerosDe(estado).puxadasPorSegundo;
+    const quantia = danoDaLavagem(estado, alvo, forca, dtEmSegundos);
     aplicarLavagem(estado, alvo.indice, potencia, eventos, quantia);
   } else if (alvo.tipo === 'pile') aplicarDano(estado, alvo.indice, potencia, eventos);
   else catar(estado, alvo.indice, potencia, eventos);

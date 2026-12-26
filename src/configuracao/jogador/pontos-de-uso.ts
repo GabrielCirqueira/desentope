@@ -26,6 +26,10 @@ export const MIRA = {
   coneEmGraus: 12,
   /** O aviso de longe só vale bem no meio da mira. */
   coneLongeEmGraus: 5,
+  /** A mancha no chão: até onde se lê o nome dela, e o quanto perto da água ou da cabeça ela conta. */
+  alcanceDaManchaEmMetros: 3.4,
+  coneDaManchaEmRadianos: 0.16,
+  pertoDaManchaEmMetros: 0.9,
   /** A mira precisa ficar este tempo no alvo para puxar: passar os olhos não troca de ação. */
   permanenciaEmSegundos: 0.12,
   /** Segurando o botão, o alvo fica preso até a mira virar mais que isto. */

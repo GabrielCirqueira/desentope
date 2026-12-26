@@ -5,11 +5,13 @@ import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { PORTAL } from '#configuracao/regioes/portoes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
 import {
   limiteDoRastelo,
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
+import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -70,6 +72,9 @@ function escolherProgresso(estado: EstadoDoJogo): number {
   if (rastelado > 0) return (rastelado / limiteDoRastelo(estado)) * 100;
   const segurada = segurarProgresso(estado);
   if (segurada > 0) return segurada;
+  const mancha =
+    estado.jato.em || estado.ferramentaDoChao.limpando ? pegarManchaNaMira(estado) : null;
+  if (mancha) return lavarProgresso(dadosDe(estado), mancha) * 100;
   if (pegarDicaDoAlvo(estado).tipo !== 'use') return 0;
   const alvo = estado.alvos[estado.alvoDaMira];
   if (!alvo) return 0;

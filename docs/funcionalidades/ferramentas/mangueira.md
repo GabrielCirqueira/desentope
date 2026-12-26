@@ -4,7 +4,7 @@ O jato de água: limpa mancha, lava monte, abre risco no lodo e rega o parque.
 ## O que é
 Segurar o botão solta o jato, que alcança 8 metros. Ele faz quatro coisas:
 
-- **mancha:** é a única ferramenta que tira;
+- **mancha:** sai em até 1,2 s, e o dinheiro entra uma vez só, quando ela some. O Escovão também tira, três vezes mais devagar;
 - **monte:** lavar um monte leva 2 segundos no nível 1, e cada peça dele passa a valer 20% a mais;
 - **lodo:** abre um risco onde bate, com quatro vezes a força da pessoa;
 - **muda do parque:** regar dentro de 60 segundos do plantio faz a árvore nascer maior e paga $120.

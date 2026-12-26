@@ -7,12 +7,14 @@ import {
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { conviteDoCarrinho } from '#regras/feira/carrinho';
+import { possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import {
   espacoDoRastelo,
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
+import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
 import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
@@ -150,6 +152,15 @@ function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
   return undefined;
 }
 
+/** Olhando uma mancha com a ferramenta errada: o nome dela e a tecla da que a tira. */
+function acaoDaMancha(estado: EstadoDoJogo): Acao | null {
+  const { segurado } = estado.ferramentas;
+  if (segurado === 'hose' || segurado === 'scrubber' || !pegarManchaNaMira(estado)) return null;
+  const precisar = possuiFerramenta(estado.ferramentas, 'hose') ? 'hose' : 'scrubber';
+  const acao = acaoDaFerramenta(precisar, true);
+  return { ...acao, texto: t('target.stain', { ferramenta: acao.texto }) };
+}
+
 export function escolherAcao(estado: EstadoDoJogo): Acao | null {
   const final = acaoDoFinal(estado);
   if (final !== undefined) return final;
@@ -159,6 +170,8 @@ export function escolherAcao(estado: EstadoDoJogo): Acao | null {
   if (alvo !== undefined) return alvo;
   const reabertura = acaoDaReabertura(estado);
   if (reabertura) return reabertura;
+  const mancha = acaoDaMancha(estado);
+  if (mancha) return mancha;
   const carrinho = conviteDoCarrinho(estado);
   if (carrinho) {
     const chave =

@@ -2,7 +2,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
-import { MONTE } from '#configuracao/lixo/tipos-de-alvo';
+import { LAVAGEM, MONTE } from '#configuracao/lixo/tipos-de-alvo';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { ReservaDaInstancia } from '#desenho/cena/instancias/reserva-de-instancias';
@@ -99,6 +99,8 @@ export const ehMonteDaFolha = (alvo: Alvo): boolean =>
 
 /** O solto boia na linha da água; o monte de folhas também, um pouco afundado. */
 function alturaEm(alvo: Alvo, agua: number): number {
+  // A mancha sobe com a água, como o lodo: no fundo turvo ninguém a veria.
+  if (alvo.tipo === 'dirt') return Math.max(alvo.y, agua + LAVAGEM.acimaDaAguaEmMetros);
   if (alvo.boias) return Math.max(alvo.y, agua);
   return ehMonteDaFolha(alvo)
     ? Math.max(alvo.y, agua - SENSACAO.pile.afundarDaFolhaEmMetros)

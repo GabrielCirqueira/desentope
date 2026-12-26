@@ -8,6 +8,7 @@ export const textosDaMira = {
   'target.rakeFull': '{quantidade} juntas: solte!',
   'target.wash': 'Lavar',
   'target.washed': 'Lavado +20%',
+  'target.stain': 'Mancha · {ferramenta}',
   'target.atShop': 'Na barraca',
   'target.far': 'Chegue perto',
   'target.areaLocked': 'Limpe mais {quantidade} áreas',

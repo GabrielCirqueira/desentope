@@ -63,7 +63,8 @@ export function precisaAtualizar(
   if (alvo.lavagem !== estado.ultimaLavagem[indice]) return true;
   if (alvo.x !== estado.ultimoX[indice] || alvo.z !== estado.ultimoZ[indice]) return true;
   return (
-    (alvo.boias || ehMonteDaFolha(alvo)) && Math.abs(agua - escrito) > DESENHO.passoDaAguaEmMetros
+    (alvo.boias || alvo.tipo === 'dirt' || ehMonteDaFolha(alvo)) &&
+    Math.abs(agua - escrito) > DESENHO.passoDaAguaEmMetros
   );
 }
 

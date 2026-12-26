@@ -111,7 +111,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **311. O lodo sai em camadas e se junta na frente**
 - [x] **312. O peso, o brilho e o fecho do Escovão**
 - [x] **313. O som de limpar**
-- [ ] **314. Mancha que parece mancha**
+- [x] **314. Mancha que parece mancha**
 - [ ] **315. Gancho em trancos**
 - [ ] **316. Marreta e machado que valem a compra**
 - [ ] **317. A receita da pá nas outras ferramentas**

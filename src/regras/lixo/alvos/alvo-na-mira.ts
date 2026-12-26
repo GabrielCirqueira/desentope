@@ -34,7 +34,7 @@ const RADIANOS = Math.PI / 180;
 const candidatos: number[] = [];
 const olho: Ponto = { x: 0, y: 0, z: 0 };
 const olhar: Ponto = { x: 0, y: 0, z: 0 };
-function lerOlho({ jogador }: EstadoDoJogo): void {
+export function lerOlho({ jogador }: EstadoDoJogo): void {
   olho.x = jogador.x;
   olho.y = jogador.y + CAMERA.alturaDoOlhoEmMetros;
   olho.z = jogador.z;
@@ -52,7 +52,7 @@ export function pegarCentroDoAlvo(alvo: Alvo, saida: Ponto): Ponto {
 }
 
 /** Ângulo, em radianos, entre o olhar e o alvo; infinito se está além do alcance. */
-function anguloPara(alvo: Alvo, alcance: number): number {
+export function anguloPara(alvo: Alvo, alcance: number): number {
   const dx = alvo.x - olho.x;
   const dy = alvo.y + MIRA.alturaDoCentroEmMetros[alvo.tipo] - olho.y;
   const dz = alvo.z - olho.z;

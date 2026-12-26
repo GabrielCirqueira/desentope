@@ -334,7 +334,7 @@
 | 311 | O lodo sai em camadas e se junta na frente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 312 | O peso, o brilho e o fecho do Escovão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 313 | O som de limpar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
-| 314 | Mancha que parece mancha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 314 | Mancha que parece mancha | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 315 | Gancho em trancos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 316 | Marreta e machado que valem a compra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 317 | A receita da pá nas outras ferramentas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |

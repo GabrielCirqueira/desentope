@@ -24,6 +24,7 @@ import {
   type ReservaDaInstancia,
 } from '#desenho/cena/instancias/reserva-de-instancias';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { definirMancha } from '#desenho/lodo/mancha';
 
 /** Os tipos que têm versão normal e leve. Sujeira e ralo ficam sempre na versão do nível. */
 const TIPOS_DO_LOD: readonly TipoDoAlvo[] = ['loose', 'pile', 'big'];
@@ -79,8 +80,10 @@ function copiarMaterial(origem: Object3D): Material | undefined {
 }
 
 /** Sujeira cola no piso: o material próprio a puxa para a frente, sem pisca. */
-function materialDaSujeira(origem: Object3D): Material | undefined {
+function materialDaSujeira(origem: Object3D, nome: NomeDoModelo): Material | undefined {
   const material = copiarMaterial(origem);
+  if (material instanceof ShaderMaterial)
+    material.defines = { ...material.defines, ...definirMancha(nome) };
   if (material) {
     material.polygonOffset = true;
     material.polygonOffsetFactor = DESENHO.fatorDoDesvioDoPoligonoDaSujeira;
@@ -118,7 +121,7 @@ function criarPar(
     coberto: monte && camada !== undefined,
     material: monte ? camada : undefined,
   };
-  const material = tipo === 'dirt' ? materialDaSujeira(origem) : olhar.material;
+  const material = tipo === 'dirt' ? materialDaSujeira(origem, nome) : olhar.material;
   const longe = criarReservaDaInstancia(cena, origem, capacidade, donos, { ...olhar, material });
   const perto =
     lod && ajuste.desenhoDoNormalEmMetros > 0

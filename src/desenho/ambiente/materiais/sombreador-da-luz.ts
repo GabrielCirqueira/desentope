@@ -30,6 +30,7 @@ import {
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
+import { COR_DA_MANCHA } from '#desenho/lodo/mancha';
 
 /** O detalhado tem a divisão dele entre luz geral e sol. */
 const ESCALAS = `
@@ -114,6 +115,7 @@ void main(){
     color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.aguaEmMetros)} - .035, vW.y));
   }
   #endif
+  ${COR_DA_MANCHA}
   ${VIVACIDADE}
   ${RELEVO}
   vec3 sun = vec3(0.);
@@ -137,6 +139,9 @@ void main(){
     #endif
     sun = directionalLights[0].color * (lit * shade * SUN_SCALE);
   }
+  #endif
+  #if defined(MANCHA) && defined(USE_COLOR_ALPHA)
+  rough = MANCHA == 1 ? .16 : .9;
   #endif
   ${BRILHO}
   gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);

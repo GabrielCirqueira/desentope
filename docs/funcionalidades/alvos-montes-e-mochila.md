@@ -9,7 +9,7 @@ Tudo que se tira do chão é um **alvo**. Há cinco tipos.
 | solto | um clique, ou passando por cima deslizando | na caçamba |
 | monte | várias puxadas; desaba em 4 levas | na caçamba |
 | objeto grande | força contínua, até arrancar | na hora |
-| mancha | mangueira | na hora |
+| mancha | mangueira, ou Escovão, mais devagar | na hora |
 | ralo | qualquer ferramenta, quando a área está quase limpa | na hora |
 
 O último quarto de um monte fica espalhado e se recolhe de perto. Soltos juntos viram um punhado: um clique leva todos os que cabem.

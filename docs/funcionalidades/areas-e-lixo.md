@@ -21,6 +21,8 @@ O concreto rende tanto que os montes e os objetos grandes dele só saem com 4 á
 
 Quando faltam 10 peças ou menos, um feixe de luz mostra onde elas estão. Uma área fica pronta sem peça, sem raro esperando e com o chão limpo.
 
+A mancha é óleo (preto com reflexo colorido), limo (verde) ou ferrugem (laranja, em flocos), para não ser confundida com o lodo. Onde está alagado ela boia. Olhando uma com outra ferramenta, a mira diz "Mancha" e a tecla certa.
+
 ## Como funciona
 No começo da partida, `src/regras/lixo/espalhamento/espalhar.ts` sorteia o lugar de cada coisa, pela semente:
 

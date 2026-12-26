@@ -46,8 +46,14 @@
 - **Diferente do plano**: O motor do nível 9 não tem som provisório, como o plano previa.
 - **Arquivos**: `src/som/lugar/escovao.ts`, `src/configuracao/som/escovao.ts`, `src/regras/lodo/encher-o-rolo.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/configuracao/som/sons.ts`, `src/aplicacao/ligacoes/som.ts`
 
-### ⏳ Tópico 314 — Mancha que parece mancha
-- **Status**: Pendente
+### ✅ Tópico 314 — Mancha que parece mancha
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A regra de antes era que o Escovão já tirava a mancha, com a mesma força da mangueira, e o documento dizia o contrário. Agora a mangueira leva no máximo 1,2 s e o Escovão três vezes isso. A mancha virou óleo, limo ou ferrugem, com cor e recorte próprios, e boia onde está alagado: antes ficava no fundo da água turva, sem ninguém ver. Limpando, o anel da mira enche; com outra ferramenta, a mira diz "Mancha" e a tecla.
+- **Verificação**: Conta em três áreas, com força 1 e 12: 1,20 s na mangueira e 3,60 s no Escovão nas mais duras, pagamento uma vez só, e a mancha salva pela metade voltou igual. Fotos das três manchas na praça alagada e no parque.
+- **Pendente**: —
+- **Diferente do plano**: Quem ainda não tem a mangueira vê a tecla do Escovão, que também resolve.
+- **Arquivos**: `src/regras/lixo/alvos/mancha-na-mira.ts`, `src/regras/ferramentas/mangueira/lavar.ts`, `src/desenho/lodo/mancha.ts`, `src/desenho/lixo/alvos/lugar-do-alvo.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/mira.ts`
 
 ### ⏳ Tópico 315 — Gancho em trancos
 - **Status**: Pendente

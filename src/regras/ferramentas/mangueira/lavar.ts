@@ -1,5 +1,5 @@
 // Lavar a sujeira com a mangueira.
-import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { LAVAGEM, REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
 import { pagarInteiro } from '#regras/lixo/alvos/tirar-pecas';
@@ -12,6 +12,21 @@ export function lavarTotal(dados: DadosDaRegiao, alvo: Alvo): number {
   const area = dados.areas[alvo.area];
   if (!area) return Number.POSITIVE_INFINITY;
   return area.resistencia * REGRAS_DO_ALVO.dirt.fatorDaResistencia * area.pecasPorSujeira;
+}
+
+/**
+ * O que um passo tira da mancha. `forcaPorSegundo` é a da pessoa; a fraca ainda termina no tempo
+ * máximo. O Escovão demora mais que a mangueira.
+ */
+export function danoDaLavagem(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  forcaPorSegundo: number,
+  dtEmSegundos: number,
+): number {
+  const minimo = lavarTotal(dadosDe(estado), alvo) / LAVAGEM.mangueiraEmSegundos;
+  const dano = Math.max(forcaPorSegundo, minimo) * dtEmSegundos;
+  return estado.jato.em ? dano : dano / LAVAGEM.demoraDoEscovao;
 }
 
 /** De 0 a 1: quanto da mancha já saiu. */
