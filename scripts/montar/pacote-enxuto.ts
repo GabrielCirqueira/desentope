@@ -10,6 +10,8 @@ const IMAGENS = /^(ui|icons|layouts)\//;
 const CAMINHO_ESCRITO = /\b(?:ui|icons)\/[\w/-]+\.(?:webp|svg|png)/g;
 /** Desenhos que nenhum código pede, mas que o pacote sempre levou. */
 const SEMPRE = new Set(['icons/3d/shops/bar.webp', 'icons/3d/upgrades/reach.webp']);
+/** O montador às vezes grava uma lista de nomes num texto só: `"bucket.can.jug".split(".")`. */
+const LISTA_GRUDADA = /(["'`])([\w.-]+)\1\.split\((["'`])\.\3\)/g;
 const BYTES_POR_MB = 1024 * 1024;
 
 function listarArquivos(pasta: string, dentro = ''): string[] {
@@ -61,7 +63,8 @@ export function empacotarUsadoSo(): Plugin {
       const codigo = arquivos
         .filter((arquivo) => /^(assets\/.*\.(js|css)|index\.html)$/.test(arquivo))
         .map((arquivo) => readFileSync(join(PARA_FORA, arquivo), 'utf8'))
-        .join('\n');
+        .join('\n')
+        .replace(LISTA_GRUDADA, (_, _marca, nomes: string) => JSON.stringify(nomes.split('.')));
       const usado = await lerUsado();
       const faltando = [...usado, ...(codigo.match(CAMINHO_ESCRITO) ?? [])].filter(
         (arquivo) => !existsSync(join(PARA_FORA, arquivo)),

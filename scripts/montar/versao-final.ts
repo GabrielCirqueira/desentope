@@ -94,8 +94,8 @@ async function abrirPrograma(casa: string) {
 }
 
 const SALVAMENTO_DA_LEITURA = `(() => { const s = JSON.parse(localStorage.getItem('${CHAVE_DO_SALVAMENTO}'));
-  return s && { dinheiro: Math.round(s.dinheiro * 100) / 100, segundos: Math.round(s.segundosJogados),
-    pecas: s.alvos.reduce((sum, t) => sum + t[0], 0) }; })()`;
+  return s && { dinheiro: Math.round(s.money * 100) / 100, segundos: Math.round(s.playSeconds),
+    pecas: s.targets.reduce((sum, t) => sum + t[0], 0) }; })()`;
 
 async function linux(): Promise<void> {
   const casa = mkdtempSync(join(tmpdir(), 'gari-'));
