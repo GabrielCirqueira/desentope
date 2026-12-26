@@ -1,5 +1,5 @@
 // Os movimentos de uma pessoa, feitos por conta: andar, respirar, olhar, acenar, comemorar e sentar.
-import { DESENHO_DOS_MORADORES as VIEW } from '#configuracao/moradores/moradores-na-tela';
+import { SENTADO, DESENHO_DOS_MORADORES as VIEW } from '#configuracao/moradores/moradores-na-tela';
 import type { Corpo } from '#desenho/moradores/multidao';
 
 export interface Clima {
@@ -41,12 +41,12 @@ export function mover(corpo: Corpo, clima: Clima, relogio: number): void {
   corpo.lDaPerna = 0;
   corpo.rDaPerna = 0;
   corpo.abertura = 0;
+  corpo.sentado = clima.sentando;
   corpo.respirar = 1 + Math.sin(relogio * VIEW.balancoParadoEmHertz * VIRADA) * VIEW.respirarParte;
   if (clima.andando) andar(corpo, relogio);
   if (clima.sentando) {
-    corpo.lDaPerna = VIEW.pernaDaSentadaEmRadianos;
-    corpo.rDaPerna = VIEW.pernaDaSentadaEmRadianos;
-    corpo.y -= VIEW.quedaDaSentadaEmMetros;
+    corpo.lDoBraco = SENTADO.bracoEmRadianos;
+    corpo.rDoBraco = SENTADO.bracoEmRadianos;
   }
   if (clima.acenando > 0) {
     corpo.rDoBraco = VIEW.onda.bracoEmRadianos;

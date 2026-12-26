@@ -20,7 +20,7 @@ export const MOVIMENTO_DO_BRINQUEDO = {
     xDoAssento: 1.25,
     /** O Léo vem para a outra ponta se o coreto estiver a esta distância. */
     parceiroEmMetros: 15,
-    assentoDoParceiroEmMetros: 0.25,
+    assentoDoParceiroEmMetros: 0.18,
   },
   slide: {
     id: 'slide-1',

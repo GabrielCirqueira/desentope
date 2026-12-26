@@ -1,5 +1,6 @@
 // A gente da cidade desenhada por instâncias: cada parte de cada modelo sai numa chamada só.
 import {
+  type BufferGeometry,
   Color,
   Group,
   InstancedMesh,
@@ -10,9 +11,10 @@ import {
   Vector3,
 } from 'three';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
-import { MULTIDAO } from '#configuracao/moradores/moradores-na-tela';
+import { MULTIDAO, SENTADO } from '#configuracao/moradores/moradores-na-tela';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { dobrarParaSentar } from '#desenho/moradores/corpo-sentado';
 
 /** O corpo de uma pessoa neste quadro. Ângulos em radianos. */
 export interface Corpo {
@@ -33,6 +35,8 @@ export interface Corpo {
   rDaPerna: number;
   /** Braços abertos para os lados, para aparecerem quando sobem. */
   abertura: number;
+  /** O quadril fica no assento, e pernas e saia dobram. */
+  sentado: boolean;
 }
 
 export const corpoDescansando = (modelo: NomeDoModelo, assento: number): Corpo => ({
@@ -50,12 +54,22 @@ export const corpoDescansando = (modelo: NomeDoModelo, assento: number): Corpo =
   lDaPerna: 0,
   rDaPerna: 0,
   abertura: 0,
+  sentado: false,
 });
+
+interface Parte {
+  origem: Mesh;
+  malha: InstancedMesh;
+  /** A peça só aparece em quem está assim. Sem valor, aparece sempre. */
+  sentado?: boolean | undefined;
+}
 
 interface Tipo {
   molde: Object3D;
-  partes: { origem: Mesh; malha: InstancedMesh }[];
+  partes: Parte[];
   quantidade: number;
+  /** Altura do quadril no modelo, em metros. */
+  quadril: number;
 }
 
 const matriz = new Matrix4();
@@ -66,21 +80,40 @@ const lugar = new Vector3();
 const tamanho = new Vector3();
 const tom = new Color();
 
+/** Braços e cabeça não mudam em quem senta; pernas e corpo (com a saia), sim. */
+const NAO_DOBRA = /^(arm-|head)/;
+
 function criarTipo(grupo: Group, modelos: AcervoDeModelos, nome: NomeDoModelo): Tipo {
   const molde = modelos.pegarModeloDaLuz(nome).clone();
-  const partes: Tipo['partes'] = [];
-  molde.traverse((no) => {
-    const origem = no as Mesh;
-    if (!origem.isMesh) return;
-    const malha = new InstancedMesh(origem.geometry, origem.material, MULTIDAO.assentos);
+  const partes: Parte[] = [];
+  const quadril = molde.getObjectByName('leg-l')?.position.y ?? 0;
+  const acrescentar = (origem: Mesh, geometria: BufferGeometry, sentado?: boolean): void => {
+    const malha = new InstancedMesh(geometria, origem.material, MULTIDAO.assentos);
     malha.frustumCulled = false;
     malha.count = 0;
     // Gente não aparece na água suja: o reflexo dela custava uma chamada por parte.
     malha.layers.set(DESENHO.semReflexoArea);
     grupo.add(malha);
-    partes.push({ origem, malha });
+    partes.push({ origem, malha, sentado });
+  };
+  molde.traverse((no) => {
+    const origem = no as Mesh;
+    if (!origem.isMesh) return;
+    const ehPerna = origem.name.startsWith('leg-');
+    if (NAO_DOBRA.test(origem.name)) return acrescentar(origem, origem.geometry);
+    acrescentar(origem, origem.geometry, false);
+    acrescentar(
+      origem,
+      dobrarParaSentar(origem.geometry, {
+        quadril: ehPerna ? 0 : quadril,
+        perna: quadril,
+        grossura: ehPerna ? 1 : SENTADO.saiaAchatada,
+        emenda: ehPerna ? 0 : SENTADO.emendaDaCinturaEmMetros,
+      }),
+      true,
+    );
   });
-  return { molde, partes, quantidade: 0 };
+  return { molde, partes, quantidade: 0, quadril };
 }
 
 function pose(tipo: Tipo, corpo: Corpo): void {
@@ -114,7 +147,10 @@ export function criarMultidao(
   return {
     /** Começa um quadro: ninguém desenhado ainda. */
     limpar(): void {
-      for (const tipo of tipos.values()) tipo.quantidade = 0;
+      for (const tipo of tipos.values()) {
+        tipo.quantidade = 0;
+        for (const { malha } of tipo.partes) malha.count = 0;
+      }
     },
     acrescentar(corpo: Corpo): void {
       const tipo = tipos.get(corpo.model);
@@ -122,19 +158,23 @@ export function criarMultidao(
       pose(tipo, corpo);
       virada.setFromAxisAngle(paraCima, corpo.virado);
       tamanho.set(corpo.escala, corpo.escala * corpo.respirar, corpo.escala);
-      raiz.compose(lugar.set(corpo.x, corpo.y, corpo.z), virada, tamanho);
+      const subida = corpo.sentado
+        ? SENTADO.assentoEmMetros + SENTADO.coxaEmMetros - tipo.quadril * tamanho.y
+        : 0;
+      raiz.compose(lugar.set(corpo.x, corpo.y + subida, corpo.z), virada, tamanho);
       tom.setHex(MULTIDAO.tons[corpo.tom] ?? 0xffffff);
-      for (const { origem, malha } of tipo.partes) {
-        malha.setMatrixAt(tipo.quantidade, matriz.multiplyMatrices(raiz, origem.matrixWorld));
-        malha.setColorAt(tipo.quantidade, tom);
+      for (const { origem, malha, sentado } of tipo.partes) {
+        if (sentado !== undefined && sentado !== corpo.sentado) continue;
+        malha.setMatrixAt(malha.count, matriz.multiplyMatrices(raiz, origem.matrixWorld));
+        malha.setColorAt(malha.count, tom);
+        malha.count++;
       }
       tipo.quantidade++;
     },
     confirmar(): void {
       for (const tipo of tipos.values()) {
         for (const { malha } of tipo.partes) {
-          malha.count = tipo.quantidade;
-          malha.visible = tipo.quantidade > 0;
+          malha.visible = malha.count > 0;
           malha.instanceMatrix.needsUpdate = true;
           if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
         }

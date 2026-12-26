@@ -178,3 +178,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 33 — Quem senta não atravessa mais o banco
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: no banco consertado, a Dona Cida aparecia afundada, com a saia atravessando o assento e as pernas esticadas no ar.
+- **Como reproduzir**: consertar o banco da praça e olhar quem senta nele, em qualquer nível de imagem.
+- **Causa**: sentar era girar a perna inteira no quadril e baixar todo mundo 32 cm, sem olhar a altura da pessoa. A saia faz parte do corpo e continuava reta.
+- **Solução**: `src/desenho/moradores/corpo-sentado.ts` faz, na carga, uma cópia sentada das pernas e do corpo: a coxa vai para a frente, o joelho dobra e a saia acompanha. O quadril de cada pessoa fica na altura do assento, e as mãos descansam no colo. O parceiro da gangorra foi acertado para a mesma medida.
+- **Verificação**: `npm run check` passa. Olhei fotos do banco (frente e lado no Ultra e no Normal; costas no Ultra) e da mesa do café, com a saia já dobrada. O xadrez, o piquenique e o coreto do parque foram vistos no Ultra antes de a saia dobrar. Fotos em `docs/historico/progresso/fotos/m33/`.
+- **Pendente**: não olhei o parceiro na gangorra. A criança dos brinquedos do parque continua de pernas esticadas, como antes.
+- **Arquivos**: `src/desenho/moradores/corpo-sentado.ts`, `src/desenho/moradores/multidao.ts`, `src/desenho/moradores/movimentos.ts`, `src/configuracao/moradores/moradores-na-tela.ts`
+- **Commits**: ver `git log`
+
+---

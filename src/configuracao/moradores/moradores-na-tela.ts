@@ -39,11 +39,25 @@ export const DESENHO_DOS_MORADORES = {
   },
   /** Quem corre mexe as pernas tantas vezes mais depressa. */
   golpeDaCorridaMaisRapido: 1.8,
-  /** Sentado: pernas a -85 graus e o corpo mais baixo. */
+  /** A criança no brinquedo: pernas esticadas a -85 graus. */
   pernaDaSentadaEmRadianos: -1.48,
-  quedaDaSentadaEmMetros: 0.32,
   /** O sinal sobre quem tem um pedido sobe e desce. */
   marcador: { balancoEmMetros: 0.08, balancoEmHertz: 1.2 },
+} as const;
+
+/** Quem senta num banco, numa mesa ou num degrau. */
+export const SENTADO = {
+  /** Altura de um banco comum. */
+  assentoEmMetros: 0.47,
+  /** Do assento ao meio da coxa. */
+  coxaEmMetros: 0.08,
+  coxaParteDaPerna: 0.4,
+  raioDoJoelhoEmMetros: 0.09,
+  /** A saia e o avental ficam rentes à coxa. */
+  saiaAchatada: 0.38,
+  emendaDaCinturaEmMetros: 0.1,
+  /** As mãos descansam no colo. */
+  bracoEmRadianos: -0.5,
 } as const;
 
 /** A multidão desenhada por instâncias: lugares por modelo e os três tons de roupa. */
