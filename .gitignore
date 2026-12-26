@@ -1,3 +1,4 @@
+# O que não vai para o Git: gerado, pessoal, segredo ou grande demais.
 # Dependências
 node_modules/
 
@@ -75,12 +76,10 @@ art/prototipo-lodo/www/app.js
 /lote-7.zip
 # Vídeos das gravações: pesam, e saem de novo com make momentos.
 docs/progresso/fotos/**/*.mp4
-lote-10.zip
-/terminar-o-jogo.zip
-/reforma-do-codigo.zip
+# Pacotes recebidos: ficam só neste computador.
+/arquivo/pacotes/
 /art/ensaios/
 /scripts/arquivo/tmp-barraca.ts
 
 # Próprios de cada cópia do projeto (ver docs/GUIA-SEGUNDA-IA.md)
-porta.local
-fila.local
+/.local/

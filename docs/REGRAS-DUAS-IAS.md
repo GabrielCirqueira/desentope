@@ -2,7 +2,7 @@
 
 > **25/12/2026:** a cópia B parou depois do F26 e o dono passou o F27, F28, F29, F32, F33 e F34 para a cópia A. A B não deve ser religada sem o dono redividir os itens.
 
-Valem para as duas. **A** é o Claude Code, na pasta `desentope`. **B** é a segunda IA, na pasta `desentope-2`, que tem o arquivo `porta.local`.
+Valem para as duas. **A** é o Claude Code, na pasta `desentope`. **B** é a segunda IA, na pasta `desentope-2`, que tem o arquivo `.local/porta`.
 
 | | Itens |
 |---|---|

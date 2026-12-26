@@ -1,3 +1,4 @@
+// Como o jogo é servido em desenvolvimento, montado para distribuir e jogado pelo robô (Vitest).
 import { defineConfig } from 'vitest/config';
 import { GAME_PORT, PREVIEW_PORT } from './scripts/comum/porta.ts';
 import { packOnlyUsed } from './scripts/montar/pacote-enxuto.ts';

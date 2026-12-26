@@ -28,7 +28,7 @@ Leia isto primeiro, depois o `CLAUDE.md` e o `docs/o-que-falta.md`. Aqui está c
 - **Não mexa em `settings.json`** nem em permissões, driver ou sistema. Não abra janela na tela dele. Pare só processo que você mesmo iniciou, pelo PID.
 - **Não use flags do Electron.**
 - **Privacidade:** não ponha nome, e-mail ou dados dele em serviço externo.
-- **`lote-10.zip`** está no `.gitignore`: não apague e não commite. Outros zips importados saem da raiz depois de extraídos.
+- **`arquivo/pacotes/lote-10.zip`** está no `.gitignore`: não apague e não commite. Outros zips importados saem da raiz depois de extraídos.
 - Um `rm` de `scripts/arquivo/tmp-barraca.ts` foi bloqueado pelo sistema. Não repita nem contorne: avise o dono. Arquivos temporários novos vão para o scratchpad.
 
 ## 4. Regras do `CLAUDE.md` que mais importam

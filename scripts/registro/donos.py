@@ -3,7 +3,7 @@
 
 python3 scripts/registro/donos.py             confere o que mudou nesta cópia
 python3 scripts/registro/donos.py a.ts b.ts   confere os arquivos dados
-A cópia B é a que tem `porta.local`. Sai com erro se houver arquivo que é da outra.
+A cópia B é a que tem `.local/porta`. Sai com erro se houver arquivo que é da outra.
 """
 import re
 import subprocess
@@ -127,7 +127,7 @@ def mudados():
 
 
 def principal():
-    eu = "B" if (RAIZ / "porta.local").is_file() else "A"
+    eu = "B" if (RAIZ / ".local/porta").is_file() else "A"
     # Com os itens da B prontos, os arquivos dela ficam livres para a A terminar o jogo.
     if eu == "A" and b_terminou():
         return 0

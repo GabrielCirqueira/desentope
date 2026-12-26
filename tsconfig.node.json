@@ -1,3 +1,4 @@
+// As mesmas regras para o que roda no Node: roteiros (`scripts/`), robô (`testes/`) e o Vite.
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {

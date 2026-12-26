@@ -19,8 +19,8 @@ LISTA = RAIZ / "docs/FALTA.md"
 PROVAS = RAIZ / "docs/progresso/provas"
 AJUSTES = RAIZ / ".claude/settings.json"
 PAUSA = RAIZ / ".claude/PAUSA"
-# Com duas IAs, cada cópia do projeto diz em `fila.local` (fora do git) quais itens são dela.
-FILA = RAIZ / "fila.local"
+# Com duas IAs, cada cópia do projeto diz em `.local/fila` (fora do git) quais itens são dela.
+FILA = RAIZ / ".local/fila"
 # Daqui em diante os itens fecham o jogo todo: só com tudo o que vem antes já pronto.
 FINAL = 36
 CLAUDE_MD = RAIZ / "CLAUDE.md"

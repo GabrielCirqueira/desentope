@@ -3,7 +3,7 @@
 Jogo casual 3D em primeira pessoa. TypeScript + Three.js, sem engine.
 Um código só para navegador, Steam (Electron) e Android (Capacitor).
 
-> **O jogo agora é a praça aberta** (lote 3 do `ROADMAP.md`, montada com o kit modular de `docs/kit-modular.md`). O jogo de um ponto só (o bueiro entupido no centro) está guardado na tag `praca-unica`: `git switch --detach praca-unica` abre ele de novo. Partes de `docs/tecnico.md` ainda descrevem o jogo antigo; o resumo no começo dele vale.
+> **O jogo agora é a praça aberta** (lote 3 do `docs/historico/roadmaps/ROADMAP.md`, montada com o kit modular de `docs/kit-modular.md`). O jogo de um ponto só (o bueiro entupido no centro) está guardado na tag `praca-unica`: `git switch --detach praca-unica` abre ele de novo. Partes de `docs/tecnico.md` ainda descrevem o jogo antigo; o resumo no começo dele vale.
 
 - Regras do jogo e números: `docs/jogo.md`
 - Telas, assets, controles e estilo: `docs/tecnico.md`
@@ -26,7 +26,7 @@ Todos têm atalho no `Makefile`. `make` sozinho mostra a lista.
 | `make models` | confere limites e paleta dos modelos 3D |
 | `make audio` | confere se os sons existem, duram pouco e cabem no tamanho (`scripts/conferir/sons.ts`) |
 | `make pacote-linux` | monta o jogo para instalar no Linux, em `dist-linux/` |
-| `make progresso` | sincroniza `docs/progresso/` com o checklist do `ROADMAP.md` |
+| `make progresso` | sincroniza `docs/progresso/` com o checklist do `docs/historico/roadmaps/ROADMAP.md` |
 | `make progresso-check` | aponta o que foi concluído sem registro |
 | `make melhoria T="título"` | abre o registro da próxima melhoria |
 
@@ -200,7 +200,7 @@ Tudo que muda no projeto fica escrito. Formato completo em `docs/progresso/READM
 
 - Com duas IAs ao mesmo tempo, `docs/REGRAS-DUAS-IAS.md` diz de quem é cada arquivo e como fazer commit e envio. Leia antes do primeiro commit.
 
-- O trabalho segue o `ROADMAP.md`, um tópico por vez.
+- O trabalho segue o `docs/historico/roadmaps/ROADMAP.md`, um tópico por vez.
 - Mexa só nos arquivos listados no tópico, mais o registro dele. Precisou de outro, pare, explique e peça aprovação.
 - O que está em "Não entra aqui" não é feito, nem que pareça rápido.
 - Uma mudança por vez, pequena e funcionando.

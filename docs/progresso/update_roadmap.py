@@ -25,7 +25,7 @@ class Topic(TypedDict):
 
 PROGRESSO_DIR_DEFAULT = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(PROGRESSO_DIR_DEFAULT))
-ROADMAP_PATH = os.path.join(ROOT, "ROADMAP.md")
+ROADMAP_PATH = os.path.join(ROOT, "docs", "historico", "roadmaps", "ROADMAP.md")
 PROGRESSO_DIR = os.path.join(ROOT, "docs", "progresso")
 INDEX_PATH = os.path.join(PROGRESSO_DIR, "PROGRESSO_ROADMAP.md")
 MELHORIAS_DIR = os.path.join(PROGRESSO_DIR, "melhorias")
@@ -393,7 +393,7 @@ def main() -> None:
         return
 
     if not os.path.isfile(ROADMAP_PATH):
-        print("ROADMAP.md não encontrado na raiz do repositório.", file=sys.stderr)
+        print("ROADMAP.md não encontrado em docs/historico/roadmaps.", file=sys.stderr)
         raise SystemExit(1)
 
     with open(ROADMAP_PATH, encoding="utf-8") as handle:

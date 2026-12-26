@@ -108,7 +108,7 @@ momentos: ## Fotografa os momentos do jogo sem abrir janela (make momentos T=101
 ##@ Registro
 
 proximo: ## Mostra o próximo tópico do roadmap
-	@grep -m1 -E '^- \[ \] \*\*' ROADMAP.md || echo "Lote completo."
+	@grep -m1 -E '^- \[ \] \*\*' docs/historico/roadmaps/ROADMAP.md || echo "Lote completo."
 
 progresso: ## Sincroniza docs/progresso com o checklist do ROADMAP.md
 	@$(PYTHON) docs/progresso/update_roadmap.py

@@ -11,7 +11,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 ## Antes de começar
 
 1. Confira que está na **sua** cópia (`desentope-2`), e não na pasta `desentope`. Nunca escreva na outra pasta.
-2. Confira que `porta.local` tem `10` e que `fila.local` tem os seus itens. Os dois ficam fora do git. Sem o `porta.local`, as suas fotos podem sair do jogo da outra IA.
+2. Confira que `.local/porta` tem `10` e que `.local/fila` tem os seus itens. Os dois ficam fora do git. Sem o `.local/porta`, as suas fotos podem sair do jogo da outra IA.
 3. Leia, nesta ordem: `docs/REGRAS-DUAS-IAS.md` (commit, envio e arquivos em comum), `CLAUDE.md`, `docs/DECISOES-DO-DONO.md`, o começo de `docs/FALTA.md`, e o texto do seu item (`python3 scripts/registro/falta.py` mostra o próximo). O tópico citado no item está em `ROADMAP.md` ou em `docs/roadmaps/`. Leia também.
 4. Onde os documentos divergem: `DECISOES-DO-DONO.md` vale mais, depois `FALTA.md`, depois o código de hoje. O `CLAUDE.md` vale para todo o resto.
 
@@ -37,7 +37,7 @@ Não faça nenhum outro. F17 a F23, F30, F31 e F35 a F53 são da outra IA.
 - `any`, `@ts-ignore`, `!` para calar erro, desligar regra do Biome, ou afrouxar uma conferência para ela passar.
 - Número solto no código (vai em `config/`, com a unidade no nome) e texto visível no código (vai em `locales/pt-BR.ts`).
 - Editar `.glb` à mão, `docs/progresso/PROGRESSO_ROADMAP.md`, `scripts/registro/falta.py` ou as marcas de `docs/FALTA.md`.
-- Mexer em `lote-10.zip`, em `scripts/arquivo/tmp-barraca.ts`, em `.claude/` ou em ajustes do sistema.
+- Mexer em `arquivo/pacotes/`, em `scripts/arquivo/tmp-barraca.ts`, em `.claude/` ou em ajustes do sistema.
 - Abrir janela na tela do dono, ou encerrar processo que você não iniciou.
 - Rodar `make medir` ou medir desempenho: a outra IA está usando a mesma máquina e o número sairia errado.
 - Escrever que viu o que não viu. Foto ruim não vira "pronto".
