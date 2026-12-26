@@ -20,7 +20,7 @@ import {
   limiteDoNivelDaFerramenta,
   pegarCustoDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
-import { limiteDoRasteloEm } from '#regras/ferramentas/rastelo/rastelo';
+import { limiteDoRasteloEm } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { fatoresDaVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { type ChaveDoTexto, t } from '#textos/textos';

@@ -14,7 +14,7 @@ import {
   regraDoBrinquedo,
 } from '#regras/parque/movimento-dos-brinquedos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { ehLimpoEmVolta } from '#regras/reabertura/consertos';
+import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 
 function sentado(estado: EstadoDoJogo, assento: Assento): PoseDoMorador | null {
   if (!ehLimpoEmVolta(estado, assento.tabela[0], assento.tabela[1], VIDA_DO_PARQUE.limpoEmMetros))

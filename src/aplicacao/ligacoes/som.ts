@@ -4,14 +4,15 @@ import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
 import type { NomeDoSom } from '#configuracao/som/sons';
-import { AUDIO } from '#configuracao/som/sons';
+import { AUDIO } from '#configuracao/som/volumes-e-canais';
 import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
-import { pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
+import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { criarAmbiente } from '#som/lugar/som-do-lugar';
 import { criarMotorDoAudio, type MotorDoAudio } from '#som/motor/motor-de-som';
 import { escolherFaixa } from '#som/musica/escolha-da-musica';
-import { criarReacoesDoSom, type Tocado } from '#som/reacoes/reacoes';
+import { criarReacoesDoSom } from '#som/reacoes/reacoes';
+import type { Tocado } from '#som/reacoes/reagir-a-ferramentas';
 
 export function comecarAudio(jogo: Jogo): MotorDoAudio {
   const audio = criarMotorDoAudio();

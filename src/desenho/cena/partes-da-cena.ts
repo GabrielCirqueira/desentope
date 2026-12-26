@@ -2,8 +2,8 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
-import { TOM_DO_LODO } from '#configuracao/regioes/regioes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarDesenhoDasVendas } from '#desenho/comercio/venda';
 import { criarFogos } from '#desenho/efeitos/fogos';

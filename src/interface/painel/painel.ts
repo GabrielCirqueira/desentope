@@ -39,8 +39,8 @@ export interface Painel {
   definirSubida(fracao: number): void;
 }
 
-export function criarPainel(pai: HTMLElement): Painel {
-  const raiz = criarElemento(pai, 'hud');
+/** As peças da tela, na ordem em que ficam uma sobre a outra. */
+function montarPartes(raiz: HTMLElement) {
   const contador = criarContador(raiz);
   const bolso = criarBolso(raiz);
   const barraDeFerramentas = criarBarraDeFerramentas(raiz);
@@ -58,6 +58,25 @@ export function criarPainel(pai: HTMLElement): Painel {
   const medidor = criarMedidorDaPa(raiz);
   const venda = criarAvisoDaVenda(raiz);
   partes.push(medidor, venda);
+  return { contador, bolso, barraDeFerramentas, medidor, venda, partes };
+}
+
+/** Na praça conta os raros; fora dela, as moedas antigas. */
+function mostrarRaro(
+  achados: ReturnType<typeof criarAchados>,
+  id: Parameters<ReturnType<typeof criarAchados>['raro']>[0],
+  estado: EstadoDoJogo,
+) {
+  if (estado.regiao === 'plaza') achados.raro(id, estado.rarosAchados.length);
+  else {
+    const moedas = estado.reabertura.moedasAchadas?.filter(Boolean).length ?? 0;
+    achados.raro(id, moedas, estado.areas.length);
+  }
+}
+
+export function criarPainel(pai: HTMLElement): Painel {
+  const raiz = criarElemento(pai, 'hud');
+  const { contador, bolso, barraDeFerramentas, medidor, venda, partes } = montarPartes(raiz);
   const dicas = criarDicas(raiz);
   const faixa = criarMarco(
     raiz,
@@ -85,11 +104,7 @@ export function criarPainel(pai: HTMLElement): Painel {
       if (evento.type === 'raroColetado') bolso.ganho(evento.dinheiro);
       if (evento.type === 'rasteloSolto' && evento.dinheiro > 0) bolso.ganho(evento.dinheiro);
       if (evento.type === 'raroColetado') {
-        if (estado.regiao === 'plaza') achados.raro(evento.id, estado.rarosAchados.length);
-        else {
-          const moedas = estado.reabertura.moedasAchadas?.filter(Boolean).length ?? 0;
-          achados.raro(evento.id, moedas, estado.areas.length);
-        }
+        mostrarRaro(achados, evento.id, estado);
       }
       medidor.reagir(evento);
       barraDeFerramentas.reagir(evento);

@@ -7,7 +7,7 @@ import { vazioAutomatico } from '#regras/ferramentas/comum/niveis-altos';
 import { agarrarSolto, usarMaos } from '#regras/ferramentas/pegador/catar';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { ponte, seguirFoco } from '#regras/lixo/alvos/avisar-por-area';
+import { ponte, seguirFoco } from '#regras/lixo/usar/avisar-por-area';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

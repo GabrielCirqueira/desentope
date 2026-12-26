@@ -3,7 +3,7 @@ import { VARRIDA } from '#configuracao/lixo/soltos';
 import { podeFicarEm } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { mudarDeLugar } from '#regras/lixo/alvos/grade-de-alvos';
-import { blocosEm } from '#regras/objetos-grandes/objetos-grandes';
+import { blocosEm } from '#regras/objetos-grandes/grandes-no-caminho';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

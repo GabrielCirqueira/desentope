@@ -113,6 +113,13 @@ function guardar(cabeca: Object3D, { jogador }: EstadoDoJogo, pronto: number): v
   cabeca.position.y -= VIEW.guardadoEmMetros * (1 - pronto);
 }
 
+function esconderTudo(cabecas: ReturnType<typeof criarCabecasDoChao>): void {
+  for (const { cabeca, cabo } of cabecas.values()) {
+    cabeca.visible = false;
+    if (cabo) cabo.visible = false;
+  }
+}
+
 export function criarDesenhoDaFerramentaDoChao(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -127,13 +134,6 @@ export function criarDesenhoDaFerramentaDoChao(
   let mostrado = true;
   const partePronta = criarPronto();
 
-  const esconderTudo = (): void => {
-    for (const { cabeca, cabo } of cabecas.values()) {
-      cabeca.visible = false;
-      if (cabo) cabo.visible = false;
-    }
-  };
-
   return {
     definirVisivel(visivel: boolean): void {
       mostrado = visivel;
@@ -147,7 +147,7 @@ export function criarDesenhoDaFerramentaDoChao(
         !ehPlantio(estado) &&
         !estado.brinquedos.passeio;
       const pronto = partePronta(segurado, dtEmSegundos);
-      esconderTudo();
+      esconderTudo(cabecas);
       espuma.esconder();
       gotas.atualizar(dtEmSegundos);
       const pose = troca(

@@ -1,8 +1,8 @@
 // Gancho 20: a segunda corda, até o outro objeto grande preso, com a garra dela.
 import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import { ancoraDe } from '#desenho/ferramentas/gancho/ancora-do-gancho';
 import { criarCorda } from '#desenho/ferramentas/gancho/corda';
-import { ancoraDe } from '#desenho/ferramentas/gancho/gancho-lancado';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const PARA_CIMA = new Vector3(0, 1, 0);

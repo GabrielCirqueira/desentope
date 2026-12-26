@@ -2,7 +2,8 @@
 // muda de nome, o TypeScript acerta aqui também.
 
 import type { Tela } from '#aplicacao/abertura/caminhos-entre-telas';
-import type { Palco, Receita } from '#aplicacao/desenvolvimento/palco';
+import type { Palco } from '#aplicacao/desenvolvimento/palco';
+import type { Receita } from '#aplicacao/desenvolvimento/receita-do-palco';
 import { abrirTelaDoDesenvolvimento } from '#aplicacao/desenvolvimento/telas-prontas';
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';

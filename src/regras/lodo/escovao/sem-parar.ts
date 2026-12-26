@@ -2,7 +2,7 @@
 
 import { SEQUENCIA } from '#configuracao/comercio/sem-parar';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
-import type { EstadoDaFerramentaDoChao } from '#regras/lodo/estado-do-escovao';
+import type { EstadoDaFerramentaDoChao } from '#regras/lodo/escovao/estado-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { temVantagem } from '#regras/reabertura/vantagens-das-lojas';
 

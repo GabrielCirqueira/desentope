@@ -5,8 +5,9 @@ import {
   MARGEM_DA_BORDA_EM_METROS,
   PONTOS_DO_ENFEITE,
 } from '#configuracao/lixo/espalhamento';
+import { ENTRADA_DA_REGIAO } from '#configuracao/regioes/aparencia-das-regioes';
 import { LADEIRAS } from '#configuracao/regioes/espaco-ocupado';
-import { ENTRADA_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { alturaDoPasso } from '#regras/jogador/jogador';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 

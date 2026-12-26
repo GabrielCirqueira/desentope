@@ -16,7 +16,7 @@ import type {
 import { semAusentes } from '#plataforma/partida-salva/sem-ausentes';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
-import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import type { PoseDoJogador } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDaArea } from '#regras/lixo/areas/areas';

@@ -4,8 +4,9 @@
 import { PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { MUNDO } from '#configuracao/agua/agua-na-tela';
 import { ABERTURA } from '#configuracao/jogador/camera';
+import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
-import { type IdDaRegiao, TOM_DO_LODO } from '#configuracao/regioes/regioes';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { lodoDaPrevia, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
 import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 

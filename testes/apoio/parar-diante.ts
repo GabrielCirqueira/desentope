@@ -5,7 +5,7 @@ import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
-import { distanciaDaCabeca, pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
+import { distanciaDaCabeca, pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao, dadosDe, type Posto } from '#regras/regioes/dados-da-regiao';
 import { passo } from './passo-vigiado';

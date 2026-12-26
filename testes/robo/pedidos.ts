@@ -17,7 +17,10 @@ import {
   quantidadeDeCarrinhos,
 } from '#regras/feira/carga-do-carrinho';
 import { materialDe, possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import {
+  espacoDoRastelo,
+  quantidadeDeRastelos,
+} from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';

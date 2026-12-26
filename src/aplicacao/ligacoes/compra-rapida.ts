@@ -12,13 +12,8 @@ import { finalOcupado } from '#regras/final/final-ocupado';
 /** Teclas que escondem partes da tela, e a classe que cada uma liga. */
 const CHAVES_DO_ESCONDERIJO: Record<string, string> = { KeyH: 'photo', KeyJ: 'sem-pedido' };
 
-export function comecarLojaRapida(
-  ui: HTMLElement,
-  jogo: Jogo,
-  estaTocando: () => boolean,
-  painel: Painel,
-  tocar: (som: 'noMoney' | 'cardKey') => void,
-) {
+/** A compra pelos cartões, que avisa quando falta dinheiro. */
+function criarCompra(jogo: Jogo, painel: Painel, tocar: (som: 'noMoney' | 'cardKey') => void) {
   /** Compra a melhoria pedida (os cartões do E). */
   const comprar = (melhoria: (typeof IDS_DA_MELHORIA)[number]) => {
     if (podeComprar(jogo.estado, melhoria))
@@ -26,6 +21,17 @@ export function comecarLojaRapida(
     painel.negar(melhoria);
     tocar('noMoney');
   };
+  return comprar;
+}
+
+export function comecarLojaRapida(
+  ui: HTMLElement,
+  jogo: Jogo,
+  estaTocando: () => boolean,
+  painel: Painel,
+  tocar: (som: 'noMoney' | 'cardKey') => void,
+) {
+  const comprar = criarCompra(jogo, painel, tocar);
   let ultimaFerramenta: IdDaFerramentaDeGari = 'scrubber';
   /** Passa a ferramenta para a mão e lembra a anterior, para o X voltar a ela. */
   const escolher = (ferramenta: IdDaFerramentaDeGari) => {

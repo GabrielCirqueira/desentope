@@ -7,10 +7,10 @@ import { ehFerramentaDoGolpe, zerarGolpe } from '#regras/ferramentas/golpe/golpe
 import { atualizarPa } from '#regras/ferramentas/pa/pa';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { usarUmaVez } from '#regras/lixo/alvos/uma-puxada';
-import { arrancar, estaLigado, puxarParceiro } from '#regras/lixo/alvos/usar-gancho';
-import { atualizarUsoDoGolpe } from '#regras/lixo/alvos/usar-golpe';
-import { escolherSolto, esvaziarGarrafas, puxarTaxa } from '#regras/lixo/alvos/usar-pegador';
+import { usarUmaVez } from '#regras/lixo/usar/uma-puxada';
+import { arrancar, estaLigado, puxarParceiro } from '#regras/lixo/usar/usar-gancho';
+import { atualizarUsoDoGolpe } from '#regras/lixo/usar/usar-golpe';
+import { escolherSolto, esvaziarGarrafas, puxarTaxa } from '#regras/lixo/usar/usar-pegador';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';

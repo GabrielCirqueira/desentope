@@ -1,6 +1,6 @@
 // A ferramenta que aparece na mão e a troca entre elas.
-import { Group, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
-import { ANEIS_DO_NIVEL } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+
+import { type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import {
   DESENHO_DA_FERRAMENTA,
   type IdDoDesenhoDaFerramenta,
@@ -10,41 +10,11 @@ import {
 import { CAMERA } from '#configuracao/jogador/camera';
 import { acrescentarLuzes } from '#desenho/ambiente/luzes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import { acrescentarAneisDoNivel } from '#desenho/ferramentas/comum/anel-de-nivel';
-import {
-  type ComportamentoDaFerramenta,
-  type Curva,
-  criarFerramenta,
-  type DesvioDaMao,
+import type {
+  ComportamentoDaFerramenta,
+  DesvioDaMao,
 } from '#desenho/ferramentas/comum/comportamento';
-import { curvaDoGancho } from '#desenho/ferramentas/curvas/gancho';
-import { curvaDoGolpe } from '#desenho/ferramentas/curvas/golpe';
-import { curvaDaMangueira } from '#desenho/ferramentas/curvas/mangueira';
-import { curvaDaMao } from '#desenho/ferramentas/curvas/mao';
-import { curvaDaPa } from '#desenho/ferramentas/curvas/pa';
-import { curvaDaAlavanca } from '#desenho/ferramentas/curvas/pe-de-cabra';
-import { curvaDoPegador } from '#desenho/ferramentas/curvas/pegador';
-import { curvaDoRastelo } from '#desenho/ferramentas/curvas/rastelo';
-import { curvaDoSoprador } from '#desenho/ferramentas/curvas/soprador';
-import { curvaDaSuccao } from '#desenho/ferramentas/curvas/succao';
-import { curvaDaVassoura } from '#desenho/ferramentas/curvas/vassoura';
-import { dividirGancho } from '#desenho/ferramentas/gancho/partes-do-gancho';
-import { carregarPa } from '#desenho/ferramentas/pa/pa';
-
-const CURVAS: Record<IdDoDesenhoDaFerramenta, Curva> = {
-  broom: curvaDaVassoura,
-  grabber: curvaDoPegador,
-  rake: curvaDoRastelo,
-  blower: curvaDoSoprador,
-  hand: curvaDaMao,
-  shovel: curvaDaPa,
-  hook: curvaDoGancho,
-  hose: curvaDaMangueira,
-  suction: curvaDaSuccao,
-  axe: curvaDoGolpe,
-  sledgehammer: curvaDoGolpe,
-  crowbar: curvaDaAlavanca,
-};
+import { criarMontador, moverNaTroca } from '#desenho/ferramentas/comum/trocar-ferramenta';
 
 export interface DesenhoDaFerramenta {
   /** Nulo: a mão fica sem nada (o Escovão tem desenho próprio). */
@@ -70,24 +40,8 @@ export interface DesenhoDaFerramenta {
   desenhar(desenhista: WebGLRenderer): void;
 }
 
-/** O gancho se divide em cabo e garra, e a pá ganha o torrão; as outras são o modelo. */
-function formaDe(
-  id: IdDoDesenhoDaFerramenta,
-  modelo: Object3D,
-  modelos: AcervoDeModelos,
-): Object3D {
-  if (id === 'hook') return dividirGancho(modelo);
-  return id === 'shovel' ? carregarPa(modelo, modelos) : modelo;
-}
-
-/** Gira o modelo em volta do cabo, por dentro: o gesto continua somando na ferramenta inteira. */
-function rolado(modelo: Object3D, rolagemEmRadianos: number | undefined): Object3D {
-  if (!rolagemEmRadianos) return modelo;
-  modelo.rotation.y += rolagemEmRadianos;
-  return new Group().add(modelo);
-}
-
-export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFerramenta {
+/** A ferramenta na mão tem cena, luz e câmera próprias: nunca atravessa parede. */
+function criarCenaDaMao() {
   const cena = new Scene();
   acrescentarLuzes(cena);
   const camera = new PerspectiveCamera(
@@ -96,6 +50,11 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
     CAMERA.pertoEmMetros,
     10,
   );
+  return { cena, camera };
+}
+
+export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFerramenta {
+  const { cena, camera } = criarCenaDaMao();
   const ferramentas = new Map<IdDoDesenhoDaFerramenta, ComportamentoDaFerramenta>();
   const aneis = new Map<IdDoDesenhoDaFerramenta, (nivel: number) => void>();
   let mostrado: IdDoDesenhoDaFerramenta | null = null;
@@ -104,32 +63,11 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
   let trocaRestante = 0;
   let segurado = false;
 
-  const montar = (id: IdDoDesenhoDaFerramenta): ComportamentoDaFerramenta => {
-    const sensacao = SENSACAO_DA_FERRAMENTA[id];
-    let ferramenta = ferramentas.get(id);
-    if (!ferramenta) {
-      const modelo = modelos.pegarModelo(sensacao.model);
-      const parte = sensacao.parte ? modelo.getObjectByName(sensacao.parte) : undefined;
-      const forma = rolado(formaDe(id, parte ?? modelo, modelos), sensacao.rolagemEmRadianos);
-      ferramenta = criarFerramenta(forma, sensacao, CURVAS[id]);
-      const altura = ANEIS_DO_NIVEL.alturaEmMetros[id];
-      if (altura) aneis.set(id, acrescentarAneisDoNivel(ferramenta.objeto, altura));
-    }
-    ferramentas.set(id, ferramenta);
-    cena.add(ferramenta.objeto);
-    return ferramenta;
-  };
+  const montar = criarMontador(modelos, cena, ferramentas, aneis);
 
   const animarTroca = (dtEmSegundos: number): void => {
     trocaRestante = Math.max(0, trocaRestante - dtEmSegundos);
-    const progresso = 1 - trocaRestante / DESENHO_DA_FERRAMENTA.trocaEmSegundos;
-    // Primeira metade: a antiga desce. Segunda: a nova sobe.
-    const saindo = progresso < 0.5;
-    if (anterior) anterior.objeto.visible = saindo;
-    if (atual) atual.objeto.visible = !saindo;
-    const baixo =
-      Math.abs(saindo ? progresso : 1 - progresso) * 2 * DESENHO_DA_FERRAMENTA.quedaDaTrocaEmMetros;
-    (saindo ? anterior : atual)?.atualizar(dtEmSegundos, baixo);
+    moverNaTroca(anterior, atual, trocaRestante, dtEmSegundos);
     if (trocaRestante > 0 || !anterior) return;
     cena.remove(anterior.objeto);
     anterior = null;

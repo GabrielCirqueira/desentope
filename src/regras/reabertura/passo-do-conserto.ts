@@ -1,6 +1,6 @@
 // O que o E segurado faz a cada passo.
 import { PLANTIO } from '#configuracao/parque/plantio';
-import { PORTAL } from '#configuracao/regioes/regioes';
+import { PORTAL } from '#configuracao/regioes/portoes';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

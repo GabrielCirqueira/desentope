@@ -12,7 +12,7 @@ import {
   possuiFerramenta,
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
-import { quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import { quantidadeDeRastelos } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvo';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';

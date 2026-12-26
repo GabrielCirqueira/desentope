@@ -3,7 +3,8 @@
 // mas o estado delas (lodo, alvos, áreas) ainda não nasce.
 
 import { COMECO_DO_JOGADOR } from '#configuracao/jogador/corpo';
-import { ENTRADA_DA_REGIAO, type IdDaRegiao, REGIOES } from '#configuracao/regioes/regioes';
+import { ENTRADA_DA_REGIAO } from '#configuracao/regioes/aparencia-das-regioes';
+import { type IdDaRegiao, REGIOES } from '#configuracao/regioes/regioes';
 import { carrinhoDisponivel, estacionarCarrinhoNaPessoa } from '#regras/feira/carga-do-carrinho';
 import { codificarLodo, decodificarLodo } from '#regras/lodo/lodo-compactado';
 import type { EstadoDoJogo } from '#regras/partida/estado';

@@ -1,5 +1,5 @@
 // O vendedor da feira: uma fala de vez em quando, vinda da barraca montada mais perto.
-import { VIDA_DO_SOM } from '#configuracao/som/sons';
+import { VIDA_DO_SOM } from '#configuracao/som/volumes-e-canais';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';

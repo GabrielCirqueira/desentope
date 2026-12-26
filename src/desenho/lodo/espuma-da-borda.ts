@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DA_FERRAMENTA_DO_CHAO } from '#configuracao/lixo/sensacao-da-puxada';
-import { pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
+import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const ESPUMA = DESENHO_DA_FERRAMENTA_DO_CHAO.espuma;

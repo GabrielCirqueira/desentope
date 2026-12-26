@@ -16,7 +16,7 @@ import {
   pegarModelosDoAlvoDetalhado,
   pegarModelosDoRaro,
 } from '#desenho/lixo/pecas/modelos-dos-lixos';
-import { pegarModelosDaReabertura } from '#desenho/reabertura/reabertura';
+import { pegarModelosDaReabertura } from '#desenho/reabertura/itens-da-reabertura';
 import { pegarModelosDaRegiao } from '#desenho/regioes/regiao';
 
 /** As ferramentas de chão e o placar. */

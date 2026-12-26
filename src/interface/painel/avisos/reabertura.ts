@@ -25,6 +25,26 @@ interface TextoDoAviso {
   tipo: string;
 }
 
+/** O aviso de dinheiro que entrou sem ser de venda. */
+function avisoDeDinheiro(evento: EventoDoJogo): TextoDoAviso | null {
+  switch (evento.type) {
+    case 'aluguelDaBarraca':
+      return { titulo: t('stall.rent'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
+    case 'plantaRegada':
+      return {
+        titulo: t('plant.watered'),
+        detalhe: `+${dinheiro(evento.dinheiro)}`,
+        tipo: 'aluguel',
+      };
+    case 'bonusDoGrande':
+      return { titulo: t('big.bonus'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
+    case 'aluguelPago':
+      return { titulo: `+${dinheiro(evento.dinheiro)}`, detalhe: t('shop.rent'), tipo: 'aluguel' };
+    default:
+      return null;
+  }
+}
+
 /** O aviso que cada evento da reabertura mostra, se mostrar algum. */
 function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso | null {
   switch (evento.type) {
@@ -50,16 +70,6 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
         detalhe: '',
         tipo: 'aluguel',
       };
-    case 'aluguelDaBarraca':
-      return { titulo: t('stall.rent'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
-    case 'plantaRegada':
-      return {
-        titulo: t('plant.watered'),
-        detalhe: `+${dinheiro(evento.dinheiro)}`,
-        tipo: 'aluguel',
-      };
-    case 'bonusDoGrande':
-      return { titulo: t('big.bonus'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
     case 'brinquedoUsado':
       return { titulo: t(`toy.${evento.id}` as ChaveDoTexto), detalhe: '', tipo: 'pedido' };
     case 'finalAcabou':
@@ -70,8 +80,6 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
         detalhe: t('city.thanks'),
         tipo: 'loja',
       };
-    case 'aluguelPago':
-      return { titulo: `+${dinheiro(evento.dinheiro)}`, detalhe: t('shop.rent'), tipo: 'aluguel' };
     case 'consertoPronto': {
       return {
         titulo: t('repair.thanks'),
@@ -88,7 +96,7 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
     case 'cachorroEncontrado':
       return { titulo: t('request.dogFound'), detalhe: '', tipo: 'pedido' };
     default:
-      return null;
+      return avisoDeDinheiro(evento);
   }
 }
 

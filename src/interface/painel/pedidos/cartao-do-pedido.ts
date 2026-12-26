@@ -36,6 +36,21 @@ function perto(estado: EstadoDoJogo, mandante: Mandante): boolean {
   return Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z) <= PEDIDO.ofertaEmMetros;
 }
 
+/** O anel em volta do retrato enquanto o prêmio vale o dobro. */
+function anel(
+  partes: ReturnType<typeof criarPartes>,
+  estado: EstadoDoJogo,
+  regras: RegrasDoPedido,
+): void {
+  const { pedido } = estado.reabertura;
+  const passou = estado.segundosJogados - pedido.aceitoEmSegundos;
+  const esquerda =
+    pedido.etapa === 'accepted' && regras.bonusEmSegundos ? regras.bonusEmSegundos : 0;
+  const parte = esquerda > 0 ? Math.max(0, 1 - passou / esquerda) : 0;
+  partes.rosto.classList.toggle('com-prazo', parte > 0);
+  partes.rosto.style.setProperty('--resta', `${Math.round(parte * 360)}deg`);
+}
+
 export function criarCartaoDoPedido(pai: HTMLElement) {
   const partes = criarPartes(pai);
   let mandante: Mandante = 'cida';
@@ -61,17 +76,6 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
     partes.chave.hidden = !oferecido;
     partes.tarefa.hidden = oferecido;
     partes.barra.hidden = oferecido;
-  }
-
-  /** O anel em volta do retrato enquanto o prêmio vale o dobro. */
-  function anel(estado: EstadoDoJogo, regras: RegrasDoPedido): void {
-    const { pedido } = estado.reabertura;
-    const passou = estado.segundosJogados - pedido.aceitoEmSegundos;
-    const esquerda =
-      pedido.etapa === 'accepted' && regras.bonusEmSegundos ? regras.bonusEmSegundos : 0;
-    const parte = esquerda > 0 ? Math.max(0, 1 - passou / esquerda) : 0;
-    partes.rosto.classList.toggle('com-prazo', parte > 0);
-    partes.rosto.style.setProperty('--resta', `${Math.round(parte * 360)}deg`);
   }
 
   function comemorar(quantia: number): void {
@@ -102,7 +106,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
       mandante = pedido.mandante;
       partes.cartao.hidden = pedido.etapa === 'offered' && !perto(estado, mandante);
       escrever(estado, regras);
-      anel(estado, regras);
+      anel(partes, estado, regras);
       const parte = Math.min(1, pedido.progresso / Math.max(1, regras.quantia));
       partes.enchimento.style.width = `${Math.round(parte * 100)}%`;
     },

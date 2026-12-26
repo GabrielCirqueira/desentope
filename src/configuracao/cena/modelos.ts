@@ -1,381 +1,49 @@
-// Registro de todos os modelos. O resto do código usa o nome, nunca o caminho.
-// `lote3` é o kit modular da praça (docs/referencia/kit-modular.md). Cadastrar não é carregar:
-// o mapa carrega os que pede.
-export type GrupoDaCarga = 'lote1' | 'lote2' | 'lote3' | 'lote6' | 'lote8' | 'lote9';
+// Cadastro de todos os modelos. O resto do código usa o nome, nunca o caminho.
+// Cadastrar não é carregar: cada mapa carrega os que pede.
 
+import { CENARIO } from '#configuracao/cena/pastas/cenario';
+import { ENFEITES } from '#configuracao/cena/pastas/enfeites';
+import { FERRAMENTAS } from '#configuracao/cena/pastas/ferramentas';
+import { GENTE } from '#configuracao/cena/pastas/gente';
+import { GRANDES } from '#configuracao/cena/pastas/grandes';
+import { KIT } from '#configuracao/cena/pastas/kit';
+import { LIXO } from '#configuracao/cena/pastas/lixo';
+import { MONTES } from '#configuracao/cena/pastas/montes';
+import { POSTOS } from '#configuracao/cena/pastas/postos';
+import { BUEIRO, RALOS } from '#configuracao/cena/pastas/ralos';
+import { RAROS } from '#configuracao/cena/pastas/raros';
+import { SUJEIRA } from '#configuracao/cena/pastas/sujeira';
+
+/** Pasta de `public/models/` e os nomes que ela tem. */
 const PASTAS = {
-  lote1: {
-    clog: ['drain', 'pipe', 'layer-1-leaves', 'layer-2-bags'],
-    trash: ['leaf-wide', 'leaf-thin', 'twig-leaves', 'bag-black', 'bag-white', 'bag-torn'],
-    tools: ['hand', 'shovel'],
-    scenery: [
-      'plaza-floor',
-      'sidewalk',
-      'platform',
-      'lamp-post',
-      'tree',
-      'planter',
-      'newsstand',
-      'car',
-      'bench',
-      'bicycle',
-      'cone',
-      'trash-bin',
-      'vacuum-truck',
-      'building-a',
-      'building-b',
-      'building-c',
-    ],
-    stations: ['dumpster', 'shop'],
-  },
-  lote2: {
-    clog: [
-      'final-plug',
-      'layer-3-bottles',
-      'layer-4-mud',
-      'layer-5-wood',
-      'layer-6-tires',
-      'layer-7-metal',
-      'layer-8-concrete',
-    ],
-    trash: [
-      'bottle',
-      'bottle-crushed',
-      'can',
-      'jug',
-      'mud-small',
-      'mud-big',
-      'mud-slab',
-      'plank',
-      'crate-broken',
-      'log',
-      'tire-car',
-      'tire-motorcycle',
-      'metal-pipe',
-      'metal-sheet',
-      'gear',
-      'hubcap',
-      'concrete-block',
-      'concrete-rebar',
-      'stone',
-    ],
-    tools: ['hook', 'hose', 'suction'],
-    stations: ['shelf'],
-    rares: [
-      'clover',
-      'nest',
-      'kite',
-      'wallet',
-      'umbrella',
-      'flip-flop',
-      'message-bottle',
-      'glasses',
-      'old-phone',
-      'watch',
-      'old-coin',
-      'rubber-duck',
-      'guitar',
-      'paddle',
-      'beach-chair',
-      'helmet',
-      'skateboard',
-      'soccer-ball',
-      'trophy',
-      'golden-bicycle',
-      'safe',
-      'garden-gnome',
-      'statue',
-      'fossil',
-    ],
-  },
-  lote8: {
-    tools: [
-      'axe',
-      'axe-2',
-      'axe-3',
-      'crowbar',
-      'grabber-2',
-      'grabber-3',
-      'hook-2',
-      'hook-3',
-      'hose-2',
-      'hose-3',
-      'rake-2',
-      'rake-3',
-      'shovel-2',
-      'shovel-3',
-      'sledgehammer',
-      'sledgehammer-2',
-      'sledgehammer-3',
-    ],
-    trash: [
-      'bag-recycle',
-      'bike-wheel',
-      'branch',
-      'bricks',
-      'bucket',
-      'chair-broken',
-      'concrete-pipe',
-      'flower-pot',
-      'fruit-net',
-      'frying-pan',
-      'glass-bottle',
-      'inner-tube',
-      'jar',
-      'mud-roots',
-      'old-flowers',
-      'paint-can',
-      'pallet',
-      'palm-leaf',
-      'pine-cone',
-      'rain-boot',
-      'sack-burlap',
-      'shampoo',
-      'tile-shards',
-      'tire-half',
-    ],
-    piles: [
-      'bags-long',
-      'bags-tall',
-      'bottles-crates',
-      'bottles-long',
-      'leaves-garden',
-      'leaves-long',
-      'leaves-tall',
-      'metal-long',
-      'metal-tall',
-      'mud-long',
-      'mud-tall',
-      'rubble-long',
-      'rubble-tall',
-      'tires-row',
-      'tires-stacks',
-      'wood-pallets',
-      'wood-tepee',
-    ],
-  },
-  lote6: {
-    tools: ['hand-brush', 'push-broom', 'mop', 'squeegee', 'floor-scrubber', 'mega-scrubber'],
-    props: ['scoreboard'],
-  },
-  lote3: {
-    kit: [
-      'bollard',
-      'building-a-balcony',
-      'building-a-blank',
-      'building-a-windows',
-      'building-b-balcony',
-      'building-b-blank',
-      'building-b-windows',
-      'building-c-balcony',
-      'building-c-blank',
-      'building-c-windows',
-      'building-door',
-      'building-roof',
-      'building-roof-tank',
-      'building-shop-blue',
-      'building-shop-green',
-      'building-shop-red',
-      'curb-corner',
-      'curb-ramp',
-      'curb-straight',
-      'edge-pipe',
-      'edge-post',
-      'edge-ramp',
-      'edge-stairs',
-      'edge-wall',
-      'fence-gate',
-      'fence-post',
-      'fence-rail',
-      'floor-border',
-      'floor-border-corner',
-      'floor-brick',
-      'floor-center',
-      'floor-deck',
-      'floor-dirt',
-      'floor-drain',
-      'floor-grass',
-      'floor-large',
-      'floor-plain',
-      'floor-plain-b',
-      'floor-star',
-      'floor-wave',
-      'hedge',
-      'hedge-post',
-      'road-corner',
-      'road-cross',
-      'road-crosswalk',
-      'road-end',
-      'road-straight',
-      'road-tee',
-      'rope-post',
-      'rope-rail',
-      'sidewalk-plain',
-      'sidewalk-tree',
-      'wall-low',
-      'wall-low-post',
-    ],
-    props: [
-      'bike-rack',
-      'bus-stop',
-      'bush',
-      'cafe-table',
-      'chess-table',
-      'flower-bed',
-      'fountain',
-      'gazebo',
-      'hydrant',
-      'lamp-globe',
-      'mailbox',
-      'monument',
-      'palm',
-      'phone-booth',
-      'picnic-table',
-      'planter-square',
-      'popcorn-cart',
-      'recycling-bins',
-      'seesaw',
-      'slide',
-      'stop-sign',
-      'street-sign',
-      'swing',
-      'traffic-light',
-      'tree-large',
-    ],
-    trash: [
-      'apple-core',
-      'banana-peel',
-      'cardboard-box',
-      'egg-carton',
-      'fish-bone',
-      'milk-carton',
-      'newspaper',
-      'old-shoe',
-      'paper-cup',
-      'pizza-box',
-      'snack-bag',
-      'tin-can',
-    ],
-    piles: [
-      'bags',
-      'bottles',
-      'leaves-large',
-      'leaves-medium',
-      'leaves-small',
-      'metal',
-      'mixed',
-      'mud',
-      'rubble',
-      'tires',
-      'wood',
-    ],
-    big: [
-      'bathtub',
-      'fridge',
-      'mattress',
-      'old-tv',
-      'shopping-cart',
-      'sofa',
-      'stove',
-      'toilet',
-      'tractor-tire',
-      'wardrobe',
-      'washing-machine',
-    ],
-    dirt: [
-      'moss-patch',
-      'mud-splat-a',
-      'mud-splat-b',
-      'mud-splat-c',
-      'oil-stain',
-      'puddle',
-      'weeds',
-    ],
-    drains: ['clog-leaves', 'clog-trash', 'drain-gutter', 'drain-small'],
-    tools: ['broom', 'grabber', 'leaf-blower', 'rake', 'wheelbarrow'],
-  },
-  // Lotes 9 e 10: guardados, nada os carrega ainda (docs/historico/importados/modelos-lotes-9-e-10.md).
-  lote9: {
-    kit: [
-      'shop-bakery',
-      'shop-pharmacy',
-      'shop-market',
-      'shop-bar',
-      'shop-icecream',
-      'shop-barber',
-      'shop-florist',
-      'shop-bookstore',
-      'shop-closed',
-    ],
-    props: [
-      'bench-broken',
-      'lamp-post-broken',
-      'fountain-broken',
-      'swing-broken',
-      'bus-stop-broken',
-      'popcorn-cart-broken',
-      'planter-square-broken',
-      'cafe-table-broken',
-      'stall-fruit',
-      'stall-fish',
-      'stall-pastel',
-      'crate-wood',
-      'crate-tomato',
-      'market-scale',
-      'grain-sacks',
-      'shopping-trolley',
-      'bone',
-    ],
-    big: [
-      'piano',
-      'vending-machine',
-      'rowboat',
-      'kiddie-pool',
-      'filing-cabinet',
-      'concrete-mixer',
-      'water-tank',
-      'pool-table',
-      'arcade',
-    ],
-    people: ['grandma', 'man', 'baker', 'kid', 'dog', 'cat'],
-  },
-} as const satisfies Record<GrupoDaCarga, Record<string, readonly string[]>>;
+  clog: BUEIRO,
+  trash: LIXO,
+  tools: FERRAMENTAS,
+  scenery: CENARIO,
+  stations: POSTOS,
+  rares: RAROS,
+  piles: MONTES,
+  props: ENFEITES,
+  kit: KIT,
+  big: GRANDES,
+  dirt: SUJEIRA,
+  drains: RALOS,
+  people: GENTE,
+} as const;
 
-type NomesEm<Grupo> = Grupo extends unknown
-  ? {
-      [Pasta in keyof Grupo]: Grupo[Pasta] extends readonly (infer Nome)[] ? Nome : never;
-    }[keyof Grupo]
-  : never;
-export type NomeDoModelo =
-  | NomesEm<(typeof PASTAS)['lote1']>
-  | NomesEm<(typeof PASTAS)['lote2']>
-  | NomesEm<(typeof PASTAS)['lote3']>
-  | NomesEm<(typeof PASTAS)['lote6']>
-  | NomesEm<(typeof PASTAS)['lote8']>
-  | NomesEm<(typeof PASTAS)['lote9']>;
+export type PastaDosModelos = keyof typeof PASTAS;
+export type NomeDoModelo = (typeof PASTAS)[PastaDosModelos][number];
 
 export interface EntradaDoModelo {
   nome: NomeDoModelo;
+  /** Sem a pasta base: quem carrega junta com a pasta do nível de qualidade. */
   caminho: string;
-  grupo: GrupoDaCarga;
+  pasta: PastaDosModelos;
 }
 
-function listarGrupo(grupo: GrupoDaCarga): EntradaDoModelo[] {
-  return Object.entries(PASTAS[grupo]).flatMap(([pasta, nomes]) =>
-    (nomes as readonly NomeDoModelo[]).map((nome) => ({
-      nome,
-      /** Sem a pasta base: quem carrega junta com a pasta do nível de qualidade. */
-      caminho: `${pasta}/${nome}.glb`,
-      grupo,
-    })),
-  );
-}
+const listarPasta = (pasta: PastaDosModelos): EntradaDoModelo[] =>
+  PASTAS[pasta].map((nome) => ({ nome, caminho: `${pasta}/${nome}.glb`, pasta }));
 
-export const MODELOS: readonly EntradaDoModelo[] = [
-  ...listarGrupo('lote1'),
-  ...listarGrupo('lote2'),
-  ...listarGrupo('lote3'),
-  ...listarGrupo('lote6'),
-  ...listarGrupo('lote8'),
-  ...listarGrupo('lote9'),
-];
+export const MODELOS: readonly EntradaDoModelo[] = (
+  Object.keys(PASTAS) as PastaDosModelos[]
+).flatMap(listarPasta);

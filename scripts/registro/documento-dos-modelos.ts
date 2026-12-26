@@ -96,7 +96,7 @@ const linhas: Linha[] = [...todos].sort().map((caminho) => {
   const linha: Linha = {
     caminho,
     nome,
-    grupo: entrada?.grupo ?? '?',
+    grupo: entrada?.pasta ?? '?',
     temNormal: normal.has(caminho),
     temLuz: luz.has(caminho),
     registered: entrada !== undefined,
@@ -207,11 +207,5 @@ for (const pasta of pastas) {
     paraFora.push(`- \`${pasta}/\`: ${lista.map((r) => `\`${r.nome}\``).join(', ')}`);
 }
 paraFora.push('');
-paraFora.push('### 4. Modelos do lote 8', '');
-const lote8 = linhas.filter((r) => r.grupo === 'lote8');
-paraFora.push(
-  `Chegaram ${lote8.length} (ferramentas, lixos e montes). Estão cadastrados e nas duas pastas, mas **nenhum entra no sorteio da praça nem é carregado**: lixos e montes novos dependem do tópico 157, e o machado, a marreta e as versões 2 e 3 das ferramentas dos tópicos 153 e 155.`,
-  '',
-);
 writeFileSync('docs/referencia/modelos-3d.md', `${paraFora.join('\n')}\n`);
 console.log(`ok: ${linhas.length} modelos`);

@@ -39,11 +39,11 @@ function colocarEnfeite(
   return item;
 }
 
-/** Bandeirinhas esticadas sobre as barracas: aparecem quando as 8 estão montadas. */
-export function criarVidaDaFeira(grupo: Group, modelos: AcervoDeModelos) {
-  const barracas = dadosDaRegiao('market')
-    .consertos.map((conserto, indice) => ({ repair: conserto, indice }))
-    .filter(({ repair: conserto }) => conserto.montar && !conserto.plant);
+/** Uma fileira de bandeirinhas de ponta a ponta das barracas. */
+function criarBandeirinhas(
+  grupo: Group,
+  barracas: readonly { repair: { x: number; z: number } }[],
+) {
   const xs = barracas.map(({ repair: conserto }) => conserto.x);
   const zs = barracas.map(({ repair: conserto }) => conserto.z);
   const xMinimo = Math.min(...xs) - LIFE.beiralEmMetros;
@@ -72,6 +72,15 @@ export function criarVidaDaFeira(grupo: Group, modelos: AcervoDeModelos) {
     malha.setMatrixAt(i, provisorio.matrix);
   }
   grupo.add(malha);
+  return { geometria, material, malha };
+}
+
+/** Bandeirinhas esticadas sobre as barracas: aparecem quando as 8 estão montadas. */
+export function criarVidaDaFeira(grupo: Group, modelos: AcervoDeModelos) {
+  const barracas = dadosDaRegiao('market')
+    .consertos.map((conserto, indice) => ({ repair: conserto, indice }))
+    .filter(({ repair: conserto }) => conserto.montar && !conserto.plant);
+  const { geometria, material, malha } = criarBandeirinhas(grupo, barracas);
   const enfeites = barracas.map(({ repair: conserto, indice }) => {
     const itens = [
       colocarEnfeite(

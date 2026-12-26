@@ -1,0 +1,33 @@
+// Modelos cadastrados: montes.
+
+/** Montes de lixo. Ficam em `public/models/piles/`. */
+export const MONTES = [
+  'bags-long',
+  'bags-tall',
+  'bottles-crates',
+  'bottles-long',
+  'leaves-garden',
+  'leaves-long',
+  'leaves-tall',
+  'metal-long',
+  'metal-tall',
+  'mud-long',
+  'mud-tall',
+  'rubble-long',
+  'rubble-tall',
+  'tires-row',
+  'tires-stacks',
+  'wood-pallets',
+  'wood-tepee',
+  'bags',
+  'bottles',
+  'leaves-large',
+  'leaves-medium',
+  'leaves-small',
+  'metal',
+  'mixed',
+  'mud',
+  'rubble',
+  'tires',
+  'wood',
+] as const;

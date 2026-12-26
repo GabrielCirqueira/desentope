@@ -1,4 +1,5 @@
 // Consertar o que quebrou: quando dá, quanto custa e quanto demora.
+
 import { MORADORES } from '#configuracao/moradores/moradores';
 import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
 import { PLANTIO } from '#configuracao/parque/plantio';
@@ -6,36 +7,14 @@ import { ADUBO } from '#configuracao/parque/rega';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 import { temVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 export type EtapaDoConserto = 'dirty' | 'ready' | 'done';
-
-/** Sem lodo nem monte no raio em volta do ponto. */
-export function ehLimpoEmVolta(
-  estado: EstadoDoJogo,
-  x: number,
-  z: number,
-  raio: number,
-  quantidades: (alvo: Alvo) => boolean = () => true,
-): boolean {
-  for (const alvo of estado.alvos) {
-    if (alvo.pecasRestantes <= 0 || alvo.tipo === 'loose' || !quantidades(alvo)) continue;
-    if (Math.hypot(alvo.x - x, alvo.z - z) <= raio + 0.6) return false;
-  }
-  const passo = raio / 2;
-  for (let dx = -raio; dx <= raio; dx += passo) {
-    for (let dz = -raio; dz <= raio; dz += passo) {
-      if (Math.hypot(dx, dz) > raio) continue;
-      if (temLodoEm(estado.lodo, x + dx, z + dz)) return false;
-    }
-  }
-  return true;
-}
 
 /**
  * Na praça o conserto `i` é o da área `i`: lixo de uma área seguinte (o concreto travado) e mancha,

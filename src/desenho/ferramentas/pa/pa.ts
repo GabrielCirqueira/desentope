@@ -83,6 +83,34 @@ function poseDaPa(jogado: number, carga: number, paraFora: DesvioDaMao): void {
     );
 }
 
+/** Um quadro do voo do torrão, da lâmina à mochila ou à caçamba. `t` vai de 0 a 1. */
+function moverTorrao(
+  camera: PerspectiveCamera,
+  objeto: Object3D,
+  t: number,
+  arremessado: boolean,
+  cacamba: Vector3,
+  tamanho: number,
+) {
+  camera.updateMatrixWorld();
+  camera.localToWorld(from.set(...DESENHO_DA_PA.vooDe));
+  if (arremessado) ate.copy(cacamba);
+  else {
+    const [x = 0, y = 0, z = 0] = SENSACAO.voando.desvioDaMochila;
+    camera.localToWorld(ate.set(x, y, z));
+  }
+  // Para a mochila, cai cada vez mais depressa; para a caçamba, é um arremesso.
+  objeto.position.lerpVectors(from, ate, arremessado ? t : t * t);
+  const arco = arremessado
+    ? DESENHO_DA_PA.arcoDoArremessoEmMetros
+    : DESENHO_DA_PA.arcoDoVooEmMetros;
+  objeto.position.y += Math.sin(Math.PI * t) * arco;
+  objeto.rotation.set(t * DESENHO_DA_PA.rodopioDoVooEmRadianos, 0, t);
+  const { escalaDoVoo } = DESENHO_DA_PA;
+  const escalaDoFimDoVoo = arremessado ? escalaDoVoo : DESENHO_DA_PA.escalaDoFimDoVoo;
+  objeto.scale.setScalar(tamanho * (escalaDoVoo + (escalaDoFimDoVoo - escalaDoVoo) * t));
+}
+
 export function criarDesenhoDaPa(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -107,23 +135,7 @@ export function criarDesenhoDaPa(
     for (const [id, objeto] of noAr) objeto.visible = id === torrao && t < 1;
     const objeto = noAr.get(torrao);
     if (!objeto || t >= 1) return;
-    camera.updateMatrixWorld();
-    camera.localToWorld(from.set(...DESENHO_DA_PA.vooDe));
-    if (arremessado) ate.copy(cacamba);
-    else {
-      const [x = 0, y = 0, z = 0] = SENSACAO.voando.desvioDaMochila;
-      camera.localToWorld(ate.set(x, y, z));
-    }
-    // Para a mochila, cai cada vez mais depressa; para a caçamba, é um arremesso.
-    objeto.position.lerpVectors(from, ate, arremessado ? t : t * t);
-    const arco = arremessado
-      ? DESENHO_DA_PA.arcoDoArremessoEmMetros
-      : DESENHO_DA_PA.arcoDoVooEmMetros;
-    objeto.position.y += Math.sin(Math.PI * t) * arco;
-    objeto.rotation.set(t * DESENHO_DA_PA.rodopioDoVooEmRadianos, 0, t);
-    const { escalaDoVoo } = DESENHO_DA_PA;
-    const escalaDoFimDoVoo = arremessado ? escalaDoVoo : DESENHO_DA_PA.escalaDoFimDoVoo;
-    objeto.scale.setScalar(voou * (escalaDoVoo + (escalaDoFimDoVoo - escalaDoVoo) * t));
+    moverTorrao(camera, objeto, t, arremessado, cacamba, voou);
   }
 
   /** O torrão na lâmina: do material mirado, do tamanho da carga. */

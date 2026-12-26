@@ -67,35 +67,13 @@ function soltarGeometrias(modelo: Object3D): void {
   });
 }
 
-/** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
-export function criarAcervoDeModelos(
-  direcaoDosModelos: DirecaoDosModelos,
-  sombrasDoDetalhe = true,
-): AcervoDeModelos {
-  const carregador = new GLTFLoader();
-  const paleta = criarPaleta();
-  const modelos = new Map<NomeDoModelo, Object3D>();
-  const luzes = new Map<NomeDoModelo, Object3D>();
-
-  let gravado: LuzGravada | null = null;
-  const regiaoGravada = new Map<IdDaRegiao, LuzGravada>();
-  let pendente: Promise<LuzGravada> | null = null;
-
-  /** Põe no modelo o material comum e a sombra de contato gravada dele. */
-  const preparar = async (
-    raiz: Object3D,
-    direcao: DirecaoDosModelos,
-    caminho: string,
-  ): Promise<void> => {
-    pendente ??= carregarLuzGravada();
-    gravado = await pendente;
-    const luz = gravado.modelo(direcao, caminho.replace(/\.glb$/, ''));
-    gravarOclusao(raiz, luz);
-    paleta.aplicar(raiz, gravado);
-  };
-
-  /** Carrega de uma pasta e guarda no mapa dela. `aoProgresso` recebe de 0 a 1. */
-  const carregarDaPasta = async (
+/** Carrega de uma pasta e guarda no mapa dela. `aoProgresso` recebe de 0 a 1. */
+const carregarDaPasta =
+  (
+    carregador: GLTFLoader,
+    preparar: (raiz: Object3D, direcao: DirecaoDosModelos, caminho: string) => Promise<void>,
+  ) =>
+  async (
     nomes: readonly NomeDoModelo[],
     direcao: DirecaoDosModelos,
     guardados: Map<NomeDoModelo, Object3D>,
@@ -117,41 +95,70 @@ export function criarAcervoDeModelos(
     );
   };
 
-  const pegarModelo = (nome: NomeDoModelo): Object3D => {
-    const modelo = modelos.get(nome);
-    if (!modelo) throw new Error(`Modelo não carregado: ${nome}`);
-    return modelo;
+function exigirModelo(modelos: ReadonlyMap<NomeDoModelo, Object3D>, nome: NomeDoModelo): Object3D {
+  const modelo = modelos.get(nome);
+  if (!modelo) throw new Error(`Modelo não carregado: ${nome}`);
+  return modelo;
+}
+
+/** Só uma pasta de modelos fica na memória: a do nível de qualidade. */
+export function criarAcervoDeModelos(
+  direcaoDosModelos: DirecaoDosModelos,
+  sombrasDoDetalhe = true,
+): AcervoDeModelos {
+  const carregador = new GLTFLoader();
+  const paleta = criarPaleta();
+  const modelos = new Map<NomeDoModelo, Object3D>();
+  const luzes = new Map<NomeDoModelo, Object3D>();
+
+  let gravado: LuzGravada | null = null;
+  const regiaoGravada = new Map<IdDaRegiao, LuzGravada>();
+  let pendente: Promise<LuzGravada> | null = null;
+
+  const luzDa = (regiao: IdDaRegiao) => (regiao === 'plaza' ? gravado : regiaoGravada.get(regiao));
+
+  /** Põe no modelo o material comum e a sombra de contato gravada dele. */
+  const preparar = async (
+    raiz: Object3D,
+    direcao: DirecaoDosModelos,
+    caminho: string,
+  ): Promise<void> => {
+    pendente ??= carregarLuzGravada();
+    gravado = await pendente;
+    const luz = gravado.modelo(direcao, caminho.replace(/\.glb$/, ''));
+    gravarOclusao(raiz, luz);
+    paleta.aplicar(raiz, gravado);
   };
+
+  const carregarLista = carregarDaPasta(carregador, preparar);
+  const pegarModelo = (nome: NomeDoModelo): Object3D => exigirModelo(modelos, nome);
 
   return {
     sombrasDoDetalhe,
     pegarModelo,
     pegarLugares: (nome) => pegarLugares(pegarModelo(nome)),
     pegarModeloDaLuz: (nome) => luzes.get(nome) ?? pegarModelo(nome),
-    pegarLuzDoItem: (indice, regiao = 'plaza') =>
-      (regiao === 'plaza' ? gravado : regiaoGravada.get(regiao))?.item(DIRECAO_DA_LUZ, indice) ??
-      [],
+    pegarLuzDoItem: (indice, regiao = 'plaza') => luzDa(regiao)?.item(DIRECAO_DA_LUZ, indice) ?? [],
     async carregarRegiao(regiao, nomes) {
       if (regiao === 'plaza') return;
       // Nos níveis leves a pasta do nível já é a leve: carrega-se pelo caminho de sempre.
-      const proprio = direcaoDosModelos === DIRECAO_DA_LUZ;
-      const guardados = proprio ? modelos : luzes;
+      const guardados = direcaoDosModelos === DIRECAO_DA_LUZ ? modelos : luzes;
       const faltando = nomes.filter((nome) => !guardados.has(nome));
-      await carregarDaPasta(faltando, DIRECAO_DA_LUZ, guardados, () => undefined);
+      await carregarLista(faltando, DIRECAO_DA_LUZ, guardados, () => undefined);
       if (!regiaoGravada.has(regiao))
         regiaoGravada.set(regiao, await carregarLuzGravada(`light-${regiao}`));
     },
     usarChaoDaRegiao(regiao) {
-      const chao = regiao === 'plaza' ? gravado : regiaoGravada.get(regiao);
+      const chao = luzDa(regiao);
       if (chao) paleta.definirChao(chao);
     },
     atualizarSuperficies: paleta.atualizar,
     async carregarLuz(nomes, aoProgresso) {
       if (direcaoDosModelos !== DIRECAO_DA_LUZ)
-        await carregarDaPasta(nomes, DIRECAO_DA_LUZ, luzes, aoProgresso);
+        await carregarLista(nomes, DIRECAO_DA_LUZ, luzes, aoProgresso);
     },
     async carregar(nomes, aoProgresso) {
-      await carregarDaPasta(nomes, direcaoDosModelos, modelos, aoProgresso);
+      await carregarLista(nomes, direcaoDosModelos, modelos, aoProgresso);
     },
     dispose() {
       for (const modelo of [...modelos.values(), ...luzes.values()]) soltarGeometrias(modelo);

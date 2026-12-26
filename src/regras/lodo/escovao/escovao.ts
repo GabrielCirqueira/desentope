@@ -10,10 +10,10 @@ import {
   colocarCabeca,
   esfregarLargura,
   pegarFerramentaDoChao,
-} from '#regras/lodo/cabeca-do-escovao';
-import { lavarLinha } from '#regras/lodo/pagar-lodo';
-import { recolherComFerramenta } from '#regras/lodo/recolher-com-o-escovao';
-import { atualizarSequencia, folgaDaSequencia } from '#regras/lodo/sem-parar';
+} from '#regras/lodo/escovao/cabeca-do-escovao';
+import { lavarLinha } from '#regras/lodo/escovao/pagar-lodo';
+import { recolherComFerramenta } from '#regras/lodo/escovao/recolher-com-o-escovao';
+import { atualizarSequencia, folgaDaSequencia } from '#regras/lodo/escovao/sem-parar';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

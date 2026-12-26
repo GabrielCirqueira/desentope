@@ -1,9 +1,6 @@
 // Grava, lê e apaga a partida.
-import {
-  empacotarSalvamento,
-  interpretarSalvamento,
-  type LimitesDoSalvamento,
-} from '#plataforma/partida-salva/conferir';
+import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';
+import type { LimitesDoSalvamento } from '#plataforma/partida-salva/conferir-campos';
 import {
   MAIS_ANTIGO_CONVERSIVEL,
   VERSAO_DO_SALVAMENTO,

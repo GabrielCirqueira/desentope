@@ -1,12 +1,7 @@
 // Os portões: quando abrem, quanto custam e qual está ao alcance.
 
-import {
-  type IdDaRegiao,
-  PORTAIS_DA_PRACA,
-  PORTAL,
-  pegarRegiao,
-  REGIOES,
-} from '#configuracao/regioes/regioes';
+import { PORTAIS_DA_PRACA, PORTAL } from '#configuracao/regioes/portoes';
+import { type IdDaRegiao, pegarRegiao, REGIOES } from '#configuracao/regioes/regioes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';

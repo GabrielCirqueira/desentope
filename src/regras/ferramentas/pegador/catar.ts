@@ -6,7 +6,7 @@ import { alcanceDe, emUmaVezDe } from '#regras/ferramentas/comum/gestos';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
-import { usarPorFerramenta } from '#regras/lixo/alvos/uma-puxada';
+import { usarPorFerramenta } from '#regras/lixo/usar/uma-puxada';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

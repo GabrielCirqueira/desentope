@@ -3,8 +3,8 @@ import { JOGADOR } from '#configuracao/jogador/corpo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { espacoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
-import { usarAlvoUmaVez } from '#regras/lixo/alvos/uma-puxada';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
+import { usarAlvoUmaVez } from '#regras/lixo/usar/uma-puxada';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 

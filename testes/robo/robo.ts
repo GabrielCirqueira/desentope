@@ -22,12 +22,15 @@ import {
   possuiFerramenta,
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
-import { espacoDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import {
+  espacoDoRastelo,
+  quantidadeDeRastelos,
+} from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { assentarCidade } from '#regras/final/final';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { pegarEspacoLivre, pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
-import { pegarFerramentaDoChao } from '#regras/lodo/cabeca-do-escovao';
+import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import { temLodoEm } from '#regras/lodo/grade-do-lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';

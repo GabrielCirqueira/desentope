@@ -1,89 +1,36 @@
 // Tudo que responde a uma puxada: lascas, tremor e peças voando.
-import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
+
+import type { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { pegarMaterial } from '#configuracao/lixo/materiais';
-import { type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { DESENHO_DO_RARO } from '#configuracao/raros/raros';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarEfeitosContinuos } from '#desenho/efeitos/efeito-continuo';
-import { criarParticulas, type Particulas } from '#desenho/efeitos/particulas';
+import { criarParticulas } from '#desenho/efeitos/particulas';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
 import { criarDesenhosDoGesto } from '#desenho/ferramentas/comum/gestos';
 import { criarTremorDaCamera } from '#desenho/jogador/tremor-da-camera';
+import {
+  criarEstouros,
+  idDoMaterialDe,
+  indiceDaAreaDe,
+  mirarCor,
+  ponto,
+  soltarLascas,
+} from '#desenho/lixo/pecas/estouros-da-puxada';
 import { criarPecasTiradas } from '#desenho/lixo/pecas/pecas-a-caminho';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { ehFerramentaDoGolpe } from '#regras/ferramentas/golpe/golpe';
-import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { pegarPontoDaMira } from '#regras/lixo/alvos/alvo-na-mira';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
+type Particulas = ReturnType<typeof criarParticulas>;
 type EventoDaPuxada = EventoDoJogo & { type: 'pecaTirada' | 'pecaAtingida' };
-
-const ponto = new Vector3();
-/** O estouro sai da altura do meio do monte. */
-const ALTURA_DO_ESTOURO_EM_METROS = 0.5;
-
-/** Material real do alvo ou da área na região atual, convertido para o índice de `LAYERS`. */
-function idDoMaterialDe(estado: EstadoDoJogo, area: number, alvo?: Alvo): IdDoMaterial {
-  return alvo?.material ?? dadosDe(estado).areas[area]?.id ?? AREAS[area]?.id ?? 'leaves';
-}
-
-const indiceDaAreaDe = (id: IdDoMaterial): number =>
-  Math.max(
-    0,
-    MATERIAIS.findIndex((area) => area.id === id),
-  );
-
-function mirarCor(estado: EstadoDoJogo | null): number {
-  const matId = estado
-    ? idDoMaterialDe(estado, estado.indiceDaArea, estado.alvos[estado.alvoDaMira])
-    : MATERIAIS[0]?.id;
-  return pegarMaterial(matId).particula.cor;
-}
-
-/** Os estouros de alvo: acabou, ou uma leva do monte caiu. */
-function criarEstouros(
-  particulas: Particulas,
-  faiscas: Particulas,
-  tremor: ReturnType<typeof criarTremorDaCamera>,
-) {
-  /** O monte que acaba estoura (partículas do material e um tranco); a sujeira solta um brilho. */
-  function limpoEm(estado: EstadoDoJogo, indice: number): void {
-    const alvo = estado.alvos[indice];
-    if (alvo?.tipo === 'pile') {
-      const { particula, brilhos } = pegarMaterial(idDoMaterialDe(estado, alvo.area, alvo));
-      ponto.set(alvo.x, alvo.y + ALTURA_DO_ESTOURO_EM_METROS, alvo.z);
-      (brilhos ? faiscas : particulas).avisar(ponto, SENSACAO.pile.particulasDoEstouro, particula);
-      tremor.empurrar();
-    } else if (alvo?.tipo === 'drain') {
-      ponto.set(alvo.x, alvo.y + SENSACAO.drain.alturaDoEstouroEmMetros, alvo.z);
-      particulas.avisar(ponto, SENSACAO.drain.particulasDoEstouro, SENSACAO.lavagem.espuma);
-      tremor.empurrar();
-    } else if (alvo?.tipo === 'dirt') {
-      ponto.set(alvo.x, alvo.y + SENSACAO.lavagem.alturaDoBrilhoEmMetros, alvo.z);
-      faiscas.avisar(ponto, SENSACAO.lavagem.particulasDoBrilho, SENSACAO.lavagem.brilho);
-    }
-  }
-
-  /** Uma leva do monte caindo; no desabamento, o dobro. */
-  function caiuEm(estado: EstadoDoJogo, indice: number, desabou: boolean): void {
-    const alvo = estado.alvos[indice];
-    if (!alvo) return;
-    const { particula, brilhos } = pegarMaterial(idDoMaterialDe(estado, alvo.area, alvo));
-    ponto.set(alvo.x, alvo.y + ALTURA_DO_ESTOURO_EM_METROS, alvo.z);
-    const quantia = desabou ? SENSACAO.pile.particulasDoEstouro : SENSACAO.pile.particulasDaQueda;
-    (brilhos ? faiscas : particulas).avisar(ponto, quantia, particula);
-    tremor.empurrar();
-  }
-
-  return { limpoEm, caiuEm };
-}
 
 /** Onde o jato bate, ou o alvo mirado para as outras. */
 function fimDoCorrente(estado: EstadoDoJogo): Vector3 | null {
@@ -107,41 +54,18 @@ function aguaDe(estado: EstadoDoJogo | null): typeof agua {
 /** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
 /** O pé de cabra dá um tranco a cada tábua que solta. */
 const EMPURROES_DA_ALAVANCA_POR_SEGUNDO = 2;
+
 /** E a batida no que não sai é curta. */
 const EMPURROES_SECOS_POR_SEGUNDO = 5;
 
-/** Pedaços do material da área; do que brilha, saem faíscas. */
-function soltarLascas(
+/** O que se vê a cada puxada: lascas, espuma, peça voando e o tranco da câmera. */
+function criarReacaoDaPuxada(
+  ferramenta: DesenhoDaFerramenta,
   particulas: Particulas,
   faiscas: Particulas,
-  material: Parameters<typeof pegarMaterial>[0],
-  soBateu: boolean,
-): void {
-  const { particula, brilhos, parteDaParticula = 1 } = pegarMaterial(material);
-  const base = soBateu ? SENSACAO.particulas.porBatida : SENSACAO.particulas.porPuxada;
-  (brilhos ? faiscas : particulas).avisar(ponto, Math.ceil(base * parteDaParticula), particula);
-}
-
-export function criarEfeitosDaPuxada(
-  cena: Scene,
-  camera: PerspectiveCamera,
-  modelos: AcervoDeModelos,
-  ferramenta: DesenhoDaFerramenta,
-  quantidadeDeAreas: number,
+  tirado: ReturnType<typeof criarPecasTiradas>,
+  tremor: ReturnType<typeof criarTremorDaCamera>,
 ) {
-  const particulas = criarParticulas(cena);
-  const faiscas = criarParticulas(cena, true);
-  const tirado = criarPecasTiradas(cena, camera, modelos, ferramenta, quantidadeDeAreas);
-  const tremor = criarTremorDaCamera();
-  const gestos = criarDesenhosDoGesto(cena, camera, modelos, ferramenta, (tipo, lugar) => {
-    const { particula } = pegarMaterial(tipo === 'axe' ? 'wood' : 'concrete');
-    particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula);
-    tremor.empurrar(DESENHO_DO_GOLPE.tremor[tipo]);
-  });
-  const continuo = criarEfeitosContinuos(cena, camera, ferramenta, particulas);
-  const { limpoEm, caiuEm } = criarEstouros(particulas, faiscas, tremor);
-  let mirado: EstadoDoJogo | null = null;
-
   /** Esfregando, sai espuma, não pedaços do material da área. */
   function espumaEm(tirado: boolean): void {
     particulas.avisar(ponto, SENSACAO.lavagem.particulasDaEspuma, SENSACAO.lavagem.espuma);
@@ -180,6 +104,30 @@ export function criarEfeitosDaPuxada(
 
   const mexerEm = (evento: EventoDaPuxada, estado: EstadoDoJogo): void =>
     (ehFerramentaDoGolpe(estado.ferramentas.segurado) ? golpeou : puxado)(evento, estado);
+  return mexerEm;
+}
+
+export function criarEfeitosDaPuxada(
+  cena: Scene,
+  camera: PerspectiveCamera,
+  modelos: AcervoDeModelos,
+  ferramenta: DesenhoDaFerramenta,
+  quantidadeDeAreas: number,
+) {
+  const particulas = criarParticulas(cena);
+  const faiscas = criarParticulas(cena, true);
+  const tirado = criarPecasTiradas(cena, camera, modelos, ferramenta, quantidadeDeAreas);
+  const tremor = criarTremorDaCamera();
+  const gestos = criarDesenhosDoGesto(cena, camera, modelos, ferramenta, (tipo, lugar) => {
+    const { particula } = pegarMaterial(tipo === 'axe' ? 'wood' : 'concrete');
+    particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula);
+    tremor.empurrar(DESENHO_DO_GOLPE.tremor[tipo]);
+  });
+  const continuo = criarEfeitosContinuos(cena, camera, ferramenta, particulas);
+  const { limpoEm, caiuEm } = criarEstouros(particulas, faiscas, tremor);
+  let mirado: EstadoDoJogo | null = null;
+
+  const mexerEm = criarReacaoDaPuxada(ferramenta, particulas, faiscas, tirado, tremor);
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {

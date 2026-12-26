@@ -1,5 +1,8 @@
 // As barracas da feira: cada uma montada ajuda em algo, em qualquer região.
-import { ACOES_DO_LUGAR, VANTAGEM_DA_BARRACA } from '#configuracao/regioes/regioes';
+import {
+  ACOES_DO_LUGAR,
+  VANTAGEM_DA_BARRACA,
+} from '#configuracao/regioes/o-que-fazer-nos-lugares-vazios';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 

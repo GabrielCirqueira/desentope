@@ -4,8 +4,8 @@ import { ESTOURO_DA_MOEDA } from '#configuracao/objetos-grandes/moedas-que-salta
 
 const provisorio = new Object3D();
 
-/** Moedas que saltam e caem num ponto: uma conta só, sem guardar nada por moeda. */
-export function criarEstouroDaMoeda(cena: Scene) {
+/** As moedas do chafariz, escondidas. */
+function criarMoedas(cena: Scene) {
   const malha = new InstancedMesh(
     new CylinderGeometry(
       ESTOURO_DA_MOEDA.raioEmMetros,
@@ -19,6 +19,12 @@ export function criarEstouroDaMoeda(cena: Scene) {
   malha.visible = false;
   malha.frustumCulled = false;
   cena.add(malha);
+  return malha;
+}
+
+/** Moedas que saltam e caem num ponto: uma conta só, sem guardar nada por moeda. */
+export function criarEstouroDaMoeda(cena: Scene) {
+  const malha = criarMoedas(cena);
   let tempo: number = ESTOURO_DA_MOEDA.segundos;
   let x = 0;
   let y = 0;

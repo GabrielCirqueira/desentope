@@ -1,7 +1,7 @@
 // O som de fundo: cidade, água e passos.
 import { DESENHO_DO_RALO } from '#configuracao/agua/ralo-na-tela';
 import { DICA_DO_RARO } from '#configuracao/raros/raros';
-import { AUDIO } from '#configuracao/som/sons';
+import { AUDIO } from '#configuracao/som/volumes-e-canais';
 import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarRaroEscondidoPerto } from '#regras/raros/pista-de-raro';

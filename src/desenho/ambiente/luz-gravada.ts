@@ -16,7 +16,7 @@ type Malhas = [number, number][];
 interface Indice {
   items: Record<DirecaoDosModelos, Malhas[]>;
   models: Record<DirecaoDosModelos, Record<string, Malhas>>;
-  floor: { offset: number; size: number; minX: number; minZ: number; metros: number };
+  floor: { offset: number; size: number; minX: number; minZ: number; meters: number };
 }
 
 export interface LuzGravada {
@@ -44,7 +44,13 @@ export async function carregarLuzGravada(nome = 'light'): Promise<LuzGravada> {
   ]);
   const fatia = ([comeco, comprimento]: [number, number]) =>
     new Uint8Array(dados, comeco, comprimento);
-  const { offset: desvio, size: tamanho, minX: xMinimo, minZ: zMinimo, metros } = indice.floor;
+  const {
+    offset: desvio,
+    size: tamanho,
+    minX: xMinimo,
+    minZ: zMinimo,
+    meters: metros,
+  } = indice.floor;
   const chao = new DataTexture(
     new Uint8Array(dados, desvio, tamanho * tamanho),
     tamanho,

@@ -35,7 +35,8 @@ function avancarDespejo(despejo: number, ativo: boolean, dt: number): number {
   return Math.min(1, Math.max(0, despejo + dt * velocidade));
 }
 
-export function criarDesenhoDoCarrinho(cena: Scene, modelos: AcervoDeModelos): DesenhoDoCarrinho {
+/** O carrinho num pivô no eixo da roda, para virar na caçamba. */
+function montarCarrinho(modelos: AcervoDeModelos) {
   const grupo = new Group();
   const pivo = new Group();
   pivo.position.set(
@@ -57,6 +58,11 @@ export function criarDesenhoDoCarrinho(cena: Scene, modelos: AcervoDeModelos): D
   // No .glb as alças apontam para -z e a roda para +z; girado meia volta, as alças ficam na mão (+z).
   corpo.rotation.y = Math.PI;
   portador.add(corpo);
+  return { grupo, pivo, portador };
+}
+
+export function criarDesenhoDoCarrinho(cena: Scene, modelos: AcervoDeModelos): DesenhoDoCarrinho {
+  const { grupo, pivo, portador } = montarCarrinho(modelos);
 
   const geometrias: BoxGeometry[] = [];
   const materials: MeshLambertMaterial[] = [];

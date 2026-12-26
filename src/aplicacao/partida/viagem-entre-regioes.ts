@@ -1,7 +1,8 @@
 // A ida de uma região a outra: a carga antes do portão e a troca atrás da cortina.
 
 import type { Jogo } from '#aplicacao/ciclo/jogo';
-import { type IdDaRegiao, PORTAIS_DA_PRACA, PORTAL } from '#configuracao/regioes/regioes';
+import { PORTAIS_DA_PRACA, PORTAL } from '#configuracao/regioes/portoes';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { DesenhoDaCena } from '#desenho/cena/cena';
 import type { Painel } from '#interface/painel/painel';
 import { t } from '#textos/textos';

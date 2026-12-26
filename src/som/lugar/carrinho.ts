@@ -1,6 +1,6 @@
 // O carrinho rodando: volume e tom seguem a velocidade; parou, some em 0,2 s.
 import { JOGADOR } from '#configuracao/jogador/corpo';
-import { VIDA_DO_SOM } from '#configuracao/som/sons';
+import { VIDA_DO_SOM } from '#configuracao/som/volumes-e-canais';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
 

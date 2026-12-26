@@ -15,8 +15,8 @@ import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
 import {
   interpretarConquistas,
   interpretarMelhorEmSegundos,
-  type LimitesDoSalvamento,
 } from '#plataforma/partida-salva/conferir';
+import type { LimitesDoSalvamento } from '#plataforma/partida-salva/conferir-campos';
 import { carregarJogo, type SalvamentoCarregado } from '#plataforma/partida-salva/guardar-e-abrir';
 import { escreverComSeguranca, lerComSeguranca, type Plataforma } from '#plataforma/plataforma';
 import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';

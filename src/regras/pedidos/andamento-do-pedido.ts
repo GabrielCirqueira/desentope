@@ -5,7 +5,7 @@ import { arvorePlantada, ID_DO_DESLIZE, lugarSujo } from '#regras/parque/metas-d
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { cargaCheia } from '#regras/pedidos/metas-dos-pedidos';
-import { ehLimpoEmVolta } from '#regras/reabertura/consertos';
+import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 
 function alcancado(estado: EstadoDoJogo, x: number, z: number): boolean {
   return Math.hypot(estado.jogador.x - x, estado.jogador.z - z) <= PEDIDO.pontoEmMetros;

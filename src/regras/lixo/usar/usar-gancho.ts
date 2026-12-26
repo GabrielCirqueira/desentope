@@ -3,7 +3,7 @@
 import { arrancado, atualizarGancho } from '#regras/ferramentas/gancho/gancho';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { usarUmaVez } from '#regras/lixo/alvos/uma-puxada';
+import { usarUmaVez } from '#regras/lixo/usar/uma-puxada';
 import { totalDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

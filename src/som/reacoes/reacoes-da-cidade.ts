@@ -2,7 +2,8 @@
 
 import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
-import { type NomeDoSom, VIDA_DO_SOM } from '#configuracao/som/sons';
+import type { NomeDoSom } from '#configuracao/som/sons';
+import { VIDA_DO_SOM } from '#configuracao/som/volumes-e-canais';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
 

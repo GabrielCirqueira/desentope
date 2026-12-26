@@ -30,6 +30,39 @@ export interface ComportamentoDaFerramenta {
   atualizar(dtEmSegundos: number, baixoEmMetros: number, segurado?: boolean): void;
 }
 
+/** Põe a ferramenta no lugar dela, somando a pose, o tranco da puxada e o quanto está abaixada. */
+function porNaMao(
+  objeto: Object3D,
+  sensacao: SensacaoDaFerramenta,
+  segurando: number,
+  movimento: Movimento,
+  desvio: DesvioDaMao,
+  baixoEmMetros: number,
+): void {
+  const { segurada } = sensacao;
+  const misturar = (from: number, ate: number | undefined): number =>
+    ate === undefined ? from : from + (ate - from) * segurando;
+
+  const x = misturar(sensacao.position[0], segurada?.position[0]);
+  const y = misturar(sensacao.position[1], segurada?.position[1]);
+  const z = misturar(sensacao.position[2], segurada?.position[2]);
+  const rx = misturar(sensacao.giro[0], segurada?.giro[0]);
+  const ry = misturar(sensacao.giro[1], segurada?.giro[1]);
+  const rz = misturar(sensacao.giro[2], segurada?.giro[2]);
+  const { alcanceEmMetros, mergulhoEmMetros, inclinacaoEmRadianos } = sensacao.pull;
+  const { mover, inclinacao } = desvio;
+  objeto.position.set(
+    x + mover.x,
+    y + mover.y - movimento.mergulho * mergulhoEmMetros - baixoEmMetros,
+    z + mover.z - movimento.alcance * alcanceEmMetros,
+  );
+  objeto.rotation.set(
+    rx + inclinacao.x + movimento.inclinacao * inclinacaoEmRadianos,
+    ry + inclinacao.y,
+    rz + inclinacao.z,
+  );
+}
+
 /** O que toda ferramenta tem: parada no lugar e um movimento ao puxar. */
 export function criarFerramenta(
   modelo: Object3D,
@@ -44,34 +77,11 @@ export function criarFerramenta(
   let esquerda = 0;
   /** De 0 (posição de sempre) a 1 (posição de segurar). */
   let segurando = 0;
-  const { segurada } = sensacao;
-  const misturar = (from: number, ate: number | undefined): number =>
-    ate === undefined ? from : from + (ate - from) * segurando;
-
-  const colocar = (baixoEmMetros: number): void => {
-    const x = misturar(sensacao.position[0], segurada?.position[0]);
-    const y = misturar(sensacao.position[1], segurada?.position[1]);
-    const z = misturar(sensacao.position[2], segurada?.position[2]);
-    const rx = misturar(sensacao.giro[0], segurada?.giro[0]);
-    const ry = misturar(sensacao.giro[1], segurada?.giro[1]);
-    const rz = misturar(sensacao.giro[2], segurada?.giro[2]);
-    const { alcanceEmMetros, mergulhoEmMetros, inclinacaoEmRadianos } = sensacao.pull;
-    const { mover, inclinacao } = desvio;
-    objeto.position.set(
-      x + mover.x,
-      y + mover.y - movimento.mergulho * mergulhoEmMetros - baixoEmMetros,
-      z + mover.z - movimento.alcance * alcanceEmMetros,
-    );
-    objeto.rotation.set(
-      rx + inclinacao.x + movimento.inclinacao * inclinacaoEmRadianos,
-      ry + inclinacao.y,
-      rz + inclinacao.z,
-    );
-  };
-  colocar(0);
+  porNaMao(objeto, sensacao, segurando, movimento, desvio, 0);
   let tempo = 0;
 
   /** Ferramenta ligada treme enquanto o botão está segurado. */
+  const { segurada } = sensacao;
   const vibrar = (): void => {
     const metros = sensacao.continuo?.vibracaoEmMetros ?? 0;
     objeto.position.x += Math.sin(tempo * 90) * metros;
@@ -98,7 +108,7 @@ export function criarFerramenta(
       movimento.mergulho = 0;
       movimento.inclinacao = 0;
       if (esquerda > 0) curva(1 - esquerda / duracao, movimento);
-      colocar(baixoEmMetros);
+      porNaMao(objeto, sensacao, segurando, movimento, desvio, baixoEmMetros);
       tempo += dtEmSegundos;
       if (segurado) vibrar();
     },

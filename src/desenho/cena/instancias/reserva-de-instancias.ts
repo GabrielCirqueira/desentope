@@ -1,25 +1,15 @@
 // Uma reserva de cópias do mesmo modelo, desenhadas de uma vez.
+import { Box3, type Matrix4, type Object3D, type Scene } from 'three';
 import {
-  Box3,
-  Color,
-  InstancedMesh,
-  type Material,
-  Matrix4,
-  Mesh,
-  type Object3D,
-  type Scene,
-} from 'three';
-import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
-
-export interface OpcoesDaReservaDaInstancia {
-  castShadow: boolean;
-  /** Camada de desenho: o que é pequeno fica fora do reflexo da água. */
-  area?: number | undefined;
-  /** Material próprio (a sujeira usa um com deslocamento de profundidade). */
-  material?: Material | undefined;
-  /** Monte: a cor da instância guarda o realce e a altura da lama, não uma cor. */
-  coberto?: boolean;
-}
+  copiarLugarDaMalha,
+  criarMalhas,
+  escreverLugar,
+  type OpcoesDaReservaDaInstancia,
+  pintarCamada,
+  pintarLugar,
+  publicarMalhas,
+  soltarMalhas,
+} from '#desenho/cena/instancias/malhas-da-reserva';
 
 /**
  * Reserva de instâncias de um modelo. Nasce cheia de espaço e nunca cresce: cada dono (alvo)
@@ -41,71 +31,46 @@ export interface ReservaDaInstancia {
   dispose(): void;
 }
 
-const matrizDoLugar = new Matrix4();
-const tom = new Color();
-
-function criarMalhas(
-  origem: Object3D,
-  capacidade: number,
-  opcoes: OpcoesDaReservaDaInstancia,
-): { meshes: InstancedMesh[]; partes: Matrix4[] } {
-  const meshes: InstancedMesh[] = [];
-  const partes: Matrix4[] = [];
-  origem.updateMatrixWorld(true);
-  origem.traverse((filho) => {
-    if (!(filho instanceof Mesh)) return;
-    const malha = new InstancedMesh(filho.geometry, opcoes.material ?? filho.material, capacidade);
-    // A vista é testada alvo por alvo, em targets-view: o volume único seria o da praça toda.
-    malha.frustumCulled = false;
-    malha.castShadow = opcoes.castShadow;
-    malha.layers.set(opcoes.area ?? 0);
-    malha.visible = false;
-    // A cor por instância nasce junto, em branco: criá-la só no primeiro realce recompilaria o material.
-    malha.setColorAt(0, tom.setScalar(1));
-    meshes.push(malha);
-    partes.push(filho.matrixWorld.clone());
-  });
-  return { meshes, partes };
-}
-
-function escreverLugar(
-  meshes: InstancedMesh[],
-  partes: Matrix4[],
+/** Passa o dono do último lugar para o lugar vago. Verdadeiro se havia quem passar. */
+function trocarDono(
+  lugarDe: Int32Array,
+  donoEm: Int32Array,
   lugar: number,
-  matriz: Matrix4,
-): void {
-  for (const [i, malha] of meshes.entries()) {
-    const parte = partes[i];
-    if (parte) malha.setMatrixAt(lugar, matrizDoLugar.multiplyMatrices(matriz, parte));
+  ultimo: number,
+): boolean {
+  const mover = donoEm[ultimo] ?? -1;
+  const passa = lugar !== ultimo && mover >= 0;
+  if (passa) {
+    donoEm[lugar] = mover;
+    lugarDe[mover] = lugar;
   }
+  donoEm[ultimo] = -1;
+  return passa;
 }
 
-/** Muda o realce; no monte, a altura da lama continua. */
-function pintarLugar(
-  meshes: InstancedMesh[],
-  lugar: number,
-  brilho: number,
-  coberto: boolean,
-): void {
-  for (const malha of meshes) {
-    if (coberto) {
-      malha.getColorAt(lugar, tom);
-      tom.r = brilho;
-    } else tom.setScalar(brilho);
-    malha.setColorAt(lugar, tom);
-    if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
-  }
-}
-
-/** Leva a matriz e a cor de um lugar para outro. */
-function copiarLugarDaMalha(meshes: InstancedMesh[], from: number, ate: number): void {
-  for (const malha of meshes) {
-    malha.getMatrixAt(from, matrizDoLugar);
-    malha.setMatrixAt(ate, matrizDoLugar);
-    malha.getColorAt(from, tom);
-    malha.setColorAt(ate, tom);
-    if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
-  }
+/** O realce de um dono por vez: acende o novo e devolve o anterior à cor de sempre. */
+function criarRealce(lugarDe: Int32Array, pintar: (lugar: number, brilho: number) => void) {
+  let aceso = -1;
+  const lugarDoDono = (dono: number): number => (dono >= 0 ? (lugarDe[dono] ?? -1) : -1);
+  const apagar = (): void => {
+    const lugar = lugarDoDono(aceso);
+    if (lugar >= 0) pintar(lugar, 1);
+    aceso = -1;
+  };
+  return {
+    apagar,
+    definir(dono: number, brilho: number): void {
+      const lugar = lugarDoDono(dono);
+      const desejado = lugar >= 0 ? dono : -1;
+      if (desejado === aceso) return;
+      apagar();
+      aceso = desejado;
+      if (lugar >= 0) pintar(lugar, brilho);
+    },
+    esquecer(dono: number): void {
+      if (dono === aceso) aceso = -1;
+    },
+  };
 }
 
 export function criarReservaDaInstancia(
@@ -121,20 +86,11 @@ export function criarReservaDaInstancia(
   let quantidade = 0;
   for (const malha of meshes) cena.add(malha);
 
-  const escrever = (lugar: number, matriz: Matrix4): void =>
-    escreverLugar(meshes, partes, lugar, matriz);
   const pintar = (lugar: number, brilho: number): void =>
     pintarLugar(meshes, lugar, brilho, opcoes.coberto ?? false);
-  const copiarLugar = (from: number, ate: number): void => copiarLugarDaMalha(meshes, from, ate);
   const alturaEmMetros = new Box3().setFromObject(origem).max.y;
-  let aceso = -1;
-  const publicar = (): void => {
-    for (const malha of meshes) {
-      malha.count = quantidade;
-      malha.visible = quantidade > 0;
-      malha.instanceMatrix.needsUpdate = true;
-    }
-  };
+  const realce = criarRealce(lugarDe, pintar);
+  const publicar = (): void => publicarMalhas(meshes, quantidade);
 
   return {
     get quantidade() {
@@ -149,62 +105,38 @@ export function criarReservaDaInstancia(
         lugarDe[dono] = lugar;
         donoEm[lugar] = dono;
       }
-      escrever(lugar, matriz);
+      escreverLugar(meshes, partes, lugar, matriz);
       publicar();
     },
     alturaEmMetros,
     definirCamada(dono, metros) {
       const lugar = lugarDe[dono] ?? -1;
       if (lugar < 0) return;
-      for (const malha of meshes) {
-        malha.getColorAt(lugar, tom);
-        tom.g = Math.min(1, metros / CAMADA.cheioEmMetros);
-        malha.setColorAt(lugar, tom);
-        if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
-      }
+      pintarCamada(meshes, lugar, metros);
     },
-    definirAceso(dono, brilho) {
-      const lugar = dono >= 0 ? (lugarDe[dono] ?? -1) : -1;
-      const desejado = lugar >= 0 ? dono : -1;
-      if (desejado === aceso) return;
-      const antes = aceso >= 0 ? (lugarDe[aceso] ?? -1) : -1;
-      if (antes >= 0) pintar(antes, 1);
-      aceso = desejado;
-      if (lugar >= 0) pintar(lugar, brilho);
-    },
+    definirAceso: realce.definir,
     tirar(dono) {
       const lugar = lugarDe[dono] ?? -1;
       if (lugar < 0) return;
       const ultimo = quantidade - 1;
-      const mover = donoEm[ultimo] ?? -1;
-      if (lugar !== ultimo && mover >= 0) {
-        // O último ocupa o lugar vago: a reserva fica sempre compacta.
-        copiarLugar(ultimo, lugar);
-        donoEm[lugar] = mover;
-        lugarDe[mover] = lugar;
-      }
-      donoEm[ultimo] = -1;
+      // O último ocupa o lugar vago: a reserva fica sempre compacta.
+      if (trocarDono(lugarDe, donoEm, lugar, ultimo)) copiarLugarDaMalha(meshes, ultimo, lugar);
       lugarDe[dono] = -1;
       // O lugar de quem sai volta ao branco, para o próximo dono não herdar o realce.
-      if (dono === aceso) aceso = -1;
+      realce.esquecer(dono);
       pintar(ultimo, 1);
       quantidade = ultimo;
       publicar();
     },
     limpar() {
-      const lugarAceso = aceso >= 0 ? (lugarDe[aceso] ?? -1) : -1;
-      if (lugarAceso >= 0) pintar(lugarAceso, 1);
-      aceso = -1;
+      realce.apagar();
       lugarDe.fill(-1);
       donoEm.fill(-1);
       quantidade = 0;
       publicar();
     },
     dispose() {
-      for (const malha of meshes) {
-        cena.remove(malha);
-        malha.dispose();
-      }
+      soltarMalhas(cena, meshes);
       // O material próprio é nosso; o da paleta é de quem carregou o modelo.
       opcoes.material?.dispose();
     },

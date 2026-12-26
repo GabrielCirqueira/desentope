@@ -19,7 +19,8 @@ const provisorio = new Object3D();
 const from = new Vector3();
 const ate = new Vector3();
 
-export function criarDesenhoDoAluguel(cena: Scene, camera: PerspectiveCamera) {
+/** As moedas do aluguel, escondidas. */
+function criarMoedas(cena: Scene) {
   const geometria = new CylinderGeometry(
     ESTOURO_DA_MOEDA.raioEmMetros,
     ESTOURO_DA_MOEDA.raioEmMetros,
@@ -33,6 +34,11 @@ export function criarDesenhoDoAluguel(cena: Scene, camera: PerspectiveCamera) {
   malha.frustumCulled = false;
   malha.renderOrder = 1;
   cena.add(malha);
+  return malha;
+}
+
+export function criarDesenhoDoAluguel(cena: Scene, camera: PerspectiveCamera) {
+  const malha = criarMoedas(cena);
   let tempo = 0;
   let moedas = 0;
 

@@ -7,7 +7,7 @@ import type { ParteDoFinal } from '#regras/final/final';
 import type { ParteDoJogador } from '#regras/jogador/jogador';
 import type { ParteDoLixo } from '#regras/lixo/alvos/alvo';
 import type { ParteDaMira } from '#regras/lixo/alvos/mirar';
-import type { ParteDoLodo } from '#regras/lodo/estado-do-escovao';
+import type { ParteDoLodo } from '#regras/lodo/escovao/estado-do-escovao';
 import type { EstadoDosBichos } from '#regras/moradores/estado-dos-bichos';
 import type { EstadoDosBrinquedos } from '#regras/parque/brinquedos';
 import type { EstadoDaRega } from '#regras/parque/rega';

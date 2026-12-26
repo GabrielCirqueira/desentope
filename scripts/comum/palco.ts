@@ -1,7 +1,7 @@
 // Abre o jogo no palco de provas e devolve o que os roteiros de `scripts/provas/itens/` usam.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { Receita } from '#aplicacao/desenvolvimento/palco';
+import type { Receita } from '#aplicacao/desenvolvimento/receita-do-palco';
 import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 import { PORTA_DO_JOGO } from './porta.ts';
 

@@ -19,6 +19,29 @@ function curvaDe(tipo: 'swing' | 'descent' | 'hop', parte: number): number {
   return Math.sin(parte * Math.PI);
 }
 
+/** Leva a câmera ao assento e, no balanço, a faz ir e vir. */
+function porNoAssento(
+  camera: PerspectiveCamera,
+  passeio: NonNullable<(typeof PASSEIOS_DO_BRINQUEDO)[string]>,
+  assento: Lugar,
+  desvio: readonly [number, number],
+  decorrido: number,
+  escala: number,
+) {
+  const peso = Math.min(1, decorrido / SENTAR.assentamentoEmSegundos);
+  const [dx, dz] = desvio;
+  camera.position.x += (assento.x + dx - camera.position.x) * peso;
+  camera.position.z += (assento.z + dz - camera.position.z) * peso;
+  camera.position.y += peso * passeio.alturaEmMetros;
+  if (passeio.tipo !== 'swing') return;
+  // O balanço respeita a opção de movimento: 0% fica parado.
+  const onda = Math.sin((decorrido / passeio.segundos) * Math.PI * 2) * Math.min(1, escala) * peso;
+  // Vai e volta no eixo do balanço (z), para onde quer que a pessoa olhe.
+  camera.position.z += onda * SENTAR.golpeEmMetros;
+  camera.position.y += Math.abs(onda) * SENTAR.golpeEmMetros * 0.35;
+  camera.rotation.x += onda * passeio.inclinacaoEmRadianos;
+}
+
 export function criarPasseioDoBrinquedo() {
   let id: string | null = null;
   let decorrido = 0;
@@ -33,19 +56,7 @@ export function criarPasseioDoBrinquedo() {
       id = null;
       return;
     }
-    const peso = Math.min(1, decorrido / SENTAR.assentamentoEmSegundos);
-    const [dx, dz] = SENTAR.desvios[id ?? ''] ?? [0, 0];
-    camera.position.x += (assento.x + dx - camera.position.x) * peso;
-    camera.position.z += (assento.z + dz - camera.position.z) * peso;
-    camera.position.y += peso * passeio.alturaEmMetros;
-    if (passeio.tipo !== 'swing') return;
-    // O balanço respeita a opção de movimento: 0% fica parado.
-    const onda =
-      Math.sin((decorrido / passeio.segundos) * Math.PI * 2) * Math.min(1, escala) * peso;
-    // Vai e volta no eixo do balanço (z), para onde quer que a pessoa olhe.
-    camera.position.z += onda * SENTAR.golpeEmMetros;
-    camera.position.y += Math.abs(onda) * SENTAR.golpeEmMetros * 0.35;
-    camera.rotation.x += onda * passeio.inclinacaoEmRadianos;
+    porNoAssento(camera, passeio, assento, SENTAR.desvios[id ?? ''] ?? [0, 0], decorrido, escala);
   }
 
   return {

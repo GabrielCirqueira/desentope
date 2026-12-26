@@ -1,20 +1,13 @@
 // Uma peça que se vê quebrar: inteira, com riscos, e depois em pedaços que caem.
-import {
-  Box3,
-  BufferGeometry,
-  DoubleSide,
-  Float32BufferAttribute,
-  Group,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  type Object3D,
-  Vector3,
-} from 'three';
-import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
+import { Box3, type BufferGeometry, Group, Mesh, type Object3D, Vector3 } from 'three';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
+import { baseDe, celula, type Ficha, gravar } from '#desenho/ferramentas/golpe/cortar-em-pedacos';
+import { criarRachaduras } from '#desenho/ferramentas/golpe/rachaduras';
 
-type Ficha = (typeof DESENHO_DO_GOLPE.pecas)[keyof typeof DESENHO_DO_GOLPE.pecas];
+interface Parte {
+  geometria: BufferGeometry;
+  origem: Mesh;
+}
 
 interface Pedaco {
   objeto: Object3D;
@@ -32,152 +25,8 @@ export interface Quebravel {
   cair(segundos: number): void;
 }
 
-const ponto = new Vector3();
-
-/** Traz o modelo para a posição de uso: em pé se for preciso, no tamanho e centrado na base. */
-function gravar(origem: Mesh, ficha: Ficha, caixa: Box3): BufferGeometry {
-  const geometria = origem.geometry.index
-    ? origem.geometry.toNonIndexed()
-    : origem.geometry.clone();
-  origem.updateMatrixWorld();
-  geometria.applyMatrix4(origem.matrixWorld).applyMatrix4(baseDe(ficha));
-  const meio = caixa.getCenter(new Vector3());
-  geometria.translate(-meio.x, -caixa.min.y, -meio.z);
-  geometria.computeVertexNormals();
-  return geometria;
-}
-
-/** De pé, o comprimento do modelo vira a altura: a tora abre de lado a lado, o bloco mostra a face lisa. */
-function baseDe(ficha: Ficha): Matrix4 {
-  const base = new Matrix4();
-  const paraCima = new Vector3(0, 1, 0);
-  const frente = new Vector3(0, 0, 1);
-  if (ficha.postura === 'log') base.makeBasis(paraCima, frente, new Vector3(1, 0, 0));
-  else base.makeBasis(paraCima, new Vector3(-1, 0, 0), frente);
-  return base.premultiply(new Matrix4().makeScale(ficha.escala, ficha.escala, ficha.escala));
-}
-
-/** O canto que dá a cor do miolo: um ponto da ponta de cima, onde a madeira já está cortada. */
-function cantoInterno(geometria: BufferGeometry): number {
-  const posicoes = geometria.getAttribute('position');
-  const normals = geometria.getAttribute('normal');
-  let melhor = 0;
-  let placar = Number.NEGATIVE_INFINITY;
-  for (let i = 0; i < posicoes.count; i++) {
-    const valor = normals.getY(i) * 10 + posicoes.getY(i);
-    if (valor > placar) {
-      placar = valor;
-      melhor = i;
-    }
-  }
-  return melhor;
-}
-
-/** Aperta a peça dentro de uma célula: o que passa da borda vira a face do corte. */
-function celula(fonte: BufferGeometry, limites: Box3, origem: Vector3): BufferGeometry {
-  const geometria = fonte.clone();
-  const posicoes = geometria.getAttribute('position');
-  const interno = cantoInterno(fonte);
-  for (let i = 0; i < posicoes.count; i += 3) {
-    let fora = 0;
-    for (let k = i; k < i + 3; k++) {
-      ponto.fromBufferAttribute(posicoes, k);
-      if (!limites.containsPoint(ponto)) fora++;
-      limites.clampPoint(ponto, ponto);
-      posicoes.setXYZ(k, ponto.x - origem.x, ponto.y - origem.y, ponto.z - origem.z);
-    }
-    if (fora === 3) pintarAs(geometria, i, interno);
-  }
-  geometria.computeVertexNormals();
-  return geometria;
-}
-
-function pintarAs(geometria: BufferGeometry, triangulo: number, from: number): void {
-  for (const nome of ['uv', 'color']) {
-    const atributo = geometria.getAttribute(nome);
-    if (!atributo) continue;
-    for (let k = triangulo; k < triangulo + 3; k++) {
-      for (let c = 0; c < atributo.itemSize; c++) {
-        atributo.setComponent(k, c, atributo.getComponent(from, c));
-      }
-    }
-  }
-}
-
-/** Riscos em ziguezague que saem do ponto da batida para as bordas, na face da frente. */
-function criarRachaduras(caixa: Box3): Mesh<BufferGeometry, MeshBasicMaterial> {
-  const {
-    rachaduras,
-    larguraDaRachaduraEmMetros,
-    passosDaRachadura,
-    ziguezagueDaRachaduraEmRadianos,
-  } = DESENHO_DO_GOLPE;
-  const largura = caixa.max.x - caixa.min.x;
-  const altura = caixa.max.y - caixa.min.y;
-  const vertices: number[] = [];
-  /** Um trecho que afina de `wide` até `thin`. */
-  const linha = (from: number[], ate: number[], largo: number, fino: number): void => {
-    const [x0 = 0, y0 = 0] = from;
-    const [x1 = 0, y1 = 0] = ate;
-    const comprimento = Math.hypot(x1 - x0, y1 - y0) || 1;
-    const nx = -(y1 - y0) / comprimento;
-    const ny = (x1 - x0) / comprimento;
-    const canto = (x: number, y: number, meio: number) => [x + nx * meio, y + ny * meio, 0];
-    const [a, b] = [canto(x0, y0, largo), canto(x0, y0, -largo)];
-    const [c, d] = [canto(x1, y1, fino), canto(x1, y1, -fino)];
-    vertices.push(...a, ...b, ...c, ...c, ...b, ...d);
-  };
-  for (let i = 0; i < rachaduras; i++) {
-    // O ângulo áureo espalha os riscos sem deixar desenho simétrico.
-    const angulo = i * GESTOS.rake.anguloDouradoEmRadianos + 1;
-    let from = [0, altura * DESENHO_DO_GOLPE.parteDoCentroDaRachadura];
-    for (let k = 1; k <= passosDaRachadura; k++) {
-      const curva =
-        angulo + (k % 2 === 0 ? ziguezagueDaRachaduraEmRadianos : -ziguezagueDaRachaduraEmRadianos);
-      const passo = altura / 2 / passosDaRachadura;
-      const x = (from[0] ?? 0) + Math.cos(curva) * passo;
-      const y = (from[1] ?? 0) + Math.sin(curva) * passo;
-      const ate = [
-        Math.max(-largura / 2, Math.min(largura / 2, x)),
-        Math.max(0, Math.min(altura, y)),
-      ];
-      linha(
-        from,
-        ate,
-        larguraDaRachaduraEmMetros * (1 - (k - 1) / passosDaRachadura),
-        larguraDaRachaduraEmMetros * (1 - k / passosDaRachadura),
-      );
-      from = ate;
-    }
-  }
-  const geometria = new BufferGeometry();
-  geometria.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-  geometria.setDrawRange(0, 0);
-  const malha = new Mesh(
-    geometria,
-    new MeshBasicMaterial({ color: DESENHO_DO_GOLPE.corDaRachadura, side: DoubleSide }),
-  );
-  malha.position.z = caixa.max.z + DESENHO_DO_GOLPE.elevacaoDaRachaduraEmMetros;
-  return malha;
-}
-
-export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
-  const caixa = new Box3().setFromObject(modelo).applyMatrix4(baseDe(ficha));
-  const partes: { geometria: BufferGeometry; origem: Mesh }[] = [];
-  modelo.traverse((filho) => {
-    if (filho instanceof Mesh)
-      partes.push({ geometria: gravar(filho, ficha, caixa), origem: filho });
-  });
-  const tamanho = caixa.getSize(new Vector3());
-  const local = new Box3(
-    new Vector3(-tamanho.x / 2, 0, -tamanho.z / 2),
-    new Vector3(tamanho.x / 2, tamanho.y, tamanho.z / 2),
-  );
-  const inteiro = new Group();
-  for (const { geometria, origem } of partes) inteiro.add(new Mesh(geometria, origem.material));
-  const rachaduras = criarRachaduras(local);
-  if (ficha.postura === 'slab') inteiro.add(rachaduras);
-
+/** Corta a peça numa grade: cada casa vira um pedaço solto. */
+function criarPedacos(ficha: Ficha, partes: readonly Parte[], local: Box3, tamanho: Vector3) {
   const destrocos = new Group();
   const pedacos: Pedaco[] = [];
   const [cx, cy, cz] = ficha.casas;
@@ -194,6 +43,27 @@ export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
     destrocos.add(objeto);
     pedacos.push({ objeto, origem });
   }
+  return { destrocos, pedacos };
+}
+
+export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
+  const caixa = new Box3().setFromObject(modelo).applyMatrix4(baseDe(ficha));
+  const partes: Parte[] = [];
+  modelo.traverse((filho) => {
+    if (filho instanceof Mesh)
+      partes.push({ geometria: gravar(filho, ficha, caixa), origem: filho });
+  });
+  const tamanho = caixa.getSize(new Vector3());
+  const local = new Box3(
+    new Vector3(-tamanho.x / 2, 0, -tamanho.z / 2),
+    new Vector3(tamanho.x / 2, tamanho.y, tamanho.z / 2),
+  );
+  const inteiro = new Group();
+  for (const { geometria, origem } of partes) inteiro.add(new Mesh(geometria, origem.material));
+  const rachaduras = criarRachaduras(local);
+  if (ficha.postura === 'slab') inteiro.add(rachaduras);
+
+  const { destrocos, pedacos } = criarPedacos(ficha, partes, local, tamanho);
 
   return {
     inteiro,

@@ -3,87 +3,30 @@
 
 import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
-import { montarEstado } from '#aplicacao/desenvolvimento/palco';
+import {
+  andando,
+  colocar,
+  miraEm,
+  segurar,
+  tocar,
+} from '#aplicacao/desenvolvimento/colocar-na-frente';
+import {
+  corridaCheia,
+  corridaDoMeio,
+  corridaPronta,
+} from '#aplicacao/desenvolvimento/partidas-prontas';
 import { INTERACOES } from '#configuracao/jogador/pontos-de-uso';
 import { criarAviso } from '#interface/painel/avisos/aviso-de-qualidade';
 import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
-import { pularPara } from '#regras/desenvolvimento/pular-para';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
-import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
-import { entrarRegiao } from '#regras/regioes/regioes';
 import { t } from '#textos/textos';
 
-interface Contexto {
+export interface Contexto {
   jogo: Jogo;
   telas: Telas;
-}
-
-/** Uma partida do meio: os números das fotos. */
-function corridaDoMeio(dinheiro = 1284, saco = 31, limpoEmPorcentagem = 34): EstadoDoJogo {
-  const estado = criarEstadoInicial(1);
-  pularPara(estado, {
-    limpoEmPorcentagem,
-    dinheiro,
-    niveis: { size: 5, strength: 3, speed: 4, backpack: 3 },
-  });
-  estado.backpack[0] = saco;
-  estado.segundosJogados = 42 * 60;
-  for (const marca of Object.keys(estado.done) as (keyof EstadoDoJogo['done'])[])
-    estado.done[marca] = true;
-  estado.done.wipe = false;
-  return estado;
-}
-
-function colocar(
-  estado: EstadoDoJogo,
-  x: number,
-  z: number,
-  giro: number,
-  inclinacao: number,
-): void {
-  Object.assign(estado.jogador, { x, z, giro, inclinacao });
-  Object.assign(estado.jogadorAnterior, estado.jogador);
-}
-
-/** A `back` metros do primeiro alvo do tipo, olhando para ele. */
-function miraEm(
-  estado: EstadoDoJogo,
-  tipo: Alvo['tipo'],
-  fundo: number,
-  altura: number,
-  desejado: (alvo: Alvo) => boolean = () => true,
-): void {
-  const alvo = estado.alvos.find((t) => t.tipo === tipo && t.pecasRestantes > 0 && desejado(t));
-  if (!alvo) return;
-  estado.jogador.y = alvo.y;
-  colocar(estado, alvo.x, alvo.z + fundo, 0, Math.atan2(altura - 1.6, fundo));
-}
-
-/** Segura o botão em todo passo das regras, como quem não solta o clique. */
-function segurar(jogo: Jogo): void {
-  const passo = jogo.passo;
-  jogo.passo = (dt) => {
-    jogo.enviar({ type: 'usar' });
-    passo(dt);
-  };
-}
-
-/** No meio da praça, olhando um pouco para o lado: a caçamba fica atrás. */
-const andando = (estado: EstadoDoJogo): void => {
-  const { x, z } = INTERACOES.dumpster;
-  colocar(estado, x + 3, z - 16, 0.7, -0.25);
-};
-
-function tocar(
-  { jogo }: Contexto,
-  estado: EstadoDoJogo,
-  ajustar: (s: EstadoDoJogo) => void = andando,
-): void {
-  ajustar(estado);
-  jogo.carregar(estado);
 }
 
 function menu({ jogo, telas }: Contexto, estado: EstadoDoJogo): void {
@@ -128,34 +71,6 @@ const ajuda: typeof pausado = (contexto) => {
   pausado(contexto);
   contexto.telas.ir('help');
 };
-
-/** As 4 partidas prontas: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira`, `PartidaParque`. */
-function corridaPronta(regiao: 'market' | 'park'): EstadoDoJogo {
-  const estado = corridaDoMeio(40_000, 31, 80);
-  estado.niveis = { size: 6, strength: 12, speed: 6, backpack: 8 };
-  estado.regioesAbertas = regiao === 'park' ? ['market', 'park'] : ['market'];
-  if (regiao === 'park') estado.progressoDaRegiao.market = 5;
-  entrarRegiao(estado, regiao);
-  return estado;
-}
-
-/** Tudo consertado, aberto e plantado: o pior caso de desenho de cada região. */
-function corridaCheia(regiao: 'plaza' | 'market' | 'park'): EstadoDoJogo {
-  const todos = (quantidade: number) => Array.from({ length: quantidade }, (_, indice) => indice);
-  return montarEstado({
-    regiao: regiao,
-    // Um resto de sujeira: a última região limpa abre a tela do fim por cima do jogo.
-    limpo: regiao === 'plaza' ? 100 : 99,
-    dinheiro: 40_000,
-    consertos: todos(dadosDaRegiao(regiao).consertos.length),
-    lojas: todos(dadosDaRegiao(regiao).lojas.length),
-    // A festa leva a pessoa para a praça: só a partida dela pode ter terminado.
-    ajuste: (estado) => {
-      estado.finale = { etapa: 'done', segundos: 0 };
-      estado.terminado = regiao === 'plaza';
-    },
-  });
-}
 
 const TELAS: Record<string, (contexto: Contexto) => void> = {
   PartidaPracaCheia: (contexto) => tocar(contexto, corridaCheia('plaza'), () => {}),

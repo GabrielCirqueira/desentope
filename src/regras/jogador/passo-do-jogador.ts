@@ -12,7 +12,7 @@ import { recolherEnquantoDeslizando } from '#regras/jogador/deslize';
 import type { EntradaDoMover } from '#regras/jogador/estado-do-movimento';
 import { copiarPose, girarJogador } from '#regras/jogador/jogador';
 import { atualizarMovimento } from '#regras/jogador/movimento';
-import { blocosEm } from '#regras/objetos-grandes/objetos-grandes';
+import { blocosEm } from '#regras/objetos-grandes/grandes-no-caminho';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

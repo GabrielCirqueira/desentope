@@ -17,9 +17,8 @@ import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 const provisorio = new Object3D();
 const tom = new Color();
 
-/** Borboletas e passarinhos que aparecem à medida que as plantas do parque crescem. */
-export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
-  const plantas = dadosDaRegiao('park').consertos.filter((conserto) => conserto.plant);
+/** As borboletas e os passarinhos, uma cor para cada. */
+function criarBichinhos(grupo: Group) {
   const material = new MeshBasicMaterial({ color: 0xffffff });
   const malha = new InstancedMesh(
     new SphereGeometry(VIDA_DO_PARQUE.raioEmMetros, 6, 4),
@@ -35,6 +34,11 @@ export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
   }
   malha.count = 0;
   grupo.add(malha);
+  return malha;
+}
+
+/** As luzes em volta do coreto, apagadas. */
+function criarLampadasDoCoreto(grupo: Group) {
   const lampadas = new InstancedMesh(
     new SphereGeometry(LUZES_DO_CORETO.lampadaEmMetros, 6, 4),
     new MeshBasicMaterial({ color: 0xffffff }),
@@ -57,6 +61,14 @@ export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
     );
   }
   grupo.add(lampadas);
+  return lampadas;
+}
+
+/** Borboletas e passarinhos que aparecem à medida que as plantas do parque crescem. */
+export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
+  const plantas = dadosDaRegiao('park').consertos.filter((conserto) => conserto.plant);
+  const malha = criarBichinhos(grupo);
+  const lampadas = criarLampadasDoCoreto(grupo);
   const criancas = criarCriancasDoParque(grupo, modelos);
   let relogio = 0;
   return {
@@ -97,7 +109,7 @@ export function criarVidaDoParque(grupo: Group, modelos: AcervoDeModelos) {
     },
     dispose(): void {
       malha.geometry.dispose();
-      material.dispose();
+      (malha.material as MeshBasicMaterial).dispose();
       malha.dispose();
       lampadas.geometry.dispose();
       (lampadas.material as MeshBasicMaterial).dispose();

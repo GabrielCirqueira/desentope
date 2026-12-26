@@ -12,6 +12,19 @@ import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 type Cacamba = ReturnType<typeof criarDesenhoDaCacamba>;
 
+/** A caçamba mais perto da pessoa. */
+function maisPerto(cacambas: readonly Cacamba[], { jogador }: EstadoDoJogo): Cacamba | undefined {
+  let melhor: Cacamba | undefined;
+  let menos = Number.POSITIVE_INFINITY;
+  for (const cacamba of cacambas) {
+    const metros = Math.hypot(cacamba.lugar.x - jogador.x, cacamba.lugar.z - jogador.z);
+    if (metros >= menos) continue;
+    menos = metros;
+    melhor = cacamba;
+  }
+  return melhor;
+}
+
 export function criarDesenhoDasVendas(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -43,18 +56,6 @@ export function criarDesenhoDasVendas(
     if (id === 'plaza') praca = achado;
   };
 
-  const maisPerto = ({ jogador }: EstadoDoJogo): Cacamba | undefined => {
-    let melhor: Cacamba | undefined;
-    let menos = Number.POSITIVE_INFINITY;
-    for (const cacamba of cacambas) {
-      const metros = Math.hypot(cacamba.lugar.x - jogador.x, cacamba.lugar.z - jogador.z);
-      if (metros >= menos) continue;
-      menos = metros;
-      melhor = cacamba;
-    }
-    return melhor;
-  };
-
   /** Lança agora as peças que vão cair daqui a um voo. */
   const lancarVencido = (estado: EstadoDoJogo, ate: Cacamba): void => {
     const venda = estado.venda;
@@ -71,16 +72,16 @@ export function criarDesenhoDasVendas(
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type === 'vendaCaiu') maisPerto(estado)?.pousar(evento.parte);
+      if (evento.type === 'vendaCaiu') maisPerto(cacambas, estado)?.pousar(evento.parte);
       if (evento.type !== 'vendido') return;
-      const cacamba = maisPerto(estado);
+      const cacamba = maisPerto(cacambas, estado);
       cacamba?.total(evento.dinheiro);
       cacamba?.batida();
     },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       if (estado.regiao !== regiao) entrar(estado.regiao);
       const venda = estado.venda.segundos > 0;
-      const alvo = venda ? maisPerto(estado) : undefined;
+      const alvo = venda ? maisPerto(cacambas, estado) : undefined;
       if (alvo) lancarVencido(estado, alvo);
       else lancado = 0;
       voo.atualizar(dtEmSegundos, !venda);

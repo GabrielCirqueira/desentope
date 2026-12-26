@@ -14,7 +14,7 @@ import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { ehLimpoEmVolta } from '#regras/reabertura/consertos';
+import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 import { pontoDaPorta } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 

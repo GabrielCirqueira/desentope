@@ -16,15 +16,10 @@ import {
   modeloDeCaminho,
   pegarAreaBaixa,
 } from '#configuracao/regioes/mapa';
-import {
-  ACOES_DO_LUGAR,
-  IDS_DA_REGIAO,
-  type IdDaRegiao,
-  MAPA_DA_FEIRA,
-  MAPA_DO_PARQUE,
-  type MapaDaRegiao,
-  type Portao,
-} from '#configuracao/regioes/regioes';
+import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
+import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
+import { ACOES_DO_LUGAR } from '#configuracao/regioes/o-que-fazer-nos-lugares-vazios';
+import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarTerreno, type Terreno } from '#regras/jogador/chao';
 import { criarObstaculos, type Obstaculos } from '#regras/jogador/obstaculos';
 

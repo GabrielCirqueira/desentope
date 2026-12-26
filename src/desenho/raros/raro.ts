@@ -87,6 +87,51 @@ function criarHalo(): Mesh {
   return halo;
 }
 
+/** Um quadro de um raro à vista: gira, balança e, colhido, voa até a pessoa. */
+function animar(
+  camera: PerspectiveCamera,
+  tempo: number,
+  tirar: (chave: string, raro: Mostrado) => void,
+  chave: string,
+  raro: Mostrado,
+  dt: number,
+): void {
+  raro.idade += dt;
+  raro.model.rotation.y += dt * DESENHO_DO_RARO.rodopioEmRadianosPorSegundo;
+  raro.halo.quaternion.copy(camera.quaternion);
+  if (raro.voo === null) {
+    const balanco = Math.sin(tempo * 3) * DESENHO_DO_RARO.balancoEmMetros;
+    raro.raiz.position.y = raro.base + balanco;
+    raro.raiz.scale.setScalar(Math.min(1, raro.idade / DESENHO_DO_RARO.crescimentoEmSegundos));
+    return;
+  }
+  raro.voo += dt;
+  const progresso = Math.min(1, raro.voo / DESENHO_DO_RARO.vooEmSegundos);
+  raro.raiz.position.lerpVectors(raro.from, camera.position, progresso * progresso);
+  raro.raiz.scale.setScalar(1 - progresso);
+  if (progresso === 1) tirar(chave, raro);
+}
+
+/** O brilho rápido no esconderijo de um raro que ainda não apareceu. */
+function sugerir(
+  cena: Scene,
+  camera: PerspectiveCamera,
+  clarao: Mesh,
+  tempo: number,
+  estado: EstadoDoJogo,
+): void {
+  const fase = tempo % DICA_DO_RARO.intervaloEmSegundos;
+  const em = fase < DICA_DO_RARO.claraoEmSegundos;
+  const raro = em ? pegarRaroEscondidoPerto(estado, DICA_DO_RARO.metros) : null;
+  clarao.visible = raro !== null;
+  if (!raro) return;
+  clarao.position.set(raro.x, raro.y + DICA_DO_RARO.claraoEmMetros, raro.z);
+  clarao.scale.setScalar(
+    Math.sin((fase / DICA_DO_RARO.claraoEmSegundos) * Math.PI) * pegarBrilho(cena),
+  );
+  clarao.quaternion.copy(camera.quaternion);
+}
+
 export function criarDesenhoDoRaro(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -123,51 +168,21 @@ export function criarDesenhoDoRaro(
     mostrado.delete(chave);
   };
 
-  const animar = (chave: string, raro: Mostrado, dt: number): void => {
-    raro.idade += dt;
-    raro.model.rotation.y += dt * DESENHO_DO_RARO.rodopioEmRadianosPorSegundo;
-    raro.halo.quaternion.copy(camera.quaternion);
-    if (raro.voo === null) {
-      const balanco = Math.sin(tempo * 3) * DESENHO_DO_RARO.balancoEmMetros;
-      raro.raiz.position.y = raro.base + balanco;
-      raro.raiz.scale.setScalar(Math.min(1, raro.idade / DESENHO_DO_RARO.crescimentoEmSegundos));
-      return;
-    }
-    raro.voo += dt;
-    const progresso = Math.min(1, raro.voo / DESENHO_DO_RARO.vooEmSegundos);
-    raro.raiz.position.lerpVectors(raro.from, camera.position, progresso * progresso);
-    raro.raiz.scale.setScalar(1 - progresso);
-    if (progresso === 1) tirar(chave, raro);
-  };
-
   const clarao = criarHalo();
   clarao.visible = false;
   cena.add(clarao);
-  /** O brilho rápido no esconderijo de um raro que ainda não apareceu. */
-  const sugerir = (estado: EstadoDoJogo): void => {
-    const fase = tempo % DICA_DO_RARO.intervaloEmSegundos;
-    const em = fase < DICA_DO_RARO.claraoEmSegundos;
-    const raro = em ? pegarRaroEscondidoPerto(estado, DICA_DO_RARO.metros) : null;
-    clarao.visible = raro !== null;
-    if (!raro) return;
-    clarao.position.set(raro.x, raro.y + DICA_DO_RARO.claraoEmMetros, raro.z);
-    clarao.scale.setScalar(
-      Math.sin((fase / DICA_DO_RARO.claraoEmSegundos) * Math.PI) * pegarBrilho(cena),
-    );
-    clarao.quaternion.copy(camera.quaternion);
-  };
 
   return {
     atualizar(estado, dtEmSegundos) {
       tempo += dtEmSegundos;
-      sugerir(estado);
+      sugerir(cena, camera, clarao, tempo, estado);
       const pendente = pegarItensDoRaroVisivel(estado);
       const chaves = new Set(pendente.map((item) => item.chave));
       for (const item of pendente) if (!mostrado.has(item.chave)) acrescentar(item);
       for (const [chave, raro] of mostrado) {
         // Partida trocada: o que não espera mais nem está voando sai.
         if (raro.voo === null && !chaves.has(chave)) tirar(chave, raro);
-        else animar(chave, raro, dtEmSegundos);
+        else animar(camera, tempo, tirar, chave, raro, dtEmSegundos);
       }
     },
     reagir(evento, estouro) {

@@ -1,35 +1,34 @@
 // As folhas presas no rastelo: um volume que cresce e até 24 folhas por cima, que ao soltar
 // rodopiam para a mochila.
-import {
-  Euler,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  type Object3D,
-  type PerspectiveCamera,
-  Quaternion,
-  type Scene,
-  Vector3,
-} from 'three';
-import type { NomeDoModelo } from '#configuracao/cena/modelos';
+
+import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_RASTELO } from '#configuracao/ferramentas/rastelo/folhas-no-rastelo';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarFolhas, parteMisturada } from '#desenho/ferramentas/rastelo/malha-das-folhas';
+import {
+  euler,
+  folhaDoDescanso,
+  folhaDoRedemoinho,
+  giro,
+  matriz,
+  meta,
+  mochila,
+  mostrar,
+  posicao,
+  raio,
+  tamanho,
+  voarFolha,
+} from '#desenho/ferramentas/rastelo/voo-das-folhas';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { limiteDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import {
+  limiteDoRastelo,
+  quantidadeDeRastelos,
+} from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-
-const raio = new Vector3();
-const meta = new Vector3();
-const mochila = new Vector3();
-const posicao = new Vector3();
-const tamanho = new Vector3();
-const euler = new Euler();
-const giro = new Quaternion();
-const matriz = new Matrix4();
 
 /** O ponto do chão embaixo dos dentes do rastelo, como ele aparece na tela. */
 function terrenoSobRastelo(
@@ -56,101 +55,25 @@ function terrenoSobRastelo(
     Math.max(terreno, pegarAguaDaPracaEmMetros(estado)) + DESENHO_DO_RASTELO.elevacaoEmMetros;
 }
 
-function primeiraMalha(origem: Object3D): Mesh | null {
-  let achado: Mesh | null = null;
-  origem.traverse((filho) => {
-    if (!achado && filho instanceof Mesh) achado = filho;
-  });
-  return achado;
+/** O amontoado vai atrás do rastelo com um pouco de atraso. */
+function seguir(
+  camera: PerspectiveCamera,
+  centro: Vector3,
+  estado: EstadoDoJogo,
+  dtEmSegundos: number,
+  fresco: boolean,
+): void {
+  terrenoSobRastelo(estado, camera, meta);
+  if (fresco) centro.copy(meta);
+  else centro.lerp(meta, 1 - Math.exp(-dtEmSegundos / DESENHO_DO_RASTELO.atrasoEmSegundos));
 }
 
-function criarFolhas(
-  cena: Scene,
-  modelos: AcervoDeModelos,
-  nome: NomeDoModelo,
-): InstancedMesh | null {
-  const origem = primeiraMalha(modelos.pegarModelo(nome));
-  if (!origem) return null;
-  const malha = new InstancedMesh(
-    origem.geometry,
-    origem.material,
-    DESENHO_DO_RASTELO.folhasMaximas,
-  );
-  malha.frustumCulled = false;
-  malha.visible = false;
-  cena.add(malha);
-  return malha;
-}
-
-/** A folha de número `index` no monte: em espiral, as de dentro mais altas. */
-function folhaDoDescanso(indice: number, centro: Vector3, enchimento: number): void {
-  const parte = Math.sqrt((indice + 0.5) / DESENHO_DO_RASTELO.folhasMaximas);
-  const angulo = indice * DESENHO_DO_RASTELO.anguloDouradoEmRadianos;
-  const raio = parte * DESENHO_DO_RASTELO.espalhamentoEmMetros * (0.5 + 0.5 * enchimento);
-  posicao.set(
-    centro.x + Math.cos(angulo) * raio,
-    centro.y + (1 - parte) * DESENHO_DO_RASTELO.pilhaEmMetros * enchimento,
-    centro.z + Math.sin(angulo) * raio,
-  );
-  euler.set(Math.sin(indice * 3.1) * 0.5, angulo, Math.cos(indice * 1.7) * 0.5);
-  tamanho.setScalar(DESENHO_DO_RASTELO.escalaDaFolha);
-}
-
-/** Nível 10: o monte vira redemoinho, um funil que gira em cima do rastelo. */
-function folhaDoRedemoinho(indice: number, centro: Vector3, tempo: number): void {
-  const { alturaEmMetros, voltasPorSegundo, peEmMetros, topoEmMetros, subidaEmSegundos } =
-    DESENHO_DO_RASTELO.redemoinho;
-  const parte = ((indice + 0.5) / DESENHO_DO_RASTELO.folhasMaximas + tempo / subidaEmSegundos) % 1;
-  const angulo =
-    indice * DESENHO_DO_RASTELO.anguloDouradoEmRadianos + tempo * voltasPorSegundo * 2 * Math.PI;
-  const raio = peEmMetros + (topoEmMetros - peEmMetros) * parte;
-  posicao.set(
-    centro.x + Math.cos(angulo) * raio,
-    centro.y + parte * alturaEmMetros,
-    centro.z + Math.sin(angulo) * raio,
-  );
-  euler.set(angulo, angulo * 0.7, indice);
-  tamanho.setScalar(DESENHO_DO_RASTELO.escalaDaFolha);
-}
-
-/** A mesma folha voando: sobe rodopiando e some na mochila. */
-function voarFolha(indice: number, decorrido: number): void {
-  const escalonar =
-    (indice / DESENHO_DO_RASTELO.folhasMaximas) * DESENHO_DO_RASTELO.parteDoEscalonarDoVoo;
-  const parte = decorrido / DESENHO_DO_RASTELO.vooEmSegundos;
-  const t = Math.min(
-    1,
-    Math.max(0, (parte - escalonar) / (1 - DESENHO_DO_RASTELO.parteDoEscalonarDoVoo)),
-  );
-  const redemoinho = Math.sin(Math.PI * t) * DESENHO_DO_RASTELO.redemoinhoEmMetros;
-  const angulo =
-    indice * DESENHO_DO_RASTELO.anguloDouradoEmRadianos +
-    t * DESENHO_DO_RASTELO.voltasDoRedemoinho * 2 * Math.PI;
-  posicao.lerp(mochila, t * t);
-  posicao.x += Math.cos(angulo) * redemoinho;
-  posicao.z += Math.sin(angulo) * redemoinho;
-  posicao.y += Math.sin(Math.PI * t) * DESENHO_DO_RASTELO.arcoDoVooEmMetros;
-  euler.x += t * DESENHO_DO_RASTELO.rodopioEmRadianos;
-  euler.y += t * DESENHO_DO_RASTELO.rodopioEmRadianos;
-  const escala = DESENHO_DO_RASTELO.escalaDaFolha * (1 + (DESENHO_DO_RASTELO.escalaFinal - 1) * t);
-  tamanho.setScalar(t >= 1 ? 0 : escala);
-}
-
-function mostrar(malha: InstancedMesh | null, quantia: number): void {
-  if (!malha) return;
-  malha.visible = quantia > 0;
-  malha.count = quantia;
-  malha.instanceMatrix.needsUpdate = true;
-}
-
-/** Quanto da carga não é folha, de 0 a 1. */
-function parteMisturada(estado: EstadoDoJogo): number {
-  const total = quantidadeDeRastelos(estado);
-  if (total === 0) return 0;
-  let misturado = 0;
-  for (const [area, quantidade] of estado.cargaDoRastelo.pecas.entries())
-    if (dadosDe(estado).areas[area]?.id !== 'leaves') misturado += quantidade;
-  return misturado / total;
+/** O monte que se forma quando o rastelo enche, escondido. */
+function criarAmontoado(cena: Scene, modelos: AcervoDeModelos) {
+  const amontoado = modelos.pegarModelo(DESENHO_DO_RASTELO.modeloDoAmontoado).clone();
+  amontoado.visible = false;
+  cena.add(amontoado);
+  return amontoado;
 }
 
 export function criarAmontoadoDoRastelo(
@@ -160,9 +83,7 @@ export function criarAmontoadoDoRastelo(
 ) {
   const folhas = criarFolhas(cena, modelos, DESENHO_DO_RASTELO.modeloDaFolha);
   const garrafas = criarFolhas(cena, modelos, DESENHO_DO_RASTELO.modeloDaGarrafa);
-  const amontoado = modelos.pegarModelo(DESENHO_DO_RASTELO.modeloDoAmontoado).clone();
-  amontoado.visible = false;
-  cena.add(amontoado);
+  const amontoado = criarAmontoado(cena, modelos);
   const centro = new Vector3();
   let mostrado = 0;
   let enchimento = 0;
@@ -188,12 +109,6 @@ export function criarAmontoadoDoRastelo(
     mostrar(garrafas, misturado);
   };
 
-  const seguir = (estado: EstadoDoJogo, dtEmSegundos: number, fresco: boolean): void => {
-    terrenoSobRastelo(estado, camera, meta);
-    if (fresco) centro.copy(meta);
-    else centro.lerp(meta, 1 - Math.exp(-dtEmSegundos / DESENHO_DO_RASTELO.atrasoEmSegundos));
-  };
-
   return {
     reagir(evento: EventoDoJogo): void {
       if (evento.type !== 'rasteloSolto') return;
@@ -203,7 +118,7 @@ export function criarAmontoadoDoRastelo(
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       const quantidade = Math.min(DESENHO_DO_RASTELO.folhasMaximas, quantidadeDeRastelos(estado));
       const desejado = quantidade > 0 ? quantidadeDeRastelos(estado) / limiteDoRastelo(estado) : 0;
-      if (quantidade > 0) seguir(estado, dtEmSegundos, mostrado === 0);
+      if (quantidade > 0) seguir(camera, centro, estado, dtEmSegundos, mostrado === 0);
       mostrado = quantidade;
       tempo += dtEmSegundos;
       rodopiando = nivelDe(estado, 'rake') >= DESENHO_DO_RASTELO.redemoinho.deNivel;

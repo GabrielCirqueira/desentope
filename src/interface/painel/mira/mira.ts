@@ -3,9 +3,12 @@ import { FINAL } from '#configuracao/final/cena-final';
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { LOJA } from '#configuracao/reabertura/lojas';
-import { PORTAL } from '#configuracao/regioes/regioes';
+import { PORTAL } from '#configuracao/regioes/portoes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
-import { limiteDoRastelo, quantidadeDeRastelos } from '#regras/ferramentas/rastelo/rastelo';
+import {
+  limiteDoRastelo,
+  quantidadeDeRastelos,
+} from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';

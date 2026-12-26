@@ -3,7 +3,7 @@ import { MUNDO } from '#configuracao/agua/agua-na-tela';
 import { FINAL } from '#configuracao/final/cena-final';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
-import { MAPA_DA_FEIRA } from '#configuracao/regioes/regioes';
+import { MAPA_DA_FEIRA } from '#configuracao/regioes/mapas-das-regioes';
 import { pegarPecasDoTotal, pegarPecasRestantes } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 

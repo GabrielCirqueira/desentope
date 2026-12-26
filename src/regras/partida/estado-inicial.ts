@@ -8,7 +8,7 @@ import { criarGesto } from '#regras/ferramentas/comum/gestos';
 import { criarFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import { criarGancho } from '#regras/ferramentas/gancho/gancho';
 import { criarJato } from '#regras/ferramentas/mangueira/jato';
-import { criarCargaDoRastelo } from '#regras/ferramentas/rastelo/rastelo';
+import { criarCargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { criarMovimento } from '#regras/jogador/estado-do-movimento';
 import { criarPoseDoJogador } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
@@ -16,7 +16,7 @@ import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';
 import { criarAreas } from '#regras/lixo/areas/areas';
 import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
 import { criarLodo } from '#regras/lodo/criar-lodo';
-import { criarFerramentaDoChao } from '#regras/lodo/estado-do-escovao';
+import { criarFerramentaDoChao } from '#regras/lodo/escovao/estado-do-escovao';
 import { criarBichos } from '#regras/moradores/estado-dos-bichos';
 import { trocarGrandeRepetido } from '#regras/objetos-grandes/troca-de-repetidos';
 import { criarBrinquedos } from '#regras/parque/brinquedos';
@@ -31,6 +31,19 @@ export function criarAlvosColocados(semente: number): Alvo[] {
   colocarAlvos(dadosDaRegiao('plaza'), alvos, semente);
   return alvos;
 }
+
+/** O que a pessoa já aprendeu a fazer: nada ainda. As dicas param quando aprende. */
+const nadaFeito = (): EstadoDoJogo['done'] => ({
+  wipe: false,
+  pull: false,
+  sell: false,
+  buy: false,
+  collection: false,
+  run: false,
+  pile: false,
+  big: false,
+  drain: false,
+});
 
 export function criarEstadoInicial(
   semente: number,
@@ -56,17 +69,7 @@ export function criarEstadoInicial(
     numeros: criarNumerosDaCorrida(),
     segundosJogados: 0,
     novidade: { quantidade: 0, instanteEmSegundos: 0 },
-    done: {
-      wipe: false,
-      pull: false,
-      sell: false,
-      buy: false,
-      collection: false,
-      run: false,
-      pile: false,
-      big: false,
-      drain: false,
-    },
+    done: nadaFeito(),
     aguaEmMetros: MUNDO.aguaInicialEmMetros,
     areas: criarAreas(dadosDaRegiao('plaza'), alvos),
     alvos,

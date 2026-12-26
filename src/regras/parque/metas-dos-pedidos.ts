@@ -4,7 +4,8 @@ import type { RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { ehLimpoEmVolta, podePagar } from '#regras/reabertura/consertos';
+import { podePagar } from '#regras/reabertura/consertos';
+import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 export const ID_DO_DESLIZE = 'slide-1';
