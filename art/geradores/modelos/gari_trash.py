@@ -1,5 +1,5 @@
 """Lixos novos (3 por área) e formatos novos de monte do lote 8.
-Uso: OUT=/tmp/m python art/gari_trash.py"""
+Uso: OUT=/tmp/m python art/geradores/modelos/gari_trash.py"""
 from lib import *
 import trash
 OLD = set(MODELS)

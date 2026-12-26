@@ -1,5 +1,5 @@
 // O mapa da praça: peças do kit (docs/referencia/kit-modular.md) com posição e giro.
-// O JSON é gerado por art/layout.py e entra aqui como dado de fora: é conferido antes de usar.
+// O JSON é gerado por art/geradores/mapas/layout.py e entra aqui como dado de fora: é conferido antes de usar.
 
 import { MODELS, type ModelName } from '#configuracao/cena/modelos';
 import plazaBaseJson from './mapas/plaza-base.json';

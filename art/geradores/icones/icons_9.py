@@ -1,6 +1,6 @@
 """Desenha os ícones a partir dos modelos 3D.
-Uso: python art/icons_3d.py [filtro]      Ex.: python art/icons_3d.py tools/hand
-Depois: python art/icons_finish.py"""
+Uso: python art/geradores/icones/icons_3d.py [filtro]      Ex.: python art/geradores/icones/icons_3d.py tools/hand
+Depois: python art/geradores/icones/icons_finish.py"""
 from lib import *
 
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
@@ -8,7 +8,7 @@ RAW = os.environ.get('RAW') or os.path.join(tempfile.gettempdir(), 'icones-bruto
 ROOT = os.path.join(HERE, '..', 'public', 'models'); UP = os.environ.get('UPGRADES') or os.path.join(tempfile.gettempdir(), 'melhorias')
 PX_ = int(os.environ.get('PX', 384))
 # giro do modelo (graus), altura da câmera (graus), inclinação na tela (graus; None = automática)
-VIEW = json.load(open(os.path.join(HERE, 'icons_3d.json')))
+VIEW = json.load(open(os.path.join(HERE, 'geradores', 'icones', 'icons_3d.json')))
 
 stage(None, sun=(.75, -.25, .35), e=3.3, amb=.95)
 S.render.film_transparent = True; S.render.image_settings.color_mode = 'RGBA'; S.cycles.samples = int(os.environ.get('SMP', 32))
@@ -50,7 +50,9 @@ def icon(src, out, key):
     print('ICONE', out, 'inclinacao', round(roll)); sys.stdout.flush()
 
 
-JOBS = [(ROOT, g + '/' + f[:-4], g + '/' + f[:-4]) for g in ('trash', 'big', 'tools', 'rares') for f in sorted(os.listdir(os.path.join(ROOT, g))) if f.endswith('.glb')]
-JOBS += [(UP, 'upgrades/' + n, 'upgrades/' + n) for n in ('strength', 'speed', 'backpack', 'sell-price', 'boots', 'reach')]
-for root, m, out in JOBS:
-    if ONLY in out: icon(os.path.join(root, m + '.glb'), out, out)
+VIEW['people']={'giro':[0,0,-18],'altura':12,'tela':0}; VIEW['shops']={'giro':[0,0,-20],'altura':16,'tela':0}
+for k in ('dog','cat'): VIEW['people/'+k]={'giro':[0,0,-40],'altura':18,'tela':0}
+big='piano vending-machine rowboat kiddie-pool filing-cabinet concrete-mixer water-tank pool-table arcade'.split()
+Z=ROOT+'/'
+J=[(Z+'big/'+n,'big/'+n) for n in big]+[(Z+'people/'+n,'people/'+n) for n in 'grandma man baker kid dog cat'.split()]+[(Z+'kit/shop-'+n,'shops/'+n) for n in 'bakery pharmacy market bar icecream barber florist bookstore'.split()]
+for m,o in J: icon(m+'.glb',o,o)

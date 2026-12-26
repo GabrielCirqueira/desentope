@@ -1,5 +1,5 @@
 """Lote 9: lojas que reabrem, peças quebradas para consertar, moradores e bichos.
-Uso: OUT=/tmp/m python art/gari_plaza.py"""
+Uso: OUT=/tmp/m python art/geradores/modelos/gari_plaza.py"""
 from lib import *
 random.seed(91)
 

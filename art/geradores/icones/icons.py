@@ -1,10 +1,10 @@
 """Os ícones da interface, em SVG: formas cheias e contorno grosso, legíveis em 32 pixels.
 
-Uso: python3 art/icons.py
+Uso: python3 art/geradores/icones/icons.py
 """
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "public" / "icons"
+OUT = Path(__file__).resolve().parents[3] / "public" / "icons"
 INK, YELLOW, ORANGE, RED = "#23262b", "#f5b52e", "#f2652b", "#d8413a"
 GREEN, BLUE, BROWN, GRAY, WHITE = "#5cab4a", "#3d9bd6", "#a8703f", "#b9c0c9", "#ffffff"
 

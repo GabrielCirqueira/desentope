@@ -1,5 +1,5 @@
 """Ferramentas do lote 8: machado, marreta, pé de cabra e as versões 2 e 3 das que se melhoram.
-Ponta em z=0, cabo para cima, como as outras. Uso: OUT=/tmp/m python art/gari_tools.py"""
+Ponta em z=0, cabo para cima, como as outras. Uso: OUT=/tmp/m python art/geradores/modelos/gari_tools.py"""
 from lib import *
 random.seed(81)
 

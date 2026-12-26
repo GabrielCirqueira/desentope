@@ -1,12 +1,12 @@
 """Monta uma praça a partir de um mapa de letras e grava em JSON, em coordenadas do jogo (Y para cima, frente +Z).
 
-Uso: python art/layout.py            (não precisa do Blender)
+Uso: python art/geradores/mapas/layout.py            (não precisa do Blender)
 Grava plaza-base em src/configuracao/regioes/mapas/ (é o mapa do jogo) e plaza-large em art/layouts/ (só a prova de que dá para crescer).
 Cada letra é uma casa de 4 x 4 m. As bordas, guias e postes de canto são colocados sozinhos pela diferença de altura.
 """
 import json, math, os, random
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # art/
 GAME_OUT = os.environ.get('LAYOUT_OUT') or os.path.join(HERE, '..', 'src', 'configuracao', 'regioes', 'mapas')
 PROOF_OUT = os.environ.get('LAYOUT_PROOF_OUT') or os.path.join(HERE, 'layouts')
 G, STEP, ROAD_Y = 4, .6, .45

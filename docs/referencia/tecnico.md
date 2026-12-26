@@ -535,7 +535,7 @@ A primeira versão precisa de 30 dos 84 modelos: a praça é montada inteira des
 
 ## Ferramentas de chão e placar (lote 6)
 
-- Os modelos são gerados por `art/floor_tools.py`. Cada ferramenta tem a cabeça (origem no meio da borda que toca o chão, lado visível em +Z) e, menos as máquinas, o cabo `handle`, de 1 m, que o jogo aponta para a mão e estica só no comprimento.
+- Os modelos são gerados por `art/geradores/modelos/floor_tools.py`. Cada ferramenta tem a cabeça (origem no meio da borda que toca o chão, lado visível em +Z) e, menos as máquinas, o cabo `handle`, de 1 m, que o jogo aponta para a mão e estica só no comprimento.
 - A cabeça só é alargada na largura (largura do nível ÷ largura do modelo, em `config/floor-tools.ts`).
 - Usam a paleta sem lodo nem detalhe de cenário (variante `HELD` do material).
 - O placar é `props/scoreboard`; o jogo desenha na parte `screen`.

@@ -1,5 +1,5 @@
 // O lodo que cobre a praça: uma grade em que 255 é sujo e 0 é limpo. Os números vêm do
-// protótipo (art/prototipo-lodo) e do tópico 84 do roadmap.
+// protótipo (art/prototipos/lodo) e do tópico 84 do roadmap.
 
 export const SLUDGE = {
   /** Casas por lado; com 52 m, cada casa tem perto de 10 cm. */

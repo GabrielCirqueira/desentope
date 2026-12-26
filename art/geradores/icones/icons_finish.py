@@ -1,9 +1,9 @@
 """Acabamento dos ícones: cor mais viva, contorno claro e sombra; gera também a silhueta dos raros.
-Uso: python art/icons_finish.py [pasta de saída]"""
+Uso: python art/geradores/icones/icons_finish.py [pasta de saída]"""
 import os, sys, glob, json, tempfile
 from PIL import Image, ImageFilter, ImageEnhance, ImageChops, ImageDraw
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # art/
 DEST = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'public', 'icons', '3d')
 RAW = os.environ.get('RAW') or os.path.join(tempfile.gettempdir(), 'icones-brutos')
 N, OUT_PX = 512, 256
@@ -44,7 +44,7 @@ for f in sorted(glob.glob(os.path.join(RAW, '*', '*.png'))):
         finish(im, lock).save(p, quality=88, method=6, exact=False); n += 1
 
 # áreas: duas peças típicas, uma atrás da outra
-for name, (back, front) in json.load(open(os.path.join(HERE, 'icons_3d.json')))['areas'].items():
+for name, (back, front) in json.load(open(os.path.join(HERE, 'geradores', 'icones', 'icons_3d.json')))['areas'].items():
     A, B = [finish(Image.open(os.path.join(RAW, m + '.png')), big=True) for m in (back, front)]
     c = Image.new('RGBA', (N, N)); s = int(N * .66); A = A.resize((s, s), Image.LANCZOS); c.alpha_composite(A, (N - s, 0))
     s = int(N * .74); B = B.resize((s, s), Image.LANCZOS); c.alpha_composite(B, (0, N - s))

@@ -108,7 +108,7 @@ export const MILESTONES = {
   },
 } as const;
 
-/** O anel no cabo diz o nível de longe (D7). `cell` é o quadradinho da cor em `art/palette.json`. */
+/** O anel no cabo diz o nível de longe (D7). `cell` é o quadradinho da cor em `art/geradores/comum/palette.json`. */
 export const LEVEL_RINGS = {
   marks: [
     { level: 5, cell: 22 },

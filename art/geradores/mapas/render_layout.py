@@ -1,4 +1,4 @@
-"""Desenha um layout. Uso: python art/render_layout.py plaza-base saida.png [agua] [olho]"""
+"""Desenha um layout. Uso: python art/geradores/mapas/render_layout.py plaza-base saida.png [agua] [olho]"""
 from lib import *
 
 # plaza-base fica no jogo (src/configuracao/regioes/mapas); plaza-large é só a prova de expansão (art/layouts).

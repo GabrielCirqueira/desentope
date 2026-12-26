@@ -1,6 +1,6 @@
 """Sintetiza os sons provisórios do jogo em public/audio/. Só usa a biblioteca padrão.
 
-Uso: python3 art/sounds.py
+Uso: python3 art/geradores/sons/sounds.py
 """
 import math
 import random
@@ -12,7 +12,7 @@ import music
 import sounds_more as more
 from synth import RATE, noise_grain, silence, stream, tone
 
-OUT = Path(__file__).resolve().parent.parent / "public" / "audio"
+OUT = Path(__file__).resolve().parents[3] / "public" / "audio"
 
 
 def leaves():

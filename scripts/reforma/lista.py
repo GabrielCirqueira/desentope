@@ -101,44 +101,58 @@ def comandos_do_npm():
     return json.loads((RAIZ / "package.json").read_text(encoding="utf-8")).get("scripts", {})
 
 
-def feito(item):
+def falta_no_item(texto, item):
+    """O que dá para ver sem rodar nada: documento escrito e pastas dentro do padrão."""
     from medir import medir
-    texto, _, abertos, adiados = fila()
-    vez = abertos or adiados
-    if item not in [i[1] for i in vez]:
-        return f"{item} não está aberto agora."
-    if abertos and item != vez[0][1]:
-        return f"Fora da ordem. O próximo é {vez[0][1]}."
     ruim = [x for d in ordem(texto, item, "Documento") for x in falta_no_documento(d)]
     pastas = ordem(texto, item, "Pastas")
     ruim += [f"a pasta {p} não existe" for p in pastas if not (RAIZ / p).exists()]
     if pastas and not ruim:
         ruim += [f"{titulo}: {x}" for titulo, achados in medir(pastas).items() for x in achados]
-    if ruim:
-        return f"{item} ainda não está pronto ({len(ruim)}):\n- " + "\n- ".join(ruim[:60])
-    tem = comandos_do_npm()
-    retrato = (ordem(texto, item, "Retrato") or ["regras"])[0]
-    comandos = ["npm run check", *ordem(texto, item, "Rodar")]
-    if retrato != "não":
-        comandos.append("npm run retrato")
-    if retrato == "tudo":
-        comandos.append("npm run retrato:telas")
+    return ruim
+
+
+def comandos_dos_itens(texto, itens):
+    """Cada comando uma vez só, mesmo que vários itens peçam o mesmo."""
+    comandos = ["npm run check"]
+    for item in itens:
+        comandos += ordem(texto, item, "Rodar")
+        retrato = (ordem(texto, item, "Retrato") or ["regras"])[0]
+        comandos += {"não": [], "tudo": ["npm run retrato", "npm run retrato:telas"]}.get(retrato, ["npm run retrato"])
+    return list(dict.fromkeys(comandos))
+
+
+def feito(itens):
+    """Um item, ou vários seguidos conferidos de uma vez no código final deles."""
+    texto, _, abertos, adiados = fila()
+    vez = [i[1] for i in abertos or adiados]
+    fora = [i for i in itens if i not in vez]
+    if fora:
+        return f"{', '.join(fora)}: não está aberto agora."
+    if abertos and itens != vez[:len(itens)]:
+        return f"Fora da ordem. O próximo é {vez[0]}."
+    for item in itens:
+        ruim = falta_no_item(texto, item)
+        if ruim:
+            return f"{item} ainda não está pronto ({len(ruim)}):\n- " + "\n- ".join(ruim[:60])
+    tem, comandos, grupo = comandos_do_npm(), comandos_dos_itens(texto, itens), " ".join(itens)
     for comando in comandos:
         m = re.fullmatch(r"npm run ([\w:-]+).*", comando)
         if m and m[1] not in tem:
-            return f"{item}: falta o comando `{comando}` no package.json."
+            return f"{grupo}: falta o comando `{comando}` no package.json."
     # Os do item vão um por vez: uns gravam em `dist/`, e `medir` precisa da placa só para ele.
     juntos = [c for c in comandos if c == "npm run check" or c.startswith("npm run retrato")]
     for comando in [c for c in comandos if c not in juntos]:
         erro = rodar(comando)
         if erro:
-            return f"{item} ainda não está pronto: {erro}"
+            return f"{grupo} ainda não está pronto: {erro}"
     with ThreadPoolExecutor(len(juntos)) as ao_mesmo_tempo:
-        erros = [e for e in ao_mesmo_tempo.map(rodar, dict.fromkeys(juntos)) if e]
+        erros = [e for e in ao_mesmo_tempo.map(rodar, juntos) if e]
     if erros:
-        return f"{item} ainda não está pronto: " + "\n".join(erros)
-    marcar(item, "x")
-    return f"{item} pronto. Faça o commit 'refactor: {item} ...', envie e siga.\n\n" + resumo()[0]
+        return f"{grupo} ainda não está pronto: " + "\n".join(erros)
+    for item in itens:
+        marcar(item, "x")
+    return f"{grupo} pronto. Faça o commit, envie e siga.\n\n" + resumo()[0]
 
 
 def travado(item):
@@ -231,7 +245,7 @@ def principal():
         sys.exit(f"Diga o item: python3 scripts/reforma/lista.py {acao} R20")
     if acao in ("trava", "retomar"):
         return trava() if acao == "trava" else retomar()
-    acoes = {"resumo": lambda: resumo()[0], "feito": lambda: feito(item), "travado": lambda: travado(item), "ligar": ligar,
+    acoes = {"resumo": lambda: resumo()[0], "feito": lambda: feito([r.upper() for r in resto]), "travado": lambda: travado(item), "ligar": ligar,
              "desligar": lambda: ligar(False), "pausar": pausar, "continuar": continuar}
     if acao not in acoes:
         sys.exit(__doc__)

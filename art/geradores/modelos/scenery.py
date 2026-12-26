@@ -4,7 +4,7 @@ random.seed(8)
 B=20000; K=6000
 def rotfront(i=0): xf(i,(0,0,0),(0,0,-X))   # construido para +X, vira para -Y
 # banca
-exec(open(os.path.join(HERE,'newsstand_part.py'),encoding='utf-8').read()); K=6000; done('scenery/newsstand',B)
+exec(open(os.path.join(HERE,'geradores','modelos','newsstand_part.py'),encoding='utf-8').read()); K=6000; done('scenery/newsstand',B)
 # carro compacto
 i=mark(); bl=C('blue')
 loft([(-1.78,.62,.42,.72,3.5),(-1.72,.72,.30,.84,4),(-1.45,.78,.24,.92,4.5),(-.6,.80,.22,.93,5),(.5,.80,.22,.90,5),(1.0,.79,.23,.85,4.5),(1.5,.75,.26,.74,4),(1.72,.68,.30,.66,3.5),(1.79,.58,.38,.58,3)],bl,32,ang=1)

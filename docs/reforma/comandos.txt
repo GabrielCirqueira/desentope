@@ -1,0 +1,9 @@
+Comandos do `make` depois da mudança de pastas (R07), rodados em 25/12/2026.
+
+make check         passa
+make build         passa: 788 arquivos, 60,5 MB
+make models        passa: 319 modelos normais e 319 leves
+make audio         passa: 27,5 MB de 28 MB
+make balance       passa: 24 de 24
+make pacote-linux  passa: 158 MB
+make medir         ver o fim deste arquivo

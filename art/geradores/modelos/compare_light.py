@@ -1,4 +1,4 @@
-"""Desenha original (atrás) e leve (na frente) lado a lado. Uso: python art/compare_light.py saida.png pasta/modelo ..."""
+"""Desenha original (atrás) e leve (na frente) lado a lado. Uso: python art/geradores/modelos/compare_light.py saida.png pasta/modelo ..."""
 from lib import *
 
 ROOTS = [os.path.join(HERE, '..', 'public', 'models'), os.environ.get('OUT_LIGHT') or os.path.join(HERE, '..', 'public', 'models-light')]

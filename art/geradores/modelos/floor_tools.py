@@ -1,5 +1,5 @@
 """Ferramentas de chão do lote 6 e o placar da praça.
-Uso: OUT=/pasta python art/floor_tools.py [previa]
+Uso: OUT=/pasta python art/geradores/modelos/floor_tools.py [previa]
 
 Peça principal: a cabeça. Origem no meio da borda que toca o chão. Largura em X.
 Lado que a pessoa vê: -Y aqui, +Z no jogo.

@@ -17,6 +17,9 @@ PYTHON ?= python3
 PYTHON_ART ?= python3.13
 ART_ENV := art/.venv
 ART_PY := $(ART_ENV)/bin/python
+GERADORES := art/geradores
+# Os geradores se importam pelo nome, de uma pasta para a outra.
+art art-one art-light art-preview luz: export PYTHONPATH := $(GERADORES)/comum:$(GERADORES)/modelos:$(GERADORES)/icones:$(GERADORES)/sons:$(GERADORES)/mapas
 ART_GROUPS := trash tools layers scenery plaza stations rares
 
 .PHONY: comparar tamanhos fotos-ui capas help setup doctor dev dev-navegador dev-rede build preview check types lint fix format \
@@ -133,25 +136,25 @@ pacote-linux: ## Monta o jogo para instalar no Linux, em dist-linux/
 	node scripts/montar/pacote-linux.ts
 
 luz: $(LIGHT_PY) ## Grava a luz da praça parada em public/baked (refazer quando o mapa mudar)
-	$(LIGHT_PY) art/bake_light.py
+	$(LIGHT_PY) art/geradores/luz/bake_light.py
 
 art-setup: ## Instala o Blender para Python, só para quem vai mudar modelos
 	@if command -v uv >/dev/null; then uv venv --python 3.13 $(ART_ENV) && uv pip install --python $(ART_PY) -r art/requirements.txt; \
 	else $(PYTHON_ART) -m venv $(ART_ENV) && $(ART_PY) -m pip install -r art/requirements.txt; fi
 
 art: ## Gera de novo todos os modelos de public/models
-	@for g in $(ART_GROUPS); do echo "== $$g"; $(ART_PY) art/$$g.py || exit 1; done
+	@for g in $(ART_GROUPS); do echo "== $$g"; $(ART_PY) $(GERADORES)/modelos/$$g.py || exit 1; done
 	@$(MAKE) --no-print-directory models
 
 art-one: ## Gera um grupo e a imagem dele: make art-one G=trash
 	@test -n "$(G)" || { echo "Escolha o grupo: make art-one G=trash  ($(ART_GROUPS))"; exit 1; }
-	$(ART_PY) art/$(G).py preview
+	$(ART_PY) $(GERADORES)/modelos/$(G).py preview
 
 art-light: ## Gera os modelos leves (public/models-light) dos originais: make art-light G=car
-	$(ART_PY) art/make_light.py $(G)
+	$(ART_PY) art/geradores/modelos/make_light.py $(G)
 
 art-preview: ## Desenha a praça montada: make art-preview M=mid (mid, fp, end ou shelf)
-	$(ART_PY) art/compose.py $(or $(M),mid)
+	$(ART_PY) art/geradores/modelos/compose.py $(or $(M),mid)
 
 ##@ Manutenção
 

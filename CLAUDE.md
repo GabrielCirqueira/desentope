@@ -94,7 +94,7 @@ arquivo/      pacotes recebidos (fora do Git)
 
 - A praça é montada com peças soltas numa grade de 4 m, lidas de um mapa (`docs/referencia/kit-modular.md`). Nenhum modelo tem a praça inteira.
 - Os 126 modelos do kit estão em `configuracao/cena/modelos.ts` no grupo `lote3`, com as pastas `kit`, `props`, `piles`, `big`, `dirt`, `drains` e os novos de `trash` e `tools`. O mapa carrega os que pede.
-- O mapa é gerado por `art/layout.py`. Para aumentar a praça, mude as letras do mapa e rode de novo.
+- O mapa é gerado por `art/geradores/mapas/layout.py`. Para aumentar a praça, mude as letras do mapa e rode de novo.
 
 ### Modelos leves
 

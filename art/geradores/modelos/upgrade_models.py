@@ -1,5 +1,5 @@
 """Modelos das 6 melhorias. Servem só para os ícones: não entram em public/models.
-Uso: OUT=/tmp/melhorias python art/upgrade_models.py"""
+Uso: OUT=/tmp/melhorias python art/geradores/modelos/upgrade_models.py"""
 from lib import *
 
 

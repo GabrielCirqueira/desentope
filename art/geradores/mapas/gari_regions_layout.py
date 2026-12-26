@@ -1,4 +1,4 @@
-"""Mapas das regiões do lote 10. Uso: LAYOUT_OUT=pasta python art/gari_regions_layout.py   (não precisa do Blender)"""
+"""Mapas das regiões do lote 10. Uso: LAYOUT_OUT=pasta python art/geradores/mapas/gari_regions_layout.py   (não precisa do Blender)"""
 from layout import *
 
 FEIRA = ['#############', '#bbb.ooo.bbb#', '#bDb.oDo.bDb#', '#bbb.ooo.bbb#', '#...........#', '#...........#', '#...........#', '#bbb.ooo.bbb#', '#bDb.oDo.bDb#', '#bbb.ooo.bbb#', '####T###T####', 'RrRrRrRrRrRr ', 'rrrrrrrrrrrr ']

@@ -4,7 +4,7 @@ Grava public/baked/light.json (índice) e light.bin (um byte por vértice e o ma
 só lê: nada disso é recalculado por quadro. Rode `make luz` quando o mapa ou um modelo mudar.
 
 Os vértices seguem a ordem do .glb, que é a mesma em que o jogo carrega cada malha.
-Referência: art/prototipo-leve/bake.py.
+Referência: art/prototipos/leve/bake.py.
 """
 
 import hashlib
@@ -20,7 +20,7 @@ from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
 from scipy.ndimage import gaussian_filter
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 LAYOUTS = ROOT / "src/configuracao/regioes/mapas"
 # Cada região tem o mapa dela. A praça grava também o lixo solto e a mão; as outras reaproveitam.
 REGION_MAPS = {

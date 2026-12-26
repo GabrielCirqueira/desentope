@@ -1,4 +1,4 @@
-"""Lote 10: objetos grandes novos e peças da rua da feira. Uso: OUT=/tmp/m python art/gari_regions.py"""
+"""Lote 10: objetos grandes novos e peças da rua da feira. Uso: OUT=/tmp/m python art/geradores/modelos/gari_regions.py"""
 from lib import *
 random.seed(101)
 

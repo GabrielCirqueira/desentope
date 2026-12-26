@@ -1,7 +1,7 @@
 """Gera as versões leves de public/models em public/models-light.
 
 Mesmos nomes, partes, encaixes, medidas e paleta dos originais. Só muda a quantidade de triângulos.
-Uso: python art/make_light.py [parte-do-nome ...]
+Uso: python art/geradores/modelos/make_light.py [parte-do-nome ...]
 """
 from lib import *
 import glob

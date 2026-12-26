@@ -7,9 +7,9 @@ import { FOG_THEN_TONE } from '#desenho/ambiente/materiais/tom-de-cor';
 import { SLUDGE_GLSL } from '#desenho/lodo/lodo';
 
 // O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
-// do sol, a cor e o detalhe (art/prototipo-leve/src/fast.js).
+// do sol, a cor e o detalhe (art/prototipos/leve/src/fast.js).
 
-/** Números da paleta que o detalhe usa (art/palette.json). */
+/** Números da paleta que o detalhe usa (art/geradores/comum/palette.json). */
 const KIND = {
   floorLast: 5,
   stoneFirst: 55,

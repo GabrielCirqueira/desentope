@@ -1,8 +1,9 @@
 import bpy, math, random, os, json, sys, tempfile
 from mathutils import Vector, Matrix, Euler
-HERE=os.path.dirname(os.path.abspath(__file__))
+# HERE é a pasta art/; a paleta mora ao lado deste arquivo.
+HERE=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 # Pasta de saída dos .glb. OUT=/outra/pasta permite testar sem mexer nos modelos do jogo.
-OUT=os.environ.get('OUT') or os.path.join(HERE,'..','public','models'); PJ=os.path.join(HERE,'palette.json')
+OUT=os.environ.get('OUT') or os.path.join(HERE,'..','public','models'); PJ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'palette.json')
 PREVIEWS=os.path.join(HERE,'previews')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; X=math.pi/2; PI=math.pi; TAU=2*PI

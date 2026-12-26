@@ -60,7 +60,7 @@ export const LOOK = {
     visibleAboveMeters: 0.01,
   },
   /**
-   * O material leve do cenário e do lixo (art/prototipo-leve/REFORMA.md): a luz é calculada no
+   * O material leve do cenário e do lixo (art/prototipos/leve/REFORMA.md): a luz é calculada no
    * vértice, com a sombra de contato já gravada, e o detalhe vem de uma imagem feita na abertura.
    */
   surface: {
