@@ -21,6 +21,7 @@
 > - **Lote 14, tópicos 254–273** → [PROGRESSO_ROADMAP_14.md](PROGRESSO_ROADMAP_14.md)
 > - **Lote 15, tópicos 274–293** → [PROGRESSO_ROADMAP_15.md](PROGRESSO_ROADMAP_15.md)
 > - **Lote 16, tópicos 294–308** → [PROGRESSO_ROADMAP_16.md](PROGRESSO_ROADMAP_16.md)
+> - **Lote 17, tópicos 309–328** → [PROGRESSO_ROADMAP_17.md](PROGRESSO_ROADMAP_17.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -328,3 +329,23 @@
 | 306 | CLAUDE.md novo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
 | 307 | Conferência geral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
 | 308 | Entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_16.md) |
+| 309 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
+| 310 | Defeitos vistos na gravação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 311 | O lodo sai em camadas e se junta na frente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 312 | O peso, o brilho e o fecho do Escovão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 313 | O som de limpar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 314 | Mancha que parece mancha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 315 | Gancho em trancos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 316 | Marreta e machado que valem a compra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 317 | A receita da pá nas outras ferramentas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 318 | Vender ainda melhor | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 319 | A loja mostra o que muda de verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 320 | Missões nas regras | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 321 | O cartão fixo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 322 | O caderno de missões e o caminho até elas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 323 | O fim de um capítulo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 324 | Gente e bichos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 325 | Música nova | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 326 | Cor, festa e falas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 327 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 328 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
