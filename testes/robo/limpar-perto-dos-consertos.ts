@@ -2,6 +2,7 @@
 
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { temLodoEm } from '#regras/lodo/grade-do-lodo';
+import { areaDoConserto } from '#regras/missoes/capitulos';
 import { etapaDoConserto } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { colocarEm } from '../apoio/parar-diante';
@@ -36,9 +37,10 @@ function esfregarLodoEmVolta(sessao: Sessao, cx: number, cz: number): void {
  * Barracas e plantas só se consertam com tudo limpo em volta. A área "pronta" deixa até 1% de
  * sujeira, então o robô limpa o que sobrou perto de cada conserto antes de pagar por ele.
  */
-export function limparEmVoltaConsertos(sessao: Sessao): void {
+export function limparEmVoltaConsertos(sessao: Sessao, soDaArea?: number): void {
   const { estado } = sessao;
   for (const [indice, regras] of dadosDe(estado).consertos.entries()) {
+    if (soDaArea !== undefined && areaDoConserto(dadosDe(estado), indice) !== soDaArea) continue;
     for (
       let tentativas = 0;
       tentativas < 40 && etapaDoConserto(estado, indice) === 'dirty';

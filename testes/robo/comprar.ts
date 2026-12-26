@@ -3,7 +3,11 @@
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
-import { pegarCustoDaFerramenta, possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import {
+  ferramentaNecessaria,
+  pegarCustoDaFerramenta,
+  possuiFerramenta,
+} from '#regras/ferramentas/comum/posse-e-troca';
 import { ficarNaBarraca } from '../apoio/parar-diante';
 import { passo } from '../apoio/passo-vigiado';
 import { reviverTudo } from './atender/reabertura';
@@ -63,8 +67,19 @@ export function comprar(sessao: Sessao): void {
 const proximaFerramenta = ({
   estado,
   ordemDaFerramenta,
-}: Sessao): IdDaFerramentaDeGari | undefined =>
-  ordemDaFerramenta?.find((ferramenta) => !possuiFerramenta(estado.ferramentas, ferramenta));
+  reabre,
+  area,
+}: Sessao): IdDaFerramentaDeGari | undefined => {
+  const faltam = ordemDaFerramenta?.filter((id) => !possuiFerramenta(estado.ferramentas, id));
+  if (!reabre || !faltam) return faltam?.[0];
+  // Quem segue o cartão compra primeiro o que o capítulo desta área pede.
+  const pedidas = new Set(
+    estado.alvos
+      .filter((alvo) => alvo.area === area && alvo.pecasRestantes > 0 && alvo.tipo !== 'loose')
+      .map((alvo) => ferramentaNecessaria(alvo, estado.ferramentas)),
+  );
+  return faltam.find((id) => pedidas.has(id)) ?? faltam[0];
+};
 
 const precoDaFerramenta = (sessao: Sessao): number | null => {
   const ferramenta = proximaFerramenta(sessao);

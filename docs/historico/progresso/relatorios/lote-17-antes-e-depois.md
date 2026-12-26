@@ -88,3 +88,45 @@ Medido com os sons do pacote do lote 17. No lodo, o Escovão fica de 4,0 a 6,4 d
 | `request.manoelPicnic` | Vamos fazer um piquenique? Limpa em volta das mesas. | Marquei um piquenique e só depois vi essas mesas. |
 
 O resto foi lido e ficou: avisos curtos, ajuda e nomes já eram neutros.
+
+## Ritmo (327): a praça ficou curta
+Robô com 10 sementes (`npx vite-node scripts/medir/ritmo.ts`). Ele agora dá o tranco, acerta a faixa clara do gancho e da pá em 60% das vezes, usa a marreta no alto do golpe e, em "fazendo tudo", segue o cartão de missões.
+
+| Meta | Pedido | Medido | Fecha? |
+|---|---|---|---|
+| Praça só limpando | 1h50 a 2h20 | média 1h34 (1h30 a 1h39) | não |
+| Praça fazendo tudo | 2h05 a 2h35 | média 1h36 (1h18 a 1h40) | não |
+| Maior espera por algo novo | até 8 min | 4 min 31 | sim |
+| Tempo puxando objetos grandes | até 3% | 2,1% | sim |
+| Capítulos 1 e 2 seguindo o cartão | até 25 min | 20 min | sim |
+| Lodo sobre o material, da 5ª área em diante | 15 a 25% | 18 a 26% (a 5ª área chega a 26,3% fazendo tudo) | quase |
+
+Os três ajustes que o roteiro permite foram experimentados com 2 sementes e **não ficaram no jogo**, porque nem juntos chegam perto:
+
+| Ajuste | Só limpando | Fazendo tudo |
+|---|---|---|
+| nenhum | 1h36 | 1h38 (antes de o robô seguir o cartão) |
+| prêmio do capítulo de 45 para 20 s | 1h36 | 1h37 |
+| e objeto grande de 1,5 para 1,25 | 1h37 | 1h38 |
+| e lodo pagando 21% menos | 1h37 | 1h39 |
+
+O que resta mexe no que as regras do lote proíbem, então a escolha é do dono:
+
+| Caminho | Só limpando | Fazendo tudo | O que custa |
+|---|---|---|---|
+| deixar como está e baixar a meta | 1h34 | 1h36 | a praça dura uns 40 min a menos que antes do lote |
+| peças 25% mais duras (com os três ajustes) | 1h46 | 1h48 | montes um pouco mais lentos; ainda fora da meta |
+| peças 80% mais duras | 1h55 | 2h03 | quase fecha; montes bem mais lentos |
+| peças 130% mais duras | 2h09 | 2h19 | fecha as duas; desfaz boa parte do lote |
+| peças pagando 30% menos (com os três ajustes) | 1h40 | 1h41 | menos dinheiro e quase nada de tempo |
+
+Quem nunca acerta a faixa clara leva 1h39 e 1h41: a pressa não vem da habilidade do robô, e sim das ferramentas mais fortes.
+
+## Quadros por segundo, depois (327)
+| Nível | Antes do lote | Com o defeito do 310 | Agora |
+|---|---|---|---|
+| Leve | 233 | 204 | 233 |
+| Normal | 159 | 147 | 167 |
+| Ultra | 112 (123 repetido hoje) | 95 | 118 |
+
+O defeito: o 310 escondia a folha perto do olho com um descarte no sombreador de todas as superfícies, e a placa passava a pintar também o que está escondido. Agora a folha some nas pontas do modelo.

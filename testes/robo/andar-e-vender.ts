@@ -15,13 +15,17 @@ import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { ficarNaCacamba } from '../apoio/parar-diante';
 import { passo } from '../apoio/passo-vigiado';
+import { ehHoraDeSoltar } from '../apoio/soltar-na-faixa';
 import { comprar, MIRA_EM_SEGUNDOS } from './comprar';
-import { gastar, type Sessao } from './corrida';
+import { anotarGanho, gastar, type Sessao } from './corrida';
 
 /** Passo do robô: a ferramenta apaga em linha, então não precisa de 60 por segundo. */
 const PASSO_EM_SEGUNDOS = 0.1;
 
 const USO: readonly Acao[] = [{ type: 'usar' }];
+
+/** De cada 5 trancos ou pás, quantos o robô solta na faixa clara (60%). */
+const ACERTOS = { de: 5, quantos: 3 } as const;
 
 /** Segurar E na caçamba: desiste se a mochila não esvaziar. */
 const SEGUNDOS_ATE_DESISTIR_DE_VENDER = 10;
@@ -58,17 +62,30 @@ export function equiparEscovao(sessao: Sessao): void {
   gastar(sessao, 'swap', TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
 }
 
+/** O botão neste passo: segurando, ou solto para o tranco e a pá saírem na faixa clara. */
+function apertar({ estado, golpes }: Sessao): readonly Acao[] {
+  const { segurado } = estado.ferramentas;
+  if (segurado === 'sledgehammer') return ehHoraDeSoltar(estado) ? [] : USO;
+  if (segurado !== 'hook' && segurado !== 'shovel') return USO;
+  const carga = segurado === 'hook' ? estado.hook.carga : estado.gesto.cargaDaPa;
+  if (carga < golpes.carga) golpes.feitos += 1;
+  golpes.carga = carga;
+  const acerta = golpes.feitos % ACERTOS.de < ACERTOS.quantos;
+  return acerta && ehHoraDeSoltar(estado) ? [] : USO;
+}
+
 /** Um passo segurando o botão, com o tempo contado. */
 export function segurar(sessao: Sessao, atividade: string): void {
   const { estado, corrida } = sessao;
   const antes = estado.dinheiro;
-  for (const evento of passo(estado, USO, PASSO_EM_SEGUNDOS)) {
+  for (const evento of passo(estado, apertar(sessao), PASSO_EM_SEGUNDOS)) {
     if (evento.type === 'areaLimpa') corrida.fimDaAreaEmSegundos.push(corrida.totalEmSegundos);
   }
   // Segurando a ferramenta de chão: limpar só conta quando sai lodo.
   const limpando = atividade === 'clean';
   const saida = estado.ferramentaDoChao.tirado > 0;
   if (limpando && saida) corrida.dinheiroDoLodo += Math.max(0, estado.dinheiro - antes);
+  anotarGanho(sessao, limpando ? 'lodo' : 'material', estado.dinheiro - antes);
   gastar(sessao, limpando && !saida ? 'pass' : atividade, PASSO_EM_SEGUNDOS);
   comprar(sessao);
 }
@@ -98,6 +115,7 @@ export function vender(sessao: Sessao): void {
   const metros = 2 * Math.hypot(x - estado.jogador.x, z - estado.jogador.z);
   const andando = metros / corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
   passo(estado, [], andando);
+  const antes = estado.dinheiro;
   // Segura E até a mochila esvaziar.
   let venda = 0;
   while (
@@ -108,6 +126,7 @@ export function vender(sessao: Sessao): void {
     venda += PASSO_EM_SEGUNDOS;
   }
   passo(estado, [], PASSO_EM_SEGUNDOS);
+  anotarGanho(sessao, 'material', estado.dinheiro - antes);
   gastar(sessao, 'sell', andando + venda);
   Object.assign(estado.jogador, { x, z });
   comprar(sessao);

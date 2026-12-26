@@ -157,6 +157,11 @@
 
 ### ⏳ Tópico 327 — Ritmo e dinheiro
 - **Status**: Pendente
+- **Data**: 26/12/2026
+- **Implementação**: O robô dá o tranco, acerta a faixa clara em 60% das vezes, usa a marreta no alto do golpe e, fazendo tudo, segue o cartão. Medição nova com 10 sementes em paralelo. Corrigida a queda de quadros que o 310 trouxe.
+- **Verificação**: 10 sementes de cada jeito; ajustes e alternativas com 2 sementes. Quadros por segundo medidos antes e depois, e fotos sob a copa das árvores no Leve e no Ultra, sem erro na página.
+- **Pendente**: A praça dura 1h34 só limpando (meta 1h50) e 1h36 fazendo tudo (meta 2h05). Os ajustes permitidos não resolvem; a tabela em `docs/historico/progresso/relatorios/lote-17-antes-e-depois.md` espera a escolha do dono.
+- **Arquivos**: `scripts/medir/ritmo.ts`, `testes/robo/andar-e-vender.ts`, `testes/robo/puxar-alvos.ts`, `testes/robo/robo.ts`, `testes/robo/comprar.ts`, `src/desenho/ambiente/materiais/vertice-da-superficie.ts`
 
 ### ⏳ Tópico 328 — Conferir tudo e entregar
 - **Status**: Pendente

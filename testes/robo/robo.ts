@@ -20,6 +20,26 @@ import { ordemDaArea, type Rota } from './rotas';
 /** Avisa quem quer guardar a partida no caminho: quantas áreas prontas, ou a região que abriu. */
 export type Vigiar = (momento: string, estado: EstadoDoJogo) => void;
 
+/**
+ * A área da vez. A que espera ferramenta fica para a volta seguinte; quem segue o cartão volta a
+ * ela assim que compra outra ferramenta.
+ */
+function proximaArea(
+  { estado, reabre }: Sessao,
+  ordem: readonly number[],
+  tentadas: Map<number, number>,
+): number | undefined {
+  const faltam = ordem.filter((area) => !estado.areas[area]?.done);
+  const posse = reabre ? Object.keys(estado.ferramentas.niveis).length : 0;
+  let area = faltam.find((item) => tentadas.get(item) !== posse);
+  if (area === undefined) {
+    tentadas.clear();
+    area = faltam[0];
+  }
+  if (area !== undefined) tentadas.set(area, posse);
+  return area;
+}
+
 export function jogarPraca(
   escolher: Strategy,
   semente = 1,
@@ -38,17 +58,15 @@ export function jogarPraca(
     carrinho: false,
     ordemDaFerramenta,
   });
-  // Área que espera ferramenta fica para a volta seguinte.
   const ordem = ordemDaArea(rota, semente);
-  while (
-    ordem.some((area) => !estado.areas[area]?.done) &&
-    corrida.totalEmSegundos < LIMITE_EM_SEGUNDOS
-  ) {
-    for (const area of ordem) {
-      if (estado.areas[area]?.done) continue;
-      jogarArea(sessao, area);
-      vigia?.(`praça ${estado.areas.filter((item) => item.done).length}`, estado);
-    }
+  const tentadas = new Map<number, number>();
+  while (corrida.totalEmSegundos < LIMITE_EM_SEGUNDOS) {
+    const area = proximaArea(sessao, ordem, tentadas);
+    if (area === undefined) break;
+    jogarArea(sessao, area);
+    // O capítulo só fecha com o conserto da área: limpa em volta e paga.
+    if (reabre && estado.areas[area]?.done) limparEmVoltaConsertos(sessao, area);
+    vigia?.(`praça ${estado.areas.filter((item) => item.done).length}`, estado);
   }
   while (estado.finale.etapa !== 'done' && corrida.totalEmSegundos < LIMITE_EM_SEGUNDOS) {
     ficarNoTampao(estado);

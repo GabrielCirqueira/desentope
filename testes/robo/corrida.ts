@@ -23,6 +23,10 @@ export interface Corrida {
   areaEmSegundos: Record<string, number>[];
   /** Quanto do dinheiro veio do lodo. */
   dinheiroDoLodo: number;
+  /** Quanto cada área pagou, pelo lodo e pelo material (soltos, montes, grandes e ralo). */
+  ganhoPorArea: { lodo: number; material: number }[];
+  /** Quando cada capítulo da praça ficou pronto, na ordem em que acabaram. */
+  capitulosEmSegundos: Record<string, number>;
   /** Dinheiro gasto em consertos e lojas. */
   reaberturaGasta: number;
   /** Dinheiro gasto em melhorias. */
@@ -44,6 +48,8 @@ export const criarCorrida = (estado: EstadoDoJogo): Corrida => ({
   atividadeEmSegundos: {},
   areaEmSegundos: [],
   dinheiroDoLodo: 0,
+  ganhoPorArea: [],
+  capitulosEmSegundos: {},
   reaberturaGasta: 0,
   compraGasta: 0,
   maiorSequenciaEmSegundos: 0,
@@ -60,6 +66,7 @@ export const criarSessao = (
   escolher,
   sequencia: { nome: '', segundos: 0 },
   area: 0,
+  golpes: { feitos: 0, carga: 0 },
   reaberturaGasta: { valor: 0 },
   ...jeito,
 });
@@ -71,6 +78,8 @@ export interface Sessao {
   sequencia: { nome: string; segundos: number };
   /** A área em que o robô está. */
   area: number;
+  /** Trancos e pás já dados, e a carga do último passo: o robô acerta só uma parte deles. */
+  golpes: { feitos: number; carga: number };
   /** Se o robô conserta, reabre e atende (o jeito "faz tudo"). */
   reabre: boolean;
   reaberturaGasta: { valor: number };
@@ -102,6 +111,14 @@ function contarNovidades(estado: EstadoDoJogo): number {
   );
 }
 
+/** Soma dinheiro ganho nesta área, pelo lodo ou pelo material. */
+export function anotarGanho(sessao: Sessao, de: 'lodo' | 'material', dinheiro: number): void {
+  const { ganhoPorArea } = sessao.corrida;
+  const aqui = ganhoPorArea[sessao.area] ?? { lodo: 0, material: 0 };
+  aqui[de] += Math.max(0, dinheiro);
+  ganhoPorArea[sessao.area] = aqui;
+}
+
 export function gastar(sessao: Sessao, atividade: string, segundos: number): void {
   const { corrida, sequencia } = sessao;
   corrida.atividadeEmSegundos[atividade] = (corrida.atividadeEmSegundos[atividade] ?? 0) + segundos;
@@ -110,6 +127,8 @@ export function gastar(sessao: Sessao, atividade: string, segundos: number): voi
   if (quantidade > corrida.quantidadeDeNovidades)
     corrida.novidadesEmSegundos.push(corrida.totalEmSegundos);
   corrida.quantidadeDeNovidades = quantidade;
+  for (const id of sessao.estado.missoes.capitulosPagos)
+    corrida.capitulosEmSegundos[id] ??= corrida.totalEmSegundos;
   const pago = contarPago(sessao.estado);
   if (pago > corrida.quantidadeDePagos) corrida.pagoEmSegundos.push(corrida.totalEmSegundos);
   corrida.quantidadeDePagos = pago;

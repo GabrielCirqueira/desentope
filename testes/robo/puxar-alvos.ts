@@ -1,5 +1,6 @@
 // O robô tira montes, objetos grandes, ralos, soltos e raros.
 
+import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
 import { raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import { espacoDoCarrinho } from '#regras/feira/carga-do-carrinho';
@@ -29,9 +30,12 @@ const SEGUNDOS_ATE_DESISTIR = 90;
 /** Objeto grande duro demais para a força de agora: a pessoa volta mais tarde. */
 function duroDemais(estado: EstadoDoJogo, alvo: Alvo): boolean {
   if (alvo.tipo !== 'big') return false;
+  // Por mais duro que seja, ele sai em `trancosMaximos` trancos normais.
   const { strength: forca, puxadasPorSegundo } = pegarNumeros(estado.niveis);
-  const resta = totalDoGrande(dadosDe(estado), alvo) - alvo.dano;
-  return resta > forca * puxadasPorSegundo * SEGUNDOS_ATE_DESISTIR;
+  const total = totalDoGrande(dadosDe(estado), alvo);
+  const tranco = Math.max(forca * puxadasPorSegundo, total / TRANCO.trancosMaximos);
+  const trancos = SEGUNDOS_ATE_DESISTIR / TRANCO.esticadaEmSegundos;
+  return total - alvo.dano > tranco * trancos;
 }
 
 /** O alvo sai com o que a pessoa tem (o solto sai passando o Escovão). */
@@ -40,6 +44,8 @@ const podeTirar = (sessao: Sessao, alvo: Alvo): boolean =>
   // O concreto ainda preso espera como o que pede ferramenta.
   (areasParaLiberar(sessao.estado, alvo) === 0 &&
     (alvo.tipo === 'loose' ||
+      // Sem a mangueira, a mancha sai com o Escovão, mais devagar.
+      (sessao.reabre && alvo.tipo === 'dirt') ||
       (possuiFerramenta(
         sessao.estado.ferramentas,
         ferramentaNecessaria(alvo, sessao.estado.ferramentas),
@@ -68,8 +74,8 @@ export function puxar(sessao: Sessao, alvo: Alvo): void {
     if (alvo.tipo === 'pile' && alvo.pecasRestantes <= alvo.pecas / 4) return;
     ficarNoAlvo(estado, alvo);
     descarregarRastelo(sessao);
-    // Gancho gasto: a pessoa solta o botão antes de jogar de novo.
-    if (estado.hook.gasto) passo(estado, [], PASSO_EM_SEGUNDOS);
+    // Gancho gasto e solto: a pessoa larga o botão antes de jogar de novo.
+    if (estado.hook.gasto && estado.hook.etapa === 'idle') passo(estado, [], PASSO_EM_SEGUNDOS);
     segurar(sessao, alvo.tipo);
   }
 }
