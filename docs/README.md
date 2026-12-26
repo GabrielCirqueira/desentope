@@ -19,6 +19,7 @@ Comece pela [visão geral](arquitetura/visao-geral.md). Depois, abra só o assun
 | a cidade | [regiões](funcionalidades/regioes.md), [consertos e lojas](funcionalidades/consertos-e-lojas.md), [feira](funcionalidades/feira.md), [parque](funcionalidades/parque.md) |
 | gente | [moradores e bichos](funcionalidades/moradores-e-bichos.md), [pedidos e novidades](funcionalidades/pedidos-e-novidades.md) |
 | vida e efeitos | [praça viva](funcionalidades/praca-viva-e-efeitos.md), [som e música](funcionalidades/som-e-musica.md) |
+| imagem | [gráficos e níveis de qualidade](funcionalidades/graficos.md) |
 | tela | [painel](funcionalidades/painel.md), [telas](funcionalidades/telas.md), [controles](funcionalidades/controles.md) |
 
 ## Como o código funciona
