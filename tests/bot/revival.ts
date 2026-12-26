@@ -8,7 +8,7 @@ import { residentPose } from '../../src/sim/residents';
 import { doorPoint, shopStage } from '../../src/sim/shops';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
-import { step } from '../../src/sim/step';
+import { step } from '../helpers/passo-vigiado';
 import { placeAt } from '../helpers/stand';
 
 const HOLD: readonly { type: 'sellHold' }[] = [{ type: 'sellHold' }];

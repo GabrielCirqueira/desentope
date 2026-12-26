@@ -7,8 +7,8 @@ import { getFloorTool, headDistance } from '../../src/sim/floor-tool';
 import { dataOf, regionData, type Station } from '../../src/sim/region-data';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
-import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
+import { step } from './passo-vigiado';
 
 const GROUND = regionData('plaza').ground;
 

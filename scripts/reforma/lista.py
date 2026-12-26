@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from base import DOCS, RAIZ
 
@@ -126,9 +127,16 @@ def feito(item):
         m = re.fullmatch(r"npm run ([\w:-]+).*", comando)
         if m and m[1] not in tem:
             return f"{item}: falta o comando `{comando}` no package.json."
+    # Os do item vão um por vez: uns gravam em `dist/`, e `medir` precisa da placa só para ele.
+    juntos = [c for c in comandos if c == "npm run check" or c.startswith("npm run retrato")]
+    for comando in [c for c in comandos if c not in juntos]:
         erro = rodar(comando)
         if erro:
             return f"{item} ainda não está pronto: {erro}"
+    with ThreadPoolExecutor(len(juntos)) as ao_mesmo_tempo:
+        erros = [e for e in ao_mesmo_tempo.map(rodar, dict.fromkeys(juntos)) if e]
+    if erros:
+        return f"{item} ainda não está pronto: " + "\n".join(erros)
     marcar(item, "x")
     return f"{item} pronto. Faça o commit 'refactor: {item} ...', envie e siga.\n\n" + resumo()[0]
 

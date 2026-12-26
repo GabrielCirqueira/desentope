@@ -13,9 +13,9 @@ import { dataOf } from '../../src/sim/region-data';
 import { hasSludgeAt } from '../../src/sim/sludge';
 import type { GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
-import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
 import { materialOf, ownsTool } from '../../src/sim/tool-rules';
+import { step } from '../helpers/passo-vigiado';
 import { placeAt, standAtDumpster, standAtTarget } from '../helpers/stand';
 import { reviveOnce } from './revival';
 

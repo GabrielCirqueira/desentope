@@ -4,3 +4,7 @@ Decisões que afetam vários arquivos.
 
 - A marca do ponto de volta é `antes-da-reforma-do-codigo`. O nome `antes-da-reforma`, pedido no R01, já era de uma reforma antiga e não foi mexido.
 - A trava automática (`lista.py ligar`) não foi ligada: ela muda as configurações do Claude Code, e isso é do dono. A lista funciona igual sem ela.
+- `lista.py feito` roda o `check` e os dois retratos ao mesmo tempo, em vez de um depois do outro. Confere as mesmas coisas, em menos tempo.
+- O retrato das telas tem 43 cenas. Cada uma abre a página de novo, com sorteio e relógio marcados, para não sobrar nada da cena anterior. As cenas ficam em `scripts/reforma/retrato/cenas.ts`, com os tipos do jogo, para o TypeScript acertar os nomes dos campos nelas também.
+- Os passos do robô passam por `passo-vigiado.ts`, que só repassa ao passo do jogo e deixa o retrato ler a partida a cada minuto.
+- `src/app/stage.ts` (só de desenvolvimento) ganhou `relogioEm`, que o retrato das telas usa.

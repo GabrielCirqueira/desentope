@@ -15,6 +15,7 @@ src/config/finale.ts;src/configuracao/final/cena-final.ts;agu
 src/config/floor-tools.ts;src/configuracao/lodo/escovoes.ts;lodo
 src/config/footprints.ts;src/configuracao/regioes/espaco-ocupado.ts;reg
 src/config/gamepad.ts;src/configuracao/entrada/controle.ts;ent
+src/config/mouse-lock.ts;src/configuracao/entrada/prender-o-mouse.ts;ent
 src/config/hook-view.ts;src/configuracao/ferramentas/gancho/gancho-na-tela.ts;gan
 src/config/hud.ts;src/configuracao/painel/painel.ts;hud
 src/config/interactions.ts;src/configuracao/jogador/pontos-de-uso.ts;jog
@@ -441,6 +442,7 @@ tests/bot/revival.ts;testes/robo/reabertura.ts;tes
 tests/bot/routes.ts;testes/robo/rotas.ts;tes
 tests/bot/strategies.ts;testes/robo/estrategias.ts;tes
 tests/helpers/stand.ts;testes/apoio/parar-diante.ts;tes
+tests/helpers/passo-vigiado.ts;testes/apoio/passo-vigiado.ts;tes
 tests/saves/lote-10-comeco.json;testes/partidas-antigas/lote-10-comeco.json;tes
 tests/saves/lote-10-meio.json;testes/partidas-antigas/lote-10-meio.json;tes
 tests/saves/lote-10-quase-fim.json;testes/partidas-antigas/lote-10-quase-fim.json;tes

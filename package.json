@@ -26,6 +26,8 @@
     "progresso": "python3 docs/progresso/update_roadmap.py",
     "progresso:check": "python3 docs/progresso/update_roadmap.py --check",
     "medir": "node scripts/medir.ts",
+    "retrato": "node scripts/reforma/retrato/regras.ts",
+    "retrato:telas": "node scripts/reforma/retrato/telas.ts",
     "luz:check": "node scripts/check-light.ts"
   },
   "dependencies": {

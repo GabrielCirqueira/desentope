@@ -21,10 +21,10 @@ import { hasSludgeAt } from '../../src/sim/sludge';
 import { cellX, cellZ } from '../../src/sim/sludge-map';
 import { createInitialState, type GameState } from '../../src/sim/state';
 import { getStats } from '../../src/sim/stats';
-import { step } from '../../src/sim/step';
 import type { Target } from '../../src/sim/targets';
 import { getToolCost, neededTool, ownsTool, toolTakes } from '../../src/sim/tool-rules';
 import { getUpgradeCost } from '../../src/sim/upgrades';
+import { step } from '../helpers/passo-vigiado';
 import {
   placeAt,
   standAtDumpster,
