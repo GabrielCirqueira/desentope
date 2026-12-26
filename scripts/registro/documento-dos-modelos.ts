@@ -55,6 +55,46 @@ function resumo(): string[] {
   ];
 }
 
+/** Quantas versões cada objeto tem, e a lista dos que não têm as quatro. */
+function versoesDeCadaObjeto(): string[] {
+  const com = (quantas: number): Linha[] =>
+    LINHAS.filter(({ arquivos }) => arquivos.size === quantas);
+  const listar = (linhas: readonly Linha[]): string[] =>
+    tipos.flatMap((tipo) => {
+      const nomes = linhas.filter((linha) => pastaDe(linha) === tipo);
+      return nomes.length > 0
+        ? [`- \`${tipo}/\` (${nomes.length}): ${nomes.map(({ nome }) => `\`${nome}\``).join(', ')}`]
+        : [];
+    });
+  const incompletos = [3, 2, 1].filter((quantas) => com(quantas).length > 0);
+  return [
+    '## Quantas versões cada objeto tem',
+    '',
+    'Um objeto tem no máximo quatro versões, uma por pasta. Nem todos têm as quatro.',
+    '',
+    '| Versões | Objetos | Em uso | Guardados |',
+    '|---|---|---|---|',
+    ...[4, ...incompletos].map((quantas) => {
+      const usados = com(quantas).filter(({ nome }) => USADOS.has(nome)).length;
+      return `| ${quantas} | ${com(quantas).length} | ${usados} | ${com(quantas).length - usados} |`;
+    }),
+    '',
+    ...incompletos.flatMap((quantas) => {
+      const faltam = PASTAS.filter((pasta) =>
+        com(quantas).some((linha) => !linha.arquivos.has(pasta)),
+      );
+      return [
+        `### Só ${quantas} versões (${com(quantas).length})`,
+        '',
+        `Falta: ${faltam.map((pasta) => `\`${pasta}\``).join(' e ')}.`,
+        '',
+        ...listar(com(quantas)),
+        '',
+      ];
+    }),
+  ];
+}
+
 function tabelaDaPasta(tipo: string): string[] {
   const linhas = LINHAS.filter((linha) => pastaDe(linha) === tipo);
   return [
@@ -97,6 +137,7 @@ function escreverReferencia(): void {
     '',
     ...COMO_O_JOGO_USA,
     ...resumo(),
+    ...versoesDeCadaObjeto(),
     '## Todos os modelos',
     '',
     'Os números são o tamanho do arquivo em KB; **—** quer dizer que a pasta não tem esse modelo.',

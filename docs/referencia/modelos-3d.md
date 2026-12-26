@@ -28,6 +28,34 @@ São **319 modelos** cadastrados em `src/configuracao/cena/modelos.ts`: **226 em
 
 Arquivos sem cadastro: nenhum.
 
+## Quantas versões cada objeto tem
+
+Um objeto tem no máximo quatro versões, uma por pasta. Nem todos têm as quatro.
+
+| Versões | Objetos | Em uso | Guardados |
+|---|---|---|---|
+| 4 | 234 | 172 | 62 |
+| 3 | 69 | 54 | 15 |
+| 2 | 16 | 0 | 16 |
+
+### Só 3 versões (69)
+
+Falta: `models-detail-far`.
+
+- `clog/` (3): `drain`, `final-plug`, `pipe`
+- `dirt/` (7): `moss-patch`, `mud-splat-a`, `mud-splat-b`, `mud-splat-c`, `oil-stain`, `puddle`, `weeds`
+- `drains/` (2): `drain-gutter`, `drain-small`
+- `rares/` (24): `beach-chair`, `clover`, `flip-flop`, `fossil`, `garden-gnome`, `glasses`, `golden-bicycle`, `guitar`, `helmet`, `kite`, `message-bottle`, `nest`, `old-coin`, `old-phone`, `paddle`, `rubber-duck`, `safe`, `skateboard`, `soccer-ball`, `statue`, `trophy`, `umbrella`, `wallet`, `watch`
+- `tools/` (33): `axe`, `axe-2`, `axe-3`, `broom`, `crowbar`, `floor-scrubber`, `grabber`, `grabber-2`, `grabber-3`, `hand`, `hand-brush`, `hook`, `hook-2`, `hook-3`, `hose`, `hose-2`, `hose-3`, `leaf-blower`, `mega-scrubber`, `mop`, `push-broom`, `rake`, `rake-2`, `rake-3`, `shovel`, `shovel-2`, `shovel-3`, `sledgehammer`, `sledgehammer-2`, `sledgehammer-3`, `squeegee`, `suction`, `wheelbarrow`
+
+### Só 2 versões (16)
+
+Falta: `models-detail` e `models-detail-far`.
+
+- `clog/` (8): `layer-1-leaves`, `layer-2-bags`, `layer-3-bottles`, `layer-4-mud`, `layer-5-wood`, `layer-6-tires`, `layer-7-metal`, `layer-8-concrete`
+- `drains/` (2): `clog-leaves`, `clog-trash`
+- `scenery/` (6): `building-a`, `building-b`, `building-c`, `platform`, `plaza-floor`, `sidewalk`
+
 ## Todos os modelos
 
 Os números são o tamanho do arquivo em KB; **—** quer dizer que a pasta não tem esse modelo.
