@@ -60,7 +60,7 @@ export function criarPartes(
   const raros = criarRaros(cena, camera, modelos);
   const final = criarFinal(cena, todoLugar, modelos);
   seguirTamanhoDaJanela(desenhista, camera, ferramenta, ajuste);
-  const regioes = hospedarRegioes(cena, modelos, fora, ceu.malhaDaAgua);
+  const regioes = hospedarRegioes(cena, modelos, fora);
   return {
     camera,
     ceu,

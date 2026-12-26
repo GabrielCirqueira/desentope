@@ -40,7 +40,7 @@ export const JOGADOR = {
   olhoDoAgachamentoEmSegundos: 0.12,
   /** Deslizando por cima de soltos, cata os que estiverem a esta distância. */
   escolhaDoDeslizeEmMetros: 1.1,
-  /** Os soltos só são verificados para a placa e a conferência do posicionamento (sim/placement). */
+  /** Degrau e queda que contam como passagem ao procurar lugar para o lixo no começo da partida. */
   degrauAlcancavelEmMetros: 0.25,
   quedaDoAlcanceEmMetros: 0.7,
   /** A câmera leva isto para acompanhar uma queda. */

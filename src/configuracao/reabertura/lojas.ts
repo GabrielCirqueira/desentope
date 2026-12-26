@@ -123,7 +123,7 @@ export const LOJA = {
   passadaDoAluguelEmMetros: 3,
 } as const;
 
-/** As vantagens. Cada uma é um multiplicador ou um acréscimo, lidos em `sim/perks.ts`. */
+/** As vantagens. Cada uma é um multiplicador ou um acréscimo, somado em regras/reabertura/vantagens-das-lojas.ts. */
 export const VANTAGENS = {
   fatorDoRitmo: 1.1,
   fatorDaMochila: 1.15,

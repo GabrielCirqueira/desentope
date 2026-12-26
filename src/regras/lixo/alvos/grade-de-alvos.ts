@@ -29,7 +29,7 @@ export function recolherProximoDaqui(
   alvos: readonly Alvo[],
   x: number,
   z: number,
-  paraFora: number[],
+  saida: number[],
   alcanceEmMetros: number = CELULA_EM_METROS,
 ): void {
   let grade = grades.get(alvos);
@@ -37,14 +37,14 @@ export function recolherProximoDaqui(
     grade = montar(alvos);
     grades.set(alvos, grade);
   }
-  paraFora.length = 0;
+  saida.length = 0;
   const coluna = Math.floor(x / CELULA_EM_METROS);
   const linha = Math.floor(z / CELULA_EM_METROS);
   const casas = Math.ceil(alcanceEmMetros / CELULA_EM_METROS);
   for (let dc = -casas; dc <= casas; dc++) {
     for (let dr = -casas; dr <= casas; dr++) {
       const celula = grade.get(chaveDaCelula(coluna + dc, linha + dr));
-      if (celula) for (const indice of celula) paraFora.push(indice);
+      if (celula) for (const indice of celula) saida.push(indice);
     }
   }
 }
@@ -68,8 +68,4 @@ export function mudarDeLugar(alvos: readonly Alvo[], alvo: Alvo, deX: number, de
   const em = grade.get(depois);
   if (em) em.push(alvo.indice);
   else grade.set(depois, [alvo.indice]);
-}
-
-export function invalidar(alvos: readonly Alvo[]): void {
-  grades.delete(alvos);
 }

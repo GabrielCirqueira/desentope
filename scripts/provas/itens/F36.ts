@@ -75,7 +75,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.rodar(`(async () => {
     const { dadosDaRegiao } = await import('#regras/regioes/dados-da-regiao');
     const s = window.__palco.estado;
-    const shelf = window.__palco.desenho.scene.getObjectByName('shelf');
+    const shelf = window.__palco.desenho.cena.getObjectByName('shelf');
     const x = shelf.position.x, z = shelf.position.z, turn = shelf.rotation.y;
     Object.assign(s.jogador, { x: x + Math.sin(turn) * 5, z: z + Math.cos(turn) * 5, giro: turn, inclinacao: 0.12 });
     Object.assign(s.jogadorAnterior, s.jogador);

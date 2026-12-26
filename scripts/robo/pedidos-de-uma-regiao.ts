@@ -21,7 +21,7 @@ function limparArea(estado: EstadoDoJogo, area: number): void {
   for (const [k, zona] of estado.lodo.zonas.entries()) {
     if (zona === area) estado.lodo.casas[k] = 0;
   }
-  estado.lodo.esquerda[area] = 0;
+  estado.lodo.restante[area] = 0;
 }
 
 export type RegiaoDosPedidos = 'market' | 'park';

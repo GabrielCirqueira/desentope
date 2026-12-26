@@ -10,7 +10,7 @@ export interface EstadoDaArea {
   pecasRestantes: number;
   /** Alvos que faltam, para saber a hora de dar a área por limpa. */
   alvosRestantes: number;
-  /** Pronta: sem alvo, sem raro e sem lodo (sim/area-done). */
+  /** Pronta: sem alvo, sem raro e sem lodo. */
   done: boolean;
 }
 
@@ -52,6 +52,6 @@ export function areaNoPonto(dados: DadosDaRegiao, x: number, z: number): number 
 /** De 0 a 100: quanto da área já foi limpo. */
 export function pegarAreaEmPorcentagem(estado: EstadoDoJogo, area: number): number {
   const total = dadosDe(estado).totaisDaArea[area] ?? 1;
-  const esquerda = estado.areas[area]?.pecasRestantes ?? total;
-  return Math.floor((1 - esquerda / total) * 100);
+  const restante = estado.areas[area]?.pecasRestantes ?? total;
+  return Math.floor((1 - restante / total) * 100);
 }

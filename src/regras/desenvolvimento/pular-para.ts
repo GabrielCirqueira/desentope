@@ -1,5 +1,5 @@
 // Pula a partida para um ponto qualquer, pelas próprias regras. Só o modo de desenvolvimento
-// importa este arquivo (app/dev-jump), então ele não entra na versão final.
+// importa este arquivo (aplicacao/desenvolvimento), então ele não entra na versão final.
 import { type IdDaMelhoria, MELHORIAS } from '#configuracao/comercio/melhorias';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';

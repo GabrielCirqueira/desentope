@@ -56,12 +56,12 @@ export interface Posto {
 
 /** Caçamba e barraca do mapa de uma região de fora, com o ponto onde a pessoa fica de frente. */
 function postosDe(mapa: Mapa): Posto[] {
-  const paraFora: Posto[] = [];
+  const saida: Posto[] = [];
   for (const item of mapa.items) {
     const nome: string = item.model;
     const tipo = nome.endsWith('dumpster') ? 'dumpster' : nome.endsWith('shop') ? 'shop' : null;
     if (tipo === null) continue;
-    paraFora.push({
+    saida.push({
       tipo,
       x: item.position[0] + Math.sin(item.rotationY) * USO_DOS_POSTOS.posicaoEmMetros,
       z: item.position[2] + Math.cos(item.rotationY) * USO_DOS_POSTOS.posicaoEmMetros,
@@ -71,7 +71,7 @@ function postosDe(mapa: Mapa): Posto[] {
           : USO_DOS_POSTOS.raioDaLojaEmMetros,
     });
   }
-  return paraFora;
+  return saida;
 }
 
 /** O resto da região (calçada, centro) limpa com a mesma força em todas. */
@@ -103,12 +103,12 @@ function praca(): DadosDaRegiao {
 
 /** Os lugares vazios do mapa com ação `assemble` viram consertos sem peça quebrada. */
 function barracasDe(mapa: MapaDaRegiao): RegrasDoConserto[] {
-  const paraFora: RegrasDoConserto[] = [];
+  const saida: RegrasDoConserto[] = [];
   for (const lugar of mapa.slots) {
     const acao = ACOES_DO_LUGAR[lugar.id];
     if (!acao) continue;
     const inteiro = modeloDeCaminho(lugar.model) ?? 'stall-fruit';
-    paraFora.push({
+    saida.push({
       quebrado: inteiro,
       inteiro,
       chaveDoNome: acao.chaveDoNome,
@@ -121,7 +121,7 @@ function barracasDe(mapa: MapaDaRegiao): RegrasDoConserto[] {
       idDoLugar: lugar.id,
     });
   }
-  return paraFora;
+  return saida;
 }
 
 /** Uma região de fora: o chão e as paredes vêm do mapa; o conteúdo entra nos tópicos 186 e 191. */

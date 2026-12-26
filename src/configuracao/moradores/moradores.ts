@@ -101,14 +101,6 @@ export const PARADAS_DO_PARQUE: Record<IdDoMorador, RegrasDoMorador['paradas']> 
 /** Os moradores de uma região de fora, pelas paradas dela. */
 export const PARADAS_POR_REGIAO = { market: PARADAS_DA_FEIRA, park: PARADAS_DO_PARQUE } as const;
 
-/** No final todos se juntam na praça, em volta da fonte: deslocamentos em metros. */
-export const DESVIOS_DO_JUNTAR: Record<IdDoMorador, readonly [number, number]> = {
-  manoel: [-2.4, -1.2],
-  jorge: [2.4, -1.2],
-  cida: [-1.2, 2.4],
-  leo: [1.2, 2.4],
-};
-
 /** Quem vem passear quando as lojas reabrem: um a mais a cada duas lojas, até 8. */
 export const PASSANTES: readonly {
   model: NomeDoModelo;

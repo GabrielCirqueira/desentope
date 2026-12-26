@@ -1,5 +1,4 @@
 // Os raros: onde se escondem e quando aparecem.
-import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { type IdDoRaro, RARO, RAROS } from '#configuracao/raros/raros';
@@ -104,12 +103,12 @@ export function pegarRarosVisiveis(estado: EstadoDoJogo): IdDoRaro[] {
 /** Raros da praça ou moedas antigas da região que já apareceram e esperam a coleta. */
 export function pegarItensDoRaroVisivel(estado: EstadoDoJogo): ItemDoRaroVisivel[] {
   if (estado.regiao !== 'plaza') return pegarMoedasDaRegiaoVisivel(estado);
-  const paraFora: ItemDoRaroVisivel[] = [];
+  const saida: ItemDoRaroVisivel[] = [];
   for (const id of pegarRarosVisiveis(estado)) {
     const alvo = pegarEsconderijoDoRaro(estado, id);
-    if (alvo) paraFora.push({ chave: id, id, area: alvo.area, alvo });
+    if (alvo) saida.push({ chave: id, id, area: alvo.area, alvo });
   }
-  return paraFora;
+  return saida;
 }
 
 /** Quantos raros visíveis esperam na área. Enquanto houver, a área não termina. */
@@ -168,6 +167,3 @@ export function recolherRaroNoAlcance(estado: EstadoDoJogo, eventos: EventoDoJog
   eventos.push({ type: 'raroColetado', id, dinheiro });
   return true;
 }
-
-/** A altura em que o raro flutua, acima do chão do esconderijo. */
-export const BOIA_DO_RARO_EM_METROS = CAMERA.alturaDoOlhoEmMetros * 0.6;

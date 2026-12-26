@@ -85,13 +85,13 @@ export function pegarMoedasDaRegiaoVisivel(estado: EstadoDoJogo): ItemDoRaroVisi
   if (estado.regiao === 'plaza') return [];
   const { achado } = garantirArrays(estado);
   const esconderijos = esconderijosParaRegiao(estado);
-  const paraFora: ItemDoRaroVisivel[] = [];
+  const saida: ItemDoRaroVisivel[] = [];
   for (let area = 0; area < esconderijos.length; area++) {
     const alvo = esconderijos[area];
     if (!alvo || achado[area] || !ehMoedaRevelada(alvo)) continue;
-    paraFora.push({ chave: `coin-${estado.regiao}-${area}`, id: 'old-coin', area, alvo });
+    saida.push({ chave: `coin-${estado.regiao}-${area}`, id: 'old-coin', area, alvo });
   }
-  return paraFora;
+  return saida;
 }
 
 export function pegarMoedasDaRegiaoEscondida(
@@ -100,13 +100,13 @@ export function pegarMoedasDaRegiaoEscondida(
   if (estado.regiao === 'plaza') return [];
   const { achado } = garantirArrays(estado);
   const esconderijos = esconderijosParaRegiao(estado);
-  const paraFora: Array<{ area: number; alvo: Alvo }> = [];
+  const saida: Array<{ area: number; alvo: Alvo }> = [];
   for (let area = 0; area < esconderijos.length; area++) {
     const alvo = esconderijos[area];
     if (!alvo || achado[area] || ehMoedaRevelada(alvo)) continue;
-    paraFora.push({ area, alvo });
+    saida.push({ area, alvo });
   }
-  return paraFora;
+  return saida;
 }
 
 export function moedasDaRegiaoPendenteEm(estado: EstadoDoJogo, area: number): number {

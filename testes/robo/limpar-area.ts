@@ -48,7 +48,7 @@ function pista(sessao: Sessao, area: number, z: number, direcao: 1 | -1): void {
 
 /** Quanto de lodo falta na área, de 0 a 1. */
 const lodoRestante = (estado: EstadoDoJogo, area: number): number =>
-  (estado.lodo.esquerda[area] ?? 0) / Math.max(1, estado.lodo.total[area] ?? 1);
+  (estado.lodo.restante[area] ?? 0) / Math.max(1, estado.lodo.total[area] ?? 1);
 
 interface Varrida {
   area: number;

@@ -2,7 +2,7 @@ import type { Palco } from '../../comum/palco.ts';
 
 // Onde estão as chamadas de desenho: conta por grupo de primeiro nível da cena.
 const contar = `(() => {
-  const scene = window.__palco.desenho.scene;
+  const scene = window.__palco.desenho.cena;
   const rows = new Map();
   const top = scene.children.flatMap((c) => (c.children.length > 5 ? c.children : [c]));
   for (const child of top) {

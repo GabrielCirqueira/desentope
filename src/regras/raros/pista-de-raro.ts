@@ -26,13 +26,13 @@ function listarRarosEscondidos(
     }));
   }
   const visivel = pegarRarosVisiveis(estado);
-  const paraFora: Array<{ id: IdDoRaro; x: number; y: number; z: number }> = [];
+  const saida: Array<{ id: IdDoRaro; x: number; y: number; z: number }> = [];
   for (const { id } of RAROS) {
     if (estado.rarosAchados.includes(id) || visivel.includes(id)) continue;
     const alvo = pegarEsconderijoDoRaro(estado, id);
-    if (alvo) paraFora.push({ id, x: alvo.x, y: alvo.y, z: alvo.z });
+    if (alvo) saida.push({ id, x: alvo.x, y: alvo.y, z: alvo.z });
   }
-  return paraFora;
+  return saida;
 }
 
 /** O raro ainda escondido mais perto, até `metros` de distância; ou null. */

@@ -1,5 +1,4 @@
 // O que se conta durante a partida, para o resumo e as conquistas.
-import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { IDS_DA_ATIVIDADE, type IdDaAtividade } from '#configuracao/lixo/tipos-de-alvo';
 import { LODO } from '#configuracao/lodo/lodo';
@@ -63,51 +62,6 @@ export function registrarAtividade(
   if (tipo) estado.numeros.atividadeEmSegundos[tipo] += dtEmSegundos;
 }
 
-export interface ResumoDaCorrida {
-  segundos: number;
-  melhorias: number;
-  viagens: number;
-  raros: number;
-  /** Montes que não têm mais peça nenhuma. */
-  montes: number;
-  metrosAndados: number;
-  /** A área em que a pessoa mais ficou, ou null se nenhuma foi medida. */
-  maisLento: { area: (typeof AREAS)[number]['id']; segundos: number } | null;
-  /** O que mais fez, ou null se não usou nada. */
-  favorito: IdDaAtividade | null;
-}
-
-function pegarMaisLento(segundos: readonly number[]): ResumoDaCorrida['maisLento'] {
-  let maisLento: ResumoDaCorrida['maisLento'] = null;
-  for (const [indice, gasto] of segundos.entries()) {
-    const area = AREAS[indice]?.id;
-    if (area && gasto > (maisLento?.segundos ?? 0)) maisLento = { area, segundos: gasto };
-  }
-  return maisLento;
-}
-
-function pegarFavorito(segundos: NumerosDaCorrida['atividadeEmSegundos']): IdDaAtividade | null {
-  let favorito: IdDaAtividade | null = null;
-  let mais = 0;
-  for (const id of IDS_DA_ATIVIDADE) {
-    if (segundos[id] > mais) [favorito, mais] = [id, segundos[id]];
-  }
-  return favorito;
-}
-
-export function pegarResumoDaCorrida(estado: EstadoDoJogo): ResumoDaCorrida {
-  return {
-    segundos: estado.segundosJogados,
-    melhorias: IDS_DA_MELHORIA.reduce((total, id) => total + estado.niveis[id], 0),
-    viagens: estado.numeros.vendas,
-    raros: estado.rarosAchados.length,
-    montes: estado.alvos.filter((t) => t.tipo === 'pile' && t.pecasRestantes === 0).length,
-    metrosAndados: estado.numeros.metrosAndados,
-    maisLento: pegarMaisLento(estado.numeros.areaEmSegundos),
-    favorito: pegarFavorito(estado.numeros.atividadeEmSegundos),
-  };
-}
-
 export interface ResumoDaCidade {
   segundos: number;
   /** Metros quadrados de lodo que saíram. */
@@ -128,9 +82,9 @@ export function pegarResumoDaCidade(estado: EstadoDoJogo): ResumoDaCidade {
   let pedidos = 0;
   let moedas = 0;
   for (const regiao of regioes) {
-    const { total, esquerda } = regiao.lodo;
+    const { total, restante } = regiao.lodo;
     for (const [zona, quantia] of total.entries())
-      casas += (quantia - (esquerda[zona] ?? 0)) / LODO.full;
+      casas += (quantia - (restante[zona] ?? 0)) / LODO.full;
     for (const alvo of regiao.alvos) pecas += alvo.pecas - alvo.pecasRestantes;
     pedidos += regiao.reabertura.pedidosProntos;
     moedas += regiao.reabertura.moedasAchadas?.filter(Boolean).length ?? 0;

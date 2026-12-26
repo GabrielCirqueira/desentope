@@ -1,4 +1,4 @@
-// F20: o robô cumpre os 10 pedidos da praça, e 200 sorteios para ver que nenhum pede o impossível.
+// O robô cumpre os 10 pedidos da praça, e 200 sorteios para ver que nenhum pede o impossível.
 // Uso: npx vite-node scripts/robo/pedidos-da-praca.ts
 
 import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
@@ -29,7 +29,7 @@ function limparArea(estado: EstadoDoJogo, area: number): void {
   for (const [k, zona] of estado.lodo.zonas.entries()) {
     if (zona === area) estado.lodo.casas[k] = 0;
   }
-  estado.lodo.esquerda[area] = 0;
+  estado.lodo.restante[area] = 0;
 }
 
 /** Uma praça adiantada: áreas limpas, moradores presentes e algumas ferramentas. */

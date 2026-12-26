@@ -2,8 +2,8 @@
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Esfregar: vai para a frente e volta, com o cabo balançando junto. */
-export const curvaDaVassoura: Curva = (progresso, paraFora) => {
+export const curvaDaVassoura: Curva = (progresso, saida) => {
   const varrida = Math.sin(2 * Math.PI * progresso);
-  paraFora.alcance = varrida;
-  paraFora.inclinacao = varrida * 0.5;
+  saida.alcance = varrida;
+  saida.inclinacao = varrida * 0.5;
 };

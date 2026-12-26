@@ -1,0 +1,34 @@
+# Som e música
+O que se ouve ao tirar, vender e andar, e a praça que ganha voz conforme fica limpa.
+
+## O que é
+- **Efeitos:** cada material tem o próprio som. Várias gravações se revezam e o tom varia um pouco, para não cansar.
+- **Ambiente:** a praça começa abafada, só com vento e cidade. Cada área limpa traz um som: folhas, pássaros, cachorro, bicicleta, sino.
+- **Música:** muda conforme o momento e troca no compasso, sem corte.
+- **Fanfarras:** área limpa, raro, conquista. Uma por vez, em fila, com a música mais baixa.
+
+Há quatro volumes nas opções: geral, limpeza e lixo, som da praça e música.
+
+## Como funciona
+1. As regras avisam: `pecaTirada`, `vendido`.
+2. `src/som/reacoes/reacoes.ts` escolhe o som. O que depende da ferramenta está em `src/som/reacoes/reagir-a-ferramentas.ts`; o da cidade, em `src/som/reacoes/reacoes-da-cidade.ts`.
+3. `src/som/motor/motor-de-som.ts` toca, sorteando a gravação com `src/som/motor/variacao.ts`.
+4. `src/som/motor/vozes-e-canais.ts` mistura até 24 sons. Lotou, sai o menos importante.
+5. `src/som/lugar/som-do-lugar.ts` cuida do fundo, `src/som/lugar/passos.ts` dos passos e `src/som/lugar/natureza.ts` do que a praça ganha.
+6. `src/som/musica/musica.ts` toca as faixas.
+
+Exemplo: vendendo, cada queda na caçamba toca uma moeda mais aguda que a anterior. No fim a tampa bate.
+
+## Onde mexer
+| Quero mudar | Arquivo |
+|---|---|
+| arquivo e volume de um som | `src/configuracao/som/sons.ts` |
+| volumes gerais, tom, fila e vozes | `src/configuracao/som/volumes-e-canais.ts` |
+| o que cada área traz | `src/configuracao/som/natureza.ts` |
+| as faixas | `src/configuracao/som/musicas.ts` |
+
+## Cuidados
+- O navegador só libera o som depois de um clique ou tecla. É para isso que serve a tela de abertura.
+- `src/som/reacoes/som-de-cada-evento.ts` obriga todo acontecimento a dizer o que toca, mesmo que seja nada. Acontecimento novo sem linha ali reprova.
+- Os arquivos ficam em `public/audio/`. O limite de tamanho é conferido por `make audio`.
+- Para um som novo, siga `docs/guias/colocar-um-som.md`.

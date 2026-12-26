@@ -43,7 +43,7 @@ const CACHORRO_FICA: Acao = { type: 'cachorroFica' };
 
 export function criarJogo(
   semente: number,
-  entradaDaLeitura?: (paraFora: EstadoDaEntrada) => void,
+  entradaDaLeitura?: (saida: EstadoDaEntrada) => void,
 ): Jogo {
   const entrada = criarEstadoDaEntrada();
   const estado = criarEstadoInicial(semente);

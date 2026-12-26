@@ -32,7 +32,7 @@ const LIMITES_DA_PASTA: Record<string, number> = {
   // Lotes 9 e 10 (modelos guardados).
   people: 4_500,
 };
-/** Os modelos novos dos lotes 9 e 10 têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
+/** Os modelos da reabertura, da feira e do parque têm limite maior que o resto da pasta (kit e props 6.000, big 5.000). */
 const LIMITES_DO_LOTE_9 = new Map<string, number>([
   ['shop-bakery', 6000],
   ['shop-pharmacy', 6000],

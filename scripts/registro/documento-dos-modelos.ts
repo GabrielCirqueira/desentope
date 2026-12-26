@@ -22,17 +22,17 @@ const DIRS = ['models', 'models-light'] as const;
 
 /** Os arquivos de uma pasta, como `pasta/nome`. */
 function arquivos(direcao: string): Map<string, number> {
-  const paraFora = new Map<string, number>();
+  const saida = new Map<string, number>();
   for (const pasta of readdirSync(join(RAIZ, direcao))) {
     for (const arquivo of readdirSync(join(RAIZ, direcao, pasta))) {
       if (arquivo.endsWith('.glb'))
-        paraFora.set(
+        saida.set(
           `${pasta}/${arquivo.slice(0, -4)}`,
           statSync(join(RAIZ, direcao, pasta, arquivo)).size,
         );
     }
   }
-  return paraFora;
+  return saida;
 }
 
 const normal = arquivos(DIRS[0]);
@@ -115,83 +115,82 @@ const kb = (bytes: number | undefined): string =>
   bytes === undefined ? '—' : `${Math.round(bytes / 1024)}`;
 const contar = (predicate: (linha: Linha) => boolean): number => linhas.filter(predicate).length;
 
-const paraFora: string[] = [];
-paraFora.push('# Modelos 3D: pastas, registro, carga e uso', '');
-paraFora.push(
+const saida: string[] = [];
+saida.push('# Modelos 3D: pastas, registro, carga e uso', '');
+saida.push(
   `Gerado por \`scripts/registro/documento-dos-modelos.ts\` em ${new Date().toISOString().slice(0, 10)}. Para refazer: \`npx vite-node scripts/registro/documento-dos-modelos.ts\`.`,
   '',
 );
-paraFora.push(...COMO_O_JOGO_USA);
-paraFora.push('## Resumo', '');
-paraFora.push(`| O quê | Quantidade |`, `|---|---|`);
-paraFora.push(`| Arquivos em \`public/models/\` | ${normal.size} |`);
-paraFora.push(`| Arquivos em \`public/models-light/\` | ${luz.size} |`);
-paraFora.push(`| Modelos no registro (\`src/configuracao/cena/modelos.ts\`) | ${registro.size} |`);
-paraFora.push(`| Com as duas versões | ${contar((r) => r.temNormal && r.temLuz)} |`);
-paraFora.push(`| Carregados no jogo (normal) | ${contar((r) => r.nCarregado)} |`);
-paraFora.push(`| Carregados no jogo (leve) | ${contar((r) => r.lCarregado)} |`);
-paraFora.push(
+saida.push(...COMO_O_JOGO_USA);
+saida.push('## Resumo', '');
+saida.push(`| O quê | Quantidade |`, `|---|---|`);
+saida.push(`| Arquivos em \`public/models/\` | ${normal.size} |`);
+saida.push(`| Arquivos em \`public/models-light/\` | ${luz.size} |`);
+saida.push(`| Modelos no registro (\`src/configuracao/cena/modelos.ts\`) | ${registro.size} |`);
+saida.push(`| Com as duas versões | ${contar((r) => r.temNormal && r.temLuz)} |`);
+saida.push(`| Carregados no jogo (normal) | ${contar((r) => r.nCarregado)} |`);
+saida.push(`| Carregados no jogo (leve) | ${contar((r) => r.lCarregado)} |`);
+saida.push(
   `| Cadastrados e guardados, sem carga (reserva) | ${contar((r) => !r.nCarregado && !r.lCarregado)} |`,
 );
-paraFora.push(
+saida.push(
   `| Com algum achado abaixo | ${contar((r) => r.verdict !== 'ok' && !r.verdict.startsWith('sem uso'))} |`,
   '',
 );
 
 const pastas = [...new Set(linhas.map((r) => r.caminho.split('/')[0]))];
-paraFora.push('## Tabela completa', '');
-paraFora.push(
+saida.push('## Tabela completa', '');
+saida.push(
   'Colunas: **N** e **L** = existe o arquivo normal / leve. **Reg.** = está em `src/configuracao/cena/modelos.ts`. **Carga N / L** = o jogo carrega a versão. **Código** = o nome aparece entre aspas em `src/`. **Papel** = como o desenho usa. **Achado** = o que revisar.',
   '',
 );
 for (const pasta of pastas) {
   const lista = linhas.filter((r) => r.caminho.startsWith(`${pasta}/`));
-  paraFora.push(`### \`${pasta}/\` (${lista.length})`, '');
-  paraFora.push(
+  saida.push(`### \`${pasta}/\` (${lista.length})`, '');
+  saida.push(
     '| Modelo | Pasta | N (KB) | L (KB) | Reg. | Carga N | Carga L | Código | Papel | Achado |',
     '|---|---|---|---|---|---|---|---|---|---|',
   );
   for (const r of lista) {
-    paraFora.push(
+    saida.push(
       `| \`${r.nome}\` | ${r.grupo} | ${kb(normal.get(r.caminho))} | ${kb(luz.get(r.caminho))} | ${yes(r.registered)} | ${yes(r.nCarregado)} | ${yes(r.lCarregado)} | ${yes(r.texto)} | ${r.role} | ${r.verdict} |`,
     );
   }
-  paraFora.push('');
+  saida.push('');
 }
 
 const reserva = linhas.filter((r) => !r.nCarregado && !r.lCarregado);
-paraFora.push('## Revisão', '');
-paraFora.push('### 1. Pasta × registro × código', '');
+saida.push('## Revisão', '');
+saida.push('### 1. Pasta × registro × código', '');
 const arquivosOrfaos = linhas.filter((r) => !r.registered);
 const faltando = linhas.filter((r) => !r.temNormal || !r.temLuz);
-paraFora.push(
+saida.push(
   `- Arquivos sem registro: ${arquivosOrfaos.length ? arquivosOrfaos.map((r) => `\`${r.caminho}\``).join(', ') : 'nenhum'}.`,
 );
-paraFora.push(
+saida.push(
   `- Registrados sem arquivo, ou sem uma das versões: ${faltando.length ? faltando.map((r) => `\`${r.caminho}\``).join(', ') : 'nenhum'}.`,
 );
-paraFora.push(
+saida.push(
   `- As duas pastas têm ${normal.size === luz.size ? 'a mesma quantidade' : 'quantidades diferentes'} de arquivos (${normal.size} e ${luz.size}).`,
   '',
 );
-paraFora.push('### 2. Carga × desenho', '');
+saida.push('### 2. Carga × desenho', '');
 const mapaSo = linhas.filter(
   (r) => praca.has(r.nome) && !detalhado.has(r.nome) && !alvos.has(r.nome),
 );
-paraFora.push(
-  `- **Mapa só na versão leve:** ${mapaSo.length} modelos (kit e enfeites). \`render/layout-view.ts\` desenha só a leve, e desde a M20 a normal deles não é mais carregada (antes era baixada e lida sem nunca entrar na cena).`,
+saida.push(
+  `- **Mapa só na versão leve:** ${mapaSo.length} modelos (kit e enfeites). \`src/desenho/regioes/mapa.ts\` desenha só a leve; a normal deles não é carregada.`,
 );
-paraFora.push(
+saida.push(
   '- O modelo `final-plug` e os raros são desenhados só na versão normal (a leve existe, mas não é carregada).',
   '',
 );
-paraFora.push('### 3. Reserva (cadastrados, guardados, sem carga)', '');
-paraFora.push(`São ${reserva.length}. Nenhum foi apagado, por decisão do dono:`, '');
+saida.push('### 3. Reserva (cadastrados, guardados, sem carga)', '');
+saida.push(`São ${reserva.length}. Nenhum foi apagado, por decisão do dono:`, '');
 for (const pasta of pastas) {
   const lista = reserva.filter((r) => r.caminho.startsWith(`${pasta}/`));
-  if (lista.length)
-    paraFora.push(`- \`${pasta}/\`: ${lista.map((r) => `\`${r.nome}\``).join(', ')}`);
+  if (lista.length) saida.push(`- \`${pasta}/\`: ${lista.map((r) => `\`${r.nome}\``).join(', ')}`);
 }
-paraFora.push('');
-writeFileSync('docs/referencia/modelos-3d.md', `${paraFora.join('\n')}\n`);
+saida.push('');
+writeFileSync('docs/referencia/modelos-3d.md', `${saida.join('\n')}\n`);
 console.log(`ok: ${linhas.length} modelos`);

@@ -76,7 +76,7 @@ function juntarSilhuetas(prateleira: Object3D, meshes: readonly Mesh[]): BufferG
   return juntado;
 }
 
-/** Os 24 nichos: o raro achado, ou a silhueta dele. A ordem é a de config/rares. */
+/** Os 24 nichos: o raro achado, ou a silhueta dele. A ordem é a da lista de raros. */
 export function criarDesenhoDaPrateleira(prateleira: Object3D, modelos: AcervoDeModelos) {
   const lugares = modelos.pegarLugares('shelf');
   const silhueta = new MeshLambertMaterial({ color: PRATELEIRA.corDaSilhueta });

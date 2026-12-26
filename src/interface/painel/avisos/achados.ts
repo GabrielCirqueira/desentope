@@ -35,7 +35,7 @@ export function criarAchados(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'achados');
   caixa.setAttribute('role', 'status');
   const esperando: Achar[] = [];
-  const mostrado: { cartao: HTMLElement; esquerda: number }[] = [];
+  const mostrado: { cartao: HTMLElement; restante: number }[] = [];
   return {
     raro(id: IdDoRaro, achado: number, total: number = RAROS.length): void {
       esperando.push({
@@ -55,15 +55,15 @@ export function criarAchados(pai: HTMLElement) {
     },
     atualizar(segundos: number): void {
       for (const [indice, item] of [...mostrado.entries()].reverse()) {
-        item.esquerda -= segundos;
-        if (item.esquerda > 0) continue;
+        item.restante -= segundos;
+        if (item.restante > 0) continue;
         item.cartao.remove();
         mostrado.splice(indice, 1);
       }
       while (segundos > 0 && mostrado.length < PAINEL.achadosMostrados) {
         const achar = esperando.shift();
         if (!achar) return;
-        mostrado.push({ cartao: criarCartao(caixa, achar), esquerda: PAINEL.segundosParaAchar });
+        mostrado.push({ cartao: criarCartao(caixa, achar), restante: PAINEL.segundosParaAchar });
       }
     },
   };

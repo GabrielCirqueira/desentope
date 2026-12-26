@@ -50,8 +50,8 @@ export function moverGato(estado: EstadoDoJogo, dt: number): void {
   }
   const [x, z] = pontos[gato.ponto] ?? [gato.x, gato.z];
   const velocidade = gato.fugindo ? GATO.fugaEmMetrosPorSegundo : GATO.caminhadaEmMetrosPorSegundo;
-  const esquerda = andarPara(estado, gato, x, z, velocidade * dt);
+  const restante = andarPara(estado, gato, x, z, velocidade * dt);
   // Encostou em alguma coisa: dorme ali mesmo.
-  gato.dormindo = esquerda < 0.2 || !gato.andando;
+  gato.dormindo = restante < 0.2 || !gato.andando;
   if (gato.dormindo) gato.fugindo = gato.andando = false;
 }

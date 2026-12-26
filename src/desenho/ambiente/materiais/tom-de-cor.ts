@@ -19,7 +19,7 @@ export function instalarTom(desenhista: WebGLRenderer): void {
   if (pedaco.includes(ORIGINAL)) {
     ShaderChunk.tonemapping_pars_fragment = pedaco.replace(ORIGINAL, corrigido);
   } else if (!pedaco.includes(corrigido)) {
-    throw new Error('O three mudou o trecho do tom: rever render/tone.ts');
+    throw new Error('O three mudou o trecho do tom: rever este arquivo');
   }
   desenhista.toneMapping = CustomToneMapping;
   desenhista.toneMappingExposure = exposicao;

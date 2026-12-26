@@ -35,7 +35,7 @@ function usarComTemposProprios(
   return false;
 }
 
-/** Lavar é com o jato (sim/jet), não com puxadas. */
+/** Lavar é com o jato, não com puxadas. */
 const estaLavando = (estado: EstadoDoJogo, alvo: Alvo): boolean =>
   estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo);
 

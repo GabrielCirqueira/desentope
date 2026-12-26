@@ -36,15 +36,15 @@ function paraMelhoriasDoQuatro(dados: Record<string, unknown>): Record<string, u
   return { ...dados, levels: niveis, money: nivel(dados.money) + devolucao };
 }
 
-// Ao mudar o formato: suba SAVE_VERSION, escreva a conversão aqui.
+// Ao mudar o formato: suba VERSAO_DO_SALVAMENTO e escreva a conversão aqui.
 // As versões 1 a 4 eram do jogo de um ponto só (camadas); não há equivalente na praça aberta, então
-// ninguém as converte: quem abre uma delas recebe `status: 'old'` (platform/save-game).
+// ninguém as converte: quem abre uma delas recebe a situação `'old'` (guardar-e-abrir.ts).
 export const CONVERSOES: Conversoes = {
   // 6: chegou o lodo. A partida antiga abre com a praça toda suja.
   5: (dados) => ({ ...dados, sludge: '' }),
   // 7: quatro melhorias. Alcance vira Tamanho; Preço e Botas voltam em dinheiro.
   6: paraMelhoriasDoQuatro,
-  // 8: o lote 6 mudou a praça (área só fica pronta limpa, preços novos). Os dados são os mesmos; a
+  // 8: a praça mudou (área só fica pronta limpa, preços novos). Os dados são os mesmos; a
   // versão nova faz o aviso aparecer uma vez.
   7: (dados) => dados,
   // 9: chegaram as ferramentas de gari. Quem já tem partida ganha as cinco no nível 1, para

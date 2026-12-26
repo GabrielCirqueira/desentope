@@ -36,7 +36,7 @@ export function criarPecasTiradas(
 
   return {
     lancar(estado: EstadoDoJogo, indiceDaArea: number, quantidade: number, from: Vector3): void {
-      // Na pá, o que voa é o torrão (render/shovel-view).
+      // Na pá, o que voa é o torrão.
       if (estado.ferramentas.segurado === 'shovel') return;
       const area = MATERIAIS[indiceDaArea]?.id;
       if (estado.ferramentas.segurado !== 'hook' || !area || !ROLANDO.includes(area)) {

@@ -68,10 +68,6 @@ export function tiraDaFerramenta(ferramenta: IdDaFerramentaDeGari | null, alvo: 
   return TIRADO_POR[materialDe(alvo)].includes(ferramenta);
 }
 
-/** O Escovão é a única que limpa o lodo. */
-export const lodoDaTiraDaFerramenta = (ferramenta: IdDaFerramentaDeGari | null): boolean =>
-  ferramenta !== null && TIRADO_POR.sludge.includes(ferramenta);
-
 /** Passa a ferramenta para a mão, se a pessoa a tem. As mãos são sempre dela. */
 export function escolherFerramenta(
   ferramentas: EstadoDasFerramentas,

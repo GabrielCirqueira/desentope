@@ -2,8 +2,8 @@
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** O bocal avança e sacode quando engole. */
-export const curvaDaSuccao: Curva = (progresso, paraFora) => {
+export const curvaDaSuccao: Curva = (progresso, saida) => {
   const engolir = Math.sin(Math.PI * progresso);
-  paraFora.alcance = engolir;
-  paraFora.inclinacao = Math.sin(Math.PI * 4 * progresso) * engolir;
+  saida.alcance = engolir;
+  saida.inclinacao = Math.sin(Math.PI * 4 * progresso) * engolir;
 };

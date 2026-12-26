@@ -11,34 +11,34 @@ const DESCANSO: DesvioDaPose = { mover: [0, 0, 0], inclinacao: [0, 0, 0] };
 const suave = (t: number): number => t * t * (3 - 2 * t);
 
 /** Machado: sobe devagar, desce rápido até encostar e volta. */
-export function machadoDaPose(segundos: number, paraFora: DesvioDaMao): void {
+export function machadoDaPose(segundos: number, saida: DesvioDaMao): void {
   const { erguido, batido } = DESENHO_DO_GOLPE.poses.axe;
   const t = Math.max(0, segundos) / GESTOS.axe.golpeEmSegundos;
   const { parteDaSubida } = DESENHO_DO_GOLPE;
   const { parteDaBatida } = GESTOS.axe;
-  if (t < parteDaSubida) misturarPose(DESCANSO, erguido, suave(t / parteDaSubida), paraFora);
+  if (t < parteDaSubida) misturarPose(DESCANSO, erguido, suave(t / parteDaSubida), saida);
   else if (t < parteDaBatida) {
     const queda = (t - parteDaSubida) / (parteDaBatida - parteDaSubida);
-    misturarPose(erguido, batido, queda * queda, paraFora);
-  } else misturarPose(batido, DESCANSO, suave((t - parteDaBatida) / (1 - parteDaBatida)), paraFora);
+    misturarPose(erguido, batido, queda * queda, saida);
+  } else misturarPose(batido, DESCANSO, suave((t - parteDaBatida) / (1 - parteDaBatida)), saida);
 }
 
 export function marretaDaPose(
   elevacao: number,
   queda: number,
   recuperacao: number,
-  paraFora: DesvioDaMao,
+  saida: DesvioDaMao,
 ): void {
   const { erguido, batido } = DESENHO_DO_GOLPE.poses.sledgehammer;
   if (queda >= 0) {
     const t = Math.min(1, queda / GESTOS.sledgehammer.quedaEmSegundos);
-    misturarPose(erguido, batido, t * t, paraFora);
-  } else if (elevacao > 0) misturarPose(DESCANSO, erguido, suave(elevacao), paraFora);
+    misturarPose(erguido, batido, t * t, saida);
+  } else if (elevacao > 0) misturarPose(DESCANSO, erguido, suave(elevacao), saida);
   else
     misturarPose(
       batido,
       DESCANSO,
       suave(Math.min(1, recuperacao / DESENHO_DO_GOLPE.recuperacaoEmSegundos)),
-      paraFora,
+      saida,
     );
 }

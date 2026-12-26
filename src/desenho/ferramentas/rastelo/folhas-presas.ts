@@ -31,11 +31,7 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** O ponto do chão embaixo dos dentes do rastelo, como ele aparece na tela. */
-function terrenoSobRastelo(
-  estado: EstadoDoJogo,
-  camera: PerspectiveCamera,
-  paraFora: Vector3,
-): void {
+function terrenoSobRastelo(estado: EstadoDoJogo, camera: PerspectiveCamera, saida: Vector3): void {
   const [sx, sy] = DESENHO_DO_RASTELO.pontoDaTela;
   camera.updateMatrixWorld();
   raio.set(sx, sy, 0.5).unproject(camera).sub(camera.position);
@@ -44,14 +40,14 @@ function terrenoSobRastelo(
   const paraBaixo =
     raio.y < 0 ? ((camera.position.y - chao) / -raio.y) * plano : Number.POSITIVE_INFINITY;
   const metros = Math.min(DESENHO_DO_RASTELO.maximoEmMetros, paraBaixo);
-  paraFora.set(
+  saida.set(
     camera.position.x + (raio.x / plano) * metros,
     0,
     camera.position.z + (raio.z / plano) * metros,
   );
   // Com a praça alagada, as folhas boiam.
-  const terreno = dadosDe(estado).terreno.alturaEm(paraFora.x, paraFora.z) ?? chao;
-  paraFora.y =
+  const terreno = dadosDe(estado).terreno.alturaEm(saida.x, saida.z) ?? chao;
+  saida.y =
     Math.max(terreno, pegarAguaDaPracaEmMetros(estado)) + DESENHO_DO_RASTELO.elevacaoEmMetros;
 }
 

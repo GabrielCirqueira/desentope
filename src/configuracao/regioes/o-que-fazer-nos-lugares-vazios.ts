@@ -20,9 +20,9 @@ const PASTEL = { tipo: 'walk' } as const;
 
 /** As 10 árvores, os 8 canteiros e o balanço do parque: do mais barato ao mais caro. */
 function plantios(): Record<string, AcaoDoLugar> {
-  const paraFora: Record<string, AcaoDoLugar> = {};
+  const saida: Record<string, AcaoDoLugar> = {};
   for (let i = 0; i < 10; i++) {
-    paraFora[`tree-${i + 1}`] = {
+    saida[`tree-${i + 1}`] = {
       acao: 'assemble',
       plant: true,
       chaveDoNome: 'repair.tree',
@@ -30,17 +30,17 @@ function plantios(): Record<string, AcaoDoLugar> {
     };
   }
   for (let i = 0; i < 8; i++) {
-    paraFora[`flowers-${i + 1}`] = {
+    saida[`flowers-${i + 1}`] = {
       acao: 'assemble',
       plant: true,
       chaveDoNome: 'repair.flowers',
       precoEmDinheiro: 500 + i * 250,
     };
   }
-  paraFora['swing-1'] = { acao: 'assemble', chaveDoNome: 'repair.swing', precoEmDinheiro: 6_000 };
-  paraFora['slide-1'] = { acao: 'assemble', chaveDoNome: 'repair.slide', precoEmDinheiro: 7_000 };
-  paraFora['seesaw-1'] = { acao: 'assemble', chaveDoNome: 'repair.seesaw', precoEmDinheiro: 5_500 };
-  return paraFora;
+  saida['swing-1'] = { acao: 'assemble', chaveDoNome: 'repair.swing', precoEmDinheiro: 6_000 };
+  saida['slide-1'] = { acao: 'assemble', chaveDoNome: 'repair.slide', precoEmDinheiro: 7_000 };
+  saida['seesaw-1'] = { acao: 'assemble', chaveDoNome: 'repair.seesaw', precoEmDinheiro: 5_500 };
+  return saida;
 }
 
 export const ACOES_DO_LUGAR: Readonly<Record<string, AcaoDoLugar>> = {

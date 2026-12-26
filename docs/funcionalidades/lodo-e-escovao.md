@@ -1,0 +1,44 @@
+# Lodo e Escovão
+A camada de sujeira que cobre o chão e a ferramenta de passar nela, que é o começo e o coração do jogo.
+
+## O que é
+A praça começa coberta de lodo. A pessoa segura o botão e anda, e o Escovão vai à frente apagando o chão por onde passa. Cada pedaço limpo paga na hora.
+
+O Escovão tem **20 níveis**, comprados na melhoria Tamanho, e muda de forma: escova de mão, vassoura, esfregão, rodo, lavadora e a máquina gigante. A largura começa em 55 cm. Do nível 11 em diante ele cresce pouco e passa a limpar com mais força.
+
+Cada área tem um lodo mais grosso que a anterior. Se a força não basta, o chão clareia aos poucos, em várias passadas.
+
+| Nível | O que muda no jeito de usar |
+|---|---|
+| 15 | a faixa cresce sozinha 30 cm para cada lado enquanto se limpa, com espuma na borda |
+| 20 | correr deixa de atrapalhar; antes disso, correndo a limpeza rende 60% |
+
+**Sem parar:** limpar sem pausa faz o dinheiro subir um décimo a cada 2 segundos, até uma vez e meia. Uma pausa de mais de 1,2 segundo zera.
+
+## Como funciona
+O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um número: 255 é sujo, 0 é limpo.
+
+1. `src/regras/lodo/escovao/escovao.ts` anda com a cabeça da ferramenta à frente da pessoa.
+2. `src/regras/lodo/apagar-lodo.ts` diminui o número das casas por onde ela passou.
+3. `src/regras/lodo/grade-do-lodo.ts` mantém a conta do que falta em cada zona.
+4. `src/regras/lodo/escovao/pagar-lodo.ts` paga, e `src/regras/lodo/escovao/sem-parar.ts` cuida do multiplicador.
+5. `src/desenho/lodo/lodo.ts` transforma a grade numa imagem, que o chão e a água usam para se pintar.
+
+Embaixo de monte, objeto grande e mancha o lodo fica protegido: `src/regras/lodo/protecao-do-lodo.ts`. Ele só sai depois do que está em cima.
+
+Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa caçar o último pontinho.
+
+## Onde mexer
+| Quero mudar | Arquivo |
+|---|---|
+| a espessura do lodo de cada área | `src/configuracao/lodo/lodo.ts` |
+| a forma, a largura e o pagamento do Escovão | `src/configuracao/lodo/escovoes.ts` |
+| o que os níveis 15 e 20 fazem | `src/configuracao/lodo/niveis-do-escovao.ts` |
+| o ritmo do "Sem parar" | `src/configuracao/comercio/sem-parar.ts` |
+| o preço e a largura por nível | `src/configuracao/comercio/melhorias.ts` |
+| a aparência da espuma | `src/desenho/lodo/espuma-da-borda.ts` |
+
+## Cuidados
+- A grade vai para o arquivo salvo, comprimida por `src/regras/lodo/lodo-compactado.ts`. Mudar o tamanho dela estraga as partidas guardadas.
+- Só o chão que a pessoa alcança conta para o placar: `src/regras/lodo/lodo-que-conta.ts`. Sem isso, a praça nunca chegaria a 100%.
+- O lodo é quase toda a renda do começo. Mexeu no pagamento, rode `make balance`.

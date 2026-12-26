@@ -1,7 +1,7 @@
 // Lê o controle de videogame.
 import type { EstadoDaEntrada } from '#entrada/intencao';
 
-/** Os números do controle: vêm de `config/gamepad.ts`, entregues por quem liga a entrada. */
+/** Os números do controle: vêm de `configuracao/entrada/controle.ts`, entregues por quem liga a entrada. */
 export interface MapaDoControle {
   zonaMorta: number;
   pontosDoOlharPorSegundo: number;
@@ -32,7 +32,7 @@ export interface MapaDoControle {
 
 export interface LeitorDoControle {
   /** Soma ao que o teclado já escreveu em `out`. Sem controle ligado, não muda nada. */
-  ler(paraFora: EstadoDaEntrada): void;
+  ler(saida: EstadoDaEntrada): void;
 }
 
 function primeiroControle(): Gamepad | null {
@@ -69,7 +69,7 @@ export function criarControle(mapa: MapaDoControle): LeitorDoControle {
     controle.buttons[indice]?.pressed === true;
 
   return {
-    ler(paraFora) {
+    ler(saida) {
       const controle = primeiroControle();
       if (!controle) return;
       const agora = performance.now() / 1000;
@@ -79,27 +79,25 @@ export function criarControle(mapa: MapaDoControle): LeitorDoControle {
       );
       ultimoEmSegundos = agora;
       const { eixos, botoes } = mapa;
-      paraFora.mover.x = limitar(paraFora.mover.x + morto(controle.axes[eixos.moveX] ?? 0));
-      paraFora.mover.y = limitar(paraFora.mover.y - morto(controle.axes[eixos.moveY] ?? 0));
-      paraFora.olhar.x +=
-        morto(controle.axes[eixos.lookX] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
-      paraFora.olhar.y +=
-        morto(controle.axes[eixos.lookY] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
-      paraFora.pull ||= segurado(controle, botoes.pull);
-      paraFora.run ||= paraBaixo(controle, botoes.run);
-      paraFora.agachamento ||= paraBaixo(controle, botoes.crouch);
-      paraFora.pulo ||= apertadoAgora(controle, botoes.jump);
-      paraFora.interagirSegurado ||= paraBaixo(controle, botoes.interact);
-      paraFora.interagir ||= apertadoAgora(controle, botoes.interact);
-      paraFora.pausa ||= apertadoAgora(controle, botoes.pause);
-      paraFora.escolher +=
+      saida.mover.x = limitar(saida.mover.x + morto(controle.axes[eixos.moveX] ?? 0));
+      saida.mover.y = limitar(saida.mover.y - morto(controle.axes[eixos.moveY] ?? 0));
+      saida.olhar.x += morto(controle.axes[eixos.lookX] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
+      saida.olhar.y += morto(controle.axes[eixos.lookY] ?? 0) * mapa.pontosDoOlharPorSegundo * dt;
+      saida.pull ||= segurado(controle, botoes.pull);
+      saida.run ||= paraBaixo(controle, botoes.run);
+      saida.agachamento ||= paraBaixo(controle, botoes.crouch);
+      saida.pulo ||= apertadoAgora(controle, botoes.jump);
+      saida.interagirSegurado ||= paraBaixo(controle, botoes.interact);
+      saida.interagir ||= apertadoAgora(controle, botoes.interact);
+      saida.pausa ||= apertadoAgora(controle, botoes.pause);
+      saida.escolher +=
         Number(apertadoAgora(controle, botoes.next)) -
         Number(apertadoAgora(controle, botoes.previous));
-      paraFora.ferramenta +=
+      saida.ferramenta +=
         Number(apertadoAgora(controle, botoes.nextTool)) -
         Number(apertadoAgora(controle, botoes.previousTool));
-      paraFora.map ||= apertadoAgora(controle, botoes.map);
-      paraFora.confirmar ||= apertadoAgora(controle, botoes.confirm);
+      saida.map ||= apertadoAgora(controle, botoes.map);
+      saida.confirmar ||= apertadoAgora(controle, botoes.confirm);
     },
   };
 }

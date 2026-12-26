@@ -13,7 +13,7 @@ export interface Movimento {
 }
 
 /** O desenho da puxada: recebe o progresso de 0 a 1 e escreve em `out`. */
-export type Curva = (progresso: number, paraFora: Movimento) => void;
+export type Curva = (progresso: number, saida: Movimento) => void;
 
 /** O que o gesto soma ao lugar da ferramenta na mão. */
 export interface DesvioDaMao {

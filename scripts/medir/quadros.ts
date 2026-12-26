@@ -8,7 +8,7 @@ import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 import { comecarServidor, noWsl, rodarNoWindows } from '../comum/chrome-do-windows.ts';
 
 const PORTA = 5280;
-// `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `app/dev-screens.ts`).
+// `TELA_DEV=PartidaParque` mede a feira ou o parque (as partidas prontas de `aplicacao/desenvolvimento/partidas-prontas.ts`).
 const URL_DO_JOGO = `http://localhost:${PORTA}/?nolock&soak${process.env.TELA_DEV ? `&tela=${process.env.TELA_DEV}` : ''}`;
 const NIVEIS = process.env.NIVEIS?.split(',') ?? ['high', 'normal', 'light'];
 const ROTULO = process.argv[2] ?? 'sem rótulo';
@@ -41,8 +41,8 @@ const caminhada = `new Promise((done) => {
   window.__desempenho.zerar();
   // Limpando o caminho todo, para o contador e as barras mudarem.
   const g = window.__jogo;
-  const step = g.step;
-  g.step = (dt) => { g.enviar({ type: 'usar' }); step(dt); };
+  const passo = g.passo;
+  g.passo = (dt) => { g.enviar({ type: 'usar' }); passo(dt); };
   if (${process.env.SEMUI === '1'}) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
   const frame = () => {
     if (!${CAPPED}) window.__sync();
@@ -125,7 +125,7 @@ async function rodarAqui(): Promise<void> {
     const linhas: string[] = [];
     for (const nivel of NIVEIS) linhas.push(await medir(pagina, nivel));
     const placa = await pagina.rodar("window.__qualidade?.placa ?? '?'");
-    if (!existsSync(RELATORIO)) writeFileSync(RELATORIO, '# Desempenho do lote 7\n');
+    if (!existsSync(RELATORIO)) writeFileSync(RELATORIO, '# Desempenho\n');
     appendFileSync(
       RELATORIO,
       `\n## ${ROTULO} (${new Date().toLocaleDateString('pt-BR')})\n\nPlaca: ${placa}. Chrome sem janela, ${CAPPED ? 'no ritmo do monitor' : 'sem teto, esperando a placa a cada quadro'}, ${LARGURA} × ${ALTURA}, ${ROTA_EM_SEGUNDOS} s pela rota fixa.\n\n| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |\n|---|---|---|---|---|---|---|---|---|\n${linhas.join('\n')}\n`,

@@ -13,21 +13,21 @@ const fundo = new Vector3();
 export function ancoraDe(
   estado: EstadoDoJogo,
   camera: PerspectiveCamera,
-  paraFora: Vector3,
+  saida: Vector3,
   indice: number,
 ): void {
   const alvo = estado.alvos[indice];
   if (!alvo) {
-    camera.getWorldDirection(paraFora).multiplyScalar(alcanceDe(estado)).add(camera.position);
-    paraFora.y = Math.max(
-      paraFora.y,
-      dadosDe(estado).terreno.alturaEm(paraFora.x, paraFora.z) ?? estado.jogador.y,
+    camera.getWorldDirection(saida).multiplyScalar(alcanceDe(estado)).add(camera.position);
+    saida.y = Math.max(
+      saida.y,
+      dadosDe(estado).terreno.alturaEm(saida.x, saida.z) ?? estado.jogador.y,
     );
     return;
   }
-  pegarCentroDoAlvo(alvo, paraFora);
-  fundo.set(camera.position.x - paraFora.x, 0, camera.position.z - paraFora.z).normalize();
-  paraFora.addScaledVector(
+  pegarCentroDoAlvo(alvo, saida);
+  fundo.set(camera.position.x - saida.x, 0, camera.position.z - saida.z).normalize();
+  saida.addScaledVector(
     fundo,
     RAIO_DO_ALVO_EM_METROS[alvo.tipo] * DESENHO_DO_GANCHO.parteDoSuperficie,
   );

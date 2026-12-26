@@ -32,10 +32,10 @@ function criarGrelha(cena: Scene, modelos: AcervoDeModelos) {
       const { viradaEmSegundos, viradaEmRadianos, saidaEmSegundos, alturaDaSaidaEmMetros } =
         V.grelha;
       grelha.rotation.y = viradaEmRadianos * Math.min(1, tempo / viradaEmSegundos);
-      const paraFora = Math.max(0, Math.min(1, (tempo - viradaEmSegundos) / saidaEmSegundos));
-      grelha.position.y = base + alturaDaSaidaEmMetros * paraFora;
-      grelha.scale.setScalar(1 - paraFora);
-      if (paraFora >= 1) {
+      const saida = Math.max(0, Math.min(1, (tempo - viradaEmSegundos) / saidaEmSegundos));
+      grelha.position.y = base + alturaDaSaidaEmMetros * saida;
+      grelha.scale.setScalar(1 - saida);
+      if (saida >= 1) {
         tempo = -1;
         grelha.visible = false;
       }

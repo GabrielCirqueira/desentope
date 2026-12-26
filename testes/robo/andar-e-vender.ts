@@ -67,9 +67,9 @@ export function segurar(sessao: Sessao, atividade: string): void {
   }
   // Segurando a ferramenta de chão: limpar só conta quando sai lodo.
   const limpando = atividade === 'clean';
-  const paraFora = estado.ferramentaDoChao.tirado > 0;
-  if (limpando && paraFora) corrida.dinheiroDoLodo += Math.max(0, estado.dinheiro - antes);
-  gastar(sessao, limpando && !paraFora ? 'pass' : atividade, PASSO_EM_SEGUNDOS);
+  const saida = estado.ferramentaDoChao.tirado > 0;
+  if (limpando && saida) corrida.dinheiroDoLodo += Math.max(0, estado.dinheiro - antes);
+  gastar(sessao, limpando && !saida ? 'pass' : atividade, PASSO_EM_SEGUNDOS);
   comprar(sessao);
 }
 

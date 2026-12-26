@@ -65,38 +65,3 @@ export function alturaDoPasso(
     return null;
   return altura;
 }
-
-function tentarMover(
-  dados: DadosDaRegiao,
-  pose: PoseDoJogador,
-  x: number,
-  z: number,
-  bloqueado?: (x: number, z: number) => boolean,
-): boolean {
-  const altura = alturaDoPasso(dados, x, z, pose.y, bloqueado);
-  if (altura === null) return false;
-  pose.x = x;
-  pose.z = z;
-  pose.y = altura;
-  return true;
-}
-
-/** `right` e `forward` vão de -1 a 1. Na parede, desliza por um eixo de cada vez. */
-export function andarJogador(
-  dados: DadosDaRegiao,
-  pose: PoseDoJogador,
-  direita: number,
-  paraFrente: number,
-  metros: number,
-  bloqueado?: (x: number, z: number) => boolean,
-): void {
-  // Na diagonal não se anda mais rápido.
-  const comprimento = Math.max(1, Math.hypot(direita, paraFrente));
-  const sin = Math.sin(pose.giro);
-  const cos = Math.cos(pose.giro);
-  const dx = ((direita * cos - paraFrente * sin) / comprimento) * metros;
-  const dz = ((-direita * sin - paraFrente * cos) / comprimento) * metros;
-  if (tentarMover(dados, pose, pose.x + dx, pose.z + dz, bloqueado)) return;
-  if (tentarMover(dados, pose, pose.x + dx, pose.z, bloqueado)) return;
-  tentarMover(dados, pose, pose.x, pose.z + dz, bloqueado);
-}

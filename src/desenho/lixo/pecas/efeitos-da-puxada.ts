@@ -72,7 +72,7 @@ function criarReacaoDaPuxada(
     if (tirado) tremor.empurrar();
   }
 
-  /** As lascas do golpe saem da peça que quebra (render/swing-view); aqui, só o que voa. */
+  /** As lascas do golpe saem da peça que quebra; aqui, só o que voa. */
   function golpeou(evento: EventoDaPuxada, estado: EstadoDoJogo): void {
     pegarPontoDaMira(estado, ponto);
     if (evento.type !== 'pecaTirada' || evento.paraMochila === false) return;

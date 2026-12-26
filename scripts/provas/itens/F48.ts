@@ -26,7 +26,7 @@ function ferramentas(p: Palco) {
     await p.passo(2);
     await espera(60);
   };
-  const tela = () => p.rodar('window.__palco.telas.current()');
+  const tela = () => p.rodar('window.__palco.telas.atual()');
   const vai = (x: number, z: number, giro: number, inclinacao = -0.1): Promise<unknown> =>
     p.rodar(
       `for (const k of ['jogador', 'jogadorAnterior']) Object.assign(window.__palco.estado[k], { x: ${x}, z: ${z}, giro: ${giro}, inclinacao: ${inclinacao} }); window.__palco.passo(10)`,
@@ -97,7 +97,7 @@ async function noJogo(p: Palco, { conferir, aperta, tela }: Ferramentas): Promis
 
 async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas): Promise<void> {
   const loja = (await p.rodar(
-    `(async () => (await import('#configuracao/jogador/pontos-de-uso')).INTERACTIONS.shop)()`,
+    `(async () => (await import('#configuracao/jogador/pontos-de-uso')).INTERACOES.shop)()`,
   )) as { x: number; z: number };
   await vai(loja.x, loja.z + 2, 0);
   await aperta(2);
@@ -110,7 +110,7 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
     "(s) => { s.finale = { etapa: 'done', segundos: 0 }; }",
   );
   const banco = (await p.rodar(
-    `(async () => { const r = (await import('#configuracao/reabertura/consertos')).REPAIRS[0]; return { x: r.x, z: r.z }; })()`,
+    `(async () => { const r = (await import('#configuracao/reabertura/consertos')).CONSERTOS[0]; return { x: r.x, z: r.z }; })()`,
   )) as { x: number; z: number };
   await vai(banco.x, banco.z - 1, Math.PI);
   await p.rodar('window.__pad.hold(2, true)');

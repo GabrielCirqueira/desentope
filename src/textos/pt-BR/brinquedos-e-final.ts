@@ -36,11 +36,6 @@ export const textosDoFinal = {
   'result.timeRecord': 'de faxina, novo recorde',
   'result.pieces': 'lixos tirados',
   'result.rares': 'raros',
-  'result.piles': 'montes derrubados',
-  'result.trips': 'viagens à caçamba',
-  'result.walked': 'andados',
-  'result.km': '{valor} km',
-  'result.upgrades': 'melhorias',
   'result.walk': 'Passear na praça',
   'result.menu': 'Menu',
 } as const;

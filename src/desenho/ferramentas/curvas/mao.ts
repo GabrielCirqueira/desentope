@@ -2,8 +2,8 @@
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Avança, agarra e volta. */
-export const curvaDaMao: Curva = (progresso, paraFora) => {
+export const curvaDaMao: Curva = (progresso, saida) => {
   const empurrao = Math.sin(Math.PI * progresso);
-  paraFora.alcance = empurrao;
-  paraFora.mergulho = empurrao;
+  saida.alcance = empurrao;
+  saida.mergulho = empurrao;
 };

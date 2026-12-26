@@ -133,7 +133,3 @@ export function poseDoPassante(estado: EstadoDoJogo, indice: number): PoseDoMora
   if (estado.reabertura.shopOpen.filter(Boolean).length < regras.lojas) return null;
   return ritmo(regras.paradas, estado.segundosJogados + indice * 29 + 11);
 }
-
-/** Quem está pedindo ou já pediu o chamado de agora. */
-export const mandanteDoPedido = (estado: EstadoDoJogo): IdDoMorador | null =>
-  estado.reabertura.pedido.mandante;

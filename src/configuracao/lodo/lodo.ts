@@ -34,8 +34,5 @@ export const LODO = {
   niveisSalvos: 7,
 } as const;
 
-/** As 8 áreas mais o resto da praça. */
-export const ZONAS_DO_LODO = LODO.espessura.length;
-
 /** O contador da tela: quanto vale o lodo todo e quanto vale o lixo todo. */
 export const PONTOS_DA_SUJEIRA = { lodo: 600_000, lixo: 400_000 } as const;

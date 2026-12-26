@@ -10,7 +10,7 @@ export interface GerenteDaEntrada {
   /** Solta tudo, ao perder o foco ou o mouse preso. */
   soltarTudo(): void;
   /** Preenche `out` e consome os toques únicos e o movimento do mouse. */
-  ler(paraFora: EstadoDaEntrada): EstadoDaEntrada;
+  ler(saida: EstadoDaEntrada): EstadoDaEntrada;
 }
 
 export function criarGerenteDaEntrada(
@@ -46,27 +46,27 @@ export function criarGerenteDaEntrada(
       olhar.x = 0;
       olhar.y = 0;
     },
-    ler(paraFora) {
-      paraFora.mover.x = eixo('right', 'left');
-      paraFora.mover.y = eixo('forward', 'back');
-      paraFora.olhar.x = olhar.x;
-      paraFora.olhar.y = olhar.y;
-      paraFora.pull = segurado.has('pull') || tocado.has('pull');
-      paraFora.run = segurado.has('run');
-      paraFora.agachamento = segurado.has('crouch');
-      paraFora.pulo = tocado.has('jump');
-      paraFora.interagirSegurado = segurado.has('interact');
-      paraFora.interagir = tocado.has('interact');
-      paraFora.pausa = tocado.has('pause');
-      paraFora.escolher = 0;
-      paraFora.confirmar = false;
-      paraFora.ferramenta = 0;
-      paraFora.map = false;
-      controle.ler(paraFora);
+    ler(saida) {
+      saida.mover.x = eixo('right', 'left');
+      saida.mover.y = eixo('forward', 'back');
+      saida.olhar.x = olhar.x;
+      saida.olhar.y = olhar.y;
+      saida.pull = segurado.has('pull') || tocado.has('pull');
+      saida.run = segurado.has('run');
+      saida.agachamento = segurado.has('crouch');
+      saida.pulo = tocado.has('jump');
+      saida.interagirSegurado = segurado.has('interact');
+      saida.interagir = tocado.has('interact');
+      saida.pausa = tocado.has('pause');
+      saida.escolher = 0;
+      saida.confirmar = false;
+      saida.ferramenta = 0;
+      saida.map = false;
+      controle.ler(saida);
       tocado.clear();
       olhar.x = 0;
       olhar.y = 0;
-      return paraFora;
+      return saida;
     },
   };
 }

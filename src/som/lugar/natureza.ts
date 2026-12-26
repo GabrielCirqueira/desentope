@@ -72,8 +72,8 @@ function criarVida(audio: MotorDoAudio) {
       const { area, intervaloEmSegundos } = N.vida[nome];
       if (!limpo[area]) continue;
       const ocupado = nome === 'bird' && limpo[N.areas.bottles];
-      const esquerda = (esperas.get(nome) ?? entre(intervaloEmSegundos)) - dtEmSegundos;
-      if (esquerda > 0) esperas.set(nome, esquerda);
+      const restante = (esperas.get(nome) ?? entre(intervaloEmSegundos)) - dtEmSegundos;
+      if (restante > 0) esperas.set(nome, restante);
       else {
         tocarVida(audio, nome);
         esperas.set(nome, entre(ocupado ? N.passarosOcupadosEmSegundos : intervaloEmSegundos));

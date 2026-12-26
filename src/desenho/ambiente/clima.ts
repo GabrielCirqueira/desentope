@@ -37,17 +37,16 @@ export function criarClima(): Clima {
 const rascunho = new Color();
 
 /** Mistura os dois momentos vizinhos. As cores do three já são lineares. */
-export function misturarClima(progresso: number, paraFora: Clima): Clima {
+export function misturarClima(progresso: number, saida: Clima): Clima {
   let proximo = MOMENTOS.findIndex((momento) => momento.lugar >= progresso);
   if (proximo < 0) proximo = MOMENTOS.length - 1;
   const ate = MOMENTOS[proximo] as Momento;
   const from = MOMENTOS[proximo - 1] ?? ate;
   const vao = ate.lugar - from.lugar;
   const quantia = vao > 0 ? Math.min(1, Math.max(0, (progresso - from.lugar) / vao)) : 1;
-  for (const chave of CORES)
-    paraFora[chave].set(from[chave]).lerp(rascunho.set(ate[chave]), quantia);
-  for (const chave of NUMEROS) paraFora[chave] = from[chave] + (ate[chave] - from[chave]) * quantia;
-  return paraFora;
+  for (const chave of CORES) saida[chave].set(from[chave]).lerp(rascunho.set(ate[chave]), quantia);
+  for (const chave of NUMEROS) saida[chave] = from[chave] + (ate[chave] - from[chave]) * quantia;
+  return saida;
 }
 
 export interface AlvosDoClima {

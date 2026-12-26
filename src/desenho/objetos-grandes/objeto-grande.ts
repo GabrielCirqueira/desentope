@@ -28,7 +28,7 @@ export function formaDoGrande(
   deX: number,
   deZ: number,
   tempoEmSegundos: number,
-  paraFora: FormaDoMonte,
+  saida: FormaDoMonte,
 ): boolean {
   if (alvo.dano <= 0) return false;
   const progresso = Math.min(1, progressoDoGrande(dados, alvo));
@@ -38,13 +38,13 @@ export function formaDoGrande(
   const dx = alvo.x - deX;
   const dz = alvo.z - deZ;
   const comprimento = Math.hypot(dx, dz) || 1;
-  paraFora.fracao = 1;
-  paraFora.inclinar = -SENSACAO.big.inclinacaoMaximaEmRadianos * progresso;
-  paraFora.xDaDirecao = dx / comprimento;
-  paraFora.zDaDirecao = dz / comprimento;
+  saida.fracao = 1;
+  saida.inclinar = -SENSACAO.big.inclinacaoMaximaEmRadianos * progresso;
+  saida.xDaDirecao = dx / comprimento;
+  saida.zDaDirecao = dz / comprimento;
   // O tremor vai de lado, perpendicular a quem puxa.
-  paraFora.xDoTremor = (-dz / comprimento) * onda * amplitude;
-  paraFora.zDoTremor = (dx / comprimento) * onda * amplitude;
+  saida.xDoTremor = (-dz / comprimento) * onda * amplitude;
+  saida.zDoTremor = (dx / comprimento) * onda * amplitude;
   return true;
 }
 

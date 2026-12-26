@@ -1,7 +1,7 @@
 // Os portões: quando abrem, quanto custam e qual está ao alcance.
 
 import { PORTAIS_DA_PRACA, PORTAL } from '#configuracao/regioes/portoes';
-import { type IdDaRegiao, pegarRegiao, REGIOES } from '#configuracao/regioes/regioes';
+import { type IdDaRegiao, pegarRegiao } from '#configuracao/regioes/regioes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -72,6 +72,3 @@ export function portalProximoDaqui(estado: EstadoDoJogo): IdDaRegiao | null {
   if (portao === null) return null;
   return perto(portao.position[0], portao.position[2]) ? portao.to : null;
 }
-
-export const abrirRegioes = (estado: EstadoDoJogo): IdDaRegiao[] =>
-  REGIOES.filter((regiao) => ehRegiaoAberta(estado, regiao.id)).map((regiao) => regiao.id);

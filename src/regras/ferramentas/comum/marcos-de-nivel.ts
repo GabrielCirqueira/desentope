@@ -1,4 +1,4 @@
-// O que o nível da ferramenta muda no jeito de usar (config/tool-milestones).
+// O que o nível da ferramenta muda no jeito de usar.
 
 import { GESTOS, type IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { PorNivel } from '#configuracao/ferramentas/comum/marcos-de-nivel';

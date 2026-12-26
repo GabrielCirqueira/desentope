@@ -59,12 +59,12 @@ function passeioEm(estado: EstadoDoJogo, dtEmSegundos: number): void {
   passeio.segundos += dtEmSegundos;
   const { jogador } = estado;
   const { gazebo: coreto } = BRINQUEDOS;
-  const esquerda =
+  const saiu =
     passeio.id === coreto.id
       ? Math.hypot(jogador.x - coreto.x, jogador.z - coreto.z) > coreto.alcanceEmMetros
       : Math.hypot(jogador.x - passeio.deX, jogador.z - passeio.deZ) > SENTAR.posicaoEmMetros;
   const { subidaEmSegundos, paraBaixoEmSegundos } = MOVIMENTO_DO_BRINQUEDO.slide;
-  if (esquerda) estado.brinquedos.passeio = undefined;
+  if (saiu) estado.brinquedos.passeio = undefined;
   else if (
     passeio.id === MOVIMENTO_DO_BRINQUEDO.slide.id &&
     passeio.segundos >= subidaEmSegundos + paraBaixoEmSegundos

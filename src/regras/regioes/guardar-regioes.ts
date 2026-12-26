@@ -33,7 +33,7 @@ export interface LugarDaRegiao {
 /** O que cada região guarda no arquivo salvo: o mesmo, com o lodo comprimido. */
 export interface RegiaoSalva {
   areas: EstadoDaArea[];
-  // TODO: com alvos de verdade, guardar só peças e dano, como a praça.
+  /** O alvo inteiro. A praça guarda só peças e dano, e ocupa menos. */
   alvos: Alvo[];
   lodo: string;
   reabertura: EstadoDaReabertura;

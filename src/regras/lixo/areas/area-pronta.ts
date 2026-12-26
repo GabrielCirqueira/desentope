@@ -9,8 +9,8 @@ import { pegarItensDoRaroVisivel, rarosPendentesEm } from '#regras/raros/raros';
 
 export function ehAreaPronta(estado: EstadoDoJogo, area: number): boolean {
   if (estado.areas[area]?.alvosRestantes !== 0 || rarosPendentesEm(estado, area) > 0) return false;
-  const esquerda = estado.lodo.esquerda[area] ?? 0;
-  return esquerda <= limpoAutomaticoEm(estado.lodo, area);
+  const restante = estado.lodo.restante[area] ?? 0;
+  return restante <= limpoAutomaticoEm(estado.lodo, area);
 }
 
 export const todasAreasProntas = (estado: EstadoDoJogo): boolean =>

@@ -5,7 +5,7 @@ import { CELULA_EM_METROS, SEM_ZONA } from '#regras/lodo/lodo-que-conta';
 export interface Lodo {
   casas: Uint8Array;
   /** Soma do que falta e do que havia, por zona (só o alcançável). */
-  esquerda: number[];
+  restante: number[];
   total: number[];
   /** Alvo que cobre a casa, mais um; zero: nenhum. */
   cobertura: Int16Array;
@@ -33,13 +33,13 @@ export function limites(xMinimo: number, xMaximo: number, zMinimo: number, zMaxi
 /** Refaz as somas depois de a grade ser escrita de uma vez. */
 export function recontar(lodo: Lodo): void {
   const { zonas } = lodo;
-  lodo.esquerda.fill(0);
+  lodo.restante.fill(0);
   lodo.total.fill(0);
   for (let k = 0; k < lodo.casas.length; k++) {
     const zona = zonas[k] ?? SEM_ZONA;
     if (zona === SEM_ZONA) continue;
     lodo.total[zona] = (lodo.total[zona] ?? 0) + LODO.full;
-    lodo.esquerda[zona] = (lodo.esquerda[zona] ?? 0) + (lodo.casas[k] ?? 0);
+    lodo.restante[zona] = (lodo.restante[zona] ?? 0) + (lodo.casas[k] ?? 0);
   }
 }
 
@@ -47,7 +47,7 @@ export function recontar(lodo: Lodo): void {
 export function pegarEspessuraEm(lodo: Lodo, x: number, z: number): number {
   const [i, , j] = limites(x, x, z, z);
   const zona = lodo.zonas[j * LODO.tamanhoDaGrade + i] ?? SEM_ZONA;
-  return lodo.espessura[zona === SEM_ZONA ? lodo.esquerda.length - 1 : zona] ?? 1;
+  return lodo.espessura[zona === SEM_ZONA ? lodo.restante.length - 1 : zona] ?? 1;
 }
 
 /** Há lodo debaixo deste ponto? */
@@ -61,13 +61,13 @@ export function temLodoEm(lodo: Lodo, x: number, z: number): boolean {
 
 /** De 0 a 1: quanto do lodo alcançável já saiu. */
 export function pegarLodoLimpo(lodo: Lodo): number {
-  let esquerda = 0;
+  let restante = 0;
   let total = 0;
-  for (let zona = 0; zona < lodo.esquerda.length; zona++) {
-    esquerda += lodo.esquerda[zona] ?? 0;
+  for (let zona = 0; zona < lodo.restante.length; zona++) {
+    restante += lodo.restante[zona] ?? 0;
     total += lodo.total[zona] ?? 0;
   }
-  return total === 0 ? 1 : 1 - esquerda / total;
+  return total === 0 ? 1 : 1 - restante / total;
 }
 
 export function definirCelula(lodo: Lodo, k: number, valor: number): number {
@@ -75,6 +75,6 @@ export function definirCelula(lodo: Lodo, k: number, valor: number): number {
   lodo.casas[k] = valor;
   const zona = lodo.zonas[k] ?? SEM_ZONA;
   if (zona === SEM_ZONA) return 0;
-  lodo.esquerda[zona] = (lodo.esquerda[zona] ?? 0) - (antes - valor);
+  lodo.restante[zona] = (lodo.restante[zona] ?? 0) - (antes - valor);
   return antes - valor;
 }

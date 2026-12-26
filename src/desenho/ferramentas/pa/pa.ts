@@ -22,15 +22,15 @@ export function misturarPose(
   a: DesvioDaPose,
   b: DesvioDaPose,
   t: number,
-  paraFora: DesvioDaMao,
+  saida: DesvioDaMao,
 ): void {
   const lugar = (from: number, ate: number): number => from + (ate - from) * t;
-  paraFora.mover.set(
+  saida.mover.set(
     lugar(a.mover[0], b.mover[0]),
     lugar(a.mover[1], b.mover[1]),
     lugar(a.mover[2], b.mover[2]),
   );
-  paraFora.inclinacao.set(
+  saida.inclinacao.set(
     lugar(a.inclinacao[0], b.inclinacao[0]),
     lugar(a.inclinacao[1], b.inclinacao[1]),
     lugar(a.inclinacao[2], b.inclinacao[2]),
@@ -58,28 +58,28 @@ export function carregarPa(modelo: Object3D, modelos: AcervoDeModelos): Group {
 }
 
 /** Onde a mão põe a pá: mergulhando, erguida com a carga ou jogando (`jogado` em segundos). */
-function poseDaPa(jogado: number, carga: number, paraFora: DesvioDaMao): void {
+function poseDaPa(jogado: number, carga: number, saida: DesvioDaMao): void {
   const { parteDoMergulho, mergulho, erguido, arremessoEmSegundos, arremessoParaCimaParte } =
     DESENHO_DA_PA;
   if (jogado < arremessoEmSegundos) {
     const t = jogado / arremessoEmSegundos;
     if (t < arremessoParaCimaParte)
-      misturarPose(erguido, DESENHO_DA_PA.jogado, suave(t / arremessoParaCimaParte), paraFora);
+      misturarPose(erguido, DESENHO_DA_PA.jogado, suave(t / arremessoParaCimaParte), saida);
     else
       misturarPose(
         DESENHO_DA_PA.jogado,
         DESCANSO,
         suave((t - arremessoParaCimaParte) / (1 - arremessoParaCimaParte)),
-        paraFora,
+        saida,
       );
   } else if (carga < parteDoMergulho)
-    misturarPose(DESCANSO, mergulho, suave(carga / parteDoMergulho), paraFora);
+    misturarPose(DESCANSO, mergulho, suave(carga / parteDoMergulho), saida);
   else
     misturarPose(
       mergulho,
       erguido,
       suave((carga - parteDoMergulho) / (1 - parteDoMergulho)),
-      paraFora,
+      saida,
     );
 }
 

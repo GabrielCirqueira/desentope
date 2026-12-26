@@ -48,7 +48,7 @@ function criarPouso() {
 /** O balanço do passo: a fase anda com a distância, no ritmo do som do passo. */
 function criarBalanco() {
   let fase = 0;
-  const paraFora: Balanco = { y: 0, x: 0 };
+  const saida: Balanco = { y: 0, x: 0 };
   return (estado: EstadoDoJogo, escala: number, dt: number): Balanco => {
     const { movimento, correndo } = estado;
     const velocidade = Math.hypot(movimento.vx, movimento.vz);
@@ -63,10 +63,10 @@ function criarBalanco() {
       ? Math.min(1, velocidade / JOGADOR.caminhadaEmMetrosPorSegundo)
       : 0;
     const ciclo = fase * Math.PI * 2;
-    paraFora.y = Math.sin(ciclo * 2) * amplitude * andando * escala;
-    paraFora.x =
+    saida.y = Math.sin(ciclo * 2) * amplitude * andando * escala;
+    saida.x =
       Math.sin(ciclo) * amplitude * SENSACAO_DO_CORPO.balanco.parteDoLado * andando * escala;
-    return paraFora;
+    return saida;
   };
 }
 

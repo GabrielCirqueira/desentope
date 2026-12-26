@@ -1,4 +1,4 @@
-// Dispara cada acontecimento dos lotes 9 e 10 e confere qual som tocou.
+// Dispara cada acontecimento da cidade e confere qual som tocou.
 
 import { execFileSync } from 'node:child_process';
 import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';

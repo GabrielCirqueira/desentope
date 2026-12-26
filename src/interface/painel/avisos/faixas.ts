@@ -38,7 +38,7 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
   const detalhe = criarTexto(caixa, '', 'small');
   caixa.hidden = true;
   const fila: Faixa[] = [];
-  let esquerda = 0;
+  let restante = 0;
   let alcancado = -1;
   let regiao: IdDaRegiao | null = null;
 
@@ -65,14 +65,14 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
     /** `seconds`: o tempo que passou à vista; parado, a faixa espera. */
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       vigiarParte(estado);
-      esquerda -= segundos;
-      if (esquerda > 0) return;
+      restante -= segundos;
+      if (restante > 0) return;
       const proximo = segundos > 0 ? fila.shift() : undefined;
       if (!proximo) {
         if (segundos > 0) caixa.hidden = true;
         return;
       }
-      esquerda = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
+      restante = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
       titulo.set(proximo.titulo);
       detalhe.set(proximo.detalhe);
       caixa.hidden = false;

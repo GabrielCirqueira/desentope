@@ -7,22 +7,22 @@ const FIM_DO_ARRASTO = 0.7;
 const FUNDO_DO_ARRASTO = -0.8;
 
 /** Crava na frente, arrasta para trás e volta devagar ao lugar. */
-export const curvaDoGancho: Curva = (progresso, paraFora) => {
+export const curvaDoGancho: Curva = (progresso, saida) => {
   if (progresso < FIM_DA_ESPETADA) {
     const t = progresso / FIM_DA_ESPETADA;
-    paraFora.alcance = Math.sin((Math.PI / 2) * t);
-    paraFora.inclinacao = t;
-    paraFora.mergulho = t;
+    saida.alcance = Math.sin((Math.PI / 2) * t);
+    saida.inclinacao = t;
+    saida.mergulho = t;
     return;
   }
   if (progresso < FIM_DO_ARRASTO) {
     const t = (progresso - FIM_DA_ESPETADA) / (FIM_DO_ARRASTO - FIM_DA_ESPETADA);
-    paraFora.alcance = 1 + (FUNDO_DO_ARRASTO - 1) * t * t;
-    paraFora.inclinacao = 1 - 2 * t;
-    paraFora.mergulho = 1 - t;
+    saida.alcance = 1 + (FUNDO_DO_ARRASTO - 1) * t * t;
+    saida.inclinacao = 1 - 2 * t;
+    saida.mergulho = 1 - t;
     return;
   }
   const t = (progresso - FIM_DO_ARRASTO) / (1 - FIM_DO_ARRASTO);
-  paraFora.alcance = FUNDO_DO_ARRASTO * (1 - t);
-  paraFora.inclinacao = -(1 - t);
+  saida.alcance = FUNDO_DO_ARRASTO * (1 - t);
+  saida.inclinacao = -(1 - t);
 };

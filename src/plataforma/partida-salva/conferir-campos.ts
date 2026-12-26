@@ -106,5 +106,5 @@ export function temReaberturaValida({ revival: reabertura }: Campos): boolean {
   );
 }
 
-/** O maior nível de uma ferramenta de gari (o `TOOL_LEVEL_CAPS.park` de `config/tools.ts`). */
+/** O maior nível de uma ferramenta de gari, com o parque aberto. */
 const NIVEL_DA_FERRAMENTA_MAXIMA = 20;

@@ -60,9 +60,6 @@ export const TIRADO_POR: Record<Material, readonly IdDaFerramentaDeGari[]> = {
   drain: IDS_DAS_FERRAMENTAS_DE_GARI,
 };
 
-/** Número de níveis de cada ferramenta comprada; o preço sai da tabela de custos. */
-export const NIVEIS_DAS_FERRAMENTAS_DE_GARI = 10;
-
 /** Os níveis 11 a 15 abrem com a feira e os 16 a 20 com o parque. */
 export const LIMITES_DO_NIVEL_DA_FERRAMENTA = { plaza: 10, market: 15, park: 20 } as const;
 
@@ -70,8 +67,8 @@ export const LIMITES_DO_NIVEL_DA_FERRAMENTA = { plaza: 10, market: 15, park: 20 
 export const FERRAMENTA_INICIAL: IdDaFerramentaDeGari = 'scrubber';
 
 /**
- * Preço provisório das ferramentas: base × crescimento ^ nível atual. O nível 0 é comprar a
- * ferramenta. TODO: os preços de verdade saem da medição do ritmo.
+ * Preço das ferramentas: base × crescimento ^ nível atual. O nível 0 é comprar a
+ * ferramenta.
  */
 export const CUSTO_DAS_FERRAMENTAS_DE_GARI: Partial<
   Record<IdDaFerramentaDeGari, { custoDaBase: number; crescimentoDoCusto: number }>
@@ -187,7 +184,7 @@ export const NIVEIS_DA_FERRAMENTA = {
   marcos: [5, 10, 15, 20],
 } as const;
 
-/** A marreta nos marcos 15 e 20. Os das outras ficam em config/tool-milestones. */
+/** A marreta nos marcos 15 e 20. Os das outras ficam nos arquivos niveis-… de cada ferramenta. */
 export const USOS_ALTOS = {
   /** Marreta: a batida abala os montes e objetos grandes vizinhos, neste raio por marco. */
   respingoDaMarretaEmMetros: 2,

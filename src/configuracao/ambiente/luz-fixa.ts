@@ -1,4 +1,4 @@
-// Luz fixa do lote 1: fim de tarde com céu encoberto. O clima que muda é o tópico 33.
+// O que na luz não muda com o progresso. As cores que mudam ficam em clima.ts.
 export const ILUMINACAO = {
   corDoCeu: 0xaebfcc,
   corDoTerreno: 0x6b6458,

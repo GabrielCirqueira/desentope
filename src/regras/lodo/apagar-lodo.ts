@@ -14,9 +14,9 @@ export const limpoAutomaticoEm = (lodo: Lodo, zona: number): number =>
 function terminarZonas(lodo: Lodo, alvos: readonly Alvo[]): number {
   let tirado = 0;
   const { zonas } = lodo;
-  for (let zona = 0; zona < lodo.esquerda.length; zona++) {
-    const esquerda = lodo.esquerda[zona] ?? 0;
-    if (esquerda === 0 || esquerda > limpoAutomaticoEm(lodo, zona)) continue;
+  for (let zona = 0; zona < lodo.restante.length; zona++) {
+    const restante = lodo.restante[zona] ?? 0;
+    if (restante === 0 || restante > limpoAutomaticoEm(lodo, zona)) continue;
     for (let k = 0; k < lodo.casas.length; k++) {
       if (zonas[k] === zona && !estaCoberto(lodo, alvos, k)) tirado += definirCelula(lodo, k, 0);
     }
@@ -36,7 +36,7 @@ export interface Pincelada {
 
 /** Quanto uma casa perde neste traço, para a zona dela. */
 function retirada(lodo: Lodo, pincelada: Pincelada, zona: number, passadas: number): number {
-  const espessura = lodo.espessura[zona === SEM_ZONA ? lodo.esquerda.length - 1 : zona] ?? 1;
+  const espessura = lodo.espessura[zona === SEM_ZONA ? lodo.restante.length - 1 : zona] ?? 1;
   const potencia = Math.max(
     LODO.fracaoDaPassadaMinima,
     Math.min(1, pincelada.strength / espessura),
@@ -99,9 +99,9 @@ export function apagar(lodo: Lodo, alvos: readonly Alvo[], pincelada: Pincelada)
   let mudou = false;
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
-      const paraFora = apagarCelula(lodo, alvos, pincelada, [i, j], passadas);
-      if (paraFora === null) continue;
-      tirado += paraFora;
+      const saida = apagarCelula(lodo, alvos, pincelada, [i, j], passadas);
+      if (saida === null) continue;
+      tirado += saida;
       mudou = true;
     }
   }

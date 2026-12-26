@@ -109,11 +109,11 @@ export function pecasParaFora(venda: EstadoDaVenda, segundos: number): number {
 
 /** De que área é a peça que está `ahead` lugares à frente na fila da venda; -1 se acabou. */
 export function areaNaLinha(estado: EstadoDoJogo, adiante: number): number {
-  let esquerda = adiante;
+  let restante = adiante;
   for (const linha of [estado.backpack, estado.carrinho.carga]) {
     for (const [indice, quantidade] of linha.entries()) {
-      if (esquerda < quantidade) return indice;
-      esquerda -= quantidade;
+      if (restante < quantidade) return indice;
+      restante -= quantidade;
     }
   }
   return -1;
@@ -168,12 +168,12 @@ export function atualizarVenda(
 ): void {
   const venda = estado.venda;
   const carrinho = jogadorPertoDoCarrinho(estado) ? quantidadeDeCarrinhos(estado) : 0;
-  const esquerda = pegarQuantidadeDeMochilas(estado) + carrinho;
-  if (!segurado || esquerda === 0 || pegarInteracaoProximoDaqui(estado) !== 'dumpster') {
+  const restante = pegarQuantidadeDeMochilas(estado) + carrinho;
+  if (!segurado || restante === 0 || pegarInteracaoProximoDaqui(estado) !== 'dumpster') {
     if (venda.segundos > 0) terminarVenda(estado, eventos);
     return;
   }
-  if (venda.segundos === 0) comecarVenda(estado, esquerda, carrinho);
+  if (venda.segundos === 0) comecarVenda(estado, restante, carrinho);
   venda.segundos += dtEmSegundos;
   const pousou = pecasParaFora(venda, venda.segundos - VENDENDO.vooEmSegundos);
   const from = venda.pecas;

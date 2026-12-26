@@ -12,7 +12,7 @@ const dinheiro = (valor: number): string => `$${Math.round(valor).toLocaleString
 
 interface Aviso {
   elemento: HTMLElement;
-  esquerda: number;
+  restante: number;
 }
 
 function linha(pai: HTMLElement, className: string, texto: string): void {
@@ -115,7 +115,7 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
     const elemento = criarElemento(avisos, `aviso-vida ${tipo}`);
     linha(elemento, 'aviso-titulo', titulo);
     if (detalhe) linha(elemento, 'detalhe', detalhe);
-    mostrado.push({ elemento, esquerda: PAINEL_DA_REABERTURA.avisoEmSegundos });
+    mostrado.push({ elemento, restante: PAINEL_DA_REABERTURA.avisoEmSegundos });
     while (mostrado.length > PAINEL_DA_REABERTURA.avisosMostrados)
       mostrado.shift()?.elemento.remove();
   };
@@ -128,15 +128,15 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       for (const [indice, item] of [...mostrado.entries()].reverse()) {
-        item.esquerda -= segundos;
-        if (item.esquerda > 0) continue;
+        item.restante -= segundos;
+        if (item.restante > 0) continue;
         item.elemento.remove();
         mostrado.splice(indice, 1);
       }
       cartao.atualizar(estado, segundos);
       // A faixa fica nos primeiros segundos da festa; a roda na fonte dura mais.
-      const esquerda = estado.reabertura.festaEmSegundos ?? 0;
-      faixa.hidden = esquerda <= FESTA.segundosParaJuntar - FESTA.faixaEmSegundos;
+      const restante = estado.reabertura.festaEmSegundos ?? 0;
+      faixa.hidden = restante <= FESTA.segundosParaJuntar - FESTA.faixaEmSegundos;
     },
   };
 }

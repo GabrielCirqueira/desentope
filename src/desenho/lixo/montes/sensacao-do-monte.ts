@@ -57,16 +57,16 @@ export function criarSensacaoDoMonte() {
     },
     ativo: (indice: number): boolean => movimentos.has(indice),
     /** Escreve em `out` o que desenhar. Falso se o monte está parado. */
-    forma(indice: number, meta: number, paraFora: FormaDoMonte): boolean {
+    forma(indice: number, meta: number, saida: FormaDoMonte): boolean {
       const movimento = movimentos.get(indice);
       if (!movimento) return false;
       movimento.meta = meta;
-      paraFora.fracao = movimento.mostrado;
-      paraFora.inclinar = movimento.amp * Math.sin(movimento.fase);
-      paraFora.xDaDirecao = movimento.xDaDirecao;
-      paraFora.zDaDirecao = movimento.zDaDirecao;
-      paraFora.xDoTremor = 0;
-      paraFora.zDoTremor = 0;
+      saida.fracao = movimento.mostrado;
+      saida.inclinar = movimento.amp * Math.sin(movimento.fase);
+      saida.xDaDirecao = movimento.xDaDirecao;
+      saida.zDaDirecao = movimento.zDaDirecao;
+      saida.xDoTremor = 0;
+      saida.zDoTremor = 0;
       return true;
     },
     atualizar(dtEmSegundos: number): void {

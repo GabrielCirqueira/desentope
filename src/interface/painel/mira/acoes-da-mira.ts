@@ -142,7 +142,7 @@ function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
     return { chave: null, texto, preso: true };
   }
   if (dica.tipo === 'locked')
-    return { chave: null, texto: t('target.locked', { quantidade: dica.esquerda }) };
+    return { chave: null, texto: t('target.locked', { quantidade: dica.restante }) };
   // A mochila cheia já diz CHEIA na plaquinha dela.
   if (dica.tipo === 'full') return null;
   return undefined;

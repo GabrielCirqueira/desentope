@@ -1,4 +1,4 @@
-// F23: o minuto de cada novidade dos primeiros 15 minutos, em 10 sementes.
+// O minuto de cada novidade dos primeiros 15 minutos, em 10 sementes.
 // Uso: npx vite-node scripts/robo/primeiros-minutos.ts
 
 import { CUSTO_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';

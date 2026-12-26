@@ -105,7 +105,7 @@ function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJ
   return false;
 }
 
-/** Liga cada evento das regras ao som dele (ver reaction-map). */
+/** Liga cada evento das regras ao som dele. */
 export function criarReacoesDoSom(
   audio: MotorDoAudio,
   pegarTocado: () => Tocado,

@@ -84,10 +84,10 @@ function abrirPartida(
   aoPausar: () => void,
 ) {
   let controles: Controles | null = null;
-  const jogo = criarJogo(novoSemente(), (paraFora) => {
-    controles?.entrada.ler(paraFora);
-    aplicarOpcoesDoOlhar(paraFora, guardador.get());
-    abertura.mudo(paraFora);
+  const jogo = criarJogo(novoSemente(), (saida) => {
+    controles?.entrada.ler(saida);
+    aplicarOpcoesDoOlhar(saida, guardador.get());
+    abertura.mudo(saida);
   });
   if (guardado.salvar.situacao === 'ok') jogo.carregar(restaurarEstado(guardado.salvar.retrato));
   jogo.canal.escutar((evento) => desenho.reagir(evento, jogo.estado));

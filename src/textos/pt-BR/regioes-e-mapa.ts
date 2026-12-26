@@ -24,7 +24,6 @@ export const textosDasRegioes = {
   'map.close': 'Fechar',
   'map.locked': 'Limpe {quantidade} áreas e junte {preco} para abrir.',
   'map.lockedOne': 'Limpe mais 1 área e junte {preco} para abrir.',
-  'map.lockedShort': 'Faltam {quantidade} áreas',
   'map.openHere': 'Segure E no portão para abrir',
   'region.plaza': 'Praça',
   'region.market': 'Rua da feira',

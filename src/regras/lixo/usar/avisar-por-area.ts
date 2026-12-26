@@ -8,11 +8,9 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 const tiradoPorArea: number[] = [];
 
 /**
- * Ponte para o resto do jogo, que ainda fala em camadas: cada acontecimento dos alvos vira o
- * antigo da área correspondente (a área é a camada de mesmo número). Quem lê o evento antigo
- * (som, conquistas, tela de área limpa, dicas) segue funcionando. Um punhado catado de uma vez
- * vira um evento só por área, para a tela não tremer uma vez por peça.
- * TODO: cada um passa a ouvir os eventos novos, e a ponte sai.
+ * Soma por área o que saiu dos alvos neste passo e avisa uma vez por área, para o som, as conquistas,
+ * a faixa de área limpa e as dicas. Assim um punhado catado de uma vez não treme a tela uma vez por
+ * peça.
  */
 export function ponte(
   estado: EstadoDoJogo,

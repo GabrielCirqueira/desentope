@@ -85,11 +85,11 @@ export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
           (v.gravidadeEmMetrosPorSegundo * segundos * segundos) / 2;
         const descanso = Math.min(tamanho.x, tamanho.y) / 4;
         const virada = Math.min(Math.PI / 2, v.cambalhotaEmRadianosPorSegundo * segundos);
-        const paraFora = Math.min(segundos, 0.6) * v.espalhamentoEmMetrosPorSegundo;
+        const saida = Math.min(segundos, 0.6) * v.espalhamentoEmMetrosPorSegundo;
         objeto.position.set(
-          origem.x + lado * paraFora,
+          origem.x + lado * saida,
           Math.max(descanso, y),
-          origem.z + (i % 3) * 0.2 * paraFora,
+          origem.z + (i % 3) * 0.2 * saida,
         );
         objeto.rotation.set(0, 0, -lado * virada);
         objeto.scale.setScalar(Math.max(0, encolhimento));

@@ -44,11 +44,11 @@ function lerOlho({ jogador }: EstadoDoJogo): void {
 }
 
 /** O ponto que se mira no alvo, um pouco acima do chão dele. */
-export function pegarCentroDoAlvo(alvo: Alvo, paraFora: Ponto): Ponto {
-  paraFora.x = alvo.x;
-  paraFora.y = alvo.y + MIRA.alturaDoCentroEmMetros[alvo.tipo];
-  paraFora.z = alvo.z;
-  return paraFora;
+export function pegarCentroDoAlvo(alvo: Alvo, saida: Ponto): Ponto {
+  saida.x = alvo.x;
+  saida.y = alvo.y + MIRA.alturaDoCentroEmMetros[alvo.tipo];
+  saida.z = alvo.z;
+  return saida;
 }
 
 /** Ângulo, em radianos, entre o olhar e o alvo; infinito se está além do alcance. */
@@ -134,10 +134,10 @@ export function escolherAlvoLonge(estado: EstadoDoJogo): number {
 }
 
 /** O ponto mirado, para os efeitos e o realce. Falso se não há alvo. */
-export function pegarPontoDaMira(estado: EstadoDoJogo, paraFora: Ponto): boolean {
+export function pegarPontoDaMira(estado: EstadoDoJogo, saida: Ponto): boolean {
   const alvo = estado.alvos[estado.alvoDaMira];
   if (!alvo || alvo.pecasRestantes === 0) return false;
-  pegarCentroDoAlvo(alvo, paraFora);
+  pegarCentroDoAlvo(alvo, saida);
   return true;
 }
 
@@ -147,7 +147,7 @@ export type DicaDoAlvo =
   /** A mangueira num monte ainda sujo, ou já lavado. */
   | { tipo: 'wash'; done: boolean }
   /** O ralo ainda não liberou: faltam estas peças da área. */
-  | { tipo: 'locked'; esquerda: number }
+  | { tipo: 'locked'; restante: number }
   /** O concreto espera: faltam estas áreas limpas. */
   | { tipo: 'areaLocked'; faltando: number }
   /** Há um alvo na mira, mas longe demais. */
@@ -163,8 +163,8 @@ export function pegarDicaDoAlvo(estado: EstadoDoJogo): DicaDoAlvo {
   if (faltando > 0) return { tipo: 'areaLocked', faltando };
   const regras = REGRAS_DO_ALVO[alvo.tipo];
   const numeros = pegarNumerosDe(estado);
-  const esquerda = alvo.tipo === 'drain' ? raloRestanteParaLimpo(estado, alvo.area) : 0;
-  if (esquerda > 0) return { tipo: 'locked', esquerda };
+  const restante = alvo.tipo === 'drain' ? raloRestanteParaLimpo(estado, alvo.area) : 0;
+  if (restante > 0) return { tipo: 'locked', restante };
   if (estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo))
     return { tipo: 'wash', done: alvo.lavagem >= 1 };
   const rastelando = estado.ferramentas.segurado === 'rake' && quantidadeDeRastelos(estado) > 0;

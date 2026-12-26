@@ -2,7 +2,6 @@
 
 export const textosDaBarraca = {
   'shop.title': 'Barraca',
-  'shop.keys': 'Compre sem parar de limpar',
   'card.meters': '{valor} m',
   'card.speed': '{valor} m/s',
   'card.pieces': '{valor} peças',
@@ -89,7 +88,6 @@ export const textosDaBarraca = {
   'shop.missing': 'Falta \u0024{valor}',
   'shop.max': 'Nível máximo',
   'shop.close': 'Fechar',
-  'shop.nextTool': 'Próxima ferramenta: {ferramenta}, no Tamanho {nivel}',
   'upgrade.strength.name': 'Força',
   'upgrade.speed.name': 'Velocidade',
   'upgrade.backpack.name': 'Mochila',

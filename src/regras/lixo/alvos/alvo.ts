@@ -31,7 +31,7 @@ export interface Alvo {
   area: number;
   /** Do que é feito: na feira e no parque, 30% dos alvos são do segundo material da área. */
   material: IdDoMaterial;
-  /** Vem do sorteio do tópico 45; até lá, nulo. */
+  /** O modelo sorteado; nulo até o sorteio escolher. */
   model: NomeDoModelo | null;
   x: number;
   y: number;

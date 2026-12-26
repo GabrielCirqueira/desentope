@@ -19,12 +19,12 @@ const conferir = (ok: boolean, texto: string): void => {
   if (!ok) falhar.push(texto);
 };
 const chave = (s: EstadoDoJogo): string =>
-  JSON.stringify([s.areas, s.alvos, [...s.lodo.esquerda], s.reabertura]);
+  JSON.stringify([s.areas, s.alvos, [...s.lodo.restante], s.reabertura]);
 // O que o arquivo salvo guarda de verdade: o `done` das áreas é recalculado ao abrir.
 const mantido = (s: EstadoDoJogo): string =>
   JSON.stringify([
     s.alvos.map((t) => [t.pecasRestantes, t.dano]),
-    [...s.lodo.esquerda],
+    [...s.lodo.restante],
     s.reabertura.consertado,
     s.reabertura.shopOpen,
   ]);

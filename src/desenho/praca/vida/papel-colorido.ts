@@ -11,7 +11,7 @@ interface Estouro {
   x: number;
   y: number;
   z: number;
-  esquerda: number;
+  restante: number;
   segundos: number;
   pecas: number;
 }
@@ -38,18 +38,18 @@ export function papelColorido(
         x,
         y,
         z,
-        esquerda: festa ? C.festaEmSegundos : C.segundos,
+        restante: festa ? C.festaEmSegundos : C.segundos,
         segundos: festa ? C.festaEmSegundos : C.segundos,
         pecas: festa ? C.pecasDaFesta : C.pecas,
       });
     },
     atualizar(_estado, segundos) {
-      for (const estouro of estouros) estouro.esquerda -= segundos;
-      while (estouros[0] && estouros[0].esquerda <= 0) estouros.shift();
+      for (const estouro of estouros) estouro.restante -= segundos;
+      while (estouros[0] && estouros[0].restante <= 0) estouros.shift();
       malha.visible = estouros.length > 0;
       const estouro = estouros[estouros.length - 1];
       if (!estouro) return;
-      const t = 1 - estouro.esquerda / estouro.segundos;
+      const t = 1 - estouro.restante / estouro.segundos;
       malha.count = estouro.pecas;
       for (let i = 0; i < estouro.pecas; i++) {
         const volta = (t * 2 + i / estouro.pecas) % 1;

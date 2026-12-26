@@ -1,4 +1,4 @@
-// Os sons dos lotes 9 e 10 que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
+// Os sons que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
 
 import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
 import { CONSERTO } from '#configuracao/reabertura/consertos';

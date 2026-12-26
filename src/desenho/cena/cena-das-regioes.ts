@@ -16,7 +16,6 @@ export function hospedarRegioes(
   cena: Scene,
   modelos: AcervoDeModelos,
   fora: ReadonlySet<Object3D>,
-  _agua: Object3D,
 ) {
   const praca = cena.children.filter((objeto) => !fora.has(objeto));
   return criarAnfitriaoDaRegiao(cena, modelos, praca);
