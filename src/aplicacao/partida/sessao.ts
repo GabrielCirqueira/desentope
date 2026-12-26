@@ -74,6 +74,7 @@ interface Sessao {
   jogo: Jogo;
   telas: Telas;
   ciclo: Ciclo;
+  guardador: GuardadorDeOpcoes;
 }
 
 /** A partida salva, ou uma nova, já ouvindo teclado e mouse e avisando o desenho. */
@@ -194,5 +195,5 @@ export function comecarSessao(opcoes: OpcoesDaSessao): Sessao {
   vigiarFoco(pausa, salvamentoAutomatico.agora);
   if (opcoes.pularMenu) fluxo.telas.ir('playing');
   if (!opcoes.relogioManual) rodarCiclo(ciclo, guardador);
-  return { jogo, telas: fluxo.telas, ciclo };
+  return { jogo, telas: fluxo.telas, ciclo, guardador };
 }

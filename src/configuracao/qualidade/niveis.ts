@@ -20,7 +20,7 @@ export interface AjusteDaQualidade {
   proporcaoDoPixelMaximo: number;
   /** Total de pixels da imagem 3D. Acima disso ela é desenhada menor e ampliada. */
   desenharMaximoEmPixels: number;
-  /** Só vale na criação da tela de desenho: trocar pede reiniciar o jogo. */
+  /** Só vale na criação do desenhista: igual em todos os níveis, para trocar com o jogo aberto. */
   antialias: boolean;
   sombras: boolean;
   /** Falso: só prédio e árvore fazem sombra. */

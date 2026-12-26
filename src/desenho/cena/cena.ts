@@ -1,4 +1,5 @@
 // A cena do jogo: cria cada parte do desenho e a atualiza a cada quadro.
+
 import { type PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
@@ -8,6 +9,7 @@ import { criarCamera } from '#desenho/cena/desenhista';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import type { criarLimpando } from '#desenho/cena/partes-da-cena';
 import { aquecer } from '#desenho/cena/primeiro-desenho';
+import { soltarCena } from '#desenho/cena/soltar-cena';
 import { atualizarPartes, criarPartes, reagirPartes } from '#desenho/cena/tudo-que-se-ve';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
 import type { Comparacao } from '#desenho/final/antes-e-depois';
@@ -45,6 +47,8 @@ export interface DesenhoDaCena {
   compararCidade(estado: EstadoDoJogo): Promise<ComparacaoDaRegiao[]>;
   /** Carrega o que a região pede, antes de a pessoa entrar nela. */
   prepararRegiao(regiao: IdDaRegiao): Promise<void>;
+  /** Solta a memória da placa: outra cena entrou no lugar. */
+  dispose(): void;
 }
 
 /** Os ajustes que as opções e as telas fazem na cena; nada aqui lê o estado. */
@@ -113,6 +117,12 @@ export function criarDesenhoDaCena(
     },
     reagir: (evento, estado) => reagirPartes(partes, evento, estado),
     tremer: efeitos.tremer,
+    dispose() {
+      partes.pararDeSeguir();
+      ceu.dispose();
+      ferramenta.dispose();
+      soltarCena(cena);
+    },
     ...criarControles(cena, desenhista, { efeitos, impactos, ferramenta, limpando }),
   };
 }

@@ -16,6 +16,8 @@ export const textosDasOpcoes = {
   'notice.noGpu.title': 'Sem placa de vídeo',
   'notice.noGpu.text':
     'O navegador está desenhando sem ela, e o jogo vai travar. Ligue a aceleração de hardware nas opções do navegador.',
+  'notice.swapFailed.title': 'Não deu para trocar os gráficos',
+  'notice.swapFailed.text': 'Um arquivo não carregou. O jogo continua como estava.',
   'notice.ok': 'Certo',
   'notice.understood': 'Entendi',
   'notice.retry': 'Tentar de novo',
@@ -28,7 +30,8 @@ export const textosDasOpcoes = {
   'confirm.accept': 'Sujar tudo',
   'confirm.cancel': 'Ficar com a minha',
   'options.fovDegrees': 'Campo de visão',
-  'options.quality': 'Qualidade (vale ao reiniciar)',
+  'options.quality': 'Qualidade',
+  'options.quality.changing': 'Trocando os gráficos…',
   'options.quality.high': 'Alto',
   'options.quality.ultra': 'Ultra',
   'options.fullscreen': 'Tela',

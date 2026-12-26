@@ -56,10 +56,12 @@ export function criarResolucaoAjustavel(
   const controle = criarControleDaEscala(ajuste.escalaMinima, ajuste.escalaMaxima);
   const aplicar = () => caberDesenhista(desenhista, pai, ajuste, controle.atual());
   // Registrado depois do da cena: ao redimensionar, a redução continua valendo.
-  new ResizeObserver(aplicar).observe(pai);
+  const vigia = new ResizeObserver(aplicar);
+  vigia.observe(pai);
   return {
     acrescentar(quadroEmSegundos: number): void {
       if (controle.acrescentar(quadroEmSegundos) !== null) aplicar();
     },
+    dispose: () => vigia.disconnect(),
   };
 }

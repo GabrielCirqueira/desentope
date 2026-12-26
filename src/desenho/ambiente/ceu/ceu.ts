@@ -125,7 +125,7 @@ export function criarCeu(): DesenhoDoCeu {
 }
 
 /** A luz que o céu dá aos materiais com reflexo: gerada uma vez e guardada na cena. */
-function acrescentarAmbiente(cena: Scene, desenhista: WebGLRenderer): void {
+function acrescentarAmbiente(cena: Scene, desenhista: WebGLRenderer): () => void {
   const ceu = criarCeu();
   const terreno = new Mesh(
     new CircleGeometry(OLHAR.raioDoTerrenoDoAmbienteEmMetros, 32).rotateX(-Math.PI / 2),
@@ -135,11 +135,13 @@ function acrescentarAmbiente(cena: Scene, desenhista: WebGLRenderer): void {
   const cenaDoAmbiente = new Scene();
   cenaDoAmbiente.add(ceu.malha, terreno);
   const gerador = new PMREMGenerator(desenhista);
-  cena.environment = gerador.fromScene(cenaDoAmbiente, OLHAR.sigmaDoDesfoqueDoAmbiente).texture;
+  const alvo = gerador.fromScene(cenaDoAmbiente, OLHAR.sigmaDoDesfoqueDoAmbiente);
+  cena.environment = alvo.texture;
   gerador.dispose();
   ceu.dispose();
   terreno.geometry.dispose();
   terreno.material.dispose();
+  return () => alvo.dispose();
 }
 
 /** O céu em cúpula, a névoa e o ambiente. O clima muda as cores depois (weather.ts). */
@@ -152,6 +154,12 @@ export function acrescentarCeu(cena: Scene, desenhista: WebGLRenderer): DesenhoD
     ILUMINACAO.neblinaPertoEmMetros,
     ILUMINACAO.neblinaLongeEmMetros,
   );
-  acrescentarAmbiente(cena, desenhista);
-  return ceu;
+  const soltarAmbiente = acrescentarAmbiente(cena, desenhista);
+  return {
+    ...ceu,
+    dispose() {
+      soltarAmbiente();
+      ceu.dispose();
+    },
+  };
 }

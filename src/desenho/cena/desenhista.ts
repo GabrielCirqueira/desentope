@@ -38,37 +38,49 @@ export function caberDesenhista(
   desenhista.setSize(clientWidth, clientHeight);
 }
 
+/** O que muda no desenhista de um nível para outro: serve para abrir e para trocar no meio do jogo. */
+export function ajustarDesenhista(
+  desenhista: WebGLRenderer,
+  pai: HTMLElement,
+  ajuste: AjusteDaQualidade,
+): void {
+  desenhista.shadowMap.enabled = ajuste.sombras;
+  instalarTom(desenhista, ajuste.direcaoDosModelos === 'models-detail');
+  caberDesenhista(desenhista, pai, ajuste);
+}
+
 export function criarDesenhista(pai: HTMLElement, nivel: NivelDaQualidade): WebGLRenderer {
   const ajuste = AJUSTES_DA_QUALIDADE[nivel];
   const desenhista = new WebGLRenderer({
     antialias: ajuste.antialias,
     powerPreference: 'high-performance',
   });
-  desenhista.shadowMap.enabled = ajuste.sombras;
   // A barraca da feira é montada com um corte que sobe.
   desenhista.localClippingEnabled = true;
-  instalarTom(desenhista, ajuste.direcaoDosModelos === 'models-detail');
   desenhista.shadowMap.type = PCFShadowMap;
-  caberDesenhista(desenhista, pai, ajuste);
+  ajustarDesenhista(desenhista, pai, ajuste);
   pai.append(desenhista.domElement);
   return desenhista;
 }
 
+/** Devolve como parar de seguir. */
 export function seguirTamanhoDaJanela(
   desenhista: WebGLRenderer,
   camera: PerspectiveCamera,
   ferramenta: DesenhoDaFerramenta,
   ajuste: AjusteDaQualidade,
-): void {
+): () => void {
   const pai = desenhista.domElement.parentElement;
-  if (!pai) return;
+  if (!pai) return () => undefined;
   // Observa o elemento, não a janela: o evento da janela pode chegar antes de o tamanho novo valer.
-  new ResizeObserver(() => {
+  const vigia = new ResizeObserver(() => {
     camera.aspect = pai.clientWidth / pai.clientHeight;
     camera.updateProjectionMatrix();
     ferramenta.definirProporcao(camera.aspect);
     caberDesenhista(desenhista, pai, ajuste);
-  }).observe(pai);
+  });
+  vigia.observe(pai);
+  return () => vigia.disconnect();
 }
 
 export function assumirDesenhista(

@@ -40,3 +40,21 @@
   font-size: calc(26 * var(--u));
   text-transform: uppercase;
 }
+
+/* Enquanto o nível de imagem novo carrega. */
+.trocando-graficos {
+  position: fixed;
+  z-index: 11;
+  bottom: 24px;
+  left: 50%;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #fff;
+  background: #1d2b24e6;
+  font-size: 18px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.trocando-graficos[hidden] {
+  display: none;
+}

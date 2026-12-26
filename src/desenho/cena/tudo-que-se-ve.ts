@@ -59,7 +59,7 @@ export function criarPartes(
   const objetosGrandes = criarObjetosGrandes(todoLugar, modelos, impactos, efeitos);
   const raros = criarRaros(cena, camera, modelos);
   const final = criarFinal(cena, todoLugar, modelos);
-  seguirTamanhoDaJanela(desenhista, camera, ferramenta, ajuste);
+  const pararDeSeguir = seguirTamanhoDaJanela(desenhista, camera, ferramenta, ajuste);
   const regioes = hospedarRegioes(cena, modelos, fora);
   return {
     camera,
@@ -80,6 +80,7 @@ export function criarPartes(
     raros,
     final,
     regioes,
+    pararDeSeguir,
   };
 }
 

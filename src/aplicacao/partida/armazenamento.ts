@@ -63,8 +63,8 @@ export function escreverMelhor(plataforma: Plataforma, segundos: number): void {
   );
 }
 
-/** Espera terminar de gravar: usado antes de reiniciar o jogo. */
-export function salvarOpcoes(plataforma: Plataforma, opcoes: object): Promise<void> {
+/** Termina quando gravou. */
+function salvarOpcoes(plataforma: Plataforma, opcoes: object): Promise<void> {
   return escreverComSeguranca(plataforma, CHAVE_DAS_OPCOES, JSON.stringify(opcoes));
 }
 

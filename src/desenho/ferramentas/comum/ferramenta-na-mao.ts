@@ -10,6 +10,7 @@ import {
 import { CAMERA } from '#configuracao/jogador/camera';
 import { acrescentarLuzes } from '#desenho/ambiente/luzes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { soltarCena } from '#desenho/cena/soltar-cena';
 import type {
   ComportamentoDaFerramenta,
   DesvioDaMao,
@@ -38,6 +39,7 @@ export interface DesenhoDaFerramenta {
   pegarContinuo(): NonNullable<SensacaoDaFerramenta['continuo']> | null;
   /** Desenha por cima do mundo, para a ferramenta nunca entrar numa parede. */
   desenhar(desenhista: WebGLRenderer): void;
+  dispose(): void;
 }
 
 /** A ferramenta na mão tem cena, luz e câmera próprias: nunca atravessa parede. */
@@ -50,11 +52,19 @@ function criarCenaDaMao() {
     CAMERA.pertoEmMetros,
     10,
   );
-  return { cena, camera };
+  return {
+    cena,
+    camera,
+    definirProporcao(proporcao: number): void {
+      camera.aspect = proporcao;
+      camera.updateProjectionMatrix();
+    },
+    dispose: () => soltarCena(cena),
+  };
 }
 
 export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFerramenta {
-  const { cena, camera } = criarCenaDaMao();
+  const { cena, camera, ...comum } = criarCenaDaMao();
   const ferramentas = new Map<IdDoDesenhoDaFerramenta, ComportamentoDaFerramenta>();
   const aneis = new Map<IdDoDesenhoDaFerramenta, (nivel: number) => void>();
   let mostrado: IdDoDesenhoDaFerramenta | null = null;
@@ -74,6 +84,7 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
   };
 
   return {
+    ...comum,
     definirVisivel(visivel) {
       cena.visible = visivel;
     },
@@ -92,10 +103,6 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
     },
     definirGingado(x, y, z) {
       camera.position.set(-x, -y, -z);
-    },
-    definirProporcao(proporcao) {
-      camera.aspect = proporcao;
-      camera.updateProjectionMatrix();
     },
     empurrar(puxadasPorSegundo) {
       atual?.puxar(puxadasPorSegundo);

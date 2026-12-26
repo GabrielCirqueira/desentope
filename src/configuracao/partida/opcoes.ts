@@ -45,7 +45,7 @@ const escolha = (opcoes: readonly string[], valor: string): OpcaoDaEscolha => ({
 
 export const OPCOES = {
   fovDegrees: deslizante(60, 100, 75),
-  // 'auto' escolhe pelo nome da placa de vídeo. Vale na próxima vez que o jogo abrir.
+  // 'auto' escolhe pelo nome da placa de vídeo. Troca com o jogo aberto.
   quality: escolha(['auto', ...NIVEIS_DA_QUALIDADE], 'auto'),
   // O navegador só entra em tela cheia quando a pessoa pede.
   fullscreen: alternar(false, ['options.fullscreen.on', 'options.fullscreen.off']),

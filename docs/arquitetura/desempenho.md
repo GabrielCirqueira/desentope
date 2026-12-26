@@ -12,7 +12,9 @@ O Leve usa os modelos antigos. Normal, Alto e Ultra usam os detalhados: muda a n
 | reflexo | a cada 3 quadros | a cada 2 | todo quadro | todo quadro |
 | sombra | prédios e árvores | tudo | tudo, mais nítida | tudo, mais nítida |
 
-O automático só escolhe Leve ou Normal. O Ultra é sempre escolha de quem joga, em Opções > Imagem > Qualidade, e vale ao reabrir o jogo.
+O automático só escolhe Leve ou Normal. O Ultra é sempre escolha de quem joga, em Opções > Imagem > Qualidade, e troca na hora.
+
+A troca é de `src/aplicacao/ligacoes/trocar-qualidade.ts`: os modelos do nível novo carregam com o jogo andando, a cena nova é montada entre dois quadros e a velha é solta com `dispose()`. A partida, o som e as telas não param. Quem usa a cena fala com `cena-trocavel.ts`, que repassa para a que estiver em uso. Se um arquivo falhar, fica o nível de antes.
 
 No automático, `src/desenho/qualidade/placa-de-video.ts` lê o nome da placa, `src/desenho/qualidade/escolha-do-nivel.ts` escolhe e `src/desenho/qualidade/nivel-automatico.ts` vigia. Se ficar lento, o jogo **sugere** baixar. Nunca troca sozinho.
 

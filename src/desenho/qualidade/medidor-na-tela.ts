@@ -5,11 +5,8 @@ const ATUALIZACAO_EM_SEGUNDOS = 0.5;
 const memoria = new Vector2();
 
 /** Medidor de quadros, chamadas de desenho e triângulos. Só em desenvolvimento. */
-export function criarCamadaDaDepuracao(
-  pai: HTMLElement,
-  desenhista: WebGLRenderer,
-  rotulo: string,
-) {
+export function criarCamadaDaDepuracao(pai: HTMLElement, desenhista: WebGLRenderer) {
+  let rotulo = '';
   const caixa = document.createElement('div');
   caixa.style.cssText =
     'position:fixed;left:8px;bottom:8px;z-index:20;padding:4px 8px;color:#fff;background:#0009;font:12px monospace;pointer-events:none';
@@ -17,6 +14,9 @@ export function criarCamadaDaDepuracao(
   let quadros = 0;
   let decorrido = 0;
   return {
+    definirRotulo(texto: string): void {
+      rotulo = texto;
+    },
     atualizar(quadroEmSegundos: number): void {
       quadros += 1;
       decorrido += quadroEmSegundos;

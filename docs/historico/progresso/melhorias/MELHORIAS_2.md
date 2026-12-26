@@ -224,3 +224,18 @@
 - **Commits**: o que traz "(M35)" no título
 
 ---
+
+### ✅ Melhoria 36 — trocar o nível de imagem vale na hora
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: mudar a Qualidade nas Opções só valia depois de fechar e abrir o jogo.
+- **Como reproduzir**: Opções > Imagem > Qualidade, escolher outro nível e voltar ao jogo.
+- **Causa**: os modelos, a cena e o tom de cor eram escolhidos uma vez só, na abertura.
+- **Solução**: `trocar-qualidade.ts` carrega os modelos novos com o jogo andando, monta a cena nova entre dois quadros e solta a velha. `cena-trocavel.ts` repassa tudo à cena em uso, e a partida não percebe. Enquanto carrega aparece "Trocando os gráficos…". Se um arquivo falhar, fica o nível de antes, com um aviso. O botão "Baixar" do aviso de jogo pesado usa o mesmo caminho, sem recarregar a página.
+- **Verificação**: `make check` passa. No Chrome sem janela: troca entre os quatro níveis na praça, e para o Leve e o Ultra na feira e no parque, de 1,3 a 2,6 s cada; em três idas e voltas entre Leve e Normal a memória da placa voltou aos mesmos números; três cliques seguidos ficam com o último; arquivo que falha mantém o nível; troca com o jogo pausado. Comparei fotos do Leve e do Ultra trocados com os mesmos níveis abertos do zero: iguais, fora nuvem, água e avisos. Fotos em `docs/historico/progresso/fotos/m36/`.
+- **Pendente**: não testei na janela do `make dev` nem no programa do Linux. O botão "Baixar" não foi apertado.
+- **Arquivos**: `src/aplicacao/ligacoes/trocar-qualidade.ts`, `cena-trocavel.ts`, `qualidade.ts`, `src/aplicacao/abertura/carregar-modelos.ts`, `src/aplicacao/principal.ts`, `src/desenho/cena/soltar-cena.ts`, `src/desenho/ambiente/materiais/tom-de-cor.ts`
+- **Commits**: o que traz "(M36)" no título
+
+---

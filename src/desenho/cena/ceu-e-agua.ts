@@ -84,6 +84,10 @@ export function criarCeuEAgua(
     malhaDaAgua: agua.malha,
     direcaoDoSol: ceu.direcaoDoSol,
     refletir: agua.refletir,
+    dispose() {
+      agua.dispose();
+      ceu.dispose();
+    },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number, aguaEmMetros: number): void {
       if (estado.regiao !== regiaoDaAgua) {
         regiaoDaAgua = estado.regiao;
