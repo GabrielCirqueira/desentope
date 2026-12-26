@@ -239,3 +239,18 @@
 - **Commits**: o que traz "(M36)" no título
 
 ---
+
+### ✅ Melhoria 37 — lista de modelos por nível de gráfico
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: `modelos-3d.md` era de 24/12: dava 63 modelos em uso como "sem uso" e não conhecia as pastas detalhadas. `graficos.md` não dizia que modelo cada nível usa.
+- **Como reproduzir**: procurar o machado ou o piano em `modelos-3d.md` de antes.
+- **Causa**: o gerador só conhecia as duas pastas antigas e as listas da praça.
+- **Solução**: o gerador lê as mesmas listas que o jogo usa para carregar, inclui feira, parque e lojas, e escreve os dois documentos: `modelos-3d.md` inteiro e, em `graficos.md`, a pasta de cada um dos 226 modelos em cada nível.
+- **Verificação**: `make check` passa. O gerador rodou: 226 em uso e 93 guardados, os 319 do cadastro; cada modelo em uso aparece uma vez só. As regras de perto e de longe foram conferidas lendo o código que desenha, não com o jogo aberto.
+- **Pendente**: nada refaz os documentos sozinho; quem mudar um modelo roda o comando escrito neles.
+- **Arquivos**: `scripts/registro/documento-dos-modelos.ts`, `uso-dos-modelos.ts`, `modelos-por-nivel.ts`, `linha-do-modelo.ts`, `como-o-jogo-usa-os-modelos.ts`, `docs/referencia/modelos-3d.md`, `docs/funcionalidades/graficos.md`
+- **Commits**: o que traz "(M37)" no título
+
+---
