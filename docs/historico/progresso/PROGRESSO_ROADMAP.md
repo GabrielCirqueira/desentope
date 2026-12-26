@@ -22,6 +22,7 @@
 > - **Lote 15, tópicos 274–293** → [PROGRESSO_ROADMAP_15.md](PROGRESSO_ROADMAP_15.md)
 > - **Lote 16, tópicos 294–308** → [PROGRESSO_ROADMAP_16.md](PROGRESSO_ROADMAP_16.md)
 > - **Lote 17, tópicos 309–328** → [PROGRESSO_ROADMAP_17.md](PROGRESSO_ROADMAP_17.md)
+> - **Lote 18, tópicos 329–347** → [PROGRESSO_ROADMAP_18.md](PROGRESSO_ROADMAP_18.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -349,3 +350,22 @@
 | 326 | Cor, festa e falas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 327 | Ritmo e dinheiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_17.md) |
 | 328 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
+| 329 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
+| 330 | Parede é parede | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 331 | A máscara fina da lama | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 332 | Lama grossa e molhada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 333 | Passou, limpou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 334 | A onda de lama na frente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 335 | O chão limpo é o prêmio | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 336 | Manchas deitadas no chão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 337 | O ritmo e o som da limpeza | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 338 | A missão segue você | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 339 | Mostrar a sujeira que falta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 340 | Chamado que vale a pena e prêmio na medida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 341 | A ferramenta certa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 342 | A loja fala a verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 343 | Cada nível da marreta muda algo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 344 | Acertos menores | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 345 | Gente e bichos no Ultra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 346 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 347 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
