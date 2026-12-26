@@ -1,3 +1,4 @@
+// Prende e solta o mouse da janela.
 export interface TravaDoPonteiro {
   ehPreso(): boolean;
   pedido(): void;

@@ -1,3 +1,4 @@
+// Os efeitos que duram enquanto o botão está apertado.
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { JATO } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';

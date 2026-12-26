@@ -1,3 +1,4 @@
+// O medidor de quadros na tela. Só em desenvolvimento.
 import { Vector2, type WebGLRenderer } from 'three';
 
 const ATUALIZACAO_EM_SEGUNDOS = 0.5;

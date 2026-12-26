@@ -19,7 +19,7 @@ export function criarMedidorDaPa(pai: HTMLElement) {
     reagir(evento: EventoDoJogo): void {
       if (evento.type !== 'paJogada') return;
       resultadoAte = performance.now() + RESULTADO_EM_SEGUNDOS * 1000;
-      caixa.dataset.resultado = evento.quality;
+      caixa.dataset.resultado = evento.qualidade;
       enchimento.style.height = porcentagem(evento.carga);
     },
     atualizar(estado: EstadoDoJogo): void {

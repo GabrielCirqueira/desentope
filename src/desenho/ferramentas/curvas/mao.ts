@@ -1,3 +1,4 @@
+// O movimento da mão vazia.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Avança, agarra e volta. */

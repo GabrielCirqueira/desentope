@@ -1,3 +1,4 @@
+// As peças que saem do alvo e vão para a mochila.
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';

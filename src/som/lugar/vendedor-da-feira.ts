@@ -8,13 +8,13 @@ const entre = ([minimo, maximo]: readonly number[]): number =>
   (minimo ?? 0) + Math.random() * ((maximo ?? 0) - (minimo ?? 0));
 
 /** A barraca montada mais perto de quem anda. */
-function maisPertoBarraca(estado: EstadoDoJogo): { x: number; z: number; meters: number } | null {
+function maisPertoBarraca(estado: EstadoDoJogo): { x: number; z: number; metros: number } | null {
   const { jogador } = estado;
-  let melhor: { x: number; z: number; meters: number } | null = null;
+  let melhor: { x: number; z: number; metros: number } | null = null;
   for (const [indice, regra] of dadosDe(estado).consertos.entries()) {
     if (!regra.montar || estado.reabertura.consertado[indice] !== true) continue;
     const metros = Math.hypot(regra.x - jogador.x, regra.z - jogador.z);
-    if (!melhor || metros < melhor.meters) melhor = { x: regra.x, z: regra.z, meters: metros };
+    if (!melhor || metros < melhor.metros) melhor = { x: regra.x, z: regra.z, metros: metros };
   }
   return melhor;
 }
@@ -27,13 +27,13 @@ export function criarVendedor(audio: MotorDoAudio) {
     if (espera > 0) return;
     espera = entre(VIDA_DO_SOM.intervaloDoVendedorEmSegundos);
     const melhor = maisPertoBarraca(estado);
-    if (!melhor || melhor.meters > VIDA_DO_SOM.escutaDoVendedorEmMetros) return;
+    if (!melhor || melhor.metros > VIDA_DO_SOM.escutaDoVendedorEmMetros) return;
     const { jogador } = estado;
     // O yaw 0 olha para -Z: o lado vem do seno do ângulo até a barraca.
     const lado = Math.sin(
       Math.atan2(melhor.x - jogador.x, melhor.z - jogador.z) + jogador.giro + Math.PI,
     );
-    const volume = 1 - melhor.meters / VIDA_DO_SOM.escutaDoVendedorEmMetros;
+    const volume = 1 - melhor.metros / VIDA_DO_SOM.escutaDoVendedorEmMetros;
     audio.tocar('vendor', volume, 0, 1, lado * VIDA_DO_SOM.forcaDoLadoDoVendedor);
   };
 }

@@ -1,3 +1,4 @@
+// As reservas de modelos usadas pelos alvos.
 import { type Material, Mesh, type Object3D, type Scene, ShaderMaterial } from 'three';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import {

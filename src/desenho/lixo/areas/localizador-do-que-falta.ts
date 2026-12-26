@@ -1,3 +1,4 @@
+// Mostra onde está o que falta numa área quase limpa.
 import {
   AdditiveBlending,
   CylinderGeometry,

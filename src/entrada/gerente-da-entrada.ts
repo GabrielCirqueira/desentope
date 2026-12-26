@@ -1,3 +1,4 @@
+// Junta tudo que está apertado e transforma em ações do jogo.
 import { criarControle, type MapaDoControle } from '#entrada/controle/controle';
 import type { EstadoDaEntrada } from '#entrada/intencao';
 import { ATALHOS_DO_PADRAO, type Atalho } from '#entrada/teclado/teclas';

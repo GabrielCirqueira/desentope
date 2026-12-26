@@ -1,3 +1,4 @@
+// A cortina que cobre a tela na troca de região.
 import { CORTINA } from '#configuracao/regioes/cortina';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 

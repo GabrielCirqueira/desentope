@@ -40,8 +40,8 @@ const aoAlgum = (
 
 /** O piso da praça sem lodo, pelo que o mapa tem em volta. */
 function passoDaPraca(estado: EstadoDoJogo): NomeDoSom {
-  if (aoAlgum(estado, GRAMA_DA_PRACA, VIDA_DO_SOM.gramaDaPraca.meters)) return 'stepGrass';
-  return aoAlgum(estado, PISO_DA_PRACA, VIDA_DO_SOM.pisoDaPraca.meters) ? 'stepDeck' : 'stepStone';
+  if (aoAlgum(estado, GRAMA_DA_PRACA, VIDA_DO_SOM.gramaDaPraca.metros)) return 'stepGrass';
+  return aoAlgum(estado, PISO_DA_PRACA, VIDA_DO_SOM.pisoDaPraca.metros) ? 'stepDeck' : 'stepStone';
 }
 
 export function somDoPasso(estado: EstadoDoJogo): NomeDoSom {

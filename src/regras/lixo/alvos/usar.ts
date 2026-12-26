@@ -1,3 +1,4 @@
+// O botão de usar no alvo mirado.
 import { GESTOS, MAOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { TOTAIS_DA_AREA } from '#configuracao/lixo/areas-da-praca';

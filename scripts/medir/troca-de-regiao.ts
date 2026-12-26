@@ -17,8 +17,8 @@ type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
 /** Dispara a troca e conta até a região nova já ter sido desenhada. */
 const TROCAR = (regiao: string): string => `new Promise((done) => {
   const start = performance.now();
-  window.__enterRegion('${regiao}');
-  const look = () => window.__game.estado.regiao === '${regiao}'
+  window.__irParaRegiao('${regiao}');
+  const look = () => window.__jogo.estado.regiao === '${regiao}'
     ? requestAnimationFrame(() => requestAnimationFrame(() => done((performance.now() - start) / 1000)))
     : requestAnimationFrame(look);
   look();
@@ -27,7 +27,7 @@ const TROCAR = (regiao: string): string => `new Promise((done) => {
 async function weigh(pagina: Pagina) {
   for (let i = 0; i < 3; i++) await pagina.enviar('HeapProfiler.collectGarbage');
   const amontoado = await pagina.enviar('Runtime.getHeapUsage');
-  const visto = (await pagina.rodar('window.__perf.relatar()')) as {
+  const visto = (await pagina.rodar('window.__desempenho.relatar()')) as {
     geometrias: number;
     textures: number;
   };
@@ -56,7 +56,7 @@ async function rodarAqui(): Promise<void> {
     `http://localhost:${PORTA_DO_JOGO}/?nolock&soak&tela=PartidaParque`,
   );
   try {
-    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__enterRegion')); i++)
+    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__irParaRegiao')); i++)
       await sleep(300);
     await sleep(3000);
     await pagina.rodar(TROCAR('plaza'));

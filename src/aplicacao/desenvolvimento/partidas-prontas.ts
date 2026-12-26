@@ -18,7 +18,7 @@ type JogoPronto = keyof typeof PARTIDAS;
 const NOMES = Object.keys(PARTIDAS) as JogoPronto[];
 const CHAVES_MANTIDAS = ['settings', 'quality.auto'] as const;
 
-function go(nome: JogoPronto | null): void {
+function irPara(nome: JogoPronto | null): void {
   window.location.search = nome ? `?partida=${nome}` : '';
 }
 
@@ -38,7 +38,7 @@ function escutarPainel(): void {
     for (const nome of [...NOMES, null]) {
       const botao = criarElemento(painel, 'aba', 'button');
       botao.textContent = t(nome ? `dev.${nome}` : 'dev.minha');
-      botao.addEventListener('click', () => go(nome));
+      botao.addEventListener('click', () => irPara(nome));
     }
   });
 }

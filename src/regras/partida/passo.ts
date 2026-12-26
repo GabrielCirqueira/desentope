@@ -1,3 +1,4 @@
+// Um passo do jogo: a lista do que acontece. A ordem faz parte das regras.
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import { assentarAgua, pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import { atualizarVenda } from '#regras/comercio/venda';

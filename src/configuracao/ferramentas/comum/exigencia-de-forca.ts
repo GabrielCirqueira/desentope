@@ -1,3 +1,4 @@
+// A Força que cada trabalho pede e a ferramenta que aparece na mão.
 import type { IdDoDesenhoDaFerramenta } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 /** O que se pede de Força para cada ferramenta aparecer na mão. */

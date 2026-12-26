@@ -113,12 +113,12 @@ function animar(
   portal.dobradica.rotation.y = yDoGiro + portal.aberto * VIEW.anguloAberto;
   const pulando = portal.pulo >= 0 && portal.pulo < VIEW.puloDoConeEmSegundos;
   if (pulando) portal.pulo += dt;
-  const arc = pulando ? Math.sin((portal.pulo / VIEW.puloDoConeEmSegundos) * Math.PI) : 0;
-  const elevacao = arc * VIEW.puloDoConeEmMetros;
+  const arco = pulando ? Math.sin((portal.pulo / VIEW.puloDoConeEmSegundos) * Math.PI) : 0;
+  const elevacao = arco * VIEW.puloDoConeEmMetros;
   for (const [indice, cone] of portal.cones.entries()) {
     const terreno = TERRENO.alturaEm(cone.position.x, cone.position.z) ?? 0;
     cone.position.y = terreno + elevacao;
-    cone.rotation.z = (indice === 0 ? -1 : 1) * arc * CENA_DO_PORTAL.inclinacaoDoConeEmRadianos;
+    cone.rotation.z = (indice === 0 ? -1 : 1) * arco * CENA_DO_PORTAL.inclinacaoDoConeEmRadianos;
   }
 }
 

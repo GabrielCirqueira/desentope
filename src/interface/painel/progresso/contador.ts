@@ -1,3 +1,4 @@
+// O contador grande da sujeira que falta.
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarQuantidade } from '#interface/pecas/formatar';

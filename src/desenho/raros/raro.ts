@@ -1,3 +1,4 @@
+// O raro que aparece no chão, girando e brilhando.
 import {
   AdditiveBlending,
   Box3,
@@ -146,7 +147,7 @@ export function criarDesenhoDoRaro(
   const sugerir = (estado: EstadoDoJogo): void => {
     const fase = tempo % DICA_DO_RARO.intervaloEmSegundos;
     const em = fase < DICA_DO_RARO.claraoEmSegundos;
-    const raro = em ? pegarRaroEscondidoPerto(estado, DICA_DO_RARO.meters) : null;
+    const raro = em ? pegarRaroEscondidoPerto(estado, DICA_DO_RARO.metros) : null;
     clarao.visible = raro !== null;
     if (!raro) return;
     clarao.position.set(raro.x, raro.y + DICA_DO_RARO.claraoEmMetros, raro.z);

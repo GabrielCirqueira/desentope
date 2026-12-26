@@ -1,3 +1,4 @@
+// O movimento da ferramenta na mão a cada puxada.
 import { type Object3D, Vector3 } from 'three';
 import {
   DESENHO_DA_FERRAMENTA,
@@ -22,7 +23,7 @@ export interface DesvioDaMao {
 
 export interface ComportamentoDaFerramenta {
   readonly objeto: Object3D;
-  readonly offset: DesvioDaMao;
+  readonly desvio: DesvioDaMao;
   /** Começa o movimento de uma puxada. */
   puxar(puxadasPorSegundo: number): void;
   /** `lowerMeters` abaixa a ferramenta inteira, na troca. */
@@ -79,7 +80,7 @@ export function criarFerramenta(
 
   return {
     objeto,
-    offset: desvio,
+    desvio: desvio,
     puxar(puxadasPorSegundo) {
       duracao = Math.min(
         sensacao.pull.segundos,

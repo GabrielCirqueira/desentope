@@ -1,3 +1,4 @@
+// O que o cartão de uma melhoria mostra.
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import { FERRAMENTAS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { formatarDinheiro } from '#interface/pecas/formatar';

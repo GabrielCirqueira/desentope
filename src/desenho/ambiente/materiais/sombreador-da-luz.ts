@@ -1,3 +1,4 @@
+// O programa da placa de vídeo que pinta as superfícies.
 import { Color } from 'three';
 import { CAMADA, OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
@@ -225,8 +226,8 @@ void main(){
   #endif
   color *= mix(1., ${glsl(S.escurecerMolhado)}, wet);
   // A marca na mureta mostra até onde a água chegava antes dos ralos.
-  if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(BASE_DA_PRACA.waterMeters)}) {
-    color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.waterMeters)} - .035, vW.y));
+  if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(BASE_DA_PRACA.aguaEmMetros)}) {
+    color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.aguaEmMetros)} - .035, vW.y));
   }
   #endif
   vec3 sun = vec3(0.);

@@ -1,3 +1,4 @@
+// Desenha tudo uma vez antes de jogar, para não engasgar depois.
 import type { Object3D, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
 /**

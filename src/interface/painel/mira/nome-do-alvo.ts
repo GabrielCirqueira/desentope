@@ -1,3 +1,4 @@
+// O texto embaixo da mira: o que é e o que falta para usar.
 import {
   BARRA_DE_FERRAMENTAS,
   LUGARES_DA_BARRA_DE_FERRAMENTAS,
@@ -65,10 +66,8 @@ function consertarAcao(
 ): Acao {
   const regras = dadosDe(estado).consertos[dica.indice];
   const nome = t((regras?.chaveDoNome ?? 'repair.bench') as ChaveDoTexto);
-  const compost = regras?.plant === true && estado.regiao === 'park';
-  const preco = compost
-    ? t('target.compostUnits', { quantidade: dica.preco })
-    : dinheiro(dica.preco);
+  const adubo = regras?.plant === true && estado.regiao === 'park';
+  const preco = adubo ? t('target.compostUnits', { quantidade: dica.preco }) : dinheiro(dica.preco);
   const tipo = regras?.plant ? 'plant' : regras?.montar ? 'assemble' : 'repair';
   if (dica.etapa === 'dirty') return { chave: null, texto: t('target.repairDirty') };
   if (dica.etapa === 'need')

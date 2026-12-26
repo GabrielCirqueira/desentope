@@ -1,3 +1,4 @@
+// O movimento da sucção na mão.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** O bocal avança e sacode quando engole. */

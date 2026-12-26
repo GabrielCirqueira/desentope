@@ -88,8 +88,8 @@ function tocar(
 
 function menu({ jogo, telas }: Contexto, estado: EstadoDoJogo): void {
   jogo.carregar(estado);
-  telas.go('paused');
-  telas.go('menu');
+  telas.ir('paused');
+  telas.ir('menu');
 }
 
 const sobreMenu = (
@@ -97,12 +97,12 @@ const sobreMenu = (
   tela: 'confirm' | 'credits' | 'achievements' | 'options',
 ) => {
   menu(contexto, corridaDoMeio());
-  contexto.telas.go(tela);
+  contexto.telas.ir(tela);
 };
 
 const pausado = (contexto: Contexto) => {
   tocar(contexto, corridaDoMeio());
-  contexto.telas.go('paused');
+  contexto.telas.ir('paused');
 };
 
 const mirarFoto = (contexto: Contexto, tipo: Alvo['tipo'], altura: number) => {
@@ -121,12 +121,12 @@ const perto = (contexto: Contexto, ponto: 'shop' | 'shelf') => {
 
 const progresso: typeof pausado = (contexto) => {
   pausado(contexto);
-  contexto.telas.go('achievements');
+  contexto.telas.ir('achievements');
 };
 
 const ajuda: typeof pausado = (contexto) => {
   pausado(contexto);
-  contexto.telas.go('help');
+  contexto.telas.ir('help');
 };
 
 /** As 4 partidas prontas: `?tela=PartidaComeco`, `PartidaPraca`, `PartidaFeira`, `PartidaParque`. */
@@ -247,11 +247,11 @@ const TELAS: Record<string, (contexto: Contexto) => void> = {
   Progresso: progresso,
   Melhorias: (contexto) => {
     tocar(contexto, corridaDoMeio());
-    contexto.telas.go('shop');
+    contexto.telas.ir('shop');
   },
   Final: (contexto) => {
     tocar(contexto, corridaDoMeio(1284, 0, 100));
-    contexto.telas.go('result');
+    contexto.telas.ir('result');
   },
 };
 
@@ -260,5 +260,5 @@ export function abrirTelaDoDesenvolvimento(nome: string, jogo: Jogo, telas: Tela
   const [base = '', aba] = nome.split('-');
   TELAS[base]?.({ jogo, telas });
   if (aba) window.dispatchEvent(new CustomEvent('dev:tab', { detail: aba }));
-  Object.assign(window, { __ready: true });
+  Object.assign(window, { __pronto: true });
 }

@@ -40,7 +40,7 @@ const tela =
   async (palco) => {
     await palco.montar({ limpo: 30 });
     abrirTelaDoDesenvolvimento(nome, palco.jogo, palco.telas);
-    for (const proxima of caminho) palco.telas.go(proxima);
+    for (const proxima of caminho) palco.telas.ir(proxima);
     // Algumas telas prontas terminam de se montar por tempo de relógio.
     await new Promise((pronto) => setTimeout(pronto, 700));
     andar(palco, SEGUNDO / 2);
@@ -69,7 +69,7 @@ async function pausar(palco: Palco): Promise<void> {
   await palco.montar({ limpo: 30, dinheiro: 1284, minutos: 42 });
   ir(palco.estado, -9, 12, 0.4, -0.08);
   palco.passo(2 * SEGUNDO);
-  palco.telas.go('paused');
+  palco.telas.ir('paused');
   andar(palco, SEGUNDO / 2);
 }
 
@@ -152,7 +152,7 @@ async function plantio(palco: Palco): Promise<void> {
   await palco.montar({ regiao: 'park', limpo: 100, areas: 5, dinheiro: MUITO_DINHEIRO });
   const { estado } = palco;
   sossegar(estado);
-  estado.reabertura.compost = 100_000;
+  estado.reabertura.adubo = 100_000;
   const cova = dadosDaRegiao('park').consertos.find((conserto) => conserto.idDoLugar === 'tree-1');
   if (!cova) throw new Error('Não achei a cova tree-1');
   const lado = cova.z < 0 ? 1 : -1;

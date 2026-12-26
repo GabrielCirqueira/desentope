@@ -89,7 +89,7 @@ const reaberturaDoArquivo = (arquivo: ReaberturaNoArquivo): EstadoDaReabertura =
     cachorroAchado: arquivo.dogFound,
     taxaDaRenda: arquivo.incomeRate,
     ultimoDinheiro: arquivo.lastMoney,
-    compost: arquivo.compost,
+    adubo: arquivo.compost,
     moedasAchadas: arquivo.coinsFound,
     moedasAnunciadas: arquivo.coinsAnnounced,
     festaEmSegundos: arquivo.partySeconds,

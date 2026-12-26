@@ -1,3 +1,4 @@
+// Câmera parada para conferência, pedida pelo endereço. Só em desenvolvimento.
 import type { PerspectiveCamera } from 'three';
 import { DESENHOS_DA_DEPURACAO } from '#configuracao/jogador/camera';
 

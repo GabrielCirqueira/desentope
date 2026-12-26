@@ -1,3 +1,4 @@
+// As ferramentas da pessoa: ter, comprar e trocar.
 import {
   CUSTO_DAS_FERRAMENTAS_DE_GARI,
   FERRAMENTA_INICIAL,

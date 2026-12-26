@@ -1,3 +1,4 @@
+// Cria elementos e escreve textos no HTML.
 export function criarElemento(pai: HTMLElement, className: string, etiqueta = 'div'): HTMLElement {
   const elemento = document.createElement(etiqueta);
   elemento.className = className;

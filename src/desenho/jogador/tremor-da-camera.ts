@@ -1,3 +1,4 @@
+// O tremor da câmera nos impactos.
 import type { PerspectiveCamera } from 'three';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 

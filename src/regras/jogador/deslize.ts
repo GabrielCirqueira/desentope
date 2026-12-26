@@ -1,3 +1,4 @@
+// O que se cata ao deslizar.
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { espacoDoCarrinho } from '#regras/feira/carrinho';

@@ -1,3 +1,4 @@
+// O clima do momento: cores e luz mudam com o quanto a praça está limpa.
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
 import { CLIMA, MOMENTOS, type Momento } from '#configuracao/ambiente/clima';
 import type { DesenhoDoCeu } from '#desenho/ambiente/ceu/ceu';

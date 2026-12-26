@@ -1,3 +1,4 @@
+// O alvo: lixo solto, monte, objeto grande, mancha ou ralo.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { GESTOS } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';

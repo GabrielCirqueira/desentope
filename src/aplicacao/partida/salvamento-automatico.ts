@@ -1,3 +1,4 @@
+// Salva a partida sozinho, sem a pessoa pedir.
 import { criarIntervaloMinimo } from '#aplicacao/ciclo/intervalo-minimo';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { SALVAMENTO } from '#configuracao/partida/salvamento';

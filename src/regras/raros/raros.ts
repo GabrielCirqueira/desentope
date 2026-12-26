@@ -1,3 +1,4 @@
+// Os raros: onde se escondem e quando aparecem.
 import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';

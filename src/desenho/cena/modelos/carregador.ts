@@ -1,3 +1,4 @@
+// Carrega os modelos e os entrega pelo nome.
 import { Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MODELOS, type NomeDoModelo } from '#configuracao/cena/modelos';

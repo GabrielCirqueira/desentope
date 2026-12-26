@@ -62,7 +62,7 @@ function jogarPa(
   // Ferramenta errada ou área presa: a pá bate seco e não joga torrão.
   if (alvo && (!tiraDaFerramenta('shovel', alvo) || areasParaLiberar(estado, alvo) > 0)) return;
   const pecas = antes - (alvo?.pecasRestantes ?? 0);
-  eventos.push({ type: 'paJogada', quality: qualidade, carga, pecas, cacamba });
+  eventos.push({ type: 'paJogada', qualidade, carga, pecas, cacamba });
 }
 
 /** Segurar enche; soltar joga. Encheu e continua segurando, joga sozinha com o valor normal. */

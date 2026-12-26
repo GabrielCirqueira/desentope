@@ -1,3 +1,4 @@
+// Números do movimento da feira: bandeirinhas e enfeites das barracas.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 // As bandeirinhas da feira, que sobem quando as 8 barracas estão montadas.

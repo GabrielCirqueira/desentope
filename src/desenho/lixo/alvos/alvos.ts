@@ -1,3 +1,4 @@
+// O lixo da praça na tela: qual modelo mostrar e onde.
 import { Frustum, Matrix4, type PerspectiveCamera, type Scene, Sphere } from 'three';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
@@ -25,7 +26,7 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 export interface DesenhoDosAlvos {
-  /** `waterMeters`: a altura da água sobre o piso, para as boias e o corte do fundo. */
+  /** `aguaEmMetros`: a altura da água sobre o piso, para as boias e o corte do fundo. */
   atualizar(
     alvos: readonly Alvo[],
     camera: PerspectiveCamera,

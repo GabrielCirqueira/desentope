@@ -1,3 +1,4 @@
+// Escuta o teclado e o mouse.
 import type { GerenteDaEntrada } from '#entrada/gerente-da-entrada';
 
 /** Liga o teclado e o mouse ao gerenciador. `isActive` diz se o jogo está com o mouse. */

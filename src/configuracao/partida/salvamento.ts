@@ -1,3 +1,4 @@
+// As versões do arquivo salvo e do mapa.
 export const SALVAMENTO = {
   minimoEmSegundosEntreSalvamentos: 1,
   /**

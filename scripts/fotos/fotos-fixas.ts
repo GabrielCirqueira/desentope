@@ -33,7 +33,7 @@ const DESENHOS: Desenho[] = [
 ];
 
 const boot = async (pagina: Awaited<ReturnType<typeof abrirNavegador>>): Promise<void> => {
-  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__game')); i++) {
+  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__jogo')); i++) {
     await sleep(ESPERA_DA_ABERTURA_EM_MS);
   }
   await sleep(ASSENTAMENTO_EM_MS);
@@ -63,7 +63,7 @@ await pagina.enviar('Emulation.setDeviceMetricsOverride', {
 });
 await boot(pagina);
 for (const desenho of DESENHOS) {
-  await pagina.rodar(`(() => { const g = window.__game; const p = g.estado.jogador;
+  await pagina.rodar(`(() => { const g = window.__jogo; const p = g.estado.jogador;
     Object.assign(p, { x: ${desenho.x}, z: ${desenho.z}, giro: ${desenho.giro}, inclinacao: ${desenho.inclinacao} });
     Object.assign(g.estado.jogadorAnterior, p); g.passo(1 / 60); })()`);
   await sleep(ASSENTAMENTO_EM_MS);
@@ -73,7 +73,7 @@ for (const desenho of DESENHOS) {
 await pagina.enviar('Page.navigate', { url: `${URL}&camera=top` });
 await boot(pagina);
 await foto(pagina, '8-de-cima');
-console.log(`quality`, await pagina.rodar('JSON.stringify(window.__quality)'));
+console.log(`quality`, await pagina.rodar('JSON.stringify(window.__qualidade)'));
 console.log(
   `${DESENHOS.length + 1} fotos em ${PARA_FORA}. Erros no console: ${pagina.erros.length}`,
 );

@@ -1,3 +1,4 @@
+// Anota em que a pessoa gastou o tempo. Só em desenvolvimento.
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 
 /** Só em desenvolvimento: quanto tempo se passou em cada atividade, andando, vendendo e comprando. */
@@ -18,7 +19,7 @@ export interface RegistroDaPartida {
   areaEmSegundos: number[];
 }
 
-/** Soma o que a pessoa fez e guarda em `window.__playLog`, para o relatório. */
+/** Soma o que a pessoa fez e guarda em `window.__registro`, para o relatório. */
 export function criarRegistroDaPartida(jogo: Jogo) {
   const registro: RegistroDaPartida = {
     usoEmSegundos: {},
@@ -42,7 +43,7 @@ export function criarRegistroDaPartida(jogo: Jogo) {
     if (evento.type === 'areaLimpa')
       registro.areaEmSegundos.push(Math.round(registro.totalEmSegundos));
   });
-  Object.assign(window, { __playLog: registro });
+  Object.assign(window, { __registro: registro });
   return {
     /** A cada quadro desenhado. */
     acrescentar(quadroEmSegundos: number): void {

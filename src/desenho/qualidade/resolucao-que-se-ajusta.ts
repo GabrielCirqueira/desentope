@@ -1,3 +1,4 @@
+// Diminui e aumenta a resolução para manter a fluidez.
 import type { WebGLRenderer } from 'three';
 import { type AjusteDaQualidade, QUALIDADE } from '#configuracao/qualidade/niveis';
 import { caberDesenhista } from '#desenho/cena/desenhista';

@@ -1,3 +1,4 @@
+// O que as ferramentas têm em comum: alcance, potência e sequência.
 import {
   GESTOS,
   type IdDaFerramentaDeGari,
@@ -43,8 +44,8 @@ export function ehAndandoParaTras(estado: EstadoDoJogo): boolean {
   const dz = jogador.z - jogadorAnterior.z;
   const comprimento = Math.hypot(dx, dz);
   if (comprimento < 1e-6) return false;
-  const dot = (dx * -Math.sin(jogador.giro) + dz * -Math.cos(jogador.giro)) / comprimento;
-  return dot <= GESTOS.paraTrasProduto;
+  const produto = (dx * -Math.sin(jogador.giro) + dz * -Math.cos(jogador.giro)) / comprimento;
+  return produto <= GESTOS.paraTrasProduto;
 }
 
 /** O alcance da mira com esta ferramenta, neste nível. */

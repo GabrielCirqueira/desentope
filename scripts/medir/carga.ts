@@ -12,7 +12,7 @@ const CONSULTA_EM_MS = 100;
 type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
 
 async function abrir(pagina: Pagina, url: string, pronto: string): Promise<void> {
-  await pagina.rodar('delete window.__game; delete window.__palco');
+  await pagina.rodar('delete window.__jogo; delete window.__palco');
   await pagina.enviar('Page.navigate', { url });
   for (let i = 0; i < 1200 && !(await pagina.rodar(pronto)); i++) await sleep(CONSULTA_EM_MS);
 }
@@ -22,7 +22,7 @@ async function medir(pagina: Pagina, regiao: string): Promise<number> {
   await pagina.rodar(`window.__palco.montar({ regiao: '${regiao}', limpo: 50 })`);
   const segundos: number[] = [];
   for (let i = 0; i < TEMPOS; i++) {
-    await abrir(pagina, BASE, '!!window.__game');
+    await abrir(pagina, BASE, '!!window.__jogo');
     segundos.push(Number(await pagina.rodar('performance.now()')) / 1000);
   }
   return segundos.sort((a, b) => a - b)[Math.floor(TEMPOS / 2)] ?? 0;

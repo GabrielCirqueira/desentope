@@ -114,9 +114,9 @@ try {
   const nomes = process.env.T ? process.env.T.split(',') : TELAS;
   for (const nome of nomes) {
     await mudarTamanho(...TAMANHOS[0]);
-    await pagina.rodar('delete window.__ready');
+    await pagina.rodar('delete window.__pronto');
     await pagina.enviar('Page.navigate', { url: `${BASE}&tela=${nome}` });
-    for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__ready')); i++)
+    for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__pronto')); i++)
       await sleep(300);
     await sleep(ASSENTAMENTO_EM_MS);
     for (const [largura, altura] of TAMANHOS) {

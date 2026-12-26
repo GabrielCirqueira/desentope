@@ -1,3 +1,4 @@
+// O movimento da vassoura na mão.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Esfregar: vai para a frente e volta, com o cabo balançando junto. */

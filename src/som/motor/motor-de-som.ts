@@ -1,3 +1,4 @@
+// Toca os sons, com volume, tom e repetição.
 import { AUDIO, FANFARRAS, type NomeDoSom, SONS, type Som } from '#configuracao/som/sons';
 import { escolherVitima } from '#som/motor/canais';
 import { decodificar } from '#som/motor/decodificar';

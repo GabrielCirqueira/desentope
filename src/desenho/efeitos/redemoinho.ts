@@ -1,3 +1,4 @@
+// O redemoinho da água no final do bueiro.
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import type { Final } from '#regras/final/final';
 

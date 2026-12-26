@@ -1,3 +1,4 @@
+// A textura de detalhe fino, feita no carregamento.
 import {
   DataTexture,
   LinearFilter,

@@ -1,3 +1,4 @@
+// A partida aberta: guarda o estado, junta as ações e dá os passos.
 import { type CanalDoEvento, criarCanalDoEvento } from '#aplicacao/ciclo/canal-de-eventos';
 import { criarEstadoDaEntrada, type EstadoDaEntrada } from '#entrada/intencao';
 import type { Acao } from '#regras/partida/acoes';

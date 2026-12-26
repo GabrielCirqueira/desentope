@@ -50,6 +50,6 @@ export function exporGanchoDaRegiao(painel: Painel, jogo: Jogo, desenho: Desenho
   });
   if (!import.meta.env.DEV) return;
   Object.assign(window, {
-    __enterRegion: (regiao: IdDaRegiao) => irParaRegiao(painel, jogo, desenho, regiao),
+    __irParaRegiao: (regiao: IdDaRegiao) => irParaRegiao(painel, jogo, desenho, regiao),
   });
 }

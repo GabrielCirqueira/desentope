@@ -1,3 +1,4 @@
+// Borboletas, passarinhos e luzes do parque.
 import {
   Color,
   type Group,

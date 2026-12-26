@@ -1,3 +1,4 @@
+// O final do bueiro na tela: tampão rachando e água descendo.
 import { type Object3D, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';

@@ -1,3 +1,4 @@
+// O que a pessoa pode pedir ao jogo.
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';

@@ -1,3 +1,4 @@
+// A lista dos raros, quanto valem e como aparecem.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
@@ -54,7 +55,7 @@ export const DESENHO_DO_RARO = {
 
 /** A pista de um raro escondido: som e um brilho rápido, a poucos metros. */
 export const DICA_DO_RARO = {
-  meters: 4,
+  metros: 4,
   intervaloEmSegundos: 3.5,
   claraoEmSegundos: 0.6,
   /** Longe, na borda, o som sai a esta parte do volume. */

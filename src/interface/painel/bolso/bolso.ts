@@ -11,8 +11,8 @@ import { t } from '#textos/textos';
 export function criarBolso(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'bolso');
   const dinheiro = criarDinheiro(caixa);
-  const compost = criarElemento(caixa, 'adubo');
-  compost.hidden = true;
+  const adubo = criarElemento(caixa, 'adubo');
+  adubo.hidden = true;
   const lugares = criarLugares(caixa);
   return {
     ganho: dinheiro.ganho,
@@ -32,9 +32,9 @@ export function criarBolso(pai: HTMLElement) {
       if (!ganho) return;
       dinheiro.atualizar(estado);
       // O adubo só existe no parque.
-      compost.hidden = estado.regiao !== 'park';
-      if (!compost.hidden) {
-        compost.textContent = t('hud.compost', { quantidade: aduboDe(estado) });
+      adubo.hidden = estado.regiao !== 'park';
+      if (!adubo.hidden) {
+        adubo.textContent = t('hud.compost', { quantidade: aduboDe(estado) });
       }
       lugares.atualizar(estado);
     },

@@ -1,3 +1,4 @@
+// O que cada loja aberta melhora.
 import { type IdDaVantagem, VANTAGENS } from '#configuracao/reabertura/lojas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

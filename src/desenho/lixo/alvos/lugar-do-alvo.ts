@@ -1,3 +1,4 @@
+// Posição, giro e tamanho de cada alvo na tela.
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';

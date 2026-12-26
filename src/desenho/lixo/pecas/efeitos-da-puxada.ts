@@ -1,3 +1,4 @@
+// Tudo que responde a uma puxada: lascas, tremor e peças voando.
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { MARCOS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';

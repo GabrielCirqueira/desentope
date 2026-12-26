@@ -1,3 +1,4 @@
+// O jogo no navegador: guardar, tela cheia e sair.
 import type { Plataforma } from '#plataforma/plataforma';
 
 const PREFIXO = 'bueiro.';

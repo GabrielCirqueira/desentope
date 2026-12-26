@@ -1,3 +1,4 @@
+// O ajuste final de cor da imagem.
 import { CustomToneMapping, ShaderChunk, type WebGLRenderer } from 'three';
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 

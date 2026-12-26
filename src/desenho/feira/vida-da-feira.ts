@@ -1,3 +1,4 @@
+// O movimento da feira: bandeirinhas e enfeites das barracas prontas.
 import {
   BufferGeometry,
   Color,

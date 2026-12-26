@@ -1,3 +1,4 @@
+// A mochila: quanto leva e quanto cabe.
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 // A mochila guarda quantidade por camada: uma viagem pode misturar valores diferentes.

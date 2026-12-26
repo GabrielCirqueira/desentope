@@ -1,3 +1,4 @@
+// Comprar melhorias: preço, limite e efeito.
 import {
   type IdDaMelhoria,
   MELHORIAS,

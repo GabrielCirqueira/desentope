@@ -1,3 +1,4 @@
+// Confere o arquivo salvo antes de usar.
 import { partidaDoArquivo } from '#plataforma/partida-salva/arquivo-para-estado';
 import { converter, VERSAO_DO_SALVAMENTO } from '#plataforma/partida-salva/conversoes';
 import { partidaParaArquivo } from '#plataforma/partida-salva/estado-para-arquivo';

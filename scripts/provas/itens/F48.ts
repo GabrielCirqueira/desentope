@@ -150,7 +150,7 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
 }
 
 async function naAjuda(p: Palco, { conferir, aperta }: Ferramentas): Promise<void> {
-  await p.rodar("window.__palco.telas.go('paused'); window.__palco.telas.go('help')");
+  await p.rodar("window.__palco.telas.ir('paused'); window.__palco.telas.ir('help')");
   await espera(400);
   const abas = ['limpe', 'praca-viva', 'feira', 'parque'];
   for (const [i, nome] of abas.entries()) {
@@ -158,7 +158,7 @@ async function naAjuda(p: Palco, { conferir, aperta }: Ferramentas): Promise<voi
     await p.foto(`${i + 2}-ajuda-${nome}`);
   }
   await p.montar({ limpo: 20 });
-  await p.rodar("window.__palco.telas.go('paused'); window.__palco.telas.go('help')");
+  await p.rodar("window.__palco.telas.ir('paused'); window.__palco.telas.ir('help')");
   const vistas = await p.rodar(
     "document.querySelectorAll('.help-pages .aba:not([hidden])').length",
   );

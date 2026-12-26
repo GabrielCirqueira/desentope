@@ -1,3 +1,4 @@
+// A entrada do jogo: carrega modelos e opções e começa a sessão.
 import type { WebGLRenderer } from 'three';
 import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
 import { carregarLetras } from '#aplicacao/abertura/letras';
@@ -61,7 +62,7 @@ function nivelDoDesenvolvimento(busca: string): keyof typeof AJUSTES_DA_QUALIDAD
 function fotoCarregandoDasSeguradas(carregando: ReturnType<typeof criarTelaCarregando>): boolean {
   if (!import.meta.env.DEV || !window.location.search.includes('tela=Carregando')) return false;
   carregando.definirProgresso(0.67);
-  Object.assign(window, { __ready: true });
+  Object.assign(window, { __pronto: true });
   return true;
 }
 
@@ -89,10 +90,10 @@ function exporDepuracao(
   nomeDaPlaca: string | null | undefined,
 ): void {
   Object.assign(window, {
-    __quality: { level: nivel, gpuName: nomeDaPlaca },
-    __view: desenho,
-    __programs: () => desenhista.info.programs?.length ?? 0,
-    __memory: () => ({ ...desenhista.info.memory }),
+    __qualidade: { nivel, placa: nomeDaPlaca },
+    __desenho: desenho,
+    __programas: () => desenhista.info.programs?.length ?? 0,
+    __memoria: () => ({ ...desenhista.info.memory }),
     // Ler um pixel obriga a placa a terminar o desenho: sem isto a medição conta só o pedido.
     __sync: () => {
       const gl = desenhista.getContext();
@@ -144,7 +145,7 @@ async function abrirGanchosDoDesenvolvimento(
   if (tela) await abrirTelaPedida(tela, dependencias);
   if (palco) (await import('#aplicacao/desenvolvimento/palco')).abrirPalco(dependencias);
   // Só para a partida automática de `testes/horas`.
-  if (busca.includes('soak')) Object.assign(window, { __game: dependencias.jogo });
+  if (busca.includes('soak')) Object.assign(window, { __jogo: dependencias.jogo });
 }
 
 async function principal(raiz: HTMLElement): Promise<void> {
@@ -190,7 +191,7 @@ async function principal(raiz: HTMLElement): Promise<void> {
     `${nivel} · ${escolha} · ${nomeDaPlaca ?? '?'}`,
   );
   const desempenho = import.meta.env.DEV ? criarGravadorDoDesempenho(desenhista) : null;
-  if (desempenho) Object.assign(window, { __perf: desempenho });
+  if (desempenho) Object.assign(window, { __desempenho: desempenho });
   const resolucao = criarResolucaoAjustavel(desenhista, raiz, ajuste);
   const qualidadeDaVigia = comecarVigiaDaQualidade({
     raiz,
@@ -223,7 +224,7 @@ async function principal(raiz: HTMLElement): Promise<void> {
       { desenho, jogo, telas, ciclo, plataforma },
       desenvolvimento.palco,
     );
-  // Só em desenvolvimento: o que a pessoa fez, para o relatório (`window.__playLog`).
+  // Só em desenvolvimento: o que a pessoa fez, para o relatório (`window.__registro`).
   if (import.meta.env.DEV) registroDaPartida = criarRegistroDaPartida(jogo);
 }
 

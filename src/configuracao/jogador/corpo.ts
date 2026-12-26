@@ -1,3 +1,4 @@
+// Números do corpo da pessoa: altura, velocidades, pulo e deslize.
 export const JOGADOR = {
   /** Folga entre o centro da pessoa e uma borda ou obstáculo. */
   raioEmMetros: 0.3,

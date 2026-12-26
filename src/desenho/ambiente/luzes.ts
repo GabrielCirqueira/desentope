@@ -1,3 +1,4 @@
+// As luzes da cena.
 import { DirectionalLight, HemisphereLight, type Scene } from 'three';
 import { ILUMINACAO } from '#configuracao/ambiente/luz-fixa';
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';

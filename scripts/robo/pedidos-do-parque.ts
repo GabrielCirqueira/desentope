@@ -41,7 +41,7 @@ function etapa(semente: number, sujo: number): EstadoDoJogo {
   for (let i = 0; i < 3 && i < dadosDe(estado).consertos.length; i++)
     estado.reabertura.consertado[i] = true;
   estado.dinheiro = 100_000;
-  estado.reabertura.compost = 100;
+  estado.reabertura.adubo = 100;
   estado.niveis.strength = 18;
   for (const ferramenta of IDS_DAS_FERRAMENTAS_DE_GARI) estado.ferramentas.niveis[ferramenta] = 1;
   return estado;

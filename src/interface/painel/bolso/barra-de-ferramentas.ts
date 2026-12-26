@@ -1,3 +1,4 @@
+// A barra de ferramentas do painel.
 import {
   BARRA_DE_FERRAMENTAS,
   LUGARES_DA_BARRA_DE_FERRAMENTAS,

@@ -1,3 +1,4 @@
+// Números da câmera: campo de visão, menu e abertura.
 export const CAMERA = {
   fovDegrees: 75,
   pertoEmMetros: 0.05,

@@ -5,7 +5,7 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { podeFicarEm } from '#regras/jogador/jogador';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
-export const CELULA_EM_METROS = LODO.meters / LODO.tamanhoDaGrade;
+export const CELULA_EM_METROS = LODO.metros / LODO.tamanhoDaGrade;
 /** Casa fora do alcance: não conta. */
 export const SEM_ZONA = -1;
 

@@ -1,3 +1,4 @@
+// O céu guardado numa imagem, para não ser refeito a cada quadro.
 import {
   BackSide,
   CubeCamera,

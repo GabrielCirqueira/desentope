@@ -1,3 +1,4 @@
+// Gotas de água.
 import { BufferAttribute, BufferGeometry, Points, PointsMaterial, type Scene } from 'three';
 import { DESENHO_DA_FERRAMENTA_DO_CHAO as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
 

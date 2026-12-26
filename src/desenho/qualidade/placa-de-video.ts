@@ -1,3 +1,4 @@
+// Descobre o nome da placa de vídeo.
 import { QUALIDADE } from '#configuracao/qualidade/niveis';
 
 /** Nome da placa que o navegador está usando de verdade, ou null se ele não diz. */

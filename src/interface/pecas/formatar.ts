@@ -1,3 +1,4 @@
+// Escreve números, dinheiro e tempo do jeito que a pessoa lê.
 import { t } from '#textos/textos';
 
 const UNIDADES = [

@@ -15,7 +15,7 @@ export interface ItemDoMapa {
 export interface Mapa {
   gridMeters: number;
   /** Altura da água no começo: na altura do joelho. */
-  waterMeters: number;
+  aguaEmMetros: number;
   /** Uma letra por casa da grade (ver docs/referencia/kit-modular.md). */
   map: readonly string[];
   items: readonly ItemDoMapa[];
@@ -63,7 +63,7 @@ export function interpretarMapa(bruto: unknown): Mapa {
   if (!ehRegistro(bruto)) throw new Error('O mapa da praça não é um objeto');
   const { gridMeters: gradeEmMetros, waterMeters: aguaEmMetros, map: mapa, items: itens } = bruto;
   if (typeof gradeEmMetros !== 'number' || typeof aguaEmMetros !== 'number') {
-    throw new Error('O mapa da praça não tem gridMeters e waterMeters');
+    throw new Error('O mapa da praça não tem gridMeters e aguaEmMetros');
   }
   if (!Array.isArray(mapa) || !mapa.every((linha) => typeof linha === 'string')) {
     throw new Error('O mapa da praça não tem o desenho em letras');
@@ -71,7 +71,7 @@ export function interpretarMapa(bruto: unknown): Mapa {
   if (!Array.isArray(itens)) throw new Error('O mapa da praça não tem a lista de peças');
   return {
     gridMeters: gradeEmMetros,
-    waterMeters: aguaEmMetros,
+    aguaEmMetros: aguaEmMetros,
     map: mapa as string[],
     items: itens.map(interpretarItem),
   };

@@ -1,3 +1,4 @@
+// Qual som cada acontecimento toca.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { IdDaFerramenta } from '#configuracao/ferramentas/comum/ferramentas';
 import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
@@ -108,7 +109,7 @@ function reagirAGesto(audio: MotorDoAudio, evento: EventoDoJogo): void {
   reagirAGolpe(audio, evento);
   if (evento.type === 'paJogada') {
     audio.tocar('shovel');
-    if (evento.quality === 'good') audio.tocar('cleanStep');
+    if (evento.qualidade === 'good') audio.tocar('cleanStep');
   }
   if (evento.type === 'rasteloSolto') {
     audio.tocar('pullLeaves');

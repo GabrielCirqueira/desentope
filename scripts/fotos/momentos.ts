@@ -23,7 +23,7 @@ const segurarBotao = (cada = '') => `const step = g.passo;
 
 /** Põe a pessoa a `back` metros do alvo, mirando o centro dele, e segura o botão. */
 const seguradaEm = (tipo: string, fundo: number, centroEmMetros: number) => `(() => {
-  const g = window.__game;
+  const g = window.__jogo;
   const t = g.estado.alvos.find((x) => x.tipo === '${tipo}' && x.area === 0 && x.pecasRestantes > 0);
   const p = { x: t.x, y: t.y, z: t.z + ${fundo}, giro: 0,
     inclinacao: Math.atan2(${centroEmMetros} - 1.6, ${fundo}) };
@@ -47,7 +47,7 @@ interface Momento {
 
 /** Anda para o norte limpando e vira de um lado para o outro, para se ver o peso da ferramenta. */
 const caminhadaELimpeza = `(() => {
-  const g = window.__game;
+  const g = window.__jogo;
   let t = 0;
   // Em volta do ralo da primeira área, onde o lodo é fino.
   const d = g.state.targets.find((x) => x.kind === 'drain' && x.area === 0);
@@ -96,7 +96,7 @@ const MOMENTOS: Momento[] = [
   {
     nome: 'ferramenta',
     consulta: 'dinheiro=900000',
-    entre: "window.__game.fazer({ type: 'comprarMelhoria', melhoria: 'size' })",
+    entre: "window.__jogo.fazer({ type: 'comprarMelhoria', melhoria: 'size' })",
     fotos: 10,
     intervaloEmMs: 1500,
   },
@@ -132,9 +132,9 @@ async function registrar(pagina: Pagina, nome: string, segundos: number): Promis
 }
 
 async function fotografar(pagina: Pagina, momento: Momento): Promise<void> {
-  await pagina.rodar('delete window.__game');
+  await pagina.rodar('delete window.__jogo');
   await pagina.enviar('Page.navigate', { url: `${BASE}&${momento.consulta}` });
-  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__game')); i++)
+  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__jogo')); i++)
     await sleep(300);
   await sleep(ASSENTAMENTO_EM_MS);
   if (momento.script) await pagina.rodar(momento.script);

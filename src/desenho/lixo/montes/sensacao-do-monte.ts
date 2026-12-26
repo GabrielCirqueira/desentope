@@ -1,3 +1,4 @@
+// O monte encolhendo e balançando enquanto se mexe nele.
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** O que se vê do monte neste quadro: o tamanho suavizado e o quanto ele se inclina. */

@@ -1,3 +1,4 @@
+// Catar os soltos do mesmo punhado de uma vez.
 import { CATAR } from '#configuracao/lixo/soltos';
 import { espacoDoCarrinho } from '#regras/feira/carrinho';
 import { aplicarDano, type Potencia } from '#regras/lixo/alvos/alvos';

@@ -1,3 +1,4 @@
+// As opções de quem joga: valida as gravadas e avisa quando mudam.
 import { type ChaveDaOpcao, OPCOES, type Opcoes } from '#configuracao/partida/opcoes';
 
 function sanearValor(chave: ChaveDaOpcao, valor: unknown): number | boolean | string {

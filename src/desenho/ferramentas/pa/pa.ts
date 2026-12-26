@@ -116,10 +116,10 @@ export function criarDesenhoDaPa(
     }
     // Para a mochila, cai cada vez mais depressa; para a caçamba, é um arremesso.
     objeto.position.lerpVectors(from, ate, arremessado ? t : t * t);
-    const arc = arremessado
+    const arco = arremessado
       ? DESENHO_DA_PA.arcoDoArremessoEmMetros
       : DESENHO_DA_PA.arcoDoVooEmMetros;
-    objeto.position.y += Math.sin(Math.PI * t) * arc;
+    objeto.position.y += Math.sin(Math.PI * t) * arco;
     objeto.rotation.set(t * DESENHO_DA_PA.rodopioDoVooEmRadianos, 0, t);
     const { escalaDoVoo } = DESENHO_DA_PA;
     const escalaDoFimDoVoo = arremessado ? escalaDoVoo : DESENHO_DA_PA.escalaDoFimDoVoo;

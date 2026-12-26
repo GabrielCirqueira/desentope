@@ -1,3 +1,4 @@
+// O que a mira diz diante de conserto, porta ou morador.
 import { PEDIDO } from '#configuracao/pedidos/pedidos';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { finalOcupado } from '#regras/final/final-ocupado';

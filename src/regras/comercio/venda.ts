@@ -1,3 +1,4 @@
+// Vender o que está na mochila, segurando E na caçamba.
 import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
 import { VENDENDO } from '#configuracao/comercio/venda';
 import { FATOR_DO_DINHEIRO_DA_FEIRA } from '#configuracao/feira/areas-da-feira';

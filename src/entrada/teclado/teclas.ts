@@ -1,3 +1,4 @@
+// Qual tecla faz o quê.
 export type Atalho =
   'forward' | 'back' | 'left' | 'right' | 'pull' | 'interact' | 'pause' | 'run' | 'jump' | 'crouch';
 

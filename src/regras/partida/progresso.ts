@@ -1,3 +1,4 @@
+// Quanto falta limpar, em peças e em porcentagem.
 import { PONTOS_DA_SUJEIRA } from '#configuracao/lodo/lodo';
 import { pegarRegiao } from '#configuracao/regioes/regioes';
 import { pegarPecasDoTotal, pegarPecasRestantes } from '#regras/lixo/areas/areas';
@@ -5,7 +6,7 @@ import { pegarLodoLimpo } from '#regras/lodo/lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-export { pegarPecasDoTotal as getTotalPieces } from '#regras/lixo/areas/areas';
+export { pegarPecasDoTotal } from '#regras/lixo/areas/areas';
 
 /** Quantos lixos ainda faltam na partida inteira, somando as áreas. */
 export function pegarPecasDaPartida(estado: EstadoDoJogo): number {

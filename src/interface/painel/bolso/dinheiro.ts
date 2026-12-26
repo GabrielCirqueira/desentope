@@ -1,3 +1,4 @@
+// O dinheiro no painel.
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarDinheiro } from '#interface/pecas/formatar';

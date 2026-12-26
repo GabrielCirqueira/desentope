@@ -1,3 +1,4 @@
+// Monta os grupos da cena: raros, final, consertos e objetos grandes.
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';

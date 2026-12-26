@@ -1,3 +1,4 @@
+// O raro escondido que está por perto.
 import { type IdDoRaro, RAROS } from '#configuracao/raros/raros';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarEsconderijoDoRaro, pegarRarosVisiveis } from '#regras/raros/raros';
@@ -34,7 +35,7 @@ function listarRarosEscondidos(
   return paraFora;
 }
 
-/** O raro ainda escondido mais perto, até `meters` de distância; ou null. */
+/** O raro ainda escondido mais perto, até `metros` de distância; ou null. */
 export function pegarRaroEscondidoPerto(
   estado: EstadoDoJogo,
   metros: number,

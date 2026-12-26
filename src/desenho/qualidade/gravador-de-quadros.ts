@@ -1,3 +1,4 @@
+// Mede quanto tempo cada quadro leva. Só em desenvolvimento.
 import type { WebGLRenderer } from 'three';
 
 export interface RelatorioDoDesempenho {
@@ -25,7 +26,7 @@ export function resumirQuadros(quadroEmSegundos: readonly number[]) {
   };
 }
 
-/** Grava os quadros para a medição. Só em desenvolvimento: `__perf.report()` no console. */
+/** Grava os quadros para a medição. Só em desenvolvimento: `__desempenho.report()` no console. */
 export function criarGravadorDoDesempenho(desenhista: WebGLRenderer) {
   let quadros: number[] = [];
   let chamadasDoDesenhoMaximo = 0;

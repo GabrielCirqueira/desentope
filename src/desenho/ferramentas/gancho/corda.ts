@@ -1,3 +1,4 @@
+// A corda do gancho.
 import {
   BufferAttribute,
   BufferGeometry,

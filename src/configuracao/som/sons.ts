@@ -1,3 +1,4 @@
+// A lista dos sons: arquivo, volume e variação de cada um.
 export interface Som {
   arquivos: readonly string[];
   volume: number;
@@ -226,9 +227,9 @@ export const VIDA_DO_SOM = {
   /** Na praça: os canteiros e as covas das árvores são grama; o café e a pipoca, deck de madeira. */
   gramaDaPraca: {
     models: ['kit/sidewalk-tree', 'props/flower-bed', 'props/planter-square'],
-    meters: 1.8,
+    metros: 1.8,
   },
-  pisoDaPraca: { models: ['props/cafe-table', 'props/popcorn-cart'], meters: 2.2 },
+  pisoDaPraca: { models: ['props/cafe-table', 'props/popcorn-cart'], metros: 2.2 },
   /** O passo no deck vale a esta distância de uma barraca montada ou do coreto. */
   pisoEmMetros: 2.2,
 } as const;

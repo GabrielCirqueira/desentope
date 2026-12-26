@@ -1,3 +1,4 @@
+// Lê e grava o que fica guardado entre uma vez e outra: opções, melhor tempo e partida.
 import { CHAVE_DAS_CONQUISTAS } from '#aplicacao/partida/conquistas';
 import { IDS_DA_MELHORIA, MELHORIAS } from '#configuracao/comercio/melhorias';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';

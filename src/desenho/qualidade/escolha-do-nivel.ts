@@ -1,3 +1,4 @@
+// Decide o nível de imagem.
 import { NIVEIS_DA_QUALIDADE, type NivelDaQualidade } from '#configuracao/qualidade/niveis';
 
 /** Qual nível usar: o que a pessoa escolheu, ou, no automático, pelo nome da placa. */

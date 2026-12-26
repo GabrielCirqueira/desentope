@@ -1,3 +1,4 @@
+// Lê o controle de videogame.
 import type { EstadoDaEntrada } from '#entrada/intencao';
 
 /** Os números do controle: vêm de `config/gamepad.ts`, entregues por quem liga a entrada. */

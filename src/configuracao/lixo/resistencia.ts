@@ -1,3 +1,4 @@
+// Os 8 materiais da praça: peças, resistência e preço.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 
 // Camadas do entupimento, de cima para baixo. Ver a tabela em docs/referencia/jogo.md.

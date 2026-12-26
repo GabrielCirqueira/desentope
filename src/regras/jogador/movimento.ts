@@ -1,3 +1,4 @@
+// O movimento do corpo: andar, correr, pular e deslizar.
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import type { PoseDoJogador } from '#regras/jogador/jogador';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';

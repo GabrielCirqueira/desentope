@@ -77,10 +77,10 @@ uniform sampler2D uSludge, uWet;
 uniform vec3 uSludgeTint;
 vec4 sludgeDetail;
 float wetAt(vec2 p) {
-  return texture2D(uWet, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.meters.toFixed(1)}).r;
+  return texture2D(uWet, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)}).r;
 }
 float sludgeAt(vec2 p) {
-  float m = texture2D(uSludge, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.meters.toFixed(1)}).r;
+  float m = texture2D(uSludge, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)}).r;
   if (m < .004) return 0.;
   // A borda é irregular: o detalhe empurra o limite para um lado e para o outro.
   sludgeDetail = texture2D(uDetail, p * .27);

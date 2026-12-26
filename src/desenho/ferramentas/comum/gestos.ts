@@ -1,3 +1,4 @@
+// O que os gestos das ferramentas mostram fora da mão.
 import type { PerspectiveCamera, Scene } from 'three';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';

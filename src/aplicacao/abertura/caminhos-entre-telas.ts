@@ -1,3 +1,4 @@
+// As telas do jogo e para onde cada uma pode ir.
 export type Tela =
   | 'title'
   | 'menu'
@@ -45,7 +46,7 @@ export function criarTelas(aoMudar: (tela: Tela, from: Tela) => void) {
   // De onde as opções e a confirmação foram abertas.
   let abertura: Tela = 'menu';
 
-  const go = (proximo: Tela): boolean => {
+  const ir = (proximo: Tela): boolean => {
     if (!PASSAGENS[atual].includes(proximo)) return false;
     const from = atual;
     if (CAMADAS.includes(proximo)) abertura = from;
@@ -59,10 +60,10 @@ export function criarTelas(aoMudar: (tela: Tela, from: Tela) => void) {
     /** A praça está de fundo do menu, e não da partida. */
     sobreMenu: () =>
       atual === 'title' || atual === 'menu' || (CAMADAS.includes(atual) && abertura === 'menu'),
-    go,
+    ir,
     fundo(): boolean {
       const alvo = alvoDoFundo(atual, abertura);
-      return alvo !== null && go(alvo);
+      return alvo !== null && ir(alvo);
     },
   };
 }

@@ -61,7 +61,7 @@ export function criarImpactos(cena: Scene, modelos: AcervoDeModelos) {
   const ralos = criarDesenhoDoRalo(cena, modelos);
   const vida = criarVidaDoAmbiente(cena, modelos);
   return {
-    waterMeters: ralos.regar,
+    aguaEmMetros: ralos.regar,
     /** O objeto grande pousou no caminhão. */
     batidaDoCaminhao: caminhao.bater,
     /** Verdadeiro enquanto o desenho deve ficar parado. */

@@ -47,3 +47,136 @@ Escape                 tecla
 Enter                  tecla
 XDG_CONFIG_HOME        Linux
 URL                    navegador
+BAKE                   texto dos sombreadores (GLSL)
+COATED                 texto dos sombreadores (GLSL)
+DETAIL_FULL            texto dos sombreadores (GLSL)
+HELD                   texto dos sombreadores (GLSL)
+uAlive                 texto dos sombreadores (GLSL)
+uCenter                texto dos sombreadores (GLSL)
+uCloud                 texto dos sombreadores (GLSL)
+uCloudShade            texto dos sombreadores (GLSL)
+uColor                 texto dos sombreadores (GLSL)
+uCover                 texto dos sombreadores (GLSL)
+uDetail                texto dos sombreadores (GLSL)
+uEmissive              texto dos sombreadores (GLSL)
+uFan                   texto dos sombreadores (GLSL)
+uFloor                 texto dos sombreadores (GLSL)
+uFloorArea             texto dos sombreadores (GLSL)
+uGlow                  texto dos sombreadores (GLSL)
+uGrass                 texto dos sombreadores (GLSL)
+uGrime                 texto dos sombreadores (GLSL)
+uHalf                  texto dos sombreadores (GLSL)
+uHeight                texto dos sombreadores (GLSL)
+uHorizon               texto dos sombreadores (GLSL)
+uImage                 texto dos sombreadores (GLSL)
+uMid                   texto dos sombreadores (GLSL)
+uNoise                 texto dos sombreadores (GLSL)
+uOpacity               texto dos sombreadores (GLSL)
+uPalette               texto dos sombreadores (GLSL)
+uReflectMatrix         texto dos sombreadores (GLSL)
+uReflectOn             texto dos sombreadores (GLSL)
+uReflection            texto dos sombreadores (GLSL)
+uSkyHorizon            texto dos sombreadores (GLSL)
+uSkyTop                texto dos sombreadores (GLSL)
+uSludge                texto dos sombreadores (GLSL)
+uSludgeTint            texto dos sombreadores (GLSL)
+uSun                   texto dos sombreadores (GLSL)
+uSwirl                 texto dos sombreadores (GLSL)
+uTime                  texto dos sombreadores (GLSL)
+uTop                   texto dos sombreadores (GLSL)
+uTurn                  texto dos sombreadores (GLSL)
+uWater                 texto dos sombreadores (GLSL)
+uWet                   texto dos sombreadores (GLSL)
+value                  texto dos sombreadores (GLSL)
+emissive               Three.js
+near                   Three.js
+bottom                 Three.js
+top                    Three.js
+frustum                Three.js
+width                  Three.js
+height                 Three.js
+dot                    Three.js
+min                    HTML
+max                    HTML
+step                   HTML
+HudBanca               nome de tela no endereço ?tela=
+HudCadeado             nome de tela no endereço ?tela=
+HudGrande              nome de tela no endereço ?tela=
+HudPrateleira          nome de tela no endereço ?tela=
+HudRalo                nome de tela no endereço ?tela=
+HudTampao              nome de tela no endereço ?tela=
+start                  nome de câmera no endereço ?camera=
+mid                    nome de câmera no endereço ?camera=
+end                    nome de câmera no endereço ?camera=
+bell                   nome de som
+bike                   nome de som
+blowerLoop             nome de som
+scrub                  nome de som
+sweep                  nome de som
+pan                    nome de som
+clog                   pasta de modelos
+drains                 pasta de modelos
+people                 pasta de modelos
+piles                  pasta de modelos
+props                  pasta de modelos
+scenery                pasta de modelos
+stations               pasta de modelos
+tools                  pasta de modelos
+trash                  pasta de modelos
+boots                  partida salva antiga
+held                   partida salva antiga
+levels                 partida salva antiga
+money                  partida salva antiga
+price                  partida salva antiga
+gpuName                nível guardado no computador
+level                  nível guardado no computador
+rule                   nível guardado no computador
+floor                  arquivo da luz gravada
+minX                   arquivo da luz gravada
+minZ                   arquivo da luz gravada
+offset                 arquivo da luz gravada
+meters                 arquivo da luz gravada
+dumpsterNorth          ponto de uso, igual ao mapa
+no                     português: a palavra existe igual em inglês (pose, no)
+pose                   português: a palavra existe igual em inglês (pose, no)
+Pose                   português: a palavra existe igual em inglês (pose, no)
+DesvioDaPose           português: a palavra existe igual em inglês (pose, no)
+PoseDoJogador          português: a palavra existe igual em inglês (pose, no)
+PoseDoMorador          português: a palavra existe igual em inglês (pose, no)
+areaNoPonto            português: a palavra existe igual em inglês (pose, no)
+bateNoObstaculo        português: a palavra existe igual em inglês (pose, no)
+centroNoBloco          português: a palavra existe igual em inglês (pose, no)
+colocarNoPortao        português: a palavra existe igual em inglês (pose, no)
+copiarPose             português: a palavra existe igual em inglês (pose, no)
+criarPoseDoJogador     português: a palavra existe igual em inglês (pose, no)
+encaixarNoLimpoAbaixo  português: a palavra existe igual em inglês (pose, no)
+estavaNoChao           português: a palavra existe igual em inglês (pose, no)
+machadoDaPose          português: a palavra existe igual em inglês (pose, no)
+marretaDaPose          português: a palavra existe igual em inglês (pose, no)
+misturarPose           português: a palavra existe igual em inglês (pose, no)
+noAr                   português: a palavra existe igual em inglês (pose, no)
+noCarrinho             português: a palavra existe igual em inglês (pose, no)
+noChao                 português: a palavra existe igual em inglês (pose, no)
+noMaximo               português: a palavra existe igual em inglês (pose, no)
+noMenu                 português: a palavra existe igual em inglês (pose, no)
+noMonte                português: a palavra existe igual em inglês (pose, no)
+noNivel                português: a palavra existe igual em inglês (pose, no)
+noParque               português: a palavra existe igual em inglês (pose, no)
+noVoo                  português: a palavra existe igual em inglês (pose, no)
+pecasRestantesNoMais   português: a palavra existe igual em inglês (pose, no)
+pernasDaPose           português: a palavra existe igual em inglês (pose, no)
+porNoLugar             português: a palavra existe igual em inglês (pose, no)
+poseDaFreguesa         português: a palavra existe igual em inglês (pose, no)
+poseDaPa               português: a palavra existe igual em inglês (pose, no)
+poseDasCompras         português: a palavra existe igual em inglês (pose, no)
+poseDe                 português: a palavra existe igual em inglês (pose, no)
+poseDoCorredor         português: a palavra existe igual em inglês (pose, no)
+poseDoMorador          português: a palavra existe igual em inglês (pose, no)
+poseDoPassante         português: a palavra existe igual em inglês (pose, no)
+poseDoVendedorDoPeixe  português: a palavra existe igual em inglês (pose, no)
+poseDoVisitante        português: a palavra existe igual em inglês (pose, no)
+poseRodeando           português: a palavra existe igual em inglês (pose, no)
+raroNoAlcance          português: a palavra existe igual em inglês (pose, no)
+recolherMoedaDaRegiaoNoAlcance português: a palavra existe igual em inglês (pose, no)
+recolherRaroNoAlcance  português: a palavra existe igual em inglês (pose, no)
+relogioManual          português: a palavra existe igual em inglês (pose, no)

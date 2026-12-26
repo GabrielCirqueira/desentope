@@ -1,3 +1,4 @@
+// Toca as músicas e passa de uma para outra no compasso.
 import { FAIXAS, MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
 import { decodificar } from '#som/motor/decodificar';
 import { tempoDaProximaBarra } from '#som/musica/escolha-da-musica';

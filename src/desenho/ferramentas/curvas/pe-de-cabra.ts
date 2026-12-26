@@ -1,3 +1,4 @@
+// O movimento do pé de cabra na mão.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 /** Enfia a ponta e faz força para o lado, vai e volta: o pé de cabra na porta. */

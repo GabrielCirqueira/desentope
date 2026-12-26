@@ -1,3 +1,4 @@
+// Aplica as opções de quem joga ao movimento do olhar.
 import type { Opcoes } from '#configuracao/partida/opcoes';
 import type { EstadoDaEntrada } from '#entrada/intencao';
 

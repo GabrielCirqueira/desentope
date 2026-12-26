@@ -1,3 +1,4 @@
+// Cria as telas, mostra a certa e diz o que cada botão faz.
 import { criarTelas, type Tela, type Telas } from '#aplicacao/abertura/caminhos-entre-telas';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import type { Pausa } from '#aplicacao/ciclo/pausa';
@@ -68,7 +69,7 @@ export interface Fluxo {
 function comecarJogoNovo(dependencias: DependenciasDoFluxo, telas: Telas): void {
   dependencias.jogo.carregar(criarEstadoInicial(dependencias.novoSemente()));
   dependencias.aoNovoJogo();
-  telas.go('playing');
+  telas.ir('playing');
 }
 
 /** O que houve com a partida salva. */
@@ -80,28 +81,28 @@ const jaRodou = (dependencias: DependenciasDoFluxo) => dependencias.jogo.estado.
 function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
   const { ui, jogo, opcoes } = dependencias;
   const jogoNovo = () => {
-    if (jaRodou(dependencias) && telas.go('confirm')) return;
+    if (jaRodou(dependencias) && telas.ir('confirm')) return;
     comecarJogoNovo(dependencias, telas);
   };
-  const paraMenu = () => telas.go('menu');
-  const paraOpcoes = () => telas.go('options');
-  const retomar = () => telas.go('playing');
-  const aoConquistas = () => telas.go('achievements');
+  const paraMenu = () => telas.ir('menu');
+  const paraOpcoes = () => telas.ir('options');
+  const retomar = () => telas.ir('playing');
+  const aoConquistas = () => telas.ir('achievements');
   return {
-    titulo: criarTitulo(ui, () => telas.go('menu')),
+    titulo: criarTitulo(ui, () => telas.ir('menu')),
     menu: criarMenu(ui, {
       aoContinuar: retomar,
       aoNovoJogo: jogoNovo,
       aoProgresso: aoConquistas,
-      aoAjuda: () => telas.go('help'),
+      aoAjuda: () => telas.ir('help'),
       aoOpcoes: paraOpcoes,
-      aoCreditos: () => telas.go('credits'),
+      aoCreditos: () => telas.ir('credits'),
       aoSair: dependencias.sair,
     }),
     pausado: criarTelaDaPausa(ui, {
       aoRetomar: retomar,
       aoProgresso: aoConquistas,
-      aoAjuda: () => telas.go('help'),
+      aoAjuda: () => telas.ir('help'),
       aoOpcoes: paraOpcoes,
       aoMenu() {
         dependencias
@@ -130,11 +131,11 @@ function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     progresso: criarProgresso(ui, () => telas.fundo()),
     map: criarMapaDaPraca(ui, {
       aoIr(regiao) {
-        telas.go('playing');
+        telas.ir('playing');
         dependencias.irParaRegiao(regiao);
       },
-      aoAreas: () => telas.go('achievements'),
-      aoFechar: () => telas.go('playing'),
+      aoAreas: () => telas.ir('achievements'),
+      aoFechar: () => telas.ir('playing'),
     }),
     ajuda: criarAjuda(ui, () => telas.fundo()),
     creditos: criarCreditos(ui, () => telas.fundo()),
@@ -292,13 +293,13 @@ export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
   window.addEventListener('keydown', (evento) => {
     if (evento.code === 'KeyM' && !evento.repeat) {
       // M abre o mapa da cidade jogando e fecha com a mesma tecla.
-      if (telas.atual() === 'playing') telas.go('map');
+      if (telas.atual() === 'playing') telas.ir('map');
       else if (telas.atual() === 'map') telas.fundo();
       return;
     }
     if (evento.code !== 'Escape' || evento.repeat) return;
     // Jogando, o Esc pausa; nas telas, volta um passo.
-    if (telas.atual() === 'playing') telas.go('paused');
+    if (telas.atual() === 'playing') telas.ir('paused');
     else telas.fundo();
   });
   escutarSetasDoMenu(dependencias.ui);

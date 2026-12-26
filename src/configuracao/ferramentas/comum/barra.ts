@@ -1,3 +1,4 @@
+// A barra de ferramentas: espaços, teclas e ícones.
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 
 /** Os espaços da barra, na ordem: a tecla de cada um e o ícone da versão básica. */

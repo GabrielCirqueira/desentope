@@ -1,3 +1,4 @@
+// O voo de cada peça até a mochila.
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
 import { type Material, pegarMaterial } from '#configuracao/lixo/materiais';
 import { type Area, type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';

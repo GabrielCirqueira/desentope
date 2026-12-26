@@ -1,3 +1,4 @@
+// As peças girando para dentro da sucção.
 import {
   BoxGeometry,
   InstancedMesh,

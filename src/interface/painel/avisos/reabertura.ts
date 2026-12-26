@@ -1,3 +1,4 @@
+// Os avisos de conserto, loja e região.
 import { FESTA } from '#configuracao/moradores/moradores';
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
 import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';

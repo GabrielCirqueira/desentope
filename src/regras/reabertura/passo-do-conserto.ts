@@ -1,3 +1,4 @@
+// O que o E segurado faz a cada passo.
 import { PLANTIO } from '#configuracao/parque/plantio';
 import { PORTAL } from '#configuracao/regioes/regioes';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';

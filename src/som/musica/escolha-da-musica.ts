@@ -1,3 +1,4 @@
+// Qual música toca agora.
 import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
 import { BARRA_DA_MUSICA_EM_SEGUNDOS, MUSICA, type NomeDaFaixa } from '#configuracao/som/musicas';
 import type { EstadoDoJogo } from '#regras/partida/estado';

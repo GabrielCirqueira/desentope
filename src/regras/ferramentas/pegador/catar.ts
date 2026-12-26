@@ -42,11 +42,12 @@ function maisPertoSolto(estado: EstadoDoJogo, busca: Busca): number {
     const dx = alvo.x - x;
     const dz = alvo.z - z;
     const distancia = Math.hypot(dx, dz);
-    const dot =
+    const produto =
       distancia < 1e-6
         ? busca.paraProduto
         : (dx * -Math.sin(giro) + dz * -Math.cos(giro)) / distancia;
-    if (distancia > melhorDistancia || dot < busca.deProduto || dot > busca.paraProduto) continue;
+    if (distancia > melhorDistancia || produto < busca.deProduto || produto > busca.paraProduto)
+      continue;
     if (!tiraDaFerramenta(estado.ferramentas.segurado, alvo)) continue;
     melhor = indice;
     melhorDistancia = distancia;

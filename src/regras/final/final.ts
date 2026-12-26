@@ -1,3 +1,4 @@
+// O final: o tampão do bueiro, a água escoando e a cidade limpa.
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';

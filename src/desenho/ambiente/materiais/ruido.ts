@@ -1,3 +1,4 @@
+// Sorteio pronto numa imagem, para os sombreadores não calcularem.
 import { DataTexture, LinearFilter, RedFormat, RepeatWrapping, UnsignedByteType } from 'three';
 
 const TAMANHO = 256;

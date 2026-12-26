@@ -1,3 +1,4 @@
+// A ferramenta que aparece na mão e a troca entre elas.
 import { Group, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { ANEIS_DO_NIVEL } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import {
@@ -170,7 +171,7 @@ export function criarDesenhoDaFerramenta(modelos: AcervoDeModelos): DesenhoDaFer
       segurado = valor;
     },
     parte: (nome) => atual?.objeto.getObjectByName(nome) ?? null,
-    desvioDaMao: () => atual?.offset ?? null,
+    desvioDaMao: () => atual?.desvio ?? null,
     pegarContinuo() {
       const pronto = segurado && cena.visible && trocaRestante === 0 && mostrado !== null;
       return pronto && mostrado ? (SENSACAO_DA_FERRAMENTA[mostrado].continuo ?? null) : null;

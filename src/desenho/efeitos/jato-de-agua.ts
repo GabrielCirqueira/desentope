@@ -1,3 +1,4 @@
+// O jato de água da mangueira.
 import { CylinderGeometry, Mesh, type Scene, ShaderMaterial, type Vector3 } from 'three';
 import { JATO } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 

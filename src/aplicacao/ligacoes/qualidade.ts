@@ -1,3 +1,4 @@
+// Escolhe o nível de imagem e vigia se o computador dá conta dele.
 import {
   lerNivelAutomatico,
   lerOpcoes,

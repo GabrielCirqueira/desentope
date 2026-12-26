@@ -1,3 +1,4 @@
+// A altura da água, que desce conforme a praça fica limpa.
 import { MUNDO } from '#configuracao/agua/agua-na-tela';
 import { FINAL } from '#configuracao/final/cena-final';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
@@ -33,8 +34,8 @@ export function pegarNivelDaAgua(estado: EstadoDoJogo): number {
 /** Aproxima a altura usada no jogo da altura calculada, sem passar da velocidade máxima. */
 export function assentarAgua(estado: EstadoDoJogo, dtEmSegundos: number): void {
   const moverMaximo = MUNDO.quedaMaximaDaAguaEmMetrosPorSegundo * dtEmSegundos;
-  const diferenca = pegarNivelDaAgua(estado) - estado.waterMeters;
-  estado.waterMeters += Math.max(-moverMaximo, Math.min(moverMaximo, diferenca));
+  const diferenca = pegarNivelDaAgua(estado) - estado.aguaEmMetros;
+  estado.aguaEmMetros += Math.max(-moverMaximo, Math.min(moverMaximo, diferenca));
 }
 
 /**
@@ -51,12 +52,12 @@ export function pegarAguaDaPracaEmMetros(estado: EstadoDoJogo): number {
     if (alvo.pecasRestantes === 0) aberto++;
   }
   if (estado.regiao === 'market') {
-    return ralos === 0 ? 0 : (MAPA_DA_FEIRA.waterMeters * (ralos - aberto)) / ralos;
+    return ralos === 0 ? 0 : (MAPA_DA_FEIRA.aguaEmMetros * (ralos - aberto)) / ralos;
   }
-  const cheio = BASE_DA_PRACA.waterMeters;
+  const cheio = BASE_DA_PRACA.aguaEmMetros;
   const ultimo = MUNDO.aguaDoFinalDaPracaEmMetros;
   const reserva = FINAL.reservaDaAguaEmMetros;
-  const nivel = estado.waterMeters;
+  const nivel = estado.aguaEmMetros;
   if (nivel < reserva) return (ultimo * nivel) / reserva;
   return ralos === 0 ? cheio : cheio - ((cheio - ultimo) * aberto) / ralos;
 }

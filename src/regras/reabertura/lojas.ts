@@ -1,3 +1,4 @@
+// Reabrir as lojas e receber o aluguel delas.
 import { FESTA } from '#configuracao/moradores/moradores';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { ehAreaLimpa } from '#regras/lixo/areas/areas';
@@ -55,7 +56,7 @@ export function segurarLoja(
   if (tabuas < LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.tabuaEmSegundos) {
     reabertura.tabuasDaLoja[indice] = tabuas + 1;
     reabertura.seguradaEmSegundos = 0;
-    eventos.push({ type: 'tabuaDaLoja', indice, plank: tabuas + 1 });
+    eventos.push({ type: 'tabuaDaLoja', indice, tabua: tabuas + 1 });
     return;
   }
   if (tabuas >= LOJA.tabuas && reabertura.seguradaEmSegundos >= LOJA.portaDeEnrolarEmSegundos) {

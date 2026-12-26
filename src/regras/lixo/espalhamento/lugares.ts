@@ -1,3 +1,4 @@
+// Os lugares livres e alcançáveis onde um lixo pode ficar.
 import { COMECO_DO_JOGADOR } from '#configuracao/jogador/corpo';
 import {
   COLOCACAO,

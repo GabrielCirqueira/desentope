@@ -14,34 +14,37 @@ const SONDAGEM_EM_MS = 15_000;
 
 const browser = await abrirNavegador(url);
 try {
-  for (let i = 0; i < 200 && !(await browser.rodar('!!window.__game')); i++) await sleep(300);
+  for (let i = 0; i < 200 && !(await browser.rodar('!!window.__jogo')); i++) await sleep(300);
   await browser.rodar(`import('/testes/horas/robo-na-pagina.ts').then((driver) => {
     window.__driver = driver;
   })`);
   /** Quadros na cena fixa, para saber se o jogo ficou mais lento com as horas. */
   const sondar = async (rotulo: string): Promise<void> => {
-    await browser.rodar('window.__driver.mostrarCenaDaSondagem(window.__game)');
+    await browser.rodar('window.__driver.mostrarCenaDaSondagem(window.__jogo)');
     await sleep(AQUECIMENTO_DA_SONDAGEM_EM_MS);
-    await browser.rodar('window.__perf.zerar()');
+    await browser.rodar('window.__desempenho.zerar()');
     await sleep(SONDAGEM_EM_MS);
-    const relatorio = (await browser.rodar('window.__perf.relatar()')) as Record<string, number>;
+    const relatorio = (await browser.rodar('window.__desempenho.relatar()')) as Record<
+      string,
+      number
+    >;
     console.log(`cena fixa ${rotulo}: ${relatorio.quadrosDaMedia?.toFixed(1)} fps`);
     await browser.rodar('window.__driver.retomar()');
   };
   await browser.rodar(
-    `window.__soak = window.__driver.comecarEncharcar(window.__game, ${velocidade})`,
+    `window.__soak = window.__driver.comecarEncharcar(window.__jogo, ${velocidade})`,
   );
   await sondar('no começo');
   console.log(
     'min | partida | camada | tempo de jogo | fps | 1% piores | heap MB | nós | geom | tex | programas',
   );
   for (let lugar = amostraEmMinutos; lugar <= minutos; lugar += amostraEmMinutos) {
-    await browser.rodar('window.__perf.zerar()');
+    await browser.rodar('window.__desempenho.zerar()');
     await sleep(amostraEmMinutos * 60_000);
     await browser.enviar('HeapProfiler.collectGarbage');
     const amontoado = await browser.enviar('Runtime.getHeapUsage');
     const amostra =
-      (await browser.rodar(`({ jogo: window.__soak(), desempenho: window.__perf.relatar(),
+      (await browser.rodar(`({ jogo: window.__soak(), desempenho: window.__desempenho.relatar(),
       nodes: document.getElementsByTagName('*').length })`)) as {
         jogo: { partidas: number; area: number; segundosJogados: number };
         desempenho: {
@@ -66,7 +69,7 @@ try {
         nodes,
         desempenho.geometrias,
         desempenho.textures,
-        await browser.rodar('window.__programs?.() ?? 0'),
+        await browser.rodar('window.__programas?.() ?? 0'),
       ].join(' | '),
     );
   }

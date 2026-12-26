@@ -17,7 +17,7 @@ export function olharParaJogador(corpo: Corpo, jogador: { x: number; z: number }
   const dx = jogador.x - corpo.x;
   const dz = jogador.z - corpo.z;
   let angulo = 0;
-  if (Math.hypot(dx, dz) < VIEW.olhar.meters) {
+  if (Math.hypot(dx, dz) < VIEW.olhar.metros) {
     angulo = Math.atan2(dx, dz) - corpo.virado;
     angulo = Math.atan2(Math.sin(angulo), Math.cos(angulo));
   }

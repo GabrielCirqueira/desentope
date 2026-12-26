@@ -1,3 +1,4 @@
+// Os números da pessoa com as melhorias e as lojas somadas.
 import {
   CAMINHADA_POR_NIVEL_DA_VELOCIDADE,
   type IdDaMelhoria,

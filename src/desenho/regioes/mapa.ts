@@ -1,3 +1,4 @@
+// Desenha as peças do mapa de uma região.
 import { type BufferGeometry, type Material, Matrix4, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';

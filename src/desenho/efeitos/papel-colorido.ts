@@ -1,3 +1,4 @@
+// O papel picado da festa.
 import {
   Color,
   DoubleSide,

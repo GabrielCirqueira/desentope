@@ -1,7 +1,8 @@
+// Consertar o que quebrou: quando dá, quanto custa e quanto demora.
 import { MORADORES } from '#configuracao/moradores/moradores';
 import { BRINQUEDOS } from '#configuracao/parque/brinquedos';
 import { PLANTIO } from '#configuracao/parque/plantio';
-import { COMPOST } from '#configuracao/parque/rega';
+import { ADUBO } from '#configuracao/parque/rega';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
 import type { Alvo } from '#regras/lixo/alvos/alvos';
@@ -63,14 +64,14 @@ export function etapaDoConserto(estado: EstadoDoJogo, indice: number): EtapaDoCo
 export const pagaAdubo = (estado: EstadoDoJogo, indice: number): boolean =>
   estado.regiao === 'park' && dadosDe(estado).consertos[indice]?.plant === true;
 
-export const aduboDe = (estado: EstadoDoJogo): number => estado.reabertura.compost ?? 0;
+export const aduboDe = (estado: EstadoDoJogo): number => estado.reabertura.adubo ?? 0;
 
 /** Guarda adubo quando uma peça de folha ou lama é vendida no parque. */
 export function ganharAdubo(estado: EstadoDoJogo, indiceDaArea: number): void {
   if (estado.regiao !== 'park') return;
   const material = dadosDe(estado).areas[indiceDaArea]?.id;
-  if (!material || !(COMPOST.materials as readonly string[]).includes(material)) return;
-  estado.reabertura.compost = aduboDe(estado) + 1;
+  if (!material || !(ADUBO.materials as readonly string[]).includes(material)) return;
+  estado.reabertura.adubo = aduboDe(estado) + 1;
 }
 
 /** Quanto custa (em dólares ou, para as mudas do parque, em adubo) e se a pessoa tem. */
@@ -79,7 +80,7 @@ export const podePagar = (estado: EstadoDoJogo, indice: number): boolean =>
 
 export function consertarPreco(estado: EstadoDoJogo, indice: number): number {
   const base = dadosDe(estado).consertos[indice]?.precoEmDinheiro ?? 0;
-  if (pagaAdubo(estado, indice)) return Math.ceil(base / COMPOST.dinheiroPorUnidade);
+  if (pagaAdubo(estado, indice)) return Math.ceil(base / ADUBO.dinheiroPorUnidade);
   return Math.round(
     temVantagem(estado, 'cheapRepairs') ? base * (1 - VANTAGENS.descontoDoConserto) : base,
   );
@@ -104,7 +105,7 @@ export function terminarConserto(
   if (etapaDoConserto(estado, indice) !== 'ready') return false;
   const preco = consertarPreco(estado, indice);
   if (!podePagar(estado, indice)) return false;
-  if (pagaAdubo(estado, indice)) estado.reabertura.compost = aduboDe(estado) - preco;
+  if (pagaAdubo(estado, indice)) estado.reabertura.adubo = aduboDe(estado) - preco;
   else estado.dinheiro -= preco;
   estado.reabertura.consertado[indice] = true;
   const ponta = pagaAdubo(estado, indice) ? 0 : gorjetaDoMorador(estado, indice, preco);

@@ -1,3 +1,4 @@
+// A cena do jogo: cria cada parte do desenho e a atualiza a cada quadro.
 import { Color, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { ILUMINACAO } from '#configuracao/ambiente/luz-fixa';
 import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
@@ -44,9 +45,9 @@ import { criarAnfitriaoDaRegiao } from '#desenho/regioes/regiao-atual';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import {
-  getTotalPieces,
   pegarLimpoEmPorcentagem,
   pegarPecasDaPartida,
+  pegarPecasDoTotal,
 } from '#regras/partida/progresso';
 import { areaBaixaDaRegiao } from '#regras/regioes/dados-da-regiao';
 
@@ -157,7 +158,7 @@ function criarCeuEAgua(
       aquecerParque(estado, dtEmSegundos);
       agua.atualizar(aguaEmMetros, dtEmSegundos, ceu.direcaoDoSol);
       agua.definirRedemoinho(pegarRedemoinho(estado.finale));
-      const total = getTotalPieces();
+      const total = pegarPecasDoTotal();
       const progresso =
         estado.regiao === 'plaza'
           ? 1 - pegarPecasDaPartida(estado) / total
@@ -221,9 +222,9 @@ function criarAtualizacaoDaSombra(desenhista: WebGLRenderer, segue: boolean) {
   let aguaDaSombra = 0;
   return (estado: EstadoDoJogo): void => {
     const afundou =
-      Math.abs(aguaDaSombra - estado.waterMeters) > ILUMINACAO.atualizacaoDaSombraEmMetros;
+      Math.abs(aguaDaSombra - estado.aguaEmMetros) > ILUMINACAO.atualizacaoDaSombraEmMetros;
     if (!segue || (!afundou && areaDaSombra === estado.indiceDaArea)) return;
-    aguaDaSombra = estado.waterMeters;
+    aguaDaSombra = estado.aguaEmMetros;
     areaDaSombra = estado.indiceDaArea;
     desenhista.shadowMap.needsUpdate = true;
   };
@@ -331,7 +332,7 @@ export function criarDesenhoDaCena(
       regioes.atualizar(estado, quadroEmSegundos);
       carrinho.atualizar(estado, quadroEmSegundos);
       if (impactos.seguradas(quadroEmSegundos)) return;
-      const agua = impactos.waterMeters(estado, quadroEmSegundos, trocaDaAgua);
+      const agua = impactos.aguaEmMetros(estado, quadroEmSegundos, trocaDaAgua);
       ceu.atualizar(estado, quadroEmSegundos, agua);
       const molhado =
         estado.regiao === 'park' || agua <= OLHAR.water.visivelAcimaEmMetros

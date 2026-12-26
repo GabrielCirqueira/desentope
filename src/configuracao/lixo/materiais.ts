@@ -1,3 +1,4 @@
+// Como cada material se comporta na tela e no som ao ser puxado.
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import type { NomeDoSom } from '#configuracao/som/sons';
 

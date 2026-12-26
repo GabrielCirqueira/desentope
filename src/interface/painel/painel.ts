@@ -1,3 +1,4 @@
+// O painel do jogo: junta mira, bolso, progresso e avisos.
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';

@@ -1,3 +1,4 @@
+// A barra da área em que a pessoa está.
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';

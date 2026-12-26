@@ -1,3 +1,4 @@
+// Quais modelos cada área, ferramenta e raro usa.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import {
   MODELOS_DO_MONTE_DA_FEIRA,

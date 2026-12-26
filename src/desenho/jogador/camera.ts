@@ -1,3 +1,4 @@
+// Onde a câmera fica: no jogo, no menu, no final e na abertura.
 import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { ABERTURA, CAMERA, ORBITA_DO_MENU } from '#configuracao/jogador/camera';

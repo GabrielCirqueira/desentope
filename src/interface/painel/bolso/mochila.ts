@@ -1,3 +1,4 @@
+// A mochila no painel.
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';

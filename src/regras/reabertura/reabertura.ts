@@ -55,7 +55,7 @@ export interface EstadoDaReabertura {
   taxaDaRenda: number;
   ultimoDinheiro: number;
   /** Adubo guardado (só o parque usa). Salvamentos antigos não têm o campo: lê-se como 0. */
-  compost?: number;
+  adubo?: number;
   /** Moeda antiga por área da feira e do parque. Ausente em partidas antigas. */
   moedasAchadas?: boolean[];
   moedasAnunciadas?: boolean[];
@@ -93,7 +93,7 @@ export function criarReabertura(dados: DadosDaRegiao): EstadoDaReabertura {
     cachorroAchado: false,
     taxaDaRenda: 0,
     ultimoDinheiro: 0,
-    compost: 0,
+    adubo: 0,
     moedasAchadas: dados.gate ? dados.areas.map(() => false) : [],
     moedasAnunciadas: dados.gate ? dados.areas.map(() => false) : [],
   };

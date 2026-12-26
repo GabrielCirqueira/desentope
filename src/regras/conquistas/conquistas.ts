@@ -1,3 +1,4 @@
+// Quando cada conquista é cumprida.
 import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import {
   CONQUISTAS,
@@ -11,7 +12,7 @@ import { limiteDaPraca } from '#regras/comercio/melhorias';
 import { ehAreaLimpa, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { getTotalPieces, pegarPecasDaPartida } from '#regras/partida/progresso';
+import { pegarPecasDaPartida, pegarPecasDoTotal } from '#regras/partida/progresso';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Que acontecimento pode cumprir cada tipo de conquista. */
@@ -57,7 +58,7 @@ function nivelDaFerramenta(tipo: TipoDaFerramentaDoChao): number {
 function estaCumprido(condicao: Condicao, estado: EstadoDoJogo): boolean {
   switch (condicao.tipo) {
     case 'pieces':
-      return getTotalPieces() - pegarPecasDaPartida(estado) >= condicao.quantidade;
+      return pegarPecasDoTotal() - pegarPecasDaPartida(estado) >= condicao.quantidade;
     case 'layer':
       return ehCamadaLimpa(estado, condicao.number);
     case 'tool':
@@ -111,7 +112,7 @@ export function pegarParteDaConquista(condicao: Condicao, estado: EstadoDoJogo):
   const parte = (valor: number, total: number) => Math.min(1, valor / total);
   switch (condicao.tipo) {
     case 'pieces':
-      return parte(getTotalPieces() - pegarPecasDaPartida(estado), condicao.quantidade);
+      return parte(pegarPecasDoTotal() - pegarPecasDaPartida(estado), condicao.quantidade);
     case 'layer':
       return pegarAreaEmPorcentagem(estado, condicao.number - 1) / 100;
     case 'tool':

@@ -66,7 +66,7 @@ export function criarEstadoInicial(
       big: false,
       drain: false,
     },
-    waterMeters: MUNDO.aguaInicialEmMetros,
+    aguaEmMetros: MUNDO.aguaInicialEmMetros,
     areas: criarAreas(dadosDaRegiao('plaza'), alvos),
     alvos,
     lodo: criarLodo(dadosDaRegiao('plaza'), alvos),

@@ -1,3 +1,4 @@
+// O relógio do jogo: regras a 60 passos por segundo, desenho na velocidade da tela.
 import { TEMPOS } from '#configuracao/partida/passo-fixo';
 
 export interface TratadoresDoCiclo {

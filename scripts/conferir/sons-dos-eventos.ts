@@ -67,7 +67,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'ganchoJogado', alvo: 0 }, ['hook']],
   [{ type: 'ganchoPreso', alvo: 0 }, ['hook']],
   [
-    { type: 'paJogada', quality: 'good', carga: 1, pecas: 1, cacamba: null },
+    { type: 'paJogada', qualidade: 'good', carga: 1, pecas: 1, cacamba: null },
     ['shovel', 'cleanStep'],
   ],
   [{ type: 'golpeAcertou', ferramenta: 'axe', alvo: 0, pecas: 1 }, ['pullWood']],
@@ -83,7 +83,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'consertoPronto', indice: 0, ponta: 0, tipo: 'plant' }, ['plant']],
   [{ type: 'consertoPronto', indice: 0, ponta: 0, tipo: 'toy' }, ['hammer', 'kidLaugh']],
   [{ type: 'lojaForcada', indice: 0 }, ['pry']],
-  [{ type: 'tabuaDaLoja', indice: 0, plank: 1 }, ['plank']],
+  [{ type: 'tabuaDaLoja', indice: 0, tabua: 1 }, ['plank']],
   [{ type: 'lojaAberta', indice: 0 }, ['steelDoor']],
   [{ type: 'regiaoAberta', regiao: 'market' }, ['steelDoor']],
   [{ type: 'passarPeloPortao', regiao: 'market' }, ['curtainDown']],

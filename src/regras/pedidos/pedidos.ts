@@ -1,3 +1,4 @@
+// Os pedidos dos moradores: oferecer, aceitar e cumprir.
 import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { MARCAS_DO_PEDIDO } from '#configuracao/pedidos/cartao-do-pedido';
 import { NOVIDADE } from '#configuracao/pedidos/novidades';

@@ -12,16 +12,16 @@ const CORTINA_EM_MS = 1400;
 const ASSENTAMENTO_EM_MS = 1200;
 const EM = 6;
 const pagina = await abrirNavegador(URL, ['--js-flags=--expose-gc']);
-for (let i = 0; i < 100 && !(await pagina.rodar('!!window.__game')); i++) await sleep(300);
+for (let i = 0; i < 100 && !(await pagina.rodar('!!window.__jogo')); i++) await sleep(300);
 await sleep(1500);
 await pagina.rodar(
   "[...document.querySelectorAll('button')].find((b) => /novo|jogar/i.test(b.textContent ?? ''))?.click()",
 );
 await sleep(2500);
 // Abre as duas regiões (só para a conferência).
-await pagina.rodar(`(() => { const s = window.__game.estado; s.dinheiro = 1e6;
+await pagina.rodar(`(() => { const s = window.__jogo.estado; s.dinheiro = 1e6;
   for (const a of s.areas) a.done = true; s.progressoDaRegiao.market = 3; })()`);
-await pagina.rodar('window.__plazaAreas = structuredClone(window.__game.estado.areas)');
+await pagina.rodar('window.__plazaAreas = structuredClone(window.__jogo.estado.areas)');
 mkdirSync(PARA_FORA, { recursive: true });
 
 const foto = async (nome: string): Promise<void> => {
@@ -35,26 +35,26 @@ const foto = async (nome: string): Promise<void> => {
 };
 const entrar = async (regiao: string): Promise<number> => {
   const t0 = Date.now();
-  await pagina.rodar(`window.__enterRegion('${regiao}')`);
-  for (let i = 0; i < 80 && (await pagina.rodar('window.__game.estado.regiao')) !== regiao; i++)
+  await pagina.rodar(`window.__irParaRegiao('${regiao}')`);
+  for (let i = 0; i < 80 && (await pagina.rodar('window.__jogo.estado.regiao')) !== regiao; i++)
     await sleep(50);
   return Date.now() - t0;
 };
 const memoria = async (): Promise<string> => {
   await pagina.rodar('window.gc?.()');
   const amontoado = Number(await pagina.rodar('performance.memory.usedJSHeapSize')) / 1e6;
-  const m = (await pagina.rodar('JSON.stringify(window.__memory())')) as string;
+  const m = (await pagina.rodar('JSON.stringify(window.__memoria())')) as string;
   return `${m} heap ${amontoado.toFixed(1)} MB`;
 };
 
 await foto('0-praca');
 console.log(`feira entrou em ${await entrar('market')} ms (até o estado mudar)`);
 await sleep(CORTINA_EM_MS + ASSENTAMENTO_EM_MS);
-console.log(`região: ${await pagina.rodar('window.__game.estado.regiao')}`);
+console.log(`região: ${await pagina.rodar('window.__jogo.estado.regiao')}`);
 await foto('1-feira');
 // O parque abre com 3 áreas prontas da feira: como a feira ainda não tem áreas, faltam de mentira.
 await pagina.rodar(
-  'window.__game.estado.areas = window.__plazaAreas.slice(0, 3); window.__game.estado.dinheiro = 1e6; window.__game.estado.regioesAbertas = ["market", "park"]',
+  'window.__jogo.estado.areas = window.__plazaAreas.slice(0, 3); window.__jogo.estado.dinheiro = 1e6; window.__jogo.estado.regioesAbertas = ["market", "park"]',
 );
 console.log(`parque entrou em ${await entrar('park')} ms`);
 await sleep(CORTINA_EM_MS + ASSENTAMENTO_EM_MS);
@@ -67,7 +67,7 @@ for (let n = 1; n <= VIAGENS; n++) {
   // Número par = na feira: a 6ª e a 50ª troca são comparáveis.
   await entrar(alvo);
   await sleep(CORTINA_EM_MS);
-  ordem.push(String(await pagina.rodar('window.__game.estado.regiao')));
+  ordem.push(String(await pagina.rodar('window.__jogo.estado.regiao')));
   if (n === EM) emCinco = await memoria();
   if (n % 10 === 0) console.log(`troca ${n}: ${await memoria()}`);
 }

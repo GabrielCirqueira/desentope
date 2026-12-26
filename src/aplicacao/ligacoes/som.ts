@@ -1,3 +1,4 @@
+// Liga o som ao jogo e aos botões das telas.
 import type { Tela } from '#aplicacao/abertura/caminhos-entre-telas';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { JOGADOR } from '#configuracao/jogador/corpo';

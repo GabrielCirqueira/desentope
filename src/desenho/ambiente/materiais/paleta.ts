@@ -1,3 +1,4 @@
+// A paleta de cores, dividida por todos os modelos.
 import {
   type Material,
   Mesh,

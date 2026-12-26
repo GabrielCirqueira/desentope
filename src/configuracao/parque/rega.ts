@@ -11,7 +11,7 @@ export const REGA = {
 } as const;
 
 /** O adubo do parque: folha e lama vendidas viram adubo, e a muda custa adubo. */
-export const COMPOST = {
+export const ADUBO = {
   /** Os materiais que dão adubo ao vender uma peça (1 por peça). */
   materials: ['leaves', 'mud'],
   /** A muda custa o preço em dólares dividido por isto, em unidades de adubo. */

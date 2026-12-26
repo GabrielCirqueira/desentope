@@ -1,3 +1,4 @@
+// Arrancar um objeto grande.
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { type Alvo, type Potencia, pagarInteiro, terminarAlvo } from '#regras/lixo/alvos/alvos';

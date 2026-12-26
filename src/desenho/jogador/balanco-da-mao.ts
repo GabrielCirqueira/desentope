@@ -1,3 +1,4 @@
+// O balanço do corpo e da mão ao andar.
 import type { PerspectiveCamera } from 'three';
 import { SENSACAO_DO_CORPO } from '#configuracao/jogador/balanco-do-corpo';
 import { JOGADOR } from '#configuracao/jogador/corpo';

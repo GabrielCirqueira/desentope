@@ -1,3 +1,4 @@
+// Se a cena do final está acontecendo.
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 /**

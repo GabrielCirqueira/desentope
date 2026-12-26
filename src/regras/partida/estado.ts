@@ -1,3 +1,4 @@
+// O estado do jogo inteiro. Cada assunto declara a parte dele no próprio arquivo; aqui elas se juntam.
 import type { ParteDoBolso } from '#regras/comercio/venda';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EstadoDoCarrinho } from '#regras/feira/carrinho';
@@ -31,7 +32,7 @@ export interface EstadoDoJogo
   /** Tempo jogado, parado quando a partida acaba. */
   segundosJogados: number;
   /** Altura da água vista no jogo, que persegue a calculada. */
-  waterMeters: number;
+  aguaEmMetros: number;
   /** O carrinho da feira: o arquivo salvo guarda o lugar e o que ele leva. */
   carrinho: EstadoDoCarrinho;
   /** Consertos, lojas, chamados e moradores. */

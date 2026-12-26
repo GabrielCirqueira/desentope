@@ -1,3 +1,4 @@
+// Consertos e lojas na tela.
 import { Group, Mesh, type Object3D, type Scene } from 'three';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { CONSERTO, CONSERTOS } from '#configuracao/reabertura/consertos';

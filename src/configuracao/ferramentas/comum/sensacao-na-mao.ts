@@ -1,3 +1,4 @@
+// Como cada ferramenta se mexe na mão.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { IdDaFerramenta } from '#configuracao/ferramentas/comum/ferramentas';
 

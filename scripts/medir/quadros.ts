@@ -36,11 +36,11 @@ const caminhada = `new Promise((done) => {
   const times = [];
   let last = 0;
   const route = ${JSON.stringify(ROUTE)};
-  const state = window.__game.estado;
+  const state = window.__jogo.estado;
   const start = performance.now();
-  window.__perf.zerar();
+  window.__desempenho.zerar();
   // Limpando o caminho todo, para o contador e as barras mudarem.
-  const g = window.__game;
+  const g = window.__jogo;
   const step = g.step;
   g.step = (dt) => { g.enviar({ type: 'usar' }); step(dt); };
   if (${process.env.SEMUI === '1'}) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }));
@@ -61,8 +61,8 @@ const caminhada = `new Promise((done) => {
     else {
       times.sort((a, b) => a - b);
       const at = (share) => times[Math.floor((times.length - 1) * share)];
-      done(JSON.stringify({ ...window.__perf.relatar(), medianaEmMs: at(0.5), p95EmMs: at(0.95),
-        p99EmMs: at(0.99), programas: window.__programs?.() ?? 0 }));
+      done(JSON.stringify({ ...window.__desempenho.relatar(), medianaEmMs: at(0.5), p95EmMs: at(0.95),
+        p99EmMs: at(0.99), programas: window.__programas?.() ?? 0 }));
     }
   };
   requestAnimationFrame(frame);
@@ -84,17 +84,17 @@ async function medir(
   const opcoes = JSON.stringify(JSON.stringify({ quality: nivel }));
   await pagina.rodar(`localStorage.setItem('bueiro.settings', ${opcoes})`);
   // Sem isto, a página antiga ainda responde e a medição cai no meio da troca.
-  await pagina.rodar('delete window.__game');
+  await pagina.rodar('delete window.__jogo');
   await pagina.enviar('Page.navigate', { url: URL_DO_JOGO });
-  for (let i = 0; i < TENTATIVAS_DA_CARGA && !(await pagina.rodar('!!window.__game')); i++)
+  for (let i = 0; i < TENTATIVAS_DA_CARGA && !(await pagina.rodar('!!window.__jogo')); i++)
     await sleep(500);
   await sleep(AQUECIMENTO_EM_MS);
-  const carregado = await pagina.rodar('window.__programs()');
+  const carregado = await pagina.rodar('window.__programas()');
   const bruto = await pagina.rodar(caminhada);
   if (typeof bruto !== 'string')
     throw new Error(`Nível ${nivel}: a rota não terminou. ${pagina.erros[0] ?? ''}`);
   const desempenho = JSON.parse(bruto) as Desempenho;
-  const placa = await pagina.rodar("window.__quality?.gpuName ?? '?'");
+  const placa = await pagina.rodar("window.__qualidade?.placa ?? '?'");
   const tamanho = await pagina.rodar(
     "(() => { const c = document.querySelector('canvas'); return c.width + '×' + c.height })()",
   );
@@ -124,7 +124,7 @@ async function rodarAqui(): Promise<void> {
     });
     const linhas: string[] = [];
     for (const nivel of NIVEIS) linhas.push(await medir(pagina, nivel));
-    const placa = await pagina.rodar("window.__quality?.gpuName ?? '?'");
+    const placa = await pagina.rodar("window.__qualidade?.placa ?? '?'");
     if (!existsSync(RELATORIO)) writeFileSync(RELATORIO, '# Desempenho do lote 7\n');
     appendFileSync(
       RELATORIO,

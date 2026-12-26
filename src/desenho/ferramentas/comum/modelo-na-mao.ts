@@ -1,3 +1,4 @@
+// Prepara o modelo de cada ferramenta para a mão.
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDoDesenhoDaFerramenta } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';

@@ -1,3 +1,4 @@
+// As moedas que saltam de um objeto grande.
 import { CylinderGeometry, InstancedMesh, MeshBasicMaterial, Object3D, type Scene } from 'three';
 import { ESTOURO_DA_MOEDA } from '#configuracao/objetos-grandes/moedas-que-saltam';
 

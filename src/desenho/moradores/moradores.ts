@@ -1,3 +1,4 @@
+// Os moradores e os bichos na tela.
 import type { Object3D } from 'three';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { COMPRAS } from '#configuracao/feira/fregueses';

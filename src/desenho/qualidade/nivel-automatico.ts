@@ -1,3 +1,4 @@
+// Percebe quando o jogo está lento demais para o nível.
 import { QUALIDADE } from '#configuracao/qualidade/niveis';
 
 export interface OpcoesDaVigiaLenta {

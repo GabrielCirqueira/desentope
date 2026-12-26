@@ -1,3 +1,4 @@
+// Quem já chegou à cidade e onde cada um está.
 import { COMPRAS } from '#configuracao/feira/fregueses';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import {

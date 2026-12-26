@@ -1,3 +1,4 @@
+// Junta regras, desenho, som e telas numa sessão de jogo.
 import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
 import { type AvisoDoSalvamento, criarFluxo } from '#aplicacao/abertura/fluxo-das-telas';
 import { type Abertura, criarAbertura } from '#aplicacao/abertura/voo-do-comeco';
@@ -143,11 +144,11 @@ function criarDepoisPasso(
 
 /** Os botões que abrem uma tela: E na barraca e na prateleira; no controle, o mapa e a pausa. */
 function abrirPorEntrada({ entrada, estado }: Jogo, telas: Telas): void {
-  if (entrada.map) telas.go('map');
-  if (entrada.pausa) telas.go('paused');
+  if (entrada.map) telas.ir('map');
+  if (entrada.pausa) telas.ir('paused');
   const proximoDaqui = entrada.interagir ? pegarInteracaoProximoDaqui(estado) : null;
-  if (proximoDaqui === 'shop') telas.go('shop');
-  if (proximoDaqui === 'shelf') telas.go('collection');
+  if (proximoDaqui === 'shop') telas.ir('shop');
+  if (proximoDaqui === 'shelf') telas.ir('collection');
 }
 
 /** Depois de cada passo: o que faz a tela mudar. */
@@ -164,7 +165,7 @@ function criarVigiaDoPasso(jogo: Jogo, telas: Telas, aoPasso: () => void): () =>
       comemorado = true;
       jogo.fazer({ type: 'comemorar' });
     } else if (!resultadoMostrado && (jogo.estado.reabertura.festaEmSegundos ?? 0) <= 0) {
-      resultadoMostrado = telas.go('result');
+      resultadoMostrado = telas.ir('result');
     }
   };
 }
@@ -289,7 +290,7 @@ export function comecarSessao(opcoes: OpcoesDaSessao): {
   let ciclo: Ciclo | null = null;
   const pausa = criarPausa((pausado) => ciclo?.definirPausado(pausado));
   const pegarControles = (): Controles => {
-    controles ??= criarControles(raiz, canvas, () => fluxo.telas.go('paused'));
+    controles ??= criarControles(raiz, canvas, () => fluxo.telas.ir('paused'));
     return controles;
   };
   const pegarRegistro = acompanharMelhorTempo(jogo, plataforma, guardado.melhorEmSegundos);
@@ -355,7 +356,7 @@ export function comecarSessao(opcoes: OpcoesDaSessao): {
   });
   ciclo.definirPausado(pausa.estaPausado());
   vigiarFoco(pausa, salvamentoAutomatico.agora);
-  if (opcoes.pularMenu) fluxo.telas.go('playing');
+  if (opcoes.pularMenu) fluxo.telas.ir('playing');
   if (!opcoes.relogioManual) rodarCiclo(ciclo, guardador);
   return { jogo, telas: fluxo.telas, ciclo };
 }

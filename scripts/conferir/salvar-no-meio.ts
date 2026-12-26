@@ -47,7 +47,7 @@ function facts(estado: EstadoDoJogo): Record<string, unknown> {
     aluguel: Math.round(total(reabertura.aluguelEmSegundos)),
     pedido: `${pedido.etapa} ${pedido.regra} ${pedido.progresso}`,
     cachorro: reabertura.cachorroAchado,
-    adubo: reabertura.compost ?? 0,
+    adubo: reabertura.adubo ?? 0,
     abertas: estado.regioesAbertas.join('+'),
     raros: estado.rarosAchados.length,
   };
@@ -201,7 +201,7 @@ const CASES: Case[] = [
     nome: 'plantando',
     fazer() {
       const estado = comecar('park', 99);
-      estado.reabertura.compost = 50;
+      estado.reabertura.adubo = 50;
       const planta = dadosDe(estado).consertos.findIndex((regra) => regra.plant);
       const ponto = dadosDe(estado).consertos[planta];
       if (ponto) colocarEm(estado, ponto.x, ponto.z - 0.8, 1);
@@ -212,7 +212,7 @@ const CASES: Case[] = [
     meio: (estado) =>
       estado.reabertura.tipoDaSegurada === 'repair' && estado.reabertura.seguradaEmSegundos > 0.5,
     shows: (estado) =>
-      `${estado.reabertura.compost} de adubo, ${estado.reabertura.consertado.filter(Boolean).length} plantadas`,
+      `${estado.reabertura.adubo} de adubo, ${estado.reabertura.consertado.filter(Boolean).length} plantadas`,
   },
   {
     nome: 'na feira',

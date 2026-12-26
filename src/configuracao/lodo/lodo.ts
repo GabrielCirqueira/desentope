@@ -4,7 +4,7 @@
 export const LODO = {
   /** Casas por lado; com 52 m, cada casa tem perto de 10 cm. */
   tamanhoDaGrade: 512,
-  meters: 52,
+  metros: 52,
   /** Canto da grade no mundo. */
   xDaOrigem: -26,
   zDaOrigem: -30,

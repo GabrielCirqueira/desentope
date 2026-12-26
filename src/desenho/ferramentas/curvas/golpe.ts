@@ -1,3 +1,4 @@
+// O movimento do machado e da marreta na mão.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 const FIM_DO_VENTO = 0.4;

@@ -1,3 +1,4 @@
+// O objeto grande: treme, se solta e voa até o caminhão.
 import { Mesh, MeshBasicMaterial, type Object3D, PlaneGeometry, type Scene, Vector3 } from 'three';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';

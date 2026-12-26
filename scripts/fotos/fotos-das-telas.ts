@@ -89,8 +89,8 @@ const FOTOS: Foto[] = [
 /** Roda dentro da página: monta a partida, põe a câmera e devolve a foto em WebP. */
 const lancar = (foto: Foto) => `(async () => {
   const photo = ${JSON.stringify(foto)};
-  const g = window.__game;
-  const view = window.__view;
+  const g = window.__jogo;
+  const view = window.__desenho;
   const { pularPara } = await import('#regras/desenvolvimento/pular-para');
   const { criarEstadoInicial } = await import('#regras/partida/estado-inicial');
   const { recontar } = await import('#regras/lodo/lodo');
@@ -164,9 +164,9 @@ type Pagina = Awaited<ReturnType<typeof abrirNavegador>>;
 
 /** Uma página nova por foto: a câmera e o lodo não herdam nada da anterior. */
 async function tirar(pagina: Pagina, foto: Foto): Promise<void> {
-  await pagina.rodar('delete window.__view');
+  await pagina.rodar('delete window.__desenho');
   await pagina.enviar('Page.navigate', { url: `${BASE}&foto=${foto.nome}` });
-  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__view')); i++)
+  for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__desenho')); i++)
     await sleep(300);
   await sleep(ASSENTAMENTO_EM_MS);
   const dados = await pagina.rodar(lancar(foto));

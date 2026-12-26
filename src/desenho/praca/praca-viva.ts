@@ -1,3 +1,4 @@
+// O que se mexe na praça consertada: fonte, pipoca, postes e vitrines.
 import {
   BufferGeometry,
   Color,

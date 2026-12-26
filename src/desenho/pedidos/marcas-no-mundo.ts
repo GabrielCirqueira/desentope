@@ -25,9 +25,9 @@ function criarBatida(cena: Object3D, tinta: MeshBasicMaterial): Group {
     tinta,
   );
   caule.position.y = cauleEmMetros / 2 + raioEmMetros * 2.6;
-  const dot = new Mesh(new SphereGeometry(raioEmMetros, 8, 6), tinta);
+  const ponto = new Mesh(new SphereGeometry(raioEmMetros, 8, 6), tinta);
   const batida = new Group();
-  batida.add(caule, dot);
+  batida.add(caule, ponto);
   batida.visible = false;
   cena.add(batida);
   return batida;

@@ -1,3 +1,4 @@
+// Liga teclado, mouse e controle ao jogo e às telas.
 import { CONTROLE } from '#configuracao/entrada/controle';
 import { TRAVA_DO_MOUSE } from '#configuracao/entrada/prender-o-mouse';
 import { criarGerenteDaEntrada, type GerenteDaEntrada } from '#entrada/gerente-da-entrada';

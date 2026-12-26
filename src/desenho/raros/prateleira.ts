@@ -1,3 +1,4 @@
+// Os raros achados, na prateleira.
 import {
   Box3,
   BufferGeometry,

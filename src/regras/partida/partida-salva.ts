@@ -1,3 +1,4 @@
+// O que vai para o arquivo salvo e como a partida volta dele.
 import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
 import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDoRaro } from '#configuracao/raros/raros';
@@ -192,7 +193,7 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
   );
   seguirFoco(estado, primeiro, 0);
   retomarFinal(estado);
-  estado.waterMeters = pegarNivelDaAgua(estado);
+  estado.aguaEmMetros = pegarNivelDaAgua(estado);
   carregarRegioes(estado, { regiao, progressoDaRegiao, regioesAbertas, regioes });
   // Uma posição onde não dá para ficar volta ao ponto de partida.
   if (!podeFicarEm(dadosDe(estado), estado.jogador.x, estado.jogador.z))

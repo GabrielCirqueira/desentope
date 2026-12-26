@@ -7,7 +7,7 @@ import { abrirNavegador } from '../../testes/horas/chrome-sem-janela.ts';
 const URL = process.env.GAME_URL ?? 'http://localhost:5280/?nolock&soak';
 const PARA_FORA = 'docs/historico/progresso/fotos/lote10-185';
 const pagina = await abrirNavegador(URL);
-for (let i = 0; i < 100 && !(await pagina.rodar('!!window.__game')); i++) await sleep(300);
+for (let i = 0; i < 100 && !(await pagina.rodar('!!window.__jogo')); i++) await sleep(300);
 await sleep(1500);
 await pagina.rodar(
   "[...document.querySelectorAll('button')].find((b) => /novo|jogar/i.test(b.textContent ?? ''))?.click()",
@@ -24,7 +24,7 @@ const foto = async (nome: string): Promise<void> => {
   writeFileSync(`${PARA_FORA}/${nome}.jpg`, Buffer.from(reply.data, 'base64'));
 };
 const set = (codigo: string): Promise<unknown> =>
-  pagina.rodar(`(() => { const s = window.__game.estado; ${codigo} })()`);
+  pagina.rodar(`(() => { const s = window.__jogo.estado; ${codigo} })()`);
 const ficar = (x: number, giro: number) =>
   set(
     `s.jogador.x = ${x}; s.jogador.z = 0; s.jogador.giro = ${giro}; s.jogadorAnterior = { ...s.jogador };`,

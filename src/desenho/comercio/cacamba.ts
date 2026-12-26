@@ -1,3 +1,4 @@
+// A caçamba na tela.
 import { type Object3D, Vector3 } from 'three';
 import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
 import { criarTampa } from '#desenho/comercio/tampa-da-cacamba';

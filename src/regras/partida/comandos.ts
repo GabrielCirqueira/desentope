@@ -1,3 +1,4 @@
+// As ações de um clique só: vender, comprar, trocar e passar o portão.
 import { FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import { FESTA } from '#configuracao/moradores/moradores';

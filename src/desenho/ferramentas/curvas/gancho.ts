@@ -1,3 +1,4 @@
+// O movimento do gancho na mão.
 import type { Curva } from '#desenho/ferramentas/comum/comportamento';
 
 const FIM_DA_ESPETADA = 0.25;

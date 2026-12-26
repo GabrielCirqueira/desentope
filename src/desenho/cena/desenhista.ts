@@ -1,3 +1,4 @@
+// Cria o desenhista do Three.js e cuida do tamanho da imagem.
 import { PCFShadowMap, WebGLRenderer } from 'three';
 import {
   AJUSTES_DA_QUALIDADE,

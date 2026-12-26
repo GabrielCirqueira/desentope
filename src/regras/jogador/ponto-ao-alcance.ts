@@ -1,3 +1,4 @@
+// A estação ao alcance: caçamba, barraca ou prateleira.
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { consertoProximoDaqui, etapaDoConserto, podePagar } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';

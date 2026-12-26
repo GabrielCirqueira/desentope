@@ -1,3 +1,4 @@
+// A lista de todo acontecimento e do som previsto para ele.
 import type { EventoDoJogo } from '#regras/partida/eventos';
 
 /**

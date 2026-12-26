@@ -68,8 +68,8 @@ function encherCartao(
     criarElemento(cartao, 'mapa-aviso', 'p').textContent = texto;
     return;
   }
-  const go = criarBotao(cartao, 'placa amarela', t(aqui ? 'map.areas' : 'map.go'));
-  go.addEventListener('click', () => (aqui ? tratadores.aoAreas() : tratadores.aoIr(id)));
+  const botaoDeIr = criarBotao(cartao, 'placa amarela', t(aqui ? 'map.areas' : 'map.go'));
+  botaoDeIr.addEventListener('click', () => (aqui ? tratadores.aoAreas() : tratadores.aoIr(id)));
 }
 
 export function criarMapaDaPraca(pai: HTMLElement, tratadores: TratadoresDoMapa) {

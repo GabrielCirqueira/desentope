@@ -1,3 +1,4 @@
+// Guarda no computador da pessoa um resumo da partida a cada 5 minutos.
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import { AMOSTRAS } from '#configuracao/partida/amostras';

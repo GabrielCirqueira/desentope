@@ -65,7 +65,7 @@ for (const semente of seeds.length ? seeds : [1, 2, 3]) {
       estado.reabertura.consertado[indice]
         ? []
         : [
-            `${indice} ${regra.idDoLugar ?? ''} (${etapaDoConserto(estado, indice)}${podePagar(estado, indice) ? '' : ', sem dinheiro ou adubo'}, adubo ${estado.reabertura.compost ?? 0})`,
+            `${indice} ${regra.idDoLugar ?? ''} (${etapaDoConserto(estado, indice)}${podePagar(estado, indice) ? '' : ', sem dinheiro ou adubo'}, adubo ${estado.reabertura.adubo ?? 0})`,
           ],
     );
     const lojas = dados.lojas.flatMap((_, indice) =>

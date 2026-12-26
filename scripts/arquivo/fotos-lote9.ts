@@ -14,7 +14,7 @@ const SHOT_WAIT_MS = 400;
 type Page = Awaited<ReturnType<typeof abrirNavegador>>;
 
 const boot = async (page: Page): Promise<void> => {
-  for (let i = 0; i < 100 && !(await page.rodar('!!window.__game')); i++) await sleep(300);
+  for (let i = 0; i < 100 && !(await page.rodar('!!window.__jogo')); i++) await sleep(300);
   await sleep(SETTLE_MS);
   await page.rodar(
     "[...document.querySelectorAll('button')].find((b) => /novo|jogar/i.test(b.textContent ?? ''))?.click()",
@@ -32,13 +32,13 @@ const shot = async (page: Page, name: string): Promise<void> => {
 /** Põe a pessoa num lugar e olha para um ponto. */
 const look = async (page: Page, x: number, z: number, toX: number, toZ: number): Promise<void> => {
   const yaw = Math.atan2(-(toX - x), -(toZ - z));
-  await page.rodar(`(() => { const g = window.__game; const p = g.state.player;
+  await page.rodar(`(() => { const g = window.__jogo; const p = g.state.player;
     Object.assign(p, { x: ${x}, z: ${z}, yaw: ${yaw}, pitch: -0.12 });
     Object.assign(g.state.previousPlayer, p); g.step(1 / 60); })()`);
 };
 
 const revival = (page: Page, code: string) =>
-  page.rodar(`(() => { const r = window.__game.state.revival; ${code} })()`);
+  page.rodar(`(() => { const r = window.__jogo.state.revival; ${code} })()`);
 
 mkdirSync(OUT, { recursive: true });
 const page = await abrirNavegador(URL);
@@ -85,7 +85,7 @@ await sleep(SETTLE_MS);
 await shot(page, '9-praca-8-lojas');
 // Moradores e avisos.
 await revival(page, 'r.shopOpen.fill(true); r.shopPlanks.fill(3);');
-await page.rodar('window.__game.state.playSeconds = 300; window.__game.step(1 / 60);');
+await page.rodar('window.__jogo.state.playSeconds = 300; window.__jogo.step(1 / 60);');
 await look(page, -8, 22, -8, 17);
 await sleep(SETTLE_MS);
 await shot(page, '10-dona-cida');

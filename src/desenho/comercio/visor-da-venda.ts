@@ -1,3 +1,4 @@
+// O visor da caçamba, com o dinheiro da venda.
 import {
   CanvasTexture,
   Mesh,

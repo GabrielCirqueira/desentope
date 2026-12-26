@@ -1,3 +1,4 @@
+// Por onde os acontecimentos do jogo chegam a quem quer ouvir: desenho, painel e som.
 import type { EventoDoJogo } from '#regras/partida/eventos';
 
 export type TratadorDoEventoDoJogo = (evento: EventoDoJogo) => void;

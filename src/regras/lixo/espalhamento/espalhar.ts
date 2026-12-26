@@ -1,3 +1,4 @@
+// Sorteia onde cada lixo fica, pela semente da partida.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import {
   MODELOS_DO_MONTE_DA_FEIRA,

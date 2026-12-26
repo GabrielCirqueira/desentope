@@ -1,3 +1,4 @@
+// O que se conta durante a partida, para o resumo e as conquistas.
 import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import { IDS_DA_ATIVIDADE, type IdDaAtividade } from '#configuracao/lixo/tipos-de-alvo';
@@ -121,7 +122,7 @@ export interface ResumoDaCidade {
 /** O que a pessoa fez nas três regiões: a de agora e as guardadas. */
 export function pegarResumoDaCidade(estado: EstadoDoJogo): ResumoDaCidade {
   const regioes = [estado, ...Object.values(estado.lugaresDaRegiao)];
-  const celulaEmMetros = LODO.meters / LODO.tamanhoDaGrade;
+  const celulaEmMetros = LODO.metros / LODO.tamanhoDaGrade;
   let casas = 0;
   let pecas = 0;
   let pedidos = 0;

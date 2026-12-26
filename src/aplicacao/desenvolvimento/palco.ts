@@ -171,7 +171,7 @@ export function abrirPalco(dependencias: DependenciasDoPalco) {
       const regiao = salvo.retrato.regiao ?? 'plaza';
       if (regiao !== 'plaza') await desenho.prepararRegiao(regiao);
       jogo.carregar(restaurarEstado(salvo.retrato));
-      if (telas.atual() !== 'playing') telas.go('playing');
+      if (telas.atual() !== 'playing') telas.ir('playing');
       // Os avisos da partida de antes saem da tela; depois a partida volta ao que foi gravado.
       passo(PASSOS_DO_ASSENTAMENTO);
       jogo.carregar(restaurarEstado(salvo.retrato));

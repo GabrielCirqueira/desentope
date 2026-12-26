@@ -1,3 +1,4 @@
+// O som de fundo: cidade, água e passos.
 import { DESENHO_DO_RALO } from '#configuracao/agua/ralo-na-tela';
 import { DICA_DO_RARO } from '#configuracao/raros/raros';
 import { AUDIO } from '#configuracao/som/sons';
@@ -47,10 +48,10 @@ export function criarAmbiente(audio: MotorDoAudio) {
   const sugerir = (estado: EstadoDoJogo): void => {
     const agora = performance.now() / 1000;
     if (agora - sugerido < DICA_DO_RARO.intervaloEmSegundos) return;
-    const raro = pegarRaroEscondidoPerto(estado, DICA_DO_RARO.meters);
+    const raro = pegarRaroEscondidoPerto(estado, DICA_DO_RARO.metros);
     if (!raro) return;
     sugerido = agora;
-    const perto = 1 - raro.distancia / DICA_DO_RARO.meters;
+    const perto = 1 - raro.distancia / DICA_DO_RARO.metros;
     const volume = DICA_DO_RARO.volumeLonge + (1 - DICA_DO_RARO.volumeLonge) * perto;
     audio.tocar(
       'rareHint',

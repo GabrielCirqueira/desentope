@@ -1,3 +1,4 @@
+// Separa o modelo do gancho em cabo e garra.
 import { BufferGeometry, Group, Mesh, type Object3D } from 'three';
 import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 

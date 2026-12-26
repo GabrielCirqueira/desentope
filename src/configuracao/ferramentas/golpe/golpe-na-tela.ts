@@ -1,3 +1,4 @@
+// Como o golpe do machado e da marreta aparece.
 import type { DesvioDaPose } from '#configuracao/ferramentas/pa/pa-na-tela';
 
 /** O machado e a marreta na mão, e a peça que eles quebram. */

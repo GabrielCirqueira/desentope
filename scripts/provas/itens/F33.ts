@@ -6,7 +6,7 @@ export default async function prova(p: Palco): Promise<void> {
   const cova = await p.rodar(`(async () => {
     const { dadosDaRegiao } = await import('#regras/regioes/dados-da-regiao');
     const s = window.__palco.estado;
-    s.reabertura.compost = 100000;
+    s.reabertura.adubo = 100000;
     s.finale = { etapa: 'done', segundos: 0 };
     const i = dadosDaRegiao('park').consertos.findIndex((r) => r.idDoLugar === 'tree-1');
     const r = dadosDaRegiao('park').consertos[i];

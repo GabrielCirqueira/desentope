@@ -1,3 +1,4 @@
+// As dicas do começo: qual mostrar agora.
 import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';

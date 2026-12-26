@@ -1,3 +1,4 @@
+// Partículas de lascas, poeira e faíscas.
 import {
   BoxGeometry,
   Color,

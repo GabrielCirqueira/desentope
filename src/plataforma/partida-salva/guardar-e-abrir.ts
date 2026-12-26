@@ -1,3 +1,4 @@
+// Grava, lê e apaga a partida.
 import {
   empacotarSalvamento,
   interpretarSalvamento,

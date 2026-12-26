@@ -1,3 +1,4 @@
+// Ajudas para objetos que não se mexem e para as sombras.
 import { Mesh, type Object3D } from 'three';
 
 export function lancarSombras(objeto: Object3D): void {

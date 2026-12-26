@@ -90,7 +90,7 @@ const reaberturaParaArquivo = (estado: EstadoDaReabertura): ReaberturaNoArquivo 
     dogFound: estado.cachorroAchado,
     incomeRate: estado.taxaDaRenda,
     lastMoney: estado.ultimoDinheiro,
-    compost: estado.compost,
+    compost: estado.adubo,
     coinsFound: estado.moedasAchadas,
     coinsAnnounced: estado.moedasAnunciadas,
     partySeconds: estado.festaEmSegundos,

@@ -1,3 +1,4 @@
+// A altura do chão em cada ponto, com escadas e rampas.
 import {
   FAIXA_DE_PEDESTRE,
   LADEIRAS,

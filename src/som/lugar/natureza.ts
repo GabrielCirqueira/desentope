@@ -40,7 +40,7 @@ function ciclos(audio: MotorDoAudio, estado: EstadoDoJogo, limpo: boolean[]): vo
   const segurar = (nome: NomeDoSom, nivel: number) => audio.somContinuo(nome, nivel > 0, nivel);
   segurar('wind', misturar(N.wind.from, N.wind.to, parte));
   segurar('city', misturar(N.city.from, N.city.to, parte));
-  const agua = estado.waterMeters > 0;
+  const agua = estado.aguaEmMetros > 0;
   segurar('stillWater', agua ? 1 - parte : 0);
   segurar('runningWater', agua ? raloPertoAberto(estado) : 0);
   const passaros = final ? N.birdsong.finale : misturar(N.birdsong.from, N.birdsong.to, parte);

@@ -23,11 +23,11 @@ async function rodarAqui(): Promise<void> {
   );
   const comecado = Date.now();
   try {
-    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__enterRegion')); i++)
+    for (let i = 0; i < 300 && !(await pagina.rodar('!!window.__irParaRegiao')); i++)
       await sleep(300);
     await sleep(2000);
     await pagina.rodar(
-      "import('/testes/horas/horas-na-pagina.ts').then((m) => { window.__hours = m.criarHoras(window.__game); })",
+      "import('/testes/horas/horas-na-pagina.ts').then((m) => { window.__hours = m.criarHoras(window.__jogo); })",
     );
     const heaps: number[] = [];
     console.log('hora de jogo | região | alvos que faltam | memória MB | geometrias | texturas');
@@ -40,8 +40,11 @@ async function rodarAqui(): Promise<void> {
       await pagina.rodar('window.__hours.revive()');
       for (let i = 0; i < 3; i++) await pagina.enviar('HeapProfiler.collectGarbage');
       const { usedSize: tamanhoUsado } = await pagina.enviar('Runtime.getHeapUsage');
-      const desempenho = (await pagina.rodar('window.__perf.relatar()')) as Record<string, number>;
-      await pagina.rodar('window.__perf.zerar()');
+      const desempenho = (await pagina.rodar('window.__desempenho.relatar()')) as Record<
+        string,
+        number
+      >;
+      await pagina.rodar('window.__desempenho.zerar()');
       const amontoado = Number(tamanhoUsado) / 1024 / 1024;
       heaps.push(amontoado);
       const relogio = `${Math.floor(((n + 1) * MINUTOS) / 60)}h${String(((n + 1) * MINUTOS) % 60).padStart(2, '0')}`;
@@ -55,7 +58,7 @@ async function rodarAqui(): Promise<void> {
           desempenho.textures,
         ].join(' | '),
       );
-      await pagina.rodar(`window.__enterRegion('${ORDEM[n % ORDEM.length]}')`);
+      await pagina.rodar(`window.__irParaRegiao('${ORDEM[n % ORDEM.length]}')`);
       await sleep(CORTINA_EM_MS);
     }
     const segundo = media(heaps.slice(POR_HORA, POR_HORA * 2));

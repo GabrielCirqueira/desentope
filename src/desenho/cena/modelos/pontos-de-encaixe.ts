@@ -1,3 +1,4 @@
+// Lê os pontos de encaixe que vêm dentro dos modelos.
 import { type Object3D, Quaternion, Vector3 } from 'three';
 
 export interface Lugar {

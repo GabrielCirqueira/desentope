@@ -1,3 +1,4 @@
+// Uma reserva de cópias do mesmo modelo, desenhadas de uma vez.
 import {
   Box3,
   Color,

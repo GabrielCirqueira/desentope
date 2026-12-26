@@ -1,3 +1,4 @@
+// Entrega os textos do jogo pela chave.
 import { ptBR } from '#textos/pt-BR';
 
 export type ChaveDoTexto = keyof typeof ptBR;

@@ -8,7 +8,7 @@ export const DESENHO_DOS_MORADORES = {
   balancoParadoEmHertz: 0.5,
   subidaDaCaminhadaEmMetros: 0.02,
   /** A cabeça vira para a pessoa até 50 graus, a menos de 5 m. */
-  olhar: { meters: 5, radianos: 0.87 },
+  olhar: { metros: 5, radianos: 0.87 },
   /** O aceno: braço direito a -150 graus, balançando 15. No máximo um a cada 30 s na praça. */
   onda: {
     bracoEmRadianos: -2.62,
@@ -16,7 +16,7 @@ export const DESENHO_DOS_MORADORES = {
     aberturaEmRadianos: 0.6,
     hertz: 2,
     segundos: 2.5,
-    meters: 9,
+    metros: 9,
     intervaloEmSegundos: 30,
   },
   /** A comemoração: braços para cima e pulinhos. */
@@ -26,7 +26,7 @@ export const DESENHO_DOS_MORADORES = {
     pulinhoEmMetros: 0.22,
     pulinhoEmHertz: 2.4,
     segundos: 3,
-    meters: 40,
+    metros: 40,
   },
   /** Quem chega vem andando desde o canto da rua. */
   chegada: {

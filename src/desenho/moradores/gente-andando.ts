@@ -118,7 +118,7 @@ export function criarPessoas(modelos: readonly NomeDoModelo[]) {
   function cumprimentar(item: Pessoa, estado: EstadoDoJogo): void {
     const { corpo, clima } = item;
     if (ondaEm > 0 || clima.andando || clima.comemorando > 0) return;
-    if (Math.hypot(estado.jogador.x - corpo.x, estado.jogador.z - corpo.z) > VIEW.onda.meters)
+    if (Math.hypot(estado.jogador.x - corpo.x, estado.jogador.z - corpo.z) > VIEW.onda.metros)
       return;
     clima.acenando = VIEW.onda.segundos;
     ondaEm = VIEW.onda.intervaloEmSegundos;

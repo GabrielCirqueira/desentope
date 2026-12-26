@@ -33,7 +33,7 @@ export function fotografarComparacao(
     const mostrado = [tom.x, tom.y, tom.z] as const;
     tom.set(...TOM_DO_LODO[regiao]);
     UNIFORMES_DA_REABERTURA.uAlive.value.fill(sujo ? 0 : 1);
-    const agua = sujo ? BASE_DA_PRACA.waterMeters : MUNDO.aguaDoFinalDaPracaEmMetros;
+    const agua = sujo ? BASE_DA_PRACA.aguaEmMetros : MUNDO.aguaDoFinalDaPracaEmMetros;
     definirAgua(regiao === 'park' ? 0 : agua);
     refletir(cena, camera);
     desenhista.clear();

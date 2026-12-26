@@ -1,3 +1,4 @@
+// O que o jogo avisa que aconteceu.
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type {
   IdDaFerramenta,
@@ -63,7 +64,7 @@ export type EventoDoJogo =
   /** A pá jogou: na faixa (o dobro), fora dela (metade) ou sozinha, no fim. */
   | {
       type: 'paJogada';
-      quality: 'good' | 'miss' | 'auto';
+      qualidade: 'good' | 'miss' | 'auto';
       carga: number;
       pecas: number;
       /** Foi direto para esta caçamba (nível 15). */
@@ -88,7 +89,7 @@ export type EventoDoJogo =
   /** O pé de cabra fazendo força na tábua da vez. */
   | { type: 'lojaForcada'; indice: number }
   /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */
-  | { type: 'tabuaDaLoja'; indice: number; plank: number }
+  | { type: 'tabuaDaLoja'; indice: number; tabua: number }
   | { type: 'lojaAberta'; indice: number }
   | { type: 'regiaoAberta'; regiao: IdDaRegiao }
   | { type: 'passarPeloPortao'; regiao: IdDaRegiao }

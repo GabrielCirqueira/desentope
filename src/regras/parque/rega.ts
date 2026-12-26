@@ -1,3 +1,4 @@
+// Regar a muda recém-plantada.
 import { REGA } from '#configuracao/parque/rega';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';

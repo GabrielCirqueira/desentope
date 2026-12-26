@@ -1,3 +1,4 @@
+// As paredes: o que impede de passar.
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { RASTROS } from '#configuracao/regioes/espaco-ocupado';
 import type { Mapa } from '#configuracao/regioes/mapa';

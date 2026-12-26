@@ -1,3 +1,4 @@
+// A lista das conquistas e o que cada uma pede.
 import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
 
 // As 24 conquistas. O código nunca muda depois de publicado: a Steam vai guardá-lo.

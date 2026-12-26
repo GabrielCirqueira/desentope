@@ -1,3 +1,4 @@
+// Os fogos da festa.
 import {
   Color,
   InstancedMesh,

@@ -1,3 +1,4 @@
+// A seta que aponta a caçamba mais perto.
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';

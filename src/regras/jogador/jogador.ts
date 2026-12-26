@@ -1,3 +1,4 @@
+// Onde a pessoa está e onde pode ficar.
 import { COMECO_DO_JOGADOR, JOGADOR } from '#configuracao/jogador/corpo';
 import type { MovimentoDoJogador } from '#regras/jogador/movimento';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';

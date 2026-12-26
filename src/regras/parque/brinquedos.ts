@@ -1,3 +1,4 @@
+// Usar os brinquedos e receber o aluguel das barracas.
 import {
   ALUGUEL_DA_BARRACA,
   ASSENTOS,

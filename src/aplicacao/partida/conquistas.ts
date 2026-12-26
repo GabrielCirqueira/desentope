@@ -1,3 +1,4 @@
+// Dá as conquistas e as guarda fora da partida.
 import type { Jogo } from '#aplicacao/ciclo/jogo';
 import { CONQUISTAS, type CodigoDaConquista } from '#configuracao/conquistas/conquistas';
 import { escreverComSeguranca, type Plataforma } from '#plataforma/plataforma';

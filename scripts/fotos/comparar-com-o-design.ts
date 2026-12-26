@@ -37,9 +37,9 @@ try {
   const tamanho = { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false };
   await pagina.enviar('Emulation.setDeviceMetricsOverride', tamanho);
   for (const nome of nomes) {
-    await pagina.rodar('delete window.__ready');
+    await pagina.rodar('delete window.__pronto');
     await pagina.enviar('Page.navigate', { url: `${BASE}&tela=${nome}` });
-    for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__ready')); i++)
+    for (let i = 0; i < TENTATIVAS_DA_ABERTURA && !(await pagina.rodar('!!window.__pronto')); i++)
       await sleep(300);
     await sleep(ASSENTAMENTO_EM_MS);
     const reply = (await pagina.enviar('Page.captureScreenshot', { format: 'png' })) as {
