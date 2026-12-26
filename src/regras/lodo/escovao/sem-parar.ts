@@ -30,5 +30,6 @@ export function atualizarSequencia(
   if (cabeca.paradoEmSegundos > SEQUENCIA.vaoEmSegundos + vaoDaExtraEmSegundos) {
     cabeca.sequencia = 1;
     cabeca.sequenciaEmSegundos = 0;
+    cabeca.ganhoSeguido = 0;
   }
 }

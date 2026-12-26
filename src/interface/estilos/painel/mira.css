@@ -97,3 +97,17 @@
     transform: translate(calc(-5 * var(--u)), calc(-12 * var(--u))) rotate(-4deg);
   }
 }
+
+/* O "+$" do Escovão: à direita da mira, sem tapar o chão que está sendo limpo. */
+.ganho-chao {
+  position: absolute;
+  left: calc(50% + 96 * var(--u));
+  top: calc(50% - 20 * var(--u));
+  color: var(--amarelo);
+  font-size: calc(34 * var(--u));
+  pointer-events: none;
+}
+
+.ganho-chao[hidden] {
+  display: none;
+}

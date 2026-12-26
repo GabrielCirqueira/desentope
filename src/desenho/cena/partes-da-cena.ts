@@ -12,6 +12,7 @@ import { criarDesenhoDoFinal } from '#desenho/final/final';
 import { criarLocalizador, criarOnda } from '#desenho/lixo/areas/localizador-do-que-falta';
 import type { criarImpactos } from '#desenho/lixo/montes/impactos';
 import type { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
+import { criarBrilhoDoBloco } from '#desenho/lodo/brilho-do-bloco';
 import { criarDesenhoDaFerramentaDoChao } from '#desenho/lodo/escovao';
 import { criarDesenhoDoLodo, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
 import { criarEstouroDaMoeda } from '#desenho/objetos-grandes/moedas-que-saltam';
@@ -108,7 +109,10 @@ export function criarLimpando(
   const lodo = criarDesenhoDoLodo();
   const ferramenta = criarDesenhoDaFerramentaDoChao(todoLugar, camera, modelos);
   const quadro = criarPlacar(cena, modelos);
+  const brilho = criarBrilhoDoBloco(todoLugar);
   return {
+    definirEscalaDoTremor: ferramenta.definirEscalaDoTremor,
+    reagir: brilho.reagir,
     definirFerramentaVisivel: ferramenta.definirVisivel,
     definirPlacar: quadro.set,
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
@@ -117,6 +121,7 @@ export function criarLimpando(
       UNIFORMES_DO_LODO.uGrass.value = estado.regiao === 'park' ? 1 : 0;
       lodo.atualizar(estado.lodo, dtEmSegundos);
       ferramenta.atualizar(estado, dtEmSegundos);
+      brilho.atualizar(dtEmSegundos);
     },
   };
 }

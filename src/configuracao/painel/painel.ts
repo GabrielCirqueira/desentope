@@ -12,6 +12,8 @@ export const PAINEL = {
   /** A seta da caçamba só aparece se ela está mais de tantos graus fora da frente da pessoa. */
   setaForaDaTelaEmGraus: 40,
   /** O "+$" fica ao lado do dinheiro este tempo. */
+  /** O "+$" do Escovão fica isto depois do último dinheiro. */
+  ganhoDoChaoEmSegundos: 0.9,
   ganhoEmSegundos: 1,
   /** O total da venda, acima da mira. */
   vendaEmSegundos: 1.8,

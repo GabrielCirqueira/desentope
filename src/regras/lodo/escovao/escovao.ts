@@ -14,6 +14,7 @@ import {
 import { lavarLinha } from '#regras/lodo/escovao/pagar-lodo';
 import { recolherComFerramenta } from '#regras/lodo/escovao/recolher-com-o-escovao';
 import { atualizarSequencia, folgaDaSequencia } from '#regras/lodo/escovao/sem-parar';
+import { avisarBlocos, type BlocoFechado } from '#regras/lodo/fechar-bloco';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 
@@ -22,6 +23,9 @@ function rodarParte(estado: EstadoDoJogo): number {
   const { corridaLivreEm, parteDaForcaDaCorrida } = NIVEIS_DO_ESCOVAO;
   return estado.correndo && estado.niveis.size + 1 < corridaLivreEm ? parteDaForcaDaCorrida : 1;
 }
+
+/** Reaproveitada a cada passo. */
+const fechados: BlocoFechado[] = [];
 
 export function atualizarFerramentaDoChao(
   estado: EstadoDoJogo,
@@ -49,18 +53,24 @@ export function atualizarFerramentaDoChao(
   atualizarEspalhamento(estado, limpando, dtEmSegundos);
   const larguraEmMetros = esfregarLargura(estado);
   // O primeiro passo do traço não liga o ponto de antes: a pessoa pode ter andado longe.
+  fechados.length = 0;
   if (limpando) {
-    cabeca.tirado = lavarLinha(estado, {
-      deX: cabeca.limpando ? deX : cabeca.x,
-      deZ: cabeca.limpando ? deZ : cabeca.z,
-      paraX: cabeca.x,
-      paraZ: cabeca.z,
-      larguraEmMetros,
-      strength: pegarNumerosDe(estado).strength * ferramenta.fatorDaForca * rodarParte(estado),
-      dtEmSegundos,
-    });
+    cabeca.tirado = lavarLinha(
+      estado,
+      {
+        deX: cabeca.limpando ? deX : cabeca.x,
+        deZ: cabeca.limpando ? deZ : cabeca.z,
+        paraX: cabeca.x,
+        paraZ: cabeca.z,
+        larguraEmMetros,
+        strength: pegarNumerosDe(estado).strength * ferramenta.fatorDaForca * rodarParte(estado),
+        dtEmSegundos,
+      },
+      fechados,
+    );
     recolherComFerramenta(estado, larguraEmMetros, dtEmSegundos * rodarParte(estado), eventos);
   }
+  avisarBlocos(estado, fechados, dtEmSegundos, eventos);
   atualizarSequencia(cabeca, dtEmSegundos, folgaDaSequencia(estado));
   cabeca.limpando = limpando;
 }

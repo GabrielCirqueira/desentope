@@ -11,6 +11,7 @@ import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { estaAlavancando } from '#desenho/ferramentas/comum/modelo-na-mao';
 import { criarAtrasoDaFerramenta } from '#desenho/ferramentas/comum/peso-da-ferramenta';
 import { type CabecaDoChao, criarCabecasDoChao } from '#desenho/lodo/cabeca-do-escovao';
+import { caberNaTela, criarRecuo } from '#desenho/lodo/cabeca-na-tela';
 import { criarEspumaDaBorda } from '#desenho/lodo/espuma-da-borda';
 import { criarRespingos } from '#desenho/lodo/respingos';
 import { criarRoloDeLodo } from '#desenho/lodo/rolo-de-lodo';
@@ -77,11 +78,13 @@ export function criarDesenhoDaFerramentaDoChao(
   const respingos = criarRespingos(cena);
   const troca = criarTroca();
   const lugar = criarAtrasoDaFerramenta();
+  const recuar = criarRecuo();
   let elevacao = 1;
   let mostrado = true;
   const partePronta = criarPronto();
 
   return {
+    definirEscalaDoTremor: lugar.definirEscalaDoTremor,
     definirVisivel(visivel: boolean): void {
       mostrado = visivel;
     },
@@ -102,18 +105,20 @@ export function criarDesenhoDaFerramentaDoChao(
         dtEmSegundos,
       );
       const parte = cabecas.get(pose.tipo);
-      rolo.atualizar(estado, pose.larguraEmMetros, parte?.frenteEmMetros ?? 0, dtEmSegundos);
+      rolo.atualizar(estado, pose.larguraEmMetros, parte ? -parte.caixa.min.z : 0, dtEmSegundos);
       if (pronto <= 0 || !mostrado || !parte) return;
-      const { cabeca, cabo, larguraDoModeloEmMetros } = parte;
+      const { cabeca, cabo, caixa, larguraDoModeloEmMetros } = parte;
       cabeca.visible = true;
       if (cabo) cabo.visible = true;
       // Parada, a cabeça levanta um pouco; apertou, encosta no mesmo quadro.
       elevacao = ferramenta.limpando
         ? 0
         : Math.min(1, elevacao + dtEmSegundos * VIEW.elevacaoPorSegundo);
-      lugar(cabeca, estado, pose.rodopio, dtEmSegundos);
+      lugar.colocar(cabeca, estado, pose.rodopio, dtEmSegundos);
+      recuar(cabeca, estado, -caixa.min.z, pose.larguraEmMetros, dtEmSegundos);
       forma(cabeca, pose, larguraDoModeloEmMetros);
       cabeca.position.y = ferramenta.y + pairar(pose.tipo, elevacao);
+      if (pose.escala === 1 && pose.rodopio === 0) caberNaTela(cabeca, caixa, camera);
       if (pronto < 1) guardar(cabeca, estado, pronto);
       mirarCabo(parte, camera);
       parte.definirNivel(estado.niveis.size + 1);

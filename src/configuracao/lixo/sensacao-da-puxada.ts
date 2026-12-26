@@ -123,12 +123,8 @@ export const DESENHO_DA_FERRAMENTA_DO_CHAO = {
   elevacaoEmMetros: 0.22,
   elevacaoPorSegundo: 6,
   /** A cabeça chega atrasada na curva e inclina, no máximo, isto. */
-  acompanhamentoDaViradaPorSegundo: 16,
   inclinacaoPorRadian: 0.9,
   inclinacaoMaximaEmRadianos: 0.14,
-  /** No lodo grosso ela anda 15% mais devagar que o olhar e treme um pouco. */
-  fatorDoAcompanhamentoGrosso: 0.85,
-  tremorGrossoEmMetros: 0.018,
   gotasParaForaVelocidade: 1.6,
   /** Trocou de ferramenta: a velha encolhe e a nova entra girando. */
   encolhimentoEmSegundos: 0.12,

@@ -7,7 +7,8 @@ import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 const RADIX = 36;
 const paraNivel = (valor: number): number => Math.ceil((valor * LODO.niveisSalvos) / LODO.full);
-const paraValor = (nivel: number): number => Math.round((nivel * LODO.full) / LODO.niveisSalvos);
+/** Para baixo: arredondado para cima, o valor subiria um nível a cada vez que a partida é salva. */
+const paraValor = (nivel: number): number => Math.floor((nivel * LODO.full) / LODO.niveisSalvos);
 
 /** Trechos "nível + quantas casas" (em base 36), separados por ponto. */
 export function codificarLodo(lodo: Lodo): string {

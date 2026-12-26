@@ -2,6 +2,7 @@
 
 import type { Telas } from '#aplicacao/abertura/caminhos-entre-telas';
 import type { Jogo } from '#aplicacao/ciclo/jogo';
+import { criarVibracoes } from '#aplicacao/ligacoes/vibracao';
 import { escreverMelhor } from '#aplicacao/partida/armazenamento';
 import { criarFerramentaAutomatica } from '#aplicacao/partida/ligar-opcoes';
 import type { GuardadorDeOpcoes } from '#aplicacao/partida/opcoes-guardadas';
@@ -32,10 +33,12 @@ export function criarDepoisPasso(
   guardador: GuardadorDeOpcoes,
 ): () => void {
   const ferramentaAutomatica = criarFerramentaAutomatica(jogo, guardador);
+  const vibracoes = criarVibracoes(jogo, guardador);
   const carregarAntesPortao = criarCarregarAntesDoPortao(desenho, jogo);
   return criarVigiaDoPasso(jogo, telas, () => {
     carregarAntesPortao();
     ferramentaAutomatica();
+    vibracoes();
   });
 }
 

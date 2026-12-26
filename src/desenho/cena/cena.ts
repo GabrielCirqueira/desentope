@@ -73,6 +73,7 @@ function criarControles(
     definirEscalaDoTremor(escala: number) {
       efeitos.definirEscalaDoTremor(escala);
       impactos.definirEscalaDoTremor(escala);
+      limpando.definirEscalaDoTremor(escala);
     },
     definirFerramentaVisivel(visivel: boolean) {
       ferramenta.definirVisivel(visivel);

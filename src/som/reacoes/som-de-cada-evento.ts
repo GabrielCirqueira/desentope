@@ -48,6 +48,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   regiaoAberta: 'steelDoor',
   passarPeloPortao: 'curtainDown',
   consertoPronto: 'hammer, stallBuild ou plant, conforme o que foi feito',
+  blocoLimpo: 'blockClean, subindo de nota',
   lojaForcada: 'pry',
   tabuaDaLoja: 'plank',
   lojaAberta: 'steelDoor',

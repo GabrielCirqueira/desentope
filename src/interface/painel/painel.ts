@@ -12,6 +12,7 @@ import { criarBolso } from '#interface/painel/bolso/bolso';
 import { criarMochila } from '#interface/painel/bolso/mochila';
 import { criarAvisoDaVenda } from '#interface/painel/bolso/total-da-venda';
 import { criarMedidorDaPa } from '#interface/painel/mira/barrinha-da-pa';
+import { criarGanhoDoChao } from '#interface/painel/mira/ganho-do-chao';
 import { criarMira } from '#interface/painel/mira/mira';
 import { criarRotuloDoAlvo } from '#interface/painel/mira/nome-do-alvo';
 import { criarSetaDaBussola } from '#interface/painel/mira/seta-da-cacamba';
@@ -53,6 +54,7 @@ function montarPartes(raiz: HTMLElement) {
     criarMochila(raiz),
     criarRotuloDoAlvo(raiz),
     criarMira(raiz),
+    criarGanhoDoChao(raiz),
     barraDeFerramentas,
   ];
   const medidor = criarMedidorDaPa(raiz);

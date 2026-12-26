@@ -2,6 +2,7 @@
 
 import { LODO } from '#configuracao/lodo/lodo';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { type BlocoFechado, fecharBlocos } from '#regras/lodo/fechar-bloco';
 import { definirCelula, type Lodo, limites } from '#regras/lodo/grade-do-lodo';
 import { SEM_ZONA, xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { estaCoberto } from '#regras/lodo/protecao-do-lodo';
@@ -80,21 +81,27 @@ function apagarCelula(
 
 /**
  * Apaga em linha, do ponto anterior ao atual, para não ficar buraco em movimento rápido.
- * Devolve quanto saiu do que conta (em unidades da grade).
+ * Devolve quanto saiu do que conta (em unidades da grade); os blocos que terminaram vão em `fechados`.
  */
-export function apagar(lodo: Lodo, alvos: readonly Alvo[], pincelada: Pincelada): number {
+export function apagar(
+  lodo: Lodo,
+  alvos: readonly Alvo[],
+  pincelada: Pincelada,
+  fechados: BlocoFechado[],
+): number {
   const meio = pincelada.larguraEmMetros / 2;
   const moveu = Math.hypot(pincelada.paraX - pincelada.deX, pincelada.paraZ - pincelada.deZ);
   const passadas = Math.max(
     moveu / LODO.profundidadeDaCabecaEmMetros,
     pincelada.dtEmSegundos * LODO.aindaPassadasPorSegundo,
   );
-  const [i0, i1, j0, j1] = limites(
+  const retangulo = limites(
     Math.min(pincelada.deX, pincelada.paraX) - meio,
     Math.max(pincelada.deX, pincelada.paraX) + meio,
     Math.min(pincelada.deZ, pincelada.paraZ) - meio,
     Math.max(pincelada.deZ, pincelada.paraZ) + meio,
   );
+  const [i0, i1, j0, j1] = retangulo;
   let tirado = 0;
   let mudou = false;
   for (let j = j0; j <= j1; j++) {
@@ -107,5 +114,6 @@ export function apagar(lodo: Lodo, alvos: readonly Alvo[], pincelada: Pincelada)
   }
   if (!mudou) return 0;
   lodo.version += 1;
+  tirado += fecharBlocos(lodo, alvos, retangulo, fechados);
   return tirado + terminarZonas(lodo, alvos);
 }

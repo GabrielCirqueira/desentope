@@ -6,8 +6,19 @@ import {
   type FerramentaDoChao,
 } from '#configuracao/lodo/escovoes';
 import { NIVEIS_DO_ESCOVAO } from '#configuracao/lodo/niveis-do-escovao';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { pegarEspessuraEm } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
+
+/** Limpando um lodo que não sai de primeira: é quando a cabeça pesa. */
+export function ehLodoGrosso(estado: EstadoDoJogo): boolean {
+  const { ferramentaDoChao: cabeca, lodo } = estado;
+  return (
+    cabeca.tirado > 0 &&
+    pegarEspessuraEm(lodo, cabeca.x, cabeca.z) > pegarNumerosDe(estado).strength
+  );
+}
 
 export function pegarFerramentaDoChao(estado: EstadoDoJogo): FerramentaDoChao {
   const ultimo = FERRAMENTAS_DO_CHAO.length - 1;

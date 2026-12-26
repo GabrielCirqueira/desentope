@@ -28,8 +28,14 @@
 - **Diferente do plano**: De trás, a cabeça tapa o meio do rolo, então ele passa um pouco das pontas e dobra para trás para ser visto. As gotas ficaram em `respingos.ts`, e a espuma não precisou mudar.
 - **Arquivos**: `src/configuracao/lodo/sensacao-de-limpar.ts`, `src/desenho/lodo/lodo.ts`, `src/desenho/lodo/rastro-molhado.ts`, `src/desenho/lodo/rolo-de-lodo.ts`, `src/desenho/lodo/torroes.ts`, `src/desenho/lodo/respingos.ts`, `src/desenho/lodo/escovao.ts`
 
-### ⏳ Tópico 312 — O peso, o brilho e o fecho do Escovão
-- **Status**: Pendente
+### ✅ Tópico 312 — O peso, o brilho e o fecho do Escovão
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Blocos de 1 m com menos de 12% de lodo terminam sozinhos, pagam igual, brilham por 0,25 s e avisam com `blocoLimpo`, que sobe de nota até a oitava. A cabeça treme até 6 mm, inclina e atrasa no lodo grosso, cabe em 21% por 35% da tela e para antes de paredes e montes. Um "+$" ao lado da mira soma a sequência. O controle vibra no lodo grosso e em cada bloco, conforme a opção de tremor.
+- **Verificação**: Numa área passada seis vezes com pouca força fecharam 67 blocos; o que saiu, o que falta e a soma da grade bateram, e nenhuma casa protegida mudou. Fotos do Escovão 1, 3, 5, 9 e 20 com listra, rolo, brilho e "+$", e encostado na barraca. `make balance`: 22 de 24. A rota `expensive` já falhava, e a cidade fazendo tudo ficou 4 minutos abaixo do mínimo; o ritmo é do tópico 327.
+- **Pendente**: A vibração não foi sentida num controle de verdade.
+- **Diferente do plano**: O recuo da cabeça é só no desenho. Nos níveis 8 e 9, olhando para longe, a mira ainda cai sobre o guidão da lavadora.
+- **Arquivos**: `src/regras/lodo/fechar-bloco.ts`, `src/regras/lodo/apagar-lodo.ts`, `src/desenho/lodo/cabeca-na-tela.ts`, `src/desenho/lodo/brilho-do-bloco.ts`, `src/desenho/ferramentas/comum/peso-da-ferramenta.ts`, `src/interface/painel/mira/ganho-do-chao.ts`, `src/entrada/controle/vibracao.ts`, `src/aplicacao/ligacoes/vibracao.ts`
 
 ### ⏳ Tópico 313 — O som de limpar
 - **Status**: Pendente

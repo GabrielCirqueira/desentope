@@ -15,6 +15,10 @@ Cada área tem um lodo mais grosso que a anterior. Se a força não basta, o ch�
 
 **Sem parar:** limpar sem pausa faz o dinheiro subir um décimo a cada 2 segundos, até uma vez e meia. Uma pausa de mais de 1,2 segundo zera.
 
+**Blocos:** o piso termina por pedaços de 1 m. Faltando menos de 12% do lodo, o bloco se completa sozinho, brilha por 0,25 s e paga como o resto. Blocos seguidos sobem uma nota. Com lodo protegido dentro, ele não fecha.
+
+**Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza. A velocidade da pessoa não muda. Um "+$" ao lado da mira soma o que entrou desde a última pausa.
+
 ## Como funciona
 O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um número: 255 é sujo, 0 é limpo.
 
@@ -22,7 +26,10 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 2. `src/regras/lodo/apagar-lodo.ts` diminui o número das casas por onde ela passou.
 3. `src/regras/lodo/grade-do-lodo.ts` mantém a conta do que falta em cada zona.
 4. `src/regras/lodo/escovao/pagar-lodo.ts` paga, e `src/regras/lodo/escovao/sem-parar.ts` cuida do multiplicador.
-5. `src/desenho/lodo/lodo.ts` transforma a grade numa imagem, que o chão e a água usam para se pintar.
+5. `src/regras/lodo/fechar-bloco.ts` termina os blocos quase limpos e avisa com `blocoLimpo`.
+6. `src/desenho/lodo/lodo.ts` transforma a grade numa imagem, que o chão e a água usam para se pintar.
+
+A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). O que ela limpa continua igual: quem mostra a largura de verdade é a faixa no chão.
 
 Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` faz a troca em 0,12 s e deixa o chão molhado por 1,5 s. Na frente da cabeça cresce um rolo de lama (`src/desenho/lodo/rolo-de-lodo.ts`), que se desfaz em torrões ao encher, ao virar mais de 60 graus ou ao soltar o botão. É só efeito: a grade não muda.
 
@@ -38,7 +45,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | o que os níveis 15 e 20 fazem | `src/configuracao/lodo/niveis-do-escovao.ts` |
 | o ritmo do "Sem parar" | `src/configuracao/comercio/sem-parar.ts` |
 | o preço e a largura por nível | `src/configuracao/comercio/melhorias.ts` |
-| as camadas, o rolo, os torrões e as gotas | `src/configuracao/lodo/sensacao-de-limpar.ts` |
+| as camadas, o rolo, os blocos, o peso e o tamanho na tela | `src/configuracao/lodo/sensacao-de-limpar.ts` |
 | a aparência da espuma | `src/desenho/lodo/espuma-da-borda.ts` |
 
 ## Cuidados

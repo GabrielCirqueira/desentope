@@ -3,6 +3,7 @@
 import { FERRAMENTA_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { LODO } from '#configuracao/lodo/lodo';
 import { apagar, type Pincelada } from '#regras/lodo/apagar-lodo';
+import type { BlocoFechado } from '#regras/lodo/fechar-bloco';
 import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
@@ -19,20 +20,23 @@ function pagar(estado: EstadoDoJogo, restanteAntes: readonly number[]): void {
     dinheiro += (saida / LODO.full) * areaDaCelula * resistencia * bonus;
   }
   const cabeca = estado.ferramentaDoChao;
-  pagarCentavos(
-    estado,
-    dinheiro * FERRAMENTA_DO_CHAO.dinheiroPorMetroDaResistencia * cabeca.sequencia,
-  );
+  const pago = dinheiro * FERRAMENTA_DO_CHAO.dinheiroPorMetroDaResistencia * cabeca.sequencia;
+  cabeca.ganhoSeguido += pago;
+  pagarCentavos(estado, pago);
 }
 
 /** Reaproveitada a cada quadro; ganha o tamanho das zonas da região de agora. */
 const antes: number[] = [];
 
 /** Apaga o lodo num trecho e paga por ele. Devolve quanto saiu. */
-export function lavarLinha(estado: EstadoDoJogo, pincelada: Pincelada): number {
+export function lavarLinha(
+  estado: EstadoDoJogo,
+  pincelada: Pincelada,
+  fechados: BlocoFechado[],
+): number {
   antes.length = estado.lodo.restante.length;
   for (let zona = 0; zona < antes.length; zona++) antes[zona] = estado.lodo.restante[zona] ?? 0;
-  const tirado = apagar(estado.lodo, estado.alvos, pincelada);
+  const tirado = apagar(estado.lodo, estado.alvos, pincelada, fechados);
   if (tirado > 0) pagar(estado, antes);
   return tirado;
 }

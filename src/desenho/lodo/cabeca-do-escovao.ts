@@ -7,6 +7,7 @@ import {
 } from '#configuracao/lodo/escovoes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { acrescentarAneisDaBarra } from '#desenho/ferramentas/comum/anel-de-nivel';
+import { medirCaixa } from '#desenho/lodo/cabeca-na-tela';
 
 export interface CabecaDoChao {
   cabeca: Object3D;
@@ -15,8 +16,8 @@ export interface CabecaDoChao {
   /** Onde o cabo encaixa, no espaço da cabeça. */
   encaixe: Object3D['position'];
   larguraDoModeloEmMetros: number;
-  /** Do meio até a borda da frente. */
-  frenteEmMetros: number;
+  /** O tamanho do modelo, sem o cabo. A frente é o lado -z. */
+  caixa: Box3;
   /** Mostra o anel do marco deste nível. */
   definirNivel(nivel: number): void;
 }
@@ -53,7 +54,7 @@ export function criarCabecasDoChao(
       ? cabo.position.clone()
       : new Box3().setFromObject(raiz).getCenter(raiz.position.clone());
     cabo?.removeFromParent();
-    const frenteEmMetros = -new Box3().setFromObject(raiz).min.z;
+    const caixa = medirCaixa(raiz);
     raiz.visible = false;
     cena.add(raiz);
     if (cabo) {
@@ -66,7 +67,7 @@ export function criarCabecasDoChao(
       cabo,
       encaixe,
       larguraDoModeloEmMetros: larguraEmMetros,
-      frenteEmMetros,
+      caixa,
       definirNivel,
     };
   };

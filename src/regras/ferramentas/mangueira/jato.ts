@@ -16,6 +16,7 @@ import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import { usarPorFerramenta } from '#regras/lixo/usar/uma-puxada';
 import { empurrarSolto } from '#regras/lodo/empurrar-soltos';
 import { lavarLinha } from '#regras/lodo/escovao/pagar-lodo';
+import { avisarBlocos, type BlocoFechado } from '#regras/lodo/fechar-bloco';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -115,6 +116,9 @@ function tocarAlvos(
   }
 }
 
+/** Reaproveitada a cada passo. */
+const fechados: BlocoFechado[] = [];
+
 /** O lodo que a água leva, de um ponto a outro. */
 function lavarChao(
   estado: EstadoDoJogo,
@@ -124,9 +128,17 @@ function lavarChao(
   paraZ: number,
   larguraEmMetros: number,
   dtEmSegundos: number,
+  eventos: EventoDoJogo[],
 ): void {
   const forca = pegarNumerosDe(estado).strength * REGRAS.fatorDoLodo;
-  lavarLinha(estado, { deX, deZ, paraX, paraZ, larguraEmMetros, strength: forca, dtEmSegundos });
+  fechados.length = 0;
+  lavarLinha(
+    estado,
+    { deX, deZ, paraX, paraZ, larguraEmMetros, strength: forca, dtEmSegundos },
+    fechados,
+  );
+  // O tempo entre um bloco e outro é contado no passo do Escovão, que roda sempre.
+  avisarBlocos(estado, fechados, 0, eventos);
 }
 
 export function atualizarJato(
@@ -156,6 +168,7 @@ export function atualizarJato(
         mirado.z,
         NIVEIS_DA_MANGUEIRA.chaoEmMetros,
         dt,
+        eventos,
       );
     return;
   }
@@ -172,5 +185,6 @@ export function atualizarJato(
     jato.z,
     largura,
     dt,
+    eventos,
   );
 }

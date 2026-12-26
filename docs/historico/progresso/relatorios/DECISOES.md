@@ -85,3 +85,9 @@
 ## Partidas longas (F45 e F52)
 
 O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço depois, apenas termine de codar o jogo". A partida de 4 horas e as 24 fotos da partida inteira não foram feitas. Ficam marcadas com `!` no `docs/FALTA.md`, e não como prontas.
+
+## Lote 17
+- **310:** os hexágonos coloridos eram as flores das áreas limpas, e não papel picado. Ganharam pétalas.
+- **312:** a cabeça do Escovão para antes da parede só no desenho. A regra continua limpando na distância de sempre, para o ritmo não mudar.
+- **312:** de frente para uma parede a cabeça volta mais que os 60 cm do plano, senão ela aparecia do outro lado.
+- **312:** o lodo salvo pela metade subia um nível de espessura a cada vez que a partida era gravada e aberta. O arredondamento foi corrigido; partidas antigas abrem igual.

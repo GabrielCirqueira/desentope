@@ -86,6 +86,8 @@ export type EventoDoJogo =
       ponta: number;
       tipo: 'repair' | 'stall' | 'plant' | 'toy';
     }
+  /** Um bloco de 1 m do piso ficou limpo; de seguida, `nota` sobe de 0 a 7. */
+  | { type: 'blocoLimpo'; x: number; z: number; nota: number }
   /** O pé de cabra fazendo força na tábua da vez. */
   | { type: 'lojaForcada'; indice: number }
   /** Uma tábua da porta de aço saiu (`plank` de 1 a 3). */

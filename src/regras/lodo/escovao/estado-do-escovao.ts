@@ -31,6 +31,11 @@ export interface EstadoDaFerramentaDoChao {
   paradoEmSegundos: number;
   /** Centavos que ainda não viraram dinheiro inteiro. */
   restoDoDinheiro: number;
+  /** O que o lodo pagou desde a última pausa: é o "+$" ao lado da mira. */
+  ganhoSeguido: number;
+  /** A nota do último bloco fechado e há quanto tempo foi. */
+  notaDoBloco: number;
+  desdeOBlocoEmSegundos: number;
 }
 
 export function criarFerramentaDoChao(): EstadoDaFerramentaDoChao {
@@ -48,5 +53,8 @@ export function criarFerramentaDoChao(): EstadoDaFerramentaDoChao {
     sequenciaEmSegundos: 0,
     paradoEmSegundos: 0,
     restoDoDinheiro: 0,
+    ganhoSeguido: 0,
+    notaDoBloco: 0,
+    desdeOBlocoEmSegundos: 0,
   };
 }

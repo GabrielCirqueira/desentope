@@ -148,6 +148,7 @@ export function reagirPartes(partes: Partes, evento: EventoDoJogo, estado: Estad
     lojasReabrindo,
     alvos,
     reabertura,
+    limpando,
     ferramenta,
     impactos,
     efeitos,
@@ -157,6 +158,7 @@ export function reagirPartes(partes: Partes, evento: EventoDoJogo, estado: Estad
   } = partes;
   raros.reagir(evento, efeitos.estouro);
   reabertura.reagir(evento, estado);
+  limpando.reagir(evento, estado);
   lojasReabrindo.reagir(evento, estado);
   alvos.reagir(evento, estado);
   objetosGrandes.reagir(evento, estado);

@@ -1,4 +1,5 @@
 // O que se vê e se sente ao passar o Escovão: camadas, rolo de lama, torrões e gotas.
+import { SEQUENCIA } from '#configuracao/comercio/sem-parar';
 
 /** Os três estados do lodo no desenho. A grade continua de 0 a 255: aqui só se escolhe o que mostrar. */
 export const CAMADAS_DO_LODO = {
@@ -57,3 +58,48 @@ export const TORROES = {
 
 /** As gotas das pontas: quantas por segundo, parada no lodo e correndo. */
 export const GOTAS_DO_ESCOVAO = { paradaPorSegundo: 16, correndoPorSegundo: 130 } as const;
+
+/** O piso que termina por blocos de mais ou menos 1 m. */
+export const BLOCO_LIMPO = {
+  casasPorLado: 10,
+  /** Faltando menos que isto do lodo, o bloco termina sozinho. */
+  parteQueFalta: 0.12,
+  /** Com menos casas alcançáveis que isto, termina sem avisar. */
+  casasParaAvisar: 40,
+  /** De um bloco ao outro, para a nota subir: o mesmo do "Sem parar". */
+  seguidoEmSegundos: SEQUENCIA.vaoEmSegundos,
+  notas: 8,
+  brilho: { segundos: 0.25, reserva: 24, elevacaoEmMetros: 0.03, forca: 0.75, cor: 0xfff4cf },
+} as const;
+
+/** O peso da cabeça: no lodo grosso treme, inclina e atrasa; no limpo, desliza. */
+export const PESO_DO_ESCOVAO = {
+  tremorEmMetros: 0.006,
+  inclinacaoParaFrenteEmRadianos: 0.07,
+  /** No lodo que sai de primeira o peso é só esta parte. */
+  pesoDoLodoFino: 0.35,
+  mudancaPorSegundo: 9,
+  /** Quanto a cabeça segue o giro da pessoa por segundo, no lodo grosso e no chão limpo. */
+  acompanhamentoDoGrosso: 9,
+  acompanhamentoDoLimpo: 22,
+} as const;
+
+/** O tamanho da cabeça na tela. A faixa que ela limpa não muda. */
+export const ESCOVAO_NA_TELA = {
+  alturaMaxima: 0.21,
+  larguraMaxima: 0.35,
+  /** A cabeça é desenhada um pouco à frente, para a mira cair no chão já limpo. */
+  adianteDaMiraEmMetros: 0.14,
+  /** Encostou em algo: recua até isto, em passos deste tamanho. */
+  recuoMaximoEmMetros: 0.6,
+  /** De frente para uma parede, ela volta o quanto precisar, até aqui. */
+  pertoDoPeEmMetros: 0.4,
+  passoDoRecuoEmMetros: 0.1,
+  recuoPorSegundo: 14,
+} as const;
+
+/** A vibração do controle. De 0 a 1 em cada motor. */
+export const VIBRACAO = {
+  lodo: { fraco: 0.16, forte: 0, emMs: 120 },
+  bloco: { fraco: 0.4, forte: 0.3, emMs: 45 },
+} as const;
