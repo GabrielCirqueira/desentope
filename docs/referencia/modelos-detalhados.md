@@ -1,6 +1,6 @@
 # Modelos detalhados
 
-Os modelos do nível **Ultra**. Os outros dois conjuntos (`models` e `models-light`) continuam nos níveis Leve, Normal e Alto. Não apague nem substitua nada.
+Os modelos dos níveis **Normal, Alto e Ultra**. Os outros dois conjuntos (`models` e `models-light`) continuam, no nível Leve. Não apague nem substitua nada.
 
 Este texto veio com o pacote. Como o jogo usa os modelos está em [cena e modelos](../arquitetura/cena-e-modelos.md). Os scripts que os geraram estão no pacote e só rodam na máquina em que foram feitos.
 
@@ -87,29 +87,29 @@ Por isso o jogo não deve usar o detalhado em tudo: detalhado só perto da câme
 | `drains/drain-gutter` | 300 | 1100 | usa o de perto | automático |
 | `drains/drain-small` | 704 | 992 | usa o de perto | automático |
 | `kit/bollard` | 256 | 462 | 294 | à mão |
-| `kit/building-a-balcony` | 348 | 2343 | 325 | à mão |
-| `kit/building-a-blank` | 24 | 570 | 91 | à mão |
-| `kit/building-a-windows` | 432 | 2043 | 329 | à mão |
-| `kit/building-b-balcony` | 388 | 1918 | 330 | à mão |
-| `kit/building-b-blank` | 184 | 957 | 210 | à mão |
-| `kit/building-b-windows` | 144 | 1479 | 234 | à mão |
-| `kit/building-c-balcony` | 388 | 2038 | 324 | à mão |
-| `kit/building-c-blank` | 24 | 574 | 91 | à mão |
-| `kit/building-c-windows` | 144 | 1765 | 282 | à mão |
-| `kit/building-door` | 580 | 2327 | 330 | à mão |
-| `kit/building-roof-tank` | 452 | 1211 | 329 | à mão |
-| `kit/building-roof` | 132 | 438 | 151 | à mão |
-| `kit/building-shop-blue` | 420 | 1528 | 330 | à mão |
-| `kit/building-shop-green` | 420 | 1528 | 330 | à mão |
-| `kit/building-shop-red` | 420 | 1528 | 330 | à mão |
+| `kit/building-a-balcony` | 348 | 2546 | 492 | à mão |
+| `kit/building-a-blank` | 24 | 38 | 26 | à mão |
+| `kit/building-a-windows` | 432 | 1998 | 270 | à mão |
+| `kit/building-b-balcony` | 388 | 2213 | 453 | à mão |
+| `kit/building-b-blank` | 184 | 38 | 26 | à mão |
+| `kit/building-b-windows` | 144 | 1799 | 349 | à mão |
+| `kit/building-c-balcony` | 388 | 2551 | 493 | à mão |
+| `kit/building-c-blank` | 24 | 38 | 26 | à mão |
+| `kit/building-c-windows` | 144 | 2048 | 497 | à mão |
+| `kit/building-door` | 580 | 2558 | 452 | à mão |
+| `kit/building-roof-tank` | 452 | 1211 | 667 | à mão |
+| `kit/building-roof` | 132 | 438 | 148 | à mão |
+| `kit/building-shop-blue` | 420 | 1732 | 472 | à mão |
+| `kit/building-shop-green` | 420 | 1732 | 472 | à mão |
+| `kit/building-shop-red` | 420 | 1732 | 472 | à mão |
 | `kit/curb-corner` | 140 | 118 | 118 | à mão |
-| `kit/curb-ramp` | 40 | 256 | 90 | à mão |
-| `kit/curb-straight` | 108 | 176 | 124 | à mão |
-| `kit/edge-pipe` | 240 | 1020 | 276 | à mão |
+| `kit/curb-ramp` | 40 | 256 | 256 | à mão |
+| `kit/curb-straight` | 108 | 176 | 176 | à mão |
+| `kit/edge-pipe` | 240 | 1020 | 1020 | à mão |
 | `kit/edge-post` | 228 | 236 | 236 | à mão |
 | `kit/edge-ramp` | 140 | 748 | 160 | à mão |
 | `kit/edge-stairs` | 116 | 416 | 132 | à mão |
-| `kit/edge-wall` | 72 | 716 | 114 | à mão |
+| `kit/edge-wall` | 72 | 716 | 716 | à mão |
 | `kit/fence-gate` | 408 | 876 | 330 | à mão |
 | `kit/fence-post` | 220 | 316 | 252 | à mão |
 | `kit/fence-rail` | 204 | 1240 | 234 | à mão |
@@ -128,23 +128,23 @@ Por isso o jogo não deve usar o detalhado em tudo: detalhado só perto da câme
 | `kit/floor-wave` | 172 | 298 | 197 | à mão |
 | `kit/hedge-post` | 94 | 1544 | 247 | à mão |
 | `kit/hedge` | 192 | 3824 | 330 | à mão |
-| `kit/road-corner` | 72 | 370 | 89 | à mão |
-| `kit/road-cross` | 60 | 336 | 90 | à mão |
-| `kit/road-crosswalk` | 144 | 356 | 162 | à mão |
-| `kit/road-end` | 180 | 582 | 206 | à mão |
-| `kit/road-straight` | 84 | 340 | 95 | à mão |
-| `kit/road-tee` | 72 | 346 | 89 | à mão |
+| `kit/road-corner` | 72 | 370 | 370 | à mão |
+| `kit/road-cross` | 60 | 336 | 336 | à mão |
+| `kit/road-crosswalk` | 144 | 356 | 356 | à mão |
+| `kit/road-end` | 180 | 582 | 582 | à mão |
+| `kit/road-straight` | 84 | 340 | 340 | à mão |
+| `kit/road-tee` | 72 | 346 | 346 | à mão |
 | `kit/rope-post` | 56 | 318 | 90 | à mão |
 | `kit/rope-rail` | 304 | 840 | 330 | à mão |
-| `kit/shop-bakery` | 2436 | 8778 | 1100 | à mão |
-| `kit/shop-bar` | 2064 | 7954 | 1099 | à mão |
-| `kit/shop-barber` | 2252 | 5942 | 1100 | à mão |
-| `kit/shop-bookstore` | 2556 | 7286 | 1100 | à mão |
-| `kit/shop-closed` | 2524 | 4479 | 1307 | à mão |
-| `kit/shop-florist` | 3158 | 9688 | 1100 | à mão |
-| `kit/shop-icecream` | 2316 | 6278 | 1100 | à mão |
-| `kit/shop-market` | 3692 | 7674 | 1100 | à mão |
-| `kit/shop-pharmacy` | 2300 | 5893 | 1100 | à mão |
+| `kit/shop-bakery` | 2436 | 8778 | 4401 | à mão |
+| `kit/shop-bar` | 2064 | 7954 | 4507 | à mão |
+| `kit/shop-barber` | 2252 | 5942 | 4094 | à mão |
+| `kit/shop-bookstore` | 2556 | 7286 | 4345 | à mão |
+| `kit/shop-closed` | 2524 | 4479 | 1337 | à mão |
+| `kit/shop-florist` | 3158 | 9688 | 4142 | à mão |
+| `kit/shop-icecream` | 2316 | 6278 | 4385 | à mão |
+| `kit/shop-market` | 3692 | 7674 | 3989 | à mão |
+| `kit/shop-pharmacy` | 2300 | 5893 | 4009 | à mão |
 | `kit/sidewalk-plain` | 52 | 50 | 50 | à mão |
 | `kit/sidewalk-tree` | 496 | 802 | 330 | à mão |
 | `kit/wall-low-post` | 132 | 236 | 150 | à mão |
@@ -201,7 +201,7 @@ Por isso o jogo não deve usar o detalhado em tudo: detalhado só perto da câme
 | `props/hydrant` | 308 | 1311 | 354 | à mão |
 | `props/lamp-globe` | 324 | 1297 | 371 | à mão |
 | `props/lamp-post-broken` | 1656 | 841 | 520 | à mão |
-| `props/mailbox` | 156 | 501 | 179 | à mão |
+| `props/mailbox` | 156 | 501 | 501 | à mão |
 | `props/market-scale` | 1084 | 977 | 525 | à mão |
 | `props/monument` | 948 | 2026 | 520 | à mão |
 | `props/palm` | 1644 | 3509 | 1000 | à mão |
@@ -211,16 +211,16 @@ Por isso o jogo não deve usar o detalhado em tudo: detalhado só perto da câme
 | `props/planter-square` | 688 | 3348 | 513 | à mão |
 | `props/popcorn-cart-broken` | 860 | 3831 | 505 | à mão |
 | `props/popcorn-cart` | 1152 | 3732 | 501 | à mão |
-| `props/recycling-bins` | 956 | 1452 | 484 | à mão |
+| `props/recycling-bins` | 956 | 1452 | 1452 | à mão |
 | `props/scoreboard` | 1350 | 2022 | 520 | automático |
 | `props/seesaw` | 408 | 760 | 468 | à mão |
 | `props/shopping-trolley` | 1388 | 1282 | 518 | à mão |
 | `props/slide` | 332 | 870 | 380 | à mão |
 | `props/stall-fish` | 4110 | 3282 | 520 | à mão |
 | `props/stall-fruit` | 5722 | 4333 | 492 | à mão |
-| `props/stall-pastel` | 2948 | 6890 | 519 | à mão |
-| `props/stop-sign` | 112 | 345 | 128 | à mão |
-| `props/street-sign` | 140 | 1060 | 168 | à mão |
+| `props/stall-pastel` | 2948 | 6890 | 1500 | à mão |
+| `props/stop-sign` | 112 | 345 | 345 | à mão |
+| `props/street-sign` | 140 | 1060 | 1060 | à mão |
 | `props/swing-broken` | 852 | 5102 | 520 | à mão |
 | `props/swing` | 372 | 5381 | 520 | à mão |
 | `props/traffic-light` | 340 | 1020 | 390 | à mão |
@@ -254,14 +254,14 @@ Por isso o jogo não deve usar o detalhado em tudo: detalhado só perto da câme
 | `scenery/car` | 12740 | 14829 | 4136 | à mão |
 | `scenery/cone` | 1012 | 635 | 370 | à mão |
 | `scenery/lamp-post` | 5286 | 1901 | 899 | à mão |
-| `scenery/newsstand` | 19632 | 24872 | 829 | automático |
+| `scenery/newsstand` | 19632 | 24872 | 5732 | automático |
 | `scenery/planter` | 5440 | 5646 | 854 | à mão |
 | `scenery/trash-bin` | 2352 | 1592 | 817 | à mão |
 | `scenery/tree` | 5480 | 3366 | 899 | à mão |
 | `scenery/vacuum-truck` | 17508 | 24788 | 6320 | à mão |
-| `stations/dumpster` | 6918 | 9180 | 1848 | automático |
+| `stations/dumpster` | 6918 | 9180 | 9180 | automático |
 | `stations/shelf` | 7668 | 9404 | 1499 | automático |
-| `stations/shop` | 14709 | 18312 | 1484 | automático |
+| `stations/shop` | 14709 | 18312 | 5832 | automático |
 | `tools/axe-2` | 1408 | 1528 | usa o de perto | automático |
 | `tools/axe-3` | 1472 | 3192 | usa o de perto | automático |
 | `tools/axe` | 1092 | 1176 | usa o de perto | automático |

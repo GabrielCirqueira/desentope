@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { LIMITES_DO_DETALHADO } from './limites-do-detalhado.ts';
+import { LIMITES_DO_DETALHADO, LIMITES_DO_LETREIRO_DE_LONGE } from './limites-do-detalhado.ts';
 
 interface Gltf {
   nodes?: { name?: string }[];
@@ -122,8 +122,9 @@ function hashDaPaleta({ gltf, cuba }: { gltf: Gltf; cuba: Buffer }): string {
 const problems: string[] = [];
 
 function limiteDe(nomeDaPasta: string, pasta: string, nome: string): number | undefined {
-  if (nomeDaPasta.startsWith('models-detail'))
-    return LIMITES_DO_DETALHADO[pasta]?.[nomeDaPasta === 'models-detail' ? 0 : 1];
+  if (nomeDaPasta === 'models-detail') return LIMITES_DO_DETALHADO[pasta]?.[0];
+  if (nomeDaPasta === 'models-detail-far')
+    return LIMITES_DO_LETREIRO_DE_LONGE.get(nome) ?? LIMITES_DO_DETALHADO[pasta]?.[1];
   if (DESTAQUES.has(nome)) return LIMITE_DO_DESTAQUE;
   return LIMITES_DA_CIDADE.get(nome) ?? LIMITES_DA_PASTA[pasta];
 }

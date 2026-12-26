@@ -21,12 +21,12 @@ export interface AcervoDeModelos {
   /** O original. Quem precisa de cópia usa `clone()`, que divide a geometria. */
   pegarModelo(nome: NomeDoModelo): Object3D;
   pegarLugares(nome: NomeDoModelo): Map<string, Lugar>;
-  /** Carrega o cenário e a versão de longe dos alvos; no Ultra, também a de perto do cenário. */
+  /** Carrega o cenário e a versão de longe dos alvos; do Normal para cima, também a de perto do cenário. */
   carregarLuz(
     nomes: readonly NomeDoModelo[],
     aoProgresso: (proporcao: number) => void,
   ): Promise<void>;
-  /** O modelo do cenário, das pessoas e do que há um só: o leve; no Ultra, o detalhado. */
+  /** O modelo do cenário, das pessoas e do que há um só: o de longe; do Normal para cima, o de perto. */
   pegarModeloDaLuz(nome: NomeDoModelo): Object3D;
   /** A versão de longe; se não foi carregada, a do nível. */
   pegarModeloDeLonge(nome: NomeDoModelo): Object3D;
@@ -132,7 +132,7 @@ export function criarAcervoDeModelos({
   const detalhado = cenarioDePertoEmMetros > 0;
   const longe: Destino = { direcao: direcaoDeLonge, guardados: luzes };
   const perto: Destino = { direcao: direcaoDosModelos, guardados: modelos };
-  /** O cenário: a versão de longe e, no Ultra, também a de perto. */
+  /** O cenário: a versão de longe e, do Normal para cima, também a de perto. */
   const carregarCenario = carregarFaltando(carregarLista, detalhado ? [longe, perto] : [longe]);
 
   return {

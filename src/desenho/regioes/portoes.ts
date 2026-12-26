@@ -79,7 +79,7 @@ function montarFundo(cena: Scene, modelos: AcervoDeModelos, portal: Portal, y: n
   const entrada = new Group();
   entrada.position.set(parede.x, y, parede.z);
   entrada.rotation.y = portal.rotationY;
-  // Na fachada em relevo do Ultra, a ponta da parede do lado apareceria em manchas no vizinho.
+  // Na fachada em relevo dos detalhados, a ponta da parede do lado apareceria em manchas no vizinho.
   const recuo = modelos.cenarioDePertoEmMetros > 0 ? CENA_DO_PORTAL.recuoDaParedeEmMetros : 0;
   for (const lado of CENA_DO_PORTAL.paredesDoLado) {
     for (const altura of lado.alturas) {

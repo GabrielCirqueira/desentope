@@ -125,7 +125,7 @@ function criarPertoELonge(perto: Mesh[], longe: Mesh[], distanciaEmMetros: numbe
   return troca;
 }
 
-/** Põe na cena um bloco do mapa; no Ultra, com a versão detalhada para quando se chega perto. */
+/** Põe na cena um bloco do mapa; do Normal para cima, com a versão de perto para quando se chega perto. */
 export function acrescentarBloco(
   cena: Object3D,
   modelos: AcervoDeModelos,

@@ -1,7 +1,7 @@
 # Instalar os modelos detalhados
 O pacote `modelos-detalhados.zip` foi preparado antes da arrumação do código. As instruções dele valem, mas citam caminhos que mudaram. Este guia traduz.
 
-**Já foi feito, em 26/12/2026** (melhoria 32), de um jeito diferente do pacote: o dono pediu os detalhados num nível novo, o **Ultra**, sem mexer em Leve, Normal e Alto. Os ícones do pacote não entraram, porque trocariam os de todos os níveis. O guia fica para quando vier outro pacote assim.
+**Já foi feito, em 26/12/2026** (melhoria 32), de um jeito diferente do pacote: o dono pediu os detalhados num nível novo, o **Ultra**, sem mexer em Leve, Normal e Alto. No mesmo dia, o pacote `corrige-fachadas.zip` pediu os detalhados também no Normal e no Alto (melhoria 34). Os ícones do pacote não entraram, porque trocariam os de todos os níveis. O guia fica para quando vier outro pacote assim.
 
 ## O pedido para o Claude Code
 Extraia o pacote, abra o `PROMPT-MODELOS-DETALHADOS.md` dele e cole o texto com esta frase na frente:

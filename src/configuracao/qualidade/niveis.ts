@@ -1,5 +1,5 @@
-// Níveis de qualidade, do mais leve ao mais bonito. Os três primeiros têm a mesma cara e mudam só
-// a nitidez e a distância; o Ultra usa os modelos detalhados.
+// Níveis de qualidade, do mais leve ao mais bonito. O Leve usa os modelos antigos; os outros usam os
+// detalhados e mudam a nitidez e a distância em que o de perto aparece.
 import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-modelos';
 
 export const NIVEIS_DA_QUALIDADE = ['light', 'normal', 'high', 'ultra'] as const;
@@ -53,11 +53,11 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     escalaMinima: 0.7,
   },
   normal: {
-    direcaoDosModelos: 'models',
-    direcaoDeLonge: 'models-light',
-    cenarioDePertoEmMetros: 0,
+    direcaoDosModelos: 'models-detail',
+    direcaoDeLonge: 'models-detail-far',
+    cenarioDePertoEmMetros: 6,
     pecasDoSolto: 110,
-    desenhoDoNormalEmMetros: 9,
+    desenhoDoNormalEmMetros: 6,
     proporcaoDoPixelMaximo: 1,
     desenharMaximoEmPixels: 2_073_600,
     antialias: true,
@@ -69,9 +69,9 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     escalaMinima: 0.7,
   },
   high: {
-    direcaoDosModelos: 'models',
-    direcaoDeLonge: 'models-light',
-    cenarioDePertoEmMetros: 0,
+    direcaoDosModelos: 'models-detail',
+    direcaoDeLonge: 'models-detail-far',
+    cenarioDePertoEmMetros: 25,
     pecasDoSolto: 150,
     desenhoDoNormalEmMetros: 25,
     proporcaoDoPixelMaximo: 1.5,

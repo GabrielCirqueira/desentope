@@ -32,6 +32,7 @@ import { pegarModelosDaRegiao } from '#desenho/regioes/regiao';
 import { criarTelaCarregando } from '#interface/telas/entrada/carregando';
 import { criarPlataformaDoWeb } from '#plataforma/navegador';
 import type { Plataforma } from '#plataforma/plataforma';
+import { t } from '#textos/textos';
 import '../interface/estilos/estilos.css';
 
 /** O nível escolhido nas opções ou, no automático, o guardado para esta placa. */
@@ -135,7 +136,7 @@ async function principal(raiz: HTMLElement): Promise<void> {
   const camada = camadaDoDesenvolvimento(
     raiz,
     desenhista,
-    `${nivel} · ${escolha} · ${nomeDaPlaca ?? '?'}`,
+    `${t(`options.quality.${nivel}`)} · ${escolha} · ${nomeDaPlaca ?? '?'}`,
   );
   const desempenho = import.meta.env.DEV ? medirDesempenho(desenhista) : null;
   const resolucao = criarResolucaoAjustavel(desenhista, raiz, ajuste);

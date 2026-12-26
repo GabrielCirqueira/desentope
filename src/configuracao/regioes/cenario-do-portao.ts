@@ -20,7 +20,7 @@ export const CENA_DO_PORTAL = {
   dobradicaEmMetros: 1.92,
   /** Giro do cone no ar enquanto salta na abertura. */
   inclinacaoDoConeEmRadianos: 0.35,
-  /** No Ultra, quanto a parede do lado entra para não dividir o plano com a fachada vizinha. */
+  /** Nos modelos detalhados, quanto a parede do lado entra para não dividir o plano com a fachada vizinha. */
   recuoDaParedeEmMetros: 0.06,
   /** Paredes laterais: duas colunas de 4 m cobrem os 6 m de fundo sem fresta. */
   paredesDoLado: [

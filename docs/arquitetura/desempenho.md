@@ -2,13 +2,13 @@
 Por que o jogo roda leve, como medir e o que não fazer.
 
 ## Os quatro níveis
-Leve, Normal e Alto têm a mesma cara: muda a nitidez e a distância. O Ultra é igual ao Alto, com os modelos detalhados.
+O Leve usa os modelos antigos. Normal, Alto e Ultra usam os detalhados: muda a nitidez e a distância em que aparece o de perto.
 
 | | Leve | Normal | Alto | Ultra |
 |---|---|---|---|---|
 | resolução | 70 a 85% | 70 a 100%, sozinha | 100% | 100% |
-| modelo de perto até | 2,5 m | 9 m | 25 m | 25 m |
-| cenário de perto até | nunca | nunca | nunca | 32 m, em blocos de 14 m |
+| modelo de perto até | 2,5 m | 6 m | 25 m | 25 m |
+| cenário de perto até (em blocos de 14 m) | nunca | 6 m | 25 m | 32 m |
 | reflexo | a cada 3 quadros | a cada 2 | todo quadro | todo quadro |
 | sombra | prédios e árvores | tudo | tudo, mais nítida | tudo, mais nítida |
 

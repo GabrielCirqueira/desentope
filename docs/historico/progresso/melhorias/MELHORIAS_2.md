@@ -193,3 +193,18 @@
 - **Commits**: ver `git log`
 
 ---
+
+### ✅ Melhoria 34 — Fachadas corrigidas, e Normal e Alto com os modelos detalhados
+
+- **Status**: Concluído
+- **Data**: 26 de dezembro de 2026
+- **Problema**: O pacote `corrige-fachadas.zip` trouxe 57 modelos corrigidos: no conjunto anterior, paredes tampavam janelas e portas, e de longe os letreiros sumiam. O pacote também pede que Normal e Alto usem os modelos detalhados.
+- **Como reproduzir**: olhar os prédios do meio da praça, no nível Normal ou Alto.
+- **Causa**: O defeito das fachadas estava nos modelos. Normal e Alto usavam os antigos por decisão da melhoria 32, que deixou os detalhados só no Ultra.
+- **Solução**: Troquei os 57 arquivos. Normal: detalhados até 6 m; Alto: até 25 m; depois, a versão de longe deles. O Leve segue com os antigos e o Ultra continua no topo (32 m). `npm run pastas:check`, dentro do `make check`, falha se um nível pedir da pasta errada; com os níveis de antes, ele falhou. A linha de medição escreve o nível em português. A senhora no banco já tinha sido corrigida na melhoria 33. A sombra não estava em dobro: a luz gravada só existe para os modelos antigos. O pacote pedia 9 m no Normal, mas a perda foi de 14% e ele manda diminuir a distância nesse caso.
+- **Verificação**: Fotos do meio da praça nos três níveis, olhando uma esquina e uma fachada reta: nenhuma janela ou porta tampada. MELHORIAS e BANCA legíveis a cerca de 15 m no Normal e no Alto. Feira e parque abertos no Normal. Quadros por segundo antes e depois: Normal 233 e 208 (-10,6%), Alto 208 e 164 (-21%), Ultra 152 e 156, Leve 270 e 263. Com 4 m o Normal não melhorou (204): o que pesa são os triângulos dos modelos de longe. `make check`, `make models` e `npm run build` passam; a versão final tem 113 MB. Fotos em `docs/historico/progresso/fotos/m34/`.
+- **Pendente**: A placa PARE existe entre os modelos, mas não está em nenhum mapa; não foi conferida. O programa do Linux não foi montado de novo.
+- **Arquivos**: `public/models-detail/`, `public/models-detail-far/`, `src/configuracao/qualidade/niveis.ts`, `scripts/conferir/pastas-dos-niveis.ts`, `scripts/conferir/limites-do-detalhado.ts`, `scripts/conferir/modelos.ts`, `src/aplicacao/principal.ts`
+- **Commits**: o que traz "(M34)" no título
+
+---

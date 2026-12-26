@@ -1,4 +1,4 @@
-// Quantos triângulos cabem em cada modelo do nível Ultra, por pasta. Vem de docs/referencia/modelos-detalhados.md.
+// Quantos triângulos cabem em cada modelo detalhado, por pasta. Vem de docs/referencia/modelos-detalhados.md.
 /** Tetos dos detalhados, de perto e de longe, em triângulos. */
 export const LIMITES_DO_DETALHADO: Record<string, readonly [number, number]> = {
   big: [5_600, 500],
@@ -15,3 +15,21 @@ export const LIMITES_DO_DETALHADO: Record<string, readonly [number, number]> = {
   tools: [10_000, 0],
   trash: [4_000, 650],
 };
+
+/** De longe, quem tem letreiro ou vitrine leva mais triângulos: simplificado, o nome sumia. */
+export const LIMITES_DO_LETREIRO_DE_LONGE = new Map<string, number>([
+  ['shop-bakery', 4_600],
+  ['shop-bar', 4_600],
+  ['shop-barber', 4_600],
+  ['shop-bookstore', 4_600],
+  ['shop-closed', 1_400],
+  ['shop-florist', 4_600],
+  ['shop-icecream', 4_600],
+  ['shop-market', 4_600],
+  ['shop-pharmacy', 4_600],
+  ['recycling-bins', 1_500],
+  ['stall-pastel', 1_500],
+  ['street-sign', 1_100],
+  ['dumpster', 9_200],
+  ['shop', 5_900],
+]);

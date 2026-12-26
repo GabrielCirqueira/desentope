@@ -16,11 +16,11 @@ Como o que está nas regras vira imagem, e como um arquivo `.glb` chega à tela.
 Para acrescentar algo que se vê, crie o arquivo na pasta do assunto, com funções `atualizar` e, se precisar, `reagir`. Depois ligue-o em `src/desenho/cena/tudo-que-se-ve.ts`.
 
 ## Os modelos
-Cada modelo existe em duas versões, com os mesmos nomes e partes: a normal em `public/models/`, vista de perto, e a leve em `public/models-light/`, usada no cenário e de longe.
+Cada modelo existe em duas versões, com os mesmos nomes e partes: a de perto e a de longe. O nível Leve usa os modelos antigos: `public/models/` de perto e `public/models-light/` no cenário e de longe.
 
-O nível Ultra usa outro par: `public/models-detail/` de perto e `public/models-detail-far/` de longe. Quem escolhe a pasta é `src/configuracao/qualidade/pastas-dos-modelos.ts`. O modelo que não tem versão detalhada vem do par de hoje, e o que não tem a de longe usa a de perto.
+Normal, Alto e Ultra usam o par detalhado: `public/models-detail/` de perto e `public/models-detail-far/` de longe. `npm run pastas:check`, que roda no `make check`, falha se um nível pedir da pasta errada. Quem escolhe a pasta é `src/configuracao/qualidade/pastas-dos-modelos.ts`. O modelo que não tem versão detalhada vem do par de hoje, e o que não tem a de longe usa a de perto.
 
-Nos detalhados, a cor está em cada ponta do modelo e multiplica a da paleta. Por isso eles têm um material irmão, e `src/desenho/ambiente/materiais/tipo-da-superficie.ts` diz ao sombreador o que é folha, parede e piso: sem isso a árvore de área suja não seca e a parede não encarde. No Ultra, `src/desenho/regioes/juntar-pecas.ts` faz cada bloco do mapa nas duas versões e troca pela distância.
+Nos detalhados, a cor está em cada ponta do modelo e multiplica a da paleta. Por isso eles têm um material irmão, e `src/desenho/ambiente/materiais/tipo-da-superficie.ts` diz ao sombreador o que é folha, parede e piso: sem isso a árvore de área suja não seca e a parede não encarde. Nesses níveis, `src/desenho/regioes/juntar-pecas.ts` faz cada bloco do mapa nas duas versões e troca pela distância.
 
 1. O modelo é cadastrado num arquivo de `src/configuracao/cena/pastas/`, e `src/configuracao/cena/modelos.ts` junta todos.
 2. O código pede pelo **nome** (`car`). Nunca pelo caminho, nem sabendo qual versão veio.
