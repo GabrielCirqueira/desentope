@@ -39,7 +39,7 @@ export const CHAO = /* glsl */ `
 if ((vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)}) && n.y > .7) {
   vec4 plate = texture2D(uDetail, vW.xz * .25);
   float big = texture2D(uDetail, vW.xz * .043).g;
-  color *= plate.r * 1.25 * (.72 + .56 * big);
+  color *= mix(plate.r * 1.25, 1., ultra) * (.72 + .56 * big);
   if (vW.y < ${glsl(S.chaoMaximoEmMetros)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
 }`;
 

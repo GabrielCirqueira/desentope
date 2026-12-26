@@ -1,5 +1,6 @@
 // A paleta de cores, dividida por todos os modelos.
 import {
+  type DataArrayTexture,
   type Material,
   Mesh,
   MeshLambertMaterial,
@@ -17,7 +18,8 @@ import {
 
 // Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
 export interface Paleta {
-  aplicar(modelo: Object3D, gravado: LuzGravada): void;
+  /** `textura` é a do Ultra; nos outros níveis, nula. */
+  aplicar(modelo: Object3D, gravado: LuzGravada, textura: DataArrayTexture | null): void;
   /** Vento, molhado e luz do sol nas superfícies. */
   atualizar(quadroEmSegundos: number, aguaEmMetros: number, direcaoDoSol: Vector3): void;
   /** Troca a sombra de contato do chão de todas as superfícies. */
@@ -74,7 +76,11 @@ export function criarPaleta(): Paleta {
   const compartilhado = new Map<string, { origem: MeshStandardMaterial; simples: Material }>();
   const superficies: Superficie[] = [];
 
-  const escolher = (material: Material, gravado: LuzGravada): Material => {
+  const escolher = (
+    material: Material,
+    gravado: LuzGravada,
+    textura: DataArrayTexture | null,
+  ): Material => {
     if (!(material instanceof MeshStandardMaterial)) return material;
     const vidro = material.name === 'glass';
     const chave = chaveDoMaterial(material);
@@ -82,7 +88,7 @@ export function criarPaleta(): Paleta {
     if (!atual) {
       preparar(material);
       // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
-      const superficie = vidro ? null : criarSuperficie(material, gravado);
+      const superficie = vidro ? null : criarSuperficie(material, gravado, textura);
       if (superficie) superficies.push(superficie);
       const simples = superficie?.material ?? simplificar(material);
       compartilhado.set(chave, { origem: material, simples });
@@ -100,10 +106,10 @@ export function criarPaleta(): Paleta {
     definirChao(gravado) {
       for (const superficie of superficies) superficie.definirChao(gravado);
     },
-    aplicar(modelo, gravado) {
+    aplicar(modelo, gravado, textura) {
       modelo.traverse((objeto) => {
         if (objeto instanceof Mesh && !Array.isArray(objeto.material)) {
-          objeto.material = escolher(objeto.material, gravado);
+          objeto.material = escolher(objeto.material, gravado, textura);
         }
       });
     },

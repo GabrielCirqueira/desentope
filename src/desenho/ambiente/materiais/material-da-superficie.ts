@@ -1,6 +1,7 @@
 // O material que quase tudo na praça usa.
 import {
   Color,
+  type DataArrayTexture,
   DataTexture,
   type MeshStandardMaterial,
   ShaderMaterial,
@@ -11,8 +12,10 @@ import {
   Vector4,
 } from 'three';
 import type { LuzGravada } from '#desenho/ambiente/luz-gravada';
-import { FRAGMENTO, VERTICE } from '#desenho/ambiente/materiais/sombreador-da-luz';
+import { UNIFORMES_DO_ESTILO } from '#desenho/ambiente/materiais/luz-em-faixas';
+import { FRAGMENTO } from '#desenho/ambiente/materiais/sombreador-da-luz';
 import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
+import { VERTICE } from '#desenho/ambiente/materiais/vertice-da-superficie';
 import { UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
 import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
 
@@ -58,6 +61,7 @@ function criarUniformes(origem: MeshStandardMaterial, gravado: LuzGravada | null
 export function criarSuperficie(
   origem: MeshStandardMaterial,
   gravado: LuzGravada | null,
+  textura: DataArrayTexture | null,
 ): Superficie {
   const { possuido, valores } = criarUniformes(origem, gravado);
   const material = new ShaderMaterial({
@@ -67,16 +71,23 @@ export function criarSuperficie(
     lights: true,
     fog: true,
     clipping: true,
-    defines: { DETAIL_FULL: '' },
+    defines: textura ? { DETAIL_FULL: '', COM_DETALHE: '' } : { DETAIL_FULL: '' },
     vertexShader: VERTICE,
     fragmentShader: FRAGMENTO,
     uniforms: UniformsUtils.merge([UniformsLib.lights, UniformsLib.fog]),
   });
-  Object.assign(material.uniforms, valores, UNIFORMES_DO_LODO, UNIFORMES_DA_REABERTURA);
+  const comuns = {
+    ...valores,
+    ...(textura ? { uUltra: { value: textura } } : {}),
+    ...UNIFORMES_DO_LODO,
+    ...UNIFORMES_DA_REABERTURA,
+    ...UNIFORMES_DO_ESTILO,
+  };
+  Object.assign(material.uniforms, comuns);
   // A cópia (a sujeira usa uma) continua lendo a água e o tempo daqui.
   material.clone = () => {
     const copia = ShaderMaterial.prototype.clone.call(material) as typeof material;
-    Object.assign(copia.uniforms, valores, UNIFORMES_DO_LODO, UNIFORMES_DA_REABERTURA);
+    Object.assign(copia.uniforms, comuns);
     return copia;
   };
   return {

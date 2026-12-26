@@ -6,11 +6,18 @@ import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
 import { SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import {
+  DE_FRENTE,
+  FUNCOES_DO_ESTILO,
+  SOMBRA_RECORTADA,
+  VIVACIDADE,
+} from '#desenho/ambiente/materiais/luz-em-faixas';
+import {
   BRILHO,
   FUNCOES_REALISTAS,
   RELEVO,
   SOMBRA_MACIA,
 } from '#desenho/ambiente/materiais/superficie-realista';
+import { COR_DO_ULTRA, FUNCOES_DO_ULTRA } from '#desenho/ambiente/materiais/textura-ultra';
 import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import {
   CHAO,
@@ -19,7 +26,6 @@ import {
   JANELA,
   PAREDE_E_FOLHAS,
   S,
-  TIPO_DA_FOLHAGEM,
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lodo';
@@ -35,69 +41,6 @@ const ESCALAS = `
 #endif`;
 
 const AREA_EM = CENTROS_DA_AREA.map(([x, z]) => `vec2(${x}., ${z}.)`).join(', ');
-
-export const VERTICE = /* glsl */ `
-#include <common>
-#include <fog_pars_vertex>
-#include <shadowmap_pars_vertex>
-#include <clipping_planes_pars_vertex>
-attribute float occlusion;
-#ifdef USE_COLOR_ALPHA
-attribute float kind;
-#endif
-uniform sampler2D uPalette, uGlow;
-uniform vec3 uColor, uEmissive;
-uniform float uTime;
-varying vec3 vColor0, vGlow, vView, vW, vN;
-varying float vOpen, vKind;
-#ifdef COATED
-varying float vCoat;
-#endif
-void main(){
-  #include <beginnormal_vertex>
-  #include <defaultnormal_vertex>
-  #include <begin_vertex>
-  vKind = floor((1. - uv.y) * 16.) * 16. + floor(uv.x * 16.);
-  #ifdef USE_COLOR_ALPHA
-  if (kind > .5) vKind = kind;
-  #endif
-  vec4 world = vec4(transformed, 1.);
-  #ifdef USE_INSTANCING
-  world = instanceMatrix * world;
-  #endif
-  world = modelMatrix * world;
-  #ifdef DETAIL_FULL
-  if (${TIPO_DA_FOLHAGEM}) {
-    float a = smoothstep(.8, 4., world.y);
-    transformed += vec3(sin(uTime*${glsl(S.velocidadeDoGingado)}+world.x*.8+world.z*.6), sin(uTime*2.1+world.x*1.7)*.35,
-      cos(uTime*1.1+world.z*.9)) * ${glsl(S.gingadoEmMetros)} * a;
-  }
-  #endif
-  #include <project_vertex>
-  #include <clipping_planes_vertex>
-  #include <worldpos_vertex>
-  #include <shadowmap_vertex>
-  #include <fog_vertex>
-  vW = world.xyz;
-  vN = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz);
-  vec3 base = uColor * textureLod(uPalette, uv, 0.).rgb;
-  // Nos modelos detalhados a cor da ponta traz sombra de canto e desgaste.
-  #ifdef USE_COLOR_ALPHA
-  base *= color.rgb;
-  #endif
-  #ifdef COATED
-  // No monte, a cor da instância leva o realce (r) e até que altura há lama (g, metade em metros).
-  base *= instanceColor.r;
-  vCoat = instanceColor.g * ${glsl(CAMADA.cheioEmMetros)} - (world.y - instanceMatrix[3].y);
-  #elif defined(USE_INSTANCING_COLOR)
-  base *= instanceColor;
-  #endif
-  vColor0 = base;
-  vGlow = uEmissive * textureLod(uGlow, uv, 0.).rgb;
-  float open = 1. - occlusion;
-  vOpen = mix(open * open, open, ${glsl(S.maciezDaOclusao)});
-  vView = transformedNormal;
-}`;
 
 export const FRAGMENTO = /* glsl */ `
 #include <common>
@@ -121,6 +64,8 @@ varying float vCoat;
 #endif
 ${ESCALAS}
 ${FUNCOES_REALISTAS}
+${FUNCOES_DO_ESTILO}
+${FUNCOES_DO_ULTRA}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   // Só a barraca em montagem tem plano de corte.
@@ -128,6 +73,7 @@ void main(){
   float face = gl_FrontFacing ? 1. : -1.;
   vec3 n = vN * face;
   vec3 color = vColor0, glow = vGlow;
+  ${COR_DO_ULTRA}
   vec3 normal = vView * face;
   vec3 ambient = vec3(0.);
   #if NUM_HEMI_LIGHTS > 0
@@ -163,10 +109,11 @@ void main(){
     color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.aguaEmMetros)} - .035, vW.y));
   }
   #endif
+  ${VIVACIDADE}
   ${RELEVO}
   vec3 sun = vec3(0.);
   #if NUM_DIR_LIGHTS > 0
-  float facing = dot(normal, directionalLights[0].direction);
+  ${DE_FRENTE}
   if (facing > 0.) {
     float shade = 1.;
     #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -180,9 +127,10 @@ void main(){
       #else
       shade = texture(directionalShadowMap[0], spot);
       #endif
+      ${SOMBRA_RECORTADA}
     }
     #endif
-    sun = directionalLights[0].color * (facing * shade * SUN_SCALE);
+    sun = directionalLights[0].color * (lit * shade * SUN_SCALE);
   }
   #endif
   ${BRILHO}

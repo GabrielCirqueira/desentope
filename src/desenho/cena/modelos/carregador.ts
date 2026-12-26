@@ -1,5 +1,5 @@
 // Carrega os modelos e os entrega pelo nome.
-import { Mesh, type Object3D, type Vector3 } from 'three';
+import { type DataArrayTexture, Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
@@ -7,6 +7,7 @@ import type { DirecaoDosModelos } from '#configuracao/qualidade/pastas-dos-model
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { definirOclusao } from '#desenho/ambiente/luz-gravada';
 import { criarPaleta } from '#desenho/ambiente/materiais/paleta';
+import { carregarTexturaUltra, garantirDetalhe } from '#desenho/ambiente/materiais/textura-ultra';
 import { definirTipos } from '#desenho/ambiente/materiais/tipo-da-superficie';
 import { carregarDaPasta } from '#desenho/cena/modelos/baixar-modelos';
 import { criarLuzDasRegioes } from '#desenho/cena/modelos/luz-das-regioes';
@@ -80,6 +81,33 @@ const carregarFaltando =
     }
   };
 
+/** Põe em cada modelo o material comum, a sombra de contato gravada e, no Ultra, a textura. */
+function criarPreparo(
+  paleta: ReturnType<typeof criarPaleta>,
+  luz: ReturnType<typeof criarLuzDasRegioes>,
+  ultra: boolean,
+) {
+  let textura: Promise<DataArrayTexture> | null = null;
+  return {
+    async preparar(raiz: Object3D, direcao: DirecaoDosModelos, caminho: string): Promise<void> {
+      const gravado = await luz.daPraca();
+      if (ultra) textura ??= carregarTexturaUltra();
+      const folha = await textura;
+      if (folha) garantirDetalhe(raiz);
+      gravarOclusao(raiz, gravado.modelo(direcao, caminho.replace(/\.glb$/, '')));
+      definirTipos(raiz, caminho);
+      paleta.aplicar(raiz, gravado, folha);
+    },
+    dispose(): void {
+      // Se ela não carregou, a troca de nível já avisou: aqui só não há o que soltar.
+      textura?.then(
+        (folha) => folha.dispose(),
+        () => undefined,
+      );
+    },
+  };
+}
+
 /** Só as pastas do nível ficam na memória: a de perto e a de longe, ou uma só no Leve. */
 export function criarAcervoDeModelos({
   direcaoDosModelos,
@@ -96,20 +124,8 @@ export function criarAcervoDeModelos({
   const luzes = umaPasta ? modelos : new Map<NomeDoModelo, Object3D>();
 
   const luz = criarLuzDasRegioes();
-
-  /** Põe no modelo o material comum e a sombra de contato gravada dele. */
-  const preparar = async (
-    raiz: Object3D,
-    direcao: DirecaoDosModelos,
-    caminho: string,
-  ): Promise<void> => {
-    const gravado = await luz.daPraca();
-    gravarOclusao(raiz, gravado.modelo(direcao, caminho.replace(/\.glb$/, '')));
-    definirTipos(raiz, caminho);
-    paleta.aplicar(raiz, gravado);
-  };
-
-  const carregarLista = carregarDaPasta(carregador, preparar);
+  const preparo = criarPreparo(paleta, luz, direcaoDosModelos === 'models-ultra');
+  const carregarLista = carregarDaPasta(carregador, preparo.preparar);
   const pegarModelo = (nome: NomeDoModelo): Object3D => exigirModelo(modelos, nome);
   const pegarModeloDeLonge = (nome: NomeDoModelo): Object3D => luzes.get(nome) ?? pegarModelo(nome);
   const detalhado = cenarioDePertoEmMetros > 0;
@@ -147,6 +163,7 @@ export function criarAcervoDeModelos({
       luzes.clear();
       paleta.dispose();
       luz.dispose();
+      preparo.dispose();
     },
   };
 }

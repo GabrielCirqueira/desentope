@@ -1,6 +1,8 @@
 // Trechos do sombreador que só os modelos detalhados usam: relevo, brilho do material e sombra macia.
 // Quem tem cor nas pontas (`USE_COLOR_ALPHA`) é detalhado.
 import { LUZ_REALISTA } from '#configuracao/ambiente/luz-realista';
+import { BRILHO_DO_CARTOON } from '#desenho/ambiente/materiais/luz-em-faixas';
+import { RELEVO_DO_ULTRA } from '#desenho/ambiente/materiais/textura-ultra';
 import { glsl, TIPO, TIPO_DA_FOLHAGEM } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 
 const L = LUZ_REALISTA;
@@ -38,14 +40,8 @@ float rough = ${glsl(L.aspereza.fosca)};
   float paint = leaf || stone ? 0. : max(smoothstep(.45, .7, (high - low) / max(high, .001)) * smoothstep(.12, .3, high), smoothstep(.45, .7, high));
   rough = mix(rough, ${glsl(L.aspereza.pintada)}, paint);
   if (leaf) rough = .55;
-  // Na mão o relevo escorregaria. A de gari é desenhada em volta da câmera, abaixo do chão.
-  #ifdef HELD
-  bool held = true;
-  #else
-  bool held = vW.y < -.05;
-  #endif
-  if (!held) color = mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, ${glsl(L.vivacidade)});
-  float near = held ? 0. : 1. - smoothstep(${glsl(R.alcanceEmMetros * 0.4)}, ${glsl(R.alcanceEmMetros)}, distance(cameraPosition, vW));
+  // Na mão o relevo escorregaria; onde há a textura do Ultra seriam dois; o cartoon é liso.
+  float near = held ? 0. : (1. - ultra) * (1. - uCartoon) * (1. - smoothstep(${glsl(R.alcanceEmMetros * 0.4)}, ${glsl(R.alcanceEmMetros)}, distance(cameraPosition, vW)));
   if (leaf) {
     // De três lados, pelo peso de cada um: de um lado só o desenho estica na curva da copa.
     vec3 side = abs(n) / (abs(n.x) + abs(n.y) + abs(n.z));
@@ -75,6 +71,7 @@ float rough = ${glsl(L.aspereza.fosca)};
     if (stone) rough = clamp(rough - tone * .25, .2, 1.);
   }
 }
+${RELEVO_DO_ULTRA}
 #endif`;
 
 /** Oito leituras em círculo, giradas a cada pixel: a borda da sombra fica macia. */
@@ -102,6 +99,7 @@ float edgeOn = pow(1. - max(dot(n, eyeDir), 0.), 5.);
 vec3 skyAt = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, smoothstep(-.3, .5, reflect(-eyeDir, n).y));
 shine += skyAt * vOpen * ${glsl(L.reflexoDoCeu)} * (1. - rough) * (.06 + .94 * edgeOn);
 #endif
+${BRILHO_DO_CARTOON}
 #ifdef HELD
 sun *= .6;
 #else

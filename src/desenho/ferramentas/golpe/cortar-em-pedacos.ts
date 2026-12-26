@@ -65,7 +65,7 @@ export function celula(fonte: BufferGeometry, limites: Box3, origem: Vector3): B
 }
 
 function pintarAs(geometria: BufferGeometry, triangulo: number, from: number): void {
-  for (const nome of ['uv', 'color']) {
+  for (const nome of ['uv', 'color', '_detalhe']) {
     const atributo = geometria.getAttribute(nome);
     if (!atributo) continue;
     for (let k = triangulo; k < triangulo + 3; k++) {
