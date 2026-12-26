@@ -122,6 +122,10 @@ O que resta mexe no que as regras do lote proíbem, então a escolha é do dono:
 
 Quem nunca acerta a faixa clara leva 1h39 e 1h41: a pressa não vem da habilidade do robô, e sim das ferramentas mais fortes.
 
+**Escolha do dono:** deixar o lixo como está e baixar as metas. A praça só limpando passa a 1h20 a 1h50, fazendo tudo a 1h25 a 1h55, e vender a até 12% do tempo.
+
+Com as metas novas o robô passa em 23 de 24 testes. O que falha é começar pelas áreas mais difíceis: a praça sai em 1h00, e o mínimo dessa rota é 1h10 (era 1h40, e baixou os mesmos 30 minutos da praça). As áreas caras pagam muito logo no começo e o resto cai em minutos; o limite de 14 trancos por objeto grande responde por 8 minutos disso, e o prêmio de capítulo por nada.
+
 ## Quadros por segundo, depois (327)
 | Nível | Antes do lote | Com o defeito do 310 | Agora |
 |---|---|---|---|

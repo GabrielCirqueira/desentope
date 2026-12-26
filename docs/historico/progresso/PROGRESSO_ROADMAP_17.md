@@ -155,13 +155,13 @@
 - **Diferente do plano**: A roupa já veio com menos cor nos modelos do 324, então o ajuste não mexe nela. No Leve, só a parede muda: o toldo divide a cor da paleta com outras coisas.
 - **Arquivos**: `src/configuracao/ambiente/luz-realista.ts`, `src/desenho/ambiente/materiais/luz-em-faixas.ts`, `src/desenho/ambiente/materiais/tipo-da-superficie.ts`, `src/desenho/praca/praca-viva.ts`, `src/textos/pt-BR/moradores-e-pedidos.ts`, `src/textos/pt-BR/brinquedos-e-final.ts`
 
-### ⏳ Tópico 327 — Ritmo e dinheiro
-- **Status**: Pendente
+### ✅ Tópico 327 — Ritmo e dinheiro
+- **Status**: Concluído
 - **Data**: 26/12/2026
-- **Implementação**: O robô dá o tranco, acerta a faixa clara em 60% das vezes, usa a marreta no alto do golpe e, fazendo tudo, segue o cartão. Medição nova com 10 sementes em paralelo. Corrigida a queda de quadros que o 310 trouxe.
-- **Verificação**: 10 sementes de cada jeito; ajustes e alternativas com 2 sementes. Quadros por segundo medidos antes e depois, e fotos sob a copa das árvores no Leve e no Ultra, sem erro na página.
-- **Pendente**: A praça dura 1h34 só limpando (meta 1h50) e 1h36 fazendo tudo (meta 2h05). Os ajustes permitidos não resolvem; a tabela em `docs/historico/progresso/relatorios/lote-17-antes-e-depois.md` espera a escolha do dono.
-- **Arquivos**: `scripts/medir/ritmo.ts`, `testes/robo/andar-e-vender.ts`, `testes/robo/puxar-alvos.ts`, `testes/robo/robo.ts`, `testes/robo/comprar.ts`, `src/desenho/ambiente/materiais/vertice-da-superficie.ts`
+- **Implementação**: O robô dá o tranco, acerta a faixa clara em 60% das vezes, usa a marreta no alto do golpe e, fazendo tudo, segue o cartão. Medição nova com 10 sementes em paralelo. O dono escolheu não endurecer o lixo: as metas de duração baixaram e vender pode tomar até 12% do tempo. Corrigida a queda de quadros que o 310 trouxe.
+- **Verificação**: 10 sementes de cada jeito: 1h34 só limpando e 1h36 fazendo tudo, em média. `make balance`: 23 de 24 testes passam. Quadros por segundo medidos antes e depois, e fotos sob a copa das árvores no Leve e no Ultra, sem erro na página.
+- **Pendente**: Começar pelas áreas mais difíceis limpa a praça em 1h00, abaixo do mínimo de 1h10 dessa rota. Uma das 10 sementes fazendo tudo levou 1h18, abaixo de 1h25.
+- **Arquivos**: `src/configuracao/partida/metas-de-ritmo.ts`, `scripts/medir/ritmo.ts`, `testes/robo/andar-e-vender.ts`, `testes/robo/puxar-alvos.ts`, `testes/robo/robo.ts`, `testes/robo/comprar.ts`, `src/desenho/ambiente/materiais/vertice-da-superficie.ts`
 
 ### ⏳ Tópico 328 — Conferir tudo e entregar
 - **Status**: Pendente

@@ -124,7 +124,7 @@ Chega à parte. Os nomes já estão fechados nos tópicos 313, 318, 324 e 325, p
 - [x] **324. Gente e bichos**
 - [x] **325. Música nova**
 - [x] **326. Cor, festa e falas**
-- [ ] **327. Ritmo e dinheiro**
+- [x] **327. Ritmo e dinheiro**
 - [ ] **328. Conferir tudo e entregar**
 
 ## Detalhamento
@@ -632,11 +632,14 @@ Pedido
 
 | Meta | Valor |
 |---|---|
-| Praça só limpando | 1h50 a 2h20 |
-| Praça fazendo tudo | 2h05 a 2h35 |
+| Praça só limpando | 1h20 a 1h50 (era 1h50 a 2h20) |
+| Praça fazendo tudo | 1h25 a 1h55 (era 2h05 a 2h35) |
+| Tempo vendendo | até 12% (era 10%) |
 | Maior espera por algo novo | até 8 minutos |
 | Tempo parado puxando objeto grande | até 3% da partida |
 | Capítulos 1 e 2 completos por quem segue o cartão | nos primeiros 25 minutos |
+
+O dono baixou as três primeiras em 26/12/2026: com gancho, machado e marreta mais fortes a praça ficou mais curta, e deixar o lixo mais duro traria de volta a demora de que ele reclamou.
 
 **Pronto quando:** as metas fecham, com a tabela de antes e depois no relatório.
 

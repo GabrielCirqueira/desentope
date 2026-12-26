@@ -62,3 +62,15 @@ O robô não olha em volta nem se perde. Uma pessoa demora mais que ele, então 
 1. O `CLAUDE.md` diz "pare e pergunte" quando código e documento discordam. Aqui: **vale esta página, depois o `FALTA.md`, depois o código de hoje.** Corrija o documento e siga.
 2. "Feito em parte" e "falta ver" **não existem** nesta lista. Ou o item está pronto e provado, ou está aberto.
 3. Continua proibido: biblioteca nova, abrir janela na tela do dono, mexer em driver ou no sistema, apagar modelo ou som, e apagar trabalho do dono.
+
+## Lote 17: a praça mais curta (26/12/2026)
+
+O lixo **não** fica mais duro. O gancho, o machado e a marreta ficaram mais fortes, a praça encurtou, e o dono preferiu assim: endurecer o lixo traria de volta a demora de que ele reclamou.
+
+| Meta | Era | Agora |
+|---|---|---|
+| Praça só limpando | 1h50 a 2h20 | 1h20 a 1h50 |
+| Praça fazendo tudo | 2h05 a 2h35 | 1h25 a 1h55 |
+| Tempo vendendo | até 10% | até 12% |
+
+As outras metas ficam: até 8 minutos sem novidade, até 3% puxando objeto grande, capítulos 1 e 2 em 25 minutos.

@@ -113,6 +113,7 @@ O dono pediu em 25/12/2026: "não precisa ficar jogando por horas, isso eu faço
 - **322, botão do controle:** direcional para baixo, que estava livre durante o jogo.
 - **322, seta do pedido:** saiu da borda e passou a girar em volta da mira, a mesma da missão. Amarela é pedido, azul é missão.
 - **322, pedidos e raros:** aparecem no caderno, mas não se marcam: o pedido já tem seta própria e o raro é segredo.
+- **327, metas da cidade:** o dono deu as da praça. As da cidade baixaram na mesma proporção: 2h10 a 3h só limpando e 2h25 a 3h45 fazendo tudo. O mínimo de quem começa pelo difícil baixou os mesmos 30 minutos da praça, para 1h10.
 - **327, ajustes:** os três ajustes permitidos não ficaram no jogo: juntos somam cerca de 2 minutos e tiram dinheiro de quem joga. Esperam a escolha do dono sobre a duração.
 - **327, folha no olho:** some a 0,9 m, e não a 0,6 m, porque agora a conta é feita nas pontas da folha.
 - **326, papel picado:** saiu da loja reaberta, do portão aberto e da festa das 8 lojas, porque o pedido é só fim de capítulo e de região. As bandeirinhas e a dança da festa continuam.

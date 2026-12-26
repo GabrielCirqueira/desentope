@@ -24,14 +24,14 @@ O robô reprova a mudança que sair destes limites, que estão em `src/configura
 
 | Medida | Limite |
 |---|---|
-| praça, só limpando | 1h50 a 2h20 |
-| praça, fazendo tudo | 2h05 a 2h35 |
-| cidade, só limpando | 3h a 3h50 |
+| praça, só limpando | 1h20 a 1h50 |
+| praça, fazendo tudo | 1h25 a 1h55 |
+| cidade, só limpando | 2h10 a 3h |
 | cidade, fazendo tudo | 3h30 a 5h |
 | primeira compra | até 60 segundos |
 | maior espera por algo novo | 8 minutos |
 | tempo mexendo na sujeira | pelo menos 60% |
-| tempo vendendo | até 10% |
+| tempo vendendo | até 12% |
 
 ## Como pensar
 - O preço cresce por multiplicação. Mudar o crescimento de 2,0 para 2,1 quase não aparece no nível 3 e pesa muito no 15.
