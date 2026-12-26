@@ -1,4 +1,7 @@
+import { partidaDoArquivo } from '#plataforma/partida-salva/arquivo-para-estado';
 import { migrate, SAVE_VERSION } from '#plataforma/partida-salva/conversoes';
+import { partidaParaArquivo } from '#plataforma/partida-salva/estado-para-arquivo';
+import type { PartidaNoArquivo } from '#plataforma/partida-salva/formato';
 import type { Snapshot } from '#regras/partida/partida-salva';
 
 /** Limites que vêm dos números do jogo; quem chama é que os conhece. */
@@ -173,7 +176,7 @@ function hasValidPlayer({ player, done }: Fields): boolean {
   );
 }
 
-function isSnapshot(data: Fields, limits: SaveLimits): boolean {
+function isSnapshot(data: Fields, limits: SaveLimits): data is Fields & PartidaNoArquivo {
   const { seed, money, playSeconds } = data;
   return (
     isCount(seed) &&
@@ -199,7 +202,7 @@ function isSnapshot(data: Fields, limits: SaveLimits): boolean {
 const MAX_TOOL_LEVEL = 20;
 
 export function serializeSave(snapshot: Snapshot): string {
-  return JSON.stringify({ version: SAVE_VERSION, ...snapshot });
+  return JSON.stringify({ version: SAVE_VERSION, ...partidaParaArquivo(snapshot) });
 }
 
 /** O conteúdo é `unknown` até passar campo a campo. Devolve null se não servir. */
@@ -213,6 +216,5 @@ export function parseSave(text: string, limits: SaveLimits): Snapshot | null {
   }
   const data = isObject(raw) ? migrate(raw) : null;
   if (!data || !isSnapshot(data, limits)) return null;
-  const { version: _version, ...snapshot } = data;
-  return snapshot as unknown as Snapshot;
+  return partidaDoArquivo(data);
 }

@@ -47,7 +47,7 @@ O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos
 - [x] R03 · Retrato das telas
 - [x] R04 · Configuração e regras
 - [x] R05 · Desenho e interface
-- [ ] R06 · As camadas pequenas
+- [x] R06 · As camadas pequenas
 - [ ] R07 · Testes e roteiros
 - [ ] R08 · Raiz do projeto
 - [ ] R09 · Documentos nas pastas certas

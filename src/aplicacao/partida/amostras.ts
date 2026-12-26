@@ -1,27 +1,21 @@
 import type { Game } from '#aplicacao/ciclo/jogo';
 import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
 import { SAMPLES } from '#configuracao/partida/amostras';
+import type { AmostraNoArquivo } from '#plataforma/partida-salva/formato';
 import { type Platform, readSafely, writeSafely } from '#plataforma/plataforma';
 import type { GameState } from '#regras/partida/estado';
 import { getRemainingPieces } from '#regras/partida/progresso';
 
 const SAMPLES_KEY = 'samples.v1';
 
-interface Sample {
-  minute: number;
-  dirtLeft: number;
-  money: number;
-  levels: Record<string, number>;
-}
-
 /** Uma amostra a cada 5 minutos de jogo, no armazenamento local. Nada sai do computador. */
 export function createSampler(platform: Platform, game: Game): void {
-  let list: Sample[] = [];
+  let list: AmostraNoArquivo[] = [];
   let next = SAMPLES.everySeconds;
   const loaded = readSafely(platform, SAMPLES_KEY).then((text) => {
     try {
       const parsed: unknown = text ? JSON.parse(text) : [];
-      if (Array.isArray(parsed)) list = parsed.slice(-SAMPLES.maxCount) as Sample[];
+      if (Array.isArray(parsed)) list = parsed.slice(-SAMPLES.maxCount) as AmostraNoArquivo[];
     } catch (error) {
       console.warn('As amostras de ritmo estavam quebradas e foram descartadas.', error);
     }
