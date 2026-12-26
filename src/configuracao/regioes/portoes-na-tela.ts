@@ -94,7 +94,7 @@ export const LOJA_ABERTA = {
     corDoBrilho: 0x6b4a00,
     corDaAmarracao: 0x7a3b1e,
   },
-  /** As moedas do aluguel. `counterScreen` é o contador na tela, de -1 a 1. */
+  /** As moedas do aluguel. `telaDoContador` é o contador na tela, de -1 a 1. */
   rent: {
     moedasMinimas: 4,
     moedasMaximas: 12,

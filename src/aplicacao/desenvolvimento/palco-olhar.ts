@@ -156,7 +156,7 @@ function melhorLugar(
 
 /**
  * Põe a pessoa a essa distância, virada para o alvo. Tenta primeiro a frente dele e depois os
- * lados; `sideDegrees` muda o ponto de partida.
+ * lados; `ladoEmGraus` muda o ponto de partida.
  */
 export function olharPara(
   desenho: DesenhoDaCena,

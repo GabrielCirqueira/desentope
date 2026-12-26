@@ -26,7 +26,7 @@ export const copiar = (modelos: AcervoDeModelos, nome: NomeDoModelo): Object3D =
 interface DesenhoDoConserto extends Lugar {
   quebrado: Object3D;
   inteiro: Object3D;
-  /** Segundos da troca, de 0 a `swapSeconds`; -1 = ainda não começou. */
+  /** Segundos da troca, de 0 até a duração dela; -1 = ainda não começou. */
   troca: number;
   done: boolean;
 }

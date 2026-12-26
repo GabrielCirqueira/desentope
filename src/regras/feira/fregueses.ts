@@ -50,12 +50,12 @@ export function poseDasCompras(
     return { from, to: ate, caminhada: andarSegundos(from, ate) };
   });
   const volta = pernas.reduce((soma, perna) => soma + COMPRAS.pausaEmSegundos + perna.caminhada, 0);
-  let esquerda = (segundos + quem.atrasoEmSegundos) % volta;
+  let restante = (segundos + quem.atrasoEmSegundos) % volta;
   for (const { from, to: ate, caminhada } of pernas) {
-    if (esquerda < COMPRAS.pausaEmSegundos) return { ...from, andando: false };
-    esquerda -= COMPRAS.pausaEmSegundos;
-    if (esquerda < caminhada) return entre(from, ate, esquerda / caminhada);
-    esquerda -= caminhada;
+    if (restante < COMPRAS.pausaEmSegundos) return { ...from, andando: false };
+    restante -= COMPRAS.pausaEmSegundos;
+    if (restante < caminhada) return entre(from, ate, restante / caminhada);
+    restante -= caminhada;
   }
   return null;
 }

@@ -14,7 +14,7 @@ import type { Contexto } from '#regras/lixo/espalhamento/contexto-da-area';
 
 /** O modelo de uma tabela por material: o principal, ou o segundo em parte dos casos. */
 /**
- * O objeto grande da vez. Nas regiões de fora nenhum aparece mais de `bigMaxPerRegion` vezes:
+ * O objeto grande da vez. Nas regiões de fora nenhum aparece mais vezes que o limite da configuração:
  * passou do limite, sorteia entre os que ainda cabem. A praça sorteia como sempre.
  */
 export function escolherGrande(contexto: Contexto, alvo: Alvo): NomeDoModelo {

@@ -3,7 +3,7 @@
 /** Um valor por marco: vale o do último marco que o nível já passou. */
 export type PorNivel = readonly (readonly [level: number, value: number])[];
 
-/** O anel no cabo diz o nível de longe. `cell` é o quadradinho da cor em `art/geradores/comum/palette.json`. */
+/** O anel no cabo diz o nível de longe. `celula` é o quadradinho da cor em `art/geradores/comum/palette.json`. */
 export const ANEIS_DO_NIVEL = {
   marcas: [
     { nivel: 5, celula: 22 },

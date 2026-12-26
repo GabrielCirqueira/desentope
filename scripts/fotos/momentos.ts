@@ -50,7 +50,7 @@ const caminhadaELimpeza = `(() => {
   const g = window.__jogo;
   let t = 0;
   // Em volta do ralo da primeira área, onde o lodo é fino.
-  const d = g.state.targets.find((x) => x.kind === 'drain' && x.area === 0);
+  const d = g.estado.alvos.find((x) => x.tipo === 'drain' && x.area === 0);
   ${segurarBotao(`t += dt;
     const p = { x: d.x + 4 + Math.sin(t * 0.9) * 1.5, z: d.z + 6 - t * 1.1,
       giro: Math.sin(t * 1.9) * 0.4, inclinacao: -0.6 };

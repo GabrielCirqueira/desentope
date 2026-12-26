@@ -42,18 +42,18 @@ export function criarContador(pai: HTMLElement) {
       subida = fracao;
     },
     atualizar(estado: EstadoDoJogo): void {
-      const esquerda = pegarSujeiraRestante(estado);
+      const sobra = pegarSujeiraRestante(estado);
       const agora = performance.now() / 1000;
       const dt = agora - tempo;
       tempo = agora;
-      queda(alvo >= 0 ? alvo - esquerda : 0, agora);
-      alvo = esquerda;
+      queda(alvo >= 0 ? alvo - sobra : 0, agora);
+      alvo = sobra;
       // Partida nova ou carregada: o número pula direto.
-      const pulos = mostrado < 0 || esquerda > mostrado;
+      const pulos = mostrado < 0 || sobra > mostrado;
       mostrado = pulos
-        ? esquerda
-        : mostrado + (esquerda - mostrado) * Math.min(1, dt / PAINEL.contadorEmSegundos);
-      const valor = Math.round((Math.abs(mostrado - esquerda) < 1 ? esquerda : mostrado) * subida);
+        ? sobra
+        : mostrado + (sobra - mostrado) * Math.min(1, dt / PAINEL.contadorEmSegundos);
+      const valor = Math.round((Math.abs(mostrado - sobra) < 1 ? sobra : mostrado) * subida);
       if (valor === escrito) return;
       escrito = valor;
       texto.set(formatarQuantidade(valor));

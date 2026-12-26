@@ -19,7 +19,7 @@ function presente(estado: EstadoDoJogo): IdDoMorador[] {
   return MANDANTES.filter((id) => chegouDoMorador(estado, id));
 }
 
-/** O que a pessoa ganharia em `prizeSeconds` jogando normal, medido nos últimos 5 minutos. */
+/** O que a pessoa ganharia nos segundos do prêmio jogando normal, medido nos últimos 5 minutos. */
 function premioPara(estado: EstadoDoJogo): number {
   const premio = Math.max(
     PEDIDO.premioMinimoEmDinheiro,

@@ -11,7 +11,7 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 /** O caminhão balança quando um objeto grande cai nele. */
 function criarBalancoDoCaminhao(cena: Scene) {
   const caminhao = cena.getObjectByName('vacuum-truck');
-  let esquerda = 0;
+  let restante = 0;
   const {
     balancoDoCaminhaoEmRadianos,
     balancoDoCaminhaoEmSegundos,
@@ -19,14 +19,14 @@ function criarBalancoDoCaminhao(cena: Scene) {
   } = SENSACAO.big;
   return {
     bater(): void {
-      esquerda = balancoDoCaminhaoEmSegundos;
+      restante = balancoDoCaminhaoEmSegundos;
     },
     atualizar(dtEmSegundos: number): void {
-      if (!caminhao || esquerda <= 0) return;
-      esquerda = Math.max(0, esquerda - dtEmSegundos);
-      const onda = Math.sin(esquerda * ondasDoBalancoDoCaminhaoPorSegundo * Math.PI * 2);
+      if (!caminhao || restante <= 0) return;
+      restante = Math.max(0, restante - dtEmSegundos);
+      const onda = Math.sin(restante * ondasDoBalancoDoCaminhaoPorSegundo * Math.PI * 2);
       caminhao.rotation.z =
-        onda * balancoDoCaminhaoEmRadianos * (esquerda / balancoDoCaminhaoEmSegundos);
+        onda * balancoDoCaminhaoEmRadianos * (restante / balancoDoCaminhaoEmSegundos);
       caminhao.updateMatrix();
       caminhao.updateMatrixWorld(true);
     },
@@ -35,7 +35,7 @@ function criarBalancoDoCaminhao(cena: Scene) {
 
 /** O tranco do desabamento: por um instante o desenho não anda. */
 function criarCongelamento() {
-  let esquerda = 0;
+  let restante = 0;
   let forca = 1;
   return {
     definirEscala(valor: number): void {
@@ -43,12 +43,12 @@ function criarCongelamento() {
     },
     reagir(evento: EventoDoJogo): void {
       if (evento.type === 'monteCaiu' && evento.desabou && forca > 0)
-        esquerda = SENSACAO.congelamentoDoDesabamentoEmSegundos;
+        restante = SENSACAO.congelamentoDoDesabamentoEmSegundos;
     },
     /** Verdadeiro enquanto o desenho deve ficar parado. */
     seguradas(dtEmSegundos: number): boolean {
-      if (esquerda <= 0) return false;
-      esquerda -= dtEmSegundos;
+      if (restante <= 0) return false;
+      restante -= dtEmSegundos;
       return true;
     },
   };

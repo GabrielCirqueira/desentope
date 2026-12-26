@@ -56,15 +56,15 @@ export async function abrirJogoPronto(): Promise<Plataforma | null> {
   const nome = NOMES.find((item) => item === desejado);
   if (!nome) return null;
   const proprio = criarPlataformaDoWeb();
-  const desenhista = criarPlataformaDoWeb(`pronta.${nome}.`);
+  const gaveta = criarPlataformaDoWeb(`pronta.${nome}.`);
   for (const chave of CHAVES_MANTIDAS) {
     const valor = await proprio.ler(chave);
-    if (valor !== null) await desenhista.escrever(chave, valor);
+    if (valor !== null) await gaveta.escrever(chave, valor);
   }
   const salvar = await PARTIDAS[nome]?.();
-  if (salvar) await desenhista.escrever('save', JSON.stringify(salvar.default));
-  else await desenhista.tirar('save');
-  return desenhista;
+  if (salvar) await gaveta.escrever('save', JSON.stringify(salvar.default));
+  else await gaveta.tirar('save');
+  return gaveta;
 }
 
 /** Uma partida do meio: os números das fotos. */

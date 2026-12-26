@@ -5,7 +5,7 @@ import { pegarQuantidadeDeMochilas } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
-/** A mochila, embaixo à esquerda. Aparece na primeira peça recolhida. */
+/** A mochila, embaixo à restante. Aparece na primeira peça recolhida. */
 export function criarMochila(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'chapa mochila');
   const imagem = document.createElement('img');

@@ -27,7 +27,7 @@ export interface AjusteDaQualidade {
   tamanhoDoMapaDaSombra: number;
   /** A resolução começa (e não passa) daqui; 1 = a da tela. */
   escalaMaxima: number;
-  /** Até onde a resolução automática pode baixar. Igual a `maxScale`: nunca baixa. */
+  /** Até onde a resolução automática pode baixar. Igual a `escalaMaxima`: nunca baixa. */
   escalaMinima: number;
 }
 

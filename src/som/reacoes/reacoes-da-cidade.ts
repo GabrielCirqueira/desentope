@@ -7,7 +7,7 @@ import { VIDA_DO_SOM } from '#configuracao/som/volumes-e-canais';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
 
-/** O som de cada brinquedo (ou assento), pelo `id` do evento `toyUsed`. */
+/** O som de cada brinquedo (ou assento), pelo `id` do evento de brinquedo usado. */
 const SOM_DO_BRINQUEDO: Record<string, NomeDoSom | undefined> = {
   'swing-1': 'swing',
   'swing-plaza': 'swing',

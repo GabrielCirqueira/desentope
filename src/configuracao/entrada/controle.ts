@@ -19,7 +19,7 @@ export const CONTROLE = {
     pull: 7,
     map: 8,
     pause: 9,
-    /** Apertar a alavanca esquerda. */
+    /** Apertar a alavanca restante. */
     run: 10,
     /** LB e RB andam pelas ferramentas, como a rodinha do mouse. */
     previousTool: 4,

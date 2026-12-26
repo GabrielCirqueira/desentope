@@ -44,9 +44,9 @@ function anel(
 ): void {
   const { pedido } = estado.reabertura;
   const passou = estado.segundosJogados - pedido.aceitoEmSegundos;
-  const esquerda =
+  const restante =
     pedido.etapa === 'accepted' && regras.bonusEmSegundos ? regras.bonusEmSegundos : 0;
-  const parte = esquerda > 0 ? Math.max(0, 1 - passou / esquerda) : 0;
+  const parte = restante > 0 ? Math.max(0, 1 - passou / restante) : 0;
   partes.rosto.classList.toggle('com-prazo', parte > 0);
   partes.rosto.style.setProperty('--resta', `${Math.round(parte * 360)}deg`);
 }

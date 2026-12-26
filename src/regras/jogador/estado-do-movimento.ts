@@ -49,6 +49,6 @@ export interface VelocidadesDoMover {
 
 export type Bloqueado = (x: number, z: number) => boolean;
 
-/** Aproximação exponencial: chega a 90% do alvo em `secondsTo90`, em qualquer taxa de passos. */
+/** Aproximação exponencial: chega a 90% do alvo em `segundosAte90`, em qualquer taxa de passos. */
 export const aproximar = (segundosAte90: number, dt: number): number =>
   1 - Math.exp((-dt * Math.LN10) / segundosAte90);

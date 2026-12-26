@@ -18,7 +18,7 @@ export function areaDe(x: number, z: number): number {
 export const comNome = (item: ItemDoMapa, nomes: readonly string[]): boolean =>
   nomes.includes(item.model.split('/').pop() ?? item.model);
 
-/** Vai de onde está até `goal` em `changeSeconds`; na primeira vez, direto (jogo aberto). */
+/** Vai de onde está até o valor pedido no tempo da mudança; na primeira vez, direto (jogo aberto). */
 export function criarSuavizar(tamanho: number) {
   const valor = new Float32Array(tamanho);
   let fresco = true;

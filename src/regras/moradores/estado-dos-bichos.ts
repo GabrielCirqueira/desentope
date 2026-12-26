@@ -58,10 +58,10 @@ export function andarPara(
 ): number {
   const dx = x - corpo.x;
   const dz = z - corpo.z;
-  const esquerda = Math.hypot(dx, dz);
-  corpo.andando = esquerda > 0.05 && passo > 0;
-  if (!corpo.andando) return esquerda;
-  const parte = Math.min(1, passo / esquerda);
+  const restante = Math.hypot(dx, dz);
+  corpo.andando = restante > 0.05 && passo > 0;
+  if (!corpo.andando) return restante;
+  const parte = Math.min(1, passo / restante);
   const proximoX = corpo.x + dx * parte;
   const proximoZ = corpo.z + dz * parte;
   const { obstaculos } = dadosDe(estado);
@@ -72,5 +72,5 @@ export function andarPara(
   } else if (!obstaculos.batidas(proximoX, corpo.z)) corpo.x = proximoX;
   else if (!obstaculos.batidas(corpo.x, proximoZ)) corpo.z = proximoZ;
   else corpo.andando = false;
-  return esquerda * (1 - parte);
+  return restante * (1 - parte);
 }

@@ -33,7 +33,7 @@ export function criarFogos(cena: Scene) {
   malha.frustumCulled = false;
   cena.add(malha);
   let tempo = 0;
-  let esquerda = 0;
+  let restante = 0;
 
   const colocar = (estouro: number, faisca: number): void => {
     const lugar = tempo - (estouro * FOGOS.estouroEmSegundos) / estouros;
@@ -62,14 +62,14 @@ export function criarFogos(cena: Scene) {
   return {
     comecar(segundos: number): void {
       tempo = 0;
-      esquerda = segundos;
+      restante = segundos;
       malha.visible = true;
     },
     atualizar(dtEmSegundos: number): void {
       if (!malha.visible) return;
       tempo += dtEmSegundos;
-      esquerda -= dtEmSegundos;
-      malha.visible = esquerda > 0;
+      restante -= dtEmSegundos;
+      malha.visible = restante > 0;
       for (let b = 0; b < estouros; b++) for (let i = 0; i < faiscas; i++) colocar(b, i);
       malha.instanceMatrix.needsUpdate = true;
     },

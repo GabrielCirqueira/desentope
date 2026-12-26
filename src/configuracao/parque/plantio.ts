@@ -5,7 +5,7 @@ export const PLANTIO = {
   batidaEmSegundos: [0.15, 0.45, 0.75],
   /** Puxadas por segundo da animação de cada batida. */
   batidasPorSegundo: 3.5,
-  /** A muda cresce neste tempo: sobe até `riseSeconds` e depois passa do tamanho e volta. */
+  /** A muda cresce neste tempo: sobe até `subidaEmSegundos` e depois passa do tamanho e volta. */
   crescimentoEmSegundos: 2,
   subidaEmSegundos: 1.55,
   passarDoPonto: 0.08,

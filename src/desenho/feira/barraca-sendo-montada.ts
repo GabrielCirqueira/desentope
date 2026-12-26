@@ -19,7 +19,7 @@ const tamanho = new Vector3();
 const lugar = new Matrix4();
 
 export interface MontagemDaBarraca {
-  /** `seconds` desde o começo da montagem; `seconds >= STALL_BUILD.seconds` é montada. */
+  /** `segundos` desde o começo da montagem; passou da duração, está montada. */
   pose(segundos: number): void;
   dispose(): void;
 }

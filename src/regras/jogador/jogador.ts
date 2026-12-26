@@ -49,7 +49,7 @@ export function podeFicarEm(dados: DadosDaRegiao, x: number, z: number): boolean
   return dados.terreno.alturaEm(x, z) !== null && !dados.obstaculos.batidas(x, z);
 }
 
-/** A altura do chão, se de `fromY` dá para ir ao ponto andando; senão null. */
+/** A altura do chão, se da altura atual dá para ir ao ponto andando; senão null. */
 export function alturaDoPasso(
   dados: DadosDaRegiao,
   x: number,

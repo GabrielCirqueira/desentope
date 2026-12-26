@@ -56,7 +56,7 @@ export const RALO = {
   abreComParteRestante: 0.1,
 } as const;
 
-/** Lavar: a sujeira encolhe até `minScale` enquanto se esfrega e some em `vanishSeconds`. */
+/** Lavar: a sujeira encolhe até `escalaMinima` enquanto se esfrega e some em `sumicoEmSegundos`. */
 export const LAVAGEM = {
   escalaMinima: 0.3,
   sumicoEmSegundos: 0.3,

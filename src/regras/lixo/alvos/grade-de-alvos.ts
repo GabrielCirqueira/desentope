@@ -49,7 +49,7 @@ export function recolherProximoDaqui(
   }
 }
 
-/** Um solto andou: se mudou de casa, troca de lista. `fromX`/`fromZ` são a posição de antes. */
+/** Um solto andou: se mudou de casa, troca de lista. `deX`/`deZ` são a posição de antes. */
 export function mudarDeLugar(alvos: readonly Alvo[], alvo: Alvo, deX: number, deZ: number): void {
   const grade = grades.get(alvos);
   if (!grade) return;

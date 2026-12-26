@@ -90,9 +90,9 @@ export function criarParticulas(cena: Scene, brilhos = false): Particulas {
           SENSACAO.particulas.gravidadeEmMetrosPorSegundo * particula.tipo.escalaDaGravidade;
         particula.velocidade.y -= gravidade * dtEmSegundos;
         particula.position.addScaledVector(particula.velocidade, dtEmSegundos);
-        const esquerda = Math.max(0, particula.vida / SENSACAO.particulas.vidaEmSegundos);
+        const restante = Math.max(0, particula.vida / SENSACAO.particulas.vidaEmSegundos);
         const [x, y, z] = particula.tipo.forma;
-        tamanho.set(x, y, z).multiplyScalar(SENSACAO.particulas.sizeMeters * esquerda);
+        tamanho.set(x, y, z).multiplyScalar(SENSACAO.particulas.sizeMeters * restante);
         particula.angulo += particula.tipo.cambalhotaEmRadianosPorSegundo * dtEmSegundos;
         giro.setFromEuler(euler.set(particula.angulo, particula.angulo / 2, 0));
         malha.setMatrixAt(indice, matriz.compose(particula.position, giro, tamanho));

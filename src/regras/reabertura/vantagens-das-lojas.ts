@@ -10,7 +10,7 @@ export function temVantagem(estado: EstadoDoJogo, vantagem: IdDaVantagem): boole
   );
 }
 
-/** Os multiplicadores das lojas abertas, para `getStats`. Sem loja aberta, tudo 1. */
+/** Os multiplicadores das lojas abertas, para a conta dos números da pessoa. Sem loja aberta, tudo 1. */
 export interface FatoresDaVantagem {
   ritmo: number;
   capacidade: number;

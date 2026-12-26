@@ -63,9 +63,9 @@ function tirarMaisPerto(
 ): boolean {
   const alvo = estado.alvos[maisPertoSolto(estado, busca)];
   if (!alvo) return false;
-  const esquerda = alvo.pecasRestantes;
+  const restante = alvo.pecasRestantes;
   usarPorFerramenta(estado, alvo, dtEmSegundos, eventos);
-  return alvo.pecasRestantes < esquerda;
+  return alvo.pecasRestantes < restante;
 }
 
 /** Mãos vazias: pega um solto à frente. Devolve se pegou algo. */

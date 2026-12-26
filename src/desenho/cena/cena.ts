@@ -21,7 +21,7 @@ export interface DesenhoDaCena {
   readonly cena: Scene;
   readonly camera: PerspectiveCamera;
   desenhar(): void;
-  /** Lê o estado e acerta o que se move. `waterOverride` é o atalho de desenvolvimento. */
+  /** Lê o estado e acerta o que se move. `trocaDaAgua` é o atalho de desenvolvimento. */
   atualizar(estado: EstadoDoJogo, quadroEmSegundos: number, trocaDaAgua?: number): void;
   /** Resposta visual a um evento das regras. */
   reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;

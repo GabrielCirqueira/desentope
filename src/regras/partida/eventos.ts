@@ -8,7 +8,7 @@ import type { IdDoRaro } from '#configuracao/raros/raros';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 
 export type EventoDoJogo =
-  /** `toBackpack: false` quando paga na hora (grande, sujeira, ralo): nada voa para a mochila. */
+  /** `paraMochila: false` quando paga na hora (grande, sujeira, ralo): nada voa para a mochila. */
   | { type: 'pecaTirada'; indiceDaArea: number; quantidade: number; paraMochila?: boolean }
   | { type: 'pecaAtingida'; indiceDaArea: number }
   | { type: 'alvoAtingido'; alvo: number }

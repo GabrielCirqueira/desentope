@@ -31,8 +31,8 @@ export const DESENHO_DO_GOLPE = {
   parteDaSubida: 0.4,
   /** A marreta volta à mão depois de bater. */
   recuperacaoEmSegundos: 0.25,
-  /** Peças que se veem quebrar, em pé na frente do monte; `strikeMeters`: a altura da batida.
-   * `cells`: em quantos pedaços abre, de lado, na altura e na profundidade. */
+  /** Peças que se veem quebrar, em pé na frente do monte; `batidaEmMetros`: a altura da batida.
+   * `casas`: em quantos pedaços abre, de lado, na altura e na profundidade. */
   pecas: {
     wood: { model: 'log', escala: 1.3, postura: 'log', casas: [2, 1, 1], batidaEmMetros: 0.6 },
     concrete: {

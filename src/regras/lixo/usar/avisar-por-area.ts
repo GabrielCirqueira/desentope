@@ -43,10 +43,10 @@ export function ponte(
  * música seguirem coerentes até os tópicos que os refazem.
  */
 export function seguirFoco(estado: EstadoDoJogo, area: number, dano: number): void {
-  const esquerda = estado.areas[area]?.pecasRestantes ?? 0;
+  const restante = estado.areas[area]?.pecasRestantes ?? 0;
   const pecasDaArea = MATERIAIS[area]?.pecas ?? 0;
   estado.indiceDaArea = area;
   estado.pecasRestantes =
-    esquerda === 0 ? 0 : Math.ceil((esquerda / (TOTAIS_DA_AREA[area] ?? 1)) * pecasDaArea);
+    restante === 0 ? 0 : Math.ceil((restante / (TOTAIS_DA_AREA[area] ?? 1)) * pecasDaArea);
   estado.dano = dano;
 }

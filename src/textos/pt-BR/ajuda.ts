@@ -63,7 +63,7 @@ export const textosDaAjuda = {
   'key.ctrl': 'Ctrl',
   'key.tools': '1 a 8',
   'key.map': 'M',
-  'pad.leftStick': 'Alavanca esquerda',
+  'pad.leftStick': 'Alavanca restante',
   'pad.rightStick': 'Alavanca direita',
   'pad.rt': 'RT',
   'pad.a': 'A',

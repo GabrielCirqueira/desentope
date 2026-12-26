@@ -1,4 +1,4 @@
-// A pausa: placas à esquerda e o cartão da praça à direita (art/design/telas/Pausa.html).
+// A pausa: placas à restante e o cartão da praça à direita (art/design/telas/Pausa.html).
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { ICONE_DA_PARTIDA } from '#interface/telas/menu/menu';

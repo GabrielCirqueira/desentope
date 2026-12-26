@@ -35,7 +35,7 @@ function suavizarLargura(largura: number, desejado: number, dtEmSegundos: number
 function criarTroca() {
   let atual: TipoDaFerramentaDoChao | null = null;
   let saindo: TipoDaFerramentaDoChao | null = null;
-  let esquerda = 0;
+  let restante = 0;
   let largura = 0;
   const pose = {
     tipo: 'brush' as TipoDaFerramentaDoChao,
@@ -48,17 +48,17 @@ function criarTroca() {
     if (agora.tipo !== atual) {
       saindo = atual;
       atual = agora.tipo;
-      esquerda = saindo ? VIEW.encolhimentoEmSegundos + VIEW.rodopioEmSegundos : 0;
+      restante = saindo ? VIEW.encolhimentoEmSegundos + VIEW.rodopioEmSegundos : 0;
     }
-    esquerda = Math.max(0, esquerda - dtEmSegundos);
-    const encolhendo = esquerda > VIEW.rodopioEmSegundos && saindo !== null;
+    restante = Math.max(0, restante - dtEmSegundos);
+    const encolhendo = restante > VIEW.rodopioEmSegundos && saindo !== null;
     largura = suavizarLargura(largura, agora.larguraEmMetros, dtEmSegundos);
     pose.tipo = encolhendo && saindo ? saindo : agora.tipo;
     pose.larguraEmMetros = largura;
     pose.escala = encolhendo
-      ? (esquerda - VIEW.rodopioEmSegundos) / VIEW.encolhimentoEmSegundos
+      ? (restante - VIEW.rodopioEmSegundos) / VIEW.encolhimentoEmSegundos
       : 1;
-    pose.rodopio = encolhendo ? 0 : (esquerda / VIEW.rodopioEmSegundos) * Math.PI * 2;
+    pose.rodopio = encolhendo ? 0 : (restante / VIEW.rodopioEmSegundos) * Math.PI * 2;
     return pose;
   };
 }

@@ -30,10 +30,10 @@ export function talvezDeslizeDoComeco(
 }
 
 export function deslizarVelocidade(movimento: MovimentoDoJogador, dt: number): void {
-  const esquerda = movimento.deslizeEmSegundos / JOGADOR.deslizeEmSegundos;
+  const restante = movimento.deslizeEmSegundos / JOGADOR.deslizeEmSegundos;
   const velocidade =
     JOGADOR.deslizeEmMetrosPorSegundo *
-    (PROPORCAO_DO_DESLIZE + (1 - PROPORCAO_DO_DESLIZE) * esquerda);
+    (PROPORCAO_DO_DESLIZE + (1 - PROPORCAO_DO_DESLIZE) * restante);
   movimento.vx = movimento.xDoDeslize * velocidade;
   movimento.vz = movimento.zDoDeslize * velocidade;
   movimento.deslizeEmSegundos = Math.max(0, movimento.deslizeEmSegundos - dt);

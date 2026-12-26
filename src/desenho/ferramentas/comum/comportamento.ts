@@ -26,7 +26,7 @@ export interface ComportamentoDaFerramenta {
   readonly desvio: DesvioDaMao;
   /** Começa o movimento de uma puxada. */
   puxar(puxadasPorSegundo: number): void;
-  /** `lowerMeters` abaixa a ferramenta inteira, na troca. */
+  /** `baixoEmMetros` abaixa a ferramenta inteira, na troca. */
   atualizar(dtEmSegundos: number, baixoEmMetros: number, segurado?: boolean): void;
 }
 
@@ -74,7 +74,7 @@ export function criarFerramenta(
   const movimento: Movimento = { alcance: 0, mergulho: 0, inclinacao: 0 };
   let duracao = sensacao.pull.segundos;
   const desvio: DesvioDaMao = { mover: new Vector3(), inclinacao: new Vector3() };
-  let esquerda = 0;
+  let restante = 0;
   /** De 0 (posição de sempre) a 1 (posição de segurar). */
   let segurando = 0;
   porNaMao(objeto, sensacao, segurando, movimento, desvio, 0);
@@ -96,10 +96,10 @@ export function criarFerramenta(
         sensacao.pull.segundos,
         DESENHO_DA_FERRAMENTA.parteDaPuxadaMaxima / puxadasPorSegundo,
       );
-      esquerda = duracao;
+      restante = duracao;
     },
     atualizar(dtEmSegundos, baixoEmMetros, segurado = false) {
-      esquerda = Math.max(0, esquerda - dtEmSegundos);
+      restante = Math.max(0, restante - dtEmSegundos);
       if (segurada) {
         const mudanca = dtEmSegundos / segurada.segundos;
         segurando = Math.min(1, Math.max(0, segurando + (segurado ? mudanca : -mudanca)));
@@ -107,7 +107,7 @@ export function criarFerramenta(
       movimento.alcance = 0;
       movimento.mergulho = 0;
       movimento.inclinacao = 0;
-      if (esquerda > 0) curva(1 - esquerda / duracao, movimento);
+      if (restante > 0) curva(1 - restante / duracao, movimento);
       porNaMao(objeto, sensacao, segurando, movimento, desvio, baixoEmMetros);
       tempo += dtEmSegundos;
       if (segurado) vibrar();

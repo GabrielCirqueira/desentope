@@ -36,7 +36,7 @@ const caminhada = `new Promise((done) => {
   const times = [];
   let last = 0;
   const route = ${JSON.stringify(ROTA)};
-  const state = window.__jogo.estado;
+  const estado = window.__jogo.estado;
   const start = performance.now();
   window.__desempenho.zerar();
   // Limpando o caminho todo, para o contador e as barras mudarem.
@@ -54,9 +54,9 @@ const caminhada = `new Promise((done) => {
     const [bx, bz] = route[Math.floor(t) + 1];
     const k = t % 1;
     const pose = { x: ax + (bx - ax) * k, z: az + (bz - az) * k,
-      yaw: Math.atan2(ax - bx, az - bz), pitch: -0.15 };
-    Object.assign(state.player, pose);
-    Object.assign(state.previousPlayer, pose);
+      giro: Math.atan2(ax - bx, az - bz), inclinacao: -0.15 };
+    Object.assign(estado.jogador, pose);
+    Object.assign(estado.jogadorAnterior, pose);
     if (now - start < ${ROTA_EM_SEGUNDOS * 1000}) requestAnimationFrame(frame);
     else {
       times.sort((a, b) => a - b);

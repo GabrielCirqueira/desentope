@@ -40,17 +40,17 @@ function chegar(item: Pessoa, pose: PoseDoMorador, estado: EstadoDoJogo, segundo
   const { corpo, clima } = item;
   const dx = pose.x - corpo.x;
   const dz = pose.z - corpo.z;
-  const esquerda = Math.hypot(dx, dz);
+  const restante = Math.hypot(dx, dz);
   const velocidade = pose.correndo
     ? VIEW.chegada.corridaEmMetrosPorSegundo
     : VIEW.chegada.metrosPorSegundo;
   const passo = velocidade * segundos;
-  if (esquerda <= passo) {
+  if (restante <= passo) {
     item.chegando = false;
     return;
   }
-  const x = corpo.x + (dx / esquerda) * passo;
-  const z = corpo.z + (dz / esquerda) * passo;
+  const x = corpo.x + (dx / restante) * passo;
+  const z = corpo.z + (dz / restante) * passo;
   // Morador não pisa em lodo: espera antes de entrar nele. O canto de onde ele vem pode estar sujo,
   // e então ele sai de lá mesmo assim, senão nunca chegaria.
   const sujo = (emX: number, emZ: number) => temLodoEm(estado.lodo, emX, emZ);

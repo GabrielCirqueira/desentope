@@ -22,7 +22,7 @@ export function escolherFaixa(estado: EstadoDoJogo, noMenu: boolean): NomeDaFaix
   return limpo >= MUSICA.percussaoDeAreas ? 'percussion' : 'calm';
 }
 
-/** O começo do próximo compasso de uma música que começou em `startedAt`. */
+/** O começo do próximo compasso de uma música que começou em `comecadoEm`. */
 export function tempoDaProximaBarra(agora: number, comecadoEm: number): number {
   const barras = Math.ceil(Math.max(agora - comecadoEm, 0) / BARRA_DA_MUSICA_EM_SEGUNDOS);
   return comecadoEm + barras * BARRA_DA_MUSICA_EM_SEGUNDOS;

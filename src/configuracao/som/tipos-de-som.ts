@@ -26,7 +26,7 @@ const sfx = (caminho: string) => `audio/sfx/${caminho}.wav`;
 
 export const ogg = (caminho: string) => `audio/sfx/${caminho}.ogg`;
 
-/** `name_1.ogg`, `name_2.ogg`… (os sons da cidade). */
+/** `nome_1.ogg`, `nome_2.ogg`… (os sons da cidade). */
 export const fresco = (
   caminho: string,
   quantidade: number,
@@ -53,7 +53,7 @@ export const um = (caminho: string, volume: number, prioridade: Som['prioridade'
   prioridade,
 });
 
-/** `name_1.wav`, `name_2.wav`… */
+/** `nome_1.wav`, `nome_2.wav`… */
 export const numerado = (caminho: string, quantidade: number) =>
   Array.from({ length: quantidade }, (_, i) => sfx(`${caminho}_${i + 1}`));
 

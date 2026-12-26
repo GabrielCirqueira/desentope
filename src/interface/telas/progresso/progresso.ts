@@ -87,7 +87,7 @@ function desenharConquistas(corpo: HTMLElement, itens: readonly ItemDaConquista[
   }
 }
 
-/** O painel azul da esquerda, com os números da partida. */
+/** O painel azul da restante, com os números da partida. */
 function desenharResumo(lado: HTMLElement, estado: EstadoDoJogo): void {
   lado.replaceChildren();
   const porcentagem = Math.floor(pegarLimpoEmPorcentagem(estado));

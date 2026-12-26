@@ -3,7 +3,7 @@
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
 
-/** Centro de cada área, na ordem de areas.ts: dá a volta pela praça, da caçamba para a esquerda. */
+/** Centro de cada área, na ordem de areas.ts: dá a volta pela praça, da caçamba para a restante. */
 export const CENTROS_DA_AREA: readonly (readonly [number, number])[] = [
   [0, 8],
   [-12, 8],

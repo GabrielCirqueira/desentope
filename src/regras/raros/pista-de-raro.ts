@@ -10,7 +10,7 @@ export interface RaroEscondido {
   y: number;
   z: number;
   distancia: number;
-  /** De -1 (à esquerda) a 1 (à direita) de quem olha. */
+  /** De -1 (à restante) a 1 (à direita) de quem olha. */
   lado: number;
 }
 

@@ -5,7 +5,7 @@ import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 export interface FormaDoMonte {
   /** Fração que falta do monte, suavizada: 1 é cheio, 0 é vazio. */
   fracao: number;
-  /** Inclinação, em radianos, com sinal, na direção (`dirX`, `dirZ`) da puxada. */
+  /** Inclinação, em radianos, com sinal, na direção (`xDaDirecao`, `zDaDirecao`) da puxada. */
   inclinar: number;
   xDaDirecao: number;
   zDaDirecao: number;
