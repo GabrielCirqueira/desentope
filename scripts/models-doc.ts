@@ -12,7 +12,7 @@ import {
   getRareModels,
   getTargetModels,
   getToolModels,
-} from '../src/render/layer-assets';
+} from '#desenho/lixo/pecas/modelos-dos-lixos';
 
 const ROOT = 'public';
 const DIRS = ['models', 'models-light'] as const;

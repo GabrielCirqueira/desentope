@@ -131,7 +131,7 @@ const shoot = (photo: Photo) => `(async () => {
   const fog = view.scene.fog;
   if (from[1] > 20 && fog) Object.assign(fog, { near: 1e4, far: 2e4 });
   if (photo.sludge === 'dirty' || photo.sludge === 'clean') {
-    const { previewSludge } = await import('/src/render/sludge-view.ts');
+    const { previewSludge } = await import('#desenho/lodo/lodo');
     previewSludge(photo.sludge === 'dirty');
   }
   // Nas de tela cheia, a sombra do prédio cortaria o chão sujo em dois, metade quase preta.

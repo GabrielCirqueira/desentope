@@ -15,8 +15,7 @@ const GUARDADAS = 'docs/reforma/retrato/telas';
 const DIFERENTES = 'art/ensaios/retrato';
 /** Várias janelas ao mesmo tempo, para a rodada inteira caber em pouco mais de um minuto. */
 const NAVEGADORES = 3;
-/** Longe das portas das provas e da versão final. */
-const PRIMEIRA_PORTA = BROWSER_PORT + 200;
+const PRIMEIRA_PORTA = BROWSER_PORT;
 const MAXIMO_DIFERENTE = 0.002;
 /** De 0 a 255: abaixo disto é a compressão da foto, e não o jogo. */
 const FOLGA_DE_COR = 12;
@@ -139,6 +138,6 @@ async function aqui(pedido: string): Promise<number> {
 
 const pedido = process.argv[2] ?? '';
 const servidor = await startServer();
-const codigo = onWsl ? runOnWindows(ESTE, pedido) : await aqui(pedido);
+const codigo = onWsl ? runOnWindows(ESTE, pedido, ['DESLOCAR_PORTAS']) : await aqui(pedido);
 servidor?.kill();
 process.exit(codigo);

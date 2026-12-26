@@ -1,9 +1,9 @@
 import { QUALITY, type QualityLevel } from '#configuracao/qualidade/niveis';
+import { lowerLevel } from '#desenho/qualidade/escolha-do-nivel';
+import { createSlowWatch } from '#desenho/qualidade/nivel-automatico';
+import { createNotice } from '#interface/painel/avisos/aviso-de-qualidade';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
-import { createSlowWatch } from '../render/auto-quality';
-import { lowerLevel } from '../render/quality-manager';
-import { createNotice } from '../ui/hud/quality-notice';
 import { sanitizeSettings } from './settings-store';
 import { readAutoLevel, readSettings, saveAutoLevel, saveSettings } from './storage';
 

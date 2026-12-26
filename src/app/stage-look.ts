@@ -2,11 +2,11 @@
 import { Mesh, type Object3D, Raycaster, Vector3 } from 'three';
 import { CAMERA } from '#configuracao/jogador/camera';
 import { RESIDENTS, type ResidentId } from '#configuracao/moradores/moradores';
+import type { SceneView } from '#desenho/cena/cena';
 import { canStandAt } from '#regras/jogador/jogador';
 import { residentPose } from '#regras/moradores/moradores';
 import type { GameState } from '#regras/partida/estado';
 import { dataOf } from '#regras/regioes/dados-da-regiao';
-import type { SceneView } from '../render/scene';
 
 /** Um ponto do mundo; `front` é para onde ele olha, se tiver frente. */
 export interface Spot {

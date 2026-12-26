@@ -1,8 +1,8 @@
 // A ida de uma região a outra: a carga antes do portão e a troca atrás da cortina.
 import { PLAZA_PORTALS, PORTAL, type RegionId } from '#configuracao/regioes/regioes';
+import type { SceneView } from '#desenho/cena/cena';
+import type { Hud } from '#interface/painel/painel';
 import { t } from '../locales';
-import type { SceneView } from '../render/scene';
-import type { Hud } from '../ui/hud/hud';
 import type { Game } from './game';
 
 /** Perto do portão de uma região aberta (15 m), baixa os modelos dela: a troca já não espera. */

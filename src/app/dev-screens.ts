@@ -1,6 +1,7 @@
 // `?tela=<Nome>` abre qualquer tela do design já no estado da foto (ver art/design/LEIA.md).
 // Só em desenvolvimento: main.ts importa este arquivo dentro de `import.meta.env.DEV`.
 import { INTERACTIONS } from '#configuracao/jogador/pontos-de-uso';
+import { createNotice } from '#interface/painel/avisos/aviso-de-qualidade';
 import { drainLeftToClean } from '#regras/agua/ralos';
 import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
 import { jumpTo } from '#regras/desenvolvimento/pular-para';
@@ -9,7 +10,6 @@ import { createInitialState, type GameState } from '#regras/partida/estado';
 import { regionData } from '#regras/regioes/dados-da-regiao';
 import { enterRegion } from '#regras/regioes/regioes';
 import { t } from '../locales';
-import { createNotice } from '../ui/hud/quality-notice';
 import type { Game } from './game';
 import type { Screens } from './screens';
 import { buildState } from './stage';

@@ -1,6 +1,19 @@
 import { AIM } from '#configuracao/jogador/pontos-de-uso';
 import { SETTINGS } from '#configuracao/partida/opcoes';
 import type { RegionId } from '#configuracao/regioes/regioes';
+import type { SceneView } from '#desenho/cena/cena';
+import { createPlayerFeel } from '#desenho/jogador/balanco-da-mao';
+import {
+  applyFinaleCamera,
+  applyIntroCamera,
+  applyMenuCamera,
+  applyPlayerCamera,
+} from '#desenho/jogador/camera';
+import { applyParkRide } from '#desenho/parque/camera-no-brinquedo';
+import { createToyRide } from '#desenho/parque/passeio-no-brinquedo';
+import { createRegionPhoto } from '#interface/painel/avisos/foto-da-regiao';
+import { createHud, type Hud } from '#interface/painel/painel';
+import { createUiRoot } from '#interface/raiz-da-interface';
 import { canBeWashed, neededTool, toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
 import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
 import { seatOf } from '#regras/parque/brinquedos';
@@ -10,19 +23,6 @@ import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import type { LoadedSave } from '../platform/save-game';
 import { deleteGame } from '../platform/save-game';
-import {
-  applyFinaleCamera,
-  applyIntroCamera,
-  applyMenuCamera,
-  applyPlayerCamera,
-} from '../render/camera-rig';
-import { applyParkRide } from '../render/park-ride';
-import { createPlayerFeel } from '../render/player-feel';
-import type { SceneView } from '../render/scene';
-import { createToyRide } from '../render/toy-ride';
-import { createHud, type Hud } from '../ui/hud/hud';
-import { createRegionPhoto } from '../ui/hud/region-photo';
-import { createUiRoot } from '../ui/ui-root';
 import { keepAchievements } from './achievements';
 import { createFrameSounds, listenButtons, startAudio } from './audio';
 import { createAutosave } from './autosave';

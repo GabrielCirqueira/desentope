@@ -74,7 +74,7 @@ Medição de quadros: `TELA_DEV=PartidaParque node scripts/medir.ts <rótulo>` d
 ## 7. Erros que eu já cometi (não repita)
 
 - Parar no fim de cada rodada para pedir permissão, mesmo com "faça tudo" já dito.
-- Sobrescrever um arquivo existente (`src/render/ambient-life.ts`) com um arquivo novo de nome igual. Procure o nome antes de criar.
+- Sobrescrever um arquivo existente (`src/desenho/praca/vida-que-volta.ts`) com um arquivo novo de nome igual. Procure o nome antes de criar.
 - Mostrar no aviso um dinheiro que a regra nunca devolvia (a caixinha do conserto).
 - Esquecer de carregar um modelo e deixar o jogo sem abrir. Sempre abra o jogo depois de mexer em carga.
 - Deixar o final do bueiro travar as outras regiões (`finaleBusy`).

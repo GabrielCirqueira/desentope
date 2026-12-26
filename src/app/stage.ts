@@ -5,6 +5,7 @@ import { UPGRADE_IDS, UPGRADES, type UpgradeLevels } from '#configuracao/comerci
 import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
 import { TIMING } from '#configuracao/partida/passo-fixo';
 import { REGION_IDS, type RegionId } from '#configuracao/regioes/regioes';
+import type { SceneView } from '#desenho/cena/cena';
 import { jumpTo } from '#regras/desenvolvimento/pular-para';
 import { settleAreas } from '#regras/lixo/areas/area-pronta';
 import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
@@ -16,7 +17,6 @@ import { collectAllVisibleRegionCoins } from '#regras/regioes/moedas-antigas';
 import { enterRegion } from '#regras/regioes/regioes';
 import type { Platform } from '../platform/platform';
 import { loadGame, saveGame } from '../platform/save-game';
-import type { SceneView } from '../render/scene';
 import type { Game } from './game';
 import type { Loop } from './loop';
 import type { Screens } from './screens';

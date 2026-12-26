@@ -30,7 +30,7 @@ export default async function prova(p: Palco): Promise<void> {
   }
   // O custo, com o relógio parado e um gramado grande recém-limpo na tela (o pior caso).
   const custo = await p.rodar(`(async () => {
-    const { SLUDGE_UNIFORMS } = await import('/src/render/sludge-view.ts');
+    const { SLUDGE_UNIFORMS } = await import('#desenho/lodo/lodo');
     const { clearCircle } = await import('#regras/lodo/lodo');
     clearCircle(window.__palco.estado.sludge, 12, -11, 8);
     window.__palco.passo(1);

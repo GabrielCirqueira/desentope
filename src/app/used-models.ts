@@ -15,9 +15,9 @@ import {
   getRareModels,
   getTargetModels,
   getToolModels,
-} from '../render/layer-assets';
-import { getRegionModels } from '../render/region-view';
-import { getReopeningModels } from '../render/reopening-view';
+} from '#desenho/lixo/pecas/modelos-dos-lixos';
+import { getReopeningModels } from '#desenho/reabertura/reabertura';
+import { getRegionModels } from '#desenho/regioes/regiao';
 
 /** As ferramentas de chão e o placar. */
 const getFloorModels = (): ModelName[] => [

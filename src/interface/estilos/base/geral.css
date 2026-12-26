@@ -1,0 +1,18 @@
+@import "./cores-e-letras.css";
+@import "./pecas.css";
+@import "./nomes-antigos.css";
+@import "./icones.css";
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ui-backdrop);
+}
+
+#app canvas {
+  display: block;
+}

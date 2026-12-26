@@ -1,10 +1,11 @@
 // Só em desenvolvimento: F8 lista as quatro partidas prontas, jogadas pelo robô
 // (`scripts/partidas-prontas.ts`). Elas moram numa gaveta à parte: a partida da pessoa não muda.
+
+import { createElement } from '#interface/pecas/escrever-no-html';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import { createWebPlatform } from '../platform/web';
-import { createElement } from '../ui/hud/dom';
-import '../ui/styles/dev-games.css';
+import '../interface/estilos/desenvolvimento/partidas-prontas.css';
 
 const GAMES = {
   comeco: null,

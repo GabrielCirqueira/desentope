@@ -1,8 +1,14 @@
 // Liga o controle às telas abertas. No jogo (sem tela), quem lê o controle são as regras.
 import { GAMEPAD } from '#configuracao/entrada/controle';
+import {
+  adjustSlider,
+  clickBack,
+  moveFocus,
+  openScope,
+  switchTab,
+} from '#interface/telas/comum/andar-sem-mouse';
 import { watchDevice } from '../input/device';
 import { listenMenuPad, type MenuAction } from '../input/menu-pad';
-import { adjustSlider, clickBack, moveFocus, openScope, switchTab } from '../ui/screens/panel';
 import type { Screens } from './screens';
 
 export function startMenuPad(root: HTMLElement, screens: Screens): void {

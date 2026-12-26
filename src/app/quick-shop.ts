@@ -3,10 +3,10 @@
 import type { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
 import { TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
 import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { createQuickShop } from '#interface/painel/bolso/compra-rapida';
+import type { Hud } from '#interface/painel/painel';
 import { canBuy } from '#regras/comercio/melhorias';
 import { finaleBusy } from '#regras/partida/estado';
-import type { Hud } from '../ui/hud/hud';
-import { createQuickShop } from '../ui/hud/quick-shop';
 import type { Game } from './game';
 
 /** Teclas que escondem partes da tela, e a classe que cada uma liga. */
