@@ -56,45 +56,45 @@ O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos
 - [x] R12 · Os códigos guardados
 - [x] R13 · Onde o tipo não protege
 - [x] R14 · Blindar o arquivo salvo
-- [ ] R15 · O estado e o passo
-- [ ] R16 · Jogador e câmera
-- [ ] R17 · Lodo e Escovão
-- [ ] R18 · Lixo: áreas e espalhamento
-- [ ] R19 · Lixo: alvos, montes e mochila
-- [ ] R20 · Objetos grandes
-- [ ] R21 · Ferramentas: a base
-- [ ] R22 · Rastelo, pegador e mãos
-- [ ] R23 · Gancho
-- [ ] R24 · Pá e mangueira
-- [ ] R25 · Machado e marreta
-- [ ] R26 · Dinheiro: vender e melhorar
-- [ ] R27 · Ralos, água e final
-- [ ] R28 · Raros e conquistas
-- [ ] R29 · Regiões, portões e mapas
-- [ ] R30 · Consertos e lojas
-- [ ] R31 · Moradores e bichos
-- [ ] R32 · Pedidos e novidades
-- [ ] R33 · Feira
-- [ ] R34 · Parque
-- [ ] R35 · Praça viva e efeitos
-- [ ] R36 · Luz, céu e clima
-- [ ] R37 · A cena e os modelos
-- [ ] R38 · Qualidade e desempenho
-- [ ] R39 · Som
-- [ ] R40 · Teclado, mouse e controle
-- [ ] R41 · Painel do jogo
-- [ ] R42 · Telas e textos
-- [ ] R43 · Estilos
-- [ ] R44 · Arquivo salvo e plataforma
-- [ ] R45 · Abrir o jogo e ligar as partes
-- [ ] R46 · Desenvolvimento e robô
-- [ ] R47 · Roteiros
-- [ ] R48 · Sem círculos
-- [ ] R49 · Sobras
-- [ ] R50 · A regra passa a valer sozinha
-- [ ] R51 · Documentos gerais
-- [ ] R52 · Guias
-- [ ] R53 · CLAUDE.md novo
+- [x] R15 · O estado e o passo
+- [x] R16 · Jogador e câmera
+- [x] R17 · Lodo e Escovão
+- [x] R18 · Lixo: áreas e espalhamento
+- [x] R19 · Lixo: alvos, montes e mochila
+- [x] R20 · Objetos grandes
+- [x] R21 · Ferramentas: a base
+- [x] R22 · Rastelo, pegador e mãos
+- [x] R23 · Gancho
+- [x] R24 · Pá e mangueira
+- [x] R25 · Machado e marreta
+- [x] R26 · Dinheiro: vender e melhorar
+- [x] R27 · Ralos, água e final
+- [x] R28 · Raros e conquistas
+- [x] R29 · Regiões, portões e mapas
+- [x] R30 · Consertos e lojas
+- [x] R31 · Moradores e bichos
+- [x] R32 · Pedidos e novidades
+- [x] R33 · Feira
+- [x] R34 · Parque
+- [x] R35 · Praça viva e efeitos
+- [x] R36 · Luz, céu e clima
+- [x] R37 · A cena e os modelos
+- [x] R38 · Qualidade e desempenho
+- [x] R39 · Som
+- [x] R40 · Teclado, mouse e controle
+- [x] R41 · Painel do jogo
+- [x] R42 · Telas e textos
+- [x] R43 · Estilos
+- [x] R44 · Arquivo salvo e plataforma
+- [x] R45 · Abrir o jogo e ligar as partes
+- [x] R46 · Desenvolvimento e robô
+- [x] R47 · Roteiros
+- [x] R48 · Sem círculos
+- [x] R49 · Sobras
+- [x] R50 · A regra passa a valer sozinha
+- [x] R51 · Documentos gerais
+- [x] R52 · Guias
+- [x] R53 · CLAUDE.md novo
 - [ ] R54 · Conferência geral
 - [ ] R55 · Entregar
 
