@@ -30,12 +30,12 @@ async function findPage(port: number): Promise<string> {
   throw new Error('O Chrome não abriu. Confira a variável CHROME.');
 }
 
-export async function openBrowser(url: string, flags: readonly string[] = []) {
+export async function openBrowser(url: string, flags: readonly string[] = [], port = PORT) {
   const profile = mkdtempSync(join(tmpdir(), 'soak-'));
   const chrome = spawn(
     process.env.CHROME ?? 'google-chrome',
     [
-      ...['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`],
+      ...['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`],
       ...[
         `--use-angle=${process.env.ANGLE ?? 'gl'}`,
         '--enable-gpu',
@@ -47,7 +47,7 @@ export async function openBrowser(url: string, flags: readonly string[] = []) {
     ],
     { stdio: 'ignore' },
   );
-  const page = await connect();
+  const page = await connect(port);
   await page.send('Page.navigate', { url });
   const close = () => {
     // O Chrome pode ainda estar gravando no perfil: tenta de novo em vez de cair.

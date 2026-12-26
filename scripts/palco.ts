@@ -17,9 +17,14 @@ interface Evaluated {
 export type Palco = Awaited<ReturnType<typeof abrirPalco>>;
 
 /** `inicio`: código que roda na página antes do jogo, a cada abertura. */
-export async function abrirPalco(folder: string, query = '', inicio = '') {
+export async function abrirPalco(
+  folder: string,
+  query = '',
+  inicio = '',
+  chrome: { flags?: readonly string[]; port?: number } = {},
+) {
   mkdirSync(folder, { recursive: true });
-  const page = await openBrowser('about:blank');
+  const page = await openBrowser('about:blank', chrome.flags, chrome.port);
   await page.send('Emulation.setDeviceMetricsOverride', {
     ...SIZE,
     deviceScaleFactor: 1,
@@ -76,6 +81,11 @@ export async function abrirPalco(folder: string, query = '', inicio = '') {
       ),
     /** Lê do estado: `estado('s.money')`. */
     estado: (code: string) => rodar(`((s) => (${code}))(window.__palco.estado)`),
+    /** A tela como está, em texto base64. */
+    async capturar(format: 'webp' | 'jpeg', quality: number): Promise<string> {
+      const shot = await page.send('Page.captureScreenshot', { format, quality });
+      return String(shot.data);
+    },
     async foto(name: string): Promise<void> {
       await chamar('foto', name);
       // As transições da interface são do navegador, e não do jogo: dá tempo de assentarem.

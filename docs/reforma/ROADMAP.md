@@ -44,7 +44,7 @@ O padrão está em [PADRAO.md](PADRAO.md). O destino de cada um dos 498 arquivos
 
 - [x] R01 · Ponto de volta
 - [x] R02 · Retrato das regras
-- [ ] R03 · Retrato das telas
+- [x] R03 · Retrato das telas
 - [ ] R04 · Configuração e regras
 - [ ] R05 · Desenho e interface
 - [ ] R06 · As camadas pequenas

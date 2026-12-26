@@ -120,10 +120,16 @@ function takeClock() {
     tick: () => {
       nowMs += STEP_MS;
     },
+    set: (ms: number) => {
+      nowMs = ms;
+    },
   };
 }
 
-export function openStage(deps: StageDeps): void {
+/** O que os roteiros de foto usam, em `window.__palco`. */
+export type Stage = ReturnType<typeof openStage>;
+
+export function openStage(deps: StageDeps) {
   const { view, game, screens, loop, platform } = deps;
   const clock = takeClock();
   const draw = view.render;
@@ -159,6 +165,8 @@ export function openStage(deps: StageDeps): void {
       passo(1);
     },
     passo,
+    /** Põe o relógio num ponto marcado: o que pisca e balança sai igual em toda foto. */
+    relogioEm: (seconds: number) => clock.set(seconds * 1000),
     segurar: (code: string) => press(code, true),
     soltar: (code: string) => press(code, false),
     tecla(code: string, ms = STEP_MS): void {
@@ -193,4 +201,5 @@ export function openStage(deps: StageDeps): void {
     screens,
   };
   Object.assign(window, { __palco: stage });
+  return stage;
 }
