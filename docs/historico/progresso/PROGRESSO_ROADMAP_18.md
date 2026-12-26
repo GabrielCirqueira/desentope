@@ -21,8 +21,14 @@
 - **Diferente do plano**: As paredes ficam numa lista separada da dos outros obstáculos, porque aquela também decide onde há lama e a grade salva depende dela. O corte próximo da câmera já era de 5 cm e não mudou. Mesas, coreto e brinquedos do parque continuam sem corpo: não estavam no pedido.
 - **Arquivos**: `src/configuracao/jogador/paredes.ts`, `src/regras/jogador/paredes-que-mudam.ts`, `src/regras/jogador/obstaculos.ts`, `src/regras/jogador/andar.ts`, `testes/regras/jogador/paredes.test.ts`
 
-### ⏳ Tópico 331 — A máscara fina da lama
-- **Status**: Pendente
+### ✅ Tópico 331 — A máscara fina da lama
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O desenho da lama tem uma imagem própria, de 2.048 pontos no Ultra, 1.024 no Normal e 512 no Leve, com espessura, cordão da beirada e direção da passada. A passada é pintada na posição, na direção e na largura do Escovão, com a mesma conta das regras (`forma-da-passada.ts`). Ao abrir a partida ela nasce da grade, suavizada. Mangueira, ralo e bloco fechado refazem só as casas que mudaram. Só o pedaço mexido vai para a placa de vídeo.
+- **Verificação**: 15 provas em `testes/desenho/lodo/mascara-da-lama.test.ts`, agora dentro do `make check`: 200 passadas ao acaso concordam com a grade em mais de 98% das casas nos três tamanhos; a beirada de uma passada torta nunca foge 3 cm da ponta da borracha; as 9 partidas antigas abrem com a mesma porcentagem; menos de 1 KB criado por quadro. Pintar custa de 0,2 a 0,8 ms por quadro com o Escovão comum. Fotos no Ultra comparadas com as de antes: sem degraus.
+- **Pendente**: No Ultra, com o Escovão gigante, pintar custa 3 ms; a lâmina do 333 diminui a área pintada.
+- **Diferente do plano**: A imagem é feita no processador, e não na placa: assim dá para testar sem placa e mandar só o pedaço mexido. A conferência com a grade é feita a cada 0,1 s nas casas que mudaram, em vez de a cada 2 s em todas. O molhado continua na imagem de 10 cm que já existia. Arquivos em `src/desenho/lodo/lama/`, porque a pasta do lodo já tem 12.
+- **Arquivos**: `src/desenho/lodo/lama/`, `src/configuracao/lodo/mascara-da-lama.ts`, `src/regras/lodo/forma-da-passada.ts`, `src/desenho/lodo/lodo.ts`, `testes/desenho/lodo/mascara-da-lama.test.ts`
 
 ### ⏳ Tópico 332 — Lama grossa e molhada
 - **Status**: Pendente

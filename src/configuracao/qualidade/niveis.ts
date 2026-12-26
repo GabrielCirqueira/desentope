@@ -30,6 +30,8 @@ export interface AjusteDaQualidade {
   reflexo: { larguraEmPixels: number; quadrosDoIntervalo: number };
   /** Lado do mapa de sombra do sol, em pixels. */
   tamanhoDoMapaDaSombra: number;
+  /** Pontos por lado da imagem da lama: múltiplo da grade de 512, que tem casas de 10 cm. */
+  ladoDaMascaraDaLama: number;
   /** A resolução começa (e não passa) daqui; 1 = a da tela. */
   escalaMaxima: number;
   /** Até onde a resolução automática pode baixar. Igual a `escalaMaxima`: nunca baixa. */
@@ -51,6 +53,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombras: true,
     sombrasDoDetalhe: false,
     tamanhoDoMapaDaSombra: 1_024,
+    ladoDaMascaraDaLama: 512,
     escalaMaxima: 0.85,
     escalaMinima: 0.7,
   },
@@ -68,6 +71,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombras: true,
     sombrasDoDetalhe: true,
     tamanhoDoMapaDaSombra: 2_048,
+    ladoDaMascaraDaLama: 1_024,
     escalaMaxima: 1,
     escalaMinima: 0.7,
   },
@@ -85,6 +89,7 @@ export const AJUSTES_DA_QUALIDADE: Record<NivelDaQualidade, AjusteDaQualidade> =
     sombras: true,
     sombrasDoDetalhe: true,
     tamanhoDoMapaDaSombra: 4_096,
+    ladoDaMascaraDaLama: 2_048,
     escalaMaxima: 1,
     escalaMinima: 1,
   },

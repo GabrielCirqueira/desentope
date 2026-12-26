@@ -3,6 +3,7 @@
 import { LODO } from '#configuracao/lodo/lodo';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { type BlocoFechado, fecharBlocos } from '#regras/lodo/fechar-bloco';
+import { criarPonto, medirNaPassada, type Pincelada, PONTO } from '#regras/lodo/forma-da-passada';
 import { definirCelula, type Lodo, limites } from '#regras/lodo/grade-do-lodo';
 import { SEM_ZONA, xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { estaCoberto } from '#regras/lodo/protecao-do-lodo';
@@ -25,18 +26,13 @@ function terminarZonas(lodo: Lodo, alvos: readonly Alvo[]): number {
   return tirado;
 }
 
-export interface Pincelada {
-  deX: number;
-  deZ: number;
-  paraX: number;
-  paraZ: number;
-  larguraEmMetros: number;
+export interface Traco extends Pincelada {
   strength: number;
   dtEmSegundos: number;
 }
 
 /** Quanto uma casa perde neste traço, para a zona dela. */
-function retirada(lodo: Lodo, pincelada: Pincelada, zona: number, passadas: number): number {
+function retirada(lodo: Lodo, pincelada: Traco, zona: number, passadas: number): number {
   const espessura = lodo.espessura[zona === SEM_ZONA ? lodo.restante.length - 1 : zona] ?? 1;
   const potencia = Math.max(
     LODO.fracaoDaPassadaMinima,
@@ -45,30 +41,23 @@ function retirada(lodo: Lodo, pincelada: Pincelada, zona: number, passadas: numb
   return LODO.full * potencia * passadas;
 }
 
-/** Distância do ponto ao trecho por onde o meio da ferramenta passou. */
-function distancia(pincelada: Pincelada, x: number, z: number): number {
-  const dx = pincelada.paraX - pincelada.deX;
-  const dz = pincelada.paraZ - pincelada.deZ;
-  const comprimento = dx * dx + dz * dz;
-  const aoLongo =
-    comprimento === 0 ? 0 : ((x - pincelada.deX) * dx + (z - pincelada.deZ) * dz) / comprimento;
-  const t = Math.max(0, Math.min(1, aoLongo));
-  return Math.hypot(x - pincelada.deX - dx * t, z - pincelada.deZ - dz * t);
-}
+const ponto = criarPonto();
 
 /** O traço numa casa. Devolve quanto saiu, ou null se a casa não mudou. */
 function apagarCelula(
   lodo: Lodo,
   alvos: readonly Alvo[],
-  pincelada: Pincelada,
+  pincelada: Traco,
   [i, j]: readonly [number, number],
   passadas: number,
 ): number | null {
   const k = j * LODO.tamanhoDaGrade + i;
   const valor = lodo.casas[k] ?? 0;
   if (valor === 0) return null;
-  const dentro = pincelada.larguraEmMetros / 2 - distancia(pincelada, xDaCelula(i), zDaCelula(j));
-  const macio = dentro / LODO.bordaEmMetros + 0.5;
+  ponto[PONTO.x] = xDaCelula(i);
+  ponto[PONTO.z] = zDaCelula(j);
+  medirNaPassada(pincelada, ponto);
+  const macio = (ponto[PONTO.dentro] ?? 0) / LODO.bordaEmMetros + 0.5;
   if (macio <= 0 || estaCoberto(lodo, alvos, k)) return null;
   const quantia =
     retirada(lodo, pincelada, lodo.zonas[k] ?? SEM_ZONA, passadas) * Math.min(1, macio);
@@ -86,7 +75,7 @@ function apagarCelula(
 export function apagar(
   lodo: Lodo,
   alvos: readonly Alvo[],
-  pincelada: Pincelada,
+  pincelada: Traco,
   fechados: BlocoFechado[],
 ): number {
   const meio = pincelada.larguraEmMetros / 2;

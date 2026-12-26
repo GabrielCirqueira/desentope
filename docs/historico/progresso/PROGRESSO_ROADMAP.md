@@ -352,7 +352,7 @@
 | 328 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_17.md) |
 | 329 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 330 | Parede é parede | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
-| 331 | A máscara fina da lama | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 331 | A máscara fina da lama | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 332 | Lama grossa e molhada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 333 | Passou, limpou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 334 | A onda de lama na frente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |

@@ -49,7 +49,7 @@ export function criarPartes(
   const alvos = criarAnfitriaoDosAlvos(cena, modelos, ajuste);
   const reabertura = criarReabertura(cena);
   const todoLugar = acrescentarTodoLugar(cena, fora);
-  const limpando = criarLimpando(cena, todoLugar, camera, modelos);
+  const limpando = criarLimpando(cena, todoLugar, camera, modelos, desenhista, ajuste);
   const ferramenta = criarDesenhoDaFerramenta(modelos);
   assumirDesenhista(desenhista, ferramenta, camera);
   const atualizarSombra = criarAtualizacaoDaSombra(desenhista, ajuste.sombrasDoDetalhe);

@@ -12,8 +12,6 @@ export const CAMADAS_DO_LODO = {
   irregularidade: 0.1,
   /** Quanto a película cobre o chão. */
   coberturaDaPelicula: 0.52,
-  /** O tempo de o lodo grosso virar chão na tela. */
-  trocaEmSegundos: 0.12,
 } as const;
 
 /** O cordão de lama que se junta na frente da cabeça. */

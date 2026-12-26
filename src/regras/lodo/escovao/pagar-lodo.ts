@@ -2,7 +2,7 @@
 
 import { FERRAMENTA_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { LODO } from '#configuracao/lodo/lodo';
-import { apagar, type Pincelada } from '#regras/lodo/apagar-lodo';
+import { apagar, type Traco } from '#regras/lodo/apagar-lodo';
 import type { BlocoFechado } from '#regras/lodo/fechar-bloco';
 import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -31,7 +31,7 @@ const antes: number[] = [];
 /** Apaga o lodo num trecho e paga por ele. Devolve quanto saiu. */
 export function lavarLinha(
   estado: EstadoDoJogo,
-  pincelada: Pincelada,
+  pincelada: Traco,
   fechados: BlocoFechado[],
 ): number {
   antes.length = estado.lodo.restante.length;

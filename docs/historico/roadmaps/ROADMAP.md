@@ -87,7 +87,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 
 - [x] **329. Ponto de volta e números de hoje**
 - [x] **330. Parede é parede**
-- [ ] **331. A máscara fina da lama**
+- [x] **331. A máscara fina da lama**
 - [ ] **332. Lama grossa e molhada**
 - [ ] **333. Passou, limpou**
 - [ ] **334. A onda de lama na frente**

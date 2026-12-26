@@ -1,7 +1,8 @@
 // Monta os grupos da cena: raros, final, consertos e objetos grandes.
-import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { type PerspectiveCamera, type Scene, Vector3, type WebGLRenderer } from 'three';
 import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
@@ -108,8 +109,10 @@ export function criarLimpando(
   todoLugar: Scene,
   camera: PerspectiveCamera,
   modelos: AcervoDeModelos,
+  desenhista: WebGLRenderer,
+  ajuste: AjusteDaQualidade,
 ) {
-  const lodo = criarDesenhoDoLodo();
+  const lodo = criarDesenhoDoLodo(desenhista, ajuste);
   const ferramenta = criarDesenhoDaFerramentaDoChao(todoLugar, camera, modelos);
   const quadro = criarPlacar(cena, modelos);
   const brilho = criarBrilhoDoBloco(todoLugar);
@@ -122,7 +125,7 @@ export function criarLimpando(
       const [r, g, b] = TOM_DO_LODO[estado.regiao];
       UNIFORMES_DO_LODO.uSludgeTint.value.set(r, g, b);
       UNIFORMES_DO_LODO.uGrass.value = estado.regiao === 'park' ? 1 : 0;
-      lodo.atualizar(estado.lodo, dtEmSegundos);
+      lodo.atualizar(estado, dtEmSegundos);
       ferramenta.atualizar(estado, dtEmSegundos);
       brilho.atualizar(dtEmSegundos);
     },

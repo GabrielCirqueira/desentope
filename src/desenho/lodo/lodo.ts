@@ -1,17 +1,24 @@
-// O lodo no desenho: a grade das regras vira uma imagem que o chão e a água leem.
-import { Vector3 } from 'three';
+// O lodo no desenho: a máscara fina que o chão e a água leem.
+import { Vector3, type WebGLRenderer } from 'three';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CAMADAS_DO_LODO as CAMADAS } from '#configuracao/lodo/sensacao-de-limpar';
-import { criarGradeMostrada, criarImagemDaGrade, criarUmidade } from '#desenho/lodo/rastro-molhado';
-import { type Lodo, pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
+import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
+import { criarEnvio, criarMascaraLimpa } from '#desenho/lodo/lama/enviar-mascara';
+import { criarMascara } from '#desenho/lodo/lama/mascara-da-lama';
+import { criarImagemDaGrade, criarUmidade } from '#desenho/lodo/rastro-molhado';
+import { esfregarLargura } from '#regras/lodo/escovao/cabeca-do-escovao';
+import type { Pincelada } from '#regras/lodo/forma-da-passada';
+import { pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
+import type { EstadoDoJogo } from '#regras/partida/estado';
 
-/** Antes de haver partida a praça aparece limpa: uma imagem de um ponto, zerada. */
-const textura = criarImagemDaGrade();
 const texturaMolhada = criarImagemDaGrade();
 
 /** Os mesmos para o material do chão e o da água. */
 export const UNIFORMES_DO_LODO = {
-  uSludge: { value: textura },
+  /** A máscara fina: espessura, cordão e direção da passada. */
+  uLama: { value: criarMascaraLimpa() },
+  /** 0 ou 1 cobre a praça toda por igual (antes e depois); -1 usa a máscara. */
+  uLamaToda: { value: -1 },
   uWet: { value: texturaMolhada },
   /** Quanto do escorrido das fachadas ainda resta, de 0 a 1. */
   uGrime: { value: 0 },
@@ -25,14 +32,19 @@ const numero = (valor: number): string => valor.toFixed(3);
 
 /** Declaração e leitura do lodo nos materiais; quem usa já declara `uDetail`. */
 export const GLSL_DO_LODO = /* glsl */ `
-uniform sampler2D uSludge, uWet;
+uniform sampler2D uLama, uWet;
+uniform float uLamaToda;
 uniform vec3 uSludgeTint;
 vec4 sludgeDetail;
 float wetAt(vec2 p) {
   return texture2D(uWet, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)}).r;
 }
+vec4 lamaEm(vec2 p) {
+  if (uLamaToda >= 0.) return vec4(uLamaToda, 0., 0., 0.);
+  return texture2D(uLama, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)});
+}
 float sludgeAt(vec2 p) {
-  float m = texture2D(uSludge, (p - vec2(${LODO.xDaOrigem.toFixed(1)}, ${LODO.zDaOrigem.toFixed(1)})) / ${LODO.metros.toFixed(1)}).r;
+  float m = lamaEm(p).r;
   if (m < .004) return 0.;
   sludgeDetail = texture2D(uDetail, p * .27);
   if (m > .996) return 1.;
@@ -49,42 +61,59 @@ vec3 sludgeColor() {
 
 /** Só para o antes e depois: cobre tudo de lodo, ou tira tudo, até chamar o retorno. */
 export function lodoDaPrevia(sujo: boolean): () => void {
-  const imagem = textura.image as { data: Uint8Array; width: number; height: number };
-  const encardido = UNIFORMES_DO_LODO.uGrime.value;
-  textura.image = {
-    ...imagem,
-    data: new Uint8Array(imagem.data.length).fill(sujo ? LODO.full : 0),
-  };
-  textura.needsUpdate = true;
-  UNIFORMES_DO_LODO.uGrime.value = sujo ? 1 : 0;
+  const { uGrime, uLamaToda } = UNIFORMES_DO_LODO;
+  const encardido = uGrime.value;
+  uLamaToda.value = sujo ? 1 : 0;
+  uGrime.value = sujo ? 1 : 0;
   return () => {
-    textura.image = imagem;
-    textura.needsUpdate = true;
-    UNIFORMES_DO_LODO.uGrime.value = encardido;
+    uLamaToda.value = -1;
+    uGrime.value = encardido;
   };
 }
 
-export function criarDesenhoDoLodo() {
+/** A passada deste quadro liga a cabeça de agora à do quadro anterior, se já estava limpando. */
+function criarPassada() {
+  const passada: Pincelada = { deX: 0, deZ: 0, paraX: 0, paraZ: 0, larguraEmMetros: 0 };
+  let limpava = false;
+  return (estado: EstadoDoJogo): Pincelada | null => {
+    const { x, z, limpando } = estado.ferramentaDoChao;
+    passada.deX = limpava ? passada.paraX : x;
+    passada.deZ = limpava ? passada.paraZ : z;
+    passada.paraX = x;
+    passada.paraZ = z;
+    passada.larguraEmMetros = esfregarLargura(estado);
+    limpava = limpando;
+    return limpando ? passada : null;
+  };
+}
+
+export function criarDesenhoDoLodo(desenhista: WebGLRenderer, ajuste: AjusteDaQualidade) {
+  const mascara = criarMascara(ajuste.ladoDaMascaraDaLama);
+  const envio = criarEnvio(desenhista, mascara);
+  const umidade = criarUmidade(texturaMolhada);
+  const passar = criarPassada();
   let mostrado: Uint8Array | null = null;
   let versao = -1;
-  const umidade = criarUmidade(texturaMolhada);
-  const grade = criarGradeMostrada(textura, umidade.molhar);
   return {
-    /** Só reenvia a imagem enquanto a tela ainda corre atrás da grade. */
-    atualizar(lodo: Lodo, dtEmSegundos: number): void {
+    atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
+      const { lodo } = estado;
       umidade.secar(dtEmSegundos);
+      const passada = passar(estado);
       if (mostrado !== lodo.casas) {
         umidade.zerar();
         mostrado = lodo.casas;
-        grade.copiar(lodo.casas);
+        mascara.montar(lodo.casas);
+        UNIFORMES_DO_LODO.uLama.value.dispose();
+        UNIFORMES_DO_LODO.uLama.value = envio.textura;
         versao = -1;
       }
+      if (passada) mascara.pintar(passada, lodo, estado.alvos);
+      mascara.corrigir(lodo.casas, lodo.version, dtEmSegundos, umidade.molhar);
       if (versao !== lodo.version) {
         versao = lodo.version;
-        grade.comparar(lodo.casas);
         UNIFORMES_DO_LODO.uGrime.value = 1 - pegarLodoLimpo(lodo);
       }
-      grade.correr(lodo.casas, dtEmSegundos);
+      envio.enviar();
     },
   };
 }
