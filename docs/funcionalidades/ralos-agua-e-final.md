@@ -1,0 +1,35 @@
+# Ralos, água e final
+A água que desce conforme a praça fica limpa, o ralo de cada área e a cena do fim.
+
+## O que é
+Cada área tem um **ralo** entupido no centro. Ele libera quando faltam até 10% das peças da área, e um brilho azul mostra onde está. Desentupido, a grade gira, um redemoinho leva a sujeira e a água da praça desce 5 centímetros, à vista, em 6 segundos.
+
+Com as 8 áreas prontas, o **tampão** do bueiro do meio se solta:
+
+1. segura-se o botão por 5 segundos, a até 4 metros dele;
+2. a câmera sobe e a água escoa em 15 segundos (dá para pular depois de 3);
+3. uma foto mostra a praça antes e depois.
+
+O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. Com tudo consertado, aberto e plantado, é a **Cidade 100%**, com fogos e um troféu. Quem terminou sem os 100% pode continuar passeando e completar depois.
+
+## Como funciona
+- `src/regras/agua/ralos.ts` diz quando o ralo libera e o que ele limpa.
+- `src/regras/agua/agua.ts` calcula a altura da água e a faz descer aos poucos.
+- `src/regras/final/final.ts` leva o fim por etapas: `none`, `plug`, `draining`, `done`.
+- `src/desenho/agua/agua.ts`, `src/desenho/agua/reflexo.ts` e `src/desenho/agua/redemoinho.ts` desenham a água. `src/desenho/agua/farois-dos-ralos.ts` é o brilho que chama de longe.
+- `src/desenho/final/final.ts` racha o tampão. `src/desenho/final/antes-e-depois.ts` desenha a praça duas vezes para a foto.
+
+Exemplo: soltar o botão no meio do tampão não perde tudo. O progresso volta devagar, à metade da velocidade.
+
+## Onde mexer
+| Quero mudar | Arquivo |
+|---|---|
+| quando o ralo libera | `src/configuracao/lixo/tipos-de-alvo.ts` |
+| o brilho, a grade e o redemoinho | `src/configuracao/agua/ralo-na-tela.ts` |
+| alturas e cores da água | `src/configuracao/agua/agua-na-tela.ts` |
+| tempos do tampão, da câmera e da festa | `src/configuracao/final/cena-final.ts` |
+
+## Cuidados
+- Os 10% de folga existem para um papelzinho perdido não travar ninguém. Não zere.
+- `assentarCidade` roda também depois do fim, para dar os 100% a quem terminou de consertar passeando.
+- A foto desenha a praça inteira duas vezes. É lenta de propósito e só acontece com o jogo parado.

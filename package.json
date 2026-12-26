@@ -10,23 +10,27 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:janela": "node scripts/dev-window.ts",
+    "dev:janela": "node scripts/desenvolvimento/janela.ts",
     "dev:rede": "vite --host",
     "build": "npm run types && vite build",
     "preview": "vite preview",
-    "check": "npm run types && npm run lint && npm run luz:check",
+    "check": "npm run types && npm run lint && npm run luz:check && npm run links:check && npm run arrumado",
+    "arrumado": "python3 scripts/arrumacao/medir.py --todos",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "biome check --error-on-warnings .",
     "fix": "biome check --write .",
     "format": "biome format --write .",
-    "balance": "vitest run tests/bot --mode balance --disableConsoleIntercept",
-    "models:check": "node scripts/check-models.ts",
-    "audio:check": "node scripts/check-audio.ts",
-    "soak": "node tests/soak/soak.ts",
-    "progresso": "python3 docs/progresso/update_roadmap.py",
-    "progresso:check": "python3 docs/progresso/update_roadmap.py --check",
-    "medir": "node scripts/medir.ts",
-    "luz:check": "node scripts/check-light.ts"
+    "balance": "vitest run testes/robo --mode balance --disableConsoleIntercept",
+    "models:check": "node scripts/conferir/modelos.ts",
+    "audio:check": "node scripts/conferir/sons.ts",
+    "soak": "node testes/horas/partida-longa.ts",
+    "progresso": "python3 docs/historico/progresso/update_roadmap.py",
+    "progresso:check": "python3 docs/historico/progresso/update_roadmap.py --check",
+    "medir": "node scripts/medir/quadros.ts",
+    "retrato": "node scripts/reforma/retrato/regras.ts",
+    "retrato:telas": "DESLOCAR_PORTAS=300 node scripts/reforma/retrato/telas.ts",
+    "links:check": "node scripts/conferir/links-dos-documentos.ts",
+    "luz:check": "node scripts/conferir/luz.ts"
   },
   "dependencies": {
     "three": "^0.188.0"
@@ -39,5 +43,16 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#configuracao/*": "./src/configuracao/*.ts",
+    "#regras/*": "./src/regras/*.ts",
+    "#desenho/*": "./src/desenho/*.ts",
+    "#interface/*": "./src/interface/*.ts",
+    "#som/*": "./src/som/*.ts",
+    "#entrada/*": "./src/entrada/*.ts",
+    "#textos/*": "./src/textos/*.ts",
+    "#plataforma/*": "./src/plataforma/*.ts",
+    "#aplicacao/*": "./src/aplicacao/*.ts"
   }
 }

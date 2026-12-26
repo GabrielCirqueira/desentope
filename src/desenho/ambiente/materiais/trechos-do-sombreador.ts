@@ -1,0 +1,113 @@
+// Trechos do sombreador: chão, janela, parede, folhas e lodo.
+
+import { Color } from 'three';
+import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { MOLHADO, SUBIDA_DA_GRAMA } from '#configuracao/lixo/sensacao-da-puxada';
+
+// O desenho leve: o que dá para calcular por vértice fica no vértice, e o pixel só junta a sombra
+// do sol, a cor e o detalhe (art/prototipos/leve/src/fast.js).
+
+/** Números da paleta que o detalhe usa (art/geradores/comum/palette.json). */
+const TIPO = {
+  ultimoChao: 5,
+  primeiraPedra: 55,
+  ultimaPedra: 56,
+  janela: 53,
+  primeiraFolhagem: 27,
+  ultimaFolhagem: 30,
+  primeiraParede: 78,
+  ultimaParede: 80,
+} as const;
+
+export const glsl = (valor: number): string =>
+  Number.isInteger(valor) ? valor.toFixed(1) : `${valor}`;
+
+export const S = OLHAR.superficie;
+
+const entre = (primeiro: number, ultimo: number): string =>
+  `(vKind > ${glsl(primeiro - 0.5)} && vKind < ${glsl(ultimo + 0.5)})`;
+
+/** Uma cor de config escrita no shader, já no espaço de cor em que ele calcula. */
+export const vetorDe = (hex: number): string => {
+  const { r, g, b } = new Color(hex);
+  return `vec3(${glsl(r)}, ${glsl(g)}, ${glsl(b)})`;
+};
+
+export const TIPO_DA_FOLHAGEM = entre(TIPO.primeiraFolhagem, TIPO.ultimaFolhagem);
+
+export const CHAO = /* glsl */ `
+if ((vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)}) && n.y > .7) {
+  vec4 plate = texture2D(uDetail, vW.xz * .25);
+  float big = texture2D(uDetail, vW.xz * .043).g;
+  color *= plate.r * 1.25 * (.72 + .56 * big);
+  if (vW.y < ${glsl(S.chaoMaximoEmMetros)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
+}`;
+
+export const JANELA = /* glsl */ `
+if (vKind > ${glsl(TIPO.janela - 0.5)} && vKind < ${glsl(TIPO.janela + 0.5)}) {
+  float r = h21(floor(wall * vec2(1., .75)) + floor(vW.xz * .05));
+  color = mix(vec3(.05, .09, .13), vec3(.16, .26, .33), r);
+  if (r > .8) color = vec3(.62, .56, .46) * (.8 + .2 * step(.5, fract(wall.x * 7.)));
+  if (r < .125) glow += vec3(1., .72, .36) * .55;
+}`;
+
+export const PAREDE_E_FOLHAS = /* glsl */ `
+if (${entre(TIPO.primeiraParede, TIPO.ultimaParede)}) {
+  color *= .74 + .52 * texture2D(uDetail, wall * .09).g;
+  color *= 1. - .14 * smoothstep(.5, .75, texture2D(uDetail, vec2(wall.x * .18, wall.y * .012)).g) * smoothstep(3., 9., vW.y);
+  color *= 1. + (h21(floor(vW.xz / 12. + .5) + 3.) - .5) * .14;
+}
+if (${TIPO_DA_FOLHAGEM}) {
+  // Copa de área ainda suja fica seca; a área pronta devolve o verde.
+  if (vW.y > 1.2) {
+    float alive = 0.;
+    float nearest = 1e9;
+    for (int i = 0; i < 8; i++) {
+      float d = distance(vW.xz, AREA_AT[i]);
+      if (d < nearest) { nearest = d; alive = uAlive[i]; }
+    }
+    float grey = dot(color, vec3(.3, .6, .1));
+    color = mix(grey * vec3(1.35, 1., .55), color, alive);
+  }
+  float t = pow(max(dot(normalize(vW - cameraPosition), uSun), 0.), 3.);
+  color *= .85 + .3 * texture2D(uDetail, vW.xz * .18 + vW.y * .12).g;
+  glow += color * (t * .7 + .06);
+}`;
+
+/** Tudo até 2 m de altura lê o lodo pela posição no chão; o que é lixo (instanciado), não. */
+export const COBERTURA_DO_LODO = `
+bool up = n.y > .7;
+float streak = .5;
+if (!up) {
+  streak = texture2D(uDetail, wall * vec2(.11, .02)).g;
+  if (${entre(TIPO.primeiraParede, TIPO.ultimaParede)}) {
+    float grime = uGrime * clamp(streak * 1.6 - .05, 0., 1.) * .8;
+    color = mix(color, dot(color, vec3(.3, .6, .1)) * vec3(.52, .43, .3), grime);
+    ambient *= 1. - .2 * uGrime;
+  }
+}
+// Recém-limpo: mais escuro e com brilho de água, até secar. A grama ainda levanta depois.
+if (up && vW.y > -.05 && vW.y < .6) {
+  float age = wetAt(vW.xz);
+  // A grama é o que é bem mais verde que o resto.
+  if (age > .01 && uGrass > .5 && vColor0.g > vColor0.r * 1.15 && vColor0.g > vColor0.b * 1.15) {
+    float wave = sin((uTime * ${glsl(SUBIDA_DA_GRAMA.gingadoEmHertz)} + (vW.x + vW.z) * ${glsl(SUBIDA_DA_GRAMA.ondasPorMetro)}) * 6.2832);
+    color = mix(color, GRASS_YELLOW, age) * (1. + wave * ${glsl(SUBIDA_DA_GRAMA.parteDoGingado)} * age);
+  }
+  float fresh = max(0., (age - ${glsl(1 - MOLHADO.brilhoEmSegundos / MOLHADO.secoEmSegundos)}) / ${glsl(MOLHADO.brilhoEmSegundos / MOLHADO.secoEmSegundos)});
+  if (fresh > .01) {
+    vec3 eye = normalize(cameraPosition - vW);
+    float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
+    color *= 1. - .22 * fresh;
+    glow += vec3(.5, .63, .78) * fresh * (.07 + .2 * pow(1. - abs(eye.y), 3.) + .5 * glint);
+  }
+}
+// Abaixo do chão só está a ferramenta na mão, desenhada em volta da câmera.
+if (vW.y > -.05 && vW.y < 2.6) {
+  float height = 1. - smoothstep(.85, 2.3, vW.y + (streak - .5) * 1.7);
+  if (height > 0.) {
+    float q = sludgeAt(vW.xz + n.xz * .25) * height;
+    color = mix(color, sludgeColor(), up ? q : q * .94);
+    ambient *= 1. - .12 * q;
+  }
+}`;

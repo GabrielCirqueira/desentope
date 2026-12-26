@@ -1,0 +1,5 @@
+// O editor e as ferramentas de nomes acham por aqui as regras de quem roda no Node.
+{
+  "extends": "../tsconfig.node.json",
+  "include": ["."]
+}

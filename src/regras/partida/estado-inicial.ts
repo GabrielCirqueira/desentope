@@ -1,0 +1,103 @@
+// Como uma partida nova começa.
+import { MUNDO } from '#configuracao/agua/agua-na-tela';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { criarVenda } from '#regras/comercio/venda';
+import { criarNumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
+import { criarCarrinho } from '#regras/feira/carga-do-carrinho';
+import { criarGesto } from '#regras/ferramentas/comum/gestos';
+import { criarFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
+import { criarGancho } from '#regras/ferramentas/gancho/gancho';
+import { criarJato } from '#regras/ferramentas/mangueira/jato';
+import { criarCargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
+import { criarMovimento } from '#regras/jogador/estado-do-movimento';
+import { criarPoseDoJogador } from '#regras/jogador/jogador';
+import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';
+import { criarAreas } from '#regras/lixo/areas/areas';
+import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
+import { criarLodo } from '#regras/lodo/criar-lodo';
+import { criarFerramentaDoChao } from '#regras/lodo/escovao/estado-do-escovao';
+import { criarBichos } from '#regras/moradores/estado-dos-bichos';
+import { trocarGrandeRepetido } from '#regras/objetos-grandes/troca-de-repetidos';
+import { criarBrinquedos } from '#regras/parque/brinquedos';
+import { criarRega } from '#regras/parque/rega';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { criarReabertura } from '#regras/reabertura/reabertura';
+import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+
+/** Os alvos onde a semente os põe, antes de qualquer jogada. */
+export function criarAlvosColocados(semente: number): Alvo[] {
+  const alvos = criarAlvos(dadosDaRegiao('plaza'));
+  colocarAlvos(dadosDaRegiao('plaza'), alvos, semente);
+  return alvos;
+}
+
+/** O que a pessoa já aprendeu a fazer: nada ainda. As dicas param quando aprende. */
+const nadaFeito = (): EstadoDoJogo['done'] => ({
+  wipe: false,
+  pull: false,
+  sell: false,
+  buy: false,
+  collection: false,
+  run: false,
+  pile: false,
+  big: false,
+  drain: false,
+});
+
+export function criarEstadoInicial(
+  semente: number,
+  quantidadeDeAreas: number = MATERIAIS.length,
+): EstadoDoJogo {
+  const alvos = criarAlvosColocados(semente);
+  trocarGrandeRepetido(alvos);
+  return {
+    grandeTrocado: true,
+    semente,
+    quantidadeDeAreas,
+    indiceDaArea: 0,
+    pecasRestantes: MATERIAIS[0].pecas,
+    dano: 0,
+    esperaDaPuxadaEmSegundos: 0,
+    dinheiro: 0,
+    niveis: { size: 0, strength: 0, speed: 0, backpack: 0 },
+    backpack: MATERIAIS.map(() => 0),
+    terminado: false,
+    rarosAchados: [],
+    rarosAnunciados: [],
+    finale: { etapa: 'none', segundos: 0 },
+    numeros: criarNumerosDaCorrida(),
+    segundosJogados: 0,
+    novidade: { quantidade: 0, instanteEmSegundos: 0 },
+    done: nadaFeito(),
+    aguaEmMetros: MUNDO.aguaInicialEmMetros,
+    areas: criarAreas(dadosDaRegiao('plaza'), alvos),
+    alvos,
+    lodo: criarLodo(dadosDaRegiao('plaza'), alvos),
+    ferramentaDoChao: criarFerramentaDoChao(),
+    venda: criarVenda(),
+    carrinho: criarCarrinho(MATERIAIS.length),
+    gesto: criarGesto(),
+    hook: criarGancho(),
+    jato: criarJato(),
+    cargaDoRastelo: criarCargaDoRastelo(),
+    ferramentas: criarFerramentas(),
+    reabertura: criarReabertura(dadosDaRegiao('plaza')),
+    regiao: 'plaza',
+    progressoDaRegiao: {},
+    cidadePerfeita: false,
+    brinquedos: criarBrinquedos(),
+    bichos: criarBichos(),
+    rega: criarRega(),
+    regioesAbertas: [],
+    lugaresDaRegiao: {},
+    miraEmSegundos: 0,
+    alvoDaMira: -1,
+    alvoLonge: -1,
+    travaErguida: false,
+    jogador: criarPoseDoJogador(),
+    correndo: false,
+    jogadorAnterior: criarPoseDoJogador(),
+    movimento: criarMovimento(),
+  };
+}

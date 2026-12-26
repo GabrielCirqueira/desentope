@@ -1,0 +1,52 @@
+// O que o Escovão guarda entre um passo e outro.
+import type { Lodo } from '#regras/lodo/grade-do-lodo';
+
+/** O lodo do chão e a ferramenta que o limpa. Parte do estado do jogo. */
+export interface ParteDoLodo {
+  /** O lodo que cobre a praça. */
+  lodo: Lodo;
+  /** A ferramenta de chão. */
+  ferramentaDoChao: EstadoDaFerramentaDoChao;
+}
+
+export interface EstadoDaFerramentaDoChao {
+  /** Na mão: some quando a mira está num monte, objeto grande ou ralo. */
+  equipado: boolean;
+  /** Apagando neste passo. */
+  limpando: boolean;
+  /** Empurrando um rolo de lixo, com a mochila cheia. */
+  empurrando: boolean;
+  /** Onde a cabeça está. */
+  x: number;
+  y: number;
+  z: number;
+  /** Nível 15: o quanto a faixa já cresceu para os lados, de 0 a 1. */
+  espalhamento: number;
+  /** Quanto saiu neste passo, em unidades da grade. */
+  tirado: number;
+  esfregadaEmSegundos: number;
+  /** "Sem parar": multiplicador do dinheiro do lodo e há quanto tempo limpa sem pausa. */
+  sequencia: number;
+  sequenciaEmSegundos: number;
+  paradoEmSegundos: number;
+  /** Centavos que ainda não viraram dinheiro inteiro. */
+  restoDoDinheiro: number;
+}
+
+export function criarFerramentaDoChao(): EstadoDaFerramentaDoChao {
+  return {
+    equipado: false,
+    limpando: false,
+    empurrando: false,
+    x: 0,
+    y: 0,
+    z: 0,
+    espalhamento: 0,
+    tirado: 0,
+    esfregadaEmSegundos: 0,
+    sequencia: 1,
+    sequenciaEmSegundos: 0,
+    paradoEmSegundos: 0,
+    restoDoDinheiro: 0,
+  };
+}

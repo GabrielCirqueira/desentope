@@ -1,0 +1,16 @@
+// O que a mira diz do que está na frente.
+
+export const textosDaMira = {
+  'target.use.pile': 'Puxar',
+  'target.use.big': 'Arrancar',
+  'target.use.drain': 'Abrir',
+  'target.rakeLoad': '{quantidade} juntas',
+  'target.rakeFull': '{quantidade} juntas: solte!',
+  'target.wash': 'Lavar',
+  'target.washed': 'Lavado +20%',
+  'target.atShop': 'Na barraca',
+  'target.far': 'Chegue perto',
+  'target.areaLocked': 'Limpe mais {quantidade} áreas',
+  'target.areaLockedOne': 'Limpe mais 1 área',
+  'target.locked': 'Limpe em volta: {quantidade}',
+} as const;

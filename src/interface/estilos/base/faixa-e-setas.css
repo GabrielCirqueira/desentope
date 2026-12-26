@@ -1,0 +1,59 @@
+/* A faixa de aviso, as setas e quem prefere menos movimento. */
+.faixa {
+  position: absolute;
+  left: 50%;
+  top: calc(244 * var(--u));
+  transform: translateX(-50%);
+  padding: calc(17 * var(--u)) calc(64 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--azul-escuro),
+    0 calc(11 * var(--u)) 0 rgba(11, 35, 80, 0.9),
+    inset 0 0 0 calc(5 * var(--u)) var(--azul),
+    inset 0 0 0 calc(9 * var(--u)) #fff;
+  text-align: center;
+  white-space: nowrap;
+  font: 900 calc(66 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(1.5 * var(--u));
+}
+.faixa.faixa small {
+  display: block;
+  margin-top: calc(5 * var(--u));
+  font: 800 calc(28 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(0.5 * var(--u));
+  color: var(--amarelo);
+}
+.seta {
+  position: absolute;
+  left: calc(36 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(10 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--vermelho);
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--azul-escuro),
+    0 calc(7 * var(--u)) 0 rgba(11, 35, 80, 0.9),
+    inset 0 0 0 calc(3 * var(--u)) #fff;
+  font: 900 calc(36 * var(--u)) / 1 var(--titulo);
+}
+.seta.direita {
+  left: auto;
+  right: calc(36 * var(--u));
+  flex-direction: row-reverse;
+}
+.seta.direita .ponta {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .placa,
+  .lama,
+  .area,
+  .vaga {
+    transition: none;
+  }
+}

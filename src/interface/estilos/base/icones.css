@@ -1,0 +1,75 @@
+/* Os desenhos de public/icons, ligados pelo que cada elemento representa. */
+.conquistas li::before {
+  content: "";
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.8vh;
+  vertical-align: -0.3em;
+  background: var(--figura) center / contain no-repeat;
+}
+
+.conquistas li::before {
+  width: max(32px, 5vh);
+  height: max(32px, 5vh);
+  vertical-align: middle;
+}
+
+/* A mesma imagem, em cinza enquanto falta. */
+.conquistas .nao-achado::before {
+  filter: grayscale(1);
+}
+
+[data-tool="hand"] {
+  --figura: url("/icons/tool-hand.svg");
+}
+[data-tool="shovel"] {
+  --figura: url("/icons/tool-shovel.svg");
+}
+[data-tool="hook"] {
+  --figura: url("/icons/tool-hook.svg");
+}
+[data-tool="hose"] {
+  --figura: url("/icons/tool-hose.svg");
+}
+[data-tool="suction"] {
+  --figura: url("/icons/tool-suction.svg");
+}
+
+[data-layer="leaves"] {
+  --figura: url("/icons/layer-leaves.svg");
+}
+[data-layer="bags"] {
+  --figura: url("/icons/layer-bags.svg");
+}
+[data-layer="bottles"] {
+  --figura: url("/icons/layer-bottles.svg");
+}
+[data-layer="mud"] {
+  --figura: url("/icons/layer-mud.svg");
+}
+[data-layer="wood"] {
+  --figura: url("/icons/layer-wood.svg");
+}
+[data-layer="tires"] {
+  --figura: url("/icons/layer-tires.svg");
+}
+[data-layer="metal"] {
+  --figura: url("/icons/layer-metal.svg");
+}
+[data-layer="concrete"] {
+  --figura: url("/icons/layer-concrete.svg");
+}
+
+[data-icon="trash"] {
+  --figura: url("/icons/trash.svg");
+}
+[data-icon="star"] {
+  --figura: url("/icons/star.svg");
+}
+[data-icon="upgrade"] {
+  --figura: url("/icons/upgrade.svg");
+}
+[data-icon="clock"] {
+  --figura: url("/icons/clock.svg");
+}

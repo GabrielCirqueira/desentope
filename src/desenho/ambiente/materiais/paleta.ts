@@ -1,0 +1,116 @@
+// A paleta de cores, dividida por todos os modelos.
+import {
+  type Material,
+  Mesh,
+  MeshLambertMaterial,
+  MeshStandardMaterial,
+  NearestFilter,
+  type Object3D,
+  type Texture,
+  type Vector3,
+} from 'three';
+import type { LuzGravada } from '#desenho/ambiente/luz-gravada';
+import {
+  criarSuperficie,
+  type Superficie,
+} from '#desenho/ambiente/materiais/material-da-superficie';
+
+// Cada arquivo traz uma cópia da paleta. Fica a primeira; as demais são liberadas.
+export interface Paleta {
+  aplicar(modelo: Object3D, gravado: LuzGravada): void;
+  /** Vento, molhado e luz do sol nas superfícies. */
+  atualizar(quadroEmSegundos: number, aguaEmMetros: number, direcaoDoSol: Vector3): void;
+  /** Troca a sombra de contato do chão de todas as superfícies. */
+  definirChao(gravado: LuzGravada): void;
+  dispose(): void;
+}
+
+function texturasDe(material: MeshStandardMaterial): Texture[] {
+  const mapas = [material.map, material.roughnessMap, material.metalnessMap, material.emissiveMap];
+  return [...new Set(mapas.filter((mapa) => mapa !== null))];
+}
+
+function preparar(material: MeshStandardMaterial): void {
+  for (const textura of texturasDe(material)) {
+    // Sem isto, as cores vazam entre os quadradinhos da paleta.
+    textura.magFilter = NearestFilter;
+    textura.minFilter = NearestFilter;
+    textura.generateMipmaps = false;
+    textura.needsUpdate = true;
+  }
+}
+
+function descartar(material: MeshStandardMaterial, manter: MeshStandardMaterial): void {
+  const mantido = new Set(texturasDe(manter));
+  for (const textura of texturasDe(material)) {
+    if (mantido.has(textura)) continue;
+    textura.dispose();
+    if (textura.image instanceof ImageBitmap) textura.image.close();
+  }
+  material.dispose();
+}
+
+/** Cores chapadas não precisam do material realista, que custa bem mais por pixel. */
+function simplificar(origem: MeshStandardMaterial): MeshLambertMaterial {
+  const { name: nome, color: cor, map: mapa, emissive, emissiveMap, emissiveIntensity } = origem;
+  const {
+    side: lado,
+    transparent: transparente,
+    opacity: opacidade,
+    vertexColors,
+    flatShading,
+  } = origem;
+  return new MeshLambertMaterial({
+    ...{ name: nome, color: cor, map: mapa, emissive, emissiveMap, emissiveIntensity },
+    ...{ side: lado, transparent: transparente, opacity: opacidade, vertexColors, flatShading },
+  });
+}
+
+export function criarPaleta(): Paleta {
+  const compartilhado = new Map<string, { origem: MeshStandardMaterial; simples: Material }>();
+  const superficies: Superficie[] = [];
+
+  const escolher = (material: Material, gravado: LuzGravada): Material => {
+    if (!(material instanceof MeshStandardMaterial)) return material;
+    const chave = material.name === 'glass' ? 'glass' : 'palette';
+    const atual = compartilhado.get(chave);
+    if (!atual) {
+      preparar(material);
+      // O vidro fica no material simples; o resto da paleta ganha o detalhe das superfícies.
+      const superficie = chave === 'palette' ? criarSuperficie(material, gravado) : null;
+      if (superficie) superficies.push(superficie);
+      const simples = superficie?.material ?? simplificar(material);
+      compartilhado.set(chave, { origem: material, simples });
+      return simples;
+    }
+    if (atual.origem !== material) descartar(material, atual.origem);
+    return atual.simples;
+  };
+
+  return {
+    atualizar(quadroEmSegundos, aguaEmMetros, direcaoDoSol) {
+      for (const superficie of superficies)
+        superficie.atualizar(quadroEmSegundos, aguaEmMetros, direcaoDoSol);
+    },
+    definirChao(gravado) {
+      for (const superficie of superficies) superficie.definirChao(gravado);
+    },
+    aplicar(modelo, gravado) {
+      modelo.traverse((objeto) => {
+        if (objeto instanceof Mesh && !Array.isArray(objeto.material)) {
+          objeto.material = escolher(objeto.material, gravado);
+        }
+      });
+    },
+    dispose() {
+      for (const { origem, simples } of compartilhado.values()) {
+        for (const textura of texturasDe(origem)) textura.dispose();
+        origem.dispose();
+        simples.dispose();
+      }
+      compartilhado.clear();
+      for (const superficie of superficies) superficie.dispose();
+      superficies.length = 0;
+    },
+  };
+}

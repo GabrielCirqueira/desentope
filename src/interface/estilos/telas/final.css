@@ -1,0 +1,237 @@
+/* O resultado e os créditos. */
+.tela-de-resultado.tela {
+  overflow: hidden;
+  background: #3b2413;
+  --cut: 50%;
+}
+
+.resultado-foto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resultado-sujo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--cut);
+  overflow: hidden;
+}
+
+.resultado-rodo {
+  position: absolute;
+  top: calc(96 * var(--u));
+  left: calc(var(--cut) - 8 * var(--u));
+  width: calc(1015 * var(--u));
+  height: calc(640 * var(--u));
+  transform: scaleX(-1);
+  transform-origin: 0 50%;
+  translate: calc(1015 * var(--u));
+  pointer-events: none;
+  filter: drop-shadow(8px 16px 12px rgba(20, 12, 4, 0.4));
+}
+
+.resultado-dica {
+  position: absolute;
+  bottom: calc(274 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(11 * var(--u)) calc(22 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(20 * var(--u)) / 1.2 var(--texto);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.resultado-deslizante {
+  position: absolute;
+  top: 18%;
+  left: 0;
+  width: 100%;
+  height: 52%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.tela-de-resultado .resultado-titulo {
+  position: absolute;
+  top: calc(34 * var(--u));
+  left: 50%;
+  width: calc(700 * var(--u));
+  height: calc(118 * var(--u));
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: calc(80 * var(--u));
+  text-transform: uppercase;
+}
+
+.resultado-cartao {
+  position: absolute;
+  left: calc(70 * var(--u));
+  right: calc(70 * var(--u));
+  bottom: calc(40 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+  padding: calc(26 * var(--u)) calc(40 * var(--u)) calc(30 * var(--u));
+}
+
+.resultado-numeros {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.resultado-numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: calc(3 * var(--u));
+}
+
+.resultado-numeros dt {
+  font: 600 calc(19 * var(--u)) / 1.2 var(--texto);
+}
+
+.resultado-numeros dd {
+  margin: 0;
+  font: 900 calc(50 * var(--u)) / 1 var(--titulo);
+}
+
+.resultado-botoes {
+  display: flex;
+  gap: calc(28 * var(--u));
+}
+
+.resultado-botoes .placa {
+  height: calc(66 * var(--u));
+  text-transform: uppercase;
+}
+
+.resultado-passear {
+  width: calc(330 * var(--u));
+}
+
+.resultado-nova {
+  width: calc(260 * var(--u));
+}
+
+.resultado-menu {
+  width: calc(170 * var(--u));
+}
+
+.tela-de-creditos.tela {
+  background:
+    linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
+    url("/ui/menu-pronto.webp") center / cover;
+}
+
+.creditos-cartao {
+  position: absolute;
+  top: calc(180 * var(--u));
+  left: calc(70 * var(--u));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: calc(40 * var(--u)) calc(70 * var(--u));
+  width: calc(1460 * var(--u));
+  height: calc(520 * var(--u));
+  padding: calc(54 * var(--u)) calc(60 * var(--u));
+  font: 600 calc(22 * var(--u)) / 1.5 var(--texto);
+}
+
+.creditos-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.creditos-bloco:last-child {
+  grid-column: 1 / -1;
+}
+
+.creditos-bloco h2 {
+  margin: 0 0 calc(4 * var(--u));
+  font: 900 calc(34 * var(--u)) / 1 var(--titulo);
+}
+
+.resultado-pares {
+  position: absolute;
+  top: calc(168 * var(--u));
+  left: 50%;
+  display: flex;
+  gap: calc(24 * var(--u));
+  transform: translateX(-50%);
+}
+
+.resultado-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(4 * var(--u));
+  padding: calc(8 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(20 * var(--u)) / 1.4 var(--texto);
+  cursor: pointer;
+}
+
+.resultado-par img {
+  width: calc(200 * var(--u));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.resultado-par span {
+  grid-column: 1 / -1;
+}
+
+/* O painel do fim cobre a tela: o arrasto do rodo fica abaixo dos pares. */
+.tela-de-resultado .resultado-deslizante {
+  top: 38%;
+  height: 32%;
+}
+
+.faixa-foto {
+  position: absolute;
+  top: calc(330 * var(--u));
+  left: 50%;
+  padding: calc(14 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  text-align: center;
+  font: 700 calc(30 * var(--u)) / 1.6 var(--texto);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.faixa-foto[hidden] {
+  display: none;
+}
+
+.faixa-foto-par {
+  display: flex;
+  gap: calc(10 * var(--u));
+}
+
+.faixa-foto figure {
+  margin: 0;
+  font-size: calc(20 * var(--u));
+}
+
+.faixa-foto img {
+  display: block;
+  width: calc(400 * var(--u));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}

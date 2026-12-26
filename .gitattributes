@@ -1,3 +1,4 @@
+# Fim de linha igual em todo sistema; modelos, imagens e sons vão como estão.
 * text=auto eol=lf
 *.glb binary
 *.png binary

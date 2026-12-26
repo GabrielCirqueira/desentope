@@ -1,20 +1,21 @@
+// Como o jogo é servido em desenvolvimento, montado para distribuir e jogado pelo robô (Vitest).
 import { defineConfig } from 'vitest/config';
-import { packOnlyUsed } from './scripts/pacote-enxuto.ts';
-import { GAME_PORT, PREVIEW_PORT } from './scripts/porta.ts';
+import { PORTA_DA_PREVIA, PORTA_DO_JOGO } from './scripts/comum/porta.ts';
+import { empacotarUsadoSo } from './scripts/montar/pacote-enxuto.ts';
 
 export default defineConfig({
   // Caminhos relativos: o mesmo pacote abre no navegador, no Electron e no Capacitor.
   base: './',
-  plugins: [packOnlyUsed()],
+  plugins: [empacotarUsadoSo()],
   // Fora da porta padrão do Vite (5173), que outros projetos usam.
-  server: { port: GAME_PORT, strictPort: true },
-  preview: { port: PREVIEW_PORT, strictPort: true },
+  server: { port: PORTA_DO_JOGO, strictPort: true },
+  preview: { port: PORTA_DA_PREVIA, strictPort: true },
   build: {
     target: 'es2022',
     sourcemap: true,
   },
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['testes/**/*.test.ts'],
     environment: 'node',
   },
 });

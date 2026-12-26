@@ -10,7 +10,7 @@
       "**",
       "!public",
       "!art",
-      "!src/config/layouts",
+      "!src/configuracao/regioes/mapas",
       "!docs",
       "!**/*.md",
       "!package-lock.json"
@@ -42,7 +42,8 @@
         "noExcessiveLinesPerFunction": {
           "level": "error",
           "options": {
-            "maxLines": 80
+            "maxLines": 50,
+            "skipBlankLines": true
           }
         }
       },
@@ -70,7 +71,17 @@
   },
   "overrides": [
     {
-      "includes": ["src/config/**"],
+      "includes": ["scripts/provas/**", "scripts/arquivo/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 80 } }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/configuracao/**"],
       "linter": {
         "rules": {
           "style": {
@@ -80,28 +91,20 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/sim",
-                      "**/sim/**",
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#regras/**",
+                      "#desenho/**",
+                      "#interface/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "config/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
+                    "message": "configuracao/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -110,28 +113,28 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "window": "config/ não acessa o navegador.",
-                  "document": "config/ não acessa o navegador.",
-                  "navigator": "config/ não acessa o navegador.",
-                  "localStorage": "config/ não acessa o navegador.",
-                  "performance": "config/ não acessa o navegador.",
-                  "requestAnimationFrame": "config/ não acessa o navegador.",
-                  "setTimeout": "config/ não acessa o navegador.",
-                  "setInterval": "config/ não acessa o navegador.",
-                  "fetch": "config/ não acessa o navegador.",
-                  "Date": "config/ não lê o relógio. Receba o tempo por parâmetro.",
-                  "crypto": "config/ não sorteia. Receba a semente por parâmetro.",
-                  "globalThis": "config/ não acessa o ambiente."
+                  "window": "configuracao/ não acessa o navegador.",
+                  "document": "configuracao/ não acessa o navegador.",
+                  "navigator": "configuracao/ não acessa o navegador.",
+                  "localStorage": "configuracao/ não acessa o navegador.",
+                  "performance": "configuracao/ não acessa o navegador.",
+                  "requestAnimationFrame": "configuracao/ não acessa o navegador.",
+                  "setTimeout": "configuracao/ não acessa o navegador.",
+                  "setInterval": "configuracao/ não acessa o navegador.",
+                  "fetch": "configuracao/ não acessa o navegador.",
+                  "Date": "configuracao/ não lê o relógio. Receba o tempo por parâmetro.",
+                  "crypto": "configuracao/ não sorteia. Receba a semente por parâmetro.",
+                  "globalThis": "configuracao/ não acessa o ambiente."
                 }
               }
             }
           }
         }
       },
-      "plugins": ["./scripts/biome/no-clock-or-random.grit"]
+      "plugins": ["./scripts/biome/sem-relogio-nem-sorteio.grit"]
     },
     {
-      "includes": ["src/sim/**"],
+      "includes": ["src/regras/**"],
       "linter": {
         "rules": {
           "style": {
@@ -141,26 +144,19 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#desenho/**",
+                      "#interface/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "sim/ só pode importar: config. Veja a tabela no CLAUDE.md."
+                    "message": "regras/ só pode importar: configuracao. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -169,28 +165,28 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "window": "sim/ não acessa o navegador.",
-                  "document": "sim/ não acessa o navegador.",
-                  "navigator": "sim/ não acessa o navegador.",
-                  "localStorage": "sim/ não acessa o navegador.",
-                  "performance": "sim/ não acessa o navegador.",
-                  "requestAnimationFrame": "sim/ não acessa o navegador.",
-                  "setTimeout": "sim/ não acessa o navegador.",
-                  "setInterval": "sim/ não acessa o navegador.",
-                  "fetch": "sim/ não acessa o navegador.",
-                  "Date": "sim/ não lê o relógio. Receba o tempo por parâmetro.",
-                  "crypto": "sim/ não sorteia. Receba a semente por parâmetro.",
-                  "globalThis": "sim/ não acessa o ambiente."
+                  "window": "regras/ não acessa o navegador.",
+                  "document": "regras/ não acessa o navegador.",
+                  "navigator": "regras/ não acessa o navegador.",
+                  "localStorage": "regras/ não acessa o navegador.",
+                  "performance": "regras/ não acessa o navegador.",
+                  "requestAnimationFrame": "regras/ não acessa o navegador.",
+                  "setTimeout": "regras/ não acessa o navegador.",
+                  "setInterval": "regras/ não acessa o navegador.",
+                  "fetch": "regras/ não acessa o navegador.",
+                  "Date": "regras/ não lê o relógio. Receba o tempo por parâmetro.",
+                  "crypto": "regras/ não sorteia. Receba a semente por parâmetro.",
+                  "globalThis": "regras/ não acessa o ambiente."
                 }
               }
             }
           }
         }
       },
-      "plugins": ["./scripts/biome/no-clock-or-random.grit"]
+      "plugins": ["./scripts/biome/sem-relogio-nem-sorteio.grit"]
     },
     {
-      "includes": ["src/render/**"],
+      "includes": ["src/desenho/**"],
       "linter": {
         "rules": {
           "style": {
@@ -200,20 +196,14 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#interface/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "render/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
+                    "message": "desenho/ só pode importar: regras, configuracao. Veja a tabela no CLAUDE.md."
                   }
                 ]
               }
@@ -223,7 +213,7 @@
       }
     },
     {
-      "includes": ["src/ui/**"],
+      "includes": ["src/interface/**"],
       "linter": {
         "rules": {
           "style": {
@@ -233,22 +223,17 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/render",
-                      "**/render/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/app",
-                      "**/app/**"
+                      "#desenho/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "ui/ só pode importar: sim, config, locales. Veja a tabela no CLAUDE.md."
+                    "message": "interface/ só pode importar: regras, configuracao, textos. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -258,7 +243,7 @@
       }
     },
     {
-      "includes": ["src/audio/**"],
+      "includes": ["src/som/**"],
       "linter": {
         "rules": {
           "style": {
@@ -268,24 +253,18 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#desenho/**",
+                      "#interface/**",
+                      "#entrada/**",
+                      "#plataforma/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "audio/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
+                    "message": "som/ só pode importar: regras, configuracao. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -295,7 +274,7 @@
       }
     },
     {
-      "includes": ["src/input/**"],
+      "includes": ["src/entrada/**"],
       "linter": {
         "rules": {
           "style": {
@@ -305,26 +284,19 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/config",
-                      "**/config/**",
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#configuracao/**",
+                      "#desenho/**",
+                      "#interface/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "input/ só pode importar: sim. Veja a tabela no CLAUDE.md."
+                    "message": "entrada/ só pode importar: regras. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -334,7 +306,7 @@
       }
     },
     {
-      "includes": ["src/platform/**"],
+      "includes": ["src/plataforma/**"],
       "linter": {
         "rules": {
           "style": {
@@ -344,26 +316,19 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/config",
-                      "**/config/**",
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/locales",
-                      "**/locales/**",
-                      "**/app",
-                      "**/app/**"
+                      "#configuracao/**",
+                      "#desenho/**",
+                      "#interface/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#textos/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "platform/ só pode importar: sim. Veja a tabela no CLAUDE.md."
+                    "message": "plataforma/ só pode importar: regras. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -373,7 +338,7 @@
       }
     },
     {
-      "includes": ["src/locales/**"],
+      "includes": ["src/textos/**"],
       "linter": {
         "rules": {
           "style": {
@@ -383,28 +348,20 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/sim",
-                      "**/sim/**",
-                      "**/config",
-                      "**/config/**",
-                      "**/render",
-                      "**/render/**",
-                      "**/ui",
-                      "**/ui/**",
-                      "**/input",
-                      "**/input/**",
-                      "**/audio",
-                      "**/audio/**",
-                      "**/platform",
-                      "**/platform/**",
-                      "**/app",
-                      "**/app/**"
+                      "#regras/**",
+                      "#configuracao/**",
+                      "#desenho/**",
+                      "#interface/**",
+                      "#entrada/**",
+                      "#som/**",
+                      "#plataforma/**",
+                      "#aplicacao/**"
                     ],
-                    "message": "locales/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
+                    "message": "textos/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
                   },
                   {
                     "group": ["three", "three/**"],
-                    "message": "Three.js só é usado em render/ e app/."
+                    "message": "Three.js só é usado em desenho/ e aplicacao/."
                   }
                 ]
               }
@@ -414,7 +371,7 @@
       }
     },
     {
-      "includes": ["tests/**", "scripts/**"],
+      "includes": ["testes/**", "scripts/**"],
       "linter": {
         "rules": {
           "suspicious": {

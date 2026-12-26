@@ -1,0 +1,56 @@
+// As peças que saem do alvo e vão para a mochila.
+import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
+import { criarPecasRolando, ROLANDO } from '#desenho/ferramentas/gancho/pecas-rolando';
+import { criarPecasVoando } from '#desenho/lixo/pecas/pecas-voando';
+import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+
+const mochila = new Vector3();
+const rolagemDe = new Vector3();
+const rolagemPara = new Vector3();
+
+/** As peças que saíram do alvo a caminho da mochila: voando ou, no gancho, rolando pelo chão. */
+export function criarPecasTiradas(
+  cena: Scene,
+  camera: PerspectiveCamera,
+  modelos: AcervoDeModelos,
+  ferramenta: DesenhoDaFerramenta,
+  quantidadeDeAreas: number,
+) {
+  const voando = criarPecasVoando(cena, modelos, quantidadeDeAreas);
+  const rolando = criarPecasRolando(cena, modelos);
+
+  /** Até a mochila, ou ao bocal da sucção. */
+  function voar(indiceDaArea: number, quantidade: number, from: Vector3): void {
+    camera.updateMatrixWorld();
+    const succao = ferramenta.pegarContinuo();
+    const desvio = succao?.tipo === 'air' ? succao.boca : SENSACAO.voando.desvioDaMochila;
+    const [x = 0, y = 0, z = 0] = desvio;
+    camera.localToWorld(mochila.set(x, y, z));
+    voando.lancar(indiceDaArea, quantidade, from, mochila);
+  }
+
+  return {
+    lancar(estado: EstadoDoJogo, indiceDaArea: number, quantidade: number, from: Vector3): void {
+      // Na pá, o que voa é o torrão.
+      if (estado.ferramentas.segurado === 'shovel') return;
+      const area = MATERIAIS[indiceDaArea]?.id;
+      if (estado.ferramentas.segurado !== 'hook' || !area || !ROLANDO.includes(area)) {
+        voar(indiceDaArea, quantidade, from);
+        return;
+      }
+      const terreno = Math.max(estado.jogador.y, pegarAguaDaPracaEmMetros(estado));
+      rolagemDe.set(from.x, terreno, from.z);
+      rolagemPara.set(estado.jogador.x, terreno, estado.jogador.z);
+      rolando.lancar(area, quantidade, rolagemDe, rolagemPara);
+    },
+    atualizar(dtEmSegundos: number): void {
+      voando.atualizar(dtEmSegundos);
+      rolando.atualizar(dtEmSegundos);
+    },
+  };
+}

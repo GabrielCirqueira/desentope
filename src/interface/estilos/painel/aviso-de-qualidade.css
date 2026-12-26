@@ -1,0 +1,42 @@
+.aviso-central {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 24, 50, 0.5);
+}
+
+.aviso-central-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  width: calc(720 * var(--u));
+  padding: calc(34 * var(--u)) calc(40 * var(--u)) calc(38 * var(--u));
+  color: var(--tinta);
+}
+
+.aviso-central-titulo {
+  margin: 0;
+  font: 900 calc(38 * var(--u)) / 1.05 var(--titulo);
+}
+
+.aviso-central-texto {
+  margin: 0;
+  font: 600 calc(22 * var(--u)) / 1.4 var(--texto);
+}
+
+.aviso-central-botoes {
+  display: flex;
+  gap: calc(24 * var(--u));
+  margin-top: calc(10 * var(--u));
+  text-transform: uppercase;
+}
+
+.aviso-central-botoes .placa {
+  min-width: calc(170 * var(--u));
+  height: calc(58 * var(--u));
+  font-size: calc(26 * var(--u));
+  text-transform: uppercase;
+}

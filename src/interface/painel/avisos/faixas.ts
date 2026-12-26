@@ -1,0 +1,81 @@
+// Uma fila só para as faixas: área limpa e os quartos da praça, uma de cada vez.
+
+import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { PAINEL } from '#configuracao/painel/painel';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { formatarTempo } from '#interface/pecas/formatar';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
+import { pegarRarosDaArea } from '#regras/raros/raros';
+import { t } from '#textos/textos';
+
+interface Faixa {
+  titulo: string;
+  detalhe: string;
+}
+
+function faixaDaArea(estado: EstadoDoJogo, area: number, material: IdDoMaterial): Faixa {
+  const raros = pegarRarosDaArea(area);
+  const achado = raros.filter((id) => estado.rarosAchados.includes(id)).length;
+  const segundos = estado.segundosJogados - (estado.numeros.fimDaAreaEmSegundos.at(-2) ?? 0);
+  return {
+    titulo: t('banner.area'),
+    detalhe: t('banner.areaDetail', {
+      material: t(`layer.${material}`),
+      tempo: formatarTempo(segundos),
+      achado,
+      total: raros.length,
+    }),
+  };
+}
+
+export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
+  const caixa = criarElemento(pai, 'faixa');
+  const titulo = criarTexto(caixa, '', 'span');
+  const detalhe = criarTexto(caixa, '', 'small');
+  caixa.hidden = true;
+  const fila: Faixa[] = [];
+  let restante = 0;
+  let alcancado = -1;
+  let regiao: IdDaRegiao | null = null;
+
+  const vigiarParte = (estado: EstadoDoJogo): void => {
+    // Cada região tem a sua conta: ao trocar, a primeira leitura só anota onde ela está.
+    if (estado.regiao !== regiao) alcancado = -1;
+    regiao = estado.regiao;
+    const parte = pegarLimpoEmPorcentagem(estado) / 100;
+    const quantidade = REABERTURA.marcos.filter((lugar) => parte >= lugar).length;
+    // Jogo aberto já adiantado não repete a faixa: a primeira leitura só anota onde está.
+    if (alcancado >= 0 && quantidade > alcancado) {
+      const porcentagem = Math.round((REABERTURA.marcos[quantidade - 1] ?? 1) * 100);
+      fila.push({ titulo: t(`banner.milestone.${regiao}`, { porcentagem }), detalhe: '' });
+    }
+    alcancado = quantidade;
+  };
+
+  return {
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type !== 'areaEsvaziada') return;
+      const material = areas[evento.indiceDaArea];
+      if (material) fila.push(faixaDaArea(estado, evento.indiceDaArea, material));
+    },
+    /** `seconds`: o tempo que passou à vista; parado, a faixa espera. */
+    atualizar(estado: EstadoDoJogo, segundos: number): void {
+      vigiarParte(estado);
+      restante -= segundos;
+      if (restante > 0) return;
+      const proximo = segundos > 0 ? fila.shift() : undefined;
+      if (!proximo) {
+        if (segundos > 0) caixa.hidden = true;
+        return;
+      }
+      restante = fila.length > 1 ? PAINEL.pressaDaFaixaEmSegundos : PAINEL.faixaEmSegundos;
+      titulo.set(proximo.titulo);
+      detalhe.set(proximo.detalhe);
+      caixa.hidden = false;
+    },
+  };
+}

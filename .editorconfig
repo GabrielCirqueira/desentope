@@ -1,3 +1,4 @@
+# Recuo e fim de linha que os editores seguem. Quem confere o TypeScript é o Biome (`biome.json`).
 root = true
 
 [*]

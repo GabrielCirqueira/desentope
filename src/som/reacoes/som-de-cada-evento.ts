@@ -1,0 +1,63 @@
+// A lista de todo acontecimento e do som previsto para ele.
+import type { EventoDoJogo } from '#regras/partida/eventos';
+
+/**
+ * Todo acontecimento do jogo tem o som previsto aqui: o TypeScript reclama se um
+ * novo ficar sem. `material` e `tool` são escolhidos na hora.
+ */
+export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
+  pecaTirada: 'material: puxar e soltar, e a ferramenta',
+  pecaAtingida: 'material: puxar, e a ferramenta',
+  areaEsvaziada: 'prizeLayer',
+  // Cada atividade tem som próprio: catar, arrancar em 3 estágios, ralo e caminhão.
+  alvoAtingido: 'big1, big2 ou big3, só no objeto grande',
+  pecaLevada: 'pick (até 3, subindo de tom) no solto; os outros, material',
+  alvoLimpo: 'drainOpen, só no ralo',
+  monteCaiu: 'truck',
+  grandeSolto: 'truck, quando chega ao caminhão',
+  areaLimpa: 'prizeLayer',
+  mochilaCheia: 'backpackFull',
+  vendido: 'sell e truck (a tampa)',
+  vendaCaiu: 'coin, cada vez mais agudo',
+  melhoriaComprada: 'buy',
+  ferramentaTrocada: 'prizeTool',
+  ferramentaComprada: 'buy',
+  ferramentaErrada: 'backpackFull (som seco)',
+  alvoPreso: 'backpackFull (som seco)',
+  ganchoJogado: 'hook, mais agudo',
+  ganchoPreso: 'hook',
+  monteLavado: 'cleanStep',
+  rachaduraCorreu: 'bigRelease, a rachadura correndo',
+  golpeAcertou: 'pullWood ou pullConcrete, mais grave na marreta',
+  paJogada: 'shovel; cleanStep junto, se foi na faixa',
+  rasteloSolto: 'pullLeaves e backpackIn; coin, se estava cheio',
+  sequencia: 'pick, subindo de tom a cada peça da sequência',
+  raroRevelado: 'prizeRare',
+  raroColetado: 'coin',
+  tampaoPuxado: 'releaseConcrete',
+  finalAcabou: 'prizeCount',
+  cidadeLimpa: 'cityClean',
+  festaDaCidade: 'fogos se a cidade ficou 100%',
+  brinquedoUsado: 'swing, seesaw, slide ou gazebo, e a criança rindo',
+  bonusDoGrande: 'coinsBounce',
+  plantioBatida: 'spade',
+  plantaRegada: 'water',
+  aluguelDaBarraca: 'rent',
+  regiaoLimpa: 'regionClean',
+  // Lotes 9 e 10: cada acontecimento tem o seu som (docs/historico/importados/sons-lote-10.md).
+  regiaoAberta: 'steelDoor',
+  passarPeloPortao: 'curtainDown',
+  consertoPronto: 'hammer, stallBuild ou plant, conforme o que foi feito',
+  lojaForcada: 'pry',
+  tabuaDaLoja: 'plank',
+  lojaAberta: 'steelDoor',
+  aluguelPago: 'rent',
+  pedidoOferecido: 'requestOffer',
+  pedidoAceito: 'requestAccept',
+  tomateCatado: 'coin, mais agudo',
+  pedidoCumprido: 'requestDone',
+  cachorroEncontrado: 'dog',
+  cachorroLatiu: 'dog',
+  bichoAcariciado: 'o coração na tela; sem som próprio',
+  entrouNaRegiao: 'curtainUp',
+};

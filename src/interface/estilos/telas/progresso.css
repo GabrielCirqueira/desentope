@@ -1,0 +1,221 @@
+/* A tela Progresso e o alto das telas cheias. */
+.tela-de-progresso.tela {
+  background:
+    linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
+    url("/ui/alto-sujo.webp") center / cover;
+}
+
+.tela-titulo {
+  position: absolute;
+  top: calc(38 * var(--u));
+  left: calc(70 * var(--u));
+  width: calc(430 * var(--u));
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tela .tela-titulo {
+  color: #fff;
+}
+
+.tela-voltar {
+  position: absolute;
+  top: calc(50 * var(--u));
+  right: calc(70 * var(--u));
+  width: calc(210 * var(--u));
+  text-transform: uppercase;
+}
+
+.progresso-lado {
+  position: absolute;
+  top: calc(166 * var(--u));
+  left: calc(70 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  width: calc(330 * var(--u));
+  height: calc(676 * var(--u));
+  box-sizing: border-box;
+  padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--azul-escuro),
+    0 calc(14 * var(--u)) 0 rgba(11, 35, 80, 0.9);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.progresso-rotulo {
+  font: 800 calc(25 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(1 * var(--u));
+  text-transform: uppercase;
+  color: var(--amarelo);
+}
+
+.progresso-porcentagem {
+  font: 900 calc(128 * var(--u)) / 0.86 var(--titulo);
+}
+
+.progresso-lado .barra {
+  flex: none;
+  height: calc(30 * var(--u));
+}
+
+.progresso-sujeira {
+  font: 600 calc(18 * var(--u)) / 1.3 var(--texto);
+}
+
+.progresso-sujeira b {
+  display: block;
+  font: 900 calc(44 * var(--u)) / 1.15 var(--titulo);
+}
+
+.progresso-numeros {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(11 * var(--u)) calc(12 * var(--u));
+  margin: auto 0 0;
+  font: 600 calc(19 * var(--u)) / 1.2 var(--texto);
+}
+
+.progresso-numeros dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.progresso-abas {
+  position: absolute;
+  top: calc(156 * var(--u));
+  left: calc(436 * var(--u));
+  display: flex;
+  gap: calc(8 * var(--u));
+  text-transform: uppercase;
+}
+
+.progresso-abas .aba {
+  text-transform: uppercase;
+}
+
+.progresso-corpo {
+  position: absolute;
+  top: calc(210 * var(--u));
+  left: calc(436 * var(--u));
+  right: calc(70 * var(--u));
+  height: calc(632 * var(--u));
+  overflow-y: auto;
+  scrollbar-color: var(--tinta) transparent;
+}
+
+.progresso-areas,
+.progresso-conquistas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(20 * var(--u)) calc(22 * var(--u));
+}
+
+.progresso-area {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #fff;
+}
+
+.progresso-area.apagado,
+.progresso-conquista.apagado {
+  background: #ebe2cb;
+}
+
+.progresso-area img {
+  width: calc(92 * var(--u));
+  height: calc(92 * var(--u));
+}
+
+.progresso-area-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+}
+
+.progresso-area-nome {
+  display: flex;
+  justify-content: space-between;
+  font: 800 calc(27 * var(--u)) / 1 var(--titulo);
+}
+
+.progresso-area .barra {
+  height: calc(20 * var(--u));
+}
+
+.progresso-area-raros {
+  font: 600 calc(17 * var(--u)) / 1 var(--texto);
+}
+
+.progresso-raros {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: calc(14 * var(--u));
+}
+
+.progresso-raro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(10 * var(--u)) calc(4 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  text-align: center;
+  font: 600 calc(16 * var(--u)) / 1.1 var(--texto);
+}
+
+.progresso-raro.apagado {
+  background: #e4dac0;
+}
+
+.progresso-raro img {
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+}
+
+.progresso-raro.apagado img {
+  filter: brightness(0) opacity(0.42);
+}
+
+.progresso-nota {
+  margin: calc(22 * var(--u)) 0 0;
+  font: 600 calc(20 * var(--u)) / 1.4 var(--texto);
+}
+
+.progresso-conquistas {
+  gap: calc(17 * var(--u)) calc(20 * var(--u));
+}
+
+.progresso-conquista {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  min-height: calc(62 * var(--u));
+  box-sizing: border-box;
+  padding: calc(14 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  font: 700 calc(21 * var(--u)) / 1.2 var(--texto);
+}
+
+.progresso-conquista svg {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+}
+
+.progresso-conquista-nome {
+  flex: 1;
+}
+
+.progresso-conquista-barra {
+  width: calc(170 * var(--u));
+}

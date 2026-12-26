@@ -1,3 +1,4 @@
+// Regras do TypeScript para o jogo (`src/`), que roda no navegador.
 {
   "compilerOptions": {
     "target": "ES2022",

@@ -1,0 +1,11 @@
+.resultado-obrigado {
+  margin: 0;
+  font-size: calc(26 * var(--u));
+  font-weight: 700;
+  text-align: center;
+  color: var(--cream, #fff4dc);
+  text-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, 0.35);
+}
+.resultado-obrigado[hidden] {
+  display: none;
+}

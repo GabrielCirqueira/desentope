@@ -1,0 +1,218 @@
+/* As telas de entrada: carregando, abertura e "clique para jogar". */
+.carregando {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #3b2413;
+  color: var(--tinta);
+  font-family: var(--texto);
+  --feito: 0;
+  /* Onde está a borda do rodo: de um pouco antes da tela até quase o fim. */
+  --borda: calc((var(--feito) * 1.05 - 2.5) * 1%);
+}
+
+.carregando-foto,
+.entrada-foto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100vw;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carregando-sujo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(100% - var(--borda));
+  overflow: hidden;
+  transition: width 0.3s;
+}
+
+.carregando-pingos {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--borda) - 12 * var(--u));
+  width: calc(130 * var(--u));
+  overflow: hidden;
+  transition: left 0.3s;
+}
+
+.carregando-pingos img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(1000 * var(--u));
+  height: calc(130 * var(--u));
+  transform-origin: 0 0;
+  transform: rotate(-90deg) translate(calc(-950 * var(--u)), 0);
+}
+
+.carregando-rodo {
+  position: absolute;
+  top: calc(-10 * var(--u));
+  left: calc(var(--borda) - 1450 * var(--u));
+  width: calc(1460 * var(--u));
+  height: calc(920 * var(--u));
+  filter: drop-shadow(-10px 16px 14px rgba(20, 12, 4, 0.4));
+  transition: left 0.3s;
+}
+
+.carregando-cartao {
+  position: absolute;
+  left: calc(60 * var(--u));
+  right: calc(60 * var(--u));
+  bottom: calc(44 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(36 * var(--u));
+  height: calc(138 * var(--u));
+  box-sizing: border-box;
+  padding: calc(24 * var(--u)) calc(34 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--papel);
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--tinta),
+    0 calc(14 * var(--u)) 0 rgba(11, 25, 55, 0.85);
+}
+
+.carregando-porcentagem {
+  width: calc(172 * var(--u));
+  font: 900 calc(74 * var(--u)) / 1 var(--titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.carregando-coluna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+}
+
+.carregando-coluna .barra {
+  height: calc(28 * var(--u));
+}
+
+.carregando-dica {
+  font: 600 calc(23 * var(--u)) / 1.25 var(--texto);
+}
+
+/* A abertura. */
+.tela-de-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: #3b2413;
+  cursor: pointer;
+}
+
+.tela-de-entrada[hidden],
+.clique-para-jogar[hidden] {
+  display: none;
+}
+
+.entrada-pingos {
+  position: absolute;
+  top: calc(-14 * var(--u));
+  left: 0;
+  width: 100%;
+}
+
+.entrada-placa {
+  position: absolute;
+  top: calc(128 * var(--u));
+  left: 50%;
+  width: calc(740 * var(--u));
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 14px rgba(20, 12, 4, 0.45));
+}
+
+.tela-de-entrada .entrada-aperte.placa {
+  position: absolute;
+  bottom: calc(92 * var(--u));
+  left: calc(50% - 235 * var(--u));
+  justify-content: center;
+  width: calc(470 * var(--u));
+  height: calc(76 * var(--u));
+  font-size: calc(36 * var(--u));
+  text-transform: uppercase;
+}
+
+.entrada-nota {
+  position: absolute;
+  bottom: calc(34 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(9 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 600 calc(18 * var(--u)) / 1.2 var(--texto);
+  white-space: nowrap;
+}
+
+/* "Clique para jogar". */
+.clique-para-jogar {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--u));
+  width: 100%;
+  border: 0;
+  background: rgba(14, 24, 50, 0.45);
+  cursor: pointer;
+}
+
+.clique-para-jogar .placa {
+  justify-content: center;
+  width: calc(470 * var(--u));
+  height: calc(92 * var(--u));
+  font-size: calc(42 * var(--u));
+  text-transform: uppercase;
+}
+
+.rotulo-do-clique {
+  margin-right: calc(18 * var(--u));
+}
+
+/* Troca de tela com transparência; quem pede menos movimento vê a troca seca. */
+.tela-de-entrada,
+.tela,
+.barraca,
+.clique-para-jogar {
+  animation: tela 0.2s ease-out;
+}
+
+@keyframes tela {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-de-entrada,
+  .tela,
+  .barraca,
+  .clique-para-jogar {
+    animation: none;
+  }
+}
+
+/* Quem joga no controle não precisa do mouse preso. */
+:root[data-device="pad"] .clique-para-jogar {
+  display: none;
+}
+
+/* Jogando com o mouse ainda solto (volta da pausa pelo Esc), a seta não aparece. */
+[data-jogando],
+[data-jogando] * {
+  cursor: none;
+}

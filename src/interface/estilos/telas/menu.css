@@ -1,0 +1,166 @@
+/* O menu principal. */
+.tela-do-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: #3b2413;
+  touch-action: none;
+}
+
+.tela-do-menu[hidden],
+.menu-frente[hidden],
+.menu-botoes .placa[hidden],
+.menu-ficha[hidden] {
+  display: none;
+}
+
+.menu-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-rodo {
+  position: absolute;
+  top: 56%;
+  left: 60%;
+  width: calc(330 * var(--u));
+  margin: calc(-104 * var(--u)) 0 0 calc(-317 * var(--u));
+  transform: rotate(-14deg);
+  transform-origin: 96% 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 10px rgba(20, 12, 4, 0.45));
+}
+
+.menu-poste {
+  position: absolute;
+  top: calc(300 * var(--u));
+  bottom: 0;
+  left: calc(150 * var(--u));
+  width: calc(28 * var(--u));
+  background: linear-gradient(90deg, #4b5568, #a9b4c4 38%, #6b7688 70%, #343c4b);
+  box-shadow: 8px 0 18px rgba(20, 12, 4, 0.35);
+}
+
+.menu-frente {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.menu-placa {
+  position: absolute;
+  top: calc(30 * var(--u));
+  left: calc(44 * var(--u));
+  width: calc(468 * var(--u));
+  filter: drop-shadow(0 16px 14px rgba(20, 12, 4, 0.45));
+}
+
+.menu-botoes {
+  position: absolute;
+  top: calc(372 * var(--u));
+  left: calc(64 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(17 * var(--u));
+  text-transform: uppercase;
+}
+
+.menu-botoes .placa,
+.menu-ficha {
+  pointer-events: auto;
+}
+
+.menu-botoes .placa {
+  text-transform: uppercase;
+}
+
+.menu-botoes .placa.grande {
+  width: calc(440 * var(--u));
+  text-align: left;
+}
+
+.menu-botoes .placa.grande small {
+  text-transform: none;
+}
+
+.menu-nova {
+  width: calc(366 * var(--u));
+  margin-left: calc(14 * var(--u));
+}
+
+.menu-progresso {
+  width: calc(400 * var(--u));
+  margin-left: calc(-6 * var(--u));
+}
+
+.menu-ajuda {
+  width: calc(340 * var(--u));
+  margin-left: calc(18 * var(--u));
+}
+
+.menu-opcoes {
+  width: calc(372 * var(--u));
+  margin-left: calc(2 * var(--u));
+}
+
+.menu-sair {
+  width: calc(250 * var(--u));
+  margin-left: calc(22 * var(--u));
+}
+
+/* A sujeira de cada placa. */
+.menu-nova .lama img,
+.menu-sair .lama img {
+  content: url("/ui/respingo-1.webp");
+  top: calc(-30 * var(--u));
+  right: calc(-46 * var(--u));
+  width: calc(210 * var(--u));
+}
+
+.menu-progresso .lama img {
+  content: url("/ui/respingo-2.webp");
+  top: calc(-74 * var(--u));
+  right: calc(40 * var(--u));
+  width: calc(190 * var(--u));
+}
+
+.menu-ajuda .lama img {
+  content: url("/ui/respingo-3.webp");
+  top: calc(-46 * var(--u));
+  right: calc(-30 * var(--u));
+  width: calc(230 * var(--u));
+}
+
+.menu-opcoes .lama img {
+  content: url("/ui/respingo-2.webp");
+  top: calc(-6 * var(--u));
+  right: calc(-60 * var(--u));
+  width: calc(200 * var(--u));
+}
+
+.menu-canto {
+  position: absolute;
+  right: calc(40 * var(--u));
+  bottom: calc(36 * var(--u));
+  display: flex;
+  gap: calc(14 * var(--u));
+  align-items: center;
+}
+
+.menu-ficha {
+  padding: calc(13 * var(--u)) calc(22 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: var(--tinta);
+  color: #fff;
+  font: 700 calc(20 * var(--u)) / 1.2 var(--texto);
+}
+
+button.menu-ficha {
+  cursor: pointer;
+}

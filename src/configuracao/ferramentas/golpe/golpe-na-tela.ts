@@ -1,0 +1,74 @@
+// Como o golpe do machado e da marreta aparece.
+import type { DesvioDaPose } from '#configuracao/ferramentas/pa/pa-na-tela';
+
+/** O machado e a marreta na mão, e a peça que eles quebram. */
+const POSES: Record<'axe' | 'sledgehammer', { erguido: DesvioDaPose; batido: DesvioDaPose }> = {
+  axe: {
+    erguido: { mover: [0.05, 0.27, 0.02], inclinacao: [0.62, 0, -0.15] },
+    // O cabo não passa da linha das mãos: a cabeça vai para a frente e para baixo.
+    batido: { mover: [-0.17, -0.03, -0.26], inclinacao: [0.06, 0, 0.1] },
+  },
+  sledgehammer: {
+    erguido: { mover: [0.05, 0.28, 0.02], inclinacao: [0.65, 0, -0.1] },
+    batido: { mover: [-0.16, -0.05, -0.28], inclinacao: [0.06, 0, 0.05] },
+  },
+};
+
+/** A rachadura da marreta 20: um zigue-zague escuro que corre pelo chão e some. */
+export const DESENHO_DA_RACHADURA = {
+  trechos: 12,
+  larguraEmMetros: 0.34,
+  ziguezagueEmMetros: 0.22,
+  elevacaoEmMetros: 0.12,
+  corridaEmSegundos: 0.25,
+  ficadaEmSegundos: 1.6,
+  cor: 0x14100d,
+} as const;
+
+export const DESENHO_DO_GOLPE = {
+  poses: POSES,
+  /** O machado sobe até esta parte do golpe; depois desce até encostar. */
+  parteDaSubida: 0.4,
+  /** A marreta volta à mão depois de bater. */
+  recuperacaoEmSegundos: 0.25,
+  /** Peças que se veem quebrar, em pé na frente do monte; `batidaEmMetros`: a altura da batida.
+   * `casas`: em quantos pedaços abre, de lado, na altura e na profundidade. */
+  pecas: {
+    wood: { model: 'log', escala: 1.3, postura: 'log', casas: [2, 1, 1], batidaEmMetros: 0.6 },
+    concrete: {
+      model: 'concrete-block',
+      escala: 2.5,
+      postura: 'slab',
+      casas: [2, 3, 1],
+      batidaEmMetros: 0.7,
+    },
+  },
+  /** Entre a pessoa e o centro do monte, esta parte do raio dele. */
+  parteDaFrente: 1.05,
+  /** Parte da altura da água que cobre a peça. */
+  metrosParaAfundar: 0.12,
+  /** Rachando, a madeira tomba até isto antes de abrir. */
+  inclinacaoMaximaEmRadianos: 0.5,
+  inclinacaoEmSegundos: 0.08,
+  /** Os pedaços: tempo no ar, até sumirem, e a força com que se separam. */
+  quebraEmSegundos: 1,
+  encolhimentoDe: 0.75,
+  espalhamentoEmMetrosPorSegundo: 1.3,
+  elevacaoEmMetrosPorSegundo: 1.4,
+  gravidadeEmMetrosPorSegundo: 6.5,
+  cambalhotaEmRadianosPorSegundo: 2.6,
+  /** Uma peça nova aparece depois deste tempo. */
+  crescimentoEmSegundos: 0.2,
+  /** Riscos do concreto: quantos, e a cor. */
+  rachaduras: 6,
+  corDaRachadura: 0x2a2622,
+  larguraDaRachaduraEmMetros: 0.012,
+  passosDaRachadura: 4,
+  ziguezagueDaRachaduraEmRadianos: 0.55,
+  parteDoCentroDaRachadura: 0.62,
+  /** À frente da face, para as saliências do bloco não esconderem os riscos. */
+  elevacaoDaRachaduraEmMetros: 0.012,
+  /** Lascas por golpe, e o tremor da câmera. */
+  lascas: 8,
+  tremor: { axe: 0.5, sledgehammer: 1.1 },
+} as const;

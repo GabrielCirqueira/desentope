@@ -1,0 +1,58 @@
+// A barra da área em que a pessoa está.
+import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { PAINEL } from '#configuracao/painel/painel';
+import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
+import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { t } from '#textos/textos';
+
+/**
+ * A barra presa embaixo da placa: desce ao entrar numa área e sobe ao sair. Espera meio segundo
+ * antes de trocar, para não piscar na divisa.
+ */
+export function criarBarraDaArea(pai: HTMLElement) {
+  const caixa = criarElemento(pai, 'area');
+  caixa.hidden = true;
+  const linha = criarElemento(caixa, '', 'p');
+  const nome = criarTexto(linha, '', 'span');
+  const textoDaPorcentagem = criarTexto(linha, '', 'span');
+  const enchimento = criarElemento(criarElemento(caixa, 'barra'), '', 'i');
+  let mostrado = -1;
+  let pendente = -1;
+  let pendenteDesde = 0;
+  let ultimo = '';
+
+  function escolherArea(estado: EstadoDoJogo): number {
+    const aqui = areaNoPonto(dadosDe(estado), estado.jogador.x, estado.jogador.z);
+    if (aqui === mostrado) {
+      pendente = mostrado;
+      return mostrado;
+    }
+    if (aqui !== pendente) {
+      pendente = aqui;
+      pendenteDesde = estado.segundosJogados;
+    }
+    // Partida carregada volta no tempo: aí troca na hora.
+    const esperou = estado.segundosJogados - pendenteDesde;
+    if (esperou >= PAINEL.trocaDaAreaEmSegundos || esperou < 0) mostrado = aqui;
+    return mostrado;
+  }
+
+  return {
+    atualizar(estado: EstadoDoJogo): void {
+      const area = escolherArea(estado);
+      const regras = dadosDe(estado).areas[area];
+      caixa.hidden = !regras;
+      // Ao sair, a barra sobe com o que tinha.
+      if (!regras) return;
+      const porcentagem = pegarAreaEmPorcentagem(estado, area);
+      const chave = `${area}|${porcentagem}`;
+      if (chave === ultimo) return;
+      ultimo = chave;
+      nome.set(t(`layer.${regras.id as IdDoMaterial}`));
+      textoDaPorcentagem.set(t('hud.percent', { porcentagem }));
+      enchimento.style.width = `${porcentagem}%`;
+    },
+  };
+}

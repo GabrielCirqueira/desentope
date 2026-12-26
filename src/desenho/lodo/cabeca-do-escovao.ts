@@ -1,0 +1,65 @@
+// A ferramenta de cada nível: a cabeça (alargada só na largura) e o cabo, tirados do modelo.
+import { Box3, type Material, Mesh, type Object3D, type Scene, type ShaderMaterial } from 'three';
+import {
+  FERRAMENTAS_DO_CHAO,
+  MODELOS_DO_CHAO,
+  type TipoDaFerramentaDoChao,
+} from '#configuracao/lodo/escovoes';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { acrescentarAneisDaBarra } from '#desenho/ferramentas/comum/anel-de-nivel';
+
+export interface CabecaDoChao {
+  cabeca: Object3D;
+  /** As máquinas têm guidão fixo, sem cabo até a mão. */
+  cabo: Object3D | null;
+  /** Onde o cabo encaixa, no espaço da cabeça. */
+  encaixe: Object3D['position'];
+  larguraDoModeloEmMetros: number;
+  /** Mostra o anel do marco deste nível. */
+  definirNivel(nivel: number): void;
+}
+
+/** A mesma paleta, sem lodo nem detalhe de cenário: a ferramenta está na mão. */
+function criarMaterialSegurado() {
+  const segurado = new Map<Material, Material>();
+  return (origem: Material): Material => {
+    let copia = segurado.get(origem);
+    if (!copia) {
+      copia = origem.clone();
+      const sombreador = copia as ShaderMaterial;
+      sombreador.defines = { ...sombreador.defines, HELD: '' };
+      segurado.set(origem, copia);
+    }
+    return copia;
+  };
+}
+
+export function criarCabecasDoChao(
+  cena: Scene,
+  modelos: AcervoDeModelos,
+): Map<TipoDaFerramentaDoChao, CabecaDoChao> {
+  const segurado = criarMaterialSegurado();
+  const montar = (tipo: TipoDaFerramentaDoChao): CabecaDoChao => {
+    const { model: modelo, larguraEmMetros } = MODELOS_DO_CHAO[tipo];
+    const raiz = modelos.pegarModelo(modelo).clone();
+    raiz.traverse((filho) => {
+      if (filho instanceof Mesh && !Array.isArray(filho.material))
+        filho.material = segurado(filho.material);
+    });
+    const cabo = raiz.getObjectByName('handle') ?? null;
+    const encaixe = cabo
+      ? cabo.position.clone()
+      : new Box3().setFromObject(raiz).getCenter(raiz.position.clone());
+    cabo?.removeFromParent();
+    raiz.visible = false;
+    cena.add(raiz);
+    if (cabo) {
+      cabo.visible = false;
+      cena.add(cabo);
+    }
+    const definirNivel = tipo === 'machine' ? acrescentarAneisDaBarra(raiz) : () => {};
+    return { cabeca: raiz, cabo, encaixe, larguraDoModeloEmMetros: larguraEmMetros, definirNivel };
+  };
+  const tipos = [...new Set(FERRAMENTAS_DO_CHAO.map((ferramenta) => ferramenta.tipo))];
+  return new Map(tipos.map((tipo) => [tipo, montar(tipo)]));
+}

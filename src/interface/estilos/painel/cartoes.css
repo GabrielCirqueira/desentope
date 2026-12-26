@@ -1,0 +1,162 @@
+/* Os cartões e a banca (art/design/telas/HudCartoes.html e Melhorias.html). */
+.carta {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  color: #fff;
+  font: 700 calc(22 * var(--u)) / 1.2 var(--texto);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+
+.carta:disabled {
+  cursor: default;
+}
+
+.carta-topo,
+.carta-titulo {
+  display: flex;
+}
+
+.carta-titulo {
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.carta-titulo strong {
+  font: 900 calc(34 * var(--u)) / 1 var(--titulo);
+  letter-spacing: calc(0.5 * var(--u));
+  text-transform: uppercase;
+}
+
+.carta-nivel {
+  font: 700 calc(19 * var(--u)) / 1.2 var(--texto);
+  color: var(--amarelo);
+}
+
+.carta-efeito {
+  text-align: center;
+}
+
+.carta-efeito svg {
+  width: calc(26 * var(--u));
+  height: calc(18 * var(--u));
+  margin: 0 calc(9 * var(--u));
+}
+
+.carta-preco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(58 * var(--u));
+  border-radius: calc(11 * var(--u));
+  background: var(--amarelo);
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--tinta);
+  font: 900 calc(34 * var(--u)) / 1 var(--titulo);
+}
+
+.carta:not([data-status="available"]) .carta-preco {
+  background: var(--tinta);
+  color: #fff;
+  box-shadow: none;
+  font-size: calc(27 * var(--u));
+}
+
+.carta-comprada {
+  animation: carta-comprada 0.3s ease-out;
+}
+
+@keyframes carta-comprada {
+  30% {
+    transform: translateY(calc(-10 * var(--u))) scale(1.04);
+  }
+}
+
+/* Os cartões por cima do jogo: sem véu e sem pausar. */
+.compra-rapida {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.compra-rapida[hidden],
+.barraca[hidden] {
+  display: none;
+}
+
+.compra-rapida-cartoes {
+  position: absolute;
+  left: calc(82 * var(--u));
+  right: calc(82 * var(--u));
+  bottom: calc(46 * var(--u));
+  display: flex;
+  justify-content: space-between;
+}
+
+.compra-rapida .carta {
+  justify-content: space-between;
+  width: calc(340 * var(--u));
+  height: calc(246 * var(--u));
+  padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: var(--placa);
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--azul-escuro),
+    0 calc(7 * var(--u)) 0 rgba(11, 35, 80, 0.9),
+    inset 0 0 0 calc(3 * var(--u)) #fff;
+}
+
+.compra-rapida .carta-topo {
+  align-items: center;
+  gap: calc(14 * var(--u));
+  text-align: left;
+}
+
+.compra-rapida .carta img {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+}
+
+.compra-rapida .carta u {
+  position: absolute;
+  left: calc(-9 * var(--u));
+  top: calc(-11 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  border-radius: calc(11 * var(--u));
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  font: 900 calc(27 * var(--u)) / 1 var(--titulo);
+  text-decoration: none;
+}
+
+.compra-rapida .carta.carta-escolhida {
+  outline: calc(6 * var(--u)) solid var(--amarelo);
+  outline-offset: calc(6 * var(--u));
+}
+
+.compra-rapida-fechar {
+  position: absolute;
+  left: calc(82 * var(--u));
+  bottom: calc(338 * var(--u));
+}
+
+.barraca-ficha {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(9 * var(--u)) calc(20 * var(--u)) calc(9 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
+  font: 700 calc(23 * var(--u)) / 1 var(--texto);
+}

@@ -1,0 +1,20 @@
+/* A barra de progresso: todo enchimento é um rodo passando. */
+/* Toda barra é um rodo: <div class="barra"><i style="width:34%"></i></div> */
+.barra {
+  position: relative;
+  box-sizing: border-box;
+  height: calc(16 * var(--u));
+  background: url(/ui/lama.webp) 0 0 / calc(420 * var(--u));
+  border-radius: calc(9 * var(--u));
+  overflow: hidden;
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--tinta);
+}
+.barra i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #9fe3e6, #4db6c4);
+  border-right: calc(7 * var(--u)) solid var(--amarelo);
+  box-shadow: calc(3 * var(--u)) 0 0 var(--tinta);
+}

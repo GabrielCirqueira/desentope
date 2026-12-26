@@ -1,0 +1,28 @@
+@import "./cores-e-letras.css";
+@import "./placa.css";
+@import "./barra.css";
+@import "./quadro-e-abas.css";
+@import "./contador.css";
+@import "./vagas-e-mira.css";
+@import "./faixa-e-setas.css";
+@import "./controle-e-tamanho.css";
+@import "./icones.css";
+
+/* A letra de tudo. */
+:root {
+  font-family: var(--texto);
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #3a3f47;
+}
+
+#app canvas {
+  display: block;
+}

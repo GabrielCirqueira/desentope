@@ -1,0 +1,41 @@
+# Ferramentas
+As oito ferramentas da barra, as mãos vazias e os níveis que mudam o jeito de usar.
+
+## O que é
+| Tecla | Ferramenta | Tira | Preço |
+|---|---|---|---|
+| 1 | Escovão | lodo | começa com a pessoa |
+| 2 | Rastelo | folhas | $60 |
+| 3 | Pegador | garrafas | $120 |
+| 4 | Pá | lama e concreto | $300 |
+| 5 | Gancho | madeira, pneus, metal e objetos grandes | $700 |
+| 6 | Mangueira | manchas | $1.500 |
+| 7 | Machado | madeira, mais depressa | $3.000 |
+| 8 | Marreta | concreto, mais depressa | $6.000 |
+| X | Mãos | sacos | de graça |
+
+Cada nível custa 1,9 vez o anterior. Na praça vai até o 10, com a feira aberta até o 15 e com o parque até o 20. Todo nível dá 12% mais força e 25 cm mais alcance. Nos níveis **5, 10, 15 e 20** muda o jeito de usar, e um anel colorido aparece no cabo.
+
+Usar a ferramenta errada não tira nada: o jogo diz qual é a certa. Ralo e tampão abrem com qualquer uma.
+
+## Como funciona
+1. `src/regras/ferramentas/comum/posse-e-troca.ts` guarda o que a pessoa tem e o que está na mão, e sabe quem tira cada material.
+2. `src/regras/ferramentas/comum/gestos.ts` dá o alcance e a potência.
+3. A regra de cada uma fica na própria pasta, dentro de `src/regras/ferramentas/`.
+4. `src/desenho/ferramentas/comum/ferramenta-na-mao.ts` mostra o modelo, e a pasta `src/desenho/ferramentas/curvas/` tem o movimento de cada uma.
+5. `src/desenho/ferramentas/comum/peso-da-ferramenta.ts` faz a ferramenta chegar atrasada na curva, como quem tem peso.
+
+Exemplo de tabela por nível: `[[1, 1], [5, 2], [15, 4]]` quer dizer 1 peça no nível 1, 2 do nível 5 em diante e 4 do 15 em diante. Quem lê é `src/regras/ferramentas/comum/marcos-de-nivel.ts`.
+
+## Onde mexer
+| Quero mudar | Arquivo |
+|---|---|
+| preço, quem tira o quê, força por nível, gesto | `src/configuracao/ferramentas/comum/ferramentas.ts` |
+| tecla e ícone da barra | `src/configuracao/ferramentas/comum/barra.ts` |
+| o que um nível alto faz | o arquivo `niveis-…` na pasta da ferramenta, em `src/configuracao/ferramentas/` |
+| como ela se mexe na mão | `src/configuracao/ferramentas/comum/sensacao-na-mao.ts` |
+
+## Cuidados
+- Os códigos (`rake`, `hook`, `sledgehammer`) vão para o arquivo salvo. Não traduza.
+- Todo material precisa de pelo menos uma ferramenta que o tire. Senão a praça não chega a 100%.
+- Para criar uma ferramenta nova, siga `docs/guias/criar-uma-ferramenta.md`.

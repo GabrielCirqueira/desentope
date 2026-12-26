@@ -1,0 +1,56 @@
+// Antes e depois: a praça desenhada duas vezes do ponto do começo, com todo o lodo e sem nenhum.
+// Não guarda foto em lugar nenhum: desenha na hora de mostrar o resultado.
+
+import { PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
+import { MUNDO } from '#configuracao/agua/agua-na-tela';
+import { ABERTURA } from '#configuracao/jogador/camera';
+import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
+import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { lodoDaPrevia, UNIFORMES_DO_LODO } from '#desenho/lodo/lodo';
+import { UNIFORMES_DA_REABERTURA } from '#desenho/praca/copas-que-voltam';
+
+export interface Comparacao {
+  antes: string;
+  depois: string;
+}
+
+export function fotografarComparacao(
+  desenhista: WebGLRenderer,
+  cena: Scene,
+  definirAgua: (metros: number) => void,
+  refletir: (cena: Scene, camera: PerspectiveCamera) => void,
+  regiao: IdDaRegiao,
+): Comparacao {
+  const canvas = desenhista.domElement;
+  const camera = new PerspectiveCamera(42, canvas.width / canvas.height, 0.5, 500);
+  camera.position.set(...ABERTURA.from);
+  camera.lookAt(...ABERTURA.alvo);
+  camera.layers.enableAll();
+
+  const foto = (sujo: boolean): string => {
+    const restaurar = lodoDaPrevia(sujo);
+    const tom = UNIFORMES_DO_LODO.uSludgeTint.value;
+    const mostrado = [tom.x, tom.y, tom.z] as const;
+    tom.set(...TOM_DO_LODO[regiao]);
+    UNIFORMES_DA_REABERTURA.uAlive.value.fill(sujo ? 0 : 1);
+    const agua = sujo ? BASE_DA_PRACA.aguaEmMetros : MUNDO.aguaDoFinalDaPracaEmMetros;
+    definirAgua(regiao === 'park' ? 0 : agua);
+    refletir(cena, camera);
+    desenhista.clear();
+    desenhista.render(cena, camera);
+    // Lido na mesma tarefa do desenho: depois dela a placa pode apagar a tela.
+    const imagem = canvas.toDataURL('image/jpeg', 0.85);
+    restaurar();
+    tom.set(...mostrado);
+    return imagem;
+  };
+
+  // De tão alto, a névoa lavaria a foto inteira: afasta só durante as duas.
+  const neblina = cena.fog as { perto: number; longe: number } | null;
+  const alcance = neblina ? { perto: neblina.perto, longe: neblina.longe } : null;
+  if (neblina) Object.assign(neblina, { near: 1e4, far: 2e4 });
+  const images = { antes: foto(true), depois: foto(false) };
+  if (neblina && alcance) Object.assign(neblina, alcance);
+  return images;
+}

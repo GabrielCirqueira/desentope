@@ -1,0 +1,50 @@
+/* Teclas do controle e o tamanho da interface. Vem por último: ajusta o que está acima. */
+/* O atalho "font" zera isto. Fica por último para o número não tremer enquanto conta. */
+.hud :is(span, strong, small, p, div) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Teclado ou controle: cada um vê as suas teclas. */
+.tecla.no-controle {
+  display: none;
+}
+
+:root[data-device="pad"] .tecla.no-controle {
+  display: inline-flex;
+}
+
+:root[data-device="pad"] .no-teclado,
+:root[data-device="pad"] .vaga u,
+:root[data-device="pad"] .carta u {
+  display: none;
+}
+
+/* O foco do controle sempre aparece, como o do mouse. */
+:root[data-device="pad"] .tela :focus,
+:root[data-device="pad"] .aviso-central :focus {
+  outline: calc(4 * var(--u)) solid var(--amarelo);
+  outline-offset: calc(4 * var(--u));
+}
+
+:root[data-device="pad"] .placa:focus .lama {
+  opacity: 0;
+}
+
+/* No maior tamanho (UI_BIG_PERCENT) a mochila não cabe ao lado das ferramentas: fica acima delas. */
+:root[data-big] .mochila {
+  bottom: calc(160 * var(--u));
+}
+
+/* Só o que aparece jogando muda de tamanho; menus e telas ficam como no design. */
+.hud {
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
+}
+
+.compra-rapida {
+  --u: calc(min(100vw / 1600, 100vh / 900) * var(--tamanho-jogo));
+}
+
+/* A mira não encolhe abaixo do padrão: menor que isso, some no meio da praça. */
+.mira {
+  --u: calc(min(100vw / 1600, 100vh / 900) * max(var(--tamanho-jogo), 0.75));
+}
