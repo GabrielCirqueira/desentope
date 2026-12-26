@@ -1,14 +1,15 @@
 // Roda dentro da página do jogo: o robô do tópico 5 joga o jogo desenhado.
+
+import { SLUDGE } from '#configuracao/lodo/lodo';
+import { TIMING } from '#configuracao/partida/passo-fixo';
+import { drainLeftToClean } from '#regras/agua/ralos';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { getBackpackCount } from '#regras/lixo/mochila/mochila';
+import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { getVisibleRareItems } from '#regras/raros/raros';
 import type { Game } from '../../src/app/game';
-import { SLUDGE } from '../../src/config/sludge';
-import { TIMING } from '../../src/config/timing';
-import { getBackpackCount } from '../../src/sim/backpack';
-import { drainLeftToClean } from '../../src/sim/drains';
-import { getVisibleRareItems } from '../../src/sim/rares';
-import { cellX, cellZ } from '../../src/sim/sludge-map';
-import { createInitialState, type GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
-import type { Target } from '../../src/sim/targets';
 import { buyWell, TRIP_SECONDS } from '../bot/strategies';
 import { nextTarget, placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 

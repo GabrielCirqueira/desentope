@@ -11,8 +11,8 @@ import {
   type Object3D,
   Vector3,
 } from 'three';
-import { SWING_VIEW } from '../config/swing-view';
-import { GESTURES } from '../config/tools';
+import { GESTURES } from '#configuracao/ferramentas/comum/ferramentas';
+import { SWING_VIEW } from '#configuracao/ferramentas/golpe/golpe-na-tela';
 
 type Spec = (typeof SWING_VIEW.pieces)[keyof typeof SWING_VIEW.pieces];
 

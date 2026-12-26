@@ -30,7 +30,7 @@ export default async function prova(p: Palco): Promise<void> {
     }
     await p.segundos(1);
     await p.rodar(`(async () => {
-      const { applyBigDamage } = await import('/src/sim/big-objects.ts');
+      const { applyBigDamage } = await import('#regras/objetos-grandes/objetos-grandes');
       const s = window.__palco.estado;
       const events = [];
       applyBigDamage(s, window.__alvo, { strength: 1e9, capacity: 999, reachMeters: 2, direct: true }, events);

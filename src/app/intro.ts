@@ -1,5 +1,5 @@
 // O voo do começo: a praça inteira do alto e a descida até os olhos. Qualquer tecla pula.
-import { INTRO } from '../config/camera';
+import { INTRO } from '#configuracao/jogador/camera';
 import type { InputState } from '../input/input-state';
 
 export interface Intro {

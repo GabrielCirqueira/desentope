@@ -1,16 +1,16 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
-import { FINALE } from '../../config/finale';
-import { CART } from '../../config/interactions';
-import { PORTAL } from '../../config/regions';
-import { REPAIR } from '../../config/repairs';
-import { SHOP } from '../../config/shops';
-import { getTargetHint } from '../../sim/aim-target';
-import { bigProgress } from '../../sim/big-objects';
-import { rakeCount, rakeLimit } from '../../sim/rake';
-import type { GameState } from '../../sim/state';
+import { FINALE } from '#configuracao/final/cena-final';
+import { CART } from '#configuracao/jogador/pontos-de-uso';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { SHOP } from '#configuracao/reabertura/lojas';
+import { PORTAL } from '#configuracao/regioes/regioes';
+import { rakeCount, rakeLimit } from '#regras/ferramentas/rastelo/rastelo';
+import { getTargetHint } from '#regras/lixo/alvos/alvo-na-mira';
+import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
+import type { GameState } from '#regras/partida/estado';
 import { createElement } from './dom';
 import '../styles/crosshair.css';
-import { dataOf } from '../../sim/region-data';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 // Muda só quando o anel anda este tanto (de 0 a 100): escrever a cada quadro custa caro.
 const RING_STEP = 1;

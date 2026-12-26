@@ -1,12 +1,13 @@
 // Roda dentro da página (F45): horas de jogo aceleradas, com o jogo desenhando e trocando de região.
+
+import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import { neededTool } from '#regras/ferramentas/comum/posse-e-troca';
+import { getBackpackCount } from '#regras/lixo/mochila/mochila';
+import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
+import { createInitialState, finaleBusy, type GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { Game } from '../../src/app/game';
-import { GARI_TOOL_IDS } from '../../src/config/tools';
-import { getBackpackCount } from '../../src/sim/backpack';
-import { dataOf } from '../../src/sim/region-data';
-import { cellX, cellZ } from '../../src/sim/sludge-map';
-import { createInitialState, finaleBusy, type GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
-import { neededTool } from '../../src/sim/tool-rules';
 import { nextTarget, placeAt, standAtDumpster, standAtPlug, standAtTarget } from '../helpers/stand';
 
 const TICK_SECONDS = 1 / 60;

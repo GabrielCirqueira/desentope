@@ -37,7 +37,7 @@ Medidas em coordenadas do jogo: Y para cima, frente da peça para +Z.
 RrRrRrRrRrRr       R/r rua 2 x 2 (R no canto de cima, à esquerda)
 ```
 
-Paredes, guias e cantos entram sozinhos onde a altura muda. Rode `python3 art/layout.py`. Ele grava `plaza-base.json` em `src/config/layouts/` (é o mapa do jogo, lido por `src/config/layout.ts`) e `plaza-large.json` em `art/layouts/` (só a prova de expansão, fora do jogo):
+Paredes, guias e cantos entram sozinhos onde a altura muda. Rode `python3 art/layout.py`. Ele grava `plaza-base.json` em `src/configuracao/regioes/mapas/` (é o mapa do jogo, lido por `src/configuracao/regioes/mapa.ts`) e `plaza-large.json` em `art/layouts/` (só a prova de expansão, fora do jogo):
 
 ```json
 { "model": "kit/floor-plain", "position": [0, 0, 4], "rotationY": 0 }

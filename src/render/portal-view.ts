@@ -2,15 +2,15 @@
 // mapa gravado, monta a entrada de 6 m com paredes, chão, fachada ao fundo e 3 peças da região,
 // e gira a grade na dobradiça com os cones saltando ao abrir.
 import { Group, type Object3D, type Scene } from 'three';
-import { PLAZA_BASE } from '../config/layout';
-import { PORTAL_SCENE, type PortalPiece } from '../config/market-portal';
-import type { ModelName } from '../config/models';
-import { PLAZA_PORTALS, type Portal } from '../config/regions';
-import { PORTAL_VIEW as VIEW } from '../config/reopening-view';
-import { SHOPS } from '../config/shops';
-import { regionData } from '../sim/region-data';
-import { gateStage } from '../sim/regions';
-import type { GameState } from '../sim/state';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { SHOPS } from '#configuracao/reabertura/lojas';
+import { PORTAL_SCENE, type PortalPiece } from '#configuracao/regioes/cenario-do-portao';
+import { PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { PORTAL_VIEW as VIEW } from '#configuracao/regioes/portoes-na-tela';
+import { PLAZA_PORTALS, type Portal } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
+import { gateStage } from '#regras/regioes/regioes';
 import { addMerged } from './layout-view';
 import type { ModelStore } from './model-loader';
 

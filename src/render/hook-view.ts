@@ -1,14 +1,14 @@
 // O gancho fora da mão: a garra voa até o alvo, a corda pende ou estica, e depois tudo volta.
 import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { HOOK_VIEW } from '../config/hook-view';
-import { TARGET_RADIUS_METERS } from '../config/placement';
-import { TOOL_FEEL } from '../config/tool-feel';
-import { GESTURES } from '../config/tools';
-import { getTargetCenter } from '../sim/aim-target';
-import { isWalkingBackward, reachOf } from '../sim/gestures';
-import { hookPieces, levelOf } from '../sim/milestones';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { GESTURES } from '#configuracao/ferramentas/comum/ferramentas';
+import { TOOL_FEEL } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
+import { isWalkingBackward, reachOf } from '#regras/ferramentas/comum/gestos';
+import { hookPieces, levelOf } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { getTargetCenter } from '#regras/lixo/alvos/alvo-na-mira';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { createHookPair } from './hook-pair';
 import type { ModelStore } from './model-loader';
 import { createRope } from './rope';

@@ -6,10 +6,10 @@ import {
   Object3D,
   SphereGeometry,
 } from 'three';
-import { GAZEBO_LIGHTS, PARK_LIFE } from '../config/park-life';
-import { TOYS } from '../config/toys';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { TOYS } from '#configuracao/parque/brinquedos';
+import { GAZEBO_LIGHTS, PARK_LIFE } from '#configuracao/parque/vida-do-parque';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 import { createParkKids } from './park-kids';
 

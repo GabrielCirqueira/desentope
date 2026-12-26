@@ -1,8 +1,8 @@
+import type { Action } from '#regras/partida/acoes';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { step } from '#regras/partida/passo';
 import { createInputState, type InputState } from '../input/input-state';
-import type { Action } from '../sim/actions';
-import type { GameEvent } from '../sim/events';
-import { createInitialState, type GameState } from '../sim/state';
-import { step } from '../sim/step';
 import { createEventBus, type EventBus } from './event-bus';
 
 export interface Game {

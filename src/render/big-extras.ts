@@ -14,11 +14,11 @@ import {
   SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BIG_SHOW } from '../config/big-show';
-import { BIG_EFFECTS } from '../config/targets';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+import { BIG_EFFECTS } from '#configuracao/lixo/tipos-de-alvo';
+import { BIG_SHOW } from '#configuracao/objetos-grandes/espetaculo';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 
 const dummy = new Object3D();
 const tint = new Color();

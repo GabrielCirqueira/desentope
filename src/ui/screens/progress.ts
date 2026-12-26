@@ -1,16 +1,16 @@
 // Uma tela só, com três abas (art/design/telas/Progresso.html).
-import type { AchievementCode } from '../../config/achievements';
-import type { LayerId } from '../../config/layers';
-import { RARES } from '../../config/rares';
+import type { AchievementCode } from '#configuracao/conquistas/conquistas';
+import type { LayerId } from '#configuracao/lixo/resistencia';
+import { RARES } from '#configuracao/raros/raros';
+import { getAreaPercent, getTotalPieces } from '#regras/lixo/areas/areas';
+import type { GameState } from '#regras/partida/estado';
+import { getCleanPercent, getDirtLeft, getRemainingPieces } from '#regras/partida/progresso';
+import { getLayerRares } from '#regras/raros/raros';
 import { t } from '../../locales';
-import { getAreaPercent, getTotalPieces } from '../../sim/areas';
-import { getCleanPercent, getDirtLeft, getRemainingPieces } from '../../sim/progress';
-import { getLayerRares } from '../../sim/rares';
-import type { GameState } from '../../sim/state';
 import { formatCount, formatTime } from '../format';
 import { createElement } from '../hud/dom';
 import '../styles/progress.css';
-import { dataOf } from '../../sim/region-data';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 export interface AchievementItem {
   code: AchievementCode;

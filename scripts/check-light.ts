@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const MAP = 'src/config/layouts/plaza-base.json';
+const MAP = 'src/configuracao/regioes/mapas/plaza-base.json';
 const INDEX = 'public/baked/light.json';
 
 const current = createHash('sha256').update(readFileSync(MAP)).digest('hex');

@@ -1,7 +1,7 @@
 // Gancho 20: a segunda corda, até o outro objeto grande preso, com a garra dela.
 import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { HOOK_VIEW } from '../config/hook-view';
-import type { GameState } from '../sim/state';
+import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import type { GameState } from '#regras/partida/estado';
 import { anchorOf } from './hook-view';
 import { createRope } from './rope';
 

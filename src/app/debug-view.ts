@@ -1,5 +1,5 @@
 import type { PerspectiveCamera } from 'three';
-import { DEBUG_VIEWS } from '../config/camera';
+import { DEBUG_VIEWS } from '#configuracao/jogador/camera';
 
 /** Põe a câmera numa posição fixa de conferência, pedida por `?camera=nome`. */
 export function applyDebugView(camera: PerspectiveCamera, name: string | null): boolean {

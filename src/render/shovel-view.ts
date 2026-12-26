@@ -1,10 +1,10 @@
 // A pá: mergulha, sobe com o torrão crescendo e joga por cima do ombro.
 import { Group, type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { FEEL } from '../config/feel';
-import { type PoseOffset, SHOVEL_VIEW } from '../config/shovel-view';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
-import { materialOf } from '../sim/tool-rules';
+import { type PoseOffset, SHOVEL_VIEW } from '#configuracao/ferramentas/pa/pa-na-tela';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { materialOf } from '#regras/ferramentas/comum/posse-e-troca';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import type { ModelStore } from './model-loader';
 import type { ToolView } from './tool-view';
 import type { HandOffset } from './tools/tool-behavior';

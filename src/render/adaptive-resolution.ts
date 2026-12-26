@@ -1,5 +1,5 @@
 import type { WebGLRenderer } from 'three';
-import { QUALITY, type QualityPreset } from '../config/quality';
+import { QUALITY, type QualityPreset } from '#configuracao/qualidade/niveis';
 import { fitRenderer } from './renderer';
 
 /** Decide a escala da resolução pelos tempos de quadro. */

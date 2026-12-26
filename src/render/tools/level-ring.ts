@@ -8,7 +8,7 @@ import {
   type Object3D,
   Vector3,
 } from 'three';
-import { LEVEL_RINGS as RINGS } from '../../config/tool-milestones';
+import { LEVEL_RINGS as RINGS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 
 const corners = [new Vector3(), new Vector3(), new Vector3()] as const;
 

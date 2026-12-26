@@ -1,12 +1,12 @@
 // O palco acha o alvo pelo nome e um lugar para olhar para ele sem nada na frente.
 import { Mesh, type Object3D, Raycaster, Vector3 } from 'three';
-import { CAMERA } from '../config/camera';
-import { RESIDENTS, type ResidentId } from '../config/residents';
+import { CAMERA } from '#configuracao/jogador/camera';
+import { RESIDENTS, type ResidentId } from '#configuracao/moradores/moradores';
+import { canStandAt } from '#regras/jogador/jogador';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { SceneView } from '../render/scene';
-import { canStandAt } from '../sim/player';
-import { dataOf } from '../sim/region-data';
-import { residentPose } from '../sim/residents';
-import type { GameState } from '../sim/state';
 
 /** Um ponto do mundo; `front` é para onde ele olha, se tiver frente. */
 export interface Spot {

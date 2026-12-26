@@ -8,7 +8,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three';
-import { COAT } from '../config/look';
+import { COAT } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 export interface InstancePoolOptions {
   castShadow: boolean;

@@ -9,7 +9,7 @@ import {
   WebGLCubeRenderTarget,
   type WebGLRenderer,
 } from 'three';
-import { LOOK } from '../config/look';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import type { SkyView } from './sky';
 
 const VERTEX = /* glsl */ `

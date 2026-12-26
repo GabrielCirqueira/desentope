@@ -1,14 +1,14 @@
 import { type BufferGeometry, type Material, Matrix4, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DRAW } from '../config/draw-distance';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
 import {
   LAYOUT_BLOCK_METERS,
   type Layout,
   type LayoutItem,
   UNGROUPED_MODELS,
-} from '../config/layout';
-import type { ModelName } from '../config/models';
-import type { RegionId } from '../config/regions';
+} from '#configuracao/regioes/mapa';
+import type { RegionId } from '#configuracao/regioes/regioes';
 import { setOcclusion } from './baked-light';
 import { batchRepeated } from './batch-parts';
 import type { ModelStore } from './model-loader';

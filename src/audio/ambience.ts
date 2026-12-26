@@ -1,9 +1,9 @@
-import { DRAIN_VIEW } from '../config/drain-view';
-import { RARE_HINT } from '../config/rares';
-import { AUDIO } from '../config/sounds';
-import { drainLeftToClean } from '../sim/drains';
-import { getHiddenRareNear } from '../sim/rare-hint';
-import type { GameState } from '../sim/state';
+import { DRAIN_VIEW } from '#configuracao/agua/ralo-na-tela';
+import { RARE_HINT } from '#configuracao/raros/raros';
+import { AUDIO } from '#configuracao/som/sons';
+import { drainLeftToClean } from '#regras/agua/ralos';
+import type { GameState } from '#regras/partida/estado';
+import { getHiddenRareNear } from '#regras/raros/pista-de-raro';
 import type { AudioEngine } from './audio-engine';
 import { createCartSound } from './cart-sound';
 import { createNature } from './nature';

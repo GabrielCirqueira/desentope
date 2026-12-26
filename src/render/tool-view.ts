@@ -1,7 +1,12 @@
 import { Group, type Object3D, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
-import { CAMERA } from '../config/camera';
-import { TOOL_FEEL, TOOL_VIEW, type ToolFeel, type ToolViewId } from '../config/tool-feel';
-import { LEVEL_RINGS } from '../config/tool-milestones';
+import { LEVEL_RINGS } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import {
+  TOOL_FEEL,
+  TOOL_VIEW,
+  type ToolFeel,
+  type ToolViewId,
+} from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { CAMERA } from '#configuracao/jogador/camera';
 import { addLights } from './lights';
 import type { ModelStore } from './model-loader';
 import { loadShovel } from './shovel-view';

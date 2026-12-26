@@ -1,22 +1,22 @@
 // O palco de provas (`?palco`, item F01): só em desenvolvimento, em `window.__palco`. O relógio do
 // jogo fica parado e só anda quando o roteiro pede, para a foto sair sempre no momento certo.
 
-import { REGION_IDS, type RegionId } from '../config/regions';
-import { TIMING } from '../config/timing';
-import type { GariToolId } from '../config/tools';
-import { UPGRADE_IDS, UPGRADES, type UpgradeLevels } from '../config/upgrades';
+import { UPGRADE_IDS, UPGRADES, type UpgradeLevels } from '#configuracao/comercio/melhorias';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { TIMING } from '#configuracao/partida/passo-fixo';
+import { REGION_IDS, type RegionId } from '#configuracao/regioes/regioes';
+import { jumpTo } from '#regras/desenvolvimento/pular-para';
+import { settleAreas } from '#regras/lixo/areas/area-pronta';
+import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
+import { getVisibleRares } from '#regras/raros/raros';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { collectAllVisibleRegionCoins } from '#regras/regioes/moedas-antigas';
+import { enterRegion } from '#regras/regioes/regioes';
 import type { Platform } from '../platform/platform';
 import { loadGame, saveGame } from '../platform/save-game';
 import type { SceneView } from '../render/scene';
-import { settleAreas } from '../sim/area-done';
-import { bigProgress } from '../sim/big-objects';
-import { jumpTo } from '../sim/jump';
-import { getVisibleRares } from '../sim/rares';
-import { collectAllVisibleRegionCoins } from '../sim/region-coins';
-import { dataOf } from '../sim/region-data';
-import { enterRegion } from '../sim/regions';
-import { restoreState, takeSnapshot } from '../sim/snapshot';
-import { createInitialState, type GameState } from '../sim/state';
 import type { Game } from './game';
 import type { Loop } from './loop';
 import type { Screens } from './screens';

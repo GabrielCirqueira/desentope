@@ -9,9 +9,9 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { DRAW } from '../config/draw-distance';
-import type { ModelName } from '../config/models';
-import { CROWD } from '../config/residents-view';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { CROWD } from '#configuracao/moradores/moradores-na-tela';
+import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
 import type { ModelStore } from './model-loader';
 
 /** O corpo de uma pessoa neste quadro. Ângulos em radianos. */

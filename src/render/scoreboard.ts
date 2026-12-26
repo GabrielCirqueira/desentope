@@ -7,7 +7,7 @@ import {
   type Scene,
   SRGBColorSpace,
 } from 'three';
-import { SCOREBOARD as BOARD } from '../config/feel';
+import { SCOREBOARD as BOARD } from '#configuracao/lixo/sensacao-da-puxada';
 import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 

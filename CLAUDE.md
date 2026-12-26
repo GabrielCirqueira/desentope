@@ -81,7 +81,7 @@ docs/         os dois documentos do jogo
 - Nome em inglês, minúsculo, com hífen: `trash-bag-black.glb`.
 - Medidas em metros, origem na base, frente para o mesmo lado.
 - Partes que se mexem ficam separadas e com nome dentro do modelo: `ramp`, `grate`, `bin`, `needle`, `nozzle`, `piece-1`.
-- Todo modelo é registrado em `src/config/models.ts`. O resto do código usa o nome do registro, nunca o caminho do arquivo.
+- Todo modelo é registrado em `src/configuracao/cena/modelos.ts`. O resto do código usa o nome do registro, nunca o caminho do arquivo.
 - Limite de triângulos: lixo 900, raro 5.000, ferramenta 10.000, cenário comum 6.000, peça de destaque 20.000, peça do mapa (`kit`) 1.500, enfeite (`props`) 2.500, objeto grande (`big`) 1.000, monte (`piles`) 6.500, sujeira (`dirt`) 500, ralo (`drains`) 3.700.
 - Todos os modelos usam a mesma paleta de cores. No jogo, carregue **uma** vez e troque o material de todos por ela. Só o vidro tem material próprio.
 - Pontos de encaixe vêm dentro dos modelos, como nós vazios: `slot-newsstand`, `slot-01`, `stand`, `drop-point`. Leia a posição deles, não escreva coordenada no código.

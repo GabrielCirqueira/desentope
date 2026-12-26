@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Points, PointsMaterial, type Scene } from 'three';
-import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
+import { FLOOR_TOOL_VIEW as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** Gotas reaproveitadas: acabou, a mais antiga volta. */
 export function createSpray(scene: Scene) {

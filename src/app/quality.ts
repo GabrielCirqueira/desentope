@@ -1,4 +1,4 @@
-import { QUALITY, type QualityLevel } from '../config/quality';
+import { QUALITY, type QualityLevel } from '#configuracao/qualidade/niveis';
 import { t } from '../locales';
 import type { Platform } from '../platform/platform';
 import { createSlowWatch } from '../render/auto-quality';

@@ -2,10 +2,10 @@
 // Não guarda foto em lugar nenhum: desenha na hora de mostrar o resultado.
 
 import { PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
-import { INTRO } from '../config/camera';
-import { PLAZA_BASE } from '../config/layout';
-import { type RegionId, SLUDGE_TINT } from '../config/regions';
-import { WORLD } from '../config/world';
+import { WORLD } from '#configuracao/agua/agua-na-tela';
+import { INTRO } from '#configuracao/jogador/camera';
+import { PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { type RegionId, SLUDGE_TINT } from '#configuracao/regioes/regioes';
 import { REVIVAL_UNIFORMS } from './revival-uniforms';
 import { previewSludge, SLUDGE_UNIFORMS } from './sludge-view';
 

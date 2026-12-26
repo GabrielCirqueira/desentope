@@ -14,13 +14,13 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { AREAS } from '../config/areas';
-import { DRAIN_VIEW as V } from '../config/drain-view';
-import { DRAIN_MODEL } from '../config/placement';
-import { drainLeftToClean } from '../sim/drains';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+import { DRAIN_VIEW as V } from '#configuracao/agua/ralo-na-tela';
+import { AREAS } from '#configuracao/lixo/areas-da-praca';
+import { DRAIN_MODEL } from '#configuracao/lixo/espalhamento';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import { drainLeftToClean } from '#regras/agua/ralos';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 

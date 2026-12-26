@@ -1,9 +1,9 @@
 // Os tomates soltos do pedido do Seu Jorge: a mesma esfera do caixote, numa instância só.
 import { InstancedMesh, Matrix4, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
-import { REQUESTS, TOMATO_HUNT } from '../config/requests';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
-import { tomatoPicked } from '../sim/tomatoes';
+import { REQUESTS, TOMATO_HUNT } from '#configuracao/pedidos/pedidos';
+import type { GameState } from '#regras/partida/estado';
+import { tomatoPicked } from '#regras/pedidos/tomates';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 const at = new Matrix4();
 

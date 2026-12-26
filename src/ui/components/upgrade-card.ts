@@ -1,5 +1,5 @@
 // O cartão rápido (E), que se compra sem parar de limpar.
-import type { UpgradeId } from '../../config/upgrades';
+import type { UpgradeId } from '#configuracao/comercio/melhorias';
 import { t } from '../../locales';
 import { createElement } from '../hud/dom';
 import { UPGRADE_PICTURES } from '../hud/next-upgrade';

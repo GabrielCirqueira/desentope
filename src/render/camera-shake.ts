@@ -1,5 +1,5 @@
 import type { PerspectiveCamera } from 'three';
-import { FEEL } from '../config/feel';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** Tremor leve ao arrancar peças. Aplicar depois de posicionar a câmera. */
 export function createCameraShake() {

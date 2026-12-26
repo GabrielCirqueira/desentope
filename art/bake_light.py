@@ -21,7 +21,7 @@ from embreex.mesh_construction import TriangleMesh
 from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parent.parent
-LAYOUTS = ROOT / "src/config/layouts"
+LAYOUTS = ROOT / "src/configuracao/regioes/mapas"
 # Cada região tem o mapa dela. A praça grava também o lixo solto e a mão; as outras reaproveitam.
 REGION_MAPS = {
     "plaza": ("plaza-base.json", "light"),
@@ -39,7 +39,7 @@ LOOSE_FOLDERS = ("trash", "big", "piles", "dirt", "drains")
 LOOSE_EXTRA = ("tools/hand",)
 FLOOR = {"size": 512, "meters": 60.0, "rays": 64, "far": 3.5, "low": 0.22, "blur": 0.8}
 SIDEWALK_METERS = 0.6
-# Letras do mapa que não são piso baixo (as mesmas de src/config/layout.ts).
+# Letras do mapa que não são piso baixo (as mesmas de src/configuracao/regioes/mapa.ts).
 NOT_LOW = "#TRr "
 
 COMPONENT = {5126: "f4", 5123: "u2", 5125: "u4", 5121: "u1", 5120: "i1", 5122: "i2"}
@@ -209,7 +209,7 @@ def bake_loose(folder, blob):
 
 
 def low_area(layout):
-    """O retângulo do piso baixo, como em getLowArea (src/config/layout.ts)."""
+    """O retângulo do piso baixo, como em getLowArea (src/configuracao/regioes/mapa.ts)."""
     rows = layout["map"]
     columns = max(len(row) for row in rows)
     cells = [(i, j) for j, r in enumerate(rows) for i, c in enumerate(r) if c not in NOT_LOW]

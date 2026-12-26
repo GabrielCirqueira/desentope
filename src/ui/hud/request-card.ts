@@ -1,11 +1,12 @@
 // O cartão do pedido (F19): a fala de perto, o aviso pequeno depois de aceito e o verde do final.
-import type { PORTRAITS } from '../../config/request-card';
-import { REQUEST, REQUESTS, type RequestRules } from '../../config/requests';
-import { REVIVAL_HUD } from '../../config/revival-hud';
+
+import { REVIVAL_HUD } from '#configuracao/painel/avisos-da-reabertura';
+import type { PORTRAITS } from '#configuracao/pedidos/cartao-do-pedido';
+import { REQUEST, REQUESTS, type RequestRules } from '#configuracao/pedidos/pedidos';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { type TextKey, t } from '../../locales';
-import type { GameEvent } from '../../sim/events';
-import { residentPose } from '../../sim/residents';
-import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import { portraitSvg } from './portrait';
 

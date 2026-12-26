@@ -1,9 +1,9 @@
 // O cachorro e o gato na tela (F18): andar, sentar, dormir, apontar e o carinho.
 import { ConeGeometry, Group, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
-import { PETS_VIEW as VIEW } from '../config/residents-view';
-import type { Pet } from '../sim/pets';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { PETS_VIEW as VIEW } from '#configuracao/moradores/moradores-na-tela';
+import type { Pet } from '#regras/moradores/bichos';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 /** Um coração feito por código: duas bolas e uma ponta. */

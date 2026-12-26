@@ -1,6 +1,6 @@
 // O ritmo em várias sementes (F41): uma linha por semente, com o que o D1 pede.
 // Uso: vite-node scripts/ritmo.ts 1 2 3 (uma ou mais sementes).
-import { BOT_TOOL_ORDER } from '../src/config/balance-goals.ts';
+import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
 import { getLongestDull, getLongestWait, playCity, playGame } from '../tests/bot/bot.ts';
 import { buyWell } from '../tests/bot/strategies.ts';
 

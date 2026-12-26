@@ -4,7 +4,7 @@ import type { Palco } from '../palco.ts';
 export default async function prova(p: Palco): Promise<void> {
   await p.montar({ regiao: 'market', limpo: 100, areas: 6, consertos: [0, 1, 2] });
   const rule = await p.rodar(
-    `(async () => (await import('/src/config/requests.ts')).REQUESTS.findIndex((r) => r.id === 'jorge-tomatoes'))()`,
+    `(async () => (await import('#configuracao/pedidos/pedidos')).REQUESTS.findIndex((r) => r.id === 'jorge-tomatoes'))()`,
   );
   await p.rodar(`(() => {
     const s = window.__palco.estado;

@@ -1,10 +1,10 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { FINALE_VIEW } from '../config/finale';
-import { PLAZA_BASE } from '../config/layout';
-import { SLUDGE_TINT } from '../config/regions';
-import { REVIVAL } from '../config/revival';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
+import { FINALE_VIEW } from '#configuracao/final/cena-final';
+import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
+import { PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { SLUDGE_TINT } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { createLocator, createWave } from './area-revival';
 import { createBigExtras } from './big-extras';
 import { createBigObjectView } from './big-object-view';

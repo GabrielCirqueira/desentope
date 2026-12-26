@@ -1,8 +1,8 @@
 import { Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { CAMERA, INTRO, MENU_ORBIT } from '../config/camera';
-import { FINALE, FINALE_VIEW } from '../config/finale';
-import { FLOOR_TOOL, FLOOR_TOOLS } from '../config/floor-tools';
-import type { GameState } from '../sim/state';
+import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
+import { CAMERA, INTRO, MENU_ORBIT } from '#configuracao/jogador/camera';
+import { FLOOR_TOOL, FLOOR_TOOLS } from '#configuracao/lodo/escovoes';
+import type { GameState } from '#regras/partida/estado';
 
 const mix = (from: number, to: number, alpha: number) => from + (to - from) * alpha;
 

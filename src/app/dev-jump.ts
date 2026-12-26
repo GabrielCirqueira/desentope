@@ -1,7 +1,7 @@
 // Atalhos de endereço para ver qualquer momento: `?limpo=50`, `?areas=3`, `?tamanho=9`,
 // `?forca=12`, `?dinheiro=5000`. Só em desenvolvimento.
-import { jumpTo } from '../sim/jump';
-import { createInitialState } from '../sim/state';
+import { jumpTo } from '#regras/desenvolvimento/pular-para';
+import { createInitialState } from '#regras/partida/estado';
 import type { Game } from './game';
 
 const read = (params: URLSearchParams, name: string): number | undefined => {

@@ -1,5 +1,5 @@
 // Os movimentos de uma pessoa, feitos por conta: andar, respirar, olhar, acenar, comemorar e sentar.
-import { RESIDENTS_VIEW as VIEW } from '../config/residents-view';
+import { RESIDENTS_VIEW as VIEW } from '#configuracao/moradores/moradores-na-tela';
 import type { Body } from './crowd';
 
 export interface Mood {

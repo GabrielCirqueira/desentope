@@ -1,5 +1,5 @@
 // A ida de uma região a outra: a carga antes do portão e a troca atrás da cortina.
-import { PLAZA_PORTALS, PORTAL, type RegionId } from '../config/regions';
+import { PLAZA_PORTALS, PORTAL, type RegionId } from '#configuracao/regioes/regioes';
 import { t } from '../locales';
 import type { SceneView } from '../render/scene';
 import type { Hud } from '../ui/hud/hud';

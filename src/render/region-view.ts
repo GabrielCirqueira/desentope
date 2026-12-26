@@ -3,12 +3,12 @@
 // este desenho criou: as malhas juntadas do mapa.
 
 import { Group, Mesh, type Scene } from 'three';
-import { getLayoutModels } from '../config/layout';
-import { STALL_PROPS } from '../config/market-life';
-import type { ModelName } from '../config/models';
-import type { RegionId } from '../config/regions';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { STALL_PROPS } from '#configuracao/feira/vida-da-feira';
+import { getLayoutModels } from '#configuracao/regioes/mapa';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import { batchRepeated, keepOutOfReflection } from './batch-parts';
 import { addLayout } from './layout-view';
 import { createMarketLife } from './market-life';

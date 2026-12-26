@@ -1,12 +1,12 @@
 // O carrinho da feira (F26, tópico 187): `wheelbarrow` com as alças viradas para a pessoa,
 // carga visível em 4 alturas distintas e caçamba que vira sobre a roda ao descarregar.
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial, type Scene } from 'three';
-import { CART } from '../config/interactions';
-import { CART_LOAD_VIEW } from '../config/market-cart';
-import { CART_VIEW } from '../config/reopening-view';
-import { cartAvailable, cartCount, cartFill, cartNearPlayer } from '../sim/cart';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { CART_LOAD_VIEW } from '#configuracao/feira/carrinho';
+import { CART } from '#configuracao/jogador/pontos-de-uso';
+import { CART_VIEW } from '#configuracao/regioes/portoes-na-tela';
+import { cartAvailable, cartCount, cartFill, cartNearPlayer } from '#regras/feira/carrinho';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 export interface CartView {

@@ -1,8 +1,8 @@
 // Embaixo, no centro: uma dica por vez, com a tecla desenhada.
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import type { GameState } from '#regras/partida/estado';
+import { getActiveHint, getPrompt, type Hint } from '#regras/pedidos/dicas';
 import { type TextKey, t } from '../../locales';
-import { getActiveHint, getPrompt, type Hint } from '../../sim/hints';
-import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import { createKey } from './key';
 

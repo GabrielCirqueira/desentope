@@ -10,8 +10,8 @@ import {
   PlaneGeometry,
   Vector3,
 } from 'three';
-import { PLANTING } from '../config/planting';
-import { STALL_BUILD } from '../config/stall-build';
+import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
+import { PLANTING } from '#configuracao/parque/plantio';
 import { clip } from './stall-build';
 
 const size = new Vector3();

@@ -1,9 +1,9 @@
 // O canto de cima à direita: o dinheiro em cima das quatro melhorias.
 
-import { UPGRADE_IDS } from '../../config/upgrades';
+import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
+import type { GameState } from '#regras/partida/estado';
+import { compostOf } from '#regras/reabertura/consertos';
 import { t } from '../../locales';
-import { compostOf } from '../../sim/repairs';
-import type { GameState } from '../../sim/state';
 import { createElement } from './dom';
 import { createMoney } from './money';
 import { createSlots } from './next-upgrade';

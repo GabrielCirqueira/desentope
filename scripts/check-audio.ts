@@ -1,8 +1,8 @@
 // Confere os sons de public/audio: se existem, se começam sem silêncio, se são curtos
 // e se o total cabe no limite.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { TRACKS } from '../src/config/music.ts';
-import { SOUNDS } from '../src/config/sounds.ts';
+import { TRACKS } from '#configuracao/som/musicas';
+import { SOUNDS } from '#configuracao/som/sons';
 
 // 28 MB por decisão do dono (D4); nenhum som antigo foi apagado.
 const MAX_TOTAL_BYTES = 28 * 1024 * 1024;

@@ -1,8 +1,8 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { FEEL } from '../config/feel';
-import { LAYERS } from '../config/layers';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import type { GameState } from '#regras/partida/estado';
 import { createFlyingPieces } from './flying-pieces';
 import type { ModelStore } from './model-loader';
 import { createRollingPieces, ROLLING } from './rolling-pieces';

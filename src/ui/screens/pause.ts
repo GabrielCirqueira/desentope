@@ -1,12 +1,12 @@
 // A pausa: placas à esquerda e o cartão da praça à direita (art/design/telas/Pausa.html).
-import type { LayerId } from '../../config/layers';
+import type { LayerId } from '#configuracao/lixo/resistencia';
+import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
+import type { GameState } from '#regras/partida/estado';
+import { getCleanPercent } from '#regras/partida/progresso';
 import { type TextKey, t } from '../../locales';
-import { areaAtPoint, getAreaPercent } from '../../sim/areas';
-import { getCleanPercent } from '../../sim/progress';
-import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 import '../styles/menu.css';
-import { dataOf } from '../../sim/region-data';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { PLAY_ICON } from './menu';
 
 export interface PauseHandlers {

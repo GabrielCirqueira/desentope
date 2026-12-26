@@ -1,21 +1,22 @@
 // Salva e abre no meio de dez coisas (F47): nada some e nada duplica.
 // Cada caso compara a partida que seguiu sem fechar com a que foi salva e aberta.
+
+import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
+import { jumpTo } from '#regras/desenvolvimento/pular-para';
+import { cartCapacity, parkCartAtPlayer } from '#regras/feira/carrinho';
+import { neededTool } from '#regras/ferramentas/comum/posse-e-troca';
+import { settleAreas } from '#regras/lixo/areas/area-pronta';
+import type { Action } from '#regras/partida/acoes';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
+import { step } from '#regras/partida/passo';
+import { getVisibleRares } from '#regras/raros/raros';
+import { doorPoint } from '#regras/reabertura/lojas';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { collectAllVisibleRegionCoins } from '#regras/regioes/moedas-antigas';
+import { enterRegion } from '#regras/regioes/regioes';
 import { LIMITS } from '../src/app/storage.ts';
-import { GARI_TOOL_IDS } from '../src/config/tools.ts';
 import { parseSave, serializeSave } from '../src/platform/save-schema.ts';
-import type { Action } from '../src/sim/actions.ts';
-import { settleAreas } from '../src/sim/area-done.ts';
-import { cartCapacity, parkCartAtPlayer } from '../src/sim/cart.ts';
-import { jumpTo } from '../src/sim/jump.ts';
-import { getVisibleRares } from '../src/sim/rares.ts';
-import { collectAllVisibleRegionCoins } from '../src/sim/region-coins.ts';
-import { dataOf } from '../src/sim/region-data.ts';
-import { enterRegion } from '../src/sim/regions.ts';
-import { doorPoint } from '../src/sim/shops.ts';
-import { restoreState, takeSnapshot } from '../src/sim/snapshot.ts';
-import { createInitialState, type GameState } from '../src/sim/state.ts';
-import { step } from '../src/sim/step.ts';
-import { neededTool } from '../src/sim/tool-rules.ts';
 import { acceptRequest } from '../tests/bot/revival.ts';
 import { placeAt, standAtTarget } from '../tests/helpers/stand.ts';
 

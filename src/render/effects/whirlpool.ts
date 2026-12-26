@@ -1,5 +1,5 @@
-import { FINALE, FINALE_VIEW } from '../../config/finale';
-import type { Finale } from '../../sim/finale';
+import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
+import type { Finale } from '#regras/final/final';
 
 const { radiusMeters, depthMeters, fadeSeconds } = FINALE_VIEW.whirlpool;
 const center = `vec2(${FINALE_VIEW.center.x.toFixed(1)}, ${FINALE_VIEW.center.z.toFixed(1)})`;

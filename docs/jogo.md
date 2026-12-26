@@ -2,7 +2,7 @@
 
 25/12/2026 · Gabriel Cirqueira Barbosa
 
-Descreve o jogo como ele é hoje. O jogo antigo, de um bueiro só, está na tag `praca-unica`. Os números moram em `src/config/`; se um deles mudar lá, mude aqui.
+Descreve o jogo como ele é hoje. O jogo antigo, de um bueiro só, está na tag `praca-unica`. Os números moram em `src/configuracao/`; se um deles mudar lá, mude aqui.
 
 ## Resumo
 
@@ -97,7 +97,7 @@ A partida começa com o Escovão e as mãos. As outras se compram na barraca.
 | Machado | madeira, mais depressa | $3.000 | opcional |
 | Marreta | concreto, mais depressa | $6.000 | opcional |
 
-**Níveis:** até 10 na praça, 15 com a feira aberta e 20 com o parque. Cada nível dá mais força e alcance e custa 1,9 vez o anterior. Os níveis 5, 10, 15 e 20 mudam o jeito de usar, e um anel colorido no cabo mostra o marco (`src/config/tool-milestones.ts`).
+**Níveis:** até 10 na praça, 15 com a feira aberta e 20 com o parque. Cada nível dá mais força e alcance e custa 1,9 vez o anterior. Os níveis 5, 10, 15 e 20 mudam o jeito de usar, e um anel colorido no cabo mostra o marco (`src/configuracao/ferramentas/comum/marcos-de-nivel.ts`).
 
 ### Melhorias
 
@@ -159,7 +159,7 @@ São 31 conquistas: peças recolhidas (4), áreas da praça (8), tipos de Escov�
 
 ## Ritmo
 
-As metas de `make balance` ficam em `src/config/balance-goals.ts`. Medição de dez sorteios em `progresso/provas/F41/saida.txt`.
+As metas de `make balance` ficam em `src/configuracao/partida/metas-de-ritmo.ts`. Medição de dez sorteios em `progresso/provas/F41/saida.txt`.
 
 | O que | Meta | Medido |
 |---|---|---|

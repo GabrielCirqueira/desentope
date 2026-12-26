@@ -1,20 +1,26 @@
 // O robô cumprindo um pedido aceito, só com as ferramentas que a pessoa tem (F20, tópico 173).
-import { CAMERA } from '../../src/config/camera';
-import { TARGET_RADIUS_METERS } from '../../src/config/placement';
-import { REPAIR } from '../../src/config/repairs';
-import { type GoalKind, REQUESTS, type RequestRules, TOMATO_HUNT } from '../../src/config/requests';
-import { TAKEN_BY } from '../../src/config/tools';
-import type { Action } from '../../src/sim/actions';
-import { areasToUnlock } from '../../src/sim/area-lock';
-import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
-import { cartCapacity, cartCount, parkCartAtPlayer } from '../../src/sim/cart';
-import { rakeCount, rakeRoom } from '../../src/sim/rake';
-import { dataOf } from '../../src/sim/region-data';
-import { hasSludgeAt } from '../../src/sim/sludge';
-import type { GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
-import type { Target } from '../../src/sim/targets';
-import { materialOf, ownsTool } from '../../src/sim/tool-rules';
+
+import { TAKEN_BY } from '#configuracao/ferramentas/comum/ferramentas';
+import { CAMERA } from '#configuracao/jogador/camera';
+import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
+import {
+  type GoalKind,
+  REQUESTS,
+  type RequestRules,
+  TOMATO_HUNT,
+} from '#configuracao/pedidos/pedidos';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import { cartCapacity, cartCount, parkCartAtPlayer } from '#regras/feira/carrinho';
+import { materialOf, ownsTool } from '#regras/ferramentas/comum/posse-e-troca';
+import { rakeCount, rakeRoom } from '#regras/ferramentas/rastelo/rastelo';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { areasToUnlock } from '#regras/lixo/areas/area-presa';
+import { getBackpackCount, getFreeSpace } from '#regras/lixo/mochila/mochila';
+import { hasSludgeAt } from '#regras/lodo/lodo';
+import type { Action } from '#regras/partida/acoes';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { step } from '../helpers/passo-vigiado';
 import { placeAt, standAtDumpster, standAtTarget } from '../helpers/stand';
 import { reviveOnce } from './revival';

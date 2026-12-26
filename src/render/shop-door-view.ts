@@ -1,8 +1,8 @@
 // A porta fechada de uma loja (F14): as tábuas que soltam, giram e caem, o cartaz que voa, a lama
 // que escorre e a porta de aço que sobe.
 import { Box3, type Mesh, type Object3D, Vector3 } from 'three';
-import { REOPENING_VIEW as VIEW } from '../config/reopening-view';
-import { SHOP } from '../config/shops';
+import { SHOP } from '#configuracao/reabertura/lojas';
+import { REOPENING_VIEW as VIEW } from '#configuracao/regioes/portoes-na-tela';
 
 interface Loose {
   mesh: Object3D;

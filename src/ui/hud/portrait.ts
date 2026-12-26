@@ -1,5 +1,5 @@
 // O retrato do morador no cartão: um rosto desenhado por código, com as cores dele.
-import { PORTRAITS } from '../../config/request-card';
+import { PORTRAITS } from '#configuracao/pedidos/cartao-do-pedido';
 
 export function portraitSvg(id: keyof typeof PORTRAITS): string {
   const { skin, hair, shirt } = PORTRAITS[id];

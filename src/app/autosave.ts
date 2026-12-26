@@ -1,7 +1,7 @@
-import { SAVE } from '../config/save';
+import { SAVE } from '#configuracao/partida/salvamento';
+import { takeSnapshot } from '#regras/partida/partida-salva';
 import type { Platform } from '../platform/platform';
 import { saveGame } from '../platform/save-game';
-import { takeSnapshot } from '../sim/snapshot';
 import type { Game } from './game';
 import { createThrottle } from './throttle';
 

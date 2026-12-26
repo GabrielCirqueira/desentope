@@ -10,7 +10,7 @@
       "**",
       "!public",
       "!art",
-      "!src/config/layouts",
+      "!src/configuracao/regioes/mapas",
       "!docs",
       "!**/*.md",
       "!package-lock.json"
@@ -70,7 +70,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/config/**"],
+      "includes": ["src/configuracao/**"],
       "linter": {
         "rules": {
           "style": {
@@ -82,20 +82,28 @@
                     "group": [
                       "**/sim",
                       "**/sim/**",
+                      "#regras/**",
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "config/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
                   },
@@ -131,7 +139,7 @@
       "plugins": ["./scripts/biome/no-clock-or-random.grit"]
     },
     {
-      "includes": ["src/sim/**"],
+      "includes": ["src/regras/**"],
       "linter": {
         "rules": {
           "style": {
@@ -143,18 +151,25 @@
                     "group": [
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "sim/ só pode importar: config. Veja a tabela no CLAUDE.md."
                   },
@@ -202,16 +217,22 @@
                     "group": [
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "render/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
                   }
@@ -235,14 +256,19 @@
                     "group": [
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "ui/ só pode importar: sim, config, locales. Veja a tabela no CLAUDE.md."
                   },
@@ -270,16 +296,22 @@
                     "group": [
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "audio/ só pode importar: sim, config. Veja a tabela no CLAUDE.md."
                   },
@@ -307,18 +339,25 @@
                     "group": [
                       "**/config",
                       "**/config/**",
+                      "#configuracao/**",
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "input/ só pode importar: sim. Veja a tabela no CLAUDE.md."
                   },
@@ -346,18 +385,25 @@
                     "group": [
                       "**/config",
                       "**/config/**",
+                      "#configuracao/**",
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/locales",
                       "**/locales/**",
+                      "#textos/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "platform/ só pode importar: sim. Veja a tabela no CLAUDE.md."
                   },
@@ -385,20 +431,28 @@
                     "group": [
                       "**/sim",
                       "**/sim/**",
+                      "#regras/**",
                       "**/config",
                       "**/config/**",
+                      "#configuracao/**",
                       "**/render",
                       "**/render/**",
+                      "#desenho/**",
                       "**/ui",
                       "**/ui/**",
+                      "#interface/**",
                       "**/input",
                       "**/input/**",
+                      "#entrada/**",
                       "**/audio",
                       "**/audio/**",
+                      "#som/**",
                       "**/platform",
                       "**/platform/**",
+                      "#plataforma/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "#aplicacao/**"
                     ],
                     "message": "locales/ só pode importar: nada de outra pasta. Veja a tabela no CLAUDE.md."
                   },

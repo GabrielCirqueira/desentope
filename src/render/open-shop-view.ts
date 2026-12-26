@@ -11,9 +11,9 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
-import type { ModelName } from '../config/models';
-import { OPEN_SHOP as VIEW } from '../config/reopening-view';
-import { SHOP } from '../config/shops';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { SHOP } from '#configuracao/reabertura/lojas';
+import { OPEN_SHOP as VIEW } from '#configuracao/regioes/portoes-na-tela';
 import type { ModelStore } from './model-loader';
 
 /** O que todas as lojas dividem: cada forma e cada cor existe uma vez só. */

@@ -1,4 +1,4 @@
-import { QUALITY_LEVELS, type QualityLevel } from '../config/quality';
+import { QUALITY_LEVELS, type QualityLevel } from '#configuracao/qualidade/niveis';
 
 /** Qual nível usar: o que a pessoa escolheu, ou, no automático, pelo nome da placa. */
 export function resolveLevel(choice: string, softwareRenderer: boolean): QualityLevel {

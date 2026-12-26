@@ -1,4 +1,4 @@
-import type { GameEvent } from '../sim/events';
+import type { GameEvent } from '#regras/partida/eventos';
 
 export type GameEventHandler = (event: GameEvent) => void;
 

@@ -1,13 +1,13 @@
+import { SHOP } from '#configuracao/painel/painel';
+import { REDUCED_GLOW, type SettingKey, UI_BIG_PERCENT } from '#configuracao/partida/opcoes';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import { createInitialState } from '#regras/partida/estado';
+import { getCleanPercent } from '#regras/partida/progresso';
 import type { AudioEngine } from '../audio/audio-engine';
-import { SHOP } from '../config/hud';
-import type { RegionId } from '../config/regions';
-import { REDUCED_GLOW, type SettingKey, UI_BIG_PERCENT } from '../config/settings';
 import { getDevice } from '../input/device';
 import { t } from '../locales';
 import { setFieldOfView } from '../render/camera-rig';
 import type { SceneView } from '../render/scene';
-import { getCleanPercent } from '../sim/progress';
-import { createInitialState } from '../sim/state';
 import type { Hud } from '../ui/hud/hud';
 import { createNotice } from '../ui/hud/quality-notice';
 import { createConfirm } from '../ui/screens/confirm';

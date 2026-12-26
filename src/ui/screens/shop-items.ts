@@ -1,17 +1,22 @@
 // O que a barraca vende: as 8 ferramentas e as 3 melhorias da pessoa, com o número de agora e o do
 // nível seguinte. A conta é toda das regras; aqui ela só vira texto.
-import { FLOOR_MODELS, FLOOR_TOOLS } from '../../config/floor-tools';
-import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
-import { type GariToolId, TOOL_LEVEL_CAPS, TOOL_LEVELS } from '../../config/tools';
-import type { UpgradeId } from '../../config/upgrades';
+
+import type { UpgradeId } from '#configuracao/comercio/melhorias';
+import { TOOLBAR, TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
+import {
+  type GariToolId,
+  TOOL_LEVEL_CAPS,
+  TOOL_LEVELS,
+} from '#configuracao/ferramentas/comum/ferramentas';
+import { FLOOR_MODELS, FLOOR_TOOLS } from '#configuracao/lodo/escovoes';
+import { getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
+import { getStats, type Stats } from '#regras/comercio/numeros-das-melhorias';
+import { levelPower, reachAt } from '#regras/ferramentas/comum/gestos';
+import { getToolCost, toolLevelCap } from '#regras/ferramentas/comum/posse-e-troca';
+import { rakeLimitAt } from '#regras/ferramentas/rastelo/rastelo';
+import type { GameState } from '#regras/partida/estado';
+import { perkFactors } from '#regras/reabertura/vantagens-das-lojas';
 import { type TextKey, t } from '../../locales';
-import { levelPower, reachAt } from '../../sim/gestures';
-import { perkFactors } from '../../sim/perks';
-import { rakeLimitAt } from '../../sim/rake';
-import type { GameState } from '../../sim/state';
-import { getStats, type Stats } from '../../sim/stats';
-import { getToolCost, toolLevelCap } from '../../sim/tool-rules';
-import { getUpgradeCost, upgradeCap } from '../../sim/upgrades';
 import { UPGRADE_PICTURES } from '../hud/next-upgrade';
 
 /** O Escovão sobe pela melhoria de Tamanho; as outras ferramentas têm nível próprio. */

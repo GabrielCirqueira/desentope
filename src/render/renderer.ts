@@ -1,5 +1,9 @@
 import { PCFShadowMap, WebGLRenderer } from 'three';
-import { QUALITY_PRESETS, type QualityLevel, type QualityPreset } from '../config/quality';
+import {
+  QUALITY_PRESETS,
+  type QualityLevel,
+  type QualityPreset,
+} from '#configuracao/qualidade/niveis';
 import { installTone } from './tone';
 
 /** Quantos pixels desenhar por ponto da tela, sem passar do limite total. */

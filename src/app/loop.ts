@@ -1,4 +1,4 @@
-import { TIMING } from '../config/timing';
+import { TIMING } from '#configuracao/partida/passo-fixo';
 
 export interface LoopHandlers {
   step(dtSeconds: number): void;

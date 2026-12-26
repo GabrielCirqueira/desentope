@@ -1,12 +1,13 @@
 // Os modelos que o jogo carrega, num lugar só: a abertura os pede daqui, e a montagem da versão
 // final leva só estes (F49).
-import { FLOOR_MODELS } from '../config/floor-tools';
-import { LAYERS } from '../config/layers';
-import { MODELS, type ModelName } from '../config/models';
-import { TRACKS } from '../config/music';
-import { QUALITY_PRESETS } from '../config/quality';
-import { REGION_IDS } from '../config/regions';
-import { SOUNDS } from '../config/sounds';
+
+import { MODELS, type ModelName } from '#configuracao/cena/modelos';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import { FLOOR_MODELS } from '#configuracao/lodo/escovoes';
+import { QUALITY_PRESETS } from '#configuracao/qualidade/niveis';
+import { REGION_IDS } from '#configuracao/regioes/regioes';
+import { TRACKS } from '#configuracao/som/musicas';
+import { SOUNDS } from '#configuracao/som/sons';
 import {
   getDetailedTargetModels,
   getLayerModels,

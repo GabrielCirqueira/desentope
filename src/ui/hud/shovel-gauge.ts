@@ -1,7 +1,8 @@
 // Ao lado da mira: a barrinha da pá, com a faixa clara onde vale soltar.
-import type { GameEvent } from '../../sim/events';
-import { levelOf, shovelBand } from '../../sim/milestones';
-import type { GameState } from '../../sim/state';
+
+import { levelOf, shovelBand } from '#regras/ferramentas/comum/marcos-de-nivel';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { createElement } from './dom';
 import '../styles/shovel-gauge.css';
 

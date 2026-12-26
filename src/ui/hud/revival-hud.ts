@@ -1,10 +1,10 @@
-import { PARTY } from '../../config/residents';
-import { REVIVAL_HUD } from '../../config/revival-hud';
+import { PARTY } from '#configuracao/moradores/moradores';
+import { REVIVAL_HUD } from '#configuracao/painel/avisos-da-reabertura';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { type TextKey, t } from '../../locales';
-import type { GameEvent } from '../../sim/events';
-import type { GameState } from '../../sim/state';
 import '../styles/revival.css';
-import { dataOf, type RegionData } from '../../sim/region-data';
+import { dataOf, type RegionData } from '#regras/regioes/dados-da-regiao';
 import { createElement } from './dom';
 import { createRequestCard } from './request-card';
 

@@ -1,9 +1,9 @@
-import { FLOOR_TOOLS } from '../../config/floor-tools';
-import type { UpgradeId } from '../../config/upgrades';
+import type { UpgradeId } from '#configuracao/comercio/melhorias';
+import { FLOOR_TOOLS } from '#configuracao/lodo/escovoes';
+import { getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
+import { getStats, type Stats } from '#regras/comercio/numeros-das-melhorias';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import type { GameState } from '../../sim/state';
-import { getStats, type Stats } from '../../sim/stats';
-import { getUpgradeCost, upgradeCap } from '../../sim/upgrades';
 import { formatMoney } from '../format';
 
 export interface CardModel {

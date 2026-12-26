@@ -1,8 +1,8 @@
 import { Mesh, type Object3D, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MODELS, type ModelName } from '../config/models';
-import type { ModelsDir } from '../config/quality';
-import type { RegionId } from '../config/regions';
+import { MODELS, type ModelName } from '#configuracao/cena/modelos';
+import type { ModelsDir } from '#configuracao/qualidade/niveis';
+import type { RegionId } from '#configuracao/regioes/regioes';
 import { type BakedLight, loadBakedLight, setOcclusion } from './baked-light';
 import { createPalette } from './palette';
 import { getSlots, type Slot } from './slots';

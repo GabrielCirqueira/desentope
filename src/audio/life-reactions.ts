@@ -1,8 +1,9 @@
 // Os sons dos lotes 9 e 10 que dependem do tipo do que aconteceu: conserto, brinquedo, festa.
-import { REPAIR } from '../config/repairs';
-import { SOUND_LIFE, type SoundName } from '../config/sounds';
-import { STALL_BUILD } from '../config/stall-build';
-import type { GameEvent } from '../sim/events';
+
+import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { SOUND_LIFE, type SoundName } from '#configuracao/som/sons';
+import type { GameEvent } from '#regras/partida/eventos';
 import type { AudioEngine } from './audio-engine';
 
 /** O som de cada brinquedo (ou assento), pelo `id` do evento `toyUsed`. */

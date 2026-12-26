@@ -1,4 +1,4 @@
-import type { Snapshot } from '../sim/snapshot';
+import type { Snapshot } from '#regras/partida/partida-salva';
 import { OLDEST_CONVERTIBLE, SAVE_VERSION } from './migrations';
 import { type Platform, readSafely, removeSafely, writeSafely } from './platform';
 import { parseSave, type SaveLimits, serializeSave } from './save-schema';

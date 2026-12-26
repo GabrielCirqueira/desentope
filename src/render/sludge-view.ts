@@ -1,8 +1,8 @@
 // O lodo no desenho: a grade das regras vira uma imagem que o chão e a água leem.
 import { DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector3 } from 'three';
-import { WET } from '../config/feel';
-import { SLUDGE } from '../config/sludge';
-import { getSludgeCleared, type Sludge } from '../sim/sludge';
+import { WET } from '#configuracao/lixo/sensacao-da-puxada';
+import { SLUDGE } from '#configuracao/lodo/lodo';
+import { getSludgeCleared, type Sludge } from '#regras/lodo/lodo';
 
 /** Antes de haver partida a praça aparece limpa: uma imagem de um ponto, zerada. */
 const texture = new DataTexture(new Uint8Array(1), 1, 1, RedFormat, UnsignedByteType);

@@ -6,7 +6,7 @@ import {
   RGBAFormat,
   UnsignedByteType,
 } from 'three';
-import { LOOK } from '../config/look';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 /** Lado da grade de sorteios. As frequências abaixo cabem nela, e a imagem se repete sem emenda. */
 const GRID = 32;

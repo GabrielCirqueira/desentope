@@ -1,8 +1,8 @@
-import { SAMPLES } from '../config/samples';
-import { UPGRADE_IDS } from '../config/upgrades';
+import { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
+import { SAMPLES } from '#configuracao/partida/amostras';
+import type { GameState } from '#regras/partida/estado';
+import { getRemainingPieces } from '#regras/partida/progresso';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
-import { getRemainingPieces } from '../sim/progress';
-import type { GameState } from '../sim/state';
 import type { Game } from './game';
 
 const SAMPLES_KEY = 'samples.v1';

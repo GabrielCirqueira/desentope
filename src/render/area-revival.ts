@@ -9,8 +9,8 @@ import {
   RingGeometry,
   type Scene,
 } from 'three';
-import { LOCATOR, WAVE } from '../config/revival';
-import type { GameState } from '../sim/state';
+import { LOCATOR, WAVE } from '#configuracao/lixo/area-quase-limpa';
+import type { GameState } from '#regras/partida/estado';
 
 const matrix = new Matrix4();
 

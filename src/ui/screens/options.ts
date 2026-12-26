@@ -1,5 +1,10 @@
 // As opções em cinco abas (art/design/telas/Opcoes.html).
-import { SETTING_TABS, SETTINGS, type SettingKey, type Settings } from '../../config/settings';
+import {
+  SETTING_TABS,
+  SETTINGS,
+  type SettingKey,
+  type Settings,
+} from '#configuracao/partida/opcoes';
 import { type TextKey, t } from '../../locales';
 import { createElement } from '../hud/dom';
 import '../styles/options.css';

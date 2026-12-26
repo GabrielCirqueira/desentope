@@ -1,12 +1,13 @@
 // A praça começa abafada e quase vazia, e ganha um som a cada área limpa.
-import { NATURE as N, REGION_AMBIENCE } from '../config/nature';
-import { AREA_CENTERS } from '../config/placement';
-import { REPAIRS } from '../config/repairs';
-import { REVIVAL } from '../config/revival';
-import type { SoundName } from '../config/sounds';
-import { isAreaCleared } from '../sim/areas';
-import { getCleanPercent } from '../sim/progress';
-import type { GameState } from '../sim/state';
+
+import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
+import { AREA_CENTERS } from '#configuracao/lixo/espalhamento';
+import { REPAIRS } from '#configuracao/reabertura/consertos';
+import { NATURE as N, REGION_AMBIENCE } from '#configuracao/som/natureza';
+import type { SoundName } from '#configuracao/som/sons';
+import { isAreaCleared } from '#regras/lixo/areas/areas';
+import type { GameState } from '#regras/partida/estado';
+import { getCleanPercent } from '#regras/partida/progresso';
 import type { AudioEngine } from './audio-engine';
 
 const mix = (from: number, to: number, share: number) => from + (to - from) * share;

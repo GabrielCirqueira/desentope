@@ -1,10 +1,10 @@
 // A seta do chamado (lote 9, tópicos 172 e 173): na borda da tela, aponta para onde o pedido aceito
 // pede ajuda, quando esse lugar está fora da vista.
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
+import { getFreeSpace } from '#regras/lixo/mochila/mochila';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import { getFreeSpace } from '../../sim/backpack';
-import type { GameState } from '../../sim/state';
-import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 const DEGREES = 180 / Math.PI;

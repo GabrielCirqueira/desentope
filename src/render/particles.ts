@@ -10,8 +10,8 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { FEEL } from '../config/feel';
-import type { Material } from '../config/materials';
+import type { Material } from '#configuracao/lixo/materiais';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
 
 interface Particle {
   life: number;

@@ -1,5 +1,5 @@
 import { CylinderGeometry, Mesh, type Scene, ShaderMaterial, type Vector3 } from 'three';
-import { JET } from '../../config/tool-feel';
+import { JET } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 // Um tubo só, com listras correndo: muito mais barato que um jato feito de partículas.
 const VERTEX = /* glsl */ `

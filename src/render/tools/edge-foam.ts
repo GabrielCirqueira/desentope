@@ -8,10 +8,10 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { FLOOR_TOOL_VIEW } from '../../config/feel';
-import { MILESTONES } from '../../config/tool-milestones';
-import { getFloorTool } from '../../sim/floor-tool';
-import type { GameState } from '../../sim/state';
+import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { FLOOR_TOOL_VIEW } from '#configuracao/lixo/sensacao-da-puxada';
+import { getFloorTool } from '#regras/lodo/escovao';
+import type { GameState } from '#regras/partida/estado';
 
 const FOAM = FLOOR_TOOL_VIEW.foam;
 const matrix = new Matrix4();

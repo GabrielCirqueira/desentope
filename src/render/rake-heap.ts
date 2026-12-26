@@ -11,15 +11,15 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { FEEL } from '../config/feel';
-import type { ModelName } from '../config/models';
-import { RAKE_VIEW } from '../config/rake-view';
-import type { GameEvent } from '../sim/events';
-import { levelOf } from '../sim/milestones';
-import { rakeCount, rakeLimit } from '../sim/rake';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { RAKE_VIEW } from '#configuracao/ferramentas/rastelo/folhas-no-rastelo';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import { levelOf } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { rakeCount, rakeLimit } from '#regras/ferramentas/rastelo/rastelo';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 const ray = new Vector3();

@@ -1,29 +1,34 @@
 // O jogador automático: passa a ferramenta em faixas, puxa o que se puxa, vende quando enche e
 // compra pelo E. Tudo pelo `step` de verdade; só o caminhar é um salto, com o tempo contado.
 
-import { REPAIR } from '../../src/config/repairs';
-import { SLUDGE } from '../../src/config/sludge';
-import { GARI_TOOL_IDS, type GariToolId } from '../../src/config/tools';
-import type { Action } from '../../src/sim/actions';
-import { areasToUnlock } from '../../src/sim/area-lock';
-import { getBackpackCount, getFreeSpace } from '../../src/sim/backpack';
-import { bigTotal } from '../../src/sim/big-objects';
-import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '../../src/sim/cart';
-import { drainLeftToClean } from '../../src/sim/drains';
-import { settleCity } from '../../src/sim/finale';
-import { getFloorTool } from '../../src/sim/floor-tool';
-import { rakeCount, rakeRoom } from '../../src/sim/rake';
-import { getVisibleRareItems } from '../../src/sim/rares';
-import { dataOf } from '../../src/sim/region-data';
-import { enterRegion, gateStage, openRegion } from '../../src/sim/regions';
-import { repairStage } from '../../src/sim/repairs';
-import { hasSludgeAt } from '../../src/sim/sludge';
-import { cellX, cellZ } from '../../src/sim/sludge-map';
-import { createInitialState, type GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
-import type { Target } from '../../src/sim/targets';
-import { getToolCost, neededTool, ownsTool, toolTakes } from '../../src/sim/tool-rules';
-import { getUpgradeCost } from '../../src/sim/upgrades';
+import { GARI_TOOL_IDS, type GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { SLUDGE } from '#configuracao/lodo/lodo';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { drainLeftToClean } from '#regras/agua/ralos';
+import { getUpgradeCost } from '#regras/comercio/melhorias';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import { cartAvailable, cartCount, cartRoom, parkCartAtPlayer } from '#regras/feira/carrinho';
+import {
+  getToolCost,
+  neededTool,
+  ownsTool,
+  toolTakes,
+} from '#regras/ferramentas/comum/posse-e-troca';
+import { rakeCount, rakeRoom } from '#regras/ferramentas/rastelo/rastelo';
+import { settleCity } from '#regras/final/final';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { areasToUnlock } from '#regras/lixo/areas/area-presa';
+import { getBackpackCount, getFreeSpace } from '#regras/lixo/mochila/mochila';
+import { getFloorTool } from '#regras/lodo/escovao';
+import { hasSludgeAt } from '#regras/lodo/lodo';
+import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
+import { bigTotal } from '#regras/objetos-grandes/objetos-grandes';
+import type { Action } from '#regras/partida/acoes';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { getVisibleRareItems } from '#regras/raros/raros';
+import { repairStage } from '#regras/reabertura/consertos';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { enterRegion, gateStage, openRegion } from '#regras/regioes/regioes';
 import { step } from '../helpers/passo-vigiado';
 import {
   placeAt,

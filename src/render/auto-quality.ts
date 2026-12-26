@@ -1,4 +1,4 @@
-import { QUALITY } from '../config/quality';
+import { QUALITY } from '#configuracao/qualidade/niveis';
 
 export interface SlowWatchOptions {
   /** No modo automático a primeira medida é curta; depois vale a lenta e longa. */

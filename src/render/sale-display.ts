@@ -6,7 +6,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
-import { SALE_VIEW } from '../config/interactions';
+import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
 
 /** Visor da coleta: um número desenhado numa textura pequena. */
 export function createSaleDisplay(anchor: Object3D) {

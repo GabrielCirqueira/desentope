@@ -10,7 +10,7 @@ export default async function prova(p: Palco): Promise<void> {
   /** Feira e parque limpos; com `perfeita`, tudo consertado e aberto nas três. */
   const outras = (perfeita: boolean) =>
     p.rodar(`(async () => {
-      const { enterRegion } = await import('/src/sim/regions.ts');
+      const { enterRegion } = await import('#regras/regioes/regioes');
       const s = window.__palco.estado;
       s.regionsOpen = ['market', 'park'];
       const pronta = () => {
@@ -73,7 +73,7 @@ export default async function prova(p: Palco): Promise<void> {
   await andar(60);
   await p.foto('8-andando-depois');
   await p.rodar(`(async () => {
-    const { regionData } = await import('/src/sim/region-data.ts');
+    const { regionData } = await import('#regras/regioes/dados-da-regiao');
     const s = window.__palco.estado;
     const shelf = window.__palco.view.scene.getObjectByName('shelf');
     const x = shelf.position.x, z = shelf.position.z, turn = shelf.rotation.y;

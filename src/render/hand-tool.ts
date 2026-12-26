@@ -1,8 +1,8 @@
-import type { ToolViewId } from '../config/tool-feel';
-import type { GariToolId } from '../config/tools';
-import { toolLevel } from '../sim/gestures';
-import { isPlanting } from '../sim/repairs';
-import type { GameState } from '../sim/state';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import type { ToolViewId } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { toolLevel } from '#regras/ferramentas/comum/gestos';
+import type { GameState } from '#regras/partida/estado';
+import { isPlanting } from '#regras/reabertura/consertos';
 import type { ToolView } from './tool-view';
 
 /**

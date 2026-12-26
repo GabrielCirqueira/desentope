@@ -1,7 +1,7 @@
 // Peças iguais que se mexem cada uma por si (as tábuas das 8 lojas): desenhadas numa chamada só.
 // Quem anima continua mexendo na peça de sempre; aqui só se copia onde ela está (F42).
 import { InstancedMesh, Matrix4, Mesh, type Object3D } from 'three';
-import { DRAW } from '../config/draw-distance';
+import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
 
 const hidden = new Matrix4().makeScale(0, 0, 0);
 

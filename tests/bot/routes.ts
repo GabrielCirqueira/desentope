@@ -1,4 +1,4 @@
-import { AREA_LOCK, AREAS } from '../../src/config/areas';
+import { AREA_LOCK, AREAS } from '#configuracao/lixo/areas-da-praca';
 
 /** Em que ordem o robô faz as áreas. */
 export type Route = 'easy' | 'expensive' | 'random';

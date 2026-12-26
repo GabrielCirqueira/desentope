@@ -1,4 +1,4 @@
-import { MUSIC, TRACKS, type TrackName } from '../config/music';
+import { MUSIC, TRACKS, type TrackName } from '#configuracao/som/musicas';
 import { decode } from './decode';
 import { nextBarTime } from './music-director';
 

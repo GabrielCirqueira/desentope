@@ -1,6 +1,6 @@
 import type { PerspectiveCamera, Scene } from 'three';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { createCrackView } from './crack-view';
 import { createHookView } from './hook-view';
 import type { ModelStore } from './model-loader';

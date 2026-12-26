@@ -1,6 +1,6 @@
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import type { GameState } from '../../sim/state';
 import { formatMoney } from '../format';
 import { createElement, createText } from './dom';
 

@@ -1,11 +1,11 @@
 // A ferramenta de chão: cabeça no chão, cabo até o canto inferior direito da tela e respingos.
 
 import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
-import { FLOOR_TOOL, FLOOR_TOOLS, type FloorToolKind } from '../../config/floor-tools';
-import { TOOL_VIEW } from '../../config/tool-feel';
-import { isPlanting } from '../../sim/repairs';
-import type { GameState } from '../../sim/state';
+import { TOOL_VIEW } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { FLOOR_TOOL_VIEW as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
+import { FLOOR_TOOL, FLOOR_TOOLS, type FloorToolKind } from '#configuracao/lodo/escovoes';
+import type { GameState } from '#regras/partida/estado';
+import { isPlanting } from '#regras/reabertura/consertos';
 import { isPrying } from '../hand-tool';
 import type { ModelStore } from '../model-loader';
 import { createEdgeFoam } from './edge-foam';

@@ -4,7 +4,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.montar({ regiao: 'park', limpo: 100, areas: 5, dinheiro: 1_000_000, semente: 1 });
   // Diante da primeira cova de árvore, a 2 m, com adubo de sobra.
   const cova = await p.rodar(`(async () => {
-    const { regionData } = await import('/src/sim/region-data.ts');
+    const { regionData } = await import('#regras/regioes/dados-da-regiao');
     const s = window.__palco.estado;
     s.revival.compost = 100000;
     s.finale = { stage: 'done', seconds: 0 };
@@ -42,7 +42,7 @@ export default async function prova(p: Palco): Promise<void> {
   await p.foto('7-regada-maior');
   // Salva e abre pelo caminho de verdade.
   const salvo = await p.rodar(`(async () => {
-    const snap = await import('/src/sim/snapshot.ts');
+    const snap = await import('#regras/partida/partida-salva');
     const { serializeSave, parseSave } = await import('/src/platform/save-schema.ts');
     const s = window.__palco.estado;
     const copia = snap.restoreState(JSON.parse(JSON.stringify(snap.takeSnapshot(s))));

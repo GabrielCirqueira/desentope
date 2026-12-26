@@ -1,9 +1,10 @@
 // A barraca (art/design/telas/Barraca.html): à esquerda o que há, à direita o escolhido.
-import type { GariToolId } from '../../config/tools';
-import type { UpgradeId } from '../../config/upgrades';
+
+import type { UpgradeId } from '#configuracao/comercio/melhorias';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { type TextKey, t } from '../../locales';
-import { dataOf } from '../../sim/region-data';
-import type { GameState } from '../../sim/state';
 import { formatMoney } from '../format';
 import { createElement } from '../hud/dom';
 import '../styles/stall.css';

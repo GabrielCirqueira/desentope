@@ -1,8 +1,8 @@
-import type { AchievementCode } from '../../config/achievements';
-import { LAYERS } from '../../config/layers';
-import type { UpgradeId } from '../../config/upgrades';
-import type { GameEvent } from '../../sim/events';
-import type { GameState } from '../../sim/state';
+import type { UpgradeId } from '#configuracao/comercio/melhorias';
+import type { AchievementCode } from '#configuracao/conquistas/conquistas';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import '../styles/hud.css';
 import { createFinds } from './achievement-toast';
 import { createAreaBar } from './area-bar';

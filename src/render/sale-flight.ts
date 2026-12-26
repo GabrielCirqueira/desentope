@@ -9,9 +9,9 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { SALE_VIEW } from '../config/interactions';
-import { LAYERS } from '../config/layers';
-import { SELLING } from '../config/selling';
+import { SELLING } from '#configuracao/comercio/venda';
+import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
+import { LAYERS } from '#configuracao/lixo/resistencia';
 import type { ModelStore } from './model-loader';
 
 const matrix = new Matrix4();

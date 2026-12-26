@@ -12,9 +12,9 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { LIGHTING } from '../config/lighting';
-import { LOOK } from '../config/look';
-import { MOMENTS } from '../config/weather';
+import { MOMENTS } from '#configuracao/ambiente/clima';
+import { LIGHTING } from '#configuracao/ambiente/luz-fixa';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { NOISE_UNIFORM, VALUE_NOISE_GLSL } from './noise';
 import { createSkyImage } from './sky-image';
 

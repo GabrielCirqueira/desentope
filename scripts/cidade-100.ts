@@ -1,13 +1,13 @@
 // O robô joga a cidade inteira fazendo tudo, e diz o que ficou sem fazer e por quê (F39, tópico 197).
 
-import { REPAIR } from '../src/config/repairs.ts';
-import { getNearbyInteraction } from '../src/sim/interactions.ts';
-import { regionData } from '../src/sim/region-data.ts';
-import { enterRegion, nearbyPortal } from '../src/sim/regions.ts';
-import { canPay, repairStage } from '../src/sim/repairs.ts';
-import { doorPoint, shopStage } from '../src/sim/shops.ts';
-import type { GameState } from '../src/sim/state.ts';
-import { step } from '../src/sim/step.ts';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
+import type { GameState } from '#regras/partida/estado';
+import { step } from '#regras/partida/passo';
+import { canPay, repairStage } from '#regras/reabertura/consertos';
+import { doorPoint, shopStage } from '#regras/reabertura/lojas';
+import { regionData } from '#regras/regioes/dados-da-regiao';
+import { enterRegion, nearbyPortal } from '#regras/regioes/regioes';
 import { playCity } from '../tests/bot/bot.ts';
 import { buyWell } from '../tests/bot/strategies.ts';
 import { placeAt } from '../tests/helpers/stand.ts';

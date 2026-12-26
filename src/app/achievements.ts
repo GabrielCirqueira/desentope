@@ -1,6 +1,6 @@
-import { ACHIEVEMENTS, type AchievementCode } from '../config/achievements';
+import { ACHIEVEMENTS, type AchievementCode } from '#configuracao/conquistas/conquistas';
+import { findAchievements, getAchievementShare } from '#regras/conquistas/conquistas';
 import { type Platform, writeSafely } from '../platform/platform';
-import { findAchievements, getAchievementShare } from '../sim/achievements';
 import type { Game } from './game';
 
 export const ACHIEVEMENTS_KEY = 'achievements';

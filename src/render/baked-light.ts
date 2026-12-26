@@ -7,7 +7,7 @@ import {
   UnsignedByteType,
   Vector4,
 } from 'three';
-import type { ModelsDir } from '../config/quality';
+import type { ModelsDir } from '#configuracao/qualidade/niveis';
 
 /** [onde começa, quantos bytes] de cada malha, na ordem em que o modelo é percorrido. */
 type Meshes = [number, number][];

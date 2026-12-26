@@ -1,11 +1,11 @@
 // O mapa da cidade (tópico 185, art/design/telas/Mapa.html): as três regiões, onde se está e como
 // ir. "Ir para lá" vale de qualquer lugar; a região fechada diz o que falta para abrir.
-import { getRegion, REGIONS, type RegionId } from '../../config/regions';
+import { getRegion, REGIONS, type RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import { getCleanPercent } from '#regras/partida/progresso';
+import { regionData } from '#regras/regioes/dados-da-regiao';
+import { areasDone, areasMissing, gateStage } from '#regras/regioes/regioes';
 import { t } from '../../locales';
-import { getCleanPercent } from '../../sim/progress';
-import { regionData } from '../../sim/region-data';
-import { areasDone, areasMissing, gateStage } from '../../sim/regions';
-import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 import '../styles/mapa.css';
 import { createMapBoard } from './map-board';

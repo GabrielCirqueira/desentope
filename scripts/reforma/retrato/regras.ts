@@ -10,7 +10,7 @@ const GUARDADO = 'docs/reforma/retrato/regras.json';
 const ESTE = 'scripts/reforma/retrato/regras.ts';
 const PARTIDAS = '/scripts/reforma/retrato/partidas.ts';
 const ROTEIRO_DOS_SONS = '/scripts/sons-eventos.ts';
-const TABELA_DE_SONS = '/src/config/sounds.ts';
+const TABELA_DE_SONS = '/src/configuracao/som/sons.ts';
 const MARCA = '@@retrato@@';
 const PASTAS_DO_PACOTE = ['dist/models', 'dist/audio', 'dist/icons'];
 /** Deixa folga para quem está usando o computador. */

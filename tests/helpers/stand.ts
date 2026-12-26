@@ -1,13 +1,13 @@
-import { CAMERA } from '../../src/config/camera';
-import { FINALE_VIEW } from '../../src/config/finale';
-import { AIM } from '../../src/config/interactions';
-import { TARGET_RULES } from '../../src/config/targets';
-import { getFreeSpace } from '../../src/sim/backpack';
-import { getFloorTool, headDistance } from '../../src/sim/floor-tool';
-import { dataOf, regionData, type Station } from '../../src/sim/region-data';
-import type { GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
-import type { Target } from '../../src/sim/targets';
+import { FINALE_VIEW } from '#configuracao/final/cena-final';
+import { CAMERA } from '#configuracao/jogador/camera';
+import { AIM } from '#configuracao/jogador/pontos-de-uso';
+import { TARGET_RULES } from '#configuracao/lixo/tipos-de-alvo';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { getFreeSpace } from '#regras/lixo/mochila/mochila';
+import { getFloorTool, headDistance } from '#regras/lodo/escovao';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf, regionData, type Station } from '#regras/regioes/dados-da-regiao';
 import { step } from './passo-vigiado';
 
 const GROUND = regionData('plaza').ground;

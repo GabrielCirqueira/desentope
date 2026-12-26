@@ -1,9 +1,9 @@
-import { HUD } from '../../config/hud';
-import type { LayerId } from '../../config/layers';
+import type { LayerId } from '#configuracao/lixo/resistencia';
+import { HUD } from '#configuracao/painel/painel';
+import { areaAtPoint, getAreaPercent } from '#regras/lixo/areas/areas';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { t } from '../../locales';
-import { areaAtPoint, getAreaPercent } from '../../sim/areas';
-import { dataOf } from '../../sim/region-data';
-import type { GameState } from '../../sim/state';
 import { createElement, createText } from './dom';
 
 /**

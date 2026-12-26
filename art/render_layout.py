@@ -1,8 +1,8 @@
 """Desenha um layout. Uso: python art/render_layout.py plaza-base saida.png [agua] [olho]"""
 from lib import *
 
-# plaza-base fica no jogo (src/config/layouts); plaza-large é só a prova de expansão (art/layouts).
-GAME = os.path.join(HERE, '..', 'src', 'config', 'layouts'); PROOF = os.path.join(HERE, 'layouts'); ROOT = os.environ.get('MODELS') or os.path.join(HERE, '..', 'public', 'models')
+# plaza-base fica no jogo (src/configuracao/regioes/mapas); plaza-large é só a prova de expansão (art/layouts).
+GAME = os.path.join(HERE, '..', 'src', 'configuracao', 'regioes', 'mapas'); PROOF = os.path.join(HERE, 'layouts'); ROOT = os.environ.get('MODELS') or os.path.join(HERE, '..', 'public', 'models')
 name, png, flags = sys.argv[1], sys.argv[2], sys.argv[3:]
 L = GAME if os.path.exists(os.path.join(GAME, name + '.json')) else PROOF
 data = json.load(open(os.path.join(os.environ.get('LAYOUT_OUT') or L, name + '.json')))

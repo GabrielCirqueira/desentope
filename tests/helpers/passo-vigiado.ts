@@ -1,6 +1,6 @@
 // O passo do jogo, igual, com um lugar para espiar: o retrato da reforma lê a partida por aqui.
-import type { GameState } from '../../src/sim/state';
-import { step as passoDoJogo } from '../../src/sim/step';
+import type { GameState } from '#regras/partida/estado';
+import { step as passoDoJogo } from '#regras/partida/passo';
 
 type Espiar = (estado: GameState, acontecimentos: number) => void;
 

@@ -1,9 +1,9 @@
 // Cidade limpa: o antes e depois de cada região e os números (art/design/telas/Final.html).
-import { RARES } from '../../config/rares';
-import type { RegionId } from '../../config/regions';
+import { RARES } from '#configuracao/raros/raros';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import { getCitySummary } from '#regras/conquistas/resumo-da-partida';
+import type { GameState } from '#regras/partida/estado';
 import { type TextKey, t } from '../../locales';
-import { getCitySummary } from '../../sim/run-summary';
-import type { GameState } from '../../sim/state';
 import { formatCount, formatDuration } from '../format';
 import { createElement } from '../hud/dom';
 import '../styles/screens.css';

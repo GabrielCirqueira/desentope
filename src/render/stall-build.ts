@@ -13,7 +13,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { STALL_BUILD } from '../config/stall-build';
+import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
 
 const size = new Vector3();
 const at = new Matrix4();

@@ -1,11 +1,11 @@
 import { Mesh, MeshBasicMaterial, type Object3D, PlaneGeometry, type Scene, Vector3 } from 'three';
-import { BIG_SHOW } from '../config/big-show';
-import { FEEL } from '../config/feel';
-import { bigProgress } from '../sim/big-objects';
-import type { GameEvent } from '../sim/events';
-import type { RegionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
-import type { Target } from '../sim/targets';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { BIG_SHOW } from '#configuracao/objetos-grandes/espetaculo';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { bigProgress } from '#regras/objetos-grandes/objetos-grandes';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import type { RegionData } from '#regras/regioes/dados-da-regiao';
 import { waiting } from './big-wait';
 import type { ModelStore } from './model-loader';
 import type { PileShape } from './pile-feel';

@@ -15,13 +15,13 @@ import {
   type Scene,
   SphereGeometry,
 } from 'three';
-import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
-import { PLAZA_PORTALS } from '../config/regions';
-import { REPAIRS } from '../config/repairs';
-import { SHOPS } from '../config/shops';
-import type { GameEvent } from '../sim/events';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { PLAZA_LIFE as LIFE } from '#configuracao/praca/praca-viva';
+import { REPAIRS } from '#configuracao/reabertura/consertos';
+import { SHOPS } from '#configuracao/reabertura/lojas';
+import { PLAZA_PORTALS } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 import { createPlazaScenery } from './plaza-scenes';
 

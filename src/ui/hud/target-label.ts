@@ -1,16 +1,16 @@
-import { HUD } from '../../config/hud';
-import type { RegionId } from '../../config/regions';
-import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
-import type { GariToolId } from '../../config/tools';
+import { TOOLBAR, TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { HUD } from '#configuracao/painel/painel';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import { cartPrompt } from '#regras/feira/carrinho';
+import { rakeCount, rakeRoom } from '#regras/ferramentas/rastelo/rastelo';
+import { getNearbyInteraction } from '#regras/jogador/ponto-ao-alcance';
+import { getTargetHint } from '#regras/lixo/alvos/alvo-na-mira';
+import { nearbyToy } from '#regras/parque/brinquedos';
+import type { GameState } from '#regras/partida/estado';
+import { getRevivalHint, type RevivalHint } from '#regras/reabertura/o-que-mostrar-na-mira';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { type TextKey, t } from '../../locales';
-import { getTargetHint } from '../../sim/aim-target';
-import { cartPrompt } from '../../sim/cart';
-import { getNearbyInteraction } from '../../sim/interactions';
-import { rakeCount, rakeRoom } from '../../sim/rake';
-import { dataOf } from '../../sim/region-data';
-import { getRevivalHint, type RevivalHint } from '../../sim/revival-hint';
-import type { GameState } from '../../sim/state';
-import { nearbyToy } from '../../sim/toys';
 import { createElement } from './dom';
 import { createKey } from './key';
 

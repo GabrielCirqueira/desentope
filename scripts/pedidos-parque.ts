@@ -1,13 +1,14 @@
 // F35: o robô cumpre os 5 pedidos do parque (tópico 194), cada um oferecido pelo próprio jogo.
 // Uso: npx vite-node scripts/pedidos-parque.ts
-import { REQUESTS } from '../src/config/requests';
-import { GARI_TOOL_IDS } from '../src/config/tools';
-import { getVisibleRares } from '../src/sim/rares';
-import { dataOf } from '../src/sim/region-data';
-import { enterRegion } from '../src/sim/regions';
-import { offerRequest } from '../src/sim/requests';
-import { residentPose } from '../src/sim/residents';
-import { createInitialState, type GameState } from '../src/sim/state';
+
+import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
+import { REQUESTS } from '#configuracao/pedidos/pedidos';
+import { residentPose } from '#regras/moradores/moradores';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { offerRequest } from '#regras/pedidos/pedidos';
+import { getVisibleRares } from '#regras/raros/raros';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
+import { enterRegion } from '#regras/regioes/regioes';
 import { fulfill } from '../tests/bot/requests';
 import { acceptRequest } from '../tests/bot/revival';
 

@@ -8,11 +8,11 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { COIN_BURST } from '../config/coin-burst';
-import { OPEN_SHOP } from '../config/reopening-view';
-import type { GameEvent } from '../sim/events';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { COIN_BURST } from '#configuracao/objetos-grandes/moedas-que-saltam';
+import { OPEN_SHOP } from '#configuracao/regioes/portoes-na-tela';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 const RENT = OPEN_SHOP.rent;
 const dummy = new Object3D();

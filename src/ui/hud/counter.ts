@@ -1,7 +1,7 @@
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import type { GameState } from '#regras/partida/estado';
+import { getDirtLeft } from '#regras/partida/progresso';
 import { t } from '../../locales';
-import { getDirtLeft } from '../../sim/progress';
-import type { GameState } from '../../sim/state';
 import { formatCount } from '../format';
 import { createElement, createText } from './dom';
 

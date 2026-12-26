@@ -10,12 +10,12 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
-import { RARE_HINT, RARE_VIEW, type RareId } from '../config/rares';
-import type { GameEvent } from '../sim/events';
-import { getHiddenRareNear } from '../sim/rare-hint';
-import { getVisibleRareItems } from '../sim/rares';
-import type { VisibleRareItem } from '../sim/region-coins';
-import type { GameState } from '../sim/state';
+import { RARE_HINT, RARE_VIEW, type RareId } from '#configuracao/raros/raros';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { getHiddenRareNear } from '#regras/raros/pista-de-raro';
+import { getVisibleRareItems } from '#regras/raros/raros';
+import type { VisibleRareItem } from '#regras/regioes/moedas-antigas';
 import { getGlow } from './glow';
 import type { ModelStore } from './model-loader';
 

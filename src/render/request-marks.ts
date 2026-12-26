@@ -9,12 +9,12 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
-import { REQUEST_MARKS as MARKS } from '../config/request-card';
-import { REQUESTS } from '../config/requests';
-import { RESIDENTS_VIEW } from '../config/residents-view';
-import { dataOf } from '../sim/region-data';
-import { residentPose } from '../sim/residents';
-import type { GameState } from '../sim/state';
+import { RESIDENTS_VIEW } from '#configuracao/moradores/moradores-na-tela';
+import { REQUEST_MARKS as MARKS } from '#configuracao/pedidos/cartao-do-pedido';
+import { REQUESTS } from '#configuracao/pedidos/pedidos';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 const dummy = new Object3D();
 

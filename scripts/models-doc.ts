@@ -2,9 +2,9 @@
 // conhece, o que o jogo carrega e o que de fato usa. Uso: npx vite-node scripts/models-doc.ts
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FLOOR_MODELS } from '../src/config/floor-tools';
-import { LAYERS } from '../src/config/layers';
-import { MODELS } from '../src/config/models';
+import { MODELS } from '#configuracao/cena/modelos';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import { FLOOR_MODELS } from '#configuracao/lodo/escovoes';
 import {
   getDetailedTargetModels,
   getLayerModels,

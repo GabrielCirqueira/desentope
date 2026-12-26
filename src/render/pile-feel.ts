@@ -1,4 +1,4 @@
-import { FEEL } from '../config/feel';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
 
 /** O que se vê do monte neste quadro: o tamanho suavizado e o quanto ele se inclina. */
 export interface PileShape {

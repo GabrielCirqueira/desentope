@@ -1,13 +1,13 @@
 // O robô do lote 9: conserta o que está limpo, reabre as lojas liberadas e aceita os pedidos que
 // aparecem, contando a ida, a volta e o tempo de segurar o E (tópico 178).
-import { REPAIR } from '../../src/config/repairs';
-import { SHOP } from '../../src/config/shops';
-import { dataOf } from '../../src/sim/region-data';
-import { canPay, repairStage } from '../../src/sim/repairs';
-import { residentPose } from '../../src/sim/residents';
-import { doorPoint, shopStage } from '../../src/sim/shops';
-import type { GameState } from '../../src/sim/state';
-import { getStats } from '../../src/sim/stats';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { SHOP } from '#configuracao/reabertura/lojas';
+import { getStats } from '#regras/comercio/numeros-das-melhorias';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { canPay, repairStage } from '#regras/reabertura/consertos';
+import { doorPoint, shopStage } from '#regras/reabertura/lojas';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { step } from '../helpers/passo-vigiado';
 import { placeAt } from '../helpers/stand';
 

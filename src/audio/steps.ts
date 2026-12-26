@@ -1,11 +1,12 @@
 // Qual passo soa debaixo do pé: água, lodo, terra, grama, madeira ou pedra.
-import { PLAZA_BASE } from '../config/layout';
-import { AUDIO, SOUND_LIFE, type SoundName } from '../config/sounds';
-import { TOYS } from '../config/toys';
-import { dataOf } from '../sim/region-data';
-import { hasSludgeAt } from '../sim/sludge';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+
+import { TOYS } from '#configuracao/parque/brinquedos';
+import { PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { AUDIO, SOUND_LIFE, type SoundName } from '#configuracao/som/sons';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import { hasSludgeAt } from '#regras/lodo/lodo';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 /** Barracas montadas e o coreto são de madeira. */
 function onDeck(state: GameState): boolean {

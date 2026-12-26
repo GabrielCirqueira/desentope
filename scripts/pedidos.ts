@@ -1,10 +1,11 @@
 // F20: o robô cumpre os 10 pedidos da praça, e 200 sorteios para ver que nenhum pede o impossível.
 // Uso: npx vite-node scripts/pedidos.ts
-import { REQUESTS } from '../src/config/requests';
-import { GARI_TOOL_IDS } from '../src/config/tools';
-import { offerRequest } from '../src/sim/requests';
-import { residentPose } from '../src/sim/residents';
-import { createInitialState, type GameState } from '../src/sim/state';
+
+import { GARI_TOOL_IDS } from '#configuracao/ferramentas/comum/ferramentas';
+import { REQUESTS } from '#configuracao/pedidos/pedidos';
+import { residentPose } from '#regras/moradores/moradores';
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { offerRequest } from '#regras/pedidos/pedidos';
 import { fulfill } from '../tests/bot/requests';
 import { acceptRequest } from '../tests/bot/revival';
 

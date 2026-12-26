@@ -1,6 +1,6 @@
 import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
-import { FEEL } from '../../config/feel';
-import { JET } from '../../config/tool-feel';
+import { JET } from '#configuracao/ferramentas/comum/sensacao-na-mao';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
 import type { Particles } from '../particles';
 import type { ToolView } from '../tool-view';
 import { createSuctionStream } from './suction-stream';

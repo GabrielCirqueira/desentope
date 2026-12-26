@@ -1,7 +1,7 @@
 // O vendedor da feira (lote 10): uma fala de vez em quando, vinda da barraca montada mais perto.
-import { SOUND_LIFE } from '../config/sounds';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { SOUND_LIFE } from '#configuracao/som/sons';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import type { AudioEngine } from './audio-engine';
 
 const between = ([min, max]: readonly number[]): number =>

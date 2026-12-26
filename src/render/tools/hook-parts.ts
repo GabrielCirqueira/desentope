@@ -1,5 +1,5 @@
 import { BufferGeometry, Group, Mesh, type Object3D } from 'three';
-import { HOOK_VIEW } from '../../config/hook-view';
+import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 
 /** Fica só com os triângulos de um lado da altura de corte; os pontos são os mesmos do original. */
 function cut(source: BufferGeometry, keepBelow: boolean): BufferGeometry {

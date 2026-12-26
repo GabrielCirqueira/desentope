@@ -1,8 +1,8 @@
 import { Color } from 'three';
-import { GRASS_RISE, WET } from '../config/feel';
-import { PLAZA_BASE } from '../config/layout';
-import { COAT, LOOK } from '../config/look';
-import { AREA_CENTERS } from '../config/placement';
+import { COAT, LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { AREA_CENTERS } from '#configuracao/lixo/espalhamento';
+import { GRASS_RISE, WET } from '#configuracao/lixo/sensacao-da-puxada';
+import { PLAZA_BASE } from '#configuracao/regioes/mapa';
 import { SLUDGE_GLSL } from './sludge-view';
 import { FOG_THEN_TONE } from './tone';
 

@@ -1,6 +1,6 @@
 import { type Object3D, type Scene, Vector3 } from 'three';
-import { FINALE, FINALE_VIEW } from '../config/finale';
-import type { GameState } from '../sim/state';
+import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
+import type { GameState } from '#regras/partida/estado';
 import type { ModelStore } from './model-loader';
 import { castShadows } from './static-object';
 

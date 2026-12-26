@@ -1,6 +1,6 @@
 // O que o objeto grande faz no lugar antes de voar: a betoneira gira, o barco arrasta, a piscina
 // murcha (F28 e F29).
-import { BIG_SHOW } from '../config/big-show';
+import { BIG_SHOW } from '#configuracao/objetos-grandes/espetaculo';
 import type { Flight } from './big-object-view';
 
 /** `share` vai de 0 a 1 durante a espera. */

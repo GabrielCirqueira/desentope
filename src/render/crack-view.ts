@@ -1,11 +1,11 @@
 // A rachadura da marreta 20: corre pelo chão a partir da batida e some.
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, type Scene } from 'three';
-import { CRACK_VIEW } from '../config/swing-view';
-import { MILESTONES } from '../config/tool-milestones';
-import type { GameEvent } from '../sim/events';
-import { dataOf } from '../sim/region-data';
-import type { GameState } from '../sim/state';
-import { getPlazaWaterMeters } from '../sim/water';
+import { MILESTONES } from '#configuracao/ferramentas/comum/marcos-de-nivel';
+import { CRACK_VIEW } from '#configuracao/ferramentas/golpe/golpe-na-tela';
+import { getPlazaWaterMeters } from '#regras/agua/agua';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 
 const POINTS = CRACK_VIEW.segments + 1;
 /** Dois triângulos por trecho. */

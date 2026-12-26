@@ -1,7 +1,6 @@
-import { LAYERS } from '../config/layers';
-import { getLayoutModels, PLAZA_BASE } from '../config/layout';
-import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '../config/market-areas';
-import type { ModelName } from '../config/models';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '#configuracao/feira/areas-da-feira';
+import { TOOL_FEEL } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 import {
   BIG_MODELS,
   DIRT_MODELS,
@@ -10,9 +9,10 @@ import {
   MARKET_BIG_MODELS,
   PARK_BIG_MODELS,
   PILE_MODELS,
-} from '../config/placement';
-import { RARES } from '../config/rares';
-import { TOOL_FEEL } from '../config/tool-feel';
+} from '#configuracao/lixo/espalhamento';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import { RARES } from '#configuracao/raros/raros';
+import { getLayoutModels, PLAZA_BASE } from '#configuracao/regioes/mapa';
 
 /** Os lixos de cada camada em jogo. Todos carregam na abertura, para a troca não engasgar. */
 export function getLayerModels(layerCount: number): ModelName[] {

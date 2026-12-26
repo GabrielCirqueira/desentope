@@ -1,9 +1,10 @@
 // Liga o E aos cartões e as teclas 1 a 8, X e a rodinha à barra de ferramentas.
-import { TOOLBAR_SLOTS } from '../config/toolbar';
-import type { GariToolId } from '../config/tools';
-import type { UPGRADE_IDS } from '../config/upgrades';
-import { finaleBusy } from '../sim/state';
-import { canBuy } from '../sim/upgrades';
+
+import type { UPGRADE_IDS } from '#configuracao/comercio/melhorias';
+import { TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { canBuy } from '#regras/comercio/melhorias';
+import { finaleBusy } from '#regras/partida/estado';
 import type { Hud } from '../ui/hud/hud';
 import { createQuickShop } from '../ui/hud/quick-shop';
 import type { Game } from './game';

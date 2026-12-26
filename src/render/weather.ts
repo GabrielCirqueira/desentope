@@ -1,5 +1,5 @@
 import { Color, type DirectionalLight, type Fog, type HemisphereLight, type Scene } from 'three';
-import { MOMENTS, type Moment, WEATHER } from '../config/weather';
+import { MOMENTS, type Moment, WEATHER } from '#configuracao/ambiente/clima';
 import type { SkyView } from './sky';
 
 type ColorKey =

@@ -1,6 +1,6 @@
-import { MUSIC, MUSIC_BAR_SECONDS, type TrackName } from '../config/music';
-import { TOYS } from '../config/toys';
-import type { GameState } from '../sim/state';
+import { TOYS } from '#configuracao/parque/brinquedos';
+import { MUSIC, MUSIC_BAR_SECONDS, type TrackName } from '#configuracao/som/musicas';
+import type { GameState } from '#regras/partida/estado';
 
 /** O que toca agora; `null` é descanso, só com o som da praça. */
 export function pickTrack(state: GameState, inMenu: boolean): TrackName | null {

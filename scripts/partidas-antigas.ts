@@ -1,10 +1,10 @@
 // As partidas salvas por versões antigas abrem, continuam e terminam no robô (F46).
 // Os arquivos de `tests/saves/` saíram do robô de cada versão, nas marcas `antes-do-lote-*`.
 import { readFileSync } from 'node:fs';
+import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
+import { restoreState } from '#regras/partida/partida-salva';
 import { LIMITS } from '../src/app/storage.ts';
-import { BOT_TOOL_ORDER } from '../src/config/balance-goals.ts';
 import { parseSave } from '../src/platform/save-schema.ts';
-import { restoreState } from '../src/sim/snapshot.ts';
 import { playGame } from '../tests/bot/bot.ts';
 import { buyWell } from '../tests/bot/strategies.ts';
 

@@ -12,8 +12,8 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { LOOK } from '../config/look';
-import type { QualityPreset } from '../config/quality';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import type { QualityPreset } from '#configuracao/qualidade/niveis';
 
 export interface Reflection {
   readonly texture: Texture;

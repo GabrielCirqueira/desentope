@@ -1,9 +1,9 @@
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
+import { getFreeSpace } from '#regras/lixo/mochila/mochila';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { t } from '../../locales';
-import { getFreeSpace } from '../../sim/backpack';
-import { dataOf } from '../../sim/region-data';
-import type { GameState } from '../../sim/state';
-import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 const DEGREES = 180 / Math.PI;

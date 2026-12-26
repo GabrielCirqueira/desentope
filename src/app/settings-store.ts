@@ -1,4 +1,4 @@
-import { SETTINGS, type SettingKey, type Settings } from '../config/settings';
+import { SETTINGS, type SettingKey, type Settings } from '#configuracao/partida/opcoes';
 
 function sanitizeValue(key: SettingKey, value: unknown): number | boolean | string {
   const setting = SETTINGS[key];

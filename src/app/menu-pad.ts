@@ -1,5 +1,5 @@
 // Liga o controle às telas abertas. No jogo (sem tela), quem lê o controle são as regras.
-import { GAMEPAD } from '../config/gamepad';
+import { GAMEPAD } from '#configuracao/entrada/controle';
 import { watchDevice } from '../input/device';
 import { listenMenuPad, type MenuAction } from '../input/menu-pad';
 import { adjustSlider, clickBack, moveFocus, openScope, switchTab } from '../ui/screens/panel';

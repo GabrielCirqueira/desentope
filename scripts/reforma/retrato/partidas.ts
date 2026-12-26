@@ -1,12 +1,12 @@
 // As partidas do retrato: o robô joga e, a cada minuto de jogo, fica o resumo do arquivo salvo.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
+import type { GameState } from '#regras/partida/estado';
+import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
 import { LIMITS } from '../../../src/app/storage.ts';
-import { BOT_TOOL_ORDER } from '../../../src/config/balance-goals.ts';
-import type { GariToolId } from '../../../src/config/tools.ts';
 import { parseSave, serializeSave } from '../../../src/platform/save-schema.ts';
-import { restoreState, takeSnapshot } from '../../../src/sim/snapshot.ts';
-import type { GameState } from '../../../src/sim/state.ts';
 import { playCity, playGame } from '../../../tests/bot/bot.ts';
 import type { Route } from '../../../tests/bot/routes.ts';
 import { buyAtRandom, buyWell } from '../../../tests/bot/strategies.ts';

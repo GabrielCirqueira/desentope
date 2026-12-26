@@ -1,14 +1,14 @@
+import { PLAYER } from '#configuracao/jogador/corpo';
+import type { FloorToolKind } from '#configuracao/lodo/escovoes';
+import type { SoundName } from '#configuracao/som/sons';
+import { AUDIO } from '#configuracao/som/sons';
+import { getTool } from '#regras/comercio/numeros-das-melhorias';
+import { getFloorTool } from '#regras/lodo/escovao';
+import { getCleanPercent } from '#regras/partida/progresso';
 import { createAmbience } from '../audio/ambience';
 import { type AudioEngine, createAudioEngine } from '../audio/audio-engine';
 import { pickTrack } from '../audio/music-director';
 import { createSoundReactions, type Played } from '../audio/sound-reactions';
-import type { FloorToolKind } from '../config/floor-tools';
-import { PLAYER } from '../config/player';
-import type { SoundName } from '../config/sounds';
-import { AUDIO } from '../config/sounds';
-import { getFloorTool } from '../sim/floor-tool';
-import { getCleanPercent } from '../sim/progress';
-import { getTool } from '../sim/stats';
 import type { Game } from './game';
 import type { Screen } from './screens';
 

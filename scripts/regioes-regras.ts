@@ -1,12 +1,13 @@
 // Confere as regras de região sem abrir o jogo (tópico 184): ida e volta, salvamento, partida antiga e
 // andar nas três regiões. Uso: npx vite-node scripts/regioes-regras.ts
+
+import { createInitialState, type GameState } from '#regras/partida/estado';
+import { restoreState, takeSnapshot } from '#regras/partida/partida-salva';
+import { step } from '#regras/partida/passo';
+import { regionData } from '#regras/regioes/dados-da-regiao';
+import { enterRegion } from '#regras/regioes/regioes';
 import { LIMITS } from '../src/app/storage.ts';
 import { parseSave, serializeSave } from '../src/platform/save-schema.ts';
-import { regionData } from '../src/sim/region-data.ts';
-import { enterRegion } from '../src/sim/regions.ts';
-import { restoreState, takeSnapshot } from '../src/sim/snapshot.ts';
-import { createInitialState, type GameState } from '../src/sim/state.ts';
-import { step } from '../src/sim/step.ts';
 
 const SEED = 1;
 const WALK_STEPS = 6000;

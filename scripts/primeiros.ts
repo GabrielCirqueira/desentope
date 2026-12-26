@@ -1,16 +1,17 @@
 // F23: o minuto de cada novidade dos primeiros 15 minutos (tópico 177), em 10 sementes.
 // Uso: npx vite-node scripts/primeiros.ts
-import { NOVELTIES, type NoveltyId } from '../src/config/novelty';
-import { REPAIR, REPAIRS } from '../src/config/repairs';
-import { SHOPS } from '../src/config/shops';
-import { GARI_TOOL_COST } from '../src/config/tools';
-import { dataOf } from '../src/sim/region-data';
-import { canPay, repairStage } from '../src/sim/repairs';
-import { residentPose } from '../src/sim/residents';
-import { doorPoint } from '../src/sim/shops';
-import type { GameState } from '../src/sim/state';
-import { step } from '../src/sim/step';
-import type { Target } from '../src/sim/targets';
+
+import { GARI_TOOL_COST } from '#configuracao/ferramentas/comum/ferramentas';
+import { NOVELTIES, type NoveltyId } from '#configuracao/pedidos/novidades';
+import { REPAIR, REPAIRS } from '#configuracao/reabertura/consertos';
+import { SHOPS } from '#configuracao/reabertura/lojas';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { step } from '#regras/partida/passo';
+import { canPay, repairStage } from '#regras/reabertura/consertos';
+import { doorPoint } from '#regras/reabertura/lojas';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { playGame } from '../tests/bot/bot';
 import { cleanCircle } from '../tests/bot/requests';
 import { buyWell } from '../tests/bot/strategies';

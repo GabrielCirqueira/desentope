@@ -1,11 +1,11 @@
 // A venda que se vê (F08): a caçamba mais próxima recebe o lixo que sai da mochila.
 import type { Object3D, PerspectiveCamera, Scene } from 'three';
-import { LAYERS } from '../config/layers';
-import type { RegionId } from '../config/regions';
-import type { GameEvent } from '../sim/events';
-import { dataOf } from '../sim/region-data';
-import { areaInLine, piecesOut } from '../sim/selling';
-import type { GameState } from '../sim/state';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import { areaInLine, piecesOut } from '#regras/comercio/venda';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { createDumpsterView } from './dumpster-view';
 import type { ModelStore } from './model-loader';
 import { createSaleFlight } from './sale-flight';

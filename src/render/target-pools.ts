@@ -1,8 +1,11 @@
 import { type Material, Mesh, type Object3D, type Scene, ShaderMaterial } from 'three';
-import { AREAS } from '../config/areas';
-import { DRAW } from '../config/draw-distance';
-import { MARKET_AREAS, MARKET_LOOSE_MODELS, MARKET_PILE_MODELS } from '../config/market-areas';
-import type { ModelName } from '../config/models';
+import type { ModelName } from '#configuracao/cena/modelos';
+import {
+  MARKET_AREAS,
+  MARKET_LOOSE_MODELS,
+  MARKET_PILE_MODELS,
+} from '#configuracao/feira/areas-da-feira';
+import { AREAS } from '#configuracao/lixo/areas-da-praca';
 import {
   BIG_MODELS,
   DIRT_MODELS,
@@ -11,9 +14,10 @@ import {
   MARKET_BIG_MODELS,
   PARK_BIG_MODELS,
   PILE_MODELS,
-} from '../config/placement';
-import type { QualityPreset } from '../config/quality';
-import type { TargetKind } from '../config/targets';
+} from '#configuracao/lixo/espalhamento';
+import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
+import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
+import type { QualityPreset } from '#configuracao/qualidade/niveis';
 import { createInstancePool, type InstancePool } from './instance-pool';
 import type { ModelStore } from './model-loader';
 

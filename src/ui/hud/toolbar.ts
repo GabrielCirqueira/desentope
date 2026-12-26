@@ -1,10 +1,10 @@
-import { TOOLBAR, TOOLBAR_SLOTS } from '../../config/toolbar';
-import type { GariToolId } from '../../config/tools';
+import { TOOLBAR, TOOLBAR_SLOTS } from '#configuracao/ferramentas/comum/barra';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { toolTakes } from '#regras/ferramentas/comum/posse-e-troca';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { type TextKey, t } from '../../locales';
-import type { GameEvent } from '../../sim/events';
-import type { GameState } from '../../sim/state';
-import type { Target } from '../../sim/targets';
-import { toolTakes } from '../../sim/tool-rules';
 import '../styles/toolbar.css';
 import { createElement } from './dom';
 

@@ -1,13 +1,14 @@
 // Uma fila só para as faixas: área limpa e os quartos da praça, uma de cada vez.
-import { HUD } from '../../config/hud';
-import type { LayerId } from '../../config/layers';
-import type { RegionId } from '../../config/regions';
-import { REVIVAL } from '../../config/revival';
+
+import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
+import type { LayerId } from '#configuracao/lixo/resistencia';
+import { HUD } from '#configuracao/painel/painel';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { getCleanPercent } from '#regras/partida/progresso';
+import { getLayerRares } from '#regras/raros/raros';
 import { t } from '../../locales';
-import type { GameEvent } from '../../sim/events';
-import { getCleanPercent } from '../../sim/progress';
-import { getLayerRares } from '../../sim/rares';
-import type { GameState } from '../../sim/state';
 import { formatTime } from '../format';
 import { createElement, createText } from './dom';
 

@@ -1,5 +1,5 @@
 import { CustomToneMapping, ShaderChunk, type WebGLRenderer } from 'three';
-import { LOOK } from '../config/look';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 const ORIGINAL = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
 

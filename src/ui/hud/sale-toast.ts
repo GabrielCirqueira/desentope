@@ -1,7 +1,7 @@
 // O total da venda, acima da mira: "+$257" e, com a carga cheia, o quanto veio a mais.
-import { HUD } from '../../config/hud';
+import { HUD } from '#configuracao/painel/painel';
+import type { GameEvent } from '#regras/partida/eventos';
 import { t } from '../../locales';
-import type { GameEvent } from '../../sim/events';
 import { formatMoney } from '../format';
 import { createElement } from './dom';
 import '../styles/sale-toast.css';

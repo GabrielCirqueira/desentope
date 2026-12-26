@@ -23,7 +23,7 @@ export default async function prova(p: Palco): Promise<void> {
   // Os que andam: pergunta à regra onde estão e fica ao lado, olhando para eles.
   const pertoDe = async (pose: string, nome: string) => {
     const onde = await p.rodar(`(async () => {
-      const m = await import('/src/sim/residents.ts');
+      const m = await import('#regras/moradores/moradores');
       const s = window.__palco.estado;
       const at = m.${pose};
       const x = at.x - 3.2, z = at.z + 1.2;

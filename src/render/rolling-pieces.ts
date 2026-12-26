@@ -1,7 +1,7 @@
 // Pneu e metal puxados pelo gancho: saem do monte um atrás do outro e vêm rolando até a pessoa.
 import { Box3, Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
-import { HOOK_VIEW } from '../config/hook-view';
-import { LAYERS, type LayerId } from '../config/layers';
+import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
+import { LAYERS, type LayerId } from '#configuracao/lixo/resistencia';
 import type { ModelStore } from './model-loader';
 
 const ROLL = HOOK_VIEW.roll;

@@ -1,7 +1,7 @@
 import type { PerspectiveCamera } from 'three';
-import { BODY_FEEL } from '../config/body-feel';
-import { PLAYER } from '../config/player';
-import type { GameState } from '../sim/state';
+import { BODY_FEEL } from '#configuracao/jogador/balanco-do-corpo';
+import { PLAYER } from '#configuracao/jogador/corpo';
+import type { GameState } from '#regras/partida/estado';
 
 const approach = (value: number, target: number, amount: number): number =>
   value + Math.max(-amount, Math.min(amount, target - value));

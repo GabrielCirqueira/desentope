@@ -13,11 +13,11 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { FINALE_VIEW } from '../config/finale';
-import type { LowArea } from '../config/layout';
-import { LOOK } from '../config/look';
-import type { QualityPreset } from '../config/quality';
-import { WORLD } from '../config/world';
+import { WORLD } from '#configuracao/agua/agua-na-tela';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { FINALE_VIEW } from '#configuracao/final/cena-final';
+import type { QualityPreset } from '#configuracao/qualidade/niveis';
+import type { LowArea } from '#configuracao/regioes/mapa';
 import { getDetailTexture } from './detail-texture';
 import { WHIRL_FRAGMENT, WHIRL_VERTEX } from './effects/whirlpool';
 import { SLUDGE_GLSL, SLUDGE_UNIFORMS } from './sludge-view';

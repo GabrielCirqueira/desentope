@@ -1,4 +1,4 @@
-import type { Snapshot } from '../sim/snapshot';
+import type { Snapshot } from '#regras/partida/partida-salva';
 import { migrate, SAVE_VERSION } from './migrations';
 
 /** Limites que vêm dos números do jogo; quem chama é que os conhece. */

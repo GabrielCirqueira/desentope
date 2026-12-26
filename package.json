@@ -41,5 +41,16 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#configuracao/*": "./src/configuracao/*.ts",
+    "#regras/*": "./src/regras/*.ts",
+    "#desenho/*": "./src/desenho/*.ts",
+    "#interface/*": "./src/interface/*.ts",
+    "#som/*": "./src/som/*.ts",
+    "#entrada/*": "./src/entrada/*.ts",
+    "#textos/*": "./src/textos/*.ts",
+    "#plataforma/*": "./src/plataforma/*.ts",
+    "#aplicacao/*": "./src/aplicacao/*.ts"
   }
 }

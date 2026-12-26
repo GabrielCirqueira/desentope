@@ -1,8 +1,8 @@
 // As quatro melhorias sempre à vista, com a tecla: a que dá para comprar acende.
-import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
+import { UPGRADE_IDS, type UpgradeId } from '#configuracao/comercio/melhorias';
+import { canBuy, getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import type { GameState } from '../../sim/state';
-import { canBuy, getUpgradeCost, upgradeCap } from '../../sim/upgrades';
 import { formatMoney } from '../format';
 import { createElement, createText } from './dom';
 

@@ -1,9 +1,9 @@
 // O peso da ferramenta: ela chega atrasada na curva, inclina e, no lodo grosso, se arrasta.
 import type { Object3D } from 'three';
-import { FLOOR_TOOL_VIEW as VIEW } from '../../config/feel';
-import { getThicknessAt } from '../../sim/sludge';
-import type { GameState } from '../../sim/state';
-import { getStatsOf } from '../../sim/stats';
+import { FLOOR_TOOL_VIEW as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
+import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
+import { getThicknessAt } from '#regras/lodo/lodo';
+import type { GameState } from '#regras/partida/estado';
 
 const turn = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians));
 

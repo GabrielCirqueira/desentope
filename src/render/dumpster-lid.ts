@@ -9,7 +9,7 @@ import {
   type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SALE_VIEW } from '../config/interactions';
+import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
 
 const { lid: LID } = SALE_VIEW;
 

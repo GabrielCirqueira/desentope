@@ -1,4 +1,4 @@
-import { AUDIO, FANFARES, SOUNDS, type Sound, type SoundName } from '../config/sounds';
+import { AUDIO, FANFARES, SOUNDS, type Sound, type SoundName } from '#configuracao/som/sons';
 import { decode } from './decode';
 import { createFanfareQueue } from './fanfare-queue';
 import { createMusicPlayer } from './music';

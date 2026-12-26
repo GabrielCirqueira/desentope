@@ -8,10 +8,10 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FINALE_VIEW } from '../config/finale';
-import { SHELF } from '../config/interactions';
-import { RARES, type RareId } from '../config/rares';
-import type { GameState } from '../sim/state';
+import { FINALE_VIEW } from '#configuracao/final/cena-final';
+import { SHELF } from '#configuracao/jogador/pontos-de-uso';
+import { RARES, type RareId } from '#configuracao/raros/raros';
+import type { GameState } from '#regras/partida/estado';
 import type { ModelStore } from './model-loader';
 
 interface Niche {

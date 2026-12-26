@@ -6,7 +6,7 @@
 
 ## O jogo atual em resumo (lote 6)
 
-- **Mapa:** praça montada com o kit modular (`kit-modular.md`) a partir de `src/config/layouts/`. 8 áreas em volta do bueiro grande; caçambas, banca e prateleira na calçada.
+- **Mapa:** praça montada com o kit modular (`kit-modular.md`) a partir de `src/configuracao/regioes/mapas/`. 8 áreas em volta do bueiro grande; caçambas, banca e prateleira na calçada.
 - **Ação:** um botão. Segurando e andando, a ferramenta de chão (6 tipos, pelo Tamanho) limpa lodo, manchas e lixo solto; com a mira num monte, objeto grande ou ralo, puxa. Mais 24 raros escondidos.
 - **Melhorias:** Tamanho, Força, Velocidade e Mochila, em cartões (E) em qualquer lugar.
 - **Controles:** andar, correr, pular, agachar e deslizar, olhar, botão esquerdo, E, H e Esc; há suporte a controle.
@@ -185,7 +185,7 @@ Abrem pelo menu ou pela pausa e valem na hora. “Restaurar padrão” vale só 
 | Acessibilidade | Tremor da tela | 0 a 100% | 50% |
 | Acessibilidade | Reduzir brilhos | Sim, não | Não |
 
-A qualidade tem 3 níveis, em **Opções > Vídeo > Qualidade**: automática, leve, normal e alta. A troca vale na próxima vez que o jogo abrir. Os três têm a mesma cara; mudam só a nitidez e a distância. Os números estão em `src/config/quality.ts`.
+A qualidade tem 3 níveis, em **Opções > Vídeo > Qualidade**: automática, leve, normal e alta. A troca vale na próxima vez que o jogo abrir. Os três têm a mesma cara; mudam só a nitidez e a distância. Os números estão em `src/configuracao/qualidade/niveis.ts`.
 
 | | Leve | Normal | Alta |
 |---|---|---|---|

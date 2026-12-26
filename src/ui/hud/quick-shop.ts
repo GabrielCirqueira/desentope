@@ -1,7 +1,7 @@
 // Os cartões que abrem com E em qualquer lugar, por cima do jogo e sem pausar. Teclas 1 a 4.
-import { UPGRADE_IDS, type UpgradeId } from '../../config/upgrades';
+import { UPGRADE_IDS, type UpgradeId } from '#configuracao/comercio/melhorias';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import type { GameState } from '../../sim/state';
 import { createUpgradeCard } from '../components/upgrade-card';
 import { getCardModel } from '../components/upgrade-card-model';
 import '../styles/shop.css';

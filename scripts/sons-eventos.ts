@@ -1,16 +1,16 @@
 // Dispara cada acontecimento dos lotes 9 e 10 e confere qual som tocou (lote 10, tópico 198).
 
 import { execFileSync } from 'node:child_process';
+import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
+import { FINALE, FINALE_VIEW } from '#configuracao/final/cena-final';
+import { TOY_MOTION } from '#configuracao/parque/movimento-dos-brinquedos';
+import { REPAIR } from '#configuracao/reabertura/consertos';
+import { REOPENING_VIEW } from '#configuracao/regioes/portoes-na-tela';
+import { SOUNDS, type SoundName } from '#configuracao/som/sons';
+import type { GameEvent } from '#regras/partida/eventos';
 import type { AudioEngine } from '../src/audio/audio-engine.ts';
 import { EVENT_SOUNDS } from '../src/audio/reaction-map.ts';
 import { createSoundReactions } from '../src/audio/sound-reactions.ts';
-import { FINALE, FINALE_VIEW } from '../src/config/finale.ts';
-import { REOPENING_VIEW } from '../src/config/reopening-view.ts';
-import { REPAIR } from '../src/config/repairs.ts';
-import { SOUNDS, type SoundName } from '../src/config/sounds.ts';
-import { STALL_BUILD } from '../src/config/stall-build.ts';
-import { TOY_MOTION } from '../src/config/toy-motion.ts';
-import type { GameEvent } from '../src/sim/events.ts';
 
 const heard: string[] = [];
 const audio = {

@@ -7,7 +7,7 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { STREAM } from '../../config/tool-feel';
+import { STREAM } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 const matrix = new Matrix4();
 const position = new Vector3();

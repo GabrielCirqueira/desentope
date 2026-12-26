@@ -1,10 +1,10 @@
 // Quem anda pela cidade: chega pelo canto da rua, olha, acena, comemora e senta.
-import type { ModelName } from '../config/models';
-import { type COMPANY, RESIDENTS_VIEW as VIEW } from '../config/residents-view';
-import { dataOf } from '../sim/region-data';
-import type { ResidentPose } from '../sim/residents';
-import { hasSludgeAt } from '../sim/sludge';
-import type { GameState } from '../sim/state';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { type COMPANY, RESIDENTS_VIEW as VIEW } from '#configuracao/moradores/moradores-na-tela';
+import { hasSludgeAt } from '#regras/lodo/lodo';
+import type { ResidentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { type Body, type createCrowd, restingBody } from './crowd';
 import { lookAtPlayer, type Mood, move } from './person-moves';
 

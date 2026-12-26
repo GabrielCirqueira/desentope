@@ -1,7 +1,7 @@
+import { getStatsOf } from '#regras/comercio/numeros-das-melhorias';
+import { getBackpackCount } from '#regras/lixo/mochila/mochila';
+import type { GameState } from '#regras/partida/estado';
 import { t } from '../../locales';
-import { getBackpackCount } from '../../sim/backpack';
-import type { GameState } from '../../sim/state';
-import { getStatsOf } from '../../sim/stats';
 import { createElement, createText } from './dom';
 
 /** A mochila, embaixo à esquerda. Aparece na primeira peça recolhida. */

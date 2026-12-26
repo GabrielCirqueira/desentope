@@ -1,15 +1,16 @@
 // O desenho da região no mapa: a sujeira que falta, as lojas, os consertos, quem pede e onde se
 // está. Passar o mouse (ou o foco) numa loja diz o que falta e a vantagem dela.
-import { MAP_BOARD } from '../../config/map-board';
-import { SLUDGE } from '../../config/sludge';
+
+import { SLUDGE } from '#configuracao/lodo/lodo';
+import { MAP_BOARD } from '#configuracao/painel/mapa';
+import { cellX, cellZ } from '#regras/lodo/lodo-que-conta';
+import { residentPose } from '#regras/moradores/moradores';
+import type { GameState } from '#regras/partida/estado';
+import { getLayerRares } from '#regras/raros/raros';
+import { type ShopStage, shopStage } from '#regras/reabertura/lojas';
+import { hasPerk } from '#regras/reabertura/vantagens-das-lojas';
+import { dataOf } from '#regras/regioes/dados-da-regiao';
 import { type TextKey, t } from '../../locales';
-import { hasPerk } from '../../sim/perks';
-import { getLayerRares } from '../../sim/rares';
-import { dataOf } from '../../sim/region-data';
-import { residentPose } from '../../sim/residents';
-import { type ShopStage, shopStage } from '../../sim/shops';
-import { cellX, cellZ } from '../../sim/sludge-map';
-import type { GameState } from '../../sim/state';
 import { createElement } from '../hud/dom';
 
 const DEGREES = 180 / Math.PI;

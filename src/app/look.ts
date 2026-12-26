@@ -1,4 +1,4 @@
-import type { Settings } from '../config/settings';
+import type { Settings } from '#configuracao/partida/opcoes';
 import type { InputState } from '../input/input-state';
 
 /** Sensibilidade e eixo invertido valem sobre o movimento do mouse. 5 é o normal. */

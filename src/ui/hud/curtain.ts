@@ -1,4 +1,4 @@
-import { CURTAIN } from '../../config/curtain';
+import { CURTAIN } from '#configuracao/regioes/cortina';
 import { createElement } from './dom';
 
 export interface Curtain {

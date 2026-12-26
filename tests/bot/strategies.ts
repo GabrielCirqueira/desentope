@@ -1,6 +1,6 @@
-import { UPGRADE_IDS, type UpgradeId } from '../../src/config/upgrades';
-import type { GameState } from '../../src/sim/state';
-import { canBuy, getUpgradeCost, upgradeCap } from '../../src/sim/upgrades';
+import { UPGRADE_IDS, type UpgradeId } from '#configuracao/comercio/melhorias';
+import { canBuy, getUpgradeCost, upgradeCap } from '#regras/comercio/melhorias';
+import type { GameState } from '#regras/partida/estado';
 
 /** Devolve a melhoria a comprar agora, ou null para esperar. */
 export type Strategy = (state: GameState) => UpgradeId | null;

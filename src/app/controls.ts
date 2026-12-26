@@ -1,5 +1,5 @@
-import { GAMEPAD } from '../config/gamepad';
-import { MOUSE_LOCK } from '../config/mouse-lock';
+import { GAMEPAD } from '#configuracao/entrada/controle';
+import { MOUSE_LOCK } from '#configuracao/entrada/prender-o-mouse';
 import { createInputManager, type InputManager } from '../input/input-manager';
 import { listenKeyboardMouse } from '../input/keyboard-mouse';
 import { createPointerLock } from '../input/pointer-lock';

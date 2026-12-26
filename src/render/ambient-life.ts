@@ -15,13 +15,13 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { type LayoutItem, PLAZA_BASE } from '../config/layout';
-import { AREA_CENTERS } from '../config/placement';
-import { REPAIRS } from '../config/repairs';
-import { REVIVAL as R } from '../config/revival';
-import { isAreaCleared } from '../sim/areas';
-import { getCleanPercent } from '../sim/progress';
-import type { GameState } from '../sim/state';
+import { REVIVAL as R } from '#configuracao/lixo/area-quase-limpa';
+import { AREA_CENTERS } from '#configuracao/lixo/espalhamento';
+import { REPAIRS } from '#configuracao/reabertura/consertos';
+import { type LayoutItem, PLAZA_BASE } from '#configuracao/regioes/mapa';
+import { isAreaCleared } from '#regras/lixo/areas/areas';
+import type { GameState } from '#regras/partida/estado';
+import { getCleanPercent } from '#regras/partida/progresso';
 import type { ModelStore } from './model-loader';
 import { REVIVAL_UNIFORMS } from './revival-uniforms';
 

@@ -8,11 +8,11 @@ import {
   UniformsLib,
   UniformsUtils,
 } from 'three';
-import { AREAS } from '../config/areas';
-import { DRAW } from '../config/draw-distance';
-import { FEEL } from '../config/feel';
-import { TARGET_RADIUS_METERS } from '../config/placement';
-import type { Target } from '../sim/targets';
+import { AREAS } from '#configuracao/lixo/areas-da-praca';
+import { TARGET_RADIUS_METERS } from '#configuracao/lixo/espalhamento';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import { DRAW } from '#configuracao/qualidade/distancia-de-desenho';
+import type { Target } from '#regras/lixo/alvos/alvos';
 import { getDetailTexture } from './detail-texture';
 import { SLUDGE_GLSL, SLUDGE_UNIFORMS } from './sludge-view';
 

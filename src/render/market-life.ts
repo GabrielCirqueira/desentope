@@ -8,11 +8,11 @@ import {
   MeshBasicMaterial,
   Object3D,
 } from 'three';
-import { MARKET_LIFE as LIFE, STALL_PROPS } from '../config/market-life';
-import type { ModelName } from '../config/models';
-import { SCALE_NEEDLE } from '../config/stall-build';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import type { ModelName } from '#configuracao/cena/modelos';
+import { SCALE_NEEDLE } from '#configuracao/feira/montagem-da-barraca';
+import { MARKET_LIFE as LIFE, STALL_PROPS } from '#configuracao/feira/vida-da-feira';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 const dummy = new Object3D();

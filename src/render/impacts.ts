@@ -1,8 +1,8 @@
 // O que a praça faz em resposta: o caminhão, o tranco e a marca dos montes.
 import type { Scene } from 'three';
-import { FEEL } from '../config/feel';
-import type { GameEvent } from '../sim/events';
-import type { GameState } from '../sim/state';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
 import { createAmbientLife } from './ambient-life';
 import { createDrainView } from './drain-view';
 import type { ModelStore } from './model-loader';

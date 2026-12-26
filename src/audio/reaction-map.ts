@@ -1,4 +1,4 @@
-import type { GameEvent } from '../sim/events';
+import type { GameEvent } from '#regras/partida/eventos';
 
 /**
  * Todo acontecimento do jogo tem o som previsto aqui: o TypeScript reclama se um

@@ -12,13 +12,13 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { PLANTING } from '../config/planting';
-import type { RegionId } from '../config/regions';
-import { LAWN, STALL_VIEW } from '../config/reopening-view';
-import { STALL_BUILD } from '../config/stall-build';
-import { WATERING } from '../config/watering';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { STALL_BUILD } from '#configuracao/feira/montagem-da-barraca';
+import { PLANTING } from '#configuracao/parque/plantio';
+import { WATERING } from '#configuracao/parque/rega';
+import { LAWN, STALL_VIEW } from '#configuracao/regioes/portoes-na-tela';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 import { createPlantBuild, type PlantBuild } from './plant-build';
 import { createStallBuild, type StallBuild } from './stall-build';

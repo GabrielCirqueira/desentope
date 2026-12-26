@@ -1,9 +1,9 @@
 // Mais vida da praça (lote 9, tópico 165): o café, o cheiro da pipoca, a árvore e o carro.
 import { InstancedMesh, MeshBasicMaterial, Object3D, type Scene, SphereGeometry } from 'three';
-import { PLAZA_LIFE as LIFE } from '../config/plaza-life';
-import { REPAIRS } from '../config/repairs';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { PLAZA_LIFE as LIFE } from '#configuracao/praca/praca-viva';
+import { REPAIRS } from '#configuracao/reabertura/consertos';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 const GROUND = regionData('plaza').ground;

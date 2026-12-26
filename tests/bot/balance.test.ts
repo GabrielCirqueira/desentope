@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AREAS } from '../../src/config/areas';
-import { BALANCE_GOALS, BOT_TOOL_ORDER } from '../../src/config/balance-goals';
+import { AREAS } from '#configuracao/lixo/areas-da-praca';
+import { BALANCE_GOALS, BOT_TOOL_ORDER } from '#configuracao/partida/metas-de-ritmo';
 import { getLongestDull, getLongestWait, playCity, playGame, type Run } from './bot';
 import { formatReport } from './report';
 import { ROUTES, type Route } from './routes';

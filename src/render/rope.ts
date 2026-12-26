@@ -6,7 +6,7 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { HOOK_VIEW } from '../config/hook-view';
+import { HOOK_VIEW } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 
 const along = new Vector3();
 const side = new Vector3();

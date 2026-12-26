@@ -1,8 +1,8 @@
 // Quem mostra a região em que a pessoa está (lote 10, tópico 184): a praça fica escondida enquanto
 // se está fora, e a região de fora se monta ao entrar e se solta ao sair.
 import { Group, type Object3D, type Scene } from 'three';
-import type { RegionId } from '../config/regions';
-import type { GameState } from '../sim/state';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
 import { keepOutOfReflection } from './batch-parts';
 import type { ModelStore } from './model-loader';
 import { createRegionView, getRegionModels, type RegionView } from './region-view';

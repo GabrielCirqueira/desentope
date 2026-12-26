@@ -1,6 +1,6 @@
 // O passeio de câmera nos brinquedos e assentos: balança, desce, sobe e volta, ou fica sentado.
 import type { PerspectiveCamera } from 'three';
-import { SEATING, TOY_IDS, TOY_RIDE_CYCLES, TOY_RIDES } from '../config/toys';
+import { SEATING, TOY_IDS, TOY_RIDE_CYCLES, TOY_RIDES } from '#configuracao/parque/brinquedos';
 
 interface Spot {
   x: number;

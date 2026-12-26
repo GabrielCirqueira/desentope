@@ -1,12 +1,12 @@
 // Os alvos da região em que a pessoa está: ao trocar de região a reserva é refeita, porque cada
 // região tem a lista dela (lote 10, tópico 186).
 import type { PerspectiveCamera, Scene } from 'three';
-import { TARGET_COUNT } from '../config/areas';
-import type { QualityPreset } from '../config/quality';
-import type { RegionId } from '../config/regions';
-import type { GameEvent } from '../sim/events';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
+import { TARGET_COUNT } from '#configuracao/lixo/areas-da-praca';
+import type { QualityPreset } from '#configuracao/qualidade/niveis';
+import type { RegionId } from '#configuracao/regioes/regioes';
+import type { GameState } from '#regras/partida/estado';
+import type { GameEvent } from '#regras/partida/eventos';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 import { createTargetsView, type TargetsView } from './targets-view';
 

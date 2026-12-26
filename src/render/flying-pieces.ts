@@ -1,7 +1,7 @@
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
-import { FEEL } from '../config/feel';
-import { LAYERS, type Layer, type LayerId } from '../config/layers';
-import { getMaterial, type Material } from '../config/materials';
+import { getMaterial, type Material } from '#configuracao/lixo/materiais';
+import { LAYERS, type Layer, type LayerId } from '#configuracao/lixo/resistencia';
+import { FEEL } from '#configuracao/lixo/sensacao-da-puxada';
 import type { ModelStore } from './model-loader';
 
 interface Flight {

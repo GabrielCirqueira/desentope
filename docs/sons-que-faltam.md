@@ -1,6 +1,6 @@
 # Sons: o que existe, o que o jogo usa e o que falta
 
-Levantamento de 25/12/2026, feito contra o código (`src/config/sounds.ts`, `src/config/music.ts`, `src/config/nature.ts`, `src/audio/`) e contra os arquivos de `public/audio/`. Os números vieram de um script que lê as listas do código e compara com o que está no disco, e conferi à mão o que ele marcou como sem uso (ele errou uma vez: a bicicleta toca, está em `config/nature.ts`). Não ouvi os arquivos: o que digo sobre o conteúdo vem do nome e da pasta.
+Levantamento de 25/12/2026, feito contra o código (`src/configuracao/som/sons.ts`, `src/configuracao/som/musicas.ts`, `src/configuracao/som/natureza.ts`, `src/audio/`) e contra os arquivos de `public/audio/`. Os números vieram de um script que lê as listas do código e compara com o que está no disco, e conferi à mão o que ele marcou como sem uso (ele errou uma vez: a bicicleta toca, está em `config/nature.ts`). Não ouvi os arquivos: o que digo sobre o conteúdo vem do nome e da pasta.
 
 **Resumo:** 248 arquivos de som em `public/audio/` (cerca de 26 MB em disco; a conferência `make audio` conta 22,3 MB de 25 MB do limite). O código aponta para 147 deles. Desses, 3 pertencem a sons que nenhum evento toca (veja a seção 3), então **144 arquivos tocam de verdade**. Os outros **101 estão no disco sem referência nenhuma**: são de conjuntos antigos que o lote 5 substituiu.
 

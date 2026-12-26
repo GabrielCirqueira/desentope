@@ -1,6 +1,6 @@
 // A ferramenta de cada nível: a cabeça (alargada só na largura) e o cabo, tirados do modelo.
 import { Box3, type Material, Mesh, type Object3D, type Scene, type ShaderMaterial } from 'three';
-import { FLOOR_MODELS, FLOOR_TOOLS, type FloorToolKind } from '../../config/floor-tools';
+import { FLOOR_MODELS, FLOOR_TOOLS, type FloorToolKind } from '#configuracao/lodo/escovoes';
 import type { ModelStore } from '../model-loader';
 import { addBarRings } from './level-ring';
 

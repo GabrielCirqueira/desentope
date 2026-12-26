@@ -1,5 +1,5 @@
 // O antes e depois da região limpa, embaixo da faixa com o nome dela, por alguns segundos.
-import { FINALE } from '../../config/finale';
+import { FINALE } from '#configuracao/final/cena-final';
 import { type TextKey, t } from '../../locales';
 import { createElement } from './dom';
 

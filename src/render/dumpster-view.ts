@@ -1,6 +1,6 @@
 import { type Object3D, Vector3 } from 'three';
-import { SALE_VIEW } from '../config/interactions';
-import type { SellingState } from '../sim/selling';
+import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
+import type { SellingState } from '#regras/comercio/venda';
 import { createLid } from './dumpster-lid';
 import { createSaleDisplay } from './sale-display';
 

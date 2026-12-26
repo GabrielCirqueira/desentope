@@ -1,16 +1,16 @@
-import { AREAS } from '../config/areas';
-import { LAYERS } from '../config/layers';
-import { QUALITY, QUALITY_LEVELS, type QualityLevel } from '../config/quality';
-import { RARES } from '../config/rares';
-import { REGION_IDS } from '../config/regions';
-import { SAVE } from '../config/save';
-import { ACTIVITY_IDS } from '../config/targets';
-import { UPGRADE_IDS, UPGRADES } from '../config/upgrades';
+import { UPGRADE_IDS, UPGRADES } from '#configuracao/comercio/melhorias';
+import { AREAS } from '#configuracao/lixo/areas-da-praca';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import { ACTIVITY_IDS } from '#configuracao/lixo/tipos-de-alvo';
+import { SAVE } from '#configuracao/partida/salvamento';
+import { QUALITY, QUALITY_LEVELS, type QualityLevel } from '#configuracao/qualidade/niveis';
+import { RARES } from '#configuracao/raros/raros';
+import { REGION_IDS } from '#configuracao/regioes/regioes';
+import { createTargets } from '#regras/lixo/alvos/alvos';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import { type Platform, readSafely, writeSafely } from '../platform/platform';
 import { type LoadedSave, loadGame } from '../platform/save-game';
 import { parseAchievements, parseBestSeconds, type SaveLimits } from '../platform/save-schema';
-import { regionData } from '../sim/region-data';
-import { createTargets } from '../sim/targets';
 import { ACHIEVEMENTS_KEY } from './achievements';
 
 const SETTINGS_KEY = 'settings';

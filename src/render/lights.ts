@@ -1,6 +1,6 @@
 import { DirectionalLight, HemisphereLight, type Scene } from 'three';
-import { LIGHTING } from '../config/lighting';
-import { LOOK } from '../config/look';
+import { LIGHTING } from '#configuracao/ambiente/luz-fixa';
+import { LOOK } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 
 /** Só o sol faz sombra. */
 export function addLights(

@@ -6,10 +6,10 @@ import {
   type Scene,
   SphereGeometry,
 } from 'three';
-import { FIREWORKS } from '../../config/finale';
-import { REPAIRS } from '../../config/repairs';
-import { PARTY } from '../../config/residents';
-import { REVIVAL } from '../../config/revival';
+import { FIREWORKS } from '#configuracao/final/cena-final';
+import { REVIVAL } from '#configuracao/lixo/area-quase-limpa';
+import { PARTY } from '#configuracao/moradores/moradores';
+import { REPAIRS } from '#configuracao/reabertura/consertos';
 
 const fountain = REPAIRS[PARTY.fountainRepair] ?? REVIVAL.fountain;
 const dummy = new Object3D();

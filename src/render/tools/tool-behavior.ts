@@ -1,5 +1,5 @@
 import { type Object3D, Vector3 } from 'three';
-import { TOOL_VIEW, type ToolFeel } from '../../config/tool-feel';
+import { TOOL_VIEW, type ToolFeel } from '#configuracao/ferramentas/comum/sensacao-na-mao';
 
 /** Quanto de cada movimento, num momento da puxada. -1 a 1. */
 export interface Motion {

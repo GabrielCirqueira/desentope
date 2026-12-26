@@ -97,7 +97,7 @@ async function noJogo(p: Palco, { conferir, aperta, tela }: Ferramentas): Promis
 
 async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas): Promise<void> {
   const loja = (await p.rodar(
-    `(async () => (await import('/src/config/interactions.ts')).INTERACTIONS.shop)()`,
+    `(async () => (await import('#configuracao/jogador/pontos-de-uso')).INTERACTIONS.shop)()`,
   )) as { x: number; z: number };
   await vai(loja.x, loja.z + 2, 0);
   await aperta(2);
@@ -110,7 +110,7 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
     "(s) => { s.finale = { stage: 'done', seconds: 0 }; }",
   );
   const banco = (await p.rodar(
-    `(async () => { const r = (await import('/src/config/repairs.ts')).REPAIRS[0]; return { x: r.x, z: r.z }; })()`,
+    `(async () => { const r = (await import('#configuracao/reabertura/consertos')).REPAIRS[0]; return { x: r.x, z: r.z }; })()`,
   )) as { x: number; z: number };
   await vai(banco.x, banco.z - 1, Math.PI);
   await p.rodar('window.__pad.hold(2, true)');
@@ -129,7 +129,7 @@ async function nosLugares(p: Palco, { conferir, aperta, tela, vai }: Ferramentas
 
   await p.montar({ regiao: 'park', limpo: 99, dinheiro: 90_000, consertos: [...Array(21).keys()] });
   const brinquedo = (await p.rodar(`(async () => {
-    const { regionData } = await import('/src/sim/region-data.ts');
+    const { regionData } = await import('#regras/regioes/dados-da-regiao');
     const r = regionData('park').repairs.find((r) => r.whole === 'swing');
     return { x: r.x, z: r.z };
   })()`)) as { x: number; z: number };

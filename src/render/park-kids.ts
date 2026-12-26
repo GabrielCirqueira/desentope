@@ -1,11 +1,17 @@
 // Uma criança em cada brinquedo montado, mexendo junto com ele, quando o parque está meio limpo.
 import type { Group, Object3D } from 'three';
-import { KIDS_AT_PLAY } from '../config/park-life';
-import { RESIDENTS_VIEW } from '../config/residents-view';
-import { TOY_MOTION } from '../config/toy-motion';
-import { regionData } from '../sim/region-data';
-import type { GameState } from '../sim/state';
-import { seesawLift, slidePath, swingAngle, toyRule, toyWorld } from '../sim/toy-motion';
+import { RESIDENTS_VIEW } from '#configuracao/moradores/moradores-na-tela';
+import { TOY_MOTION } from '#configuracao/parque/movimento-dos-brinquedos';
+import { KIDS_AT_PLAY } from '#configuracao/parque/vida-do-parque';
+import {
+  seesawLift,
+  slidePath,
+  swingAngle,
+  toyRule,
+  toyWorld,
+} from '#regras/parque/movimento-dos-brinquedos';
+import type { GameState } from '#regras/partida/estado';
+import { regionData } from '#regras/regioes/dados-da-regiao';
 import type { ModelStore } from './model-loader';
 
 const { swing, seesaw, slide } = TOY_MOTION;

@@ -91,15 +91,15 @@ const shoot = (photo: Photo) => `(async () => {
   const photo = ${JSON.stringify(photo)};
   const g = window.__game;
   const view = window.__view;
-  const { jumpTo } = await import('/src/sim/jump.ts');
-  const { createInitialState } = await import('/src/sim/state.ts');
-  const { recount } = await import('/src/sim/sludge.ts');
+  const { jumpTo } = await import('#regras/desenvolvimento/pular-para');
+  const { createInitialState } = await import('#regras/partida/estado');
+  const { recount } = await import('#regras/lodo/lodo');
   const state = createInitialState(1);
   jumpTo(state, { cleanPercent: photo.percent });
   // Uma faixa limpa do sul para o norte, levemente torta.
   if (photo.sludge === 'lane') {
-    const { SLUDGE } = await import('/src/config/sludge.ts');
-    const { cellX, cellZ } = await import('/src/sim/sludge-map.ts');
+    const { SLUDGE } = await import('#configuracao/lodo/lodo');
+    const { cellX, cellZ } = await import('#regras/lodo/lodo-que-conta');
     for (let j = 0; j < SLUDGE.gridSize; j++) for (let i = 0; i < SLUDGE.gridSize; i++) {
       const middle = -6 - 0.12 * (cellZ(j) - 4);
       if (Math.abs(cellX(i) - middle) < 1.4 && cellZ(j) < 24 && cellZ(j) > -9) {

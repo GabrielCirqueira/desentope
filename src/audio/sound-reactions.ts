@@ -1,11 +1,11 @@
-import { SALE_VIEW } from '../config/interactions';
-import { LAYERS } from '../config/layers';
-import { getCrackStage, getMaterial } from '../config/materials';
-import type { ModelName } from '../config/models';
-import { AUDIO, type SoundName } from '../config/sounds';
-import type { TargetKind } from '../config/targets';
-import type { ToolId } from '../config/tools';
-import type { GameEvent } from '../sim/events';
+import type { ModelName } from '#configuracao/cena/modelos';
+import type { ToolId } from '#configuracao/ferramentas/comum/ferramentas';
+import { SALE_VIEW } from '#configuracao/jogador/pontos-de-uso';
+import { getCrackStage, getMaterial } from '#configuracao/lixo/materiais';
+import { LAYERS } from '#configuracao/lixo/resistencia';
+import type { TargetKind } from '#configuracao/lixo/tipos-de-alvo';
+import { AUDIO, type SoundName } from '#configuracao/som/sons';
+import type { GameEvent } from '#regras/partida/eventos';
 import type { AudioEngine } from './audio-engine';
 import { createLifeReactions } from './life-reactions';
 

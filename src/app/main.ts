@@ -1,5 +1,5 @@
 import type { WebGLRenderer } from 'three';
-import { QUALITY_PRESETS } from '../config/quality';
+import { QUALITY_PRESETS } from '#configuracao/qualidade/niveis';
 import type { Platform } from '../platform/platform';
 import { createWebPlatform } from '../platform/web';
 import { createAdaptiveResolution } from '../render/adaptive-resolution';

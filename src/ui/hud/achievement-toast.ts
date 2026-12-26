@@ -1,7 +1,7 @@
 // Os achados no alto à direita: raro e conquista, até dois de cada vez.
-import { ACHIEVEMENTS, type AchievementCode } from '../../config/achievements';
-import { HUD } from '../../config/hud';
-import { RARES, type RareId } from '../../config/rares';
+import { ACHIEVEMENTS, type AchievementCode } from '#configuracao/conquistas/conquistas';
+import { HUD } from '#configuracao/painel/painel';
+import { RARES, type RareId } from '#configuracao/raros/raros';
 import { t } from '../../locales';
 import { createElement } from './dom';
 

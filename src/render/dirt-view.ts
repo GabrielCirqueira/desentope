@@ -1,7 +1,7 @@
-import { WASH } from '../config/targets';
-import { type RegionData, regionData } from '../sim/region-data';
-import type { Target } from '../sim/targets';
-import { washProgress } from '../sim/washing';
+import { WASH } from '#configuracao/lixo/tipos-de-alvo';
+import { washProgress } from '#regras/ferramentas/mangueira/lavar';
+import type { Target } from '#regras/lixo/alvos/alvos';
+import { type RegionData, regionData } from '#regras/regioes/dados-da-regiao';
 
 const PLAZA = regionData('plaza');
 

@@ -10,7 +10,7 @@ import {
   type Scene,
   Vector3,
 } from 'three';
-import { CONFETTI } from '../../config/finale';
+import { CONFETTI } from '#configuracao/final/cena-final';
 
 const matrix = new Matrix4();
 const position = new Vector3();

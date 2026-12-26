@@ -1,7 +1,7 @@
 // O carrinho rodando (lote 10): volume e tom seguem a velocidade; parou, some em 0,2 s.
-import { PLAYER } from '../config/player';
-import { SOUND_LIFE } from '../config/sounds';
-import type { GameState } from '../sim/state';
+import { PLAYER } from '#configuracao/jogador/corpo';
+import { SOUND_LIFE } from '#configuracao/som/sons';
+import type { GameState } from '#regras/partida/estado';
 import type { AudioEngine } from './audio-engine';
 
 export function createCartSound(audio: AudioEngine) {

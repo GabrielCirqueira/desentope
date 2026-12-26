@@ -1,5 +1,5 @@
 // Cinco ordens de compra das ferramentas, e a rota cara (F40, tópicos 158 e 178).
-import type { GariToolId } from '../src/config/tools.ts';
+import type { GariToolId } from '#configuracao/ferramentas/comum/ferramentas';
 import { playGame, type Run } from '../tests/bot/bot.ts';
 import { formatTime } from '../tests/bot/report.ts';
 import { buyWell } from '../tests/bot/strategies.ts';

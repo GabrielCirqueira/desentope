@@ -1,4 +1,4 @@
-import { QUALITY } from '../config/quality';
+import { QUALITY } from '#configuracao/qualidade/niveis';
 
 /** Nome da placa que o navegador está usando de verdade, ou null se ele não diz. */
 export function readGpuName(

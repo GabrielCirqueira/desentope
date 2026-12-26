@@ -1,5 +1,5 @@
 import { CylinderGeometry, InstancedMesh, MeshBasicMaterial, Object3D, type Scene } from 'three';
-import { COIN_BURST } from '../config/coin-burst';
+import { COIN_BURST } from '#configuracao/objetos-grandes/moedas-que-saltam';
 
 const dummy = new Object3D();
 
