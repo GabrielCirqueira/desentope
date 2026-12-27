@@ -24,6 +24,7 @@
 > - **Lote 17, tópicos 309–328** → [PROGRESSO_ROADMAP_17.md](PROGRESSO_ROADMAP_17.md)
 > - **Lote 18, tópicos 329–347** → [PROGRESSO_ROADMAP_18.md](PROGRESSO_ROADMAP_18.md)
 > - **Lote 19, tópicos 348–365** → [PROGRESSO_ROADMAP_19.md](PROGRESSO_ROADMAP_19.md)
+> - **Lote 20, tópicos 366–376** → [PROGRESSO_ROADMAP_20.md](PROGRESSO_ROADMAP_20.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -388,3 +389,14 @@
 | 363 | Aluguel que se sente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 364 | Ritmo e dinheiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 365 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
+| 366 | Lama encostada no chão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
+| 367 | Sem muretas entre as passadas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 368 | Chão limpo parece limpo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 369 | Dinheiro na medida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 370 | Capítulo que fecha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 371 | Montar barraca sem confusão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 372 | Texto das missões que dá para ler | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 373 | Nada atravessa nada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 374 | Pedaços longe da cara | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 375 | Gente variada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 376 | Conferir uma vez e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |

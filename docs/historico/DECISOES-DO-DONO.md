@@ -90,3 +90,12 @@ O ralo em 3 segundos e a lama em uma passada encurtaram a cidade. O dono preferi
 | Tempo mexendo na sujeira | pelo menos 60% | pelo menos 58% |
 
 A cidade só limpando continua de 2h10 a 3h, que substitui as 2h25 do tópico 364.
+
+## Lote 20: trabalho mais rápido (27/12/2026)
+Só neste lote, no lugar das regras de conferência do `CLAUDE.md`:
+
+- em cada tópico, a checagem de tipos e os testes do que mudou;
+- foto só nos tópicos marcados, até 2 rodadas, no Ultra;
+- `make check` uma vez no fim de cada bloco; robô e quadros por segundo uma vez, no 376;
+- o que resistir a 3 tentativas é anotado e fica para depois;
+- mudou o arquivo salvo, os testes de partidas antigas rodam na hora.

@@ -67,6 +67,11 @@ float alturaDaLama(vec2 p, vec4 b) {
   float sobe = smoothstep(${numero(BARRANCO.sobeDesde)}, 1., l.r) * b.r * ${numero(LAMA.grossura)};
   return (sobe + l.g * ${numero(LAMA.cordaoEmMetros * BARRANCO.parteDoCordao)}) * (1. - l.a);
 }
+// De 0, na beirada e onde a lama é fina, a 1: quanto o morro sobe do piso até a linha da água.
+float morroDaLama(vec2 p) {
+  vec4 l = largaEm(p);
+  return smoothstep(${numero(BARRANCO.sobeDesde)}, ${numero(BARRANCO.passaDaAguaEm)}, l.r) * (1. - l.a);
+}
 vec3 corDaLama(float alto) {
   vec3 lama = mix(${cor(LAMA.corDoFundo)}, ${cor(LAMA.corDoAlto)}, alto) * uSludgeTint;
   #ifndef USE_COLOR_ALPHA

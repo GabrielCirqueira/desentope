@@ -48,10 +48,10 @@ void main() {
     float h = alturaDaLama(p, assadaEm(p));
     vec2 q = abs(position.xz);
     float longe = 1. - smoothstep(${glsl(MANTO.metros / 2 - MANTO.passagemEmMetros)}, ${glsl(MANTO.metros / 2)}, max(q.x, q.y));
-    float base = naAgua(p) ? max(chao, uAguaDaLama) : chao;
-    // Na água a beirada boia: afundada, apareceria um segundo contorno por baixo dela.
-    float afunda = base > chao + .01 ? -.003 : ${glsl(MANTO.abaixoDoChaoEmMetros)} + .035 * (1. - smoothstep(0., .02, h));
-    y = base < -5. ? -9. : base + h * longe - afunda;
+    // A lama nasce sempre do piso. Na água o morro cresce até passar dela; na beirada volta ao chão.
+    float funda = naAgua(p) ? max(0., uAguaDaLama - chao) : 0.;
+    float afunda = ${glsl(MANTO.abaixoDoChaoEmMetros)} + .035 * (1. - smoothstep(0., .02, h));
+    y = chao < -5. ? -9. : chao + funda * morroDaLama(p) + h * longe - afunda;
   }
   vW = vec3(p.x, y, p.y);
   vec4 mvPosition = viewMatrix * vec4(vW, 1.);
@@ -70,7 +70,7 @@ float longe = smoothstep(${glsl(LAMA.brilhoAcabaEmMetros.de)}, ${glsl(LAMA.brilh
 if (vFolha > .5) {
   float chao = terrenoEm(vW.xz);
   if (m.r < .4 || m.a > .9 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
-} else if ((m.r < .35 && m.g < .2) || (h < .004 && !naAgua(vW.xz))) discard;
+} else if ((m.r < .35 && m.g < .2) || h < .004) discard;
 const float passo = .05;
 float fina = 1. - m.a;
 float c = cobreDaLama(m.r) * ${glsl(LAMA.grossura)} * fina;
@@ -79,7 +79,7 @@ vec3 n = normalize(vec3(
   (h - alturaDaLama(vW.xz + vec2(0., passo), b)) / passo - c * b.b));
 n = normalize(mix(n, vec3(0., 1., 0.), longe * .35));
 float tom = tomDaLama(b.a, uCartoon);
-vec3 color = comRestos(corDaLama(tom), vW.xz) * mix(.45, 1., smoothstep(.005, .055, h));
+vec3 color = comRestos(corDaLama(tom), vW.xz) * mix(.85, 1., smoothstep(.005, .055, h));
 float rough = mix(mix(${glsl(LAMA.aspereza.fundo)}, ${glsl(LAMA.aspereza.alto)}, tom), .75, longe);`;
 
 /** A luz da lama. `ponto` é o trecho que acha `n`, `tom`, `color`, `rough` e `longe`. */

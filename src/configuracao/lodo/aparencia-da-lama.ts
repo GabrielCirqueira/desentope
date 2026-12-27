@@ -59,6 +59,8 @@ export const BARRANCO = {
   ladoEmPontos: 512,
   /** A altura começa a subir quando esta parte da volta tem lama. */
   sobeDesde: 0.42,
+  /** Com esta parte da volta em lama, o morro já passou da linha da água. */
+  passaDaAguaEm: 0.85,
   /** O cordão da beirada, borrado, fica com esta parte da altura. */
   parteDoCordao: 0.6,
 } as const;

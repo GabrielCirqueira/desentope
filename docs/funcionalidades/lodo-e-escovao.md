@@ -8,7 +8,7 @@ O Escovão tem **20 níveis**, comprados na melhoria Tamanho, e muda de forma: e
 
 Cada área tem um lodo mais grosso que a anterior. Uma passada limpa a faixa inteira, da ponta à ponta da borracha. Se a força não basta, a pessoa anda mais devagar, nunca a menos de 60% do passo (`src/regras/lodo/escovao/passo-do-escovao.ts`).
 
-**Resto não fica:** tira com menos de 20 cm entre dois lados limpos e ilhota com menos de 0,15 m² escorrem sozinhas em 1 segundo, perto de onde o Escovão passou nos últimos 5 segundos, e pagam como o resto (`src/regras/lodo/escorrer-fiapo.ts`). A lâmina vira para o lado em que se anda.
+**Resto não fica:** tira mais fina que 25% da largura do Escovão (de 20 a 80 cm) entre dois chãos limpos e ilhota com menos de 0,15 m² escorrem sozinhas em 1 segundo, perto de onde o Escovão passou nos últimos 5 segundos, e pagam como o resto (`src/regras/lodo/escorrer-fiapo.ts`). A lâmina vira para o lado em que se anda.
 
 | Nível | O que muda no jeito de usar |
 |---|---|
@@ -32,7 +32,7 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 4. `src/regras/lodo/escovao/pagar-lodo.ts` paga, e `src/regras/lodo/escovao/sem-parar.ts` cuida do multiplicador.
 5. `src/regras/lodo/fechar-bloco.ts` termina os blocos quase limpos e avisa com `blocoLimpo`.
 6. `src/desenho/lodo/mascara/mascara-da-lama.ts` mantém uma imagem mais fina que a grade, só de desenho, e pinta nela a passada na largura exata do Escovão. `src/desenho/lodo/lodo.ts` a entrega ao chão e à água.
-7. `src/desenho/lodo/lama/manto-de-lama.ts` levanta essa imagem numa malha de 12 m em volta de quem joga: é a lama grossa, com barranco. Longe dela o piso pinta a mesma lama, sem altura. No Leve não há malha. A altura vem de uma cópia borrada da máscara (`borrar-mascara.ts`, 512 pontos, refeita só onde mudou): o barranco tem uns 25 cm e a beirada sai lisa. O corte entre lama e piso continua na máscara fina. No Leve não há malha nem cópia. Embaixo dos montes a lama é mais fina e, quando eles saem, não passa de 12 cm.
+7. `src/desenho/lodo/lama/manto-de-lama.ts` levanta essa imagem numa malha de 12 m em volta de quem joga: é a lama grossa, com barranco. Longe dela o piso pinta a mesma lama, sem altura. No Leve não há malha. A altura vem de uma cópia borrada da máscara (`borrar-mascara.ts`, 512 pontos, refeita só onde mudou): o barranco tem uns 25 cm e a beirada sai lisa. O corte entre lama e piso continua na máscara fina. Com ou sem água, a lama nasce do piso: o morro sobe até passar da linha da água e, na beirada, volta ao chão. Embaixo dos montes a lama é mais fina e, quando eles saem, não passa de 12 cm.
 8. `src/desenho/lodo/lama/assar-lama.ts` faz uma vez, ao abrir, a imagem dos caroços. Nada disso é calculado a cada quadro.
 
 A cabeça desenhada tem a largura da faixa que limpa, em todos os níveis: o corpo do meio não estica, e quem cresce são as abas (`src/desenho/lodo/abas-do-escovao.ts`), inclusive com a espuma do nível 15. Ela não passa de 22% da altura da tela e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). Num vão estreito, a aba que encosta na parede dobra para trás, só no desenho.
