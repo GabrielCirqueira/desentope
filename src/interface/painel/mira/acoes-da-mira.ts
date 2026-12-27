@@ -62,6 +62,8 @@ function acaoDoPortao(
       texto: t('target.gateNeed', { preco: dinheiro(Math.max(0, dica.preco - estado.dinheiro)) }),
     };
   }
+  if (dica.etapa === 'ready' && dica.preco === 0)
+    return { chave: 'key.interact', texto: t('target.gateFree') };
   if (dica.etapa === 'ready')
     return { chave: 'key.interact', texto: t('target.gateReady', { preco: dinheiro(dica.preco) }) };
   return { chave: 'key.interact', texto: t('target.gateEnter', { nome }) };

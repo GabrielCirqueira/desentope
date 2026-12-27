@@ -92,7 +92,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **353. Ralo em 3 segundos**
 - [x] **354. A última sujeira aparece**
 - [x] **355. O final que a praça merece**
-- [ ] **356. O caminho até a Feira**
+- [x] **356. O caminho até a Feira**
 - [ ] **357. Pedido que conta sozinho**
 - [ ] **358. Pedido que se entende**
 - [ ] **359. Beirada de lama sem dentes**

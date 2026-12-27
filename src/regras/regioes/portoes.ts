@@ -17,6 +17,16 @@ export function ehRegiaoAberta(estado: EstadoDoJogo, id: IdDaRegiao): boolean {
   return pegarRegiao(id).aberto === null || estado.regioesAbertas.includes(id);
 }
 
+/** O bueiro da praça abriu: a Feira é o prêmio, de graça para quem ainda não pagou. */
+const ehPremio = ({ finale: final }: EstadoDoJogo, id: IdDaRegiao): boolean =>
+  id === 'market' && final.etapa === 'done';
+
+/** Praça pronta e Feira nunca visitada: é para lá que se vai agora. */
+export const ehHoraDaFeira = (estado: EstadoDoJogo): boolean =>
+  estado.regiao === 'plaza' &&
+  ehPremio(estado, 'market') &&
+  estado.lugaresDaRegiao.market === undefined;
+
 export type EtapaDoPortao = 'locked' | 'need' | 'ready' | 'enter';
 
 /**
@@ -25,7 +35,7 @@ export type EtapaDoPortao = 'locked' | 'need' | 'ready' | 'enter';
  */
 export function precoDoPortao(estado: EstadoDoJogo, id: IdDaRegiao): number {
   const regra = pegarRegiao(id).aberto;
-  if (!regra) return 0;
+  if (!regra || ehPremio(estado, id)) return 0;
   const gasto = areasProntas(estado, regra.from) >= pegarRegiao(regra.from).quantidadeDeAreas;
   return gasto
     ? Math.min(regra.precoEmDinheiro, Math.floor(estado.dinheiro))
@@ -60,15 +70,40 @@ export function abrirRegiao(
   return true;
 }
 
+/** Leva a pessoa para diante do portão; se já pode abrir, ele abre à vista dela. */
+export function levarAoPortao(estado: EstadoDoJogo, id: IdDaRegiao, eventos: EventoDoJogo[]): void {
+  const portal = PORTAIS_DA_PRACA.find((lugar) => lugar.to === id);
+  if (!portal || estado.regiao !== 'plaza') return;
+  const seno = Math.sin(portal.rotationY);
+  const cosseno = Math.cos(portal.rotationY);
+  const x = portal.x - seno * PORTAL.verAbrirEmMetros;
+  const z = portal.z - cosseno * PORTAL.verAbrirEmMetros;
+  const y = dadosDaRegiao('plaza').terreno.alturaEm(x, z) ?? estado.jogador.y;
+  // A pessoa olha para (-seno, -cosseno) do giro: de frente para a grade.
+  Object.assign(estado.jogador, { x, y, z, giro: portal.rotationY + Math.PI, inclinacao: 0 });
+  estado.jogadorAnterior = { ...estado.jogador };
+  abrirRegiao(estado, id, eventos);
+}
+
+/** A pessoa está olhando para o ponto. */
+function olhaPara({ jogador }: EstadoDoJogo, x: number, z: number): boolean {
+  const longe = Math.hypot(x - jogador.x, z - jogador.z);
+  if (longe < 0.1) return true;
+  const frente =
+    -Math.sin(jogador.giro) * (x - jogador.x) - Math.cos(jogador.giro) * (z - jogador.z);
+  return frente / longe >= PORTAL.olharParaGrade;
+}
+
 /** O portão ao alcance e para onde ele leva: na praça, os dois; fora dela, a volta. */
 export function portalProximoDaqui(estado: EstadoDoJogo): IdDaRegiao | null {
   const { jogador } = estado;
-  const perto = (x: number, z: number): boolean =>
-    Math.hypot(jogador.x - x, jogador.z - z) <= PORTAL.alcanceEmMetros;
+  const perto = (x: number, z: number, metros: number = PORTAL.alcanceEmMetros): boolean =>
+    Math.hypot(jogador.x - x, jogador.z - z) <= metros;
   if (estado.regiao === 'plaza') {
     return PORTAIS_DA_PRACA.find((portal) => perto(portal.x, portal.z))?.to ?? null;
   }
   const { gate: portao } = dadosDaRegiao(estado.regiao);
   if (portao === null) return null;
-  return perto(portao.position[0], portao.position[2]) ? portao.to : null;
+  const [x, , z] = portao.position;
+  return perto(x, z, PORTAL.voltaEmMetros) && olhaPara(estado, x, z) ? portao.to : null;
 }

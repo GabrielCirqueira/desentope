@@ -3,6 +3,7 @@
 export const textosDasRegioes = {
   'target.gateLocked': '{nome}: limpe mais {quantidade} áreas',
   'target.gateNeed': 'Abrir: falta {preco}',
+  'target.gateFree': 'Segure para abrir: é seu prêmio',
   'target.gateReady': 'Segure para abrir {preco}',
   'target.gateEnter': 'Entrar: {nome}',
   'region.marketArrival':

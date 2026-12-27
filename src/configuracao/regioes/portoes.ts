@@ -4,6 +4,12 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 /** O portão da praça para cada região: perto dele, o E abre (paga) ou entra. */
 export const PORTAL = {
   alcanceEmMetros: 3,
+  /** Dentro da região, a volta só aparece bem perto e olhando para a grade. */
+  voltaEmMetros: 2,
+  /** Cosseno do maior desvio do olhar que ainda conta como olhar para a grade. */
+  olharParaGrade: 0.6,
+  /** "Ir para a Feira" põe a pessoa a esta distância da grade, de frente. */
+  verAbrirEmMetros: 4.5,
   seguradaEmSegundos: 1.2,
   metrosParaCarregarAntes: 15,
 } as const;

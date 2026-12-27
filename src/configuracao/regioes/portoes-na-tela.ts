@@ -7,6 +7,16 @@ export const DESENHO_DO_PORTAL = {
   anguloAberto: -Math.PI / 2,
   puloDoConeEmSegundos: 0.6,
   puloDoConeEmMetros: 0.8,
+  /** A luz em volta do vão quando é hora de ir para lá. */
+  chamado: {
+    larguraEmMetros: 4.4,
+    alturaEmMetros: 3.4,
+    bordaEmMetros: 0.22,
+    cor: 0xffcf4d,
+    opacidade: 0.55,
+    opacidadeDoPulso: 0.3,
+    pulsosPorSegundo: 0.7,
+  },
 } as const;
 
 // Como a praça mostra consertos e portas.

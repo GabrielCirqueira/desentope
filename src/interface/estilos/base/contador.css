@@ -157,7 +157,6 @@
   color: var(--amarelo);
 }
 /* Praça pronta: a placa diz o que sobrou para fazer. */
-.contador.pronto .queda,
 .contador.pronto .area {
   display: none;
 }

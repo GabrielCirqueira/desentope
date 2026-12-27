@@ -13,6 +13,7 @@ import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { levarAoPortao } from '#regras/regioes/portoes';
 import { entrarRegiao } from '#regras/regioes/regioes';
 
 /** Compra só diante da barraca: melhoria ou ferramenta. */
@@ -41,6 +42,13 @@ function comemorar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   eventos.push({ type: 'festaDaCidade', perfeito: estado.cidadePerfeita });
 }
 
+/** As ações que põem a pessoa em outro lugar. */
+function levarPessoa(estado: EstadoDoJogo, acao: Acao, eventos: EventoDoJogo[]): void {
+  if (acao.type === 'entrarNaRegiao') atravessarPortao(estado, acao.regiao, eventos);
+  if (acao.type === 'irAoPortao') levarAoPortao(estado, acao.regiao, eventos);
+  if (acao.type === 'comemorar') comemorar(estado, eventos);
+}
+
 /** As ações de um clique só: vender, comprar, trocar de ferramenta e passar o portão. */
 export function rodarComandos(
   estado: EstadoDoJogo,
@@ -56,7 +64,6 @@ export function rodarComandos(
     if (acao.type === 'abrirColecao') estado.done.collection = true;
     if (acao.type === 'pularFinal') pularFinal(estado, eventos);
     if (acao.type === 'escolherFerramenta') escolherFerramenta(estado.ferramentas, acao.ferramenta);
-    if (acao.type === 'entrarNaRegiao') atravessarPortao(estado, acao.regiao, eventos);
-    if (acao.type === 'comemorar') comemorar(estado, eventos);
+    levarPessoa(estado, acao, eventos);
   }
 }

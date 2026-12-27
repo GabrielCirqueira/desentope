@@ -76,8 +76,14 @@
 - **Diferente do plano**: A lama que sobrava na calçada também some na cena, sem pagar; antes a praça "limpa" podia acabar com lama em volta. O dinheiro ganho é o do bolso mais o que foi gasto, porque o jogo não guardava essa conta. Saíram os dois avisos "Praça limpa" que repetiam a tela.
 - **Arquivos**: `src/regras/final/{final,resumo-da-praca}.ts`, `src/configuracao/final/cena-final.ts`, `src/desenho/final/antes-e-depois.ts`, `src/desenho/ambiente/ceu/quadras-em-volta.ts`, `src/interface/telas/progresso/resultado-da-praca.ts`, `src/interface/painel/progresso/contador.ts`, `src/regras/moradores/moradores.ts`, `src/regras/partida/partida-salva.ts`
 
-### ⏳ Tópico 356 — O caminho até a Feira
-- **Status**: Pendente
+### ✅ Tópico 356 — O caminho até a Feira
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Com a praça terminada, abrir a Feira é de graça para quem ainda não pagou. O portão ganha uma moldura de luz, e a seta e o feixe apontam para ele até a primeira visita, sem precisar marcar missão. "Ir para a Feira" põe a pessoa diante da grade, que se abre à vista dela. Dentro da feira e do parque, "Entrar: Praça" só aparece a menos de 2 metros e olhando para o portão. O número "−333.238" que ficava preso ao trocar de região agora some.
+- **Verificação**: 4 testes novos em `testes/regras/final/caminho-ate-a-feira.test.ts`: menos de 40 segundos pela tela e a pé, sem gastar; quem pagou antes não perde nem recebe; o Parque continua a $60.000; a volta só aparece olhando. Fotos olhadas da seta, da grade abrindo e da chegada, no Ultra.
+- **Pendente**: Não foi visto em movimento.
+- **Diferente do plano**: "Ir para a Feira" deixa a pessoa a 4,5 metros da grade aberta, e ela entra com E; não passa sozinha.
+- **Arquivos**: `src/regras/regioes/portoes.ts`, `src/regras/missoes/ponto-da-missao.ts`, `src/regras/partida/{acoes,comandos}.ts`, `src/desenho/regioes/{portoes,brilho-do-portao}.ts`, `src/configuracao/regioes/{portoes,portoes-na-tela}.ts`, `src/interface/painel/mira/acoes-da-mira.ts`
 
 ### ⏳ Tópico 357 — Pedido que conta sozinho
 - **Status**: Pendente

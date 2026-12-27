@@ -16,13 +16,19 @@ function criarQueda(pai: HTMLElement) {
   texto.elemento.hidden = true;
   let total = 0;
   let ate = 0;
-  return (perdido: number, agora: number): void => {
-    if (perdido >= PAINEL.pontosDaQuedaDoGrande) {
-      total = agora > ate ? perdido : total + perdido;
-      ate = agora + PAINEL.quedaEmSegundos;
-      texto.set(t('hud.drop', { valor: formatarQuantidade(total) }));
-    }
-    texto.elemento.hidden = agora > ate;
+  return {
+    somar(perdido: number, agora: number): void {
+      if (perdido >= PAINEL.pontosDaQuedaDoGrande) {
+        total = agora > ate ? perdido : total + perdido;
+        ate = agora + PAINEL.quedaEmSegundos;
+        texto.set(t('hud.drop', { valor: formatarQuantidade(total) }));
+      }
+      texto.elemento.hidden = agora > ate;
+    },
+    esconder(): void {
+      ate = 0;
+      texto.elemento.hidden = true;
+    },
   };
 }
 
@@ -80,6 +86,7 @@ export function criarContador(pai: HTMLElement) {
       if (estado.regiao !== 'plaza') {
         const { nome, porcentagem } = limpoDaqui(estado, area);
         caixa.classList.remove('pronto');
+        queda.esconder();
         titulo.set(t('hud.areaClean', { nome }));
         texto.set(t('hud.percent', { porcentagem }));
         // De volta à praça, o número pula direto, sem mostrar queda.
@@ -93,6 +100,7 @@ export function criarContador(pai: HTMLElement) {
       if (sobraDaPraca) {
         titulo.set(t('hud.plazaClean'));
         texto.set(escreverSobra(sobraDaPraca));
+        queda.esconder();
         escrito = -1;
         return;
       }
@@ -101,7 +109,7 @@ export function criarContador(pai: HTMLElement) {
       const agora = performance.now() / 1000;
       const dt = agora - tempo;
       tempo = agora;
-      queda(alvo >= 0 ? alvo - sobra : 0, agora);
+      queda.somar(alvo >= 0 ? alvo - sobra : 0, agora);
       alvo = sobra;
       // Partida nova ou carregada: o número pula direto.
       const pulos = mostrado < 0 || sobra > mostrado;

@@ -13,6 +13,7 @@ import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import { PORTAIS_DA_PRACA, type Portal } from '#configuracao/regioes/portoes';
 import { DESENHO_DO_PORTAL as VIEW } from '#configuracao/regioes/portoes-na-tela';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarBrilhoDoPortao } from '#desenho/regioes/brilho-do-portao';
 import { acrescentarJuntado } from '#desenho/regioes/juntar-pecas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -132,6 +133,7 @@ export function criarPortais(cena: Scene, modelos: AcervoDeModelos) {
   const rua = new Group();
   acrescentarPeca(rua, modelos, FIM_DA_RUA);
   acrescentarJuntado(cena, rua);
+  const brilhar = criarBrilhoDoPortao(cena);
   let primeiro = true;
   const portais = PORTAIS_DA_PRACA.map((portal) => {
     const y = TERRENO.alturaEm(portal.x, portal.z) ?? 0;
@@ -160,6 +162,7 @@ export function criarPortais(cena: Scene, modelos: AcervoDeModelos) {
   });
   return {
     atualizar(estado: EstadoDoJogo, dt: number): void {
+      brilhar(estado, dt);
       for (const [indice, portal] of portais.entries()) {
         const regras = PORTAIS_DA_PRACA[indice];
         if (regras) {
