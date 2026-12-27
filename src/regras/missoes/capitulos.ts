@@ -87,6 +87,18 @@ function passosDaArea(
   return [limpar, desentupir];
 }
 
+/**
+ * O objetivo da vez. Na feira, enquanto não há barraca, montar a primeira vem antes de limpar a
+ * área: é um objetivo curto. A ordem da lista não muda, porque a partida salva guarda a posição.
+ */
+function escolherPasso(estado: EstadoDoJogo, passos: readonly PassoDoCapitulo[]): number {
+  if (estado.regiao === 'market' && !estado.reabertura.consertado.some(Boolean)) {
+    const barraca = passos.findIndex(({ tipo }) => tipo === 'repair');
+    if (barraca >= 0) return barraca;
+  }
+  return passos.findIndex((passo) => passo.situacao !== 'feita');
+}
+
 export function listarCapitulos(estado: EstadoDoJogo, prisao: PrisaoDaMissao | null): Missao[] {
   const dados = dadosDe(estado);
   const areas = dados.consertos.map((_, indice) => areaDoConserto(dados, indice));
@@ -102,7 +114,7 @@ export function listarCapitulos(estado: EstadoDoJogo, prisao: PrisaoDaMissao | n
         ...situacaoDoConserto(estado, indice, prisao),
       });
     }
-    const passoAtual = passos.findIndex((passo) => passo.situacao !== 'feita');
+    const passoAtual = escolherPasso(estado, passos);
     const daVez = passos[passoAtual];
     const [x, z] = dados.centrosDaArea[area] ?? [0, 0];
     return {

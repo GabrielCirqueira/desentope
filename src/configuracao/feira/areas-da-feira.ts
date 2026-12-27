@@ -6,9 +6,6 @@ import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
-/** A feira paga mais por peça que a praça . */
-export const FATOR_DO_DINHEIRO_DA_FEIRA = 1.5;
-
 /** Peças a mais em cada monte da feira: alonga a região sem pedir mais lugar no mapa. */
 export const FATOR_DO_MONTE_DA_FEIRA = 5;
 
@@ -45,6 +42,8 @@ export const MODELOS_DO_SOLTO_DA_FEIRA: readonly (readonly NomeDoModelo[])[] = [
 interface AreaDaFeira {
   material: IdDoMaterial;
   second: IdDoMaterial;
+  /** Quanto paga cada peça. Cada área paga mais que a anterior, e a primeira, mais que o metal da praça. */
+  dinheiroPorPeca: number;
   montes: number;
   quantidadeDeGrandes: number;
   quantidadeDeSujeiras: number;
@@ -55,23 +54,47 @@ const PLANO: readonly AreaDaFeira[] = [
   {
     material: 'bags',
     second: 'bottles',
+    dinheiroPorPeca: 112,
     montes: 6,
     quantidadeDeGrandes: 4,
     quantidadeDeSujeiras: 5,
   },
-  { material: 'wood', second: 'bags', montes: 7, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 6 },
-  { material: 'mud', second: 'wood', montes: 7, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 6 },
+  {
+    material: 'wood',
+    second: 'bags',
+    dinheiroPorPeca: 114,
+    montes: 7,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 6,
+  },
+  {
+    material: 'mud',
+    second: 'wood',
+    dinheiroPorPeca: 116,
+    montes: 7,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 6,
+  },
   {
     material: 'bottles',
     second: 'wood',
+    dinheiroPorPeca: 118,
     montes: 6,
     quantidadeDeGrandes: 4,
     quantidadeDeSujeiras: 5,
   },
-  { material: 'wood', second: 'metal', montes: 8, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 7 },
+  {
+    material: 'wood',
+    second: 'metal',
+    dinheiroPorPeca: 120,
+    montes: 8,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 7,
+  },
   {
     material: 'metal',
     second: 'concrete',
+    dinheiroPorPeca: 122,
     montes: 8,
     quantidadeDeGrandes: 4,
     quantidadeDeSujeiras: 8,
@@ -83,7 +106,7 @@ function montar(plano: AreaDaFeira): RegrasDaArea {
   return {
     ...base,
     second: plano.second,
-    dinheiroPorPeca: base.dinheiroPorPeca * FATOR_DO_DINHEIRO_DA_FEIRA,
+    dinheiroPorPeca: plano.dinheiroPorPeca,
     montes: plano.montes,
     pecasDoMonte: Math.round(
       ((base.pecasDoMonte * plano.montes) / base.montes) * FATOR_DO_MONTE_DA_FEIRA,

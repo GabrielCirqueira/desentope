@@ -40,8 +40,14 @@
 - **Diferente do plano**: os toldos seguem com as cores do modelo; quem muda de cor são as placas. As barracas velhas barram a passagem, como as montadas. O freguês e o som de feira já existiam e continuam iguais. Placas, arco e lâmpadas são desenhados pelo código, sem modelo novo; não há modelo de varal nem de arco no projeto.
 - **Arquivos**: `src/configuracao/feira/rua-da-feira.ts`, `src/desenho/feira/`, `src/regras/jogador/paredes-que-mudam.ts`
 
-### ⏳ Tópico 352 — Um começo que anima
-- **Status**: Pendente
+### ✅ Tópico 352 — Um começo que anima
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: na Feira e no Parque o número grande é a porcentagem limpa da área, e o total da região fica menor, embaixo; cada área tem preço próprio por peça, sempre maior que o da anterior (Feira de $112 a $122, Parque de $124 a $134); a primeira missão da Feira é montar a barraca perto do portão; na primeira visita Seu Manoel diz onde está o carrinho de mão.
+- **Verificação**: teste novo com 3 casos: a mochila cheia da primeira área rende entre $25.000 e $32.000 com as melhorias do vídeo, a ordem dos preços sobe e o robô monta a primeira barraca em 17 segundos de jogo; olhei fotos da chegada e do contador; cidade com o robô (1 partida): 2h13m36s só limpando e 2h26m17s fazendo tudo.
+- **Pendente**: só limpando, a cidade fica abaixo de 2h25; já ficava antes deste tópico e será visto no 364.
+- **Diferente do plano**: fora das áreas, no meio da rua, o número mostra a porcentagem da região. As últimas áreas pagam menos por peça que antes ($122 no metal, em vez de $169,50), para a ordem subir sem disparar o dinheiro.
+- **Arquivos**: `src/configuracao/feira/areas-da-feira.ts`, `src/configuracao/parque/areas-do-parque.ts`, `src/regras/comercio/venda.ts`, `src/regras/missoes/capitulos.ts`, `src/interface/painel/progresso/`, `testes/regras/feira/comeco-da-feira.test.ts`
 
 ### ⏳ Tópico 353 — Ralo em 3 segundos
 - **Status**: Pendente

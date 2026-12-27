@@ -52,6 +52,13 @@ function avisoDeDinheiro(evento: EventoDoJogo): TextoDoAviso | null {
   }
 }
 
+/** O que há de novo na feira, na primeira vez. */
+const FALA_DA_CHEGADA: TextoDoAviso = {
+  titulo: t('resident.manoel'),
+  detalhe: t('region.marketArrival'),
+  tipo: 'pedido',
+};
+
 /** O aviso que cada evento da reabertura mostra, se mostrar algum. */
 function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso | null {
   switch (evento.type) {
@@ -77,6 +84,8 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
         detalhe: '',
         tipo: 'aluguel',
       };
+    case 'entrouNaRegiao':
+      return evento.primeiraVez && evento.regiao === 'market' ? FALA_DA_CHEGADA : null;
     case 'brinquedoUsado':
       return { titulo: t(`toy.${evento.id}` as ChaveDoTexto), detalhe: '', tipo: 'pedido' };
     case 'finalAcabou':
@@ -117,17 +126,22 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
   faixa.hidden = true;
   const mostrado: Aviso[] = [];
 
-  const empurrar = (titulo: string, detalhe: string, tipo: string): void => {
+  const empurrar = (texto: TextoDoAviso): void => {
+    const { titulo, detalhe, tipo } = texto;
+    const restante =
+      texto === FALA_DA_CHEGADA
+        ? PAINEL_DA_REABERTURA.falaEmSegundos
+        : PAINEL_DA_REABERTURA.avisoEmSegundos;
     const escrito = `${titulo}|${detalhe}`;
     const igual = mostrado.find((aviso) => aviso.escrito === escrito);
     if (igual) {
-      igual.restante = PAINEL_DA_REABERTURA.avisoEmSegundos;
+      igual.restante = restante;
       return;
     }
     const elemento = criarElemento(avisos, `aviso-vida ${tipo}`);
     linha(elemento, 'aviso-titulo', titulo);
     if (detalhe) linha(elemento, 'detalhe', detalhe);
-    mostrado.push({ escrito, elemento, restante: PAINEL_DA_REABERTURA.avisoEmSegundos });
+    mostrado.push({ escrito, elemento, restante });
     while (mostrado.length > PAINEL_DA_REABERTURA.avisosMostrados)
       mostrado.shift()?.elemento.remove();
   };
@@ -135,7 +149,7 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       const texto = avisoDoEvento(evento, dadosDe(estado));
-      if (texto) empurrar(texto.titulo, texto.detalhe, texto.tipo);
+      if (texto) empurrar(texto);
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       for (const [indice, item] of [...mostrado.entries()].reverse()) {

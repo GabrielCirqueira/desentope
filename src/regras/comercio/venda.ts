@@ -1,10 +1,8 @@
 // Vender o que está na mochila, segurando E na caçamba.
 import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
 import { VENDENDO } from '#configuracao/comercio/venda';
-import { FATOR_DO_DINHEIRO_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
-import { FATOR_DO_DINHEIRO_DO_PARQUE } from '#configuracao/parque/areas-do-parque';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { venderFator } from '#regras/feira/barracas';
 import {
@@ -31,20 +29,18 @@ export interface ParteDoBolso {
 }
 
 /**
- * O que uma peça da área paga aqui: o preço do material, mais caro na feira, com a vantagem das
- * barracas montadas. O preço de venda vem das camadas; o das áreas é o de quem paga sem mochila.
+ * O que uma peça da área paga aqui: na praça, o preço do material; fora dela, o da área. Com a
+ * vantagem das barracas montadas. O preço de venda vem das camadas; o das áreas é o de quem paga sem mochila.
  */
 export function valorDaPeca(estado: EstadoDoJogo, indice: number): number {
   const dados = dadosDe(estado);
   const area = dados.areas[indice];
   if (!area) return MATERIAIS[indice]?.dinheiroPorPeca ?? 0;
-  const base = MATERIAIS.find((material) => material.id === area.id)?.dinheiroPorPeca ?? 0;
-  const regiao = {
-    plaza: 1,
-    market: FATOR_DO_DINHEIRO_DA_FEIRA,
-    park: FATOR_DO_DINHEIRO_DO_PARQUE,
-  }[dados.id];
-  return base * regiao * venderFator(estado, area.id);
+  const base =
+    dados.id === 'plaza'
+      ? (MATERIAIS.find((material) => material.id === area.id)?.dinheiroPorPeca ?? 0)
+      : area.dinheiroPorPeca;
+  return base * venderFator(estado, area.id);
 }
 
 export function pegarValorDaMochila(estado: EstadoDoJogo): number {

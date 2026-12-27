@@ -5,6 +5,8 @@ export const textosDasRegioes = {
   'target.gateNeed': 'Abrir: falta {preco}',
   'target.gateReady': 'Segure para abrir {preco}',
   'target.gateEnter': 'Entrar: {nome}',
+  'region.marketArrival':
+    'O carrinho de mão está na sua frente. Encha ele de lixo e leve à caçamba.',
   'region.opened': '{nome} ABERTA!',
   'map.title': 'Mapa',
   'map.cleanLabel': 'Limpeza',

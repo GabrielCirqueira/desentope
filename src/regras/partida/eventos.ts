@@ -56,7 +56,7 @@ export type EventoDoJogo =
   | { type: 'vendaCaiu'; pecas: number; parte: number; area: number; cheio: number }
   | { type: 'melhoriaComprada'; melhoria: IdDaMelhoria; nivel: number }
   | { type: 'ferramentaTrocada'; ferramenta: IdDaFerramenta }
-  | { type: 'entrouNaRegiao'; regiao: IdDaRegiao }
+  | { type: 'entrouNaRegiao'; regiao: IdDaRegiao; primeiraVez: boolean }
   /** Comprou a ferramenta (nível 1) ou subiu o nível dela. */
   | { type: 'ferramentaComprada'; ferramenta: IdDaFerramentaDeGari; nivel: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */

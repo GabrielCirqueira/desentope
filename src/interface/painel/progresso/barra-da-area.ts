@@ -4,6 +4,7 @@ import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { t } from '#textos/textos';
 
@@ -40,19 +41,25 @@ export function criarBarraDaArea(pai: HTMLElement) {
   }
 
   return {
-    atualizar(estado: EstadoDoJogo): void {
+    /** Devolve a área mostrada: o número grande, fora da praça, fala da mesma. */
+    atualizar(estado: EstadoDoJogo): number {
       const area = escolherArea(estado);
       const regras = dadosDe(estado).areas[area];
       caixa.hidden = !regras;
       // Ao sair, a barra sobe com o que tinha.
-      if (!regras) return;
-      const porcentagem = pegarAreaEmPorcentagem(estado, area);
-      const chave = `${area}|${porcentagem}`;
-      if (chave === ultimo) return;
+      if (!regras) return area;
+      // Fora da praça o número grande já é o da área: a barra mostra o total da região.
+      const daRegiao = estado.regiao !== 'plaza';
+      const porcentagem = daRegiao
+        ? pegarLimpoEmPorcentagem(estado)
+        : pegarAreaEmPorcentagem(estado, area);
+      const chave = `${estado.regiao}|${area}|${porcentagem}`;
+      if (chave === ultimo) return area;
       ultimo = chave;
-      nome.set(t(`layer.${regras.id as IdDoMaterial}`));
+      nome.set(daRegiao ? t('hud.regionClean') : t(`layer.${regras.id as IdDoMaterial}`));
       textoDaPorcentagem.set(t('hud.percent', { porcentagem }));
       enchimento.style.width = `${porcentagem}%`;
+      return area;
     },
   };
 }

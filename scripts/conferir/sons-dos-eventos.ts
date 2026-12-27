@@ -60,7 +60,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'vendaCaiu', pecas: 1, parte: 0.5, area: 0, cheio: 0.1 }, ['coin', 'binLight']],
   [{ type: 'melhoriaComprada', melhoria: 'strength', nivel: 1 }, ['buy']],
   [{ type: 'ferramentaTrocada', ferramenta: 'shovel' }, ['prizeTool']],
-  [{ type: 'entrouNaRegiao', regiao: 'market' }, ['curtainUp']],
+  [{ type: 'entrouNaRegiao', regiao: 'market', primeiraVez: true }, ['curtainUp']],
   [{ type: 'ferramentaComprada', ferramenta: 'rake', nivel: 1 }, ['buy']],
   [{ type: 'ferramentaErrada', precisar: 'rake' }, ['backpackFull']],
   [{ type: 'alvoPreso', alvo: 0 }, ['backpackFull']],

@@ -3,14 +3,14 @@
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 
-export const FATOR_DO_DINHEIRO_DO_PARQUE = 2;
-
 /** Peças a mais em cada monte do parque. */
 export const FATOR_DO_MONTE_DO_PARQUE = 8;
 
 interface AreaDoParque {
   material: IdDoMaterial;
   second: IdDoMaterial;
+  /** Quanto paga cada peça. A primeira área paga mais que a média da feira. */
+  dinheiroPorPeca: number;
   montes: number;
   quantidadeDeGrandes: number;
   quantidadeDeSujeiras: number;
@@ -23,15 +23,24 @@ const PLANO: readonly AreaDoParque[] = [
   {
     material: 'leaves',
     second: 'mud',
+    dinheiroPorPeca: 124,
     montes: 6,
     quantidadeDeGrandes: 3,
     quantidadeDeSujeiras: 6,
     fatorDoMonte: 4,
   },
-  { material: 'mud', second: 'leaves', montes: 7, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 7 },
+  {
+    material: 'mud',
+    second: 'leaves',
+    dinheiroPorPeca: 126,
+    montes: 7,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 7,
+  },
   {
     material: 'wood',
     second: 'leaves',
+    dinheiroPorPeca: 128,
     montes: 7,
     quantidadeDeGrandes: 4,
     quantidadeDeSujeiras: 6,
@@ -39,14 +48,23 @@ const PLANO: readonly AreaDoParque[] = [
   {
     material: 'bottles',
     second: 'bags',
+    dinheiroPorPeca: 130,
     montes: 7,
     quantidadeDeGrandes: 4,
     quantidadeDeSujeiras: 6,
   },
-  { material: 'tires', second: 'wood', montes: 8, quantidadeDeGrandes: 4, quantidadeDeSujeiras: 7 },
+  {
+    material: 'tires',
+    second: 'wood',
+    dinheiroPorPeca: 132,
+    montes: 8,
+    quantidadeDeGrandes: 4,
+    quantidadeDeSujeiras: 7,
+  },
   {
     material: 'leaves',
     second: 'metal',
+    dinheiroPorPeca: 134,
     montes: 8,
     quantidadeDeGrandes: 5,
     quantidadeDeSujeiras: 8,
@@ -58,7 +76,7 @@ function montar(plano: AreaDoParque): RegrasDaArea {
   return {
     ...base,
     second: plano.second,
-    dinheiroPorPeca: base.dinheiroPorPeca * FATOR_DO_DINHEIRO_DO_PARQUE,
+    dinheiroPorPeca: plano.dinheiroPorPeca,
     montes: plano.montes,
     pecasDoMonte: Math.round(
       ((base.pecasDoMonte * plano.montes) / base.montes) *

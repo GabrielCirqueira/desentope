@@ -6,6 +6,10 @@ A feira é uma rua fechada por prédios dos quatro lados, com a rua dos carros a
 
 A feira tem 6 áreas, com dois materiais misturados em cada uma. O lodo é marrom avermelhado, com folhas, cascas e bagaço pintados por cima; eles não se recolhem. Nos montes a sujeira cobre no máximo metade de cada peça, para a cor do material aparecer.
 
+**Começo.** O primeiro objetivo é montar a barraca perto do portão, antes de limpar a área. Na primeira visita, Seu Manoel avisa onde está o carrinho de mão. O número grande da tela é a porcentagem limpa da área em que a pessoa está; o total da feira fica menor, embaixo. Fora das áreas, ele mostra a feira toda.
+
+**Quanto paga.** Cada área tem o seu preço por peça: de $112 na primeira a $122 na última, mais que o metal da praça. O parque vai de $124 a $134.
+
 **Barracas.** São 8 lugares vazios, de $400 a $2.600. Monta-se segurando E, com o chão limpo em volta.
 
 | Barraca | O que dá, em qualquer região |

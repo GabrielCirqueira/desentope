@@ -25,7 +25,8 @@ function comprarNaLoja(estado: EstadoDoJogo, acao: Acao, eventos: EventoDoJogo[]
 function atravessarPortao(estado: EstadoDoJogo, regiao: IdDaRegiao, eventos: EventoDoJogo[]): void {
   // A carga do rastelo é da região de agora: entra na mochila antes de passar.
   soltarRastelo(estado, eventos);
-  if (entrarRegiao(estado, regiao)) eventos.push({ type: 'entrouNaRegiao', regiao });
+  const primeiraVez = regiao !== 'plaza' && estado.lugaresDaRegiao[regiao] === undefined;
+  if (entrarRegiao(estado, regiao)) eventos.push({ type: 'entrouNaRegiao', regiao, primeiraVez });
 }
 
 /** Todos na fonte da praça, onde quer que a última peça tenha saído. */
