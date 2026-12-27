@@ -11,9 +11,9 @@ import {
   type SituacaoDaMissao,
 } from '#regras/missoes/estado-das-missoes';
 import { situacaoDoConserto } from '#regras/missoes/situacao';
+import { foiVisitada, verDaRegiao } from '#regras/missoes/ver-da-regiao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { etapaDaLoja, pontoDaPorta } from '#regras/reabertura/lojas';
-import { criarReabertura } from '#regras/reabertura/reabertura';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import {
   areasFaltando,
@@ -21,26 +21,6 @@ import {
   etapaDoPortao,
   precoDoPortao,
 } from '#regras/regioes/portoes';
-
-/**
- * O jogo visto de outra região: as regras de lá valem com o que ficou guardado. Só para ler.
- * A região que ninguém visitou ainda não existe de verdade: aparece toda suja.
- */
-function verDaRegiao(estado: EstadoDoJogo, id: IdDaRegiao): EstadoDoJogo {
-  if (id === estado.regiao) return estado;
-  const guardado = estado.lugaresDaRegiao[id];
-  if (guardado) return { ...estado, ...guardado, regiao: id };
-  const dados = dadosDaRegiao(id);
-  const areas = dados.areas.map((_, area) => ({
-    pecasRestantes: dados.totaisDaArea[area] ?? 0,
-    alvosRestantes: 1,
-    done: false,
-  }));
-  return { ...estado, regiao: id, alvos: [], areas, reabertura: criarReabertura(dados) };
-}
-
-const foiVisitada = (estado: EstadoDoJogo, id: IdDaRegiao): boolean =>
-  id === estado.regiao || estado.lugaresDaRegiao[id] !== undefined;
 
 function listarConsertos(estado: EstadoDoJogo, prisao: PrisaoDaMissao | null): Missao[] {
   return dadosDaRegiao(estado.regiao).consertos.map((regra, indice) => ({

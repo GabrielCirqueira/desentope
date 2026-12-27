@@ -1,7 +1,7 @@
 // A pausa: placas à restante e o cartão da praça à direita (art/design/telas/Pausa.html).
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { MISSOES } from '#configuracao/missoes/capitulos';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { ICONE_DA_PARTIDA } from '#interface/telas/menu/menu';
 import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -52,11 +52,11 @@ const barra = (pai: HTMLElement, porcentagem: number): void => {
 function textoDoQuase(estado: EstadoDoJogo): string {
   let menor: number = MISSOES.faltaPoucoEmPorcentagem + 1;
   let nome = '';
-  for (const { regiao, passos, chaveDoNome } of estado.missoes.lista) {
+  for (const { regiao, passos, indice, tipo } of estado.missoes.lista) {
     const falta = passos.find(({ tipo }) => tipo === 'clean')?.falta ?? 0;
-    if (regiao !== estado.regiao || falta <= 0 || falta >= menor) continue;
+    if (tipo !== 'chapter' || regiao !== estado.regiao || falta <= 0 || falta >= menor) continue;
     menor = falta;
-    nome = t(chaveDoNome as ChaveDoTexto);
+    nome = nomeDaArea(regiao, indice);
   }
   return nome ? t('mission.almost', { falta: menor, nome }) : '';
 }
@@ -80,7 +80,7 @@ function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
     const coluna = criarElemento(linha, 'pausa-area-texto');
     const nome = criarElemento(coluna, 'pausa-area-nome');
     const porcentagem = pegarAreaEmPorcentagem(estado, area);
-    criarElemento(nome, '', 'span').textContent = t(`layer.${regras.id as IdDoMaterial}`);
+    criarElemento(nome, '', 'span').textContent = nomeDaArea(estado.regiao, area);
     criarElemento(nome, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
   }

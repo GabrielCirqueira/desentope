@@ -40,6 +40,10 @@
   padding-top: calc(6 * var(--u));
   border-top: calc(2 * var(--u)) solid rgb(20 38 77 / 25%);
 }
+.missao-lugar {
+  font: 700 calc(20 * var(--u)) / 1.2 var(--texto);
+  color: #17479e;
+}
 .missao-rotulo {
   font: 700 calc(17 * var(--u)) / 1.1 var(--titulo);
   letter-spacing: 0.04em;
@@ -47,6 +51,7 @@
 }
 .linha-missao {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(6 * var(--u));
   margin-top: calc(3 * var(--u));
@@ -75,7 +80,10 @@
 }
 .missao-texto {
   position: relative;
+  /* Sem lugar ao lado, o detalhe desce: o texto nunca fica com uma palavra por linha. */
+  flex: 1 1 calc(190 * var(--u));
   min-width: 0;
+  text-wrap: balance;
 }
 .missao-detalhe {
   margin-left: auto;
@@ -131,6 +139,7 @@
   gap: calc(8 * var(--u));
 }
 .cartao-pedido .nome {
+  text-wrap: balance;
   font-weight: 800;
 }
 .cartao-pedido .retrato {

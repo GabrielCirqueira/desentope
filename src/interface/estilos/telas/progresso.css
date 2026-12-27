@@ -2,7 +2,7 @@
 .tela-de-progresso.tela {
   background:
     linear-gradient(rgba(14, 24, 50, 0.55), rgba(14, 24, 50, 0.55)),
-    url("/ui/alto-sujo.webp") center / cover;
+    url("/ui/alto-sujo.webp") bottom / max(125vw, 223vh) auto;
 }
 
 .tela-titulo {

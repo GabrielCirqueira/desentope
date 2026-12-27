@@ -1,7 +1,9 @@
 // O cartão fixo do alto à esquerda, em três linhas: Aqui, Capítulo e Chamado. Linha vazia some.
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarLinhaDaMissao } from '#interface/painel/missoes/linha-da-missao';
 import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import {
   nomeDaMissao,
   nomeDoPasso,
@@ -13,7 +15,7 @@ import type { EstadoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import type { Missao, PassoDoCapitulo } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { type ChaveDoTexto, t } from '#textos/textos';
+import { t } from '#textos/textos';
 
 /** Passos à mostra: o que acabou, o da vez e o seguinte. */
 const PASSOS_A_MOSTRA = 3;
@@ -42,7 +44,7 @@ function criarAqui(pai: HTMLElement) {
     }
     vaga.hidden = missao === null;
     if (!missao) return;
-    rotulo.set(t('mission.here', { nome: t(missao.chaveDoNome as ChaveDoTexto) }));
+    rotulo.set(t('mission.here', { nome: nomeDaArea(missao.regiao, missao.indice) }));
     const passo = missao.passos[missao.passoAtual];
     linha.escrever(
       `${missao.id}/${missao.passoAtual}`,
@@ -63,7 +65,7 @@ function escreverPassos(linhas: readonly Linha[], missao: Missao, repetido: numb
     const passo = indice === repetido ? undefined : passos[indice];
     if (passo)
       linha.escrever(`${missao.id}/${indice}`, passo.situacao, nomeDoPasso(passo), {
-        detalhe: textoDaSituacao(passo),
+        detalhe: passo.prisao?.tipo === 'gate' ? '' : textoDaSituacao(passo),
         daVez: indice === passoAtual,
       });
     else linha.esconder();
@@ -73,6 +75,8 @@ function escreverPassos(linhas: readonly Linha[], missao: Missao, repetido: numb
 /** Sem passos (conserto, loja, portão), a primeira linha diz a situação da própria missão. */
 function escreverSozinha(linhas: readonly Linha[], missao: Missao): void {
   for (const linha of linhas) linha.esconder();
+  // Em outra região, a linha de baixo do título já diz o que falta: ir até lá.
+  if (missao.prisao?.tipo === 'gate' && missao.tipo !== 'gate') return;
   linhas[0]?.escrever(missao.id, missao.situacao, textoDaSituacao(missao) || t('mission.ready'), {
     detalhe: '',
     daVez: true,
@@ -82,11 +86,14 @@ function escreverSozinha(linhas: readonly Linha[], missao: Missao): void {
 function criarPrincipal(pai: HTMLElement) {
   const vaga = criarElemento(pai, 'vaga-missao principal');
   const titulo = criarTexto(vaga, 'missao-nome');
+  const lugar = criarTexto(vaga, 'missao-lugar');
   const linhas = Array.from({ length: PASSOS_A_MOSTRA }, () => criarLinhaDaMissao(vaga));
-  return (missao: Missao | null, aqui: Missao | null): void => {
+  return (missao: Missao | null, aqui: Missao | null, regiao: IdDaRegiao): void => {
     vaga.hidden = missao === null;
     if (!missao) return;
     titulo.set(nomeDaMissao(missao));
+    lugar.elemento.hidden = missao.regiao === regiao;
+    lugar.set(t(`region.in.${missao.regiao}`));
     // O passo da vez que já está na linha Aqui não se repete.
     const repetido = missao.id === aqui?.id ? missao.passoAtual : -1;
     if (missao.passos.length > 0) escreverPassos(linhas, missao, repetido);
@@ -135,7 +142,7 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
       const { faltam } = estado.resto;
       if (daVez !== mostrada || area !== daArea || faltam !== contados) {
         aqui(area, estado);
-        principal(daVez, area);
+        principal(daVez, area, estado.regiao);
       }
       mostrada = daVez;
       daArea = area;

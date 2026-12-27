@@ -40,6 +40,7 @@ A lista é refeita quando algo muda e, no mínimo, uma vez por segundo.
 
 Fica sempre no alto à esquerda, com as três linhas. Linha sem nada some e o cartão encolhe. O capítulo mostra até três passos: o que acabou, riscado, o da vez e o seguinte. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
 
+- Missão de outra região diz onde é numa linha só, embaixo do título: "Na Rua da Feira". Sem lugar ao lado, a situação desce para a linha de baixo, e o texto nunca fica com uma palavra por linha.
 - **H** esconde o cartão com o resto da interface.
 - Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, sem chamados ou desligado.
 - As dicas de baixo não falam mais de conserto, loja, área limpa nem de quem chegou: o cartão já diz. Ficaram as que ensinam a jogar.
@@ -50,7 +51,7 @@ Duas faixas seguidas, sem parar o jogo, na mesma fila das outras: a primeira diz
 
 ## O caderno e o caminho
 
-**J** (no controle, direcional para baixo) abre o caderno; também há uma placa na Pausa. São seis abas: Capítulos, Consertos, Lojas, Pedidos, Raros e Cidade. Cada linha diz a situação, o preço, a distância e o que a pessoa ganha; a loja mostra a vantagem desde o começo.
+**J** (no controle, direcional para baixo) abre o caderno; também há uma placa na Pausa. São seis abas: Capítulos, Consertos, Lojas, Pedidos, Raros e Cidade. As missões vêm em um grupo por região, com a porcentagem limpa. Abre o da região em que a pessoa está, e o da missão da vez, que é a primeira linha e fica em amarelo; as outras regiões são uma linha, que abre ao clicar. Na feira e no parque, o nome da área diz os dois materiais dela (`src/interface/pecas/nome-da-area.ts`). Cada linha diz a situação, o preço, a distância e o que a pessoa ganha; a loja mostra a vantagem desde o começo.
 
 **Marcar** uma linha faz dela a principal do cartão. A marcada ganha uma seta em volta da mira, um anel vermelho no mapa e um feixe de luz fraco no lugar. Se ela é de outra região, tudo aponta para o portão. No capítulo, aponta para o passo da vez. Marcar de novo desmarca.
 

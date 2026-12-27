@@ -4,6 +4,7 @@
 import { LODO } from '#configuracao/lodo/lodo';
 import { QUADRO_DO_MAPA } from '#configuracao/painel/mapa';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { marcarMissoes } from '#interface/telas/mapa/missoes-no-mapa';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import { poseDoMorador } from '#regras/moradores/moradores';
@@ -58,13 +59,9 @@ function pintarTerreno(canvas: HTMLCanvasElement, estado: EstadoDoJogo): void {
   }
 }
 
-function nomeDaArea(estado: EstadoDoJogo, indice: number): string {
-  return t(`layer.${dadosDe(estado).areas[indice]?.id}` as ChaveDoTexto);
-}
-
 function textoDaLoja(estado: EstadoDoJogo, indice: number, etapa: EtapaDaLoja): string {
   if (etapa === 'open') return t('map.shopOpen');
-  if (etapa === 'closed') return t('map.shopClosed', { area: nomeDaArea(estado, indice) });
+  if (etapa === 'closed') return t('map.shopClosed', { area: nomeDaArea(estado.regiao, indice) });
   if (estado.reabertura.lojaPaga[indice]) return t('map.shopPaid');
   const preco = dadosDe(estado).lojas[indice]?.precoEmDinheiro ?? 0;
   return t('map.shopFreed', { preco: dinheiro(preco) });

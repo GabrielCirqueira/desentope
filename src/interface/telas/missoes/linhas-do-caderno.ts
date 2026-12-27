@@ -2,12 +2,15 @@
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { RAROS } from '#configuracao/raros/raros';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
-import { iconeDaSituacao } from '#interface/pecas/icone-da-situacao';
-import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/texto-da-missao';
 import { descreverPedido } from '#interface/pecas/texto-do-pedido';
-import { ehPendencia } from '#regras/missoes/area-da-vez';
-import type { Missao, SituacaoDaMissao, TipoDaMissao } from '#regras/missoes/estado-das-missoes';
+import {
+  escreverGrupos,
+  type TratadoresDosGrupos,
+} from '#interface/telas/missoes/grupos-do-caderno';
+import { criarLinha } from '#interface/telas/missoes/uma-linha';
+import type { TipoDaMissao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { pegarRarosDaArea } from '#regras/raros/raros';
@@ -22,92 +25,6 @@ const TIPOS: Partial<Record<AbaDoCaderno, readonly TipoDaMissao[]>> = {
   shops: ['shop'],
   city: ['gate', 'plug'],
 };
-
-interface TextosDaLinha {
-  nome: string;
-  /** O que dá para sempre, ou o que falta. */
-  detalhe: string;
-  lado: string;
-  situacao: SituacaoDaMissao;
-}
-
-function criarLinha(corpo: HTMLElement, textos: TextosDaLinha): HTMLElement {
-  const linha = criarElemento(corpo, 'caderno-linha');
-  linha.dataset.situacao = textos.situacao;
-  criarElemento(linha, 'missao-icone', 'span').innerHTML = iconeDaSituacao(textos.situacao);
-  const meio = criarElemento(linha, 'caderno-meio');
-  criarElemento(meio, 'caderno-nome').textContent = textos.nome;
-  criarElemento(meio, 'caderno-detalhe').textContent = textos.detalhe;
-  criarElemento(linha, 'caderno-lado').textContent = textos.lado;
-  return linha;
-}
-
-function oQueDaPraSempre(missao: Missao): string {
-  if (missao.tipo === 'chapter') {
-    const passo = missao.passos[missao.passoAtual];
-    return passo ? nomeDoPasso(passo) : t('mission.gain.chapter');
-  }
-  if (missao.tipo === 'shop') {
-    const vantagem = dadosDaRegiao(missao.regiao).lojas[missao.indice]?.vantagem;
-    return vantagem ? t(`perk.${vantagem}` as ChaveDoTexto) : '';
-  }
-  return t(`mission.gain.${missao.tipo}`);
-}
-
-function ladoDaMissao(estado: EstadoDoJogo, missao: Missao): string {
-  if (missao.situacao === 'feita') return t('mission.done');
-  const { x, z } = estado.jogador;
-  const onde =
-    missao.regiao === estado.regiao
-      ? t('hud.meters', { meters: Math.round(Math.hypot(missao.x - x, missao.z - z)) })
-      : t(`region.${missao.regiao}`);
-  const situacao = textoDaSituacao(missao);
-  // Presa pelo portão: o texto já diz a região.
-  if (missao.prisao?.tipo === 'gate') return situacao;
-  return situacao ? `${situacao} · ${onde}` : onde;
-}
-
-function escreverMissao(
-  corpo: HTMLElement,
-  estado: EstadoDoJogo,
-  missao: Missao,
-  aoMarcar: (id: string | null) => void,
-): void {
-  const linha = criarLinha(corpo, {
-    nome: nomeDaMissao(missao),
-    detalhe: oQueDaPraSempre(missao),
-    lado: ladoDaMissao(estado, missao),
-    situacao: missao.situacao,
-  });
-  if (missao.situacao === 'feita') return;
-  const marcada = estado.missoes.marcada === missao.id;
-  const botao = criarElemento(linha, 'caderno-marcar', 'button') as HTMLButtonElement;
-  botao.type = 'button';
-  botao.dataset.missao = missao.id;
-  botao.setAttribute('aria-pressed', String(marcada));
-  botao.textContent = t(marcada ? 'mission.unmark' : 'mission.mark');
-  botao.addEventListener('click', () => aoMarcar(marcada ? null : missao.id));
-}
-
-function escreverMissoes(
-  corpo: HTMLElement,
-  estado: EstadoDoJogo,
-  tipos: readonly TipoDaMissao[],
-  aoMarcar: (id: string | null) => void,
-): void {
-  // Primeiro o que é daqui; dentro disso, o que falta antes do que já está feito.
-  const peso = (missao: Missao): number =>
-    Number(missao.regiao !== estado.regiao) * 2 + Number(missao.situacao === 'feita');
-  const missoes = estado.missoes.lista
-    .filter(({ tipo }) => tipos.includes(tipo))
-    .sort((a, b) => peso(a) - peso(b));
-  const pendencias = missoes.filter(ehPendencia);
-  for (const missao of missoes)
-    if (!pendencias.includes(missao)) escreverMissao(corpo, estado, missao, aoMarcar);
-  if (pendencias.length === 0) return;
-  criarElemento(corpo, 'caderno-vazio', 'p').textContent = t('mission.pending');
-  for (const missao of pendencias) escreverMissao(corpo, estado, missao, aoMarcar);
-}
 
 function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo, aoRecusar: () => void): void {
   const { pedido, pedidosProntos } = estado.reabertura;
@@ -151,16 +68,20 @@ function escreverRaros(corpo: HTMLElement, estado: EstadoDoJogo): void {
   });
 }
 
+export interface TratadoresDaAba extends TratadoresDosGrupos {
+  aoRecusar(): void;
+}
+
 export function escreverAba(
   corpo: HTMLElement,
   estado: EstadoDoJogo,
   aba: AbaDoCaderno,
-  aoMarcar: (id: string | null) => void,
-  aoRecusar: () => void,
+  abertas: ReadonlySet<IdDaRegiao>,
+  tratadores: TratadoresDaAba,
 ): void {
   corpo.replaceChildren();
   const tipos = TIPOS[aba];
-  if (tipos) escreverMissoes(corpo, estado, tipos, aoMarcar);
-  if (aba === 'requests') escreverPedidos(corpo, estado, aoRecusar);
+  if (tipos) escreverGrupos(corpo, estado, tipos, abertas, tratadores);
+  if (aba === 'requests') escreverPedidos(corpo, estado, tratadores.aoRecusar);
   if (aba === 'rares') escreverRaros(corpo, estado);
 }

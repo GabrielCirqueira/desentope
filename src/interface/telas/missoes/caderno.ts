@@ -1,4 +1,6 @@
 // O caderno de missões: tudo que há para fazer, por assunto, e qual delas a seta segue.
+
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { type AbaDoCaderno, escreverAba } from '#interface/telas/missoes/linhas-do-caderno';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -10,6 +12,12 @@ export interface TratadoresDoCaderno {
   aoMarcar(missao: string | null): void;
   aoRecusar(): void;
   aoFechar(): void;
+}
+
+/** Põe o foco de volta na mesma linha, depois que a lista é refeita. */
+function focarMissao(corpo: HTMLElement, quem: string | undefined): void {
+  for (const botao of corpo.querySelectorAll<HTMLElement>('[data-missao]'))
+    if (botao.dataset.missao === quem) botao.focus();
 }
 
 function criarBotao(pai: HTMLElement, className: string, rotulo: string): HTMLButtonElement {
@@ -29,6 +37,8 @@ export function criarCaderno(pai: HTMLElement, tratadores: TratadoresDoCaderno) 
   const corpo = criarElemento(tela, 'quadro com-abas caderno-corpo');
   let mostrado: EstadoDoJogo | null = null;
   let daVez: AbaDoCaderno = 'chapters';
+  /** Os grupos abertos. Cada vez que o caderno abre, volta a ser só o daqui e o da missão da vez. */
+  const abertas = new Set<IdDaRegiao>();
 
   const abas = ABAS.map((aba) => {
     const botao = criarBotao(linhaDasAbas, 'aba', t(`mission.tab.${aba}`));
@@ -44,9 +54,7 @@ export function criarCaderno(pai: HTMLElement, tratadores: TratadoresDoCaderno) 
     const quem = foco instanceof HTMLElement ? foco.dataset.missao : undefined;
     tratadores.aoMarcar(missao);
     escolher(daVez);
-    // A lista foi refeita: o foco volta para a mesma linha.
-    for (const botao of corpo.querySelectorAll<HTMLElement>('[data-missao]'))
-      if (botao.dataset.missao === quem) botao.focus();
+    focarMissao(corpo, quem);
   };
 
   const recusar = (): void => {
@@ -55,9 +63,20 @@ export function criarCaderno(pai: HTMLElement, tratadores: TratadoresDoCaderno) 
     abas.find(({ aba }) => aba === daVez)?.botao.focus();
   };
 
+  const abrir = (regiao: IdDaRegiao): void => {
+    if (!abertas.delete(regiao)) abertas.add(regiao);
+    escolher(daVez);
+    corpo.querySelector<HTMLElement>(`[data-grupo="${regiao}"]`)?.focus();
+  };
+
   const escolher = (aba: AbaDoCaderno): void => {
     daVez = aba;
-    if (mostrado) escreverAba(corpo, mostrado, aba, marcar, recusar);
+    if (mostrado)
+      escreverAba(corpo, mostrado, aba, abertas, {
+        aoMarcar: marcar,
+        aoAbrir: abrir,
+        aoRecusar: recusar,
+      });
     for (const item of abas) item.botao.setAttribute('aria-selected', String(item.aba === aba));
   };
 
@@ -65,8 +84,11 @@ export function criarCaderno(pai: HTMLElement, tratadores: TratadoresDoCaderno) 
     pick: escolher,
     mostrar(estado: EstadoDoJogo): void {
       mostrado = estado;
+      abertas.clear();
+      abertas.add(estado.missoes.principal?.regiao ?? estado.regiao).add(estado.regiao);
       escolher(daVez);
       tela.hidden = false;
+      corpo.querySelector('.atual')?.scrollIntoView({ block: 'nearest' });
       abas.find(({ aba }) => aba === daVez)?.botao.focus();
     },
     esconder(): void {

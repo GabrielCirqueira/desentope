@@ -1,9 +1,9 @@
 // Uma tela só, com três abas (art/design/telas/Progresso.html).
 import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { RAROS } from '#configuracao/raros/raros';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { formatarQuantidade, formatarTempo } from '#interface/pecas/formatar';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { pegarAreaEmPorcentagem, pegarPecasDoTotal } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
@@ -52,7 +52,7 @@ function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
     imagem(cartao, `/icons/3d/areas/${id}.webp`);
     const coluna = criarElemento(cartao, 'progresso-area-texto');
     const cabeca = criarElemento(coluna, 'progresso-area-nome');
-    criarElemento(cabeca, '', 'span').textContent = t(`layer.${id as IdDoMaterial}`);
+    criarElemento(cabeca, '', 'span').textContent = nomeDaArea(estado.regiao, indice);
     criarElemento(cabeca, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
     const raros = pegarRarosDaArea(indice);

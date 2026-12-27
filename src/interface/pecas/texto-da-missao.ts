@@ -1,4 +1,5 @@
 // O que se escreve sobre uma missão: nome, situação e preço. O cartão e o caderno usam os mesmos.
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import type { EstadoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import type { TipoDoResto } from '#regras/lixo/areas/ponto-do-resto';
 import type { UltimoResto } from '#regras/lixo/areas/ultimos-da-regiao';
@@ -12,7 +13,11 @@ import type {
 import { type ChaveDoTexto, t } from '#textos/textos';
 
 export const textoDoPreco = ({ valor, emAdubo }: PrecoDaMissao): string =>
-  emAdubo ? t('mission.compost', { valor }) : `$${valor.toLocaleString('pt-BR')}`;
+  emAdubo
+    ? t('mission.compost', { valor })
+    : valor === 0
+      ? t('mission.free')
+      : `$${valor.toLocaleString('pt-BR')}`;
 
 function textoDaPrisao(prisao: PrisaoDaMissao | null): string {
   if (!prisao) return '';
@@ -27,7 +32,7 @@ export function nomeDaMissao(missao: Missao): string {
   if (missao.tipo === 'chapter')
     return t('mission.chapter', {
       numero: missao.indice + 1,
-      nome: t(missao.chaveDoNome as ChaveDoTexto),
+      nome: nomeDaArea(missao.regiao, missao.indice),
     });
   if (missao.tipo === 'plug') return t('mission.plug');
   return t(`mission.${missao.chaveDoNome}` as ChaveDoTexto);

@@ -1,16 +1,17 @@
 // Uma fila só para as faixas: área limpa, fim de capítulo e os quartos da praça, uma de cada vez.
 
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PAINEL } from '#configuracao/painel/painel';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarFimDoCapitulo } from '#interface/painel/missoes/fim-do-capitulo';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarTempo } from '#interface/pecas/formatar';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
 import { pegarRarosDaArea } from '#regras/raros/raros';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { t } from '#textos/textos';
 
 export interface Faixa {
@@ -20,14 +21,14 @@ export interface Faixa {
   segundos?: number;
 }
 
-function faixaDaArea(estado: EstadoDoJogo, area: number, material: IdDoMaterial): Faixa {
+function faixaDaArea(estado: EstadoDoJogo, area: number): Faixa {
   const raros = pegarRarosDaArea(area);
   const achado = raros.filter((id) => estado.rarosAchados.includes(id)).length;
   const segundos = estado.segundosJogados - (estado.numeros.fimDaAreaEmSegundos.at(-2) ?? 0);
   return {
     titulo: t('banner.area'),
     detalhe: t('banner.areaDetail', {
-      material: t(`layer.${material}`),
+      material: nomeDaArea(estado.regiao, area),
       tempo: formatarTempo(segundos),
       achado,
       total: raros.length,
@@ -35,7 +36,7 @@ function faixaDaArea(estado: EstadoDoJogo, area: number, material: IdDoMaterial)
   };
 }
 
-export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
+export function criarMarco(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'faixa');
   const titulo = criarTexto(caixa, '', 'span');
   const detalhe = criarTexto(caixa, '', 'small');
@@ -67,8 +68,8 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
       if (evento.type === 'capituloPronto')
         fila.push(...fimDoCapitulo(estado, evento.area, evento.dinheiro));
       if (evento.type !== 'areaEsvaziada') return;
-      const material = areas[evento.indiceDaArea];
-      if (material) fila.push(faixaDaArea(estado, evento.indiceDaArea, material));
+      if (dadosDe(estado).areas[evento.indiceDaArea])
+        fila.push(faixaDaArea(estado, evento.indiceDaArea));
     },
     /** `seconds`: o tempo que passou à vista; parado, a faixa espera. */
     atualizar(estado: EstadoDoJogo, segundos: number): void {

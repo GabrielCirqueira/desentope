@@ -1,8 +1,8 @@
 // O contador grande da sujeira que falta.
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarQuantidade } from '#interface/pecas/formatar';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { pegarSobraDaPraca } from '#regras/final/resumo-da-praca';
 import { pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -37,7 +37,7 @@ function limpoDaqui(estado: EstadoDoJogo, area: number): { nome: string; porcent
   const regras = dadosDe(estado).areas[area];
   return regras
     ? {
-        nome: t(`layer.${regras.id as IdDoMaterial}`),
+        nome: nomeDaArea(estado.regiao, area),
         porcentagem: pegarAreaEmPorcentagem(estado, area),
       }
     : { nome: t(`region.${estado.regiao}`), porcentagem: pegarLimpoEmPorcentagem(estado) };

@@ -130,8 +130,14 @@
 - **Diferente do plano**: Em vez de 20 segundos gravados, foram 20 fotos espaçadas de 0,35 segundo. A luz é uma folha por cima do piso, então o material do piso não mudou.
 - **Arquivos**: `src/desenho/lodo/brilho-do-bloco.ts`, `src/configuracao/lodo/sensacao-de-limpar.ts`
 
-### ⏳ Tópico 362 — Cartão e lista de missões
-- **Status**: Pendente
+### ✅ Tópico 362 — Cartão e lista de missões
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: No cartão, missão de outra região diz o lugar numa linha só, "Na Rua da Feira", e o objetivo usa a largura toda; a situação desce de linha quando não cabe ao lado. O portão de graça da Feira diz "de graça", e não "$0". A lista de missões tem um grupo por região, com a porcentagem, e abre no grupo daqui com a missão da vez em primeiro, em amarelo; as outras regiões são uma linha. As áreas da Feira e do Parque dizem os dois materiais em todas as telas. O placar "0,0%" saiu do fundo das telas Missões e Progresso.
+- **Verificação**: Medido no Chrome, com cada missão das três regiões marcada: em 1280 e 1920 de largura, 1.156 textos do cartão em cada tamanho e nenhuma linha com uma palavra só. Fotos das três listas em 1280: na Feira e no Parque a missão da vez está à vista sem rolar. Testes novos: nenhum nome repetido na mesma região, e região não visitada em 0%.
+- **Pendente**: Na praça, a lista com a missão da vez não foi fotografada depois do último ajuste.
+- **Diferente do plano**: O placar é parte da foto do fundo; a foto agora é cortada antes dele. Os números dos capítulos continuam por região, porque o título do grupo já diz qual é.
+- **Arquivos**: `src/interface/telas/missoes/{caderno,grupos-do-caderno,linhas-do-caderno,uma-linha}.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/pecas/nome-da-area.ts`, `src/regras/missoes/ver-da-regiao.ts`, `src/interface/estilos/missoes/{cartao,caderno}.css`
 
 ### ⏳ Tópico 363 — Aluguel que se sente
 - **Status**: Pendente

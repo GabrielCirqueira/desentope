@@ -1,7 +1,6 @@
 // O painel do jogo: junta mira, bolso, progresso e avisos.
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
-import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { criarAchados } from '#interface/painel/avisos/achados';
 import { type Cortina, criarCortina } from '#interface/painel/avisos/cortina';
 import { criarDicas } from '#interface/painel/avisos/dicas';
@@ -88,10 +87,7 @@ export function criarPainel(pai: HTMLElement): Painel {
   const raiz = criarElemento(pai, 'hud');
   const { contador, bolso, barraDeFerramentas, medidor, venda, partes } = montarPartes(raiz);
   const dicas = criarDicas(raiz);
-  const faixa = criarMarco(
-    raiz,
-    MATERIAIS.map(({ id }) => id),
-  );
+  const faixa = criarMarco(raiz);
   const achados = criarAchados(raiz);
   const reabertura = criarPainelDaReabertura(raiz);
   const missoes = criarCartaoDasMissoes(raiz);
