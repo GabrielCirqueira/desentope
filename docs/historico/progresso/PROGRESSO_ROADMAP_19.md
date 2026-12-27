@@ -4,16 +4,6 @@
 
 ---
 
-### ✅ Tópico 347 — Conferir tudo e entregar
-- **Status**: Concluído
-- **Data**: 27/12/2026
-- **Implementação**: Conferência final do lote. Saíram três números da película antiga que ninguém lia, em sensacao-de-limpar.ts. O documento dos consertos dizia 1,2 segundo e agora diz 2,4. Criado scripts/medir/cidade.ts, que joga as três regiões com várias sementes.
-- **Verificação**: make check passa. Quadros por segundo medidos no mesmo dia, antes e depois: Leve 178,6 e 188,7; Normal 137,0 e 138,9; Ultra 92,6 e 97,1. As 6 fotos nos três níveis, ao lado das de antes. As 10 partidas antigas abrem, sem prêmio em cascata (scripts/conferir/regras/missoes.ts). A versão final monta: 176 MB. O robô passa 17 dos 24 testes, como no 346.
-- **Pendente**: Os 7 testes de ritmo que falham são os do tópico 346 e voltam no 364 do lote 19. Ninguém ouviu os sons nem viu a lama em movimento.
-- **Diferente do plano**: O computador reiniciou e ficou mais lento, então a versão antiga foi medida de novo no mesmo dia para a comparação valer.
-- **Arquivos**: src/configuracao/lodo/sensacao-de-limpar.ts, docs/funcionalidades/consertos-e-lojas.md, scripts/medir/cidade.ts, docs/historico/progresso/relatorios/lote-18-antes-e-depois.md, docs/historico/progresso/relatorios/TESTE-FINAL.md
-
-
 ### ✅ Tópico 348 — Ponto de volta e números de hoje
 - **Status**: Concluído
 - **Data**: 27/12/2026
@@ -32,8 +22,14 @@
 - **Diferente do plano**: a variedade veio de carros parados; muro e lona não foram precisos. O `make check` agora confere a luz das três regiões, e a do Parque também estava velha e foi regravada. O gerador de mapas `gari_regions_layout.py` não foi mudado: rodar ele de novo desfaz o fechamento.
 - **Arquivos**: `src/configuracao/regioes/mapas/region-market.json`, `src/desenho/lodo/lama-da-rua.ts`, `testes/configuracao/regioes/mapa-fechado.test.ts`, `scripts/conferir/luz.ts`, `public/baked/`
 
-### ⏳ Tópico 350 — A Feira marrom, com cor de fruta
-- **Status**: Pendente
+### 🔄 Tópico 350 — A Feira marrom, com cor de fruta
+- **Status**: Parcial
+- **Data**: 27/12/2026
+- **Implementação**: a lama da Feira é marrom avermelhada, no lugar do roxo, com folhas, cascas e bagaço pintados por cima, aos montinhos e só até 16 m. A sujeira cobre no máximo 35% de cada peça dos montes, o material deles fica mais claro, e o que não é chão leva menos lama. No Cartoon, a lama na sombra recebe mais luz.
+- **Verificação**: fotos olhadas nos três níveis e nas duas luzes. Claridade medida com a mesma foto com e sem o monte, no Ultra Realista: madeira 44% e 51%, metal 45%, barro 30%, caixotes de garrafa 4% e 12%. Feira no Ultra: 105,3 quadros antes da lama nova e 107,5 depois.
+- **Pendente**: os caixotes de garrafa não chegam aos 25% em preto e branco, porque são azuis, laranja e vermelhos: destacam-se pela cor, não pela claridade. No Leve, os montes de barro também ficam abaixo.
+- **Diferente do plano**: os restos de fruta são pintura no chão, não peças. Os prédios do 349 custaram 9% no Ultra da Feira (116,3 para 105,3), medidos agora.
+- **Arquivos**: `src/configuracao/regioes/aparencia-das-regioes.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`, `src/desenho/lodo/regioes/`, `src/desenho/ambiente/materiais/`
 
 ### ⏳ Tópico 351 — Cara de feira
 - **Status**: Pendente

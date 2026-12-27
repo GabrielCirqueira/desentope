@@ -20,8 +20,14 @@ export const UNIFORMES_DO_LODO = {
   uWet: { value: criarImagemDaGrade() },
   /** Quanto do escorrido das fachadas ainda resta, de 0 a 1. */
   uGrime: { value: 0 },
-  /** Cor do lodo da região: 1, 1, 1 na praça; a feira é mais escura e roxa. */
+  /** Cor do lodo da região: 1, 1, 1 na praça; a feira é mais clara e avermelhada. */
   uSludgeTint: { value: new Vector3(1, 1, 1) },
+  /** 1 na feira: restos de fruta e folha por cima da lama. */
+  uRestos: { value: 0 },
+  /** Até quanto a sujeira cobre cada peça dos montes. */
+  uCapaMaxima: { value: 1 },
+  /** Clareia o material dos montes, para ele se destacar da lama. */
+  uDestaque: { value: 1 },
   /** 1 onde há gramado que levanta depois de limpo (o parque). */
   uGrass: { value: 0 },
   /** A altura do chão de cada casa. */
@@ -39,7 +45,7 @@ const NA_IMAGEM = `(p - vec2(${numero(LODO.xDaOrigem)}, ${numero(LODO.zDaOrigem)
 /** Declaração e leitura da lama; quem usa já declara `uDetail`. */
 export const GLSL_DO_LODO = /* glsl */ `
 uniform sampler2D uLama, uLamaAssada, uWet;
-uniform float uLamaToda;
+uniform float uLamaToda, uCapaMaxima, uDestaque;
 uniform vec3 uSludgeTint;
 vec4 sludgeDetail;
 float wetAt(vec2 p) { return texture2D(uWet, ${NA_IMAGEM}).r; }

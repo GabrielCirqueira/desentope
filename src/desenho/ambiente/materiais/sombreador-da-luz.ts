@@ -31,6 +31,7 @@ import {
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { COR_DA_MANCHA } from '#desenho/lodo/manchas/mancha';
+import { GLSL_DOS_RESTOS } from '#desenho/lodo/regioes/lama-com-restos';
 
 /** O detalhado tem a divisão dele entre luz geral e sol. */
 const ESCALAS = `
@@ -59,6 +60,7 @@ uniform float uAlive[8];
 const vec2 AREA_AT[8] = vec2[8](${AREA_EM});
 uniform vec3 uSun;
 ${GLSL_DO_LODO}
+${GLSL_DOS_RESTOS}
 varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind, vFacade;
 #ifdef COATED
@@ -92,8 +94,8 @@ void main(){
   float washed = 1. - smoothstep(-.05, .06, vCoat);
   float drip = texture2D(uDetail, wall * vec2(.35, .08)).g;
   float coat = smoothstep(-.05, .06, vCoat + (drip - .5) * .3);
-  color *= 1. + ${glsl(CAMADA.brilhoLavado)} * washed;
-  color = mix(color, corDaCamada(), coat * mix(${glsl(CAMADA.parteDoLado)}, ${glsl(CAMADA.parteDoTopo)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip));
+  color *= max(uDestaque, 1. + ${glsl(CAMADA.brilhoLavado)} * washed);
+  color = mix(color, corDaCamada(), min(uCapaMaxima, coat * mix(${glsl(CAMADA.parteDoLado)}, ${glsl(CAMADA.parteDoTopo)}, clamp(n.y, 0., 1.)) * (.6 + .8 * drip)));
   #endif
   // O que está na mão não é cenário: não leva lodo nem os detalhes de parede e piso.
   #if !defined(USE_INSTANCING) && !defined(HELD)

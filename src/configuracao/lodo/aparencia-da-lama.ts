@@ -25,6 +25,28 @@ export const LAMA = {
   finaEmbaixo: { parte: 0.2, folgaEmMetros: 0.1, passagemEmMetros: 0.35 },
 } as const;
 
+/** Folhas, cascas e bagaço por cima da lama da feira. É só pintura: não se recolhe. */
+export const RESTOS_DA_FEIRA = {
+  /** No Cartoon, a lama da feira na sombra recebe este tanto mais de luz, para não ficar preta. */
+  luzNaSombraDoCartoon: 2.2,
+  /** De longe eles são menores que um ponto da tela: somem, e a placa trabalha menos. */
+  somemEmMetros: 16,
+  /** No máximo um resto por quadrado deste lado, nesta parte dos quadrados onde há montinho. */
+  quadradoEmMetros: 0.2,
+  parteDosQuadrados: 0.3,
+  meioCompridoEmMetros: 0.075,
+  meiaLarguraEmMetros: 0.032,
+  /** Os montinhos seguem a mancha da imagem de detalhe: entre estes dois tons, de nada a cheio. */
+  montinho: { porMetro: 0.06, de: 0.3, ate: 0.6 },
+  /** Laranja, amarelo, verde e vermelho, no espaço em que a luz é calculada. */
+  cores: [
+    [0.25, 0.085, 0.02],
+    [0.26, 0.18, 0.04],
+    [0.065, 0.1, 0.025],
+    [0.18, 0.035, 0.025],
+  ],
+} as const;
+
 /** A imagem do relevo, feita uma vez na abertura. Ela se repete a cada tantos metros, sem emenda. */
 export const RELEVO_ASSADO = { ladoEmPontos: 1024, metros: 20 } as const;
 

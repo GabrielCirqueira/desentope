@@ -123,10 +123,16 @@ if (vW.y > -.05 && vW.y < 2.6) {
     }
     float casts = cobreDaLama(lamaEm(vW.xz + uSun.xz * ${glsl(LAMA.alcanceDaSombraEmMetros)}).r) * (1. - mudQ);
     color *= 1. - ${glsl(LAMA.sombraDaBeirada)} * casts;
+    // Em cima de coisas que não são chão a lama cobre menos na feira, e sem os restos de fruta.
+    bool piso = vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)};
+    if (!piso) mudQ = min(mudQ, uCapaMaxima);
     if (mudQ > 0.) {
       vec4 b = assadaEm(vW.xz);
       mudTone = tomDaLama(b.a, uCartoon);
-      color = mix(color, corDaLama(mudTone) * mix(.45, 1., smoothstep(.4, .9, m.r)), mudQ);
+      vec3 lama = corDaLama(mudTone);
+      if (piso) lama = comRestos(lama, vW.xz);
+      ambient *= mix(1., luzDaSombra(uCartoon), mudQ);
+      color = mix(color, lama * mix(.45, 1., smoothstep(.4, .9, m.r)), mudQ);
       #ifdef USE_COLOR_ALPHA
       n = normalize(mix(n, vec3(-b.g, .5, -b.b), mudQ));
       normal = normalize((viewMatrix * vec4(n, 0.)).xyz);

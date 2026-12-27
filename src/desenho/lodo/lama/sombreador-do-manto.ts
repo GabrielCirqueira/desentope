@@ -15,6 +15,7 @@ import {
 import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import { glsl, S } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+import { GLSL_DOS_RESTOS } from '#desenho/lodo/regioes/lama-com-restos';
 
 export const LEITURA_DO_TERRENO = /* glsl */ `
 uniform sampler2D uTerreno;
@@ -79,7 +80,7 @@ vec3 n = normalize(vec3(
   (h - alturaDaLama(lamaEm(vW.xz + vec2(0., passo)), b)) / passo - c * b.b));
 n = normalize(mix(n, vec3(0., 1., 0.), longe * .35));
 float tom = tomDaLama(b.a, uCartoon);
-vec3 color = corDaLama(tom) * mix(.45, 1., smoothstep(.005, .055, h));
+vec3 color = comRestos(corDaLama(tom), vW.xz) * mix(.45, 1., smoothstep(.005, .055, h));
 float rough = mix(mix(${glsl(LAMA.aspereza.fundo)}, ${glsl(LAMA.aspereza.alto)}, tom), .75, longe);`;
 
 /** A luz da lama. `ponto` é o trecho que acha `n`, `tom`, `color`, `rough` e `longe`. */
@@ -94,6 +95,7 @@ uniform vec4 uFloorArea;
 uniform vec3 uSun;
 varying vec3 vW;
 ${GLSL_DO_LODO}
+${GLSL_DOS_RESTOS}
 ${declaracoes}
 ${FUNCOES_REALISTAS}
 ${FUNCOES_DO_ESTILO}
@@ -103,6 +105,7 @@ void main() {
   vec3 normal = normalize((viewMatrix * vec4(n, 0.)).xyz), glow = vec3(0.), sun = vec3(0.);
   vec3 eyeDir = normalize(cameraPosition - vW);
   vec3 ambient = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, .5 * dot(normal, hemisphereLights[0].direction) + .5) * ${glsl(LUZ_REALISTA.escalaDoAmbiente)};
+  ambient *= luzDaSombra(uCartoon);
   if (vW.y < ${glsl(S.chaoMaximoEmMetros)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
   ${DE_FRENTE}
   if (facing > 0.) {
@@ -139,6 +142,7 @@ export const criarFragmentoLeve = (declaracoes: string, ponto: string): string =
 uniform sampler2D uDetail;
 varying vec3 vW;
 ${GLSL_DO_LODO}
+${GLSL_DOS_RESTOS}
 ${declaracoes}
 ${FUNCOES_DO_ESTILO}
 void main() {

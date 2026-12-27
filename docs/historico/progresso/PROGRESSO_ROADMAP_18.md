@@ -164,3 +164,12 @@
 - **Pendente**: Sete testes falham: praça comprando ao acaso 1h17m33s (mínimo 1h20), praça na cidade completa 1h24m06s (mínimo 1h25), difícil primeiro 59m50s (mínimo 1h10), venda em 12,1% e 12,7% do tempo (máximo 12%) e trabalho na sujeira em 59,6% e 59,8% (mínimo 60%). Com freios de 20% e 30% no Escovão, medidos antes do arremate e não usados, ainda falhavam 5 e 4. O dono decide.
 - **Diferente do plano**: O roteiro manda parar e mostrar a tabela quando os ajustes permitidos não bastam. Nenhuma meta, preço ou resistência mudou.
 - **Arquivos**: src/configuracao/lodo/escovoes.ts, src/regras/lodo/escovao/passo-do-escovao.ts, src/configuracao/ferramentas/golpe/niveis-da-marreta.ts, testes/robo/andar-e-vender.ts
+
+### ✅ Tópico 347 — Conferir tudo e entregar
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Conferência final do lote. Saíram três números da película antiga que ninguém lia, em sensacao-de-limpar.ts. O documento dos consertos dizia 1,2 segundo e agora diz 2,4. Criado scripts/medir/cidade.ts, que joga as três regiões com várias sementes.
+- **Verificação**: make check passa. Quadros por segundo medidos no mesmo dia, antes e depois: Leve 178,6 e 188,7; Normal 137,0 e 138,9; Ultra 92,6 e 97,1. As 6 fotos nos três níveis, ao lado das de antes. As 10 partidas antigas abrem, sem prêmio em cascata (scripts/conferir/regras/missoes.ts). A versão final monta: 176 MB. O robô passa 17 dos 24 testes, como no 346.
+- **Pendente**: Os 7 testes de ritmo que falham são os do tópico 346 e voltam no 364 do lote 19. Ninguém ouviu os sons nem viu a lama em movimento.
+- **Diferente do plano**: O computador reiniciou e ficou mais lento, então a versão antiga foi medida de novo no mesmo dia para a comparação valer.
+- **Arquivos**: src/configuracao/lodo/sensacao-de-limpar.ts, docs/funcionalidades/consertos-e-lojas.md, scripts/medir/cidade.ts, docs/historico/progresso/relatorios/lote-18-antes-e-depois.md, docs/historico/progresso/relatorios/TESTE-FINAL.md

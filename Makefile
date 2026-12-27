@@ -135,8 +135,8 @@ pacote-linux: ## Monta o jogo para instalar no Linux, em dist-linux/
 	npm run build
 	node scripts/montar/pacote-linux.ts
 
-luz: $(LIGHT_PY) ## Grava a luz da praça parada em public/baked (refazer quando o mapa mudar)
-	$(LIGHT_PY) art/geradores/luz/bake_light.py
+luz: $(LIGHT_PY) ## Grava a luz parada em public/baked: praça, ou R=market e R=park (refazer quando o mapa mudar)
+	$(LIGHT_PY) art/geradores/luz/bake_light.py $(R)
 
 art-setup: ## Instala o Blender para Python, só para quem vai mudar modelos
 	@if command -v uv >/dev/null; then uv venv --python 3.13 $(ART_ENV) && uv pip install --python $(ART_PY) -r art/requirements.txt; \

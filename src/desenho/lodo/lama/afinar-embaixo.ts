@@ -4,7 +4,7 @@ import { LAMA } from '#configuracao/lodo/aparencia-da-lama';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS } from '#configuracao/lodo/mascara-da-lama';
 import type { MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
-import { criarLamaDaRua } from '#desenho/lodo/lama-da-rua';
+import { criarLamaDaRua } from '#desenho/lodo/regioes/lama-da-rua';
 import type { Terreno } from '#regras/jogador/chao';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 

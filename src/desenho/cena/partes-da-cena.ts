@@ -3,7 +3,6 @@ import { type PerspectiveCamera, type Scene, Vector3, type WebGLRenderer } from 
 import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
-import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarDesenhoDasVendas } from '#desenho/comercio/venda';
@@ -16,9 +15,9 @@ import type { criarImpactos } from '#desenho/lixo/montes/impactos';
 import type { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
 import { criarBrilhoDoBloco } from '#desenho/lodo/brilho-do-bloco';
 import { criarDesenhoDaFerramentaDoChao } from '#desenho/lodo/escovao';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { criarMantoDeLama } from '#desenho/lodo/lama/manto-de-lama';
 import { criarDesenhoDoLodo } from '#desenho/lodo/lodo';
+import { mostrarLamaDaRegiao } from '#desenho/lodo/regioes/lama-da-regiao';
 import { criarEstouroDaMoeda } from '#desenho/objetos-grandes/moedas-que-saltam';
 import { criarExtrasDoGrande } from '#desenho/objetos-grandes/notas-bolas-e-papeis';
 import { criarDesenhoDoObjetoDoGrande } from '#desenho/objetos-grandes/objeto-grande';
@@ -133,9 +132,7 @@ export function criarLimpando(
     definirFerramentaVisivel: ferramenta.definirVisivel,
     definirPlacar: quadro.set,
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
-      const [r, g, b] = TOM_DO_LODO[estado.regiao];
-      UNIFORMES_DO_LODO.uSludgeTint.value.set(r, g, b);
-      UNIFORMES_DO_LODO.uGrass.value = estado.regiao === 'park' ? 1 : 0;
+      mostrarLamaDaRegiao(estado.regiao);
       lodo.atualizar(estado, dtEmSegundos);
       manto.atualizar(estado);
       ferramenta.atualizar(estado, dtEmSegundos);
