@@ -23,6 +23,7 @@
 > - **Lote 16, tópicos 294–308** → [PROGRESSO_ROADMAP_16.md](PROGRESSO_ROADMAP_16.md)
 > - **Lote 17, tópicos 309–328** → [PROGRESSO_ROADMAP_17.md](PROGRESSO_ROADMAP_17.md)
 > - **Lote 18, tópicos 329–347** → [PROGRESSO_ROADMAP_18.md](PROGRESSO_ROADMAP_18.md)
+> - **Lote 19, tópicos 348–365** → [PROGRESSO_ROADMAP_19.md](PROGRESSO_ROADMAP_19.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -369,3 +370,21 @@
 | 345 | Gente e bichos no Ultra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 346 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 347 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
+| 348 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
+| 349 | Fechar a rua da Feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 350 | A Feira marrom, com cor de fruta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 351 | Cara de feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 352 | Um começo que anima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 353 | Ralo em 3 segundos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 354 | A última sujeira aparece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 355 | O final que a praça merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 356 | O caminho até a Feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 357 | Pedido que conta sozinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 358 | Pedido que se entende | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 359 | Beirada de lama sem dentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 360 | Escovão do tamanho da faixa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 361 | A luz do chão limpo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 362 | Cartão e lista de missões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 363 | Aluguel que se sente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 364 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 365 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
