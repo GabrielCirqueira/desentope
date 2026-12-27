@@ -129,9 +129,18 @@ export function aplicarDano(
  * objeto grande e da sujeira: o dinheiro entra quando termina, nunca aos poucos.
  */
 export function pagarInteiro(estado: EstadoDoJogo, alvo: Alvo, eventos: EventoDoJogo[]): number {
-  const pecas = alvo.pecasRestantes;
-  alvo.pecasRestantes = 0;
   alvo.dano = 0;
+  return pagarPecas(estado, alvo, alvo.pecasRestantes, eventos);
+}
+
+/** Tira estas peças e paga na hora, sem usar a mochila. */
+export function pagarPecas(
+  estado: EstadoDoJogo,
+  alvo: Alvo,
+  pecas: number,
+  eventos: EventoDoJogo[],
+): number {
+  alvo.pecasRestantes -= pecas;
   estado.dinheiro += Math.round(pecas * dinheiroDaPeca(dadosDe(estado), alvo));
   const estadoDaArea = estado.areas[alvo.area];
   if (estadoDaArea) estadoDaArea.pecasRestantes -= pecas * REGRAS_DO_ALVO[alvo.tipo].peso;

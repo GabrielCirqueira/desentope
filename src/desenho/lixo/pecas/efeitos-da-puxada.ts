@@ -143,6 +143,8 @@ export function criarEfeitosDaPuxada(
       if (evento.type === 'tabuaDaLoja') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
       else if (evento.type === 'monteCaiu')
         estouros.caiuEm(estado, evento.alvo, evento.leva, evento.desabou);
+      else if (evento.type === 'trancoDoRalo')
+        estouros.respingarRalo(estado, evento.alvo, evento.passo);
       else if (evento.type === 'alvoLimpo') estouros.limpoEm(estado, evento.alvo);
       else if (evento.type === 'pecaTirada' || evento.type === 'pecaAtingida')
         mexerEm(evento, estado);

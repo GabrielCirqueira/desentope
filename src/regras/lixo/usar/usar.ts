@@ -1,6 +1,7 @@
 // O botão de usar no alvo mirado.
 
 import { TEMPOS } from '#configuracao/partida/passo-fixo';
+import { atualizarRalo } from '#regras/agua/abrir-ralo';
 import { passoDoCombo } from '#regras/ferramentas/comum/gestos';
 import { podeBeLavado } from '#regras/ferramentas/comum/posse-e-troca';
 import { ehFerramentaDoGolpe, zerarGolpe } from '#regras/ferramentas/golpe/golpe';
@@ -16,13 +17,14 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 
-/** Pá, machado e marreta têm o próprio tempo. Devolve verdadeiro se é uma delas na mão. */
+/** O ralo na mira, a pá, o machado e a marreta têm o próprio tempo. Verdadeiro se é um deles. */
 function usarComTemposProprios(
   estado: EstadoDoJogo,
   segurado: boolean,
   dt: number,
   eventos: EventoDoJogo[],
 ): boolean {
+  if (atualizarRalo(estado, segurado, dt, eventos)) return true;
   if (estado.ferramentas.segurado === 'shovel') {
     atualizarPa(estado, segurado, dt, eventos);
     return true;

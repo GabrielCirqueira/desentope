@@ -18,6 +18,8 @@ export type EventoDoJogo =
   | { type: 'grandeSolto'; alvo: number }
   | { type: 'areaLimpa'; area: number }
   /** Uma leva do monte caiu; `collapsed`: o resto ficou solto no chão. */
+  /** O ralo abrindo: 1 a grade levanta, 2 a sujeira espirra, 3 a água desce. */
+  | { type: 'trancoDoRalo'; alvo: number; passo: number }
   | { type: 'monteCaiu'; alvo: number; leva: number; desabou: boolean }
   | { type: 'areaEsvaziada'; indiceDaArea: number }
   /** Um lixo aonde ninguém chega contou como limpo: é defeito do mapa. */

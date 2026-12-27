@@ -13,6 +13,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   alvoAtingido: 'big1, big2 ou big3, só no objeto grande',
   pecaLevada: 'pick (até 3, subindo de tom) no solto; os outros, material',
   alvoLimpo: 'drainOpen, só no ralo',
+  trancoDoRalo: 'bigRelease, mais agudo a cada tranco',
   monteCaiu: 'truck',
   grandeSolto: 'truck, quando chega ao caminhão',
   areaLimpa: 'prizeLayer',

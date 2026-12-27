@@ -44,7 +44,8 @@ export const REGRAS_DO_ALVO: Record<TipoDoAlvo, RegrasDoAlvo> = {
     mochilaDosUsos: false,
   },
   drain: {
-    fatorDaResistencia: 0.312,
+    // O ralo abre pelo tempo, não pela força: ver `RALO`.
+    fatorDaResistencia: 0,
     fatorDoValor: 1,
     peso: 1,
     mochilaDosUsos: false,
@@ -54,6 +55,9 @@ export const REGRAS_DO_ALVO: Record<TipoDoAlvo, RegrasDoAlvo> = {
 /** Ralo: libera quando faltam até esta parte das peças da área (sem contar as dele). */
 export const RALO = {
   abreComParteRestante: 0.1,
+  /** Qualquer ralo abre em três trancos, seja qual for a força: 3 segundos segurando. */
+  trancos: 3,
+  trancoEmSegundos: 1,
 } as const;
 
 /** Lavar: a sujeira encolhe até `escalaMinima` enquanto se esfrega e some em `sumicoEmSegundos`. */

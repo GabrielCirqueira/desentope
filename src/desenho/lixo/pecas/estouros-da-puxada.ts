@@ -97,6 +97,16 @@ export function criarEstouros(
     }
   }
 
+  /** A sujeira que espirra em cada tranco do ralo. */
+  function respingarRalo(estado: EstadoDoJogo, indice: number, passo: number): void {
+    const alvo = estado.alvos[indice];
+    const quantos = SENSACAO.drain.respingos[passo - 1];
+    if (!alvo || !quantos) return;
+    ponto.set(alvo.x, alvo.y + SENSACAO.drain.alturaDoEstouroEmMetros, alvo.z);
+    particulas.avisar(ponto, quantos, pegarMaterial('mud').particula);
+    tremor.empurrar();
+  }
+
   /** Poeira rente ao chão, em roda, na base do monte. */
   function empoeirar(alvo: Alvo): void {
     const { pontos, porPonto, raioEmMetros, alturaEmMetros, tipo } = QUEDA_DO_MONTE.poeira;
@@ -126,6 +136,7 @@ export function criarEstouros(
   const quedas = criarFilaDeQuedas(derrubar);
   return {
     limpoEm,
+    respingarRalo,
     /** A leva cai depois do tremor do monte. */
     caiuEm(estado: EstadoDoJogo, indice: number, leva: number, desabou: boolean): void {
       const alvo = estado.alvos[indice];

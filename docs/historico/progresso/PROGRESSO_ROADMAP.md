@@ -375,7 +375,7 @@
 | 350 | A Feira marrom, com cor de fruta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 351 | Cara de feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 352 | Um começo que anima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 353 | Ralo em 3 segundos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 353 | Ralo em 3 segundos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 354 | A última sujeira aparece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 355 | O final que a praça merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 356 | O caminho até a Feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

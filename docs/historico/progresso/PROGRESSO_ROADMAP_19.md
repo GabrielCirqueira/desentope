@@ -49,8 +49,14 @@
 - **Diferente do plano**: fora das áreas, no meio da rua, o número mostra a porcentagem da região. As últimas áreas pagam menos por peça que antes ($122 no metal, em vez de $169,50), para a ordem subir sem disparar o dinheiro.
 - **Arquivos**: `src/configuracao/feira/areas-da-feira.ts`, `src/configuracao/parque/areas-do-parque.ts`, `src/regras/comercio/venda.ts`, `src/regras/missoes/capitulos.ts`, `src/interface/painel/progresso/`, `testes/regras/feira/comeco-da-feira.test.ts`
 
-### ⏳ Tópico 353 — Ralo em 3 segundos
-- **Status**: Pendente
+### ✅ Tópico 353 — Ralo em 3 segundos
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: o ralo abre pelo tempo, e não pela força: três trancos de 1 segundo, com a grade subindo, respingos e som mais agudo a cada um; soltar no meio guarda o que já foi feito; o facho some a menos de 4 metros, o anel ficou fino e a cor não estoura mais em branco.
+- **Verificação**: teste novo: os 8 ralos da praça, os 6 da Feira e os 6 do Parque abrem em 3,0 segundos com a força no nível 0 e no 20, e pagam o mesmo de antes; ralo pela metade de partida antiga termina em até 3 segundos. Olhei fotos no Ultra: de longe, de perto e nos três trancos.
+- **Pendente**: ninguém ouviu ainda o som dos trancos.
+- **Diferente do plano**: o teste de memória da lama falhava às vezes na bateria inteira, por medir uma vez só; agora usa a do meio de 5 medidas, com o mesmo limite, e continua pegando um vazamento posto de propósito. o som do tranco é um que já existia, mais agudo a cada vez.
+- **Arquivos**: `src/regras/agua/abrir-ralo.ts`, `src/configuracao/lixo/tipos-de-alvo.ts`, `src/configuracao/agua/ralo-na-tela.ts`, `src/desenho/agua/`, `testes/regras/agua/tempo-do-ralo.test.ts`
 
 ### ⏳ Tópico 354 — A última sujeira aparece
 - **Status**: Pendente

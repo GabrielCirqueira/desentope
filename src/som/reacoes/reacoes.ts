@@ -114,6 +114,10 @@ function reagirAAtividade(audio: MotorDoAudio, tocado: Tocado, evento: EventoDoJ
     audio.tocar('drainOpen');
     audio.tocar('drainWhirl', 1, AUDIO.atrasoDoRedemoinhoDoRaloEmSegundos);
   }
+  if (evento.type === 'trancoDoRalo') {
+    const { volume, agudoPorPasso } = AUDIO.trancoDoRalo;
+    audio.tocar('bigRelease', volume, 0, 1 + agudoPorPasso * evento.passo);
+  }
   if (evento.type === 'monteCaiu') {
     const { volume, aumentoPorLeva, graveza, atrasoEmSegundos } = AUDIO.queda;
     const alto = volume + aumentoPorLeva * evento.leva;

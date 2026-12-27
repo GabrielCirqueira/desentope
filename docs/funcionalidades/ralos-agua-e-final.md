@@ -2,7 +2,7 @@
 A água que desce conforme a praça fica limpa, o ralo de cada área e a cena do fim.
 
 ## O que é
-Cada área tem um **ralo** entupido no centro. Ele libera quando faltam até 10% das peças da área, e um brilho azul mostra onde está. Desentupido, a grade gira, um redemoinho leva a sujeira e a água da praça desce 5 centímetros, à vista, em 6 segundos.
+Cada área tem um **ralo** entupido no centro. Ele libera quando faltam até 10% das peças da área, e um brilho azul mostra onde está. De longe é um facho; a menos de 4 metros fica só um anel no chão. Abrir leva 3 segundos segurando, com qualquer ferramenta e qualquer força, em três trancos: a grade sobe, a sujeira espirra e a água desce. Soltar no meio guarda o que já foi feito. Desentupido, a grade gira, um redemoinho leva a sujeira e a água da praça desce 5 centímetros, à vista, em 6 segundos.
 
 Com as 8 áreas prontas, o **tampão** do bueiro do meio se solta:
 
@@ -13,7 +13,7 @@ Com as 8 áreas prontas, o **tampão** do bueiro do meio se solta:
 O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. Com tudo consertado, aberto e plantado, é a **Cidade 100%**, com fogos e um troféu. Quem terminou sem os 100% pode continuar passeando e completar depois.
 
 ## Como funciona
-- `src/regras/agua/ralos.ts` diz quando o ralo libera e o que ele limpa.
+- `src/regras/agua/ralos.ts` diz quando o ralo libera, e `src/regras/agua/abrir-ralo.ts` conta os três trancos. No ralo, o campo `dano` do alvo são os segundos já puxados.
 - `src/regras/agua/agua.ts` calcula a altura da água e a faz descer aos poucos.
 - `src/regras/final/final.ts` leva o fim por etapas: `none`, `plug`, `draining`, `done`.
 - `src/desenho/agua/agua.ts`, `src/desenho/agua/reflexo.ts` e `src/desenho/agua/redemoinho.ts` desenham a água. `src/desenho/agua/farois-dos-ralos.ts` é o brilho que chama de longe.
@@ -24,7 +24,7 @@ Exemplo: soltar o botão no meio do tampão não perde tudo. O progresso volta d
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|
-| quando o ralo libera | `src/configuracao/lixo/tipos-de-alvo.ts` |
+| quando o ralo libera e o tempo de abrir | `src/configuracao/lixo/tipos-de-alvo.ts` |
 | o brilho, a grade e o redemoinho | `src/configuracao/agua/ralo-na-tela.ts` |
 | alturas e cores da água | `src/configuracao/agua/agua-na-tela.ts` |
 | tempos do tampão, da câmera e da festa | `src/configuracao/final/cena-final.ts` |

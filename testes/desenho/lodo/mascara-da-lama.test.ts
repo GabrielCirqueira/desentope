@@ -136,10 +136,14 @@ it('a passada não cria nada na memória', () => {
     }
   };
   andar(1500);
-  const antes = process.memoryUsage().heapUsed;
-  andar(500);
+  // A do meio de cinco medidas: o Node também usa a memória, mas não em todas as vezes.
+  const medidas = Array.from({ length: 5 }, () => {
+    const antes = process.memoryUsage().heapUsed;
+    andar(500);
+    return process.memoryUsage().heapUsed - antes;
+  }).sort((a, b) => a - b);
   // Menos de 1 KB por quadro: só o retângulo e a conta da vez.
-  expect(process.memoryUsage().heapUsed - antes).toBeLessThan(500_000);
+  expect(medidas[2]).toBeLessThan(500_000);
 });
 
 /** Quanto do lodo cada partida mostrava limpo na marca `antes-do-lote-18`. */

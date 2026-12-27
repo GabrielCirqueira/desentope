@@ -50,7 +50,12 @@ export const SENSACAO = {
   /** O tranco de quando um monte desaba: o desenho para por este instante (nada, sem tremor). */
   congelamentoDoDesabamentoEmSegundos: 0.04,
   /** Ralo que abre: um jato de água de onde estava o entupimento. */
-  drain: { particulasDoEstouro: 34, alturaDoEstouroEmMetros: 0.15 },
+  drain: {
+    /** Os respingos do primeiro e do segundo tranco. */
+    respingos: [10, 28] as readonly number[],
+    particulasDoEstouro: 34,
+    alturaDoEstouroEmMetros: 0.15,
+  },
   /** Lavar: espuma da vassoura e o brilho de quando a sujeira acaba. */
   lavagem: {
     particulasDaEspuma: 6,

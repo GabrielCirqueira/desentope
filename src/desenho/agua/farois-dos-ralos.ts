@@ -33,20 +33,23 @@ export function criarFarois(cena: Scene) {
   return (estado: EstadoDoJogo, agua: number, dtEmSegundos: number): void => {
     tempo += dtEmSegundos;
     let quantidade = 0;
+    let deLonge = 0;
     for (const alvo of estado.alvos) {
       if (alvo.tipo !== 'drain' || alvo.pecasRestantes === 0) continue;
       if (raloRestanteParaLimpo(estado, alvo.area) > 0) continue;
       matriz.makeTranslation(alvo.x, Math.max(alvo.y, agua) + b.elevacaoEmMetros, alvo.z);
       anel.setMatrixAt(quantidade, matriz);
-      facho.setMatrixAt(quantidade, matriz);
       quantidade++;
+      const metros = Math.hypot(alvo.x - estado.jogador.x, alvo.z - estado.jogador.z);
+      if (metros > b.fachoApagaEmMetros) facho.setMatrixAt(deLonge++, matriz);
     }
     const onda = Math.sin(tempo * b.pulsosPorSegundo * Math.PI * 2);
     (anel.material as MeshBasicMaterial).opacity =
       (b.opacidade + b.opacidadeDoPulso * onda) * pegarBrilho(cena);
     (facho.material as MeshBasicMaterial).opacity =
       (b.opacidade + b.opacidadeDoPulso * onda) * 0.7 * pegarBrilho(cena);
-    anel.count = facho.count = quantidade;
+    anel.count = quantidade;
+    facho.count = deLonge;
     anel.instanceMatrix.needsUpdate = facho.instanceMatrix.needsUpdate = true;
   };
 }

@@ -67,6 +67,8 @@ export const AUDIO = {
   /** O objeto grande range quando cede, bem grave. */
   inclinacaoDoRangido: 0.55,
   silencioAntesDoBaqueEmSegundos: 0.08,
+  /** Cada tranco do ralo soa mais agudo que o anterior. */
+  trancoDoRalo: { volume: 0.7, agudoPorPasso: 0.12 },
   /** Cada leva do monte cai mais grave e mais alta, depois do tremor. */
   queda: { volume: 0.35, aumentoPorLeva: 0.2, graveza: 0.12, atrasoEmSegundos: 0.2 },
   /** Na faixa clara a pá bate mais seca. */

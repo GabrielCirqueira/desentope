@@ -1,6 +1,5 @@
 // Cada tipo de alvo tem a sua regra de uso.
 
-import { aplicarRalo } from '#regras/agua/ralos';
 import { aplicarLavagem } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { aplicarDano } from '#regras/lixo/alvos/tirar-pecas';
@@ -19,6 +18,6 @@ export function usarAlvo(
   if (alvo.tipo === 'loose') catar(estado, indice, potencia, eventos);
   else if (alvo.tipo === 'big') aplicarDanoDoGrande(estado, indice, potencia, eventos);
   else if (alvo.tipo === 'dirt') aplicarLavagem(estado, indice, potencia, eventos);
-  else if (alvo.tipo === 'drain') aplicarRalo(estado, indice, potencia, eventos);
-  else aplicarDano(estado, indice, potencia, eventos);
+  // O ralo tem o próprio tempo: `regras/agua/abrir-ralo`.
+  else if (alvo.tipo === 'pile') aplicarDano(estado, indice, potencia, eventos);
 }

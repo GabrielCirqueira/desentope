@@ -6,16 +6,18 @@ export const DESENHO_DO_RALO = {
   /** Diferença maior que isto é partida trocada: a água vai direto. */
   encaixeEmMetros: 0.08,
   farol: {
-    cor: 0x6fe8ff,
-    anelInternoEmMetros: 0.75,
+    cor: 0x2aa6d6,
+    anelInternoEmMetros: 0.92,
     anelExternoEmMetros: 1,
     raioDoFachoEmMetros: 0.3,
     alturaDoFachoEmMetros: 3,
+    /** De perto o facho some, para não tapar a grade: fica só o anel. */
+    fachoApagaEmMetros: 4,
     /** Acima da água, para as ondas não passarem por cima. */
     elevacaoEmMetros: 0.06,
     pulsosPorSegundo: 0.9,
-    opacidade: 0.55,
-    opacidadeDoPulso: 0.3,
+    opacidade: 0.3,
+    opacidadeDoPulso: 0.12,
     /** Daqui para dentro se ouve a água presa. */
     escutaEmMetros: 12,
   },
@@ -26,6 +28,8 @@ export const DESENHO_DO_RALO = {
     saidaEmSegundos: 0.8,
     alturaDaSaidaEmMetros: 0.9,
   },
+  /** A cada tranco a grade sobe mais este tanto e entorta mais, até sair. */
+  tranco: { alturaEmMetros: 0.1, tortaEmRadianos: 0.12 },
   redemoinho: {
     segundos: 4,
     pecas: 70,

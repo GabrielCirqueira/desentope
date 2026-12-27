@@ -1,9 +1,11 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
+
 import { FINAL } from '#configuracao/final/cena-final';
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { PORTAL } from '#configuracao/regioes/portoes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { progressoDoRalo } from '#regras/agua/abrir-ralo';
 import { lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
 import {
   limiteDoRastelo,
@@ -80,6 +82,7 @@ function escolherProgresso(estado: EstadoDoJogo): number {
   const alvo = estado.alvos[estado.alvoDaMira];
   if (!alvo) return 0;
   if (alvo.tipo === 'big') return progressoDoGrande(dadosDe(estado), alvo) * 100;
+  if (alvo.tipo === 'drain') return progressoDoRalo(alvo) * 100;
   return (1 - alvo.pecasRestantes / alvo.pecas) * 100;
 }
 
