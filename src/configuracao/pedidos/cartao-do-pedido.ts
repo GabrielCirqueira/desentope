@@ -23,6 +23,4 @@ export const MARCAS_DO_PEDIDO = {
     viradaEmRadianosPorSegundo: 0.3,
     cor: 0xffd21f,
   },
-  /** Ir além disto depois de ter visto o cartão é recusar. */
-  recusaEmMetros: 6,
 } as const;

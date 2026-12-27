@@ -38,7 +38,7 @@ export const textosDasRegioes = {
   'repair.thanks': 'Valeu.',
   'request.done': 'Pedido cumprido',
   'request.dogFound': 'O Caramelo voltou para casa',
-  'requestCard.offer': 'E: aceitar',
+  'requestCard.offer': 'E: conversar, prêmio 10% maior',
   'target.plug': 'Arrancar o tampão',
   'target.shop': 'Melhorias',
   'target.shelf': 'Coleção',

@@ -12,6 +12,7 @@ import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { recusarPedido } from '#regras/pedidos/pedidos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { levarAoPortao } from '#regras/regioes/portoes';
 import { entrarRegiao } from '#regras/regioes/regioes';
@@ -42,6 +43,13 @@ function comemorar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   eventos.push({ type: 'festaDaCidade', perfeito: estado.cidadePerfeita });
 }
 
+/** Os botões das telas que só marcam ou dispensam algo. */
+function atenderBotao(estado: EstadoDoJogo, acao: Acao, eventos: EventoDoJogo[]): void {
+  if (acao.type === 'abrirColecao') estado.done.collection = true;
+  if (acao.type === 'pularFinal') pularFinal(estado, eventos);
+  if (acao.type === 'recusarPedido') recusarPedido(estado);
+}
+
 /** As ações que põem a pessoa em outro lugar. */
 function levarPessoa(estado: EstadoDoJogo, acao: Acao, eventos: EventoDoJogo[]): void {
   if (acao.type === 'entrarNaRegiao') atravessarPortao(estado, acao.regiao, eventos);
@@ -61,8 +69,7 @@ export function rodarComandos(
       venderTudo(estado, eventos);
     }
     comprarNaLoja(estado, acao, eventos);
-    if (acao.type === 'abrirColecao') estado.done.collection = true;
-    if (acao.type === 'pularFinal') pularFinal(estado, eventos);
+    atenderBotao(estado, acao, eventos);
     if (acao.type === 'escolherFerramenta') escolherFerramenta(estado.ferramentas, acao.ferramenta);
     levarPessoa(estado, acao, eventos);
   }

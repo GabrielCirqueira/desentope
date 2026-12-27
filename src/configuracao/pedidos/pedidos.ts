@@ -220,6 +220,10 @@ export const PEDIDO = {
   vaoMinimoEmSegundos: 180,
   vaoMaximoEmSegundos: 300,
   ofertaEmMetros: 2.5,
+  /** Conversar com quem pediu aumenta o prêmio neste tanto. */
+  fatorDaConversa: 1.1,
+  /** Perto assim de quem pede ou do lugar, o pedido não vence. */
+  trabalhoEmMetros: 6,
   /** Ignorado por este tempo, o chamado dá lugar a outro. */
   esperaEmSegundos: 240,
   /** O mesmo chamado só volta depois deste tempo, a contar de quando foi feito. */

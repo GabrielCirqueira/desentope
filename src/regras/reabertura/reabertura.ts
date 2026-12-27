@@ -24,7 +24,7 @@ export interface EstadoDoPedido {
   proximaOfertaEmSegundos: number;
   /** O tipo do último, para não repetir duas vezes seguidas. */
   ultimaRegra: number;
-  /** A pessoa já chegou perto e viu o cartão: afastar-se agora é recusar. */
+  /** A pessoa já chegou perto de quem pediu: se o pedido vencer, o próximo demora. */
   visto?: boolean;
   /** Os tomates já catados, um bit cada. */
   escolhido?: number;

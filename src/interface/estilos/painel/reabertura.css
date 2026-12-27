@@ -29,6 +29,15 @@
   font-size: calc(31 * var(--u));
   letter-spacing: 0.04em;
 }
+.aviso-vida .aviso-rosto {
+  display: block;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  margin: 0 auto calc(4 * var(--u));
+  border-radius: 50%;
+  background: #fff7e0;
+  object-fit: cover;
+}
 .aviso-vida .detalhe {
   display: block;
   font-size: calc(19 * var(--u));

@@ -25,7 +25,7 @@ export const textosDosPedidos = {
   'target.shopClosed': '{nome}: limpe a área para reabrir',
   'target.shopNeed': 'Reabrir {nome}: falta {preco}',
   'target.shopReady': 'Segure para reabrir {nome} ({preco})',
-  'target.accept': 'Aceitar o pedido',
+  'target.accept': 'Conversar: prêmio 10% maior',
   'request.cidaDoor': 'Faz três meses que eu não vejo esse chão. Abre caminho até a padaria?',
   'request.cidaWatch': 'Perdi meu relógio aí no meio. Ainda deve estar andando.',
   'request.jorgeFridge': 'Tem uma geladeira no meio do caminho.',

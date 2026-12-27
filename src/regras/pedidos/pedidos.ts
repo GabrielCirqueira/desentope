@@ -1,14 +1,14 @@
-// Os pedidos dos moradores: oferecer, aceitar e cumprir.
+// Os pedidos dos moradores: oferecer, conversar, recusar e cumprir.
 import type { IdDoMorador } from '#configuracao/moradores/moradores';
-import { MARCAS_DO_PEDIDO } from '#configuracao/pedidos/cartao-do-pedido';
 import { NOVIDADE } from '#configuracao/pedidos/novidades';
-import { PEDIDO, PEDIDOS } from '#configuracao/pedidos/pedidos';
+import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
 import { chegouDoMorador, poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { progressoDe } from '#regras/pedidos/andamento-do-pedido';
 import { comecarMeta, ehPossivel } from '#regras/pedidos/metas-dos-pedidos';
+import { pontoDoPedido } from '#regras/pedidos/ponto-do-pedido';
 import { escolherTomates } from '#regras/pedidos/tomates';
 import { temVantagem } from '#regras/reabertura/vantagens-das-lojas';
 
@@ -79,25 +79,46 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   eventos.push({ type: 'pedidoOferecido', regra: escolha.regra });
 }
 
-/** Ir embora é recusar, e deixar sem resposta também: outro chamado entra e este volta depois. */
+/** Tira o pedido do cartão. Outro chamado entra, e este volta depois. */
+function retirarPedido(estado: EstadoDoJogo, esperaEmSegundos: number): void {
+  const pedido = estado.reabertura.pedido;
+  pedido.etapa = 'none';
+  pedido.ultimaRegra = pedido.regra;
+  pedido.mandante = null;
+  pedido.proximaOfertaEmSegundos = estado.segundosJogados + esperaEmSegundos;
+}
+
+/** O botão do caderno. */
 export function recusarPedido(estado: EstadoDoJogo): void {
+  if (estado.reabertura.pedido.etapa !== 'none') retirarPedido(estado, PEDIDO.vaoMinimoEmSegundos);
+}
+
+/** A pessoa já começou, ou está no lugar: o pedido não some no meio do trabalho. */
+function estaFazendo(estado: EstadoDoJogo): boolean {
+  if (estado.reabertura.pedido.progresso > 0) return true;
+  const ponto = pontoDoPedido(estado);
+  if (!ponto) return false;
+  const longe = Math.hypot(estado.jogador.x - ponto.x, estado.jogador.z - ponto.z);
+  return longe <= PEDIDO.trabalhoEmMetros;
+}
+
+/** Sem resposta por um tempo, o pedido dá lugar a outro. */
+export function vencerPedido(estado: EstadoDoJogo): void {
   const pedido = estado.reabertura.pedido;
   if (pedido.etapa !== 'offered' || !pedido.mandante) return;
   const pose = poseDoMorador(estado, pedido.mandante);
   if (!pose) return;
   const longe = Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z);
   if (longe <= PEDIDO.ofertaEmMetros) pedido.visto = true;
-  if (longe <= MARCAS_DO_PEDIDO.recusaEmMetros) return;
-  const ignorado = estado.segundosJogados - pedido.aceitoEmSegundos >= PEDIDO.esperaEmSegundos;
-  if (!pedido.visto && !ignorado) return;
-  pedido.etapa = 'none';
-  pedido.ultimaRegra = pedido.regra;
-  pedido.mandante = null;
-  pedido.proximaOfertaEmSegundos =
-    estado.segundosJogados + (pedido.visto ? PEDIDO.vaoMinimoEmSegundos : 0);
+  if (longe <= PEDIDO.trabalhoEmMetros || estaFazendo(estado)) return;
+  if (estado.segundosJogados - pedido.aceitoEmSegundos < PEDIDO.esperaEmSegundos) return;
+  retirarPedido(estado, pedido.visto ? PEDIDO.vaoMinimoEmSegundos : 0);
 }
 
-/** Aceita se a pessoa apertou E a menos de 2,5 m de quem pediu. */
+/**
+ * Conversar com quem pediu, com E a menos de 2,5 m: é opcional. O pedido já valia; a conversa
+ * aumenta o prêmio e, se ele tem prazo, começa a contagem.
+ */
 export function aceitarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): boolean {
   const pedido = estado.reabertura.pedido;
   if (pedido.etapa !== 'offered' || !pedido.mandante) return false;
@@ -106,26 +127,31 @@ export function aceitarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): bo
   if (Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z) > PEDIDO.ofertaEmMetros)
     return false;
   pedido.etapa = 'accepted';
+  pedido.premioEmDinheiro = Math.round(pedido.premioEmDinheiro * PEDIDO.fatorDaConversa);
   pedido.aceitoEmSegundos = estado.segundosJogados;
   eventos.push({ type: 'pedidoAceito', regra: pedido.regra });
   return true;
 }
 
+/** O dobro, se há prazo, a pessoa conversou e ainda está dentro dele. */
+function fatorDoPrazo(estado: EstadoDoJogo, regras: RegrasDoPedido): number {
+  const { etapa, aceitoEmSegundos } = estado.reabertura.pedido;
+  if (etapa !== 'accepted' || !regras.bonusEmSegundos) return 1;
+  return estado.segundosJogados - aceitoEmSegundos <= regras.bonusEmSegundos ? 2 : 1;
+}
+
+/** Conta desde que o pedido aparece no cartão, com conversa ou sem. */
 export function atualizarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   const pedido = estado.reabertura.pedido;
   const regras = PEDIDOS[pedido.regra];
-  if (pedido.etapa !== 'accepted' || !regras) return;
+  if (pedido.etapa === 'none' || !regras) return;
   pedido.progresso =
     regras.meta === 'tomatoes'
       ? escolherTomates(estado, eventos)
       : progressoDe(estado, regras, eventos);
   if (pedido.progresso < regras.quantia) return;
-  const bonus =
-    regras.bonusEmSegundos &&
-    estado.segundosJogados - pedido.aceitoEmSegundos <= regras.bonusEmSegundos
-      ? 2
-      : 1;
-  const dinheiro = pedido.premioEmDinheiro * bonus;
+  const { mandante } = pedido;
+  const dinheiro = pedido.premioEmDinheiro * fatorDoPrazo(estado, regras);
   estado.dinheiro += dinheiro;
   if (regras.osso) estado.reabertura.ossoAchado = true;
   else if (regras.umaVez) estado.reabertura.cachorroAchado = true;
@@ -138,7 +164,7 @@ export function atualizarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): 
     ((estado.reabertura.pedidosProntos * 37) %
       (PEDIDO.vaoMaximoEmSegundos - PEDIDO.vaoMinimoEmSegundos));
   pedido.proximaOfertaEmSegundos = estado.segundosJogados + vao;
-  eventos.push({ type: 'pedidoCumprido', regra: pedido.ultimaRegra, dinheiro });
+  eventos.push({ type: 'pedidoCumprido', regra: pedido.ultimaRegra, dinheiro, mandante });
   if (regras.umaVez && !regras.osso) eventos.push({ type: 'cachorroEncontrado' });
 }
 

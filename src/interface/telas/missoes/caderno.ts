@@ -8,6 +8,7 @@ const ABAS: readonly AbaDoCaderno[] = ['chapters', 'repairs', 'shops', 'requests
 
 export interface TratadoresDoCaderno {
   aoMarcar(missao: string | null): void;
+  aoRecusar(): void;
   aoFechar(): void;
 }
 
@@ -48,9 +49,15 @@ export function criarCaderno(pai: HTMLElement, tratadores: TratadoresDoCaderno) 
       if (botao.dataset.missao === quem) botao.focus();
   };
 
+  const recusar = (): void => {
+    tratadores.aoRecusar();
+    escolher(daVez);
+    abas.find(({ aba }) => aba === daVez)?.botao.focus();
+  };
+
   const escolher = (aba: AbaDoCaderno): void => {
     daVez = aba;
-    if (mostrado) escreverAba(corpo, mostrado, aba, marcar);
+    if (mostrado) escreverAba(corpo, mostrado, aba, marcar, recusar);
     for (const item of abas) item.botao.setAttribute('aria-selected', String(item.aba === aba));
   };
 

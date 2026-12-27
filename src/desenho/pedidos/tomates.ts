@@ -19,7 +19,7 @@ export function criarTomatesDoPedido(cena: Object3D) {
   cena.add(malha);
   return (estado: EstadoDoJogo): void => {
     const { pedido } = estado.reabertura;
-    malha.visible = pedido.etapa === 'accepted' && PEDIDOS[pedido.regra]?.meta === 'tomatoes';
+    malha.visible = pedido.etapa !== 'none' && PEDIDOS[pedido.regra]?.meta === 'tomatoes';
     if (!malha.visible) return;
     let quantidade = 0;
     for (const [indice, [x, z]] of pontos.entries()) {

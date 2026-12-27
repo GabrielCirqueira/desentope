@@ -26,7 +26,8 @@ export const textosDaAjuda = {
   'help.step6Text':
     'Segure {uso} na porta: solte as tábuas e suba a grade. A loja aberta rende aluguel.',
   'help.step7': 'Atenda',
-  'help.step7Text': 'Quem tem um sinal amarelo faz um pedido. Aperte {uso} para aceitar.',
+  'help.step7Text':
+    'O pedido no cartão já está valendo. Converse com quem pede, com {uso}, e o prêmio cresce 10%.',
   'help.step8': 'Caramelo',
   'help.step8Text': 'Achado, ele segue você e late perto de um raro. {uso} faz carinho.',
   'help.step9': 'Abra a rua',

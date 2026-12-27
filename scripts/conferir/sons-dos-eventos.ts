@@ -93,7 +93,7 @@ const CASES: readonly Amostra[] = [
   [{ type: 'tomateCatado' }, ['coin']],
   [{ type: 'passoPronto', regiao: 'plaza', area: 0 }, ['cleanStep']],
   [{ type: 'capituloPronto', regiao: 'plaza', area: 0, dinheiro: 5 }, ['requestDone']],
-  [{ type: 'pedidoCumprido', regra: 0, dinheiro: 5 }, ['requestDone']],
+  [{ type: 'pedidoCumprido', mandante: null, regra: 0, dinheiro: 5 }, ['requestDone']],
   [{ type: 'cachorroEncontrado' }, ['dog']],
   [{ type: 'cachorroLatiu' }, ['dog']],
   [{ type: 'bichoAcariciado', bicho: 'dog' }, []],

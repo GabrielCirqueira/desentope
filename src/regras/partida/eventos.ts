@@ -1,9 +1,11 @@
 // O que o jogo avisa que aconteceu.
+
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type {
   IdDaFerramenta,
   IdDaFerramentaDeGari,
 } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import type { IdDoRaro } from '#configuracao/raros/raros';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 
@@ -116,7 +118,7 @@ export type EventoDoJogo =
   | { type: 'pedidoOferecido'; regra: number }
   | { type: 'pedidoAceito'; regra: number }
   | { type: 'tomateCatado' }
-  | { type: 'pedidoCumprido'; regra: number; dinheiro: number }
+  | { type: 'pedidoCumprido'; regra: number; dinheiro: number; mandante: IdDoMorador | null }
   | { type: 'cachorroEncontrado' }
   | { type: 'cachorroLatiu' }
   | { type: 'bichoAcariciado'; bicho: 'dog' | 'cat' };

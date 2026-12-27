@@ -10,7 +10,7 @@ import {
   acompanharRenda,
   atualizarPedido,
   oferecerPedido,
-  recusarPedido,
+  vencerPedido,
 } from '#regras/pedidos/pedidos';
 import {
   consertoProximoDaqui,
@@ -99,7 +99,7 @@ export function atualizarReabertura(
   reabertura.festaEmSegundos = Math.max(0, (reabertura.festaEmSegundos ?? 0) - dtEmSegundos);
   atualizarAluguel(estado, dtEmSegundos, eventos);
   oferecerPedido(estado, eventos);
-  recusarPedido(estado);
+  vencerPedido(estado);
   // Diante da caçamba, da barraca ou da prateleira o E é deles.
   const livre = pegarInteracaoProximoDaqui(estado) === null;
   if (livre && (segurarE || apertado)) {

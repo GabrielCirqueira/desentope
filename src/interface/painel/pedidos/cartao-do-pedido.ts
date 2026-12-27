@@ -96,8 +96,8 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
     partes.fala.hidden = !oferecido || longe;
     partes.chave.hidden = !oferecido || longe;
     partes.premio.hidden = longe;
-    partes.tarefa.hidden = oferecido;
-    partes.barra.hidden = oferecido;
+    partes.tarefa.hidden = longe;
+    partes.barra.hidden = false;
   }
 
   return {

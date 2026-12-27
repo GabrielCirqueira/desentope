@@ -2,7 +2,7 @@
 O que os moradores pedem e como o jogo se apresenta nos primeiros minutos.
 
 ## O que é
-**Pedidos.** De tempos em tempos um morador mostra um "!". Chegando a 2,5 metros, um cartão conta o que ele quer; E aceita, ir embora recusa. São 20: dez na praça, cinco na feira e cinco no parque. Cumprido, paga o que a pessoa ganharia em 75 segundos no ritmo dela, e no mínimo $25. Um deles paga o dobro se for feito em 90 segundos.
+**Pedidos.** De tempos em tempos um morador mostra um "!". O cartão das missões diz o que ele quer, e **o pedido já vale desde esse momento**. Conversar é opcional: a 2,5 metros, E mostra a fala, aumenta o prêmio em 10% e, no pedido com prazo, começa a contagem. Cumprido longe, o prêmio cai na hora, com o rosto de quem pediu no aviso. Para recusar há um botão no caderno. São 20: dez na praça, cinco na feira e cinco no parque. Cumprido, paga o que a pessoa ganharia em 75 segundos no ritmo dela, e no mínimo $25. Um deles paga o dobro se for feito em 90 segundos.
 
 O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a cada 3 a 5 minutos.
 
@@ -18,7 +18,7 @@ O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a c
 
 Exemplo: "limpar a porta" só é oferecido se alguma loja tiver a porta suja.
 
-De longe, o cartão diz quem chama, o que quer, quanto paga e a distância. Há um chamado por vez: sem resposta por 4 minutos, com a pessoa longe, ele dá lugar a outro, e o mesmo só volta 8 minutos depois de feito.
+De longe, o cartão diz quem chama, o que quer, quanto paga e a distância. Há um chamado por vez: sem começar em 4 minutos, com a pessoa longe de quem pede e do lugar, ele dá lugar a outro, e o mesmo só volta 8 minutos depois de feito.
 
 ## Onde mexer
 | Quero mudar | Arquivo |

@@ -58,7 +58,7 @@ function procurarOsso(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[])
   const { dog: cachorro } = estado.bichos;
   const { pedido } = estado.reabertura;
   const monte = estado.alvos[pedido.indiceDoAlvo];
-  if (pedido.etapa !== 'accepted' || !PEDIDOS[pedido.regra]?.osso || !monte) return false;
+  if (pedido.etapa === 'none' || !PEDIDOS[pedido.regra]?.osso || !monte) return false;
   const { posicaoEmMetros, intervaloDoLatidoEmSegundos } = VIDA_DO_PARQUE.osso;
   const longe = Math.hypot(monte.x - cachorro.x, monte.z - cachorro.z);
   cachorro.sentando = false;

@@ -108,6 +108,14 @@ function criarTelaDaPraca({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
   });
 }
 
+function abrirCaderno({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
+  return criarCaderno(ui, {
+    aoMarcar: (missao) => jogo.fazer({ type: 'marcarMissao', missao }),
+    aoRecusar: () => jogo.fazer({ type: 'recusarPedido' }),
+    aoFechar: () => telas.fundo(),
+  });
+}
+
 export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
   const { ui } = dependencias;
   const jogoNovo = () => {
@@ -161,10 +169,7 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     }),
     ajuda: criarAjuda(ui, () => telas.fundo()),
     creditos: criarCreditos(ui, () => telas.fundo()),
-    caderno: criarCaderno(ui, {
-      aoMarcar: (missao) => dependencias.jogo.fazer({ type: 'marcarMissao', missao }),
-      aoFechar: () => telas.fundo(),
-    }),
+    caderno: abrirCaderno(dependencias, telas),
     shop: criarTelaDaLoja(dependencias, telas),
   };
 }

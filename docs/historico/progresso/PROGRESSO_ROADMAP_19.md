@@ -85,8 +85,14 @@
 - **Diferente do plano**: "Ir para a Feira" deixa a pessoa a 4,5 metros da grade aberta, e ela entra com E; não passa sozinha.
 - **Arquivos**: `src/regras/regioes/portoes.ts`, `src/regras/missoes/ponto-da-missao.ts`, `src/regras/partida/{acoes,comandos}.ts`, `src/desenho/regioes/{portoes,brilho-do-portao}.ts`, `src/configuracao/regioes/{portoes,portoes-na-tela}.ts`, `src/interface/painel/mira/acoes-da-mira.ts`
 
-### ⏳ Tópico 357 — Pedido que conta sozinho
-- **Status**: Pendente
+### ✅ Tópico 357 — Pedido que conta sozinho
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O pedido vale desde que aparece no cartão: a barra anda, as marcas no chão e a seta aparecem, e o prêmio cai na hora, com o rosto de quem pediu no aviso. Conversar (E) virou opcional: mostra a fala, dá 10% a mais e, no pedido com prazo, começa a contagem. Afastar-se não recusa mais; há um botão "Recusar" no caderno. Sem começar em 4 minutos, o pedido dá lugar a outro.
+- **Verificação**: 5 testes novos em `testes/regras/pedidos/pedido-sem-aceitar.test.ts`: mochila cheia paga uma vez e só uma, os 10%, o prazo, a recusa, e a partida salva com pedido no cartão ou já conversado abre e paga. Fotos olhadas do cartão andando e do aviso com o rosto.
+- **Pendente**: Nada.
+- **Diferente do plano**: O pedido já começado, ou com a pessoa a até 6 metros do lugar, não sai aos 4 minutos, para o trabalho não se perder.
+- **Arquivos**: `src/regras/pedidos/{pedidos,ponto-do-pedido}.ts`, `src/interface/painel/pedidos/cartao-do-pedido.ts`, `src/interface/painel/avisos/reabertura.ts`, `src/interface/telas/missoes/{caderno,linhas-do-caderno}.ts`, `src/configuracao/pedidos/pedidos.ts`
 
 ### ⏳ Tópico 358 — Pedido que se entende
 - **Status**: Pendente

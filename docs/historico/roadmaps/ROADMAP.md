@@ -93,7 +93,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **354. A última sujeira aparece**
 - [x] **355. O final que a praça merece**
 - [x] **356. O caminho até a Feira**
-- [ ] **357. Pedido que conta sozinho**
+- [x] **357. Pedido que conta sozinho**
 - [ ] **358. Pedido que se entende**
 - [ ] **359. Beirada de lama sem dentes**
 - [ ] **360. Escovão do tamanho da faixa**

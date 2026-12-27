@@ -28,6 +28,8 @@ export type Acao =
   | { type: 'irAoPortao'; regiao: IdDaRegiao }
   /** Marca uma missão no caderno (ou desmarca, com nulo). */
   | { type: 'marcarMissao'; missao: string | null }
+  /** O botão do caderno tira o pedido do cartão. */
+  | { type: 'recusarPedido' }
   /** A cidade ficou limpa: a festa na fonte. */
   | { type: 'comemorar' }
   /** Compra a ferramenta ou o nível seguinte dela; só vale diante da barraca. */

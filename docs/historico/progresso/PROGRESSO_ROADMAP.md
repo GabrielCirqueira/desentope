@@ -379,7 +379,7 @@
 | 354 | A última sujeira aparece | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 355 | O final que a praça merece | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 356 | O caminho até a Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 357 | Pedido que conta sozinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 357 | Pedido que conta sozinho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 358 | Pedido que se entende | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 359 | Beirada de lama sem dentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 360 | Escovão do tamanho da faixa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

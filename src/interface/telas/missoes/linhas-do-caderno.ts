@@ -1,5 +1,6 @@
 // O que vai em cada aba do caderno: uma linha por coisa a fazer, com situação, preço e distância.
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { RAROS } from '#configuracao/raros/raros';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { iconeDaSituacao } from '#interface/pecas/icone-da-situacao';
@@ -106,17 +107,24 @@ function escreverMissoes(
   for (const missao of pendencias) escreverMissao(corpo, estado, missao, aoMarcar);
 }
 
-function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo): void {
+function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo, aoRecusar: () => void): void {
   const { pedido, pedidosProntos } = estado.reabertura;
-  if (pedido.etapa !== 'none' && pedido.mandante) {
+  const regras = PEDIDOS[pedido.regra];
+  if (pedido.etapa !== 'none' && pedido.mandante && regras) {
     const nome = t(`resident.${pedido.mandante}` as ChaveDoTexto);
-    const chamando = pedido.etapa === 'offered';
-    criarLinha(corpo, {
-      nome: chamando ? t('mission.calling', { nome }) : nome,
-      detalhe: t(chamando ? 'mission.request.go' : 'mission.request.doing'),
+    const tarefa = t(`${regras.chaveDoTexto}.what` as ChaveDoTexto, {
+      quantidade: regras.quantia,
+    });
+    const linha = criarLinha(corpo, {
+      nome: `${nome}: ${tarefa}`,
+      detalhe: t(pedido.etapa === 'offered' ? 'mission.request.go' : 'mission.request.doing'),
       lado: `$${pedido.premioEmDinheiro.toLocaleString('pt-BR')}`,
       situacao: 'pronta',
     });
+    const botao = criarElemento(linha, 'caderno-marcar', 'button') as HTMLButtonElement;
+    botao.type = 'button';
+    botao.textContent = t('mission.request.refuse');
+    botao.addEventListener('click', aoRecusar);
   } else criarElemento(corpo, 'caderno-vazio', 'p').textContent = t('mission.request.none');
   criarElemento(corpo, 'caderno-vazio', 'p').textContent = t('mission.request.count', {
     quantidade: pedidosProntos,
@@ -148,10 +156,11 @@ export function escreverAba(
   estado: EstadoDoJogo,
   aba: AbaDoCaderno,
   aoMarcar: (id: string | null) => void,
+  aoRecusar: () => void,
 ): void {
   corpo.replaceChildren();
   const tipos = TIPOS[aba];
   if (tipos) escreverMissoes(corpo, estado, tipos, aoMarcar);
-  if (aba === 'requests') escreverPedidos(corpo, estado);
+  if (aba === 'requests') escreverPedidos(corpo, estado, aoRecusar);
   if (aba === 'rares') escreverRaros(corpo, estado);
 }

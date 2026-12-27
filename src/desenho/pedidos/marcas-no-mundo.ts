@@ -33,11 +33,11 @@ function criarBatida(cena: Object3D, tinta: MeshBasicMaterial): Group {
   return batida;
 }
 
-/** Onde o contorno fica e que raio tem; nada quando não há pedido aceito. */
+/** Onde o contorno fica e que raio tem; nada quando não há pedido. */
 function pontoMarcado(estado: EstadoDoJogo): { x: number; z: number; raio: number } | null {
   const { pedido } = estado.reabertura;
   const regras = PEDIDOS[pedido.regra];
-  if (pedido.etapa !== 'accepted' || !regras) return null;
+  if (pedido.etapa === 'none' || !regras) return null;
   const alvo = estado.alvos[pedido.indiceDoAlvo];
   const zona = ['cleanZone', 'cleanDoor', 'cleanPlaces'].includes(regras.meta);
   if (!zona && alvo && pedido.indiceDoAlvo >= 0)

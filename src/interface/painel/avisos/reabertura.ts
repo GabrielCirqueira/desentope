@@ -1,6 +1,7 @@
 // Os avisos de conserto, loja e região.
 import { FESTA } from '#configuracao/moradores/moradores';
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
+import { enderecoDoRetrato } from '#interface/painel/pedidos/retrato';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -24,6 +25,8 @@ interface TextoDoAviso {
   titulo: string;
   detalhe: string;
   tipo: string;
+  /** O rosto de quem fala, se houver. */
+  rosto?: string;
 }
 
 /** O aviso de dinheiro que entrou sem ser de venda. */
@@ -106,6 +109,7 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
         titulo: t('request.done'),
         detalhe: `+${dinheiro(evento.dinheiro)}`,
         tipo: 'pedido',
+        ...(evento.mandante ? { rosto: enderecoDoRetrato(evento.mandante) } : {}),
       };
     case 'cachorroEncontrado':
       return { titulo: t('request.dogFound'), detalhe: '', tipo: 'pedido' };
@@ -137,6 +141,11 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
       return;
     }
     const elemento = criarElemento(avisos, `aviso-vida ${tipo}`);
+    if (texto.rosto) {
+      const imagem = criarElemento(elemento, 'aviso-rosto', 'img') as HTMLImageElement;
+      imagem.src = texto.rosto;
+      imagem.alt = '';
+    }
     linha(elemento, 'aviso-titulo', titulo);
     if (detalhe) linha(elemento, 'detalhe', detalhe);
     mostrado.push({ escrito, elemento, restante });
