@@ -38,7 +38,7 @@ ${LEITURA_DO_TERRENO}
 void main() {
   // Embaixo da lama inteira ninguém vê a água: não gasta nada com ela.
   vec4 lama = lamaEm(vWorld.xz);
-  if (lama.r > .8 && lama.a < .85) discard;
+  if (lama.r > .8 && morroDaLama(vWorld.xz) > .95) discard;
   // Duas ondinhas da imagem de detalhe, andando em direções diferentes.
   vec2 a = texture2D(uDetail, vWorld.xz * ${g(W.escalaDaOndulacao * 0.19)} + uTime * vec2(.008, .005)).ba;
   vec2 b = texture2D(uDetail, vWorld.zx * ${g(W.escalaDaOndulacao * 0.31)} - uTime * vec2(.006, .01)).ab;
@@ -52,15 +52,14 @@ void main() {
   vec3 r = reflect(-v, n);
   vec3 skyOnly = mix(uSkyHorizon, uSkyTop, smoothstep(0., .6, r.y));
   vec2 uv = vReflect.xy / vReflect.w + q * ${g(W.forcaDaOndulacao)};
-  vec3 mirror = mix(skyOnly, texture2D(uReflection, uv).rgb, uReflectOn);
+  vec3 mirror = mix(skyOnly, texture2D(uReflection, uv, mix(${g(W.borrado.perto)}, ${g(W.borrado.longe)}, smoothstep(3., ${g(W.longeEmMetros.de)}, dist))).rgb, uReflectOn);
   vec3 body = mix(uColor * ${g(W.fatorRaso)}, uColor * ${g(W.fatorFundo)}, smoothstep(.05, .9, 1. - v.y));
   float patches = texture2D(uDetail, vWorld.xz * .09).g;
   body *= .82 + .3 * patches;
   float glint = pow(max(dot(r, uSun), 0.), 220.);
-  float funda = max(
-    smoothstep(${g(W.fundaEmMetros.de)}, ${g(W.fundaEmMetros.ate)}, uHeight - terrenoEm(vWorld.xz)),
-    smoothstep(${g(W.longeEmMetros.de)}, ${g(W.longeEmMetros.ate)}, dist));
-  float cobre = mix(${g(W.coberturaRasa)}, ${g(W.coberturaFunda)}, funda) * (1. - fresnel);
+  float funda = smoothstep(${g(W.fundaEmMetros.de)}, ${g(W.fundaEmMetros.ate)}, uHeight - terrenoEm(vWorld.xz));
+  float longe = smoothstep(${g(W.longeEmMetros.de)}, ${g(W.longeEmMetros.ate)}, dist);
+  float cobre = mix(mix(${g(W.coberturaRasa)}, ${g(W.coberturaAoLonge)}, longe), ${g(W.coberturaFunda)}, funda) * (1. - fresnel);
   float alpha = max(cobre + fresnel, .001);
   vec3 color = (body * .62 * cobre + mirror * fresnel) / alpha;
   color = mix(color, vec3(1., .86, .62) * 5., glint);

@@ -42,7 +42,10 @@ export const CHAO = /* glsl */ `
 if ((vKind < ${glsl(TIPO.ultimoChao + 0.5)} || ${entre(TIPO.primeiraPedra, TIPO.ultimaPedra)}) && n.y > .7) {
   vec4 plate = texture2D(uDetail, vW.xz * .25);
   float big = texture2D(uDetail, vW.xz * .043).g;
-  color *= mix(plate.r * 1.25, 1., ultra) * (.72 + .56 * big);
+  // O asfalto é o chão escuro e azulado. Manchado, ele se confunde com lama: fica num cinza só.
+  float claro = max(vColor0.r, max(vColor0.g, vColor0.b));
+  float asfalto = (1. - smoothstep(.2, .26, claro)) * step(vColor0.r, vColor0.b);
+  color *= mix(mix(plate.r * 1.25, 1., ultra) * (.72 + .56 * big), 1., asfalto);
   if (vW.y < ${glsl(S.chaoMaximoEmMetros)}) ambient *= texture2D(uFloor, (vW.xz - uFloorArea.xy) / uFloorArea.z).r;
 }`;
 

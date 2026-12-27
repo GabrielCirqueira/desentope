@@ -391,7 +391,7 @@
 | 365 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 366 | Lama encostada no chão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 367 | Sem muretas entre as passadas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
-| 368 | Chão limpo parece limpo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 368 | Chão limpo parece limpo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 369 | Dinheiro na medida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
 | 370 | Capítulo que fecha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
 | 371 | Montar barraca sem confusão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |

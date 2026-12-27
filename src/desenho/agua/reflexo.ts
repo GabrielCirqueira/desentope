@@ -1,6 +1,7 @@
 // A imagem do que a água reflete.
 import {
   HalfFloatType,
+  LinearMipmapLinearFilter,
   Matrix4,
   type Mesh,
   PerspectiveCamera,
@@ -82,6 +83,9 @@ export function criarReflexo(
 ): Reflexo {
   const memoria = new WebGLRenderTarget(2, 2, {
     type: HalfFloatType,
+    // As cópias menores são o borrado da água.
+    generateMipmaps: true,
+    minFilter: LinearMipmapLinearFilter,
   });
   const matriz = new Matrix4();
   const espelho = new PerspectiveCamera();

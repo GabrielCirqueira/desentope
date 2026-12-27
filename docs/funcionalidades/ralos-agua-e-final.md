@@ -18,7 +18,7 @@ O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. C
 - `src/regras/agua/ralos.ts` diz quando o ralo libera, e `src/regras/agua/abrir-ralo.ts` conta os três trancos. No ralo, o campo `dano` do alvo são os segundos já puxados.
 - `src/regras/agua/agua.ts` calcula a altura da água e a faz descer aos poucos.
 - `src/regras/final/final.ts` leva o fim por etapas: `none`, `plug`, `draining`, `done`.
-- `src/desenho/agua/agua.ts`, `src/desenho/agua/reflexo.ts` e `src/desenho/agua/redemoinho.ts` desenham a água. `src/desenho/agua/farois-dos-ralos.ts` é o brilho que chama de longe.
+- `src/desenho/agua/agua.ts`, `src/desenho/agua/reflexo.ts` e `src/desenho/agua/redemoinho.ts` desenham a água. O reflexo é borrado e não passa de 20% em nenhuma distância, para o piso limpo não parecer sujo. `src/desenho/agua/farois-dos-ralos.ts` é o brilho que chama de longe.
 - `src/desenho/final/final.ts` racha o tampão. `src/desenho/final/antes-e-depois.ts` desenha a praça duas vezes para a foto.
 - `src/regras/final/resumo-da-praca.ts` faz as contas da tela da praça e da placa. `src/interface/telas/progresso/resultado-da-praca.ts` é a tela.
 - `src/desenho/ambiente/ceu/quadras-em-volta.ts` põe as ruas e quadras em volta, que só se veem do alto.

@@ -20,8 +20,13 @@
 - **Pendente**: nada.
 - **Arquivos**: `src/regras/lodo/escorrer-fiapo.ts`, `src/regras/lodo/escovao/medir-fiapo.ts`, `src/configuracao/lodo/escovoes.ts`, `testes/regras/lodo/uma-passada.test.ts`
 
-### ⏳ Tópico 368 — Chão limpo parece limpo
-- **Status**: Pendente
+### ✅ Tópico 368 — Chão limpo parece limpo
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O reflexo da água não passa de 20% e sai borrado; de longe, a água rasa cobre 25% do piso, e não 80%. O asfalto perdeu o manchado claro e escuro. O molhado já secava em 4 segundos e ficou como estava.
+- **Verificação**: Fotos da Feira meio limpa: de longe o piso é claro e a lama se distingue. O limite da cor do asfalto foi conferido nos modelos da rua. O jogo abre no Ultra e no Leve sem erro. `make check` do bloco verde.
+- **Pendente**: O asfalto foi corrigido depois da última foto: falta ver a rua no jogo.
+- **Arquivos**: `src/desenho/agua/{sombreador-da-agua,reflexo}.ts`, `src/desenho/ambiente/materiais/trechos-do-sombreador.ts`, `src/configuracao/ambiente/visual-do-ceu-e-da-luz.ts`
 
 ### ⏳ Tópico 369 — Dinheiro na medida
 - **Status**: Pendente
