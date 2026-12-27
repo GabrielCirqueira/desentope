@@ -77,10 +77,11 @@ function olhaPara({ jogador }: EstadoDoJogo, x: number, z: number, metros: numbe
 /** O conserto ao alcance, ou -1. */
 export function consertoProximoDaqui(estado: EstadoDoJogo): number {
   const { jogador } = estado;
-  return dadosDe(estado).consertos.findIndex(({ x, z, montar, plant }, indice) => {
+  return dadosDe(estado).consertos.findIndex((regras, indice) => {
+    const { x, z, montar } = regras;
     if (estado.reabertura.consertado[indice]) return false;
     const metros = Math.hypot(jogador.x - x, jogador.z - z);
-    if (!montar || plant) return metros <= CONSERTO.alcanceEmMetros;
+    if (!montar || regras.plant) return metros <= CONSERTO.alcanceEmMetros;
     return metros <= CONSERTO.montar.alcanceEmMetros && olhaPara(estado, x, z, metros);
   });
 }

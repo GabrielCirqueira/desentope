@@ -31,14 +31,14 @@ Cada uma tem uma situação: pronta, falta limpar, falta dinheiro (ou adubo), pr
 O cartão tem três linhas, sempre nesta ordem, e o mesmo objetivo aparece uma vez só:
 
 - **Aqui:** a área em que a pessoa está e o que falta nela. Troca depois de 3 segundos dentro da outra, para não piscar na divisa.
-- **Capítulo:** o que a pessoa marcou. Sem marca, o tampão quando está solto, ou o primeiro capítulo da região com mais de 5% por limpar. Quem passa de 95% numa área já recebe o seguinte: o resto, o ralo e o conserto dela viram **Pendências** no caderno, e só voltam ao cartão quando não há área suja. Capítulo pago nunca volta.
+- **Capítulo:** o que a pessoa marcou. Sem marca, o tampão quando está solto, ou o primeiro capítulo da região com mais de 5% por limpar. Uma área com 95% ou mais continua no cartão até fechar. Se só falta o conserto dela, o capítulo seguinte entra, e o conserto vira **Pendência** no caderno. Capítulo pago nunca volta.
 - **Chamado:** o morador que chama ou o pedido aceito. Sem pedido, o conserto ou a loja mais perto que já dá para fazer, até 25 m.
 
 A lista é refeita quando algo muda e, no mínimo, uma vez por segundo.
 
 ## O cartão na tela
 
-Fica sempre no alto à esquerda, com as três linhas. Linha sem nada some e o cartão encolhe. O capítulo mostra até três passos: o que acabou, riscado, o da vez e o seguinte. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
+Fica sempre no alto à esquerda, com as três linhas. Linha sem nada some e o cartão encolhe. São no máximo 4 objetivos ao todo: o capítulo mostra o da vez e os seguintes, e o que acabou fica riscado por 5 segundos. Na área do próprio capítulo a linha "Aqui" some, porque diria a mesma coisa. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
 
 - Missão de outra região diz onde é numa linha só, embaixo do título: "Na Rua da Feira". Sem lugar ao lado, a situação desce para a linha de baixo, e o texto nunca fica com uma palavra por linha.
 - **H** esconde o cartão com o resto da interface.

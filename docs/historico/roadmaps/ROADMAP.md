@@ -60,7 +60,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 - [x] **369. Dinheiro na medida**
 - [x] **370. Capítulo que fecha**
 - [x] **371. Montar barraca sem confusão** 📷
-- [ ] **372. Texto das missões que dá para ler**
+- [x] **372. Texto das missões que dá para ler**
 
 **Bloco 3: acabamento**
 - [ ] **373. Nada atravessa nada**

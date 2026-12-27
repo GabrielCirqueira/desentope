@@ -129,12 +129,12 @@ function criarUma(
   const transparente = regra.plant ? null : criarBarracaTransparente(modelo);
   const marca = transparente?.modelo ?? criarCova(regra, y, sujeira);
   const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, regra.inteiro, y);
-  const plant = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
+  const planta = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
   const segundos = regra.plant ? PLANTIO.crescimentoEmSegundos : MONTAGEM_DA_BARRACA.segundos;
   grupo.add(modelo, marca);
   const gramado = regra.plant ? acrescentarGramado(grupo, regra.x, y, regra.z) : null;
   const vista = { model: modelo, marca, transparente, gramado, crescimento: 0 };
-  return { ...vista, indice, montagem, plant, segundos };
+  return { ...vista, indice, montagem, plant: planta, segundos };
 }
 
 /** Cresce ou some, e mostra o que se vê enquanto não está pronta. */

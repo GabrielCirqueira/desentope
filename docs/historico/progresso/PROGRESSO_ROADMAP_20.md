@@ -52,8 +52,13 @@
 - **Pendente**: Os brinquedos do Parque transparentes não foram vistos.
 - **Arquivos**: `src/desenho/feira/barraca-transparente.ts`, `src/desenho/feira/barracas.ts`, `src/regras/reabertura/consertos.ts`, `src/interface/painel/mira/acao-da-reabertura.ts`
 
-### ⏳ Tópico 372 — Texto das missões que dá para ler
-- **Status**: Pendente
+### ✅ Tópico 372 — Texto das missões que dá para ler
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O passo da vez vem primeiro, mesmo quando não é o primeiro da lista. O cartão ficou mais largo e nenhum texto dele tem menos de 18 px em 1080p (o título do capítulo tem 22 px). Mostra no máximo 4 objetivos, e o pronto some 5 segundos depois de riscado. Na área do próprio capítulo a linha "Aqui" sai, para não repetir a frase. A pausa diz o nome da região: "Voltar para a Feira", "da Feira limpa".
+- **Verificação**: O teste dos textos abriu 3 telas do jogo e a pausa em 6 tamanhos, de 1280 a 2560, sem corte nem sobreposição. Vi os passos do cartão na praça e na Feira. Testes das missões.
+- **Pendente**: O riscado que some em 5 segundos não foi visto em movimento.
+- **Arquivos**: `src/interface/painel/missoes/capitulo-do-cartao.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/estilos/missoes/cartao.css`, `src/interface/telas/menu/pausa.ts`
 
 ### ⏳ Tópico 373 — Nada atravessa nada
 - **Status**: Pendente
