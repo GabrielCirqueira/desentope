@@ -6,6 +6,7 @@ import { criarNumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import { criarCarrinho } from '#regras/feira/carga-do-carrinho';
 import { criarGesto } from '#regras/ferramentas/comum/gestos';
 import { criarFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
+import { criarSugestao } from '#regras/ferramentas/comum/sugestao';
 import { criarGancho } from '#regras/ferramentas/gancho/gancho';
 import { criarJato } from '#regras/ferramentas/mangueira/jato';
 import { criarCargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
@@ -53,6 +54,9 @@ const bolsoVazio = () => ({
   backpack: MATERIAIS.map(() => 0),
 });
 
+/** O que o jogo aponta para a pessoa: o resto da área e a ferramenta melhor. */
+const semConselho = () => ({ resto: criarResto(), sugestao: criarSugestao() });
+
 export function criarEstadoInicial(
   semente: number,
   quantidadeDeAreas: number = MATERIAIS.length,
@@ -94,7 +98,7 @@ export function criarEstadoInicial(
     cidadePerfeita: false,
     brinquedos: criarBrinquedos(),
     missoes: criarMissoes(),
-    resto: criarResto(),
+    ...semConselho(),
     bichos: criarBichos(),
     rega: criarRega(),
     regioesAbertas: [],

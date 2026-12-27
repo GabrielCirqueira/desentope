@@ -7,11 +7,11 @@ import { parteLimpaParaRalo, raloRestanteParaLimpo } from '#regras/agua/ralos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { alcanceDe } from '#regras/ferramentas/comum/gestos';
 import {
-  ferramentaNecessaria,
   podeBeLavado,
   possuiFerramenta,
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
+import { melhorFerramenta } from '#regras/ferramentas/comum/sugestao';
 import { quantidadeDeRastelos } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import { type Alvo, ehDesabou } from '#regras/lixo/alvos/alvo';
@@ -176,7 +176,7 @@ export function pegarDicaDoAlvo(estado: EstadoDoJogo): DicaDoAlvo {
   if (regras.mochilaDosUsos && !rastelando && pegarEspacoLivre(estado, numeros.capacidade) === 0)
     return { tipo: 'full' };
   if (!tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
-    const precisar = ferramentaNecessaria(alvo, estado.ferramentas);
+    const precisar = melhorFerramenta(estado, alvo);
     return { tipo: 'wrong', precisar, possuido: possuiFerramenta(estado.ferramentas, precisar) };
   }
   // A mira só escolhe alvos que se puxam.

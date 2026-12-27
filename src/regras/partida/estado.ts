@@ -3,6 +3,7 @@ import type { ParteDoBolso } from '#regras/comercio/venda';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import type { ParteDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
+import type { ParteDaSugestao } from '#regras/ferramentas/comum/sugestao';
 import type { ParteDoFinal } from '#regras/final/final';
 import type { ParteDoJogador } from '#regras/jogador/jogador';
 import type { ParteDoLixo } from '#regras/lixo/alvos/alvo';
@@ -23,6 +24,7 @@ export interface EstadoDoJogo
     ParteDoLixo,
     ParteDaMira,
     ParteDoResto,
+    ParteDaSugestao,
     ParteDoLodo,
     ParteDasFerramentas,
     ParteDasRegioes,

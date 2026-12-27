@@ -4,7 +4,8 @@ import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { potenciaDoGesto } from '#regras/ferramentas/comum/gestos';
 import { molharVizinhos } from '#regras/ferramentas/comum/niveis-altos';
-import { ferramentaNecessaria, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { melhorFerramenta } from '#regras/ferramentas/comum/sugestao';
 import { aplicarLavagem, danoDaLavagem } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
@@ -79,7 +80,7 @@ export function usarUmaVez(
   if (alvo && !tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
     eventos.push({
       type: 'ferramentaErrada',
-      precisar: ferramentaNecessaria(alvo, estado.ferramentas),
+      precisar: melhorFerramenta(estado, alvo),
     });
     return;
   }

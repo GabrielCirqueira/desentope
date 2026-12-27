@@ -111,8 +111,14 @@
 - **Diferente do plano**: Se o ritmo de ganho sobe muito no meio do capítulo, o limite de 40% faz a soma ficar um pouco abaixo do prêmio de antes; nunca acima quando o ritmo sobe. O plantio do parque já tinha as três batidas e não mudou.
 - **Arquivos**: src/regras/missoes/premio-do-capitulo.ts, src/configuracao/missoes/capitulos.ts, src/regras/pedidos/pedidos.ts, src/configuracao/pedidos/pedidos.ts, src/interface/painel/pedidos/cartao-do-pedido.ts, src/textos/pt-BR/moradores-e-pedidos.ts, src/regras/reabertura/passo-do-conserto.ts, src/desenho/reabertura/consertos-na-cena.ts, src/plataforma/partida-salva/formato.ts, testes/regras/missoes/premio-do-capitulo.test.ts, testes/regras/pedidos/chamado-ignorado.test.ts
 
-### ⏳ Tópico 341 — A ferramenta certa
-- **Status**: Pendente
+### ✅ Tópico 341 — A ferramenta certa
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Uma regra só escolhe a ferramenta aconselhada: a que tira mais peças por segundo do monte mirado, com os níveis que a pessoa tem. Se a da mão serve, só destaca outra que renda pelo menos 25% mais. O destaque fica 3 segundos, não muda enquanto se bate e some ao trocar. A mira, o aviso de ferramenta errada e a troca automática usam a mesma regra. A mira diz Segure e o verbo de cada ferramenta: bater, encher, cortar, varrer, pegar, puxar. A marreta agora bate só de segurar, sem precisar soltar no alto.
+- **Verificação**: 5 testes novos passam: madeira e concreto em 64 pares de níveis com 3 ferramentas na mão, e todos os alvos da praça, sem conselho de volta; o destaque firme; a marreta bate segurando. scripts/medir/rendimento.ts: tudo bate. Fotos com a pá e com a marreta. make check passa.
+- **Pendente**: nada
+- **Diferente do plano**: A marreta exigia soltar o botão no alto para bater, então Segure: Bater seria mentira; por isso ela passou a bater sozinha ao chegar no alto. Soltar antes continua valendo.
+- **Arquivos**: src/interface/painel/mira/verbo-da-ferramenta.ts, src/regras/ferramentas/comum/sugestao.ts, src/configuracao/ferramentas/comum/barra.ts, src/interface/painel/bolso/barra-de-ferramentas.ts, src/interface/painel/mira/acoes-da-mira.ts, src/regras/ferramentas/golpe/golpe.ts, src/textos/pt-BR/mira.ts, testes/regras/ferramentas/sugestao.test.ts
 
 ### ⏳ Tópico 342 — A loja fala a verdade
 - **Status**: Pendente

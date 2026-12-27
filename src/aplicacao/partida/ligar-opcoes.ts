@@ -4,11 +4,8 @@ import { escreverOpcoes } from '#aplicacao/partida/armazenamento';
 import type { GuardadorDeOpcoes } from '#aplicacao/partida/opcoes-guardadas';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import type { Plataforma } from '#plataforma/plataforma';
-import {
-  ferramentaNecessaria,
-  podeBeLavado,
-  tiraDaFerramenta,
-} from '#regras/ferramentas/comum/posse-e-troca';
+import { podeBeLavado, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { melhorFerramenta } from '#regras/ferramentas/comum/sugestao';
 
 export function definirTelaCheia(em: boolean): void {
   const mudanca = em ? document.documentElement.requestFullscreen() : document.exitFullscreen();
@@ -29,7 +26,7 @@ export function criarFerramentaAutomatica(jogo: Jogo, guardador: GuardadorDeOpco
       return;
     // Lavando um monte, a mangueira fica na mão.
     if (estado.ferramentas.segurado === 'hose' && podeBeLavado(alvo)) return;
-    const precisar = ferramentaNecessaria(alvo, estado.ferramentas);
+    const precisar = melhorFerramenta(estado, alvo);
     if (estado.ferramentas.niveis[precisar] === undefined) return;
     jogo.enviar({ type: 'escolherFerramenta', ferramenta: precisar });
   };

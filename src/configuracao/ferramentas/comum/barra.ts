@@ -24,3 +24,10 @@ export const BARRA_DE_FERRAMENTAS = {
   nomeEmSegundos: 1.2,
   tremorEmSegundos: 0.6,
 } as const;
+
+/** O destaque da ferramenta que rende mais no alvo da mira. */
+export const SUGESTAO = {
+  /** A outra precisa render este tanto a mais para valer a troca. */
+  vantagemMinima: 1.25,
+  firmeEmSegundos: 3,
+} as const;

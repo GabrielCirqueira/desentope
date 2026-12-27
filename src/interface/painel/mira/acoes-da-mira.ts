@@ -6,6 +6,7 @@ import {
 } from '#configuracao/ferramentas/comum/barra';
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { verboDoAlvo } from '#interface/painel/mira/verbo-da-ferramenta';
 import { conviteDoCarrinho } from '#regras/feira/carrinho';
 import { possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import {
@@ -13,9 +14,8 @@ import {
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
-import { pegarDicaDoAlvo, type TipoPuxado } from '#regras/lixo/alvos/alvo-na-mira';
+import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { esfregandoMancha, pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
-import { aprendendoAArrancar } from '#regras/objetos-grandes/objetos-grandes';
 import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import {
@@ -102,7 +102,7 @@ function acaoDaReabertura(estado: EstadoDoJogo): Acao | null {
 /** O tampão e o ralo do final são só da praça: `undefined` quando o final não manda. */
 function acaoDoFinal(estado: EstadoDoJogo): Acao | null | undefined {
   if (estado.regiao !== 'plaza') return undefined;
-  if (estado.finale.etapa === 'plug') return { chave: 'key.click', texto: t('target.plug') };
+  if (estado.finale.etapa === 'plug') return { chave: 'key.hold', texto: t('target.plug') };
   return estado.finale.etapa === 'draining' ? null : undefined;
 }
 
@@ -124,23 +124,18 @@ function acaoDaFerramenta(precisar: IdDaFerramentaDeGari, possuido: boolean): Ac
   return { chave: null, chaveDoLugar, texto: t(`tool.${precisar}` as ChaveDoTexto), icone };
 }
 
-const verboDoAlvo = (estado: EstadoDoJogo, alvo: TipoPuxado): string =>
-  alvo === 'big' && aprendendoAArrancar(estado)
-    ? t('target.use.bigLesson')
-    : t(`target.use.${alvo}`);
-
 /** O que dizer do alvo mirado; `undefined` sem alvo. */
 function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
   const dica = pegarDicaDoAlvo(estado);
   if (dica.tipo === 'use') {
     const uso = verboDoAlvo(estado, dica.alvo);
     const texto = dica.lavado ? `${uso} · ${t('target.washed')}` : uso;
-    return { chave: 'key.click', texto };
+    return { chave: 'key.hold', texto };
   }
   if (dica.tipo === 'wash')
     return dica.done
       ? { chave: null, texto: t('target.washed') }
-      : { chave: 'key.click', texto: t('target.wash') };
+      : { chave: 'key.hold', texto: t('target.wash') };
   if (dica.tipo === 'wrong') {
     return acaoDaFerramenta(dica.precisar, dica.possuido);
   }

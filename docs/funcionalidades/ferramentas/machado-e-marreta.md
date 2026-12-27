@@ -9,9 +9,9 @@ As ferramentas de golpe: sobem, descem e quebram. São opcionais, para quem quer
 | rende, contra uma puxada comum no mesmo tempo | 4,6 vezes | 4,8 vezes |
 | preço | $3.000 | $6.000 |
 
-O machado dá um golpe inteiro por clique, e repete enquanto se segura. A marreta sobe enquanto se segura e cai quando se solta: quanto mais alto subiu, mais forte bate.
+O machado dá um golpe inteiro por clique, e repete enquanto se segura. A marreta sobe enquanto se segura e, no alto, bate sozinha e recomeça. Soltar antes também bate: quanto mais alto subiu, mais forte.
 
-No ponto mais alto a borda da marreta acende: é hora de soltar. Ao bater, a ferramenta para por 0,05 segundo e levanta pó. Clicar no fim de um golpe já pede o seguinte.
+No ponto mais alto a borda da marreta acende. Ao bater, a ferramenta para por 0,05 segundo e levanta pó. Clicar no fim de um golpe já pede o seguinte.
 
 Com a mesma Força e Velocidade, a marreta nível 1 rende o mesmo que a pá nível 7 na faixa clara, e o machado nível 1, mais que o gancho nível 7.
 

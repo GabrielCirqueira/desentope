@@ -66,12 +66,14 @@ function atualizarMachado(estado: EstadoDoJogo, segurado: boolean, dt: number): 
   return batidas ? puxadasEm(estado, golpeEmSegundos, fatorDaPotencia) : 0;
 }
 
-/** Segurar levanta; soltar derruba com a força do quanto subiu. */
+/** Segurar levanta e, no alto, bate sozinha; soltar antes derruba com a força do quanto subiu. */
 function atualizarMarreta(estado: EstadoDoJogo, segurado: boolean, dt: number): number {
   const { swing: golpe } = estado.gesto;
   const { elevacaoEmSegundos, quedaEmSegundos, fatorDaPotencia } = GESTOS.sledgehammer;
   if (golpe.quedaEmSegundos < 0) {
-    if (segurado) golpe.elevacao = Math.min(1, golpe.elevacao + dt / elevacaoEmSegundos);
+    const chegouAoAlto = golpe.elevacao >= 1;
+    if (segurado && !chegouAoAlto)
+      golpe.elevacao = Math.min(1, golpe.elevacao + dt / elevacaoEmSegundos);
     else if (golpe.elevacao > 0) golpe.quedaEmSegundos = 0;
     return 0;
   }

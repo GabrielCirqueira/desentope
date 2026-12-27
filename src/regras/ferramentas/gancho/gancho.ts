@@ -6,7 +6,8 @@ import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
 import { ehAndandoParaTras } from '#regras/ferramentas/comum/gestos';
 import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { parceiroDe } from '#regras/ferramentas/comum/niveis-altos';
-import { ferramentaNecessaria, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { melhorFerramenta } from '#regras/ferramentas/comum/sugestao';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -76,7 +77,7 @@ function pousar(estado: EstadoDoJogo, segurado: boolean, eventos: EventoDoJogo[]
   else if (ali && !batidas)
     eventos.push({
       type: 'ferramentaErrada',
-      precisar: ferramentaNecessaria(alvo, estado.ferramentas),
+      precisar: melhorFerramenta(estado, alvo),
     });
   if (batidas && segurado && estado.alvoDaMira === gancho.alvo) {
     entrar(gancho, 'stuck');

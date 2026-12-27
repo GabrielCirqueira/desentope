@@ -27,6 +27,8 @@ Usar a ferramenta errada não tira nada: o jogo diz qual é a certa. Ralo e tamp
 
 Exemplo de tabela por nível: `[[1, 1], [5, 2], [15, 4]]` quer dizer 1 peça no nível 1, 2 do nível 5 em diante e 4 do 15 em diante. Quem lê é `src/regras/ferramentas/comum/marcos-de-nivel.ts`.
 
+**O conselho.** Diante de um monte, a barra destaca a ferramenta que rende mais ali, com os níveis que a pessoa tem. Se a da mão já serve, só aparece quando a outra rende pelo menos 25% mais. O destaque fica 3 segundos, não muda enquanto se bate e some ao trocar. A regra é `src/regras/ferramentas/comum/sugestao.ts`; ela também diz qual tecla a mira ensina quando a ferramenta é a errada.
+
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|

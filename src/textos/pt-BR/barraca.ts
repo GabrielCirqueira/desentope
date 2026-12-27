@@ -73,7 +73,7 @@ export const textosDaBarraca = {
   'stall.axe': 'Um golpe por clique. Racha madeira depressa.',
   'stall.axe.for': 'madeira',
   'stall.axe.row': 'Peças por segundo',
-  'stall.sledgehammer': 'Segure para levantar e solte para bater.',
+  'stall.sledgehammer': 'Segure para bater sem parar.',
   'stall.sledgehammer.for': 'concreto',
   'stall.sledgehammer.row': 'Peças por segundo',
   'stall.strength': 'Lodo grosso, monte e objeto grande saem mais rápido.',

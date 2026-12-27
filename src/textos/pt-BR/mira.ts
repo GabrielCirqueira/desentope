@@ -2,6 +2,12 @@
 
 export const textosDaMira = {
   'target.use.pile': 'Puxar',
+  'target.use.pile.hands': 'Pegar',
+  'target.use.pile.rake': 'Varrer',
+  'target.use.pile.grabber': 'Pegar',
+  'target.use.pile.shovel': 'Encher',
+  'target.use.pile.axe': 'Cortar',
+  'target.use.pile.sledgehammer': 'Bater',
   'target.use.big': 'Arrancar',
   'target.use.bigLesson': 'Segure e solte na faixa clara',
   'target.use.drain': 'Abrir',

@@ -5,22 +5,16 @@ import {
 } from '#configuracao/ferramentas/comum/barra';
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
-import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
-/** O estado do espaço: na mão, pede (o alvo mirado precisa dela), tem ou falta comprar. */
-function classeDoLugar(
-  estado: EstadoDoJogo,
-  ferramenta: IdDaFerramentaDeGari,
-  mirado: Alvo | undefined,
-): string {
+/** O estado do espaço: na mão, pede (é a que rende mais no alvo mirado), tem ou falta comprar. */
+function classeDoLugar(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): string {
   if (estado.ferramentas.segurado === ferramenta) return 'espaco na-mao';
   const tem = ferramenta === 'hands' || (estado.ferramentas.niveis[ferramenta] ?? 0) > 0;
   if (!tem) return 'espaco falta';
-  return mirado && tiraDaFerramenta(ferramenta, mirado) ? 'espaco pede' : 'espaco';
+  return estado.sugestao.ferramenta === ferramenta ? 'espaco pede' : 'espaco';
 }
 
 /** Embaixo, no centro: as mãos, uma divisória e os 8 espaços de ferramenta. */
@@ -67,10 +61,9 @@ export function criarBarraDeFerramentas(pai: HTMLElement) {
       tremorAte = performance.now() + BARRA_DE_FERRAMENTAS.tremorEmSegundos * 1000;
     },
     atualizar(estado: EstadoDoJogo): void {
-      const mirado = estado.alvos[estado.alvoDaMira];
       for (const [ferramenta, elemento] of lugares) {
         const tremor = ferramenta === tremendo && performance.now() < tremorAte;
-        const proximo = classeDoLugar(estado, ferramenta, mirado) + (tremor ? ' balanca' : '');
+        const proximo = classeDoLugar(estado, ferramenta) + (tremor ? ' balanca' : '');
         if (elemento.className !== proximo) elemento.className = proximo;
       }
       if (estado.ferramentas.segurado !== mostrado) {

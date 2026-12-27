@@ -40,6 +40,7 @@ export const textosDasRegioes = {
   'target.shop': 'Melhorias',
   'target.shelf': 'Coleção',
   'key.click': 'Clique',
+  'key.hold': 'Segure',
   'key.run': 'Shift',
   'key.first': '1',
   'key.last': '4',

@@ -5,6 +5,7 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 
 const CONTROLE: Partial<Record<ChaveDoTexto, ChaveDoTexto>> = {
   'key.click': 'pad.rt',
+  'key.hold': 'pad.rt',
   'key.interact': 'pad.x',
   'key.pause': 'pad.menu',
   'key.run': 'pad.l3',
