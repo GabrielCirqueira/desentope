@@ -27,9 +27,20 @@ const lancar = (foto: Foto) => `(async () => {
   const view = window.__desenho;
   const { pularPara } = await import('/src/regras/desenvolvimento/pular-para.ts');
   const { criarEstadoInicial } = await import('/src/regras/partida/estado-inicial.ts');
+  const { pegarNivelDaAgua } = await import('/src/regras/agua/agua.ts');
+  const { montarEstado } = await import('/src/aplicacao/desenvolvimento/receita-do-palco.ts');
   const { recontar } = await import('/src/regras/lodo/grade-do-lodo.ts');
-  const state = criarEstadoInicial(1);
-  pularPara(state, { limpoEmPorcentagem: foto.porcentagem });
+  // Pronta é seca, com tudo consertado e as lojas abertas, como depois do final.
+  const todos = [0, 1, 2, 3, 4, 5, 6, 7];
+  const pronta = foto.porcentagem === 100;
+  const state = pronta
+    ? montarEstado({ limpo: 100, consertos: todos, lojas: todos, ajuste: (s) => {
+        s.finale = { etapa: 'done', segundos: 0 };
+        s.reabertura.pedido.proximaOfertaEmSegundos = 1e9;
+      } })
+    : criarEstadoInicial(1);
+  if (pronta) state.aguaEmMetros = pegarNivelDaAgua(state);
+  else pularPara(state, { limpoEmPorcentagem: foto.porcentagem });
   // Uma faixa limpa do sul para o norte, levemente torta.
   if (foto.lodo === 'lane') {
     const { LODO } = await import('/src/configuracao/lodo/lodo.ts');
@@ -67,12 +78,6 @@ const lancar = (foto: Foto) => `(async () => {
   if (foto.lodo === 'dirty' || foto.lodo === 'clean') {
     const { lodoDaPrevia } = await import('/src/desenho/lodo/lodo.ts');
     lodoDaPrevia(foto.lodo === 'dirty');
-  }
-  // Nas de tela cheia, a sombra do prédio cortaria o chão sujo em dois, metade quase preta.
-  if (foto.largura > ${AJUDA.largura}) {
-    view.cena.traverse((item) => {
-      if (item.isDirectionalLight) item.castShadow = false;
-    });
   }
   await new Promise((done) => setTimeout(done, 1500));
   view.desenhar();

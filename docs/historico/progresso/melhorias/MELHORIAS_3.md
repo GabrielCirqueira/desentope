@@ -48,3 +48,16 @@
 - **Commits**: o que traz "(M43)" no título
 
 ---
+
+### ✅ Melhoria 44 — fundos do menu com os modelos do Ultra
+
+- **Status**: Concluído
+- **Data**: 27 de dezembro de 2026
+- **Problema**: O fundo do menu e das outras telas mostrava a praça com os modelos e a lama antigos.
+- **Como reproduzir**: Abrir o menu.
+- **Causa**: São fotos gravadas, tiradas antes dos modelos do Ultra, da luz Realista e da lama do lote 18.
+- **Solução**: As 6 fotos de tela cheia e as 4 primeiras de Como jogar foram refeitas no Ultra, agora com sombra. A praça pronta sai seca, consertada, com lojas abertas e gente. Vistas no menu, Começar do zero, Opções, Progresso, Cidade limpa e abertura. As fotos 5 a 20 de Como jogar não foram refeitas: este roteiro não as tira.
+- **Arquivos**: `scripts/fotos/fotos-das-telas.ts`, `public/ui/`, `art/design/telas/img/`
+- **Commits**: fix: fundos do menu com os modelos do Ultra (M44)
+
+---
