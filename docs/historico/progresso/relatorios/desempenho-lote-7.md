@@ -901,3 +901,29 @@ Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D
 | Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
 |---|---|---|---|---|---|---|---|---|
 | ultra | 8.9 | 10.8 | 19.3 | 112.4 | 1642729 | 185 | 84→85 | 1600×900 |
+
+## lote 19 no fim, praça (27/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| light | 5.7 | 8.0 | 9.6 | 175.4 | 354978 | 133 | 61→62 | 1360×765 |
+| normal | 6.8 | 9.5 | 10.5 | 147.1 | 1074561 | 216 | 69→82 | 1600×900 |
+
+## lote 19 no fim, feira (27/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| light | 4.8 | 6.2 | 7.4 | 208.3 | 312203 | 92 | 62→64 | 1360×765 |
+| normal | 6.4 | 8.2 | 9.9 | 156.3 | 729365 | 152 | 84→85 | 1600×900 |
+
+## lote 19 no fim, praça, Leve de novo (27/12/2026)
+
+Placa: ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11). Chrome sem janela, sem teto, esperando a placa a cada quadro, 1600 × 900, 30 s pela rota fixa.
+
+| Nível | Mediana ms | 5% ms | 1% ms | Quadros (mediana) | Triângulos | Chamadas | Programas | Imagem |
+|---|---|---|---|---|---|---|---|---|
+| light | 5.1 | 6.3 | 7.3 | 196.1 | 360235 | 131 | 61→62 | 1360×765 |

@@ -157,5 +157,11 @@
 - **Diferente do plano**: As metas mudaram, com autorização do dono, em vez do valor das últimas áreas.
 - **Arquivos**: `src/configuracao/partida/metas-de-ritmo.ts`, `testes/robo/ritmo/conferir-ritmo.ts`, `docs/guias/mudar-precos-e-ritmo.md`, `docs/historico/DECISOES-DO-DONO.md`
 
-### ⏳ Tópico 365 — Conferir tudo e entregar
-- **Status**: Pendente
+### ✅ Tópico 365 — Conferir tudo e entregar
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Conferência completa e entrega. Tempos dos ralos, tabela de ritmo, quadros por segundo e fotos de antes e depois em `lote-19-antes-e-depois.md`; o que sentir jogando, em 20 minutos, no começo do `TESTE-FINAL.md`.
+- **Verificação**: `make check`, `make audio`, `make models` e `make balance` (24 de 24) passam. `make tamanhos` nas 26 telas: só a lista de conquistas rola, como antes. Quatro partidas gravadas pela versão de antes do lote abrem na versão final montada, de 176 MB, sem erro; as 9 antigas abrem e o robô termina a praça em todas. Feira fotografada de novo nos 8 ângulos e de cima, ao lado de antes. Quadros medidos na praça e na Feira nos três níveis.
+- **Pendente**: O dono jogar o roteiro. Os sons novos não foram ouvidos, e a luz, a onda e o final só foram vistos em fotos. No 350, os caixotes de garrafa seguem abaixo dos 25% de contraste.
+- **Diferente do plano**: As fotos do final, do Escovão e da luz são as tiradas em cada tópico. A praça no Leve deu 175,4 e, medida de novo, 196,1 quadros por segundo (antes, 188,7): varia de uma medição para outra.
+- **Arquivos**: `docs/historico/progresso/relatorios/lote-19-antes-e-depois.md`, `docs/historico/progresso/relatorios/TESTE-FINAL.md`

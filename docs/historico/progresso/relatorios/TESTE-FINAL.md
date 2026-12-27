@@ -4,6 +4,22 @@ Abra com `make dev`. **F8** mostra quatro partidas prontas: começo, praça na m
 
 O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pessoa jogou**. A partida de várias horas seguidas também ficou com você.
 
+## Comece por aqui: o lote 19, em 20 minutos
+
+| Onde | O que sentir | Nota (0 a 10) |
+|---|---|---|
+| Feira, assim que chega | Parece uma rua de feira fechada? A lama marrom ficou melhor que a roxa? | ____ |
+| um ralo da praça e um da Feira | Os 3 segundos dão gosto ou passam rápido demais? | ____ |
+| final da praça, inteiro, sem pular | Parece um prêmio? Arrastar o rodo no antes e depois é bom? | ____ |
+| "Ir para a Feira" até o portão | Você soube para onde ir? | ____ |
+| um pedido cumprido | Viu na hora que foi pago? | ____ |
+| Escovão nos níveis 1, 8 e 15, perto de uma parede | A onda acompanha a máquina? A aba dobra bem? | ____ |
+| chão recém-limpo, andando | A luz dourada fica bonita em movimento? | ____ |
+| passar por várias lojas abertas | Um aviso só de aluguel basta? | ____ |
+| a praça toda | Ficou curta demais? O robô leva cerca de 1h20 | ____ |
+
+Ninguém ouviu ainda os sons novos deste lote.
+
 ## Antes de tudo: o lote 18, em 15 minutos
 
 | Onde | O que sentir | Nota (0 a 10) |

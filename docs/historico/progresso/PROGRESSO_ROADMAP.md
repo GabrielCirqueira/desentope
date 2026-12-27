@@ -368,7 +368,7 @@
 | 343 | Cada nível da marreta muda algo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 344 | Acertos menores | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 345 | Gente e bichos no Ultra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
-| 346 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 346 | Ritmo e dinheiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 347 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 348 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 349 | Fechar a rua da Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
@@ -387,4 +387,4 @@
 | 362 | Cartão e lista de missões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 363 | Aluguel que se sente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 364 | Ritmo e dinheiro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 365 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 365 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |

@@ -47,3 +47,29 @@ Das 24 metas do robô, 14 passavam. Com as metas aceitas pelo dono, passam as 24
 |---|---|---|
 | Praça | 97,1 | 108,7 |
 | Feira | 116,3 | 112,4 |
+
+## Entrega (tópico 365)
+
+### Tempo de cada ralo
+
+| Ralos | Antes | Agora |
+|---|---|---|
+| Praça (8) | no vídeo do dono, 8, 20 e 39 s | 3,0 s cada |
+| Feira (6) | não medido | 3,0 s cada |
+| Parque (6) | não medido | 3,0 s cada |
+
+### Quadros por segundo no fim (1600 × 900, luz Realista)
+
+| Nível | Praça: antes | agora | Feira: antes | agora |
+|---|---|---|---|---|
+| Leve | 188,7 | 175,4 e 196,1 (duas medições) | 200,0 | 208,3 |
+| Normal | 138,9 | 147,1 | 151,5 | 156,3 |
+| Ultra | 97,1 | 108,7 | 116,3 | 112,4 |
+
+### Jogos salvos
+
+Quatro partidas gravadas pela versão `antes-do-lote-19` (começo da praça, 99%, praça terminada e meio da Feira) abriram na versão final montada, sem erro nem arquivo faltando. As 9 dos lotes 8 a 10 abrem, e o robô termina a praça em todas.
+
+### Fotos
+
+Em `art/ensaios/entrega-lote-19/`, fora do Git.
