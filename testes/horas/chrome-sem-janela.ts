@@ -1,6 +1,6 @@
 // O mínimo para mandar num Chrome sem janela, sem biblioteca.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -30,8 +30,27 @@ async function acharPagina(port: number): Promise<string> {
   throw new Error('O Chrome não abriu. Confira a variável CHROME.');
 }
 
+/** O início do nome das pastas de perfil que este arquivo cria. */
+const PREFIXO = 'soak-';
+const IDADE_DE_SOBRA_EM_MS = 3_600_000;
+
+/** Medição interrompida deixa o perfil para trás, e centenas deles enchem o disco: apaga os antigos. */
+function apagarPerfisAntigos(): void {
+  for (const nome of readdirSync(tmpdir())) {
+    if (!nome.startsWith(PREFIXO)) continue;
+    const pasta = join(tmpdir(), nome);
+    try {
+      if (Date.now() - statSync(pasta).mtimeMs < IDADE_DE_SOBRA_EM_MS) continue;
+      rmSync(pasta, { recursive: true, force: true });
+    } catch (erro) {
+      console.warn(`Perfil temporário não apagado: ${pasta}`, erro);
+    }
+  }
+}
+
 export async function abrirNavegador(url: string, marcas: readonly string[] = [], port = PORTA) {
-  const profile = mkdtempSync(join(tmpdir(), 'soak-'));
+  apagarPerfisAntigos();
+  const profile = mkdtempSync(join(tmpdir(), PREFIXO));
   const chrome = spawn(
     process.env.CHROME ?? 'google-chrome',
     [
