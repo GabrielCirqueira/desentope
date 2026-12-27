@@ -1,5 +1,4 @@
 // O cartão fixo do alto à esquerda, em três linhas: Aqui, Capítulo e Chamado. Linha vazia some.
-import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarLinhaDaMissao } from '#interface/painel/missoes/linha-da-missao';
 import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
@@ -57,6 +56,14 @@ function criarAqui(pai: HTMLElement) {
 
 type Linha = ReturnType<typeof criarLinhaDaMissao>;
 
+/** A área quase limpa ficou para trás: a quantos metros está o que falta nela, ou -1. */
+function metrosDaVolta({ missoes, resto, regiao, jogador }: EstadoDoJogo): number {
+  const { principal, aqui } = missoes;
+  if (!resto.ponto || principal?.tipo !== 'chapter' || principal.regiao !== regiao) return -1;
+  if (principal.indice !== resto.area || principal.id === aqui?.id) return -1;
+  return Math.round(Math.hypot(resto.ponto.x - jogador.x, resto.ponto.z - jogador.z));
+}
+
 function escreverPassos(linhas: readonly Linha[], missao: Missao, repetido: number): void {
   const { passos, passoAtual } = missao;
   const primeiro = Math.max(0, Math.min(passoAtual - 1, passos.length - PASSOS_A_MOSTRA));
@@ -88,7 +95,12 @@ function criarPrincipal(pai: HTMLElement) {
   const titulo = criarTexto(vaga, 'missao-nome');
   const lugar = criarTexto(vaga, 'missao-lugar');
   const linhas = Array.from({ length: PASSOS_A_MOSTRA }, () => criarLinhaDaMissao(vaga));
-  return (missao: Missao | null, aqui: Missao | null, regiao: IdDaRegiao): void => {
+  return (
+    missao: Missao | null,
+    aqui: Missao | null,
+    { regiao, resto }: EstadoDoJogo,
+    voltaEmMetros: number,
+  ): void => {
     vaga.hidden = missao === null;
     if (!missao) return;
     titulo.set(nomeDaMissao(missao));
@@ -96,7 +108,13 @@ function criarPrincipal(pai: HTMLElement) {
     lugar.set(t(`region.in.${missao.regiao}`));
     // O passo da vez que já está na linha Aqui não se repete.
     const repetido = missao.id === aqui?.id ? missao.passoAtual : -1;
-    if (missao.passos.length > 0) escreverPassos(linhas, missao, repetido);
+    if (voltaEmMetros >= 0) {
+      for (const linha of linhas) linha.esconder();
+      linhas[0]?.escrever(`${missao.id}/volta`, 'pronta', textoDoResto(resto.faltam, true), {
+        detalhe: t('hud.meters', { meters: voltaEmMetros }),
+        daVez: true,
+      });
+    } else if (missao.passos.length > 0) escreverPassos(linhas, missao, repetido);
     else escreverSozinha(linhas, missao);
   };
 }
@@ -132,6 +150,7 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
   let mostrada: Missao | null | undefined;
   let daArea: Missao | null | undefined;
   let contados: EstadoDoResto['faltam'] | undefined;
+  let volta = -1;
   return {
     reagir(evento: EventoDoJogo): void {
       pedido.reagir(evento);
@@ -140,10 +159,12 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
       const { principal: daVez, aqui: area } = estado.missoes;
       // A lista é refeita com objetos novos: o mesmo objeto quer dizer que nada mudou.
       const { faltam } = estado.resto;
-      if (daVez !== mostrada || area !== daArea || faltam !== contados) {
+      const metros = metrosDaVolta(estado);
+      if (daVez !== mostrada || area !== daArea || faltam !== contados || metros !== volta) {
         aqui(area, estado);
-        principal(daVez, area, estado.regiao);
+        principal(daVez, area, estado, metros);
       }
+      volta = metros;
       mostrada = daVez;
       daArea = area;
       contados = faltam;

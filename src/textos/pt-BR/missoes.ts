@@ -17,6 +17,7 @@ export const textosDasMissoes = {
   'mission.here': 'Aqui · {nome}',
   'mission.hereDone': 'Tudo pronto nesta área',
   'mission.left': 'Falta: {lista}',
+  'mission.goBack': 'Volte: falta {lista}',
   'mission.left.and': '{lista} e {ultima}',
   'mission.left.big.one': '1 objeto grande',
   'mission.left.big.many': '{quantidade} objetos grandes',

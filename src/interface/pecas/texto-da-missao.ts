@@ -56,15 +56,15 @@ const NOMES_DO_RESTO: readonly TipoDoResto[] = [
   'lama',
 ];
 
-/** "Falta: 1 mancha e 6 peças". */
-export function textoDoResto(faltam: EstadoDoResto['faltam']): string {
+/** "Falta: 1 mancha e 6 peças" ou, de outra área, "Volte: falta 1 monte e o ralo". */
+export function textoDoResto(faltam: EstadoDoResto['faltam'], longe = false): string {
   const partes = NOMES_DO_RESTO.filter((tipo) => faltam[tipo] > 0).map((tipo) =>
     t(`mission.left.${tipo}.${faltam[tipo] === 1 ? 'one' : 'many'}`, { quantidade: faltam[tipo] }),
   );
   const ultima = partes.pop() ?? '';
   const lista =
     partes.length > 0 ? t('mission.left.and', { lista: partes.join(', '), ultima }) : ultima;
-  return t('mission.left', { lista });
+  return t(longe ? 'mission.goBack' : 'mission.left', { lista });
 }
 
 /** "Última mancha: atrás do banco, a 12 m". Com duas ou três, a mais perto. */

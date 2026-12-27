@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { montarEstado } from '#aplicacao/desenvolvimento/receita-do-palco';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { escolherSeta } from '#interface/painel/mira/qual-seta';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
 import { pagarInteiro } from '#regras/lixo/alvos/tirar-pecas';
@@ -118,4 +119,31 @@ it('resto sem acesso conta como limpo e é avisado', () => {
   const eventos = [...passo(estado, [], 0.1), ...passo(estado, [], 0.3)];
   expect(eventos.some(({ type }) => type === 'restoSemAcesso')).toBe(true);
   expect(preso.pecasRestantes).toBe(0);
+});
+
+it('ir vender não faz esquecer a área em 97%, mesmo com um pedido ativo', () => {
+  const estado = montarEstado({
+    regiao: 'market',
+    ajuste: (dele) => {
+      dele.travaErguida = true;
+      deixarQuaseLimpa(dele, 0, 0);
+    },
+  });
+  estado.backpack[0] = 5000;
+  const [x, z] = dadosDe(estado).centrosDaArea[0] ?? [0, 0];
+  Object.assign(estado.jogador, { x, z });
+  passo(estado, [], 0.1);
+  passo(estado, [], 0.3);
+  expect(estado.resto.area).toBe(0);
+  // Com a mochila cheia a seta é a da caçamba. Ela fica em outra área.
+  expect(escolherSeta(estado, true)).toBeNull();
+  const [longeX, longeZ] = dadosDe(estado).centrosDaArea[3] ?? [0, 0];
+  Object.assign(estado.jogador, { x: longeX, z: longeZ });
+  for (let n = 0; n < 50; n++) passo(estado, [], 0.1);
+  estado.backpack.fill(0);
+  Object.assign(estado.reabertura.pedido, { etapa: 'accepted', indiceDoAlvo: -1, xDoPonto: 3 });
+  passo(estado, [], 0.3);
+  expect(estado.missoes.aqui?.indice).not.toBe(0);
+  expect(escolherSeta(estado, false)).toMatchObject({ tipo: 'resto', ponto: estado.resto.ponto });
+  expect(estado.missoes.principal?.indice).toBe(0);
 });

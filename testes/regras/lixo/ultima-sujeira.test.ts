@@ -63,11 +63,15 @@ it('limpar a última começa a festa em até 1 segundo', () => {
   expect(estado.resto.ultimos).toHaveLength(0);
 });
 
-it('é sempre uma seta só: a caçamba cala as outras, e o pedido aceito cala o resto', () => {
+it('é sempre uma seta só: a caçamba cala as outras, e o resto vem antes do pedido', () => {
   const { estado } = sobrarMancha(8, 2);
   expect(escolherSeta(estado, true)).toBeNull();
   Object.assign(estado.reabertura.pedido, { etapa: 'accepted', indiceDoAlvo: -1, xDoPonto: 3 });
-  expect(escolherSeta(estado, false)?.tipo).toBe('pedido');
+  expect(escolherSeta(estado, false)?.tipo).toBe('resto');
+  // Outra missão marcada no caderno: vale a escolha da pessoa.
+  estado.missoes.marcada = 'repair/plaza/0';
+  estado.missoes.ponto = { x: 1, z: 1 };
+  expect(escolherSeta(estado, false)?.tipo).toBe('missao');
 });
 
 it('com mais de três coisas faltando, nada muda', () => {

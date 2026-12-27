@@ -60,14 +60,15 @@ export function limpoSemRalo(estado: EstadoDoJogo, area: number): number {
 const quaseLimpa = (estado: EstadoDoJogo, area: number): boolean =>
   estado.areas[area]?.done === false && limpoSemRalo(estado, area) >= RESTO.mostrarEmPorcentagem;
 
-/** A área em que a pessoa está; se ela não está quase limpa, a do capítulo do cartão. */
+/**
+ * A área em que a pessoa está, se ela está quase limpa. Senão, a que já se procurava: ir vender ou
+ * passar por outra área não faz esquecer o que ficou para trás. Senão, a primeira quase limpa.
+ */
 function escolherArea(estado: EstadoDoJogo): number {
-  const { aqui, principal } = estado.missoes;
-  for (const missao of [aqui, principal]) {
-    if (missao?.tipo !== 'chapter' || missao.regiao !== estado.regiao) continue;
-    if (quaseLimpa(estado, missao.indice)) return missao.indice;
-  }
-  return -1;
+  const { aqui } = estado.missoes;
+  if (aqui?.regiao === estado.regiao && quaseLimpa(estado, aqui.indice)) return aqui.indice;
+  if (quaseLimpa(estado, estado.resto.area)) return estado.resto.area;
+  return estado.areas.findIndex((_, area) => quaseLimpa(estado, area));
 }
 
 /** Um resto aonde ninguém chega conta como limpo, pago, e o jogo registra o defeito. */

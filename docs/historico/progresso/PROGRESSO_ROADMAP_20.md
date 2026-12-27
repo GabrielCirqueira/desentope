@@ -36,8 +36,13 @@
 - **Pendente**: O ritmo da cidade com o teto menor fica para o 376.
 - **Arquivos**: `src/regras/comercio/mochila-cheia.ts`, `src/regras/pedidos/pedidos.ts`, `src/regras/raros/raros.ts`, `src/regras/regioes/moedas-antigas.ts`
 
-### ⏳ Tópico 370 — Capítulo que fecha
-- **Status**: Pendente
+### ✅ Tópico 370 — Capítulo que fecha
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Área com 95% ou mais ainda aberta tem prioridade na seta sobre pedido e "Perto de você"; só a caçamba, com a mochila cheia, ou outra missão marcada no caderno passam na frente. O jogo lembra a área ao ir vender, e o capítulo dela diz "Volte: falta 1 monte e o ralo", com a distância.
+- **Verificação**: Teste novo (97%, mochila cheia, venda e pedido ativo) e os testes das missões, dos pedidos e de seguir a seta. O teste da última sujeira mudou com a regra: o resto vem antes do pedido.
+- **Pendente**: O texto "Volte" não foi visto na tela.
+- **Arquivos**: `src/interface/painel/mira/qual-seta.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/regras/lixo/areas/onde-esta-o-resto.ts`, `src/regras/missoes/missoes.ts`
 
 ### ⏳ Tópico 371 — Montar barraca sem confusão
 - **Status**: Pendente

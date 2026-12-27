@@ -58,7 +58,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 
 **Bloco 2: dinheiro e missão**
 - [x] **369. Dinheiro na medida**
-- [ ] **370. Capítulo que fecha**
+- [x] **370. Capítulo que fecha**
 - [ ] **371. Montar barraca sem confusão** 📷
 - [ ] **372. Texto das missões que dá para ler**
 

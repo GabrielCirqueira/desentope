@@ -55,6 +55,7 @@ Duas faixas seguidas, sem parar o jogo, na mesma fila das outras: a primeira diz
 
 **Marcar** uma linha faz dela a principal do cartão. A marcada ganha uma seta em volta da mira, um anel vermelho no mapa e um feixe de luz fraco no lugar. Se ela é de outra região, tudo aponta para o portão. No capítulo, aponta para o passo da vez. Marcar de novo desmarca.
 
+- Uma área com 95% ou mais, ainda aberta, segura o cartão e a seta: de outra área, o capítulo diz "Volte: falta 1 monte e o ralo", com a distância. Só a caçamba, com a mochila cheia, ou outra missão marcada passam na frente.
 - Só há uma seta de missão. Pedido com prêmio em dobro correndo passa na frente; os outros pedidos esperam a marcada. A seta da caçamba é outra e continua na borda.
 - O feixe some a menos de 6 metros e fica mais fraco com "Reduzir brilhos".
 - No mapa, conserto e portão que já dá para fazer ficam amarelos.

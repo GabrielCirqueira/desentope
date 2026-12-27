@@ -41,7 +41,7 @@ Com 95% das peças tiradas (sem contar o ralo), o cartão troca a porcentagem pe
 
 Com até três coisas faltando na região inteira, cada uma ganha uma coluna de luz que atravessa os objetos, e o cartão diz o nome e o lugar da mais perto: "Última mancha: atrás do banco, a 12 m". As regras estão em `src/regras/lixo/areas/ultimos-da-regiao.ts` e os objetos que servem de referência em `src/configuracao/missoes/referencias-do-mapa.ts`.
 
-A seta é sempre uma só (`src/interface/painel/mira/qual-seta.ts`): a da caçamba com a mochila cheia, o pedido aceito, a missão marcada ou o resto. Com o lugar atrás da pessoa ela fica presa na beira da tela, e some a 3 metros dele.
+A seta é sempre uma só (`src/interface/painel/mira/qual-seta.ts`): a da caçamba com a mochila cheia, o resto de uma área com 95% ou mais (mesmo com a pessoa em outra área), o pedido aceito ou a missão marcada. Marcada outra missão no caderno, ela passa na frente do resto. Com o lugar atrás da pessoa ela fica presa na beira da tela, e some a 3 metros dele.
 
 Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no console como aviso.
 

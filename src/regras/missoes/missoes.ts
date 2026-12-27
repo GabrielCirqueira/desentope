@@ -30,8 +30,8 @@ const ehCapituloDaqui = (estado: EstadoDoJogo, { tipo, regiao, situacao }: Missa
   tipo === 'chapter' && regiao === estado.regiao && situacao !== 'presa';
 
 /**
- * A marcada; sem ela, o primeiro capítulo daqui que não seja só um resto, depois os restos e o que
- * há em outro lugar. Capítulo pago não volta.
+ * A marcada; sem ela, o capítulo da área quase limpa a que a seta leva, o primeiro daqui que não
+ * seja só um resto, depois os restos e o que há em outro lugar. Capítulo pago não volta.
  */
 function escolherPrincipal(estado: EstadoDoJogo): Missao | null {
   const { lista, marcada, capitulosPagos } = estado.missoes;
@@ -47,6 +47,9 @@ function escolherPrincipal(estado: EstadoDoJogo): Missao | null {
   const tampao = roteiro.find(({ tipo, situacao }) => tipo === 'plug' && situacao === 'pronta');
   return (
     tampao ??
+    roteiro.find(
+      (missao) => ehCapituloDaqui(estado, missao) && missao.indice === estado.resto.area,
+    ) ??
     roteiro.find((missao) => ehCapituloDaqui(estado, missao) && !ehPendencia(missao)) ??
     roteiro.find((missao) => ehCapituloDaqui(estado, missao)) ??
     roteiro.find(({ situacao }) => situacao !== 'presa') ??
