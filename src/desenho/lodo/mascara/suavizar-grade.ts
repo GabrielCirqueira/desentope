@@ -51,6 +51,15 @@ export function criarSuavizador(lado: number) {
           linha(casas, i, j + 1, p) * (pesos[q + 2] ?? 0),
       );
     },
+    /** A mesma mistura, com as 3 por 3 casas já escolhidas por quem chama. */
+    misturar(nove: Uint8Array, x: number, y: number): number {
+      const p = (x % vezes) * 3;
+      const q = (y % vezes) * 3;
+      let soma = 0;
+      for (let n = 0; n < 9; n++)
+        soma += (nove[n] ?? 0) * (pesos[p + (n % 3)] ?? 0) * (pesos[q + Math.floor(n / 3)] ?? 0);
+      return Math.round(soma);
+    },
     /** A imagem toda, em duas etapas (deitada e em pé), que é bem mais rápido que ponto a ponto. */
     tudo(casas: Uint8Array, dados: Uint8Array, canais: number): void {
       const deitada = deitar(casas);

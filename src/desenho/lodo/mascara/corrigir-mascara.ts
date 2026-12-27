@@ -2,7 +2,7 @@
 import { MOLHADO } from '#configuracao/lixo/sensacao-da-puxada';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS, MASCARA } from '#configuracao/lodo/mascara-da-lama';
-import type { Suavizador } from '#desenho/lodo/lama/suavizar-grade';
+import type { Suavizador } from '#desenho/lodo/mascara/suavizar-grade';
 
 const CASAS = LODO.tamanhoDaGrade;
 

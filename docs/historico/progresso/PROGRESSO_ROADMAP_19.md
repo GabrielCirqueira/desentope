@@ -103,8 +103,14 @@
 - **Diferente do plano**: As pegadas não entram na lama salva: são um desenho do pedido, para a porcentagem da área não voltar atrás. "Achar algo" não é oferecido a quem já está no lugar.
 - **Arquivos**: `src/regras/pedidos/{sujeira-fresca,falta-no-pedido,com-que-ferramenta,metas-dos-pedidos,lugares-dos-pedidos,pedidos}.ts`, `src/desenho/pedidos/contorno-do-que-falta.ts`, `src/configuracao/pedidos/{pedidos,sujeira-fresca}.ts`, `src/interface/pecas/texto-do-pedido.ts`
 
-### ⏳ Tópico 359 — Beirada de lama sem dentes
-- **Status**: Pendente
+### ✅ Tópico 359 — Beirada de lama sem dentes
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: A altura da lama agora sai de uma cópia borrada da máscara, de 512 pontos, refeita na placa de vídeo só no pedaço mexido. O barranco tem uns 25 cm; o corte entre lama e piso continua na máscara fina. A lama protegida embaixo dos montes, que saía em degraus de 10 cm porque era lida casa por casa, agora é misturada com as vizinhas. Embaixo dos montes ela tem 54% da grossura: quando o monte sai, não passa de 12 cm. Na água a beirada boia, em vez de afundar.
+- **Verificação**: Fotos no Ultra em 6 pontos de vista, comparadas com as de antes: sem dentes no barranco nem embaixo dos montes. De perto resta uma ondinha de cerca de 1 cm na linha da água. Sem emenda reta nas fotos. Ultra na praça: 108,7 quadros antes e depois. Os 20 testes da máscara passam.
+- **Pendente**: A emenda andando 30 metros não foi vista em movimento.
+- **Diferente do plano**: O arquivo do material hoje é `sombreador-do-manto.ts`. O Leve não tem malha, então não faz a cópia. Os 12 cm saem da conta (22 cm vezes 0,54), não foram medidos na tela.
+- **Arquivos**: `src/desenho/lodo/mascara/{borrar-mascara,pintar-passada,suavizar-grade}.ts`, `src/desenho/lodo/lama/{sombreador-do-manto,leitura-da-lama,afinar-embaixo}.ts`, `src/desenho/lodo/lodo.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`
 
 ### ⏳ Tópico 360 — Escovão do tamanho da faixa
 - **Status**: Pendente

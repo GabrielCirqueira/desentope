@@ -8,7 +8,7 @@ import {
   Vector2,
   type WebGLRenderer,
 } from 'three';
-import type { MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
+import type { MascaraDaLama } from '#desenho/lodo/mascara/mascara-da-lama';
 
 function criarImagem(dados: Uint8Array<ArrayBuffer>, lado: number): DataTexture {
   const textura = new DataTexture(dados, lado, lado, RGBAFormat, UnsignedByteType);

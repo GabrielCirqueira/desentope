@@ -3,9 +3,10 @@ import type { WebGLRenderer } from 'three';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import { criarAfinador } from '#desenho/lodo/lama/afinar-embaixo';
 import { assarLama } from '#desenho/lodo/lama/assar-lama';
-import { criarEnvio } from '#desenho/lodo/lama/enviar-mascara';
 import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
-import { criarMascara } from '#desenho/lodo/lama/mascara-da-lama';
+import { criarBorrador } from '#desenho/lodo/mascara/borrar-mascara';
+import { criarEnvio } from '#desenho/lodo/mascara/enviar-mascara';
+import { criarMascara } from '#desenho/lodo/mascara/mascara-da-lama';
 import { criarUmidade } from '#desenho/lodo/rastro-molhado';
 import { esfregarLargura } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { Pincelada } from '#regras/lodo/forma-da-passada';
@@ -45,6 +46,9 @@ function criarPassada() {
 export function criarDesenhoDoLodo(desenhista: WebGLRenderer, ajuste: AjusteDaQualidade) {
   const mascara = criarMascara(ajuste.ladoDaMascaraDaLama);
   const envio = criarEnvio(desenhista, mascara);
+  // Sem malha não há altura: o Leve não precisa da cópia borrada.
+  const borrador = ajuste.malhaDaLamaEmMetros > 0 ? criarBorrador(desenhista, mascara) : null;
+  if (borrador) UNIFORMES_DO_LODO.uLamaLarga.value = borrador.textura;
   const umidade = criarUmidade(UNIFORMES_DO_LODO.uWet.value);
   const afinador = criarAfinador(mascara);
   const passar = criarPassada();
@@ -73,7 +77,9 @@ export function criarDesenhoDoLodo(desenhista: WebGLRenderer, ajuste: AjusteDaQu
         versao = lodo.version;
         UNIFORMES_DO_LODO.uGrime.value = 1 - pegarLodoLimpo(lodo);
       }
+      borrador?.anotar();
       envio.enviar();
+      borrador?.refazer(envio.textura);
     },
   };
 }

@@ -5,7 +5,7 @@ import { montarEstado } from '#aplicacao/desenvolvimento/receita-do-palco';
 import { LIMITES } from '#aplicacao/partida/armazenamento';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS } from '#configuracao/lodo/mascara-da-lama';
-import { criarMascara, type MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
+import { criarMascara, type MascaraDaLama } from '#desenho/lodo/mascara/mascara-da-lama';
 import { interpretarSalvamento } from '#plataforma/partida-salva/conferir';
 import { apagar } from '#regras/lodo/apagar-lodo';
 import { pegarLodoLimpo, temLodoEm } from '#regras/lodo/grade-do-lodo';

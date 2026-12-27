@@ -1,7 +1,7 @@
 // Fora da praça, a lama acaba na calçada: na rua, onde ninguém pisa, o piso aparece limpo.
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS } from '#configuracao/lodo/mascara-da-lama';
-import type { MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
+import type { MascaraDaLama } from '#desenho/lodo/mascara/mascara-da-lama';
 import type { Terreno } from '#regras/jogador/chao';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 

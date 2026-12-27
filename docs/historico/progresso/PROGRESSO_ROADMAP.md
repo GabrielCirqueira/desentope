@@ -381,7 +381,7 @@
 | 356 | O caminho até a Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 357 | Pedido que conta sozinho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 358 | Pedido que se entende | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 359 | Beirada de lama sem dentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 359 | Beirada de lama sem dentes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 360 | Escovão do tamanho da faixa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 361 | A luz do chão limpo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 362 | Cartão e lista de missões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

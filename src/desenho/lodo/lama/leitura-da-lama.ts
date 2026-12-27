@@ -1,9 +1,9 @@
 // O que todo sombreador precisa para ler a lama: os valores comuns e as funções.
 import { type Texture, Vector3, Vector4 } from 'three';
-import { LAMA, RELEVO_ASSADO } from '#configuracao/lodo/aparencia-da-lama';
+import { BARRANCO, LAMA, RELEVO_ASSADO } from '#configuracao/lodo/aparencia-da-lama';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CAMADAS_DO_LODO as CAMADAS } from '#configuracao/lodo/sensacao-de-limpar';
-import { criarMascaraLimpa } from '#desenho/lodo/lama/enviar-mascara';
+import { criarMascaraLimpa } from '#desenho/lodo/mascara/enviar-mascara';
 import { criarImagemDaGrade } from '#desenho/lodo/rastro-molhado';
 
 /** Sem água na região: a lama fica só no chão. */
@@ -13,6 +13,8 @@ export const SEM_AGUA = -9;
 export const UNIFORMES_DO_LODO = {
   /** A máscara fina: espessura, cordão, direção da passada e onde a lama é fina. */
   uLama: { value: criarMascaraLimpa() },
+  /** A mesma, borrada e menor: só para a altura. */
+  uLamaLarga: { value: criarMascaraLimpa() as Texture },
   /** O relevo assado: altura, inclinação em x e em z, e o tom. */
   uLamaAssada: { value: criarMascaraLimpa() as Texture },
   /** 0 ou 1 cobre a praça toda por igual (antes e depois); -1 usa a máscara. */
@@ -44,7 +46,7 @@ const NA_IMAGEM = `(p - vec2(${numero(LODO.xDaOrigem)}, ${numero(LODO.zDaOrigem)
 
 /** Declaração e leitura da lama; quem usa já declara `uDetail`. */
 export const GLSL_DO_LODO = /* glsl */ `
-uniform sampler2D uLama, uLamaAssada, uWet;
+uniform sampler2D uLama, uLamaLarga, uLamaAssada, uWet;
 uniform float uLamaToda, uCapaMaxima, uDestaque;
 uniform vec3 uSludgeTint;
 vec4 sludgeDetail;
@@ -53,10 +55,17 @@ vec4 lamaEm(vec2 p) {
   if (uLamaToda >= 0.) return vec4(uLamaToda, 0., 0., 0.);
   return texture2D(uLama, ${NA_IMAGEM});
 }
+vec4 largaEm(vec2 p) {
+  if (uLamaToda >= 0.) return vec4(uLamaToda, 0., 0., 0.);
+  return texture2D(uLamaLarga, ${NA_IMAGEM});
+}
 vec4 assadaEm(vec2 p) { return texture2D(uLamaAssada, p / ${numero(RELEVO_ASSADO.metros)}); }
 float cobreDaLama(float t) { return smoothstep(.10, .92, t); }
-float alturaDaLama(vec4 m, vec4 b) {
-  return (cobreDaLama(m.r) * b.r * ${numero(LAMA.grossura)} + m.g * ${numero(LAMA.cordaoEmMetros)}) * (1. - m.a);
+// A altura vem da máscara borrada; o corte entre lama e piso, da fina.
+float alturaDaLama(vec2 p, vec4 b) {
+  vec4 l = largaEm(p);
+  float sobe = smoothstep(${numero(BARRANCO.sobeDesde)}, 1., l.r) * b.r * ${numero(LAMA.grossura)};
+  return (sobe + l.g * ${numero(LAMA.cordaoEmMetros * BARRANCO.parteDoCordao)}) * (1. - l.a);
 }
 vec3 corDaLama(float alto) {
   vec3 lama = mix(${cor(LAMA.corDoFundo)}, ${cor(LAMA.corDoAlto)}, alto) * uSludgeTint;

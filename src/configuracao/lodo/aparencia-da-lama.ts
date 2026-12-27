@@ -23,6 +23,8 @@ export const LAMA = {
   alcanceDaSombraEmMetros: 0.09,
   /** Em volta de lixo solto e ralo a lama é fina, para nada ficar enterrado; na mancha não há. */
   finaEmbaixo: { parte: 0.2, folgaEmMetros: 0.1, passagemEmMetros: 0.35 },
+  /** Embaixo de um monte ela tem esta parte: quando ele sai, o que fica não passa de 12 cm. */
+  parteEmbaixoDoMonte: 0.54,
 } as const;
 
 /** Folhas, cascas e bagaço por cima da lama da feira. É só pintura: não se recolhe. */
@@ -49,6 +51,17 @@ export const RESTOS_DA_FEIRA = {
 
 /** A imagem do relevo, feita uma vez na abertura. Ela se repete a cada tantos metros, sem emenda. */
 export const RELEVO_ASSADO = { ladoEmPontos: 1024, metros: 20 } as const;
+
+/** A descida da lama até o piso limpo, tirada de uma cópia borrada da máscara. */
+export const BARRANCO = {
+  metros: 0.25,
+  /** Lado da cópia borrada. */
+  ladoEmPontos: 512,
+  /** A altura começa a subir quando esta parte da volta tem lama. */
+  sobeDesde: 0.42,
+  /** O cordão da beirada, borrado, fica com esta parte da altura. */
+  parteDoCordao: 0.6,
+} as const;
 
 /** A malha que dá altura de verdade à lama. Fora dela o piso pinta a mesma lama, sem altura. */
 export const MANTO = {

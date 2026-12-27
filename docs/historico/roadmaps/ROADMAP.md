@@ -95,7 +95,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **356. O caminho até a Feira**
 - [x] **357. Pedido que conta sozinho**
 - [x] **358. Pedido que se entende**
-- [ ] **359. Beirada de lama sem dentes**
+- [x] **359. Beirada de lama sem dentes**
 - [ ] **360. Escovão do tamanho da faixa**
 - [ ] **361. A luz do chão limpo**
 - [ ] **362. Cartão e lista de missões**

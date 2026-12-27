@@ -2,9 +2,9 @@
 // Nada aqui conhece a placa de vídeo; quem manda o pedaço mexido é `enviar-mascara.ts`.
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS } from '#configuracao/lodo/mascara-da-lama';
-import { criarCorretor } from '#desenho/lodo/lama/corrigir-mascara';
-import { criarPintor } from '#desenho/lodo/lama/pintar-passada';
-import { criarSuavizador } from '#desenho/lodo/lama/suavizar-grade';
+import { criarCorretor } from '#desenho/lodo/mascara/corrigir-mascara';
+import { criarPintor } from '#desenho/lodo/mascara/pintar-passada';
+import { criarSuavizador } from '#desenho/lodo/mascara/suavizar-grade';
 
 export type MascaraDaLama = ReturnType<typeof criarMascara>;
 

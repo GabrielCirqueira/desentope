@@ -45,14 +45,13 @@ void main() {
   float y = uAguaDaLama + .004;
   if (vFolha < .5) {
     float chao = terrenoEm(p);
-    // Quatro leituras em volta: um ponto da malha entre dois da máscara não vira dente.
-    const float e = .03;
-    vec4 m = .25 * (lamaEm(p + e) + lamaEm(p - e) + lamaEm(p + vec2(e, -e)) + lamaEm(p + vec2(-e, e)));
-    float h = alturaDaLama(m, assadaEm(p));
+    float h = alturaDaLama(p, assadaEm(p));
     vec2 q = abs(position.xz);
     float longe = 1. - smoothstep(${glsl(MANTO.metros / 2 - MANTO.passagemEmMetros)}, ${glsl(MANTO.metros / 2)}, max(q.x, q.y));
     float base = naAgua(p) ? max(chao, uAguaDaLama) : chao;
-    y = base < -5. ? -9. : base + h * longe - ${glsl(MANTO.abaixoDoChaoEmMetros)} - .035 * (1. - smoothstep(0., .02, h));
+    // Na água a beirada boia: afundada, apareceria um segundo contorno por baixo dela.
+    float afunda = base > chao + .01 ? -.003 : ${glsl(MANTO.abaixoDoChaoEmMetros)} + .035 * (1. - smoothstep(0., .02, h));
+    y = base < -5. ? -9. : base + h * longe - afunda;
   }
   vW = vec3(p.x, y, p.y);
   vec4 mvPosition = viewMatrix * vec4(vW, 1.);
@@ -66,18 +65,18 @@ void main() {
 /** A cor, a normal e a aspereza da lama no ponto. O brilho fino some com a distância. */
 const LAMA_DO_PONTO = /* glsl */ `
 vec4 m = lamaEm(vW.xz), b = assadaEm(vW.xz);
-float h = alturaDaLama(m, b);
+float h = alturaDaLama(vW.xz, b);
 float longe = smoothstep(${glsl(LAMA.brilhoAcabaEmMetros.de)}, ${glsl(LAMA.brilhoAcabaEmMetros.ate)}, distance(cameraPosition, vW));
 if (vFolha > .5) {
   float chao = terrenoEm(vW.xz);
   if (m.r < .4 || m.a > .9 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
-} else if (h < .008) discard;
-const float passo = .04;
+} else if ((m.r < .35 && m.g < .2) || (h < .004 && !naAgua(vW.xz))) discard;
+const float passo = .05;
 float fina = 1. - m.a;
 float c = cobreDaLama(m.r) * ${glsl(LAMA.grossura)} * fina;
 vec3 n = normalize(vec3(
-  (h - alturaDaLama(lamaEm(vW.xz + vec2(passo, 0.)), b)) / passo - c * b.g, 1.,
-  (h - alturaDaLama(lamaEm(vW.xz + vec2(0., passo)), b)) / passo - c * b.b));
+  (h - alturaDaLama(vW.xz + vec2(passo, 0.), b)) / passo - c * b.g, 1.,
+  (h - alturaDaLama(vW.xz + vec2(0., passo), b)) / passo - c * b.b));
 n = normalize(mix(n, vec3(0., 1., 0.), longe * .35));
 float tom = tomDaLama(b.a, uCartoon);
 vec3 color = comRestos(corDaLama(tom), vW.xz) * mix(.45, 1., smoothstep(.005, .055, h));

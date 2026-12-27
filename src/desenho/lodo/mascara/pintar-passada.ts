@@ -1,7 +1,7 @@
 // Pinta na máscara a passada de um quadro: limpa a faixa e junta a lama empurrada nas beiradas.
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS, MASCARA } from '#configuracao/lodo/mascara-da-lama';
-import type { Suavizador } from '#desenho/lodo/lama/suavizar-grade';
+import type { Suavizador } from '#desenho/lodo/mascara/suavizar-grade';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import {
   alcanceEmX,
@@ -57,14 +57,28 @@ export function criarPintor(
   suavizador: Suavizador,
   mexeu: (x0: number, y0: number, x1: number, y1: number) => void,
 ) {
+  const vezes = lado / LODO.tamanhoDaGrade;
+  const nove = new Uint8Array(9);
+  /** A lama protegida em volta do ponto, com a borda lisa; -1 quando não há nenhuma. Casa por casa
+   * ela saía em degraus de 10 cm. */
+  const lerProtegida = (lodo: Lodo, alvos: readonly Alvo[], x: number, y: number): number => {
+    const casa = Math.floor(y / vezes) * LODO.tamanhoDaGrade + Math.floor(x / vezes);
+    let alguma = false;
+    for (let n = 0; n < 9; n++) {
+      const k = casa + (n % 3) - 1 + (Math.floor(n / 3) - 1) * LODO.tamanhoDaGrade;
+      const coberto = estaCoberto(lodo, alvos, k);
+      nove[n] = coberto ? (lodo.casas[k] ?? 0) : 0;
+      alguma ||= coberto;
+    }
+    return alguma ? suavizador.misturar(nove, x, y) : -1;
+  };
   /** O que a grade diz ali: embaixo de um monte ela segue cheia. Perto da beirada da faixa se lê
    * um pouco para dentro, senão a lama de fora entraria na conta. */
   const lerGrade = (lodo: Lodo, alvos: readonly Alvo[], coluna: number, linha: number): number => {
     const desvio = MASCARA.leituraParaDentroEmMetros - (ponto[PONTO.dentro] ?? 0);
     if (desvio <= 0) return suavizador.ler(lodo.casas, coluna, linha);
-    const vezes = lado / LODO.tamanhoDaGrade;
-    const casa = Math.floor(linha / vezes) * LODO.tamanhoDaGrade + Math.floor(coluna / vezes);
-    if (estaCoberto(lodo, alvos, casa)) return lodo.casas[casa] ?? 0;
+    const protegida = lerProtegida(lodo, alvos, coluna, linha);
+    if (protegida >= 0) return protegida;
     const parte = Math.min(1, desvio / Math.max(1e-6, ponto[PONTO.longe] ?? 0));
     const x = ponto[PONTO.x] ?? 0;
     const z = ponto[PONTO.z] ?? 0;
