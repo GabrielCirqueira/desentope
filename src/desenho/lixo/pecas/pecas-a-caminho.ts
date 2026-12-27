@@ -7,6 +7,7 @@ import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-
 import { criarPecasRolando, ROLANDO } from '#desenho/ferramentas/gancho/pecas-rolando';
 import { criarPecasVoando } from '#desenho/lixo/pecas/pecas-voando';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
+import { ehFerramentaDoGolpe } from '#regras/ferramentas/golpe/golpe';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const mochila = new Vector3();
@@ -21,17 +22,23 @@ export function criarPecasTiradas(
   ferramenta: DesenhoDaFerramenta,
   quantidadeDeAreas: number,
 ) {
-  const voando = criarPecasVoando(cena, modelos, quantidadeDeAreas);
+  const voando = criarPecasVoando(cena, camera, modelos, quantidadeDeAreas);
   const rolando = criarPecasRolando(cena, modelos);
 
   /** Até a mochila, ou ao bocal da sucção. */
-  function voar(indiceDaArea: number, quantidade: number, from: Vector3, espera: number): void {
+  function voar(
+    indiceDaArea: number,
+    quantidade: number,
+    from: Vector3,
+    espera: number,
+    golpe: boolean,
+  ): void {
     camera.updateMatrixWorld();
     const succao = ferramenta.pegarContinuo();
     const desvio = succao?.tipo === 'air' ? succao.boca : SENSACAO.voando.desvioDaMochila;
     const [x = 0, y = 0, z = 0] = desvio;
     camera.localToWorld(mochila.set(x, y, z));
-    voando.lancar(indiceDaArea, quantidade, from, mochila, espera);
+    voando.lancar(indiceDaArea, quantidade, from, mochila, espera, golpe);
   }
 
   return {
@@ -41,7 +48,13 @@ export function criarPecasTiradas(
       const area = MATERIAIS[indiceDaArea]?.id;
       if (estado.ferramentas.segurado !== 'hook' || !area || !ROLANDO.includes(area)) {
         const garra = estado.ferramentas.segurado === 'grabber';
-        voar(indiceDaArea, quantidade, from, garra ? SENSACAO.voando.esperaDaGarraEmSegundos : 0);
+        voar(
+          indiceDaArea,
+          quantidade,
+          from,
+          garra ? SENSACAO.voando.esperaDaGarraEmSegundos : 0,
+          ehFerramentaDoGolpe(estado.ferramentas.segurado),
+        );
         return;
       }
       const terreno = Math.max(estado.jogador.y, pegarAguaDaPracaEmMetros(estado));

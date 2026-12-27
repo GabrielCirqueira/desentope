@@ -28,6 +28,8 @@ export interface Particulas {
     lugar: { x: number; y: number; z: number },
     quantidade: number,
     tipo: Material['particula'],
+    /** Os grãos que iriam para este ponto vão para o lado contrário. */
+    longeDe?: Vector3,
   ): void;
   atualizar(dtEmSegundos: number): void;
 }
@@ -39,6 +41,13 @@ const euler = new Euler();
 const tom = new Color();
 
 const emVolta = () => Math.random() * 2 - 1;
+
+/** Espelha no chão a velocidade que levaria o grão até o ponto. */
+function desviar(velocidade: Vector3, de: { x: number; z: number }, ate: Vector3): void {
+  if (velocidade.x * (ate.x - de.x) + velocidade.z * (ate.z - de.z) <= 0) return;
+  velocidade.x = -velocidade.x;
+  velocidade.z = -velocidade.z;
+}
 
 /** Reserva fixa, criada no carregamento: acabou, reaproveita a mais antiga. */
 export function criarParticulas(cena: Scene, brilhos = false): Particulas {
@@ -62,7 +71,7 @@ export function criarParticulas(cena: Scene, brilhos = false): Particulas {
   let cursor = 0;
 
   return {
-    avisar(lugar, quantia, tipo) {
+    avisar(lugar, quantia, tipo, longeDe) {
       const velocidade = SENSACAO.particulas.velocidadeEmMetrosPorSegundo;
       for (let i = 0; i < quantia; i++) {
         const particula = reserva[cursor];
@@ -74,6 +83,7 @@ export function criarParticulas(cena: Scene, brilhos = false): Particulas {
             Math.random() * velocidade,
             emVolta() * velocidade,
           );
+          if (longeDe) desviar(particula.velocidade, lugar, longeDe);
           particula.tipo = tipo;
           particula.angulo = tipo.cambalhotaEmRadianosPorSegundo ? Math.random() * Math.PI * 2 : 0;
           malha.setColorAt(cursor, tom.set(tipo.cor));

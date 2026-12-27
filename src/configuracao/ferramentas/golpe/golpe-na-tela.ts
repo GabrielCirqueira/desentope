@@ -99,10 +99,16 @@ export const DESENHO_DO_GOLPE = {
   /** Os pedaços: tempo no ar, até sumirem, e a força com que se separam. */
   quebraEmSegundos: 1,
   encolhimentoDe: 0.75,
-  espalhamentoEmMetrosPorSegundo: 1.3,
-  elevacaoEmMetrosPorSegundo: 1.4,
+  espalhamentoEmMetrosPorSegundo: 2.6,
+  /** Para longe de quem bate. */
+  recuoEmMetrosPorSegundo: 0.9,
+  elevacaoEmMetrosPorSegundo: 0.9,
   gravidadeEmMetrosPorSegundo: 6.5,
   cambalhotaEmRadianosPorSegundo: 2.6,
+  /** O meio da tela fica livre: pedaço nenhum chega mais perto que isto nem passa desta parte da altura. */
+  pertoDaCamera: { minimoEmMetros: 1.2, parteDaAltura: 0.15, encolheEmSegundos: 0.08 },
+  /** As peças que vão para a mochila saem para o lado e baixas, em vez de cruzar a mira. */
+  vooDeLado: { ladoEmMetros: 0.9, parteDoArco: 0.3 },
   /** Uma peça nova aparece depois deste tempo. */
   crescimentoEmSegundos: 0.2,
   /** Riscos do concreto: quantos, e a cor. */

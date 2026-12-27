@@ -118,7 +118,7 @@ export function criarEfeitosDaPuxada(
   const faiscas = criarParticulas(cena, true);
   const tirado = criarPecasTiradas(cena, camera, modelos, ferramenta, quantidadeDeAreas);
   const tremor = criarTremorDaCamera();
-  const batidas = criarBatidas(particulas, tremor);
+  const batidas = criarBatidas(particulas, tremor, camera);
   const gestos = criarDesenhosDoGesto(
     cena,
     camera,

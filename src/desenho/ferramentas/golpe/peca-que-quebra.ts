@@ -1,7 +1,16 @@
 // Uma peça que se vê quebrar: inteira, com riscos, e depois em pedaços que caem.
-import { Box3, type BufferGeometry, Group, Mesh, type Object3D, Vector3 } from 'three';
+import {
+  Box3,
+  type BufferGeometry,
+  Group,
+  Mesh,
+  type Object3D,
+  type PerspectiveCamera,
+  Vector3,
+} from 'three';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
 import { baseDe, celula, type Ficha, gravar } from '#desenho/ferramentas/golpe/cortar-em-pedacos';
+import { afastarDaCamera, maiorTamanho } from '#desenho/ferramentas/golpe/longe-da-camera';
 import { criarRachaduras } from '#desenho/ferramentas/golpe/rachaduras';
 
 interface Parte {
@@ -12,7 +21,11 @@ interface Parte {
 interface Pedaco {
   objeto: Object3D;
   origem: Vector3;
+  /** A maior medida dele, em metros. */
+  tamanhoEmMetros: number;
 }
+
+const noMundo = new Vector3();
 
 export interface Quebravel {
   /** A peça inteira, em pé, com a base em zero e a frente para +Z. */
@@ -22,7 +35,7 @@ export interface Quebravel {
   /** Os pedaços, com a mesma base. */
   destrocos: Group;
   /** Põe os pedaços onde estão `seconds` depois de quebrar. */
-  cair(segundos: number): void;
+  cair(segundos: number, camera: PerspectiveCamera): void;
 }
 
 /** Corta a peça numa grade: cada casa vira um pedaço solto. */
@@ -41,7 +54,7 @@ function criarPedacos(ficha: Ficha, partes: readonly Parte[], local: Box3, taman
       objeto.add(new Mesh(celula(geometria, limites, origem), peca.material));
     }
     destrocos.add(objeto);
-    pedacos.push({ objeto, origem });
+    pedacos.push({ objeto, origem, tamanhoEmMetros: passo.length() });
   }
   return { destrocos, pedacos };
 }
@@ -72,11 +85,11 @@ export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
       const mostrado = Math.ceil(parte * DESENHO_DO_GOLPE.rachaduras);
       rachaduras.geometry.setDrawRange(0, mostrado * DESENHO_DO_GOLPE.passosDaRachadura * 6);
     },
-    cair(segundos) {
+    cair(segundos, camera) {
       const v = DESENHO_DO_GOLPE;
       const t = segundos / v.quebraEmSegundos;
       const encolhimento = 1 - Math.max(0, t - v.encolhimentoDe) / (1 - v.encolhimentoDe);
-      for (const [i, { objeto, origem }] of pedacos.entries()) {
+      for (const [i, { objeto, origem, tamanhoEmMetros }] of pedacos.entries()) {
         const lado = origem.x === 0 ? 0.3 * (i % 2 === 0 ? 1 : -1) : Math.sign(origem.x);
         const elevacao = v.elevacaoEmMetrosPorSegundo * (origem.y > tamanho.y / 2 ? 1 : 0.6);
         const y =
@@ -89,10 +102,17 @@ export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
         objeto.position.set(
           origem.x + lado * saida,
           Math.max(descanso, y),
-          origem.z + (i % 3) * 0.2 * saida,
+          origem.z - (Math.min(segundos, 0.6) + (i % 3) * 0.1) * v.recuoEmMetrosPorSegundo,
         );
+        const longe = afastarDaCamera(
+          destrocos.localToWorld(noMundo.copy(objeto.position)),
+          camera,
+        );
+        objeto.position.copy(destrocos.worldToLocal(noMundo));
+        const cabe = Math.min(1, maiorTamanho(longe, camera) / tamanhoEmMetros);
+        const pressa = Math.min(1, segundos / v.pertoDaCamera.encolheEmSegundos);
         objeto.rotation.set(0, 0, -lado * virada);
-        objeto.scale.setScalar(Math.max(0, encolhimento));
+        objeto.scale.setScalar(Math.max(0, encolhimento) * (1 + (cabe - 1) * pressa));
       }
     },
   };

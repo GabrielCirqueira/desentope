@@ -119,12 +119,13 @@ export function criarPecas(cena: Scene, camera: PerspectiveCamera, modelos: Acer
       peca.destrocos.position.copy(peca.inteiro.position);
       peca.destrocos.rotation.set(0, peca.inteiro.rotation.y, 0);
       peca.destrocos.visible = true;
+      peca.destrocos.updateMatrixWorld();
       zerar();
     },
     cair(dtEmSegundos: number): void {
       if (!quebrado) return;
       quebradoEmSegundos += dtEmSegundos;
-      quebrado.cair(quebradoEmSegundos);
+      quebrado.cair(quebradoEmSegundos, camera);
       if (quebradoEmSegundos < DESENHO_DO_GOLPE.quebraEmSegundos) return;
       quebrado.destrocos.visible = false;
       quebrado = null;

@@ -1,5 +1,5 @@
 // O que espirra fora da puxada comum: o golpe, o rastelo cheio e o objeto grande que cede.
-import type { Vector3 } from 'three';
+import type { PerspectiveCamera, Vector3 } from 'three';
 import { PESO_NA_MAO } from '#configuracao/ferramentas/comum/peso-na-mao';
 import { DESENHO_DO_GOLPE } from '#configuracao/ferramentas/golpe/golpe-na-tela';
 import { pegarMaterial } from '#configuracao/lixo/materiais';
@@ -13,11 +13,11 @@ import type { EventoDoJogo } from '#regras/partida/eventos';
 type Tremor = ReturnType<typeof criarTremorDaCamera>;
 
 /** O que o golpe e o rastelo cheio soltam: lascas e pó, ou folhas. */
-export function criarBatidas(particulas: Particulas, tremor: Tremor) {
+export function criarBatidas(particulas: Particulas, tremor: Tremor, camera: PerspectiveCamera) {
   const aoBater = (tipo: 'axe' | 'sledgehammer', lugar: Vector3): void => {
     const { particula } = pegarMaterial(tipo === 'axe' ? 'wood' : 'concrete');
-    particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula);
-    particulas.avisar(lugar, DESENHO_DO_GOLPE.poeira, DESENHO_DO_GOLPE.po[tipo]);
+    particulas.avisar(lugar, DESENHO_DO_GOLPE.lascas, particula, camera.position);
+    particulas.avisar(lugar, DESENHO_DO_GOLPE.poeira, DESENHO_DO_GOLPE.po[tipo], camera.position);
     tremor.empurrar(DESENHO_DO_GOLPE.tremor[tipo]);
   };
   const aoSoltarFolhas = (lugar: Vector3, carga: number): void => {

@@ -68,8 +68,13 @@
 - **Pendente**: O carrinho e a aba perto da barraca não foram vistos na tela.
 - **Arquivos**: `src/regras/moradores/contornar-montes.ts`, `src/regras/moradores/achar-desvio.ts`, `src/desenho/lodo/escovao.ts`, `src/desenho/lodo/abas-do-escovao.ts`
 
-### ⏳ Tópico 374 — Pedaços longe da cara
-- **Status**: Pendente
+### ✅ Tópico 374 — Pedaços longe da cara
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Os pedaços do machado e da marreta voam para os lados e para longe. Nenhum chega a menos de 1,2 metro da câmera nem passa de 15% da altura da tela, e as lascas não vêm mais para o rosto. A quantidade de lascas e a força do golpe são as mesmas.
+- **Verificação**: Uma rodada de fotos no Ultra, três momentos de cada golpe: o meio da tela ficou livre, sem erro no console. Tipos.
+- **Pendente**: Nada.
+- **Arquivos**: `src/desenho/ferramentas/golpe/longe-da-camera.ts`, `src/desenho/ferramentas/golpe/peca-que-quebra.ts`, `src/desenho/lixo/pecas/pecas-voando.ts`, `src/configuracao/ferramentas/golpe/golpe-na-tela.ts`
 
 ### ⏳ Tópico 375 — Gente variada
 - **Status**: Pendente
