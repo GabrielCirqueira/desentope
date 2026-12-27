@@ -59,7 +59,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | a aparência da espuma | `src/desenho/lodo/espuma-da-borda.ts` |
 
 ## Cuidados
-- A lama tem uns 14 cm: o que é baixo ficaria enterrado. `src/desenho/lodo/lama/afinar-embaixo.ts` a deixa fina em volta de lixo solto, mancha e ralo.
+- A lama tem uns 14 cm: o que é baixo ficaria enterrado. `src/desenho/lodo/lama/afinar-embaixo.ts` a deixa fina em volta de lixo solto e ralo, e a tira de cima da mancha.
 - A imagem fina nunca decide nada: quem paga, conta e salva é a grade. Se as duas discordam, `corrigir-mascara.ts` refaz a imagem. A forma da passada é uma conta só, em `src/regras/lodo/forma-da-passada.ts`, usada pelas regras e pelo desenho.
 - A grade vai para o arquivo salvo, comprimida por `src/regras/lodo/lodo-compactado.ts`. Mudar o tamanho dela estraga as partidas guardadas.
 - Só o chão que a pessoa alcança conta para o placar: `src/regras/lodo/lodo-que-conta.ts`. Sem isso, a praça nunca chegaria a 100%.

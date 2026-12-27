@@ -69,10 +69,10 @@ float h = alturaDaLama(m, b);
 float longe = smoothstep(${glsl(LAMA.brilhoAcabaEmMetros.de)}, ${glsl(LAMA.brilhoAcabaEmMetros.ate)}, distance(cameraPosition, vW));
 if (vFolha > .5) {
   float chao = terrenoEm(vW.xz);
-  if (m.r < .4 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
+  if (m.r < .4 || m.a > .9 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
 } else if (h < .008) discard;
 const float passo = .04;
-float fina = 1. - ${glsl(1 - LAMA.finaEmbaixo.parte)} * m.a;
+float fina = 1. - m.a;
 float c = cobreDaLama(m.r) * ${glsl(LAMA.grossura)} * fina;
 vec3 n = normalize(vec3(
   (h - alturaDaLama(lamaEm(vW.xz + vec2(passo, 0.)), b)) / passo - c * b.g, 1.,

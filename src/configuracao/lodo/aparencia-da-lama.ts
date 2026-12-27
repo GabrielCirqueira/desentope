@@ -21,7 +21,7 @@ export const LAMA = {
   /** Quanto a beirada escurece o piso limpo e a que distância a sombra chega. */
   sombraDaBeirada: 0.55,
   alcanceDaSombraEmMetros: 0.09,
-  /** Em volta de lixo solto e ralo a lama é fina, para nada ficar enterrado. */
+  /** Em volta de lixo solto e ralo a lama é fina, para nada ficar enterrado; na mancha não há. */
   finaEmbaixo: { parte: 0.2, folgaEmMetros: 0.1, passagemEmMetros: 0.35 },
 } as const;
 

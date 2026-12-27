@@ -3,17 +3,20 @@ import type { Scene } from 'three';
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { GOTAS_DO_ESCOVAO as GOTAS } from '#configuracao/lodo/sensacao-de-limpar';
 import { criarGotas } from '#desenho/efeitos/gotas';
+import { esfregandoMancha } from '#regras/lixo/alvos/mancha-na-mira';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 function criarRitmoDasGotas() {
   let x = 0;
   let z = 0;
   let devidas = 0;
-  return ({ ferramentaDoChao, jogador }: EstadoDoJogo, dtEmSegundos: number): number => {
+  return (estado: EstadoDoJogo, dtEmSegundos: number): number => {
+    const { ferramentaDoChao, jogador } = estado;
     const velocidade = Math.hypot(jogador.x - x, jogador.z - z) / Math.max(dtEmSegundos, 1e-3);
     x = jogador.x;
     z = jogador.z;
-    if (ferramentaDoChao.tirado <= 0) {
+    // Em cima de uma mancha a espuma também sai suja.
+    if (ferramentaDoChao.tirado <= 0 && !(ferramentaDoChao.limpando && esfregandoMancha(estado))) {
       devidas = 0;
       return 0;
     }

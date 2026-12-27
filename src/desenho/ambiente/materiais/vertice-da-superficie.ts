@@ -1,5 +1,6 @@
 // A parte do sombreador que roda em cada ponta: posição, vento, cor da paleta e sombra gravada.
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
+import { MANCHA } from '#configuracao/lodo/manchas';
 import { VERTICE_DO_ULTRA } from '#desenho/ambiente/materiais/textura-ultra';
 import {
   glsl,
@@ -26,7 +27,13 @@ varying float vOpen, vKind, vFacade;
 #ifdef COATED
 varying float vCoat;
 #endif
+#ifdef MANCHA
+varying vec2 vNaMancha;
+#endif
 void main(){
+  #ifdef MANCHA
+  vNaMancha = position.xz / ${glsl(MANCHA.raioEmMetros)};
+  #endif
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
   #include <begin_vertex>

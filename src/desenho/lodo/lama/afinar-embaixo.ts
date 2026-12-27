@@ -7,7 +7,7 @@ import type { MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 const BAIXOS: readonly Alvo['tipo'][] = ['loose', 'dirt', 'drain'];
-const { folgaEmMetros, passagemEmMetros } = LAMA.finaEmbaixo;
+const { parte, folgaEmMetros, passagemEmMetros } = LAMA.finaEmbaixo;
 const ehBaixo = (alvo: Alvo): boolean =>
   alvo.pecasRestantes > 0 && !alvo.emPe && BAIXOS.includes(alvo.tipo);
 
@@ -20,7 +20,8 @@ export function criarAfinador(mascara: MascaraDaLama) {
   /** Escreve o círculo de um alvo. `apagando` zera antes de os vizinhos se escreverem de novo. */
   function carimbar(alvo: Alvo, apagando: boolean): void {
     const raio = RAIO_DO_ALVO_EM_METROS[alvo.tipo] + folgaEmMetros;
-    const alcance = (raio + passagemEmMetros) * porMetro;
+    const teto = alvo.tipo === 'dirt' ? 255 : 255 * (1 - parte);
+    const alcance = ((raio + passagemEmMetros) / 0.83) * porMetro;
     const cx = (alvo.x - LODO.xDaOrigem) * porMetro;
     const cy = (alvo.z - LODO.zDaOrigem) * porMetro;
     const x0 = Math.max(0, Math.floor(cx - alcance));
@@ -29,11 +30,15 @@ export function criarAfinador(mascara: MascaraDaLama) {
     const y1 = Math.min(lado - 1, Math.ceil(cy + alcance));
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
-        const longe = Math.sqrt((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) / porMetro;
+        const [dx, dy] = [x + 0.5 - cx, y + 0.5 - cy];
+        // A volta entra e sai um pouco: um círculo perfeito parece furo.
+        const angulo = Math.atan2(dy, dx) + alvo.indice;
+        const torto = 1 + 0.1 * Math.sin(angulo * 3) + 0.07 * Math.sin(angulo * 7 + 2);
+        const longe = (Math.hypot(dx, dy) / porMetro) * torto;
         const t = Math.max(0, Math.min(1, 1 - (longe - raio) / passagemEmMetros));
         const k = (y * lado + x) * CANAIS + 3;
         if (apagando) dados[k] = 0;
-        else dados[k] = Math.max(dados[k] ?? 0, 255 * t * t * (3 - 2 * t));
+        else dados[k] = Math.max(dados[k] ?? 0, teto * t * t * (3 - 2 * t));
       }
     if (x1 >= x0 && y1 >= y0) mexeu(x0, y0, x1, y1);
   }

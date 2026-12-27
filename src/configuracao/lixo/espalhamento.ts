@@ -26,6 +26,15 @@ export const RAIO_DO_ALVO_EM_METROS: Record<TipoDoAlvo, number> = {
   drain: 0.5,
 };
 
+/** Procurar chão livre para a mancha que cairia em cima de um enfeite. */
+export const DEITAR_MANCHA = {
+  passoEmMetros: 0.25,
+  ateEmMetros: 9,
+  /** A volta que precisa estar livre, em tantos pontos. */
+  voltaEmMetros: 0.5,
+  lados: 8,
+} as const;
+
 /** Quanto o centro fica longe da borda da área. Os soltos podem chegar mais perto. */
 export const MARGEM_DA_BORDA_EM_METROS: Record<TipoDoAlvo, number> = {
   loose: 0.5,

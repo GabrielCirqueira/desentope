@@ -66,8 +66,14 @@
 - **Diferente do plano**: A faixa da área é feita de blocos de 1 metro acesos em sequência, para seguir o contorno da área. Na foto, o evento de área pronta foi provocado à mão. reflexo.ts não mudou: o limite do reflexo fica no sombreador da água.
 - **Arquivos**: src/desenho/agua/sombreador-da-agua.ts, src/desenho/lodo/brilho-do-bloco.ts, src/desenho/ambiente/materiais/sombreador-da-luz.ts, src/configuracao/ambiente/visual-do-ceu-e-da-luz.ts, src/configuracao/lodo/sensacao-de-limpar.ts
 
-### ⏳ Tópico 336 — Manchas deitadas no chão
-- **Status**: Pendente
+### ✅ Tópico 336 — Manchas deitadas no chão
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Óleo, limo e ferrugem viraram pintura no piso, sem grossura, com a borda comida por ruído e respingos em volta. A mancha que caía em banco, carro ou banca vai para o chão livre mais próximo. Ela some de fora para dentro e espirra gotas sujas enquanto sai. O óleo é preto brilhante e a ferrugem, laranja escura e fosca. A lama não cobre mais a mancha. O aviso Limpe em volta não aparece enquanto ela está saindo.
+- **Verificação**: 14 testes novos passam: nas três regiões, com 4 sementes, nenhuma mancha a mais de 2 cm do chão, nenhuma em enfeite, todas ao alcance; na praça, todas saem; jogo salvo com mancha pela metade continua. Fotos no Ultra de óleo, ferrugem e limo. make check passa.
+- **Pendente**: As gotas sujas e o sumiço aos poucos não foram vistos em movimento. Não foi fotografado no Leve nem no Normal.
+- **Diferente do plano**: A mancha muda de lugar uma vez, logo depois do sorteio e ao abrir o jogo salvo, e não a cada desenho: assim a mira, a regra e o desenho usam o mesmo ponto. A lista salva não mudou de ordem nem de conteúdo. O mato continua com folhas.
+- **Arquivos**: src/regras/lixo/espalhamento/deitar-manchas.ts, src/desenho/lodo/manchas/mancha.ts, src/desenho/lodo/manchas/pintura-no-piso.ts, src/configuracao/lodo/manchas.ts, src/desenho/lodo/lama/afinar-embaixo.ts, src/interface/painel/mira/acoes-da-mira.ts, testes/regras/lodo/manchas-no-chao.test.ts
 
 ### ⏳ Tópico 337 — O ritmo e o som da limpeza
 - **Status**: Pendente

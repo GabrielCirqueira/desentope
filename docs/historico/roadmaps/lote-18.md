@@ -92,7 +92,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **333. Passou, limpou**
 - [x] **334. A onda de lama na frente**
 - [x] **335. O chão limpo é o prêmio**
-- [ ] **336. Manchas deitadas no chão**
+- [x] **336. Manchas deitadas no chão**
 - [ ] **337. O ritmo e o som da limpeza**
 - [ ] **338. A missão segue você**
 - [ ] **339. Mostrar a sujeira que falta**

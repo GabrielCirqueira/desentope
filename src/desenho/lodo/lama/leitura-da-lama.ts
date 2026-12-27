@@ -50,7 +50,7 @@ vec4 lamaEm(vec2 p) {
 vec4 assadaEm(vec2 p) { return texture2D(uLamaAssada, p / ${numero(RELEVO_ASSADO.metros)}); }
 float cobreDaLama(float t) { return smoothstep(.10, .92, t); }
 float alturaDaLama(vec4 m, vec4 b) {
-  return (cobreDaLama(m.r) * b.r * ${numero(LAMA.grossura)} + m.g * ${numero(LAMA.cordaoEmMetros)}) * (1. - ${numero(1 - LAMA.finaEmbaixo.parte)} * m.a);
+  return (cobreDaLama(m.r) * b.r * ${numero(LAMA.grossura)} + m.g * ${numero(LAMA.cordaoEmMetros)}) * (1. - m.a);
 }
 vec3 corDaLama(float alto) {
   vec3 lama = mix(${cor(LAMA.corDoFundo)}, ${cor(LAMA.corDoAlto)}, alto) * uSludgeTint;

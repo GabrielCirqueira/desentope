@@ -1,7 +1,6 @@
 // A mancha que a pessoa olha ou está limpando. Ela não prende a mira, como o monte prende.
 import { CAMERA } from '#configuracao/jogador/camera';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
-import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { anguloPara, lerOlho } from '#regras/lixo/alvos/alvo-na-mira';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
@@ -9,11 +8,10 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const candidatos: number[] = [];
 
-/** Onde o olhar encontra a altura da mancha: alagada, ela boia na água. */
+/** Onde o olhar encontra a altura da mancha. */
 function distanciaDoOlhar(estado: EstadoDoJogo, alvo: Alvo): number {
   const { x, y, z, giro, inclinacao } = estado.jogador;
-  const altura = Math.max(alvo.y, pegarAguaDaPracaEmMetros(estado));
-  const descida = y + CAMERA.alturaDoOlhoEmMetros - altura;
+  const descida = y + CAMERA.alturaDoOlhoEmMetros - alvo.y;
   if (inclinacao >= 0 || descida <= 0) return Number.POSITIVE_INFINITY;
   const plano = descida / Math.tan(-inclinacao);
   return Math.hypot(alvo.x - x + Math.sin(giro) * plano, alvo.z - z + Math.cos(giro) * plano);
@@ -46,3 +44,7 @@ export function pegarManchaNaMira(estado: EstadoDoJogo): Alvo | null {
   }
   return melhor;
 }
+
+/** A água ou o Escovão está em cima de uma mancha agora. */
+export const esfregandoMancha = (estado: EstadoDoJogo): boolean =>
+  (estado.jato.em || estado.ferramentaDoChao.limpando) && pegarManchaNaMira(estado) !== null;

@@ -60,8 +60,6 @@ export const RALO = {
 export const LAVAGEM = {
   escalaMinima: 0.3,
   sumicoEmSegundos: 0.3,
-  /** Alagada, a mancha boia, este tanto acima da água. */
-  acimaDaAguaEmMetros: 0.02,
   /** Com a mangueira, nenhuma mancha leva mais que isto, seja qual for a força da pessoa. */
   mangueiraEmSegundos: 1.2,
   /** O Escovão também tira, tantas vezes mais devagar. */

@@ -14,7 +14,7 @@ import {
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarDicaDoAlvo, type TipoPuxado } from '#regras/lixo/alvos/alvo-na-mira';
-import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
+import { esfregandoMancha, pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
 import { aprendendoAArrancar } from '#regras/objetos-grandes/objetos-grandes';
 import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -174,6 +174,8 @@ export function escolherAcao(estado: EstadoDoJogo): Acao | null {
   if (rastelo) return rastelo;
   const alvo = acaoDoAlvo(estado);
   if (alvo !== undefined) return alvo;
+  // Esfregando uma mancha, o conserto ao lado não reclama da sujeira que está saindo.
+  if (esfregandoMancha(estado)) return null;
   const reabertura = acaoDaReabertura(estado);
   if (reabertura) return reabertura;
   const mancha = acaoDaMancha(estado);

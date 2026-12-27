@@ -30,7 +30,7 @@ import {
   vetorDe,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
-import { COR_DA_MANCHA } from '#desenho/lodo/mancha';
+import { COR_DA_MANCHA } from '#desenho/lodo/manchas/mancha';
 
 /** O detalhado tem a divisão dele entre luz geral e sol. */
 const ESCALAS = `
@@ -63,6 +63,9 @@ varying vec3 vColor0, vGlow, vView, vW, vN;
 varying float vOpen, vKind, vFacade;
 #ifdef COATED
 varying float vCoat;
+#endif
+#ifdef MANCHA
+varying vec2 vNaMancha;
 #endif
 ${ESCALAS}
 ${FUNCOES_REALISTAS}

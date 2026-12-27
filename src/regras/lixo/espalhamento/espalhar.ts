@@ -4,6 +4,7 @@ import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { MODELO_DO_RALO } from '#configuracao/lixo/espalhamento';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { agruparPorTipo, criarContexto } from '#regras/lixo/espalhamento/contexto-da-area';
+import { deitarManchas } from '#regras/lixo/espalhamento/deitar-manchas';
 import { colocarPesados } from '#regras/lixo/espalhamento/espalhar-montes-e-grandes';
 import { colocarSolto } from '#regras/lixo/espalhamento/espalhar-soltos';
 import { colocarSujeira } from '#regras/lixo/espalhamento/espalhar-sujeira';
@@ -44,5 +45,6 @@ export function colocarAlvos(dados: DadosDaRegiao, alvos: Alvo[], semente: numbe
   for (const area of dados.areas.keys()) {
     colocarArea(dados, alvos, area, pontos[area] ?? [], sorteio, grandeUsado);
   }
+  deitarManchas(dados, alvos);
   acrescentarLatinhasAdormecidas(alvos);
 }

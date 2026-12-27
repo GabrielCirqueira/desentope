@@ -2,7 +2,8 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { CAMADA } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
-import { LAVAGEM, MONTE } from '#configuracao/lixo/tipos-de-alvo';
+import { MONTE } from '#configuracao/lixo/tipos-de-alvo';
+import { MANCHA } from '#configuracao/lodo/manchas';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { ReservaDaInstancia } from '#desenho/cena/instancias/reserva-de-instancias';
@@ -12,7 +13,7 @@ import {
   criarEsmaecimentoDaSujeira,
   type EsmaecimentoDaSujeira,
   escalaDaSujeira,
-} from '#desenho/lodo/mancha';
+} from '#desenho/lodo/manchas/mancha';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { ehDesabou } from '#regras/lixo/alvos/alvo';
 import type { DadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -29,9 +30,6 @@ const inclinar = new Quaternion();
 const inclinarEixo = new Vector3();
 const tremor = new Vector3();
 const PARA_CIMA = new Vector3(0, 1, 0);
-const DIREITA = new Vector3(1, 0, 0);
-/** A sujeira em pé: o decalque deitado, erguido. */
-const levantar = new Quaternion().setFromAxisAngle(DIREITA, Math.PI / 2);
 
 /** O que se sabe de cada alvo desde o último quadro. */
 export interface Acompanhamento {
@@ -99,8 +97,8 @@ export const ehMonteDaFolha = (alvo: Alvo): boolean =>
 
 /** O solto boia na linha da água; o monte de folhas também, um pouco afundado. */
 function alturaEm(alvo: Alvo, agua: number): number {
-  // A mancha sobe com a água, como o lodo: no fundo turvo ninguém a veria.
-  if (alvo.tipo === 'dirt') return Math.max(alvo.y, agua + LAVAGEM.acimaDaAguaEmMetros);
+  // A mancha é pintura no piso: não boia, e a água rasa deixa vê-la.
+  if (alvo.tipo === 'dirt') return alvo.y + MANCHA.acimaDoPisoEmMetros;
   if (alvo.boias) return Math.max(alvo.y, agua);
   return ehMonteDaFolha(alvo)
     ? Math.max(alvo.y, agua - SENSACAO.pile.afundarDaFolhaEmMetros)
@@ -163,8 +161,6 @@ export function colocar(
     giro.premultiply(inclinar);
   }
   if (monte) inclinacaoPorQuarto(faixa, indice, f);
-  // A sujeira em pé é o decalque deitado, erguido de frente para onde ela aponta.
-  if (alvo.emPe) giro.multiply(levantar);
   escala.set(largura, altura, largura);
   reserva.por(indice, matriz.compose(posicao, giro, escala));
   if (monte) reserva.definirCamada(indice, camadaEmMetros(alvo, reserva.alturaEmMetros * altura));

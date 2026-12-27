@@ -6,6 +6,7 @@ import { COMECO_DO_JOGADOR } from '#configuracao/jogador/corpo';
 import { ENTRADA_DA_REGIAO } from '#configuracao/regioes/aparencia-das-regioes';
 import { type IdDaRegiao, REGIOES } from '#configuracao/regioes/regioes';
 import { carrinhoDisponivel, estacionarCarrinhoNaPessoa } from '#regras/feira/carga-do-carrinho';
+import { deitarManchas } from '#regras/lixo/espalhamento/deitar-manchas';
 import { codificarLodo, decodificarLodo } from '#regras/lodo/lodo-compactado';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -80,6 +81,8 @@ export function carregarRegioes(
       lavagem: alvo.lavagem ?? 0,
       material: alvo.material ?? fresco[alvo.indice]?.material ?? 'leaves',
     }));
+    // Partida antiga tem mancha em banco e carro.
+    deitarManchas(dadosDaRegiao(id), alvos);
     estado.lugaresDaRegiao[id] = {
       areas: structuredClone(regiao.areas),
       alvos,

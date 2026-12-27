@@ -1,6 +1,8 @@
 // A mancha: óleo, limo ou ferrugem, que encolhe ao ser lavada.
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { LAVAGEM } from '#configuracao/lixo/tipos-de-alvo';
+import { MANCHA } from '#configuracao/lodo/manchas';
+import { glsl } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { type DadosDaRegiao, dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -21,26 +23,30 @@ export const definirMancha = (nome: NomeDoModelo): Record<string, number> => {
   return tipo === undefined ? {} : { MANCHA: tipo };
 };
 
-/** A cor e o recorte de cada mancha: nenhuma parece lodo, nem em preto e branco. */
+/** Óleo, limo e ferrugem são pintados no piso; o mato tem folhas. */
+export const ehPintura = (nome: NomeDoModelo): boolean => TIPO_DA_MANCHA[nome] !== undefined;
+
+/** A cor e a borda de cada mancha: nenhuma parece lodo, nem em preto e branco. */
 export const COR_DA_MANCHA = /* glsl */ `
 #ifdef MANCHA
-// Na mancha em pé, o desenho segue a parede: pelo chão ele esticaria em listras.
-bool deitada = abs(normalize(cross(dFdx(vW), dFdy(vW))).y) > .5;
-vec2 onde = deitada ? vW.xz : vec2(vW.x + vW.z, vW.y);
-float blot = texture2D(uDetail, onde * .45).b, speck = texture2D(uDetail, onde * 1.7).g;
+// O ruído é do piso, e não da mancha: encolhendo, ela perde a beirada e o desenho fica parado.
+float blot = texture2D(uDetail, vW.xz * .45).b, speck = texture2D(uDetail, vW.xz * 1.7).g;
+float noCentro = length(vNaMancha) + (blot - .5) * ${glsl(MANCHA.bordaComida)} + (speck - .5) * .22;
+// Respingos soltos em volta.
+bool pingo = noCentro > .62 && noCentro < .86 && speck > .66;
+if (noCentro > .62 && !pingo) discard;
+float beirada = pingo ? .5 : smoothstep(.62, .42, noCentro);
 #if MANCHA == 1
-// Óleo: quase preto, com o arco-íris em faixas que mudam com o lugar de onde se olha.
-vec3 toEye = normalize(cameraPosition - vW);
-float band = blot * 5. + toEye.y * 3. + (speck - .5) * 1.2;
-vec3 film = .5 + .5 * cos(6.283 * (band * .5 + vec3(0., .33, .67)));
-color = mix(vec3(.012, .012, .016), film * vec3(.085, .07, .12), smoothstep(.42, .68, blot + (speck - .5) * .2) * .6);
+// Óleo: preto e brilhante, com um colorido fraco que só aparece de lado.
+float deLado = pow(1. - abs(normalize(cameraPosition - vW).y), 3.);
+vec3 film = .5 + .5 * cos(6.283 * (blot * 2.5 + deLado + vec3(0., .33, .67)));
+color = vec3(.013, .012, .014) + film * ${glsl(MANCHA.coloridoDoOleo)} * deLado * beirada;
 #elif MANCHA == 2
 // Limo: tufos verdes, com o miolo claro.
-color = mix(vec3(.014, .026, .007), vec3(.055, .085, .02), smoothstep(.3, .75, speck));
+color = mix(vec3(.03, .055, .012), vec3(.075, .13, .03), smoothstep(.3, .75, speck) * beirada);
 #else
-// Ferrugem: laranja queimado em flocos, com falhas por onde se vê o piso.
-if (speck < .3 && blot < .55) discard;
-color = mix(vec3(.034, .015, .008), vec3(.105, .044, .02), smoothstep(.35, .75, speck * .6 + blot * .4));
+// Ferrugem: laranja escura e fosca, mais fechada no meio.
+color = mix(vec3(.125, .046, .016), vec3(.06, .02, .008), smoothstep(.3, .7, speck * .5 + blot * .5) * beirada);
 #endif
 #endif`;
 

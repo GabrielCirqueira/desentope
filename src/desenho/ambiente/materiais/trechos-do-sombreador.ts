@@ -113,9 +113,9 @@ if (vW.y > -.05 && vW.y < 2.6) {
   if (up && vW.y < 1.3) {
     // O piso continua a mesma lama do manto, sem altura; perto dela, a beirada faz sombra.
     vec4 m = lamaEm(vW.xz);
-    mudQ = smoothstep(.3, .55, m.r);
+    mudQ = smoothstep(.3, .55, m.r) * (1. - smoothstep(.84, .97, m.a));
     // Lama rala (a da mangueira) vira riscos finos no sentido da passada, nunca um véu.
-    if (m.r > .03 && m.r < .55) {
+    if (m.r > .03 && m.r < .55 && m.a < .84) {
       float turn = m.b * PI;
       vec2 along = vec2(cos(turn), sin(turn));
       float line = texture2D(uDetail, vec2(dot(vW.xz, along) * .35, dot(vW.xz, vec2(-along.y, along.x)) * 3.1)).g;

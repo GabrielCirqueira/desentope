@@ -24,7 +24,8 @@ import {
   type ReservaDaInstancia,
 } from '#desenho/cena/instancias/reserva-de-instancias';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import { definirMancha } from '#desenho/lodo/mancha';
+import { definirMancha, ehPintura } from '#desenho/lodo/manchas/mancha';
+import { criarPinturaDoPiso } from '#desenho/lodo/manchas/pintura-no-piso';
 
 /** Os tipos que têm versão normal e leve. Sujeira e ralo ficam sempre na versão do nível. */
 const TIPOS_DO_LOD: readonly TipoDoAlvo[] = ['loose', 'pile', 'big'];
@@ -122,7 +123,8 @@ function criarPar(
     material: monte ? camada : undefined,
   };
   const material = tipo === 'dirt' ? materialDaSujeira(origem, nome) : olhar.material;
-  const longe = criarReservaDaInstancia(cena, origem, capacidade, donos, { ...olhar, material });
+  const pintada = tipo === 'dirt' && ehPintura(nome) ? criarPinturaDoPiso(origem) : origem;
+  const longe = criarReservaDaInstancia(cena, pintada, capacidade, donos, { ...olhar, material });
   const perto =
     lod && ajuste.desenhoDoNormalEmMetros > 0
       ? criarReservaDaInstancia(cena, modelos.pegarModelo(nome), capacidade, donos, olhar)

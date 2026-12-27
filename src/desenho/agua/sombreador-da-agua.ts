@@ -37,7 +37,8 @@ ${GLSL_DO_LODO}
 ${LEITURA_DO_TERRENO}
 void main() {
   // Embaixo da lama inteira ninguém vê a água: não gasta nada com ela.
-  if (lamaEm(vWorld.xz).r > .8) discard;
+  vec4 lama = lamaEm(vWorld.xz);
+  if (lama.r > .8 && lama.a < .85) discard;
   // Duas ondinhas da imagem de detalhe, andando em direções diferentes.
   vec2 a = texture2D(uDetail, vWorld.xz * ${g(W.escalaDaOndulacao * 0.19)} + uTime * vec2(.008, .005)).ba;
   vec2 b = texture2D(uDetail, vWorld.zx * ${g(W.escalaDaOndulacao * 0.31)} - uTime * vec2(.006, .01)).ab;
