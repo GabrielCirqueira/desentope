@@ -48,7 +48,7 @@ export function equiparPara(sessao: Sessao, alvo: Alvo): void {
     [{ type: 'escolherFerramenta', ferramenta: ferramentaNecessaria(alvo, estado.ferramentas) }],
     0,
   );
-  passo(estado, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
+  passoAnotado(sessao, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
   gastar(sessao, 'swap', TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
 }
 
@@ -58,7 +58,7 @@ export function equiparEscovao(sessao: Sessao): void {
   if (!sessao.ordemDaFerramenta) darTodasAsFerramentas(estado);
   if (estado.ferramentas.segurado === 'scrubber') return;
   passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
-  passo(estado, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
+  passoAnotado(sessao, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
   gastar(sessao, 'swap', TROCA_DA_FERRAMENTA_EM_SEGUNDOS);
 }
 
@@ -74,13 +74,18 @@ function apertar({ estado, golpes }: Sessao): readonly Acao[] {
   return acerta && ehHoraDeSoltar(estado) ? [] : USO;
 }
 
+/** Um passo que anota as áreas que acabaram nele: elas também acabam enquanto se anda ou vende. */
+function passoAnotado({ estado, corrida }: Sessao, acoes: readonly Acao[], dt: number): void {
+  for (const evento of passo(estado, acoes, dt)) {
+    if (evento.type === 'areaLimpa') corrida.fimDaAreaEmSegundos.push(corrida.totalEmSegundos);
+  }
+}
+
 /** Um passo segurando o botão, com o tempo contado. */
 export function segurar(sessao: Sessao, atividade: string): void {
   const { estado, corrida } = sessao;
   const antes = estado.dinheiro;
-  for (const evento of passo(estado, apertar(sessao), PASSO_EM_SEGUNDOS)) {
-    if (evento.type === 'areaLimpa') corrida.fimDaAreaEmSegundos.push(corrida.totalEmSegundos);
-  }
+  passoAnotado(sessao, apertar(sessao), PASSO_EM_SEGUNDOS);
   // Segurando a ferramenta de chão: limpar só conta quando sai lodo.
   const limpando = atividade === 'clean';
   const saida = estado.ferramentaDoChao.tirado > 0;
@@ -95,7 +100,7 @@ export function andar(sessao: Sessao, x: number, z: number): void {
   const metros = Math.hypot(x - estado.jogador.x, z - estado.jogador.z);
   const segundos =
     metros / pegarNumeros(estado.niveis).corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
-  passo(estado, [], segundos);
+  passoAnotado(sessao, [], segundos);
   gastar(sessao, 'walk', segundos);
   // Quem tem o carrinho o empurra junto: ele fica ao lado de onde a pessoa trabalha.
   if (sessao.carrinho && carrinhoDisponivel(estado)) estacionarCarrinhoNaPessoa(estado);
@@ -114,7 +119,7 @@ export function vender(sessao: Sessao): void {
   ficarNaCacamba(estado);
   const metros = 2 * Math.hypot(x - estado.jogador.x, z - estado.jogador.z);
   const andando = metros / corridaEmMetrosPorSegundo + MIRA_EM_SEGUNDOS;
-  passo(estado, [], andando);
+  passoAnotado(sessao, [], andando);
   const antes = estado.dinheiro;
   // Segura E até a mochila esvaziar.
   let venda = 0;
@@ -122,10 +127,10 @@ export function vender(sessao: Sessao): void {
     pegarQuantidadeDeMochilas(estado) + quantidadeDeCarrinhos(estado) > 0 &&
     venda < SEGUNDOS_ATE_DESISTIR_DE_VENDER
   ) {
-    passo(estado, [{ type: 'segurarE' }], PASSO_EM_SEGUNDOS);
+    passoAnotado(sessao, [{ type: 'segurarE' }], PASSO_EM_SEGUNDOS);
     venda += PASSO_EM_SEGUNDOS;
   }
-  passo(estado, [], PASSO_EM_SEGUNDOS);
+  passoAnotado(sessao, [], PASSO_EM_SEGUNDOS);
   anotarGanho(sessao, 'material', estado.dinheiro - antes);
   gastar(sessao, 'sell', andando + venda);
   Object.assign(estado.jogador, { x, z });

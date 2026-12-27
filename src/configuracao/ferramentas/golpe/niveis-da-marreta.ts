@@ -4,7 +4,7 @@ import type { PorNivel } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 
 export const NIVEIS_DA_MARRETA = {
   /** Cada nível rende isto vezes o anterior: a compra cara se sente no primeiro golpe. */
-  crescimentoPorNivel: 1.26,
+  crescimentoPorNivel: 1.25,
   /** O chão racha em volta da batida. */
   racharChaoEm: 3,
   /** O monte vizinho mais próximo, neste raio, também solta peças. */

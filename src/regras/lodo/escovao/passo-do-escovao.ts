@@ -23,13 +23,20 @@ export function parteDoPassoNaLama(estado: EstadoDoJogo, espessura: number): num
   return Math.max(PASSO.parteMinima, Math.min(1, pedido));
 }
 
+/** O Escovão largo pesa um pouco mais na lama: de 1 a 0,9. */
+function parteDoLargo(estado: EstadoDoJogo): number {
+  const { doNivel, ateNivel, parte } = PASSO.pesoDoLargo;
+  const quanto = (estado.niveis.size + 1 - doNivel) / (ateNivel - doNivel);
+  return 1 - (1 - parte) * Math.max(0, Math.min(1, quanto));
+}
+
 /** Só pesa enquanto sai lama; no chão limpo a pessoa anda normal. A onda cheia segura quem é forte;
  * quem já vai devagar pela lama grossa não anda ainda mais devagar por causa dela. */
 export function parteDoPassoLimpando(estado: EstadoDoJogo): number {
   const { limpando, tirado, x, z, onda } = estado.ferramentaDoChao;
   if (!limpando || tirado <= 0) return 1;
   const naLama = parteDoPassoNaLama(estado, pegarEspessuraEm(estado.lodo, x, z));
-  return Math.min(naLama, 1 - ROLO.parteQuePesa * onda.cheia);
+  return Math.min(naLama * parteDoLargo(estado), 1 - ROLO.parteQuePesa * onda.cheia);
 }
 
 /** A lâmina é igual dos dois lados: meia-volta não muda nada. Fica entre -90 e 90 graus. */

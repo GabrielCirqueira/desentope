@@ -61,6 +61,8 @@ export const FERRAMENTAS_DO_CHAO: readonly FerramentaDoChao[] = NIVEIS.map(({ ti
 export const PASSO_DO_ESCOVAO = {
   /** Nunca menos que esta parte do passo normal. */
   parteMinima: 0.6,
+  /** Os largos pesam: até o último nível desta lista, o passo na lama desce até esta parte. */
+  pesoDoLargo: { doNivel: 4, ateNivel: 7, parte: 0.9 },
   /** Quanto cada metro de largura rende: o círculo de antes passava pi/4 da largura em cada casa. */
   rendimentoPorMetro: Math.PI / 4 / 0.35,
   /** Quanto a lâmina vira por segundo para ficar de frente para onde se anda. */
