@@ -12,9 +12,9 @@ interface Parada {
 }
 
 /** O ponto na frente de cada barraca montada, na ordem da volta. */
-function paradas(estado: EstadoDoJogo): Parada[] {
+function paradas(estado: EstadoDoJogo, ordem: readonly number[]): Parada[] {
   const lista: Parada[] = [];
-  for (const indice of COMPRAS.ordem) {
+  for (const indice of ordem) {
     const barraca = dadosDe(estado).consertos[indice];
     if (!barraca || estado.reabertura.consertado[indice] !== true) continue;
     const dx = Math.sin(barraca.rotationY) * COMPRAS.posicaoEmMetros;
@@ -39,10 +39,10 @@ const andarSegundos = (from: Parada, ate: Parada): number =>
 /** Para 8 s de frente para a barraca e segue para a próxima. */
 export function poseDasCompras(
   estado: EstadoDoJogo,
-  quem: { barracaDoComeco: number; atrasoEmSegundos: number },
+  quem: { ordem: readonly number[]; barracaDoComeco: number; atrasoEmSegundos: number },
   segundos = estado.segundosJogados,
 ): PoseDoMorador | null {
-  const lista = paradas(estado);
+  const lista = paradas(estado, quem.ordem);
   if (lista.length < COMPRAS.barracasMinimas) return null;
   const pernas = lista.map((_, i) => {
     const from = lista[(i + quem.barracaDoComeco) % lista.length] as Parada;

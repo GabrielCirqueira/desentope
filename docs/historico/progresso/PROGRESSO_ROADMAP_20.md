@@ -76,8 +76,13 @@
 - **Pendente**: Nada.
 - **Arquivos**: `src/desenho/ferramentas/golpe/longe-da-camera.ts`, `src/desenho/ferramentas/golpe/peca-que-quebra.ts`, `src/desenho/lixo/pecas/pecas-voando.ts`, `src/configuracao/ferramentas/golpe/golpe-na-tela.ts`
 
-### ⏳ Tópico 375 — Gente variada
-- **Status**: Pendente
+### ✅ Tópico 375 — Gente variada
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Na praça e na feira, quem anda ou senta fica a 15 metros ou mais de outra pessoa do mesmo modelo. A Dona Cida cuida das barracas de oeste, e os fregueses, das de leste. No banco da praça senta o padeiro. A roupa tem 5 cores, e quem é igual sai com cor diferente.
+- **Verificação**: Teste novo: 20 minutos de jogo na praça e na feira, com tudo pronto, sem dois iguais perto. Testes dos moradores e dos pedidos.
+- **Pendente**: No parque as mesas são juntas, então há iguais a cerca de 8 metros, mas nunca lado a lado. Quem vende atrás do balcão não entra na regra. A cor pega também nas mãos, e não foi vista na tela.
+- **Arquivos**: `src/configuracao/moradores/moradores.ts`, `src/configuracao/feira/fregueses.ts`, `src/configuracao/parque/visitantes.ts`, `src/desenho/moradores/gente-andando.ts`
 
 ### ⏳ Tópico 376 — Conferir uma vez e entregar
 - **Status**: Pendente

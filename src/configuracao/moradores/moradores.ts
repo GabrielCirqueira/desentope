@@ -69,8 +69,8 @@ export const PARADAS_DA_FEIRA: Record<IdDoMorador, RegrasDoMorador['paradas']> =
     [-4, -4],
   ],
   cida: [
-    [10, 8],
-    [-10, 8],
+    [-8, 8],
+    [-16, 8],
   ],
   leo: [
     [14, -4],
@@ -101,6 +101,9 @@ export const PARADAS_DO_PARQUE: Record<IdDoMorador, RegrasDoMorador['paradas']> 
 /** Os moradores de uma região de fora, pelas paradas dela. */
 export const PARADAS_POR_REGIAO = { market: PARADAS_DA_FEIRA, park: PARADAS_DO_PARQUE } as const;
 
+/** Duas pessoas de mesmo modelo, na praça e na feira, ficam pelo menos a esta distância. */
+export const ENTRE_IGUAIS_EM_METROS = 15;
+
 /** Quem vem passear quando as lojas reabrem: um a mais a cada duas lojas, até 8. */
 export const PASSANTES: readonly {
   model: NomeDoModelo;
@@ -111,15 +114,15 @@ export const PASSANTES: readonly {
     model: 'man',
     lojas: 2,
     paradas: [
-      [-18, 17],
-      [-4, 15],
+      [-1, 17],
+      [6, 17],
     ],
   },
   {
     model: 'grandma',
     lojas: 4,
     paradas: [
-      [6, 17],
+      [8, 17],
       [18, 16],
     ],
   },
@@ -128,7 +131,7 @@ export const PASSANTES: readonly {
     lojas: 6,
     paradas: [
       [-8, -22],
-      [8, -22],
+      [0, -22],
     ],
   },
   {

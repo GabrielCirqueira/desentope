@@ -91,14 +91,15 @@ export const SENTADO = {
 /** A multidão desenhada por instâncias: lugares por modelo e os três tons de roupa. */
 export const MULTIDAO = {
   assentos: 8,
-  tons: [0xffffff, 0xdce6ff, 0xffe8d2],
+  /** A cor da roupa. O primeiro de cada modelo fica com a original, e os outros, com a seguinte. */
+  tons: [0xffffff, 0x9fb8e8, 0xf2b8a0, 0xb4d8a8, 0xe6cf8a],
 } as const;
 
 /** Quem vem usar o que foi consertado: `repair` é o índice em `REPAIRS`, a posição é em torno dele. */
 export const COMPANHIA = [
-  { repair: 0, model: 'grandma', dx: -0.55, dz: 0.05, virado: 0, sentada: true },
+  { repair: 0, model: 'baker', dx: -0.55, dz: 0.05, virado: 0, sentada: true },
   { repair: 1, model: 'man', dx: -0.85, dz: 0, virado: Math.PI / 2, sentada: true },
-  { repair: 1, model: 'grandma', dx: 0.85, dz: 0, virado: -Math.PI / 2, sentada: true },
+  { repair: 1, model: 'baker', dx: 0.85, dz: 0, virado: -Math.PI / 2, sentada: true },
   { repair: 5, model: 'man', dx: -0.8, dz: -0.2, virado: Math.PI, sentada: false },
   { repair: 5, model: 'kid', dx: 0.5, dz: -0.1, virado: Math.PI, sentada: false },
 ] as const;

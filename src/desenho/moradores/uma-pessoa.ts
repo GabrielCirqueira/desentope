@@ -25,8 +25,8 @@ export interface Pessoa {
   chegando: boolean;
 }
 
-export const pessoa = (modelo: NomeDoModelo, assento: number): Pessoa => ({
-  corpo: corpoDescansando(modelo, assento),
+export const pessoa = (modelo: NomeDoModelo, assento: number, tom: number): Pessoa => ({
+  corpo: corpoDescansando(modelo, assento, tom),
   clima: { andando: false, sentando: false, acenando: 0, comemorando: 0 },
   mostrado: false,
   chegando: false,

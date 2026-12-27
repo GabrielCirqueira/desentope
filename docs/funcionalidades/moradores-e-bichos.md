@@ -20,6 +20,8 @@ Os bichos se movem a cada passo: `src/regras/moradores/cachorro.ts` e `src/regra
 
 No desenho, `src/desenho/moradores/multidao.ts` desenha toda a gente em grupo, `src/desenho/moradores/uma-pessoa.ts` cuida da chegada e da saída, e `src/desenho/moradores/movimentos.ts` mexe braços, pernas e cabeça. Quem senta usa uma cópia das pernas e do corpo já dobrada, feita na carga por `src/desenho/moradores/corpo-sentado.ts`.
 
+Na praça e na feira, duas pessoas do mesmo modelo que andam ou sentam ficam a 15 metros ou mais, menos nas festas em roda. Os iguais usam roupas de cores diferentes, entre 5. No parque as mesas são perto umas das outras, e a regra é só não ficar ao lado de alguém igual.
+
 Exemplo: Dona Cida anda entre dois pontos da calçada, a 90 centímetros por segundo, e espera 25 segundos em cada um.
 
 ## Onde mexer

@@ -65,7 +65,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 **Bloco 3: acabamento**
 - [x] **373. Nada atravessa nada**
 - [x] **374. Pedaços longe da cara** 📷
-- [ ] **375. Gente variada**
+- [x] **375. Gente variada**
 - [ ] **376. Conferir uma vez e entregar**
 
 ---

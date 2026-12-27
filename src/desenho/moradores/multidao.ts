@@ -42,14 +42,14 @@ export interface Corpo {
   sentado: boolean;
 }
 
-export const corpoDescansando = (modelo: NomeDoModelo, assento: number): Corpo => ({
+export const corpoDescansando = (modelo: NomeDoModelo, assento: number, tom: number): Corpo => ({
   model: modelo,
   x: 0,
   y: 0,
   z: 0,
   virado: 0,
   escala: 0.95 + ((assento * 7) % 11) / 100,
-  tom: assento % MULTIDAO.tons.length,
+  tom: tom % MULTIDAO.tons.length,
   respirar: 1,
   cabeca: 0,
   lDoBraco: 0,
@@ -84,6 +84,7 @@ const paraCima = new Vector3(0, 1, 0);
 const lugar = new Vector3();
 const tamanho = new Vector3();
 const tom = new Color();
+const BRANCO = new Color(0xffffff);
 
 /** Braços e cabeça não mudam em quem senta; pernas e corpo (com a saia), sim. */
 const NAO_DOBRA = /^(arm-|head)/;
@@ -173,7 +174,8 @@ export function criarMultidao(
       for (const { origem, malha, sentado } of tipo.partes) {
         if (sentado !== undefined && sentado !== corpo.sentado) continue;
         malha.setMatrixAt(malha.count, matriz.multiplyMatrices(raiz, origem.matrixWorld));
-        malha.setColorAt(malha.count, tom);
+        // O rosto e o cabelo ficam como são.
+        malha.setColorAt(malha.count, origem.name.startsWith('head') ? BRANCO : tom);
         malha.count++;
       }
       tipo.quantidade++;

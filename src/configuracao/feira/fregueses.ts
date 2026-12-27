@@ -1,14 +1,12 @@
 // A gente da feira: quem compra anda de barraca em barraca.
 export const COMPRAS = {
-  /** Os dois fregueses: de que barraca da volta cada um parte e com que atraso. */
+  /** Os dois fregueses: as barracas da volta de cada um, longe de quem tem o mesmo modelo; de que barraca da volta cada um parte e com que atraso. */
   fregueses: [
-    { model: 'man', barracaDoComeco: 1, atrasoEmSegundos: 0 },
-    { model: 'grandma', barracaDoComeco: 4, atrasoEmSegundos: 5 },
+    { model: 'man', ordem: [3, 7], barracaDoComeco: 0, atrasoEmSegundos: 0 },
+    { model: 'grandma', ordem: [2, 7, 6, 3], barracaDoComeco: 1, atrasoEmSegundos: 5 },
   ],
-  /** A Dona Cida faz a mesma volta, com o carrinho de compras. */
-  cida: { barracaDoComeco: 6, atrasoEmSegundos: 3 },
-  /** A ordem da volta, pelos números das barracas. */
-  ordem: [0, 5, 2, 7, 4, 1, 6, 3],
+  /** A Dona Cida fica nas barracas de oeste, com o carrinho de compras. */
+  cida: { ordem: [0, 4], barracaDoComeco: 0, atrasoEmSegundos: 3 },
   /** Menos que isto de barracas montadas, não há volta a fazer. */
   barracasMinimas: 2,
   /** Para a esta distância na frente da barraca. */

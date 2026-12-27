@@ -41,14 +41,15 @@ export const ASSENTOS_DO_PARQUE = {
   cida: aDoPiquenique,
 } as const;
 
-/** Quem vem passear e senta: o adversário do xadrez, o piquenique e o coreto. */
+/** As mesas são perto umas das outras: aqui a regra é ninguém ao lado de alguém igual.
+ * Quem vem passear e senta: o adversário do xadrez, o piquenique e o coreto. */
 export const VISITANTES: readonly { model: NomeDoModelo; assento: Assento }[] = [
-  { model: 'man', assento: bDoXadrez },
-  { model: 'kid', assento: bDoPiquenique },
-  { model: 'grandma', assento: outroA },
-  { model: 'baker', assento: outroB },
+  { model: 'grandma', assento: bDoXadrez },
+  { model: 'man', assento: bDoPiquenique },
+  { model: 'baker', assento: outroA },
+  { model: 'kid', assento: outroB },
   { model: 'man', assento: passo(-0.55) },
-  { model: 'kid', assento: passo(0.55) },
+  { model: 'grandma', assento: passo(0.55) },
 ];
 
 export const VIDA_DO_PARQUE = {

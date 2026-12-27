@@ -60,8 +60,19 @@ function cumprimentarAoChegar(item: Pessoa, estado: EstadoDoJogo): void {
   item.mostrado = true;
 }
 
+/** Cada modelo passa pelas cores em ordem: os iguais que vivem no mesmo lugar saem diferentes. */
+function criarGuardaRoupa() {
+  const jaVestidos = new Map<NomeDoModelo, number>();
+  return (modelo: NomeDoModelo, assento: number): Pessoa => {
+    const tom = jaVestidos.get(modelo) ?? 0;
+    jaVestidos.set(modelo, tom + 1);
+    return pessoa(modelo, assento, tom);
+  };
+}
+
 export function criarPessoas(modelos: readonly NomeDoModelo[]) {
-  const pessoas = modelos.map(pessoa);
+  const vestir = criarGuardaRoupa();
+  const pessoas = modelos.map(vestir);
   const convidados = new Map<number, Pessoa>();
   let relogio = 0;
   // Cada partida aberta traz uma lista de alvos nova; o objeto do estado é sempre o mesmo.
@@ -96,7 +107,7 @@ export function criarPessoas(modelos: readonly NomeDoModelo[]) {
       for (const [indice, quem] of lista.entries()) {
         const ponto = dadosDe(estado).consertos[quem.repair];
         if (!ponto || estado.reabertura.consertado[quem.repair] !== true) continue;
-        const item = convidados.get(indice) ?? pessoa(quem.model, indice + pessoas.length);
+        const item = convidados.get(indice) ?? vestir(quem.model, indice + pessoas.length);
         convidados.set(indice, item);
         const { corpo } = item;
         porNoLugar(corpo, estado, ponto, quem);
