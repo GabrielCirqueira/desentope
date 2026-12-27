@@ -25,7 +25,7 @@ export const PAREDES: Partial<Record<NomeDoModelo, Rastro>> = {
   'building-shop-red': LOJA,
 };
 
-const BARRACA: Rastro = { tipo: 'box', meioX: 1.23, meioZ: 0.65, x: 0, z: 0 };
+export const BARRACA: Rastro = { tipo: 'box', meioX: 1.23, meioZ: 0.65, x: 0, z: 0 };
 
 /** O que passa a barrar depois de montado num lugar vazio. */
 export const PAREDES_MONTADAS: Partial<Record<NomeDoModelo, Rastro>> = {

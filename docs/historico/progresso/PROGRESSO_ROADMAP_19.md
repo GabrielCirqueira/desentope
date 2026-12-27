@@ -31,8 +31,14 @@
 - **Diferente do plano**: os restos de fruta são pintura no chão, não peças. Os prédios do 349 custaram 9% no Ultra da Feira (116,3 para 105,3), medidos agora.
 - **Arquivos**: `src/configuracao/regioes/aparencia-das-regioes.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`, `src/desenho/lodo/regioes/`, `src/desenho/ambiente/materiais/`
 
-### ⏳ Tópico 351 — Cara de feira
-- **Status**: Pendente
+### ✅ Tópico 351 — Cara de feira
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: arco "Rua da Feira" depois do portão; placas próprias nas lojas (Hortifrúti, Peixaria, Pastel, Queijos, Temperos, Grãos, Caldo de cana), por cima dos letreiros da praça; 6 barracas velhas entre os 8 lugares vazios, tortas na lama, que endireitam quando a área fica limpa; varal de lâmpadas e clarão em cada barraca montada.
+- **Verificação**: fotos olhadas no Ultra com a Feira suja e com ela limpa e montada; o robô fez a cidade inteira, com carrinho, sem prender; os testes de parede passam e todo ponto de uso continua alcançável; os lixos ficam no mesmo lugar, porque as barracas velhas não entram no mapa.
+- **Pendente**: não vi a barraca se endireitando em movimento.
+- **Diferente do plano**: os toldos seguem com as cores do modelo; quem muda de cor são as placas. As barracas velhas barram a passagem, como as montadas. O freguês e o som de feira já existiam e continuam iguais. Placas, arco e lâmpadas são desenhados pelo código, sem modelo novo; não há modelo de varal nem de arco no projeto.
+- **Arquivos**: `src/configuracao/feira/rua-da-feira.ts`, `src/desenho/feira/`, `src/regras/jogador/paredes-que-mudam.ts`
 
 ### ⏳ Tópico 352 — Um começo que anima
 - **Status**: Pendente

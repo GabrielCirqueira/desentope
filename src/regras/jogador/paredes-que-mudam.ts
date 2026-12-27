@@ -1,5 +1,7 @@
 // As paredes que dependem da partida: barraca montada e portão fechado. E a saída de quem ficou dentro de uma.
+import { BARRACAS_VELHAS } from '#configuracao/feira/rua-da-feira';
 import {
+  BARRACA,
   GRADE_FECHADA,
   PAREDES_MONTADAS,
   PROCURA_DE_PONTO_LIVRE as PROCURA,
@@ -13,6 +15,9 @@ const GRADES = PORTAIS_DA_PRACA.map((portal) => ({
   to: portal.to,
   obstaculo: colocarRastro(GRADE_FECHADA, portal.x, portal.z, portal.rotationY),
 }));
+
+/** As barracas velhas da feira barram sempre. Ficam aqui, e não no mapa, para a lama salva não mudar. */
+const VELHAS = BARRACAS_VELHAS.map(({ x, z, giro }) => colocarRastro(BARRACA, x, z, giro));
 
 const barracas = new WeakMap<DadosDaRegiao, readonly (Obstaculo | null)[]>();
 
@@ -33,6 +38,10 @@ function dentroDeParedeQueMuda(estado: EstadoDoJogo, x: number, z: number): bool
   for (let i = 0; i < lista.length; i++) {
     const barraca = lista[i];
     if (barraca && estado.reabertura.consertado[i] && bateNoObstaculo(barraca, x, z)) return true;
+  }
+  if (estado.regiao === 'market') {
+    for (const velha of VELHAS) if (bateNoObstaculo(velha, x, z)) return true;
+    return false;
   }
   if (estado.regiao !== 'plaza') return false;
   for (const grade of GRADES)

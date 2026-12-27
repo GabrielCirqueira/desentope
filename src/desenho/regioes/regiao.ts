@@ -10,6 +10,7 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { loteRepetido, manterParaForaDeReflexo } from '#desenho/cena/instancias/pecas-em-lote';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarDesenhoDasBarracas } from '#desenho/feira/barracas';
+import { criarRuaDaFeira } from '#desenho/feira/rua-da-feira';
 import { criarVidaDaFeira } from '#desenho/feira/vida-da-feira';
 import { criarMoradores } from '#desenho/moradores/moradores';
 import { criarVidaDoParque } from '#desenho/parque/vida-do-parque';
@@ -55,16 +56,19 @@ export function criarDesenhoDaRegiao(
   cena.add(grupo);
   // Barracas, balanças, caixotes e vendedores iguais saem numa chamada só.
   const lotes = loteRepetido(grupo, [grupo]);
+  const rua = regiao === 'market' ? criarRuaDaFeira(grupo, modelos) : null;
   if (!modelos.sombrasDoDetalhe) manterParaForaDeReflexo(grupo);
   return {
     atualizar(estado, dt) {
       barracas.atualizar(estado, dt);
       moradores.atualizar(estado, dt);
       vida?.atualizar(estado, dt);
+      rua?.atualizar(estado, dt);
       for (const lote of lotes) lote.atualizar();
     },
     dispose() {
       vida?.dispose();
+      rua?.dispose();
       barracas.dispose();
       cena.remove(grupo);
       grupo.traverse((objeto) => {

@@ -16,6 +16,8 @@ A feira tem 6 áreas, com dois materiais misturados em cada uma. O lodo é marro
 
 **Carrinho.** Leva 4 mochilas. Empurrado, deixa a pessoa a 85% da velocidade vazio e a 70% cheio. Parado, puxa sozinho o lixo recolhido a até 6 metros. Vira na caçamba, e cheio paga 25% a mais. Segurar E por 1 segundo, sem nada na mira, chama o carrinho de longe.
 
+**Rua.** Um arco "Rua da Feira" fica logo depois do portão, e as lojas têm placas próprias: Hortifrúti, Peixaria, Pastel, Queijos, Temperos, Grãos e Caldo de cana. Entre os lugares vazios há 6 barracas velhas, tortas na lama, que barram a passagem e endireitam quando a área mais perto fica limpa. Cada barraca montada acende um varal de lâmpadas.
+
 Com barraca montada, os fregueses andam de uma para outra, e o vendedor de peixe grita de vez em quando.
 
 ## Como funciona
@@ -34,9 +36,11 @@ Exemplo: montar é a mesma regra do conserto da praça. O lugar vazio do mapa vi
 | preço e vantagem das barracas | `src/configuracao/regioes/o-que-fazer-nos-lugares-vazios.ts` |
 | capacidade, velocidade e bônus do carrinho | `src/configuracao/jogador/pontos-de-uso.ts` |
 | giro, rampa e desenho da carga | `src/configuracao/feira/carrinho.ts` |
+| placas, arco, barracas velhas e lâmpadas | `src/configuracao/feira/rua-da-feira.ts` |
 | bandeirinhas e enfeites | `src/configuracao/feira/vida-da-feira.ts` |
 
 ## Cuidados
+- As barracas velhas ficam na configuração, e não no mapa: no mapa elas mudariam onde há lama e quebrariam a partida salva.
 - O carrinho é salvo com o lixo dentro. Mudar a carga dele mexe no arquivo salvo.
 - Empurrando, as mãos estão ocupadas: nenhuma ferramenta funciona. O passo trata isso no começo.
 - O carrinho não sobe escada. Todo lugar em que ele pode ficar precisa ter saída por rampa.

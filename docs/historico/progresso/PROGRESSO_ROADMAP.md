@@ -373,7 +373,7 @@
 | 348 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 349 | Fechar a rua da Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 350 | A Feira marrom, com cor de fruta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
-| 351 | Cara de feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 351 | Cara de feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 352 | Um começo que anima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 353 | Ralo em 3 segundos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 354 | A última sujeira aparece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

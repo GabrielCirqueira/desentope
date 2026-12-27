@@ -87,7 +87,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **348. Ponto de volta e números de hoje**
 - [x] **349. Fechar a rua da Feira**
 - [ ] **350. A Feira marrom, com cor de fruta**
-- [ ] **351. Cara de feira**
+- [x] **351. Cara de feira**
 - [ ] **352. Um começo que anima**
 - [ ] **353. Ralo em 3 segundos**
 - [ ] **354. A última sujeira aparece**
