@@ -5,7 +5,7 @@ import { LODO } from '#configuracao/lodo/lodo';
 import { TEMPOS } from '#configuracao/partida/passo-fixo';
 import { apagar, type Traco } from '#regras/lodo/apagar-lodo';
 import { escorrerFiapos, lembrarLugar } from '#regras/lodo/escorrer-fiapo';
-import { parteDoPassoNaLama } from '#regras/lodo/escovao/passo-do-escovao';
+import { parteDoPassoLimpando, parteDoPassoNaLama } from '#regras/lodo/escovao/passo-do-escovao';
 import { recontar, temLodoEm } from '#regras/lodo/grade-do-lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -163,4 +163,17 @@ it('a lama que sai de baixo do monte que murchou já pode ser limpa', () => {
   expect(cheio).toBeGreaterThan(murcho);
   expect(murcho).toBeGreaterThan(0);
   expect(limpar()).toBe(0);
+});
+
+it('a onda enche em uns 4 metros, segura até 15% e se desfaz ao soltar', () => {
+  const estado = chaoCheio(8, 12);
+  const { onda } = estado.ferramentaDoChao;
+  andarEsfregando(estado, 0.4);
+  expect(onda.cheia).toBeLessThan(0.9);
+  andarEsfregando(estado, 1.5);
+  expect(onda.cheia).toBe(1);
+  expect(parteDoPassoLimpando(estado)).toBeCloseTo(0.85, 5);
+  passo(estado, [], PASSO);
+  expect(onda.cheia).toBe(0);
+  expect(onda.desfeitas).toBeGreaterThan(0);
 });

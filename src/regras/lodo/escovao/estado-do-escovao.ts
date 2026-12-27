@@ -1,4 +1,5 @@
 // O que o Escovão guarda entre um passo e outro.
+import { criarOnda, type Onda } from '#regras/lodo/encher-o-rolo';
 import { criarRastroRecente, type RastroRecente } from '#regras/lodo/escorrer-fiapo';
 import type { Lodo } from '#regras/lodo/grade-do-lodo';
 
@@ -25,6 +26,8 @@ export interface EstadoDaFerramentaDoChao {
   viradaEmRadianos: number;
   /** Por onde passou nos últimos segundos: ali o fiapo que sobrou escorre. */
   rastro: RastroRecente;
+  /** A lama que ela empurra. */
+  onda: Onda;
   /** Nível 15: o quanto a faixa já cresceu para os lados, de 0 a 1. */
   espalhamento: number;
   /** Quanto saiu neste passo, em unidades da grade. */
@@ -53,6 +56,7 @@ export function criarFerramentaDoChao(): EstadoDaFerramentaDoChao {
     z: 0,
     viradaEmRadianos: 0,
     rastro: criarRastroRecente(),
+    onda: criarOnda(),
     espalhamento: 0,
     tirado: 0,
     esfregadaEmSegundos: 0,

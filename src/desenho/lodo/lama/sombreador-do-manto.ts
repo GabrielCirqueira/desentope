@@ -82,7 +82,8 @@ float tom = tomDaLama(b.a, uCartoon);
 vec3 color = corDaLama(tom) * mix(.45, 1., smoothstep(.005, .055, h));
 float rough = mix(mix(${glsl(LAMA.aspereza.fundo)}, ${glsl(LAMA.aspereza.alto)}, tom), .75, longe);`;
 
-export const FRAGMENTO = /* glsl */ `
+/** A luz da lama. `ponto` é o trecho que acha `n`, `tom`, `color`, `rough` e `longe`. */
+export const criarFragmento = (declaracoes: string, ponto: string): string => /* glsl */ `
 #include <common>
 #include <packing>
 #include <fog_pars_fragment>
@@ -92,14 +93,13 @@ uniform sampler2D uDetail, uFloor;
 uniform vec4 uFloorArea;
 uniform vec3 uSun;
 varying vec3 vW;
-varying float vFolha;
 ${GLSL_DO_LODO}
-${LEITURA_DO_TERRENO}
+${declaracoes}
 ${FUNCOES_REALISTAS}
 ${FUNCOES_DO_ESTILO}
 void main() {
   const float vOpen = 1.;
-  ${LAMA_DO_PONTO}
+  ${ponto}
   vec3 normal = normalize((viewMatrix * vec4(n, 0.)).xyz), glow = vec3(0.), sun = vec3(0.);
   vec3 eyeDir = normalize(cameraPosition - vW);
   vec3 ambient = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, .5 * dot(normal, hemisphereLights[0].direction) + .5) * ${glsl(LUZ_REALISTA.escalaDoAmbiente)};
@@ -124,8 +124,13 @@ void main() {
   ${NEBLINA_ENTAO_TOM}
 }`;
 
-/** No Leve a lama é uma folha lisa só onde há água: cor chapada, beirada macia e faixa escura. */
-export const FRAGMENTO_LEVE = /* glsl */ `
+export const FRAGMENTO = criarFragmento(
+  `varying float vFolha;\n${LEITURA_DO_TERRENO}`,
+  LAMA_DO_PONTO,
+);
+
+/** No Leve não há brilho. `ponto` acha `color`, `n` e `cobre`. */
+export const criarFragmentoLeve = (declaracoes: string, ponto: string): string => /* glsl */ `
 #include <common>
 #include <packing>
 #include <fog_pars_fragment>
@@ -133,17 +138,12 @@ export const FRAGMENTO_LEVE = /* glsl */ `
 #include <shadowmap_pars_fragment>
 uniform sampler2D uDetail;
 varying vec3 vW;
-varying float vFolha;
 ${GLSL_DO_LODO}
-${LEITURA_DO_TERRENO}
+${declaracoes}
 ${FUNCOES_DO_ESTILO}
 void main() {
-  vec4 m = lamaEm(vW.xz);
-  float chao = terrenoEm(vW.xz), cobre = smoothstep(.25, .6, m.r);
-  if (cobre < .01 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
-  float tom = tomDaLama(assadaEm(vW.xz).a, uCartoon);
-  vec3 color = corDaLama(tom) * mix(.4, 1., smoothstep(.45, .95, m.r));
-  vec3 normal = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
+  ${ponto}
+  vec3 normal = (viewMatrix * vec4(n, 0.)).xyz;
   vec3 ambient = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, .5 * dot(normal, hemisphereLights[0].direction) + .5) * ${glsl(S.escalaDoAmbiente)};
   float shade = 1.;
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -156,3 +156,14 @@ void main() {
   gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI, cobre);
   ${NEBLINA_ENTAO_TOM}
 }`;
+
+/** No Leve o manto é uma folha lisa só onde há água: cor chapada, beirada macia e faixa escura. */
+export const FRAGMENTO_LEVE = criarFragmentoLeve(
+  `varying float vFolha;\n${LEITURA_DO_TERRENO}`,
+  /* glsl */ `
+  vec4 m = lamaEm(vW.xz);
+  vec3 n = vec3(0., 1., 0.);
+  float chao = terrenoEm(vW.xz), cobre = smoothstep(.25, .6, m.r);
+  if (cobre < .01 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
+  vec3 color = corDaLama(tomDaLama(assadaEm(vW.xz).a, uCartoon)) * mix(.4, 1., smoothstep(.45, .95, m.r));`,
+);

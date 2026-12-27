@@ -14,44 +14,56 @@ export const CAMADAS_DO_LODO = {
   coberturaDaPelicula: 0.52,
 } as const;
 
-/** O cordão de lama que se junta na frente da cabeça. */
+/** A onda de lama que a borracha empurra. */
 export const ROLO_DE_LODO = {
-  alturaMinimaEmMetros: 0.02,
-  alturaMaximaEmMetros: 0.14,
-  /** Enche depois de abrir esta distância de lodo cheio. */
-  metrosAteEncher: 6,
-  /** Quanto é mais fundo do que alto. */
-  profundidadePorAltura: 1.5,
-  /** Passa um pouco das pontas da cabeça, para se ver de trás. */
-  larguraPelaCabeca: 1.22,
-  /** As pontas dobram para trás e abraçam a cabeça, como na frente de um rodo. */
-  dobraDasPontasEmMetros: 0.13,
-  /** A folga entre a cabeça e o cordão. */
-  folgaEmMetros: 0.02,
-  /** Virar mais que isto desfaz o rolo; a direção dele acompanha a da pessoa neste ritmo. */
+  /** O raio, vazia e cheia. Com os caroços, cheia chega perto de 25 cm de altura. */
+  raioMinimoEmMetros: 0.025,
+  raioAMaisEmMetros: 0.235,
+  /** Enche depois de abrir esta distância de lama cheia. */
+  metrosAteEncher: 3.5,
+  /** Que parte da borracha ela ocupa, e quanto os caroços mexem nisso. Somadas, menos que 1. */
+  parteDaLargura: 0.94,
+  variacaoDaLargura: 0.05,
+  /** Entra um pouco no chão e na borracha: nada de vão. */
+  dentroDoChaoEmMetros: 0.03,
+  dentroDaBorrachaEmMetros: 0.05,
+  /** Virar mais que isto desfaz a onda; a direção dela acompanha a da pessoa neste ritmo. */
   viradaQueDesfazEmGraus: 60,
   acompanhamentoPorSegundo: 1.6,
-  /** Abaixo desta parte cheia ele só some, sem torrões. */
-  parteMinimaParaTorroes: 0.12,
-  /** Quantas partes tem a malha, na largura e em volta. */
-  partesNaLargura: 26,
-  partesEmVolta: 7,
-  /** O quanto a superfície é caroçuda, e o quanto ela gira por metro andado. */
-  carocos: 0.34,
-  giroPorMetro: 5,
-  cor: [0.13, 0.082, 0.04],
+  /** Em chão limpo ela mingua este tanto por segundo. */
+  minguaPorSegundo: 0.8,
+  /** Abaixo desta parte cheia ela só some, sem torrões. */
+  parteMinimaParaTorroes: 0.08,
+  /** Quantas partes tem a malha, na largura e em volta. No Leve, metade. */
+  partesNaLargura: 64,
+  partesEmVolta: 16,
+  giroPorMetro: 3.2,
+  mudancaPorSegundo: 10,
+  /** Cheia, a pessoa anda até isto mais devagar. */
+  parteQuePesa: 0.15,
 } as const;
 
-/** Os pedaços em que o rolo se desfaz. */
+/** Os pedaços em que a onda se desfaz: voam, grudam achatados no chão e somem. */
 export const TORROES = {
-  minimo: 8,
-  maximo: 14,
-  reserva: 42,
-  duracaoEmSegundos: 0.8,
-  tamanhoEmMetros: 0.075,
-  velocidadeParaOLado: 1.5,
-  velocidadeParaCima: 1.5,
-  gravidade: 8,
+  minimo: 6,
+  maximo: 18,
+  reserva: 60,
+  reservaDoLeve: 20,
+  /** Contado depois de cair. */
+  sumirEmSegundos: 0.7,
+  raioEmMetros: { de: 0.02, ate: 0.07 },
+  velocidadeParaOLado: 0.8,
+  velocidadeParaFrente: 1.1,
+  velocidadeParaCima: { de: 0.5, ate: 1.4 },
+  gravidade: 9.8,
+  /** No chão ficam baixos e largos. */
+  achatado: { altura: 0.35, largura: 1.7 },
+  /** Em cima da lama param nesta altura. */
+  alturaNaLamaEmMetros: 0.17,
+  /** Saem do alto da onda, na frente dela. */
+  saiDeEmMetros: { altura: 0.22, frente: 0.2 },
+  /** Cheia, a onda transborda: tantos por segundo, das duas pontas. */
+  transbordaPorSegundo: 14,
 } as const;
 
 /** As gotas das pontas: quantas por segundo, parada no lodo e correndo. */
@@ -74,6 +86,9 @@ export const BLOCO_LIMPO = {
 export const PESO_DO_ESCOVAO = {
   tremorEmMetros: 0.006,
   inclinacaoParaFrenteEmRadianos: 0.07,
+  /** Com a onda cheia a cabeça deita para trás e treme mais. */
+  inclinacaoDaOndaEmRadianos: 0.06,
+  tremorDaOndaEmMetros: 0.004,
   /** No lodo que sai de primeira o peso é só esta parte. */
   pesoDoLodoFino: 0.35,
   mudancaPorSegundo: 9,

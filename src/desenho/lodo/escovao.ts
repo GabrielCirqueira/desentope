@@ -1,6 +1,6 @@
 // A ferramenta de chão: cabeça no chão, cabo até o canto inferior direito da tela e respingos.
 
-import { type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DA_FERRAMENTA_DO_CHAO as VIEW } from '#configuracao/lixo/sensacao-da-puxada';
 import {
   FERRAMENTA_DO_CHAO,
@@ -14,7 +14,7 @@ import { type CabecaDoChao, criarCabecasDoChao } from '#desenho/lodo/cabeca-do-e
 import { caberNaTela, criarRecuo } from '#desenho/lodo/cabeca-na-tela';
 import { criarEspumaDaBorda } from '#desenho/lodo/espuma-da-borda';
 import { criarRespingos } from '#desenho/lodo/respingos';
-import { criarRoloDeLodo } from '#desenho/lodo/rolo-de-lodo';
+import { type Borracha, criarRoloDeLodo } from '#desenho/lodo/rolo-de-lodo';
 import { criarPronto, criarTroca } from '#desenho/lodo/troca-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { ehPlantio } from '#regras/reabertura/consertos';
@@ -67,14 +67,26 @@ function esconderTudo(cabecas: ReturnType<typeof criarCabecasDoChao>): void {
   }
 }
 
+/** Reaproveitada a cada quadro. */
+const borracha: Borracha = { cabeca: new Object3D(), larguraEmMetros: 0, frenteEmMetros: 0 };
+
+/** A borracha do tamanho em que aparece agora, já encolhida para caber na tela. */
+function medirBorracha({ cabeca, caixa, larguraDoModeloEmMetros }: CabecaDoChao): Borracha {
+  borracha.cabeca = cabeca;
+  borracha.larguraEmMetros = larguraDoModeloEmMetros * cabeca.scale.x;
+  borracha.frenteEmMetros = -caixa.min.z * cabeca.scale.z;
+  return borracha;
+}
+
 export function criarDesenhoDaFerramentaDoChao(
   cena: Scene,
   camera: PerspectiveCamera,
   modelos: AcervoDeModelos,
+  leve: boolean,
 ) {
   const cabecas = criarCabecasDoChao(cena, modelos);
   const espuma = criarEspumaDaBorda(cena);
-  const rolo = criarRoloDeLodo(cena);
+  const rolo = criarRoloDeLodo(cena, modelos, leve);
   const respingos = criarRespingos(cena);
   const troca = criarTroca();
   const lugar = criarAtrasoDaFerramenta();
@@ -105,8 +117,10 @@ export function criarDesenhoDaFerramentaDoChao(
         dtEmSegundos,
       );
       const parte = cabecas.get(pose.tipo);
-      rolo.atualizar(estado, pose.larguraEmMetros, parte ? -parte.caixa.min.z : 0, dtEmSegundos);
-      if (pronto <= 0 || !mostrado || !parte) return;
+      if (pronto <= 0 || !mostrado || !parte) {
+        rolo.atualizar(estado, null, dtEmSegundos);
+        return;
+      }
       const { cabeca, cabo, caixa, larguraDoModeloEmMetros } = parte;
       cabeca.visible = true;
       if (cabo) cabo.visible = true;
@@ -119,6 +133,7 @@ export function criarDesenhoDaFerramentaDoChao(
       forma(cabeca, pose, larguraDoModeloEmMetros);
       cabeca.position.y = ferramenta.y + pairar(pose.tipo, elevacao);
       if (pose.escala === 1 && pose.rodopio === 0) caberNaTela(cabeca, caixa, camera);
+      rolo.atualizar(estado, medirBorracha(parte), dtEmSegundos);
       if (pronto < 1) guardar(cabeca, estado, pronto);
       mirarCabo(parte, camera);
       parte.definirNivel(estado.niveis.size + 1);

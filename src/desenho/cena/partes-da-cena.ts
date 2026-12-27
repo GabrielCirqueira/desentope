@@ -116,7 +116,12 @@ export function criarLimpando(
 ) {
   const lodo = criarDesenhoDoLodo(desenhista, ajuste);
   const manto = criarMantoDeLama(todoLugar, modelos, ajuste.malhaDaLamaEmMetros);
-  const ferramenta = criarDesenhoDaFerramentaDoChao(todoLugar, camera, modelos);
+  const ferramenta = criarDesenhoDaFerramentaDoChao(
+    todoLugar,
+    camera,
+    modelos,
+    ajuste.malhaDaLamaEmMetros === 0,
+  );
   const quadro = criarPlacar(cena, modelos);
   const brilho = criarBrilhoDoBloco(todoLugar);
   return {

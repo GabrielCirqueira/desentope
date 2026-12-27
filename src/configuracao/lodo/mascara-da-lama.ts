@@ -10,6 +10,8 @@ export const MASCARA = {
   /** A lama empurrada para os lados: largura da faixa e quanto junta por metro andado, de 0 a 1. */
   cordaoEmMetros: 0.3,
   cordaoPorMetro: 0.7,
+  /** Com a onda vazia junta só esta parte. */
+  cordaoComOndaVazia: 0.4,
   /** De quanto em quanto tempo a imagem é conferida com a grade. */
   conferirEmSegundos: 0.1,
   /** Diferença, de 0 a 255, que ainda conta como igual. */

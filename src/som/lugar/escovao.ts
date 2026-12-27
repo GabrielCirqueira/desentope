@@ -3,7 +3,6 @@ import { JOGADOR } from '#configuracao/jogador/corpo';
 import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
 import { SOM_DO_ESCOVAO as SOM } from '#configuracao/som/escovao';
 import type { NomeDoSom } from '#configuracao/som/sons';
-import { criarRolo } from '#regras/lodo/encher-o-rolo';
 import { ehLodoGrosso, pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import { pegarEspessuraEm } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -44,10 +43,20 @@ function criarVelocidade() {
   };
 }
 
+/** O tamanho da onda que se desfez agora, ou 0. */
+function criarAvisoDaOnda() {
+  let desfeitas = 0;
+  return ({ ferramentaDoChao: { onda } }: EstadoDoJogo): number => {
+    const agora = onda.desfeitas > desfeitas;
+    desfeitas = onda.desfeitas;
+    return agora ? onda.tamanhoDesfeito : 0;
+  };
+}
+
 export function criarSomDoEscovao(audio: MotorDoAudio) {
   const tocar = criarToques(audio);
   const velocidade = criarVelocidade();
-  const encher = criarRolo();
+  const desfez = criarAvisoDaOnda();
   let tocando: NomeDoSom = 'floorScrub';
   let esperaDoToque = 0;
   let ultimoBlocoEmMs = 0;
@@ -96,8 +105,7 @@ export function criarSomDoEscovao(audio: MotorDoAudio) {
       const andando = velocidade(estado, dtEmSegundos);
       tocarContinuos(estado, segurado && estado.ferramentaDoChao.limpando, andando);
       chiar(estado, andando, dtEmSegundos);
-      const { larguraEmMetros } = pegarFerramentaDoChao(estado);
-      const { soltou } = encher(estado, larguraEmMetros, dtEmSegundos);
+      const soltou = desfez(estado);
       if (soltou === 0) return;
       const { volumeMinimo, inclinacao } = SOM.torrao;
       tocar('mudClod', volumeMinimo + (1 - volumeMinimo) * soltou, inclinacao, lugares());

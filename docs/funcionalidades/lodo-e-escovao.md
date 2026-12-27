@@ -35,7 +35,9 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 
 A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). O que ela limpa continua igual: quem mostra a largura de verdade é a faixa no chão.
 
-Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão molhado por 1,5 s. Na frente da cabeça cresce um rolo de lama (`src/desenho/lodo/rolo-de-lodo.ts`), que se desfaz em torrões ao encher, ao virar mais de 60 graus ou ao soltar o botão. É só efeito: a grade não muda.
+Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão molhado por 1,5 s. 
+
+**A onda:** a borracha empurra um monte de lama, que nunca passa da largura dela. Enche em 3,5 m, até uns 25 cm. Cheia, transborda pelas pontas, junta mais lama na beirada e a pessoa anda até 15% mais devagar. Virar mais de 60 graus ou soltar o botão a desfaz em torrões. O tamanho dela fica em `src/regras/lodo/encher-o-rolo.ts`, porque pesa no passo; quem a mostra é `src/desenho/lodo/rolo-de-lodo.ts`. Não paga nem tira dinheiro.
 
 Embaixo de monte, objeto grande e mancha o lodo fica protegido: `src/regras/lodo/protecao-do-lodo.ts`. Ele só sai depois do que está em cima. Quando o monte murcha, a lama que ficou fora da base já pode sair.
 
@@ -53,7 +55,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | a beirada da passada e a lama que junta nela | `src/configuracao/lodo/mascara-da-lama.ts` |
 | quantos pontos tem a imagem fina em cada nível | `src/configuracao/qualidade/niveis.ts` |
 | o preço e a largura por nível | `src/configuracao/comercio/melhorias.ts` |
-| as camadas, o rolo, os blocos, o peso e o tamanho na tela | `src/configuracao/lodo/sensacao-de-limpar.ts` |
+| as camadas, a onda, os torrões, os blocos, o peso e o tamanho na tela | `src/configuracao/lodo/sensacao-de-limpar.ts` |
 | a aparência da espuma | `src/desenho/lodo/espuma-da-borda.ts` |
 
 ## Cuidados

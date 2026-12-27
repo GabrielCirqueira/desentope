@@ -48,8 +48,14 @@
 - **Diferente do plano**: Nos Escovões fracos em lama grossa o piso de 60% limpa bem mais que "um pouco" mais rápido: no nível 1, de 0,07 para 1,93 m² por segundo na 4ª área. A tabela de antes do 329 foi medida de novo, porque a pista acabava numa parede.
 - **Arquivos**: src/regras/lodo/escorrer-fiapo.ts, src/regras/lodo/escovao/medir-fiapo.ts, src/regras/lodo/escovao/passo-do-escovao.ts, src/regras/lodo/forma-da-passada.ts, src/regras/lodo/apagar-lodo.ts, src/regras/lodo/protecao-do-lodo.ts, testes/regras/lodo/uma-passada.test.ts
 
-### ⏳ Tópico 334 — A onda de lama na frente
-- **Status**: Pendente
+### ✅ Tópico 334 — A onda de lama na frente
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A ripa flutuante virou uma onda de lama com caroços, da cor do manto, presa à borracha e mais estreita que ela. Enche em 3,5 m, transborda pelas pontas e se desfaz em torrões amassados, que grudam achatados e somem em 0,7 segundo. Cheia, segura o passo em até 15%, deita e treme a cabeça. O tamanho dela passou para as regras. No Leve, metade dos pontos e 20 torrões. A cabeça deixou de flutuar 10 cm ao limpar.
+- **Verificação**: 6 testes novos passam: largura em todos os níveis, torrão nunca parado no ar, reserva fixa, onda cheia segura 15%. Fotos de lado e de frente no Ultra e de frente no Leve: encosta no chão e na borracha. make check passa.
+- **Pendente**: Não foi vista em movimento nem no Normal. O tremor não aparece em foto.
+- **Diferente do plano**: O peso só segura quem é forte: quem já anda devagar pela lama grossa não anda ainda mais devagar. Com a onda cheia, os Escovões fortes limpam 15% menos por segundo que antes do lote.
+- **Arquivos**: src/desenho/lodo/rolo-de-lodo.ts, src/desenho/lodo/torroes.ts, src/desenho/lodo/onda/sombreador-da-onda.ts, src/desenho/lodo/lama/material-da-lama.ts, src/regras/lodo/encher-o-rolo.ts, src/configuracao/lodo/sensacao-de-limpar.ts, testes/desenho/lodo/onda-de-lama.test.ts
 
 ### ⏳ Tópico 335 — O chão limpo é o prêmio
 - **Status**: Pendente

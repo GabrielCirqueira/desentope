@@ -74,11 +74,13 @@ export function criarPintor(
       paraPonto(z + ((ponto[PONTO.meioZ] ?? 0) - z) * parte, LODO.zDaOrigem, lado),
     );
   };
-  return (pincelada: Pincelada, lodo: Lodo, alvos: readonly Alvo[]): void => {
+  /** `ondaCheia`, de 0 a 1: cheia, ela transborda e a beirada junta mais lama. */
+  return (pincelada: Pincelada, lodo: Lodo, alvos: readonly Alvo[], ondaCheia = 1): void => {
     const { x0, x1, y0, y1 } = limitesDaPassada(pincelada, lado);
     const dx = pincelada.paraX - pincelada.deX;
     const dz = pincelada.paraZ - pincelada.deZ;
-    const lama = Math.sqrt(dx * dx + dz * dz) * MASCARA.cordaoPorMetro * 255;
+    const sobra = MASCARA.cordaoComOndaVazia + (1 - MASCARA.cordaoComOndaVazia) * ondaCheia;
+    const lama = Math.sqrt(dx * dx + dz * dz) * MASCARA.cordaoPorMetro * sobra * 255;
     const direcao = Math.floor(((Math.atan2(dz, dx) / Math.PI + 1) % 1) * 255);
     const pintarPonto = (k: number, coluna: number, linha: number): void => {
       ponto[PONTO.x] = LODO.xDaOrigem + ((coluna + 0.5) * LODO.metros) / lado;

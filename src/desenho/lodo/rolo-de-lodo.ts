@@ -1,71 +1,28 @@
-// O cordão de lama na frente do Escovão: cresce com o que sai e se desfaz em torrões. Só efeito.
+// A onda de lama presa à borracha do Escovão: cresce com o que sai e se desfaz em torrões. Só efeito.
+import { DoubleSide, Mesh, type Object3D, PlaneGeometry, type Scene } from 'three';
+import { ROLO_DE_LODO as ROLO, TORROES } from '#configuracao/lodo/sensacao-de-limpar';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
+import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { criarMaterialDaLama } from '#desenho/lodo/lama/material-da-lama';
 import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  DoubleSide,
-  Mesh,
-  MeshLambertMaterial,
-  type Scene,
-} from 'three';
-import { ROLO_DE_LODO as ROLO } from '#configuracao/lodo/sensacao-de-limpar';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+  FRAGMENTO_DA_ONDA,
+  FRAGMENTO_LEVE_DA_ONDA,
+  VERTICE_DA_ONDA,
+} from '#desenho/lodo/onda/sombreador-da-onda';
 import { criarTorroes } from '#desenho/lodo/torroes';
-import { criarRolo } from '#regras/lodo/encher-o-rolo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
-const COLUNAS = ROLO.partesNaLargura + 1;
-const VOLTAS = ROLO.partesEmVolta + 1;
+/** De ponta a ponta, no ponto em que os caroços mais alargam. */
+export const larguraMaximaDaOnda = (larguraDaBorracha: number): number =>
+  larguraDaBorracha * (ROLO.parteDaLargura + ROLO.variacaoDaLargura);
 
-/** A malha do cordão: uma folha dobrada em meia-lua, da largura da cabeça. */
-function criarMalha(): Mesh<BufferGeometry, MeshLambertMaterial> {
-  const geometria = new BufferGeometry();
-  const pontos = new BufferAttribute(new Float32Array(COLUNAS * VOLTAS * 3), 3);
-  geometria.setAttribute('position', pontos);
-  const faces: number[] = [];
-  for (let c = 0; c < ROLO.partesNaLargura; c++) {
-    for (let v = 0; v < ROLO.partesEmVolta; v++) {
-      const a = c * VOLTAS + v;
-      faces.push(a, a + 1, a + VOLTAS, a + 1, a + VOLTAS + 1, a + VOLTAS);
-    }
-  }
-  geometria.setIndex(faces);
-  const malha = new Mesh(geometria, new MeshLambertMaterial({ side: DoubleSide }));
-  malha.frustumCulled = false;
-  malha.visible = false;
-  return malha;
+/** A borracha como aparece na tela agora. */
+export interface Borracha {
+  cabeca: Object3D;
+  larguraEmMetros: number;
+  /** Do meio da cabeça até a frente dela. */
+  frenteEmMetros: number;
 }
-
-/** Caroços que rolam: a mesma conta sempre, sem sorteio. */
-const caroco = (coluna: number, volta: number, girado: number): number =>
-  Math.sin(coluna * 1.7 + girado) * Math.sin(volta * 1.3 - girado * 0.8 + coluna * 0.6) +
-  0.5 * Math.sin(coluna * 3.1 - volta * 2.3 + girado * 1.7);
-
-function deformar(malha: Mesh, largura: number, altura: number, girado: number): void {
-  const pontos = malha.geometry.getAttribute('position') as BufferAttribute;
-  for (let c = 0; c < COLUNAS; c++) {
-    const t = c / ROLO.partesNaLargura;
-    // As pontas afinam: o cordão não termina num corte reto.
-    const ponta = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, t)))) ** 0.25;
-    const dobra = ROLO.dobraDasPontasEmMetros * Math.abs(2 * t - 1) ** 5;
-    for (let v = 0; v < VOLTAS; v++) {
-      const angulo = (v / ROLO.partesEmVolta) * Math.PI;
-      const raio = altura * (0.35 + 0.65 * ponta) * (1 + ROLO.carocos * caroco(c, v, girado));
-      pontos.setXYZ(
-        c * VOLTAS + v,
-        (t - 0.5) * largura,
-        Math.sin(angulo) * raio,
-        dobra - Math.cos(angulo) * raio * ROLO.profundidadePorAltura * 0.5,
-      );
-    }
-  }
-  pontos.needsUpdate = true;
-  malha.geometry.computeVertexNormals();
-}
-
-const alturaDoRolo = (cheio: number): number =>
-  ROLO.alturaMinimaEmMetros +
-  (ROLO.alturaMaximaEmMetros - ROLO.alturaMinimaEmMetros) * Math.sqrt(Math.min(1, cheio));
 
 /** Quanto a cabeça andou desde o quadro anterior. */
 function criarMedidorDoPasso() {
@@ -79,48 +36,74 @@ function criarMedidorDoPasso() {
   };
 }
 
-export function criarRoloDeLodo(cena: Scene) {
-  const malha = criarMalha();
-  cena.add(malha);
-  const torroes = criarTorroes(cena);
-  const encher = criarRolo();
-  const cor = new Color();
-  let girado = 0;
-  const passo = criarMedidorDoPasso();
+function criarMalha(modelos: AcervoDeModelos, leve: boolean) {
+  const valores = { uCheia: { value: 0 }, uGirado: { value: 0 }, uLargura: { value: 1 } };
+  const material = criarMaterialDaLama(leve, modelos, {
+    vertice: VERTICE_DA_ONDA,
+    fragmento: leve ? FRAGMENTO_LEVE_DA_ONDA : FRAGMENTO_DA_ONDA,
+    valores,
+  });
+  material.side = DoubleSide;
+  const partes = leve ? 0.5 : 1;
+  const malha = new Mesh(
+    new PlaneGeometry(1, 1, ROLO.partesNaLargura * partes, ROLO.partesEmVolta * partes),
+    material,
+  );
+  malha.frustumCulled = false;
+  malha.receiveShadow = true;
+  malha.visible = false;
+  malha.layers.set(DESENHO.semReflexoArea);
+  return { malha, valores };
+}
 
-  const pintar = (): void => {
-    const { x, y, z } = UNIFORMES_DO_LODO.uSludgeTint.value;
-    cor.setRGB(ROLO.cor[0] * x, ROLO.cor[1] * y, ROLO.cor[2] * z);
-    malha.material.color.copy(cor);
-    torroes.pintar(cor);
+export function criarRoloDeLodo(cena: Scene, modelos: AcervoDeModelos, leve: boolean) {
+  const { malha, valores } = criarMalha(modelos, leve);
+  cena.add(malha);
+  const torroes = criarTorroes(cena, modelos, leve);
+  const passo = criarMedidorDoPasso();
+  let desfeitas = 0;
+  let transbordou = 0;
+
+  /** A onda cheia deixa cair lama pelas duas pontas. */
+  const transbordar = (estado: EstadoDoJogo, dtEmSegundos: number): void => {
+    const { onda, tirado } = estado.ferramentaDoChao;
+    if (onda.cheia < 1 || tirado <= 0) return;
+    transbordou += dtEmSegundos * TORROES.transbordaPorSegundo;
+    while (transbordou >= 1) {
+      transbordou -= 1;
+      torroes.derramar(malha, larguraMaximaDaOnda(valores.uLargura.value));
+    }
+  };
+
+  const soltar = ({ ferramentaDoChao: { onda } }: EstadoDoJogo): void => {
+    if (onda.desfeitas > desfeitas)
+      torroes.soltar(malha, larguraMaximaDaOnda(valores.uLargura.value), onda.tamanhoDesfeito);
+    desfeitas = onda.desfeitas;
   };
 
   return {
-    /** `frenteEmMetros` é a distância do meio da cabeça até a borda da frente. */
-    atualizar(
-      estado: EstadoDoJogo,
-      larguraEmMetros: number,
-      frenteEmMetros: number,
-      dtEmSegundos: number,
-    ): void {
-      const { ferramentaDoChao: cabeca, jogador } = estado;
-      const { cheio, soltou } = encher(estado, larguraEmMetros, dtEmSegundos);
-      girado += passo(cabeca) * ROLO.giroPorMetro;
-      torroes.atualizar(dtEmSegundos);
-      if (soltou > 0) torroes.soltar(malha.position, malha.rotation.y, larguraEmMetros, soltou);
-      malha.visible = cabeca.limpando && cheio > 0;
-      if (!malha.visible) return;
-      pintar();
-      const altura = alturaDoRolo(cheio);
-      const adiante =
-        frenteEmMetros + ROLO.folgaEmMetros + (altura * ROLO.profundidadePorAltura) / 2;
+    /** `borracha` é nula quando o Escovão não está na mão. */
+    atualizar(estado: EstadoDoJogo, borracha: Borracha | null, dtEmSegundos: number): void {
+      const { ferramentaDoChao } = estado;
+      soltar(estado);
+      torroes.atualizar(estado, dtEmSegundos);
+      valores.uGirado.value =
+        (valores.uGirado.value + passo(ferramentaDoChao) * ROLO.giroPorMetro) % (Math.PI * 400);
+      const falta = ferramentaDoChao.onda.cheia - valores.uCheia.value;
+      valores.uCheia.value += falta * Math.min(1, ROLO.mudancaPorSegundo * dtEmSegundos);
+      malha.visible = borracha !== null && valores.uCheia.value > 0.01;
+      if (!borracha) return;
+      const { cabeca, frenteEmMetros, larguraEmMetros } = borracha;
+      const adiante = frenteEmMetros - ROLO.dentroDaBorrachaEmMetros;
+      const giro = cabeca.rotation.y;
+      valores.uLargura.value = larguraEmMetros;
+      malha.rotation.y = giro;
       malha.position.set(
-        cabeca.x - Math.sin(jogador.giro) * adiante,
-        cabeca.y,
-        cabeca.z - Math.cos(jogador.giro) * adiante,
+        cabeca.position.x - Math.sin(giro) * adiante,
+        ferramentaDoChao.y - ROLO.dentroDoChaoEmMetros,
+        cabeca.position.z - Math.cos(giro) * adiante,
       );
-      malha.rotation.y = jogador.giro;
-      deformar(malha, larguraEmMetros * ROLO.larguraPelaCabeca, altura, girado);
+      transbordar(estado, dtEmSegundos);
     },
   };
 }

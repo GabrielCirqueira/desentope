@@ -3,6 +3,7 @@
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { finalOcupado } from '#regras/final/final-ocupado';
 import { PUXADO } from '#regras/lixo/alvos/alvo-na-mira';
+import { atualizarOnda } from '#regras/lodo/encher-o-rolo';
 import { lembrarLugar } from '#regras/lodo/escorrer-fiapo';
 import {
   atualizarEspalhamento,
@@ -72,4 +73,5 @@ export function atualizarFerramentaDoChao(
   avisarBlocos(estado, fechados, dtEmSegundos, eventos);
   atualizarSequencia(cabeca, dtEmSegundos, folgaDaSequencia(estado));
   cabeca.limpando = limpando;
+  atualizarOnda(estado, larguraEmMetros, dtEmSegundos);
 }

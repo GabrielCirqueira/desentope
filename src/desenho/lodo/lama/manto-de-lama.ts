@@ -1,20 +1,10 @@
 // O manto: a malha fina que dá altura à lama em volta de quem joga, e a folha lisa por cima da água.
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Mesh,
-  type Scene,
-  ShaderMaterial,
-  UniformsLib,
-  UniformsUtils,
-} from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, type Scene } from 'three';
 import { MANTO } from '#configuracao/lodo/aparencia-da-lama';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
-import { UNIFORMES_DO_ESTILO } from '#desenho/ambiente/materiais/luz-em-faixas';
-import { pegarTexturaDoDetalhe } from '#desenho/ambiente/materiais/textura-de-detalhe';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarAlturasDoTerreno } from '#desenho/lodo/lama/alturas-do-terreno';
-import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+import { criarMaterialDaLama } from '#desenho/lodo/lama/material-da-lama';
 import { FRAGMENTO, FRAGMENTO_LEVE, VERTICE } from '#desenho/lodo/lama/sombreador-do-manto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -61,36 +51,17 @@ function criarGeometria(espacoEmMetros: number): BufferGeometry {
   return geometria;
 }
 
-function criarMaterial(
-  leve: boolean,
-  modelos: AcervoDeModelos,
-  terreno: ReturnType<typeof criarAlturasDoTerreno>,
-): ShaderMaterial {
-  const material = new ShaderMaterial({
-    lights: true,
-    fog: true,
-    // A mesma marca dos modelos detalhados: liga a sombra macia e o brilho.
-    defines: leve ? {} : { USE_COLOR_ALPHA: '' },
-    transparent: leve,
-    depthWrite: !leve,
-    vertexShader: VERTICE,
-    fragmentShader: leve ? FRAGMENTO_LEVE : FRAGMENTO,
-    uniforms: UniformsUtils.merge([UniformsLib.lights, UniformsLib.fog]),
-  });
-  Object.assign(
-    material.uniforms,
-    { uDetail: { value: pegarTexturaDoDetalhe() }, uTerreno: { value: terreno.textura } },
-    modelos.luzDoChao,
-    UNIFORMES_DO_LODO,
-    UNIFORMES_DO_ESTILO,
-  );
-  return material;
-}
-
 export function criarMantoDeLama(cena: Scene, modelos: AcervoDeModelos, espacoEmMetros: number) {
   const leve = espacoEmMetros === 0;
   const terreno = criarAlturasDoTerreno();
-  const malha = new Mesh(criarGeometria(espacoEmMetros), criarMaterial(leve, modelos, terreno));
+  const material = criarMaterialDaLama(leve, modelos, {
+    vertice: VERTICE,
+    fragmento: leve ? FRAGMENTO_LEVE : FRAGMENTO,
+    valores: { uTerreno: { value: terreno.textura } },
+  });
+  material.transparent = leve;
+  material.depthWrite = !leve;
+  const malha = new Mesh(criarGeometria(espacoEmMetros), material);
   malha.frustumCulled = false;
   malha.receiveShadow = true;
   // Antes do piso, para a placa não pintar duas vezes o que a lama cobre. No Leve, depois da água.

@@ -2,6 +2,7 @@
 import { PASSO_DO_ESCOVAO as PASSO } from '#configuracao/lodo/escovoes';
 import { LODO } from '#configuracao/lodo/lodo';
 import { NIVEIS_DO_ESCOVAO } from '#configuracao/lodo/niveis-do-escovao';
+import { ROLO_DE_LODO as ROLO } from '#configuracao/lodo/sensacao-de-limpar';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import { pegarEspessuraEm } from '#regras/lodo/grade-do-lodo';
@@ -22,11 +23,13 @@ export function parteDoPassoNaLama(estado: EstadoDoJogo, espessura: number): num
   return Math.max(PASSO.parteMinima, Math.min(1, pedido));
 }
 
-/** Só pesa enquanto sai lama; no chão limpo a pessoa anda normal. */
+/** Só pesa enquanto sai lama; no chão limpo a pessoa anda normal. A onda cheia segura quem é forte;
+ * quem já vai devagar pela lama grossa não anda ainda mais devagar por causa dela. */
 export function parteDoPassoLimpando(estado: EstadoDoJogo): number {
-  const { limpando, tirado, x, z } = estado.ferramentaDoChao;
+  const { limpando, tirado, x, z, onda } = estado.ferramentaDoChao;
   if (!limpando || tirado <= 0) return 1;
-  return parteDoPassoNaLama(estado, pegarEspessuraEm(estado.lodo, x, z));
+  const naLama = parteDoPassoNaLama(estado, pegarEspessuraEm(estado.lodo, x, z));
+  return Math.min(naLama, 1 - ROLO.parteQuePesa * onda.cheia);
 }
 
 /** A lâmina é igual dos dois lados: meia-volta não muda nada. Fica entre -90 e 90 graus. */

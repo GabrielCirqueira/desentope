@@ -121,8 +121,8 @@ export const DESENHO_DA_FERRAMENTA_DO_CHAO = {
   },
   parteGuardada: 0.1,
   guardadoEmMetros: 0.5,
-  flutuacaoEmMetros: 0.1,
-  elevacaoEmMetros: 0.22,
+  flutuacaoEmMetros: 0.015,
+  elevacaoEmMetros: 0.3,
   elevacaoPorSegundo: 6,
   /** A cabeça chega atrasada na curva e inclina, no máximo, isto. */
   inclinacaoPorRadian: 0.9,
@@ -133,8 +133,8 @@ export const DESENHO_DA_FERRAMENTA_DO_CHAO = {
   rodopioEmSegundos: 0.3,
   suavizarDoCrescimentoEmSegundos: 0.12,
   quantidadeDeGotas: 160,
-  corDasGotas: 0x4f351c,
-  gotasEmMetros: 0.06,
+  corDasGotas: 0x3f2d20,
+  gotasEmMetros: 0.045,
   gravidadeDasGotas: 9,
 } as const;
 

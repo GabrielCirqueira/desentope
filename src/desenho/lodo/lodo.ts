@@ -65,7 +65,7 @@ export function criarDesenhoDoLodo(desenhista: WebGLRenderer, ajuste: AjusteDaQu
         versao = -1;
       }
       afinador.atualizar(estado.alvos);
-      if (passada) mascara.pintar(passada, lodo, estado.alvos);
+      if (passada) mascara.pintar(passada, lodo, estado.alvos, estado.ferramentaDoChao.onda.cheia);
       mascara.corrigir(lodo.casas, lodo.version, dtEmSegundos, umidade.molhar);
       if (versao !== lodo.version) {
         versao = lodo.version;

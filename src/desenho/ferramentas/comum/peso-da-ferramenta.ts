@@ -40,11 +40,16 @@ export function criarAtrasoDaFerramenta() {
       const atraso = girar(giroMostrado - jogador.giro);
       const x = ferramenta.x - jogador.x;
       const z = ferramenta.z - jogador.z;
-      const tremer = () => (Math.random() * 2 - 1) * PESO.tremorEmMetros * peso * escalaDoTremor;
+      const { cheia } = ferramenta.onda;
+      const tremor =
+        (PESO.tremorEmMetros * peso + PESO.tremorDaOndaEmMetros * cheia) * escalaDoTremor;
+      const tremer = () => (Math.random() * 2 - 1) * tremor;
       cabeca.position.x = jogador.x + x * Math.cos(atraso) + z * Math.sin(atraso) + tremer();
       cabeca.position.z = jogador.z - x * Math.sin(atraso) + z * Math.cos(atraso) + tremer();
       const rolagem = limitar(atraso * VIEW.inclinacaoPorRadian, VIEW.inclinacaoMaximaEmRadianos);
-      const paraFrente = -PESO.inclinacaoParaFrenteEmRadianos * peso;
+      const paraFrente =
+        PESO.inclinacaoDaOndaEmRadianos * cheia -
+        PESO.inclinacaoParaFrenteEmRadianos * peso * (1 - cheia);
       cabeca.rotation.set(
         paraFrente,
         jogador.giro + ferramenta.viradaEmRadianos + atraso + rodopio,
