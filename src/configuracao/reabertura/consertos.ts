@@ -98,7 +98,12 @@ export const CONSERTOS: readonly RegrasDoConserto[] = [
 export const CONSERTO = {
   raioLimpoEmMetros: 2.5,
   alcanceEmMetros: 2.5,
-  seguradaEmSegundos: 1.2,
+  /** Segurar o E, com a peça encaixando em três tempos. */
+  seguradaEmSegundos: 2.4,
+  encaixeEmSegundos: [0.7, 1.4, 2.1],
+  /** A peça nova começa nesta altura e desce um tanto em cada tempo. */
+  alturaDaPecaEmMetros: 0.6,
+  descidaEmSegundos: 0.12,
   /** Pedaço do dinheiro que volta como caixinha, se há morador perto. */
   parteDaDevolucao: 0.1,
   agradecimentoDoMoradorEmMetros: 12,

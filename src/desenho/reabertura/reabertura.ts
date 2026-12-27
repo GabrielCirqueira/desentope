@@ -57,11 +57,13 @@ export function criarReabertura(cena: Scene, modelos: AcervoDeModelos): DesenhoD
   let primeiro = true;
   return {
     atualizar(estado, dt) {
+      const { tipoDaSegurada, indiceDaSegurada, seguradaEmSegundos } = estado.reabertura;
+      const segurando = tipoDaSegurada === 'repair' ? indiceDaSegurada : -1;
       for (const [indice, desenho] of consertos.entries()) {
         const pronto = estado.reabertura.consertado[indice] === true;
         // Na primeira vez o que já estava feito aparece pronto, sem a animação.
         if (primeiro) assentarConserto(desenho, pronto);
-        mostrarConserto(desenho, pronto, dt);
+        mostrarConserto(desenho, pronto, segurando === indice ? seguradaEmSegundos : 0, dt);
       }
       lojasAbertas.passo(dt);
       for (const [indice, desenho] of lojas.entries()) {

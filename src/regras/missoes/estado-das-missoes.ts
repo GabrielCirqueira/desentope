@@ -54,6 +54,12 @@ export interface PontoDaMissao {
   z: number;
 }
 
+/** `prontos`: o lugar de cada objetivo acabado na lista de passos do capítulo. */
+export interface ObjetivosDoCapitulo {
+  prontos: number[];
+  pago: number;
+}
+
 export interface EstadoDasMissoes {
   /** A que a pessoa marcou no caderno. */
   marcada: string | null;
@@ -61,6 +67,8 @@ export interface EstadoDasMissoes {
   ponto: PontoDaMissao | null;
   /** Capítulos cujo prêmio já saiu. */
   capitulosPagos: string[];
+  /** Capítulos em andamento: os objetivos já prontos e quanto já pagaram. */
+  objetivos: Record<string, ObjetivosDoCapitulo>;
   /** Tudo que há para fazer, refeito de tempos em tempos; não vai para o arquivo. */
   lista: readonly Missao[];
   /** O capítulo da área em que a pessoa está. */
@@ -85,6 +93,7 @@ export const criarMissoes = (): EstadoDasMissoes => ({
   marcada: null,
   ponto: null,
   capitulosPagos: [],
+  objetivos: {},
   lista: [],
   aqui: null,
   foraEmSegundos: 0,

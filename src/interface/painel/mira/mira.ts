@@ -1,7 +1,6 @@
 // A mira muda de forma: ponto, anel da força, mochila cheia ou cadeado.
 import { FINAL } from '#configuracao/final/cena-final';
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
-import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { PORTAL } from '#configuracao/regioes/portoes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
@@ -14,6 +13,7 @@ import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { segurarSegundosDe } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 // Muda só quando o anel anda este tanto (de 0 a 100): escrever a cada quadro custa caro.
@@ -53,7 +53,8 @@ function segurarProgresso(estado: EstadoDoJogo): number {
   const { tipoDaSegurada, seguradaEmSegundos, indiceDaSegurada, tabuasDaLoja } = estado.reabertura;
   if (seguradaEmSegundos <= 0) return 0;
   if (tipoDaSegurada === 'gate') return (seguradaEmSegundos / PORTAL.seguradaEmSegundos) * 100;
-  if (tipoDaSegurada === 'repair') return (seguradaEmSegundos / CONSERTO.seguradaEmSegundos) * 100;
+  if (tipoDaSegurada === 'repair')
+    return (seguradaEmSegundos / segurarSegundosDe(estado, indiceDaSegurada)) * 100;
   if (tipoDaSegurada !== 'shop') return 0;
   const precisar =
     (tabuasDaLoja[indiceDaSegurada] ?? 0) < LOJA.tabuas

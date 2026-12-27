@@ -4,6 +4,8 @@ export const CAPITULO = {
   /** O prêmio é o que a pessoa ganharia neste tempo, no ritmo dela. */
   premioEmSegundos: 45,
   premioMinimoEmDinheiro: 25,
+  /** O prêmio se divide pelos objetivos; o último paga no máximo esta parte. */
+  maximoDoUltimo: 0.4,
 } as const;
 
 export const MISSOES = {

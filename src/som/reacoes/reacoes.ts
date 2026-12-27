@@ -37,6 +37,7 @@ const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
   cidadeLimpa: 'cityClean',
   bonusDoGrande: 'coinsBounce',
   plantioBatida: 'spade',
+  pecaEncaixada: 'hammer',
   tomateCatado: 'coin',
   plantaRegada: 'water',
   aluguelDaBarraca: 'rent',

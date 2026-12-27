@@ -144,6 +144,13 @@ export interface PartidaNoArquivo {
   regions?: RegioesNoArquivo | undefined;
   trackedMission?: string | null | undefined;
   chaptersPaid?: string[] | undefined;
+  chapterSteps?: Record<string, ObjetivosNoArquivo> | undefined;
+}
+
+/** Os objetivos já prontos de um capítulo em andamento e quanto pagaram. */
+export interface ObjetivosNoArquivo {
+  done: number[];
+  paid: number;
 }
 
 /** Uma linha das amostras de ritmo, guardadas à parte (`samples.v1`). */

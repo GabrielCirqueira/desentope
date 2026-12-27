@@ -220,6 +220,10 @@ export const PEDIDO = {
   vaoMinimoEmSegundos: 180,
   vaoMaximoEmSegundos: 300,
   ofertaEmMetros: 2.5,
+  /** Ignorado por este tempo, o chamado dá lugar a outro. */
+  esperaEmSegundos: 240,
+  /** O mesmo chamado só volta depois deste tempo, a contar de quando foi feito. */
+  voltaEmSegundos: 480,
   /** O prêmio é o que a pessoa ganharia neste tempo, medido nos últimos 5 minutos. */
   premioEmSegundos: 75,
   premioMinimoEmDinheiro: 25,

@@ -163,4 +163,12 @@ export const partidaDoArquivo = (arquivo: PartidaNoArquivo): Retrato =>
     regioes: arquivo.regions && regioesDoArquivo(arquivo.regions),
     missaoMarcada: arquivo.trackedMission,
     capitulosPagos: arquivo.chaptersPaid,
+    objetivos:
+      arquivo.chapterSteps &&
+      Object.fromEntries(
+        Object.entries(arquivo.chapterSteps).map(([id, { done: prontos, paid: pago }]) => [
+          id,
+          { prontos, pago },
+        ]),
+      ),
   });

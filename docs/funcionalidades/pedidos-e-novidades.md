@@ -18,6 +18,8 @@ O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a c
 
 Exemplo: "limpar a porta" só é oferecido se alguma loja tiver a porta suja.
 
+De longe, o cartão diz quem chama, o que quer, quanto paga e a distância. Há um chamado por vez: sem resposta por 4 minutos, com a pessoa longe, ele dá lugar a outro, e o mesmo só volta 8 minutos depois de feito.
+
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|

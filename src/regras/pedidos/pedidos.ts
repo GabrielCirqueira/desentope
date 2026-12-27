@@ -44,6 +44,11 @@ function bastantePerto(estado: EstadoDoJogo, mandante: IdDoMorador): boolean {
   return metros <= NOVIDADE.primeiroPedidoEmMetros;
 }
 
+/** O último só volta se já passou bastante tempo. */
+const podeRepetir = ({ reabertura: { pedido }, segundosJogados }: EstadoDoJogo, regra: number) =>
+  regra !== pedido.ultimaRegra ||
+  segundosJogados - pedido.aceitoEmSegundos >= PEDIDO.voltaEmSegundos;
+
 /** Oferece um chamado, de tempos em tempos, a quem está na praça. */
 export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   const pedido = estado.reabertura.pedido;
@@ -52,7 +57,7 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   const opcoes: { regra: number; mandante: IdDoMorador }[] = [];
   for (const mandante of mandantes) {
     for (const [regra, regras] of PEDIDOS.entries()) {
-      if (regra !== pedido.ultimaRegra && ehPossivel(estado, regras, mandante))
+      if (podeRepetir(estado, regra) && ehPossivel(estado, regras, mandante))
         opcoes.push({ regra, mandante });
     }
   }
@@ -70,10 +75,11 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   pedido.mandante = escolha.mandante;
   comecarMeta(estado, regras, escolha.regra);
   pedido.premioEmDinheiro = premioPara(estado);
+  pedido.aceitoEmSegundos = estado.segundosJogados;
   eventos.push({ type: 'pedidoOferecido', regra: escolha.regra });
 }
 
-/** Ir embora é recusar: o morador pede de novo depois. */
+/** Ir embora é recusar, e deixar sem resposta também: outro chamado entra e este volta depois. */
 export function recusarPedido(estado: EstadoDoJogo): void {
   const pedido = estado.reabertura.pedido;
   if (pedido.etapa !== 'offered' || !pedido.mandante) return;
@@ -81,11 +87,14 @@ export function recusarPedido(estado: EstadoDoJogo): void {
   if (!pose) return;
   const longe = Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z);
   if (longe <= PEDIDO.ofertaEmMetros) pedido.visto = true;
-  if (!pedido.visto || longe <= MARCAS_DO_PEDIDO.recusaEmMetros) return;
+  if (longe <= MARCAS_DO_PEDIDO.recusaEmMetros) return;
+  const ignorado = estado.segundosJogados - pedido.aceitoEmSegundos >= PEDIDO.esperaEmSegundos;
+  if (!pedido.visto && !ignorado) return;
   pedido.etapa = 'none';
   pedido.ultimaRegra = pedido.regra;
   pedido.mandante = null;
-  pedido.proximaOfertaEmSegundos = estado.segundosJogados + PEDIDO.vaoMinimoEmSegundos;
+  pedido.proximaOfertaEmSegundos =
+    estado.segundosJogados + (pedido.visto ? PEDIDO.vaoMinimoEmSegundos : 0);
 }
 
 /** Aceita se a pessoa apertou E a menos de 2,5 m de quem pediu. */

@@ -31,6 +31,8 @@ export type EventoDoJogo =
   | { type: 'regiaoLimpa'; regiao: string }
   /** A muda recém-plantada foi regada com a mangueira. */
   | { type: 'plantioBatida' }
+  /** Um dos três tempos do conserto. */
+  | { type: 'pecaEncaixada' }
   | { type: 'plantaRegada'; indice: number; dinheiro: number }
   /** O objeto grande guardava dinheiro. */
   | { type: 'bonusDoGrande'; dinheiro: number; x: number; z: number }
@@ -106,6 +108,8 @@ export type EventoDoJogo =
   /** Um passo do capítulo que está no cartão acabou, e o seguinte entra. */
   | { type: 'passoPronto'; regiao: IdDaRegiao; area: number }
   /** Um capítulo acabou: área limpa, ralo aberto e tudo dela consertado. */
+  /** Um objetivo do capítulo acabou e pagou a parte dele; o último sai em `capituloPronto`. */
+  | { type: 'objetivoPago'; regiao: IdDaRegiao; area: number; dinheiro: number }
   | { type: 'capituloPronto'; regiao: IdDaRegiao; area: number; dinheiro: number }
   | { type: 'pedidoOferecido'; regra: number }
   | { type: 'pedidoAceito'; regra: number }

@@ -78,15 +78,18 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
   function escrever(estado: EstadoDoJogo, regras: RegrasDoPedido, longe: boolean): void {
     const { pedido } = estado.reabertura;
     const oferecido = pedido.etapa === 'offered';
+    const oQue = t(`${regras.chaveDoTexto}.what` as ChaveDoTexto, { quantidade: regras.quantia });
     const chave = `${pedido.etapa}-${pedido.regra}-${mandante}-${pedido.premioEmDinheiro}-${longe}`;
     if (chave === escrito) return;
     escrito = chave;
     partes.imagem.src = enderecoDoRetrato(mandante);
     const nome = t(`resident.${mandante}` as ChaveDoTexto);
-    partes.nome.textContent = longe ? t('mission.calling', { nome }) : nome;
-    partes.fala.textContent = t(regras.chaveDoTexto as ChaveDoTexto);
-    partes.tarefa.textContent = t(`requestCard.short.${regras.meta}` as ChaveDoTexto);
     const premio = dinheiro(pedido.premioEmDinheiro);
+    partes.nome.textContent = longe
+      ? t('mission.calling', { nome, tarefa: oQue, dinheiro: premio })
+      : nome;
+    partes.fala.textContent = t(regras.chaveDoTexto as ChaveDoTexto);
+    partes.tarefa.textContent = oQue;
     partes.premio.textContent = t('requestCard.prize', { dinheiro: premio });
     partes.chave.textContent = t('requestCard.offer');
     partes.cartao.classList.toggle('pronto', false);
@@ -118,7 +121,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
       const metros = metrosAte(estado, mandante);
       const longe = pedido.etapa === 'offered' && metros > PEDIDO.ofertaEmMetros;
       escrever(estado, regras, longe);
-      partes.metros.set(longe ? t('hud.meters', { meters: Math.round(metros) }) : '');
+      partes.metros.set(longe ? t('mission.callingMeters', { metros: Math.round(metros) }) : '');
       anel(partes, estado, regras);
       const parte = Math.min(1, pedido.progresso / Math.max(1, regras.quantia));
       partes.enchimento.style.width = `${Math.round(parte * 100)}%`;

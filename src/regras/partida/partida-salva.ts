@@ -15,6 +15,7 @@ import { ehAreaPronta, todasAreasProntas } from '#regras/lixo/areas/area-pronta'
 import { criarAreas } from '#regras/lixo/areas/areas';
 import { seguirFoco } from '#regras/lixo/usar/avisar-por-area';
 import { codificarLodo, decodificarLodo } from '#regras/lodo/lodo-compactado';
+import type { ObjetivosDoCapitulo } from '#regras/missoes/estado-das-missoes';
 import { darPorPagos } from '#regras/missoes/missoes';
 import {
   type AlvoDoMoveu,
@@ -68,6 +69,7 @@ export interface Retrato {
   /** A missão marcada e os capítulos já pagos; partida antiga não tem. */
   missaoMarcada?: string | null;
   capitulosPagos?: string[];
+  objetivos?: Record<string, ObjetivosDoCapitulo>;
 }
 
 export function tirarRetrato(estado: EstadoDoJogo): Retrato {
@@ -114,6 +116,7 @@ export function tirarRetrato(estado: EstadoDoJogo): Retrato {
     done: { ...estado.done },
     missaoMarcada: estado.missoes.marcada,
     capitulosPagos: [...estado.missoes.capitulosPagos],
+    objetivos: structuredClone(estado.missoes.objetivos),
     ...salvarRegioes(estado),
   };
 }
@@ -161,6 +164,7 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
     carrinho,
     missaoMarcada,
     capitulosPagos,
+    objetivos,
     ...salvo
   } = structuredClone(retrato);
   Object.assign(estado, salvo);
@@ -180,6 +184,7 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
   estado.missoes.marcada = missaoMarcada ?? null;
   if (capitulosPagos) estado.missoes.capitulosPagos = capitulosPagos;
   else darPorPagos(estado);
+  if (objetivos) estado.missoes.objetivos = objetivos;
   // Quem salvou dentro de uma parede sai no ponto livre mais próximo; sem nenhum, volta ao começo.
   if (!tirarDaParede(estado)) estado.jogador = criarPoseDoJogador();
   estado.jogadorAnterior = { ...estado.jogador };

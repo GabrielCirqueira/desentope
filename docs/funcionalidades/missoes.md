@@ -12,7 +12,7 @@ Há um capítulo por área, nas três regiões. Os passos são sempre nesta orde
 
 Na praça, o conserto e a loja de número 3 são da área 3. O que se monta na feira e no parque pertence à área mais próxima. A loja é um extra: aparece nas missões, mas não segura o capítulo.
 
-Terminar um capítulo paga o que a pessoa ganharia em 45 segundos no ritmo dela, e no mínimo $25. Paga uma vez só. Uma partida de antes das missões entra com os capítulos prontos já pagos, sem dinheiro e sem festa.
+Um capítulo paga o que a pessoa ganharia em 45 segundos no ritmo dela, e no mínimo $25. O prêmio se divide pelos objetivos: cada um paga a sua parte na hora, e o último acerta a conta, com no máximo 40%. Se o ritmo sobe muito no meio do capítulo, esse limite faz a soma ficar um pouco abaixo do prêmio inteiro. Nada é pago duas vezes: a partida guarda os objetivos já pagos. Numa partida antiga aberta no meio de um capítulo, os objetivos que já estavam prontos não pagam, só os que faltam; os capítulos inteiros já prontos entram como pagos. A conta está em `src/regras/missoes/premio-do-capitulo.ts`.
 
 ## Tudo que vira missão
 

@@ -17,7 +17,7 @@ export interface EstadoDoPedido {
   xDoPonto: number;
   zDoPonto: number;
   progresso: number;
-  /** Quanto o chamado paga e em que momento da partida foi aceito. */
+  /** Quanto o chamado paga e em que momento da partida foi feito; depois de aceito, quando foi. */
   premioEmDinheiro: number;
   aceitoEmSegundos: number;
   /** Quando o próximo pode ser oferecido (segundos de partida). */

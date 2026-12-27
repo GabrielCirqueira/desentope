@@ -37,6 +37,12 @@ function avisoDeDinheiro(evento: EventoDoJogo): TextoDoAviso | null {
       };
     case 'bonusDoGrande':
       return { titulo: t('big.bonus'), detalhe: `+${dinheiro(evento.dinheiro)}`, tipo: 'aluguel' };
+    case 'objetivoPago':
+      return {
+        titulo: t('mission.stepPaid'),
+        detalhe: `+${dinheiro(evento.dinheiro)}`,
+        tipo: 'aluguel',
+      };
     case 'aluguelPago':
       return { titulo: `+${dinheiro(evento.dinheiro)}`, detalhe: t('shop.rent'), tipo: 'aluguel' };
     default:

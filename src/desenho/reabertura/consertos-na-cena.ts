@@ -44,11 +44,32 @@ export function montarConsertos(cena: Scene, modelos: AcervoDeModelos): DesenhoD
   });
 }
 
-export function mostrarConserto(desenho: DesenhoDoConserto, pronto: boolean, dt: number): void {
+/** A peça nova desce sobre a quebrada, um tanto a cada batida, enquanto o E está segurado. */
+function encaixar({ inteiro }: DesenhoDoConserto, seguradaEmSegundos: number): void {
+  let descida = 0;
+  for (const batida of CONSERTO.encaixeEmSegundos) {
+    const parte = (seguradaEmSegundos - batida) / CONSERTO.descidaEmSegundos;
+    descida += Math.max(0, Math.min(1, parte)) / CONSERTO.encaixeEmSegundos.length;
+  }
+  inteiro.visible = seguradaEmSegundos > 0;
+  inteiro.position.y = (1 - descida) * CONSERTO.alturaDaPecaEmMetros;
+}
+
+export function mostrarConserto(
+  desenho: DesenhoDoConserto,
+  pronto: boolean,
+  seguradaEmSegundos: number,
+  dt: number,
+): void {
   if (pronto && !desenho.done) {
     desenho.done = true;
-    desenho.troca = 0;
+    // Encaixada na mão, a peça já está no lugar: só a quebrada sai.
+    const encaixada = desenho.inteiro.visible;
+    desenho.inteiro.position.y = 0;
+    desenho.quebrado.visible = !encaixada;
+    desenho.troca = encaixada ? -2 : 0;
   }
+  if (!desenho.done) encaixar(desenho, seguradaEmSegundos);
   if (desenho.troca < 0) return;
   desenho.troca += dt;
   const t = Math.min(1, desenho.troca / CONSERTO.trocaEmSegundos);

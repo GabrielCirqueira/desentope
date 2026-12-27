@@ -1,13 +1,13 @@
 // As missões a cada passo: refaz a lista, escolhe o que vai para o cartão e paga o fim do capítulo.
-import { CAPITULO, MISSOES } from '#configuracao/missoes/capitulos';
+import { MISSOES } from '#configuracao/missoes/capitulos';
 import { atualizarAqui, ehPendencia } from '#regras/missoes/area-da-vez';
 import type { Missao } from '#regras/missoes/estado-das-missoes';
 import { listarMissoes } from '#regras/missoes/lista-de-missoes';
 import { pontoDaMarcada } from '#regras/missoes/ponto-da-missao';
+import { pagarCapitulos } from '#regras/missoes/premio-do-capitulo';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { ganhoPeloRitmo } from '#regras/pedidos/pedidos';
 
 /** O que muda uma missão na hora, sem esperar o próximo segundo. */
 const MUDAM_A_LISTA: ReadonlySet<EventoDoJogo['type']> = new Set([
@@ -113,21 +113,6 @@ function trocarPerto(estado: EstadoDoJogo, dtEmSegundos: number): void {
   if (missoes.candidataEmSegundos < MISSOES.trocaDaPertoEmSegundos) return;
   missoes.perto = nova;
   missoes.candidata = null;
-}
-
-/** Paga cada capítulo que acabou, uma vez só. */
-function pagarCapitulos(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
-  const { lista, capitulosPagos } = estado.missoes;
-  for (const { id, tipo, situacao, regiao, indice } of lista) {
-    if (tipo !== 'chapter' || situacao !== 'feita' || capitulosPagos.includes(id)) continue;
-    const dinheiro = Math.max(
-      CAPITULO.premioMinimoEmDinheiro,
-      ganhoPeloRitmo(estado, CAPITULO.premioEmSegundos),
-    );
-    capitulosPagos.push(id);
-    estado.dinheiro += dinheiro;
-    eventos.push({ type: 'capituloPronto', regiao, area: indice, dinheiro });
-  }
 }
 
 /** O capítulo do cartão andou um passo; o último passo quem avisa é o fim do capítulo. */

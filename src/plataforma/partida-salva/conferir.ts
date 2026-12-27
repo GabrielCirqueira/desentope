@@ -51,6 +51,19 @@ function temRegioesValidas(dados: Campos, limites: LimitesDoSalvamento): boolean
   );
 }
 
+/** Capítulos em andamento: ausentes (partida antiga) valem. */
+function temObjetivosValidos({ chapterSteps: capitulos }: Campos): boolean {
+  if (capitulos === undefined) return true;
+  if (!ehObjeto(capitulos)) return false;
+  return Object.values(capitulos).every(
+    (capitulo) =>
+      ehObjeto(capitulo) &&
+      ehQuantidade(capitulo.paid) &&
+      Array.isArray(capitulo.done) &&
+      capitulo.done.every(ehQuantidade),
+  );
+}
+
 /** Missão marcada e capítulos pagos: ausentes (partida antiga) valem. */
 function temMissoesValidas({ trackedMission: marcada, chaptersPaid: pagos }: Campos): boolean {
   if (marcada !== undefined && marcada !== null && typeof marcada !== 'string') return false;
@@ -127,6 +140,7 @@ function ehRetrato(
     temReaberturaValida(dados) &&
     temRegioesValidas(dados, limites) &&
     temMissoesValidas(dados) &&
+    temObjetivosValidos(dados) &&
     temRarosValidos(dados, limites) &&
     ['none', 'plug', 'draining', 'done'].includes(dados.finaleStage as string) &&
     temNumerosValidos(dados, limites) &&

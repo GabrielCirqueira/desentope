@@ -1,5 +1,6 @@
 // O que o E segurado faz a cada passo.
 import { PLANTIO } from '#configuracao/parque/plantio';
+import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { PORTAL } from '#configuracao/regioes/portoes';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -55,10 +56,11 @@ function segurarPortao(
   abrirRegiao(estado, ate, eventos);
 }
 
-/** As batidas da pá, no ritmo. */
-function batida(antes: number, depois: number, eventos: EventoDoJogo[]): void {
-  for (const lugar of PLANTIO.batidaEmSegundos) {
-    if (antes < lugar && depois >= lugar) eventos.push({ type: 'plantioBatida' });
+/** As batidas no ritmo: a pá na terra ou a peça que encaixa. */
+function batida(plantio: boolean, antes: number, depois: number, eventos: EventoDoJogo[]): void {
+  for (const lugar of plantio ? PLANTIO.batidaEmSegundos : CONSERTO.encaixeEmSegundos) {
+    if (antes < lugar && depois >= lugar)
+      eventos.push({ type: plantio ? 'plantioBatida' : 'pecaEncaixada' });
   }
 }
 
@@ -76,8 +78,8 @@ function segurarConserto(
   }
   const antes = reabertura.seguradaEmSegundos;
   reabertura.seguradaEmSegundos += dt;
-  if (dadosDe(estado).consertos[indice]?.plant)
-    batida(antes, reabertura.seguradaEmSegundos, eventos);
+  const plantio = dadosDe(estado).consertos[indice]?.plant === true;
+  batida(plantio, antes, reabertura.seguradaEmSegundos, eventos);
   if (reabertura.seguradaEmSegundos < segurarSegundosDe(estado, indice)) return;
   reabertura.seguradaEmSegundos = 0;
   terminarConserto(estado, indice, eventos);

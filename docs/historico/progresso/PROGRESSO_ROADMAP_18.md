@@ -102,8 +102,14 @@
 - **Diferente do plano**: Os arquivos ficaram em src/regras/lixo/areas e src/desenho/lixo/areas, que são as pastas de hoje. A conta de 95% deixa o ralo de fora, porque em algumas áreas ele sozinho passa de 5%. O fechamento com lama solta já existia e vale antes de 99%, com 4,3% a 11% de lama conforme a área; lodo-que-conta.ts não mudou.
 - **Arquivos**: src/regras/lixo/areas/onde-esta-o-resto.ts, src/desenho/lixo/areas/brilho-do-resto.ts, src/configuracao/lixo/resto-da-area.ts, src/interface/pecas/texto-da-missao.ts, src/interface/painel/missoes/cartao-das-missoes.ts, src/interface/painel/pedidos/seta-do-pedido.ts, testes/regras/lixo/seguir-a-seta.test.ts
 
-### ⏳ Tópico 340 — Chamado que vale a pena e prêmio na medida
-- **Status**: Pendente
+### ✅ Tópico 340 — Chamado que vale a pena e prêmio na medida
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: De longe, o cartão diz quem chama, o que quer, quanto paga e a distância; os 20 chamados ganharam essa frase. Sem resposta por 4 minutos o chamado dá lugar a outro, e o mesmo só volta 8 minutos depois de feito. O prêmio do capítulo sai por partes, uma por objetivo, com aviso, e o último acerta a conta com no máximo 40%. Os objetivos pagos vão para o arquivo da partida. O conserto passou de 1,2 para 2,4 segundos: a peça nova desce sobre a quebrada em três tempos, com uma martelada em cada um.
+- **Verificação**: 14 testes novos passam: nos 8 capítulos da praça as partes somam o prêmio inteiro de antes, no mesmo ritmo; salvar e abrir a cada objetivo não paga de novo; a partida do lote 17 abre sem pagar o que já estava pronto; o chamado ignorado troca; o conserto encaixa três vezes. scripts/conferir/regras/missoes.ts passa. Fotos do chamado e da peça nos três tempos. make check passa.
+- **Pendente**: A martelada não foi ouvida. Na feira e no parque o conserto tem o tempo e o som novos, mas a peça não desce: a barraca e os brinquedos têm desenho próprio.
+- **Diferente do plano**: Se o ritmo de ganho sobe muito no meio do capítulo, o limite de 40% faz a soma ficar um pouco abaixo do prêmio de antes; nunca acima quando o ritmo sobe. O plantio do parque já tinha as três batidas e não mudou.
+- **Arquivos**: src/regras/missoes/premio-do-capitulo.ts, src/configuracao/missoes/capitulos.ts, src/regras/pedidos/pedidos.ts, src/configuracao/pedidos/pedidos.ts, src/interface/painel/pedidos/cartao-do-pedido.ts, src/textos/pt-BR/moradores-e-pedidos.ts, src/regras/reabertura/passo-do-conserto.ts, src/desenho/reabertura/consertos-na-cena.ts, src/plataforma/partida-salva/formato.ts, testes/regras/missoes/premio-do-capitulo.test.ts, testes/regras/pedidos/chamado-ignorado.test.ts
 
 ### ⏳ Tópico 341 — A ferramenta certa
 - **Status**: Pendente
