@@ -37,7 +37,7 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 
 A cabeça desenhada tem a largura da faixa que limpa, em todos os níveis: o corpo do meio não estica, e quem cresce são as abas (`src/desenho/lodo/abas-do-escovao.ts`), inclusive com a espuma do nível 15. Ela não passa de 22% da altura da tela e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). Num vão estreito, a aba que encosta na parede dobra para trás, só no desenho.
 
-Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão escuro e brilhante, e ele seca em 4 s. Na área pronta, a faixa de luz corre por ela inteira, uma vez. 
+Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão escuro e brilhante, e ele seca em 4 s. Cada bloco de 1 m que fica pronto ganha um reflexo dourado e macio, de 0,55 s, que soma no máximo 35% de claridade e nunca vira branco; no máximo 3 brilham juntos, e os outros só tocam a nota. Na área pronta, o reflexo corre por ela inteira, uma vez. 
 
 **A onda:** a borracha empurra um monte de lama, que nunca passa da largura dela. Enche em 3,5 m, mais para a frente que para cima, e não passa de 35 cm. Cheia, transborda pelas pontas, junta mais lama na beirada e a pessoa anda até 15% mais devagar. Virar mais de 60 graus ou soltar o botão a desfaz em torrões. O tamanho dela fica em `src/regras/lodo/encher-o-rolo.ts`, porque pesa no passo; quem a mostra é `src/desenho/lodo/rolo-de-lodo.ts`. Não paga nem tira dinheiro.
 

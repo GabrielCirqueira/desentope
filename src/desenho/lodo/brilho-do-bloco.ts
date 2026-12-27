@@ -1,10 +1,13 @@
 // A faixa de luz que corre pelo piso quando um bloco de 1 m termina, e pela área inteira no fim dela.
 import {
-  AdditiveBlending,
+  AddEquation,
   Color,
+  CustomBlending,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
+  OneFactor,
+  OneMinusDstColorFactor,
   PlaneGeometry,
   type Scene,
   ShaderMaterial,
@@ -35,19 +38,22 @@ void main() {
 
 const FRAGMENTO = `
 uniform vec3 uCor;
-uniform float uForca;
+uniform float uForca, uBeira;
 varying vec2 vUv;
 varying float vParte;
 void main() {
   if (vParte < 0. || vParte > 1.) discard;
   float longe = (vUv.x + 1. - vUv.y) * .5 - mix(${-FOLGA}, ${1 + FOLGA}, vParte);
-  float faixa = 1. - smoothstep(${BRILHO.faixa * 0.4}, ${BRILHO.faixa}, abs(longe));
+  float faixa = 1. - smoothstep(${BRILHO.meio}, ${BRILHO.meio + BRILHO.borda}, abs(longe));
   float rastro = step(longe, 0.) * smoothstep(${-BRILHO.rastro.largura}, 0., longe) * ${BRILHO.rastro.forca};
-  gl_FragColor = vec4(uCor, max(faixa, rastro) * uForca);
+  vec2 beira = min(vUv, 1. - vUv);
+  float dentro = uBeira > 0. ? smoothstep(0., uBeira, min(beira.x, beira.y)) : 1.;
+  gl_FragColor = vec4(uCor * (max(faixa, rastro) * dentro * uForca), 1.);
 }`;
 
-/** Uma reserva de blocos com a faixa, cada um com a hora de começar. */
-function criarFaixas(cena: Scene, reserva: number) {
+/** Uma reserva de blocos com a faixa, cada um com a hora de começar. `beiraEmMetros` zero emenda
+ * um bloco no outro. */
+function criarFaixas(cena: Scene, reserva: number, beiraEmMetros: number) {
   const lado = CASAS * CELULA_EM_METROS;
   const geometria = new PlaneGeometry(lado, lado).rotateX(-Math.PI / 2);
   const inicio = new InstancedBufferAttribute(new Float32Array(reserva * 2).fill(-99), 2);
@@ -56,6 +62,7 @@ function criarFaixas(cena: Scene, reserva: number) {
     uTempo: { value: 0 },
     uCor: { value: new Color(BRILHO.cor) },
     uForca: { value: 0 },
+    uBeira: { value: beiraEmMetros / lado },
   };
   const material = new ShaderMaterial({
     vertexShader: VERTICE,
@@ -63,7 +70,11 @@ function criarFaixas(cena: Scene, reserva: number) {
     uniforms: uniformes,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    // Soma cada vez menos em piso claro: a textura continua por baixo e nada fica branco puro.
+    blending: CustomBlending,
+    blendEquation: AddEquation,
+    blendSrc: OneMinusDstColorFactor,
+    blendDst: OneFactor,
   });
   const malha = new InstancedMesh(geometria, material, reserva);
   malha.frustumCulled = false;
@@ -74,6 +85,11 @@ function criarFaixas(cena: Scene, reserva: number) {
   let proximo = 0;
   let fim = 0;
   return {
+    /** Ainda cabe mais um aceso? A reserva gira: o próximo é sempre o mais antigo. */
+    temVaga(): boolean {
+      const indice = proximo % reserva;
+      return inicio.getX(indice) + inicio.getY(indice) <= uniformes.uTempo.value;
+    },
     acender(x: number, altura: number, z: number, espera: number, segundos: number): void {
       const indice = proximo++ % reserva;
       malha.setMatrixAt(indice, matriz.makeTranslation(x, altura + BRILHO.elevacaoEmMetros, z));
@@ -99,8 +115,8 @@ function alturaDoBrilho(estado: EstadoDoJogo, x: number, z: number): number {
 }
 
 export function criarBrilhoDoBloco(cena: Scene) {
-  const blocos = criarFaixas(cena, BRILHO.reserva);
-  const daArea = criarFaixas(cena, AREA.reserva);
+  const blocos = criarFaixas(cena, BRILHO.reserva, BRILHO.beiraDoBlocoEmMetros);
+  const daArea = criarFaixas(cena, AREA.reserva, 0);
 
   /** Cada bloco da área começa quando a faixa do vizinho chega nele: parece uma faixa só. */
   const percorrerArea = (estado: EstadoDoJogo, area: number): void => {
@@ -124,7 +140,7 @@ export function criarBrilhoDoBloco(cena: Scene) {
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       if (evento.type === 'areaLimpa') percorrerArea(estado, evento.area);
-      if (evento.type !== 'blocoLimpo') return;
+      if (evento.type !== 'blocoLimpo' || !blocos.temVaga()) return;
       const altura = alturaDoBrilho(estado, evento.x, evento.z);
       blocos.acender(evento.x, altura, evento.z, 0, BRILHO.segundos);
     },

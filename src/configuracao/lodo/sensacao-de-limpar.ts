@@ -79,16 +79,21 @@ export const BLOCO_LIMPO = {
   /** De um bloco ao outro, para a nota subir: o mesmo do "Sem parar". */
   seguidoEmSegundos: SEQUENCIA.vaoEmSegundos,
   notas: 8,
-  /** Uma faixa branca e fina que atravessa o bloco; na área pronta, a área inteira. */
+  /** Um reflexo macio que atravessa o bloco; na área pronta, a área inteira. */
   brilho: {
     segundos: 0.55,
-    reserva: 24,
+    /** Tantos blocos brilham ao mesmo tempo; os outros só tocam a nota. */
+    reserva: 3,
     elevacaoEmMetros: 0.03,
-    forca: 0.85,
-    cor: 0xffffff,
-    /** Meia largura da faixa, em parte do bloco, e a luz fraca que vem junto. */
-    faixa: 0.055,
-    rastro: { largura: 0.3, forca: 0.16 },
+    /** A claridade que ela soma, no máximo. Quanto mais claro o piso, menos: nunca vira branco. */
+    forca: 0.35,
+    cor: 0xfff0c0,
+    /** O meio da faixa e a borda macia dela, uns 20 cm, em parte do bloco. */
+    meio: 0.03,
+    borda: 0.14,
+    /** Na beira do bloco a luz some nesta distância, para não aparecer o quadrado. */
+    beiraDoBlocoEmMetros: 0.2,
+    rastro: { largura: 0.35, forca: 0.2 },
   },
   /** Na área pronta a faixa anda mais rápido, e cobre até tantos blocos. */
   area: { reserva: 900, segundosPorBloco: 0.09 },

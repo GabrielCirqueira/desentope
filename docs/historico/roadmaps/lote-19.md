@@ -97,7 +97,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **358. Pedido que se entende**
 - [x] **359. Beirada de lama sem dentes**
 - [x] **360. Escovão do tamanho da faixa**
-- [ ] **361. A luz do chão limpo**
+- [x] **361. A luz do chão limpo**
 - [ ] **362. Cartão e lista de missões**
 - [ ] **363. Aluguel que se sente**
 - [ ] **364. Ritmo e dinheiro**

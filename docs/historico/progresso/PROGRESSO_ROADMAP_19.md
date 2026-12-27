@@ -121,8 +121,14 @@
 - **Diferente do plano**: As abas crescem no sombreador, sem mexer nos modelos. Os testes cobrem 20 níveis, porque o Escovão hoje tem 20.
 - **Arquivos**: `src/desenho/lodo/{abas-do-escovao,escovao,cabeca-do-escovao,cabeca-na-tela,rolo-de-lodo}.ts`, `src/desenho/lodo/onda/sombreador-da-onda.ts`, `src/configuracao/lodo/sensacao-de-limpar.ts`
 
-### ⏳ Tópico 361 — A luz do chão limpo
-- **Status**: Pendente
+### ✅ Tópico 361 — A luz do chão limpo
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: A luz do bloco limpo agora se soma cada vez menos quanto mais claro é o piso: no máximo 35%, com a textura por baixo e tom dourado. A borda é macia, de uns 20 cm, e a luz some antes da beira do bloco, para não aparecer o quadrado. No máximo 3 blocos brilham juntos; os outros só tocam a nota.
+- **Verificação**: 20 fotos no Ultra durante a limpeza, em 4 lugares: no máximo 11 pontos branco-puros por foto na área do piso, menos que o contorno dos botões do painel. Antes a faixa saía branca chapada. Reduzir brilhos continua valendo, pela mesma conta.
+- **Pendente**: Não foi visto em movimento.
+- **Diferente do plano**: Em vez de 20 segundos gravados, foram 20 fotos espaçadas de 0,35 segundo. A luz é uma folha por cima do piso, então o material do piso não mudou.
+- **Arquivos**: `src/desenho/lodo/brilho-do-bloco.ts`, `src/configuracao/lodo/sensacao-de-limpar.ts`
 
 ### ⏳ Tópico 362 — Cartão e lista de missões
 - **Status**: Pendente
