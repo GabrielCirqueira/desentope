@@ -236,8 +236,8 @@ export const PEDIDO = {
   /** O prêmio é o que a pessoa ganharia neste tempo, medido nos últimos 5 minutos. */
   premioEmSegundos: 75,
   premioMinimoEmDinheiro: 25,
-  /** O prêmio nunca passa do valor destas mochilas cheias. */
-  premioMaximoEmMochilas: 2,
+  /** O prêmio nunca passa do valor destas mochilas cheias; a conversa soma os 10% por cima. */
+  premioMaximoEmMochilas: 1,
   /** O ponto de "achar algo" vale por este raio. */
   pontoEmMetros: 2.2,
   xzDoPonto: [

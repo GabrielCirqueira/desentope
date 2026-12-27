@@ -2,6 +2,7 @@
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { type IdDoRaro, RARO, RAROS } from '#configuracao/raros/raros';
+import { valorDaMochilaCheia } from '#regras/comercio/mochila-cheia';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -117,11 +118,13 @@ export function rarosPendentesEm(estado: EstadoDoJogo, area: number): number {
   return pegarRarosDaArea(area).filter((id) => pegarRarosVisiveis(estado).includes(id)).length;
 }
 
-export function pegarPremioDoRaro(indiceDaArea: number): number {
+/** Uma parte do que a área rende, até uma mochila cheia do material da vez. */
+export function pegarPremioDoRaro(estado: EstadoDoJogo, indiceDaArea: number): number {
   const area = MATERIAIS[indiceDaArea];
   if (!area) return 0;
   const valorDaArea = area.pecas * area.dinheiroPorPeca;
-  return Math.max(1, Math.round(valorDaArea * RARO.parteDoValor));
+  const premio = Math.round(valorDaArea * RARO.parteDoValor);
+  return Math.max(1, Math.min(premio, valorDaMochilaCheia(estado)));
 }
 
 /** Avisa os que acabaram de aparecer, uma vez cada. */
@@ -161,7 +164,7 @@ export function recolherRaroNoAlcance(estado: EstadoDoJogo, eventos: EventoDoJog
   const id = raroNoAlcance(estado);
   const alvo = id ? pegarEsconderijoDoRaro(estado, id) : undefined;
   if (!id || !alvo) return false;
-  const dinheiro = pegarPremioDoRaro(alvo.area);
+  const dinheiro = pegarPremioDoRaro(estado, alvo.area);
   estado.dinheiro += dinheiro;
   estado.rarosAchados.push(id);
   eventos.push({ type: 'raroColetado', id, dinheiro });

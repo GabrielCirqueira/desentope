@@ -3,8 +3,7 @@ import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { NOVIDADE } from '#configuracao/pedidos/novidades';
 import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
-import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
-import { valorDaPeca } from '#regras/comercio/venda';
+import { valorDaMochilaCheia } from '#regras/comercio/mochila-cheia';
 import { chegouDoMorador, poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -25,18 +24,9 @@ function presente(estado: EstadoDoJogo): IdDoMorador[] {
 export const ganhoPeloRitmo = (estado: EstadoDoJogo, segundos: number): number =>
   Math.round(estado.reabertura.taxaDaRenda * segundos);
 
-/** O material mais valioso na mochila; com ela vazia, o da primeira área por limpar. */
-function materialDaVez(estado: EstadoDoJogo): number {
-  let indice = -1;
-  for (const [i, quantidade] of estado.backpack.entries()) if (quantidade > 0) indice = i;
-  if (indice >= 0) return indice;
-  const porLimpar = estado.areas.findIndex((area) => !area.done);
-  return porLimpar >= 0 ? porLimpar : estado.areas.length - 1;
-}
-
 function tetoDoPremio(estado: EstadoDoJogo): number {
-  const mochila = pegarNumerosDe(estado).capacidade * valorDaPeca(estado, materialDaVez(estado));
-  return Math.max(PEDIDO.premioMinimoEmDinheiro, PEDIDO.premioMaximoEmMochilas * mochila);
+  const mochilas = PEDIDO.premioMaximoEmMochilas * valorDaMochilaCheia(estado);
+  return Math.max(PEDIDO.premioMinimoEmDinheiro, mochilas);
 }
 
 function premioPara(estado: EstadoDoJogo): number {

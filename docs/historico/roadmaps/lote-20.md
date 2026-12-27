@@ -57,7 +57,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 - [x] **368. Chão limpo parece limpo** 📷
 
 **Bloco 2: dinheiro e missão**
-- [ ] **369. Dinheiro na medida**
+- [x] **369. Dinheiro na medida**
 - [ ] **370. Capítulo que fecha**
 - [ ] **371. Montar barraca sem confusão** 📷
 - [ ] **372. Texto das missões que dá para ler**

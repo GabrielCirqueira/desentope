@@ -2,11 +2,11 @@
 O que se acha por curiosidade e o que se ganha por insistir.
 
 ## O que é
-**Raros.** São 24, três por área da praça: trevo, carteira, violão, troféu. Um fica dentro de um monte, outro embaixo de um objeto grande e outro no ralo. Achado, ele flutua girando até ser pego, paga 1% do que a área inteira rende e vai para a prateleira.
+**Raros.** São 24, três por área da praça: trevo, carteira, violão, troféu. Um fica dentro de um monte, outro embaixo de um objeto grande e outro no ralo. Achado, ele flutua girando até ser pego, paga 1% do que a área inteira rende, até 1 mochila cheia, e vai para a prateleira.
 
 A até 4 metros de um raro escondido há uma pista: um som e um brilho rápido, a cada 3,5 segundos. O cachorro também aponta.
 
-Na feira e no parque, o que se esconde é uma **moeda antiga** por área.
+Na feira e no parque, o que se esconde é uma **moeda antiga** por área. Ela paga 90 segundos do ganho da pessoa, até 1 mochila cheia.
 
 **Conquistas.** São 31: por peças tiradas, por área limpa, por tipo de Escovão, por lojas, pedidos, barracas e plantas, e pela cidade.
 

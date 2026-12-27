@@ -28,8 +28,13 @@
 - **Pendente**: O asfalto foi corrigido depois da última foto: falta ver a rua no jogo.
 - **Arquivos**: `src/desenho/agua/{sombreador-da-agua,reflexo}.ts`, `src/desenho/ambiente/materiais/trechos-do-sombreador.ts`, `src/configuracao/ambiente/visual-do-ceu-e-da-luz.ts`
 
-### ⏳ Tópico 369 — Dinheiro na medida
-- **Status**: Pendente
+### ✅ Tópico 369 — Dinheiro na medida
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O concreto não estava multiplicando: as 289 peças do vídeo eram só a mochila, e o carrinho virou junto na caçamba. Por peça, o material mais caro da Feira paga 1,35 vez o mais barato, e no Parque 1,08. O raro, a moeda antiga e o pedido agora pagam até 1 mochila cheia do material da vez; o pedido soma os 10% da conversa.
+- **Verificação**: Testes dos três tetos na Feira e no Parque, dos pedidos, das lojas, do começo da Feira e das missões, que abrem uma partida do lote 17. O formato do arquivo salvo não mudou.
+- **Pendente**: O ritmo da cidade com o teto menor fica para o 376.
+- **Arquivos**: `src/regras/comercio/mochila-cheia.ts`, `src/regras/pedidos/pedidos.ts`, `src/regras/raros/raros.ts`, `src/regras/regioes/moedas-antigas.ts`
 
 ### ⏳ Tópico 370 — Capítulo que fecha
 - **Status**: Pendente

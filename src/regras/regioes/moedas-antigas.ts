@@ -5,6 +5,7 @@ import { MOEDA_DA_REGIAO } from '#configuracao/feira/areas-da-feira';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import type { IdDoRaro } from '#configuracao/raros/raros';
+import { valorDaMochilaCheia } from '#regras/comercio/mochila-cheia';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -71,14 +72,12 @@ function taxaDaReserva(estado: EstadoDoJogo, area: number): number {
   return pecasPorSegundo * regras.dinheiroPorPeca;
 }
 
-/** Quanto paga a moeda antiga: 90 segundos do ganho da pessoa. */
+/** Quanto paga a moeda antiga: 90 segundos do ganho da pessoa, até uma mochila cheia. */
 export function pegarPremioDaMoedaDaRegiao(estado: EstadoDoJogo, area: number): number {
   const taxa =
     estado.reabertura.taxaDaRenda > 0 ? estado.reabertura.taxaDaRenda : taxaDaReserva(estado, area);
-  return Math.max(
-    MOEDA_DA_REGIAO.minimoEmDinheiro,
-    Math.round(taxa * MOEDA_DA_REGIAO.rendaEmSegundos),
-  );
+  const premio = Math.round(taxa * MOEDA_DA_REGIAO.rendaEmSegundos);
+  return Math.max(MOEDA_DA_REGIAO.minimoEmDinheiro, Math.min(premio, valorDaMochilaCheia(estado)));
 }
 
 export function pegarMoedasDaRegiaoVisivel(estado: EstadoDoJogo): ItemDoRaroVisivel[] {

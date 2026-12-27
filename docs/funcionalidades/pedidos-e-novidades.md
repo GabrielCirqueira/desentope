@@ -2,7 +2,7 @@
 O que os moradores pedem e como o jogo se apresenta nos primeiros minutos.
 
 ## O que é
-**Pedidos.** De tempos em tempos um morador mostra um "!". O cartão das missões diz o que ele quer, e **o pedido já vale desde esse momento**. Conversar é opcional: a 2,5 metros, E mostra a fala, aumenta o prêmio em 10% e, no pedido com prazo, começa a contagem. Cumprido longe, o prêmio cai na hora, com o rosto de quem pediu no aviso. Para recusar há um botão no caderno. São 20: dez na praça, cinco na feira e cinco no parque. Cumprido, paga o que a pessoa ganharia em 75 segundos no ritmo dela, no mínimo $25 e no máximo o valor de 2 mochilas cheias do material que ela está tirando. Um deles paga o dobro se for feito em 90 segundos.
+**Pedidos.** De tempos em tempos um morador mostra um "!". O cartão das missões diz o que ele quer, e **o pedido já vale desde esse momento**. Conversar é opcional: a 2,5 metros, E mostra a fala, aumenta o prêmio em 10% e, no pedido com prazo, começa a contagem. Cumprido longe, o prêmio cai na hora, com o rosto de quem pediu no aviso. Para recusar há um botão no caderno. São 20: dez na praça, cinco na feira e cinco no parque. Cumprido, paga o que a pessoa ganharia em 75 segundos no ritmo dela, no mínimo $25 e no máximo 1 mochila cheia do material que ela está tirando (a conversa soma os 10% por cima). Um deles paga o dobro se for feito em 90 segundos.
 
 O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a cada 3 a 5 minutos.
 
