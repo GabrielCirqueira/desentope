@@ -120,7 +120,7 @@ export function criarLimpando(
   ajuste: AjusteDaQualidade,
 ) {
   const lodo = criarDesenhoDoLodo(desenhista, ajuste);
-  const manto = criarMantoDeLama(todoLugar, modelos, ajuste.malhaDaLamaEmMetros);
+  const manto = criarMantoDeLama(todoLugar, modelos, ajuste);
   const ferramenta = criarDesenhoDaFerramentaDoChao(
     todoLugar,
     camera,

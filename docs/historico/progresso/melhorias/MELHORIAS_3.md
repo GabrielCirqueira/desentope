@@ -74,3 +74,16 @@
 - **Commits**: fix: a partida com capítulo começado volta a abrir (M45)
 
 ---
+
+### ✅ Melhoria 46 — a lama vai até o chão também de longe
+
+- **Status**: Concluído
+- **Data**: 27 de dezembro de 2026
+- **Problema**: de longe, a lama era uma folha plana na altura da água, com o piso e o lixo aparecendo por baixo; só de perto ela ia até o chão.
+- **Como reproduzir**: na Feira com água, no Normal ou no Ultra, olhar uma mancha de lama a mais de 6 m.
+- **Causa**: a malha com altura só cobria 12 m em volta de quem joga. O tópico 366 corrigiu só essa parte.
+- **Solução**: uma segunda malha, com pontos a cada 26 cm, cobre a região inteira e nasce do piso como a de perto. Ela é dividida em 64 pedaços, e só aparecem os que têm lama. Feira no Ultra: 106,4 quadros com e sem ela. No Leve a lama continua uma folha na linha da água.
+- **Arquivos**: `src/desenho/lodo/lama/manto-de-longe.ts`, `src/desenho/lodo/lama/quadriculado.ts`, `src/desenho/lodo/lama/manto-de-lama.ts`, `src/desenho/lodo/lama/sombreador-do-manto.ts`
+- **Commits**: fix: a lama vai até o chão também de longe (M46)
+
+---

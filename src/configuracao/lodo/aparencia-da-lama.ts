@@ -65,13 +65,19 @@ export const BARRANCO = {
   parteDoCordao: 0.6,
 } as const;
 
-/** A malha que dá altura de verdade à lama. Fora dela o piso pinta a mesma lama, sem altura. */
+/** A malha fina que dá altura à lama em volta de quem joga. Fora dela, outra mais larga faz o mesmo. */
 export const MANTO = {
   metros: 12,
-  /** No último metro a altura desce até o chão. */
-  passagemEmMetros: 1.2,
+  /** A malha larga entra este tanto por baixo da fina, para não abrir fresta na emenda. */
+  sobraDaEmendaEmMetros: 0.4,
+  /** O espaço entre os pontos da malha larga. */
+  malhaLargaEmMetros: 0.26,
+  /** A malha larga é cortada em tantos pedaços por lado: o que está fora da vista ou limpo não é desenhado. */
+  pedacosPorLado: 8,
+  /** Do fundo ao alto de um pedaço, para saber se ele aparece. */
+  alturaDoPedacoEmMetros: 1.5,
   /** Um pouco abaixo do chão onde não há lama, para o piso limpo aparecer. */
   abaixoDoChaoEmMetros: 0.006,
-  /** Até onde vai a folha lisa por cima da água, contando do jogador. */
+  /** Só no Leve: até onde vai a folha lisa por cima da água, contando do jogador. */
   alcanceDaFolhaEmMetros: 70,
 } as const;

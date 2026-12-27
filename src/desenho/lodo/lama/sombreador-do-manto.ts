@@ -29,7 +29,7 @@ float terrenoEm(vec2 p) {
   return texture2D(uTerreno, (p - vec2(${glsl(LODO.xDaOrigem)}, ${glsl(LODO.zDaOrigem)})) / ${glsl(LODO.metros)}).r;
 }`;
 
-/** `position.y` vale 1 na folha lisa que segue por cima da água, longe da pessoa. */
+/** `position.y` vale 1 na malha larga, que cobre a região, e 2 na folha lisa do Leve. */
 export const VERTICE = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
@@ -43,15 +43,13 @@ void main() {
   vec2 p = position.xz + modelMatrix[3].xz;
   vFolha = position.y;
   float y = uAguaDaLama + .004;
-  if (vFolha < .5) {
+  if (vFolha < 1.5) {
     float chao = terrenoEm(p);
     float h = alturaDaLama(p, assadaEm(p));
-    vec2 q = abs(position.xz);
-    float longe = 1. - smoothstep(${glsl(MANTO.metros / 2 - MANTO.passagemEmMetros)}, ${glsl(MANTO.metros / 2)}, max(q.x, q.y));
     // A lama nasce sempre do piso. Na água o morro cresce até passar dela; na beirada volta ao chão.
     float funda = naAgua(p) ? max(0., uAguaDaLama - chao) : 0.;
     float afunda = ${glsl(MANTO.abaixoDoChaoEmMetros)} + .035 * (1. - smoothstep(0., .02, h));
-    y = chao < -5. ? -9. : chao + funda * morroDaLama(p) + h * longe - afunda;
+    y = chao < -5. ? -9. : chao + funda * morroDaLama(p) + h - afunda;
   }
   vW = vec3(p.x, y, p.y);
   vec4 mvPosition = viewMatrix * vec4(vW, 1.);
@@ -64,13 +62,18 @@ void main() {
 
 /** A cor, a normal e a aspereza da lama no ponto. O brilho fino some com a distância. */
 const LAMA_DO_PONTO = /* glsl */ `
-vec4 m = lamaEm(vW.xz), b = assadaEm(vW.xz);
+vec4 m = lamaEm(vW.xz);
+vec2 daFina = abs(vW.xz - uMeioDaFina);
+// Onde a malha fina já desenha, a larga sai.
+if (vFolha > .5 && max(daFina.x, daFina.y) < ${glsl(MANTO.metros / 2 - MANTO.sobraDaEmendaEmMetros)}) discard;
+// A larga desce até entrar no piso: cortada antes, pela máscara, ela ficaria no ar.
+if (vFolha > .5) {
+  if (vW.y < terrenoEm(vW.xz)) discard;
+} else if (m.r < .35 && m.g < .2) discard;
+vec4 b = assadaEm(vW.xz);
 float h = alturaDaLama(vW.xz, b);
 float longe = smoothstep(${glsl(LAMA.brilhoAcabaEmMetros.de)}, ${glsl(LAMA.brilhoAcabaEmMetros.ate)}, distance(cameraPosition, vW));
-if (vFolha > .5) {
-  float chao = terrenoEm(vW.xz);
-  if (m.r < .4 || m.a > .9 || chao > uAguaDaLama - .005 || !naAgua(vW.xz)) discard;
-} else if ((m.r < .35 && m.g < .2) || h < .004) discard;
+if (vFolha < .5 && h < .004) discard;
 const float passo = .05;
 float fina = 1. - m.a;
 float c = cobreDaLama(m.r) * ${glsl(LAMA.grossura)} * fina;
@@ -127,7 +130,7 @@ void main() {
 }`;
 
 export const FRAGMENTO = criarFragmento(
-  `varying float vFolha;\n${LEITURA_DO_TERRENO}`,
+  `varying float vFolha;\nuniform vec2 uMeioDaFina;\n${LEITURA_DO_TERRENO}`,
   LAMA_DO_PONTO,
 );
 
