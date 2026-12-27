@@ -1,10 +1,14 @@
 // Reconhece o resto que sobra de uma passada: a tira fina entre dois lados limpos e a ilhota.
 import { FIAPO } from '#configuracao/lodo/escovoes';
 import { LODO } from '#configuracao/lodo/lodo';
+import type { Lodo } from '#regras/lodo/grade-do-lodo';
+import { CELULA_EM_METROS, SEM_ZONA } from '#regras/lodo/lodo-que-conta';
 
 const LADO = LODO.tamanhoDaGrade;
 /** Metade suja já conta como suja; menos que isso é beirada. */
 const SUJA = LODO.full / 2;
+/** A tira de 20 cm escorre com qualquer Escovão. */
+const MINIMO = 2;
 const VIZINHAS = [1, -1, LADO, -LADO] as const;
 
 /** Reaproveitada a cada conferida, para não criar nada na memória. */
@@ -32,17 +36,39 @@ function sujasSeguidas(casas: Uint8Array, k: number, salto: number, maximo: numb
   return n;
 }
 
-function cabe(casas: Uint8Array, k: number, salto: number, maximo: number): boolean {
-  const propria = (casas[k] ?? 0) >= SUJA ? 1 : 0;
-  const deUmLado = sujasSeguidas(casas, k, salto, maximo + 1);
-  return propria + deUmLado + sujasSeguidas(casas, k, -salto, maximo + 1) <= maximo;
+/** Até quantas casas de largura a tira escorre, para um Escovão desta largura. */
+export function pegarCasasDaTira(larguraDoEscovaoEmMetros: number): number {
+  const { minima, maxima } = FIAPO.larguraEmMetros;
+  const largura = Math.max(
+    minima,
+    Math.min(maxima, larguraDoEscovaoEmMetros * FIAPO.parteDaLargura),
+  );
+  return Math.max(MINIMO, Math.floor(largura / CELULA_EM_METROS));
 }
 
-export const ehTiraFina = (casas: Uint8Array, k: number): boolean =>
-  cabe(casas, k, 1, FIAPO.casasDeLargura) ||
-  cabe(casas, k, LADO, FIAPO.casasDeLargura) ||
-  cabe(casas, k, LADO + 1, FIAPO.casasNaDiagonal) ||
-  cabe(casas, k, LADO - 1, FIAPO.casasNaDiagonal);
+function cabe({ casas, zonas }: Lodo, k: number, salto: number, maximo: number): boolean {
+  const propria = (casas[k] ?? 0) >= SUJA ? 1 : 0;
+  const deUmLado = sujasSeguidas(casas, k, salto, maximo + 1);
+  const doOutro = sujasSeguidas(casas, k, -salto, maximo + 1);
+  const largura = propria + deUmLado + doOutro;
+  if (largura > maximo) return false;
+  // A tira larga só vale entre dois chãos limpos: encostada na parede, ela é a borda da lama.
+  return (
+    largura <= MINIMO ||
+    (zonas[k + salto * (deUmLado + 1)] !== SEM_ZONA &&
+      zonas[k - salto * (doOutro + 1)] !== SEM_ZONA)
+  );
+}
+
+export function ehTiraFina(lodo: Lodo, k: number, maximo: number): boolean {
+  const naDiagonal = Math.max(1, Math.floor(maximo / Math.SQRT2));
+  return (
+    cabe(lodo, k, 1, maximo) ||
+    cabe(lodo, k, LADO, maximo) ||
+    cabe(lodo, k, LADO + 1, naDiagonal) ||
+    cabe(lodo, k, LADO - 1, naDiagonal)
+  );
+}
 
 /** Põe as vizinhas sujas na lista. Devolve o novo tamanho, ou zero se o pedaço é grande. */
 function juntarVizinhas(medida: MedidaDaIlha, lodo: Uint8Array, casa: number, quantas: number) {

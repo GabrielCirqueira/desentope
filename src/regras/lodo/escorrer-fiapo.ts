@@ -7,6 +7,7 @@ import {
   ehTiraFina,
   type MedidaDaIlha,
   medirIlha,
+  pegarCasasDaTira,
 } from '#regras/lodo/escovao/medir-fiapo';
 import { definirCelula, type Lodo, limites } from '#regras/lodo/grade-do-lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
@@ -21,6 +22,8 @@ export interface RastroRecente {
   proximo: number;
   relogioEmSegundos: number;
   esperaEmSegundos: number;
+  /** Até quantas casas de largura a tira escorre com o Escovão de agora. */
+  casasDaTira: number;
   /** Rascunho de quem mede as ilhas. */
   medida: MedidaDaIlha;
 }
@@ -30,12 +33,14 @@ export const criarRastroRecente = (): RastroRecente => ({
   proximo: 0,
   relogioEmSegundos: 0,
   esperaEmSegundos: 0,
+  casasDaTira: pegarCasasDaTira(0),
   medida: criarMedidaDaIlha(),
 });
 
 /** Anota onde a cabeça está; parada no mesmo lugar, só renova a hora. */
 export function lembrarLugar(rastro: RastroRecente, x: number, z: number, meia: number): void {
   const { lugares } = rastro;
+  rastro.casasDaTira = pegarCasasDaTira(meia * 2);
   const ultimo = ((rastro.proximo + FIAPO.lugares - 1) % FIAPO.lugares) * POR_LUGAR;
   const longe = Math.hypot(x - (lugares[ultimo] ?? 0), z - (lugares[ultimo + 1] ?? 0));
   if (longe < FIAPO.distanciaEmMetros) {
@@ -99,7 +104,7 @@ function conferirCasa(
   const { casas } = lodo;
   const { medida } = rastro;
   const quantas = medirIlha(medida, casas, k);
-  if (quantas === 0 && !ehTiraFina(casas, k)) return 0;
+  if (quantas === 0 && !ehTiraFina(lodo, k, rastro.casasDaTira)) return 0;
   if (!passouPerto(rastro, xDaCelula(k % LADO), zDaCelula(Math.floor(k / LADO)))) return 0;
   if (quantas === 0) return escorrer(lodo, alvos, k);
   let tirado = 0;

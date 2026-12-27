@@ -12,8 +12,13 @@
 - **Pendente**: O Leve continua com a folha lisa na linha da água, porque não tem malha. A passagem para a folha, a 6 m, não foi vista em movimento.
 - **Arquivos**: `src/desenho/lodo/lama/{sombreador-do-manto,leitura-da-lama}.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`
 
-### ⏳ Tópico 367 — Sem muretas entre as passadas
-- **Status**: Pendente
+### ✅ Tópico 367 — Sem muretas entre as passadas
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: A tira escorre se for mais fina que 25% da largura do Escovão, de 20 a 80 cm. Acima de 20 cm, só entre dois chãos limpos: encostada em parede ela fica. O pagamento é o mesmo de antes.
+- **Verificação**: Teste novo: com o Escovão de 2,4 m, a sobra de 15% some em 1 segundo e a de 40% fica. O teste que já existia confirma o dinheiro igual. Os 26 da lama passam.
+- **Pendente**: nada.
+- **Arquivos**: `src/regras/lodo/escorrer-fiapo.ts`, `src/regras/lodo/escovao/medir-fiapo.ts`, `src/configuracao/lodo/escovoes.ts`, `testes/regras/lodo/uma-passada.test.ts`
 
 ### ⏳ Tópico 368 — Chão limpo parece limpo
 - **Status**: Pendente

@@ -73,9 +73,9 @@ export const PASSO_DO_ESCOVAO = {
 
 /** Tira estreita ou ilhota que sobra perto da passada: escorre sozinha e paga como o resto. */
 export const FIAPO = {
-  /** Uma tira de até tantas casas (10 cm cada) entre dois lados limpos. Na diagonal, uma. */
-  casasDeLargura: 2,
-  casasNaDiagonal: 1,
+  /** A tira mais fina que esta parte da largura do Escovão escorre, dentro destes limites. */
+  parteDaLargura: 0.25,
+  larguraEmMetros: { minima: 0.2, maxima: 0.8 },
   /** Área da ilhota, em casas: perto de 0,15 m². */
   casasDaIlha: 14,
   /** Só perto de onde a cabeça passou nestes segundos, e a esta folga da faixa. */

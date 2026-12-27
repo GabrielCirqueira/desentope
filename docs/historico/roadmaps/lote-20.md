@@ -53,7 +53,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 
 **Bloco 1: lama**
 - [x] **366. Lama encostada no chão** 📷
-- [ ] **367. Sem muretas entre as passadas**
+- [x] **367. Sem muretas entre as passadas**
 - [ ] **368. Chão limpo parece limpo** 📷
 
 **Bloco 2: dinheiro e missão**

@@ -177,3 +177,21 @@ it('a onda enche em uns 4 metros, segura até 15% e se desfaz ao soltar', () => 
   expect(onda.cheia).toBe(0);
   expect(onda.desfeitas).toBeGreaterThan(0);
 });
+
+it.each([
+  [0.15, true],
+  [0.4, false],
+])('com o Escovão de 2,4 m, a tira de %f da largura escorre: %s', (parte, escorre) => {
+  const estado = chaoCheio(9, 12);
+  const largura = 2.4;
+  const lado = (largura * (1 + parte)) / 2;
+  for (const x of [-lado, lado]) {
+    apagar(estado.lodo, estado.alvos, passada(x, largura), []);
+    lembrar(estado, passada(x, largura));
+  }
+  const meia = (largura * parte) / 2;
+  const antes = sujasEm(estado, -meia, meia, 3.5, 5.5);
+  esperar(estado, 1.05);
+  expect(antes).toBeGreaterThan(30);
+  expect(sujasEm(estado, -meia, meia, 3.5, 5.5)).toBe(escorre ? 0 : antes);
+});
