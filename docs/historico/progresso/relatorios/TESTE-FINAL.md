@@ -4,6 +4,16 @@ Abra com `make dev`. **F8** mostra quatro partidas prontas: começo, praça na m
 
 O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pessoa jogou**. A partida de várias horas seguidas também ficou com você.
 
+## Antes de tudo: o lote 18, em 15 minutos
+
+| Onde | O que sentir | Nota (0 a 10) |
+|---|---|---|
+| começo da praça, 5 min de Escovão | A lama parece lama? Dá gosto ver a faixa aberta de uma vez? | ____ |
+| a mesma passada, de olhos fechados | O som cresce junto com a lama que sai? | ____ |
+| marreta segurada, níveis 1, 5 e 9 | Cada nível muda alguma coisa que se vê? | ____ |
+| trocar de monte sem trocar de ferramenta | O conselho de ferramenta ajuda ou atrapalha? | ____ |
+| Ultra, ao lado de um morador | A gente nova está boa andando? | ____ |
+
 ## Primeiro: o lote 17, em 20 minutos
 
 | Onde | O que sentir | Nota (0 a 10) |

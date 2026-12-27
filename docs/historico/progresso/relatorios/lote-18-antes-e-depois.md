@@ -4,23 +4,23 @@ Os números de antes são da marca `antes-do-lote-18`, medidos em 26/12/2026 no 
 
 ## Quadros por segundo
 
-Volta fixa de `make medir` na praça, luz Realista, limpando o tempo todo. Uma medição por vez.
+Volta fixa de `make medir` na praça, luz Realista, limpando o tempo todo. Uma medição por vez. As duas colunas são de 27/12/2026, uma logo depois da outra: em 26/12, antes de o computador reiniciar, a versão antiga fazia 232,6, 163,9 e 117,6.
 
 | Nível | Antes | Depois |
 |---|---|---|
-| Leve | 232,6 | |
-| Normal | 163,9 | |
-| Ultra | 117,6 | |
+| Leve | 178,6 | 188,7 |
+| Normal | 137,0 | 138,9 |
+| Ultra | 92,6 | 97,1 |
 
 ## Um quadro com lama na tela toda
 
-Praça cheia, olhando para o chão a 43° para baixo, esperando a placa terminar cada quadro. É o número que mostra quanto a lama pesa sozinha.
+Praça cheia, olhando para o chão a 43° para baixo, esperando a placa terminar cada quadro. É o número que mostra quanto a lama pesa sozinha. O depois é do tópico 332; a onda e o piso novos vieram mais tarde e entram só na tabela de cima.
 
 | Nível | Antes (mediana) | Depois |
 |---|---|---|
-| Leve | 3,0 ms | |
-| Normal | 5,1 ms | |
-| Ultra | 8,2 ms | |
+| Leve | 3,0 ms | 3,0 a 3,2 ms |
+| Normal | 5,1 ms | 4,5 a 4,7 ms |
+| Ultra | 8,2 ms | 7,1 a 7,5 ms |
 
 ## Metros quadrados de lama por segundo
 
@@ -45,18 +45,20 @@ Onde o depois é bem maior, a conta pediria menos de 60% do passo, e o roteiro m
 
 | Rota | Antes | Depois |
 |---|---|---|
-| Praça, das áreas fáceis para as difíceis | 1h38m31s | |
-| Praça, das difíceis para as fáceis | 1h00m01s | |
-| Praça, ordem sorteada | 1h11m23s | |
-| Praça, comprando ao acaso | 1h39m08s | |
-| Cidade, só limpando | 2h39m33s | |
-| Cidade, fazendo tudo | 2h45m25s | |
+| Praça, das áreas fáceis para as difíceis | 1h38m31s | 1h20m02s |
+| Praça, das difíceis para as fáceis | 1h00m01s | 59m50s |
+| Praça, ordem sorteada | 1h11m23s | 1h10m10s |
+| Praça, comprando ao acaso | 1h39m08s | 1h17m33s |
+| Cidade, só limpando | 2h39m33s | 2h21m40s (média de 3) |
+| Cidade, fazendo tudo | 2h45m25s | 2h32m49s (média de 3) |
 
 Antes: 23 dos 24 testes passam. O que falha é o mínimo de 1h10 da rota que começa pelas áreas difíceis, e já falhava no fim do lote 17.
 
+Depois: 17 dos 24. Falham os mínimos da praça ao acaso (1h17m33s de 1h20), da praça na cidade completa (1h24m06s de 1h25) e da rota difícil; a venda em duas rotas (12,1% e 12,7% de 12%); e o tempo na sujeira em duas (59,6% e 59,8% de 60%). As metas não foram mexidas.
+
 ## Fotos
 
-Os 6 pontos (cheio, meia passada, passada inteira, borda, embaixo de um monte tirado e área limpa) nos três níveis estão em `art/ensaios/lama-antes/`, fora do Git.
+Os 6 pontos (cheio, meia passada, passada inteira, borda, embaixo de um monte tirado e área limpa) nos três níveis estão em `art/ensaios/lama-antes/`, fora do Git. Os de depois estão em `art/ensaios/F99m/d347-*`, e os dois lado a lado em `art/ensaios/lama-antes-e-depois.jpg`.
 
 ## Peças por segundo em cada nível
 Medido com `scripts/medir/rendimento.ts`, segurando o botão, com a mesma pessoa em todos os níveis.

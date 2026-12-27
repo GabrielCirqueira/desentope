@@ -1,17 +1,12 @@
 // O que se vê e se sente ao passar o Escovão: camadas, rolo de lama, torrões e gotas.
 import { SEQUENCIA } from '#configuracao/comercio/sem-parar';
 
-/** Os três estados do lodo no desenho. A grade continua de 0 a 255: aqui só se escolhe o que mostrar. */
+/** A beirada da lama no desenho. A grade continua de 0 a 255: aqui só se escolhe o que mostrar. */
 export const CAMADAS_DO_LODO = {
-  /** Acima disto (de 0 a 1) se vê o lodo grosso; entre os dois, a película; abaixo, o chão. */
-  grossoAcimaDe: 0.56,
-  peliculaAcimaDe: 0.12,
   /** Quanto da borda é passagem: menor é mais nítida. */
   passagem: 0.05,
   /** Quanto o detalhe do chão entorta a borda. */
   irregularidade: 0.1,
-  /** Quanto a película cobre o chão. */
-  coberturaDaPelicula: 0.52,
 } as const;
 
 /** A onda de lama que a borracha empurra. */

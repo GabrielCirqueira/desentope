@@ -2,7 +2,7 @@
 Trazer a praça de volta: arrumar o que quebrou e reabrir as portas fechadas.
 
 ## O que é
-**Consertos.** A praça tem 8, um por área: banco ($15), mesa do café ($50), carrinho de pipoca ($300), canteiro ($1.200), balanço ($3.500), ponto de ônibus ($10.000), poste ($20.000) e fonte ($45.000). O chão em volta precisa estar limpo num raio de 2,5 metros. Segura-se E por 1,2 segundo. Com um morador a até 12 metros, volta uma caixinha de 10%.
+**Consertos.** A praça tem 8, um por área: banco ($15), mesa do café ($50), carrinho de pipoca ($300), canteiro ($1.200), balanço ($3.500), ponto de ônibus ($10.000), poste ($20.000) e fonte ($45.000). O chão em volta precisa estar limpo num raio de 2,5 metros. Segura-se E por 2,4 segundos. Com um morador a até 12 metros, volta uma caixinha de 10%.
 
 **Lojas.** Também são 8. Cada uma libera quando a área dela fica limpa. Paga-se uma vez, arrancam-se três tábuas segurando E, e a porta sobe.
 

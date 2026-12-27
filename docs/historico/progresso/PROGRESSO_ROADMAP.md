@@ -368,4 +368,4 @@
 | 344 | Acertos menores | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 345 | Gente e bichos no Ultra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 346 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
-| 347 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 347 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |

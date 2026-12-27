@@ -103,7 +103,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **344. Acertos menores**
 - [x] **345. Gente e bichos no Ultra**
 - [ ] **346. Ritmo e dinheiro**
-- [ ] **347. Conferir tudo e entregar**
+- [x] **347. Conferir tudo e entregar**
 
 ## Detalhamento
 
