@@ -138,8 +138,14 @@
 - **Diferente do plano**: Quando um golpe já leva o monte inteiro (perto do nível 16 da marreta e do 19 do machado, com a Força da medição), o nível seguinte não tem como render mais. Todos os montes de concreto da praça têm 176 peças, então pequeno passou a ser o monte que já está com 60 ou menos.
 - **Arquivos**: src/configuracao/ferramentas/golpe/niveis-da-marreta.ts, src/configuracao/ferramentas/golpe/niveis-do-machado.ts, src/configuracao/ferramentas/golpe/golpe-na-tela.ts, src/regras/ferramentas/comum/gestos.ts, src/regras/ferramentas/comum/niveis-altos.ts, src/regras/lixo/usar/usar-golpe.ts, src/desenho/ferramentas/golpe/abalo-no-chao.ts, src/interface/telas/barraca/artigos.ts, testes/regras/ferramentas/niveis-do-golpe.test.ts
 
-### ⏳ Tópico 344 — Acertos menores
-- **Status**: Pendente
+### ✅ Tópico 344 — Acertos menores
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A rua acabava antes da fachada e sobrava uma faixa bege sem chão no canto; o asfalto agora vai até o prédio. O mesmo aviso não entra duas vezes na tela: se ele já está lá, só dura mais. O número de quadros virou a opção "Mostrar quadros por segundo", desligada de fábrica, no canto de baixo à direita. "Arrancar o tampão" só aparece a até 4 m do bueiro.
+- **Verificação**: Fotos do canto da rua nos três níveis, antes e depois. Apertar E duas vezes no balanço deixou um aviso só. Fotos do número de quadros desligado e ligado, e da opção na tela. O texto do tampão não aparece no balanço e aparece ao lado do bueiro.
+- **Pendente**: O vídeo não estava disponível; a calçada foi achada pela descrição, procurando perto da rua.
+- **Diferente do plano**: O texto do tampão, que aparecia na praça toda, foi achado nas fotos e corrigido junto.
+- **Arquivos**: src/configuracao/regioes/cenario-do-portao.ts, src/desenho/regioes/portoes.ts, src/interface/painel/avisos/reabertura.ts, src/desenho/qualidade/medidor-na-tela.ts, src/configuracao/partida/opcoes.ts, src/interface/painel/mira/acoes-da-mira.ts
 
 ### ⏳ Tópico 345 — Gente e bichos no Ultra
 - **Status**: Pendente

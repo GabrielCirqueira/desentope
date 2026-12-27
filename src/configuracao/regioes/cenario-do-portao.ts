@@ -11,6 +11,15 @@ export interface PecaDoPortal {
   rotationY: number;
 }
 
+/** O fim da rua, que o mapa gravado deixou sem chão: o asfalto segue até a fachada. */
+export const FIM_DA_RUA: PecaDoPortal = {
+  model: 'road-straight',
+  x: 26,
+  y: 0.449,
+  z: 26,
+  rotationY: 0,
+};
+
 export const CENA_DO_PORTAL = {
   /** Distância da grade (23,5 m) até a linha das fachadas da praça (26 m). */
   desvioDaParedeEmMetros: 2.5,

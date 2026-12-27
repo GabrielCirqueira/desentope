@@ -27,9 +27,9 @@ export function lerParametrosDoDesenvolvimento() {
   };
 }
 
-/** O medidor de desenvolvimento, que não entra nas fotos das telas (`?tela=`). */
+/** O medidor de quadros, que não entra nas fotos das telas (`?tela=`). */
 export function camadaDoDesenvolvimento(...args: Parameters<typeof criarCamadaDaDepuracao>) {
-  if (!import.meta.env.DEV || /tela=|palco/.test(window.location.search)) return null;
+  if (import.meta.env.DEV && /tela=/.test(window.location.search)) return null;
   return criarCamadaDaDepuracao(...args);
 }
 

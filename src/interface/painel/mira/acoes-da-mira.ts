@@ -13,6 +13,7 @@ import {
   espacoDoRastelo,
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
+import { ehTampaoPerto } from '#regras/final/final';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { esfregandoMancha, pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
@@ -102,7 +103,8 @@ function acaoDaReabertura(estado: EstadoDoJogo): Acao | null {
 /** O tampão e o ralo do final são só da praça: `undefined` quando o final não manda. */
 function acaoDoFinal(estado: EstadoDoJogo): Acao | null | undefined {
   if (estado.regiao !== 'plaza') return undefined;
-  if (estado.finale.etapa === 'plug') return { chave: 'key.hold', texto: t('target.plug') };
+  if (estado.finale.etapa === 'plug')
+    return ehTampaoPerto(estado) ? { chave: 'key.hold', texto: t('target.plug') } : null;
   return estado.finale.etapa === 'draining' ? null : undefined;
 }
 

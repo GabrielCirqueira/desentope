@@ -77,6 +77,8 @@ No Leve e no Normal a resolução desce sozinha quando o jogo fica abaixo de uns
 As bordas suavizadas (antialias) são iguais em todos.
 
 ## Quanto cada um pesa
+Para ver os quadros por segundo jogando, ligue **Opções > Imagem > Mostrar quadros por segundo**. O número aparece no canto de baixo à direita e vem desligado.
+
 Medido em 26/12/2026 na praça, com uma RX 7600, sem limite de quadros. Em outra placa os números mudam, mas a ordem é esta.
 
 | | Leve | Normal | Ultra |

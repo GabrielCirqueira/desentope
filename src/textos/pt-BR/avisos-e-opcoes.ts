@@ -39,6 +39,7 @@ export const textosDasOpcoes = {
   'options.fullscreen': 'Tela',
   'options.fullscreen.on': 'Cheia',
   'options.fullscreen.off': 'Janela',
+  'options.showFrames': 'Mostrar quadros por segundo',
   'options.frameLimit': 'Limite de quadros',
   'options.frameLimit.30': '30',
   'options.frameLimit.60': '60',

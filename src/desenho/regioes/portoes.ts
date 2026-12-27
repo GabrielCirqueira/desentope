@@ -4,7 +4,11 @@
 import { Group, type Object3D, type Scene } from 'three';
 import type { NomeDoModelo } from '#configuracao/cena/modelos';
 import { LOJAS } from '#configuracao/reabertura/lojas';
-import { CENA_DO_PORTAL, type PecaDoPortal } from '#configuracao/regioes/cenario-do-portao';
+import {
+  CENA_DO_PORTAL,
+  FIM_DA_RUA,
+  type PecaDoPortal,
+} from '#configuracao/regioes/cenario-do-portao';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
 import { PORTAIS_DA_PRACA, type Portal } from '#configuracao/regioes/portoes';
 import { DESENHO_DO_PORTAL as VIEW } from '#configuracao/regioes/portoes-na-tela';
@@ -54,7 +58,7 @@ export function itensEscondidosDoPortal(): typeof BASE_DA_PRACA.items {
 
 /** Todos os modelos leves usados pelos portões e pelos cenários de 6 m atrás deles. */
 export function pegarModelosDoPortal(): NomeDoModelo[] {
-  const nomes = new Set<NomeDoModelo>(['fence-gate', 'cone', 'building-a-blank']);
+  const nomes = new Set<NomeDoModelo>(['fence-gate', 'cone', 'building-a-blank', FIM_DA_RUA.model]);
   for (const regiao of Object.values(CENA_DO_PORTAL.regioes)) {
     if (!regiao) continue;
     for (const peca of [...regiao.chaos, ...regiao.fachadaDoFundo, ...regiao.pecas]) {
@@ -125,6 +129,9 @@ function animar(
 }
 
 export function criarPortais(cena: Scene, modelos: AcervoDeModelos) {
+  const rua = new Group();
+  acrescentarPeca(rua, modelos, FIM_DA_RUA);
+  acrescentarJuntado(cena, rua);
   let primeiro = true;
   const portais = PORTAIS_DA_PRACA.map((portal) => {
     const y = TERRENO.alturaEm(portal.x, portal.z) ?? 0;

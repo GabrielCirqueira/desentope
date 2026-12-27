@@ -10,6 +10,8 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 const dinheiro = (valor: number): string => `$${Math.round(valor).toLocaleString('pt-BR')}`;
 
 interface Aviso {
+  /** O que está escrito: o mesmo texto não aparece duas vezes ao mesmo tempo. */
+  escrito: string;
   elemento: HTMLElement;
   restante: number;
 }
@@ -116,10 +118,16 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
   const mostrado: Aviso[] = [];
 
   const empurrar = (titulo: string, detalhe: string, tipo: string): void => {
+    const escrito = `${titulo}|${detalhe}`;
+    const igual = mostrado.find((aviso) => aviso.escrito === escrito);
+    if (igual) {
+      igual.restante = PAINEL_DA_REABERTURA.avisoEmSegundos;
+      return;
+    }
     const elemento = criarElemento(avisos, `aviso-vida ${tipo}`);
     linha(elemento, 'aviso-titulo', titulo);
     if (detalhe) linha(elemento, 'detalhe', detalhe);
-    mostrado.push({ elemento, restante: PAINEL_DA_REABERTURA.avisoEmSegundos });
+    mostrado.push({ escrito, elemento, restante: PAINEL_DA_REABERTURA.avisoEmSegundos });
     while (mostrado.length > PAINEL_DA_REABERTURA.avisosMostrados)
       mostrado.shift()?.elemento.remove();
   };

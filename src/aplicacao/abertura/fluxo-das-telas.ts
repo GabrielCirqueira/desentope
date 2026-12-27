@@ -82,6 +82,7 @@ export function criarFluxo(dependencias: DependenciasDoFluxo): Fluxo {
     dependencias.desenho.definirEstiloDeLuz(pegarEstiloDeLuz(opcoes.lighting));
     dependencias.definirDicasLigadas(opcoes.showHints);
     document.documentElement.dataset.missoes = opcoes.missionCard;
+    document.documentElement.toggleAttribute('data-quadros', opcoes.showFrames);
     document.documentElement.toggleAttribute(
       'data-big',
       opcoes.uiScalePercent > GRANDE_DO_UI_EM_PORCENTAGEM,

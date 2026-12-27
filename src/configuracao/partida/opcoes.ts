@@ -53,6 +53,8 @@ export const OPCOES = {
   // O navegador só entra em tela cheia quando a pessoa pede.
   fullscreen: alternar(false, ['options.fullscreen.on', 'options.fullscreen.off']),
   frameLimit: escolha(['30', '60', '120', 'none'], 'none'),
+  /** O número de quadros por segundo, no canto de baixo à direita. */
+  showFrames: alternar(false),
   showHints: alternar(true),
   // O cartão do alto à esquerda: completo, só a principal ou nada.
   missionCard: escolha(['full', 'main', 'off'], 'full'),
@@ -87,7 +89,15 @@ export const ABAS_DA_OPCAO = [
   { id: 'audio', chaves: ['masterVolume', 'effectsVolume', 'ambienceVolume', 'musicVolume'] },
   {
     id: 'video',
-    chaves: ['quality', 'lighting', 'fullscreen', 'frameLimit', 'fovDegrees', 'uiScalePercent'],
+    chaves: [
+      'quality',
+      'lighting',
+      'fullscreen',
+      'frameLimit',
+      'showFrames',
+      'fovDegrees',
+      'uiScalePercent',
+    ],
   },
   { id: 'game', chaves: ['showHints', 'missionCard', 'autoTool', 'alwaysRun', 'dogCompanion'] },
   { id: 'controls', chaves: ['sensitivity', 'invertY'] },
