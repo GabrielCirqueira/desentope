@@ -53,7 +53,9 @@ export function criarMarco(pai: HTMLElement, areas: readonly IdDoMaterial[]) {
     const parte = pegarLimpoEmPorcentagem(estado) / 100;
     const quantidade = REABERTURA.marcos.filter((lugar) => parte >= lugar).length;
     // Jogo aberto já adiantado não repete a faixa: a primeira leitura só anota onde está.
-    if (alcancado >= 0 && quantidade > alcancado) {
+    // No fim da praça quem avisa é a tela dela.
+    const naCena = regiao === 'plaza' && ['draining', 'done'].includes(estado.finale.etapa);
+    if (alcancado >= 0 && quantidade > alcancado && !naCena) {
       const porcentagem = Math.round((REABERTURA.marcos[quantidade - 1] ?? 1) * 100);
       fila.push({ titulo: t(`banner.milestone.${regiao}`, { porcentagem }), detalhe: '' });
     }

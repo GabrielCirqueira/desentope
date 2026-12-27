@@ -67,8 +67,14 @@
 - **Diferente do plano**: os arquivos citados ficam em `src/regras/lixo/areas/` e `src/desenho/lixo/areas/`; a seta da caçamba, com a mochila cheia, passa na frente da do pedido.
 - **Arquivos**: `src/regras/lixo/areas/ultimos-da-regiao.ts`, `src/desenho/lixo/areas/colunas-dos-ultimos.ts`, `src/interface/painel/mira/qual-seta.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `testes/regras/lixo/ultima-sujeira.test.ts`
 
-### ⏳ Tópico 355 — O final que a praça merece
-- **Status**: Pendente
+### ✅ Tópico 355 — O final que a praça merece
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Na cena do fim só fica o "Pular", que vale desde o começo. A câmera sobe até a praça caber inteira, com ruas e quadras em volta e a cidade na neblina. A água escoa em 8 segundos e leva a lama que sobrou na calçada, recuando para o bueiro. Os oito moradores e passantes chegam um a um, os postes acendem e os pássaros sobem. A foto do Depois é tirada sem água. A nova tela da praça tem o antes e o depois grandes, tempo, lixos, raros, dinheiro ganho e área mais rápida, com "Ir para a Feira" e "Ficar na praça". Na praça pronta a placa mostra lojas fechadas, consertos e pedido no lugar do zero. Partida fechada no meio da cena abre no fim dela.
+- **Verificação**: 4 testes novos em `testes/regras/final/cena-do-fim.test.ts`: 8 segundos, pular em 5 momentos dá no mesmo, salvar no meio e a placa. Fotos olhadas da cena, da tela, do Depois e da praça pronta, no Ultra. Verde-água no chão da foto do Depois: 0,50% (limite de 5%).
+- **Pendente**: Os sons da cena não foram ouvidos. A cena não foi vista em movimento.
+- **Diferente do plano**: A lama que sobrava na calçada também some na cena, sem pagar; antes a praça "limpa" podia acabar com lama em volta. O dinheiro ganho é o do bolso mais o que foi gasto, porque o jogo não guardava essa conta. Saíram os dois avisos "Praça limpa" que repetiam a tela.
+- **Arquivos**: `src/regras/final/{final,resumo-da-praca}.ts`, `src/configuracao/final/cena-final.ts`, `src/desenho/final/antes-e-depois.ts`, `src/desenho/ambiente/ceu/quadras-em-volta.ts`, `src/interface/telas/progresso/resultado-da-praca.ts`, `src/interface/painel/progresso/contador.ts`, `src/regras/moradores/moradores.ts`, `src/regras/partida/partida-salva.ts`
 
 ### ⏳ Tópico 356 — O caminho até a Feira
 - **Status**: Pendente

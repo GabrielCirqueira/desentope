@@ -63,7 +63,8 @@ export function criarPassaros(cena: Scene) {
     new MeshBasicMaterial({ color: b.cor, side: DoubleSide }),
     b.quantidade,
   );
-  return (quantia: number, tempo: number): void => {
+  /** `voo`: 0 no chão, 1 na altura de sempre. */
+  return (quantia: number, tempo: number, voo = 1): void => {
     if (quantia <= 0 && !malha.visible) return;
     for (let i = 0; i < b.quantidade; i++) {
       const angulo =
@@ -72,7 +73,7 @@ export function criarPassaros(cena: Scene) {
       const raio = b.raioEmMetros * (0.55 + espalhar(i * 3) * 0.45);
       posicao.set(
         Math.cos(angulo) * raio,
-        b.alturaEmMetros + espalhar(i * 11) * 4,
+        (b.alturaEmMetros + espalhar(i * 11) * 4) * voo,
         Math.sin(angulo) * raio - 4,
       );
       const abano = 0.4 + 0.6 * Math.abs(Math.sin(tempo * b.abanosPorSegundo * Math.PI + i));

@@ -24,6 +24,8 @@ import { criarTelaDaPausa } from '#interface/telas/menu/pausa';
 import { criarCaderno } from '#interface/telas/missoes/caderno';
 import { criarProgresso } from '#interface/telas/progresso/progresso';
 import { criarResultado } from '#interface/telas/progresso/resultado';
+import { criarResultadoDaPraca } from '#interface/telas/progresso/resultado-da-praca';
+import { idDaMissao } from '#regras/missoes/estado-das-missoes';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
 
@@ -96,6 +98,17 @@ function criarTelaDaLoja({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
   });
 }
 
+function criarTelaDaPraca({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
+  const retomar = () => telas.ir('playing');
+  return criarResultadoDaPraca(ui, {
+    aoFeira() {
+      jogo.fazer({ type: 'marcarMissao', missao: idDaMissao('gate', 'market', 0) });
+      retomar();
+    },
+    aoFicar: retomar,
+  });
+}
+
 export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
   const { ui } = dependencias;
   const jogoNovo = () => {
@@ -131,6 +144,7 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
       },
     }),
     resultado: criarResultado(ui, { aoAndar: retomar, aoNovoJogo: jogoNovo, aoMenu: paraMenu }),
+    resultadoDaPraca: criarTelaDaPraca(dependencias, telas),
     confirmar: criarConfirmar(
       ui,
       () => comecarJogoNovo(dependencias, telas),

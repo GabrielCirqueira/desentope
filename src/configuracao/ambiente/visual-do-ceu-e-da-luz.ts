@@ -40,6 +40,19 @@ export const OLHAR = {
     cor: 0xdfe6ea,
     janelaEmMetros: { x: 2.2, y: 3 },
   },
+  /** As ruas e quadras em volta: só se veem do alto, na abertura, no final e nas fotos. */
+  quadras: {
+    raioEmMetros: 190,
+    elevacaoEmMetros: -0.35,
+    passoEmMetros: 22,
+    ruaEmMetros: 7,
+    /** Os prédios das quadras ficam entre a praça e o horizonte. */
+    predios: { deEmMetros: 44, ateEmMetros: 78, alturaMinimaEmMetros: 5, alcanceEmMetros: 4 },
+    semente: 11,
+    corDaRua: 0x5d6068,
+    corDaCalcada: 0xb9ad98,
+    corDaFaixa: 0xe8e2d0,
+  },
   /** Tom e cor, aplicados no próprio material. */
   grade: {
     exposicao: 0.9,

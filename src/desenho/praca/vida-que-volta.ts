@@ -1,6 +1,7 @@
 // A praça voltando à vida: flores e luminárias por área; pássaros, fonte e borboletas pelo total.
 // Tudo sai do estado: um jogo salvo abre já com o que ele tinha.
 import type { Scene } from 'three';
+import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA as R } from '#configuracao/lixo/area-quase-limpa';
 import { CENTROS_DA_AREA } from '#configuracao/lixo/espalhamento';
 import { elevacaoDoSolEm } from '#desenho/ambiente/clima';
@@ -34,9 +35,14 @@ export function criarVidaDoAmbiente(cena: Scene, modelos: AcervoDeModelos) {
     UNIFORMES_DA_REABERTURA.uAlive.value.set(areas.valor);
     const [asa = 0, agua = 0, terminado = 0] = total.valor;
     flores(areas.valor);
+    const { etapa, segundos } = estado.finale;
     const consertado = estado.reabertura.consertado[CONSERTO_DA_LAMPADA] === true;
-    lampadas(areas.valor, terminado, consertado, elevacaoDoSolEm(parte));
-    passaros(asa, tempo);
+    // Na cena do fim os postes acendem juntos com a água descendo.
+    const acesos = etapa === 'draining' ? Math.min(1, segundos / FINAL.raloEmSegundos) : 1;
+    const vivos = acesos < 1 ? areas.valor.map((valor) => valor * acesos) : areas.valor;
+    lampadas(vivos, terminado * acesos, consertado, elevacaoDoSolEm(parte));
+    const subindo = etapa === 'draining' ? segundos / DESENHO_DO_FINAL.revoadaEmSegundos : 1;
+    passaros(asa, tempo, Math.min(1, subindo));
     borboletas(agua, tempo);
     fonte(agua, tempo);
   };

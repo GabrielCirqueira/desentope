@@ -34,6 +34,13 @@ function registrarSemAcesso(jogo: Jogo): void {
   });
 }
 
+/** O bueiro abriu: a tela da praça. Se era o que faltava na cidade, vale a festa dela. */
+function mostrarPracaPronta(jogo: Jogo, telas: Telas): void {
+  jogo.canal.escutar((evento) => {
+    if (evento.type === 'finalAcabou' && !jogo.estado.terminado) telas.ir('plazaResult');
+  });
+}
+
 /** O que roda depois de cada passo do jogo: a carga perto do portão, a troca de ferramenta e as telas. */
 export function criarDepoisPasso(
   jogo: Jogo,
@@ -43,6 +50,7 @@ export function criarDepoisPasso(
 ): () => void {
   const ferramentaAutomatica = criarFerramentaAutomatica(jogo, guardador);
   registrarSemAcesso(jogo);
+  mostrarPracaPronta(jogo, telas);
   const vibracoes = criarVibracoes(jogo, guardador);
   const carregarAntesPortao = criarCarregarAntesDoPortao(desenho, jogo);
   return criarVigiaDoPasso(jogo, telas, () => {

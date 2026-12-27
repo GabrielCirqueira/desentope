@@ -3,6 +3,7 @@ import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarQuantidade } from '#interface/pecas/formatar';
+import { pegarSobraDaPraca } from '#regras/final/resumo-da-praca';
 import { pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarLimpoEmPorcentagem, pegarSujeiraRestante } from '#regras/partida/progresso';
@@ -36,6 +37,25 @@ function limpoDaqui(estado: EstadoDoJogo, area: number): { nome: string; porcent
     : { nome: t(`region.${estado.regiao}`), porcentagem: pegarLimpoEmPorcentagem(estado) };
 }
 
+/** "3 lojas fechadas, 2 consertos": o que ainda dá para fazer na praça limpa. */
+function escreverSobra({
+  lojas,
+  pedidos,
+  consertos,
+}: NonNullable<ReturnType<typeof pegarSobraDaPraca>>): string {
+  const partes: string[] = [];
+  if (lojas > 0)
+    partes.push(lojas === 1 ? t('hud.leftShop') : t('hud.leftShops', { quantidade: lojas }));
+  if (consertos > 0)
+    partes.push(
+      consertos === 1 ? t('hud.leftRepair') : t('hud.leftRepairs', { quantidade: consertos }),
+    );
+  if (pedidos > 0) partes.push(t('hud.leftRequest'));
+  // Cada parte fica inteira na mesma linha.
+  const linhas = partes.map((parte) => parte.replaceAll(' ', '\u00a0'));
+  return linhas.join(', ') || t('hud.allDone');
+}
+
 /** A placa da "sujeira restante". Devolve também a caixa, onde a barra da área se prende. */
 export function criarContador(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'contador');
@@ -59,12 +79,21 @@ export function criarContador(pai: HTMLElement) {
     atualizar(estado: EstadoDoJogo, area: number): void {
       if (estado.regiao !== 'plaza') {
         const { nome, porcentagem } = limpoDaqui(estado, area);
+        caixa.classList.remove('pronto');
         titulo.set(t('hud.areaClean', { nome }));
         texto.set(t('hud.percent', { porcentagem }));
         // De volta à praça, o número pula direto, sem mostrar queda.
         mostrado = -1;
         escrito = -1;
         alvo = -1;
+        return;
+      }
+      const sobraDaPraca = pegarSobraDaPraca(estado);
+      caixa.classList.toggle('pronto', sobraDaPraca !== null);
+      if (sobraDaPraca) {
+        titulo.set(t('hud.plazaClean'));
+        texto.set(escreverSobra(sobraDaPraca));
+        escrito = -1;
         return;
       }
       titulo.set(t('hud.dirtLeft'));

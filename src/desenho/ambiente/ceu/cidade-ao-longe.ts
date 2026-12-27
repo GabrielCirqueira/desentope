@@ -18,7 +18,7 @@ const MULTIPLICADOR_DO_LCG = 16_807;
 const MODULO_DO_LCG = 2_147_483_647;
 
 /** Sorteio com semente fixa: a cidade ao longe é a mesma em toda partida. */
-function criarSorteio(semente: number): () => number {
+export function criarSorteio(semente: number): () => number {
   let estado = semente;
   return () => {
     estado = (estado * MULTIPLICADOR_DO_LCG) % MODULO_DO_LCG;
@@ -27,7 +27,7 @@ function criarSorteio(semente: number): () => number {
 }
 
 /** As janelas nascem no material: a face lateral escurece em retângulos, sem textura. */
-function materialDaJanela(): MeshLambertMaterial {
+export function materialDaJanela(): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color: S.cor });
   material.onBeforeCompile = (sombreador) => {
     sombreador.vertexShader = sombreador.vertexShader

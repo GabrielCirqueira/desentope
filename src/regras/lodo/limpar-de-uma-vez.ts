@@ -22,6 +22,17 @@ export function limparCirculo(lodo: Lodo, x: number, z: number, raioEmMetros: nu
   lodo.version += 1;
 }
 
+/** Tudo que está mais longe do ponto do que isto fica limpo: a lama recua para o bueiro. */
+export function limparPorFora(lodo: Lodo, x: number, z: number, raioEmMetros: number): void {
+  const grade = LODO.tamanhoDaGrade;
+  for (let k = 0; k < lodo.casas.length; k++) {
+    if ((lodo.casas[k] ?? 0) === 0) continue;
+    const longe = Math.hypot(xDaCelula(k % grade) - x, zDaCelula(Math.floor(k / grade)) - z);
+    if (longe > raioEmMetros) definirCelula(lodo, k, 0);
+  }
+  lodo.version += 1;
+}
+
 /** A área acabou: o resto do lodo dela sai de uma vez. */
 export function limparZona(lodo: Lodo, zona: number): void {
   const { zonas } = lodo;

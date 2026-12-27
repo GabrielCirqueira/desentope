@@ -2,7 +2,7 @@
 // Não guarda foto em lugar nenhum: desenha na hora de mostrar o resultado.
 
 import { PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
-import { MUNDO } from '#configuracao/agua/agua-na-tela';
+import { DESENHO_DO_FINAL } from '#configuracao/final/cena-final';
 import { ABERTURA } from '#configuracao/jogador/camera';
 import { TOM_DO_LODO } from '#configuracao/regioes/aparencia-das-regioes';
 import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
@@ -35,8 +35,8 @@ export function fotografarComparacao(
     const mostrado = [tom.x, tom.y, tom.z] as const;
     tom.set(...TOM_DO_LODO[regiao]);
     UNIFORMES_DA_REABERTURA.uAlive.value.fill(sujo ? 0 : 1);
-    const agua = sujo ? BASE_DA_PRACA.aguaEmMetros : MUNDO.aguaDoFinalDaPracaEmMetros;
-    definirAgua(regiao === 'park' ? 0 : agua);
+    // O depois é depois de tudo: a água já escoou.
+    definirAgua(sujo && regiao !== 'park' ? BASE_DA_PRACA.aguaEmMetros : 0);
     refletir(cena, camera);
     desenhista.clear();
     desenhista.render(cena, camera);
@@ -47,10 +47,10 @@ export function fotografarComparacao(
     return imagem;
   };
 
-  // De tão alto, a névoa lavaria a foto inteira: afasta só durante as duas.
-  const neblina = cena.fog as { perto: number; longe: number } | null;
-  const alcance = neblina ? { perto: neblina.perto, longe: neblina.longe } : null;
-  if (neblina) Object.assign(neblina, { near: 1e4, far: 2e4 });
+  // De tão alto, a névoa de sempre lavaria a foto: ela fica só na cidade em volta.
+  const neblina = cena.fog as { near: number; far: number } | null;
+  const alcance = neblina ? { near: neblina.near, far: neblina.far } : null;
+  if (neblina) Object.assign(neblina, DESENHO_DO_FINAL.neblinaDaFoto);
   const images = { antes: foto(true), depois: foto(false) };
   if (neblina && alcance) Object.assign(neblina, alcance);
   return images;

@@ -124,6 +124,8 @@ export function criarPainel(pai: HTMLElement): Painel {
       missoes.reagir(evento);
     },
     atualizar(estado) {
+      // Na cena do fim só fica o "Pular".
+      raiz.classList.toggle('na-cena', estado.finale.etapa === 'draining');
       for (const parte of partes) parte.atualizar(estado);
       const agora = performance.now();
       // Escondida, a interface não gasta o tempo dos avisos; com os cartões abertos, eles esperam.

@@ -36,6 +36,14 @@ function mostrarResultado(desenhos: Desenhos, dependencias: DependenciasDoFluxo)
     .catch((erro: unknown) => console.error('Fotos do antes e depois falharam', erro));
 }
 
+/** A tela do fim: a da cidade ou a da praça. */
+function mostrarFim(tela: Tela, desenhos: Desenhos, dependencias: DependenciasDoFluxo): void {
+  const { estado } = dependencias.jogo;
+  if (tela === 'result') mostrarResultado(desenhos, dependencias);
+  if (tela === 'plazaResult')
+    desenhos.resultadoDaPraca.mostrar(estado, dependencias.desenho.comparar(estado));
+}
+
 export function mostrarTela(
   tela: Tela,
   desenhos: Desenhos,
@@ -50,7 +58,7 @@ export function mostrarTela(
     if (pegarDicaAtiva(estado) === 'collection') dependencias.jogo.fazer({ type: 'abrirColecao' });
     desenhos.pausado.mostrar(estado);
   }
-  if (tela === 'result') mostrarResultado(desenhos, dependencias);
+  mostrarFim(tela, desenhos, dependencias);
   if (tela === 'shop') desenhos.shop.abrir(estado);
   if (tela === 'collection') {
     dependencias.jogo.fazer({ type: 'abrirColecao' });

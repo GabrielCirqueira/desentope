@@ -13,13 +13,14 @@ export type Tela =
   | 'credits'
   | 'help'
   | 'missions'
-  | 'result';
+  | 'result'
+  | 'plazaResult';
 
 /** Para onde cada tela pode ir. O que não está aqui é proibido. */
 export const PASSAGENS: Readonly<Record<Tela, readonly Tela[]>> = {
   title: ['menu', 'playing'],
   menu: ['playing', 'options', 'confirm', 'achievements', 'credits', 'help'],
-  playing: ['paused', 'shop', 'collection', 'map', 'missions', 'result'],
+  playing: ['paused', 'shop', 'collection', 'map', 'missions', 'result', 'plazaResult'],
   paused: ['playing', 'options', 'menu', 'achievements', 'help', 'missions'],
   options: ['menu', 'paused'],
   confirm: ['menu', 'playing', 'result'],
@@ -31,6 +32,7 @@ export const PASSAGENS: Readonly<Record<Tela, readonly Tela[]>> = {
   help: ['menu', 'paused'],
   missions: ['playing', 'paused'],
   result: ['playing', 'menu', 'confirm'],
+  plazaResult: ['playing'],
 };
 
 /** As telas abertas por cima de outra, que voltam para ela. */
@@ -43,10 +45,11 @@ const CAMADAS: readonly Tela[] = [
   'missions',
 ];
 
+const VOLTAM_AO_JOGO: readonly Tela[] = ['paused', 'shop', 'collection', 'map', 'plazaResult'];
+
 /** Telas de onde o Esc volta um passo; `previous` é a tela de onde se veio. */
 function alvoDoFundo(atual: Tela, anterior: Tela): Tela | null {
-  if (atual === 'paused' || atual === 'shop' || atual === 'collection' || atual === 'map')
-    return 'playing';
+  if (VOLTAM_AO_JOGO.includes(atual)) return 'playing';
   return CAMADAS.includes(atual) ? anterior : null;
 }
 

@@ -53,9 +53,9 @@ function vigiarFoco(pausa: Pausa, salvar: () => void): void {
 function mostrarFotosDaRegiao(ui: HTMLElement, jogo: Jogo, desenho: DesenhoDaCena): void {
   const mostrar = criarFotoDaRegiao(ui);
   jogo.canal.escutar((evento) => {
-    const praca = evento.type === 'finalAcabou';
-    if (!praca && evento.type !== 'regiaoLimpa') return;
-    if (!jogo.estado.terminado) mostrar(desenho.comparar(jogo.estado));
+    // A praça tem a tela dela, com os números.
+    if (evento.type === 'regiaoLimpa' && !jogo.estado.terminado)
+      mostrar(desenho.comparar(jogo.estado));
   });
 }
 

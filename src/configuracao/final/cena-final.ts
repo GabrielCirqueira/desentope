@@ -4,8 +4,12 @@ export const FINAL = {
   seguradaEmSegundos: 5,
   /** Soltando, quanto do progresso volta por segundo segurado perdido. */
   taxaDaSoltura: 0.5,
-  raloEmSegundos: 15,
-  segundosParaPularDepois: 3,
+  raloEmSegundos: 8,
+  /** A lama que sobrou na calçada recua para o bueiro, a partir desta distância. */
+  lamaAteEmMetros: 38,
+  levarLamaACadaEmSegundos: 0.2,
+  /** Enquanto a água desce, chega um morador a cada tanto, em roda no bueiro. */
+  morador: { chegaACadaEmSegundos: 0.5, raioEmMetros: 6.5 },
   /** Só vale segurar para soltar o tampão perto dele. */
   alcanceDoTampaoEmMetros: 4,
   /** A festa na fonte, antes da tela final. */
@@ -34,11 +38,15 @@ export const DESENHO_DO_FINAL = {
   rodopioDoEstouroEmRadianos: 6,
   /** O bueiro grande, no meio da praça: o tampão, o redemoinho e a câmera do final ficam nele. */
   center: { x: 0, z: -4 },
+  /** A praça nítida e a cidade em volta sumindo. */
+  neblinaDaFoto: { near: 95, far: 260 },
+  /** Os pássaros sobem do chão enquanto a água desce. */
+  revoadaEmSegundos: 4,
   camera: {
-    // O mesmo ponto da abertura: é dele que se vê o quanto a praça mudou.
-    position: [14, 52, 46],
-    alvo: [0, 0, -4],
-    subidaEmSegundos: 2.5,
+    // Por cima do telhado do sul: a praça enche a tela e os prédios tapam o que há atrás.
+    position: [9, 34, 31],
+    alvo: [0, 0, -5],
+    subidaEmSegundos: 2,
     voltaEmSegundos: 1.5,
   },
   redemoinho: {

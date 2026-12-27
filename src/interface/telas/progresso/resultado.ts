@@ -19,7 +19,7 @@ export interface MelhorRegistro {
   ehNovo: boolean;
 }
 
-type Numero = readonly [value: string, label: ChaveDoTexto];
+export type Numero = readonly [value: string, label: ChaveDoTexto];
 
 function pegarNumeros(estado: EstadoDoJogo, { ehNovo }: MelhorRegistro): readonly Numero[] {
   const resumo = pegarResumoDaCidade(estado);
@@ -64,7 +64,7 @@ function criarPares(tela: HTMLElement, escolher: (images: FotosDaRegiao['images'
 }
 
 /** As duas fotos, o rodo no lugar do corte e o controle invisível por cima. */
-function criarComparar(tela: HTMLElement) {
+export function criarComparar(tela: HTMLElement) {
   const imagem = (pai: HTMLElement, className: string, alt: string): HTMLImageElement => {
     const elemento = criarElemento(pai, className, 'img') as HTMLImageElement;
     elemento.alt = alt;
@@ -110,6 +110,15 @@ function criarBotoes(cartao: HTMLElement, tratadores: TratadoresDoResultado): HT
   return caminhada;
 }
 
+export function escreverNumeros(lista: HTMLElement, numeros: readonly Numero[]): void {
+  lista.replaceChildren();
+  for (const [valor, rotulo] of numeros) {
+    const item = criarElemento(lista, '');
+    criarElemento(item, '', 'dt').textContent = t(rotulo);
+    criarElemento(item, '', 'dd').textContent = valor;
+  }
+}
+
 export function criarResultado(pai: HTMLElement, tratadores: TratadoresDoResultado) {
   const tela = criarElemento(pai, 'tela tela-de-resultado');
   tela.hidden = true;
@@ -133,12 +142,7 @@ export function criarResultado(pai: HTMLElement, tratadores: TratadoresDoResulta
       titulo.textContent = t(estado.cidadePerfeita ? 'result.titlePerfect' : 'result.titleCity');
       agradecimento.textContent = estado.cidadePerfeita ? t('result.thanks') : '';
       agradecimento.hidden = !estado.cidadePerfeita;
-      lista.replaceChildren();
-      for (const [valor, rotulo] of pegarNumeros(estado, registro)) {
-        const item = criarElemento(lista, '');
-        criarElemento(item, '', 'dt').textContent = t(rotulo);
-        criarElemento(item, '', 'dd').textContent = valor;
-      }
+      escreverNumeros(lista, pegarNumeros(estado, registro));
       tela.hidden = false;
       caminhada.focus();
     },

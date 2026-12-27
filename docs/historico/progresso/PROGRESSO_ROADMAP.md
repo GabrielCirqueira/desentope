@@ -377,7 +377,7 @@
 | 352 | Um começo que anima | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 353 | Ralo em 3 segundos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 354 | A última sujeira aparece | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 355 | O final que a praça merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 355 | O final que a praça merece | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 356 | O caminho até a Feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 357 | Pedido que conta sozinho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 358 | Pedido que se entende | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

@@ -2,6 +2,7 @@
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
+import { limparPorFora, limparZona } from '#regras/lodo/limpar-de-uma-vez';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -29,7 +30,17 @@ export function comecarFinal(estado: EstadoDoJogo): void {
   else estado.finale = { etapa: 'done', segundos: 0 };
 }
 
+/** A água leva a lama que ficou na calçada e no meio, aos poucos, até a cena acabar. */
+function levarLama({ lodo }: EstadoDoJogo, antes: number, agora: number): void {
+  const cada = FINAL.levarLamaACadaEmSegundos;
+  if (Math.floor(antes / cada) === Math.floor(agora / cada)) return;
+  const { x, z } = DESENHO_DO_FINAL.center;
+  const falta = Math.max(0, 1 - agora / FINAL.raloEmSegundos);
+  limparPorFora(lodo, x, z, FINAL.lamaAteEmMetros * falta);
+}
+
 function terminar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  for (let zona = 0; zona < estado.lodo.restante.length; zona++) limparZona(estado.lodo, zona);
   // O bueiro da praça é o primeiro final, não o último: o jogo só encerra com as três regiões limpas.
   estado.finale = { etapa: 'done', segundos: 0 };
   eventos.push({ type: 'finalAcabou' });
@@ -95,13 +106,14 @@ export function atualizarFinal(
     estado.finale = { etapa: 'draining', segundos: 0 };
     eventos.push({ type: 'tampaoPuxado' });
   } else if (final.etapa === 'draining') {
+    levarLama(estado, final.segundos, final.segundos + dtEmSegundos);
     final.segundos += dtEmSegundos;
     if (final.segundos >= FINAL.raloEmSegundos) terminar(estado, eventos);
   }
 }
 
 export function podePularFinal({ finale: final }: EstadoDoJogo): boolean {
-  return final.etapa === 'draining' && final.segundos >= FINAL.segundosParaPularDepois;
+  return final.etapa === 'draining';
 }
 
 export function pularFinal(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {

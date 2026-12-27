@@ -55,6 +55,11 @@ export function criarDicas(pai: HTMLElement) {
     criarElemento(caixa, '', 'span').textContent = t(`hint.${dica}`);
   };
 
+  const escolherOutra = (estado: EstadoDoJogo) => {
+    if (!ligado) return null;
+    return lentoRestante > 0 ? 'slow' : pegarDicaAtiva(estado, calada);
+  };
+
   return {
     definirLigado(valor: boolean): void {
       ligado = valor;
@@ -68,12 +73,12 @@ export function criarDicas(pai: HTMLElement) {
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       lentoRestante -= segundos;
-      if (!ligado) return;
+      // O "Pular" fica a cena inteira, mesmo com as dicas desligadas.
+      const pular = pegarConvite(estado) === 'skip';
+      if (!ligado && !pular && mostrado !== 'skip') return;
       contar(segundos);
       // As outras ações aparecem embaixo da mira.
-      const pular = pegarConvite(estado) === 'skip' && !calada('skip');
-      const licao = pular ? 'skip' : pegarDicaAtiva(estado, calada);
-      const proximo = lentoRestante > 0 ? 'slow' : licao;
+      const proximo = pular ? 'skip' : escolherOutra(estado);
       if (proximo === mostrado) return;
       mostrado = proximo;
       caixa.hidden = !proximo;

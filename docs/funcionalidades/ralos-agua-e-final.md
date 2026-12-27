@@ -7,8 +7,10 @@ Cada área tem um **ralo** entupido no centro. Ele libera quando faltam até 10%
 Com as 8 áreas prontas, o **tampão** do bueiro do meio se solta:
 
 1. segura-se o botão por 5 segundos, a até 4 metros dele;
-2. a câmera sobe e a água escoa em 15 segundos (dá para pular depois de 3);
-3. uma foto mostra a praça antes e depois.
+2. o painel some, a câmera sobe até a praça inteira caber na tela e a água escoa em 8 segundos, levando a lama que sobrou na calçada. Enquanto isso os moradores chegam, os postes acendem e os pássaros levantam voo. O "Pular" vale desde o começo;
+3. a tela da praça mostra o antes e o depois, o tempo, os lixos, os raros, o dinheiro ganho e a área mais rápida, com os botões "Ir para a Feira" e "Ficar na praça".
+
+Na praça pronta, a placa da sujeira dá lugar ao que ainda dá para fazer: lojas fechadas, consertos e pedido. Fechar o jogo no meio da cena abre a partida já no fim dela.
 
 O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. Com tudo consertado, aberto e plantado, é a **Cidade 100%**, com fogos e um troféu. Quem terminou sem os 100% pode continuar passeando e completar depois.
 
@@ -18,6 +20,8 @@ O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. C
 - `src/regras/final/final.ts` leva o fim por etapas: `none`, `plug`, `draining`, `done`.
 - `src/desenho/agua/agua.ts`, `src/desenho/agua/reflexo.ts` e `src/desenho/agua/redemoinho.ts` desenham a água. `src/desenho/agua/farois-dos-ralos.ts` é o brilho que chama de longe.
 - `src/desenho/final/final.ts` racha o tampão. `src/desenho/final/antes-e-depois.ts` desenha a praça duas vezes para a foto.
+- `src/regras/final/resumo-da-praca.ts` faz as contas da tela da praça e da placa. `src/interface/telas/progresso/resultado-da-praca.ts` é a tela.
+- `src/desenho/ambiente/ceu/quadras-em-volta.ts` põe as ruas e quadras em volta, que só se veem do alto.
 
 Exemplo: soltar o botão no meio do tampão não perde tudo. O progresso volta devagar, à metade da velocidade.
 

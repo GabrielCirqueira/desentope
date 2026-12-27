@@ -59,6 +59,11 @@
   padding: calc(5 * var(--u)) 0 calc(9 * var(--u));
   font: 900 calc(76 * var(--u)) / 1 var(--titulo);
 }
+.contador.pronto .contador-placa span {
+  padding: calc(14 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+  font-size: calc(29 * var(--u));
+  line-height: 1.15;
+}
 .area {
   width: calc(316 * var(--u));
   margin-top: calc(5 * var(--u));
@@ -150,4 +155,13 @@
   margin-right: calc(22 * var(--u));
   font-size: calc(46 * var(--u));
   color: var(--amarelo);
+}
+/* Praça pronta: a placa diz o que sobrou para fazer. */
+.contador.pronto .queda,
+.contador.pronto .area {
+  display: none;
+}
+/* Na cena do fim só fica o "Pular". */
+.hud.na-cena > :not(.dica, .cortina) {
+  display: none;
 }

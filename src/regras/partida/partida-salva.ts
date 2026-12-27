@@ -1,5 +1,7 @@
 // O que vai para o arquivo salvo e como a partida volta dele.
+
 import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
+import { FINAL } from '#configuracao/final/cena-final';
 import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDoRaro } from '#configuracao/raros/raros';
 import { pegarNivelDaAgua } from '#regras/agua/agua';
@@ -170,7 +172,9 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
   Object.assign(estado, salvo);
   Object.assign(estado.carrinho, carrinho);
   estado.done = { ...estado.done, ...pronto };
-  estado.finale = { etapa: etapaDoFinal, segundos: 0 };
+  // Fechou o jogo no meio da cena: abre já no fim dela.
+  const segundos = etapaDoFinal === 'draining' ? FINAL.raloEmSegundos : 0;
+  estado.finale = { etapa: etapaDoFinal, segundos };
   aplicarAlvos(estado, retrato);
   estado.lodo = decodificarLodo(dadosDe(estado), lodo, estado.alvos);
   const primeiro = Math.max(

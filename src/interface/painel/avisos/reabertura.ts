@@ -88,8 +88,6 @@ function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): TextoDoAviso
       return evento.primeiraVez && evento.regiao === 'market' ? FALA_DA_CHEGADA : null;
     case 'brinquedoUsado':
       return { titulo: t(`toy.${evento.id}` as ChaveDoTexto), detalhe: '', tipo: 'pedido' };
-    case 'finalAcabou':
-      return { titulo: t('city.plaza'), detalhe: t('city.plazaDetail'), tipo: 'loja' };
     case 'cidadeLimpa':
       return {
         titulo: t(evento.perfeito ? 'city.perfect' : 'city.cleaned'),

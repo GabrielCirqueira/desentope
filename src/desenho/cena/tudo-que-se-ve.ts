@@ -6,6 +6,7 @@ import { PLANTIO } from '#configuracao/parque/plantio';
 import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import { DESENHO_DA_REGIAO } from '#configuracao/regioes/aparencia-das-regioes';
 import { acrescentarHorizonte } from '#desenho/ambiente/ceu/cidade-ao-longe';
+import { acrescentarQuadras } from '#desenho/ambiente/ceu/quadras-em-volta';
 import { acrescentarTodoLugar, hospedarRegioes } from '#desenho/cena/cena-das-regioes';
 import type { criarCeuEAgua } from '#desenho/cena/ceu-e-agua';
 import {
@@ -46,6 +47,7 @@ export function criarPartes(
   const fora = new Set(cena.children);
   const lojasReabrindo = acrescentarPraca(cena, modelos);
   acrescentarHorizonte(cena);
+  acrescentarQuadras(cena);
   const alvos = criarAnfitriaoDosAlvos(cena, modelos, ajuste);
   const reabertura = criarReabertura(cena);
   const todoLugar = acrescentarTodoLugar(cena, fora);

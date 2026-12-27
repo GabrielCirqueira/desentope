@@ -1,5 +1,6 @@
 // Quem já chegou à cidade e onde cada um está.
 import { COMPRAS } from '#configuracao/feira/fregueses';
+import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import {
   FESTA,
@@ -50,15 +51,28 @@ export function chegouDoMorador(estado: EstadoDoJogo, id: IdDoMorador): boolean 
 const festejando = (estado: EstadoDoJogo): boolean =>
   estado.regiao === 'plaza' && (estado.reabertura.festaEmSegundos ?? 0) > 0;
 
+function emRoda({ x, z }: { x: number; z: number }, raio: number, assento: number): PoseDoMorador {
+  const angulo = (assento / (MORADORES.length + PASSANTES.length)) * Math.PI * 2;
+  const dx = Math.sin(angulo) * raio;
+  const dz = Math.cos(angulo) * raio;
+  return { x: x + dx, z: z + dz, andando: false, virado: Math.atan2(-dx, -dz), party: true };
+}
+
 /** Na festa, os quatro moradores e quem passeia fazem uma roda em volta da fonte. */
 function naFesta(estado: EstadoDoJogo, assento: number): PoseDoMorador {
   const fonte = dadosDe(estado).consertos[FESTA.consertoDaFonte];
-  const { x, z } = fonte ?? REABERTURA.fountain;
-  const angulo = (assento / (MORADORES.length + PASSANTES.length)) * Math.PI * 2;
-  const dx = Math.sin(angulo) * FESTA.raioEmMetros;
-  const dz = Math.cos(angulo) * FESTA.raioEmMetros;
-  return { x: x + dx, z: z + dz, andando: false, virado: Math.atan2(-dx, -dz), party: true };
+  return emRoda(fonte ?? REABERTURA.fountain, FESTA.raioEmMetros, assento);
 }
+
+/** Na cena do fim, um por um, todos em volta do bueiro. */
+function naCenaDoFim(estado: EstadoDoJogo, assento: number): PoseDoMorador | null {
+  const { chegaACadaEmSegundos, raioEmMetros } = FINAL.morador;
+  if (estado.finale.segundos < (assento + 1) * chegaACadaEmSegundos) return null;
+  return emRoda(DESENHO_DO_FINAL.center, raioEmMetros, assento);
+}
+
+const escoando = (estado: EstadoDoJogo): boolean =>
+  estado.regiao === 'plaza' && estado.finale.etapa === 'draining';
 
 /** O vaivém entre duas paradas, esperando em cada uma. `t` é o tempo dentro do ciclo. */
 function ritmo(paradas: RegrasDoMorador['paradas'], t: number): PoseDoMorador {
@@ -113,6 +127,11 @@ export function poseDoMorador(estado: EstadoDoJogo, id: IdDoMorador): PoseDoMora
       estado,
       MORADORES.findIndex((regras) => regras.id === id),
     );
+  if (escoando(estado))
+    return naCenaDoFim(
+      estado,
+      MORADORES.findIndex((regras) => regras.id === id),
+    );
   if (!chegouDoMorador(estado, id)) return null;
   const indice = MORADORES.findIndex((regras) => regras.id === id);
   const regras = MORADORES[indice];
@@ -130,6 +149,9 @@ export function poseDoPassante(estado: EstadoDoJogo, indice: number): PoseDoMora
   const regras = PASSANTES[indice];
   if (!regras || estado.regiao !== 'plaza') return null;
   if (festejando(estado)) return naFesta(estado, MORADORES.length + indice);
-  if (estado.reabertura.shopOpen.filter(Boolean).length < regras.lojas) return null;
+  if (escoando(estado)) return naCenaDoFim(estado, MORADORES.length + indice);
+  // Praça pronta chama gente mesmo com as lojas fechadas.
+  const abertas = estado.reabertura.shopOpen.filter(Boolean).length;
+  if (estado.finale.etapa !== 'done' && abertas < regras.lojas) return null;
   return ritmo(regras.paradas, estado.segundosJogados + indice * 29 + 11);
 }
