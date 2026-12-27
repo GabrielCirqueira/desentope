@@ -33,7 +33,7 @@ function barracasDe(dados: DadosDaRegiao): readonly (Obstaculo | null)[] {
   return lista;
 }
 
-function dentroDeParedeQueMuda(estado: EstadoDoJogo, x: number, z: number): boolean {
+export function dentroDeParedeQueMuda(estado: EstadoDoJogo, x: number, z: number): boolean {
   const lista = barracasDe(dadosDe(estado));
   for (let i = 0; i < lista.length; i++) {
     const barraca = lista[i];

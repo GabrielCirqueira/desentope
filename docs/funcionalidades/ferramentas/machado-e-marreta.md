@@ -15,7 +15,7 @@ No ponto mais alto a borda da marreta acende. Ao bater, a ferramenta para por 0,
 
 Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16%. Só para de crescer quando um golpe já leva o monte inteiro. O primeiro golpe depois de comprar um nível da marreta aparece maior, uma vez.
 
-A peça só sai quando a ferramenta encosta, não quando se clica. Antes de quebrar, ela mostra rachaduras.
+A peça só sai quando a ferramenta encosta, não quando se clica. Antes de quebrar, ela mostra rachaduras. Os pedaços voam para os lados e para longe: nenhum chega a menos de 1,2 metro dos olhos nem ocupa mais de 15% da altura da tela (`src/desenho/ferramentas/golpe/longe-da-camera.ts`).
 
 | Nível | Machado | Marreta |
 |---|---|---|

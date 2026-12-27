@@ -11,12 +11,12 @@ A gente que volta quando a praça melhora, o cachorro Caramelo e o gato.
 
 Na feira e no parque, os quatro aparecem no primeiro conserto. Andam devagar entre dois pontos, param e olham por um instante quem passa a até 4 metros. Acenam só ao chegar e quando algo perto é consertado; no resto do tempo cruzam as mãos, põem no bolso, olham em volta ou o celular (`src/desenho/moradores/descanso.ts`). A cada duas lojas abertas vem mais uma pessoa passear. Com as oito abertas, há festa na fonte.
 
-O **Caramelo** entra depois do pedido do Léo. Segue a pessoa a 3 metros, senta quando ela para e late para um raro escondido a até 10 metros. O **gato** dorme nos cantos limpos, muda de lugar a cada 5 minutos e foge de quem corre perto. E faz carinho nos dois.
+O **Caramelo** entra depois do pedido do Léo. Segue a pessoa a 3 metros, dá a volta em montes e objetos grandes, senta quando ela para e late para um raro escondido a até 10 metros. O **gato** dorme nos cantos limpos, muda de lugar a cada 5 minutos e foge de quem corre perto. E faz carinho nos dois.
 
 ## Como funciona
 O lugar de cada morador não é guardado: sai de uma conta com o relógio da partida, em `src/regras/moradores/moradores.ts`. A mesma hora dá sempre o mesmo lugar.
 
-Os bichos se movem a cada passo: `src/regras/moradores/cachorro.ts` e `src/regras/moradores/gato.ts`, chamados por `src/regras/moradores/bichos.ts`.
+Os bichos se movem a cada passo: `src/regras/moradores/cachorro.ts` e `src/regras/moradores/gato.ts`, chamados por `src/regras/moradores/bichos.ts`. O caminho do cachorro entre os montes sai de `src/regras/moradores/contornar-montes.ts` e `src/regras/moradores/achar-desvio.ts`.
 
 No desenho, `src/desenho/moradores/multidao.ts` desenha toda a gente em grupo, `src/desenho/moradores/uma-pessoa.ts` cuida da chegada e da saída, e `src/desenho/moradores/movimentos.ts` mexe braços, pernas e cabeça. Quem senta usa uma cópia das pernas e do corpo já dobrada, feita na carga por `src/desenho/moradores/corpo-sentado.ts`.
 

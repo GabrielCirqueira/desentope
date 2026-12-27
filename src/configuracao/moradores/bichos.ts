@@ -16,6 +16,17 @@ export const CACHORRO = {
   pontoEmSegundos: 3,
   latidoDoSegundoEmSegundos: 0.5,
   intervaloDoPontoEmSegundos: 40,
+  /** Dá a volta em montes e objetos grandes com esta folga. */
+  desvio: {
+    folgaEmMetros: 0.3,
+    /** O caminho é procurado em casas deste tamanho, num quadrado em volta dele. */
+    casaEmMetros: 0.5,
+    casasPorLado: 81,
+    /** De quanto em quanto tempo procura de novo: a pessoa anda. */
+    intervaloEmSegundos: 0.8,
+    /** Pessoa em cima de um monte: a esta distância dela o monte não fecha o caminho. */
+    chegadaEmMetros: 2,
+  },
 } as const;
 
 export const GATO = {

@@ -3,7 +3,7 @@
 import { CACHORRO } from '#configuracao/moradores/bichos';
 import { VIDA_DO_PARQUE } from '#configuracao/parque/visitantes';
 import { PEDIDO, PEDIDOS } from '#configuracao/pedidos/pedidos';
-import { andarPara } from '#regras/moradores/estado-dos-bichos';
+import { andarContornando, sairDoMonte } from '#regras/moradores/contornar-montes';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -64,7 +64,14 @@ function procurarOsso(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[])
   cachorro.sentando = false;
   if (longe > posicaoEmMetros) {
     const velocidade = CACHORRO.troteEmMetrosPorSegundo * dt;
-    andarPara(estado, cachorro, monte.x, monte.z, Math.min(velocidade, longe - posicaoEmMetros));
+    andarContornando(
+      estado,
+      cachorro,
+      monte.x,
+      monte.z,
+      Math.min(velocidade, longe - posicaoEmMetros),
+      dt,
+    );
     if (cachorro.andando) return true;
   }
   cachorro.andando = false;
@@ -89,8 +96,11 @@ export function seguir(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]
     const bloqueado = dadosDe(estado).obstaculos.batidas(x, z);
     cachorro.x = bloqueado ? jogador.x : x;
     cachorro.z = bloqueado ? jogador.z : z;
+    sairDoMonte(estado, cachorro);
     return;
   }
+  // O monte pode ter nascido ou voltado em cima dele numa partida aberta.
+  sairDoMonte(estado, cachorro);
   if (procurarOsso(estado, dt, eventos) || apontar(estado, dt, eventos)) return;
   const ainda = Math.hypot(movimento.vx, movimento.vz) < CACHORRO.aindaEmMetrosPorSegundo;
   // A folga evita que um resto de conta o deixe andando parado, sem nunca sentar.
@@ -107,11 +117,12 @@ export function seguir(estado: EstadoDoJogo, dt: number, eventos: EventoDoJogo[]
     longe > CACHORRO.corridaDepoisEmMetros
       ? CACHORRO.corridaEmMetrosPorSegundo
       : CACHORRO.troteEmMetrosPorSegundo;
-  andarPara(
+  andarContornando(
     estado,
     cachorro,
     jogador.x,
     jogador.z,
     Math.min(velocidade * dt, longe - CACHORRO.acompanhamentoEmMetros),
+    dt,
   );
 }

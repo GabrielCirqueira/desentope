@@ -3,6 +3,7 @@
 import { type Object3D, Vector4 } from 'three';
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { ABAS } from '#configuracao/lodo/sensacao-de-limpar';
+import { dentroDeParedeQueMuda } from '#regras/jogador/paredes-que-mudam';
 import { esfregarLargura, pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -35,13 +36,16 @@ export function esticarAba(meiaDoModelo: number, meiaDaFaixa: number): number {
   return Math.max(ABAS.menorEsticada, (meiaDaFaixa - corpo) / (meiaDoModelo - corpo));
 }
 
-/** Do meio até a parede daquele lado, no máximo `meia`. */
+/** Do meio até a parede ou a barraca daquele lado, no máximo `meia`. */
 function medirLivre(estado: EstadoDoJogo, cabeca: Object3D, lado: number, meia: number): number {
   const { obstaculos } = dadosDe(estado);
   const aoLadoX = Math.cos(cabeca.rotation.y) * lado;
   const aoLadoZ = -Math.sin(cabeca.rotation.y) * lado;
-  const bate = (longe: number): boolean =>
-    obstaculos.batidas(cabeca.position.x + aoLadoX * longe, cabeca.position.z + aoLadoZ * longe);
+  const bate = (longe: number): boolean => {
+    const x = cabeca.position.x + aoLadoX * longe;
+    const z = cabeca.position.z + aoLadoZ * longe;
+    return obstaculos.batidas(x, z) || dentroDeParedeQueMuda(estado, x, z);
+  };
   // Em cima de coisa baixa, como a grade do bueiro, não há vão: a aba fica aberta.
   if (bate(0)) return meia;
   // A parede já conta com a folga da pessoa: a aba chega mais perto dela que os pés.

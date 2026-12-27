@@ -68,11 +68,12 @@ function esconderTudo(cabecas: ReturnType<typeof criarCabecasDoChao>): void {
   }
 }
 
-/** Abrindo uma loja, as mãos estão no pé de cabra. */
+/** Abrindo uma loja, as mãos estão no pé de cabra; empurrando o carrinho, nele. */
 const estaNaMao = (estado: EstadoDoJogo): boolean =>
   estado.ferramentaDoChao.equipado &&
   !estaAlavancando(estado) &&
   !ehPlantio(estado) &&
+  !estado.carrinho.segurado &&
   !estado.brinquedos.passeio;
 
 /** Reaproveitada a cada quadro. */

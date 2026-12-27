@@ -60,8 +60,13 @@
 - **Pendente**: O riscado que some em 5 segundos não foi visto em movimento.
 - **Arquivos**: `src/interface/painel/missoes/capitulo-do-cartao.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/estilos/missoes/cartao.css`, `src/interface/telas/menu/pausa.ts`
 
-### ⏳ Tópico 373 — Nada atravessa nada
-- **Status**: Pendente
+### ✅ Tópico 373 — Nada atravessa nada
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Empurrando o carrinho, o Escovão some da tela e volta quando ele é solto. A aba do Escovão dobra perto de barraca com a mesma conta da parede. O cachorro procura o caminho livre entre montes e objetos grandes; dentro de um, sai para o ponto livre mais próximo.
+- **Verificação**: Teste novo: um minuto atrás da pessoa na praça suja, nunca dentro de um monte e a menos de 12 metros. Tipos.
+- **Pendente**: O carrinho e a aba perto da barraca não foram vistos na tela.
+- **Arquivos**: `src/regras/moradores/contornar-montes.ts`, `src/regras/moradores/achar-desvio.ts`, `src/desenho/lodo/escovao.ts`, `src/desenho/lodo/abas-do-escovao.ts`
 
 ### ⏳ Tópico 374 — Pedaços longe da cara
 - **Status**: Pendente

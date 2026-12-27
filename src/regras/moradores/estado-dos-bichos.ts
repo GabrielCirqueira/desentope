@@ -19,6 +19,9 @@ export interface EstadoDosBichos {
     /** Segundos que faltam apontando; acima de zero, ele está parado olhando o raro. */
     apontando: number;
     esperaDoPonto: number;
+    /** Com um monte no caminho: as paradas do desvio, da última à primeira, e quanto falta para procurar outro. */
+    desvio: { x: number; z: number }[];
+    novoDesvioEmSegundos: number;
   };
   cat: Bicho & { ponto: number; dormindo: boolean; fugindo: boolean; moverEspera: number };
   /** A opção "Cachorro acompanha". */
@@ -36,7 +39,14 @@ const bicho = (): Bicho => ({
 });
 
 export const criarBichos = (): EstadoDosBichos => ({
-  dog: { ...bicho(), sentando: false, apontando: 0, esperaDoPonto: 0 },
+  dog: {
+    ...bicho(),
+    sentando: false,
+    apontando: 0,
+    esperaDoPonto: 0,
+    desvio: [],
+    novoDesvioEmSegundos: 0,
+  },
   cat: {
     ...bicho(),
     ponto: 0,

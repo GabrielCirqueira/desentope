@@ -63,7 +63,7 @@ O dono quer o lote rápido e com pouco gasto de tokens. **Neste lote, estas regr
 - [x] **372. Texto das missões que dá para ler**
 
 **Bloco 3: acabamento**
-- [ ] **373. Nada atravessa nada**
+- [x] **373. Nada atravessa nada**
 - [ ] **374. Pedaços longe da cara** 📷
 - [ ] **375. Gente variada**
 - [ ] **376. Conferir uma vez e entregar**
