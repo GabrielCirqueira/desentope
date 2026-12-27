@@ -10,6 +10,7 @@ import { criarFogos } from '#desenho/efeitos/fogos';
 import { criarPapelColorido } from '#desenho/efeitos/papel-colorido';
 import { criarDesenhoDoFinal } from '#desenho/final/final';
 import { criarBrilhoDoResto } from '#desenho/lixo/areas/brilho-do-resto';
+import { criarColunasDosUltimos } from '#desenho/lixo/areas/colunas-dos-ultimos';
 import { criarLocalizador, criarOnda } from '#desenho/lixo/areas/localizador-do-que-falta';
 import type { criarImpactos } from '#desenho/lixo/montes/impactos';
 import type { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
@@ -90,6 +91,7 @@ export function criarFinal(cena: Scene, todoLugar: Scene, modelos: AcervoDeModel
 export function criarReabertura(cena: Scene) {
   const localizador = criarLocalizador(cena);
   const brilho = criarBrilhoDoResto(cena);
+  const colunas = criarColunasDosUltimos(cena);
   const onda = criarOnda(cena);
   const feixe = criarFeixeDaMissao(cena);
   return {
@@ -101,6 +103,7 @@ export function criarReabertura(cena: Scene) {
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       localizador.atualizar(estado, dtEmSegundos);
       brilho.atualizar(estado, dtEmSegundos);
+      colunas.atualizar(estado);
       onda.atualizar(dtEmSegundos);
       feixe.atualizar(estado);
     },

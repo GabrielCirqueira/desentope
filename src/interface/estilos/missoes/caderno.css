@@ -112,6 +112,16 @@
 .seta-missao.de-frente svg {
   opacity: 0.5;
 }
+/* Atrás da pessoa: presa na beira da tela, do lado mais curto para virar. */
+.seta-missao.na-beira {
+  left: calc(70 * var(--u));
+}
+.seta-missao.na-beira.direita {
+  left: calc(100% - 70 * var(--u));
+}
+.seta-missao.na-beira svg {
+  top: calc(-27 * var(--u));
+}
 .hud.com-cartoes .seta-missao {
   display: none;
 }

@@ -58,8 +58,14 @@
 - **Diferente do plano**: o teste de memória da lama falhava às vezes na bateria inteira, por medir uma vez só; agora usa a do meio de 5 medidas, com o mesmo limite, e continua pegando um vazamento posto de propósito. o som do tranco é um que já existia, mais agudo a cada vez.
 - **Arquivos**: `src/regras/agua/abrir-ralo.ts`, `src/configuracao/lixo/tipos-de-alvo.ts`, `src/configuracao/agua/ralo-na-tela.ts`, `src/desenho/agua/`, `testes/regras/agua/tempo-do-ralo.test.ts`
 
-### ⏳ Tópico 354 — A última sujeira aparece
-- **Status**: Pendente
+### ✅ Tópico 354 — A última sujeira aparece
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: com até 3 coisas faltando na região, cada uma ganha uma coluna de luz que atravessa os objetos e o cartão diz o nome, o objeto mais perto e a distância; a escolha da seta virou uma função só, então nunca há duas; atrás da pessoa ela fica presa na beira da tela e some a 3 metros.
+- **Verificação**: teste novo: em 9 manchas da praça, partindo dos quatro cantos, quem segue a seta chega em até 25 segundos; limpar a última começa o final em até 1 segundo; a escolha da seta dá sempre uma só. Olhei fotos no Ultra: de frente, de costas e de perto, com 1 seta na tela.
+- **Pendente**: não vi na tela o texto com objeto de referência ("atrás do banco"); a mancha da foto estava longe de todos.
+- **Diferente do plano**: os arquivos citados ficam em `src/regras/lixo/areas/` e `src/desenho/lixo/areas/`; a seta da caçamba, com a mochila cheia, passa na frente da do pedido.
+- **Arquivos**: `src/regras/lixo/areas/ultimos-da-regiao.ts`, `src/desenho/lixo/areas/colunas-dos-ultimos.ts`, `src/interface/painel/mira/qual-seta.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `testes/regras/lixo/ultima-sujeira.test.ts`
 
 ### ⏳ Tópico 355 — O final que a praça merece
 - **Status**: Pendente

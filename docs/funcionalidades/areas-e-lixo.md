@@ -37,6 +37,12 @@ Durante o jogo, `src/regras/lixo/areas/area-pronta.ts` percebe quando uma área 
 
 Com 95% das peças tiradas (sem contar o ralo), o cartão troca a porcentagem pela lista do que falta, uma seta em volta da mira aponta o resto mais perto e ele ganha um contorno claro que pulsa. O contorno aparece através de banco e bicicleta, onde o resto costuma ficar. Primeiro vem o que se pega ou se lava, depois o ralo e, por último, a lama, que escorre sozinha quando sobra pouca. O pedido aceito e a missão marcada passam na frente da seta.
 
+### As últimas três coisas da região
+
+Com até três coisas faltando na região inteira, cada uma ganha uma coluna de luz que atravessa os objetos, e o cartão diz o nome e o lugar da mais perto: "Última mancha: atrás do banco, a 12 m". As regras estão em `src/regras/lixo/areas/ultimos-da-regiao.ts` e os objetos que servem de referência em `src/configuracao/missoes/referencias-do-mapa.ts`.
+
+A seta é sempre uma só (`src/interface/painel/mira/qual-seta.ts`): a da caçamba com a mochila cheia, o pedido aceito, a missão marcada ou o resto. Com o lugar atrás da pessoa ela fica presa na beira da tela, e some a 3 metros dele.
+
 Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no console como aviso.
 
 ## Onde mexer

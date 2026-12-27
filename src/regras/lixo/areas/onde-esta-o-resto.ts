@@ -1,29 +1,18 @@
 // Onde está a sujeira que falta numa área quase limpa, e quanto é.
 
 import { RESTO } from '#configuracao/lixo/resto-da-area';
-import type { TipoDoAlvo } from '#configuracao/lixo/tipos-de-alvo';
-import { LODO } from '#configuracao/lodo/lodo';
 import { raloDe } from '#regras/agua/ralos';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { terminarAlvo } from '#regras/lixo/alvos/terminar-alvo';
 import { pagarInteiro } from '#regras/lixo/alvos/tirar-pecas';
+import { acharLama, type PontoDoResto, type TipoDoResto } from '#regras/lixo/areas/ponto-do-resto';
+import { listarUltimos, type UltimoResto } from '#regras/lixo/areas/ultimos-da-regiao';
 import { ehAlcancavel } from '#regras/lixo/espalhamento/lugares';
 import { limpoAutomaticoEm } from '#regras/lodo/apagar-lodo';
-import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { pegarItensDoRaroVisivel } from '#regras/raros/raros';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-
-/** O que a seta aponta: um alvo da lista, um raro à espera ou a lama. */
-export type TipoDoResto = TipoDoAlvo | 'raro' | 'lama';
-
-export interface PontoDoResto {
-  tipo: TipoDoResto;
-  x: number;
-  y: number;
-  z: number;
-}
 
 export interface EstadoDoResto {
   /** A área mostrada, ou -1. */
@@ -31,6 +20,8 @@ export interface EstadoDoResto {
   ponto: PontoDoResto | null;
   /** Quantos faltam de cada tipo; do lixo solto, as peças. A lama conta 1 enquanto faltar. */
   faltam: Record<TipoDoResto, number>;
+  /** As últimas coisas da região inteira, a mais perto primeiro. Vazia enquanto faltar mais. */
+  ultimos: readonly UltimoResto[];
   procurarEmSegundos: number;
 }
 
@@ -53,6 +44,7 @@ export const criarResto = (): EstadoDoResto => ({
   area: -1,
   ponto: null,
   faltam: nada(),
+  ultimos: [],
   procurarEmSegundos: 0,
 });
 
@@ -106,26 +98,6 @@ function listarRestos(estado: EstadoDoJogo, area: number, eventos: EventoDoJogo[
   return restos.length > 0 || !ralo ? restos : [ralo];
 }
 
-/** A casa suja mais perto da pessoa. */
-function acharLama(estado: EstadoDoJogo, area: number): PontoDoResto | null {
-  const { lodo, jogador } = estado;
-  let melhor = -1;
-  let menor = Number.POSITIVE_INFINITY;
-  for (let k = 0; k < lodo.casas.length; k++) {
-    if (lodo.casas[k] === 0 || lodo.zonas[k] !== area) continue;
-    const dx = xDaCelula(k % LODO.tamanhoDaGrade) - jogador.x;
-    const dz = zDaCelula(Math.floor(k / LODO.tamanhoDaGrade)) - jogador.z;
-    const metros = dx * dx + dz * dz;
-    if (metros >= menor) continue;
-    menor = metros;
-    melhor = k;
-  }
-  if (melhor < 0) return null;
-  const x = xDaCelula(melhor % LODO.tamanhoDaGrade);
-  const z = zDaCelula(Math.floor(melhor / LODO.tamanhoDaGrade));
-  return { tipo: 'lama', x, y: dadosDe(estado).terreno.alturaEm(x, z) ?? 0, z };
-}
-
 /** O mais perto; o de antes continua, a não ser que outro esteja bem mais perto. */
 function escolherPonto(estado: EstadoDoJogo, restos: readonly PontoDoResto[]): PontoDoResto | null {
   const { jogador, resto } = estado;
@@ -152,7 +124,8 @@ export function atualizarResto(
   resto.procurarEmSegundos -= dtEmSegundos;
   if (resto.procurarEmSegundos > 0) return;
   resto.procurarEmSegundos = RESTO.procurarEmSegundos;
-  resto.area = escolherArea(estado);
+  resto.ultimos = listarUltimos(estado);
+  resto.area = resto.ultimos[0]?.area ?? escolherArea(estado);
   if (resto.area < 0) {
     resto.ponto = null;
     return;
@@ -161,7 +134,7 @@ export function atualizarResto(
   const restos = listarRestos(estado, resto.area, eventos);
   const sobra = lodo.restante[resto.area] ?? 0;
   resto.faltam.lama = sobra > limpoAutomaticoEm(lodo, resto.area) ? 1 : 0;
-  resto.ponto = escolherPonto(estado, restos);
+  resto.ponto = resto.ultimos[0] ?? escolherPonto(estado, restos);
   // Primeiro o que se pega; a lama por último, porque a área se fecha sozinha com pouca.
   if (!resto.ponto) resto.ponto = acharLama(estado, resto.area);
 }

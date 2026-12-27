@@ -47,13 +47,17 @@ function montarPartes(raiz: HTMLElement) {
   const bolso = criarBolso(raiz);
   const barraDeFerramentas = criarBarraDeFerramentas(raiz);
   const barraDaArea = criarBarraDaArea(contador.caixa);
+  const setaDaCacamba = criarSetaDaBussola(raiz);
+  const setaDoPedido = criarSetaDoPedido(raiz);
   const partes = [
     {
       atualizar: (estado: EstadoDoJogo) =>
         contador.atualizar(estado, barraDaArea.atualizar(estado)),
     },
-    criarSetaDaBussola(raiz),
-    criarSetaDoPedido(raiz),
+    {
+      atualizar: (estado: EstadoDoJogo) =>
+        setaDoPedido.atualizar(estado, setaDaCacamba.atualizar(estado)),
+    },
     bolso,
     criarMochila(raiz),
     criarRotuloDoAlvo(raiz),

@@ -1,5 +1,7 @@
 // O que se escreve sobre uma missão: nome, situação e preço. O cartão e o caderno usam os mesmos.
-import type { EstadoDoResto, TipoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
+import type { EstadoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
+import type { TipoDoResto } from '#regras/lixo/areas/ponto-do-resto';
+import type { UltimoResto } from '#regras/lixo/areas/ultimos-da-regiao';
 import type {
   Missao,
   PassoDoCapitulo,
@@ -58,6 +60,23 @@ export function textoDoResto(faltam: EstadoDoResto['faltam']): string {
   const lista =
     partes.length > 0 ? t('mission.left.and', { lista: partes.join(', '), ultima }) : ultima;
   return t('mission.left', { lista });
+}
+
+/** "Última mancha: atrás do banco, a 12 m". Com duas ou três, a mais perto. */
+export function textoDosUltimos(ultimos: readonly UltimoResto[], metros: number): string {
+  const resto = ultimos[0];
+  if (!resto) return '';
+  const { tipo, referencia, atras } = resto;
+  const lugar = referencia
+    ? t(atras ? 'mission.last.behind' : 'mission.last.front', {
+        objeto: t(`mission.landmark.${referencia}` as ChaveDoTexto),
+      })
+    : '';
+  const nome =
+    ultimos.length === 1
+      ? t(`mission.last.${tipo}`)
+      : t('mission.last.many', { quantidade: ultimos.length });
+  return t('mission.last', { nome, lugar, metros: Math.round(metros) });
 }
 
 const SUJO = { shop: 'mission.dirtyShop', drain: 'mission.dirtyDrain' } as const;

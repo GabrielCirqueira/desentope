@@ -40,7 +40,8 @@ export function criarSetaDaBussola(pai: HTMLElement) {
   let cheioDesde = -1;
   let direita = false;
   return {
-    atualizar(estado: EstadoDoJogo): void {
+    /** Verdadeiro com a seta na tela. */
+    atualizar(estado: EstadoDoJogo): boolean {
       const cheio = pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0;
       if (!cheio) cheioDesde = -1;
       else if (cheioDesde < 0) cheioDesde = estado.segundosJogados;
@@ -49,11 +50,12 @@ export function criarSetaDaBussola(pai: HTMLElement) {
         cheio && estado.segundosJogados - cheioDesde >= PAINEL.atrasoDaSetaEmSegundos;
       const mostrar = atrasado && Math.abs(graus) > PAINEL.setaForaDaTelaEmGraus;
       caixa.hidden = !mostrar;
-      if (!mostrar) return;
+      if (!mostrar) return false;
       // Quase atrás, o lado não muda a cada passo.
       if (Math.abs(graus) < PAINEL.setaAtrasEmGraus) direita = graus < 0;
       caixa.classList.toggle('direita', direita);
       distancia.set(t('hud.meters', { meters: Math.round(metros) }));
+      return true;
     },
   };
 }

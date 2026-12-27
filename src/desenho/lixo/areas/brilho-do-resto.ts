@@ -3,7 +3,7 @@ import { Mesh, MeshBasicMaterial, RingGeometry, type Scene } from 'three';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { RESTO } from '#configuracao/lixo/resto-da-area';
 import { pegarBrilho } from '#desenho/qualidade/reduzir-brilhos';
-import type { TipoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
+import type { TipoDoResto } from '#regras/lixo/areas/ponto-do-resto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 function raioDe(tipo: TipoDoResto): number {

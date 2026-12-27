@@ -2,9 +2,11 @@
 
 export const SETA_DA_MISSAO = {
   /** A menos disto a pessoa já está lá. */
-  sumirEmMetros: 2.5,
+  sumirEmMetros: 3,
   /** Quase de frente, a seta fica apagada para não tapar a vista. */
   deFrenteEmGraus: 12,
+  /** Mais virado que isto, o lugar está atrás: a seta vai para a beira da tela. */
+  atrasEmGraus: 75,
 } as const;
 
 export const FEIXE_DA_MISSAO = {

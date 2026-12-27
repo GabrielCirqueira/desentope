@@ -7,6 +7,7 @@ import {
   nomeDoPasso,
   textoDaSituacao,
   textoDoResto,
+  textoDosUltimos,
 } from '#interface/pecas/texto-da-missao';
 import type { EstadoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import type { Missao, PassoDoCapitulo } from '#regras/missoes/estado-das-missoes';
@@ -28,7 +29,17 @@ function criarAqui(pai: HTMLElement) {
   const vaga = criarElemento(pai, 'vaga-missao aqui');
   const rotulo = criarTexto(vaga, 'missao-rotulo');
   const linha = criarLinhaDaMissao(vaga);
-  return (missao: Missao | null, { area, faltam }: EstadoDoResto): void => {
+  return (missao: Missao | null, { resto, jogador }: EstadoDoJogo): void => {
+    const { area, faltam, ultimos } = resto;
+    const [ultimo] = ultimos;
+    if (ultimo) {
+      vaga.hidden = false;
+      rotulo.set(t('mission.last.title'));
+      const metros = Math.hypot(ultimo.x - jogador.x, ultimo.z - jogador.z);
+      const texto = textoDosUltimos(ultimos, metros);
+      linha.escrever('ultimos', 'pronta', texto, { detalhe: '', daVez: true });
+      return;
+    }
     vaga.hidden = missao === null;
     if (!missao) return;
     rotulo.set(t('mission.here', { nome: t(missao.chaveDoNome as ChaveDoTexto) }));
@@ -123,7 +134,7 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
       // A lista é refeita com objetos novos: o mesmo objeto quer dizer que nada mudou.
       const { faltam } = estado.resto;
       if (daVez !== mostrada || area !== daArea || faltam !== contados) {
-        aqui(area, estado.resto);
+        aqui(area, estado);
         principal(daVez, area);
       }
       mostrada = daVez;
