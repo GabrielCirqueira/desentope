@@ -14,6 +14,8 @@ export const PAINEL = {
   /** O "+$" fica ao lado do dinheiro este tempo. */
   /** O "+$" do Escovão fica isto depois do último dinheiro. */
   ganhoDoChaoEmSegundos: 0.9,
+  /** O número do chão soma e muda de tanto em tanto. */
+  somaDoChaoEmSegundos: 1,
   ganhoEmSegundos: 1,
   /** O total da venda, acima da mira. */
   vendaEmSegundos: 1.8,

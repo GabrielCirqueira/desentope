@@ -75,8 +75,14 @@
 - **Diferente do plano**: A mancha muda de lugar uma vez, logo depois do sorteio e ao abrir o jogo salvo, e não a cada desenho: assim a mira, a regra e o desenho usam o mesmo ponto. A lista salva não mudou de ordem nem de conteúdo. O mato continua com folhas.
 - **Arquivos**: src/regras/lixo/espalhamento/deitar-manchas.ts, src/desenho/lodo/manchas/mancha.ts, src/desenho/lodo/manchas/pintura-no-piso.ts, src/configuracao/lodo/manchas.ts, src/desenho/lodo/lama/afinar-embaixo.ts, src/interface/painel/mira/acoes-da-mira.ts, testes/regras/lodo/manchas-no-chao.test.ts
 
-### ⏳ Tópico 337 — O ritmo e o som da limpeza
-- **Status**: Pendente
+### ✅ Tópico 337 — O ritmo e o som da limpeza
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O som da lama empurrada segue a quantidade tirada agora, e o atrito sobe com a velocidade. No chão limpo a borracha ficou bem mais baixa. O limite de sons de limpeza passou de 4 para 8, com dois lugares guardados para a nota do bloco. A soma do dinheiro muda uma vez por segundo. A escala de notas até a oitava e o torrão no volume da onda já existiam e foram mantidos.
+- **Verificação**: 2 testes novos passam: em 20 s de limpeza simulada, a luz está acesa no quadro de toda nota e nunca há mais de 8 sons; as notas seguidas sobem até a oitava. make check passa.
+- **Pendente**: Ninguém ouviu: volume e cansaço em 20 s de limpeza são para o dono sentir jogando.
+- **Diferente do plano**: Os números do som ficam em src/configuracao/som/escovao.ts, e não em sensacao-de-limpar.ts. Dois blocos fechados com menos de 0,09 s entre eles continuam soando como uma nota só. A pasta testes/som entrou no comando regras.
+- **Arquivos**: src/som/lugar/escovao.ts, src/configuracao/som/escovao.ts, src/interface/painel/mira/ganho-do-chao.ts, src/configuracao/painel/painel.ts, testes/som/som-do-escovao.test.ts, package.json
 
 ### ⏳ Tópico 338 — A missão segue você
 - **Status**: Pendente

@@ -19,7 +19,9 @@ Cada área tem um lodo mais grosso que a anterior. Uma passada limpa a faixa int
 
 **Blocos:** o piso termina por pedaços de 1 m. Faltando menos de 12% do lodo, o bloco se completa sozinho, uma faixa branca e fina corre por ele em 0,55 s e ele paga como o resto. Blocos seguidos sobem uma nota. Com lodo protegido dentro, ele não fecha.
 
-**Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza.  Um "+$" ao lado da mira soma o que entrou desde a última pausa.
+**Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza.  Um "+$" ao lado da mira soma o que entrou desde a última pausa e muda uma vez por segundo.
+
+**Som:** a lama empurrada fica mais alta quanto mais sai naquele instante, e o atrito sobe com a velocidade. No chão limpo fica só a borracha, bem baixa. A nota do bloco sai junto com a faixa de luz, e a onda que se desfaz toca no volume do tamanho dela. São no máximo 8 sons de limpeza ao mesmo tempo (`src/configuracao/som/escovao.ts`).
 
 ## Como funciona
 O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um número: 255 é sujo, 0 é limpo.

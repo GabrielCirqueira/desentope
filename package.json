@@ -20,7 +20,7 @@
     "lint": "biome check --error-on-warnings .",
     "fix": "biome check --write .",
     "format": "biome format --write .",
-    "regras": "vitest run testes/regras testes/desenho",
+    "regras": "vitest run testes/regras testes/desenho testes/som",
     "balance": "vitest run testes/robo --mode balance --disableConsoleIntercept",
     "models:check": "node scripts/conferir/modelos.ts",
     "pastas:check": "node scripts/conferir/pastas-dos-niveis.ts && node scripts/registro/conferir-tres-niveis.mjs",

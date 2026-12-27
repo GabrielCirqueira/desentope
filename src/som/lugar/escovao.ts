@@ -1,10 +1,12 @@
 // O som do Escovão: o atrito, a lama empurrada, o chiado no limpo, os torrões e os blocos.
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import type { TipoDaFerramentaDoChao } from '#configuracao/lodo/escovoes';
+import { LODO } from '#configuracao/lodo/lodo';
+import { TEMPOS } from '#configuracao/partida/passo-fixo';
 import { SOM_DO_ESCOVAO as SOM } from '#configuracao/som/escovao';
 import type { NomeDoSom } from '#configuracao/som/sons';
 import { ehLodoGrosso, pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
-import { pegarEspessuraEm } from '#regras/lodo/grade-do-lodo';
+import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import type { MotorDoAudio } from '#som/motor/motor-de-som';
@@ -53,43 +55,64 @@ function criarAvisoDaOnda() {
   };
 }
 
+/** O volume da lama empurrada, pelos metros quadrados que saem por segundo agora. */
+function criarVolumeDaLama() {
+  const { volumeMinimo, cheiaEmMetrosQuadrados, mudancaPorSegundo } = SOM.lama;
+  let saindo = 0;
+  return (tirado: number, dtEmSegundos: number): number => {
+    const agora = ((tirado / LODO.full) * CELULA_EM_METROS ** 2) / TEMPOS.passoEmSegundos;
+    saindo += (agora - saindo) * Math.min(1, mudancaPorSegundo * dtEmSegundos);
+    return volumeMinimo + (1 - volumeMinimo) * Math.min(1, saindo / cheiaEmMetrosQuadrados);
+  };
+}
+
+/** Se a borracha chia agora: andando onde já está limpo, de tanto em tanto. */
+function criarEsperaDoChiado() {
+  let espera = 0;
+  return (estado: EstadoDoJogo, andando: number, dtEmSegundos: number): boolean => {
+    espera -= dtEmSegundos;
+    const { limpando, tirado } = estado.ferramentaDoChao;
+    if (!limpando || tirado > 0 || andando < 0.1 || espera > 0) return false;
+    espera = SOM.limpo.vaoEmSegundos;
+    return true;
+  };
+}
+
 export function criarSomDoEscovao(audio: MotorDoAudio) {
   const tocar = criarToques(audio);
   const velocidade = criarVelocidade();
   const desfez = criarAvisoDaOnda();
+  const volumeDaLama = criarVolumeDaLama();
+  const chiou = criarEsperaDoChiado();
   let tocando: NomeDoSom = 'floorScrub';
-  let esperaDoToque = 0;
   let ultimoBlocoEmMs = 0;
   let continuos = 0;
   const lugares = (): number => SOM.vozesMaximas - continuos;
+  const lugaresDoToque = (): number => lugares() - SOM.lugaresDaNota;
 
   /** O contínuo do piso, a lama que se empurra e o motor. Conta quantos ficaram ligados. */
-  const tocarContinuos = (estado: EstadoDoJogo, limpando: boolean, andando: number): void => {
+  const tocarContinuos = (
+    estado: EstadoDoJogo,
+    limpando: boolean,
+    andando: number,
+    dtEmSegundos: number,
+  ): void => {
     const cabeca = estado.ferramentaDoChao;
-    const { atrito, lama, motor } = SOM;
+    const { atrito, motor } = SOM;
     const desejado = ATRITOS[pegarFerramentaDoChao(estado).tipo];
     if (desejado !== tocando) audio.somContinuo(tocando, false);
     tocando = desejado;
     const grosso = ehLodoGrosso(estado);
     const nivel = grosso ? atrito.grosso : cabeca.tirado > 0 ? atrito.pelicula : atrito.limpo;
     const taxa = (1 + SOM.subidaComAVelocidade * andando) * (grosso ? SOM.inclinacaoDoGrosso : 1);
-    audio.somContinuo(tocando, limpando, nivel, taxa);
+    const forca = SOM.atritoDevagar + (1 - SOM.atritoDevagar) * andando;
+    audio.somContinuo(tocando, limpando, nivel * forca, taxa);
     const empurrando = limpando && cabeca.tirado > 0;
-    const espessura = empurrando ? pegarEspessuraEm(estado.lodo, cabeca.x, cabeca.z) : 0;
-    const cheio = Math.min(1, espessura / lama.espessuraCheia);
-    audio.somContinuo('mudPush', empurrando, lama.volumeMinimo + (1 - lama.volumeMinimo) * cheio);
+    const volume = volumeDaLama(empurrando ? cabeca.tirado : 0, dtEmSegundos);
+    audio.somContinuo('mudPush', empurrando, volume);
     const motorizado = limpando && estado.niveis.size >= motor.doNivel;
     audio.somContinuo('washerMotor', motorizado, 1, 1 + motor.subidaAndando * andando);
     continuos = Number(limpando) + Number(empurrando) + Number(motorizado);
-  };
-
-  /** A borracha chiando onde já está limpo. */
-  const chiar = (estado: EstadoDoJogo, andando: number, dtEmSegundos: number): void => {
-    esperaDoToque -= dtEmSegundos;
-    const { limpando, tirado } = estado.ferramentaDoChao;
-    if (!limpando || tirado > 0 || andando < 0.1 || esperaDoToque > 0) return;
-    esperaDoToque = SOM.limpo.vaoEmSegundos;
-    tocar('cleanSqueak', 1, SOM.limpo.inclinacao, lugares());
   };
 
   return {
@@ -103,12 +126,13 @@ export function criarSomDoEscovao(audio: MotorDoAudio) {
     },
     atualizar(estado: EstadoDoJogo, segurado: boolean, dtEmSegundos: number): void {
       const andando = velocidade(estado, dtEmSegundos);
-      tocarContinuos(estado, segurado && estado.ferramentaDoChao.limpando, andando);
-      chiar(estado, andando, dtEmSegundos);
+      tocarContinuos(estado, segurado && estado.ferramentaDoChao.limpando, andando, dtEmSegundos);
+      if (chiou(estado, andando, dtEmSegundos))
+        tocar('cleanSqueak', 1, SOM.limpo.inclinacao, lugaresDoToque());
       const soltou = desfez(estado);
       if (soltou === 0) return;
       const { volumeMinimo, inclinacao } = SOM.torrao;
-      tocar('mudClod', volumeMinimo + (1 - volumeMinimo) * soltou, inclinacao, lugares());
+      tocar('mudClod', volumeMinimo + (1 - volumeMinimo) * soltou, inclinacao, lugaresDoToque());
     },
   };
 }
