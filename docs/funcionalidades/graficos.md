@@ -249,12 +249,12 @@ Nas tabelas abaixo, o número é quantos triângulos o modelo tem naquela pasta,
 
 | Modelo | Leve: `models-light` | Normal: `models-detail` | Normal: `models-detail-far` | Ultra: `models-ultra` | Ultra: `models-ultra-far` |
 |---|---|---|---|---|---|
-| `people/baker` | 2.722 | 11.877 | — | 13.700 | — |
-| `people/cat` | 1.368 | 7.832 | — | 11.754 | — |
-| `people/dog` | 1.413 | 9.245 | — | 12.587 | — |
-| `people/grandma` | 2.010 | 13.306 | — | 13.996 | — |
-| `people/kid` | 2.405 | 12.879 | — | 13.895 | — |
-| `people/man` | 1.945 | 10.496 | — | 12.525 | — |
+| `people/baker` | 2.722 | 11.877 | — | 13.285 | — |
+| `people/cat` | 1.368 | 7.832 | — | 10.894 | — |
+| `people/dog` | 1.413 | 9.245 | — | 11.807 | — |
+| `people/grandma` | 2.010 | 13.306 | — | 14.042 | — |
+| `people/kid` | 2.405 | 12.879 | — | 13.677 | — |
+| `people/man` | 1.945 | 10.496 | — | 11.706 | — |
 
 ### Cenário em blocos
 
@@ -312,7 +312,7 @@ Nas tabelas abaixo, o número é quantos triângulos o modelo tem naquela pasta,
 | `props/popcorn-cart` ¹ | 695 | 3.732 | 501 | 5.296 | 501 |
 | `props/recycling-bins` | 486 | 1.452 | 1.452 | 1.982 | 1.266 |
 | `kit/road-crosswalk` | 144 | 356 | 356 | 416 | 416 |
-| `kit/road-straight` | 84 | 340 | 340 | 400 | 400 |
+| `kit/road-straight` ¹ | 84 | 340 | 340 | 400 | 400 |
 | `props/seesaw` ¹ | 408 | 760 | 468 | 1.224 | 469 |
 | `stations/shop` | 5.345 | 18.312 | 5.832 | 20.000 | 5.828 |
 | `kit/sidewalk-plain` ¹ | 52 | 50 | 50 | 50 | 50 |

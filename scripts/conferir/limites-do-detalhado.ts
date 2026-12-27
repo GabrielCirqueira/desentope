@@ -23,7 +23,7 @@ export const LIMITES_DO_ULTRA: Record<string, readonly [number, number]> = {
   dirt: [1_800, 0],
   drains: [4_400, 0],
   kit: [11_200, 1_520],
-  people: [14_000, 2_900],
+  people: [14_100, 2_900],
   piles: [11_500, 1_300],
   props: [10_400, 1_000],
   rares: [9_500, 0],

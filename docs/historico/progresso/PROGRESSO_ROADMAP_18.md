@@ -147,8 +147,14 @@
 - **Diferente do plano**: O texto do tampão, que aparecia na praça toda, foi achado nas fotos e corrigido junto.
 - **Arquivos**: src/configuracao/regioes/cenario-do-portao.ts, src/desenho/regioes/portoes.ts, src/interface/painel/avisos/reabertura.ts, src/desenho/qualidade/medidor-na-tela.ts, src/configuracao/partida/opcoes.ts, src/interface/painel/mira/acoes-da-mira.ts
 
-### ⏳ Tópico 345 — Gente e bichos no Ultra
-- **Status**: Pendente
+### ✅ Tópico 345 — Gente e bichos no Ultra
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: Homem, padeiro, menino, senhora, cachorro e gato do Ultra são os novos, com a cabeça de tamanho natural. O programa do pacote parava porque esperava um número por ponta e o jogo usa três (posição no desenho, em dois, e camada). O programa novo recalcula a posição com a mesma conta dos modelos antigos e copia a camada pela cor.
+- **Verificação**: Os seis passaram na conferência: mesmas partes e pontos de giro, e de 56% a 88% dos triângulos com textura (nos antigos, de 58% a 87%). Fotos antes e depois do padeiro, do menino, do cachorro e do gato, e do homem e da senhora novos sentados no café. make models passou.
+- **Pendente**: Não foram vistos andando de perto.
+- **Diferente do plano**: O teto do Ultra para gente subiu de 14.000 para 14.100 triângulos, porque a senhora nova tem 14.042. Os seis antigos ficaram guardados em arquivo/pacotes/ultra-gente-e-bichos/antes.
+- **Arquivos**: art/detalhe/passa_detalhe.py, public/models-ultra/people, scripts/conferir/limites-do-detalhado.ts
 
 ### ⏳ Tópico 346 — Ritmo e dinheiro
 - **Status**: Pendente

@@ -101,7 +101,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **342. A loja fala a verdade**
 - [ ] **343. Cada nível da marreta muda algo**
 - [x] **344. Acertos menores**
-- [ ] **345. Gente e bichos no Ultra**
+- [x] **345. Gente e bichos no Ultra**
 - [ ] **346. Ritmo e dinheiro**
 - [ ] **347. Conferir tudo e entregar**
 
