@@ -4,6 +4,7 @@ import { RAROS } from '#configuracao/raros/raros';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { iconeDaSituacao } from '#interface/pecas/icone-da-situacao';
 import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/texto-da-missao';
+import { ehPendencia } from '#regras/missoes/area-da-vez';
 import type { Missao, SituacaoDaMissao, TipoDaMissao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarRarosDaArea } from '#regras/raros/raros';
@@ -63,6 +64,28 @@ function ladoDaMissao(estado: EstadoDoJogo, missao: Missao): string {
   return situacao ? `${situacao} · ${onde}` : onde;
 }
 
+function escreverMissao(
+  corpo: HTMLElement,
+  estado: EstadoDoJogo,
+  missao: Missao,
+  aoMarcar: (id: string | null) => void,
+): void {
+  const linha = criarLinha(corpo, {
+    nome: nomeDaMissao(missao),
+    detalhe: oQueDaPraSempre(missao),
+    lado: ladoDaMissao(estado, missao),
+    situacao: missao.situacao,
+  });
+  if (missao.situacao === 'feita') return;
+  const marcada = estado.missoes.marcada === missao.id;
+  const botao = criarElemento(linha, 'caderno-marcar', 'button') as HTMLButtonElement;
+  botao.type = 'button';
+  botao.dataset.missao = missao.id;
+  botao.setAttribute('aria-pressed', String(marcada));
+  botao.textContent = t(marcada ? 'mission.unmark' : 'mission.mark');
+  botao.addEventListener('click', () => aoMarcar(marcada ? null : missao.id));
+}
+
 function escreverMissoes(
   corpo: HTMLElement,
   estado: EstadoDoJogo,
@@ -75,22 +98,12 @@ function escreverMissoes(
   const missoes = estado.missoes.lista
     .filter(({ tipo }) => tipos.includes(tipo))
     .sort((a, b) => peso(a) - peso(b));
-  for (const missao of missoes) {
-    const linha = criarLinha(corpo, {
-      nome: nomeDaMissao(missao),
-      detalhe: oQueDaPraSempre(missao),
-      lado: ladoDaMissao(estado, missao),
-      situacao: missao.situacao,
-    });
-    if (missao.situacao === 'feita') continue;
-    const marcada = estado.missoes.marcada === missao.id;
-    const botao = criarElemento(linha, 'caderno-marcar', 'button') as HTMLButtonElement;
-    botao.type = 'button';
-    botao.dataset.missao = missao.id;
-    botao.setAttribute('aria-pressed', String(marcada));
-    botao.textContent = t(marcada ? 'mission.unmark' : 'mission.mark');
-    botao.addEventListener('click', () => aoMarcar(marcada ? null : missao.id));
-  }
+  const pendencias = missoes.filter(ehPendencia);
+  for (const missao of missoes)
+    if (!pendencias.includes(missao)) escreverMissao(corpo, estado, missao, aoMarcar);
+  if (pendencias.length === 0) return;
+  criarElemento(corpo, 'caderno-vazio', 'p').textContent = t('mission.pending');
+  for (const missao of pendencias) escreverMissao(corpo, estado, missao, aoMarcar);
 }
 
 function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo): void {

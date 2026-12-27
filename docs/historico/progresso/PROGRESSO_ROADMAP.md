@@ -359,7 +359,7 @@
 | 335 | O chão limpo é o prêmio | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 336 | Manchas deitadas no chão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 337 | O ritmo e o som da limpeza | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
-| 338 | A missão segue você | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 338 | A missão segue você | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 339 | Mostrar a sujeira que falta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 340 | Chamado que vale a pena e prêmio na medida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 341 | A ferramenta certa | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |

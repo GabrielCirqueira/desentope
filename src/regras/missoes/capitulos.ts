@@ -14,11 +14,12 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** A área cujo centro está mais perto do ponto. */
-function areaMaisPerto(dados: DadosDaRegiao, x: number, z: number): number {
+export function areaMaisPerto(dados: DadosDaRegiao, x: number, z: number): number {
   let melhor = 0;
   let menor = Number.POSITIVE_INFINITY;
-  for (const [area, [cx, cz]] of dados.centrosDaArea.entries()) {
-    const metros = Math.hypot(cx - x, cz - z);
+  for (let area = 0; area < dados.centrosDaArea.length; area++) {
+    const centro = dados.centrosDaArea[area];
+    const metros = centro ? Math.hypot(centro[0] - x, centro[1] - z) : menor;
     if (metros >= menor) continue;
     menor = metros;
     melhor = area;

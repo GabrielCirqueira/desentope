@@ -14,6 +14,9 @@ export const textosDasMissoes = {
   'mission.changed.park': 'O parque ficou mais verde',
   'mission.unlocks': 'Libera: {nome}',
   'mission.almost': 'Falta {falta}% para terminar {nome}',
+  'mission.here': 'Aqui · {nome}',
+  'mission.hereDone': 'Tudo pronto nesta área',
+  'mission.pending': 'Pendências',
   'mission.near': 'Perto de você',
   'mission.request': 'Pedido',
   'mission.calling': '{nome} está chamando',
@@ -76,6 +79,6 @@ export const textosDasMissoes = {
   'mission.rare.count': 'Raros achados: {quantidade} de {total}',
   'options.missionCard': 'Missões na tela',
   'options.missionCard.full': 'Completo',
-  'options.missionCard.main': 'Só a principal',
+  'options.missionCard.main': 'Sem chamados',
   'options.missionCard.off': 'Desligado',
 } as const;

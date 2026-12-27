@@ -94,7 +94,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **335. O chão limpo é o prêmio**
 - [x] **336. Manchas deitadas no chão**
 - [x] **337. O ritmo e o som da limpeza**
-- [ ] **338. A missão segue você**
+- [x] **338. A missão segue você**
 - [ ] **339. Mostrar a sujeira que falta**
 - [ ] **340. Chamado que vale a pena e prêmio na medida**
 - [ ] **341. A ferramenta certa**

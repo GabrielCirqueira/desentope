@@ -1,4 +1,4 @@
-// O cartão fixo do alto à esquerda: a missão principal, a mais perto e o pedido. Vaga vazia some.
+// O cartão fixo do alto à esquerda, em três linhas: Aqui, Capítulo e Chamado. Linha vazia some.
 import { criarLinhaDaMissao } from '#interface/painel/missoes/linha-da-missao';
 import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
@@ -6,37 +6,68 @@ import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/tex
 import type { Missao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { t } from '#textos/textos';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
 /** Passos à mostra: o que acabou, o da vez e o seguinte. */
 const PASSOS_A_MOSTRA = 3;
+
+/** A área em que a pessoa está e o que falta nela. */
+function criarAqui(pai: HTMLElement) {
+  const vaga = criarElemento(pai, 'vaga-missao aqui');
+  const rotulo = criarTexto(vaga, 'missao-rotulo');
+  const linha = criarLinhaDaMissao(vaga);
+  return (missao: Missao | null): void => {
+    vaga.hidden = missao === null;
+    if (!missao) return;
+    rotulo.set(t('mission.here', { nome: t(missao.chaveDoNome as ChaveDoTexto) }));
+    const passo = missao.passos[missao.passoAtual];
+    linha.escrever(
+      `${missao.id}/${missao.passoAtual}`,
+      passo?.situacao ?? 'feita',
+      passo ? nomeDoPasso(passo) : t('mission.hereDone'),
+      { detalhe: passo ? textoDaSituacao(passo) : '', daVez: true },
+    );
+  };
+}
+
+type Linha = ReturnType<typeof criarLinhaDaMissao>;
+
+function escreverPassos(linhas: readonly Linha[], missao: Missao, repetido: number): void {
+  const { passos, passoAtual } = missao;
+  const primeiro = Math.max(0, Math.min(passoAtual - 1, passos.length - PASSOS_A_MOSTRA));
+  for (const [lugar, linha] of linhas.entries()) {
+    const indice = primeiro + lugar;
+    const passo = indice === repetido ? undefined : passos[indice];
+    if (passo)
+      linha.escrever(`${missao.id}/${indice}`, passo.situacao, nomeDoPasso(passo), {
+        detalhe: textoDaSituacao(passo),
+        daVez: indice === passoAtual,
+      });
+    else linha.esconder();
+  }
+}
+
+/** Sem passos (conserto, loja, portão), a primeira linha diz a situação da própria missão. */
+function escreverSozinha(linhas: readonly Linha[], missao: Missao): void {
+  for (const linha of linhas) linha.esconder();
+  linhas[0]?.escrever(missao.id, missao.situacao, textoDaSituacao(missao) || t('mission.ready'), {
+    detalhe: '',
+    daVez: true,
+  });
+}
 
 function criarPrincipal(pai: HTMLElement) {
   const vaga = criarElemento(pai, 'vaga-missao principal');
   const titulo = criarTexto(vaga, 'missao-nome');
   const linhas = Array.from({ length: PASSOS_A_MOSTRA }, () => criarLinhaDaMissao(vaga));
-  return (missao: Missao | null): void => {
+  return (missao: Missao | null, aqui: Missao | null): void => {
     vaga.hidden = missao === null;
     if (!missao) return;
     titulo.set(nomeDaMissao(missao));
-    const { passos, passoAtual } = missao;
-    const primeiro = Math.max(0, Math.min(passoAtual - 1, passos.length - PASSOS_A_MOSTRA));
-    for (const [lugar, linha] of linhas.entries()) {
-      const passo = passos[primeiro + lugar];
-      // Sem passos (conserto, loja, portão), a primeira linha diz a situação da própria missão.
-      const sozinha = passos.length === 0 && lugar === 0;
-      if (passo)
-        linha.escrever(`${missao.id}/${primeiro + lugar}`, passo.situacao, nomeDoPasso(passo), {
-          detalhe: textoDaSituacao(passo),
-          daVez: primeiro + lugar === passoAtual,
-        });
-      else if (sozinha)
-        linha.escrever(missao.id, missao.situacao, textoDaSituacao(missao) || t('mission.ready'), {
-          detalhe: '',
-          daVez: true,
-        });
-      else linha.esconder();
-    }
+    // O passo da vez que já está na linha Aqui não se repete.
+    const repetido = missao.id === aqui?.id ? missao.passoAtual : -1;
+    if (missao.passos.length > 0) escreverPassos(linhas, missao, repetido);
+    else escreverSozinha(linhas, missao);
   };
 }
 
@@ -44,8 +75,8 @@ function criarPerto(pai: HTMLElement) {
   const vaga = criarElemento(pai, 'vaga-missao perto');
   criarElemento(vaga, 'missao-rotulo').textContent = t('mission.near');
   const linha = criarLinhaDaMissao(vaga);
-  return (estado: EstadoDoJogo): void => {
-    const missao = estado.missoes.perto;
+  return (estado: EstadoDoJogo, comPedido: boolean): void => {
+    const missao = comPedido ? null : estado.missoes.perto;
     vaga.hidden = missao === null;
     if (!missao) return;
     const { x, z } = estado.jogador;
@@ -64,21 +95,27 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
   criarElemento(cabeca, '', 'span').textContent = t('mission.title');
   criarElemento(cabeca, 'tecla no-teclado', 'span').textContent = t('key.missions');
   criarElemento(cabeca, 'tecla no-controle', 'span').textContent = t('pad.down');
+  const aqui = criarAqui(caixa);
   const principal = criarPrincipal(caixa);
   const perto = criarPerto(caixa);
   const pedido = criarCartaoDoPedido(caixa);
   let mostrada: Missao | null | undefined;
+  let daArea: Missao | null | undefined;
   return {
     reagir(evento: EventoDoJogo): void {
       pedido.reagir(evento);
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {
-      const daVez = estado.missoes.principal;
+      const { principal: daVez, aqui: area } = estado.missoes;
       // A lista é refeita com objetos novos: o mesmo objeto quer dizer que nada mudou.
-      if (daVez !== mostrada) principal(daVez);
+      if (daVez !== mostrada || area !== daArea) {
+        aqui(area);
+        principal(daVez, area);
+      }
       mostrada = daVez;
-      perto(estado);
-      pedido.atualizar(estado, segundos);
+      daArea = area;
+      // Chamado é um só: o morador ou, sem ele, o que está perto.
+      perto(estado, pedido.atualizar(estado, segundos));
     },
   };
 }

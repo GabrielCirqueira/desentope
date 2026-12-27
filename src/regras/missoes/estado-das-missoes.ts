@@ -63,6 +63,10 @@ export interface EstadoDasMissoes {
   capitulosPagos: string[];
   /** Tudo que há para fazer, refeito de tempos em tempos; não vai para o arquivo. */
   lista: readonly Missao[];
+  /** O capítulo da área em que a pessoa está. */
+  aqui: Missao | null;
+  /** Há quanto tempo ela está em outra área. */
+  foraEmSegundos: number;
   principal: Missao | null;
   perto: Missao | null;
   /** Quem quer entrar na vaga "perto" e há quanto tempo. */
@@ -82,6 +86,8 @@ export const criarMissoes = (): EstadoDasMissoes => ({
   ponto: null,
   capitulosPagos: [],
   lista: [],
+  aqui: null,
+  foraEmSegundos: 0,
   principal: null,
   perto: null,
   candidata: null,

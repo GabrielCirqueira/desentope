@@ -84,8 +84,14 @@
 - **Diferente do plano**: Os números do som ficam em src/configuracao/som/escovao.ts, e não em sensacao-de-limpar.ts. Dois blocos fechados com menos de 0,09 s entre eles continuam soando como uma nota só. A pasta testes/som entrou no comando regras.
 - **Arquivos**: src/som/lugar/escovao.ts, src/configuracao/som/escovao.ts, src/interface/painel/mira/ganho-do-chao.ts, src/configuracao/painel/painel.ts, testes/som/som-do-escovao.test.ts, package.json
 
-### ⏳ Tópico 338 — A missão segue você
-- **Status**: Pendente
+### ✅ Tópico 338 — A missão segue você
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O cartão tem três linhas na ordem Aqui, Capítulo e Chamado. Aqui fala da área em que a pessoa está e troca depois de 3 segundos dentro da outra. Área com 95% ou mais não segura a história: o capítulo seguinte entra e o resto vira Pendências no caderno. Capítulo pago não volta, e cada capítulo é apresentado uma vez só. O objetivo que está numa linha não se repete em outra.
+- **Verificação**: 5 testes novos passam: Garrafas em 98% com trabalho em Metal; ir e voltar na divisa; fechar o 4 antes do 3; nada repetido; partida gravada com o código do lote 17 abre no capítulo certo, sem festa. scripts/conferir/regras/missoes.ts passa. Foto do cartão no Ultra. make check passa.
+- **Pendente**: O caderno com Pendências não foi fotografado.
+- **Diferente do plano**: O conserto e o ralo de uma área com 95% ou mais também vão para Pendências, porque fazem parte do mesmo capítulo; por isso uma linha de scripts/conferir/regras/missoes.ts passou a esperar o capítulo 6, e não o 2. A opção Só a principal virou Sem chamados.
+- **Arquivos**: src/regras/missoes/area-da-vez.ts, src/regras/missoes/missoes.ts, src/interface/painel/missoes/cartao-das-missoes.ts, src/interface/telas/missoes/linhas-do-caderno.ts, testes/regras/missoes/missao-da-area.test.ts, testes/partidas-antigas/lote-17-meio.json
 
 ### ⏳ Tópico 339 — Mostrar a sujeira que falta
 - **Status**: Pendente

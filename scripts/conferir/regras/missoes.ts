@@ -65,7 +65,8 @@ const meio = montarEstado({ limpo: 72, areas: 5, dinheiro: 500, consertos: [0] }
 Object.assign(meio.jogador, { x: -15.5, z: 9 });
 const antes = meio.dinheiro;
 const pagos = andar(meio, 1).filter(({ type }) => type === 'capituloPronto');
-conferir(meio.missoes.principal?.id === 'chapter/plaza/1', `72%, mesa quebrada: ${resumo(meio)}`);
+// A área da mesa já está limpa: o conserto vira pendência e a história segue na primeira suja.
+conferir(meio.missoes.principal?.id === 'chapter/plaza/5', `72%, mesa quebrada: ${resumo(meio)}`);
 conferir(pagos.length === 1 && meio.dinheiro >= antes + 25, 'o capítulo do banco foi pago uma vez');
 conferir(
   andar(meio, 3).every(({ type }) => type !== 'capituloPronto'),

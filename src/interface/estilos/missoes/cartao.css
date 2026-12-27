@@ -33,6 +33,7 @@
 .missao-nome {
   font: 800 calc(25 * var(--u)) / 1.15 var(--titulo);
 }
+.vaga-missao.principal,
 .vaga-missao.perto,
 .cartao-missoes .cartao-pedido {
   margin-top: calc(6 * var(--u));
@@ -88,6 +89,10 @@
 [data-situacao="feita"] .missao-texto {
   text-decoration: line-through calc(2 * var(--u));
 }
+/* A área pronta é uma notícia, não um item riscado da lista. */
+.vaga-missao.aqui .missao-texto {
+  text-decoration: none;
+}
 [data-situacao="sujo"] .missao-icone {
   background: #8a5a2b;
 }
@@ -107,7 +112,7 @@
   }
 }
 
-/* Opções: "Missões na tela". */
+/* Opções: "Missões na tela". "main" tira só a terceira linha. */
 [data-missoes="main"] :is(.vaga-missao.perto, .cartao-missoes .cartao-pedido),
 [data-missoes="off"] .cartao-missoes {
   display: none;

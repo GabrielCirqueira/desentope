@@ -39,6 +39,8 @@ function oQueLibera(estado: EstadoDoJogo, missao: Missao): string {
 export function criarFimDoCapitulo() {
   // Nulo na primeira vez: numa partida aberta pelo meio, não se sabe o que já tinha voltado.
   let limpoDoAnterior: number | null = null;
+  /** O capítulo que já foi apresentado: fechar outro antes dele não o apresenta de novo. */
+  let apresentado: string | null = null;
   return (estado: EstadoDoJogo, area: number, dinheiro: number): Faixa[] => {
     const { lista, principal } = estado.missoes;
     const pronto = lista.find(
@@ -60,12 +62,18 @@ export function criarFimDoCapitulo() {
       },
     ];
     limpoDoAnterior = pegarLimpoEmPorcentagem(estado) / 100;
-    if (principal?.tipo === 'chapter' && principal.regiao === estado.regiao)
+    if (
+      principal?.tipo === 'chapter' &&
+      principal.regiao === estado.regiao &&
+      principal.id !== apresentado
+    ) {
+      apresentado = principal.id;
       faixas.push({
         titulo: nomeDaMissao(principal),
         detalhe: oQueLibera(estado, principal),
         segundos: PAINEL.faixaDoCapituloEmSegundos,
       });
+    }
     return faixas;
   };
 }

@@ -104,13 +104,14 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
       escrito = '';
       mostrarPronto(partes, evento.dinheiro);
     },
-    atualizar(estado: EstadoDoJogo, segundos: number): void {
+    /** Devolve se há pedido à mostra. */
+    atualizar(estado: EstadoDoJogo, segundos: number): boolean {
       const { pedido } = estado.reabertura;
       prontoRestante = Math.max(0, prontoRestante - segundos);
       const regras = PEDIDOS[pedido.regra];
       if (pedido.etapa === 'none' || !regras || !pedido.mandante) {
         partes.cartao.hidden = prontoRestante <= 0;
-        return;
+        return prontoRestante > 0;
       }
       mandante = pedido.mandante;
       partes.cartao.hidden = false;
@@ -121,6 +122,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
       anel(partes, estado, regras);
       const parte = Math.min(1, pedido.progresso / Math.max(1, regras.quantia));
       partes.enchimento.style.width = `${Math.round(parte * 100)}%`;
+      return true;
     },
   };
 }

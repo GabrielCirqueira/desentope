@@ -28,23 +28,25 @@ Cada uma tem uma situação: pronta, falta limpar, falta dinheiro (ou adubo), pr
 
 ## As três vagas
 
-- **Principal:** a que a pessoa marcou. Sem marca, o tampão quando está solto, ou o primeiro capítulo por fazer da região.
-- **Perto de você:** a mais próxima que já dá para fazer, até 25 m. Só troca depois de 3 segundos, para não piscar.
-- **Pedido:** o aceito, ou quem está chamando.
+O cartão tem três linhas, sempre nesta ordem, e o mesmo objetivo aparece uma vez só:
+
+- **Aqui:** a área em que a pessoa está e o que falta nela. Troca depois de 3 segundos dentro da outra, para não piscar na divisa.
+- **Capítulo:** o que a pessoa marcou. Sem marca, o tampão quando está solto, ou o primeiro capítulo da região com mais de 5% por limpar. Quem passa de 95% numa área já recebe o seguinte: o resto, o ralo e o conserto dela viram **Pendências** no caderno, e só voltam ao cartão quando não há área suja. Capítulo pago nunca volta.
+- **Chamado:** o morador que chama ou o pedido aceito. Sem pedido, o conserto ou a loja mais perto que já dá para fazer, até 25 m.
 
 A lista é refeita quando algo muda e, no mínimo, uma vez por segundo.
 
 ## O cartão na tela
 
-Fica sempre no alto à esquerda, com as três vagas. Vaga sem nada some e o cartão encolhe. O capítulo mostra até três passos: o que acabou, riscado, o da vez e o seguinte. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
+Fica sempre no alto à esquerda, com as três linhas. Linha sem nada some e o cartão encolhe. O capítulo mostra até três passos: o que acabou, riscado, o da vez e o seguinte. Cada situação tem um ícone e um texto próprios, além da cor. O pedido é a terceira parte: de longe diz quem chama e a quantos metros; de perto, a fala, o prêmio e a tecla; aceito, o andamento.
 
 - **H** esconde o cartão com o resto da interface.
-- Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, só a principal ou desligado.
+- Em **Opções > Jogo > Missões na tela** a pessoa escolhe completo, sem chamados ou desligado.
 - As dicas de baixo não falam mais de conserto, loja, área limpa nem de quem chegou: o cartão já diz. Ficaram as que ensinam a jogar.
 
 ## O fim de um capítulo
 
-Duas faixas seguidas, sem parar o jogo, na mesma fila das outras: a primeira diz o capítulo, o prêmio, o tempo gasto na área e o que mudou; a segunda apresenta o próximo e a loja que ele libera. Na Pausa, uma linha diz quanto falta para o capítulo mais adiantado, só quando faltam 15% ou menos. Não há contagem regressiva, missão diária nem castigo por parar.
+Duas faixas seguidas, sem parar o jogo, na mesma fila das outras: a primeira diz o capítulo, o prêmio, o tempo gasto na área e o que mudou; a segunda apresenta o próximo e a loja que ele libera, uma vez só por capítulo. Na Pausa, uma linha diz quanto falta para o capítulo mais adiantado, só quando faltam 15% ou menos. Não há contagem regressiva, missão diária nem castigo por parar.
 
 ## O caderno e o caminho
 
