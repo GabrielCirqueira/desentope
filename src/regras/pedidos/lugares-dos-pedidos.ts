@@ -12,9 +12,9 @@ import {
 } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { areasParaLiberar } from '#regras/lixo/areas/area-presa';
-import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
+import { SEM_ZONA, xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
+import { ehLugarLimpo } from '#regras/pedidos/falta-no-pedido';
 import { pontoDaPorta } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -50,15 +50,15 @@ export function podeLimpar(estado: EstadoDoJogo, x: number, z: number, raio: num
   });
 }
 
-/** A primeira loja fechada com sujeira diante da porta: sem isso o pedido se cumpriria sozinho. */
-export function portaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: number } | null {
-  for (const [indice, aberto] of estado.reabertura.shopOpen.entries()) {
-    if (aberto) continue;
-    const porta = pontoDaPorta(dadosDe(estado), indice);
-    if (ehLimpoEmVolta(estado, porta.x, porta.z, raio)) continue;
-    if (podeLimpar(estado, porta.x, porta.z, raio)) return porta;
-  }
-  return null;
+/**
+ * A porta da loja citada, se dá para limpar em volta. Já limpa, alguém passa com o pé sujo: por
+ * isso ela sempre serve.
+ */
+export function portaDaLoja(estado: EstadoDoJogo, loja: string, raio: number) {
+  const indice = dadosDe(estado).lojas.findIndex(({ chaveDoNome }) => chaveDoNome === loja);
+  if (indice < 0) return null;
+  const porta = pontoDaPorta(dadosDe(estado), indice);
+  return podeLimpar(estado, porta.x, porta.z, raio) ? porta : null;
 }
 
 /**
@@ -66,12 +66,13 @@ export function portaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: n
  * tantas: a grade tem 262 mil, e olhar todas travava a tela.
  */
 export function zonaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: number } | null {
-  const { casas } = estado.lodo;
+  const { casas, zonas } = estado.lodo;
   let melhor: { x: number; z: number } | null = null;
   let melhorLonge = Number.POSITIVE_INFINITY;
   for (let linha = 0; linha < LODO.tamanhoDaGrade; linha += PEDIDO.casasDaAmostraDaZona) {
     for (let coluna = 0; coluna < LODO.tamanhoDaGrade; coluna += PEDIDO.casasDaAmostraDaZona) {
-      if ((casas[linha * LODO.tamanhoDaGrade + coluna] ?? 0) <= 0) continue;
+      const k = linha * LODO.tamanhoDaGrade + coluna;
+      if ((casas[k] ?? 0) <= 0 || zonas[k] === SEM_ZONA) continue;
       const ponto = { x: xDaCelula(coluna), z: zDaCelula(linha) };
       const longe = Math.hypot(ponto.x - estado.jogador.x, ponto.z - estado.jogador.z);
       if (longe >= melhorLonge || !podeLimpar(estado, ponto.x, ponto.z, raio)) continue;
@@ -79,7 +80,7 @@ export function zonaSuja(estado: EstadoDoJogo, raio: number): { x: number; z: nu
       melhorLonge = longe;
     }
   }
-  return melhor;
+  return melhor && !ehLugarLimpo(estado, melhor.x, melhor.z, raio) ? melhor : null;
 }
 
 /** A primeira barraca por montar cujo lugar a pessoa consegue limpar. */

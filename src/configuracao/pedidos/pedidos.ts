@@ -26,6 +26,8 @@ export interface RegrasDoPedido {
   quantia: number;
   /** Só oferece depois deste número de áreas limpas. */
   areasMinimasProntas?: number;
+  /** A loja da porta que o chamado manda limpar. */
+  loja?: string;
   /** Só oferece se uma loja já foi aberta. */
   precisaLoja?: boolean;
   /** A região em que o chamado acontece; sem isto, é a praça. */
@@ -51,6 +53,7 @@ export const PEDIDOS: readonly RegrasDoPedido[] = [
     chaveDoTexto: 'request.cidaDoor',
     meta: 'cleanDoor',
     quantia: 4,
+    loja: 'shop.bakery',
   },
   {
     id: 'cida-watch',
@@ -222,15 +225,19 @@ export const PEDIDO = {
   ofertaEmMetros: 2.5,
   /** Conversar com quem pediu aumenta o prêmio neste tanto. */
   fatorDaConversa: 1.1,
-  /** Perto assim de quem pede ou do lugar, o pedido não vence. */
+  /** Perto assim de quem pede o pedido não vence; perto do lugar, espera mais. */
   trabalhoEmMetros: 6,
   /** Ignorado por este tempo, o chamado dá lugar a outro. */
   esperaEmSegundos: 240,
+  /** Com a pessoa no lugar do pedido, ele espera mais. */
+  esperaPertoEmSegundos: 420,
   /** O mesmo chamado só volta depois deste tempo, a contar de quando foi feito. */
   voltaEmSegundos: 480,
   /** O prêmio é o que a pessoa ganharia neste tempo, medido nos últimos 5 minutos. */
   premioEmSegundos: 75,
   premioMinimoEmDinheiro: 25,
+  /** O prêmio nunca passa do valor destas mochilas cheias. */
+  premioMaximoEmMochilas: 2,
   /** O ponto de "achar algo" vale por este raio. */
   pontoEmMetros: 2.2,
   xzDoPonto: [

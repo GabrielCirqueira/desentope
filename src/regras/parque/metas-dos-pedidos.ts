@@ -4,8 +4,8 @@ import type { RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { ehLugarLimpo } from '#regras/pedidos/falta-no-pedido';
 import { podePagar } from '#regras/reabertura/consertos';
-import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 export const ID_DO_DESLIZE = 'slide-1';
@@ -44,7 +44,7 @@ export function deslizarPonto(estado: EstadoDoJogo, podeLimpar: PodeLimpar): Lug
 
 /** O primeiro móvel marcado que ainda está sujo. */
 export function lugarSujo(estado: EstadoDoJogo, regras: RegrasDoPedido): Lugar | null {
-  const lugar = regras.lugares?.find(([x, z]) => !ehLimpoEmVolta(estado, x, z, regras.quantia));
+  const lugar = regras.lugares?.find(([x, z]) => !ehLugarLimpo(estado, x, z, regras.quantia));
   return lugar ? { x: lugar[0], z: lugar[1] } : null;
 }
 

@@ -5,6 +5,7 @@ import { enderecoDoRetrato } from '#interface/painel/pedidos/retrato';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { temPegadas } from '#regras/pedidos/sujeira-fresca';
 import { type DadosDaRegiao, dadosDe } from '#regras/regioes/dados-da-regiao';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
@@ -53,6 +54,18 @@ function avisoDeDinheiro(evento: EventoDoJogo): TextoDoAviso | null {
     default:
       return null;
   }
+}
+
+/** O Léo suja o que já estava limpo; no pedido dele, foi o Seu Jorge. */
+function avisoDeQuemSujou({ reabertura: { pedido } }: EstadoDoJogo): TextoDoAviso {
+  const quem = pedido.mandante === 'leo' ? 'jorge' : 'leo';
+  const nome = t(`resident.${quem}`);
+  return {
+    titulo: t('request.freshDirt', { nome }),
+    detalhe: '',
+    tipo: 'conserto',
+    rosto: enderecoDoRetrato(quem),
+  };
 }
 
 /** O que há de novo na feira, na primeira vez. */
@@ -155,7 +168,10 @@ export function criarPainelDaReabertura(pai: HTMLElement) {
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      const texto = avisoDoEvento(evento, dadosDe(estado));
+      const texto =
+        evento.type === 'pedidoOferecido' && temPegadas(estado)
+          ? avisoDeQuemSujou(estado)
+          : avisoDoEvento(evento, dadosDe(estado));
       if (texto) empurrar(texto);
     },
     atualizar(estado: EstadoDoJogo, segundos: number): void {

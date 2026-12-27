@@ -5,6 +5,7 @@ import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { PEDIDO, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { capacidadeDoCarrinho } from '#regras/feira/carga-do-carrinho';
+import { poseDoMorador } from '#regras/moradores/moradores';
 import {
   arvoreDaSombra,
   deslizarPonto,
@@ -12,15 +13,17 @@ import {
   podeLavarLugares,
 } from '#regras/parque/metas-dos-pedidos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { ehLugarLimpo } from '#regras/pedidos/falta-no-pedido';
 import {
   barracaParaMontagem,
   pecasDentroAlcance,
   podeLavar,
   podeLimpar,
-  portaSuja,
+  portaDaLoja,
   primeiroAlvo,
   zonaSuja,
 } from '#regras/pedidos/lugares-dos-pedidos';
+import { sujarDeNovo } from '#regras/pedidos/sujeira-fresca';
 import { etapaDoConserto } from '#regras/reabertura/consertos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -31,7 +34,36 @@ export function cargaCheia(estado: EstadoDoJogo, regras: RegrasDoPedido): number
     : pegarNumerosDe(estado).capacidade;
 }
 
-function temBastante(estado: EstadoDoJogo, regras: RegrasDoPedido): boolean {
+/** O trecho de "achar algo". */
+function pontoDeAchar(regras: RegrasDoPedido): { x: number; z: number } {
+  const [x, z] = PEDIDO.xzDoPonto[regras.id === 'cida-watch' ? 0 : 1];
+  return { x, z };
+}
+
+/** Quem já está em cima do lugar acharia sem procurar. */
+function longeDoPonto({ jogador }: EstadoDoJogo, regras: RegrasDoPedido): boolean {
+  const { x, z } = pontoDeAchar(regras);
+  return Math.hypot(jogador.x - x, jogador.z - z) > PEDIDO.trabalhoEmMetros;
+}
+
+/** A porta da loja citada, o trecho com lama mais perto ou, sem lama, onde está quem pede. */
+function lugarParaLimpar(
+  estado: EstadoDoJogo,
+  regras: RegrasDoPedido,
+  mandante: IdDoMorador,
+): { x: number; z: number } | null {
+  if (regras.loja) return portaDaLoja(estado, regras.loja, regras.quantia);
+  const comLama = zonaSuja(estado, regras.quantia);
+  if (comLama) return comLama;
+  const pose = poseDoMorador(estado, mandante);
+  return pose && podeLimpar(estado, pose.x, pose.z, regras.quantia) ? pose : null;
+}
+
+/** O conserto que a pessoa já pode fazer. */
+const consertoPronto = (estado: EstadoDoJogo): number =>
+  dadosDe(estado).consertos.findIndex((_, indice) => etapaDoConserto(estado, indice) === 'ready');
+
+function temBastante(estado: EstadoDoJogo, regras: RegrasDoPedido, mandante: IdDoMorador): boolean {
   const lavavel = (x: number, z: number, raio: number) => podeLimpar(estado, x, z, raio);
   switch (regras.meta) {
     case 'plantTree':
@@ -46,14 +78,12 @@ function temBastante(estado: EstadoDoJogo, regras: RegrasDoPedido): boolean {
       return primeiroAlvo(estado, 'pile') >= 0;
     case 'repairAny':
       if (regras.primeiroLimpo) return barracaParaMontagem(estado) !== null;
-      // Pela tabela da região: a lista de feitos tem buracos, e `some` os pularia.
-      return dadosDe(estado).consertos.some(
-        (_, indice) => etapaDoConserto(estado, indice) === 'ready',
-      );
+      return consertoPronto(estado) >= 0;
     case 'cleanDoor':
-      return portaSuja(estado, regras.quantia) !== null;
     case 'cleanZone':
-      return zonaSuja(estado, regras.quantia) !== null;
+      return lugarParaLimpar(estado, regras, mandante) !== null;
+    case 'findSpot':
+      return longeDoPonto(estado, regras);
     case 'washStains':
       return podeLavar(estado, regras.quantia);
     case 'material':
@@ -81,7 +111,7 @@ export function ehPossivel(
   )
     return false;
   if (regras.precisaLoja && !estado.reabertura.shopOpen.some(Boolean)) return false;
-  return temBastante(estado, regras);
+  return temBastante(estado, regras, mandante);
 }
 
 function marcarPonto(estado: EstadoDoJogo, ponto: { x: number; z: number } | null): void {
@@ -90,8 +120,24 @@ function marcarPonto(estado: EstadoDoJogo, ponto: { x: number; z: number } | nul
   estado.reabertura.pedido.zDoPonto = ponto.z;
 }
 
+/** O lugar de limpar. Se está limpo, alguém acabou de passar por ali com o pé sujo. */
+function marcarLimpeza(estado: EstadoDoJogo, regras: RegrasDoPedido, mandante: IdDoMorador): void {
+  const lugar = lugarParaLimpar(estado, regras, mandante);
+  marcarPonto(estado, lugar);
+  if (lugar && ehLugarLimpo(estado, lugar.x, lugar.z, regras.quantia)) sujarDeNovo(estado);
+}
+
+function marcarConserto(estado: EstadoDoJogo, regras: RegrasDoPedido): void {
+  const pronto = dadosDe(estado).consertos[consertoPronto(estado)] ?? null;
+  marcarPonto(estado, regras.primeiroLimpo ? barracaParaMontagem(estado) : pronto);
+}
+
 /** Guarda o alvo ou o lugar que o chamado marca. */
-export function comecarMeta(estado: EstadoDoJogo, regras: RegrasDoPedido, indice: number): void {
+export function comecarMeta(
+  estado: EstadoDoJogo,
+  regras: RegrasDoPedido,
+  mandante: IdDoMorador,
+): void {
   const pedido = estado.reabertura.pedido;
   pedido.progresso = 0;
   pedido.escolhido = 0;
@@ -116,19 +162,15 @@ export function comecarMeta(estado: EstadoDoJogo, regras: RegrasDoPedido, indice
     case 'pileClear':
       pedido.indiceDoAlvo = primeiroAlvo(estado, 'pile');
       break;
-    case 'findSpot': {
-      const [x, z] = PEDIDO.xzDoPonto[indice === 1 ? 0 : 1] ?? PEDIDO.xzDoPonto[0];
-      marcarPonto(estado, { x, z });
+    case 'findSpot':
+      marcarPonto(estado, pontoDeAchar(regras));
       break;
-    }
     case 'cleanDoor':
-      marcarPonto(estado, portaSuja(estado, regras.quantia));
-      break;
     case 'cleanZone':
-      marcarPonto(estado, zonaSuja(estado, regras.quantia));
+      marcarLimpeza(estado, regras, mandante);
       break;
     case 'repairAny':
-      if (regras.primeiroLimpo) marcarPonto(estado, barracaParaMontagem(estado));
+      marcarConserto(estado, regras);
       break;
     default:
       break;

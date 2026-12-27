@@ -116,6 +116,7 @@ export function limparCirculo(
   raio: number,
   continua = abrir,
   quantidades: (alvo: Alvo) => boolean = () => true,
+  vaoEmMetros = raio / 2,
 ): void {
   limparEnquanto(
     estado,
@@ -128,7 +129,7 @@ export function limparCirculo(
   );
   passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
   passo(estado, [], 0.5);
-  for (const ponto of pontosEm(x, z, raio)) {
+  for (const ponto of pontosEm(x, z, raio, vaoEmMetros)) {
     for (
       let t = 0;
       t < SEGUNDOS_ATE_DESISTIR_DO_PONTO && continua(estado);
@@ -142,11 +143,11 @@ export function limparCirculo(
   }
 }
 
-/** Os pontos de um círculo, de meio em meio raio. Os cantos ficam fora: o jogo não os olha. */
-function pontosEm(x: number, z: number, raio: number): { x: number; z: number }[] {
+/** Os pontos de um círculo, a cada vão. Os cantos ficam fora: o jogo não os olha. */
+function pontosEm(x: number, z: number, raio: number, vao: number): { x: number; z: number }[] {
   const pontos: { x: number; z: number }[] = [];
-  for (let dx = -raio; dx <= raio; dx += raio / 2) {
-    for (let dz = -raio; dz <= raio; dz += raio / 2) {
+  for (let dx = -raio; dx <= raio; dx += vao) {
+    for (let dz = -raio; dz <= raio; dz += vao) {
       if (Math.hypot(dx, dz) <= raio) pontos.push({ x: x + dx, z: z + dz });
     }
   }

@@ -12,8 +12,10 @@ import {
 import { DESENHO_DOS_MORADORES } from '#configuracao/moradores/moradores-na-tela';
 import { MARCAS_DO_PEDIDO as MARKS } from '#configuracao/pedidos/cartao-do-pedido';
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
+import { criarContornoDoQueFalta } from '#desenho/pedidos/contorno-do-que-falta';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { ehDeLimparLugar } from '#regras/pedidos/falta-no-pedido';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 const provisorio = new Object3D();
@@ -39,12 +41,12 @@ function pontoMarcado(estado: EstadoDoJogo): { x: number; z: number; raio: numbe
   const regras = PEDIDOS[pedido.regra];
   if (pedido.etapa === 'none' || !regras) return null;
   const alvo = estado.alvos[pedido.indiceDoAlvo];
-  const zona = ['cleanZone', 'cleanDoor', 'cleanPlaces'].includes(regras.meta);
-  if (!zona && alvo && pedido.indiceDoAlvo >= 0)
+  // Num pedido de limpar, quem marca é o contorno do que falta.
+  if (ehDeLimparLugar(regras)) return null;
+  if (alvo && pedido.indiceDoAlvo >= 0)
     return { x: alvo.x, z: alvo.z, raio: MARKS.anel.raioDoAlvoEmMetros };
   if (pedido.xDoPonto === 0 && pedido.zDoPonto === 0) return null;
-  const raio = zona ? regras.quantia : MARKS.anel.raioDoAlvoEmMetros;
-  return { x: pedido.xDoPonto, z: pedido.zDoPonto, raio };
+  return { x: pedido.xDoPonto, z: pedido.zDoPonto, raio: MARKS.anel.raioDoAlvoEmMetros };
 }
 
 function desenharAnel(anel: InstancedMesh, raio: number, virada: number): void {
@@ -71,10 +73,12 @@ export function criarMarcasDoPedido(cena: Object3D) {
   anel.frustumCulled = false;
   anel.visible = false;
   cena.add(anel);
+  const contornar = criarContornoDoQueFalta(cena, tinta);
   let relogio = 0;
   return {
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       relogio += segundos;
+      contornar(estado, segundos);
       const { pedido } = estado.reabertura;
       const pedindo = pedido.etapa === 'offered' && pedido.mandante;
       const pose = pedindo ? poseDoMorador(estado, pedindo) : null;

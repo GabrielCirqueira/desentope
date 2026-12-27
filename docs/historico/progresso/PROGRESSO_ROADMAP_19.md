@@ -94,8 +94,14 @@
 - **Diferente do plano**: O pedido já começado, ou com a pessoa a até 6 metros do lugar, não sai aos 4 minutos, para o trabalho não se perder.
 - **Arquivos**: `src/regras/pedidos/{pedidos,ponto-do-pedido}.ts`, `src/interface/painel/pedidos/cartao-do-pedido.ts`, `src/interface/painel/avisos/reabertura.ts`, `src/interface/telas/missoes/{caderno,linhas-do-caderno}.ts`, `src/configuracao/pedidos/pedidos.ts`
 
-### ⏳ Tópico 358 — Pedido que se entende
-- **Status**: Pendente
+### ✅ Tópico 358 — Pedido que se entende
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O pedido da porta tinha dois defeitos. O texto dizia "padaria", mas marcava a primeira loja fechada com sujeira; e a conta olhava só 13 pontos e somava lama atrás da fachada, que ninguém vê nem limpa. Agora a porta é a da loja citada, só conta lama a que se chega, e o círculo é olhado a cada meio metro. Lugar já limpo ganha 12 pegadas de barro, com aviso de quem sujou. O cartão diz a ferramenta. A linha amarela contorna só o que falta. O prêmio não passa de 2 mochilas cheias do material da vez.
+- **Verificação**: 23 testes novos em `testes/regras/pedidos/pedido-que-se-entende.test.ts`: os 20 pedidos têm o que ver, dizem com que se faz, esperam 30 segundos sem se cumprir sozinhos e o robô cumpre todos; a padaria é a padaria; o contorno encolhe; com a praça limpa, 30 minutos só com pedido possível e dentro do teto. Fotos olhadas das pegadas e do contorno na lama.
+- **Pendente**: Não foi visto em movimento.
+- **Diferente do plano**: As pegadas não entram na lama salva: são um desenho do pedido, para a porcentagem da área não voltar atrás. "Achar algo" não é oferecido a quem já está no lugar.
+- **Arquivos**: `src/regras/pedidos/{sujeira-fresca,falta-no-pedido,com-que-ferramenta,metas-dos-pedidos,lugares-dos-pedidos,pedidos}.ts`, `src/desenho/pedidos/contorno-do-que-falta.ts`, `src/configuracao/pedidos/{pedidos,sujeira-fresca}.ts`, `src/interface/pecas/texto-do-pedido.ts`
 
 ### ⏳ Tópico 359 — Beirada de lama sem dentes
 - **Status**: Pendente

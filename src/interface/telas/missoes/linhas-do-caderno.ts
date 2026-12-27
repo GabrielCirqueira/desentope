@@ -5,9 +5,11 @@ import { RAROS } from '#configuracao/raros/raros';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { iconeDaSituacao } from '#interface/pecas/icone-da-situacao';
 import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/texto-da-missao';
+import { descreverPedido } from '#interface/pecas/texto-do-pedido';
 import { ehPendencia } from '#regras/missoes/area-da-vez';
 import type { Missao, SituacaoDaMissao, TipoDaMissao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { pegarRarosDaArea } from '#regras/raros/raros';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import { type ChaveDoTexto, t } from '#textos/textos';
@@ -112,9 +114,7 @@ function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo, aoRecusar: ()
   const regras = PEDIDOS[pedido.regra];
   if (pedido.etapa !== 'none' && pedido.mandante && regras) {
     const nome = t(`resident.${pedido.mandante}` as ChaveDoTexto);
-    const tarefa = t(`${regras.chaveDoTexto}.what` as ChaveDoTexto, {
-      quantidade: regras.quantia,
-    });
+    const tarefa = descreverPedido(regras, comQueFerramenta(estado));
     const linha = criarLinha(corpo, {
       nome: `${nome}: ${tarefa}`,
       detalhe: t(pedido.etapa === 'offered' ? 'mission.request.go' : 'mission.request.doing'),

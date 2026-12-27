@@ -6,9 +6,11 @@ import type { RETRATOS } from '#configuracao/pedidos/cartao-do-pedido';
 import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { enderecoDoRetrato } from '#interface/painel/pedidos/retrato';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { descreverPedido } from '#interface/pecas/texto-do-pedido';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
 type Mandante = keyof typeof RETRATOS;
@@ -63,7 +65,6 @@ function mostrarPronto(partes: ReturnType<typeof criarPartes>, quantia: number):
   partes.fala.hidden = true;
   partes.chave.hidden = true;
   partes.tarefa.hidden = true;
-  partes.barra.hidden = false;
   partes.premio.textContent = t('requestCard.done', { dinheiro: dinheiro(quantia) });
   partes.rosto.classList.remove('com-prazo');
 }
@@ -78,26 +79,26 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
   function escrever(estado: EstadoDoJogo, regras: RegrasDoPedido, longe: boolean): void {
     const { pedido } = estado.reabertura;
     const oferecido = pedido.etapa === 'offered';
-    const oQue = t(`${regras.chaveDoTexto}.what` as ChaveDoTexto, { quantidade: regras.quantia });
-    const chave = `${pedido.etapa}-${pedido.regra}-${mandante}-${pedido.premioEmDinheiro}-${longe}`;
+    const jeito = comQueFerramenta(estado);
+    const chave = `${jeito}-${pedido.etapa}-${pedido.regra}-${mandante}-${pedido.premioEmDinheiro}-${longe}`;
     if (chave === escrito) return;
     escrito = chave;
+    const tarefa = descreverPedido(regras, jeito);
     partes.imagem.src = enderecoDoRetrato(mandante);
     const nome = t(`resident.${mandante}` as ChaveDoTexto);
     const premio = dinheiro(pedido.premioEmDinheiro);
     partes.nome.textContent = longe
-      ? t('mission.calling', { nome, tarefa: oQue, dinheiro: premio })
+      ? t('mission.calling', { nome, tarefa, dinheiro: premio })
       : nome;
     partes.fala.textContent = t(regras.chaveDoTexto as ChaveDoTexto);
-    partes.tarefa.textContent = oQue;
+    partes.tarefa.textContent = tarefa;
     partes.premio.textContent = t('requestCard.prize', { dinheiro: premio });
     partes.chave.textContent = t('requestCard.offer');
-    partes.cartao.classList.toggle('pronto', false);
+    partes.cartao.classList.remove('pronto');
     partes.fala.hidden = !oferecido || longe;
     partes.chave.hidden = !oferecido || longe;
     partes.premio.hidden = longe;
     partes.tarefa.hidden = longe;
-    partes.barra.hidden = false;
   }
 
   return {

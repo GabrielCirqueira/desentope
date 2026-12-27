@@ -1,11 +1,13 @@
 // O quanto do pedido aceito já foi feito.
 
 import { PEDIDO, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
+import { PEGADAS } from '#configuracao/pedidos/sujeira-fresca';
 import { arvorePlantada, ID_DO_DESLIZE, lugarSujo } from '#regras/parque/metas-dos-pedidos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { ehLugarLimpo } from '#regras/pedidos/falta-no-pedido';
 import { cargaCheia } from '#regras/pedidos/metas-dos-pedidos';
-import { ehLimpoEmVolta } from '#regras/reabertura/limpo-em-volta';
+import { limparPegadas, temPegadas } from '#regras/pedidos/sujeira-fresca';
 
 function alcancado(estado: EstadoDoJogo, x: number, z: number): boolean {
   return Math.hypot(estado.jogador.x - x, estado.jogador.z - z) <= PEDIDO.pontoEmMetros;
@@ -49,7 +51,7 @@ function colocarPronto(estado: EstadoDoJogo, regras: RegrasDoPedido): boolean {
       return alcancado(estado, pedido.xDoPonto, pedido.zDoPonto);
     case 'cleanDoor':
     case 'cleanZone':
-      return ehLimpoEmVolta(estado, pedido.xDoPonto, pedido.zDoPonto, regras.quantia);
+      return ehLugarLimpo(estado, pedido.xDoPonto, pedido.zDoPonto, regras.quantia);
     case 'plantTree':
       return arvorePlantada(estado);
     case 'slide':
@@ -69,8 +71,10 @@ function colocarPronto(estado: EstadoDoJogo, regras: RegrasDoPedido): boolean {
 export function progressoDe(
   estado: EstadoDoJogo,
   regras: RegrasDoPedido,
-  eventos: readonly EventoDoJogo[],
+  eventos: EventoDoJogo[],
 ): number {
+  if (temPegadas(estado))
+    return regras.quantia * (1 - limparPegadas(estado, eventos) / PEGADAS.length);
   const progresso = estado.reabertura.pedido.progresso + ganhou(estado, regras, eventos);
   return colocarPronto(estado, regras) ? regras.quantia : progresso;
 }

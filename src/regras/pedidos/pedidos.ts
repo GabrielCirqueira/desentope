@@ -3,6 +3,8 @@ import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { NOVIDADE } from '#configuracao/pedidos/novidades';
 import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { VANTAGENS } from '#configuracao/reabertura/lojas';
+import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { valorDaPeca } from '#regras/comercio/venda';
 import { chegouDoMorador, poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -23,14 +25,29 @@ function presente(estado: EstadoDoJogo): IdDoMorador[] {
 export const ganhoPeloRitmo = (estado: EstadoDoJogo, segundos: number): number =>
   Math.round(estado.reabertura.taxaDaRenda * segundos);
 
+/** O material mais valioso na mochila; com ela vazia, o da primeira área por limpar. */
+function materialDaVez(estado: EstadoDoJogo): number {
+  let indice = -1;
+  for (const [i, quantidade] of estado.backpack.entries()) if (quantidade > 0) indice = i;
+  if (indice >= 0) return indice;
+  const porLimpar = estado.areas.findIndex((area) => !area.done);
+  return porLimpar >= 0 ? porLimpar : estado.areas.length - 1;
+}
+
+function tetoDoPremio(estado: EstadoDoJogo): number {
+  const mochila = pegarNumerosDe(estado).capacidade * valorDaPeca(estado, materialDaVez(estado));
+  return Math.max(PEDIDO.premioMinimoEmDinheiro, PEDIDO.premioMaximoEmMochilas * mochila);
+}
+
 function premioPara(estado: EstadoDoJogo): number {
   const premio = Math.max(
     PEDIDO.premioMinimoEmDinheiro,
     ganhoPeloRitmo(estado, PEDIDO.premioEmSegundos),
   );
-  return temVantagem(estado, 'requestPay')
-    ? Math.round(premio * VANTAGENS.fatorDoPagamentoDoPedido)
+  const comVantagem = temVantagem(estado, 'requestPay')
+    ? premio * VANTAGENS.fatorDoPagamentoDoPedido
     : premio;
+  return Math.round(Math.min(comVantagem, tetoDoPremio(estado)));
 }
 
 /** O primeiro pedido vem de quem está perto, para a pessoa ver quem chama. */
@@ -73,7 +90,7 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   pedido.visto = false;
   pedido.regra = escolha.regra;
   pedido.mandante = escolha.mandante;
-  comecarMeta(estado, regras, escolha.regra);
+  comecarMeta(estado, regras, escolha.mandante);
   pedido.premioEmDinheiro = premioPara(estado);
   pedido.aceitoEmSegundos = estado.segundosJogados;
   eventos.push({ type: 'pedidoOferecido', regra: escolha.regra });
@@ -93,13 +110,13 @@ export function recusarPedido(estado: EstadoDoJogo): void {
   if (estado.reabertura.pedido.etapa !== 'none') retirarPedido(estado, PEDIDO.vaoMinimoEmSegundos);
 }
 
-/** A pessoa já começou, ou está no lugar: o pedido não some no meio do trabalho. */
-function estaFazendo(estado: EstadoDoJogo): boolean {
-  if (estado.reabertura.pedido.progresso > 0) return true;
+/** Quanto o pedido espera: com a pessoa no lugar, mais; já começado, o que for preciso. */
+function esperaDoPedido(estado: EstadoDoJogo): number {
+  if (estado.reabertura.pedido.progresso > 0) return Number.POSITIVE_INFINITY;
   const ponto = pontoDoPedido(estado);
-  if (!ponto) return false;
+  if (!ponto) return PEDIDO.esperaEmSegundos;
   const longe = Math.hypot(estado.jogador.x - ponto.x, estado.jogador.z - ponto.z);
-  return longe <= PEDIDO.trabalhoEmMetros;
+  return longe <= PEDIDO.trabalhoEmMetros ? PEDIDO.esperaPertoEmSegundos : PEDIDO.esperaEmSegundos;
 }
 
 /** Sem resposta por um tempo, o pedido dá lugar a outro. */
@@ -110,8 +127,8 @@ export function vencerPedido(estado: EstadoDoJogo): void {
   if (!pose) return;
   const longe = Math.hypot(estado.jogador.x - pose.x, estado.jogador.z - pose.z);
   if (longe <= PEDIDO.ofertaEmMetros) pedido.visto = true;
-  if (longe <= PEDIDO.trabalhoEmMetros || estaFazendo(estado)) return;
-  if (estado.segundosJogados - pedido.aceitoEmSegundos < PEDIDO.esperaEmSegundos) return;
+  if (longe <= PEDIDO.trabalhoEmMetros) return;
+  if (estado.segundosJogados - pedido.aceitoEmSegundos < esperaDoPedido(estado)) return;
   retirarPedido(estado, pedido.visto ? PEDIDO.vaoMinimoEmSegundos : 0);
 }
 

@@ -25,12 +25,13 @@ As metas prontas são: limpar uma porta, chegar a um ponto, arrancar um objeto g
 1. Acrescente o nome dela em `TipoDaMeta`.
 2. Em `src/regras/pedidos/metas-dos-pedidos.ts`, diga quando ela é possível e o que marcar ao aceitar.
 3. Em `src/regras/pedidos/andamento-do-pedido.ts`, conte o progresso, de preferência ouvindo um acontecimento que já existe.
-4. Em `testes/robo/atender/pedidos.ts`, ensine o robô a cumprir.
+4. Em `src/regras/pedidos/com-que-ferramenta.ts`, diga com o que se faz.
+5. Em `testes/robo/atender/pedidos.ts`, ensine o robô a cumprir.
 
 ## Conferir
 - `npx vite-node scripts/robo/pedidos-da-praca.ts` faz o robô cumprir os pedidos da praça. Há um igual para a feira e outro para o parque.
 - `make balance` mostra se o prêmio mexeu no ritmo.
-- No jogo, aceite, salve no meio, abra de novo e termine.
+- No jogo, comece, salve no meio, abra de novo e termine.
 
 ## Cuidados
 Só ofereça o que a pessoa consegue fazer com as ferramentas que tem. Um pedido impossível fica no cartão para sempre.

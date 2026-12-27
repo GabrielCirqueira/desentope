@@ -6,6 +6,7 @@ import {
   type RegrasDoPedido,
   type TipoDaMeta,
 } from '#configuracao/pedidos/pedidos';
+import { CONTORNO, PEGADAS } from '#configuracao/pedidos/sujeira-fresca';
 import { CONSERTO } from '#configuracao/reabertura/consertos';
 import {
   capacidadeDoCarrinho,
@@ -14,6 +15,7 @@ import {
 } from '#regras/feira/carga-do-carrinho';
 import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { lugarDaPegada, temPegadas } from '#regras/pedidos/sujeira-fresca';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { colocarEm } from '../../apoio/parar-diante';
 import { passo } from '../../apoio/passo-vigiado';
@@ -61,7 +63,8 @@ function escolherTudo(estado: EstadoDoJogo): void {
 }
 
 function limparLugares(estado: EstadoDoJogo, regras: RegrasDoPedido): void {
-  for (const [x, z] of regras.lugares ?? []) limparCirculo(estado, x, z, regras.quantia);
+  for (const [x, z] of regras.lugares ?? [])
+    limparCirculo(estado, x, z, regras.quantia, abrir, undefined, CONTORNO.ladoEmMetros);
 }
 
 /** Lava o lugar, monta o escorregador e desce. */
@@ -99,12 +102,31 @@ const marcadoLimpo: Tarefa = (estado) => {
   if (alvo) limpar(estado, alvo);
 };
 
-const pontoLimpo: Tarefa = (estado, regras) =>
+/** Passa o Escovão em cima de cada pegada de barro. */
+function limparPegadas(estado: EstadoDoJogo): void {
+  passo(estado, [{ type: 'escolherFerramenta', ferramenta: 'scrubber' }], 0);
+  passo(estado, [], 0.5);
+  for (let indice = 0; indice < PEGADAS.length && abrir(estado); indice++) {
+    const { x, z } = lugarDaPegada(estado, indice);
+    colocarEm(estado, x, z, 1);
+    passo(estado, [{ type: 'usar' }], PASSO_EM_SEGUNDOS);
+  }
+}
+
+const pontoLimpo: Tarefa = (estado, regras) => {
+  if (temPegadas(estado)) limparPegadas(estado);
+  else lugarLimpo(estado, regras);
+};
+
+const lugarLimpo: Tarefa = (estado, regras) =>
   limparCirculo(
     estado,
     estado.reabertura.pedido.xDoPonto,
     estado.reabertura.pedido.zDoPonto,
     regras.quantia,
+    abrir,
+    undefined,
+    CONTORNO.ladoEmMetros,
   );
 
 /** O que o robô faz para cada tipo de pedido. */
