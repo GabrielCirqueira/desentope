@@ -112,8 +112,14 @@
 - **Diferente do plano**: O arquivo do material hoje é `sombreador-do-manto.ts`. O Leve não tem malha, então não faz a cópia. Os 12 cm saem da conta (22 cm vezes 0,54), não foram medidos na tela.
 - **Arquivos**: `src/desenho/lodo/mascara/{borrar-mascara,pintar-passada,suavizar-grade}.ts`, `src/desenho/lodo/lama/{sombreador-do-manto,leitura-da-lama,afinar-embaixo}.ts`, `src/desenho/lodo/lodo.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`
 
-### ⏳ Tópico 360 — Escovão do tamanho da faixa
-- **Status**: Pendente
+### ✅ Tópico 360 — Escovão do tamanho da faixa
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: A causa era uma regra que encolhia a cabeça para caber em 35% da largura da tela: no nível 10 ela aparecia com perto de um terço do que limpava. Agora a cabeça tem a largura da faixa em todos os níveis. O corpo do meio não estica; crescem as abas, e no nível 15 elas acompanham a espuma. Perto de parede a aba dobra para trás, só no desenho. A onda ocupa até 97% da borracha, enche mais para a frente, tem caroços redondos e não passa de 35 cm.
+- **Verificação**: Teste novo nos 20 níveis, com e sem a espuma: a largura desenhada é a limpa, a ponta do modelo cai nela com menos de 5% de diferença, e a onda não passa da borracha nem de 35 cm. Fotos no Ultra em 7 níveis, antes e depois: máquina, onda e faixa da mesma largura, e a mira livre.
+- **Pendente**: A aba dobrando no vão estreito não foi vista na tela.
+- **Diferente do plano**: As abas crescem no sombreador, sem mexer nos modelos. Os testes cobrem 20 níveis, porque o Escovão hoje tem 20.
+- **Arquivos**: `src/desenho/lodo/{abas-do-escovao,escovao,cabeca-do-escovao,cabeca-na-tela,rolo-de-lodo}.ts`, `src/desenho/lodo/onda/sombreador-da-onda.ts`, `src/configuracao/lodo/sensacao-de-limpar.ts`
 
 ### ⏳ Tópico 361 — A luz do chão limpo
 - **Status**: Pendente

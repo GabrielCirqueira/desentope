@@ -11,13 +11,18 @@ export const CAMADAS_DO_LODO = {
 
 /** A onda de lama que a borracha empurra. */
 export const ROLO_DE_LODO = {
-  /** O raio, vazia e cheia. Com os caroços, cheia chega perto de 25 cm de altura. */
+  /** O raio, vazia e cheia. Com os caroços, cheia chega a 30 cm, antes de `parteDaAltura`. */
   raioMinimoEmMetros: 0.025,
   raioAMaisEmMetros: 0.235,
   /** Enche depois de abrir esta distância de lama cheia. */
   metrosAteEncher: 3.5,
+  /** Borracha mais estreita que isto carrega uma onda menor. */
+  larguraParaEncherEmMetros: 0.9,
   /** Que parte da borracha ela ocupa, e quanto os caroços mexem nisso. Somadas, menos que 1. */
-  parteDaLargura: 0.94,
+  parteDaLargura: 0.92,
+  /** Enche mais para a frente que para cima: o alto não passa de 35 cm. */
+  parteDaAltura: 1.1,
+  parteParaFrente: 1.5,
   variacaoDaLargura: 0.05,
   /** Entra um pouco no chão e na borracha: nada de vão. */
   dentroDoChaoEmMetros: 0.03,
@@ -104,10 +109,22 @@ export const PESO_DO_ESCOVAO = {
   acompanhamentoDoLimpo: 22,
 } as const;
 
-/** O tamanho da cabeça na tela. A faixa que ela limpa não muda. */
+/** As abas crescem até a largura da faixa e dobram no vão estreito. */
+export const ABAS = {
+  /** O corpo do meio, que não estica: esta parte da largura do modelo. */
+  parteDoCorpo: 0.5,
+  menorEsticada: 0.1,
+  /** Dobrada, a sobra da aba recolhe esta parte e vai para trás esta outra. */
+  parteQueRecolhe: 0.9,
+  parteQueVaiParaTras: 0.85,
+  dobraPorSegundo: 12,
+  passoEmMetros: 0.15,
+  folgaEmMetros: 0.03,
+} as const;
+
+/** A altura da cabeça na tela, e o quanto ela recua. */
 export const ESCOVAO_NA_TELA = {
   alturaMaxima: 0.21,
-  larguraMaxima: 0.35,
   /** A cabeça é desenhada um pouco à frente, para a mira cair no chão já limpo. */
   adianteDaMiraEmMetros: 0.14,
   /** Encostou em algo: recua até isto, em passos deste tamanho. */

@@ -44,8 +44,8 @@ function recuoPedido(estado: EstadoDoJogo, frenteEmMetros: number, meiaLargura: 
   for (let recuo = 0; recuo < TELA.recuoMaximoEmMetros; recuo += TELA.passoDoRecuoEmMetros) {
     let livre = true;
     for (let lado = -1; lado <= 1 && livre; lado++) {
-      const x = cabeca.x - sin * (adiante - recuo) + cos * lado * meiaLargura * 0.8;
-      const z = cabeca.z - cos * (adiante - recuo) - sin * lado * meiaLargura * 0.8;
+      const x = cabeca.x - sin * (adiante - recuo) + cos * lado * meiaLargura;
+      const z = cabeca.z - cos * (adiante - recuo) - sin * lado * meiaLargura;
       livre = !encosta(estado, x, z);
     }
     if (livre) return recuo;
@@ -72,12 +72,10 @@ export function criarRecuo() {
 
 const canto = new Vector3();
 
-/** Que parte da tela a caixa do modelo ocupa, em largura e altura. */
-function parteDaTela(cabeca: Object3D, caixa: Box3, camera: PerspectiveCamera) {
-  let x0 = Number.POSITIVE_INFINITY;
-  let x1 = Number.NEGATIVE_INFINITY;
-  let y0 = x0;
-  let y1 = x1;
+/** Que parte da altura da tela a caixa do modelo ocupa. */
+function alturaNaTela(cabeca: Object3D, caixa: Box3, camera: PerspectiveCamera) {
+  let y0 = Number.POSITIVE_INFINITY;
+  let y1 = Number.NEGATIVE_INFINITY;
   for (let c = 0; c < 8; c++) {
     canto.set(
       c & 1 ? caixa.max.x : caixa.min.x,
@@ -85,22 +83,18 @@ function parteDaTela(cabeca: Object3D, caixa: Box3, camera: PerspectiveCamera) {
       c & 4 ? caixa.max.z : caixa.min.z,
     );
     canto.applyMatrix4(cabeca.matrixWorld).project(camera);
-    x0 = Math.min(x0, canto.x);
-    x1 = Math.max(x1, canto.x);
     y0 = Math.min(y0, canto.y);
     y1 = Math.max(y1, canto.y);
   }
-  return { largura: (x1 - x0) / 2, altura: (y1 - y0) / 2 };
+  return (y1 - y0) / 2;
 }
 
-/** Grande demais na tela, a cabeça encolhe só o que passou. */
+/** Alta demais na tela, a cabeça abaixa só o que passou. A largura é sempre a da faixa. */
 export function caberNaTela(cabeca: Object3D, caixa: Box3, camera: PerspectiveCamera): void {
   // Duas voltas: encolher muda a perspectiva um pouco.
   for (let volta = 0; volta < 2; volta++) {
     cabeca.updateMatrixWorld();
-    const { largura, altura } = parteDaTela(cabeca, caixa, camera);
-    cabeca.scale.x *= Math.min(1, TELA.larguraMaxima / largura);
-    const alto = Math.min(1, TELA.alturaMaxima / altura);
+    const alto = Math.min(1, TELA.alturaMaxima / alturaNaTela(cabeca, caixa, camera));
     cabeca.scale.y *= alto;
     cabeca.scale.z *= alto;
   }

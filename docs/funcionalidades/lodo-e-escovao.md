@@ -35,11 +35,11 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 7. `src/desenho/lodo/lama/manto-de-lama.ts` levanta essa imagem numa malha de 12 m em volta de quem joga: é a lama grossa, com barranco. Longe dela o piso pinta a mesma lama, sem altura. No Leve não há malha. A altura vem de uma cópia borrada da máscara (`borrar-mascara.ts`, 512 pontos, refeita só onde mudou): o barranco tem uns 25 cm e a beirada sai lisa. O corte entre lama e piso continua na máscara fina. No Leve não há malha nem cópia. Embaixo dos montes a lama é mais fina e, quando eles saem, não passa de 12 cm.
 8. `src/desenho/lodo/lama/assar-lama.ts` faz uma vez, ao abrir, a imagem dos caroços. Nada disso é calculado a cada quadro.
 
-A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). O que ela limpa continua igual: quem mostra a largura de verdade é a faixa no chão.
+A cabeça desenhada tem a largura da faixa que limpa, em todos os níveis: o corpo do meio não estica, e quem cresce são as abas (`src/desenho/lodo/abas-do-escovao.ts`), inclusive com a espuma do nível 15. Ela não passa de 22% da altura da tela e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). Num vão estreito, a aba que encosta na parede dobra para trás, só no desenho.
 
 Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão escuro e brilhante, e ele seca em 4 s. Na área pronta, a faixa de luz corre por ela inteira, uma vez. 
 
-**A onda:** a borracha empurra um monte de lama, que nunca passa da largura dela. Enche em 3,5 m, até uns 25 cm. Cheia, transborda pelas pontas, junta mais lama na beirada e a pessoa anda até 15% mais devagar. Virar mais de 60 graus ou soltar o botão a desfaz em torrões. O tamanho dela fica em `src/regras/lodo/encher-o-rolo.ts`, porque pesa no passo; quem a mostra é `src/desenho/lodo/rolo-de-lodo.ts`. Não paga nem tira dinheiro.
+**A onda:** a borracha empurra um monte de lama, que nunca passa da largura dela. Enche em 3,5 m, mais para a frente que para cima, e não passa de 35 cm. Cheia, transborda pelas pontas, junta mais lama na beirada e a pessoa anda até 15% mais devagar. Virar mais de 60 graus ou soltar o botão a desfaz em torrões. O tamanho dela fica em `src/regras/lodo/encher-o-rolo.ts`, porque pesa no passo; quem a mostra é `src/desenho/lodo/rolo-de-lodo.ts`. Não paga nem tira dinheiro.
 
 Embaixo de monte, objeto grande e mancha o lodo fica protegido: `src/regras/lodo/protecao-do-lodo.ts`. Ele só sai depois do que está em cima. Quando o monte murcha, a lama que ficou fora da base já pode sair.
 
@@ -54,6 +54,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | o ritmo do "Sem parar" | `src/configuracao/comercio/sem-parar.ts` |
 | o passo na lama grossa e o resto que escorre | `src/configuracao/lodo/escovoes.ts` |
 | a grossura, a cor, o brilho e a malha da lama | `src/configuracao/lodo/aparencia-da-lama.ts` |
+| o corpo e as abas | `ABAS`, em `src/configuracao/lodo/sensacao-de-limpar.ts` |
 | a largura do barranco | `BARRANCO`, em `src/configuracao/lodo/aparencia-da-lama.ts` |
 | a beirada da passada e a lama que junta nela | `src/configuracao/lodo/mascara-da-lama.ts` |
 | quantos pontos tem a imagem fina em cada nível | `src/configuracao/qualidade/niveis.ts` |

@@ -10,6 +10,7 @@ import {
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { estaAlavancando } from '#desenho/ferramentas/comum/modelo-na-mao';
 import { criarAtrasoDaFerramenta } from '#desenho/ferramentas/comum/peso-da-ferramenta';
+import { criarAbas, larguraNaTela } from '#desenho/lodo/abas-do-escovao';
 import { type CabecaDoChao, criarCabecasDoChao } from '#desenho/lodo/cabeca-do-escovao';
 import { caberNaTela, criarRecuo } from '#desenho/lodo/cabeca-na-tela';
 import { criarEspumaDaBorda } from '#desenho/lodo/espuma-da-borda';
@@ -37,13 +38,13 @@ function mirarCabo(parte: CabecaDoChao, camera: PerspectiveCamera): void {
   cabo.quaternion.setFromUnitVectors(PARA_CIMA, aoLongo.copy(pegada).sub(encaixe).normalize());
 }
 
+type Abas = ReturnType<typeof criarAbas>;
 type Pose = ReturnType<ReturnType<typeof criarTroca>>;
 
-/** Alargada só na largura; a gigante, também mais baixa, para não cobrir a mira. */
-function forma(cabeca: Object3D, pose: Pose, larguraDoModeloEmMetros: number): void {
+/** A gigante é mais baixa, para não cobrir a mira. A largura quem dá são as abas. */
+function forma(cabeca: Object3D, pose: Pose): void {
   const alto = pose.tipo === 'machine' ? FERRAMENTA_DO_CHAO.gigante.parteDaAltura : 1;
-  const largo = pose.larguraEmMetros / larguraDoModeloEmMetros;
-  cabeca.scale.set(largo * pose.escala, alto * pose.escala, pose.escala);
+  cabeca.scale.set(pose.escala, alto * pose.escala, pose.escala);
 }
 
 /** A altura da cabeça sobre o chão; `lift` é o quanto está levantada, de 0 a 1. */
@@ -67,13 +68,26 @@ function esconderTudo(cabecas: ReturnType<typeof criarCabecasDoChao>): void {
   }
 }
 
-/** Reaproveitada a cada quadro. */
-const borracha: Borracha = { cabeca: new Object3D(), larguraEmMetros: 0, frenteEmMetros: 0 };
+/** Abrindo uma loja, as mãos estão no pé de cabra. */
+const estaNaMao = (estado: EstadoDoJogo): boolean =>
+  estado.ferramentaDoChao.equipado &&
+  !estaAlavancando(estado) &&
+  !ehPlantio(estado) &&
+  !estado.brinquedos.passeio;
 
-/** A borracha do tamanho em que aparece agora, já encolhida para caber na tela. */
-function medirBorracha({ cabeca, caixa, larguraDoModeloEmMetros }: CabecaDoChao): Borracha {
+/** Reaproveitada a cada quadro. */
+const borracha: Borracha = {
+  cabeca: new Object3D(),
+  larguraEmMetros: 0,
+  desvioEmMetros: 0,
+  frenteEmMetros: 0,
+};
+
+/** A borracha do tamanho em que aparece agora, com as abas abertas ou dobradas. */
+function medirBorracha({ cabeca, caixa }: CabecaDoChao, { aberta }: Abas): Borracha {
   borracha.cabeca = cabeca;
-  borracha.larguraEmMetros = larguraDoModeloEmMetros * cabeca.scale.x;
+  borracha.larguraEmMetros = (aberta.esquerda + aberta.direita) * cabeca.scale.x;
+  borracha.desvioEmMetros = ((aberta.direita - aberta.esquerda) / 2) * cabeca.scale.x;
   borracha.frenteEmMetros = -caixa.min.z * cabeca.scale.z;
   return borracha;
 }
@@ -91,6 +105,7 @@ export function criarDesenhoDaFerramentaDoChao(
   const troca = criarTroca();
   const lugar = criarAtrasoDaFerramenta();
   const recuar = criarRecuo();
+  const abas = criarAbas();
   let elevacao = 1;
   let mostrado = true;
   const partePronta = criarPronto();
@@ -102,13 +117,7 @@ export function criarDesenhoDaFerramentaDoChao(
     },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       const ferramenta = estado.ferramentaDoChao;
-      // Abrindo uma loja, as mãos estão no pé de cabra.
-      const segurado =
-        ferramenta.equipado &&
-        !estaAlavancando(estado) &&
-        !ehPlantio(estado) &&
-        !estado.brinquedos.passeio;
-      const pronto = partePronta(segurado, dtEmSegundos);
+      const pronto = partePronta(estaNaMao(estado), dtEmSegundos);
       esconderTudo(cabecas);
       espuma.esconder();
       respingos.atualizar(dtEmSegundos);
@@ -121,7 +130,7 @@ export function criarDesenhoDaFerramentaDoChao(
         rolo.atualizar(estado, null, dtEmSegundos);
         return;
       }
-      const { cabeca, cabo, caixa, larguraDoModeloEmMetros } = parte;
+      const { cabeca, cabo, caixa, meiaLarguraEmMetros } = parte;
       cabeca.visible = true;
       if (cabo) cabo.visible = true;
       // Parada, a cabeça levanta um pouco; apertou, encosta no mesmo quadro.
@@ -129,11 +138,13 @@ export function criarDesenhoDaFerramentaDoChao(
         ? 0
         : Math.min(1, elevacao + dtEmSegundos * VIEW.elevacaoPorSegundo);
       lugar.colocar(cabeca, estado, pose.rodopio, dtEmSegundos);
-      recuar(cabeca, estado, -caixa.min.z, pose.larguraEmMetros, dtEmSegundos);
-      forma(cabeca, pose, larguraDoModeloEmMetros);
+      recuar(cabeca, estado, -caixa.min.z, meiaLarguraEmMetros, dtEmSegundos);
+      forma(cabeca, pose);
       cabeca.position.y = ferramenta.y + pairar(pose.tipo, elevacao);
       if (pose.escala === 1 && pose.rodopio === 0) caberNaTela(cabeca, caixa, camera);
-      rolo.atualizar(estado, medirBorracha(parte), dtEmSegundos);
+      const largura = larguraNaTela(estado, pose.larguraEmMetros);
+      abas.abrir(estado, cabeca, meiaLarguraEmMetros, largura, pose.escala, dtEmSegundos);
+      rolo.atualizar(estado, medirBorracha(parte, abas), dtEmSegundos);
       if (pronto < 1) guardar(cabeca, estado, pronto);
       mirarCabo(parte, camera);
       parte.definirNivel(estado.niveis.size + 1);

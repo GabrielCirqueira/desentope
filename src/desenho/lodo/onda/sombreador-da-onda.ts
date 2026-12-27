@@ -28,13 +28,13 @@ uniform float uCheia, uGirado, uLargura;
 vec3 onda(vec2 q) {
   float a = q.y * PI, x = q.x * 2. - 1.;
   float ponta = pow(max(0., 1. - x * x * x * x), .5);
-  float n = assadaEm(vec2(q.x * uLargura * 1.7, (a + uGirado) * .4)).a;
-  float k = assadaEm(vec2(q.x * uLargura * 2.9 + 7., (a + uGirado) * .7)).a;
+  float n = assadaEm(vec2(q.x * uLargura * .75, (a + uGirado) * .2)).a;
+  float k = assadaEm(vec2(q.x * uLargura * 1.5 + 7., (a + uGirado) * .38)).a;
   vTom = n * .65 + k * .35;
-  float r = (${glsl(ROLO.raioMinimoEmMetros)} + ${glsl(ROLO.raioAMaisEmMetros)} * uCheia) * ponta * (.66 + .46 * n + .18 * k);
+  float r = (${glsl(ROLO.raioMinimoEmMetros)} + ${glsl(ROLO.raioAMaisEmMetros)} * uCheia) * ponta * (.72 + .32 * n + .12 * k);
   return vec3(
     x * uLargura * .5 * (${glsl(ROLO.parteDaLargura)} + ${glsl(ROLO.variacaoDaLargura)} * n),
-    sin(a) * r, -(1. - cos(a)) * r * 1.05);
+    sin(a) * r * ${glsl(ROLO.parteDaAltura)}, -(1. - cos(a)) * r * ${glsl(ROLO.parteParaFrente)});
 }
 void main() {
   vec3 p = onda(uv);

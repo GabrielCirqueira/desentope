@@ -8,6 +8,7 @@ import {
   TIPO_DA_FOLHAGEM,
   TIPO_DA_PAREDE,
 } from '#desenho/ambiente/materiais/trechos-do-sombreador';
+import { DECLARAR_ABAS } from '#desenho/lodo/abas-do-escovao';
 
 export const VERTICE = /* glsl */ `
 #include <common>
@@ -19,6 +20,9 @@ attribute float occlusion;
 attribute float kind, facade;
 #endif
 ${VERTICE_DO_ULTRA}
+#ifdef ABAS
+${DECLARAR_ABAS}
+#endif
 uniform sampler2D uPalette, uGlow;
 uniform vec3 uColor, uEmissive;
 uniform float uTime;
@@ -49,6 +53,9 @@ void main(){
   world = instanceMatrix * world;
   #endif
   world = modelMatrix * world;
+  #ifdef ABAS
+  world.xz = abrirAbas(world.xz);
+  #endif
   #ifdef DETAIL_FULL
   if (${TIPO_DA_FOLHAGEM}) {
     float a = smoothstep(.8, 4., world.y);
@@ -57,6 +64,10 @@ void main(){
   }
   #endif
   #include <project_vertex>
+  #ifdef ABAS
+  mvPosition = viewMatrix * world;
+  gl_Position = projectionMatrix * mvPosition;
+  #endif
   // Folha colada no olho taparia a tela: vai para além do fim da vista. Aqui, e não com descarte
   // no outro sombreador: ele faria a placa pintar também tudo que está escondido.
   #ifndef HELD
@@ -64,6 +75,9 @@ void main(){
   #endif
   #include <clipping_planes_vertex>
   #include <worldpos_vertex>
+  #if defined(ABAS) && defined(USE_SHADOWMAP)
+  worldPosition = world;
+  #endif
   #include <shadowmap_vertex>
   #include <fog_vertex>
   vW = world.xyz;

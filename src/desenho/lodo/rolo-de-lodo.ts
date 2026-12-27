@@ -20,6 +20,8 @@ export const larguraMaximaDaOnda = (larguraDaBorracha: number): number =>
 export interface Borracha {
   cabeca: Object3D;
   larguraEmMetros: number;
+  /** Com uma aba dobrada, o meio dela sai do meio da cabeça. */
+  desvioEmMetros: number;
   /** Do meio da cabeça até a frente dela. */
   frenteEmMetros: number;
 }
@@ -89,19 +91,21 @@ export function criarRoloDeLodo(cena: Scene, modelos: AcervoDeModelos, leve: boo
       torroes.atualizar(estado, dtEmSegundos);
       valores.uGirado.value =
         (valores.uGirado.value + passo(ferramentaDoChao) * ROLO.giroPorMetro) % (Math.PI * 400);
-      const falta = ferramentaDoChao.onda.cheia - valores.uCheia.value;
+      // Estreita, ela não junta um morro mais alto que largo.
+      const cabe = borracha ? borracha.larguraEmMetros / ROLO.larguraParaEncherEmMetros : 1;
+      const falta = Math.min(cabe, ferramentaDoChao.onda.cheia) - valores.uCheia.value;
       valores.uCheia.value += falta * Math.min(1, ROLO.mudancaPorSegundo * dtEmSegundos);
       malha.visible = borracha !== null && valores.uCheia.value > 0.01;
       if (!borracha) return;
-      const { cabeca, frenteEmMetros, larguraEmMetros } = borracha;
+      const { cabeca, desvioEmMetros, frenteEmMetros, larguraEmMetros } = borracha;
       const adiante = frenteEmMetros - ROLO.dentroDaBorrachaEmMetros;
       const giro = cabeca.rotation.y;
       valores.uLargura.value = larguraEmMetros;
       malha.rotation.y = giro;
       malha.position.set(
-        cabeca.position.x - Math.sin(giro) * adiante,
+        cabeca.position.x - Math.sin(giro) * adiante + Math.cos(giro) * desvioEmMetros,
         ferramentaDoChao.y - ROLO.dentroDoChaoEmMetros,
-        cabeca.position.z - Math.cos(giro) * adiante,
+        cabeca.position.z - Math.cos(giro) * adiante - Math.sin(giro) * desvioEmMetros,
       );
       transbordar(estado, dtEmSegundos);
     },
