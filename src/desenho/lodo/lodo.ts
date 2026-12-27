@@ -11,6 +11,7 @@ import { esfregarLargura } from '#regras/lodo/escovao/cabeca-do-escovao';
 import type { Pincelada } from '#regras/lodo/forma-da-passada';
 import { pegarLodoLimpo } from '#regras/lodo/grade-do-lodo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** Só para o antes e depois: cobre tudo de lodo, ou tira tudo, até chamar o retorno. */
 export function lodoDaPrevia(sujo: boolean): () => void {
@@ -61,7 +62,8 @@ export function criarDesenhoDoLodo(desenhista: WebGLRenderer, ajuste: AjusteDaQu
         mascara.montar(lodo.casas);
         UNIFORMES_DO_LODO.uLama.value.dispose();
         UNIFORMES_DO_LODO.uLama.value = envio.textura;
-        afinador.recomecar();
+        // A rua da praça segue suja: ela faz parte da vista de antes.
+        afinador.recomecar(estado.regiao === 'plaza' ? null : dadosDe(estado).terreno);
         versao = -1;
       }
       afinador.atualizar(estado.alvos);

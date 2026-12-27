@@ -4,6 +4,8 @@ import { LAMA } from '#configuracao/lodo/aparencia-da-lama';
 import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS } from '#configuracao/lodo/mascara-da-lama';
 import type { MascaraDaLama } from '#desenho/lodo/lama/mascara-da-lama';
+import { criarLamaDaRua } from '#desenho/lodo/lama-da-rua';
+import type { Terreno } from '#regras/jogador/chao';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 const BAIXOS: readonly Alvo['tipo'][] = ['loose', 'dirt', 'drain'];
@@ -16,6 +18,7 @@ export function criarAfinador(mascara: MascaraDaLama) {
   const porMetro = lado / LODO.metros;
   let mostrados: readonly Alvo[] | null = null;
   let vivos: Uint8Array = new Uint8Array(0);
+  const rua = criarLamaDaRua(mascara);
 
   /** Escreve o círculo de um alvo. `apagando` zera antes de os vizinhos se escreverem de novo. */
   function carimbar(alvo: Alvo, apagando: boolean): void {
@@ -37,7 +40,7 @@ export function criarAfinador(mascara: MascaraDaLama) {
         const longe = (Math.hypot(dx, dy) / porMetro) * torto;
         const t = Math.max(0, Math.min(1, 1 - (longe - raio) / passagemEmMetros));
         const k = (y * lado + x) * CANAIS + 3;
-        if (apagando) dados[k] = 0;
+        if (apagando) dados[k] = rua.ler(x, y);
         else dados[k] = Math.max(dados[k] ?? 0, teto * t * t * (3 - 2 * t));
       }
     if (x1 >= x0 && y1 >= y0) mexeu(x0, y0, x1, y1);
@@ -53,8 +56,9 @@ export function criarAfinador(mascara: MascaraDaLama) {
   }
 
   return {
-    /** Depois de a máscara nascer de novo. */
-    recomecar(): void {
+    /** Depois de a máscara nascer de novo. `terreno` tira a lama da rua; sem ele, ela fica. */
+    recomecar(terreno: Terreno | null): void {
+      rua.marcar(terreno);
       mostrados = null;
     },
     atualizar(alvos: readonly Alvo[]): void {

@@ -371,7 +371,7 @@
 | 346 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 347 | Conferir tudo e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 348 | Ponto de volta e números de hoje | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 349 | Fechar a rua da Feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 349 | Fechar a rua da Feira | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 350 | A Feira marrom, com cor de fruta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 351 | Cara de feira | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 352 | Um começo que anima | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

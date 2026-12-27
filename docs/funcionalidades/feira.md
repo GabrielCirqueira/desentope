@@ -2,6 +2,8 @@
 A segunda região: barracas para montar, carrinho de mão e fregueses.
 
 ## O que é
+A feira é uma rua fechada por prédios dos quatro lados, com a rua dos carros ao sul, onde não se pisa e não há lama.
+
 A feira tem 6 áreas, com dois materiais misturados em cada uma. O lodo é arroxeado.
 
 **Barracas.** São 8 lugares vazios, de $400 a $2.600. Monta-se segurando E, com o chão limpo em volta.

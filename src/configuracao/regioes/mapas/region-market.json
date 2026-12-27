@@ -3625,6 +3625,744 @@
     16.0
    ],
    "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-shop-green",
+   "position": [
+    -26.0,
+    0.6,
+    20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -26.0,
+    4.1,
+    20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -26.0,
+    7.1,
+    20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    -26.0,
+    10.1,
+    20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    -26.0,
+    0.6,
+    24.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    -26.0,
+    4.1,
+    24.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    -26.0,
+    7.1,
+    24.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    -26.0,
+    10.1,
+    24.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/building-shop-green",
+   "position": [
+    26.0,
+    0.6,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    26.0,
+    4.1,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    26.0,
+    7.1,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    26.0,
+    10.1,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    26.0,
+    13.1,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    26.0,
+    0.6,
+    24.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    26.0,
+    4.1,
+    24.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    26.0,
+    7.1,
+    24.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    26.0,
+    10.1,
+    24.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    26.0,
+    13.1,
+    24.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    -24.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-balcony",
+   "position": [
+    -24.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    -24.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    -24.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-door",
+   "position": [
+    -20.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    -20.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    -20.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    -20.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    -16.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    -16.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    -16.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    -16.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    -12.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    -12.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -12.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -12.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    -12.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    -8.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    -8.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -8.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    -8.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    -8.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    -4.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    -4.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    -4.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    -4.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    -4.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    0.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    0.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    0.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    0.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    0.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    4.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    4.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    4.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    4.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    4.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-red",
+   "position": [
+    8.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    8.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-balcony",
+   "position": [
+    8.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-a-windows",
+   "position": [
+    8.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    8.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-green",
+   "position": [
+    12.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    12.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    12.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    12.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-green",
+   "position": [
+    16.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-windows",
+   "position": [
+    16.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-b-balcony",
+   "position": [
+    16.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    16.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    20.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    20.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    20.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    20.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof-tank",
+   "position": [
+    20.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-shop-blue",
+   "position": [
+    24.0,
+    0.6,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-windows",
+   "position": [
+    24.0,
+    4.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    24.0,
+    7.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    24.0,
+    10.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/building-roof",
+   "position": [
+    24.0,
+    13.1,
+    26.0
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/road-straight",
+   "position": [
+    26.0,
+    0.449,
+    22.0
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/car",
+   "position": [
+    9.5,
+    0.449,
+    20.9
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/car",
+   "position": [
+    15.5,
+    0.449,
+    20.9
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/car",
+   "position": [
+    -15,
+    0.449,
+    23.1
+   ],
+   "rotationY": -1.5708
   }
  ],
  "gate": {
