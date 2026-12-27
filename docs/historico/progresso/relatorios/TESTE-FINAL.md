@@ -4,7 +4,20 @@ Abra com `make dev`. **F8** mostra quatro partidas prontas: começo, praça na m
 
 O robô terminou a cidade e as cenas foram olhadas em fotos, mas **nenhuma pessoa jogou**. A partida de várias horas seguidas também ficou com você.
 
-## Comece por aqui: o lote 19, em 20 minutos
+## Comece por aqui: o lote 20, em 15 minutos
+
+| Onde | O que sentir | Nota (0 a 10) |
+|---|---|---|
+| Escovão na Feira com água | A lama encosta no chão? Sobra mureta entre as passadas? | ____ |
+| a rua de asfalto e o chão limpo, de longe | Dá para ver o que falta limpar? | ____ |
+| uma mochila cheia, um raro e um pedido | Limpar é o que mais rende? | ____ |
+| área com 95% e mochila cheia | Depois de vender, a seta leva de volta ao que faltava? | ____ |
+| lugar de barraca, limpo e sujo | A barraca transparente se explica? | ____ |
+| machado e marreta | O meio da tela fica livre sem perder o impacto? | ____ |
+| Caramelo no meio dos montes | Ele dá a volta sem se perder? | ____ |
+| gente na praça e na Feira | As cores de roupa ficaram naturais? A cor pega também nas mãos | ____ |
+
+## O lote 19, em 20 minutos
 
 | Onde | O que sentir | Nota (0 a 10) |
 |---|---|---|

@@ -25,7 +25,7 @@ interface Pedaco {
   tamanhoEmMetros: number;
 }
 
-const noMundo = new Vector3();
+const posicao = new Vector3();
 
 export interface Quebravel {
   /** A peça inteira, em pé, com a base em zero e a frente para +Z. */
@@ -105,10 +105,10 @@ export function criarQuebravel(modelo: Object3D, ficha: Ficha): Quebravel {
           origem.z - (Math.min(segundos, 0.6) + (i % 3) * 0.1) * v.recuoEmMetrosPorSegundo,
         );
         const longe = afastarDaCamera(
-          destrocos.localToWorld(noMundo.copy(objeto.position)),
+          destrocos.localToWorld(posicao.copy(objeto.position)),
           camera,
         );
-        objeto.position.copy(destrocos.worldToLocal(noMundo));
+        objeto.position.copy(destrocos.worldToLocal(posicao));
         const cabe = Math.min(1, maiorTamanho(longe, camera) / tamanhoEmMetros);
         const pressa = Math.min(1, segundos / v.pertoDaCamera.encolheEmSegundos);
         objeto.rotation.set(0, 0, -lado * virada);

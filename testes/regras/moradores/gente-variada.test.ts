@@ -13,14 +13,17 @@ const MINUTOS = 20;
 /** Todo mundo que anda ou senta agora. Quem vende atrás do balcão não conta. */
 function gente(estado: EstadoDoJogo) {
   const andando = [
-    ...MORADORES.map(({ model, id }) => ({ model, pose: poseDoMorador(estado, id) })),
-    ...PASSANTES.map(({ model }, i) => ({ model, pose: poseDoPassante(estado, i) })),
-    ...COMPRAS.fregueses.map(({ model }, i) => ({ model, pose: poseDaFreguesa(estado, i) })),
-  ].flatMap(({ model, pose }) => (pose ? [{ model, x: pose.x, z: pose.z }] : []));
+    ...MORADORES.map(({ model: modelo, id }) => ({ modelo, pose: poseDoMorador(estado, id) })),
+    ...PASSANTES.map(({ model: modelo }, i) => ({ modelo, pose: poseDoPassante(estado, i) })),
+    ...COMPRAS.fregueses.map(({ model: modelo }, i) => ({
+      modelo,
+      pose: poseDaFreguesa(estado, i),
+    })),
+  ].flatMap(({ modelo, pose }) => (pose ? [{ modelo, x: pose.x, z: pose.z }] : []));
   if (estado.regiao !== 'plaza') return andando;
-  const sentada = COMPANHIA.flatMap(({ model, repair, dx, dz }) => {
-    const ponto = dadosDe(estado).consertos[repair];
-    return ponto ? [{ model: model as string, x: ponto.x + dx, z: ponto.z + dz }] : [];
+  const sentada = COMPANHIA.flatMap(({ model: modelo, repair: conserto, dx, dz }) => {
+    const ponto = dadosDe(estado).consertos[conserto];
+    return ponto ? [{ modelo: modelo as string, x: ponto.x + dx, z: ponto.z + dz }] : [];
   });
   return [...andando, ...sentada];
 }
@@ -37,9 +40,9 @@ it.each(['plaza', 'market'] as const)('%s: iguais ficam a 15 metros ou mais', (r
     for (const [i, a] of todos.entries())
       for (const b of todos.slice(i + 1)) {
         const longe = Math.hypot(a.x - b.x, a.z - b.z);
-        if (a.model === b.model && longe < ENTRE_IGUAIS_EM_METROS)
+        if (a.modelo === b.modelo && longe < ENTRE_IGUAIS_EM_METROS)
           perto.add(
-            `${a.model} ${a.x.toFixed(0)},${a.z.toFixed(0)} e ${b.x.toFixed(0)},${b.z.toFixed(0)}`,
+            `${a.modelo} ${a.x.toFixed(0)},${a.z.toFixed(0)} e ${b.x.toFixed(0)},${b.z.toFixed(0)}`,
           );
       }
   }

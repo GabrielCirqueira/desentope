@@ -70,13 +70,22 @@ function criarGuardaRoupa() {
   };
 }
 
+/** Falso no primeiro quadro de cada partida aberta: ela traz uma lista de alvos nova. */
+function criarContinua() {
+  let carregado: EstadoDoJogo['alvos'] | null = null;
+  return ({ alvos }: EstadoDoJogo): boolean => {
+    const mesma = carregado === alvos;
+    carregado = alvos;
+    return mesma;
+  };
+}
+
 export function criarPessoas(modelos: readonly NomeDoModelo[]) {
   const vestir = criarGuardaRoupa();
   const pessoas = modelos.map(vestir);
   const convidados = new Map<number, Pessoa>();
   let relogio = 0;
-  // Cada partida aberta traz uma lista de alvos nova; o objeto do estado é sempre o mesmo.
-  let carregado: EstadoDoJogo['alvos'] | null = null;
+  const continua = criarContinua();
 
   return {
     andar(
@@ -86,9 +95,8 @@ export function criarPessoas(modelos: readonly NomeDoModelo[]) {
       segundos: number,
     ): void {
       relogio += segundos;
-      const atrasado = carregado === estado.alvos;
+      const atrasado = continua(estado);
       if (!atrasado) sossegarPessoas(pessoas);
-      carregado = estado.alvos;
       for (const [indice, item] of pessoas.entries()) {
         const pose = poseDe(indice);
         if (pose && !item.mostrado) entrar(item, pose, atrasado);

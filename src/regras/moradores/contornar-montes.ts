@@ -1,34 +1,20 @@
 // O cachorro dá a volta em montes e objetos grandes, e sai do meio de um que ele encontre em cima.
 import { PROCURA_DE_PONTO_LIVRE as PROCURA } from '#configuracao/jogador/paredes';
-import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { CACHORRO } from '#configuracao/moradores/bichos';
 import { livreDeParede } from '#regras/jogador/paredes-que-mudam';
-import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { acharDesvio } from '#regras/moradores/achar-desvio';
 import type { Bicho, EstadoDosBichos } from '#regras/moradores/estado-dos-bichos';
+import { acharMonte } from '#regras/moradores/montes-no-caminho';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 type Cachorro = EstadoDosBichos['dog'];
 
-export const ocupaChao = (alvo: Alvo): boolean =>
-  alvo.pecasRestantes > 0 && (alvo.tipo === 'pile' || alvo.tipo === 'big');
-
-/** O ponto cai dentro do alvo, com a folga do cachorro. */
-export const ocupaPonto = (alvo: Alvo, x: number, z: number): boolean =>
-  Math.hypot(alvo.x - x, alvo.z - z) <
-  RAIO_DO_ALVO_EM_METROS[alvo.tipo] + CACHORRO.desvio.folgaEmMetros;
-
-export function monteNoPonto(estado: EstadoDoJogo, x: number, z: number): Alvo | null {
-  for (const alvo of estado.alvos) if (ocupaChao(alvo) && ocupaPonto(alvo, x, z)) return alvo;
-  return null;
-}
-
 const livre = (estado: EstadoDoJogo, x: number, z: number): boolean =>
-  livreDeParede(estado, x, z) && monteNoPonto(estado, x, z) === null;
+  livreDeParede(estado, x, z) && acharMonte(estado, x, z) === null;
 
 /** Põe o cachorro no ponto livre mais próximo. Falso: não há nenhum por perto. */
 export function sairDoMonte(estado: EstadoDoJogo, corpo: Bicho): boolean {
-  if (!monteNoPonto(estado, corpo.x, corpo.z)) return true;
+  if (!acharMonte(estado, corpo.x, corpo.z)) return true;
   for (
     let raio = PROCURA.passoEmMetros;
     raio <= PROCURA.raioEmMetros;

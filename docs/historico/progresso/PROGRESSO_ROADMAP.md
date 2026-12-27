@@ -399,4 +399,4 @@
 | 373 | Nada atravessa nada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 374 | Pedaços longe da cara | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 375 | Gente variada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
-| 376 | Conferir uma vez e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 376 | Conferir uma vez e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |

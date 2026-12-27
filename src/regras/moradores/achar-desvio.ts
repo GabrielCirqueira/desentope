@@ -1,7 +1,7 @@
 // O caminho do cachorro entre os montes: por onde ir quando a linha reta até a pessoa está fechada.
 import { CACHORRO } from '#configuracao/moradores/bichos';
 import { livreDeParede } from '#regras/jogador/paredes-que-mudam';
-import { ocupaChao, ocupaPonto } from '#regras/moradores/contornar-montes';
+import { ocupaChao, ocupaPonto } from '#regras/moradores/montes-no-caminho';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
 const { casaEmMetros: CASA, casasPorLado: LADO, chegadaEmMetros } = CACHORRO.desvio;

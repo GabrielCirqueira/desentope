@@ -84,5 +84,10 @@
 - **Pendente**: No parque as mesas são juntas, então há iguais a cerca de 8 metros, mas nunca lado a lado. Quem vende atrás do balcão não entra na regra. A cor pega também nas mãos, e não foi vista na tela.
 - **Arquivos**: `src/configuracao/moradores/moradores.ts`, `src/configuracao/feira/fregueses.ts`, `src/configuracao/parque/visitantes.ts`, `src/desenho/moradores/gente-andando.ts`
 
-### ⏳ Tópico 376 — Conferir uma vez e entregar
-- **Status**: Pendente
+### ✅ Tópico 376 — Conferir uma vez e entregar
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: Conferência única do lote, roteiro para o dono jogar e versão final, com o pacote do Linux.
+- **Verificação**: `make check` feito em partes, todas passam: dois testes estouraram o tempo com o computador cheio e passaram sozinhos. Robô: os 24 testes dentro das metas. Feira no Ultra: 122 quadros por segundo, contra 107,5 no lote 19. A partida do dono e 10 antigas abrem. A versão final abriu na praça, na Feira e no parque sem erro nem arquivo faltando.
+- **Pendente**: O pacote do Linux foi montado, mas não aberto. O dono precisa jogar o roteiro.
+- **Arquivos**: `docs/historico/progresso/relatorios/TESTE-FINAL.md`
