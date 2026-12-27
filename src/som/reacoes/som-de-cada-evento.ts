@@ -16,6 +16,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   monteCaiu: 'truck',
   grandeSolto: 'truck, quando chega ao caminhão',
   areaLimpa: 'prizeLayer',
+  restoSemAcesso: 'nenhum: só vai para o registro de erros',
   mochilaCheia: 'backpackFull',
   vendido: 'sell e truck (a tampa)',
   vendaCaiu: 'coin, cada vez mais agudo, e o som do material (bin…)',

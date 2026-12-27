@@ -1,4 +1,4 @@
-// A seta em volta da mira: aponta o pedido aceito ou a missão marcada, um por vez.
+// A seta em volta da mira: aponta o pedido aceito, a missão marcada ou o resto da área, um por vez.
 import { SETA_DA_MISSAO as SETA } from '#configuracao/missoes/caminho';
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
@@ -41,7 +41,7 @@ export function criarSetaDoPedido(pai: HTMLElement) {
       const pedido = pontoDoPedido(estado);
       const { ponto: missao } = estado.missoes;
       const doPedido = pedido !== null && (missao === null || temTempo(estado));
-      const ponto = doPedido ? pedido : missao;
+      const ponto = doPedido ? pedido : (missao ?? estado.resto.ponto);
       const { jogador } = estado;
       const metros = ponto ? Math.hypot(ponto.x - jogador.x, ponto.z - jogador.z) : 0;
       caixa.hidden = !ponto || metros < SETA.sumirEmMetros;
@@ -53,6 +53,7 @@ export function criarSetaDoPedido(pai: HTMLElement) {
       volta.style.rotate = `${Math.round(-graus)}deg`;
       caixa.classList.toggle('de-frente', Math.abs(graus) <= SETA.deFrenteEmGraus);
       caixa.classList.toggle('do-pedido', doPedido);
+      caixa.classList.toggle('do-resto', !doPedido && missao === null);
       distancia.set(t('hud.meters', { meters: Math.round(metros) }));
     },
   };

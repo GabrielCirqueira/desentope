@@ -106,6 +106,9 @@
 .seta-missao.do-pedido {
   color: #ffd21f;
 }
+.seta-missao.do-resto {
+  color: #fff6c8;
+}
 .seta-missao.de-frente svg {
   opacity: 0.5;
 }

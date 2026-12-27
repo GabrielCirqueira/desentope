@@ -15,6 +15,7 @@ import { assentarCidade, atualizarFinal, ehTampaoPerto } from '#regras/final/fin
 import { atualizarJogador } from '#regras/jogador/passo-do-jogador';
 import { ehMiraFirme, mirar } from '#regras/lixo/alvos/mirar';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
+import { atualizarResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import { atualizarUso } from '#regras/lixo/usar/usar';
 import { atualizarFerramentaDoChao } from '#regras/lodo/escovao/escovao';
 import { limparZona } from '#regras/lodo/limpar-de-uma-vez';
@@ -107,5 +108,6 @@ export function passo(
   atualizarNovidade(estado);
   registrarCorrida(estado, eventos);
   atualizarMissoes(estado, acoes, dtEmSegundos, eventos);
+  atualizarResto(estado, dtEmSegundos, eventos);
   return eventos;
 }

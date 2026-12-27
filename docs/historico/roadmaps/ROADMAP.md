@@ -95,7 +95,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **336. Manchas deitadas no chão**
 - [x] **337. O ritmo e o som da limpeza**
 - [x] **338. A missão segue você**
-- [ ] **339. Mostrar a sujeira que falta**
+- [x] **339. Mostrar a sujeira que falta**
 - [ ] **340. Chamado que vale a pena e prêmio na medida**
 - [ ] **341. A ferramenta certa**
 - [ ] **342. A loja fala a verdade**

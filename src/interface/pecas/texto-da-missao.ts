@@ -1,4 +1,5 @@
 // O que se escreve sobre uma missão: nome, situação e preço. O cartão e o caderno usam os mesmos.
+import type { EstadoDoResto, TipoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import type {
   Missao,
   PassoDoCapitulo,
@@ -35,6 +36,28 @@ export function nomeDoPasso(passo: PassoDoCapitulo): string {
   if (passo.tipo === 'drain') return t('mission.step.drain');
   const { falta } = passo;
   return falta > 0 ? t('mission.step.cleanLeft', { falta }) : t('mission.step.clean');
+}
+
+/** Na ordem em que se lê: do que é maior para o que é menor. */
+const NOMES_DO_RESTO: readonly TipoDoResto[] = [
+  'big',
+  'pile',
+  'dirt',
+  'loose',
+  'raro',
+  'drain',
+  'lama',
+];
+
+/** "Falta: 1 mancha e 6 peças". */
+export function textoDoResto(faltam: EstadoDoResto['faltam']): string {
+  const partes = NOMES_DO_RESTO.filter((tipo) => faltam[tipo] > 0).map((tipo) =>
+    t(`mission.left.${tipo}.${faltam[tipo] === 1 ? 'one' : 'many'}`, { quantidade: faltam[tipo] }),
+  );
+  const ultima = partes.pop() ?? '';
+  const lista =
+    partes.length > 0 ? t('mission.left.and', { lista: partes.join(', '), ultima }) : ultima;
+  return t('mission.left', { lista });
 }
 
 const SUJO = { shop: 'mission.dirtyShop', drain: 'mission.dirtyDrain' } as const;

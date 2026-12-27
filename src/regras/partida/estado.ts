@@ -7,6 +7,7 @@ import type { ParteDoFinal } from '#regras/final/final';
 import type { ParteDoJogador } from '#regras/jogador/jogador';
 import type { ParteDoLixo } from '#regras/lixo/alvos/alvo';
 import type { ParteDaMira } from '#regras/lixo/alvos/mirar';
+import type { ParteDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import type { ParteDoLodo } from '#regras/lodo/escovao/estado-do-escovao';
 import type { ParteDasMissoes } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDosBichos } from '#regras/moradores/estado-dos-bichos';
@@ -21,6 +22,7 @@ export interface EstadoDoJogo
   extends ParteDoBolso,
     ParteDoLixo,
     ParteDaMira,
+    ParteDoResto,
     ParteDoLodo,
     ParteDasFerramentas,
     ParteDasRegioes,

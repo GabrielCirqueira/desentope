@@ -93,8 +93,14 @@
 - **Diferente do plano**: O conserto e o ralo de uma área com 95% ou mais também vão para Pendências, porque fazem parte do mesmo capítulo; por isso uma linha de scripts/conferir/regras/missoes.ts passou a esperar o capítulo 6, e não o 2. A opção Só a principal virou Sem chamados.
 - **Arquivos**: src/regras/missoes/area-da-vez.ts, src/regras/missoes/missoes.ts, src/interface/painel/missoes/cartao-das-missoes.ts, src/interface/telas/missoes/linhas-do-caderno.ts, testes/regras/missoes/missao-da-area.test.ts, testes/partidas-antigas/lote-17-meio.json
 
-### ⏳ Tópico 339 — Mostrar a sujeira que falta
-- **Status**: Pendente
+### ✅ Tópico 339 — Mostrar a sujeira que falta
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A causa dos 98% eram as manchas em cima de bancos e carros ou debaixo da lama, já corrigidas no 336, e a lama e os raros que a porcentagem não conta e ninguém dizia. Com 95% das peças tiradas, o cartão lista o que falta, a seta em volta da mira aponta o resto mais perto e um contorno claro pulsa nele, visível através de banco e bicicleta. Com só a lama faltando, a seta aponta para ela até a área se fechar. Lixo sem acesso conta como limpo, é pago e sai como aviso no console.
+- **Verificação**: 21 testes novos passam: as 8 áreas da praça, a feira e o parque, com 2 sobras diferentes cada, vão de 95% a 100% em até 90 segundos seguindo só a seta; lixo sem acesso conta como limpo. Fotos do contorno e do cartão no Ultra. make check passa.
+- **Pendente**: O pulso e a seta não foram vistos em movimento. O robô do teste se posiciona direto ao lado do resto, sem desviar de banco.
+- **Diferente do plano**: Os arquivos ficaram em src/regras/lixo/areas e src/desenho/lixo/areas, que são as pastas de hoje. A conta de 95% deixa o ralo de fora, porque em algumas áreas ele sozinho passa de 5%. O fechamento com lama solta já existia e vale antes de 99%, com 4,3% a 11% de lama conforme a área; lodo-que-conta.ts não mudou.
+- **Arquivos**: src/regras/lixo/areas/onde-esta-o-resto.ts, src/desenho/lixo/areas/brilho-do-resto.ts, src/configuracao/lixo/resto-da-area.ts, src/interface/pecas/texto-da-missao.ts, src/interface/painel/missoes/cartao-das-missoes.ts, src/interface/painel/pedidos/seta-do-pedido.ts, testes/regras/lixo/seguir-a-seta.test.ts
 
 ### ⏳ Tópico 340 — Chamado que vale a pena e prêmio na medida
 - **Status**: Pendente

@@ -25,6 +25,15 @@ export function acompanharMelhorTempo(jogo: Jogo, plataforma: Plataforma, salvo:
   return () => registro;
 }
 
+/** Lixo aonde ninguém chega: a regra já deu por limpo, e aqui fica escrito onde era. */
+function registrarSemAcesso(jogo: Jogo): void {
+  jogo.canal.escutar((evento) => {
+    if (evento.type !== 'restoSemAcesso') return;
+    const { alvo, x, z } = evento;
+    console.warn(`Resto sem acesso: ${jogo.estado.regiao}, alvo ${alvo}, x ${x}, z ${z}`);
+  });
+}
+
 /** O que roda depois de cada passo do jogo: a carga perto do portão, a troca de ferramenta e as telas. */
 export function criarDepoisPasso(
   jogo: Jogo,
@@ -33,6 +42,7 @@ export function criarDepoisPasso(
   guardador: GuardadorDeOpcoes,
 ): () => void {
   const ferramentaAutomatica = criarFerramentaAutomatica(jogo, guardador);
+  registrarSemAcesso(jogo);
   const vibracoes = criarVibracoes(jogo, guardador);
   const carregarAntesPortao = criarCarregarAntesDoPortao(desenho, jogo);
   return criarVigiaDoPasso(jogo, telas, () => {

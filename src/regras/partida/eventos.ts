@@ -20,6 +20,8 @@ export type EventoDoJogo =
   /** Uma leva do monte caiu; `collapsed`: o resto ficou solto no chão. */
   | { type: 'monteCaiu'; alvo: number; leva: number; desabou: boolean }
   | { type: 'areaEsvaziada'; indiceDaArea: number }
+  /** Um lixo aonde ninguém chega contou como limpo: é defeito do mapa. */
+  | { type: 'restoSemAcesso'; alvo: number; x: number; z: number }
   | { type: 'mochilaCheia' }
   | { type: 'tampaoPuxado' }
   | { type: 'finalAcabou' }

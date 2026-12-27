@@ -33,12 +33,19 @@ No começo da partida, `src/regras/lixo/espalhamento/espalhar.ts` sorteia o luga
 
 Durante o jogo, `src/regras/lixo/areas/area-pronta.ts` percebe quando uma área acabou e avisa com `areaLimpa`. A luz do que falta é `src/desenho/lixo/areas/localizador-do-que-falta.ts`.
 
+### O que falta numa área quase limpa
+
+Com 95% das peças tiradas (sem contar o ralo), o cartão troca a porcentagem pela lista do que falta, uma seta em volta da mira aponta o resto mais perto e ele ganha um contorno claro que pulsa. O contorno aparece através de banco e bicicleta, onde o resto costuma ficar. Primeiro vem o que se pega ou se lava, depois o ralo e, por último, a lama, que escorre sozinha quando sobra pouca. O pedido aceito e a missão marcada passam na frente da seta.
+
+Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no console como aviso.
+
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|
 | quantas peças, montes e manchas há em cada área | `src/configuracao/lixo/areas-da-praca.ts` |
 | quanto vale e quanto resiste cada material | `src/configuracao/lixo/areas-da-praca.ts` |
 | onde fica o centro de cada área e o caminho livre do começo | `src/configuracao/lixo/espalhamento.ts` |
+| a seta e o contorno do resto | `src/configuracao/lixo/resto-da-area.ts` |
 | quando o feixe de luz aparece | `src/configuracao/lixo/area-quase-limpa.ts` |
 
 ## Cuidados

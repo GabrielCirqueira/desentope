@@ -10,6 +10,7 @@ import { criarDesenhoDasVendas } from '#desenho/comercio/venda';
 import { criarFogos } from '#desenho/efeitos/fogos';
 import { criarPapelColorido } from '#desenho/efeitos/papel-colorido';
 import { criarDesenhoDoFinal } from '#desenho/final/final';
+import { criarBrilhoDoResto } from '#desenho/lixo/areas/brilho-do-resto';
 import { criarLocalizador, criarOnda } from '#desenho/lixo/areas/localizador-do-que-falta';
 import type { criarImpactos } from '#desenho/lixo/montes/impactos';
 import type { criarEfeitosDaPuxada } from '#desenho/lixo/pecas/efeitos-da-puxada';
@@ -89,6 +90,7 @@ export function criarFinal(cena: Scene, todoLugar: Scene, modelos: AcervoDeModel
 /** A praça voltando à vida: o feixe no que falta e a onda da área limpa. */
 export function criarReabertura(cena: Scene) {
   const localizador = criarLocalizador(cena);
+  const brilho = criarBrilhoDoResto(cena);
   const onda = criarOnda(cena);
   const feixe = criarFeixeDaMissao(cena);
   return {
@@ -99,6 +101,7 @@ export function criarReabertura(cena: Scene) {
     },
     atualizar(estado: EstadoDoJogo, dtEmSegundos: number): void {
       localizador.atualizar(estado, dtEmSegundos);
+      brilho.atualizar(estado, dtEmSegundos);
       onda.atualizar(dtEmSegundos);
       feixe.atualizar(estado);
     },

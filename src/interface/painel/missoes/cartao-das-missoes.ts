@@ -2,8 +2,14 @@
 import { criarLinhaDaMissao } from '#interface/painel/missoes/linha-da-missao';
 import { criarCartaoDoPedido } from '#interface/painel/pedidos/cartao-do-pedido';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
-import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/texto-da-missao';
-import type { Missao } from '#regras/missoes/estado-das-missoes';
+import {
+  nomeDaMissao,
+  nomeDoPasso,
+  textoDaSituacao,
+  textoDoResto,
+} from '#interface/pecas/texto-da-missao';
+import type { EstadoDoResto } from '#regras/lixo/areas/onde-esta-o-resto';
+import type { Missao, PassoDoCapitulo } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type ChaveDoTexto, t } from '#textos/textos';
@@ -11,12 +17,18 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 /** Passos à mostra: o que acabou, o da vez e o seguinte. */
 const PASSOS_A_MOSTRA = 3;
 
+/** Quase limpa, diz o quê e quanto falta em vez da porcentagem. */
+function nomeDaqui(passo: PassoDoCapitulo | undefined, faltam: EstadoDoResto['faltam'] | null) {
+  if (!passo) return t('mission.hereDone');
+  return faltam && passo.tipo === 'clean' ? textoDoResto(faltam) : nomeDoPasso(passo);
+}
+
 /** A área em que a pessoa está e o que falta nela. */
 function criarAqui(pai: HTMLElement) {
   const vaga = criarElemento(pai, 'vaga-missao aqui');
   const rotulo = criarTexto(vaga, 'missao-rotulo');
   const linha = criarLinhaDaMissao(vaga);
-  return (missao: Missao | null): void => {
+  return (missao: Missao | null, { area, faltam }: EstadoDoResto): void => {
     vaga.hidden = missao === null;
     if (!missao) return;
     rotulo.set(t('mission.here', { nome: t(missao.chaveDoNome as ChaveDoTexto) }));
@@ -24,7 +36,7 @@ function criarAqui(pai: HTMLElement) {
     linha.escrever(
       `${missao.id}/${missao.passoAtual}`,
       passo?.situacao ?? 'feita',
-      passo ? nomeDoPasso(passo) : t('mission.hereDone'),
+      nomeDaqui(passo, missao.indice === area ? faltam : null),
       { detalhe: passo ? textoDaSituacao(passo) : '', daVez: true },
     );
   };
@@ -101,6 +113,7 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
   const pedido = criarCartaoDoPedido(caixa);
   let mostrada: Missao | null | undefined;
   let daArea: Missao | null | undefined;
+  let contados: EstadoDoResto['faltam'] | undefined;
   return {
     reagir(evento: EventoDoJogo): void {
       pedido.reagir(evento);
@@ -108,12 +121,14 @@ export function criarCartaoDasMissoes(pai: HTMLElement) {
     atualizar(estado: EstadoDoJogo, segundos: number): void {
       const { principal: daVez, aqui: area } = estado.missoes;
       // A lista é refeita com objetos novos: o mesmo objeto quer dizer que nada mudou.
-      if (daVez !== mostrada || area !== daArea) {
-        aqui(area);
+      const { faltam } = estado.resto;
+      if (daVez !== mostrada || area !== daArea || faltam !== contados) {
+        aqui(area, estado.resto);
         principal(daVez, area);
       }
       mostrada = daVez;
       daArea = area;
+      contados = faltam;
       // Chamado é um só: o morador ou, sem ele, o que está perto.
       perto(estado, pedido.atualizar(estado, segundos));
     },

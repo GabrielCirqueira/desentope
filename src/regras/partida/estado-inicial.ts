@@ -14,6 +14,7 @@ import { criarPoseDoJogador } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';
 import { criarAreas } from '#regras/lixo/areas/areas';
+import { criarResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
 import { criarLodo } from '#regras/lodo/criar-lodo';
 import { criarFerramentaDoChao } from '#regras/lodo/escovao/estado-do-escovao';
@@ -93,6 +94,7 @@ export function criarEstadoInicial(
     cidadePerfeita: false,
     brinquedos: criarBrinquedos(),
     missoes: criarMissoes(),
+    resto: criarResto(),
     bichos: criarBichos(),
     rega: criarRega(),
     regioesAbertas: [],
