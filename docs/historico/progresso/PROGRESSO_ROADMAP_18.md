@@ -129,7 +129,7 @@
 - **Diferente do plano**: O número continua sendo calculado, porque muda com a Força e a Velocidade da pessoa e uma tabela medida ficaria velha a cada compra; o teste mede e reprova se a conta se afastar. A linha de quadros por segundo já sai da frente com a barraca aberta. A partir da feira existem os níveis 11 a 15 e, no parque, 16 a 20: nessas regiões o marco pode falar deles, mas nunca além do limite de agora.
 - **Arquivos**: src/interface/telas/barraca/artigos.ts, src/interface/telas/barraca/artigo-escolhido.ts, src/interface/telas/barraca/rendimento-do-artigo.ts, src/regras/comercio/rendimento-das-ferramentas.ts, src/textos/pt-BR/barraca.ts, testes/apoio/medir-ferramenta.ts, testes/regras/loja/numeros-da-loja.test.ts, scripts/medir/rendimento.ts
 
-### 🟡 Tópico 343 — Cada nível da marreta muda algo
+### 🔄 Tópico 343 — Cada nível da marreta muda algo
 - **Status**: Parcial
 - **Data**: 26/12/2026
 - **Implementação**: Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16%. Na marreta: riscos no chão a partir do nível 3; no 5, o monte mais próximo solta 1 peça por golpe (2 no 7, 3 no 9); no 7, onda de poeira; no 9, monte com até 60 peças cai em um golpe. O primeiro golpe depois da compra aparece 60% maior, uma vez. A barraca escreve a próxima mudança em uma frase curta.
@@ -156,7 +156,7 @@
 - **Diferente do plano**: O teto do Ultra para gente subiu de 14.000 para 14.100 triângulos, porque a senhora nova tem 14.042. Os seis antigos ficaram guardados em arquivo/pacotes/ultra-gente-e-bichos/antes.
 - **Arquivos**: art/detalhe/passa_detalhe.py, public/models-ultra/people, scripts/conferir/limites-do-detalhado.ts
 
-### 🟡 Tópico 346 — Ritmo e dinheiro
+### 🔄 Tópico 346 — Ritmo e dinheiro
 - **Status**: Parcial
 - **Data**: 26/12/2026
 - **Implementação**: Os dois ajustes permitidos foram aplicados: o Escovão anda até 10% mais devagar na lama, aos poucos do nível 5 ao 7 e igual daí em diante, sem somar com o peso da onda; e cada nível da marreta rende 25% (era 26%), o piso combinado. O robô passou a contar também as áreas que acabam enquanto ele anda ou vende; antes uma delas sumia da conta.
@@ -166,10 +166,4 @@
 - **Arquivos**: src/configuracao/lodo/escovoes.ts, src/regras/lodo/escovao/passo-do-escovao.ts, src/configuracao/ferramentas/golpe/niveis-da-marreta.ts, testes/robo/andar-e-vender.ts
 
 ### ⏳ Tópico 347 — Conferir tudo e entregar
-- **Status**: Pendente
-
-### ⏳ Tópico 343 — Cada nível da marreta muda algo
-- **Status**: Pendente
-
-### ⏳ Tópico 346 — Ritmo e dinheiro
 - **Status**: Pendente
