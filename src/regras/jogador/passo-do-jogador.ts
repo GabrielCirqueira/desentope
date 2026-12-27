@@ -13,6 +13,7 @@ import type { EntradaDoMover } from '#regras/jogador/estado-do-movimento';
 import { copiarPose, girarJogador } from '#regras/jogador/jogador';
 import { atualizarMovimento } from '#regras/jogador/movimento';
 import { barradoPorParedeQueMuda } from '#regras/jogador/paredes-que-mudam';
+import { parteDoPassoLimpando } from '#regras/lodo/escovao/passo-do-escovao';
 import { blocosEm } from '#regras/objetos-grandes/grandes-no-caminho';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -70,7 +71,8 @@ export function atualizarJogador(
   // Vendendo, anda na metade da velocidade.
   const lento =
     (estado.venda.segundos > 0 ? VENDENDO.parteDaCaminhada : 1) *
-    parteDaVelocidadeDoCarrinho(estado);
+    parteDaVelocidadeDoCarrinho(estado) *
+    parteDoPassoLimpando(estado);
   const velocidades = {
     caminhada: numeros.caminhadaEmMetrosPorSegundo * agua * lento * barracas,
     run: numeros.corridaEmMetrosPorSegundo * agua * lento * barracas,

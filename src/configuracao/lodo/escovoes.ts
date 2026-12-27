@@ -57,6 +57,36 @@ export const FERRAMENTAS_DO_CHAO: readonly FerramentaDoChao[] = NIVEIS.map(({ ti
   esfregadas: tipo === 'brush' || tipo === 'broom' || tipo === 'mop',
 }));
 
+/** Onde a força não vence a lama, o Escovão anda mais devagar em vez de deixar resto. */
+export const PASSO_DO_ESCOVAO = {
+  /** Nunca menos que esta parte do passo normal. */
+  parteMinima: 0.6,
+  /** Quanto cada metro de largura rende: o círculo de antes passava pi/4 da largura em cada casa. */
+  rendimentoPorMetro: Math.PI / 4 / 0.35,
+  /** Quanto a lâmina vira por segundo para ficar de frente para onde se anda. */
+  viradaPorSegundo: 10,
+  /** Abaixo disto a pessoa está parada: a lâmina fica de frente para o olhar. */
+  andandoEmMetrosPorSegundo: 0.5,
+} as const;
+
+/** Tira estreita ou ilhota que sobra perto da passada: escorre sozinha e paga como o resto. */
+export const FIAPO = {
+  /** Uma tira de até tantas casas (10 cm cada) entre dois lados limpos. Na diagonal, uma. */
+  casasDeLargura: 2,
+  casasNaDiagonal: 1,
+  /** Área da ilhota, em casas: perto de 0,15 m². */
+  casasDaIlha: 14,
+  /** Só perto de onde a cabeça passou nestes segundos, e a esta folga da faixa. */
+  lembrarEmSegundos: 5,
+  folgaEmMetros: 0.4,
+  /** De quanto em quanto tempo confere, e em quantas vezes o fiapo some. */
+  conferirEmSegundos: 0.2,
+  vezes: 4,
+  /** Guarda um lugar a cada tanto andado. */
+  distanciaEmMetros: 0.3,
+  lugares: 128,
+} as const;
+
 export const FERRAMENTA_DO_CHAO = {
   /** A cabeça fica entre estas distâncias à frente, conforme a altura do olhar. */
   pertoEmMetros: 1.3,

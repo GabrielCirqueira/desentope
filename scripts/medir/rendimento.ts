@@ -5,7 +5,7 @@ import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferra
 import {
   forcaDoPuxao,
   monteDeExemplo,
-  passadasDoLodo,
+  passoNaLamaDaArea,
   pecasPorSegundo,
   segundosPorMancha,
 } from '#regras/comercio/rendimento-das-ferramentas';
@@ -116,7 +116,9 @@ for (const nivel of [1, 5, 10]) {
 for (const areas of [0, 3, 6]) {
   const estado = preparar('hook', 1, areas);
   estado.indiceDaArea = areas;
-  console.log(`área ${estado.indiceDaArea}: ${passadasDoLodo(estado)} passadas`);
+  console.log(
+    `área ${estado.indiceDaArea}: ${Math.round(passoNaLamaDaArea(estado) * 100)}% do passo`,
+  );
 }
 console.log(falhas === 0 ? 'tudo bate' : `${falhas} não batem`);
 if (falhas > 0) process.exitCode = 1;

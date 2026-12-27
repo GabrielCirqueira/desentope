@@ -26,7 +26,7 @@ export function lodoDaPrevia(sujo: boolean): () => void {
 
 /** A passada deste quadro liga a cabeça de agora à do quadro anterior, se já estava limpando. */
 function criarPassada() {
-  const passada: Pincelada = { deX: 0, deZ: 0, paraX: 0, paraZ: 0, larguraEmMetros: 0 };
+  const passada: Pincelada = { deX: 0, deZ: 0, paraX: 0, paraZ: 0, larguraEmMetros: 0, giro: 0 };
   let limpava = false;
   return (estado: EstadoDoJogo): Pincelada | null => {
     const { x, z, limpando } = estado.ferramentaDoChao;
@@ -35,6 +35,7 @@ function criarPassada() {
     passada.paraX = x;
     passada.paraZ = z;
     passada.larguraEmMetros = esfregarLargura(estado);
+    passada.giro = estado.jogador.giro + estado.ferramentaDoChao.viradaEmRadianos;
     limpava = limpando;
     return limpando ? passada : null;
   };

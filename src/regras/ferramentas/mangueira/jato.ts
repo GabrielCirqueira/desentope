@@ -134,7 +134,7 @@ function lavarChao(
   fechados.length = 0;
   lavarLinha(
     estado,
-    { deX, deZ, paraX, paraZ, larguraEmMetros, strength: forca, dtEmSegundos },
+    { deX, deZ, paraX, paraZ, larguraEmMetros, giro: null, strength: forca, dtEmSegundos },
     fechados,
   );
   // O tempo entre um bloco e outro é contado no passo do Escovão, que roda sempre.

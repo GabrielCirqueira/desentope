@@ -2,6 +2,7 @@
 
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { LODO } from '#configuracao/lodo/lodo';
+import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { type Lodo, limites } from '#regras/lodo/grade-do-lodo';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
@@ -24,7 +25,20 @@ export function cobrirCasas(alvos: readonly Alvo[]): Int16Array {
   return cobertura;
 }
 
+/** A largura do monte agora, de 0 a 1: a mesma conta do desenho. */
+const larguraDoMonte = ({ pecas, pecasRestantes }: Alvo): number =>
+  DESENHO.escalaDaLarguraMinimaDoMonte +
+  (1 - DESENHO.escalaDaLarguraMinimaDoMonte) * Math.min(1, pecasRestantes / Math.max(1, pecas));
+
 export function estaCoberto(lodo: Lodo, alvos: readonly Alvo[], k: number): boolean {
   const dono = (lodo.cobertura[k] ?? 0) - 1;
-  return dono >= 0 && (alvos[dono]?.pecasRestantes ?? 0) > 0;
+  if (dono < 0) return false;
+  const alvo = alvos[dono];
+  if (!alvo || alvo.pecasRestantes <= 0) return false;
+  if (alvo.tipo !== 'pile') return true;
+  // O monte murcha conforme se tira: a lama que ficou fora da base dele já pode sair.
+  const dx = xDaCelula(k % LODO.tamanhoDaGrade) - alvo.x;
+  const dz = zDaCelula(Math.floor(k / LODO.tamanhoDaGrade)) - alvo.z;
+  const raio = RAIO_DO_ALVO_EM_METROS.pile * larguraDoMonte(alvo);
+  return dx * dx + dz * dz <= raio * raio;
 }

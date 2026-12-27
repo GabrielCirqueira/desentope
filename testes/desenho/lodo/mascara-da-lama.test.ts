@@ -28,7 +28,8 @@ function passar(
   const em = (n: number, eixo: 0 | 1) => de[eixo] + ((para[eixo] - de[eixo]) * n) / passos;
   for (let n = 0; n < passos; n++) {
     const pincelada = { deX: em(n, 0), deZ: em(n, 1), paraX: em(n + 1, 0), paraZ: em(n + 1, 1) };
-    const traco = { ...pincelada, larguraEmMetros, strength: 1e9, dtEmSegundos: 1 / 30 };
+    const giro = Math.atan2(para[0] - de[0], para[1] - de[1]);
+    const traco = { ...pincelada, larguraEmMetros, giro, strength: 1, dtEmSegundos: 1 / 30 };
     apagar(estado.lodo, estado.alvos, traco, []);
     mascara.pintar(traco, estado.lodo, estado.alvos);
     mascara.corrigir(estado.lodo.casas, estado.lodo.version, 1 / 60, nada);
@@ -126,7 +127,7 @@ it('a passada não cria nada na memória', () => {
   const estado = montarEstado({ areas: 0 });
   const mascara = criarMascara(1024);
   mascara.montar(estado.lodo.casas);
-  const pincelada = { deX: 0, deZ: 8, paraX: 0, paraZ: 8, larguraEmMetros: 1.2 };
+  const pincelada = { deX: 0, deZ: 8, paraX: 0, paraZ: 8, larguraEmMetros: 1.2, giro: 0 };
   const andar = (quadros: number): void => {
     for (let n = 0; n < quadros; n++) {
       pincelada.deX = pincelada.paraX;

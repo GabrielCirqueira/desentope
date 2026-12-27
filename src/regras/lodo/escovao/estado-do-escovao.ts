@@ -1,4 +1,5 @@
 // O que o Escovão guarda entre um passo e outro.
+import { criarRastroRecente, type RastroRecente } from '#regras/lodo/escorrer-fiapo';
 import type { Lodo } from '#regras/lodo/grade-do-lodo';
 
 /** O lodo do chão e a ferramenta que o limpa. Parte do estado do jogo. */
@@ -20,6 +21,10 @@ export interface EstadoDaFerramentaDoChao {
   x: number;
   y: number;
   z: number;
+  /** Quanto a lâmina virou em relação ao olhar: ela fica de frente para onde se anda. */
+  viradaEmRadianos: number;
+  /** Por onde passou nos últimos segundos: ali o fiapo que sobrou escorre. */
+  rastro: RastroRecente;
   /** Nível 15: o quanto a faixa já cresceu para os lados, de 0 a 1. */
   espalhamento: number;
   /** Quanto saiu neste passo, em unidades da grade. */
@@ -46,6 +51,8 @@ export function criarFerramentaDoChao(): EstadoDaFerramentaDoChao {
     x: 0,
     y: 0,
     z: 0,
+    viradaEmRadianos: 0,
+    rastro: criarRastroRecente(),
     espalhamento: 0,
     tirado: 0,
     esfregadaEmSegundos: 0,

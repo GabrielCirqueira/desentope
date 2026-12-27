@@ -10,7 +10,7 @@ import {
   compararFerramentas,
   forcaDoPuxao,
   monteDeExemplo,
-  passadasDoLodo,
+  passoNaLamaDaArea,
   pecasPorSegundo,
   segundosPorMancha,
 } from '#regras/comercio/rendimento-das-ferramentas';
@@ -74,8 +74,8 @@ export function textoDoAlcance(
 }
 
 export function textoDasPassadas(estado: EstadoDoJogo): string {
-  const passadas = passadasDoLodo(estado);
-  return passadas === 1 ? t('stall.passesOne') : t('stall.passes', { agora: passadas });
+  const parte = Math.round(passoNaLamaDaArea(estado) * 100);
+  return parte >= 100 ? t('stall.passesOne') : t('stall.passes', { agora: parte });
 }
 
 const nomeDoMaterial = (material: Material): string => t(`layer.${material}` as ChaveDoTexto);

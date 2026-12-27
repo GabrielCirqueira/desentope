@@ -3,7 +3,14 @@ import { LODO } from '#configuracao/lodo/lodo';
 import { CANAIS, MASCARA } from '#configuracao/lodo/mascara-da-lama';
 import type { Suavizador } from '#desenho/lodo/lama/suavizar-grade';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { criarPonto, medirNaPassada, type Pincelada, PONTO } from '#regras/lodo/forma-da-passada';
+import {
+  alcanceEmX,
+  alcanceEmZ,
+  criarPonto,
+  medirNaPassada,
+  type Pincelada,
+  PONTO,
+} from '#regras/lodo/forma-da-passada';
 import type { Lodo } from '#regras/lodo/grade-do-lodo';
 import { estaCoberto } from '#regras/lodo/protecao-do-lodo';
 
@@ -31,14 +38,16 @@ function limpar(dados: Uint8Array, k: number, naGrade: number): void {
 
 /** O retângulo de pontos que a passada pode mexer. */
 function limitesDaPassada(pincelada: Pincelada, lado: number) {
-  const { deX, deZ, paraX, paraZ, larguraEmMetros } = pincelada;
-  const alcance = larguraEmMetros / 2 + MASCARA.beiradaEmMetros + MASCARA.cordaoEmMetros;
+  const { deX, deZ, paraX, paraZ } = pincelada;
+  const folga = MASCARA.beiradaEmMetros + MASCARA.cordaoEmMetros;
+  const emX = alcanceEmX(pincelada) + folga;
+  const emZ = alcanceEmZ(pincelada) + folga;
   const { xDaOrigem, zDaOrigem } = LODO;
   return {
-    x0: paraPonto(Math.min(deX, paraX) - alcance, xDaOrigem, lado),
-    x1: paraPonto(Math.max(deX, paraX) + alcance, xDaOrigem, lado),
-    y0: paraPonto(Math.min(deZ, paraZ) - alcance, zDaOrigem, lado),
-    y1: paraPonto(Math.max(deZ, paraZ) + alcance, zDaOrigem, lado),
+    x0: paraPonto(Math.min(deX, paraX) - emX, xDaOrigem, lado),
+    x1: paraPonto(Math.max(deX, paraX) + emX, xDaOrigem, lado),
+    y0: paraPonto(Math.min(deZ, paraZ) - emZ, zDaOrigem, lado),
+    y1: paraPonto(Math.max(deZ, paraZ) + emZ, zDaOrigem, lado),
   };
 }
 

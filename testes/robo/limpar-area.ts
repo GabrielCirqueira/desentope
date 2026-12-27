@@ -3,6 +3,7 @@
 import { LODO } from '#configuracao/lodo/lodo';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import { pegarFerramentaDoChao } from '#regras/lodo/escovao/cabeca-do-escovao';
+import { parteDoPassoLimpando } from '#regras/lodo/escovao/passo-do-escovao';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -42,7 +43,11 @@ function pista(sessao: Sessao, area: number, z: number, direcao: 1 | -1): void {
     if (ehCheio(estado)) vender(sessao);
     colocarEm(estado, from + direcao * pronto, z, direcao);
     segurar(sessao, estado.ferramentaDoChao.equipado ? 'clean' : 'pile');
-    pronto += pegarNumeros(estado.niveis).caminhadaEmMetrosPorSegundo * PASSO_EM_SEGUNDOS;
+    // Onde a força não vence a lama, quem limpa anda mais devagar.
+    pronto +=
+      pegarNumeros(estado.niveis).caminhadaEmMetrosPorSegundo *
+      parteDoPassoLimpando(estado) *
+      PASSO_EM_SEGUNDOS;
   }
 }
 

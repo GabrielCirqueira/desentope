@@ -7,7 +7,10 @@ import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import { passo } from '#regras/partida/passo';
 
 const NIVEIS = [1, 3, 5, 7, 9, 11, 15, 20];
-const SEGUNDOS = 12;
+/** Cada volta anda poucos segundos: a pista acaba numa parede, e parado não se mede nada. */
+const VOLTAS = 4;
+const EMBALO_EM_SEGUNDOS = 0.6;
+const VOLTA_EM_SEGUNDOS = 2;
 
 /** Uma pista sem fim de lama nova: a cada passo a pessoa anda e o chão atrás volta a ficar sujo. */
 function medir(nivel: number, zona: number, forca: number): number {
@@ -20,18 +23,21 @@ function medir(nivel: number, zona: number, forca: number): number {
   for (const alvo of estado.alvos) alvo.pecasRestantes = 0;
   estado.lodo.zonas = new Int8Array(estado.lodo.zonas.length).fill(zona);
   let tirado = 0;
-  for (let t = 0; t < SEGUNDOS; t += TEMPOS.passoEmSegundos) {
-    if (estado.jogador.z < -10 || t === 0) {
-      for (const pose of [estado.jogador, estado.jogadorAnterior])
-        Object.assign(pose, { x: 0, y: 0, z: 13, giro: 0, inclinacao: -0.5 });
-      estado.lodo.casas.fill(255);
-      recontar(estado.lodo);
-      estado.ferramentaDoChao.limpando = false;
+  let medidos = 0;
+  for (let volta = 0; volta < VOLTAS; volta++) {
+    for (const pose of [estado.jogador, estado.jogadorAnterior])
+      Object.assign(pose, { x: 0, y: 0, z: 13, giro: 0, inclinacao: -0.5 });
+    estado.lodo.casas.fill(255);
+    recontar(estado.lodo);
+    estado.ferramentaDoChao.limpando = false;
+    for (let t = 0; t < VOLTA_EM_SEGUNDOS; t += TEMPOS.passoEmSegundos) {
+      passo(estado, [{ type: 'usar' }, { type: 'andar', x: 0, y: 1 }], TEMPOS.passoEmSegundos);
+      if (t < EMBALO_EM_SEGUNDOS) continue;
+      tirado += estado.ferramentaDoChao.tirado;
+      medidos += TEMPOS.passoEmSegundos;
     }
-    passo(estado, [{ type: 'usar' }, { type: 'andar', x: 0, y: 1 }], TEMPOS.passoEmSegundos);
-    tirado += estado.ferramentaDoChao.tirado;
   }
-  return ((tirado / 255) * CELULA_EM_METROS ** 2) / SEGUNDOS;
+  return ((tirado / 255) * CELULA_EM_METROS ** 2) / medidos;
 }
 
 console.log('| Escovão | Força | 1ª área | 4ª área | 6ª área |');

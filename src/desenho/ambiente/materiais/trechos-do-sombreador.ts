@@ -114,6 +114,13 @@ if (vW.y > -.05 && vW.y < 2.6) {
     // O piso continua a mesma lama do manto, sem altura; perto dela, a beirada faz sombra.
     vec4 m = lamaEm(vW.xz);
     mudQ = smoothstep(.3, .55, m.r);
+    // Lama rala (a da mangueira) vira riscos finos no sentido da passada, nunca um véu.
+    if (m.r > .03 && m.r < .55) {
+      float turn = m.b * PI;
+      vec2 along = vec2(cos(turn), sin(turn));
+      float line = texture2D(uDetail, vec2(dot(vW.xz, along) * .35, dot(vW.xz, vec2(-along.y, along.x)) * 3.1)).g;
+      mudQ = max(mudQ, smoothstep(.62, .7, line + m.r * .45));
+    }
     float casts = cobreDaLama(lamaEm(vW.xz + uSun.xz * ${glsl(LAMA.alcanceDaSombraEmMetros)}).r) * (1. - mudQ);
     color *= 1. - ${glsl(LAMA.sombraDaBeirada)} * casts;
     if (mudQ > 0.) {

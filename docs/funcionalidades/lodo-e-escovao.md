@@ -6,7 +6,9 @@ A praça começa coberta de lodo. A pessoa segura o botão e anda, e o Escovão 
 
 O Escovão tem **20 níveis**, comprados na melhoria Tamanho, e muda de forma: escova de mão, vassoura, esfregão, rodo, lavadora e a máquina gigante. A largura começa em 55 cm. Do nível 11 em diante ele cresce pouco e passa a limpar com mais força.
 
-Cada área tem um lodo mais grosso que a anterior. Se a força não basta, o chão clareia aos poucos, em várias passadas.
+Cada área tem um lodo mais grosso que a anterior. Uma passada limpa a faixa inteira, da ponta à ponta da borracha. Se a força não basta, a pessoa anda mais devagar, nunca a menos de 60% do passo (`src/regras/lodo/escovao/passo-do-escovao.ts`).
+
+**Resto não fica:** tira com menos de 20 cm entre dois lados limpos e ilhota com menos de 0,15 m² escorrem sozinhas em 1 segundo, perto de onde o Escovão passou nos últimos 5 segundos, e pagam como o resto (`src/regras/lodo/escorrer-fiapo.ts`). A lâmina vira para o lado em que se anda.
 
 | Nível | O que muda no jeito de usar |
 |---|---|
@@ -17,7 +19,7 @@ Cada área tem um lodo mais grosso que a anterior. Se a força não basta, o ch�
 
 **Blocos:** o piso termina por pedaços de 1 m. Faltando menos de 12% do lodo, o bloco se completa sozinho, brilha por 0,25 s e paga como o resto. Blocos seguidos sobem uma nota. Com lodo protegido dentro, ele não fecha.
 
-**Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza. A velocidade da pessoa não muda. Um "+$" ao lado da mira soma o que entrou desde a última pausa.
+**Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza.  Um "+$" ao lado da mira soma o que entrou desde a última pausa.
 
 ## Como funciona
 O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um número: 255 é sujo, 0 é limpo.
@@ -35,7 +37,7 @@ A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e par
 
 Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão molhado por 1,5 s. Na frente da cabeça cresce um rolo de lama (`src/desenho/lodo/rolo-de-lodo.ts`), que se desfaz em torrões ao encher, ao virar mais de 60 graus ou ao soltar o botão. É só efeito: a grade não muda.
 
-Embaixo de monte, objeto grande e mancha o lodo fica protegido: `src/regras/lodo/protecao-do-lodo.ts`. Ele só sai depois do que está em cima.
+Embaixo de monte, objeto grande e mancha o lodo fica protegido: `src/regras/lodo/protecao-do-lodo.ts`. Ele só sai depois do que está em cima. Quando o monte murcha, a lama que ficou fora da base já pode sair.
 
 Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa caçar o último pontinho.
 
@@ -46,6 +48,7 @@ Exemplo: quando falta pouco numa zona, o resto sai sozinho. Ninguém precisa ca�
 | a forma, a largura e o pagamento do Escovão | `src/configuracao/lodo/escovoes.ts` |
 | o que os níveis 15 e 20 fazem | `src/configuracao/lodo/niveis-do-escovao.ts` |
 | o ritmo do "Sem parar" | `src/configuracao/comercio/sem-parar.ts` |
+| o passo na lama grossa e o resto que escorre | `src/configuracao/lodo/escovoes.ts` |
 | a grossura, a cor, o brilho e a malha da lama | `src/configuracao/lodo/aparencia-da-lama.ts` |
 | a beirada da passada e a lama que junta nela | `src/configuracao/lodo/mascara-da-lama.ts` |
 | quantos pontos tem a imagem fina em cada nível | `src/configuracao/qualidade/niveis.ts` |

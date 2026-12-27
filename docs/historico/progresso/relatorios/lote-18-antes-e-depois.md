@@ -24,18 +24,22 @@ Praça cheia, olhando para o chão a 43° para baixo, esperando a placa terminar
 
 ## Metros quadrados de lama por segundo
 
-`npx vite-node scripts/medir/lama.ts`: andando reto, a passo normal, com a força que costuma acompanhar cada tamanho. As três colunas são lamas cada vez mais grossas (1ª, 4ª e 6ª áreas).
+`npx vite-node scripts/medir/lama.ts`: andando reto, a passo normal, com a força que costuma acompanhar cada tamanho. As três colunas são lamas cada vez mais grossas (1ª, 4ª e 6ª áreas). Em cada uma, antes → depois do tópico 333.
+
+A primeira versão desta tabela, no 329, estava errada: a pista acabava numa parede e a pessoa ficava parada. Os números de antes foram medidos de novo na marca `antes-do-lote-18`.
 
 | Escovão | Força | 1ª área | 4ª área | 6ª área |
 |---|---|---|---|---|
-| 1 | 2 | 0,07 | 0,03 | 0,03 |
-| 3 | 5 | 0,31 | 0,06 | 0,06 |
-| 5 | 8 | 1,46 | 0,24 | 0,14 |
-| 7 | 11 | 2,56 | 1,05 | 0,26 |
-| 9 | 14 | 4,22 | 3,77 | 1,43 |
-| 11 | 16 | 5,53 | 5,36 | 4,16 |
-| 15 | 22 | 7,34 | 7,34 | 7,33 |
-| 20 | 29 | 8,48 | 8,48 | 8,48 |
+| 1 | 2 | 0,19 → 1,93 | 0,07 → 1,93 | 0,07 → 1,93 |
+| 3 | 5 | 1,05 → 2,92 | 0,16 → 2,92 | 0,16 → 2,92 |
+| 5 | 8 | 5,69 → 5,74 | 0,63 → 4,15 | 0,37 → 4,15 |
+| 7 | 11 | 9,71 → 9,69 | 3,48 → 5,97 | 0,83 → 5,97 |
+| 9 | 14 | 15,19 → 15,18 | 14,08 → 15,18 | 4,49 → 9,33 |
+| 11 | 16 | 18,95 → 18,81 | 18,69 → 18,81 | 15,02 → 14,39 |
+| 15 | 22 | 24,83 → 24,85 | 24,83 → 24,85 | 24,91 → 24,85 |
+| 20 | 29 | 27,47 → 27,42 | 27,47 → 27,42 | 27,47 → 27,42 |
+
+Onde o depois é bem maior, a conta pediria menos de 60% do passo, e o roteiro manda aceitar limpar mais rápido.
 
 ## Tempo do robô (`make balance`)
 

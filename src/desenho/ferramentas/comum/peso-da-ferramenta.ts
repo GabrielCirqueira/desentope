@@ -45,7 +45,12 @@ export function criarAtrasoDaFerramenta() {
       cabeca.position.z = jogador.z - x * Math.sin(atraso) + z * Math.cos(atraso) + tremer();
       const rolagem = limitar(atraso * VIEW.inclinacaoPorRadian, VIEW.inclinacaoMaximaEmRadianos);
       const paraFrente = -PESO.inclinacaoParaFrenteEmRadianos * peso;
-      cabeca.rotation.set(paraFrente, jogador.giro + atraso + rodopio, rolagem, 'YXZ');
+      cabeca.rotation.set(
+        paraFrente,
+        jogador.giro + ferramenta.viradaEmRadianos + atraso + rodopio,
+        rolagem,
+        'YXZ',
+      );
     },
   };
 }

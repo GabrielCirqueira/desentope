@@ -39,8 +39,14 @@
 - **Diferente do plano**: O material ficou em src/desenho/lodo/lama/ (a pasta lodo já tem 12 arquivos). A luz-realista.ts e a espuma-da-borda.ts não precisaram mudar: o risco branco vinha do sombreador da água.
 - **Arquivos**: src/desenho/lodo/lama/, src/configuracao/lodo/aparencia-da-lama.ts, src/desenho/agua/sombreador-da-agua.ts, src/desenho/ambiente/materiais/
 
-### ⏳ Tópico 333 — Passou, limpou
-- **Status**: Pendente
+### ✅ Tópico 333 — Passou, limpou
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: O Escovão virou uma lâmina reta que tira tudo da ponta à ponta numa passada. Onde a força não vence a lama, a pessoa anda mais devagar, até 60% do passo. Tira com menos de 20 cm e ilhota com menos de 0,15 m² escorrem em 1 segundo e pagam. A lâmina vira para onde se anda. A proteção do monte encolhe com ele. A lama rala da mangueira vira riscos. A barraca mostra a parte do passo no lugar das passadas.
+- **Verificação**: 9 testes novos passam: faixa de 5 m sem casa suja, falha de 10 cm limpa em 1 s em três ângulos, dinheiro por lama igual. Metros quadrados por segundo a até 4% dos de antes onde não há o limite de 60%. Quatro fotos no Ultra comparadas com a demonstração. make check passa.
+- **Pendente**: No robô, 21 de 24 testes passam (antes 23). Ficaram por pouco a praça da rota que faz tudo (5.086 s, mínimo 5.100) e a parte do trabalho na rota sorteada (59,9%, mínimo 60%); o mínimo da rota difícil já falhava. É assunto do 346. Os riscos da mangueira não foram fotografados.
+- **Diferente do plano**: Nos Escovões fracos em lama grossa o piso de 60% limpa bem mais que "um pouco" mais rápido: no nível 1, de 0,07 para 1,93 m² por segundo na 4ª área. A tabela de antes do 329 foi medida de novo, porque a pista acabava numa parede.
+- **Arquivos**: src/regras/lodo/escorrer-fiapo.ts, src/regras/lodo/escovao/medir-fiapo.ts, src/regras/lodo/escovao/passo-do-escovao.ts, src/regras/lodo/forma-da-passada.ts, src/regras/lodo/apagar-lodo.ts, src/regras/lodo/protecao-do-lodo.ts, testes/regras/lodo/uma-passada.test.ts
 
 ### ⏳ Tópico 334 — A onda de lama na frente
 - **Status**: Pendente

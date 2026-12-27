@@ -1,7 +1,7 @@
 // A abertura, o carregamento e as teclas de andar.
 
 export const textosDaEntrada = {
-  'loading.tip1': 'Lodo grosso sai em duas passadas.',
+  'loading.tip1': 'Lodo grosso segura o passo. Com mais Força, você limpa mais rápido.',
   'loading.tip2': 'Passe perto da caçamba para vender sem parar.',
   'loading.tip3': 'Todo monte esconde lodo embaixo.',
   'title.press': 'Aperte qualquer tecla',

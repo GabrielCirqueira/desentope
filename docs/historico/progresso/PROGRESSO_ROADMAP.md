@@ -354,7 +354,7 @@
 | 330 | Parede é parede | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 331 | A máscara fina da lama | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 332 | Lama grossa e molhada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
-| 333 | Passou, limpou | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 333 | Passou, limpou | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 334 | A onda de lama na frente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 335 | O chão limpo é o prêmio | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 336 | Manchas deitadas no chão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |

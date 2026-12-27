@@ -12,13 +12,13 @@ import {
 import { NIVEIS_DO_MACHADO } from '#configuracao/ferramentas/golpe/niveis-do-machado';
 import { NIVEIS_DA_PA } from '#configuracao/ferramentas/pa/niveis-da-pa';
 import { LAVAGEM, REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
-import { LODO } from '#configuracao/lodo/lodo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { potenciaDoNivel } from '#regras/ferramentas/comum/gestos';
 import { faixaDaPa, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import { lavarTotal } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
+import { parteDoPassoNaLama } from '#regras/lodo/escovao/passo-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -111,15 +111,11 @@ export function segundosPorMancha(estado: EstadoDoJogo, nivel: number): number |
   return Math.min(LAVAGEM.mangueiraEmSegundos, total / porSegundo);
 }
 
-/** Quantas vezes o Escovão passa no mesmo lugar para limpar o lodo da área de agora. */
-export function passadasDoLodo(estado: EstadoDoJogo): number {
+/** Que parte do passo normal, de 0,6 a 1, a pessoa anda limpando o lodo da área de agora. */
+export function passoNaLamaDaArea(estado: EstadoDoJogo): number {
   const { espessura } = estado.lodo;
   const grossura = espessura[estado.indiceDaArea] ?? espessura[espessura.length - 1] ?? 1;
-  const parte = Math.max(
-    LODO.fracaoDaPassadaMinima,
-    Math.min(1, pegarNumerosDe(estado).strength / grossura),
-  );
-  return Math.ceil(1 / parte - 1e-9);
+  return parteDoPassoNaLama(estado, grossura);
 }
 
 export interface Comparacao {

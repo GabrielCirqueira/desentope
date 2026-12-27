@@ -11,7 +11,7 @@ export const LODO = {
   full: 255,
   /**
    * Força que limpa a casa numa passada, por área (as 8) e, por último, no resto (calçada e
-   * centro). Força menor clareia em várias passadas.
+   * centro). Com força menor o Escovão anda mais devagar e o jato clareia aos poucos.
    */
   espessura: [56, 118, 248, 522, 1099, 2316, 4878, 10274, 2],
   /** Nem a área mais grossa passa de umas 16 passadas. */

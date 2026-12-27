@@ -3,7 +3,9 @@
 import { FERRAMENTA_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { LODO } from '#configuracao/lodo/lodo';
 import { apagar, type Traco } from '#regras/lodo/apagar-lodo';
+import { escorrerFiapos } from '#regras/lodo/escorrer-fiapo';
 import type { BlocoFechado } from '#regras/lodo/fechar-bloco';
+import type { Lodo } from '#regras/lodo/grade-do-lodo';
 import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
@@ -28,17 +30,28 @@ function pagar(estado: EstadoDoJogo, restanteAntes: readonly number[]): void {
 /** Reaproveitada a cada quadro; ganha o tamanho das zonas da região de agora. */
 const antes: number[] = [];
 
+function anotarRestante({ restante }: Lodo): void {
+  antes.length = restante.length;
+  for (let zona = 0; zona < antes.length; zona++) antes[zona] = restante[zona] ?? 0;
+}
+
 /** Apaga o lodo num trecho e paga por ele. Devolve quanto saiu. */
 export function lavarLinha(
   estado: EstadoDoJogo,
   pincelada: Traco,
   fechados: BlocoFechado[],
 ): number {
-  antes.length = estado.lodo.restante.length;
-  for (let zona = 0; zona < antes.length; zona++) antes[zona] = estado.lodo.restante[zona] ?? 0;
+  anotarRestante(estado.lodo);
   const tirado = apagar(estado.lodo, estado.alvos, pincelada, fechados);
   if (tirado > 0) pagar(estado, antes);
   return tirado;
+}
+
+/** O fiapo que escorre perto da passada paga como a lama que o Escovão tira. */
+export function pagarFiapos(estado: EstadoDoJogo, dtEmSegundos: number): void {
+  anotarRestante(estado.lodo);
+  const { rastro } = estado.ferramentaDoChao;
+  if (escorrerFiapos(estado.lodo, estado.alvos, rastro, dtEmSegundos) > 0) pagar(estado, antes);
 }
 
 /** Junta centavos até virarem dinheiro inteiro. */
