@@ -5,6 +5,8 @@ import {
   NIVEIS_DA_FERRAMENTA,
 } from '#configuracao/ferramentas/comum/ferramentas';
 import { TRANCO } from '#configuracao/ferramentas/gancho/tranco';
+import { NIVEIS_DA_MARRETA } from '#configuracao/ferramentas/golpe/niveis-da-marreta';
+import { NIVEIS_DO_MACHADO } from '#configuracao/ferramentas/golpe/niveis-do-machado';
 import { MIRA } from '#configuracao/jogador/pontos-de-uso';
 import { faixaDaPa, pecasDoGancho } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { criarGolpe, type EstadoDoGolpe } from '#regras/ferramentas/golpe/golpe';
@@ -75,7 +77,10 @@ export const marcasAltas = (estado: EstadoDoJogo): number => marcasAcima(nivelDa
 
 /** Quantas vezes a força da pessoa esta ferramenta rende neste nível, sem contar o gesto. */
 export function potenciaDoNivel(ferramenta: IdDaFerramentaDeGari | null, nivel: number): number {
-  const base = 1 + Math.max(0, nivel - 1) * NIVEIS_DA_FERRAMENTA.forcaPorNivel;
+  const acima = Math.max(0, nivel - 1);
+  if (ferramenta === 'sledgehammer') return NIVEIS_DA_MARRETA.crescimentoPorNivel ** acima;
+  if (ferramenta === 'axe') return NIVEIS_DO_MACHADO.crescimentoPorNivel ** acima;
+  const base = 1 + acima * NIVEIS_DA_FERRAMENTA.forcaPorNivel;
   if (ferramenta === 'grabber') return base * pecasEmUmaVez(nivel);
   if (ferramenta === 'hook') return base * pecasDoGancho(nivel);
   return base;

@@ -76,7 +76,7 @@ function proximoChao(nivel: number, nivelMaximo: number): string | null {
 
 /** O marco com quantos níveis faltam. */
 const faltamPara = (niveis: number, que: string): string =>
-  niveis === 1 ? t('stall.nextMarkOne', { que }) : t('stall.nextMark', { niveis, que });
+  niveis === 1 ? t('stall.nextLevel', { que }) : t('stall.nextMark', { niveis, que });
 
 /** O próximo marco que dá para comprar agora: nunca um além do limite. */
 function marcoDaFerramenta(
@@ -84,8 +84,10 @@ function marcoDaFerramenta(
   nivel: number,
   nivelMaximo: number,
 ): string | null {
-  const marca = NIVEIS_DA_FERRAMENTA.marcos.find((candidato) => {
-    const conhecido = candidato > 10 || !['axe', 'sledgehammer', 'scrubber'].includes(ferramenta);
+  const { marcos, marcosDaMarreta } = NIVEIS_DA_FERRAMENTA;
+  const daFerramenta: readonly number[] = ferramenta === 'sledgehammer' ? marcosDaMarreta : marcos;
+  const marca = daFerramenta.find((candidato) => {
+    const conhecido = candidato > 10 || !['axe', 'scrubber'].includes(ferramenta);
     return candidato > nivel && candidato <= nivelMaximo && conhecido;
   });
   return marca

@@ -9,7 +9,7 @@ import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { marcasAltas } from '#regras/ferramentas/comum/gestos';
-import { nivelDe } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { nivelDe, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { materialDe, tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Alvo, Potencia } from '#regras/lixo/alvos/alvo';
 import { usarAlvo } from '#regras/lixo/alvos/regra-por-tipo';
@@ -41,6 +41,29 @@ export function molharVizinhos(
     if (Math.hypot(outro.x - batida.x, outro.z - batida.z) > raio) continue;
     usarAlvo(estado, outro, parte, eventos);
   }
+}
+
+/** Marreta 5 a 14: o monte mais próximo sente o golpe e solta de 1 a 3 peças. */
+export function abalarVizinho(estado: EstadoDoJogo, batida: Alvo, eventos: EventoDoJogo[]): void {
+  const nivel = nivelDe(estado, 'sledgehammer');
+  // Do 15 em diante o abalo maior, em `molharVizinhos`, já cobre este.
+  if (estado.ferramentas.segurado !== 'sledgehammer' || marcasAltas(estado) > 0) return;
+  const pecas = noNivel(NIVEIS_DA_MARRETA.pecasDoAbalo, nivel);
+  if (pecas === 0) return;
+  let vizinho: Alvo | null = null;
+  let menos: number = NIVEIS_DA_MARRETA.abaloEmMetros;
+  for (const outro of estado.alvos) {
+    if (outro === batida || outro.tipo !== 'pile' || !quebravel(estado, outro)) continue;
+    const metros = Math.hypot(outro.x - batida.x, outro.z - batida.z);
+    if (metros > menos) continue;
+    vizinho = outro;
+    menos = metros;
+  }
+  const area = dadosDe(estado).areas[vizinho?.area ?? -1];
+  if (!vizinho || !area) return;
+  const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
+  const forca = pecas * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
+  usarAlvo(estado, vizinho, { strength: forca, capacidade, alcanceEmMetros }, eventos);
 }
 
 /** A força que acaba com o alvo de uma vez. */

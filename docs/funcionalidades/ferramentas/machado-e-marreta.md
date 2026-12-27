@@ -13,13 +13,17 @@ O machado dá um golpe inteiro por clique, e repete enquanto se segura. A marret
 
 No ponto mais alto a borda da marreta acende. Ao bater, a ferramenta para por 0,05 segundo e levanta pó. Clicar no fim de um golpe já pede o seguinte.
 
-Com a mesma Força e Velocidade, a marreta nível 1 rende o mesmo que a pá nível 7 na faixa clara, e o machado nível 1, mais que o gancho nível 7.
+Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16%. Só para de crescer quando um golpe já leva o monte inteiro. O primeiro golpe depois de comprar um nível da marreta aparece maior, uma vez.
 
 A peça só sai quando a ferramenta encosta, não quando se clica. Antes de quebrar, ela mostra rachaduras.
 
 | Nível | Machado | Marreta |
 |---|---|---|
-| 15 | cada golpe derruba pelo menos metade do monte | a batida abala os vizinhos, com metade da força |
+| 3 | | o chão racha em volta |
+| 5 | | o monte mais próximo, até 4 metros, solta 1 peça por golpe; 2 no nível 7 e 3 no 9 |
+| 7 | | uma onda de poeira corre em volta |
+| 9 | | um monte com até 60 peças cai em um golpe |
+| 15 | cada golpe derruba quase metade do monte | a batida abala os vizinhos, com metade da força |
 | 20 | o golpe derruba o monte inteiro | abre no chão uma rachadura de 4 metros para a frente |
 
 ## Como funciona
@@ -27,7 +31,8 @@ A peça só sai quando a ferramenta encosta, não quando se clica. Antes de queb
 2. `src/regras/ferramentas/golpe/golpe.ts` conta o tempo de subir e descer, e diz o instante em que encosta.
 3. `src/regras/ferramentas/comum/niveis-altos.ts` faz o abalo e a rachadura.
 4. `src/desenho/ferramentas/golpe/pose-do-golpe.ts` põe o braço em cada momento.
-5. `src/desenho/ferramentas/golpe/peca-que-quebra.ts` junta três trabalhos: mostrar a peça, riscar (`src/desenho/ferramentas/golpe/rachaduras.ts`) e partir (`src/desenho/ferramentas/golpe/cortar-em-pedacos.ts`).
+5. `src/desenho/ferramentas/golpe/abalo-no-chao.ts` desenha os riscos e a onda de poeira.
+6. `src/desenho/ferramentas/golpe/peca-que-quebra.ts` junta três trabalhos: mostrar a peça, riscar (`src/desenho/ferramentas/golpe/rachaduras.ts`) e partir (`src/desenho/ferramentas/golpe/cortar-em-pedacos.ts`).
 
 Exemplo: soltar a marreta na metade da subida ainda bate, com metade da força.
 

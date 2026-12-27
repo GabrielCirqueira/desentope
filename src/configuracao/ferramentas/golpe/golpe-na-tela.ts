@@ -35,6 +35,36 @@ export const DESENHO_DA_RACHADURA = {
   cor: 0x14100d,
 } as const;
 
+/** O que a marreta deixa no chão em volta da batida: riscos a partir do nível 3, a onda no 7. */
+export const DESENHO_DO_ABALO = {
+  riscos: 11,
+  passos: 4,
+  raioEmMetros: 2.3,
+  larguraEmMetros: 0.12,
+  ziguezagueEmRadianos: 0.32,
+  /** Entre o centro do monte e a pessoa, a esta parte do raio dele. */
+  parteDaFrente: 1.35,
+  elevacaoEmMetros: 0.14,
+  corridaEmSegundos: 0.12,
+  ficadaEmSegundos: 1.3,
+  cor: 0x14100d,
+  onda: {
+    deEmMetros: 0.7,
+    ateEmMetros: 3.4,
+    segundos: 0.55,
+    /** A parte do raio que a faixa de poeira ocupa. */
+    faixa: 0.6,
+    lados: 48,
+    /** A borda some e volta em tufos, para não parecer um anel de vidro. */
+    tufos: 0.45,
+    alturaEmMetros: 0.4,
+    cor: 0xc9bca4,
+    opacidade: 0.75,
+  },
+  /** O primeiro golpe depois da compra aparece deste tamanho, uma vez. */
+  estreia: 1.6,
+} as const;
+
 export const DESENHO_DO_GOLPE = {
   poses: POSES,
   /** Ao encostar, a ferramenta para este instante. */

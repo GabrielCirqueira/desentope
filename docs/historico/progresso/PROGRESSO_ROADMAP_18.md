@@ -129,8 +129,14 @@
 - **Diferente do plano**: O número continua sendo calculado, porque muda com a Força e a Velocidade da pessoa e uma tabela medida ficaria velha a cada compra; o teste mede e reprova se a conta se afastar. A linha de quadros por segundo já sai da frente com a barraca aberta. A partir da feira existem os níveis 11 a 15 e, no parque, 16 a 20: nessas regiões o marco pode falar deles, mas nunca além do limite de agora.
 - **Arquivos**: src/interface/telas/barraca/artigos.ts, src/interface/telas/barraca/artigo-escolhido.ts, src/interface/telas/barraca/rendimento-do-artigo.ts, src/regras/comercio/rendimento-das-ferramentas.ts, src/textos/pt-BR/barraca.ts, testes/apoio/medir-ferramenta.ts, testes/regras/loja/numeros-da-loja.test.ts, scripts/medir/rendimento.ts
 
-### ⏳ Tópico 343 — Cada nível da marreta muda algo
-- **Status**: Pendente
+### 🟡 Tópico 343 — Cada nível da marreta muda algo
+- **Status**: Parcial
+- **Data**: 26/12/2026
+- **Implementação**: Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16%. Na marreta: riscos no chão a partir do nível 3; no 5, o monte mais próximo solta 1 peça por golpe (2 no 7, 3 no 9); no 7, onda de poeira; no 9, monte com até 60 peças cai em um golpe. O primeiro golpe depois da compra aparece 60% maior, uma vez. A barraca escreve a próxima mudança em uma frase curta.
+- **Verificação**: testes/regras/ferramentas/niveis-do-golpe.test.ts mede os 20 níveis das duas ferramentas, os vizinhos e o monte pequeno; os testes da loja continuam batendo. Tabela nível por nível em relatorios/lote-18-antes-e-depois.md. Fotos do golpe nos níveis 2, 3, 7 e logo depois da compra. A pá não mudou. make check passa.
+- **Pendente**: O Escovão, nos níveis 11 a 20 (feira e parque), alarga só 3% por nível. Para dar 15% ele chegaria a 15 metros de largura, mais que a rua. Nos níveis 1 a 10 cada um alarga 24%. O dono decide se quer outro ganho nesses níveis.
+- **Diferente do plano**: Quando um golpe já leva o monte inteiro (perto do nível 16 da marreta e do 19 do machado, com a Força da medição), o nível seguinte não tem como render mais. Todos os montes de concreto da praça têm 176 peças, então pequeno passou a ser o monte que já está com 60 ou menos.
+- **Arquivos**: src/configuracao/ferramentas/golpe/niveis-da-marreta.ts, src/configuracao/ferramentas/golpe/niveis-do-machado.ts, src/configuracao/ferramentas/golpe/golpe-na-tela.ts, src/regras/ferramentas/comum/gestos.ts, src/regras/ferramentas/comum/niveis-altos.ts, src/regras/lixo/usar/usar-golpe.ts, src/desenho/ferramentas/golpe/abalo-no-chao.ts, src/interface/telas/barraca/artigos.ts, testes/regras/ferramentas/niveis-do-golpe.test.ts
 
 ### ⏳ Tópico 344 — Acertos menores
 - **Status**: Pendente
@@ -142,4 +148,7 @@
 - **Status**: Pendente
 
 ### ⏳ Tópico 347 — Conferir tudo e entregar
+- **Status**: Pendente
+
+### ⏳ Tópico 343 — Cada nível da marreta muda algo
 - **Status**: Pendente

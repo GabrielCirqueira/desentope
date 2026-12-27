@@ -172,7 +172,7 @@ export const GESTOS = {
 
 /** O que cada nível de ferramenta soma. Os marcos 5 e 10 mudam o jeito de usar. */
 export const NIVEIS_DA_FERRAMENTA = {
-  /** Cada nível acima do 1 aumenta a força da ferramenta nesta parte. */
+  /** Cada nível acima do 1 aumenta a força nesta parte. Machado e marreta têm a sua. */
   forcaPorNivel: 0.12,
   /** E o alcance dela, em metros. */
   alcancePorNivelEmMetros: 0.25,
@@ -186,6 +186,8 @@ export const NIVEIS_DA_FERRAMENTA = {
   soltarEmSegundos: 0.05,
   /** Marcos que a barraca anuncia. */
   marcos: [5, 10, 15, 20],
+  /** A marreta muda mais vezes. */
+  marcosDaMarreta: [3, 5, 7, 9, 15, 20],
 } as const;
 
 /** A marreta nos marcos 15 e 20. Os das outras ficam nos arquivos niveis-… de cada ferramenta. */

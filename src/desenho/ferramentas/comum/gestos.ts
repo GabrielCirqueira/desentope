@@ -4,6 +4,7 @@ import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
 import { criarPesoNaMao } from '#desenho/ferramentas/comum/peso-na-mao';
 import { criarDesenhoDoGancho } from '#desenho/ferramentas/gancho/gancho-lancado';
+import { criarAbalo } from '#desenho/ferramentas/golpe/abalo-no-chao';
 import { criarDesenhoDoGolpe } from '#desenho/ferramentas/golpe/golpe';
 import { criarDesenhoDaRachadura } from '#desenho/ferramentas/golpe/rachadura-no-chao';
 import { criarDesenhoDaPa } from '#desenho/ferramentas/pa/pa';
@@ -27,10 +28,12 @@ export function criarDesenhosDoGesto(
   const golpe = criarDesenhoDoGolpe(cena, camera, modelos, ferramenta, aoBatida);
   const peso = criarPesoNaMao(ferramenta);
   const rachadura = criarDesenhoDaRachadura(cena);
+  const abalo = criarAbalo(cena);
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       golpe.reagir(evento, estado);
       rachadura.reagir(evento, estado);
+      abalo.reagir(evento, estado);
       if (evento.type === 'rasteloSolto')
         aoSoltarFolhas(amontoadoDoRastelo.centro, peso.cargaDoRastelo());
       amontoadoDoRastelo.reagir(evento);
@@ -45,6 +48,7 @@ export function criarDesenhosDoGesto(
       pa.atualizar(estado, dtEmSegundos);
       golpe.atualizar(estado, dtEmSegundos);
       rachadura.atualizar(dtEmSegundos);
+      abalo.atualizar(dtEmSegundos);
     },
   };
 }
