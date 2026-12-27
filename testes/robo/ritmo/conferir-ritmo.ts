@@ -18,6 +18,13 @@ const parte = (rodar: Corrida, ...activities: string[]): number =>
   activities.reduce((soma, atividade) => soma + (rodar.atividadeEmSegundos[atividade] ?? 0), 0) /
   rodar.totalEmSegundos;
 
+/** Cada rota tem o seu mínimo: começar pelo difícil encurta a praça. */
+const MINIMO_DA_ROTA: Record<Rota, number> = {
+  easy: metas.pracaMinimaEmSegundos,
+  random: metas.minimoSorteadoEmSegundos,
+  expensive: metas.minimoCaroEmSegundos,
+};
+
 /** Joga a praça numa rota e cobra as metas dela. */
 export function conferirPraca(nome: string, rota: Rota, escolher: Strategy = comprarBem): void {
   const rodar = tocar(escolher, rota);
@@ -25,10 +32,9 @@ export function conferirPraca(nome: string, rota: Rota, escolher: Strategy = com
   if (import.meta.env.MODE === 'balance') console.log(formatarRelatorio(nome, rodar));
   describe(`ritmo: ${nome}`, () => {
     it('termina, com as 8 áreas, dentro da duração', () => {
-      const minimo = rota === 'easy' ? metas.pracaMinimaEmSegundos : metas.minimoCaroEmSegundos;
       expect(rodar.estado.finale.etapa).toBe('done');
       expect(rodar.fimDaAreaEmSegundos).toHaveLength(AREAS.length);
-      expect(rodar.totalEmSegundos).toBeGreaterThanOrEqual(minimo);
+      expect(rodar.totalEmSegundos).toBeGreaterThanOrEqual(MINIMO_DA_ROTA[rota]);
       expect(rodar.totalEmSegundos).toBeLessThanOrEqual(metas.pracaMaximaEmSegundos);
     });
 

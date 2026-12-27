@@ -148,8 +148,14 @@
 - **Diferente do plano**: Havia dois limites: só com 1 minuto, a Padaria, que rende $0,42 por minuto, ainda mostraria $1. Por isso o mínimo de $2.
 - **Arquivos**: `src/regras/reabertura/aluguel-das-lojas.ts`, `src/regras/parque/aluguel-das-barracas.ts`, `src/interface/pecas/ficha-da-loja.ts`, `src/interface/painel/avisos/{reabertura,texto-do-aviso}.ts`, `src/interface/painel/mira/acao-da-reabertura.ts`
 
-### ⏳ Tópico 364 — Ritmo e dinheiro
-- **Status**: Pendente
+### ✅ Tópico 364 — Ritmo e dinheiro
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: A cidade ficou mais curta que as 2h25 do roteiro: 2h13 só limpando e 2h22 fazendo tudo, em média. Baixar o valor das últimas áreas da Feira e do Parque foi tentado e desfeito, porque alongava só 1 minuto. O dono viu a tabela e aceitou o jogo mais curto: as metas novas estão em `DECISOES-DO-DONO.md`. Preço, resistência e valor das áreas não mudaram. Cada ordem de limpeza da praça passou a ter o seu mínimo no teste.
+- **Verificação**: `make balance`: 24 de 24. Em 10 partidas da praça, média de 1h19m21s só limpando e 1h20m07s fazendo tudo. Em 3 partidas da cidade, a maior espera por uma melhoria na Feira e no Parque foi de 3m38s; o limite é 8 minutos.
+- **Pendente**: Nada.
+- **Diferente do plano**: As metas mudaram, com autorização do dono, em vez do valor das últimas áreas.
+- **Arquivos**: `src/configuracao/partida/metas-de-ritmo.ts`, `testes/robo/ritmo/conferir-ritmo.ts`, `docs/guias/mudar-precos-e-ritmo.md`, `docs/historico/DECISOES-DO-DONO.md`
 
 ### ⏳ Tópico 365 — Conferir tudo e entregar
 - **Status**: Pendente

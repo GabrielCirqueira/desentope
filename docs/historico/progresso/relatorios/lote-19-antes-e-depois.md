@@ -27,7 +27,7 @@ No Leve a imagem da Feira sai em 1360 × 765, que é a escala desse nível.
 
 ## Tópico 364: o ritmo depois do 363 (27/12/2026)
 
-Parado à espera do dono: a cidade ficou abaixo de 2h25.
+A cidade ficou abaixo de 2h25. O dono aceitou, e as metas mudaram (`docs/historico/DECISOES-DO-DONO.md`).
 
 | Robô, 3 partidas de cada | Só limpando: antes | depois | Fazendo tudo: antes | depois |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Em 10 partidas da praça: média de 1h19m21s só limpando e 1h20m07s fazendo tud
 
 Baixar o valor das últimas áreas não resolve. Com as quatro últimas da Feira valendo de 14% a 43% menos e as cinco últimas do Parque de 13% a 51% menos, a cidade só limpando foi de 2h13m50s para 2h14m34s, na mesma semente. Os valores voltaram aos de antes.
 
-Das 24 metas do robô, 14 passam e 10 falham. Nenhuma foi mudada.
+Das 24 metas do robô, 14 passavam. Com as metas aceitas pelo dono, passam as 24.
 
 | Quadros por segundo no Ultra | Antes | Depois |
 |---|---|---|

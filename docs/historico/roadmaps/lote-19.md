@@ -100,7 +100,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **361. A luz do chão limpo**
 - [x] **362. Cartão e lista de missões**
 - [x] **363. Aluguel que se sente**
-- [ ] **364. Ritmo e dinheiro**
+- [x] **364. Ritmo e dinheiro**
 - [ ] **365. Conferir tudo e entregar**
 
 ## Detalhamento

@@ -74,3 +74,19 @@ O lixo **não** fica mais duro. O gancho, o machado e a marreta ficaram mais for
 | Tempo vendendo | até 10% | até 12% |
 
 As outras metas ficam: até 8 minutos sem novidade, até 3% puxando objeto grande, capítulos 1 e 2 em 25 minutos.
+
+## Lote 19: um pouco mais curto (27/12/2026)
+
+O ralo em 3 segundos e a lama em uma passada encurtaram a cidade. O dono preferiu aceitar o tempo menor a deixar a limpeza mais lenta. Vale também para o que ficou aberto nos tópicos 328 e 346.
+
+| Meta | Era | Agora |
+|---|---|---|
+| Praça só limpando | 1h20 a 1h50 | 1h15 a 1h50 |
+| Praça fazendo tudo | 1h25 a 1h55 | 1h20 a 1h55 |
+| Praça em ordem sorteada | no mínimo 1h10 | no mínimo 1h05 |
+| Praça começando pelas áreas difíceis | no mínimo 1h10 | no mínimo 55 min |
+| Cidade fazendo tudo | 2h25 a 3h45 | 2h15 a 3h45 |
+| Tempo vendendo | até 12% | até 13% |
+| Tempo mexendo na sujeira | pelo menos 60% | pelo menos 58% |
+
+A cidade só limpando continua de 2h10 a 3h, que substitui as 2h25 do tópico 364.
