@@ -9,7 +9,7 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 const preco = (valor: number): string => t('hud.money', { valor: formatarDinheiro(valor) });
 
 function textoDoBotao(item: ItemDaLoja, dinheiro: number): string {
-  if (item.custo === null) return item.limite;
+  if (item.custo === null) return t('shop.max');
   if (dinheiro < item.custo) return t('stall.lacking', { preco: preco(item.custo - dinheiro) });
   return t(item.possuido ? 'stall.upgrade' : 'stall.buy', { preco: preco(item.custo) });
 }
@@ -28,7 +28,6 @@ export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
   const enchimento = criarElemento(criarElemento(meio, 'barra'), '', 'i');
   const marco = criarElemento(meio, 'marco', 'p');
   const efeito = criarElemento(caixa, 'efeito');
-  const extra = criarElemento(caixa, 'extra', 'p');
   const comprar = criarElemento(caixa, 'comprar', 'button') as HTMLButtonElement;
   comprar.type = 'button';
   comprar.addEventListener('click', aoComprar);
@@ -57,10 +56,6 @@ export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
       marco.textContent = item.marco ?? '';
       marco.hidden = item.marco === null;
       escreverEfeito(item);
-      extra.replaceChildren();
-      for (const linha of [item.extra, item.comparacao])
-        if (linha) criarElemento(extra, '', 'span').textContent = linha;
-      extra.hidden = !item.extra && !item.comparacao;
       comprar.textContent = textoDoBotao(item, dinheiro);
       comprar.classList.toggle('pode', item.custo !== null && dinheiro >= item.custo);
     },

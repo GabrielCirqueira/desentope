@@ -363,7 +363,7 @@
 | 339 | Mostrar a sujeira que falta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 340 | Chamado que vale a pena e prêmio na medida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 341 | A ferramenta certa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
-| 342 | A loja fala a verdade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
+| 342 | A loja fala a verdade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_18.md) |
 | 343 | Cada nível da marreta muda algo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 344 | Acertos menores | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |
 | 345 | Gente e bichos no Ultra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_18.md) |

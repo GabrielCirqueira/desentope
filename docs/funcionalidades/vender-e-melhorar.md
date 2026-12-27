@@ -15,7 +15,7 @@ De onde vem o dinheiro e no que ele vira.
 
 A Velocidade também apressa o passo. Cada região aberta libera 5 níveis a mais.
 
-**A barraca** vende as ferramentas e os níveis delas. Cada uma mostra primeiro o número que mais se sente: peças por segundo na pá, no pegador, no machado e na marreta, força do puxão no gancho, folhas por vez no rastelo, tempo por mancha na mangueira, e largura e passadas no Escovão. Embaixo vêm o alcance, o próximo marco com os níveis que faltam e, se duas ferramentas tiram o mesmo material, quanto cada uma rende hoje. A ferramenta comprada brilha no cabo no primeiro uso, até 10 segundos depois.
+**A barraca** vende as ferramentas e os níveis delas. Cada uma mostra primeiro o número que mais se sente: peças por segundo na pá, no pegador, no machado e na marreta, força do puxão no gancho, folhas por vez no rastelo, tempo por mancha na mangueira, e largura no Escovão. São só dois números, o de agora e o do nível seguinte, com o botão segurado. Embaixo vem o próximo marco com os níveis que faltam, nunca além do que dá para comprar agora. No limite, o botão diz "No máximo" e a linha diz qual rua abre mais níveis. A ferramenta comprada brilha no cabo no primeiro uso, até 10 segundos depois.
 
 ## Como funciona
 1. `src/regras/comercio/venda.ts` conta quantas peças já caíram e paga. Avisa com `vendaCaiu` e, no fim, `vendido`.
@@ -24,7 +24,7 @@ A Velocidade também apressa o passo. Cada região aberta libera 5 níveis a mai
 4. `src/desenho/comercio/venda.ts` faz o lixo voar, e `src/desenho/comercio/tampa-da-cacamba.ts` bate a tampa.
 5. `src/interface/telas/barraca/barraca.ts` é a tela da barraca. `src/interface/painel/bolso/compra-rapida.ts` são os cartões rápidos.
 
-6. `src/regras/comercio/rendimento-das-ferramentas.ts` calcula os números que a barraca mostra. Mudou a força, o tempo ou o alcance de uma ferramenta, rode `npx vite-node scripts/medir/rendimento.ts`: ele joga pelas regras e reprova se o número mostrado não bater.
+6. `src/regras/comercio/rendimento-das-ferramentas.ts` calcula os números que a barraca mostra. Mudou a força, o tempo ou o alcance de uma ferramenta, rode `npx vitest run testes/regras/loja`: um robô usa cada ferramenta por 20 segundos, em todos os níveis, e o teste reprova se o número da barraca ficar a mais de 10% do medido. `npx vite-node scripts/medir/rendimento.ts` mostra a tabela.
 
 Exemplo: Força no nível 3 custa 19 × 2,05³, perto de $164.
 

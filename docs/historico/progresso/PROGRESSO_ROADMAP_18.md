@@ -120,8 +120,14 @@
 - **Diferente do plano**: A marreta exigia soltar o botão no alto para bater, então Segure: Bater seria mentira; por isso ela passou a bater sozinha ao chegar no alto. Soltar antes continua valendo.
 - **Arquivos**: src/interface/painel/mira/verbo-da-ferramenta.ts, src/regras/ferramentas/comum/sugestao.ts, src/configuracao/ferramentas/comum/barra.ts, src/interface/painel/bolso/barra-de-ferramentas.ts, src/interface/painel/mira/acoes-da-mira.ts, src/regras/ferramentas/golpe/golpe.ts, src/textos/pt-BR/mira.ts, testes/regras/ferramentas/sugestao.test.ts
 
-### ⏳ Tópico 342 — A loja fala a verdade
-- **Status**: Pendente
+### ✅ Tópico 342 — A loja fala a verdade
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A barraca mostra só o número de agora e o do nível seguinte, sempre com o botão segurado. Saíram a faixa clara, a comparação com a outra ferramenta, o alcance e as passadas. O número da marreta passou a contar o golpe segurado e a rachadura do nível 20. O marco nunca fala de um nível que ainda não se compra; no limite, o botão diz No máximo e a linha diz qual rua abre mais níveis.
+- **Verificação**: testes/regras/loja, 11 testes: um robô segura o botão por 20 segundos em cada ferramenta e em cada um dos 20 níveis, e o número da loja fica a até 10% do medido. Fotos do machado 3 e do pegador 6, com a pá e o Escovão no máximo ao lado. make check passa.
+- **Pendente**: nada
+- **Diferente do plano**: O número continua sendo calculado, porque muda com a Força e a Velocidade da pessoa e uma tabela medida ficaria velha a cada compra; o teste mede e reprova se a conta se afastar. A linha de quadros por segundo já sai da frente com a barraca aberta. A partir da feira existem os níveis 11 a 15 e, no parque, 16 a 20: nessas regiões o marco pode falar deles, mas nunca além do limite de agora.
+- **Arquivos**: src/interface/telas/barraca/artigos.ts, src/interface/telas/barraca/artigo-escolhido.ts, src/interface/telas/barraca/rendimento-do-artigo.ts, src/regras/comercio/rendimento-das-ferramentas.ts, src/textos/pt-BR/barraca.ts, testes/apoio/medir-ferramenta.ts, testes/regras/loja/numeros-da-loja.test.ts, scripts/medir/rendimento.ts
 
 ### ⏳ Tópico 343 — Cada nível da marreta muda algo
 - **Status**: Pendente

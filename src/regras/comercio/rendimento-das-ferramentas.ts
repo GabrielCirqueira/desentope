@@ -5,20 +5,19 @@ import { MELHORIAS } from '#configuracao/comercio/melhorias';
 import {
   GESTOS,
   type IdDaFerramentaDeGari,
-  type Material,
   NIVEIS_DA_FERRAMENTA,
   TIRADO_POR,
 } from '#configuracao/ferramentas/comum/ferramentas';
+import { NIVEIS_DA_MARRETA } from '#configuracao/ferramentas/golpe/niveis-da-marreta';
 import { NIVEIS_DO_MACHADO } from '#configuracao/ferramentas/golpe/niveis-do-machado';
-import { NIVEIS_DA_PA } from '#configuracao/ferramentas/pa/niveis-da-pa';
 import { LAVAGEM, REGRAS_DO_ALVO } from '#configuracao/lixo/tipos-de-alvo';
+import { TEMPOS } from '#configuracao/partida/passo-fixo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { potenciaDoNivel } from '#regras/ferramentas/comum/gestos';
-import { faixaDaPa, noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
+import { noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
 import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import { lavarTotal } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
-import { parteDoPassoNaLama } from '#regras/lodo/escovao/passo-do-escovao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -46,22 +45,15 @@ interface Batida {
   parteDoMonte: number;
 }
 
-/** `naFaixa`: a pá solta na faixa clara. Sem isso, o botão fica segurado. */
-function batidaDe(
-  estado: EstadoDoJogo,
-  ferramenta: IdDaFerramentaDeGari,
-  nivel: number,
-  naFaixa: boolean,
-): Batida {
+/** Com o botão segurado, como quase todo mundo joga. */
+function batidaDe(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari, nivel: number): Batida {
   const { puxadasPorSegundo: ritmo } = pegarNumerosDe(estado);
   const { shovel: pa, axe: machado, sledgehammer: marreta, grabber: pegador } = GESTOS;
   if (ferramenta === 'shovel')
     return {
-      segundos: naFaixa
-        ? pa.cargaEmSegundos * faixaDaPa(nivel).from + NIVEIS_DA_FERRAMENTA.soltarEmSegundos
-        : pa.cargaEmSegundos,
-      puxadas: (naFaixa ? pa.fatorBom : pa.fatorAutomatico) * (ritmo / MELHORIAS.speed.valorDaBase),
-      parteDoMonte: naFaixa ? noNivel(NIVEIS_DA_PA.parteDoMonte, nivel) : 0,
+      segundos: pa.cargaEmSegundos,
+      puxadas: pa.fatorAutomatico * (ritmo / MELHORIAS.speed.valorDaBase),
+      parteDoMonte: 0,
     };
   if (ferramenta === 'axe') {
     const segundos = machado.golpeEmSegundos;
@@ -70,25 +62,27 @@ function batidaDe(
   }
   if (ferramenta === 'sledgehammer') {
     const golpe = marreta.elevacaoEmSegundos + marreta.quedaEmSegundos;
-    const segundos = golpe + NIVEIS_DA_FERRAMENTA.soltarEmSegundos;
-    return { segundos, puxadas: ritmo * golpe * marreta.fatorDaPotencia, parteDoMonte: 0 };
+    // A queda já vale para a subida seguinte: segurando, um golpe emenda no outro.
+    const segundos = marreta.elevacaoEmSegundos + TEMPOS.passoEmSegundos;
+    // A rachadura do nível mais alto leva o monte inteiro.
+    const parteDoMonte = nivel >= NIVEIS_DA_MARRETA.rachaduraEm ? 1 : 0;
+    return { segundos, puxadas: ritmo * golpe * marreta.fatorDaPotencia, parteDoMonte };
   }
   const vezes = ferramenta === 'grabber' ? Math.max(pegador.puxadasPorSegundo, ritmo) : ritmo;
   return { segundos: 1 / vezes, puxadas: 1, parteDoMonte: 0 };
 }
 
-/** Peças por segundo neste monte. O gancho conta puxando para trás. */
+/** Peças por segundo neste monte. O gancho conta puxando para trás. `testes/regras/loja` confere com o medido. */
 export function pecasPorSegundo(
   estado: EstadoDoJogo,
   ferramenta: IdDaFerramentaDeGari,
   nivel: number,
   monte: Alvo,
-  naFaixa = false,
 ): number {
   const area = dadosDe(estado).areas[monte.area];
   if (!area) return 0;
   const { strength: forca, capacidade } = pegarNumerosDe(estado);
-  const batida = batidaDe(estado, ferramenta, nivel, naFaixa);
+  const batida = batidaDe(estado, ferramenta, nivel);
   const resistencia = area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;
   const pecas = Math.max(
     (forca * potenciaDoNivel(ferramenta, nivel) * batida.puxadas) / resistencia,
@@ -109,44 +103,4 @@ export function segundosPorMancha(estado: EstadoDoJogo, nivel: number): number |
   const total = lavarTotal(dadosDe(estado), mancha);
   const porSegundo = forca * potenciaDoNivel('hose', nivel) * puxadasPorSegundo;
   return Math.min(LAVAGEM.mangueiraEmSegundos, total / porSegundo);
-}
-
-/** Que parte do passo normal, de 0,6 a 1, a pessoa anda limpando o lodo da área de agora. */
-export function passoNaLamaDaArea(estado: EstadoDoJogo): number {
-  const { espessura } = estado.lodo;
-  const grossura = espessura[estado.indiceDaArea] ?? espessura[espessura.length - 1] ?? 1;
-  return parteDoPassoNaLama(estado, grossura);
-}
-
-export interface Comparacao {
-  material: Material;
-  /** Na ordem de sempre: quem tira o material e quanto rende hoje. */
-  ferramentas: { ferramenta: IdDaFerramentaDeGari; porSegundo: number }[];
-  /** A pá, para quem solta na faixa clara. */
-  naFaixa: number | null;
-}
-
-/** Duas ferramentas para o mesmo material: qual está rendendo mais hoje. */
-export function compararFerramentas(
-  estado: EstadoDoJogo,
-  ferramenta: IdDaFerramentaDeGari,
-): Comparacao | null {
-  const monte = exemploDe(estado, (alvo) => {
-    const quem = TIRADO_POR[materialDe(alvo)];
-    return alvo.tipo === 'pile' && quem.length === 2 && quem.includes(ferramenta);
-  });
-  if (!monte) return null;
-  const nivelHoje = (id: IdDaFerramentaDeGari): number => estado.ferramentas.niveis[id] ?? 0;
-  const material = materialDe(monte);
-  const ferramentas = TIRADO_POR[material].map((id) => ({
-    ferramenta: id,
-    porSegundo: pecasPorSegundo(estado, id, Math.max(1, nivelHoje(id)), monte),
-  }));
-  const temPa = TIRADO_POR[material].includes('shovel');
-  const nivelDaPa = Math.max(1, nivelHoje('shovel'));
-  return {
-    material,
-    ferramentas,
-    naFaixa: temPa ? pecasPorSegundo(estado, 'shovel', nivelDaPa, monte, true) : null,
-  };
 }

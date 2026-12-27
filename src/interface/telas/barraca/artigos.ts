@@ -13,13 +13,7 @@ import {
 } from '#configuracao/ferramentas/comum/ferramentas';
 import { FERRAMENTAS_DO_CHAO, MODELOS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { IMAGENS_DA_MELHORIA } from '#interface/painel/bolso/proximas-melhorias';
-import {
-  decimal,
-  textoDaComparacao,
-  textoDasPassadas,
-  textoDoAlcance,
-  valorDaFerramenta,
-} from '#interface/telas/barraca/rendimento-do-artigo';
+import { decimal, valorDaFerramenta } from '#interface/telas/barraca/rendimento-do-artigo';
 import { limiteDaMelhoria, pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
 import { type Numeros, pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import {
@@ -45,14 +39,8 @@ export interface ItemDaLoja {
   agora: string;
   /** Nulo se não há nível seguinte ou se a pessoa ainda não tem a ferramenta. */
   proximo: string | null;
-  /** A segunda linha, menor: o alcance, ou as passadas do Escovão. */
-  extra: string | null;
-  /** Se outra ferramenta tira o mesmo material: qual rende mais hoje. */
-  comparacao: string | null;
-  /** O que muda no próximo marco, se houver. */
+  /** O que muda no próximo marco; no limite de agora, qual rua abre mais níveis. */
   marco: string | null;
-  /** No limite de agora: qual rua abre mais níveis, ou nível máximo. */
-  limite: string;
 }
 
 export const ITENS_DA_FERRAMENTA: readonly IdDaFerramentaDeGari[] =
@@ -68,20 +56,20 @@ const VALOR_DA_PESSOA: Record<(typeof ITENS_DA_PESSOA)[number], (numeros: Numero
   backpack: (numeros) => t('stall.pieces', { valor: decimal(numeros.capacidade, 0) }),
 };
 
-/** Sem preço: no limite de agora diz qual rua abre mais níveis; no máximo de tudo diz máx. */
-function textoDoLimite(estado: EstadoDoJogo, mais: boolean): string {
-  if (!mais) return t('shop.max');
+/** No limite de agora: qual rua abre mais níveis, ou nada, no máximo de tudo. */
+function quemAbreMais(estado: EstadoDoJogo, mais: boolean): string | null {
+  if (!mais) return null;
   return t(estado.regioesAbertas.includes('market') ? 'shop.openPark' : 'shop.openMarket');
 }
 
 /** O próximo tipo de Escovão, e a partir de que nível. */
-function proximoChao(nivel: number): string | null {
+function proximoChao(nivel: number, nivelMaximo: number): string | null {
   const agora = FERRAMENTAS_DO_CHAO[nivel - 1]?.tipo;
   const lugar = FERRAMENTAS_DO_CHAO.findIndex(
     (ferramenta, indice) => indice >= nivel && ferramenta.tipo !== agora,
   );
   const tipo = FERRAMENTAS_DO_CHAO[lugar]?.tipo;
-  if (lugar < 0 || !tipo) return null;
+  if (lugar < 0 || lugar >= nivelMaximo || !tipo) return null;
   const que = t('stall.nextFloor', { ferramenta: t(`floorTool.${tipo}`) });
   return faltamPara(lugar + 1 - nivel, que);
 }
@@ -90,10 +78,15 @@ function proximoChao(nivel: number): string | null {
 const faltamPara = (niveis: number, que: string): string =>
   niveis === 1 ? t('stall.nextMarkOne', { que }) : t('stall.nextMark', { niveis, que });
 
-function marcoDaFerramenta(ferramenta: IdDaFerramentaDeGari, nivel: number): string | null {
+/** O próximo marco que dá para comprar agora: nunca um além do limite. */
+function marcoDaFerramenta(
+  ferramenta: IdDaFerramentaDeGari,
+  nivel: number,
+  nivelMaximo: number,
+): string | null {
   const marca = NIVEIS_DA_FERRAMENTA.marcos.find((candidato) => {
     const conhecido = candidato > 10 || !['axe', 'sledgehammer', 'scrubber'].includes(ferramenta);
-    return candidato > nivel && conhecido;
+    return candidato > nivel && candidato <= nivelMaximo && conhecido;
   });
   return marca
     ? faltamPara(marca - nivel, t(`toolMilestone.${ferramenta}.${marca}` as ChaveDoTexto))
@@ -114,16 +107,17 @@ function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
     custo: nivel >= nivelMaximo ? null : pegarCustoDaMelhoria('size', nivel - 1),
     agora: valorDaFerramenta(estado, 'scrubber', nivel),
     proximo: nivel >= nivelMaximo ? null : valorDaFerramenta(estado, 'scrubber', nivel + 1),
-    extra: textoDasPassadas(estado),
-    comparacao: null,
-    marco: proximoChao(nivel) ?? marcoDaFerramenta('scrubber', nivel),
-    limite: textoDoLimite(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park),
+    marco:
+      nivel >= nivelMaximo
+        ? quemAbreMais(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park)
+        : (proximoChao(nivel, nivelMaximo) ?? marcoDaFerramenta('scrubber', nivel, nivelMaximo)),
   };
 }
 
 function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): ItemDaLoja {
   const nivel = estado.ferramentas.niveis[ferramenta] ?? 0;
   const custo = pegarCustoDaFerramenta(estado, ferramenta);
+  const nivelMaximo = limiteDoNivelDaFerramenta(estado);
   const sobe = nivel > 0 && custo !== null;
   const icone =
     LUGARES_DA_BARRA_DE_FERRAMENTAS.find((lugar) => lugar.ferramenta === ferramenta)?.icone ?? '';
@@ -133,14 +127,14 @@ function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari
     imagem: `${BARRA_DE_FERRAMENTAS.pastaDoIcone}/${icone}.webp`,
     possuido: nivel > 0,
     nivel,
-    nivelMaximo: limiteDoNivelDaFerramenta(estado),
+    nivelMaximo,
     custo,
     agora: valorDaFerramenta(estado, ferramenta, Math.max(1, nivel)),
     proximo: sobe ? valorDaFerramenta(estado, ferramenta, nivel + 1) : null,
-    extra: textoDoAlcance(ferramenta, Math.max(1, nivel), sobe),
-    comparacao: textoDaComparacao(estado, ferramenta),
-    marco: marcoDaFerramenta(ferramenta, nivel),
-    limite: textoDoLimite(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park),
+    marco:
+      custo === null
+        ? quemAbreMais(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park)
+        : marcoDaFerramenta(ferramenta, nivel, nivelMaximo),
   };
 }
 
@@ -162,10 +156,7 @@ function itemDaPessoa(estado: EstadoDoJogo, id: (typeof ITENS_DA_PESSOA)[number]
     proximo: noMaximo
       ? null
       : valor(pegarNumeros({ ...estado.niveis, [id]: nivel + 1 }, vantagens)),
-    extra: null,
-    comparacao: null,
-    marco: null,
-    limite: textoDoLimite(estado, !estado.regioesAbertas.includes('park')),
+    marco: noMaximo ? quemAbreMais(estado, !estado.regioesAbertas.includes('park')) : null,
   };
 }
 

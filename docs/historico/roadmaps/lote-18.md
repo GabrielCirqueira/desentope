@@ -98,7 +98,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **339. Mostrar a sujeira que falta**
 - [x] **340. Chamado que vale a pena e prêmio na medida**
 - [x] **341. A ferramenta certa**
-- [ ] **342. A loja fala a verdade**
+- [x] **342. A loja fala a verdade**
 - [ ] **343. Cada nível da marreta muda algo**
 - [ ] **344. Acertos menores**
 - [ ] **345. Gente e bichos no Ultra**

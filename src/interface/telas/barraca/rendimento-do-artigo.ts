@@ -1,23 +1,16 @@
 // O que cada ferramenta rende, em palavras. A conta é das regras; aqui ela só vira texto.
 
-import {
-  GESTOS,
-  type IdDaFerramentaDeGari,
-  type Material,
-} from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { FERRAMENTAS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import {
-  compararFerramentas,
   forcaDoPuxao,
   monteDeExemplo,
-  passoNaLamaDaArea,
   pecasPorSegundo,
   segundosPorMancha,
 } from '#regras/comercio/rendimento-das-ferramentas';
-import { alcanceEm } from '#regras/ferramentas/comum/gestos';
 import { limiteDoRasteloEm } from '#regras/ferramentas/rastelo/carga-do-rastelo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { type ChaveDoTexto, t } from '#textos/textos';
+import { t } from '#textos/textos';
 
 export const decimal = (valor: number, lugares: number): string =>
   valor.toLocaleString('pt-BR', { maximumFractionDigits: lugares });
@@ -59,42 +52,4 @@ export function valorDaFerramenta(
     default:
       return ritmoDoMonte(estado, ferramenta, nivel);
   }
-}
-
-/** "Alcance: 7,5 m → 7,75 m", nas ferramentas que alcançam mais longe a cada nível. */
-export function textoDoAlcance(
-  ferramenta: IdDaFerramentaDeGari,
-  nivel: number,
-  sobe: boolean,
-): string | null {
-  if (!(ferramenta in GESTOS.alcanceEmMetros)) return null;
-  const agora = metros(alcanceEm(ferramenta, nivel));
-  const depois = sobe ? ` → ${metros(alcanceEm(ferramenta, nivel + 1))}` : '';
-  return `${t('stall.reach')}: ${agora}${depois}`;
-}
-
-export function textoDasPassadas(estado: EstadoDoJogo): string {
-  const parte = Math.round(passoNaLamaDaArea(estado) * 100);
-  return parte >= 100 ? t('stall.passesOne') : t('stall.passes', { agora: parte });
-}
-
-const nomeDoMaterial = (material: Material): string => t(`layer.${material}` as ChaveDoTexto);
-
-/** "Concreto, hoje: pá 2,4/s (4,8 na faixa clara), marreta 3/s". */
-export function textoDaComparacao(
-  estado: EstadoDoJogo,
-  ferramenta: IdDaFerramentaDeGari,
-): string | null {
-  const comparacao = compararFerramentas(estado, ferramenta);
-  if (!comparacao) return null;
-  const partes = comparacao.ferramentas.map(({ ferramenta: id, porSegundo }) => {
-    const texto = t('stall.comparePart', {
-      ferramenta: t(`tool.${id}` as ChaveDoTexto).toLowerCase(),
-      valor: ritmo(porSegundo),
-    });
-    if (id !== 'shovel' || comparacao.naFaixa === null) return texto;
-    return `${texto} (${t('stall.compareBand', { valor: ritmo(comparacao.naFaixa) })})`;
-  });
-  const material = nomeDoMaterial(comparacao.material);
-  return t('stall.compare', { material, ferramentas: partes.join(', ') });
 }
