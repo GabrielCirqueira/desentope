@@ -394,7 +394,7 @@
 | 368 | Chão limpo parece limpo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 369 | Dinheiro na medida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 370 | Capítulo que fecha | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
-| 371 | Montar barraca sem confusão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
+| 371 | Montar barraca sem confusão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 372 | Texto das missões que dá para ler | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
 | 373 | Nada atravessa nada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |
 | 374 | Pedaços longe da cara | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_20.md) |

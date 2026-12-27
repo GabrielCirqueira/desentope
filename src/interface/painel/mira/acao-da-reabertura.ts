@@ -61,6 +61,10 @@ function consertarAcao(
   const adubo = regras?.plant === true && estado.regiao === 'park';
   const preco = adubo ? t('target.compostUnits', { quantidade: dica.preco }) : dinheiro(dica.preco);
   const tipo = regras?.plant ? 'plant' : regras?.montar ? 'assemble' : 'repair';
+  if (dica.etapa === 'dirty' && tipo === 'assemble') {
+    const comMaiuscula = nome.charAt(0).toUpperCase() + nome.slice(1);
+    return { chave: null, texto: t('target.assembleDirty', { nome: comMaiuscula, preco }) };
+  }
   if (dica.etapa === 'dirty') return { chave: null, texto: t('target.repairDirty') };
   if (dica.etapa === 'need')
     return { chave: null, texto: t(`target.${tipo}Need`, { nome, preco }) };

@@ -81,9 +81,12 @@ function consertarUm(spender: Spender, indice: number): boolean {
   for (const [dx, dz] of LADOS) {
     if (pronto()) break;
     const alcance = CONSERTO.alcanceEmMetros / 2;
-    visitar(spender, regras.x + dx * alcance, regras.z + dz * alcance, () =>
-      segurarAte(estado, pronto),
-    );
+    visitar(spender, regras.x + dx * alcance, regras.z + dz * alcance, () => {
+      // Montar pede a mira no lugar.
+      const { x, z } = estado.jogador;
+      estado.jogador.giro = Math.atan2(x - regras.x, z - regras.z);
+      return segurarAte(estado, pronto);
+    });
   }
   spender.reaberturaGasta.valor += antes - estado.dinheiro;
   if (!pronto()) failed.add(chave);

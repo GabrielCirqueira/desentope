@@ -65,14 +65,24 @@ export function consertarPreco(estado: EstadoDoJogo, indice: number): number {
   );
 }
 
+/** Montar pede a mira no lugar: de lado ou de costas, o E e o aviso são de outra coisa. */
+function olhaPara({ jogador }: EstadoDoJogo, x: number, z: number, metros: number): boolean {
+  const folga = CONSERTO.montar.meiaLarguraEmMetros;
+  if (metros <= folga) return true;
+  const paraFrente =
+    (jogador.x - x) * Math.sin(jogador.giro) + (jogador.z - z) * Math.cos(jogador.giro);
+  return paraFrente > 0 && Math.sqrt(metros ** 2 - paraFrente ** 2) <= folga;
+}
+
 /** O conserto ao alcance, ou -1. */
 export function consertoProximoDaqui(estado: EstadoDoJogo): number {
   const { jogador } = estado;
-  return dadosDe(estado).consertos.findIndex(
-    (regras, indice) =>
-      !estado.reabertura.consertado[indice] &&
-      Math.hypot(jogador.x - regras.x, jogador.z - regras.z) <= CONSERTO.alcanceEmMetros,
-  );
+  return dadosDe(estado).consertos.findIndex(({ x, z, montar, plant }, indice) => {
+    if (estado.reabertura.consertado[indice]) return false;
+    const metros = Math.hypot(jogador.x - x, jogador.z - z);
+    if (!montar || plant) return metros <= CONSERTO.alcanceEmMetros;
+    return metros <= CONSERTO.montar.alcanceEmMetros && olhaPara(estado, x, z, metros);
+  });
 }
 
 /** Paga e conserta. Devolve false se não dá: sujo, sem dinheiro ou já feito. */

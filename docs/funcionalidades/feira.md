@@ -10,7 +10,7 @@ A feira tem 6 áreas, com dois materiais misturados em cada uma. O lodo é marro
 
 **Quanto paga.** Cada área tem o seu preço por peça: de $112 na primeira a $122 na última, mais que o metal da praça. O parque vai de $124 a $134.
 
-**Barracas.** São 8 lugares vazios, de $400 a $2.600. Monta-se segurando E, com o chão limpo em volta.
+**Barracas.** São 8 lugares vazios, de $400 a $2.600. Cada um mostra a barraca que cabe ali, transparente: apagada enquanto falta limpar em volta, clara quando dá para montar. Monta-se com a mira nela, a até 3 metros, segurando E. De perto, a mira diz o nome e o preço; se há lixo na mira, vale o lixo.
 
 | Barraca | O que dá, em qualquer região |
 |---|---|

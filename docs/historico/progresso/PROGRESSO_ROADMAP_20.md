@@ -44,8 +44,13 @@
 - **Pendente**: O texto "Volte" não foi visto na tela.
 - **Arquivos**: `src/interface/painel/mira/qual-seta.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/regras/lixo/areas/onde-esta-o-resto.ts`, `src/regras/missoes/missoes.ts`
 
-### ⏳ Tópico 371 — Montar barraca sem confusão
-- **Status**: Pendente
+### ✅ Tópico 371 — Montar barraca sem confusão
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O retângulo azul virou a barraca que cabe ali, transparente, com o modelo que já existe: apagada enquanto falta limpar, clara quando dá para montar. O aviso e a tecla E pedem a mira nela, a até 3 metros; lixo na mira ganha. De perto, a mira diz o nome e o preço ("Barraca de pastel, $700: limpe em volta"). Os brinquedos do Parque seguem a mesma regra.
+- **Verificação**: Duas rodadas de foto no Ultra (pronta, suja, de longe e de lado) e os testes da Feira, dos pedidos, do final e das lojas. O robô passou a olhar para a barraca antes de montar.
+- **Pendente**: Os brinquedos do Parque transparentes não foram vistos.
+- **Arquivos**: `src/desenho/feira/barraca-transparente.ts`, `src/desenho/feira/barracas.ts`, `src/regras/reabertura/consertos.ts`, `src/interface/painel/mira/acao-da-reabertura.ts`
 
 ### ⏳ Tópico 372 — Texto das missões que dá para ler
 - **Status**: Pendente

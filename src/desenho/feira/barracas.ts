@@ -1,4 +1,4 @@
-// As barracas da feira: um retângulo pintado no chão onde falta montar; montada, ela
+// As barracas da feira: transparentes onde falta montar (a cova da planta é um retângulo de terra); montada, ela
 // cresce de baixo para cima. Fica no grupo da região, que se solta ao sair dela.
 
 import {
@@ -15,6 +15,7 @@ import {
 import { MONTAGEM_DA_BARRACA } from '#configuracao/feira/montagem-da-barraca';
 import { PLANTIO } from '#configuracao/parque/plantio';
 import { REGA } from '#configuracao/parque/rega';
+import type { RegrasDoConserto } from '#configuracao/reabertura/consertos';
 import { DESENHO_DA_BARRACA, GRAMADO } from '#configuracao/regioes/portoes-na-tela';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
@@ -22,13 +23,22 @@ import {
   criarMontagemDaBarraca,
   type MontagemDaBarraca,
 } from '#desenho/feira/barraca-sendo-montada';
+import {
+  type BarracaTransparente,
+  criarBarracaTransparente,
+} from '#desenho/feira/barraca-transparente';
 import { criarMontagemDaPlanta, type MontagemDaPlanta } from '#desenho/parque/planta-crescendo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { etapaDoConserto } from '#regras/reabertura/consertos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 interface Barraca {
+  /** O lugar dela na lista de consertos da região. */
+  indice: number;
   model: Object3D;
+  /** O que se vê enquanto falta montar. */
   marca: Object3D;
+  transparente: BarracaTransparente | null;
   /** O gramado em volta das plantas: cresce quando elas ficam prontas. */
   gramado: Object3D | null;
   /** 0 (sem montar) a 1 (montada). */
@@ -94,63 +104,90 @@ function mostrarCrescimento(barraca: Barraca, regado: boolean): void {
   );
 }
 
+/** A cova da planta: um retângulo de terra no chão. */
+function criarCova(regra: RegrasDoConserto, y: number, sujeira: MeshBasicMaterial): Object3D {
+  const cova = new Mesh(new PlaneGeometry(1, 1), sujeira);
+  const { parteDaMarca, elevacaoDaMarcaEmMetros } = DESENHO_DA_BARRACA;
+  cova.rotation.x = -Math.PI / 2;
+  cova.rotation.z = regra.rotationY;
+  cova.scale.set(tamanho.x * parteDaMarca, tamanho.z * parteDaMarca, 1);
+  cova.position.set(regra.x, y + elevacaoDaMarcaEmMetros, regra.z);
+  return cova;
+}
+
+function criarUma(
+  grupo: Group,
+  modelos: AcervoDeModelos,
+  regra: RegrasDoConserto,
+  { y, indice, sujeira }: { y: number; indice: number; sujeira: MeshBasicMaterial },
+): Barraca {
+  const modelo = modelos.pegarModeloDaLuz(regra.inteiro).clone();
+  modelo.position.set(regra.x, y, regra.z);
+  modelo.rotation.y = regra.rotationY;
+  modelo.visible = false;
+  new Box3().setFromObject(modelo).getSize(tamanho);
+  const transparente = regra.plant ? null : criarBarracaTransparente(modelo);
+  const marca = transparente?.modelo ?? criarCova(regra, y, sujeira);
+  const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, regra.inteiro, y);
+  const plant = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
+  const segundos = regra.plant ? PLANTIO.crescimentoEmSegundos : MONTAGEM_DA_BARRACA.segundos;
+  grupo.add(modelo, marca);
+  const gramado = regra.plant ? acrescentarGramado(grupo, regra.x, y, regra.z) : null;
+  const vista = { model: modelo, marca, transparente, gramado, crescimento: 0 };
+  return { ...vista, indice, montagem, plant, segundos };
+}
+
+/** Cresce ou some, e mostra o que se vê enquanto não está pronta. */
+function atualizarUma(barraca: Barraca, estado: EstadoDoJogo, dt: number, fresco: boolean): void {
+  const pronto = estado.reabertura.consertado[barraca.indice] === true;
+  const passo = ((pronto ? 1 : -1) * dt) / barraca.segundos;
+  barraca.crescimento = fresco
+    ? Number(pronto)
+    : Math.min(1, Math.max(0, barraca.crescimento + passo));
+  barraca.model.visible = barraca.crescimento > 0;
+  barraca.plant?.atualizar(dt);
+  mostrarGramado(barraca);
+  mostrarCrescimento(barraca, estado.rega.regado[barraca.indice] === true);
+  // A cova some quando a planta termina de crescer; a transparente, quando a montagem começa.
+  barraca.marca.visible = barraca.transparente
+    ? barraca.crescimento === 0
+    : barraca.crescimento < 1;
+}
+
 export function criarDesenhoDasBarracas(
   grupo: Group,
   modelos: AcervoDeModelos,
   regiao: IdDaRegiao,
 ) {
-  const regras = dadosDaRegiao(regiao).consertos.filter((conserto) => conserto.montar);
-  const geometria = new PlaneGeometry(1, 1);
-  const material = new MeshBasicMaterial({ color: DESENHO_DA_BARRACA.corDaMarca });
+  const { consertos, terreno } = dadosDaRegiao(regiao);
   const sujeira = new MeshBasicMaterial({ color: DESENHO_DA_BARRACA.corDaSujeira });
-  const terreno = dadosDaRegiao(regiao).terreno;
-  const barracas: Barraca[] = regras.map((regra) => {
-    const modelo = modelos.pegarModeloDaLuz(regra.inteiro).clone();
+  const barracas: Barraca[] = [];
+  for (const [indice, regra] of consertos.entries()) {
+    if (!regra.montar) continue;
     const y = terreno.alturaEm(regra.x, regra.z) ?? 0;
-    modelo.position.set(regra.x, y, regra.z);
-    modelo.rotation.y = regra.rotationY;
-    modelo.visible = false;
-    new Box3().setFromObject(modelo).getSize(tamanho);
-    const marca = new Mesh(geometria, regra.plant ? sujeira : material);
-    marca.rotation.x = -Math.PI / 2;
-    marca.rotation.z = regra.rotationY;
-    marca.scale.set(
-      tamanho.x * DESENHO_DA_BARRACA.parteDaMarca,
-      tamanho.z * DESENHO_DA_BARRACA.parteDaMarca,
-      1,
-    );
-    marca.position.set(regra.x, y + DESENHO_DA_BARRACA.elevacaoDaMarcaEmMetros, regra.z);
-    const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, regra.inteiro, y);
-    const planta = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
-    const segundos = regra.plant ? PLANTIO.crescimentoEmSegundos : MONTAGEM_DA_BARRACA.segundos;
-    grupo.add(modelo, marca);
-    const gramado = regra.plant ? acrescentarGramado(grupo, regra.x, y, regra.z) : null;
-    return { model: modelo, marca, gramado, crescimento: 0, montagem, plant: planta, segundos };
-  });
+    barracas.push(criarUma(grupo, modelos, regra, { y, indice, sujeira }));
+  }
   // Cada partida aberta traz uma lista de alvos nova: o que já está montado não se monta de novo.
   let carregado: EstadoDoJogo['alvos'] | null = null;
+  let conferirEm = 0;
   return {
     dispose(): void {
       for (const barraca of barracas) {
         barraca.montagem?.dispose();
         barraca.plant?.dispose();
+        barraca.transparente?.dispose();
       }
     },
     atualizar(estado: EstadoDoJogo, dt: number): void {
       const fresco = carregado !== estado.alvos;
       carregado = estado.alvos;
-      for (const [indice, barraca] of barracas.entries()) {
-        const pronto = estado.reabertura.consertado[indice] === true;
-        const passo = ((pronto ? 1 : -1) * dt) / barraca.segundos;
-        barraca.crescimento = fresco
-          ? Number(pronto)
-          : Math.min(1, Math.max(0, barraca.crescimento + passo));
-        barraca.model.visible = barraca.crescimento > 0;
-        barraca.plant?.atualizar(dt);
-        mostrarGramado(barraca);
-        mostrarCrescimento(barraca, estado.rega.regado[indice] === true);
-        // A marca no chão some quando a barraca termina de crescer.
-        barraca.marca.visible = barraca.crescimento < 1;
+      conferirEm -= dt;
+      const conferir = fresco || conferirEm <= 0;
+      if (conferir) conferirEm = DESENHO_DA_BARRACA.transparente.conferirEmSegundos;
+      for (const barraca of barracas) {
+        atualizarUma(barraca, estado, dt, fresco);
+        if (conferir)
+          barraca.transparente?.mostrar(etapaDoConserto(estado, barraca.indice) === 'ready');
       }
     },
   };

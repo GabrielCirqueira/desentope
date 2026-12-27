@@ -98,6 +98,8 @@ export const CONSERTOS: readonly RegrasDoConserto[] = [
 export const CONSERTO = {
   raioLimpoEmMetros: 2.5,
   alcanceEmMetros: 2.5,
+  /** Barraca e brinquedo pedem a mira neles, a até esta distância; `meiaLargura` é a folga da mira. */
+  montar: { alcanceEmMetros: 3, meiaLarguraEmMetros: 1.3 },
   /** Segurar o E, com a peça encaixando em três tempos. */
   seguradaEmSegundos: 2.4,
   encaixeEmSegundos: [0.7, 1.4, 2.1],

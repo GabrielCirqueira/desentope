@@ -20,6 +20,7 @@ export const textosDosPedidos = {
   'target.toy.cafe': 'Tomar um café',
   'target.toy.swing-plaza': 'Balançar',
   'target.toy.bench': 'Sentar',
+  'target.assembleDirty': '{nome}, {preco}: limpe em volta',
   'target.assembleNeed': 'Montar {nome}: falta {preco}',
   'target.assembleReady': 'Segure para montar {nome} ({preco})',
   'target.shopClosed': '{nome}: limpe a área para reabrir',

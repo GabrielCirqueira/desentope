@@ -61,10 +61,17 @@ export const DESENHO_DO_CARRINHO = {
 
 /** A marca no chão onde a barraca será montada. */
 export const DESENHO_DA_BARRACA = {
-  corDaMarca: 0x2a2f45,
   corDaSujeira: 0x4a3524,
   parteDaMarca: 0.9,
   elevacaoDaMarcaEmMetros: 0.03,
+  /** A barraca que ainda não existe, no lugar dela. */
+  transparente: {
+    pronta: { cor: 0xffffff, opacidade: 0.8 },
+    suja: { cor: 0x9aa3b8, opacidade: 0.42 },
+    /** Um tanto acende sozinho: na sombra ela não some. */
+    luzPropria: 0.12,
+    conferirEmSegundos: 0.5,
+  },
 } as const;
 
 /** O gramado que nasce em volta de cada planta do parque. */
