@@ -23,7 +23,7 @@ O jogo salva sozinho depois de vender, melhorar e limpar uma área, e quando a j
 Para não perder tudo se o computador desligar no meio, o jogo grava primeiro numa cópia e só depois por cima.
 
 ## Quando a partida não abre
-- **Estragada:** guarda-se uma cópia em `save.broken`, avisa-se e começa uma nova. O jogo nunca pode travar por causa do arquivo.
+- **Estragada:** guarda-se uma cópia em `save.broken`, avisa-se e começa uma nova. O jogo nunca pode travar por causa do arquivo. Sem partida aberta, o jogo tenta essa cópia de novo a cada abertura: se a versão atual a entende, ela volta a ser a partida.
 - **Antiga, com conversão** (versão 5 em diante): é convertida, e o menu avisa uma vez.
 - **Antiga demais:** guarda-se a cópia e começa uma nova.
 

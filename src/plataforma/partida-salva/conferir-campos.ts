@@ -25,6 +25,10 @@ export const ehNumero = (valor: unknown): valor is number =>
 export const ehQuantidade = (valor: unknown, maximo = Number.MAX_SAFE_INTEGER): valor is number =>
   ehNumero(valor) && Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 
+/** Só quantidades. `every(ehQuantidade)` passaria a posição como máximo e recusaria listas certas. */
+export const saoQuantidades = (valores: unknown): boolean =>
+  Array.isArray(valores) && valores.every((valor) => ehQuantidade(valor));
+
 export function temAlvosValidos(
   { targets: alvos, moved: moveu }: Campos,
   limites: LimitesDoSalvamento,

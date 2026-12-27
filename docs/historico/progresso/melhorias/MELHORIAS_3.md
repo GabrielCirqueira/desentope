@@ -61,3 +61,16 @@
 - **Commits**: fix: fundos do menu com os modelos do Ultra (M44)
 
 ---
+
+### ✅ Melhoria 45 — a partida com capítulo começado volta a abrir
+
+- **Status**: Concluído
+- **Data**: 27 de dezembro de 2026
+- **Problema**: "Não deu para abrir sua partida. O arquivo está quebrado", com o arquivo perfeito.
+- **Como reproduzir**: Cumprir só uma parte de um capítulo, ou regar uma planta no parque, sair e abrir o jogo de novo.
+- **Causa**: `every(ehQuantidade)` passava a posição na lista como valor máximo: um objetivo de número 2 na posição 0 era recusado. Nos capítulos veio com o tópico 340; nas plantas é mais antigo.
+- **Solução**: As duas listas são conferidas só pelo valor. Sem partida aberta, o jogo tenta de novo a cópia `save.broken` e a traz de volta. A partida do dono (Feira, $193.477) abriu na versão montada, a partir dessa cópia.
+- **Arquivos**: `src/plataforma/partida-salva/{conferir,conferir-campos,guardar-e-abrir}.ts`, `docs/arquitetura/arquivo-salvo.md`
+- **Commits**: fix: a partida com capítulo começado volta a abrir (M45)
+
+---

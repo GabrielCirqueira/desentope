@@ -36,12 +36,26 @@ function lerVersao(texto: string): number | null {
   }
 }
 
+/** Sem partida, tenta a cópia posta de lado: a versão de hoje pode saber abrir o que outra recusou. */
+async function recuperarQuebrada(
+  plataforma: Plataforma,
+  limites: LimitesDoSalvamento,
+): Promise<SalvamentoCarregado> {
+  const texto = await plataforma.ler(CHAVE_QUEBRADA);
+  const retrato = texto === null ? null : interpretarSalvamento(texto, limites);
+  if (!retrato) return { situacao: 'empty' };
+  await salvarJogo(plataforma, retrato);
+  // Fora daqui, para não voltar quando a pessoa apagar a partida.
+  await plataforma.tirar(CHAVE_QUEBRADA);
+  return { situacao: 'ok', retrato, mudou: false };
+}
+
 export async function carregarJogo(
   plataforma: Plataforma,
   limites: LimitesDoSalvamento,
 ): Promise<SalvamentoCarregado> {
   const texto = await lerComSeguranca(plataforma, CHAVE_DO_SALVAMENTO);
-  if (texto === null) return { situacao: 'empty' };
+  if (texto === null) return recuperarQuebrada(plataforma, limites);
   const retrato = interpretarSalvamento(texto, limites);
   const versao = lerVersao(texto);
   if (retrato) {

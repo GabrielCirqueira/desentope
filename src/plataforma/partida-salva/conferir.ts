@@ -7,6 +7,7 @@ import {
   ehObjeto,
   ehQuantidade,
   type LimitesDoSalvamento,
+  saoQuantidades,
   temAlvosValidos,
   temFerramentasValidas,
   temInventarioValido,
@@ -57,10 +58,7 @@ function temObjetivosValidos({ chapterSteps: capitulos }: Campos): boolean {
   if (!ehObjeto(capitulos)) return false;
   return Object.values(capitulos).every(
     (capitulo) =>
-      ehObjeto(capitulo) &&
-      ehQuantidade(capitulo.paid) &&
-      Array.isArray(capitulo.done) &&
-      capitulo.done.every(ehQuantidade),
+      ehObjeto(capitulo) && ehQuantidade(capitulo.paid) && saoQuantidades(capitulo.done),
   );
 }
 
@@ -132,8 +130,7 @@ function ehRetrato(
     ehQuantidade(dinheiro) &&
     ehNumero(segundosJogados) &&
     segundosJogados >= 0 &&
-    (dados.watered === undefined ||
-      (Array.isArray(dados.watered) && dados.watered.every(ehQuantidade))) &&
+    (dados.watered === undefined || saoQuantidades(dados.watered)) &&
     temAlvosValidos(dados, limites) &&
     temInventarioValido(dados, limites) &&
     temFerramentasValidas(dados) &&

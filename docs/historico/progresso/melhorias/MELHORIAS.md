@@ -53,3 +53,4 @@
 | M42 | as dicas da tecla E só aparecem de perto | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_3.md) |
 | M43 | luz Realista mais quente e com cor | ✅ Concluído | 26/12/2026 | [ver](MELHORIAS_3.md) |
 | M44 | fundos do menu com os modelos do Ultra | ✅ Concluído | 27/12/2026 | [ver](MELHORIAS_3.md) |
+| M45 | a partida com capítulo começado volta a abrir | ✅ Concluído | 27/12/2026 | [ver](MELHORIAS_3.md) |
