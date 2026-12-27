@@ -4,6 +4,7 @@ import { MANTO } from '#configuracao/lodo/aparencia-da-lama';
 import { DESENHO } from '#configuracao/qualidade/distancia-de-desenho';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarAlturasDoTerreno } from '#desenho/lodo/lama/alturas-do-terreno';
+import { UNIFORMES_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 import { criarMaterialDaLama } from '#desenho/lodo/lama/material-da-lama';
 import { FRAGMENTO, FRAGMENTO_LEVE, VERTICE } from '#desenho/lodo/lama/sombreador-do-manto';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -54,10 +55,11 @@ function criarGeometria(espacoEmMetros: number): BufferGeometry {
 export function criarMantoDeLama(cena: Scene, modelos: AcervoDeModelos, espacoEmMetros: number) {
   const leve = espacoEmMetros === 0;
   const terreno = criarAlturasDoTerreno();
+  UNIFORMES_DO_LODO.uTerreno.value = terreno.textura;
   const material = criarMaterialDaLama(leve, modelos, {
     vertice: VERTICE,
     fragmento: leve ? FRAGMENTO_LEVE : FRAGMENTO,
-    valores: { uTerreno: { value: terreno.textura } },
+    valores: {},
   });
   material.transparent = leve;
   material.depthWrite = !leve;

@@ -24,6 +24,8 @@ export const UNIFORMES_DO_LODO = {
   uSludgeTint: { value: new Vector3(1, 1, 1) },
   /** 1 onde há gramado que levanta depois de limpo (o parque). */
   uGrass: { value: 0 },
+  /** A altura do chão de cada casa. */
+  uTerreno: { value: criarImagemDaGrade() },
   /** A altura da água em que a lama boia. */
   uAguaDaLama: { value: SEM_AGUA },
   /** O retângulo da água: meio (x, z) e metade do tamanho. */

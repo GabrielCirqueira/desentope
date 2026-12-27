@@ -107,7 +107,7 @@ void main(){
   wet *= 1. - washed;
   #endif
   wet *= 1. - mudQ;
-  color *= mix(1., ${glsl(S.escurecerMolhado)}, wet);
+  color *= mix(1., n.y > .7 ? ${glsl(S.escurecerPisoMolhado)} : ${glsl(S.escurecerMolhado)}, wet);
   // A marca na mureta mostra até onde a água chegava antes dos ralos.
   if (abs(n.y) < .5 && vW.y > uWater && vW.y < ${glsl(BASE_DA_PRACA.aguaEmMetros)}) {
     color *= mix(.82, .6, step(${glsl(BASE_DA_PRACA.aguaEmMetros)} - .035, vW.y));

@@ -58,6 +58,16 @@ export const OLHAR = {
     fatorRaso: 1.25,
     fatorFundo: 0.5,
     visivelAcimaEmMetros: 0.01,
+    /** Quanto a água cobre o piso, olhando de cima: rasa quase nada, funda e longe o verde fecha. */
+    coberturaRasa: 0.12,
+    coberturaFunda: 0.8,
+    fundaEmMetros: { de: 0.9, ate: 2.2 },
+    longeEmMetros: { de: 14, ate: 45 },
+    /** O reflexo olhando para baixo não passa disto; perto do horizonte cresce até o outro. */
+    reflexoParaBaixo: 0.13,
+    reflexoAoLonge: 0.85,
+    /** Seno do ângulo do olhar em que um vira o outro. */
+    horizonte: { de: 0.05, ate: 0.24 },
   },
   /**
    * O material leve do cenário e do lixo (art/prototipos/leve/REFORMA.md): a luz é calculada no
@@ -76,6 +86,8 @@ export const OLHAR = {
     /** Quanto acima da água o piso e a parede ainda ficam molhados. */
     alturaMolhadaEmMetros: 0.25,
     escurecerMolhado: 0.62,
+    /** O piso embaixo da água quase não escurece: chão limpo tem de parecer limpo. */
+    escurecerPisoMolhado: 0.96,
     gingadoEmMetros: 0.045,
     /** Folha mais perto do olho que isto não aparece. */
     folhaEscondeEmMetros: 0.9,

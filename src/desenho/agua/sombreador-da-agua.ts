@@ -3,6 +3,7 @@ import { OLHAR } from '#configuracao/ambiente/visual-do-ceu-e-da-luz';
 import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import { FRAGMENTO_DO_REDEMOINHO, VERTICE_DO_REDEMOINHO } from '#desenho/efeitos/redemoinho';
 import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
+import { LEITURA_DO_TERRENO } from '#desenho/lodo/lama/sombreador-do-manto';
 
 export const W = OLHAR.water;
 
@@ -33,6 +34,7 @@ varying vec3 vWorld;
 varying vec4 vReflect;
 ${FRAGMENTO_DO_REDEMOINHO}
 ${GLSL_DO_LODO}
+${LEITURA_DO_TERRENO}
 void main() {
   // Embaixo da lama inteira ninguém vê a água: não gasta nada com ela.
   if (lamaEm(vWorld.xz).r > .8) discard;
@@ -43,7 +45,9 @@ void main() {
   vec2 q = (a + b - 1.) * k;
   vec3 n = normalize(vec3(q.x * .24, 1., q.y * .24));
   vec3 v = normalize(cameraPosition - vWorld);
-  float fresnel = .03 + .97 * pow(1. - max(dot(n, v), 0.), 4.2);
+  // Olhando para baixo se vê o piso; o espelho só cresce perto do horizonte.
+  float fresnel = min(.02 + .98 * pow(1. - max(dot(n, v), 0.), 4.2),
+    mix(${g(W.reflexoAoLonge)}, ${g(W.reflexoParaBaixo)}, smoothstep(${g(W.horizonte.de)}, ${g(W.horizonte.ate)}, v.y)));
   vec3 r = reflect(-v, n);
   vec3 skyOnly = mix(uSkyHorizon, uSkyTop, smoothstep(0., .6, r.y));
   vec2 uv = vReflect.xy / vReflect.w + q * ${g(W.forcaDaOndulacao)};
@@ -52,11 +56,18 @@ void main() {
   float patches = texture2D(uDetail, vWorld.xz * .09).g;
   body *= .82 + .3 * patches;
   float glint = pow(max(dot(r, uSun), 0.), 220.);
-  vec3 color = mix(body * .62, mirror, clamp(fresnel * 1.05, 0., .9)) + vec3(1., .86, .62) * glint * 5.;
+  float funda = max(
+    smoothstep(${g(W.fundaEmMetros.de)}, ${g(W.fundaEmMetros.ate)}, uHeight - terrenoEm(vWorld.xz)),
+    smoothstep(${g(W.longeEmMetros.de)}, ${g(W.longeEmMetros.ate)}, dist));
+  float cobre = mix(${g(W.coberturaRasa)}, ${g(W.coberturaFunda)}, funda) * (1. - fresnel);
+  float alpha = max(cobre + fresnel, .001);
+  vec3 color = (body * .62 * cobre + mirror * fresnel) / alpha;
+  color = mix(color, vec3(1., .86, .62) * 5., glint);
+  alpha = max(alpha, glint);
   float edge = min(uHalf.x - abs(vWorld.x - uCenter.x), uHalf.y - abs(vWorld.z - uCenter.y));
   float foam = smoothstep(${g(W.espumaEmMetros)}, 0., edge + (a.x - .5) * .14);
   color = mix(color, vec3(.86, .93, .92), foam * .5);
-  float alpha = max(mix(uOpacity * .72, .97, clamp(fresnel * 1.6, 0., 1.)), foam * .7);
+  alpha = max(alpha * uOpacity, foam * .7);
   // Até poucos centímetros vira poça: a água some em manchas, com a borda irregular.
   float puddle = uHeight < ${g(W.pocaEmMetros)}
     ? clamp(uHeight / ${g(W.pocaEmMetros)} * 1.6 + (patches - .6) * 1.6, 0., 1.) : 1.;

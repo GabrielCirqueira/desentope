@@ -1,4 +1,4 @@
-// O brilho que corre pelo piso quando um bloco de 1 m termina.
+// A faixa de luz que corre pelo piso quando um bloco de 1 m termina, e pela área inteira no fim dela.
 import {
   AdditiveBlending,
   Color,
@@ -9,28 +9,30 @@ import {
   type Scene,
   ShaderMaterial,
 } from 'three';
+import { LODO } from '#configuracao/lodo/lodo';
 import { BLOCO_LIMPO } from '#configuracao/lodo/sensacao-de-limpar';
 import { pegarBrilho } from '#desenho/qualidade/reduzir-brilhos';
-import { CELULA_EM_METROS } from '#regras/lodo/lodo-que-conta';
+import { CELULA_EM_METROS, xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
-const { brilho: BRILHO } = BLOCO_LIMPO;
+const { brilho: BRILHO, area: AREA, casasPorLado: CASAS } = BLOCO_LIMPO;
 const matriz = new Matrix4();
+/** A faixa entra e sai do bloco com esta folga, em parte dele. */
+const FOLGA = 0.2;
 
 const VERTICE = `
-attribute float inicio;
+attribute vec2 inicio;
 uniform float uTempo;
 varying vec2 vUv;
 varying float vParte;
 void main() {
   vUv = uv;
-  vParte = (uTempo - inicio) / ${BRILHO.segundos.toFixed(2)};
+  vParte = (uTempo - inicio.x) / inicio.y;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
 }`;
 
-/** Uma faixa clara atravessa o bloco na diagonal, e a borda dele acende e apaga junto. */
 const FRAGMENTO = `
 uniform vec3 uCor;
 uniform float uForca;
@@ -38,16 +40,17 @@ varying vec2 vUv;
 varying float vParte;
 void main() {
   if (vParte < 0. || vParte > 1.) discard;
-  float faixa = 1. - smoothstep(0., .32, abs((vUv.x + vUv.y) * .5 - mix(-.2, 1.2, vParte)));
-  vec2 b = min(vUv, 1. - vUv);
-  float borda = 1. - smoothstep(0., .07, min(b.x, b.y));
-  gl_FragColor = vec4(uCor, (faixa + borda * .5 * (1. - vParte)) * uForca);
+  float longe = (vUv.x + 1. - vUv.y) * .5 - mix(${-FOLGA}, ${1 + FOLGA}, vParte);
+  float faixa = 1. - smoothstep(${BRILHO.faixa * 0.4}, ${BRILHO.faixa}, abs(longe));
+  float rastro = step(longe, 0.) * smoothstep(${-BRILHO.rastro.largura}, 0., longe) * ${BRILHO.rastro.forca};
+  gl_FragColor = vec4(uCor, max(faixa, rastro) * uForca);
 }`;
 
-export function criarBrilhoDoBloco(cena: Scene) {
-  const lado = BLOCO_LIMPO.casasPorLado * CELULA_EM_METROS;
+/** Uma reserva de blocos com a faixa, cada um com a hora de começar. */
+function criarFaixas(cena: Scene, reserva: number) {
+  const lado = CASAS * CELULA_EM_METROS;
   const geometria = new PlaneGeometry(lado, lado).rotateX(-Math.PI / 2);
-  const inicio = new InstancedBufferAttribute(new Float32Array(BRILHO.reserva).fill(-9), 1);
+  const inicio = new InstancedBufferAttribute(new Float32Array(reserva * 2).fill(-99), 2);
   geometria.setAttribute('inicio', inicio);
   const uniformes = {
     uTempo: { value: 0 },
@@ -62,34 +65,72 @@ export function criarBrilhoDoBloco(cena: Scene) {
     depthWrite: false,
     blending: AdditiveBlending,
   });
-  const malha = new InstancedMesh(geometria, material, BRILHO.reserva);
+  const malha = new InstancedMesh(geometria, material, reserva);
   malha.frustumCulled = false;
   malha.visible = false;
+  // Depois da água: a faixa corre por cima dela.
+  malha.renderOrder = 3;
   cena.add(malha);
   let proximo = 0;
-  let resta = 0;
+  let fim = 0;
   return {
-    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
-      if (evento.type !== 'blocoLimpo') return;
-      const cabeca = estado.ferramentaDoChao;
-      const chao = dadosDe(estado).terreno.alturaEm(evento.x, evento.z) ?? cabeca.y;
-      // Alagado, o brilho corre por cima da água, como a cabeça.
-      const altura = Math.abs(cabeca.y - chao) < 1 ? Math.max(chao, cabeca.y) : chao;
-      const indice = proximo++ % BRILHO.reserva;
-      malha.setMatrixAt(
-        indice,
-        matriz.makeTranslation(evento.x, altura + BRILHO.elevacaoEmMetros, evento.z),
-      );
+    acender(x: number, altura: number, z: number, espera: number, segundos: number): void {
+      const indice = proximo++ % reserva;
+      malha.setMatrixAt(indice, matriz.makeTranslation(x, altura + BRILHO.elevacaoEmMetros, z));
       malha.instanceMatrix.needsUpdate = true;
-      inicio.setX(indice, uniformes.uTempo.value);
+      const comeco = uniformes.uTempo.value + espera;
+      inicio.setXY(indice, comeco, segundos);
       inicio.needsUpdate = true;
-      resta = BRILHO.segundos;
+      fim = Math.max(fim, comeco + segundos);
     },
     atualizar(dtEmSegundos: number): void {
       uniformes.uTempo.value += dtEmSegundos;
       uniformes.uForca.value = BRILHO.forca * pegarBrilho(cena);
-      malha.visible = resta > 0;
-      resta -= dtEmSegundos;
+      malha.visible = uniformes.uTempo.value < fim;
+    },
+  };
+}
+
+/** O chão ali ou, alagado, a água por cima dele, em que a cabeça anda. */
+function alturaDoBrilho(estado: EstadoDoJogo, x: number, z: number): number {
+  const cabeca = estado.ferramentaDoChao;
+  const chao = dadosDe(estado).terreno.alturaEm(x, z) ?? cabeca.y;
+  return Math.abs(cabeca.y - chao) < 1 ? Math.max(chao, cabeca.y) : chao;
+}
+
+export function criarBrilhoDoBloco(cena: Scene) {
+  const blocos = criarFaixas(cena, BRILHO.reserva);
+  const daArea = criarFaixas(cena, AREA.reserva);
+
+  /** Cada bloco da área começa quando a faixa do vizinho chega nele: parece uma faixa só. */
+  const percorrerArea = (estado: EstadoDoJogo, area: number): void => {
+    const { zonas } = estado.lodo;
+    const lado = LODO.tamanhoDaGrade;
+    const meio = CASAS / 2;
+    const achados: [number, number][] = [];
+    for (let j = meio; j < lado; j += CASAS)
+      for (let i = meio; i < lado; i += CASAS)
+        if (zonas[j * lado + i] === area && achados.length < AREA.reserva)
+          achados.push([xDaCelula(i) - CELULA_EM_METROS / 2, zDaCelula(j) - CELULA_EM_METROS / 2]);
+    let perto = Number.POSITIVE_INFINITY;
+    for (const [x, z] of achados) perto = Math.min(perto, x + z);
+    const segundos = AREA.segundosPorBloco * (1 + 2 * FOLGA);
+    for (const [x, z] of achados) {
+      const espera = ((x + z - perto) / (CASAS * CELULA_EM_METROS) / 2) * AREA.segundosPorBloco;
+      daArea.acender(x, alturaDoBrilho(estado, x, z), z, espera, segundos);
+    }
+  };
+
+  return {
+    reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
+      if (evento.type === 'areaLimpa') percorrerArea(estado, evento.area);
+      if (evento.type !== 'blocoLimpo') return;
+      const altura = alturaDoBrilho(estado, evento.x, evento.z);
+      blocos.acender(evento.x, altura, evento.z, 0, BRILHO.segundos);
+    },
+    atualizar(dtEmSegundos: number): void {
+      blocos.atualizar(dtEmSegundos);
+      daArea.atualizar(dtEmSegundos);
     },
   };
 }

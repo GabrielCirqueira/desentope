@@ -79,7 +79,19 @@ export const BLOCO_LIMPO = {
   /** De um bloco ao outro, para a nota subir: o mesmo do "Sem parar". */
   seguidoEmSegundos: SEQUENCIA.vaoEmSegundos,
   notas: 8,
-  brilho: { segundos: 0.25, reserva: 24, elevacaoEmMetros: 0.03, forca: 0.75, cor: 0xfff4cf },
+  /** Uma faixa branca e fina que atravessa o bloco; na área pronta, a área inteira. */
+  brilho: {
+    segundos: 0.55,
+    reserva: 24,
+    elevacaoEmMetros: 0.03,
+    forca: 0.85,
+    cor: 0xffffff,
+    /** Meia largura da faixa, em parte do bloco, e a luz fraca que vem junto. */
+    faixa: 0.055,
+    rastro: { largura: 0.3, forca: 0.16 },
+  },
+  /** Na área pronta a faixa anda mais rápido, e cobre até tantos blocos. */
+  area: { reserva: 900, segundosPorBloco: 0.09 },
 } as const;
 
 /** O peso da cabeça: no lodo grosso treme, inclina e atrasa; no limpo, desliza. */

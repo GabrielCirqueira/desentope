@@ -16,7 +16,7 @@ import { NEBLINA_ENTAO_TOM } from '#desenho/ambiente/materiais/tom-de-cor';
 import { glsl, S } from '#desenho/ambiente/materiais/trechos-do-sombreador';
 import { GLSL_DO_LODO } from '#desenho/lodo/lama/leitura-da-lama';
 
-const LEITURA_DO_TERRENO = /* glsl */ `
+export const LEITURA_DO_TERRENO = /* glsl */ `
 uniform sampler2D uTerreno;
 uniform float uAguaDaLama;
 uniform vec4 uLugarDaAgua;

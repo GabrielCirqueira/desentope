@@ -101,10 +101,10 @@ if (up && vW.y > -.05 && vW.y < .6) {
   if (fresh > .01) {
     vec3 eye = normalize(cameraPosition - vW);
     float glint = pow(max(dot(reflect(-eye, n), uSun), 0.), 20.);
-    color *= 1. - .3 * fresh;
+    color *= 1. - .42 * smoothstep(0., .8, fresh);
     // No Leve o molhado é só o chão mais escuro.
     #ifdef COM_DETALHE
-    glow += vec3(.5, .63, .78) * fresh * (.07 + .2 * pow(1. - abs(eye.y), 3.) + .5 * glint);
+    glow += vec3(.5, .63, .78) * fresh * (.015 + .16 * pow(1. - abs(eye.y), 3.) + .7 * glint);
     #endif
   }
 }

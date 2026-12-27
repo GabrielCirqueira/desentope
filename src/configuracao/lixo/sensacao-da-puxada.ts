@@ -159,7 +159,7 @@ export const PLACAR = {
 /** O chão recém-limpo brilha molhado e seca. */
 export const MOLHADO = {
   /** O brilho de água some neste tempo. */
-  brilhoEmSegundos: 1.5,
+  brilhoEmSegundos: 4,
   /** O valor guardado dura mais: na grama do parque ela leva este tempo para levantar. */
   secoEmSegundos: 4,
   /** A imagem é reenviada no máximo de quantos em quantos quadros enquanto seca. */

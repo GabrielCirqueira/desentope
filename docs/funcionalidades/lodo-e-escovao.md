@@ -17,7 +17,7 @@ Cada área tem um lodo mais grosso que a anterior. Uma passada limpa a faixa int
 
 **Sem parar:** limpar sem pausa faz o dinheiro subir um décimo a cada 2 segundos, até uma vez e meia. Uma pausa de mais de 1,2 segundo zera.
 
-**Blocos:** o piso termina por pedaços de 1 m. Faltando menos de 12% do lodo, o bloco se completa sozinho, brilha por 0,25 s e paga como o resto. Blocos seguidos sobem uma nota. Com lodo protegido dentro, ele não fecha.
+**Blocos:** o piso termina por pedaços de 1 m. Faltando menos de 12% do lodo, o bloco se completa sozinho, uma faixa branca e fina corre por ele em 0,55 s e ele paga como o resto. Blocos seguidos sobem uma nota. Com lodo protegido dentro, ele não fecha.
 
 **Peso:** no lodo que não sai de primeira a cabeça treme, inclina e atrasa na curva; no chão limpo ela desliza.  Um "+$" ao lado da mira soma o que entrou desde a última pausa.
 
@@ -35,7 +35,7 @@ O chão é uma grade de 512 por 512 casas de uns 10 cm. Cada casa guarda um núm
 
 A cabeça desenhada nunca passa de 22% da altura e 36% da largura da tela, e para antes de parede, monte e objeto grande (`src/desenho/lodo/cabeca-na-tela.ts`). O que ela limpa continua igual: quem mostra a largura de verdade é a faixa no chão.
 
-Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão molhado por 1,5 s. 
+Na tela a grade aparece em três estados de borda nítida: lodo grosso, película e chão limpo. `src/desenho/lodo/rastro-molhado.ts` deixa o chão escuro e brilhante, e ele seca em 4 s. Na área pronta, a faixa de luz corre por ela inteira, uma vez. 
 
 **A onda:** a borracha empurra um monte de lama, que nunca passa da largura dela. Enche em 3,5 m, até uns 25 cm. Cheia, transborda pelas pontas, junta mais lama na beirada e a pessoa anda até 15% mais devagar. Virar mais de 60 graus ou soltar o botão a desfaz em torrões. O tamanho dela fica em `src/regras/lodo/encher-o-rolo.ts`, porque pesa no passo; quem a mostra é `src/desenho/lodo/rolo-de-lodo.ts`. Não paga nem tira dinheiro.
 

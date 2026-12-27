@@ -57,8 +57,14 @@
 - **Diferente do plano**: O peso só segura quem é forte: quem já anda devagar pela lama grossa não anda ainda mais devagar. Com a onda cheia, os Escovões fortes limpam 15% menos por segundo que antes do lote.
 - **Arquivos**: src/desenho/lodo/rolo-de-lodo.ts, src/desenho/lodo/torroes.ts, src/desenho/lodo/onda/sombreador-da-onda.ts, src/desenho/lodo/lama/material-da-lama.ts, src/regras/lodo/encher-o-rolo.ts, src/configuracao/lodo/sensacao-de-limpar.ts, testes/desenho/lodo/onda-de-lama.test.ts
 
-### ⏳ Tópico 335 — O chão limpo é o prêmio
-- **Status**: Pendente
+### ✅ Tópico 335 — O chão limpo é o prêmio
+- **Status**: Concluído
+- **Data**: 26/12/2026
+- **Implementação**: A água ficou transparente onde é rasa: cobre 12% do piso, e o verde só fecha na funda e longe. O reflexo não passa de 13% olhando para baixo e cresce no horizonte. O piso embaixo da água quase não escurece. Atrás do Escovão ele fica escuro e brilhante por 4 segundos. A mancha amarela virou uma faixa branca e fina de 0,55 segundo, e na área pronta a faixa corre pela área toda.
+- **Verificação**: Num ladrilho ao sol, vista do alto no Ultra, a cor do piso limpo com água ficou a até 10,5% da cor do seco em cada canal (203, 203, 187 contra 227, 217, 197, de 255). Fotos no Ultra e no Leve: passada, praça toda limpa e, só no Ultra, a faixa da área. A praça toda limpa não parece vazia. make check passa.
+- **Pendente**: O Normal não foi fotografado. A secagem em 4 segundos não foi vista em movimento.
+- **Diferente do plano**: A faixa da área é feita de blocos de 1 metro acesos em sequência, para seguir o contorno da área. Na foto, o evento de área pronta foi provocado à mão. reflexo.ts não mudou: o limite do reflexo fica no sombreador da água.
+- **Arquivos**: src/desenho/agua/sombreador-da-agua.ts, src/desenho/lodo/brilho-do-bloco.ts, src/desenho/ambiente/materiais/sombreador-da-luz.ts, src/configuracao/ambiente/visual-do-ceu-e-da-luz.ts, src/configuracao/lodo/sensacao-de-limpar.ts
 
 ### ⏳ Tópico 336 — Manchas deitadas no chão
 - **Status**: Pendente
