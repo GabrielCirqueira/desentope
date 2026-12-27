@@ -139,8 +139,14 @@
 - **Diferente do plano**: O placar é parte da foto do fundo; a foto agora é cortada antes dele. Os números dos capítulos continuam por região, porque o título do grupo já diz qual é.
 - **Arquivos**: `src/interface/telas/missoes/{caderno,grupos-do-caderno,linhas-do-caderno,uma-linha}.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/pecas/nome-da-area.ts`, `src/regras/missoes/ver-da-regiao.ts`, `src/interface/estilos/missoes/{cartao,caderno}.css`
 
-### ⏳ Tópico 363 — Aluguel que se sente
-- **Status**: Pendente
+### ✅ Tópico 363 — Aluguel que se sente
+- **Status**: Concluído
+- **Data**: 27/12/2026
+- **Implementação**: O aluguel das lojas e das barracas só se recebe com pelo menos 1 minuto juntado, e o das lojas, com $2 ou mais; os centavos que não cabem continuam juntando. Várias lojas em sequência somam num aviso só: "Aluguel: $7.819". Antes de comprar, a porta, o mapa e o caderno mostram a vantagem e quanto a loja rende por minuto. Na porta, a loja cara agora diz "custa", e não "falta", o preço inteiro.
+- **Verificação**: Teste novo: em 20 minutos passando pelas 8 lojas, o total recebido é o de antes, com até 3% de diferença, e nenhum aviso vem com menos de 1 minuto nem de $1. Fotos: ficha da Farmácia e da Padaria na porta, e um aviso só para duas lojas.
+- **Pendente**: Nada.
+- **Diferente do plano**: Havia dois limites: só com 1 minuto, a Padaria, que rende $0,42 por minuto, ainda mostraria $1. Por isso o mínimo de $2.
+- **Arquivos**: `src/regras/reabertura/aluguel-das-lojas.ts`, `src/regras/parque/aluguel-das-barracas.ts`, `src/interface/pecas/ficha-da-loja.ts`, `src/interface/painel/avisos/{reabertura,texto-do-aviso}.ts`, `src/interface/painel/mira/acao-da-reabertura.ts`
 
 ### ⏳ Tópico 364 — Ritmo e dinheiro
 - **Status**: Pendente

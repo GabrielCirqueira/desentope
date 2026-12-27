@@ -23,7 +23,7 @@ export const textosDosPedidos = {
   'target.assembleNeed': 'Montar {nome}: falta {preco}',
   'target.assembleReady': 'Segure para montar {nome} ({preco})',
   'target.shopClosed': '{nome}: limpe a área para reabrir',
-  'target.shopNeed': 'Reabrir {nome}: falta {preco}',
+  'target.shopNeed': 'Reabrir {nome}: custa {preco}',
   'target.shopReady': 'Segure para reabrir {nome} ({preco})',
   'target.accept': 'Conversar: prêmio 10% maior',
   'request.cidaDoor': 'Faz três meses que eu não vejo esse chão. Abre caminho até a padaria?',

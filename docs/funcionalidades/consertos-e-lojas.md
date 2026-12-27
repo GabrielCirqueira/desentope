@@ -17,7 +17,7 @@ Trazer a praça de volta: arrumar o que quebrou e reabrir as portas fechadas.
 | Farmácia | $100.000 | 10% mais força |
 | Bar | $220.000 | carga cheia paga 20% a mais |
 
-Loja aberta paga **aluguel**: 0,6% do preço por minuto, juntando até 8 minutos. Passar perto da porta recolhe.
+Loja aberta paga **aluguel**: 0,6% do preço por minuto, juntando até 8 minutos. Passar perto da porta recolhe, com pelo menos 1 minuto e $2 juntados; os centavos continuam juntando. Várias lojas em sequência somam num aviso só, "Aluguel: $1.240". Na porta, no mapa e no caderno, a ficha da loja diz a vantagem e quanto ela rende por minuto (`src/interface/pecas/ficha-da-loja.ts`).
 
 ## Como funciona
 1. `src/regras/reabertura/passo-do-conserto.ts` recebe o E segurado e vê o que está ao alcance.

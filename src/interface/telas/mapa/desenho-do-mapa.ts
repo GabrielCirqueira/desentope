@@ -4,6 +4,7 @@
 import { LODO } from '#configuracao/lodo/lodo';
 import { QUADRO_DO_MAPA } from '#configuracao/painel/mapa';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { fichaDaLoja } from '#interface/pecas/ficha-da-loja';
 import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { marcarMissoes } from '#interface/telas/mapa/missoes-no-mapa';
 import { xDaCelula, zDaCelula } from '#regras/lodo/lodo-que-conta';
@@ -85,9 +86,7 @@ function marcarLojas(quadro: HTMLElement, estado: EstadoDoJogo, ponta: HTMLEleme
       ponta.replaceChildren();
       criarElemento(ponta, 'mapa-dica-nome', 'b').textContent = nome;
       criarElemento(ponta, '', 'span').textContent = textoDaLoja(estado, indice, etapa);
-      criarElemento(ponta, 'mapa-dica-vantagem', 'span').textContent = t(
-        `perk.${loja.vantagem}` as ChaveDoTexto,
-      );
+      criarElemento(ponta, 'mapa-dica-vantagem', 'span').textContent = fichaDaLoja(loja);
     };
     marca.addEventListener('mouseenter', mostrar);
     marca.addEventListener('focus', mostrar);

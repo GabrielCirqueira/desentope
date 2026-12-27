@@ -19,6 +19,7 @@ export function atualizarAluguelDaBarraca(
     if (!estado.reabertura.consertado[indice]) continue;
     const salvo = Math.min(limite, (aluguelDaBarracaEmSegundos[indice] ?? 0) + dtEmSegundos);
     aluguelDaBarracaEmSegundos[indice] = salvo;
+    if (salvo < ALUGUEL_DA_BARRACA.minimoEmMinutos * 60) continue;
     if (
       Math.hypot(estado.jogador.x - regra.x, estado.jogador.z - regra.z) >
       ALUGUEL_DA_BARRACA.passadaEmMetros

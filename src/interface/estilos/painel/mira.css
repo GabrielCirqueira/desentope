@@ -40,6 +40,16 @@
   background: var(--papel);
 }
 
+/* A segunda linha, quando há, é a ficha da loja: menor. */
+.acao .acao-texto {
+  white-space: pre;
+  font-size: calc(23 * var(--u));
+  line-height: 1.2;
+}
+.acao .acao-texto::first-line {
+  font-size: calc(32 * var(--u));
+}
+
 /* Quanto do que está em volta já foi limpo. */
 .acao .acao-barra {
   display: block;

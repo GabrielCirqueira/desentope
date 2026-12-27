@@ -1,4 +1,4 @@
-// Reabrir as lojas e receber o aluguel delas.
+// Reabrir as lojas: a porta, o preço e as tábuas.
 import { FESTA } from '#configuracao/moradores/moradores';
 import { LOJA } from '#configuracao/reabertura/lojas';
 import { ehAreaLimpa } from '#regras/lixo/areas/areas';
@@ -67,31 +67,5 @@ export function segurarLoja(
     if (dadosDe(estado).lojas.every((_, i) => reabertura.shopOpen[i])) {
       reabertura.festaEmSegundos = FESTA.segundosParaJuntar;
     }
-  }
-}
-
-/** O aluguel junta até o limite e é pago a quem passa perto da porta. */
-export function atualizarAluguel(
-  estado: EstadoDoJogo,
-  dtEmSegundos: number,
-  eventos: EventoDoJogo[],
-): void {
-  const reabertura = estado.reabertura;
-  const limite = LOJA.aluguelMaximoEmMinutos * 60;
-  for (const [indice, loja] of dadosDe(estado).lojas.entries()) {
-    if (!reabertura.shopOpen[indice]) continue;
-    const salvo = Math.min(limite, (reabertura.aluguelEmSegundos[indice] ?? 0) + dtEmSegundos);
-    reabertura.aluguelEmSegundos[indice] = salvo;
-    const porta = pontoDaPorta(dadosDe(estado), indice);
-    if (
-      Math.hypot(estado.jogador.x - porta.x, estado.jogador.z - porta.z) >
-      LOJA.passadaDoAluguelEmMetros
-    )
-      continue;
-    const dinheiro = Math.floor((salvo / 60) * loja.precoEmDinheiro * LOJA.aluguelPorParteDoMinuto);
-    if (dinheiro <= 0) continue;
-    estado.dinheiro += dinheiro;
-    reabertura.aluguelEmSegundos[indice] = 0;
-    eventos.push({ type: 'aluguelPago', indice, dinheiro });
   }
 }

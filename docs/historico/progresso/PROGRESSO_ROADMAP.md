@@ -385,6 +385,6 @@
 | 360 | Escovão do tamanho da faixa | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 361 | A luz do chão limpo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 362 | Cartão e lista de missões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
-| 363 | Aluguel que se sente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
+| 363 | Aluguel que se sente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_19.md) |
 | 364 | Ritmo e dinheiro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |
 | 365 | Conferir tudo e entregar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_19.md) |

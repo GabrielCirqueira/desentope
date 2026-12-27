@@ -2,7 +2,8 @@
 
 import { BARRA_DE_FERRAMENTAS } from '#configuracao/ferramentas/comum/barra';
 import { PAINEL } from '#configuracao/painel/painel';
-import { type Acao, escolherAcao } from '#interface/painel/mira/acoes-da-mira';
+import type { Acao } from '#interface/painel/mira/acao-da-reabertura';
+import { escolherAcao } from '#interface/painel/mira/acoes-da-mira';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { criarChave } from '#interface/pecas/tecla';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -16,7 +17,7 @@ export function criarRotuloDoAlvo(pai: HTMLElement) {
   trava.alt = '';
   const icone = criarElemento(caixa, 'acao-icone', 'img') as HTMLImageElement;
   icone.alt = '';
-  const rotulo = criarElemento(caixa, '', 'span');
+  const rotulo = criarElemento(caixa, 'acao-texto', 'span');
   const barra = criarElemento(caixa, 'acao-barra', 'span');
   const cheio = criarElemento(barra, '', 'span');
   caixa.hidden = true;

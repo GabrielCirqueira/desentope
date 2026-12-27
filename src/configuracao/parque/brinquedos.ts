@@ -76,5 +76,6 @@ export const CICLOS_DO_PASSEIO_DO_BRINQUEDO = 2;
 export const ALUGUEL_DA_BARRACA = {
   aluguelPorParteDoMinuto: 0.02,
   maximoEmMinutos: 8,
+  minimoEmMinutos: 1,
   passadaEmMetros: 3,
 } as const;

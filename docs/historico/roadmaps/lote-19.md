@@ -99,7 +99,7 @@ Faça um tópico por vez, na ordem, sem pedir confirmação. Pare só se:
 - [x] **360. Escovão do tamanho da faixa**
 - [x] **361. A luz do chão limpo**
 - [x] **362. Cartão e lista de missões**
-- [ ] **363. Aluguel que se sente**
+- [x] **363. Aluguel que se sente**
 - [ ] **364. Ritmo e dinheiro**
 - [ ] **365. Conferir tudo e entregar**
 

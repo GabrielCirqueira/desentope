@@ -37,7 +37,7 @@ export const textosDasRegioes = {
   'party.title': 'A PRAÇA VOLTOU!',
   'party.text': 'As 8 lojas estão abertas',
   'shop.reopened': '{nome} REABERTA!',
-  'shop.rent': 'Aluguel',
+  'shop.rent': 'Aluguel: {dinheiro}',
   'repair.thanks': 'Valeu.',
   'request.done': 'Pedido cumprido',
   'request.dogFound': 'O Caramelo voltou para casa',

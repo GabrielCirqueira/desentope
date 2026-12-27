@@ -1,6 +1,7 @@
 // As missões do caderno, em um grupo por região. Abre só o da região em que a pessoa está.
 import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { fichaDaLoja } from '#interface/pecas/ficha-da-loja';
 import { nomeDaMissao, nomeDoPasso, textoDaSituacao } from '#interface/pecas/texto-da-missao';
 import { criarLinha } from '#interface/telas/missoes/uma-linha';
 import { ehPendencia } from '#regras/missoes/area-da-vez';
@@ -8,7 +9,7 @@ import type { Missao, TipoDaMissao } from '#regras/missoes/estado-das-missoes';
 import { limpoDaRegiao } from '#regras/missoes/ver-da-regiao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
-import { type ChaveDoTexto, t } from '#textos/textos';
+import { t } from '#textos/textos';
 
 export interface TratadoresDosGrupos {
   aoMarcar(missao: string | null): void;
@@ -21,8 +22,8 @@ function oQueDaPraSempre(missao: Missao): string {
     return passo ? nomeDoPasso(passo) : t('mission.gain.chapter');
   }
   if (missao.tipo === 'shop') {
-    const vantagem = dadosDaRegiao(missao.regiao).lojas[missao.indice]?.vantagem;
-    return vantagem ? t(`perk.${vantagem}` as ChaveDoTexto) : '';
+    const loja = dadosDaRegiao(missao.regiao).lojas[missao.indice];
+    return loja ? fichaDaLoja(loja) : '';
   }
   return t(`mission.gain.${missao.tipo}`);
 }

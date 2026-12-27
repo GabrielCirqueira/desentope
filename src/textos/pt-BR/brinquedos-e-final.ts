@@ -8,7 +8,6 @@ export const textosDoFinal = {
   'regionClean.market': 'RUA DA FEIRA LIMPA!',
   'regionClean.park': 'PARQUE LIMPO!',
   'result.thanks': 'Dona Cida: "Ficou melhor do que era. E olha que eu reclamo de tudo."',
-  'stall.rent': 'Aluguel da barraca',
   'target.compostUnits': '{quantidade} de adubo',
   'hud.compost': 'Adubo: {quantidade}',
   'plant.watered': 'Regou. Vai crescer mais.',

@@ -25,6 +25,7 @@ export const textosDosConsertos = {
   'shop.pharmacy': 'Farmácia',
   'shop.bar': 'Bar do Zé',
   'shop.perks': 'Vantagens das lojas abertas',
+  'shop.card': '{vantagem} · rende {dinheiro} por minuto',
   'perk.pace': 'Você anda e corre 10% mais rápido',
   'perk.backpack': 'Mochila 15% maior',
   'perk.streakHold': 'Sem parar espera 0,8 s a mais',

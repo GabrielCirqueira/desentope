@@ -12,6 +12,7 @@ import {
   oferecerPedido,
   vencerPedido,
 } from '#regras/pedidos/pedidos';
+import { atualizarAluguel } from '#regras/reabertura/aluguel-das-lojas';
 import {
   consertoProximoDaqui,
   etapaDoConserto,
@@ -19,7 +20,7 @@ import {
   segurarSegundosDe,
   terminarConserto,
 } from '#regras/reabertura/consertos';
-import { atualizarAluguel, lojaProximoDaqui, segurarLoja } from '#regras/reabertura/lojas';
+import { lojaProximoDaqui, segurarLoja } from '#regras/reabertura/lojas';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { abrirRegiao, etapaDoPortao, portalProximoDaqui } from '#regras/regioes/portoes';
 

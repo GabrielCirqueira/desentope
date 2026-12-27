@@ -120,6 +120,9 @@ export const LOJA = {
   /** Aluguel: por minuto, uma fração do preço; junta até o limite. */
   aluguelPorParteDoMinuto: 0.006,
   aluguelMaximoEmMinutos: 8,
+  /** Só se recebe com pelo menos isto juntado: nada de "+$1" a cada passada. */
+  aluguelMinimoEmMinutos: 1,
+  aluguelMinimoEmDinheiro: 2,
   passadaDoAluguelEmMetros: 3,
 } as const;
 
