@@ -72,7 +72,7 @@ export function criarComparar(tela: HTMLElement) {
   };
   const depois = imagem(tela, 'resultado-foto', t('result.after'));
   const antes = imagem(criarElemento(tela, 'resultado-sujo'), 'resultado-foto', t('result.before'));
-  imagem(tela, 'resultado-rodo', '').src = '/ui/rodo.webp';
+  imagem(tela, 'resultado-rodo', '').src = 'ui/rodo.webp';
   criarElemento(tela, 'resultado-dica', 'span').textContent = t('result.drag');
   const deslizante = criarElemento(tela, 'resultado-deslizante', 'input') as HTMLInputElement;
   deslizante.type = 'range';

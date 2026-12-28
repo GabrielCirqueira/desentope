@@ -75,7 +75,7 @@ function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
   if (regras) {
     const linha = criarElemento(cartao, 'pausa-area');
     const icone = criarElemento(linha, '', 'img') as HTMLImageElement;
-    icone.src = `/icons/3d/areas/${regras.id}.webp`;
+    icone.src = `icons/3d/areas/${regras.id}.webp`;
     icone.alt = '';
     const coluna = criarElemento(linha, 'pausa-area-texto');
     const nome = criarElemento(coluna, 'pausa-area-nome');

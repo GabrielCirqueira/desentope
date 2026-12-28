@@ -2,4 +2,4 @@
 import { RETRATOS } from '#configuracao/pedidos/cartao-do-pedido';
 
 export const enderecoDoRetrato = (id: keyof typeof RETRATOS): string =>
-  `/icons/3d/portraits/${RETRATOS[id]}.webp`;
+  `icons/3d/portraits/${RETRATOS[id]}.webp`;

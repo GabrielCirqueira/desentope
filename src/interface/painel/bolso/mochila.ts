@@ -9,7 +9,7 @@ import { t } from '#textos/textos';
 export function criarMochila(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'chapa mochila');
   const imagem = document.createElement('img');
-  imagem.src = '/icons/3d/upgrades/backpack.webp';
+  imagem.src = 'icons/3d/upgrades/backpack.webp';
   imagem.alt = t('upgrade.backpack.name');
   caixa.append(imagem);
   const coluna = criarElemento(caixa, '');

@@ -59,19 +59,19 @@ function criarPintor(canvas: HTMLCanvasElement) {
     }
   };
   sujo.addEventListener('load', zerar);
-  sujo.src = '/ui/menu-sujo.webp';
+  sujo.src = 'ui/menu-sujo.webp';
   return { pincelada, zerar };
 }
 
 export function criarLimpezaDoMenu(tela: HTMLElement) {
   const foto = criarElemento(tela, 'menu-foto', 'img') as HTMLImageElement;
-  foto.src = '/ui/menu-limpo.webp';
+  foto.src = 'ui/menu-limpo.webp';
   foto.alt = '';
   const canvas = criarElemento(tela, 'menu-foto', 'canvas') as HTMLCanvasElement;
   canvas.width = LARGURA * NITIDEZ;
   canvas.height = ALTURA * NITIDEZ;
   const rodo = criarElemento(tela, 'menu-rodo', 'img') as HTMLImageElement;
-  rodo.src = '/ui/rodo.webp';
+  rodo.src = 'ui/rodo.webp';
   rodo.alt = '';
   const pintor = criarPintor(canvas);
   let ultimo: Ponto | null = null;

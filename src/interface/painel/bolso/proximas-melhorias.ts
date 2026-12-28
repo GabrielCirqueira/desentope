@@ -7,10 +7,10 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import { t } from '#textos/textos';
 
 export const IMAGENS_DA_MELHORIA: Record<IdDaMelhoria, string> = {
-  size: '/icons/3d/tools/broom.webp',
-  strength: '/icons/3d/upgrades/strength.webp',
-  speed: '/icons/3d/upgrades/speed.webp',
-  backpack: '/icons/3d/upgrades/backpack.webp',
+  size: 'icons/3d/tools/broom.webp',
+  strength: 'icons/3d/upgrades/strength.webp',
+  speed: 'icons/3d/upgrades/speed.webp',
+  backpack: 'icons/3d/upgrades/backpack.webp',
 };
 
 function criarLugar(pai: HTMLElement, id: IdDaMelhoria, chave: number) {

@@ -67,7 +67,7 @@ function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoT
   const nome = criarElemento(botao, 'artigo-nome', 'span');
   const preco = criarElemento(botao, 'artigo-preco', 'span');
   const cadeado = criarElemento(botao, 'artigo-cadeado', 'img') as HTMLImageElement;
-  cadeado.src = '/icons/ui-lock.svg';
+  cadeado.src = 'icons/ui-lock.svg';
   cadeado.alt = '';
   // O foco já escolhe: com as setas ou o controle, a direita acompanha.
   botao.addEventListener('focus', aoEscolher);

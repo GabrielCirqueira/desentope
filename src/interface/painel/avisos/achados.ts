@@ -39,7 +39,7 @@ export function criarAchados(pai: HTMLElement) {
   return {
     raro(id: IdDoRaro, achado: number, total: number = RAROS.length): void {
       esperando.push({
-        imagem: `/icons/3d/rares/${id}.webp`,
+        imagem: `icons/3d/rares/${id}.webp`,
         tipo: t('find.rare'),
         nome: t(`rare.${id}`),
         quantidade: t('find.count', { done: achado, total }),

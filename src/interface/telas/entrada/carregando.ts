@@ -15,7 +15,7 @@ const DICAS = ['loading.tip1', 'loading.tip2', 'loading.tip3'] as const;
 
 function criarImagem(pai: HTMLElement, origem: string, className = ''): void {
   const imagem = criarElemento(pai, className, 'img') as HTMLImageElement;
-  imagem.src = `/ui/${origem}.webp`;
+  imagem.src = `ui/${origem}.webp`;
   imagem.alt = '';
 }
 

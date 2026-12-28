@@ -43,6 +43,8 @@ make pacote-linux
 ## O navegador
 A pasta `dist/` é um site pronto. Qualquer hospedagem de arquivos serve.
 
+O jogo pode ficar numa subpasta do site, e não só na raiz. Por isso, caminho de imagem em arquivo `.ts` nunca começa com barra: `'ui/logo.webp'`, e não `'/ui/logo.webp'`. Nos `.css` a barra fica, porque o Vite a troca na montagem.
+
 ## A Steam
 Os textos e as imagens estão em `docs/loja/`. A página precisa declarar que os sons foram gerados por inteligência artificial. Os códigos das conquistas são os de `src/configuracao/conquistas/conquistas.ts`.
 

@@ -5,7 +5,7 @@ import { t } from '#textos/textos';
 
 function criarArte(tela: HTMLElement, origem: string, className: string, alt = ''): void {
   const imagem = criarElemento(tela, className, 'img') as HTMLImageElement;
-  imagem.src = `/ui/${origem}.webp`;
+  imagem.src = `ui/${origem}.webp`;
   imagem.alt = alt;
 }
 

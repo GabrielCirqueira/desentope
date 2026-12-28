@@ -49,7 +49,7 @@ function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
       grade,
       porcentagem > 0 ? 'progresso-area' : 'progresso-area apagado',
     );
-    imagem(cartao, `/icons/3d/areas/${id}.webp`);
+    imagem(cartao, `icons/3d/areas/${id}.webp`);
     const coluna = criarElemento(cartao, 'progresso-area-texto');
     const cabeca = criarElemento(coluna, 'progresso-area-nome');
     criarElemento(cabeca, '', 'span').textContent = nomeDaArea(
@@ -72,7 +72,7 @@ function desenharRaros(corpo: HTMLElement, estado: EstadoDoJogo): void {
   for (const { id } of RAROS) {
     const tem = estado.rarosAchados.includes(id);
     const cartao = criarElemento(grade, tem ? 'progresso-raro' : 'progresso-raro apagado');
-    imagem(cartao, `/icons/3d/${tem ? 'rares' : 'rares-locked'}/${id}.webp`);
+    imagem(cartao, `icons/3d/${tem ? 'rares' : 'rares-locked'}/${id}.webp`);
     criarElemento(cartao, '', 'span').textContent = tem ? t(`rare.${id}`) : t('progress.missing');
   }
   criarElemento(corpo, 'progresso-nota', 'p').textContent = t('progress.rareHelp');

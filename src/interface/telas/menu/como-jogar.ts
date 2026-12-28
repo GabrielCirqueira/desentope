@@ -63,7 +63,7 @@ function desenharPassos(linha: HTMLElement, pagina: PaginaDaAjuda, aparelho: Aba
   for (const [indice, passo] of PASSOS[pagina].entries()) {
     const cartao = criarElemento(linha, 'ajuda-passo');
     const foto = criarElemento(cartao, '', 'img') as HTMLImageElement;
-    foto.src = `/ui/ajuda-${passo}.webp`;
+    foto.src = `ui/ajuda-${passo}.webp`;
     foto.alt = '';
     const cabeca = criarElemento(cartao, 'ajuda-passo-topo');
     criarElemento(cabeca, 'ajuda-passo-numero', 'span').textContent = String(indice + 1);

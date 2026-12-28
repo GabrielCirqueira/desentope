@@ -55,3 +55,4 @@
 | M44 | fundos do menu com os modelos do Ultra | ✅ Concluído | 27/12/2026 | [ver](MELHORIAS_3.md) |
 | M45 | a partida com capítulo começado volta a abrir | ✅ Concluído | 27/12/2026 | [ver](MELHORIAS_3.md) |
 | M46 | a lama vai até o chão também de longe | ✅ Concluído | 27/12/2026 | [ver](MELHORIAS_3.md) |
+| M47 | o jogo abre numa subpasta do site | ✅ Concluído | 28/12/2026 | [ver](MELHORIAS_3.md) |

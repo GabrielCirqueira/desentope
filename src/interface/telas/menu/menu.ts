@@ -69,7 +69,7 @@ export function criarMenu(pai: HTMLElement, tratadores: TratadoresDoMenu) {
   criarElemento(tela, 'menu-poste');
   const frente = criarElemento(tela, 'menu-frente');
   const logo = criarElemento(frente, 'menu-placa', 'img') as HTMLImageElement;
-  logo.src = '/ui/logo.webp';
+  logo.src = 'ui/logo.webp';
   logo.alt = t('game.title');
   const { nav, principal, recomecar, progresso } = criarNav(frente, tratadores);
   const canto = criarElemento(frente, 'menu-canto');

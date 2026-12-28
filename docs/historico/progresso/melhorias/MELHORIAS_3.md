@@ -87,3 +87,16 @@
 - **Commits**: fix: a lama vai até o chão também de longe (M46)
 
 ---
+
+### ✅ Melhoria 47 — o jogo abre numa subpasta do site
+
+- **Status**: Concluído
+- **Data**: 28 de dezembro de 2026
+- **Problema**: numa subpasta do site, as imagens do menu e os ícones não carregavam.
+- **Como reproduzir**: copiar `dist/` para uma subpasta de um site e abrir o menu.
+- **Causa**: 13 arquivos de `src/interface/` pediam a imagem com barra no começo, e o navegador procurava na raiz do site.
+- **Solução**: a barra saiu das 19 linhas; os `.css` não mudaram. O guia de publicação explica a regra. Conferido o menu, sem 404: numa subpasta com o servidor do Python, no `make dev` e na janela do programa (desenvolvimento e pacote montado, sem tela e sem placa de vídeo).
+- **Arquivos**: 13 arquivos de `src/interface/`, `docs/guias/conferir-e-publicar.md`
+- **Commits**: fix: o jogo abre numa subpasta do site (M47)
+
+---
