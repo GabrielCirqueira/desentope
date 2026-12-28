@@ -1,4 +1,5 @@
 // O painel do jogo: junta mira, bolso, progresso e avisos.
+
 import type { IdDaMelhoria } from '#configuracao/comercio/melhorias';
 import type { CodigoDaConquista } from '#configuracao/conquistas/conquistas';
 import { criarAchados } from '#interface/painel/avisos/achados';
@@ -20,6 +21,7 @@ import { criarSetaDoPedido } from '#interface/painel/pedidos/seta-do-pedido';
 import { criarBarraDaArea } from '#interface/painel/progresso/barra-da-area';
 import { criarContador } from '#interface/painel/progresso/contador';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { podePularFinal } from '#regras/final/final';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 
@@ -121,7 +123,7 @@ export function criarPainel(pai: HTMLElement): Painel {
     },
     atualizar(estado) {
       // Na cena do fim só fica o "Pular".
-      raiz.classList.toggle('na-cena', estado.finale.etapa === 'draining');
+      raiz.classList.toggle('na-cena', podePularFinal(estado));
       for (const parte of partes) parte.atualizar(estado);
       const agora = performance.now();
       // Escondida, a interface não gasta o tempo dos avisos; com os cartões abertos, eles esperam.

@@ -52,20 +52,32 @@ const suave = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 
-/** No fim, a câmera sobe para mostrar a praça e depois devolve o controle. */
-export function aplicarCameraDoFinal(
+/** Leva a câmera da pessoa até `visaoGeral`, na medida do peso: sobe no começo, volta no fim. */
+function olharDoAlto(
   camera: PerspectiveCamera,
-  { finale: final }: EstadoDoJogo,
+  alvo: readonly [number, number, number],
+  segundos: number,
 ): void {
-  if (final.etapa !== 'draining') return;
-  const { position: posicao, alvo, subidaEmSegundos, voltaEmSegundos } = DESENHO_DO_FINAL.camera;
+  const { subidaEmSegundos, voltaEmSegundos } = DESENHO_DO_FINAL.camera;
   const peso =
-    suave(final.segundos / subidaEmSegundos) *
-    suave((FINAL.raloEmSegundos - final.segundos) / voltaEmSegundos);
-  visaoGeral.set(...posicao);
+    suave(segundos / subidaEmSegundos) * suave((FINAL.raloEmSegundos - segundos) / voltaEmSegundos);
   virada.lookAt(visaoGeral, alvoDoOlhar.set(...alvo), camera.up);
   camera.quaternion.slerp(virado.setFromRotationMatrix(virada), peso);
   camera.position.lerp(visaoGeral, peso);
+}
+
+/** Nas cenas de fim, a câmera sobe para mostrar o lugar e depois devolve o controle. */
+export function aplicarCameraDoFinal(camera: PerspectiveCamera, estado: EstadoDoJogo): void {
+  const { finale: final, regiao, cenaDaRegiaoEmSegundos: cena } = estado;
+  if (cena !== null && regiao !== 'plaza') {
+    const { de, ate, alvo } = DESENHO_DO_FINAL.cameraDaRegiao[regiao];
+    visaoGeral.fromArray(de).lerp(alvoDoOlhar.fromArray(ate), suave(cena / FINAL.raloEmSegundos));
+    olharDoAlto(camera, alvo, cena);
+  } else if (final.etapa === 'draining') {
+    const { position: posicao, alvo } = DESENHO_DO_FINAL.camera;
+    visaoGeral.set(...posicao);
+    olharDoAlto(camera, alvo, final.segundos);
+  }
 }
 
 /** Por cima da câmera do jogador, já posta: do alto, e descendo até ela no fim. */

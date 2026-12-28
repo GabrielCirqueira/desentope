@@ -18,7 +18,7 @@ import {
   espacoDoRastelo,
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
-import { ehTampaoPerto } from '#regras/final/final';
+import { ehTampaoPerto, podePularFinal } from '#regras/final/final';
 import { pegarInteracaoProximoDaqui } from '#regras/jogador/ponto-ao-alcance';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { esfregandoMancha, pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
@@ -31,7 +31,7 @@ function acaoDoFinal(estado: EstadoDoJogo): Acao | null | undefined {
   if (estado.regiao !== 'plaza') return undefined;
   if (estado.finale.etapa === 'plug')
     return ehTampaoPerto(estado) ? { chave: 'key.hold', texto: t('target.plug') } : null;
-  return estado.finale.etapa === 'draining' ? null : undefined;
+  return podePularFinal(estado) ? null : undefined;
 }
 
 /** Quantas folhas estão no rastelo, enquanto ele junta. */

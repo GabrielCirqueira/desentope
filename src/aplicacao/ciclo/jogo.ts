@@ -1,6 +1,8 @@
 // A partida aberta: guarda o estado, junta as ações e dá os passos.
+
 import { type CanalDoEvento, criarCanalDoEvento } from '#aplicacao/ciclo/canal-de-eventos';
 import { criarEstadoDaEntrada, type EstadoDaEntrada } from '#entrada/intencao';
+import { podePularFinal } from '#regras/final/final';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
@@ -90,8 +92,7 @@ export function criarJogo(
       aplicarAlternar();
       empurrarEntrada(entrada, acoes);
       if (paradasDoCachorro) acoes.push(CACHORRO_FICA);
-      if (entrada.interagir && estado.finale.etapa === 'draining')
-        acoes.push({ type: 'pularFinal' });
+      if (entrada.interagir && podePularFinal(estado)) acoes.push({ type: 'pularFinal' });
       passo(estado, acoes, dtEmSegundos, eventos);
       acoes.length = 0;
       canal.publicar(eventos);

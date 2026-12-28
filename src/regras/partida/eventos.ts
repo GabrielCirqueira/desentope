@@ -29,6 +29,7 @@ export type EventoDoJogo =
   | { type: 'mochilaCheia' }
   | { type: 'tampaoPuxado' }
   | { type: 'finalAcabou' }
+  | { type: 'cenaDaRegiaoAcabou' }
   /** O aluguel de uma barraca da feira foi recebido. */
   | { type: 'aluguelDaBarraca'; dinheiro: number }
   /** A feira ou o parque ficou limpo (todas as áreas). */

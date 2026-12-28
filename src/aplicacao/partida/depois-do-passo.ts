@@ -34,10 +34,11 @@ function registrarSemAcesso(jogo: Jogo): void {
   });
 }
 
-/** O bueiro abriu: a tela da praça. Se era o que faltava na cidade, vale a festa dela. */
+/** Acabou a cena da praça, da Feira ou do Parque: a tela dela. A cidade toda limpa tem a festa. */
 function mostrarPracaPronta(jogo: Jogo, telas: Telas): void {
   jogo.canal.escutar((evento) => {
-    if (evento.type === 'finalAcabou' && !jogo.estado.terminado) telas.ir('plazaResult');
+    const acabou = evento.type === 'finalAcabou' || evento.type === 'cenaDaRegiaoAcabou';
+    if (acabou && !jogo.estado.terminado) telas.ir('plazaResult');
   });
 }
 

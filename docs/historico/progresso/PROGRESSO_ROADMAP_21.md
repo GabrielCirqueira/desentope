@@ -60,8 +60,13 @@
 - **Pendente**: O tempo de menos de 90 s seguindo a seta não foi medido com o robô (são cerca de 70 m, a 4,2 m/s). O portão do Parque por dentro não foi fotografado.
 - **Arquivos**: `src/configuracao/regioes/cenario-do-portao.ts`, `src/configuracao/regioes/portoes-na-tela.ts`, `src/configuracao/regioes/portoes.ts`, `src/desenho/feira/placas-da-rua.ts`, `src/desenho/regioes/brilho-do-portao.ts`, `src/desenho/regioes/portoes.ts`, `src/desenho/regioes/regiao.ts`, `src/regras/missoes/lista-de-missoes.ts`, `src/regras/missoes/missoes.ts`, `src/regras/missoes/ponto-da-missao.ts`, `src/regras/regioes/portoes.ts`, `src/textos/pt-BR/missoes.ts`, `src/desenho/regioes/placa-do-portao.ts`, `src/desenho/regioes/portao-de-volta.ts`, `testes/regras/missoes/proxima-regiao.test.ts`
 
-### ⏳ Tópico 384 — O final que a Feira merece
-- **Status**: Pendente
+### ✅ Tópico 384 — O final que a Feira merece
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Região limpa passa uma cena de 8 s (câmera sobe pela rua, painel some, varais acendem, dá para pular) e abre a tela da praça com "Ir para o Parque" ou "Ver a cidade". O quadrinho de antes e depois saiu. Corrigido: reabrir o jogo numa Feira limpa, sem o bueiro aberto, soltava o tampão da praça.
+- **Verificação**: Tipos, testes de regras, um teste novo (pular e salvar no meio dão no mesmo estado); fotos da Feira em `docs/historico/progresso/fotos/lote-21/384/`.
+- **Pendente**: A cena do Parque e o botão que atravessa até o portão não foram vistos no jogo. A água da Feira já está seca quando a cena começa (os ralos abrem antes), e os fregueses são os que já estão nas barracas.
+- **Arquivos**: `src/aplicacao/abertura/criar-telas.ts`, `src/aplicacao/ciclo/jogo.ts`, `src/aplicacao/partida/depois-do-passo.ts`, `src/aplicacao/partida/sessao.ts`, `src/aplicacao/partida/viagem-entre-regioes.ts`, `src/configuracao/feira/rua-da-feira.ts`, `src/configuracao/final/cena-final.ts`, `src/desenho/feira/lampadas-das-barracas.ts`, `src/desenho/jogador/camera.ts`, `src/interface/estilos/telas/final.css`, `src/interface/painel/avisos/foto-da-regiao.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/mira.ts`, `src/interface/painel/painel.ts`, `src/interface/telas/progresso/resultado-da-praca.ts`, `src/regras/final/final-ocupado.ts`, `src/regras/final/final.ts`, `src/regras/parque/brinquedos.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/eventos.ts`, `src/regras/partida/partida-salva.ts`, `src/som/reacoes/som-de-cada-evento.ts`, `src/textos/pt-BR/brinquedos-e-final.ts`, `src/regras/final/cena-da-regiao.ts`, `testes/regras/final/cena-da-regiao.test.ts`
 
 ### ⏳ Tópico 385 — Lama sem barranco preto nem pontas
 - **Status**: Pendente

@@ -62,6 +62,7 @@ export const TORTA = {
 /** As lâmpadas e a luz no chão de cada barraca montada. */
 export const LAMPADAS_DA_BARRACA = {
   quantas: 5,
+  acenderEmSegundos: 4,
   raioEmMetros: 0.06,
   larguraEmMetros: 2.3,
   alturaEmMetros: 2.05,

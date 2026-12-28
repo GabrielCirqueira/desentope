@@ -12,6 +12,8 @@ Com as 8 áreas prontas, o **tampão** do bueiro do meio se solta:
 
 Na praça pronta, a placa da sujeira dá lugar ao que ainda dá para fazer: lojas fechadas, consertos e pedido. Fechar o jogo no meio da cena abre a partida já no fim dela.
 
+**Feira e Parque.** Com a última área pronta, uma cena de 8 segundos: a câmera sobe pela rua, o painel some e, na Feira, os varais das barracas se acendem um a um. Depois vem a mesma tela da praça, com "Ir para o Parque" (com o preço, se falta abrir) ou "Ver a cidade". E pula desde o começo. A cena não é salva (`src/regras/final/cena-da-regiao.ts`): fechar o jogo no meio dá no mesmo que pular.
+
 O jogo só encerra com as **três regiões** limpas. Aí vem a festa na fonte. Com tudo consertado, aberto e plantado, é a **Cidade 100%**, com fogos e um troféu. Quem terminou sem os 100% pode continuar passeando e completar depois.
 
 ## Como funciona

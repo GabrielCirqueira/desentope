@@ -46,7 +46,7 @@ export interface DependenciasDoFluxo {
   avisoDoSalvamento: AvisoDoSalvamento;
   definirDicasLigadas(ligado: boolean): void;
   /** Troca de região atrás da cortina (o mapa da cidade usa). */
-  irParaRegiao(regiao: IdDaRegiao): void;
+  irParaRegiao(regiao: IdDaRegiao, depois?: () => void): void;
   /** Grava a partida e espera terminar. */
   salvar(): Promise<void>;
   /** Fecha o programa; nulo no navegador. */
@@ -97,12 +97,21 @@ function criarTelaDaLoja({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
   });
 }
 
-function criarTelaDaPraca({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
+function criarTelaDaPraca(
+  { ui, jogo, irParaRegiao }: DependenciasDoFluxo,
+  telas: Telas,
+  abrirCidade: () => void,
+) {
   const retomar = () => telas.ir('playing');
+  const irAo = (regiao: 'market' | 'park') => jogo.fazer({ type: 'irAoPortao', regiao });
   return criarResultadoDaPraca(ui, {
-    aoFeira() {
-      jogo.fazer({ type: 'irAoPortao', regiao: 'market' });
+    aoSeguir() {
+      const { regiao } = jogo.estado;
+      if (regiao === 'plaza') irAo('market');
       retomar();
+      // Da Feira, o portão do Parque fica na praça: atravessa e para diante dele.
+      if (regiao === 'market') irParaRegiao('plaza', () => irAo('park'));
+      if (regiao === 'park') abrirCidade();
     },
     aoFicar: retomar,
   });
@@ -116,6 +125,22 @@ function abrirCaderno({ ui, jogo }: DependenciasDoFluxo, telas: Telas) {
   });
 }
 
+function criarPausaDoFluxo({ ui, salvar }: DependenciasDoFluxo, telas: Telas) {
+  const paraMenu = () => telas.ir('menu');
+  return criarTelaDaPausa(ui, {
+    aoRetomar: () => telas.ir('playing'),
+    aoMissoes: () => telas.ir('missions'),
+    aoProgresso: () => telas.ir('achievements'),
+    aoAjuda: () => telas.ir('help'),
+    aoOpcoes: () => telas.ir('options'),
+    aoMenu() {
+      salvar()
+        .catch((erro: unknown) => console.warn(erro))
+        .finally(paraMenu);
+    },
+  });
+}
+
 export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
   const { ui } = dependencias;
   const jogoNovo = () => {
@@ -126,6 +151,7 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
   const paraOpcoes = () => telas.ir('options');
   const retomar = () => telas.ir('playing');
   const aoConquistas = () => telas.ir('achievements');
+  const caderno = abrirCaderno(dependencias, telas);
   return {
     titulo: criarTitulo(ui, () => telas.ir('menu')),
     menu: criarMenu(ui, {
@@ -137,21 +163,12 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
       aoCreditos: () => telas.ir('credits'),
       aoSair: dependencias.sair,
     }),
-    pausado: criarTelaDaPausa(ui, {
-      aoRetomar: retomar,
-      aoMissoes: () => telas.ir('missions'),
-      aoProgresso: aoConquistas,
-      aoAjuda: () => telas.ir('help'),
-      aoOpcoes: paraOpcoes,
-      aoMenu() {
-        dependencias
-          .salvar()
-          .catch((erro: unknown) => console.warn(erro))
-          .finally(paraMenu);
-      },
-    }),
+    pausado: criarPausaDoFluxo(dependencias, telas),
     resultado: criarResultado(ui, { aoAndar: retomar, aoNovoJogo: jogoNovo, aoMenu: paraMenu }),
-    resultadoDaPraca: criarTelaDaPraca(dependencias, telas),
+    resultadoDaPraca: criarTelaDaPraca(dependencias, telas, () => {
+      telas.ir('missions');
+      caderno.pick('city');
+    }),
     confirmar: criarConfirmar(
       ui,
       () => comecarJogoNovo(dependencias, telas),
@@ -169,7 +186,7 @@ export function criarDesenhos(dependencias: DependenciasDoFluxo, telas: Telas) {
     }),
     ajuda: criarAjuda(ui, () => telas.fundo()),
     creditos: criarCreditos(ui, () => telas.fundo()),
-    caderno: abrirCaderno(dependencias, telas),
+    caderno,
     shop: criarTelaDaLoja(dependencias, telas),
   };
 }

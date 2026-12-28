@@ -25,7 +25,6 @@ import { exporGanchoDaRegiao, irParaRegiao } from '#aplicacao/partida/viagem-ent
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { DesenhoDaCena } from '#desenho/cena/cena';
 import { criarSensacaoDoJogador } from '#desenho/jogador/balanco-da-mao';
-import { criarFotoDaRegiao } from '#interface/painel/avisos/foto-da-regiao';
 import { criarPainel } from '#interface/painel/painel';
 import { criarRaizDoUi } from '#interface/raiz-da-interface';
 import { apagarJogo, type SalvamentoCarregado } from '#plataforma/partida-salva/guardar-e-abrir';
@@ -47,16 +46,6 @@ function vigiarFoco(pausa: Pausa, salvar: () => void): void {
     salvar();
   });
   window.addEventListener('focus', () => pausa.set('blur', false));
-}
-
-/** Cada região limpa mostra o antes e depois dela; a última vai direto para a festa. */
-function mostrarFotosDaRegiao(ui: HTMLElement, jogo: Jogo, desenho: DesenhoDaCena): void {
-  const mostrar = criarFotoDaRegiao(ui);
-  jogo.canal.escutar((evento) => {
-    // A praça tem a tela dela, com os números.
-    if (evento.type === 'regiaoLimpa' && !jogo.estado.terminado)
-      mostrar(desenho.comparar(jogo.estado));
-  });
 }
 
 function rodarCiclo(ciclo: Ciclo, guardador: GuardadorDeOpcoes): void {
@@ -134,7 +123,6 @@ function prepararCiclo(
   const tocando = () => telas.atual() === 'playing';
   const lojaRapida = comecarLojaRapida(ui, jogo, tocando, painel, (som) => audio.tocar(som));
   jogo.canal.escutar((evento) => painel.reagir(evento, jogo.estado));
-  mostrarFotosDaRegiao(ui, jogo, desenho);
   return criarCiclo({
     passo(dtEmSegundos) {
       jogo.passo(dtEmSegundos);
@@ -181,7 +169,8 @@ export function comecarSessao(opcoes: OpcoesDaSessao): Sessao {
     pegarConquistas: conquistas.listar,
     ...comuns,
     definirDicasLigadas: (ligado: boolean) => painel.definirDicasLigadas(ligado),
-    irParaRegiao: (regiao: IdDaRegiao) => irParaRegiao(painel, jogo, desenho, regiao),
+    irParaRegiao: (regiao: IdDaRegiao, depois?: () => void) =>
+      irParaRegiao(painel, jogo, desenho, regiao, depois),
     controles: pegarControles,
     avisoDoSalvamento: avisoPara(guardado.salvar),
     aoNovoJogo() {

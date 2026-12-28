@@ -8,6 +8,7 @@ import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
 import type { EstadoDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
+import { lembrarAsLimpas } from '#regras/final/cena-da-regiao';
 import { comecarFinal, type EtapaDoFinal } from '#regras/final/final';
 import { criarPoseDoJogador, type PoseDoJogador } from '#regras/jogador/jogador';
 import { tirarDaParede } from '#regras/jogador/paredes-que-mudam';
@@ -123,9 +124,10 @@ export function tirarRetrato(estado: EstadoDoJogo): Retrato {
 }
 
 /** Tudo limpo e sem etapa: partida salva antes de o final começar, que ganha a cena. */
-function retomarFinal(estado: EstadoDoJogo): void {
+function retomarFinal(estado: EstadoDoJogo, naPraca: boolean): void {
   for (const [indice, area] of estado.areas.entries()) area.done = ehAreaPronta(estado, indice);
-  if (todasAreasProntas(estado) && estado.finale.etapa === 'none') comecarFinal(estado);
+  // Salvo na Feira ou no Parque, as áreas são de lá: o bueiro da praça continua como estava.
+  if (naPraca && todasAreasProntas(estado) && estado.finale.etapa === 'none') comecarFinal(estado);
   estado.terminado = false;
 }
 
@@ -181,9 +183,10 @@ export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
     estado.areas.findIndex((area) => !area.done),
   );
   seguirFoco(estado, primeiro, 0);
-  retomarFinal(estado);
+  retomarFinal(estado, (regiao ?? 'plaza') === 'plaza');
   estado.aguaEmMetros = pegarNivelDaAgua(estado);
   carregarRegioes(estado, { regiao, progressoDaRegiao, regioesAbertas, regioes });
+  lembrarAsLimpas(estado);
   estado.missoes.marcada = missaoMarcada ?? null;
   if (capitulosPagos) estado.missoes.capitulosPagos = capitulosPagos;
   else darPorPagos(estado);

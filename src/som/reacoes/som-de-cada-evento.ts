@@ -41,6 +41,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   raroColetado: 'coin',
   tampaoPuxado: 'releaseConcrete',
   finalAcabou: 'prizeCount',
+  cenaDaRegiaoAcabou: 'nenhum: o som da região limpa já tocou',
   cidadeLimpa: 'cityClean',
   festaDaCidade: 'fogos se a cidade ficou 100%',
   brinquedoUsado: 'swing, seesaw, slide ou gazebo, e a criança rindo',

@@ -201,37 +201,9 @@
   height: 32%;
 }
 
-.faixa-foto {
-  position: absolute;
-  top: calc(330 * var(--u));
-  left: 50%;
-  padding: calc(14 * var(--u));
-  border-radius: calc(16 * var(--u));
-  background: var(--tinta);
-  color: #fff;
-  text-align: center;
-  font: 700 calc(30 * var(--u)) / 1.6 var(--texto);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.faixa-foto[hidden] {
-  display: none;
-}
-
-.faixa-foto-par {
-  display: flex;
-  gap: calc(10 * var(--u));
-}
-
-.faixa-foto figure {
-  margin: 0;
-  font-size: calc(20 * var(--u));
-}
-
-.faixa-foto img {
-  display: block;
-  width: calc(400 * var(--u));
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+/* "Ir para o Parque · $60.000" não quebra em duas linhas. */
+.tela-da-praca .resultado-botoes .placa {
+  width: auto;
+  padding-inline: calc(32 * var(--u));
+  white-space: nowrap;
 }

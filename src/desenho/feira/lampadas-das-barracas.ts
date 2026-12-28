@@ -72,11 +72,17 @@ export function criarLampadasDasBarracas(grupo: Group) {
   return {
     /** Só refaz quando uma barraca é montada ou outra partida é aberta. */
     atualizar(estado: EstadoDoJogo): void {
-      const agora = estado.reabertura.consertado.join();
+      // Na cena do fim os varais se acendem um a um, até a metade dela.
+      const cena = estado.cenaDaRegiaoEmSegundos;
+      const ate =
+        cena === null
+          ? consertos.length
+          : Math.floor((cena / LUZ.acenderEmSegundos) * consertos.length);
+      const agora = `${estado.reabertura.consertado.join()}/${Math.min(ate, consertos.length)}`;
       if (agora === mostrado) return;
       mostrado = agora;
       for (let b = 0; b < consertos.length; b++)
-        colocar(b, estado.reabertura.consertado[b] === true);
+        colocar(b, b < ate && estado.reabertura.consertado[b] === true);
       lampadas.instanceMatrix.needsUpdate = true;
       claroes.instanceMatrix.needsUpdate = true;
     },

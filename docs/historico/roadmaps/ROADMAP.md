@@ -131,7 +131,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 
 **Bloco 2: Feira, lama e viagens**
 - [x] **383. A saída da Feira se acha** 📷
-- [ ] **384. O final que a Feira merece** 📷
+- [x] **384. O final que a Feira merece** 📷
 - [ ] **385. Lama sem barranco preto nem pontas** 📷
 - [ ] **386. Lixo nunca escondido**
 - [ ] **387. Menos viagens até a caçamba**

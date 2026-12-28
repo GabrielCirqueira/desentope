@@ -2,6 +2,7 @@
 
 import { BRINQUEDOS, IDS_DO_BRINQUEDO, SENTAR } from '#configuracao/parque/brinquedos';
 import { MOVIMENTO_DO_BRINQUEDO } from '#configuracao/parque/movimento-dos-brinquedos';
+import { comecarCenaDaRegiao } from '#regras/final/cena-da-regiao';
 import { brinquedoProximoDaqui } from '#regras/parque/brinquedo-perto';
 import {
   giroDoBrinquedo,
@@ -118,4 +119,5 @@ export function anunciarRegiaoLimpa(estado: EstadoDoJogo, eventos: EventoDoJogo[
   if (areasProntas(estado, regiao) < dadosDe(estado).areas.length) return;
   estado.brinquedos.anunciado.push(regiao);
   eventos.push({ type: 'regiaoLimpa', regiao });
+  comecarCenaDaRegiao(estado);
 }

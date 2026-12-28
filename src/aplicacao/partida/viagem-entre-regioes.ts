@@ -35,10 +35,12 @@ export function irParaRegiao(
   jogo: Jogo,
   desenho: DesenhoDaCena,
   regiao: IdDaRegiao,
+  depois?: () => void,
 ): void {
   painel.cortina.tocar(t(`region.${regiao}`), async () => {
     await desenho.prepararRegiao(regiao);
     jogo.enviar({ type: 'entrarNaRegiao', regiao });
+    depois?.();
   });
 }
 

@@ -49,6 +49,11 @@ export const DESENHO_DO_FINAL = {
     subidaEmSegundos: 2,
     voltaEmSegundos: 1.5,
   },
+  /** A cena da Feira e do Parque: do começo da rua para o alto, olhando ao longo dela. */
+  cameraDaRegiao: {
+    market: { de: [-22, 6, -4], ate: [-19, 17, -4], alvo: [2, 0, -4] },
+    park: { de: [-22, 7, 6], ate: [-18, 21, 14], alvo: [2, 0, -3] },
+  },
   redemoinho: {
     raioEmMetros: 9,
     profundidadeEmMetros: 0.2,

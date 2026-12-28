@@ -6,5 +6,6 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
  * outras regiões, então só nestas duas etapas se para de puxar, mirar e limpar.
  */
 export function finalOcupado(estado: EstadoDoJogo): boolean {
-  return estado.finale.etapa === 'plug' || estado.finale.etapa === 'draining';
+  const { etapa } = estado.finale;
+  return etapa === 'plug' || etapa === 'draining' || estado.cenaDaRegiaoEmSegundos !== null;
 }

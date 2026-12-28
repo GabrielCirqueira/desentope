@@ -2,6 +2,7 @@
 import { DESENHO_DO_FINAL, FINAL } from '#configuracao/final/cena-final';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import { IDS_DA_REGIAO } from '#configuracao/regioes/regioes';
+import { acabarCenaDaRegiao, atualizarCenaDaRegiao } from '#regras/final/cena-da-regiao';
 import { limparPorFora, limparZona } from '#regras/lodo/limpar-de-uma-vez';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -12,9 +13,17 @@ import { areasProntas } from '#regras/regioes/portoes';
 export interface ParteDoFinal {
   terminado: boolean;
   finale: Final;
+  /** Há quanto tempo passa a cena de fim da Feira ou do Parque; `null` sem cena. Não é salvo. */
+  cenaDaRegiaoEmSegundos: number | null;
   /** O final foi o "Cidade 100%": tudo consertado nas três regiões. */
   cidadePerfeita: boolean;
 }
+
+/** Partida nova: nenhum final nem cena. */
+export const semFinal = () => ({
+  finale: { etapa: 'none', segundos: 0 } as Final,
+  cenaDaRegiaoEmSegundos: null,
+});
 
 export type EtapaDoFinal = 'none' | 'plug' | 'draining' | 'done';
 
@@ -98,6 +107,7 @@ export function atualizarFinal(
   dtEmSegundos: number,
   eventos: EventoDoJogo[],
 ): void {
+  atualizarCenaDaRegiao(estado, dtEmSegundos, eventos);
   const { finale: final } = estado;
   if (final.etapa === 'plug') {
     const mudanca = segurado ? dtEmSegundos : -dtEmSegundos * FINAL.taxaDaSoltura;
@@ -112,10 +122,12 @@ export function atualizarFinal(
   }
 }
 
-export function podePularFinal({ finale: final }: EstadoDoJogo): boolean {
-  return final.etapa === 'draining';
+/** Há uma cena passando (a do bueiro ou a de uma região): dá para pular desde o começo. */
+export function podePularFinal(estado: EstadoDoJogo): boolean {
+  return estado.finale.etapa === 'draining' || estado.cenaDaRegiaoEmSegundos !== null;
 }
 
 export function pularFinal(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
-  if (podePularFinal(estado)) terminar(estado, eventos);
+  if (estado.cenaDaRegiaoEmSegundos !== null) acabarCenaDaRegiao(estado, eventos);
+  else if (podePularFinal(estado)) terminar(estado, eventos);
 }

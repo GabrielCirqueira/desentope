@@ -11,6 +11,7 @@ import {
   limiteDoRastelo,
   quantidadeDeRastelos,
 } from '#regras/ferramentas/rastelo/carga-do-rastelo';
+import { podePularFinal } from '#regras/final/final';
 import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import { pegarManchaNaMira } from '#regras/lixo/alvos/mancha-na-mira';
 import { progressoDoGrande } from '#regras/objetos-grandes/objetos-grandes';
@@ -38,7 +39,7 @@ const FORMAS = `<svg viewBox="0 0 160 160" aria-hidden="true">
 type Forma = 'ponto' | 'cheia' | 'cadeado' | 'xis' | 'nada';
 
 function escolherForma(estado: EstadoDoJogo): Forma {
-  if (estado.finale.etapa === 'draining') return 'nada';
+  if (podePularFinal(estado)) return 'nada';
   const dica = pegarDicaDoAlvo(estado);
   if (dica.tipo === 'full') return 'cheia';
   if (dica.tipo === 'far') return 'xis';
