@@ -1,6 +1,7 @@
 // O que se conta de uma partida do robô: tempo, dinheiro e novidades.
 
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import { estaLiberada } from '#regras/ferramentas/comum/posse-e-troca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { Strategy } from './estrategias';
 
@@ -33,6 +34,10 @@ export interface Corrida {
   compraGasta: number;
   /** O maior tempo seguido na mesma atividade (andar não interrompe). */
   maiorSequenciaEmSegundos: number;
+  /** Quando o Pegador liberou na barraca. */
+  pegadorLiberadoEmSegundos: number | null;
+  /** O tempo na Feira e quantas vezes se vendeu lá. */
+  feira: { segundos: number; vendas: number };
   estado: EstadoDoJogo;
 }
 
@@ -53,6 +58,8 @@ export const criarCorrida = (estado: EstadoDoJogo): Corrida => ({
   reaberturaGasta: 0,
   compraGasta: 0,
   maiorSequenciaEmSegundos: 0,
+  pegadorLiberadoEmSegundos: null,
+  feira: { segundos: 0, vendas: 0 },
   estado,
 });
 
@@ -119,10 +126,21 @@ export function anotarGanho(sessao: Sessao, de: 'lodo' | 'material', dinheiro: n
   ganhoPorArea[sessao.area] = aqui;
 }
 
+/** A liberação do Pegador e as vendas da Feira, para as metas delas. */
+function anotarMarcosDoRitmo(sessao: Sessao, atividade: string, segundos: number): void {
+  const { corrida, estado, sequencia } = sessao;
+  if (estaLiberada(estado, 'grabber'))
+    corrida.pegadorLiberadoEmSegundos ??= corrida.totalEmSegundos;
+  if (estado.regiao !== 'market') return;
+  corrida.feira.segundos += segundos;
+  if (atividade === 'sell' && sequencia.nome !== 'sell') corrida.feira.vendas += 1;
+}
+
 export function gastar(sessao: Sessao, atividade: string, segundos: number): void {
   const { corrida, sequencia } = sessao;
   corrida.atividadeEmSegundos[atividade] = (corrida.atividadeEmSegundos[atividade] ?? 0) + segundos;
   corrida.totalEmSegundos += segundos;
+  anotarMarcosDoRitmo(sessao, atividade, segundos);
   const quantidade = contarNovidades(sessao.estado);
   if (quantidade > corrida.quantidadeDeNovidades)
     corrida.novidadesEmSegundos.push(corrida.totalEmSegundos);

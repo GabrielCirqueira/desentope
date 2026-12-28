@@ -4039,15 +4039,6 @@
    "rotationY": 0
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -18.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 2.4
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -16.0,
@@ -4082,15 +4073,6 @@
     -21.55
    ],
    "rotationY": 0
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    -10.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 0.92
   },
   {
    "model": "kit/hedge",
@@ -4129,15 +4111,6 @@
    "rotationY": 0
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -2.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 5.72
-  },
-  {
    "model": "kit/hedge",
    "position": [
     0.0,
@@ -4172,15 +4145,6 @@
     -21.55
    ],
    "rotationY": 0
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    6.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 4.24
   },
   {
    "model": "kit/hedge",
@@ -4219,15 +4183,6 @@
    "rotationY": 0
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    14.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 2.76
-  },
-  {
    "model": "kit/hedge",
    "position": [
     16.0,
@@ -4262,15 +4217,6 @@
     -21.55
    ],
    "rotationY": 0
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    22.0,
-    0.68,
-    -21.45
-   ],
-   "rotationY": 1.28
   },
   {
    "model": "kit/hedge",
@@ -4309,15 +4255,6 @@
    "rotationY": 1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -25.45,
-    0.68,
-    -22.0
-   ],
-   "rotationY": 6.08
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -25.4,
@@ -4352,15 +4289,6 @@
     -12.0
    ],
    "rotationY": 1.5708
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    -25.45,
-    0.68,
-    -14.0
-   ],
-   "rotationY": 4.6
   },
   {
    "model": "kit/hedge",
@@ -4399,15 +4327,6 @@
    "rotationY": 1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -25.45,
-    0.68,
-    -6.0
-   ],
-   "rotationY": 3.12
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -25.4,
@@ -4442,15 +4361,6 @@
     8.0
    ],
    "rotationY": 1.5708
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    -25.45,
-    0.68,
-    6.0
-   ],
-   "rotationY": 1.64
   },
   {
    "model": "kit/hedge",
@@ -4489,15 +4399,6 @@
    "rotationY": 1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -25.45,
-    0.68,
-    14.0
-   ],
-   "rotationY": 0.16
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -25.4,
@@ -4532,15 +4433,6 @@
     -20.0
    ],
    "rotationY": -1.5708
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    -18.0
-   ],
-   "rotationY": 4.96
   },
   {
    "model": "kit/hedge",
@@ -4579,15 +4471,6 @@
    "rotationY": -1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    -10.0
-   ],
-   "rotationY": 3.48
-  },
-  {
    "model": "kit/hedge",
    "position": [
     25.4,
@@ -4622,15 +4505,6 @@
     -4.0
    ],
    "rotationY": -1.5708
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    -2.0
-   ],
-   "rotationY": 2.0
   },
   {
    "model": "kit/hedge",
@@ -4669,15 +4543,6 @@
    "rotationY": -1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    6.0
-   ],
-   "rotationY": 0.52
-  },
-  {
    "model": "kit/hedge",
    "position": [
     25.4,
@@ -4712,15 +4577,6 @@
     12.0
    ],
    "rotationY": -1.5708
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    14.0
-   ],
-   "rotationY": 5.32
   },
   {
    "model": "kit/hedge",
@@ -4759,15 +4615,6 @@
    "rotationY": -1.5708
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    25.45,
-    0.68,
-    22.0
-   ],
-   "rotationY": 3.84
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -24.0,
@@ -4802,15 +4649,6 @@
     21.55
    ],
    "rotationY": 3.1416
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    -22.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 2.36
   },
   {
    "model": "kit/hedge",
@@ -4849,15 +4687,6 @@
    "rotationY": 3.1416
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    -14.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 0.88
-  },
-  {
    "model": "kit/hedge",
    "position": [
     -8.0,
@@ -4892,15 +4721,6 @@
     21.55
    ],
    "rotationY": 3.1416
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    -6.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 5.68
   },
   {
    "model": "kit/hedge",
@@ -4939,15 +4759,6 @@
    "rotationY": 3.1416
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    2.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 4.2
-  },
-  {
    "model": "kit/hedge",
    "position": [
     8.0,
@@ -4984,15 +4795,6 @@
    "rotationY": 3.1416
   },
   {
-   "model": "scenery/tree",
-   "position": [
-    10.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 2.72
-  },
-  {
    "model": "kit/hedge",
    "position": [
     16.0,
@@ -5027,15 +4829,6 @@
     21.55
    ],
    "rotationY": 3.1416
-  },
-  {
-   "model": "scenery/tree",
-   "position": [
-    18.0,
-    0.68,
-    21.45
-   ],
-   "rotationY": 1.24
   },
   {
    "model": "kit/hedge",

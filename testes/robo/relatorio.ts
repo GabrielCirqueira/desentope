@@ -32,6 +32,7 @@ export function formatarRelatorio(nome: string, rodar: Corrida): string {
     `  compras: ${rodar.compraEmSegundos.length}; 1ª ${formatarTempo(rodar.compraEmSegundos[0] ?? 0)}; maior espera ${formatarTempo(pegarMaiorEspera(rodar))}`,
     `  maior tempo na mesma ação: ${formatarTempo(rodar.maiorSequenciaEmSegundos)}`,
     `  dinheiro do lodo: ${rodar.dinheiroDoLodo} (no bolso ao fim: ${rodar.estado.dinheiro})`,
+    `  Pegador liberado em ${formatarTempo(rodar.pegadorLiberadoEmSegundos ?? 0)}; vendas na Feira: ${rodar.feira.vendas}, uma a cada ${Math.round(rodar.feira.segundos / Math.max(1, rodar.feira.vendas))} s`,
     ...rodar.areaEmSegundos.map((segundos, area) => formatarArea(area, segundos)),
     `  consertos ${rodar.estado.reabertura.consertado.filter(Boolean).length}/8, lojas ${rodar.estado.reabertura.shopOpen.filter(Boolean).length}/8, pedidos ${rodar.estado.reabertura.pedidosProntos}, gasto em consertos e lojas ${rodar.reaberturaGasta} (${Math.round((100 * rodar.reaberturaGasta) / Math.max(1, rodar.reaberturaGasta + rodar.compraGasta))}% do gasto)`,
     `  níveis no fim: ${niveis}`,

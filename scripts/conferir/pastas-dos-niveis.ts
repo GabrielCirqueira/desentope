@@ -8,7 +8,7 @@ import type { NivelDaQualidade } from '#configuracao/qualidade/niveis';
 
 const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
 /** Quantos modelos o jogo usa: mudou, confira se foi de propósito. */
-const EM_USO = 226;
+const EM_USO = 229;
 /** Escrito aqui de novo, de propósito: é o que os ajustes do jogo têm de dizer. */
 const PAR_CERTO: Record<NivelDaQualidade, readonly [perto: string, longe: string]> = {
   light: ['models-light', 'models-light'],

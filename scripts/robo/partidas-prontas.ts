@@ -1,7 +1,8 @@
 // O robô joga a cidade fazendo tudo e guarda três pontos do caminho, para o F8 de desenvolvimento
-//. O começo não precisa de arquivo. Uso: npx vite-node scripts/robo/partidas-prontas.ts
+//. O começo não precisa de arquivo. Uso: chamado de dentro de um teste do Vitest, que já entende os atalhos.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { LIMITES } from '#aplicacao/partida/armazenamento';
+import { ORDEM_DA_FERRAMENTA_DO_ROBO } from '#configuracao/partida/metas-de-ritmo';
 import { empacotarSalvamento, interpretarSalvamento } from '#plataforma/partida-salva/conferir';
 import { tirarRetrato } from '#regras/partida/partida-salva';
 import { comprarBem } from '../../testes/robo/estrategias.ts';
@@ -16,7 +17,7 @@ const MOMENTOS: Record<string, string> = {
 };
 
 mkdirSync(PASTA, { recursive: true });
-jogarCidade(comprarBem, 1, true, undefined, (momento, estado) => {
+jogarCidade(comprarBem, 1, true, ORDEM_DA_FERRAMENTA_DO_ROBO, (momento, estado) => {
   const nome = MOMENTOS[momento];
   if (!nome) return;
   // O robô olha para o chão; a pessoa abre a partida olhando para a frente.

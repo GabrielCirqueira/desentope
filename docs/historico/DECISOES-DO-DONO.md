@@ -102,3 +102,5 @@ Só neste lote, no lugar das regras de conferência do `CLAUDE.md`:
 
 ## Lote 21: ferramentas por fase (28/12/2026)
 Pedido do dono: cada fase libera só algumas ferramentas, com limite de nível, e o lixo de cada ferramenta nova só aparece na fase dela. Conferência: como no lote 20, com o robô duas vezes (fim do bloco 1 e no 391) e quadros por segundo só no 391.
+
+Metas novas do 391, para a partida nova: Praça só limpando de 1h15 a 1h50; cidade só limpando de 2h05 a 3h; espera por algo novo até 8 min; Pegador liberado em até 12 min; vendas na Feira com pelo menos 25 s entre elas, em média.

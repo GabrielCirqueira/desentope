@@ -47,6 +47,12 @@ export function conferirPraca(nome: string, rota: Rota, escolher: Strategy = com
       expect(pegarMaiorPausa(rodar)).toBeLessThanOrEqual(metas.paradoMaximoEmSegundos);
     });
 
+    it('o Pegador libera logo na Praça', () => {
+      expect(rodar.pegadorLiberadoEmSegundos).toBeLessThanOrEqual(
+        metas.pegadorLiberadoMaximoEmSegundos,
+      );
+    });
+
     // Era "limpar é metade do jogo": hoje limpar lodo é uma ferramenta entre nove.
     it('o jogo é mexer na sujeira, e vender é pouco', () => {
       const trabalho = parte(rodar, 'clean', 'pass', 'pile', 'big', 'drain');
@@ -73,6 +79,11 @@ export function conferirCidade(nome: string, reabre: boolean): void {
       expect(rodar.marcas.at(-1)).toBe('encerrou true');
       expect(rodar.totalEmSegundos).toBeGreaterThanOrEqual(minimo);
       expect(rodar.totalEmSegundos).toBeLessThanOrEqual(maximo);
+    });
+
+    it('na Feira não se vende o tempo todo', () => {
+      const { segundos, vendas } = rodar.feira;
+      expect(segundos / vendas).toBeGreaterThanOrEqual(metas.entreVendasNaFeiraMinimoEmSegundos);
     });
 
     it('a praça desta partida também', () => {
