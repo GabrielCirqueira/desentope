@@ -11,6 +11,7 @@ import {
   type ItemId,
   pegarItemDaLoja,
 } from '#interface/telas/barraca/artigos';
+import type { Fechado } from '#interface/telas/barraca/estado-do-artigo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { type ChaveDoTexto, t } from '#textos/textos';
@@ -49,6 +50,14 @@ function mostrarVantagens(caixa: HTMLElement, estado: EstadoDoJogo): void {
   caixa.hidden = linhas.length === 0;
 }
 
+/** Só a próxima a liberar diz o que falta. */
+const textoDoFechado = (fechado: Fechado): string => (fechado.longe ? '' : fechado.frase);
+
+function textoDoPreco(custo: number | null, temMais: boolean): string {
+  if (custo !== null) return t('hud.money', { valor: formatarDinheiro(custo) });
+  return t(temMais ? 'shop.maxHere' : 'shop.max');
+}
+
 /** Um quadradinho da esquerda: desenho, nome e preço. */
 function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoToque: () => void) {
   const botao = criarElemento(pai, 'artigo', 'button') as HTMLButtonElement;
@@ -57,6 +66,9 @@ function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoT
   imagem.alt = '';
   const nome = criarElemento(botao, 'artigo-nome', 'span');
   const preco = criarElemento(botao, 'artigo-preco', 'span');
+  const cadeado = criarElemento(botao, 'artigo-cadeado', 'img') as HTMLImageElement;
+  cadeado.src = '/icons/ui-lock.svg';
+  cadeado.alt = '';
   // O foco já escolhe: com as setas ou o controle, a direita acompanha.
   botao.addEventListener('focus', aoEscolher);
   botao.addEventListener('click', aoToque);
@@ -65,15 +77,18 @@ function criarLadrilho(pai: HTMLElement, id: ItemId, aoEscolher: () => void, aoT
     button: botao,
     atualizar(estado: EstadoDoJogo, escolhido: boolean): void {
       const item = pegarItemDaLoja(estado, id);
-      const latinha = item.custo !== null && estado.dinheiro >= item.custo;
+      const { fechado } = item;
+      const latinha = !fechado && item.custo !== null && estado.dinheiro >= item.custo;
       imagem.src = item.imagem;
-      nome.textContent = item.nome;
-      preco.textContent =
-        item.custo === null
-          ? t('shop.max')
-          : t('hud.money', { valor: formatarDinheiro(item.custo) });
+      nome.textContent = fechado?.longe ? '' : item.nome;
+      preco.textContent = fechado
+        ? textoDoFechado(fechado)
+        : textoDoPreco(item.custo, item.temMais);
+      cadeado.hidden = !fechado;
       botao.classList.toggle('pode', latinha);
       botao.classList.toggle('nao-tem', !item.possuido);
+      botao.classList.toggle('fechado', fechado !== null);
+      botao.classList.toggle('longe', fechado?.longe ?? false);
       botao.setAttribute('aria-pressed', String(escolhido));
     },
   };

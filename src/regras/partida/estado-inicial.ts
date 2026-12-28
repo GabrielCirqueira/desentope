@@ -57,7 +57,11 @@ const bolsoVazio = () => ({
 });
 
 /** O que o jogo aponta para a pessoa: o resto da área e a ferramenta melhor. */
-const semConselho = () => ({ resto: criarResto(), sugestao: criarSugestao() });
+const semConselho = () => ({
+  resto: criarResto(),
+  sugestao: criarSugestao(),
+  vistoNaBarraca: null,
+});
 
 const partesDoMapa = (praca: DadosDaRegiao, alvos: Alvo[]) => ({
   areas: criarAreas(praca, alvos),

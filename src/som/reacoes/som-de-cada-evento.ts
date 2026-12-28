@@ -24,6 +24,7 @@ export const SONS_DO_EVENTO: Record<EventoDoJogo['type'], string> = {
   melhoriaComprada: 'buy',
   ferramentaTrocada: 'prizeTool',
   ferramentaComprada: 'buy',
+  barracaComNovidade: 'prizeTool',
   ferramentaErrada: 'backpackFull (som seco)',
   alvoPreso: 'backpackFull (som seco)',
   ganchoJogado: 'hook, mais agudo',

@@ -126,7 +126,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 - [x] **378. Cada lixo no seu lugar**
 - [x] **379. Ferramentas que liberam por fase**
 - [x] **380. Níveis por lugar**
-- [ ] **381. A barraca mostra o que vem depois** 📷
+- [x] **381. A barraca mostra o que vem depois** 📷
 - [ ] **382. Missões, pedidos e dicas combinando**
 
 **Bloco 2: Feira, lama e viagens**

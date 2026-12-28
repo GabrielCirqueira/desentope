@@ -6,18 +6,24 @@ import {
   BARRA_DE_FERRAMENTAS,
   LUGARES_DA_BARRA_DE_FERRAMENTAS,
 } from '#configuracao/ferramentas/comum/barra';
-import {
-  type IdDaFerramentaDeGari,
-  LIMITES_DO_NIVEL_DA_FERRAMENTA,
-  NIVEIS_DA_FERRAMENTA,
-} from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { FERRAMENTAS_DO_CHAO, MODELOS_DO_CHAO } from '#configuracao/lodo/escovoes';
 import { IMAGENS_DA_MELHORIA } from '#interface/painel/bolso/proximas-melhorias';
+import {
+  type Fechado,
+  fechadoDaFerramenta,
+  ondeSaemMais,
+} from '#interface/telas/barraca/estado-do-artigo';
+import { marcoDaFerramenta, proximoChao } from '#interface/telas/barraca/marcos-do-artigo';
 import { decimal, valorDaFerramenta } from '#interface/telas/barraca/rendimento-do-artigo';
 import { limiteDaMelhoria, pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
 import { type Numeros, pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import { pegarCustoDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
-import { limiteDoNivelDaFerramenta } from '#regras/ferramentas/comum/teto-do-nivel';
+import {
+  limiteDoNivelDaFerramenta,
+  proximaRegiao,
+  proximoTeto,
+} from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { fatoresDaVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { type ChaveDoTexto, t } from '#textos/textos';
@@ -37,8 +43,11 @@ export interface ItemDaLoja {
   agora: string;
   /** Nulo se não há nível seguinte ou se a pessoa ainda não tem a ferramenta. */
   proximo: string | null;
-  /** O que muda no próximo marco; no limite de agora, qual rua abre mais níveis. */
+  /** O que muda no próximo marco; no limite de agora, onde saem mais níveis. */
   marco: string | null;
+  /** No limite de agora, mas ainda sobe mais adiante. */
+  temMais: boolean;
+  fechado: Fechado | null;
 }
 
 export const ITENS_DA_FERRAMENTA: readonly IdDaFerramentaDeGari[] =
@@ -54,53 +63,11 @@ const VALOR_DA_PESSOA: Record<(typeof ITENS_DA_PESSOA)[number], (numeros: Numero
   backpack: (numeros) => t('stall.pieces', { valor: decimal(numeros.capacidade, 0) }),
 };
 
-/** No limite de agora: qual rua abre mais níveis, ou nada, no máximo de tudo. */
-function quemAbreMais(estado: EstadoDoJogo, mais: boolean): string | null {
-  if (!mais) return null;
-  return t(estado.regioesAbertas.includes('market') ? 'shop.openPark' : 'shop.openMarket');
-}
-
-/** O próximo tipo de Escovão, e a partir de que nível. */
-function proximoChao(nivel: number, nivelMaximo: number): string | null {
-  const agora = FERRAMENTAS_DO_CHAO[nivel - 1]?.tipo;
-  const lugar = FERRAMENTAS_DO_CHAO.findIndex(
-    (ferramenta, indice) => indice >= nivel && ferramenta.tipo !== agora,
-  );
-  const tipo = FERRAMENTAS_DO_CHAO[lugar]?.tipo;
-  if (lugar < 0 || lugar >= nivelMaximo || !tipo) return null;
-  const que = t('stall.nextFloor', { ferramenta: t(`floorTool.${tipo}`) });
-  return faltamPara(lugar + 1 - nivel, que);
-}
-
-/** O marco com quantos níveis faltam. */
-const faltamPara = (niveis: number, que: string): string =>
-  niveis === 1 ? t('stall.nextLevel', { que }) : t('stall.nextMark', { niveis, que });
-
-/** O próximo marco que dá para comprar agora: nunca um além do limite. */
-function marcoDaFerramenta(
-  ferramenta: IdDaFerramentaDeGari,
-  nivel: number,
-  nivelMaximo: number,
-): string | null {
-  const { marcos, marcosDaMarreta, marcosDoMachado, marcosDaMangueira } = NIVEIS_DA_FERRAMENTA;
-  const proprios: Partial<Record<IdDaFerramentaDeGari, readonly number[]>> = {
-    sledgehammer: marcosDaMarreta,
-    axe: marcosDoMachado,
-    hose: marcosDaMangueira,
-  };
-  const marca = (proprios[ferramenta] ?? marcos).find((candidato) => {
-    const conhecido = candidato > 10 || ferramenta !== 'scrubber';
-    return candidato > nivel && candidato <= nivelMaximo && conhecido;
-  });
-  return marca
-    ? faltamPara(marca - nivel, t(`toolMilestone.${ferramenta}.${marca}` as ChaveDoTexto))
-    : null;
-}
-
 function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
   const nivel = estado.niveis.size + 1;
   const nivelMaximo = limiteDaMelhoria(estado, 'size') + 1;
   const tipo = FERRAMENTAS_DO_CHAO[nivel - 1]?.tipo ?? 'brush';
+  const adiante = nivel >= nivelMaximo ? proximoTeto(estado, 'scrubber') : null;
   return {
     id: 'scrubber',
     nome: t('tool.scrubber'),
@@ -114,8 +81,10 @@ function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
     proximo: nivel >= nivelMaximo ? null : valorDaFerramenta(estado, 'scrubber', nivel + 1),
     marco:
       nivel >= nivelMaximo
-        ? quemAbreMais(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park)
+        ? ondeSaemMais(adiante)
         : (proximoChao(nivel, nivelMaximo) ?? marcoDaFerramenta('scrubber', nivel, nivelMaximo)),
+    temMais: adiante !== null,
+    fechado: null,
   };
 }
 
@@ -124,6 +93,7 @@ function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari
   const custo = pegarCustoDaFerramenta(estado, ferramenta);
   const nivelMaximo = limiteDoNivelDaFerramenta(estado, ferramenta);
   const sobe = nivel > 0 && custo !== null;
+  const adiante = custo === null ? proximoTeto(estado, ferramenta) : null;
   const icone =
     LUGARES_DA_BARRA_DE_FERRAMENTAS.find((lugar) => lugar.ferramenta === ferramenta)?.icone ?? '';
   return {
@@ -137,9 +107,9 @@ function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari
     agora: valorDaFerramenta(estado, ferramenta, Math.max(1, nivel)),
     proximo: sobe ? valorDaFerramenta(estado, ferramenta, nivel + 1) : null,
     marco:
-      custo === null
-        ? quemAbreMais(estado, nivel < LIMITES_DO_NIVEL_DA_FERRAMENTA.park)
-        : marcoDaFerramenta(ferramenta, nivel, nivelMaximo),
+      custo === null ? ondeSaemMais(adiante) : marcoDaFerramenta(ferramenta, nivel, nivelMaximo),
+    temMais: adiante !== null,
+    fechado: fechadoDaFerramenta(estado, ferramenta, ITENS_DA_FERRAMENTA),
   };
 }
 
@@ -161,7 +131,9 @@ function itemDaPessoa(estado: EstadoDoJogo, id: (typeof ITENS_DA_PESSOA)[number]
     proximo: noMaximo
       ? null
       : valor(pegarNumeros({ ...estado.niveis, [id]: nivel + 1 }, vantagens)),
-    marco: noMaximo ? quemAbreMais(estado, !estado.regioesAbertas.includes('park')) : null,
+    marco: noMaximo ? ondeSaemMais(proximaRegiao(estado)) : null,
+    temMais: noMaximo && proximaRegiao(estado) !== null,
+    fechado: null,
   };
 }
 

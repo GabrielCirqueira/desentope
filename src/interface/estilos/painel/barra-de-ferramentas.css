@@ -62,16 +62,13 @@
   box-shadow: 0 0 0 calc(4 * var(--u)) var(--tinta);
   transform: translateY(calc(-12 * var(--u)));
 }
-.espaco.falta,
+.espaco[hidden] {
+  display: none;
+}
 .espaco.vazio {
   background: rgba(20, 38, 77, 0.62);
   box-shadow: 0 0 0 calc(4 * var(--u)) rgba(14, 44, 102, 0.8);
 }
-.espaco.falta img {
-  opacity: 0.3;
-  filter: grayscale(1);
-}
-.espaco.falta u,
 .espaco.vazio u {
   background: #b9c2d3;
 }

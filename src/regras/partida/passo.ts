@@ -8,6 +8,7 @@ import {
   registrarMovimento,
 } from '#regras/conquistas/resumo-da-partida';
 import { atualizarCarrinho } from '#regras/feira/carrinho';
+import { avisarLiberacoes } from '#regras/ferramentas/comum/novidades-da-barraca';
 import { atualizarSugestao } from '#regras/ferramentas/comum/sugestao';
 import { atualizarJato } from '#regras/ferramentas/mangueira/jato';
 import { levaCarga } from '#regras/ferramentas/pa/pa';
@@ -50,6 +51,17 @@ function atualizarSegurarE(
 ): void {
   atualizarVenda(estado, segurarE, dt, eventos);
   atualizarReabertura(estado, segurarE && !estado.carrinho.toqueUsado, dt, eventos);
+}
+
+/** Só olha o que os outros passos deixaram: o conselho da ferramenta e as novidades da barraca. */
+function fecharPasso(
+  estado: EstadoDoJogo,
+  segurado: boolean,
+  dt: number,
+  eventos: EventoDoJogo[],
+): void {
+  atualizarSugestao(estado, segurado, dt);
+  avisarLiberacoes(estado, eventos);
 }
 
 /** Único lugar que muda o estado. `eventos` é esvaziada e devolvida, para ser reaproveitada. */
@@ -110,6 +122,6 @@ export function passo(
   registrarCorrida(estado, eventos);
   atualizarMissoes(estado, acoes, dtEmSegundos, eventos);
   atualizarResto(estado, dtEmSegundos, eventos);
-  atualizarSugestao(estado, segurado, dtEmSegundos);
+  fecharPasso(estado, segurado, dtEmSegundos, eventos);
   return eventos;
 }

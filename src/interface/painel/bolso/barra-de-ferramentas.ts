@@ -9,12 +9,26 @@ import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
-/** O estado do espaço: na mão, pede (é a que rende mais no alvo mirado), tem ou falta comprar. */
+const temNaBarra = (estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): boolean =>
+  ferramenta === 'hands' || (estado.ferramentas.niveis[ferramenta] ?? 0) > 0;
+
+/** O estado do espaço: na mão, pede (é a que rende mais no alvo mirado) ou só tem. */
 function classeDoLugar(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): string {
   if (estado.ferramentas.segurado === ferramenta) return 'espaco na-mao';
-  const tem = ferramenta === 'hands' || (estado.ferramentas.niveis[ferramenta] ?? 0) > 0;
-  if (!tem) return 'espaco falta';
   return estado.sugestao.ferramenta === ferramenta ? 'espaco pede' : 'espaco';
+}
+
+/** Só muda o HTML quando há o que mudar. */
+function vestirLugar(
+  elemento: HTMLElement,
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+  tremor: boolean,
+): void {
+  const classe = classeDoLugar(estado, ferramenta) + (tremor ? ' balanca' : '');
+  if (elemento.className !== classe) elemento.className = classe;
+  const esconder = !temNaBarra(estado, ferramenta);
+  if (elemento.hidden !== esconder) elemento.hidden = esconder;
 }
 
 /** Embaixo, no centro: as mãos, uma divisória e os 8 espaços de ferramenta. */
@@ -63,8 +77,7 @@ export function criarBarraDeFerramentas(pai: HTMLElement) {
     atualizar(estado: EstadoDoJogo): void {
       for (const [ferramenta, elemento] of lugares) {
         const tremor = ferramenta === tremendo && performance.now() < tremorAte;
-        const proximo = classeDoLugar(estado, ferramenta) + (tremor ? ' balanca' : '');
-        if (elemento.className !== proximo) elemento.className = proximo;
+        vestirLugar(elemento, estado, ferramenta, tremor);
       }
       if (estado.ferramentas.segurado !== mostrado) {
         mostrado = estado.ferramentas.segurado;

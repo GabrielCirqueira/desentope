@@ -28,6 +28,7 @@ const SIMPLES: Partial<Record<EventoDoJogo['type'], NomeDoSom>> = {
   vendido: 'sell',
   ferramentaTrocada: 'prizeTool',
   ferramentaComprada: 'buy',
+  barracaComNovidade: 'prizeTool',
   ferramentaErrada: 'backpackFull',
   alvoPreso: 'backpackFull',
   raroRevelado: 'prizeRare',

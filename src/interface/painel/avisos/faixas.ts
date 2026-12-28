@@ -3,6 +3,7 @@
 import { REABERTURA } from '#configuracao/lixo/area-quase-limpa';
 import { PAINEL } from '#configuracao/painel/painel';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
+import { faixaDaBarraca } from '#interface/painel/avisos/faixa-da-barraca';
 import { criarFimDoCapitulo } from '#interface/painel/missoes/fim-do-capitulo';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { formatarTempo } from '#interface/pecas/formatar';
@@ -19,6 +20,8 @@ export interface Faixa {
   detalhe: string;
   /** Tempo na tela, quando não é o das outras. */
   segundos?: number;
+  /** O desenho ao lado, como o da ferramenta que liberou. */
+  imagem?: string;
 }
 
 function faixaDaArea(estado: EstadoDoJogo, area: number): Faixa {
@@ -40,6 +43,9 @@ export function criarMarco(pai: HTMLElement) {
   const caixa = criarElemento(pai, 'faixa');
   const titulo = criarTexto(caixa, '', 'span');
   const detalhe = criarTexto(caixa, '', 'small');
+  const desenho = criarElemento(caixa, 'faixa-desenho', 'img') as HTMLImageElement;
+  desenho.alt = '';
+  desenho.hidden = true;
   caixa.hidden = true;
   const fila: Faixa[] = [];
   const fimDoCapitulo = criarFimDoCapitulo();
@@ -67,6 +73,7 @@ export function criarMarco(pai: HTMLElement) {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       if (evento.type === 'capituloPronto')
         fila.push(...fimDoCapitulo(estado, evento.area, evento.dinheiro));
+      if (evento.type === 'barracaComNovidade') fila.push(faixaDaBarraca(evento));
       if (evento.type !== 'areaEsvaziada') return;
       if (dadosDe(estado).areas[evento.indiceDaArea])
         fila.push(faixaDaArea(estado, evento.indiceDaArea));
@@ -85,6 +92,8 @@ export function criarMarco(pai: HTMLElement) {
       restante = proximo.segundos ?? padrao;
       titulo.set(proximo.titulo);
       detalhe.set(proximo.detalhe);
+      if (proximo.imagem) desenho.src = proximo.imagem;
+      desenho.hidden = !proximo.imagem;
       caixa.hidden = false;
     },
   };

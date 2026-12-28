@@ -68,6 +68,14 @@
   text-transform: uppercase;
 }
 
+.faixa-desenho {
+  display: block;
+  width: calc(130 * var(--u));
+  margin: calc(8 * var(--u)) auto 0;
+}
+.faixa-desenho[hidden] {
+  display: none;
+}
 .faixa small {
   text-transform: none;
 }

@@ -9,9 +9,17 @@ import { type ChaveDoTexto, t } from '#textos/textos';
 const preco = (valor: number): string => t('hud.money', { valor: formatarDinheiro(valor) });
 
 function textoDoBotao(item: ItemDaLoja, dinheiro: number): string {
-  if (item.custo === null) return t('shop.max');
+  if (item.fechado) return item.fechado.frase;
+  if (item.custo === null) return t(item.temMais ? 'shop.maxHere' : 'shop.max');
   if (dinheiro < item.custo) return t('stall.lacking', { preco: preco(item.custo - dinheiro) });
   return t(item.possuido ? 'stall.upgrade' : 'stall.buy', { preco: preco(item.custo) });
+}
+
+/** Nome, para que serve e o que tira; do que está longe, nada disso se conta ainda. */
+function palavrasDo(item: ItemDaLoja): [string, string, string] {
+  if (item.fechado?.longe) return [t('stall.later'), '', ''];
+  const que = t(`stall.${item.id}.for` as ChaveDoTexto);
+  return [item.nome, t(`stall.${item.id}` as ChaveDoTexto), t('stall.use', { que })];
 }
 
 export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
@@ -46,9 +54,10 @@ export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
     atualizar(item: ItemDaLoja, dinheiro: number): void {
       imagem.src = item.imagem;
       caixa.classList.toggle('nao-tem', !item.possuido);
-      nome.textContent = item.nome;
-      sobre.textContent = t(`stall.${item.id}` as ChaveDoTexto);
-      uso.textContent = t('stall.use', { que: t(`stall.${item.id}.for` as ChaveDoTexto) });
+      caixa.classList.toggle('longe', item.fechado?.longe ?? false);
+      [nome.textContent, sobre.textContent, uso.textContent] = palavrasDo(item);
+      meio.hidden = item.fechado !== null;
+      efeito.hidden = item.fechado !== null;
       nivel.textContent = item.possuido
         ? t('shop.level', { nivel: item.nivel, maximo: item.nivelMaximo })
         : t('stall.missing');
@@ -57,7 +66,8 @@ export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {
       marco.hidden = item.marco === null;
       escreverEfeito(item);
       comprar.textContent = textoDoBotao(item, dinheiro);
-      comprar.classList.toggle('pode', item.custo !== null && dinheiro >= item.custo);
+      const pode = !item.fechado && item.custo !== null && dinheiro >= item.custo;
+      comprar.classList.toggle('pode', pode);
     },
     comemorar(): void {
       caixa.classList.remove('comprou');

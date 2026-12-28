@@ -36,8 +36,13 @@
 - **Pendente**: Meia pilha no 8 e inteira no 15 só cabem com ganho de cerca de 10% por nível do machado; o teste dele passou de 15% para 9%, e o da marreta de 9 para 8 níveis medidos (a rachadura veio para o 10). O teste de "nível 10 na Praça" passou a usar a partida antiga.
 - **Arquivos**: `src/configuracao/ferramentas/comum/ferramentas.ts`, `src/configuracao/ferramentas/golpe/niveis-da-marreta.ts`, `src/configuracao/ferramentas/golpe/niveis-do-machado.ts`, `src/configuracao/ferramentas/mangueira/niveis-da-mangueira.ts`, `src/configuracao/regioes/areas-por-mapa.ts`, `src/interface/painel/bolso/proximas-melhorias.ts`, `src/interface/pecas/dados-do-cartao-de-melhoria.ts`, `src/interface/telas/barraca/artigos.ts`, `src/regras/comercio/melhorias.ts`, `src/regras/ferramentas/comum/posse-e-troca.ts`, `src/regras/final/resumo-da-praca.ts`, `src/regras/regioes/dados-da-regiao.ts`, `src/textos/pt-BR/barraca.ts`, `testes/regras/ferramentas/niveis-do-golpe.test.ts`, `testes/regras/loja/numeros-da-loja.test.ts`, `testes/robo/comprar.ts`, `testes/robo/estrategias.ts`, `src/configuracao/ferramentas/comum/tetos.ts`, `src/regras/ferramentas/comum/teto-do-nivel.ts`, `testes/regras/loja/tetos-por-fase.test.ts`
 
-### ⏳ Tópico 381 — A barraca mostra o que vem depois
-- **Status**: Pendente
+### ✅ Tópico 381 — A barraca mostra o que vem depois
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Cadeado e frase na próxima ferramenta, silhueta nas distantes, "No máximo por aqui" com onde saem mais níveis, um aviso com desenho e som quando algo libera, e a barra só com o que a pessoa tem.
+- **Verificação**: Fotos da barraca no começo, com 4 áreas e na Feira (Ultra, Chrome sem janela). Testes 226 de 227 (o pedido das manchas é do 382).
+- **Pendente**: A seta até a barraca só aparece quando o dinheiro já cobre a ferramenta, para não desviar a pessoa enquanto junta. A descrição do Gancho e da Pá ainda cita madeira e concreto (382).
+- **Arquivos**: `src/interface/estilos/painel/barra-de-ferramentas.css`, `src/interface/estilos/painel/painel.css`, `src/interface/estilos/telas/barraca-escolhido.css`, `src/interface/painel/avisos/faixas.ts`, `src/interface/painel/bolso/barra-de-ferramentas.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/qual-seta.ts`, `src/interface/telas/barraca/artigo-escolhido.ts`, `src/interface/telas/barraca/artigos.ts`, `src/interface/telas/barraca/barraca.ts`, `src/regras/ferramentas/comum/teto-do-nivel.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/estado.ts`, `src/regras/partida/eventos.ts`, `src/regras/partida/passo.ts`, `src/som/reacoes/reacoes.ts`, `src/som/reacoes/som-de-cada-evento.ts`, `src/textos/pt-BR/barraca.ts`, `src/textos/pt-BR/mira.ts`, `src/interface/painel/avisos/faixa-da-barraca.ts`, `src/interface/telas/barraca/estado-do-artigo.ts`, `src/interface/telas/barraca/marcos-do-artigo.ts`, `src/regras/ferramentas/comum/novidades-da-barraca.ts`
 
 ### ⏳ Tópico 382 — Missões, pedidos e dicas combinando
 - **Status**: Pendente

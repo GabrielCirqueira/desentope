@@ -52,8 +52,7 @@ function ondeArranjar(estado: EstadoDoJogo, precisar: IdDaFerramentaDeGari): str
       ? t('target.atShop')
       : t('target.buyTool', { ferramenta, preco: formatarDinheiro(custo) });
   }
-  if (falta.semRegiao)
-    return t('target.lockedRegion', { ferramenta, regiao: t(`region.${falta.regiao}`) });
+  if (falta.semRegiao) return t(`target.lockedRegion.${falta.regiao}`, { ferramenta });
   const chave = falta.faltam === 1 ? 'target.lockedToolOne' : 'target.lockedTool';
   return t(chave, { ferramenta, areas: falta.areas, faltam: falta.faltam });
 }

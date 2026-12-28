@@ -38,6 +38,26 @@
   filter: grayscale(1);
 }
 
+.artigo-cadeado {
+  position: absolute;
+  top: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  width: calc(44 * var(--u));
+}
+.artigo-cadeado[hidden],
+.escolhido-nivel[hidden],
+.efeito[hidden] {
+  display: none;
+}
+.artigo.fechado {
+  position: relative;
+}
+.artigo.longe img:not(.artigo-cadeado),
+.escolhido.longe .escolhido-topo img {
+  opacity: 0.4;
+  filter: brightness(0);
+}
+
 .escolhido h2 {
   margin: 0 0 calc(14 * var(--u));
   font: 900 calc(66 * var(--u)) / 1 var(--titulo);

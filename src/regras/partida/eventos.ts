@@ -62,6 +62,8 @@ export type EventoDoJogo =
   | { type: 'ferramentaTrocada'; ferramenta: IdDaFerramenta }
   | { type: 'entrouNaRegiao'; regiao: IdDaRegiao; primeiraVez: boolean }
   /** Comprou a ferramenta (nível 1) ou subiu o nível dela. */
+  /** Liberou ferramenta ou o limite de nível subiu. */
+  | { type: 'barracaComNovidade'; ferramentas: IdDaFerramentaDeGari[]; subiuONivel: boolean }
   | { type: 'ferramentaComprada'; ferramenta: IdDaFerramentaDeGari; nivel: number }
   /** Usou o botão com a ferramenta errada para o alvo mirado. */
   | { type: 'ferramentaErrada'; precisar: IdDaFerramentaDeGari }

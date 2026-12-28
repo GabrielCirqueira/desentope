@@ -2,6 +2,7 @@
 import type { ParteDoBolso } from '#regras/comercio/venda';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import type { EstadoDoCarrinho } from '#regras/feira/carga-do-carrinho';
+import type { ParteDaBarraca } from '#regras/ferramentas/comum/novidades-da-barraca';
 import type { ParteDasFerramentas } from '#regras/ferramentas/comum/posse-e-troca';
 import type { ParteDaSugestao } from '#regras/ferramentas/comum/sugestao';
 import type { ParteDoFinal } from '#regras/final/final';
@@ -25,6 +26,7 @@ export interface EstadoDoJogo
     ParteDaMira,
     ParteDoResto,
     ParteDaSugestao,
+    ParteDaBarraca,
     ParteDoLodo,
     ParteDasFerramentas,
     ParteDasRegioes,

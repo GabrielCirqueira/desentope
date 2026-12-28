@@ -405,7 +405,7 @@
 | 378 | Cada lixo no seu lugar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 379 | Ferramentas que liberam por fase | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 380 | Níveis por lugar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
-| 381 | A barraca mostra o que vem depois | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 381 | A barraca mostra o que vem depois | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 382 | Missões, pedidos e dicas combinando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 383 | A saída da Feira se acha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 384 | O final que a Feira merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

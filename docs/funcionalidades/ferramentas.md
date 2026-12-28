@@ -30,6 +30,8 @@ Quem já passou do limite fica com o nível. Partida antiga segue no 10, 15 e 20
 
 Usar a ferramenta errada não tira nada: o jogo diz qual é a certa. Ralo e tampão abrem com qualquer uma.
 
+**Na tela.** A barra de baixo só mostra o que a pessoa tem, com as mesmas teclas. Na barraca, a próxima ferramenta a liberar aparece com cadeado e o que falta; as mais distantes, só a silhueta. No limite, o botão diz "No máximo por aqui" e onde saem mais níveis. Quando algo libera ou o limite sobe, sai um aviso só (`src/regras/ferramentas/comum/novidades-da-barraca.ts`), e, se o dinheiro já cobre a ferramenta nova, a seta leva à barraca.
+
 ## Como funciona
 1. `src/regras/ferramentas/comum/posse-e-troca.ts` guarda o que a pessoa tem e o que está na mão, e sabe quem tira cada material.
 2. `src/regras/ferramentas/comum/gestos.ts` dá o alcance e a potência.
