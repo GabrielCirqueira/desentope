@@ -118,3 +118,6 @@
 
 ### ⏳ Tópico 391 — Ritmo, partidas prontas e entrega
 - **Status**: Pendente
+- **Implementação**: metas novas; 3 partidas prontas do mapa novo (F8); metade das árvores de borda do Parque; luz do Parque regravada; contagem de modelos 226 → 229 (sebe, muro e grade).
+- **Verificação**: `make check` passou (o teste de memória da lama falha às vezes, também antes do lote); versão final gerada; partida do dono (27 s, mapa antigo) e antigas abrem; Ultra na Feira sem queda, no Parque cerca de 5% (medição instável).
+- **Pendente**: **decisão do dono** — `make balance` reprova 14 de 30: Praça 54 min (meta 75–110), cidade 1h44 (125–180), espera até 10 min (8), Pegador 15–24 min em duas ordens (12), venda até 33% (13%). Os ajustes permitidos só encurtam, por isso não foram feitos.
