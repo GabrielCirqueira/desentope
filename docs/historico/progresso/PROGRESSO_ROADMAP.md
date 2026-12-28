@@ -411,7 +411,7 @@
 | 384 | O final que a Feira merece | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 385 | Lama sem barranco preto nem pontas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 386 | Lixo nunca escondido | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
-| 387 | Menos viagens até a caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 387 | Menos viagens até a caçamba | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 388 | Parque claro e com cara própria | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 389 | O que ainda atravessa ou tampa a tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 390 | Textos e números | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

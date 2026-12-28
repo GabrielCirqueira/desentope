@@ -95,6 +95,8 @@ export const CARRINHO = {
   mochilas: 4,
   /** Parado, puxa o lixo recolhido a esta distância. */
   puxadaEmMetros: 6,
+  /** Mochila cheia a esta distância: o lixo voa para ele. É também até onde a venda o leva junto. */
+  despejoEmMetros: 12,
   /** A distância para pegar nas alças. */
   agarradaEmMetros: 2.2,
   /** Empurrando, fica a esta distância à frente da pessoa. */

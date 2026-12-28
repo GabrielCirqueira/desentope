@@ -27,6 +27,8 @@ export type EventoDoJogo =
   /** Um lixo aonde ninguém chega contou como limpo: é defeito do mapa. */
   | { type: 'restoSemAcesso'; alvo: number; x: number; z: number }
   | { type: 'mochilaCheia' }
+  /** A mochila cheia esvaziou no carrinho: quantas peças de cada área voaram. */
+  | { type: 'mochilaNoCarrinho'; porArea: readonly number[] }
   | { type: 'tampaoPuxado' }
   | { type: 'finalAcabou' }
   | { type: 'cenaDaRegiaoAcabou' }

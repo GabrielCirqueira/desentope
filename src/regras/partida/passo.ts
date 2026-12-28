@@ -80,7 +80,7 @@ export function passo(
   registrarMovimento(estado, dtEmSegundos);
   estado.bichos.companhia = !acoes.some((acao) => acao.type === 'cachorroFica');
   const segurarE = acoes.some((acao) => acao.type === 'segurarE');
-  atualizarCarrinho(estado, segurarE, dtEmSegundos);
+  atualizarCarrinho(estado, segurarE, dtEmSegundos, eventos);
   // Empurrando o carrinho, as mãos estão ocupadas.
   const segurado = acoes.some((acao) => acao.type === 'usar') && !estado.carrinho.segurado;
   // Segurar o botão olhando para outro lado não usa nada.

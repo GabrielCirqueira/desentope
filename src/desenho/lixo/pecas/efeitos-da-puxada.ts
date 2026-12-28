@@ -51,7 +51,6 @@ function aguaDe(estado: EstadoDoJogo | null): typeof agua {
   return agua;
 }
 
-/** Tudo que responde a uma puxada na tela. Começa no mesmo quadro do evento. */
 /** O pé de cabra dá um tranco a cada tábua que solta. */
 const EMPURROES_DA_ALAVANCA_POR_SEGUNDO = 2;
 
@@ -107,6 +106,31 @@ function criarReacaoDaPuxada(
   return mexerEm;
 }
 
+function esvaziarParaOCarrinho(
+  tirado: ReturnType<typeof criarPecasTiradas>,
+  evento: EventoDoJogo,
+  estado: EstadoDoJogo,
+): void {
+  if (evento.type !== 'mochilaNoCarrinho') return;
+  for (const [area, quantidade] of evento.porArea.entries()) {
+    if (quantidade <= 0) continue;
+    const material = indiceDaAreaDe(idDoMaterialDe(estado, area));
+    tirado.paraOCarrinho(estado, material, quantidade);
+  }
+}
+
+/** O que se vê sem a ferramenta bater: o grande se mexendo e a mochila indo para o carrinho. */
+function reagirSemFerramenta(
+  evento: EventoDoJogo,
+  estado: EstadoDoJogo,
+  particulas: Particulas,
+  tremor: ReturnType<typeof criarTremorDaCamera>,
+  tirado: ReturnType<typeof criarPecasTiradas>,
+): void {
+  esvaziarParaOCarrinho(tirado, evento, estado);
+  reagirAoGrande(evento, estado, particulas, tremor);
+}
+
 export function criarEfeitosDaPuxada(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -130,16 +154,14 @@ export function criarEfeitosDaPuxada(
   const continuo = criarEfeitosContinuos(cena, camera, ferramenta, particulas);
   const estouros = criarEstouros(particulas, faiscas, tremor);
   let mirado: EstadoDoJogo | null = null;
-
   const mexerEm = criarReacaoDaPuxada(ferramenta, particulas, faiscas, tirado, tremor);
 
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       gestos.reagir(evento, estado);
-      // Batida seca: a ferramenta bate e nada sai.
+      reagirSemFerramenta(evento, estado, particulas, tremor, tirado);
       if (evento.type === 'ferramentaErrada' || evento.type === 'alvoPreso')
         ferramenta.empurrar(EMPURROES_SECOS_POR_SEGUNDO);
-      reagirAoGrande(evento, estado, particulas, tremor);
       if (evento.type === 'tabuaDaLoja') ferramenta.empurrar(EMPURROES_DA_ALAVANCA_POR_SEGUNDO);
       else if (evento.type === 'monteCaiu')
         estouros.caiuEm(estado, evento.alvo, evento.leva, evento.desabou);

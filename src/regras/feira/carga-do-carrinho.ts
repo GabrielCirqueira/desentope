@@ -2,7 +2,9 @@
 
 import { CARRINHO } from '#configuracao/jogador/pontos-de-uso';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 export interface EstadoDoCarrinho {
@@ -49,7 +51,7 @@ export const distanciaPara = (estado: EstadoDoJogo): number =>
 /** O carrinho está nas mãos ou estacionado perto da pessoa (para vender na caçamba). */
 export const jogadorPertoDoCarrinho = (estado: EstadoDoJogo): boolean =>
   carrinhoDisponivel(estado) &&
-  (estado.carrinho.segurado || distanciaPara(estado) <= CARRINHO.puxadaEmMetros);
+  (estado.carrinho.segurado || distanciaPara(estado) <= CARRINHO.despejoEmMetros);
 
 /** Põe o carrinho ao lado da pessoa, solto (ao chegar numa região ou ao ser chamado). */
 export function estacionarCarrinhoNaPessoa(estado: EstadoDoJogo): void {
@@ -69,6 +71,28 @@ export function espacoDoCarrinho(estado: EstadoDoJogo): number {
   )
     return 0;
   return Math.max(0, capacidadeDoCarrinho(estado) - quantidadeDeCarrinhos(estado));
+}
+
+export const carrinhoTemEspaco = (estado: EstadoDoJogo): boolean =>
+  carrinhoDisponivel(estado) && quantidadeDeCarrinhos(estado) < capacidadeDoCarrinho(estado);
+
+const semLugarNaMochila = (estado: EstadoDoJogo): boolean =>
+  pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0;
+
+/** Mochila cheia com o carrinho por perto: o que couber passa para ele, sem parar o trabalho. */
+export function despejarParaOCarrinho(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
+  // No meio de uma venda, quem leva é a caçamba.
+  if (estado.venda.segundos > 0 || !semLugarNaMochila(estado)) return;
+  if (!jogadorPertoDoCarrinho(estado) || !carrinhoTemEspaco(estado)) return;
+  let vaga = capacidadeDoCarrinho(estado) - quantidadeDeCarrinhos(estado);
+  const porArea = estado.backpack.map((quantidade, area) => {
+    const vai = Math.min(vaga, quantidade);
+    vaga -= vai;
+    estado.backpack[area] = quantidade - vai;
+    estado.carrinho.carga[area] = (estado.carrinho.carga[area] ?? 0) + vai;
+    return vai;
+  });
+  eventos.push({ type: 'mochilaNoCarrinho', porArea });
 }
 
 /** Guarda as peças recolhidas: primeiro o carrinho, se ele puxa, e o que sobrar vai à mochila. */

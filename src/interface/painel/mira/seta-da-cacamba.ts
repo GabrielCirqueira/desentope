@@ -2,6 +2,7 @@
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
+import { carrinhoTemEspaco } from '#regras/feira/carga-do-carrinho';
 import { pegarEspacoLivre } from '#regras/lixo/mochila/mochila';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -42,7 +43,10 @@ export function criarSetaDaBussola(pai: HTMLElement) {
   return {
     /** Verdadeiro com a seta na tela. */
     atualizar(estado: EstadoDoJogo): boolean {
-      const cheio = pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0;
+      // Com lugar no carrinho ainda não é hora de vender.
+      const cheio =
+        pegarEspacoLivre(estado, pegarNumerosDe(estado).capacidade) === 0 &&
+        !carrinhoTemEspaco(estado);
       if (!cheio) cheioDesde = -1;
       else if (cheioDesde < 0) cheioDesde = estado.segundosJogados;
       const { meters: metros, graus } = paraCuba(estado);

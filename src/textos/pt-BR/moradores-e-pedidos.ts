@@ -13,6 +13,7 @@ export const textosDosPedidos = {
   'target.cartGrab': 'Pegar o carrinho',
   'target.cartDrop': 'Soltar o carrinho',
   'target.cartRecall': 'Chamar o carrinho',
+  'target.cartCall': 'Segure E: chamar o carrinho',
   'target.toy.swing-1': 'Balançar',
   'target.toy.slide-1': 'Escorregar',
   'target.toy.seesaw-1': 'Gangorra',

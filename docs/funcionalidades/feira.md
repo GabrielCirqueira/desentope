@@ -1,6 +1,8 @@
 # Feira
 A segunda região: barracas para montar, carrinho de mão e fregueses.
 
+**Carrinho.** Com a mochila cheia e o carrinho a até 12 m, o lixo voa para ele sem parar o trabalho; mais longe, a mira diz "Segure E: chamar o carrinho". A seta da caçamba só aparece com os dois cheios, e a venda leva os dois se o carrinho estiver a até 12 m.
+
 ## O que é
 A feira é uma rua fechada por prédios dos quatro lados, com a rua dos carros ao sul, onde não se pisa e não há lama.
 

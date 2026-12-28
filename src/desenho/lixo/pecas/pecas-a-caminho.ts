@@ -9,6 +9,7 @@ import { criarPecasVoando } from '#desenho/lixo/pecas/pecas-voando';
 import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import { ehFerramentaDoGolpe } from '#regras/ferramentas/golpe/golpe';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 const mochila = new Vector3();
 const rolagemDe = new Vector3();
@@ -61,6 +62,20 @@ export function criarPecasTiradas(
       rolagemDe.set(from.x, terreno, from.z);
       rolagemPara.set(estado.jogador.x, terreno, estado.jogador.z);
       rolando.lancar(area, quantidade, rolagemDe, rolagemPara);
+    },
+    /** A mochila esvaziando no carrinho: as peças saem da pessoa e caem nele. */
+    paraOCarrinho(estado: EstadoDoJogo, indiceDaArea: number, quantidade: number): void {
+      const { carrinho, jogador } = estado;
+      camera.updateMatrixWorld();
+      const [x = 0, y = 0, z = 0] = SENSACAO.voando.desvioDaMochila;
+      camera.localToWorld(mochila.set(x, y, z));
+      const chao = dadosDe(estado).terreno.alturaEm(carrinho.x, carrinho.z) ?? jogador.y;
+      rolagemPara.set(
+        carrinho.x,
+        chao + SENSACAO.voando.alturaDaQuedaDoCarrinhoEmMetros,
+        carrinho.z,
+      );
+      voando.lancar(indiceDaArea, quantidade, mochila, rolagemPara, 0, false);
     },
     atualizar(dtEmSegundos: number): void {
       voando.atualizar(dtEmSegundos);

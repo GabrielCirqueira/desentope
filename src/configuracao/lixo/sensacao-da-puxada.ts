@@ -25,6 +25,8 @@ export const SENSACAO = {
     esperaDaGarraEmSegundos: 0.07,
     /** Onde a mochila fica, em relação aos olhos: direita, cima, frente negativa. */
     desvioDaMochila: [0.5, -1, -0.6],
+    /** Onde as peças caem quando a mochila esvazia no carrinho, acima do chão. */
+    alturaDaQuedaDoCarrinhoEmMetros: 0.6,
   },
   /** O monte que está sendo puxado balança, murcha aos poucos e, na última peça, estoura. */
   pile: {

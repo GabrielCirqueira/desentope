@@ -134,7 +134,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 - [x] **384. O final que a Feira merece** 📷
 - [x] **385. Lama sem barranco preto nem pontas** 📷
 - [x] **386. Lixo nunca escondido**
-- [ ] **387. Menos viagens até a caçamba**
+- [x] **387. Menos viagens até a caçamba**
 
 **Bloco 3: Parque e entrega**
 - [ ] **388. Parque claro e com cara própria** 📷

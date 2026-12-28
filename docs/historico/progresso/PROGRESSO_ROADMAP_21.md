@@ -84,8 +84,13 @@
 - **Pendente**: Não visto no jogo (o tópico não pede foto): a altura do lixo acima da lama, o aviso na tela e o cinza do mirado.
 - **Arquivos**: `src/configuracao/jogador/pontos-de-uso.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`, `src/configuracao/painel/painel.ts`, `src/desenho/cena/instancias/reserva-de-instancias.ts`, `src/desenho/lixo/alvos/alvos-da-regiao.ts`, `src/desenho/lixo/alvos/alvos.ts`, `src/desenho/lodo/lama/afinar-embaixo.ts`, `src/interface/estilos/painel/mira.css`, `src/interface/painel/painel.ts`, `src/regras/lixo/alvos/mirar.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/passo.ts`, `src/textos/pt-BR/mira.ts`, `src/interface/painel/mira/recusa.ts`, `src/regras/lixo/alvos/recusa-do-uso.ts`, `testes/regras/lixo/recusa-do-uso.test.ts`
 
-### ⏳ Tópico 387 — Menos viagens até a caçamba
-- **Status**: Pendente
+### ✅ Tópico 387 — Menos viagens até a caçamba
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Mochila cheia com o carrinho a até 12 m passa para ele, com o lixo voando; mais longe, "Segure E: chamar o carrinho" e ele chega em 1 s. A seta da caçamba só aparece com os dois cheios e a venda leva o carrinho a até 12 m. Carga, tempo da venda e bônus iguais.
+- **Verificação**: `make check` passa (fim do bloco 2), com um teste novo: 5 mochilas entre duas vendas e a carga mantida ao salvar e abrir.
+- **Pendente**: Não visto no jogo: o voo para o carrinho, o aviso de chamar e a seta.
+- **Arquivos**: `src/configuracao/jogador/pontos-de-uso.ts`, `src/configuracao/lixo/sensacao-da-puxada.ts`, `src/desenho/lixo/pecas/efeitos-da-puxada.ts`, `src/desenho/lixo/pecas/pecas-a-caminho.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/seta-da-cacamba.ts`, `src/regras/feira/carga-do-carrinho.ts`, `src/regras/feira/carrinho.ts`, `src/regras/partida/eventos.ts`, `src/regras/partida/passo.ts`, `src/som/reacoes/som-de-cada-evento.ts`, `src/textos/pt-BR/moradores-e-pedidos.ts`, `testes/regras/feira/despejo-no-carrinho.test.ts`
 
 ### ⏳ Tópico 388 — Parque claro e com cara própria
 - **Status**: Pendente

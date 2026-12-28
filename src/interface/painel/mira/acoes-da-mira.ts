@@ -71,6 +71,17 @@ function acaoDaFerramenta(
   return { chave: null, chaveDoLugar, texto: t(`tool.${precisar}` as ChaveDoTexto), icone };
 }
 
+/** Pegar, soltar ou chamar com o E. */
+function acaoDoCarrinho(convite: 'grab' | 'drop' | 'recall'): Acao {
+  const chave =
+    convite === 'grab'
+      ? 'target.cartGrab'
+      : convite === 'drop'
+        ? 'target.cartDrop'
+        : 'target.cartRecall';
+  return { chave: 'key.interact', texto: t(chave), vivo: convite === 'recall' };
+}
+
 /** O que dizer do alvo mirado; `undefined` sem alvo. */
 function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
   const dica = pegarDicaDoAlvo(estado);
@@ -114,6 +125,9 @@ export function escolherAcao(estado: EstadoDoJogo): Acao | null {
   if (final !== undefined) return final;
   const rastelo = acaoDoRastelo(estado);
   if (rastelo) return rastelo;
+  const carrinho = conviteDoCarrinho(estado);
+  // Vale mais que o alvo: com a mochila cheia, é o que destrava o trabalho.
+  if (carrinho === 'call') return { chave: null, texto: t('target.cartCall'), vivo: true };
   const alvo = acaoDoAlvo(estado);
   if (alvo !== undefined) return alvo;
   // Esfregando uma mancha, o conserto ao lado não reclama da sujeira que está saindo.
@@ -122,16 +136,7 @@ export function escolherAcao(estado: EstadoDoJogo): Acao | null {
   if (reabertura) return reabertura;
   const mancha = acaoDaMancha(estado);
   if (mancha) return mancha;
-  const carrinho = conviteDoCarrinho(estado);
-  if (carrinho) {
-    const chave =
-      carrinho === 'grab'
-        ? 'target.cartGrab'
-        : carrinho === 'drop'
-          ? 'target.cartDrop'
-          : 'target.cartRecall';
-    return { chave: 'key.interact', texto: t(chave), vivo: carrinho === 'recall' };
-  }
+  if (carrinho) return acaoDoCarrinho(carrinho);
   const brinquedo = brinquedoProximoDaqui(estado);
   if (brinquedo)
     return { chave: 'key.interact', texto: t(`target.toy.${brinquedo}` as ChaveDoTexto) };
