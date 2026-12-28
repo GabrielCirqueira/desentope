@@ -25,6 +25,7 @@
 > - **Lote 18, tópicos 329–347** → [PROGRESSO_ROADMAP_18.md](PROGRESSO_ROADMAP_18.md)
 > - **Lote 19, tópicos 348–365** → [PROGRESSO_ROADMAP_19.md](PROGRESSO_ROADMAP_19.md)
 > - **Lote 20, tópicos 366–376** → [PROGRESSO_ROADMAP_20.md](PROGRESSO_ROADMAP_20.md)
+> - **Lote 21, tópicos 377–391** → [PROGRESSO_ROADMAP_21.md](PROGRESSO_ROADMAP_21.md)
 
 | ID | Tarefa | Status | Detalhes |
 |---|---|---|---|
@@ -400,3 +401,18 @@
 | 374 | Pedaços longe da cara | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 375 | Gente variada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 376 | Conferir uma vez e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
+| 377 | Partida nova com mapa novo, partida antiga intacta | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 378 | Cada lixo no seu lugar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 379 | Ferramentas que liberam por fase | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 380 | Níveis por lugar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 381 | A barraca mostra o que vem depois | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 382 | Missões, pedidos e dicas combinando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 383 | A saída da Feira se acha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 384 | O final que a Feira merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 385 | Lama sem barranco preto nem pontas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 386 | Lixo nunca escondido | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 387 | Menos viagens até a caçamba | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 388 | Parque claro e com cara própria | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 389 | O que ainda atravessa ou tampa a tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 390 | Textos e números | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 391 | Ritmo, partidas prontas e entrega | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

@@ -99,3 +99,6 @@ Só neste lote, no lugar das regras de conferência do `CLAUDE.md`:
 - `make check` uma vez no fim de cada bloco; robô e quadros por segundo uma vez, no 376;
 - o que resistir a 3 tentativas é anotado e fica para depois;
 - mudou o arquivo salvo, os testes de partidas antigas rodam na hora.
+
+## Lote 21: ferramentas por fase (28/12/2026)
+Pedido do dono: cada fase libera só algumas ferramentas, com limite de nível, e o lixo de cada ferramenta nova só aparece na fase dela. Conferência: como no lote 20, com o robô duas vezes (fim do bloco 1 e no 391) e quadros por segundo só no 391.
