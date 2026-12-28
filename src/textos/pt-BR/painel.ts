@@ -1,7 +1,7 @@
 // O que aparece jogando: contador, dinheiro, faixas e dicas.
 
 export const textosDoPainel = {
-  'hud.areaClean': '{nome}: limpo',
+  'hud.areaClean': '{nome}: área limpa',
   'hud.regionClean': 'Total',
   'hud.dirtLeft': 'Sujeira restante',
   'hud.plazaClean': 'Praça limpa',

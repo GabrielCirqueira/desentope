@@ -414,5 +414,5 @@
 | 387 | Menos viagens até a caçamba | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 388 | Parque claro e com cara própria | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 389 | O que ainda atravessa ou tampa a tela | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
-| 390 | Textos e números | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 390 | Textos e números | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 391 | Ritmo, partidas prontas e entrega | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

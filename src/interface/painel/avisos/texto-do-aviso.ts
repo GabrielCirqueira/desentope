@@ -62,16 +62,16 @@ export function avisoDoEvento(evento: EventoDoJogo, dados: DadosDaRegiao): Texto
     case 'lojaAberta': {
       const loja = dados.lojas[evento.indice];
       if (!loja) return null;
-      const nome = t(loja.chaveDoNome as ChaveDoTexto).toUpperCase();
       return {
-        titulo: t('shop.reopened', { nome }),
+        // A frase vem pronta por loja: o gênero não se monta no código.
+        titulo: t(loja.chaveDoNome.replace('shop.', 'shopReopened.') as ChaveDoTexto),
         detalhe: t(`perk.${loja.vantagem}` as ChaveDoTexto),
         tipo: 'loja',
       };
     }
     case 'regiaoAberta':
       return {
-        titulo: t('region.opened', { nome: t(`region.${evento.regiao}`).toUpperCase() }),
+        titulo: t(`regionOpened.${evento.regiao}` as ChaveDoTexto),
         detalhe: '',
         tipo: 'loja',
       };

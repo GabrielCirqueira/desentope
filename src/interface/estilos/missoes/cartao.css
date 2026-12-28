@@ -1,4 +1,4 @@
-/* O cartão fixo das missões, no alto à esquerda. Nenhum texto abaixo de 20 (18 px em 1080p). */
+/* O cartão fixo das missões, no alto à esquerda. Nenhum texto abaixo de 23 (20 px em 1080p). */
 .cartao-missoes {
   position: absolute;
   top: calc(18 * var(--u));
@@ -10,14 +10,14 @@
   color: #14264d;
   border: calc(3 * var(--u)) solid #14264d;
   border-radius: calc(14 * var(--u));
-  font: 600 calc(22 * var(--u)) / 1.2 var(--texto);
+  font: 600 calc(23 * var(--u)) / 1.2 var(--texto);
   pointer-events: none;
 }
 .missoes-titulo {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font: 800 calc(20 * var(--u)) / 1.1 var(--titulo);
+  font: 800 calc(25 * var(--u)) / 1.1 var(--titulo);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #17479e;
@@ -27,11 +27,11 @@
   height: auto;
   padding: 0 calc(7 * var(--u));
   box-sizing: border-box;
-  font-size: calc(20 * var(--u));
+  font-size: calc(23 * var(--u));
   line-height: 1.2;
 }
 .missao-nome {
-  font: 800 calc(25 * var(--u)) / 1.15 var(--titulo);
+  font: 800 calc(27 * var(--u)) / 1.15 var(--titulo);
 }
 .vaga-missao.principal,
 .vaga-missao.perto,
@@ -41,11 +41,11 @@
   border-top: calc(2 * var(--u)) solid rgb(20 38 77 / 25%);
 }
 .missao-lugar {
-  font: 700 calc(20 * var(--u)) / 1.2 var(--texto);
+  font: 700 calc(23 * var(--u)) / 1.2 var(--texto);
   color: #17479e;
 }
 .missao-rotulo {
-  font: 700 calc(20 * var(--u)) / 1.1 var(--titulo);
+  font: 700 calc(23 * var(--u)) / 1.1 var(--titulo);
   letter-spacing: 0.04em;
   color: #4d5a78;
 }
@@ -89,7 +89,7 @@
   margin-left: auto;
   white-space: nowrap;
   font-weight: 800;
-  font-size: calc(20 * var(--u));
+  font-size: calc(23 * var(--u));
 }
 [data-situacao="feita"] .missao-icone {
   background: #2e9e50;

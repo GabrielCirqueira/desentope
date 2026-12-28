@@ -108,8 +108,13 @@
 - **Pendente**: não visto no jogo (tópico sem foto).
 - **Arquivos**: `src/configuracao/feira/montagem-da-barraca.ts`, `src/configuracao/feira/vida-da-feira.ts`, `src/desenho/cena/partes-da-cena.ts`, `src/desenho/cena/tudo-que-se-ve.ts`, `src/desenho/comercio/lixo-caindo-na-cacamba.ts`, `src/desenho/feira/barraca-sendo-montada.ts`, `src/desenho/feira/barracas.ts`, `src/desenho/ferramentas/gancho/pecas-rolando.ts`, `src/desenho/ferramentas/golpe/longe-da-camera.ts`, `src/desenho/ferramentas/pa/pa.ts`, `src/desenho/ferramentas/rastelo/folhas-presas.ts`, `src/desenho/lixo/pecas/pecas-a-caminho.ts`, `src/desenho/lixo/pecas/pecas-voando.ts`, `src/desenho/lodo/cabeca-na-tela.ts`, `src/desenho/objetos-grandes/agua-derramada.ts`, `src/desenho/objetos-grandes/bolas-da-sinuca.ts`, `src/desenho/objetos-grandes/espetaculo.ts`, `src/desenho/objetos-grandes/notas-bolas-e-papeis.ts`, `src/desenho/objetos-grandes/notas-do-piano.ts`, `src/desenho/objetos-grandes/papeis-do-arquivo.ts`, `testes/regras/moradores/gente-variada.test.ts`, `testes/desenho/peca-longe-da-camera.test.ts`
 
-### ⏳ Tópico 390 — Textos e números
-- **Status**: Pendente
+### ✅ Tópico 390 — Textos e números
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: frase pronta por região e por loja (Parque aberto, Mercado reaberto, "Primeiro abra o Parque"); dinheiro inteiro até $100 milhões; cartão de missões com 20 px no mínimo e título de 22 px em 1920 × 1080.
+- **Verificação**: testes de regras, desenho, configuração e som (237 de 238; o de memória da lama falha com a máquina carregada); `make tamanhos` em 4 telas do HUD com 0 problemas.
+- **Pendente**: não visto no jogo (tópico sem foto).
+- **Arquivos**: `src/configuracao/painel/painel.ts`, `src/interface/estilos/missoes/cartao.css`, `src/interface/painel/avisos/texto-do-aviso.ts`, `src/interface/pecas/formatar.ts`, `src/interface/pecas/texto-da-missao.ts`, `src/textos/pt-BR/missoes.ts`, `src/textos/pt-BR/painel.ts`, `src/textos/pt-BR/regioes-e-mapa.ts`
 
 ### ⏳ Tópico 391 — Ritmo, partidas prontas e entrega
 - **Status**: Pendente

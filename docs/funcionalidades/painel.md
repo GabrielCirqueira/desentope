@@ -40,3 +40,5 @@ Exemplo: `src/interface/painel/mira/acoes-da-mira.ts` decide a frase embaixo da 
 - Medidas usam `calc(12 * var(--u))`, e não pixels soltos. É isso que faz o tamanho da interface funcionar.
 - As faixas do alto saem de uma fila só, em `src/interface/painel/avisos/faixas.ts`. Faixa nova entra nela, para não cobrir outra.
 - Depois de mexer, rode `make tamanhos`: ele procura corte e sobreposição em vários tamanhos de tela.
+
+**Dinheiro:** aparece inteiro ($1.912.450) e só é abreviado a partir de $100 milhões. **Frases com gênero** (região ou loja aberta, portão fechado) vêm prontas em `src/textos/pt-BR/`; o código não as monta.

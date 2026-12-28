@@ -1,4 +1,5 @@
 // Escreve números, dinheiro e tempo do jeito que a pessoa lê.
+import { PAINEL } from '#configuracao/painel/painel';
 import { t } from '#textos/textos';
 
 const UNIDADES = [
@@ -13,8 +14,9 @@ export function formatarDecimal(valor: number, digitos = 1): string {
   return String(corte).replace('.', ',');
 }
 
-/** Dinheiro sem o cifrão: 950, 1.284, 1,2 mi. */
+/** Dinheiro sem o cifrão: 950, 1.912.450, 120,5 mi. Inteiro, ele nunca parece parado. */
 export function formatarDinheiro(valor: number): string {
+  if (valor < PAINEL.dinheiroAbreviadoDesde) return formatarQuantidade(valor);
   const unidade = UNIDADES.find((item) => valor >= item.size);
   if (!unidade) return formatarQuantidade(valor);
   return t(unidade.chave, { valor: formatarDecimal(valor / unidade.size) });

@@ -21,8 +21,7 @@ export const textoDoPreco = ({ valor, emAdubo }: PrecoDaMissao): string =>
 
 function textoDaPrisao(prisao: PrisaoDaMissao | null): string {
   if (!prisao) return '';
-  if (prisao.tipo === 'gate')
-    return t('mission.lockedGate', { nome: t(`region.${prisao.regiao}`) });
+  if (prisao.tipo === 'gate') return t(`mission.lockedGate.${prisao.regiao}` as ChaveDoTexto);
   return prisao.faltando === 1
     ? t('mission.lockedArea')
     : t('mission.lockedAreas', { faltando: prisao.faltando });

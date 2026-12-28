@@ -24,6 +24,8 @@ export const PAINEL = {
   riscadoEmSegundos: 5,
   /** Quanto o motivo de a ferramenta não tirar nada fica depois de soltar o botão. */
   recusaEmSegundos: 0.9,
+  /** Abaixo disto o dinheiro aparece inteiro: abreviado, parece parado. */
+  dinheiroAbreviadoDesde: 100_000_000,
   /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
   setaAtrasEmGraus: 150,
   /** O texto de ação só entra depois deste tempo no mesmo alvo. */
