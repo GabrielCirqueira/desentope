@@ -40,6 +40,7 @@ export const UNIFORMES_DO_LODO = {
   uLugarDaAgua: { value: new Vector4(0, 0, 0, 0) },
 };
 
+const PEDACO = BARRANCO.pedaco;
 const numero = (valor: number): string => valor.toFixed(4);
 const cor = (valores: readonly number[]): string => `vec3(${valores.map(numero).join(', ')})`;
 const NA_IMAGEM = `(p - vec2(${numero(LODO.xDaOrigem)}, ${numero(LODO.zDaOrigem)})) / ${numero(LODO.metros)}`;
@@ -56,21 +57,28 @@ vec4 lamaEm(vec2 p) {
   return texture2D(uLama, ${NA_IMAGEM});
 }
 vec4 largaEm(vec2 p) {
-  if (uLamaToda >= 0.) return vec4(uLamaToda, 0., 0., 0.);
+  if (uLamaToda >= 0.) return vec4(uLamaToda, 0., uLamaToda, 0.);
   return texture2D(uLamaLarga, ${NA_IMAGEM});
 }
 vec4 assadaEm(vec2 p) { return texture2D(uLamaAssada, p / ${numero(RELEVO_ASSADO.metros)}); }
 float cobreDaLama(float t) { return smoothstep(.10, .92, t); }
+// Quanto o pedaço pode subir, pelo tanto de lama em volta: o pequeno não vira ponta.
+float tetoDoPedaco(float emVolta) {
+  return mix(${numero(PEDACO.tetoDoPequenoEmMetros)}, ${numero(PEDACO.tetoDoMedioEmMetros)}, smoothstep(${numero(PEDACO.ehMedio.de)}, ${numero(PEDACO.ehMedio.ate)}, emVolta))
+    + smoothstep(${numero(PEDACO.ehGrande.de)}, ${numero(PEDACO.ehGrande.ate)}, emVolta) * ${numero(PEDACO.semTetoEmMetros)};
+}
 // A altura vem da máscara borrada; o corte entre lama e piso, da fina.
 float alturaDaLama(vec2 p, vec4 b) {
   vec4 l = largaEm(p);
   float sobe = smoothstep(${numero(BARRANCO.sobeDesde)}, 1., l.r) * b.r * ${numero(LAMA.grossura)};
-  return (sobe + l.g * ${numero(LAMA.cordaoEmMetros * BARRANCO.parteDoCordao)}) * (1. - l.a);
+  float alta = (sobe + l.g * ${numero(LAMA.cordaoEmMetros * BARRANCO.parteDoCordao)}) * (1. - l.a);
+  return min(alta, tetoDoPedaco(l.b));
 }
 // De 0, na beirada e onde a lama é fina, a 1: quanto o morro sobe do piso até a linha da água.
 float morroDaLama(vec2 p) {
   vec4 l = largaEm(p);
-  return smoothstep(${numero(BARRANCO.sobeDesde)}, ${numero(BARRANCO.passaDaAguaEm)}, l.r) * (1. - l.a);
+  float grande = smoothstep(${numero(PEDACO.ehGrande.de)}, ${numero(PEDACO.ehGrande.ate)}, l.b);
+  return smoothstep(${numero(BARRANCO.sobeDesde)}, ${numero(BARRANCO.passaDaAguaEm)}, l.r) * (1. - l.a) * grande;
 }
 vec3 corDaLama(float alto) {
   vec3 lama = mix(${cor(LAMA.corDoFundo)}, ${cor(LAMA.corDoAlto)}, alto) * uSludgeTint;

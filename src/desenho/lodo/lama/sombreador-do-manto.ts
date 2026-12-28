@@ -1,6 +1,6 @@
 // O sombreador do manto de lama: levanta a malha pela máscara e pinta com a mesma luz do cenário.
 import { LUZ_REALISTA } from '#configuracao/ambiente/luz-realista';
-import { LAMA, MANTO } from '#configuracao/lodo/aparencia-da-lama';
+import { BARRANCO, LAMA, MANTO } from '#configuracao/lodo/aparencia-da-lama';
 import { LODO } from '#configuracao/lodo/lodo';
 import {
   DE_FRENTE,
@@ -125,7 +125,11 @@ void main() {
   ${BRILHO}
   // O fundo molhado espelha o céu; o sol nele não passa de um reflexo claro.
   glow = min(glow, vec3(${glsl(LAMA.brilhoMaximo)})) + skyAt * (1. - tom) * (1. - uCartoon) * ${glsl(LAMA.reflexoDoCeu)};
-  gl_FragColor = vec4(color * (ambient + sun) * RECIPROCAL_PI + glow, 1.);
+  // O lado do barranco, de costas para o sol, não vira uma faixa preta.
+  vec3 doAlto = hemisphereLights[0].skyColor * ${glsl(LUZ_REALISTA.escalaDoAmbiente)} * luzDaSombra(uCartoon)
+    + directionalLights[0].color * max(dot((viewMatrix * vec4(0., 1., 0., 0.)).xyz, directionalLights[0].direction), 0.) * ${glsl(LUZ_REALISTA.escalaDoSol)};
+  vec3 luz = max(ambient + sun, doAlto * ${glsl(BARRANCO.claridadeMinimaDoLado)});
+  gl_FragColor = vec4(color * luz * RECIPROCAL_PI + glow, 1.);
   ${NEBLINA_ENTAO_TOM}
 }`;
 

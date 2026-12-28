@@ -17,18 +17,26 @@ import type { MascaraDaLama } from '#desenho/lodo/mascara/mascara-da-lama';
 const VERTICE =
   'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
-/** O ponto, oito em volta a meio caminho e oito na distância cheia. */
+const emUv = (metros: number): string => (metros / LODO.metros).toFixed(6);
+
+/**
+ * O ponto, oito em volta a meio caminho e oito na distância cheia. No azul vai outra conta, num
+ * disco maior: quanto em volta é lama, para saber o tamanho do pedaço.
+ */
 const FRAGMENTO = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D uFina;
 void main() {
   vec4 soma = texture2D(uFina, vUv) * 2.;
+  float disco = texture2D(uFina, vUv).r;
   for (int i = 0; i < 8; i++) {
     float a = float(i) * .785398;
-    vec2 d = vec2(cos(a), sin(a)) * ${(BARRANCO.metros / LODO.metros).toFixed(6)};
-    soma += texture2D(uFina, vUv + d * .5) + texture2D(uFina, vUv + d);
+    vec2 d = vec2(cos(a), sin(a));
+    soma += texture2D(uFina, vUv + d * ${emUv(BARRANCO.metros / 2)}) + texture2D(uFina, vUv + d * ${emUv(BARRANCO.metros)});
+    disco += texture2D(uFina, vUv + d * ${emUv(BARRANCO.raioDoTamanhoEmMetros * 0.6)}).r;
+    disco += texture2D(uFina, vUv + d * ${emUv(BARRANCO.raioDoTamanhoEmMetros)}).r;
   }
-  gl_FragColor = soma / 18.;
+  gl_FragColor = vec4(soma.r / 18., soma.g / 18., disco / 17., soma.a / 18.);
 }`;
 
 export function criarBorrador(desenhista: WebGLRenderer, { lado, mexido }: MascaraDaLama) {
@@ -51,7 +59,7 @@ export function criarBorrador(desenhista: WebGLRenderer, { lado, mexido }: Masca
   const folha = new Mesh(new PlaneGeometry(2, 2), material);
   folha.frustumCulled = false;
   const camera = new OrthographicCamera();
-  const folga = Math.ceil((BARRANCO.metros * pontos) / LODO.metros) + 1;
+  const folga = Math.ceil((BARRANCO.raioDoTamanhoEmMetros * pontos) / LODO.metros) + 1;
   let mudou = false;
   return {
     textura: alvo.texture,

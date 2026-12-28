@@ -63,6 +63,19 @@ export const BARRANCO = {
   passaDaAguaEm: 0.85,
   /** O cordão da beirada, borrado, fica com esta parte da altura. */
   parteDoCordao: 0.6,
+  /** Disco em que se mede o tamanho do pedaço: quanto dele tem lama. */
+  raioDoTamanhoEmMetros: 0.55,
+  /** Pedaço pequeno é baixo: até 40 cm, rente ao chão; até 1 m, pouco mais; maior, inteiro. */
+  pedaco: {
+    tetoDoPequenoEmMetros: 0.02,
+    tetoDoMedioEmMetros: 0.06,
+    ehMedio: { de: 0.08, ate: 0.35 },
+    ehGrande: { de: 0.56, ate: 0.85 },
+    /** Folga acima da maior lama: com o pedaço grande, o teto não corta nada. */
+    semTetoEmMetros: 0.3,
+  },
+  /** O lado do barranco nunca fica abaixo desta parte da claridade do alto. */
+  claridadeMinimaDoLado: 0.45,
 } as const;
 
 /** A malha fina que dá altura à lama em volta de quem joga. Fora dela, outra mais larga faz o mesmo. */

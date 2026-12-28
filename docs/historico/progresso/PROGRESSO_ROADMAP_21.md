@@ -68,8 +68,13 @@
 - **Pendente**: A cena do Parque e o botão que atravessa até o portão não foram vistos no jogo. A água da Feira já está seca quando a cena começa (os ralos abrem antes), e os fregueses são os que já estão nas barracas.
 - **Arquivos**: `src/aplicacao/abertura/criar-telas.ts`, `src/aplicacao/ciclo/jogo.ts`, `src/aplicacao/partida/depois-do-passo.ts`, `src/aplicacao/partida/sessao.ts`, `src/aplicacao/partida/viagem-entre-regioes.ts`, `src/configuracao/feira/rua-da-feira.ts`, `src/configuracao/final/cena-final.ts`, `src/desenho/feira/lampadas-das-barracas.ts`, `src/desenho/jogador/camera.ts`, `src/interface/estilos/telas/final.css`, `src/interface/painel/avisos/foto-da-regiao.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/mira.ts`, `src/interface/painel/painel.ts`, `src/interface/telas/progresso/resultado-da-praca.ts`, `src/regras/final/final-ocupado.ts`, `src/regras/final/final.ts`, `src/regras/parque/brinquedos.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/eventos.ts`, `src/regras/partida/partida-salva.ts`, `src/som/reacoes/som-de-cada-evento.ts`, `src/textos/pt-BR/brinquedos-e-final.ts`, `src/regras/final/cena-da-regiao.ts`, `testes/regras/final/cena-da-regiao.test.ts`
 
-### ⏳ Tópico 385 — Lama sem barranco preto nem pontas
-- **Status**: Pendente
+### ✅ Tópico 385 — Lama sem barranco preto nem pontas
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: O lado do barranco tem no mínimo 45% da claridade do alto; sobra de até 40 cm fica com 2 cm, de até 1 m com 6 cm, e a lama grande continua grossa (o tamanho é medido na cópia borrada da máscara, sem custo por quadro a mais).
+- **Verificação**: Tipos e testes do desenho; fotos da Feira e da Praça com beirada grande e três sobras em `docs/historico/progresso/fotos/lote-21/385/`. O teste de memória da máscara falhou duas vezes com a máquina ocupada e passou três vezes sozinho.
+- **Pendente**: As sobras ainda têm dentes finos nas laterais; arredondar o corte da malha não mudou nada na foto, e o dente parece vir da grade da lama. A beirada grande foi vista de um ângulo só.
+- **Arquivos**: `src/configuracao/lodo/aparencia-da-lama.ts`, `src/desenho/lodo/lama/leitura-da-lama.ts`, `src/desenho/lodo/lama/sombreador-do-manto.ts`, `src/desenho/lodo/mascara/borrar-mascara.ts`
 
 ### ⏳ Tópico 386 — Lixo nunca escondido
 - **Status**: Pendente
