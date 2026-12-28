@@ -9,17 +9,6 @@ export const MONTAGEM_DA_BARRACA = {
   ],
   /** A lona estica e volta. */
   esticar: { inicioEmSegundos: 1, fimEmSegundos: 1.3, parte: 0.08 },
-  /** A mercadoria cai no tampo nos últimos 0,3 s. */
-  mercadorias: {
-    inicioEmSegundos: 1.3,
-    quedaEmMetros: 0.3,
-    quantidade: 7,
-    raioEmMetros: 0.1,
-    espalhamentoEmMetros: 0.5,
-    /** A altura do tampo, em partes da altura da barraca. */
-    parteDoTopo: 0.42,
-    cores: { 'stall-fruit': 0xd8322a, 'stall-fish': 0x8fb8d0, 'stall-pastel': 0xf2c14e },
-  },
   /** Acima de qualquer barraca: nada é cortado. */
   abertoEmMetros: 100,
   /** As marteladas, em segundos depois de começar. */

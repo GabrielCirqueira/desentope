@@ -15,7 +15,7 @@ import { type Material, pegarMaterial } from '#configuracao/lixo/materiais';
 import { type Area, type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
-import { afastarDaCamera, maiorTamanho } from '#desenho/ferramentas/golpe/longe-da-camera';
+import { limitarPedaco } from '#desenho/ferramentas/golpe/longe-da-camera';
 
 interface Voo {
   /** De 0 a 1; 1 é livre. */
@@ -105,14 +105,11 @@ function colocar(
     segurado * ELEVACAO_SEGURADA_EM_METROS;
   posicao.addScaledVector(voo.desvio, Math.sin(Math.PI * viagem));
   const { escalaInicial, escalaFinal } = SENSACAO.voando;
-  let encolhimento = voo.escala * (escalaInicial + (escalaFinal - escalaInicial) * t);
-  if (voo.golpe) {
-    const longe = afastarDaCamera(posicao, camera);
-    encolhimento = Math.min(encolhimento, maiorTamanho(longe, camera) / tamanhoEmMetros);
-  }
+  const encolhimento = voo.escala * (escalaInicial + (escalaFinal - escalaInicial) * t);
   const esticar = 1 + estilo.esticar * (estilo.segurada > 0 ? segurado : Math.max(0, 1 - t * 4));
   tamanho.set(encolhimento, encolhimento * esticar, encolhimento);
   if (t >= 1) tamanho.setScalar(0);
+  limitarPedaco(posicao, tamanho, tamanhoEmMetros, camera);
   giro.setFromEuler(euler.set(t * voo.rodopio, t * voo.rodopio * 2, 0));
   return matriz.compose(posicao, giro, tamanho);
 }

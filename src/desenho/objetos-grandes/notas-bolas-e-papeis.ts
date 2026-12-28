@@ -1,6 +1,6 @@
 // Notas do piano, bolas da sinuca e papéis do arquivo. Cada um é uma instância só, criada na
 // carga; nada nasce no meio da partida.
-import type { Scene } from 'three';
+import type { PerspectiveCamera, Scene } from 'three';
 import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';
 import { criarDerramamento } from '#desenho/objetos-grandes/agua-derramada';
 import { criarBolas } from '#desenho/objetos-grandes/bolas-da-sinuca';
@@ -10,11 +10,11 @@ import { pegarAguaDaPracaEmMetros } from '#regras/agua/agua';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 
-export function criarExtrasDoGrande(cena: Scene) {
-  const notas = criarNotas(cena);
-  const bolas = criarBolas(cena);
-  const papeis = criarPapeis(cena);
-  const derramamento = criarDerramamento(cena);
+export function criarExtrasDoGrande(cena: Scene, camera: PerspectiveCamera) {
+  const notas = criarNotas(cena, camera);
+  const bolas = criarBolas(cena, camera);
+  const papeis = criarPapeis(cena, camera);
+  const derramamento = criarDerramamento(cena, camera);
   const porModelo: Record<string, typeof notas | undefined> = {
     'water-tank': derramamento,
     piano: notas,

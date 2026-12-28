@@ -1,8 +1,20 @@
 // Madeira, pneu e metal puxados pelo gancho: saem do monte um atrás do outro e vêm rolando até a pessoa.
-import { Box3, Euler, InstancedMesh, Matrix4, Mesh, Quaternion, type Scene, Vector3 } from 'three';
+
+import {
+  Box3,
+  Euler,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  type PerspectiveCamera,
+  Quaternion,
+  type Scene,
+  Vector3,
+} from 'three';
 import { DESENHO_DO_GANCHO } from '#configuracao/ferramentas/gancho/gancho-na-tela';
 import { type IdDoMaterial, MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { limitarPedaco } from '#desenho/ferramentas/golpe/longe-da-camera';
 
 const ROLAGEM = DESENHO_DO_GANCHO.rolagem;
 export const ROLANDO: readonly IdDoMaterial[] = ['wood', 'tires', 'metal'];
@@ -68,7 +80,7 @@ function criarPortador(
   };
 }
 
-function rolarMatriz(rolagem: Rolagem, portador: Portador): Matrix4 {
+function rolarMatriz(rolagem: Rolagem, portador: Portador, camera: PerspectiveCamera): Matrix4 {
   const t = rolagem.segundos / ROLAGEM.segundos;
   if (t < 0 || t >= 1) return matriz.makeScale(0, 0, 0);
   posicao.lerpVectors(rolagem.from, rolagem.to, t);
@@ -83,10 +95,15 @@ function rolarMatriz(rolagem: Rolagem, portador: Portador): Matrix4 {
   giro.setFromEuler(euler.set(metros / portador.raio, rumo, 0));
   const encolhimento = Math.max(0, t - ROLAGEM.encolhimentoDe) / (1 - ROLAGEM.encolhimentoDe);
   tamanho.setScalar(ROLAGEM.escala * (1 + (ROLAGEM.escalaFinal - 1) * encolhimento));
+  limitarPedaco(posicao, tamanho, portador.raio * 2, camera);
   return matriz.compose(posicao, giro, tamanho).multiply(lugar.copy(portador.posicao));
 }
 
-export function criarPecasRolando(cena: Scene, modelos: AcervoDeModelos) {
+export function criarPecasRolando(
+  cena: Scene,
+  camera: PerspectiveCamera,
+  modelos: AcervoDeModelos,
+) {
   const portadores = MATERIAIS.filter(({ id }) => ROLANDO.includes(id)).flatMap((area) =>
     area.modelosDoLixo.map((nome) => criarPortador(cena, modelos, area.id, nome)),
   );
@@ -112,7 +129,7 @@ export function criarPecasRolando(cena: Scene, modelos: AcervoDeModelos) {
         if (!ocupado) continue;
         for (const [indice, rolagem] of portador.rolos.entries()) {
           rolagem.segundos = Math.min(ROLAGEM.segundos, rolagem.segundos + dtEmSegundos);
-          const colocado = rolarMatriz(rolagem, portador);
+          const colocado = rolarMatriz(rolagem, portador, camera);
           for (const malha of portador.meshes) {
             malha.setMatrixAt(indice, colocado);
             malha.instanceMatrix.needsUpdate = true;

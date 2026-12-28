@@ -128,7 +128,7 @@ function criarUma(
   new Box3().setFromObject(modelo).getSize(tamanho);
   const transparente = regra.plant ? null : criarBarracaTransparente(modelo);
   const marca = transparente?.modelo ?? criarCova(regra, y, sujeira);
-  const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, regra.inteiro, y);
+  const montagem = regra.plant ? null : criarMontagemDaBarraca(modelo, y);
   const planta = regra.plant ? criarMontagemDaPlanta(grupo, modelo) : null;
   const segundos = regra.plant ? PLANTIO.crescimentoEmSegundos : MONTAGEM_DA_BARRACA.segundos;
   grupo.add(modelo, marca);

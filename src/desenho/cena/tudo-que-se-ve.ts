@@ -58,7 +58,7 @@ export function criarPartes(
   const impactos = criarImpactos(todoLugar, modelos);
   const efeitos = criarEfeitosDaPuxada(todoLugar, camera, modelos, ferramenta, MATERIAIS.length);
   const atualizarMao = criarFerramentaDaMao(ferramenta);
-  const objetosGrandes = criarObjetosGrandes(todoLugar, modelos, impactos, efeitos);
+  const objetosGrandes = criarObjetosGrandes(todoLugar, camera, modelos, impactos, efeitos);
   const raros = criarRaros(cena, camera, modelos);
   const final = criarFinal(cena, todoLugar, modelos);
   const pararDeSeguir = seguirTamanhoDaJanela(desenhista, camera, ferramenta, ajuste);

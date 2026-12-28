@@ -24,7 +24,7 @@ export function criarPecasTiradas(
   quantidadeDeAreas: number,
 ) {
   const voando = criarPecasVoando(cena, camera, modelos, quantidadeDeAreas);
-  const rolando = criarPecasRolando(cena, modelos);
+  const rolando = criarPecasRolando(cena, camera, modelos);
 
   /** Até a mochila, ou ao bocal da sucção. */
   function voar(

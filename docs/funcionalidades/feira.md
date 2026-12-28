@@ -24,7 +24,7 @@ A feira tem 6 áreas, com dois materiais misturados em cada uma. O lodo é marro
 
 **Rua.** Um arco "Rua da Feira" fica logo depois do portão, e as lojas têm placas próprias: Hortifrúti, Peixaria, Pastel, Queijos, Temperos, Grãos e Caldo de cana. Entre os lugares vazios há 6 barracas velhas, tortas na lama, que barram a passagem e endireitam quando a área mais perto fica limpa. Cada barraca montada acende um varal de lâmpadas.
 
-Com barraca montada, os fregueses andam de uma para outra, cada um nas barracas longe de quem tem o mesmo modelo, e o vendedor de peixe grita de vez em quando.
+Com barraca montada, os fregueses andam de uma para outra, cada um nas barracas longe de quem tem o mesmo modelo, e o vendedor de peixe grita de vez em quando. Quem vende nas quatro barracas de uma quadra é sempre gente diferente.
 
 ## Como funciona
 1. `src/regras/feira/barracas.ts` soma o que as barracas montadas dão.

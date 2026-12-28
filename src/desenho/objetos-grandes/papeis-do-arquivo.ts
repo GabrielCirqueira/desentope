@@ -1,16 +1,23 @@
 // Os papéis que voam do arquivo.
 
-import { DoubleSide, MeshBasicMaterial, PlaneGeometry, type Scene } from 'three';
+import {
+  DoubleSide,
+  MeshBasicMaterial,
+  type PerspectiveCamera,
+  PlaneGeometry,
+  type Scene,
+} from 'three';
 import { ESPETACULO_DO_GRANDE } from '#configuracao/objetos-grandes/espetaculo';
 import { criarEspetaculo } from '#desenho/objetos-grandes/espetaculo';
 import { provisorio } from '#desenho/objetos-grandes/peca-provisoria';
 
-export function criarPapeis(cena: Scene) {
+export function criarPapeis(cena: Scene, camera: PerspectiveCamera) {
   const p = ESPETACULO_DO_GRANDE.papeis;
   const geometria = new PlaneGeometry(p.larguraEmMetros, p.alturaEmMetros);
   const material = new MeshBasicMaterial({ color: p.cor, side: DoubleSide });
   const mostrar = criarEspetaculo(
     cena,
+    camera,
     geometria,
     material,
     p.quantidade,

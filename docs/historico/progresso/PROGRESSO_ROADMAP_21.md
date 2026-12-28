@@ -100,8 +100,13 @@
 - **Pendente**: As árvores do modelo têm copa pardacenta mesmo no Parque limpo; o contraste foi julgado no olho, sem medir os 25%, e o monte de lama é o que menos se destaca.
 - **Arquivos**: `public/baked/light.bin`, `public/baked/light.json`, `src/configuracao/jogador/paredes.ts`, `src/configuracao/regioes/aparencia-das-regioes.ts`, `src/configuracao/regioes/mapas/region-park.json`, `src/desenho/lodo/regioes/lama-da-regiao.ts`, `testes/configuracao/regioes/mapa-fechado.test.ts`, `testes/regras/jogador/paredes.test.ts`
 
-### ⏳ Tópico 389 — O que ainda atravessa ou tampa a tela
-- **Status**: Pendente
+### ✅ Tópico 389 — O que ainda atravessa ou tampa a tela
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: as bolas eram a mercadoria solta da barraca montada, removida; o recuo do Escovão passou a contar barraca montada e portão; toda peça que voa usa o mesmo limite de 1,2 m e 15%; vendedores de uma quadra são quatro modelos diferentes.
+- **Verificação**: testes de regras, desenho, configuração e som (238); tipos, Biome e arrumação sem problema.
+- **Pendente**: não visto no jogo (tópico sem foto).
+- **Arquivos**: `src/configuracao/feira/montagem-da-barraca.ts`, `src/configuracao/feira/vida-da-feira.ts`, `src/desenho/cena/partes-da-cena.ts`, `src/desenho/cena/tudo-que-se-ve.ts`, `src/desenho/comercio/lixo-caindo-na-cacamba.ts`, `src/desenho/feira/barraca-sendo-montada.ts`, `src/desenho/feira/barracas.ts`, `src/desenho/ferramentas/gancho/pecas-rolando.ts`, `src/desenho/ferramentas/golpe/longe-da-camera.ts`, `src/desenho/ferramentas/pa/pa.ts`, `src/desenho/ferramentas/rastelo/folhas-presas.ts`, `src/desenho/lixo/pecas/pecas-a-caminho.ts`, `src/desenho/lixo/pecas/pecas-voando.ts`, `src/desenho/lodo/cabeca-na-tela.ts`, `src/desenho/objetos-grandes/agua-derramada.ts`, `src/desenho/objetos-grandes/bolas-da-sinuca.ts`, `src/desenho/objetos-grandes/espetaculo.ts`, `src/desenho/objetos-grandes/notas-bolas-e-papeis.ts`, `src/desenho/objetos-grandes/notas-do-piano.ts`, `src/desenho/objetos-grandes/papeis-do-arquivo.ts`, `testes/regras/moradores/gente-variada.test.ts`, `testes/desenho/peca-longe-da-camera.test.ts`
 
 ### ⏳ Tópico 390 — Textos e números
 - **Status**: Pendente

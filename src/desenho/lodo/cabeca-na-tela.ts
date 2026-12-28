@@ -3,6 +3,7 @@ import { Box3, type Object3D, type PerspectiveCamera, Vector3 } from 'three';
 import { JOGADOR } from '#configuracao/jogador/corpo';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { ESCOVAO_NA_TELA as TELA } from '#configuracao/lodo/sensacao-de-limpar';
+import { dentroDeParedeQueMuda } from '#regras/jogador/paredes-que-mudam';
 import { recolherProximoDaqui } from '#regras/lixo/alvos/grade-de-alvos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -11,7 +12,7 @@ const proximos: number[] = [];
 
 /** A borda da frente encosta em parede, carro, monte ou objeto grande neste ponto? */
 function encosta(estado: EstadoDoJogo, x: number, z: number): boolean {
-  if (dadosDe(estado).obstaculos.batidas(x, z)) return true;
+  if (dadosDe(estado).obstaculos.batidas(x, z) || dentroDeParedeQueMuda(estado, x, z)) return true;
   recolherProximoDaqui(estado.alvos, x, z, proximos);
   return proximos.some((indice) => {
     const alvo = estado.alvos[indice];

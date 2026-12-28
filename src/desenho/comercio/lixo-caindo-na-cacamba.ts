@@ -13,6 +13,7 @@ import { VENDENDO } from '#configuracao/comercio/venda';
 import { DESENHO_DA_VENDA } from '#configuracao/jogador/pontos-de-uso';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { limitarPedaco, medirModelo } from '#desenho/ferramentas/golpe/longe-da-camera';
 
 const matriz = new Matrix4();
 const posicao = new Vector3();
@@ -31,12 +32,14 @@ interface Voo {
 interface Portador {
   meshes: InstancedMesh[];
   voos: Voo[];
+  /** A maior medida do modelo, em metros. */
+  tamanhoEmMetros: number;
 }
 
 function criarPortador(cena: Scene, modelos: AcervoDeModelos, indiceDaArea: number): Portador {
   const meshes: InstancedMesh[] = [];
   const nome = MATERIAIS[indiceDaArea]?.modelosDoLixo[0];
-  if (!nome) return { meshes, voos: [] };
+  if (!nome) return { meshes, voos: [], tamanhoEmMetros: 0 };
   modelos.pegarModelo(nome).traverse((filho) => {
     if (!(filho instanceof Mesh)) return;
     const malha = new InstancedMesh(filho.geometry, filho.material, DESENHO_DA_VENDA.pecasMaximas);
@@ -50,7 +53,7 @@ function criarPortador(cena: Scene, modelos: AcervoDeModelos, indiceDaArea: numb
     to: new Vector3(),
     rodopio: 0,
   }));
-  return { meshes, voos };
+  return { meshes, voos, tamanhoEmMetros: medirModelo(modelos.pegarModelo(nome)) };
 }
 
 export function criarVooDaVenda(cena: Scene, camera: PerspectiveCamera, modelos: AcervoDeModelos) {
@@ -72,6 +75,7 @@ export function criarVooDaVenda(cena: Scene, camera: PerspectiveCamera, modelos:
     posicao.lerpVectors(from, ate, Math.max(0, t));
     posicao.y += Math.sin(Math.PI * Math.max(0, t)) * DESENHO_DA_VENDA.arcoEmMetros;
     tamanho.setScalar(t < 0 ? 0 : DESENHO_DA_VENDA.escalaDaPeca * Math.min(1, 0.4 + t * 2));
+    limitarPedaco(posicao, tamanho, portador.tamanhoEmMetros, camera);
     giro.setFromEuler(euler.set(t * rodopio, rodopio, t * rodopio * 0.7));
     matriz.compose(posicao, giro, tamanho);
     for (const malha of portador.meshes) malha.setMatrixAt(indice, matriz);

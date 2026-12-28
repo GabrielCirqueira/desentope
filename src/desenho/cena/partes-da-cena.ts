@@ -147,6 +147,7 @@ export function criarLimpando(
 /** O objeto grande voa até o caminhão, que balança quando ele pousa. */
 export function criarObjetosGrandes(
   cena: Scene,
+  camera: PerspectiveCamera,
   modelos: AcervoDeModelos,
   impactos: ReturnType<typeof criarImpactos>,
   efeitos: ReturnType<typeof criarEfeitosDaPuxada>,
@@ -155,7 +156,7 @@ export function criarObjetosGrandes(
     impactos.batidaDoCaminhao();
     efeitos.pousar(lugar, area);
   });
-  const extras = criarExtrasDoGrande(cena);
+  const extras = criarExtrasDoGrande(cena, camera);
   return {
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       voos.reagir(evento, estado);

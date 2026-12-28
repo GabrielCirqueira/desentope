@@ -1,10 +1,12 @@
 // A pá: mergulha, sobe com o torrão crescendo e joga por cima do ombro.
+
 import { Group, type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DA_PA, type DesvioDaPose } from '#configuracao/ferramentas/pa/pa-na-tela';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import type { DesvioDaMao } from '#desenho/ferramentas/comum/comportamento';
 import type { DesenhoDaFerramenta } from '#desenho/ferramentas/comum/ferramenta-na-mao';
+import { limitarPedaco, medirModelo } from '#desenho/ferramentas/golpe/longe-da-camera';
 import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
@@ -39,7 +41,13 @@ export function misturarPose(
 
 /** Um torrão de cada material, para a lâmina e para o ar. */
 function criarTorroes(modelos: AcervoDeModelos): Map<Torrao, Object3D> {
-  return new Map(TORROES.map((id) => [id, modelos.pegarModelo(DESENHO_DA_PA.torroes[id]).clone()]));
+  return new Map(
+    TORROES.map((id) => {
+      const torrao = modelos.pegarModelo(DESENHO_DA_PA.torroes[id]).clone();
+      torrao.userData.medidaEmMetros = medirModelo(torrao);
+      return [id, torrao];
+    }),
+  );
 }
 
 /** A pá com um torrão preso à lâmina, que nasce escondido. */
@@ -109,6 +117,7 @@ function moverTorrao(
   const { escalaDoVoo } = DESENHO_DA_PA;
   const escalaDoFimDoVoo = arremessado ? escalaDoVoo : DESENHO_DA_PA.escalaDoFimDoVoo;
   objeto.scale.setScalar(tamanho * (escalaDoVoo + (escalaDoFimDoVoo - escalaDoVoo) * t));
+  limitarPedaco(objeto.position, objeto.scale, objeto.userData.medidaEmMetros as number, camera);
 }
 
 export function criarDesenhoDaPa(

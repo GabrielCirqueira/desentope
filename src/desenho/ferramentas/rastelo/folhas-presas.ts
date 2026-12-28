@@ -5,6 +5,7 @@ import { type PerspectiveCamera, type Scene, Vector3 } from 'three';
 import { DESENHO_DO_RASTELO } from '#configuracao/ferramentas/rastelo/folhas-no-rastelo';
 import { SENSACAO } from '#configuracao/lixo/sensacao-da-puxada';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
+import { limitarPedaco, medirModelo } from '#desenho/ferramentas/golpe/longe-da-camera';
 import { criarFolhas, parteMisturada } from '#desenho/ferramentas/rastelo/malha-das-folhas';
 import {
   euler,
@@ -72,6 +73,13 @@ function criarAmontoado(cena: Scene, modelos: AcervoDeModelos) {
   return amontoado;
 }
 
+/** Onde as folhas soltas vão parar. */
+function mirarNaMochila(camera: PerspectiveCamera): void {
+  const [x = 0, y = 0, z = 0] = SENSACAO.voando.desvioDaMochila;
+  camera.updateMatrixWorld();
+  camera.localToWorld(mochila.set(x, y, z));
+}
+
 export function criarAmontoadoDoRastelo(
   cena: Scene,
   camera: PerspectiveCamera,
@@ -89,13 +97,17 @@ export function criarAmontoadoDoRastelo(
   let parteDaMistura = 0;
   let decorrido: number = DESENHO_DO_RASTELO.vooEmSegundos;
 
+  const medidaDaFolha = medirModelo(modelos.pegarModelo(DESENHO_DO_RASTELO.modeloDaFolha));
   const desenhar = (quantidade: number, noVoo: boolean): void => {
     let simples = 0;
     let misturado = 0;
     for (let i = 0; i < quantidade; i++) {
       if (rodopiando) folhaDoRedemoinho(i, centro, tempo);
       else folhaDoDescanso(i, centro, enchimento);
-      if (noVoo) voarFolha(i, decorrido);
+      if (noVoo) {
+        voarFolha(i, decorrido);
+        limitarPedaco(posicao, tamanho, medidaDaFolha, camera);
+      }
       matriz.compose(posicao, giro.setFromEuler(euler), tamanho);
       // Garrafas e papéis aparecem no meio das folhas, na mesma proporção.
       if (i < quantidade * parteDaMistura) garrafas?.setMatrixAt(misturado++, matriz);
@@ -130,11 +142,7 @@ export function criarAmontoadoDoRastelo(
       amontoado.scale.setScalar(Math.max(enchimento, 0.01) * DESENHO_DO_RASTELO.escalaDoAmontoado);
       decorrido += dtEmSegundos;
       const noVoo = quantidade === 0 && decorrido < DESENHO_DO_RASTELO.vooEmSegundos;
-      if (noVoo) {
-        const [x = 0, y = 0, z = 0] = SENSACAO.voando.desvioDaMochila;
-        camera.updateMatrixWorld();
-        camera.localToWorld(mochila.set(x, y, z));
-      }
+      if (noVoo) mirarNaMochila(camera);
       desenhar(noVoo ? voando : quantidade, noVoo);
     },
   };

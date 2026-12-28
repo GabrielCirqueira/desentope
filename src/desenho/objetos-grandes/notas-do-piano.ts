@@ -4,6 +4,7 @@ import {
   BoxGeometry,
   type BufferGeometry,
   MeshBasicMaterial,
+  type PerspectiveCamera,
   type Scene,
   SphereGeometry,
 } from 'three';
@@ -23,7 +24,7 @@ function geometriaDoBilhete(tamanho: number): BufferGeometry {
   return mergeGeometries([cabeca, caule, marca]);
 }
 
-export function criarNotas(cena: Scene) {
+export function criarNotas(cena: Scene, camera: PerspectiveCamera) {
   const {
     quantidade,
     segundos,
@@ -36,6 +37,7 @@ export function criarNotas(cena: Scene) {
   const material = new MeshBasicMaterial({ color: cor });
   const mostrar = criarEspetaculo(
     cena,
+    camera,
     geometriaDoBilhete(tamanhoEmMetros),
     material,
     quantidade,

@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { montarEstado } from '#aplicacao/desenvolvimento/receita-do-palco';
 import { COMPRAS } from '#configuracao/feira/fregueses';
+import { ENFEITES_DA_BARRACA } from '#configuracao/feira/vida-da-feira';
 import { ENTRE_IGUAIS_EM_METROS, MORADORES, PASSANTES } from '#configuracao/moradores/moradores';
 import { COMPANHIA } from '#configuracao/moradores/moradores-na-tela';
 import { poseDaFreguesa, poseDoMorador, poseDoPassante } from '#regras/moradores/moradores';
@@ -47,4 +48,17 @@ it.each(['plaza', 'market'] as const)('%s: iguais ficam a 15 metros ou mais', (r
       }
   }
   expect([...perto].slice(0, 12)).toEqual([]);
+});
+
+it('feira: quem vende em barracas vizinhas nunca é do mesmo modelo', () => {
+  const { consertos } = dadosDe(montarEstado({ regiao: 'market', areas: 8, limpo: 100 }));
+  const vendedores = consertos.map(({ x, z }, i) => ({
+    modelo: ENFEITES_DA_BARRACA.vendedores[i % ENFEITES_DA_BARRACA.vendedores.length],
+    x,
+    z,
+  }));
+  for (const [i, a] of vendedores.entries())
+    for (const b of vendedores.slice(i + 1))
+      if (a.modelo === b.modelo)
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(ENTRE_IGUAIS_EM_METROS);
 });

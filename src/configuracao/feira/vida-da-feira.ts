@@ -21,7 +21,19 @@ export const ENFEITES_DA_BARRACA = {
   /** Deslocamento em relação ao centro da barraca, em metros (x, z). */
   desvioDoCaixote: [1.7, 0.6] as const,
   desvioDaEscala: [-1.6, 0.5] as const,
-  /** Quem vende atrás de cada barraca: alterna entre estes modelos, de frente para a rua. */
-  vendedores: ['baker', 'man', 'grandma'] as readonly NomeDoModelo[],
+  /**
+   * Quem vende atrás de cada barraca, de frente para a rua, na ordem das barracas. As quatro de uma
+   * quadra são diferentes: iguais ficam a mais de 15 metros.
+   */
+  vendedores: [
+    'baker',
+    'man',
+    'baker',
+    'man',
+    'grandma',
+    'kid',
+    'grandma',
+    'kid',
+  ] as readonly NomeDoModelo[],
   desvioDoVendedor: [0, -1.1] as const,
 } as const;

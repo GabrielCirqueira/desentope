@@ -33,3 +33,5 @@ Exemplo: o papel picado não cria papel na hora. Uma reserva nasce no carregamen
 - Nada pode ser criado a cada quadro: nem objeto, nem vetor, nem lista. Isso vira engasgo.
 - Tudo que pisca ou brilha forte precisa perguntar a `src/desenho/qualidade/reduzir-brilhos.ts` quanto sobra. É uma opção de acessibilidade.
 - Coisas iguais, como flores e papéis, saem numa chamada de desenho só. Veja `docs/arquitetura/desempenho.md`.
+
+**Peça que voa:** nenhuma chega a menos de 1,2 m da câmera nem passa de 15% da altura da tela (`src/desenho/ferramentas/golpe/longe-da-camera.ts`). Vale para o que vai à mochila, à caçamba e ao carrinho, para o torrão da pá, as folhas, a madeira que rola e os papéis.
