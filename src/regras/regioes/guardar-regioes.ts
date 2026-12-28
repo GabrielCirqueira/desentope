@@ -55,8 +55,8 @@ export const tirarLugar = (estado: EstadoDoJogo): LugarDaRegiao => ({
 });
 
 /** Região que ninguém visitou: sem alvos nem lodo até os tópicos 186 e 191 a encherem. */
-export function criarLugar(id: IdDaRegiao, semente: number): LugarDaRegiao {
-  const dados = dadosDaRegiao(id);
+export function criarLugar(id: IdDaRegiao, semente: number, versaoDoMapa: number): LugarDaRegiao {
+  const dados = dadosDaRegiao(id, versaoDoMapa);
   const alvos = criarAlvos(dados);
   colocarAlvos(dados, alvos, semente);
   const lodo = criarLodo(dados, alvos);

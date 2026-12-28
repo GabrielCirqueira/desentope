@@ -2,7 +2,6 @@
 
 import type { NiveisDaMelhoria } from '#configuracao/comercio/melhorias';
 import { FINAL } from '#configuracao/final/cena-final';
-import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDoRaro } from '#configuracao/raros/raros';
 import { pegarNivelDaAgua } from '#regras/agua/agua';
 import type { NumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
@@ -75,7 +74,7 @@ export interface Retrato {
 }
 
 export function tirarRetrato(estado: EstadoDoJogo): Retrato {
-  const comeco = criarAlvosColocados(estado.semente);
+  const comeco = criarAlvosColocados(estado.semente, estado.versaoDoMapa);
   const moveu: AlvoDoMoveu[] = [];
   // A praça vai nos campos de sempre, esteja a pessoa nela ou em outra região.
   const praca = lugarDe(estado, 'plaza') ?? {
@@ -99,7 +98,7 @@ export function tirarRetrato(estado: EstadoDoJogo): Retrato {
     semente: estado.semente,
     grandeTrocado: estado.grandeTrocado === true,
     regado: Object.keys(estado.rega.regado).map(Number),
-    versaoDoMapa: SALVAMENTO.versaoDoMapa,
+    versaoDoMapa: estado.versaoDoMapa,
     alvos: praca.alvos.map(salvarAlvo),
     moveu,
     lodo: codificarLodo(praca.lodo),
@@ -144,11 +143,11 @@ function aplicarAlvos(estado: EstadoDoJogo, retrato: Retrato): void {
 }
 
 export function restaurarEstado(retrato: Retrato): EstadoDoJogo {
-  const estado = criarEstadoInicial(retrato.semente);
+  const estado = criarEstadoInicial(retrato.semente, retrato.versaoDoMapa);
   for (const indice of retrato.regado ?? []) estado.rega.regado[indice] = true;
   // Partida de antes da troca continua com os objetos que tinha.
   if (!retrato.grandeTrocado) {
-    const antes = criarAlvosColocados(retrato.semente);
+    const antes = criarAlvosColocados(retrato.semente, retrato.versaoDoMapa);
     for (const alvo of estado.alvos) alvo.model = antes[alvo.indice]?.model ?? alvo.model;
     estado.grandeTrocado = false;
   }

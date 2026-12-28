@@ -13,7 +13,7 @@ export function verDaRegiao(estado: EstadoDoJogo, id: IdDaRegiao): EstadoDoJogo 
   if (id === estado.regiao) return estado;
   const guardado = estado.lugaresDaRegiao[id];
   if (guardado) return { ...estado, ...guardado, regiao: id };
-  const dados = dadosDaRegiao(id);
+  const dados = dadosDaRegiao(id, estado.versaoDoMapa);
   const areas = dados.areas.map((_, area) => ({
     pecasRestantes: dados.totaisDaArea[area] ?? 0,
     alvosRestantes: 1,

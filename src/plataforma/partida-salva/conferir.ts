@@ -125,7 +125,7 @@ function ehRetrato(
   const { seed: semente, money: dinheiro, playSeconds: segundosJogados } = dados;
   return (
     ehQuantidade(semente) &&
-    dados.mapVersion === limites.versaoDoMapa &&
+    (dados.mapVersion as number) in limites.pecasDoAlvoPorMapa &&
     typeof dados.sludge === 'string' &&
     ehQuantidade(dinheiro) &&
     ehNumero(segundosJogados) &&

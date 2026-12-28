@@ -122,7 +122,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 ## Checklist
 
 **Bloco 1: ferramentas por fase**
-- [ ] **377. Partida nova com mapa novo, partida antiga intacta**
+- [x] **377. Partida nova com mapa novo, partida antiga intacta**
 - [ ] **378. Cada lixo no seu lugar**
 - [ ] **379. Ferramentas que liberam por fase**
 - [ ] **380. Níveis por lugar**

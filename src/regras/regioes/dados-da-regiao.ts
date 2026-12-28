@@ -4,25 +4,27 @@
 
 import { AREAS_DA_FEIRA, TOTAIS_DA_AREA_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
 import { PAREDES } from '#configuracao/jogador/paredes';
-import { INTERACOES, USO_DOS_POSTOS } from '#configuracao/jogador/pontos-de-uso';
-import { AREAS, type RegrasDaArea, TOTAIS_DA_AREA } from '#configuracao/lixo/areas-da-praca';
+import { INTERACOES } from '#configuracao/jogador/pontos-de-uso';
+import {
+  AREAS,
+  contarPecas,
+  type RegrasDaArea,
+  TOTAIS_DA_AREA,
+} from '#configuracao/lixo/areas-da-praca';
 import { CENTROS_DA_AREA, MEIA_AREA_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { LODO } from '#configuracao/lodo/lodo';
 import { AREAS_DO_PARQUE, TOTAIS_DA_AREA_DO_PARQUE } from '#configuracao/parque/areas-do-parque';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import { CONSERTOS, type RegrasDoConserto } from '#configuracao/reabertura/consertos';
 import { LOJAS, type RegrasDaLoja } from '#configuracao/reabertura/lojas';
-import {
-  BASE_DA_PRACA,
-  type Mapa,
-  modeloDeCaminho,
-  pegarAreaBaixa,
-} from '#configuracao/regioes/mapa';
+import { AREAS_POR_MAPA } from '#configuracao/regioes/areas-por-mapa';
+import { BASE_DA_PRACA, type Mapa, pegarAreaBaixa } from '#configuracao/regioes/mapa';
 import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
 import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
-import { ACOES_DO_LUGAR } from '#configuracao/regioes/o-que-fazer-nos-lugares-vazios';
 import { IDS_DA_REGIAO, type IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarTerreno, type Terreno } from '#regras/jogador/chao';
 import { criarObstaculos, type Obstaculos } from '#regras/jogador/obstaculos';
+import { barracasDe, postosDe } from '#regras/regioes/postos-e-barracas';
 
 export interface DadosDaRegiao {
   id: IdDaRegiao;
@@ -57,26 +59,6 @@ export interface Posto {
   raioEmMetros: number;
 }
 
-/** Caçamba e barraca do mapa de uma região de fora, com o ponto onde a pessoa fica de frente. */
-function postosDe(mapa: Mapa): Posto[] {
-  const saida: Posto[] = [];
-  for (const item of mapa.items) {
-    const nome: string = item.model;
-    const tipo = nome.endsWith('dumpster') ? 'dumpster' : nome.endsWith('shop') ? 'shop' : null;
-    if (tipo === null) continue;
-    saida.push({
-      tipo,
-      x: item.position[0] + Math.sin(item.rotationY) * USO_DOS_POSTOS.posicaoEmMetros,
-      z: item.position[2] + Math.cos(item.rotationY) * USO_DOS_POSTOS.posicaoEmMetros,
-      raioEmMetros:
-        tipo === 'dumpster'
-          ? USO_DOS_POSTOS.raioDaCacambaEmMetros
-          : USO_DOS_POSTOS.raioDaLojaEmMetros,
-    });
-  }
-  return saida;
-}
-
 /** O resto da região (calçada, centro) limpa com a mesma força em todas. */
 const ESPESSURA_DO_DESCANSO = LODO.espessura[LODO.espessura.length - 1] ?? 1;
 
@@ -103,29 +85,6 @@ function praca(): DadosDaRegiao {
       { tipo: 'shelf', ...INTERACOES.shelf },
     ],
   };
-}
-
-/** Os lugares vazios do mapa com ação `assemble` viram consertos sem peça quebrada. */
-function barracasDe(mapa: MapaDaRegiao): RegrasDoConserto[] {
-  const saida: RegrasDoConserto[] = [];
-  for (const lugar of mapa.slots) {
-    const acao = ACOES_DO_LUGAR[lugar.id];
-    if (!acao) continue;
-    const inteiro = modeloDeCaminho(lugar.model) ?? 'stall-fruit';
-    saida.push({
-      quebrado: inteiro,
-      inteiro,
-      chaveDoNome: acao.chaveDoNome,
-      x: lugar.position[0],
-      z: lugar.position[2],
-      rotationY: lugar.rotationY,
-      precoEmDinheiro: acao.precoEmDinheiro,
-      montar: true,
-      plant: acao.plant === true,
-      idDoLugar: lugar.id,
-    });
-  }
-  return saida;
 }
 
 /** Uma região de fora: o chão e as paredes vêm do mapa; o conteúdo entra nos tópicos 186 e 191. */
@@ -158,7 +117,7 @@ function fora(
   };
 }
 
-const DADOS: Readonly<Record<IdDaRegiao, DadosDaRegiao>> = {
+const BASE: Readonly<Record<IdDaRegiao, DadosDaRegiao>> = {
   plaza: praca(),
   market: fora('market', MAPA_DA_FEIRA, {
     areas: AREAS_DA_FEIRA,
@@ -176,10 +135,30 @@ const DADOS: Readonly<Record<IdDaRegiao, DadosDaRegiao>> = {
   }),
 };
 
-export const dadosDaRegiao = (id: IdDaRegiao): DadosDaRegiao => DADOS[id];
+/** A mesma região com as áreas de uma versão do mapa; chão, paredes e lama não mudam. */
+function comAreas(dados: DadosDaRegiao, areas: readonly RegrasDaArea[]): DadosDaRegiao {
+  return { ...dados, areas, totaisDaArea: areas.map(contarPecas) };
+}
+
+const DADOS = new Map(
+  Object.entries(AREAS_POR_MAPA).map(([versao, areas]) => [
+    Number(versao),
+    {
+      plaza: comAreas(BASE.plaza, areas.plaza),
+      market: comAreas(BASE.market, areas.market),
+      park: comAreas(BASE.park, areas.park),
+    },
+  ]),
+);
+
+export const dadosDaRegiao = (
+  id: IdDaRegiao,
+  versaoDoMapa: number = SALVAMENTO.versaoDoMapa,
+): DadosDaRegiao => DADOS.get(versaoDoMapa)?.[id] ?? BASE[id];
 export const idsDaRegiao = IDS_DA_REGIAO;
 /** A água da região, para quem desenha. */
-export const areaBaixaDaRegiao = (id: IdDaRegiao) => pegarAreaBaixa(DADOS[id].mapa);
+export const areaBaixaDaRegiao = (id: IdDaRegiao) => pegarAreaBaixa(BASE[id].mapa);
 
 /** Os dados da região em que a pessoa está. */
-export const dadosDe = (estado: { regiao: IdDaRegiao }): DadosDaRegiao => DADOS[estado.regiao];
+export const dadosDe = (estado: { regiao: IdDaRegiao; versaoDoMapa: number }): DadosDaRegiao =>
+  dadosDaRegiao(estado.regiao, estado.versaoDoMapa);

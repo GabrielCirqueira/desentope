@@ -3,13 +3,13 @@
 /** Limites que vêm dos números do jogo; quem chama é que os conhece. */
 export interface LimitesDoSalvamento {
   /** Peças de cada alvo no começo, na ordem do sorteio. */
-  pecasDoAlvo: readonly number[];
+  /** Os alvos da praça em cada versão do mapa aceita. */
+  pecasDoAlvoPorMapa: Readonly<Record<number, readonly number[]>>;
   niveisMaximos: Readonly<Record<string, number>>;
   areasDaMochila: number;
   quantidadeDeAreas: number;
   idsDoRaro: readonly string[];
   idsDaAtividade: readonly string[];
-  versaoDoMapa: number;
   /** As regiões do jogo, com a praça primeiro. */
   idsDaRegiao: readonly string[];
 }
@@ -30,16 +30,17 @@ export const saoQuantidades = (valores: unknown): boolean =>
   Array.isArray(valores) && valores.every((valor) => ehQuantidade(valor));
 
 export function temAlvosValidos(
-  { targets: alvos, moved: moveu }: Campos,
+  { targets: alvos, moved: moveu, mapVersion: mapa }: Campos,
   limites: LimitesDoSalvamento,
 ): boolean {
   if (!Array.isArray(alvos) || !Array.isArray(moveu)) return false;
-  if (alvos.length !== limites.pecasDoAlvo.length) return false;
+  const pecas = limites.pecasDoAlvoPorMapa[mapa as number] ?? [];
+  if (alvos.length !== pecas.length) return false;
   const alvosCertos = alvos.every(
     (entrada, indice) =>
       Array.isArray(entrada) &&
       (entrada.length === 2 || (entrada.length === 3 && ehNumero(entrada[2]))) &&
-      ehQuantidade(entrada[0], limites.pecasDoAlvo[indice]) &&
+      ehQuantidade(entrada[0], pecas[indice]) &&
       ehNumero(entrada[1]) &&
       entrada[1] >= 0,
   );
@@ -47,7 +48,7 @@ export function temAlvosValidos(
     (entrada) =>
       Array.isArray(entrada) &&
       entrada.length === 4 &&
-      ehQuantidade(entrada[0], limites.pecasDoAlvo.length - 1) &&
+      ehQuantidade(entrada[0], pecas.length - 1) &&
       entrada.slice(1).every(ehNumero),
   );
   return alvosCertos && mexidosCertos;

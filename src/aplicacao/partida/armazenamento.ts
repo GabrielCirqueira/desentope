@@ -29,12 +29,16 @@ const MELHOR_CHAVE = 'best.v5';
 
 export const LIMITES: LimitesDoSalvamento = {
   idsDoRaro: RAROS.map((raro) => raro.id),
-  pecasDoAlvo: criarAlvos(dadosDaRegiao('plaza')).map((alvo) => alvo.pecasRestantes),
+  pecasDoAlvoPorMapa: Object.fromEntries(
+    SALVAMENTO.versoesDoMapaAceitas.map((versao) => [
+      versao,
+      criarAlvos(dadosDaRegiao('plaza', versao)).map((alvo) => alvo.pecasRestantes),
+    ]),
+  ),
   niveisMaximos: Object.fromEntries(IDS_DA_MELHORIA.map((id) => [id, MELHORIAS[id].nivelMaximo])),
   areasDaMochila: MATERIAIS.length,
   quantidadeDeAreas: AREAS.length,
   idsDaAtividade: IDS_DA_ATIVIDADE,
-  versaoDoMapa: SALVAMENTO.versaoDoMapa,
   idsDaRegiao: IDS_DA_REGIAO,
 };
 

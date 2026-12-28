@@ -1,6 +1,8 @@
 // Mancha é pintura no piso: nas três regiões nenhuma fica no ar, e todas dão para limpar.
+
 import { describe, expect, it } from 'vitest';
 import { MANCHA } from '#configuracao/lodo/manchas';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { danoDaLavagem, lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
@@ -19,7 +21,7 @@ const manchasDe = (alvos: readonly Alvo[]): Alvo[] => alvos.filter(({ tipo }) =>
 describe.each(REGIOES)('%s', (regiao) => {
   const dados = dadosDaRegiao(regiao);
   it.each(SEMENTES)('semente %i: no chão, fora de enfeite e ao alcance', (semente) => {
-    const manchas = manchasDe(criarLugar(regiao, semente).alvos);
+    const manchas = manchasDe(criarLugar(regiao, semente, SALVAMENTO.versaoDoMapa).alvos);
     expect(manchas.length).toBeGreaterThan(0);
     for (const mancha of manchas) {
       const chao = dados.terreno.alturaEm(mancha.x, mancha.z) ?? Number.NaN;

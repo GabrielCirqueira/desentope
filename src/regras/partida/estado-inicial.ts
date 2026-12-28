@@ -1,6 +1,7 @@
 // Como uma partida nova começa.
 import { MUNDO } from '#configuracao/agua/agua-na-tela';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import { criarVenda } from '#regras/comercio/venda';
 import { criarNumerosDaCorrida } from '#regras/conquistas/resumo-da-partida';
 import { criarCarrinho } from '#regras/feira/carga-do-carrinho';
@@ -26,12 +27,13 @@ import { criarBrinquedos } from '#regras/parque/brinquedos';
 import { criarRega } from '#regras/parque/rega';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarReabertura } from '#regras/reabertura/reabertura';
-import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
+import { type DadosDaRegiao, dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 /** Os alvos onde a semente os põe, antes de qualquer jogada. */
-export function criarAlvosColocados(semente: number): Alvo[] {
-  const alvos = criarAlvos(dadosDaRegiao('plaza'));
-  colocarAlvos(dadosDaRegiao('plaza'), alvos, semente);
+export function criarAlvosColocados(semente: number, versaoDoMapa: number): Alvo[] {
+  const praca = dadosDaRegiao('plaza', versaoDoMapa);
+  const alvos = criarAlvos(praca);
+  colocarAlvos(praca, alvos, semente);
   return alvos;
 }
 
@@ -57,16 +59,24 @@ const bolsoVazio = () => ({
 /** O que o jogo aponta para a pessoa: o resto da área e a ferramenta melhor. */
 const semConselho = () => ({ resto: criarResto(), sugestao: criarSugestao() });
 
+const partesDoMapa = (praca: DadosDaRegiao, alvos: Alvo[]) => ({
+  areas: criarAreas(praca, alvos),
+  alvos,
+  lodo: criarLodo(praca, alvos),
+});
+
 export function criarEstadoInicial(
   semente: number,
-  quantidadeDeAreas: number = MATERIAIS.length,
+  versaoDoMapa: number = SALVAMENTO.versaoDoMapa,
 ): EstadoDoJogo {
-  const alvos = criarAlvosColocados(semente);
+  const praca = dadosDaRegiao('plaza', versaoDoMapa);
+  const alvos = criarAlvosColocados(semente, versaoDoMapa);
   trocarGrandeRepetido(alvos);
   return {
     grandeTrocado: true,
     semente,
-    quantidadeDeAreas,
+    versaoDoMapa,
+    quantidadeDeAreas: MATERIAIS.length,
     indiceDaArea: 0,
     pecasRestantes: MATERIAIS[0].pecas,
     dano: 0,
@@ -81,9 +91,7 @@ export function criarEstadoInicial(
     novidade: { quantidade: 0, instanteEmSegundos: 0 },
     done: nadaFeito(),
     aguaEmMetros: MUNDO.aguaInicialEmMetros,
-    areas: criarAreas(dadosDaRegiao('plaza'), alvos),
-    alvos,
-    lodo: criarLodo(dadosDaRegiao('plaza'), alvos),
+    ...partesDoMapa(praca, alvos),
     ferramentaDoChao: criarFerramentaDoChao(),
     venda: criarVenda(),
     carrinho: criarCarrinho(MATERIAIS.length),
@@ -92,7 +100,7 @@ export function criarEstadoInicial(
     jato: criarJato(),
     cargaDoRastelo: criarCargaDoRastelo(),
     ferramentas: criarFerramentas(),
-    reabertura: criarReabertura(dadosDaRegiao('plaza')),
+    reabertura: criarReabertura(praca),
     regiao: 'plaza',
     progressoDaRegiao: {},
     cidadePerfeita: false,

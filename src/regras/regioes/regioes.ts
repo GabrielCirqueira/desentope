@@ -75,18 +75,19 @@ export function carregarRegioes(
   estado.regioesAbertas = [...(salvo.regioesAbertas ?? [])];
   for (const [id, regiao] of Object.entries(salvo.regioes ?? {}) as [IdDaRegiao, RegiaoSalva][]) {
     // Partida antiga não tem `wash` nem `material`: o material volta do mesmo sorteio.
-    const fresco = criarLugar(id, estado.semente).alvos;
+    const fresco = criarLugar(id, estado.semente, estado.versaoDoMapa).alvos;
     const alvos = regiao.alvos.map((alvo) => ({
       ...alvo,
       lavagem: alvo.lavagem ?? 0,
       material: alvo.material ?? fresco[alvo.indice]?.material ?? 'leaves',
     }));
     // Partida antiga tem mancha em banco e carro.
-    deitarManchas(dadosDaRegiao(id), alvos);
+    const dados = dadosDaRegiao(id, estado.versaoDoMapa);
+    deitarManchas(dados, alvos);
     estado.lugaresDaRegiao[id] = {
       areas: structuredClone(regiao.areas),
       alvos,
-      lodo: decodificarLodo(dadosDaRegiao(id), regiao.lodo, alvos),
+      lodo: decodificarLodo(dados, regiao.lodo, alvos),
       reabertura: structuredClone(regiao.reabertura),
     };
   }
@@ -98,7 +99,10 @@ export function entrarRegiao(estado: EstadoDoJogo, id: IdDaRegiao, restaurando =
   const taxaAnterior = estado.reabertura.taxaDaRenda;
   estado.progressoDaRegiao[estado.regiao] = areasProntas(estado, estado.regiao);
   estado.lugaresDaRegiao[estado.regiao] = tirarLugar(estado);
-  Object.assign(estado, estado.lugaresDaRegiao[id] ?? criarLugar(id, estado.semente));
+  Object.assign(
+    estado,
+    estado.lugaresDaRegiao[id] ?? criarLugar(id, estado.semente, estado.versaoDoMapa),
+  );
   delete estado.lugaresDaRegiao[id];
   estado.regiao = id;
   if (!restaurando) {

@@ -131,15 +131,15 @@ export const AREAS = [
 
 export const PECAS_DO_TOTAL = 10_000;
 
-/** Peças de cada área ao começar (todos os tipos pesam 1 por peça). */
-export const TOTAIS_DA_AREA: readonly number[] = AREAS.map(
-  (area) =>
-    area.pecasDoMonte +
-    area.quantidadeDeSoltos +
-    area.quantidadeDeGrandes * area.pecasPorGrande +
-    area.quantidadeDeSujeiras * area.pecasPorSujeira +
-    area.pecasPorRalo,
-);
+/** Peças de uma área ao começar (todos os tipos pesam 1 por peça). */
+export const contarPecas = (area: RegrasDaArea): number =>
+  area.pecasDoMonte +
+  area.quantidadeDeSoltos +
+  area.quantidadeDeGrandes * area.pecasPorGrande +
+  area.quantidadeDeSujeiras * area.pecasPorSujeira +
+  area.pecasPorRalo;
+
+export const TOTAIS_DA_AREA: readonly number[] = AREAS.map(contarPecas);
 
 /** Quantos alvos há na partida: o ralo, os grandes, os montes, as sujeiras e os soltos de cada área. */
 export const QUANTIDADE_DE_ALVOS = AREAS.reduce(

@@ -34,6 +34,8 @@ export interface EstadoDoJogo
     ParteDasMissoes,
     ParteDoJogador {
   semente: number;
+  /** Em que mapa a partida começou: decide as tabelas das áreas. */
+  versaoDoMapa: number;
   numeros: NumerosDaCorrida;
   /** Tempo jogado, parado quando a partida acaba. */
   segundosJogados: number;
