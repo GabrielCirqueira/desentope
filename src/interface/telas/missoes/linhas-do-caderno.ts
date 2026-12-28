@@ -1,6 +1,5 @@
 // O que vai em cada aba do caderno: uma linha por coisa a fazer, com situação, preço e distância.
 
-import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { RAROS } from '#configuracao/raros/raros';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
@@ -13,6 +12,7 @@ import {
 import { criarLinha } from '#interface/telas/missoes/uma-linha';
 import type { TipoDaMissao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { pegarRarosDaArea } from '#regras/raros/raros';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -29,7 +29,7 @@ const TIPOS: Partial<Record<AbaDoCaderno, readonly TipoDaMissao[]>> = {
 
 function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo, aoRecusar: () => void): void {
   const { pedido, pedidosProntos } = estado.reabertura;
-  const regras = PEDIDOS[pedido.regra];
+  const regras = regrasDoPedido(estado, pedido.regra);
   if (pedido.etapa !== 'none' && pedido.mandante && regras) {
     const nome = t(`resident.${pedido.mandante}` as ChaveDoTexto);
     const tarefa = descreverPedido(regras, comQueFerramenta(estado));

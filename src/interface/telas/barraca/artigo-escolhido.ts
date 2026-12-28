@@ -18,8 +18,7 @@ function textoDoBotao(item: ItemDaLoja, dinheiro: number): string {
 /** Nome, para que serve e o que tira; do que está longe, nada disso se conta ainda. */
 function palavrasDo(item: ItemDaLoja): [string, string, string] {
   if (item.fechado?.longe) return [t('stall.later'), '', ''];
-  const que = t(`stall.${item.id}.for` as ChaveDoTexto);
-  return [item.nome, t(`stall.${item.id}` as ChaveDoTexto), t('stall.use', { que })];
+  return [item.nome, t(`stall.${item.id}` as ChaveDoTexto), t('stall.use', { que: item.serve })];
 }
 
 export function criarDetalheDaLoja(pai: HTMLElement, aoComprar: () => void) {

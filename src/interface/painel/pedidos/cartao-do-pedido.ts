@@ -3,13 +3,14 @@
 
 import { PAINEL_DA_REABERTURA } from '#configuracao/painel/avisos-da-reabertura';
 import type { RETRATOS } from '#configuracao/pedidos/cartao-do-pedido';
-import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
+import { PEDIDO, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { enderecoDoRetrato } from '#interface/painel/pedidos/retrato';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
 import { descreverPedido } from '#interface/pecas/texto-do-pedido';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
@@ -112,7 +113,7 @@ export function criarCartaoDoPedido(pai: HTMLElement) {
     atualizar(estado: EstadoDoJogo, segundos: number): boolean {
       const { pedido } = estado.reabertura;
       prontoRestante = Math.max(0, prontoRestante - segundos);
-      const regras = PEDIDOS[pedido.regra];
+      const regras = regrasDoPedido(estado, pedido.regra);
       if (pedido.etapa === 'none' || !regras || !pedido.mandante) {
         partes.cartao.hidden = prontoRestante <= 0;
         return prontoRestante > 0;

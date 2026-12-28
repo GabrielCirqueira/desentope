@@ -6,7 +6,7 @@ import {
   NIVEIS_DA_MELHORIA_POR_REGIAO,
   TAMANHO_ATRASADO,
 } from '#configuracao/comercio/melhorias';
-import { FERRAMENTAS_POR_MAPA } from '#configuracao/regioes/areas-por-mapa';
+import { FERRAMENTAS_POR_MAPA } from '#configuracao/partida/areas-por-mapa';
 import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
 import { limiteDoNivelDaFerramenta } from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoJogo } from '#regras/partida/estado';

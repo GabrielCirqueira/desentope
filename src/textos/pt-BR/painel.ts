@@ -39,6 +39,8 @@ export const textosDoPainel = {
   'hint.wipe': 'Segure e ande',
   'hint.rake': 'Rastelo à venda na barraca',
   'hint.hook': 'Gancho à venda na barraca',
+  'hint.grabber': 'Pegador à venda na barraca',
+  'hint.shovel': 'Pá à venda na barraca',
   'hint.run': 'Correr',
   'hint.pile': 'Puxe o monte',
   'hint.big': 'Segure para arrancar',

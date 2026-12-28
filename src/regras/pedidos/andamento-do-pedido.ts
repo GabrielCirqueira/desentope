@@ -1,6 +1,6 @@
 // O quanto do pedido aceito já foi feito.
 
-import { PEDIDO, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
+import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
 import { PEGADAS } from '#configuracao/pedidos/sujeira-fresca';
 import { arvorePlantada, ID_DO_DESLIZE, lugarSujo } from '#regras/parque/metas-dos-pedidos';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -77,4 +77,10 @@ export function progressoDe(
     return regras.quantia * (1 - limparPegadas(estado, eventos) / PEGADAS.length);
   const progresso = estado.reabertura.pedido.progresso + ganhou(estado, regras, eventos);
   return colocarPronto(estado, regras) ? regras.quantia : progresso;
+}
+
+/** A linha da tabela que vale para este mapa: na praça nova, o que não existe muda de alvo. */
+export function regrasDoPedido(estado: EstadoDoJogo, regra: number): RegrasDoPedido | undefined {
+  const base = PEDIDOS[regra];
+  return base?.naFase && estado.versaoDoMapa >= 2 ? { ...base, ...base.naFase } : base;
 }

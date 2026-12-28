@@ -14,14 +14,14 @@ import {
 import { CENTROS_DA_AREA, MEIA_AREA_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { LODO } from '#configuracao/lodo/lodo';
 import { AREAS_DO_PARQUE, TOTAIS_DA_AREA_DO_PARQUE } from '#configuracao/parque/areas-do-parque';
-import { SALVAMENTO } from '#configuracao/partida/salvamento';
-import { CONSERTOS, type RegrasDoConserto } from '#configuracao/reabertura/consertos';
-import { LOJAS, type RegrasDaLoja } from '#configuracao/reabertura/lojas';
 import {
   AREAS_POR_MAPA,
   FERRAMENTAS_POR_MAPA,
   type RegrasDasFerramentas,
-} from '#configuracao/regioes/areas-por-mapa';
+} from '#configuracao/partida/areas-por-mapa';
+import { SALVAMENTO } from '#configuracao/partida/salvamento';
+import { CONSERTOS, type RegrasDoConserto } from '#configuracao/reabertura/consertos';
+import { LOJAS, type RegrasDaLoja } from '#configuracao/reabertura/lojas';
 import { BASE_DA_PRACA, type Mapa, pegarAreaBaixa } from '#configuracao/regioes/mapa';
 import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
 import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
@@ -146,7 +146,7 @@ const BASE: Readonly<Record<IdDaRegiao, DadosDaRegiao>> = {
 };
 
 /** A mesma região numa versão do mapa; chão, paredes e lama não mudam. */
-function noMapa(versao: number, dados: DadosDaRegiao): DadosDaRegiao {
+function paraOMapa(versao: number, dados: DadosDaRegiao): DadosDaRegiao {
   const areas = AREAS_POR_MAPA[versao]?.[dados.id] ?? dados.areas;
   return {
     ...dados,
@@ -162,9 +162,9 @@ const DADOS = new Map(
     .map((versao) => [
       versao,
       {
-        plaza: noMapa(versao, BASE.plaza),
-        market: noMapa(versao, BASE.market),
-        park: noMapa(versao, BASE.park),
+        plaza: paraOMapa(versao, BASE.plaza),
+        market: paraOMapa(versao, BASE.market),
+        park: paraOMapa(versao, BASE.park),
       },
     ]),
 );

@@ -13,7 +13,16 @@ export const NOVIDADES = [
   { id: 'shop', inicioEmSegundos: 750 },
 ] as const;
 
-export type IdDaNovidade = (typeof NOVIDADES)[number]['id'];
+/** Na partida nova o gancho sai dos primeiros minutos; o pegador e a pá entram quando liberam. */
+export const NOVIDADES_DA_FASE = [
+  ...NOVIDADES.slice(0, 6),
+  { id: 'grabber', inicioEmSegundos: 510 },
+  { id: 'area', inicioEmSegundos: 600 },
+  { id: 'shop', inicioEmSegundos: 750 },
+  { id: 'shovel', inicioEmSegundos: 810 },
+] as const;
+
+export type IdDaNovidade = (typeof NOVIDADES | typeof NOVIDADES_DA_FASE)[number]['id'];
 
 export const NOVIDADE = {
   vaoEmSegundos: 60,

@@ -30,6 +30,8 @@ const PLANO: Record<IdDaNovidade, [string, number]> = {
   repair: ['primeiro conserto', 7],
   hook: ['gancho', 9],
   area: ['área 1 limpa', 12],
+  grabber: ['pegador liberado', 9],
+  shovel: ['pá liberada', 14],
   shop: ['padaria reaberta', 14],
 };
 

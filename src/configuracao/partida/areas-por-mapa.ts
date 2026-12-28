@@ -33,11 +33,11 @@ interface TrocaNaArea {
 function trocar(area: RegrasDaArea, troca: TrocaNaArea): RegrasDaArea {
   const grandes = troca.semGrandes ? area.quantidadeDeGrandes : 0;
   const sujeiras = troca.semSujeiras ? area.quantidadeDeSujeiras : 0;
-  const second = troca.second ?? area.second;
+  const misturado = troca.second ?? area.second;
   return {
     ...area,
     id: troca.material ?? area.id,
-    ...(second ? { second } : {}),
+    ...(misturado ? { second: misturado } : {}),
     pecasDoMonte:
       area.pecasDoMonte + grandes * area.pecasPorGrande + sujeiras * area.pecasPorSujeira,
     quantidadeDeGrandes: area.quantidadeDeGrandes - grandes,

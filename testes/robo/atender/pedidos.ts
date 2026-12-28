@@ -2,7 +2,6 @@
 
 import {
   CACA_DO_TOMATE,
-  PEDIDOS,
   type RegrasDoPedido,
   type TipoDaMeta,
 } from '#configuracao/pedidos/pedidos';
@@ -15,6 +14,7 @@ import {
 } from '#regras/feira/carga-do-carrinho';
 import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { lugarDaPegada, temPegadas } from '#regras/pedidos/sujeira-fresca';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 import { colocarEm } from '../../apoio/parar-diante';
@@ -150,7 +150,7 @@ const TAREFAS: Record<TipoDaMeta, Tarefa> = {
 
 /** Faz o que o pedido aceito pede. Devolve se ele foi cumprido. */
 export function cumprir(estado: EstadoDoJogo): boolean {
-  const regras = PEDIDOS[estado.reabertura.pedido.regra];
+  const regras = regrasDoPedido(estado, estado.reabertura.pedido.regra);
   if (!regras || !abrir(estado)) return false;
   const antes = estado.reabertura.pedidosProntos;
   TAREFAS[regras.meta](estado, regras);

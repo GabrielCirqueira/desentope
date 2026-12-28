@@ -1,4 +1,5 @@
 // Os pedidos dos moradores: oferecer, conversar, recusar e cumprir.
+
 import type { IdDoMorador } from '#configuracao/moradores/moradores';
 import { NOVIDADE } from '#configuracao/pedidos/novidades';
 import { PEDIDO, PEDIDOS, type RegrasDoPedido } from '#configuracao/pedidos/pedidos';
@@ -7,7 +8,7 @@ import { valorDaMochilaCheia } from '#regras/comercio/mochila-cheia';
 import { chegouDoMorador, poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
-import { progressoDe } from '#regras/pedidos/andamento-do-pedido';
+import { progressoDe, regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { comecarMeta, ehPossivel } from '#regras/pedidos/metas-dos-pedidos';
 import { pontoDoPedido } from '#regras/pedidos/ponto-do-pedido';
 import { escolherTomates } from '#regras/pedidos/tomates';
@@ -63,8 +64,9 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   const mandantes = presente(estado).filter((mandante) => bastantePerto(estado, mandante));
   const opcoes: { regra: number; mandante: IdDoMorador }[] = [];
   for (const mandante of mandantes) {
-    for (const [regra, regras] of PEDIDOS.entries()) {
-      if (podeRepetir(estado, regra) && ehPossivel(estado, regras, mandante))
+    for (const regra of PEDIDOS.keys()) {
+      const regras = regrasDoPedido(estado, regra);
+      if (regras && podeRepetir(estado, regra) && ehPossivel(estado, regras, mandante))
         opcoes.push({ regra, mandante });
     }
   }
@@ -74,7 +76,7 @@ export function oferecerPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): v
   }
   // Sem sorteio: gira pelas opções com o tempo, para a mesma partida se repetir.
   const escolha = opcoes[Math.floor(estado.segundosJogados) % opcoes.length];
-  const regras = escolha ? PEDIDOS[escolha.regra] : undefined;
+  const regras = escolha ? regrasDoPedido(estado, escolha.regra) : undefined;
   if (!escolha || !regras) return;
   pedido.etapa = 'offered';
   pedido.visto = false;
@@ -150,7 +152,7 @@ function fatorDoPrazo(estado: EstadoDoJogo, regras: RegrasDoPedido): number {
 /** Conta desde que o pedido aparece no cartão, com conversa ou sem. */
 export function atualizarPedido(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
   const pedido = estado.reabertura.pedido;
-  const regras = PEDIDOS[pedido.regra];
+  const regras = regrasDoPedido(estado, pedido.regra);
   if (pedido.etapa === 'none' || !regras) return;
   pedido.progresso =
     regras.meta === 'tomatoes'

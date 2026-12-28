@@ -24,8 +24,10 @@ export interface ParteDasDicas {
   novidade: EstadoDaNovidade;
 }
 
+type DicaDeCompra = 'rake' | 'hook' | 'grabber' | 'shovel';
 export type Dica =
-  'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection' | 'rake' | 'hook';
+  'wipe' | 'run' | 'pile' | 'sell' | 'buy' | 'big' | 'drain' | 'collection' | DicaDeCompra;
+const DE_COMPRA: readonly string[] = ['rake', 'hook', 'grabber', 'shovel'];
 export type Convite = 'sell' | 'shop' | 'collection' | 'plug' | 'skip';
 
 /** O que cada tipo de alvo ensina na primeira vez que se usa. */
@@ -69,7 +71,7 @@ function dicaProximoDaqui(estado: EstadoDoJogo): Dica | null {
 /** As novidades sem lição própria acima. Conserto, loja, área e quem chega: o cartão das missões diz. */
 function dicaDaNovidade(estado: EstadoDoJogo): Dica | null {
   const fresco = novidadeFresca(estado);
-  return fresco === 'rake' || fresco === 'hook' ? fresco : null;
+  return fresco && DE_COMPRA.includes(fresco) ? (fresco as DicaDeCompra) : null;
 }
 
 const podeComprarAlgo = (estado: EstadoDoJogo): boolean =>

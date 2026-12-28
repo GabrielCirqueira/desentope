@@ -13,6 +13,7 @@ import {
   type Fechado,
   fechadoDaFerramenta,
   ondeSaemMais,
+  paraQueServe,
 } from '#interface/telas/barraca/estado-do-artigo';
 import { marcoDaFerramenta, proximoChao } from '#interface/telas/barraca/marcos-do-artigo';
 import { decimal, valorDaFerramenta } from '#interface/telas/barraca/rendimento-do-artigo';
@@ -48,6 +49,8 @@ export interface ItemDaLoja {
   /** No limite de agora, mas ainda sobe mais adiante. */
   temMais: boolean;
   fechado: Fechado | null;
+  /** O que ela tira, neste mapa. */
+  serve: string;
 }
 
 export const ITENS_DA_FERRAMENTA: readonly IdDaFerramentaDeGari[] =
@@ -63,7 +66,7 @@ const VALOR_DA_PESSOA: Record<(typeof ITENS_DA_PESSOA)[number], (numeros: Numero
   backpack: (numeros) => t('stall.pieces', { valor: decimal(numeros.capacidade, 0) }),
 };
 
-function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
+function itemDoEscovao(estado: EstadoDoJogo): Omit<ItemDaLoja, 'serve'> {
   const nivel = estado.niveis.size + 1;
   const nivelMaximo = limiteDaMelhoria(estado, 'size') + 1;
   const tipo = FERRAMENTAS_DO_CHAO[nivel - 1]?.tipo ?? 'brush';
@@ -88,7 +91,10 @@ function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
   };
 }
 
-function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): ItemDaLoja {
+function itemDaFerramenta(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+): Omit<ItemDaLoja, 'serve'> {
   const nivel = estado.ferramentas.niveis[ferramenta] ?? 0;
   const custo = pegarCustoDaFerramenta(estado, ferramenta);
   const nivelMaximo = limiteDoNivelDaFerramenta(estado, ferramenta);
@@ -113,7 +119,10 @@ function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari
   };
 }
 
-function itemDaPessoa(estado: EstadoDoJogo, id: (typeof ITENS_DA_PESSOA)[number]): ItemDaLoja {
+function itemDaPessoa(
+  estado: EstadoDoJogo,
+  id: (typeof ITENS_DA_PESSOA)[number],
+): Omit<ItemDaLoja, 'serve'> {
   const nivel = estado.niveis[id];
   const nivelMaximo = limiteDaMelhoria(estado, id);
   const vantagens = fatoresDaVantagem(estado);
@@ -138,6 +147,10 @@ function itemDaPessoa(estado: EstadoDoJogo, id: (typeof ITENS_DA_PESSOA)[number]
 }
 
 export function pegarItemDaLoja(estado: EstadoDoJogo, id: ItemId): ItemDaLoja {
+  return { ...itemSemUso(estado, id), serve: paraQueServe(estado, id) };
+}
+
+function itemSemUso(estado: EstadoDoJogo, id: ItemId): Omit<ItemDaLoja, 'serve'> {
   if (id === 'scrubber') return itemDoEscovao(estado);
   return ehFerramenta(id)
     ? itemDaFerramenta(estado, id)

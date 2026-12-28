@@ -17,7 +17,7 @@ A praça tem **8 áreas**, cada uma com um material. Quanto mais adiante, mais d
 
 São 10.000 peças ao todo, divididas em soltos no chão, montes, objetos grandes e um ralo por área. A praça não tem madeira, concreto nem mancha. A feira e o parque têm 6 áreas cada, com dois materiais misturados: a feira não tem concreto, e no parque ele aparece nas áreas 1, 4 e 5.
 
-**Cada lixo na fase da ferramenta dele.** Partida salva antes do lote 21 continua no mapa antigo (praça com Madeira e Concreto nas áreas 5 e 8, e manchas). A escolha é feita num lugar só, `src/configuracao/regioes/areas-por-mapa.ts`, pela versão do mapa guardada na partida.
+**Cada lixo na fase da ferramenta dele.** Partida salva antes do lote 21 continua no mapa antigo (praça com Madeira e Concreto nas áreas 5 e 8, e manchas). A escolha é feita num lugar só, `src/configuracao/partida/areas-por-mapa.ts`, pela versão do mapa guardada na partida.
 
 A última área rende tanto que os montes e os objetos grandes dela só saem com 4 áreas limpas.
 
@@ -50,7 +50,7 @@ Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no co
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|
-| quantas peças, montes e manchas há em cada área | `src/configuracao/lixo/areas-da-praca.ts` e `src/configuracao/regioes/areas-por-mapa.ts` |
+| quantas peças, montes e manchas há em cada área | `src/configuracao/lixo/areas-da-praca.ts` e `src/configuracao/partida/areas-por-mapa.ts` |
 | quanto vale e quanto resiste cada material | `src/configuracao/lixo/areas-da-praca.ts` |
 | onde fica o centro de cada área e o caminho livre do começo | `src/configuracao/lixo/espalhamento.ts` |
 | a seta e o contorno do resto | `src/configuracao/lixo/resto-da-area.ts` |

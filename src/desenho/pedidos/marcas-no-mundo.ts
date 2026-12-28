@@ -1,4 +1,5 @@
 // As marcas do pedido no mundo: o "!" sobre quem pede e o contorno pontilhado no chão.
+
 import {
   CylinderGeometry,
   Group,
@@ -11,10 +12,10 @@ import {
 } from 'three';
 import { DESENHO_DOS_MORADORES } from '#configuracao/moradores/moradores-na-tela';
 import { MARCAS_DO_PEDIDO as MARKS } from '#configuracao/pedidos/cartao-do-pedido';
-import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { criarContornoDoQueFalta } from '#desenho/pedidos/contorno-do-que-falta';
 import { poseDoMorador } from '#regras/moradores/moradores';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { ehDeLimparLugar } from '#regras/pedidos/falta-no-pedido';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
@@ -38,7 +39,7 @@ function criarBatida(cena: Object3D, tinta: MeshBasicMaterial): Group {
 /** Onde o contorno fica e que raio tem; nada quando não há pedido. */
 function pontoMarcado(estado: EstadoDoJogo): { x: number; z: number; raio: number } | null {
   const { pedido } = estado.reabertura;
-  const regras = PEDIDOS[pedido.regra];
+  const regras = regrasDoPedido(estado, pedido.regra);
   if (pedido.etapa === 'none' || !regras) return null;
   const alvo = estado.alvos[pedido.indiceDoAlvo];
   // Num pedido de limpar, quem marca é o contorno do que falta.

@@ -44,6 +44,8 @@ export interface RegrasDoPedido {
   umaVez?: boolean;
   /** Prazo para o prêmio em dobro. */
   bonusEmSegundos?: number;
+  /** Na praça da partida nova, o que troca: lá não há mancha. A posição na lista fica. */
+  naFase?: { meta: TipoDaMeta; quantia: number; chaveDoTexto: string };
 }
 
 export const PEDIDOS: readonly RegrasDoPedido[] = [
@@ -120,6 +122,7 @@ export const PEDIDOS: readonly RegrasDoPedido[] = [
     chaveDoTexto: 'request.anyWall',
     meta: 'washStains',
     quantia: 3,
+    naFase: { meta: 'cleanZone', quantia: 4, chaveDoTexto: 'request.anyMud' },
   },
   // A feira: cada um pede a seu jeito.
   {

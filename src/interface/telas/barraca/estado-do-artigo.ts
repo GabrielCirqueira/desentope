@@ -1,9 +1,10 @@
 // Por que um artigo está fechado, e onde saem os níveis que ainda não dá para comprar.
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
+import type { ItemId } from '#interface/telas/barraca/artigos';
 import { faltaParaLiberar } from '#regras/ferramentas/comum/posse-e-troca';
 import type { ProximoTeto } from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { t } from '#textos/textos';
+import { type ChaveDoTexto, t } from '#textos/textos';
 
 export interface Fechado {
   frase: string;
@@ -32,4 +33,10 @@ export function ondeSaemMais(proximo: ProximoTeto | null): string | null {
   return proximo.areas > 0
     ? t('stall.moreAreas', { areas: proximo.areas })
     : t(`stall.moreIn.${proximo.regiao}`);
+}
+
+/** Na partida antiga o gancho e a pá tiram mais coisa do que na nova. */
+export function paraQueServe(estado: EstadoDoJogo, id: ItemId): string {
+  const antiga = estado.versaoDoMapa < 2 && (id === 'shovel' || id === 'hook');
+  return antiga ? t(`stall.${id}.forOld`) : t(`stall.${id}.for` as ChaveDoTexto);
 }

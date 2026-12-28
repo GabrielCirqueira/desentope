@@ -18,6 +18,8 @@ const CHAVES: Record<Dica | 'skip' | 'slow', readonly ChaveDoTexto[]> = {
   collection: ['key.pause'],
   rake: [],
   hook: [],
+  grabber: [],
+  shovel: [],
   skip: ['key.interact'],
   slow: [],
 };

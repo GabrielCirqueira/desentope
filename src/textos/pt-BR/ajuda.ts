@@ -4,7 +4,8 @@ export const textosDaAjuda = {
   'help.step1': 'Limpe',
   'help.step1Text': 'Segure o botão e ande. O lodo sai por onde a ferramenta passa.',
   'help.step2': 'Puxe',
-  'help.step2Text': 'Mire num monte e continue segurando até desabar.',
+  'help.step2Text':
+    'Mire num monte e segure até desabar. Ferramentas novas liberam conforme você limpa.',
   'help.step3': 'Venda',
   'help.step3Text': 'Segure {uso} perto da caçamba: a mochila esvazia peça por peça.',
   'help.step4': 'Abra o ralo',

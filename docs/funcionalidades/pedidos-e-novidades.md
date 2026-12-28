@@ -6,7 +6,9 @@ O que os moradores pedem e como o jogo se apresenta nos primeiros minutos.
 
 O primeiro vem aos 5 minutos, de alguém que está a até 15 metros. Depois, a cada 3 a 5 minutos.
 
-**Novidades.** Nos primeiros 15 minutos o jogo apresenta uma coisa por vez, com pelo menos 1 minuto de folga: limpar, vender, rastelo, Dona Cida, pedido, conserto, gancho, área pronta e loja.
+**Novidades.** Nos primeiros 15 minutos o jogo apresenta uma coisa por vez, com pelo menos 1 minuto de folga: limpar, vender, rastelo, Dona Cida, pedido, conserto, pegador (quando libera), área pronta, loja e pá (quando libera). Na partida antiga, o gancho vem antes da área, sem o pegador e a pá.
+
+Nada pede o que ainda não liberou. Na praça da partida nova não há mancha, e o pedido da parede vira limpar lama (`naFase` na tabela).
 
 ## Como funciona
 1. `src/regras/pedidos/pedidos.ts` escolhe quem pede e o quê, só entre o que é possível agora.

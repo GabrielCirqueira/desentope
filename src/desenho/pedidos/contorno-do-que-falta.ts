@@ -1,4 +1,5 @@
 // A linha amarela em volta só do que falta limpar, e as pegadas de barro do pedido.
+
 import {
   CircleGeometry,
   InstancedMesh,
@@ -8,9 +9,9 @@ import {
   Object3D,
   PlaneGeometry,
 } from 'three';
-import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { CONTORNO, PEGADAS, SUJEIRA_FRESCA } from '#configuracao/pedidos/sujeira-fresca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { ehDeLimparLugar, LADO, marcarOQueFalta } from '#regras/pedidos/falta-no-pedido';
 import { lugarDaPegada, pegadaLimpa, temPegadas } from '#regras/pedidos/sujeira-fresca';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
@@ -110,7 +111,7 @@ export function criarContornoDoQueFalta(cena: Object3D, tinta: MeshBasicMaterial
   let falta = 0;
   return (estado: EstadoDoJogo, segundos: number): void => {
     const { pedido } = estado.reabertura;
-    const regras = PEDIDOS[pedido.regra];
+    const regras = regrasDoPedido(estado, pedido.regra);
     linha.visible = pedido.etapa !== 'none' && regras !== undefined && ehDeLimparLugar(regras);
     pegadas.visible = linha.visible && temPegadas(estado);
     falta -= segundos;

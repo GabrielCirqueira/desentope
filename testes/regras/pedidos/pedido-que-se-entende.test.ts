@@ -11,6 +11,7 @@ import { valorDaPeca } from '#regras/comercio/venda';
 import { limparZona } from '#regras/lodo/limpar-de-uma-vez';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { criarEstadoInicial } from '#regras/partida/estado-inicial';
+import { regrasDoPedido } from '#regras/pedidos/andamento-do-pedido';
 import { comQueFerramenta } from '#regras/pedidos/com-que-ferramenta';
 import { ehDeLimparLugar, LADO, marcarOQueFalta } from '#regras/pedidos/falta-no-pedido';
 import { comecarMeta, ehPossivel } from '#regras/pedidos/metas-dos-pedidos';
@@ -56,7 +57,7 @@ function adiantar(regras: RegrasDoPedido, suja: number): EstadoDoJogo {
 
 /** Põe o pedido no cartão, na primeira situação em que o jogo o ofereceria. */
 function comPedido(regra: number): EstadoDoJogo {
-  const regras = PEDIDOS[regra] as RegrasDoPedido;
+  const regras = regrasDoPedido(criarEstadoInicial(1), regra) as RegrasDoPedido;
   for (let suja = -1; suja < 9; suja++) {
     const estado = adiantar(regras, suja);
     const mandante = MANDANTES.find((quem) => ehPossivel(estado, regras, quem));
@@ -82,19 +83,29 @@ function temOQueVer(estado: EstadoDoJogo, regras: RegrasDoPedido): boolean {
   return pontoDoPedido(estado) !== null;
 }
 
-describe.each(PEDIDOS.map((regras, regra) => ({ id: regras.id, regra, regras })))(
-  '$id',
-  ({ regra, regras }) => {
-    it('tem o que ver, diz com que se faz, espera a pessoa e dá para cumprir', () => {
-      const estado = comPedido(regra);
-      expect(temOQueVer(estado, regras)).toBe(true);
-      expect(descreverPedido(regras, comQueFerramenta(estado))).not.toMatch(/request\.|\{/);
-      for (let n = 0; n < 60; n++) passo(estado, [], 0.5);
-      expect(estado.reabertura.pedido.etapa).toBe('accepted');
-      expect(cumprir(estado)).toBe(true);
-    });
-  },
-);
+describe.each(PEDIDOS.map((regras, regra) => ({ id: regras.id, regra })))('$id', ({ regra }) => {
+  it('tem o que ver, diz com que se faz, espera a pessoa e dá para cumprir', () => {
+    const estado = comPedido(regra);
+    const regras = regrasDoPedido(estado, regra) as RegrasDoPedido;
+    expect(temOQueVer(estado, regras)).toBe(true);
+    expect(descreverPedido(regras, comQueFerramenta(estado))).not.toMatch(/request\.|\{/);
+    for (let n = 0; n < 60; n++) passo(estado, [], 0.5);
+    expect(estado.reabertura.pedido.etapa).toBe('accepted');
+    expect(cumprir(estado)).toBe(true);
+  });
+});
+
+it('nenhum pedido da praça cita madeira, concreto ou mancha', () => {
+  for (const [regra, { regiao }] of PEDIDOS.entries()) {
+    if (regiao && regiao !== 'plaza') continue;
+    const estado = comPedido(regra);
+    const texto = descreverPedido(
+      regrasDoPedido(estado, regra) as RegrasDoPedido,
+      comQueFerramenta(estado),
+    );
+    expect(texto).not.toMatch(/madeira|concreto|mancha/i);
+  }
+});
 
 it('a padaria é a padaria', () => {
   const estado = comPedido(0);
@@ -128,7 +139,7 @@ it('com a praça toda limpa, em 30 minutos só vem pedido possível, e nenhum pa
       if (evento.type !== 'pedidoOferecido') continue;
       vistos += 1;
       const { pedido } = estado.reabertura;
-      expect(temOQueVer(estado, PEDIDOS[evento.regra] as RegrasDoPedido)).toBe(true);
+      expect(temOQueVer(estado, regrasDoPedido(estado, evento.regra) as RegrasDoPedido)).toBe(true);
       const melhor = Math.max(...estado.areas.map((_, i) => valorDaPeca(estado, i)));
       const teto = PEDIDO.premioMaximoEmMochilas * pegarNumerosDe(estado).capacidade * melhor;
       expect(pedido.premioEmDinheiro).toBeLessThanOrEqual(Math.ceil(teto));

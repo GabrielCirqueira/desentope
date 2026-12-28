@@ -2,7 +2,7 @@
 // sorteio, sem gastar sorteio nenhum: as posições ficam as mesmas. Só partida nova ganha a troca.
 import { COLOCACAO, MODELOS_DO_GRANDE } from '#configuracao/lixo/espalhamento';
 import { MATERIAIS } from '#configuracao/lixo/resistencia';
-import { MATERIAIS_FORA_DOS_GRANDES } from '#configuracao/regioes/areas-por-mapa';
+import { MATERIAIS_FORA_DOS_GRANDES } from '#configuracao/partida/areas-por-mapa';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 
 export function trocarGrandeRepetido(alvos: readonly Alvo[], versaoDoMapa: number): void {
