@@ -1,11 +1,9 @@
 // O que a pessoa fez na praça, para a tela do fim dela.
 import { IDS_DA_MELHORIA } from '#configuracao/comercio/melhorias';
-import {
-  CUSTO_DAS_FERRAMENTAS_DE_GARI,
-  IDS_DAS_FERRAMENTAS_DE_GARI,
-} from '#configuracao/ferramentas/comum/ferramentas';
+import { IDS_DAS_FERRAMENTAS_DE_GARI } from '#configuracao/ferramentas/comum/ferramentas';
 import { REGIOES } from '#configuracao/regioes/regioes';
 import { pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
+import { precoDoNivel } from '#regras/ferramentas/comum/posse-e-troca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
@@ -20,16 +18,15 @@ export interface ResumoDaPraca {
   melhorAreaEmSegundos: number;
 }
 
-function gastoNaBarraca({ niveis, ferramentas }: EstadoDoJogo): number {
+function gastoNaBarraca(estado: EstadoDoJogo): number {
+  const { niveis, ferramentas } = estado;
   let total = 0;
   for (const id of IDS_DA_MELHORIA)
-    for (let nivel = 0; nivel < niveis[id]; nivel++) total += pegarCustoDaMelhoria(id, nivel);
-  for (const id of IDS_DAS_FERRAMENTAS_DE_GARI) {
-    const preco = CUSTO_DAS_FERRAMENTAS_DE_GARI[id];
-    if (!preco) continue;
+    for (let nivel = 0; nivel < niveis[id]; nivel++)
+      total += pegarCustoDaMelhoria(id, nivel, estado.versaoDoMapa);
+  for (const id of IDS_DAS_FERRAMENTAS_DE_GARI)
     for (let nivel = 0; nivel < (ferramentas.niveis[id] ?? 0); nivel++)
-      total += Math.round(preco.custoDaBase * preco.crescimentoDoCusto ** nivel);
-  }
+      total += precoDoNivel(estado, id, nivel) ?? 0;
   return total;
 }
 

@@ -14,9 +14,9 @@ O jato também empurra o que é leve.
 | Nível | O que muda |
 |---|---|
 | 5 | o jato abre em leque, e o risco passa de 40 cm para 1 metro |
-| 10 | lava junto os montes em volta |
-| 15 | lavando um monte, o lodo em volta sai junto |
-| 20 | o risco fica da largura do Escovão nível 5 |
+| 8 | lava junto os montes em volta |
+| 12 | lavando um monte, o lodo em volta sai junto |
+| 15 | o risco fica da largura do Escovão nível 5 |
 
 ## Como funciona
 1. `src/regras/ferramentas/mangueira/jato.ts` segue a linha do jato, de 20 em 20 cm, até achar chão, monte ou parede.
@@ -34,5 +34,5 @@ Exemplo: lave um monte de garrafas antes de catar. As garrafas de $6 passam a va
 | a rega | `src/configuracao/parque/rega.ts` |
 
 ## Cuidados
-- O risco do nível 20 é lido da tabela dos escovões. Mudar a largura do Escovão muda o jato junto.
+- O risco do nível 15 é lido da tabela dos escovões. Mudar a largura do Escovão muda o jato junto.
 - Um monte pode ficar meio lavado e ser salvo assim. O quanto falta está no arquivo salvo.

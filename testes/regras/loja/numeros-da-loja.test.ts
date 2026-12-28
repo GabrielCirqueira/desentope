@@ -81,7 +81,8 @@ it('na praça, nenhum texto passa do nível 10, e no 10 não se compra mais', ()
   for (const nivel of NIVEIS.slice(0, 10)) {
     const niveis = { size: nivel - 1 };
     const ferramentas = Object.fromEntries(ITENS_DA_FERRAMENTA.map((id) => [id, nivel]));
-    const estado = montarEstado({ niveis, ferramentas });
+    // A regra antiga: nível 10 na praça. A nova tem os tetos por fase, conferidos ao lado.
+    const estado = montarEstado({ versaoDoMapa: 1, niveis, ferramentas });
     for (const id of ITENS_DA_FERRAMENTA) {
       const item = pegarItemDaLoja(estado, id);
       expect(item.nivelMaximo).toBe(10);

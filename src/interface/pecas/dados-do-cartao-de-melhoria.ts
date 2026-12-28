@@ -75,7 +75,7 @@ export function pegarModeloDoCartao(estado: EstadoDoJogo, id: IdDaMelhoria): Mod
   const ferramenta = id === 'size' && tipo ? t(`floorTool.${tipo}`) : '';
   const base = { nivel, nivelMaximo, ferramenta, ...textos(id, valores(estado, id, noMaximo)) };
   if (noMaximo) return { ...base, situacao: 'maxed', acao: t('shop.max') };
-  const custo = pegarCustoDaMelhoria(id, nivel);
+  const custo = pegarCustoDaMelhoria(id, nivel, estado.versaoDoMapa);
   if (estado.dinheiro < custo) {
     const acao = t('shop.missing', { valor: formatarDinheiro(custo - estado.dinheiro) });
     return { ...base, situacao: 'expensive', acao };

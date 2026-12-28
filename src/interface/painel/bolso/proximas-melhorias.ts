@@ -26,7 +26,7 @@ function criarLugar(pai: HTMLElement, id: IdDaMelhoria, chave: number) {
   return {
     atualizar(estado: EstadoDoJogo): void {
       const noMaximo = estado.niveis[id] >= limiteDaMelhoria(estado, id);
-      const custo = noMaximo ? 0 : pegarCustoDaMelhoria(id, estado.niveis[id]);
+      const custo = noMaximo ? 0 : pegarCustoDaMelhoria(id, estado.niveis[id], estado.versaoDoMapa);
       const parte = noMaximo ? 100 : Math.min(100, Math.floor((estado.dinheiro / custo) * 100));
       const pronto = podeComprar(estado, id);
       const proximo = `${noMaximo}|${custo}|${parte}|${pronto}`;

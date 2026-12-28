@@ -6,14 +6,22 @@ import {
   NIVEIS_DA_MELHORIA_POR_REGIAO,
   TAMANHO_ATRASADO,
 } from '#configuracao/comercio/melhorias';
+import { FERRAMENTAS_POR_MAPA } from '#configuracao/regioes/areas-por-mapa';
 import { pegarFerramenta } from '#regras/comercio/numeros-das-melhorias';
+import { limiteDoNivelDaFerramenta } from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
 
 /** Preço para sair de `level` e chegar ao seguinte. */
-export function pegarCustoDaMelhoria(id: IdDaMelhoria, nivel: number): number {
+export function pegarCustoDaMelhoria(
+  id: IdDaMelhoria,
+  nivel: number,
+  versaoDoMapa: number,
+): number {
   const { custoDaBase, crescimentoDoCusto } = MELHORIAS[id];
-  const atrasado = id === 'size' ? Math.max(0, nivel - TAMANHO_ATRASADO.depoisNivel) : 0;
+  const depois = FERRAMENTAS_POR_MAPA[versaoDoMapa]?.tamanhoAtrasadoDepois ?? nivel;
+  const atrasado = id === 'size' ? Math.max(0, nivel - depois) : 0;
   return Math.round(
     custoDaBase *
       crescimentoDoCusto ** (nivel - atrasado) *
@@ -23,6 +31,9 @@ export function pegarCustoDaMelhoria(id: IdDaMelhoria, nivel: number): number {
 
 /** O nível mais alto que dá para comprar agora: a feira e o parque liberam 5 níveis cada. */
 export function limiteDaMelhoria(estado: EstadoDoJogo, id: IdDaMelhoria): number {
+  // O Tamanho é o nível do Escovão: na partida nova ele segue a tabela das ferramentas.
+  if (id === 'size' && dadosDe(estado).ferramentas.tetos)
+    return limiteDoNivelDaFerramenta(estado, 'scrubber') - 1;
   if (!MELHORIAS_COM_NIVEIS_DA_REGIAO.includes(id)) return MELHORIAS[id].nivelMaximo;
   const aberto = ['market', 'park'].filter((regiao) =>
     estado.regioesAbertas.includes(regiao as never),
@@ -38,7 +49,10 @@ export const limiteDaPraca = (id: IdDaMelhoria): number =>
 
 export function podeComprar(estado: EstadoDoJogo, id: IdDaMelhoria): boolean {
   const nivel = estado.niveis[id];
-  return nivel < limiteDaMelhoria(estado, id) && estado.dinheiro >= pegarCustoDaMelhoria(id, nivel);
+  return (
+    nivel < limiteDaMelhoria(estado, id) &&
+    estado.dinheiro >= pegarCustoDaMelhoria(id, nivel, estado.versaoDoMapa)
+  );
 }
 
 export function comprarMelhoria(
@@ -48,7 +62,7 @@ export function comprarMelhoria(
 ): void {
   if (!podeComprar(estado, id)) return;
   const ferramentaAntes = pegarFerramenta(estado.niveis.strength);
-  estado.dinheiro -= pegarCustoDaMelhoria(id, estado.niveis[id]);
+  estado.dinheiro -= pegarCustoDaMelhoria(id, estado.niveis[id], estado.versaoDoMapa);
   estado.niveis[id] += 1;
   eventos.push({ type: 'melhoriaComprada', melhoria: id, nivel: estado.niveis[id] });
   const ferramenta = pegarFerramenta(estado.niveis.strength);

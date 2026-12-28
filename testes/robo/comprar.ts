@@ -42,7 +42,8 @@ export function comprar(sessao: Sessao): void {
     const proximo = escolher(estado);
     // A primeira compra ninguém adia.
     if (!proximo || juntando === null || corrida.compraEmSegundos.length === 0) return proximo;
-    return pegarCustoDaMelhoria(proximo, estado.niveis[proximo]) <= juntando * PARTE_BARATA
+    return pegarCustoDaMelhoria(proximo, estado.niveis[proximo], estado.versaoDoMapa) <=
+      juntando * PARTE_BARATA
       ? proximo
       : null;
   };
@@ -103,7 +104,7 @@ function nivelDaFerramenta({
     .sort((a, b) => custo(a) - custo(b));
   const melhoria = escolher(estado);
   const limite = melhoria
-    ? pegarCustoDaMelhoria(melhoria, estado.niveis[melhoria]) * PARTE_BARATA
+    ? pegarCustoDaMelhoria(melhoria, estado.niveis[melhoria], estado.versaoDoMapa) * PARTE_BARATA
     : estado.dinheiro;
   return maisBarata && custo(maisBarata) <= limite ? maisBarata : undefined;
 }

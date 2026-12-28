@@ -3,11 +3,11 @@ import {
   CUSTO_DAS_FERRAMENTAS_DE_GARI,
   FERRAMENTA_INICIAL,
   type IdDaFerramentaDeGari,
-  LIMITES_DO_NIVEL_DA_FERRAMENTA,
   type Material,
 } from '#configuracao/ferramentas/comum/ferramentas';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { EstadoDoGesto } from '#regras/ferramentas/comum/gestos';
+import { limiteDoNivelDaFerramenta } from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoGancho } from '#regras/ferramentas/gancho/gancho';
 import type { EstadoDoJato } from '#regras/ferramentas/mangueira/jato';
 import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastelo';
@@ -62,7 +62,7 @@ export const podeBeLavado = (alvo: Alvo): boolean =>
 
 /** As ferramentas que tiram este alvo, no mapa desta partida. */
 export const quemTira = (estado: EstadoDoJogo, alvo: Alvo): readonly IdDaFerramentaDeGari[] =>
-  dadosDe(estado).tiradoPor[materialDe(alvo)];
+  dadosDe(estado).ferramentas.tiradoPor[materialDe(alvo)];
 
 /** O que falta para a ferramenta liberar. */
 export interface Falta {
@@ -78,7 +78,7 @@ export function faltaParaLiberar(
   estado: EstadoDoJogo,
   ferramenta: IdDaFerramentaDeGari,
 ): Falta | null {
-  const pede = dadosDe(estado).liberacao[ferramenta];
+  const pede = dadosDe(estado).ferramentas.liberacao[ferramenta];
   if (!pede || possuiFerramenta(estado.ferramentas, ferramenta)) return null;
   const { regiao, areas } = pede;
   const semRegiao =
@@ -120,23 +120,28 @@ export function ferramentaNecessaria(estado: EstadoDoJogo, alvo: Alvo): IdDaFerr
   return possuido ?? opcoes.find((f) => estaLiberada(estado, f)) ?? opcoes[0] ?? 'hands';
 }
 
-/** O nível mais alto que a pessoa pode comprar agora: abrir a feira e o parque libera mais. */
-export function limiteDoNivelDaFerramenta(estado: EstadoDoJogo): number {
-  if (estado.regioesAbertas.includes('park')) return LIMITES_DO_NIVEL_DA_FERRAMENTA.park;
-  return estado.regioesAbertas.includes('market')
-    ? LIMITES_DO_NIVEL_DA_FERRAMENTA.market
-    : LIMITES_DO_NIVEL_DA_FERRAMENTA.plaza;
+/** Preço para sair de `nivel` (0 é não ter) e chegar ao seguinte, pela tabela deste mapa. */
+export function precoDoNivel(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+  nivel: number,
+): number | null {
+  const preco = CUSTO_DAS_FERRAMENTAS_DE_GARI[ferramenta];
+  if (!preco) return null;
+  const alto = dadosDe(estado).ferramentas.precoAlto[ferramenta];
+  const cheios = alto ? Math.min(nivel, alto.depoisDoNivel - 1) : nivel;
+  const devagar = (alto?.crescimento ?? 1) ** (nivel - cheios);
+  return Math.round(preco.custoDaBase * preco.crescimentoDoCusto ** cheios * devagar);
 }
 
-/** Preço de comprar a ferramenta (nível 0) ou de subir para o nível seguinte. */
+/** Preço de comprar a ferramenta (nível 0) ou de subir para o nível seguinte; nulo no limite. */
 export function pegarCustoDaFerramenta(
   estado: EstadoDoJogo,
   ferramenta: IdDaFerramentaDeGari,
 ): number | null {
-  const preco = CUSTO_DAS_FERRAMENTAS_DE_GARI[ferramenta];
   const nivel = estado.ferramentas.niveis[ferramenta] ?? 0;
-  if (!preco || nivel >= limiteDoNivelDaFerramenta(estado)) return null;
-  return Math.round(preco.custoDaBase * preco.crescimentoDoCusto ** nivel);
+  if (nivel >= limiteDoNivelDaFerramenta(estado, ferramenta)) return null;
+  return precoDoNivel(estado, ferramenta, nivel);
 }
 
 /** Compra a ferramenta, ou o nível seguinte dela. A primeira compra já a põe na mão. */

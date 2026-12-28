@@ -14,7 +14,9 @@ export const VIAGEM_EM_SEGUNDOS = 14;
 export const comprarBem: Strategy = (estado) => {
   const aberto = IDS_DA_MELHORIA.filter((id) => estado.niveis[id] < limiteDaMelhoria(estado, id));
   aberto.sort(
-    (a, b) => pegarCustoDaMelhoria(a, estado.niveis[a]) - pegarCustoDaMelhoria(b, estado.niveis[b]),
+    (a, b) =>
+      pegarCustoDaMelhoria(a, estado.niveis[a], estado.versaoDoMapa) -
+      pegarCustoDaMelhoria(b, estado.niveis[b], estado.versaoDoMapa),
   );
   const proximo = aberto[0];
   return proximo && podeComprar(estado, proximo) ? proximo : null;

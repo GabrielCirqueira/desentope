@@ -1,5 +1,6 @@
 // As áreas e as ferramentas de cada versão do mapa: o único lugar onde partida antiga e nova diferem.
 
+import { TAMANHO_ATRASADO } from '#configuracao/comercio/melhorias';
 import { AREAS_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
 import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
 import {
@@ -7,6 +8,13 @@ import {
   type Liberacoes,
   TIRADO_POR_NA_FASE,
 } from '#configuracao/ferramentas/comum/liberacao';
+import {
+  PRECO_ALTO_NA_FASE,
+  type PrecosAltos,
+  TAMANHO_ATRASADO_NA_FASE,
+  TETOS_POR_FASE,
+  type Tetos,
+} from '#configuracao/ferramentas/comum/tetos';
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { AREAS_DO_PARQUE } from '#configuracao/parque/areas-do-parque';
@@ -79,13 +87,32 @@ export const MATERIAIS_FORA_DOS_GRANDES: Readonly<Record<number, readonly IdDoMa
   2: ['wood'],
 };
 
-interface RegrasDasFerramentas {
+export interface RegrasDasFerramentas {
   tiradoPor: typeof TIRADO_POR;
   /** Vazia na partida antiga: tudo à venda desde o começo. */
   liberacao: Liberacoes;
+  /** Nulo na partida antiga: o limite vem só da região aberta. */
+  tetos: Tetos | null;
+  precoAlto: PrecosAltos;
+  /** Do Tamanho seguinte a este o preço sobe devagar. */
+  tamanhoAtrasadoDepois: number;
 }
 
+const FERRAMENTAS_DO_COMECO: RegrasDasFerramentas = {
+  tiradoPor: TIRADO_POR,
+  liberacao: {},
+  tetos: null,
+  precoAlto: {},
+  tamanhoAtrasadoDepois: TAMANHO_ATRASADO.depoisNivel,
+};
+
 export const FERRAMENTAS_POR_MAPA: Readonly<Record<number, RegrasDasFerramentas>> = {
-  1: { tiradoPor: TIRADO_POR, liberacao: {} },
-  2: { tiradoPor: TIRADO_POR_NA_FASE, liberacao: LIBERACAO_POR_FASE },
+  1: FERRAMENTAS_DO_COMECO,
+  2: {
+    tiradoPor: TIRADO_POR_NA_FASE,
+    liberacao: LIBERACAO_POR_FASE,
+    tetos: TETOS_POR_FASE,
+    precoAlto: PRECO_ALTO_NA_FASE,
+    tamanhoAtrasadoDepois: TAMANHO_ATRASADO_NA_FASE,
+  },
 };

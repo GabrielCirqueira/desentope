@@ -1,4 +1,4 @@
-// O que muda no uso do machado nos níveis 5, 10, 15 e 20.
+// O que muda no uso do machado a partir do nível 8.
 
 import type { PorNivel } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 
@@ -7,11 +7,13 @@ export const NIVEIS_DO_MACHADO = {
   crescimentoPorNivel: 1.16,
   /** Cada golpe derruba no mínimo esta parte do monte de madeira. */
   parteDoMonte: [
-    [15, 0.49],
-    [16, 0.57],
-    [17, 0.66],
-    [18, 0.76],
-    [19, 0.88],
-    [20, 1],
+    [8, 0.5],
+    [9, 0.553],
+    [10, 0.61],
+    [11, 0.674],
+    [12, 0.744],
+    [13, 0.821],
+    [14, 0.907],
+    [15, 1],
   ] as PorNivel,
 } as const;

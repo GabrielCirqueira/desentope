@@ -125,7 +125,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 - [x] **377. Partida nova com mapa novo, partida antiga intacta**
 - [x] **378. Cada lixo no seu lugar**
 - [x] **379. Ferramentas que liberam por fase**
-- [ ] **380. Níveis por lugar**
+- [x] **380. Níveis por lugar**
 - [ ] **381. A barraca mostra o que vem depois** 📷
 - [ ] **382. Missões, pedidos e dicas combinando**
 

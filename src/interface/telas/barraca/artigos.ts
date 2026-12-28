@@ -16,10 +16,8 @@ import { IMAGENS_DA_MELHORIA } from '#interface/painel/bolso/proximas-melhorias'
 import { decimal, valorDaFerramenta } from '#interface/telas/barraca/rendimento-do-artigo';
 import { limiteDaMelhoria, pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
 import { type Numeros, pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
-import {
-  limiteDoNivelDaFerramenta,
-  pegarCustoDaFerramenta,
-} from '#regras/ferramentas/comum/posse-e-troca';
+import { pegarCustoDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { limiteDoNivelDaFerramenta } from '#regras/ferramentas/comum/teto-do-nivel';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { fatoresDaVantagem } from '#regras/reabertura/vantagens-das-lojas';
 import { type ChaveDoTexto, t } from '#textos/textos';
@@ -84,10 +82,14 @@ function marcoDaFerramenta(
   nivel: number,
   nivelMaximo: number,
 ): string | null {
-  const { marcos, marcosDaMarreta } = NIVEIS_DA_FERRAMENTA;
-  const daFerramenta: readonly number[] = ferramenta === 'sledgehammer' ? marcosDaMarreta : marcos;
-  const marca = daFerramenta.find((candidato) => {
-    const conhecido = candidato > 10 || !['axe', 'scrubber'].includes(ferramenta);
+  const { marcos, marcosDaMarreta, marcosDoMachado, marcosDaMangueira } = NIVEIS_DA_FERRAMENTA;
+  const proprios: Partial<Record<IdDaFerramentaDeGari, readonly number[]>> = {
+    sledgehammer: marcosDaMarreta,
+    axe: marcosDoMachado,
+    hose: marcosDaMangueira,
+  };
+  const marca = (proprios[ferramenta] ?? marcos).find((candidato) => {
+    const conhecido = candidato > 10 || ferramenta !== 'scrubber';
     return candidato > nivel && candidato <= nivelMaximo && conhecido;
   });
   return marca
@@ -106,7 +108,8 @@ function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
     possuido: true,
     nivel,
     nivelMaximo,
-    custo: nivel >= nivelMaximo ? null : pegarCustoDaMelhoria('size', nivel - 1),
+    custo:
+      nivel >= nivelMaximo ? null : pegarCustoDaMelhoria('size', nivel - 1, estado.versaoDoMapa),
     agora: valorDaFerramenta(estado, 'scrubber', nivel),
     proximo: nivel >= nivelMaximo ? null : valorDaFerramenta(estado, 'scrubber', nivel + 1),
     marco:
@@ -119,7 +122,7 @@ function itemDoEscovao(estado: EstadoDoJogo): ItemDaLoja {
 function itemDaFerramenta(estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): ItemDaLoja {
   const nivel = estado.ferramentas.niveis[ferramenta] ?? 0;
   const custo = pegarCustoDaFerramenta(estado, ferramenta);
-  const nivelMaximo = limiteDoNivelDaFerramenta(estado);
+  const nivelMaximo = limiteDoNivelDaFerramenta(estado, ferramenta);
   const sobe = nivel > 0 && custo !== null;
   const icone =
     LUGARES_DA_BARRA_DE_FERRAMENTAS.find((lugar) => lugar.ferramenta === ferramenta)?.icone ?? '';
@@ -153,7 +156,7 @@ function itemDaPessoa(estado: EstadoDoJogo, id: (typeof ITENS_DA_PESSOA)[number]
     possuido: true,
     nivel,
     nivelMaximo,
-    custo: noMaximo ? null : pegarCustoDaMelhoria(id, nivel),
+    custo: noMaximo ? null : pegarCustoDaMelhoria(id, nivel, estado.versaoDoMapa),
     agora: valor(pegarNumeros(estado.niveis, vantagens)),
     proximo: noMaximo
       ? null

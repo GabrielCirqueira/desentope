@@ -18,15 +18,17 @@ function ganhos(ferramenta: IdDaFerramentaDeGari, areas: number, forca: number):
 
 it('marreta: cada nível dá pelo menos 25% a mais', () => {
   const lista = ganhos('sledgehammer', 7, 11);
-  expect(lista.length).toBeGreaterThanOrEqual(9);
+  // Do nível 10 em diante a rachadura já leva o monte inteiro.
+  expect(lista.length).toBeGreaterThanOrEqual(8);
   // Em 10 segundos a conta de peças inteiras balança 1%.
   for (const ganho of lista) expect(ganho).toBeGreaterThan(1.24);
 });
 
-it('machado: cada nível dá pelo menos 15% a mais', () => {
+// Meia pilha no 8 e a inteira no 15 dão passos de 10% nesse trecho.
+it('machado: cada nível dá pelo menos 9% a mais', () => {
   const lista = ganhos('axe', 4, 8);
   expect(lista.length).toBeGreaterThanOrEqual(9);
-  for (const ganho of lista) expect(ganho).toBeGreaterThan(1.14);
+  for (const ganho of lista) expect(ganho).toBeGreaterThan(1.09);
 });
 
 it('Escovão: na praça, cada nível alarga a faixa pelo menos 15%', () => {

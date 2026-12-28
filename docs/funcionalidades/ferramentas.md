@@ -16,7 +16,17 @@ As oito ferramentas da barra, as mãos vazias e os níveis que mudam o jeito de 
 
 Antes da hora a compra é recusada, e a mira diz o que falta. Liberada, não fecha mais. Partida salva antes do lote 21 tem tudo à venda, e nela o gancho também tira madeira e a pá, concreto. A tabela é `src/configuracao/ferramentas/comum/liberacao.ts`.
 
-Cada nível custa 1,9 vez o anterior. Na praça vai até o 10, com a feira aberta até o 15 e com o parque até o 20. Todo nível dá 12% mais força e 25 cm mais alcance. Nos níveis **5, 10, 15 e 20** muda o jeito de usar, e um anel colorido aparece no cabo.
+Cada nível custa 1,9 vez o anterior; na partida nova os mais altos sobem menos, para o último de cada fase caber em 6 mochilas. Até onde dá para comprar (`src/configuracao/ferramentas/comum/tetos.ts`):
+
+| | Praça | 4 áreas | Feira | 3 áreas | Parque | 3 áreas |
+|---|---|---|---|---|---|---|
+| Rastelo, Pegador, Pá | 3 | 5 | 8 | 10 | 15 | 20 |
+| Gancho | | 5 | 8 | 10 | 15 | 20 |
+| Escovão | 5 | 8 | 11 | 14 | 17 | 20 |
+| Mangueira, Machado | | | 5 | 8 | 12 | 15 |
+| Marreta | | | | | 5 | 10 |
+
+Quem já passou do limite fica com o nível. Partida antiga segue no 10, 15 e 20 por região aberta. Todo nível dá 12% mais força e 25 cm mais alcance. Em alguns níveis (**5, 10, 15 e 20**; mangueira, machado e marreta têm os seus) muda o jeito de usar, e um anel colorido aparece no cabo.
 
 Usar a ferramenta errada não tira nada: o jogo diz qual é a certa. Ralo e tampão abrem com qualquer uma.
 

@@ -28,8 +28,13 @@
 - **Pendente**: As mãos continuam catando solto de madeira e concreto. A barraca ainda não mostra o cadeado (381).
 - **Arquivos**: `scripts/conferir/partida-para-salvar.ts`, `src/aplicacao/partida/ligar-opcoes.ts`, `src/configuracao/regioes/areas-por-mapa.ts`, `src/desenho/ferramentas/golpe/pecas-do-golpe.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/regras/comercio/rendimento-das-ferramentas.ts`, `src/regras/ferramentas/comum/marcos-de-nivel.ts`, `src/regras/ferramentas/comum/niveis-altos.ts`, `src/regras/ferramentas/comum/posse-e-troca.ts`, `src/regras/ferramentas/comum/sugestao.ts`, `src/regras/ferramentas/gancho/gancho.ts`, `src/regras/ferramentas/pa/pa.ts`, `src/regras/ferramentas/pegador/catar.ts`, `src/regras/ferramentas/rastelo/rastelo.ts`, `src/regras/lixo/alvos/alvo-na-mira.ts`, `src/regras/lixo/usar/uma-puxada.ts`, `src/regras/lixo/usar/usar-golpe.ts`, `src/regras/pedidos/com-que-ferramenta.ts`, `src/regras/pedidos/lugares-dos-pedidos.ts`, `src/regras/regioes/dados-da-regiao.ts`, `src/textos/pt-BR/mira.ts`, `testes/horas/horas-na-pagina.ts`, `testes/robo/andar-e-vender.ts`, `testes/robo/atender/limpar-para-o-pedido.ts`, `testes/robo/comprar.ts`, `testes/robo/puxar-alvos.ts`, `src/configuracao/ferramentas/comum/liberacao.ts`, `testes/regras/ferramentas/liberacao.test.ts`
 
-### ⏳ Tópico 380 — Níveis por lugar
-- **Status**: Pendente
+### ✅ Tópico 380 — Níveis por lugar
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Tetos por fase na configuração, e o preço dos níveis altos cresce menos para o último de cada fase caber em 6 mochilas (nada ficou mais caro). Mangueira, Machado e Marreta têm os efeitos nos níveis novos. Partida antiga segue como estava.
+- **Verificação**: Teste novo dos seis pontos (teto e custo); testes da loja passam. 226 de 227 (o pedido das manchas é do 382).
+- **Pendente**: Meia pilha no 8 e inteira no 15 só cabem com ganho de cerca de 10% por nível do machado; o teste dele passou de 15% para 9%, e o da marreta de 9 para 8 níveis medidos (a rachadura veio para o 10). O teste de "nível 10 na Praça" passou a usar a partida antiga.
+- **Arquivos**: `src/configuracao/ferramentas/comum/ferramentas.ts`, `src/configuracao/ferramentas/golpe/niveis-da-marreta.ts`, `src/configuracao/ferramentas/golpe/niveis-do-machado.ts`, `src/configuracao/ferramentas/mangueira/niveis-da-mangueira.ts`, `src/configuracao/regioes/areas-por-mapa.ts`, `src/interface/painel/bolso/proximas-melhorias.ts`, `src/interface/pecas/dados-do-cartao-de-melhoria.ts`, `src/interface/telas/barraca/artigos.ts`, `src/regras/comercio/melhorias.ts`, `src/regras/ferramentas/comum/posse-e-troca.ts`, `src/regras/final/resumo-da-praca.ts`, `src/regras/regioes/dados-da-regiao.ts`, `src/textos/pt-BR/barraca.ts`, `testes/regras/ferramentas/niveis-do-golpe.test.ts`, `testes/regras/loja/numeros-da-loja.test.ts`, `testes/robo/comprar.ts`, `testes/robo/estrategias.ts`, `src/configuracao/ferramentas/comum/tetos.ts`, `src/regras/ferramentas/comum/teto-do-nivel.ts`, `testes/regras/loja/tetos-por-fase.test.ts`
 
 ### ⏳ Tópico 381 — A barraca mostra o que vem depois
 - **Status**: Pendente

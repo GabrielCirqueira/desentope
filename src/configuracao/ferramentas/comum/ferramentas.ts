@@ -187,7 +187,9 @@ export const NIVEIS_DA_FERRAMENTA = {
   /** Marcos que a barraca anuncia. */
   marcos: [5, 10, 15, 20],
   /** A marreta muda mais vezes. */
-  marcosDaMarreta: [3, 5, 7, 9, 15, 20],
+  marcosDaMarreta: [3, 5, 7, 9, 10, 15],
+  marcosDoMachado: [8, 15],
+  marcosDaMangueira: [5, 8, 12, 15],
 } as const;
 
 /** A marreta nos marcos 15 e 20. Os das outras ficam nos arquivos niveis-… de cada ferramenta. */

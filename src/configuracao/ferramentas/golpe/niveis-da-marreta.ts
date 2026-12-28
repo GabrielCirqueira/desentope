@@ -21,7 +21,7 @@ export const NIVEIS_DA_MARRETA = {
   monteCaiEm: 9,
   pecasDoMonteQueCai: 60,
   /** O golpe abre uma rachadura em linha, para a frente. */
-  rachaduraEm: 20,
+  rachaduraEm: 10,
   rachaduraEmMetros: 4,
   meiaRachaduraEmMetros: 0.5,
 } as const;

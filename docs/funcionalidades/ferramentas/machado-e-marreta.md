@@ -13,7 +13,7 @@ O machado dá um golpe inteiro por clique, e repete enquanto se segura. A marret
 
 No ponto mais alto a borda da marreta acende. Ao bater, a ferramenta para por 0,05 segundo e levanta pó. Clicar no fim de um golpe já pede o seguinte.
 
-Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16%. Só para de crescer quando um golpe já leva o monte inteiro. O primeiro golpe depois de comprar um nível da marreta aparece maior, uma vez.
+Cada nível da marreta rende 26% mais que o anterior, e cada nível do machado, 16% (do 8 ao 15, em que a parte do monte é que manda, cerca de 10%). Só para de crescer quando um golpe já leva o monte inteiro. O primeiro golpe depois de comprar um nível da marreta aparece maior, uma vez.
 
 A peça só sai quando a ferramenta encosta, não quando se clica. Antes de quebrar, ela mostra rachaduras. Os pedaços voam para os lados e para longe: nenhum chega a menos de 1,2 metro dos olhos nem ocupa mais de 15% da altura da tela (`src/desenho/ferramentas/golpe/longe-da-camera.ts`).
 
@@ -23,8 +23,9 @@ A peça só sai quando a ferramenta encosta, não quando se clica. Antes de queb
 | 5 | | o monte mais próximo, até 4 metros, solta 1 peça por golpe; 2 no nível 7 e 3 no 9 |
 | 7 | | uma onda de poeira corre em volta |
 | 9 | | um monte com até 60 peças cai em um golpe |
-| 15 | cada golpe derruba quase metade do monte | a batida abala os vizinhos, com metade da força |
-| 20 | o golpe derruba o monte inteiro | abre no chão uma rachadura de 4 metros para a frente |
+| 8 | cada golpe derruba metade do monte | |
+| 10 | | abre no chão uma rachadura de 4 metros para a frente |
+| 15 | o golpe derruba o monte inteiro | a batida abala os vizinhos, com metade da força |
 
 ## Como funciona
 1. `src/regras/lixo/usar/usar-golpe.ts` recebe o botão.
