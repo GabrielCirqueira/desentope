@@ -67,7 +67,7 @@ Os sons novos dos lotes 17 a 19 foram ligados sem ninguém ouvir.
 ## 6. O que saber antes de mexer
 
 - **Partida antiga e partida nova são diferentes desde o 377.** A partida guarda a versão do mapa: as salvas antes usam o mapa 1, com tudo à venda; as novas usam o mapa 2, com ferramenta e nível liberados por fase. Toda mudança de lixo, preço ou ferramenta tem de valer nas duas. Tabelas em `src/configuracao/partida/areas-por-mapa.ts`; liberação e tetos em `src/configuracao/ferramentas/comum/`.
-- **Partida do dono:** cópias em `art/ensaios/partida-guardada/partida.json` e `~/.config/simulador-de-gari-copia-antes-do-lote-21/`. Não apague. A original fica na pasta de dados do programa no Windows: não escreva nela.
+- **Partida do dono:** há uma cópia de 27/12 em `art/ensaios/partida-guardada/partida.json`. Não apague. O 377 cita outra em `~/.config/simulador-de-gari-copia-antes-do-lote-21/`, mas ela não foi encontrada nesse caminho em 28/12. A original fica na pasta de dados do programa no Windows: não escreva nela.
 - **Validação do arquivo salvo:** já recusou uma partida boa por causa de um capítulo pela metade (M45). Mexeu ali, teste também partidas pela metade.
 - **Lama:** no Normal e no Ultra há uma malha fina de 12 m em volta de quem joga (`manto-de-lama.ts`) e uma larga no resto da região (`manto-de-longe.ts`). Mexeu numa, olhe de perto **e** de longe. O Leve só tem a folha.
 - **Gráficos:** três níveis (Leve, Normal, Ultra), cada um com os próprios modelos, e luz Realista ou Cartoon. Ver `docs/funcionalidades/graficos.md`.
