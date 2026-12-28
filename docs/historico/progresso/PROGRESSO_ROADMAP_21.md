@@ -12,8 +12,13 @@
 - **Pendente**: Comprar a marreta numa partida antiga é testado no 379, quando houver o que barrar.
 - **Arquivos**: `src/aplicacao/partida/armazenamento.ts`, `src/configuracao/lixo/areas-da-praca.ts`, `src/configuracao/partida/salvamento.ts`, `src/configuracao/regioes/areas-por-mapa.ts`, `src/plataforma/partida-salva/conferir-campos.ts`, `src/plataforma/partida-salva/conferir.ts`, `src/regras/missoes/ver-da-regiao.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/estado.ts`, `src/regras/partida/partida-salva.ts`, `src/regras/regioes/dados-da-regiao.ts`, `src/regras/regioes/guardar-regioes.ts`, `src/regras/regioes/postos-e-barracas.ts`, `src/regras/regioes/regioes.ts`, `testes/regras/lodo/manchas-no-chao.test.ts`, `testes/regras/partida/mapa-antigo-e-novo.test.ts`
 
-### ⏳ Tópico 378 — Cada lixo no seu lugar
-- **Status**: Pendente
+### ✅ Tópico 378 — Cada lixo no seu lugar
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: No mapa novo a Praça não tem madeira, concreto nem mancha (áreas 5 e 8 viram "Lama e garrafas" e "Pneus e metal"), objeto grande só nas três últimas, e a Feira e o Parque seguem as tabelas do roteiro. Peças, valor e resistência não mudam. Nas áreas sem objeto grande o segundo raro fica em outro monte.
+- **Verificação**: Teste novo (materiais proibidos, três raros, mesmo total por área, adubo com folga) e tipos. 213 de 214: o pedido "lave a parede" deixou de aparecer na Praça e é trocado no 382. Testes de ferramenta passaram a montar a partida no mapa antigo.
+- **Pendente**: O pedido das manchas (382).
+- **Arquivos**: `src/aplicacao/desenvolvimento/receita-do-palco.ts`, `src/configuracao/regioes/areas-por-mapa.ts`, `src/interface/painel/avisos/faixas.ts`, `src/interface/painel/missoes/capitulo-do-cartao.ts`, `src/interface/painel/missoes/cartao-das-missoes.ts`, `src/interface/painel/missoes/fim-do-capitulo.ts`, `src/interface/painel/progresso/barra-da-area.ts`, `src/interface/painel/progresso/contador.ts`, `src/interface/pecas/nome-da-area.ts`, `src/interface/pecas/texto-da-missao.ts`, `src/interface/telas/mapa/desenho-do-mapa.ts`, `src/interface/telas/mapa/missoes-no-mapa.ts`, `src/interface/telas/menu/pausa.ts`, `src/interface/telas/missoes/grupos-do-caderno.ts`, `src/interface/telas/missoes/linhas-do-caderno.ts`, `src/interface/telas/progresso/progresso.ts`, `src/interface/telas/progresso/resultado-da-praca.ts`, `src/regras/objetos-grandes/troca-de-repetidos.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/raros/raros.ts`, `testes/apoio/medir-ferramenta.ts`, `testes/regras/ferramentas/sugestao.test.ts`, `testes/regras/lixo/ultima-sujeira.test.ts`, `testes/regras/lodo/manchas-no-chao.test.ts`, `testes/regras/missoes/grupos-por-regiao.test.ts`, `testes/regras/partida/lixo-por-fase.test.ts`
 
 ### ⏳ Tópico 379 — Ferramentas que liberam por fase
 - **Status**: Pendente

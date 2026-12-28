@@ -14,7 +14,7 @@ import { criarCorrida, criarSessao } from '../../robo/corrida';
 
 /** A praça pronta, menos uma mancha. A pessoa começa num dos cantos. */
 function sobrarMancha(qual: number, canto: number): { estado: EstadoDoJogo; mancha: Alvo } {
-  const estado = montarEstado({ regiao: 'plaza', areas: AREAS.length });
+  const estado = montarEstado({ versaoDoMapa: 1, regiao: 'plaza', areas: AREAS.length });
   const manchas = estado.alvos.filter(({ tipo }) => tipo === 'dirt');
   const mancha = manchas[qual % manchas.length] as Alvo;
   mancha.pecasRestantes = mancha.pecas;

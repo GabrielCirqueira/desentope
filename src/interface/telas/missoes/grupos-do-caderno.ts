@@ -48,7 +48,7 @@ function escreverMissao(
   aoMarcar: TratadoresDosGrupos['aoMarcar'],
 ): void {
   const linha = criarLinha(corpo, {
-    nome: nomeDaMissao(missao),
+    nome: nomeDaMissao(missao, estado.versaoDoMapa),
     detalhe: oQueDaPraSempre(missao),
     lado: ladoDaMissao(estado, missao),
     situacao: missao.situacao,

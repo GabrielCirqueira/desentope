@@ -28,7 +28,7 @@ function faixaDaArea(estado: EstadoDoJogo, area: number): Faixa {
   return {
     titulo: t('banner.area'),
     detalhe: t('banner.areaDetail', {
-      material: nomeDaArea(estado.regiao, area),
+      material: nomeDaArea(estado.versaoDoMapa, estado.regiao, area),
       tempo: formatarTempo(segundos),
       achado,
       total: raros.length,

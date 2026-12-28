@@ -71,7 +71,7 @@ export function criarEstadoInicial(
 ): EstadoDoJogo {
   const praca = dadosDaRegiao('plaza', versaoDoMapa);
   const alvos = criarAlvosColocados(semente, versaoDoMapa);
-  trocarGrandeRepetido(alvos);
+  trocarGrandeRepetido(alvos, versaoDoMapa);
   return {
     grandeTrocado: true,
     semente,

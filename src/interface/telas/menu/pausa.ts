@@ -56,7 +56,7 @@ function textoDoQuase(estado: EstadoDoJogo): string {
     const falta = passos.find(({ tipo }) => tipo === 'clean')?.falta ?? 0;
     if (tipo !== 'chapter' || regiao !== estado.regiao || falta <= 0 || falta >= menor) continue;
     menor = falta;
-    nome = nomeDaArea(regiao, indice);
+    nome = nomeDaArea(estado.versaoDoMapa, regiao, indice);
   }
   return nome ? t('mission.almost', { falta: menor, nome }) : '';
 }
@@ -80,7 +80,11 @@ function desenharCartao(cartao: HTMLElement, estado: EstadoDoJogo): void {
     const coluna = criarElemento(linha, 'pausa-area-texto');
     const nome = criarElemento(coluna, 'pausa-area-nome');
     const porcentagem = pegarAreaEmPorcentagem(estado, area);
-    criarElemento(nome, '', 'span').textContent = nomeDaArea(estado.regiao, area);
+    criarElemento(nome, '', 'span').textContent = nomeDaArea(
+      estado.versaoDoMapa,
+      estado.regiao,
+      area,
+    );
     criarElemento(nome, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
   }

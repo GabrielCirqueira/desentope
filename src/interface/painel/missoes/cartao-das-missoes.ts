@@ -20,7 +20,10 @@ function criarAqui(pai: HTMLElement) {
   const rotulo = criarTexto(vaga, 'missao-rotulo');
   const linha = criarLinhaDaMissao(vaga);
   /** Devolve se a linha está à mostra: na área do próprio capítulo, quem fala é ele. */
-  return (missao: Missao | null, { resto, jogador, missoes }: EstadoDoJogo): boolean => {
+  return (
+    missao: Missao | null,
+    { resto, jogador, missoes, versaoDoMapa }: EstadoDoJogo,
+  ): boolean => {
     const { area, faltam, ultimos } = resto;
     const [ultimo] = ultimos;
     if (ultimo) {
@@ -33,7 +36,7 @@ function criarAqui(pai: HTMLElement) {
     }
     vaga.hidden = missao === null || missao.id === missoes.principal?.id;
     if (!missao || vaga.hidden) return false;
-    rotulo.set(t('mission.here', { nome: nomeDaArea(missao.regiao, missao.indice) }));
+    rotulo.set(t('mission.here', { nome: nomeDaArea(versaoDoMapa, missao.regiao, missao.indice) }));
     const passo = missao.passos[missao.passoAtual];
     linha.escrever(
       `${missao.id}/${missao.passoAtual}`,
@@ -53,10 +56,11 @@ function criarPerto(pai: HTMLElement) {
     const missao = comPedido ? null : estado.missoes.perto;
     vaga.hidden = missao === null;
     if (!missao) return;
-    const { x, z } = estado.jogador;
+    const { jogador, versaoDoMapa } = estado;
+    const { x, z } = jogador;
     const metros = t('hud.meters', { meters: Math.round(Math.hypot(missao.x - x, missao.z - z)) });
     const preco = textoDaSituacao(missao);
-    linha.escrever(missao.id, missao.situacao, nomeDaMissao(missao), {
+    linha.escrever(missao.id, missao.situacao, nomeDaMissao(missao, versaoDoMapa), {
       detalhe: preco ? `${preco} · ${metros}` : metros,
       daVez: true,
     });

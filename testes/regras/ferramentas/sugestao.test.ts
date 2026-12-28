@@ -22,6 +22,7 @@ function diante(
   mao: IdDaFerramentaDeGari,
 ): EstadoDoJogo {
   const estado = montarEstado({
+    versaoDoMapa: 1,
     areas: 4,
     niveis: { size: 8, strength: 11, speed: 5, backpack: 9 },
     ferramentas: { scrubber: 1, ...niveis },

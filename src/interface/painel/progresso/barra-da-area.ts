@@ -1,7 +1,8 @@
 // A barra da área em que a pessoa está.
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+
 import { PAINEL } from '#configuracao/painel/painel';
 import { criarElemento, criarTexto } from '#interface/pecas/escrever-no-html';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { areaNoPonto, pegarAreaEmPorcentagem } from '#regras/lixo/areas/areas';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { pegarLimpoEmPorcentagem } from '#regras/partida/progresso';
@@ -56,7 +57,9 @@ export function criarBarraDaArea(pai: HTMLElement) {
       const chave = `${estado.regiao}|${area}|${porcentagem}`;
       if (chave === ultimo) return area;
       ultimo = chave;
-      nome.set(daRegiao ? t('hud.regionClean') : t(`layer.${regras.id as IdDoMaterial}`));
+      nome.set(
+        daRegiao ? t('hud.regionClean') : nomeDaArea(estado.versaoDoMapa, estado.regiao, area),
+      );
       textoDaPorcentagem.set(t('hud.percent', { porcentagem }));
       enchimento.style.width = `${porcentagem}%`;
       return area;

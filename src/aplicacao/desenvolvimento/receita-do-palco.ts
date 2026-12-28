@@ -18,6 +18,8 @@ import { entrarRegiao } from '#regras/regioes/regioes';
 /** A partida que o roteiro pede. O que não for dito fica como numa partida nova. */
 export interface Receita {
   semente?: number;
+  /** Para provas do mapa antigo, que tem todo material na praça. */
+  versaoDoMapa?: number;
   regiao?: IdDaRegiao;
   /** Quanto da região (e, na praça, quantas áreas) já está limpo. */
   limpo?: number;
@@ -35,7 +37,7 @@ export interface Receita {
 
 /** As regiões antes da pedida ficam limpas e abertas, como em quem chegou lá jogando. */
 export function montarEstado(receita: Receita): EstadoDoJogo {
-  const estado = criarEstadoInicial(receita.semente ?? 1);
+  const estado = criarEstadoInicial(receita.semente ?? 1, receita.versaoDoMapa);
   const regiao = receita.regiao ?? 'plaza';
   const niveis = Object.fromEntries(
     IDS_DA_MELHORIA.map((id) => [

@@ -1,9 +1,10 @@
 // O que vai em cada aba do caderno: uma linha por coisa a fazer, com situação, preço e distância.
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+
 import { PEDIDOS } from '#configuracao/pedidos/pedidos';
 import { RAROS } from '#configuracao/raros/raros';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { descreverPedido } from '#interface/pecas/texto-do-pedido';
 import {
   escreverGrupos,
@@ -51,12 +52,12 @@ function escreverPedidos(corpo: HTMLElement, estado: EstadoDoJogo, aoRecusar: ()
 /** Os raros são todos da praça: quantos já saíram de cada área. */
 function escreverRaros(corpo: HTMLElement, estado: EstadoDoJogo): void {
   const achados = estado.rarosAchados as readonly string[];
-  for (const [indice, { id }] of dadosDaRegiao('plaza').areas.entries()) {
+  for (const indice of dadosDaRegiao('plaza', estado.versaoDoMapa).areas.keys()) {
     const raros = pegarRarosDaArea(indice);
     if (raros.length === 0) continue;
     const quantos = raros.filter((raro) => achados.includes(raro)).length;
     criarLinha(corpo, {
-      nome: t(`layer.${id as IdDoMaterial}`),
+      nome: nomeDaArea(estado.versaoDoMapa, 'plaza', indice),
       detalhe: t('mission.rare.where'),
       lado: t('find.count', { done: quantos, total: raros.length }),
       situacao: quantos === raros.length ? 'feita' : 'pronta',

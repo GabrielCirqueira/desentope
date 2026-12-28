@@ -402,7 +402,7 @@
 | 375 | Gente variada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 376 | Conferir uma vez e entregar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_20.md) |
 | 377 | Partida nova com mapa novo, partida antiga intacta | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
-| 378 | Cada lixo no seu lugar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 378 | Cada lixo no seu lugar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 379 | Ferramentas que liberam por fase | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 380 | Níveis por lugar | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 381 | A barraca mostra o que vem depois | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

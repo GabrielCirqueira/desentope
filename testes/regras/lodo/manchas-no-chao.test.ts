@@ -2,7 +2,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { MANCHA } from '#configuracao/lodo/manchas';
-import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import { danoDaLavagem, lavarProgresso } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
@@ -19,9 +18,9 @@ const SEMENTES = [1, 7, 42, 2024];
 const manchasDe = (alvos: readonly Alvo[]): Alvo[] => alvos.filter(({ tipo }) => tipo === 'dirt');
 
 describe.each(REGIOES)('%s', (regiao) => {
-  const dados = dadosDaRegiao(regiao);
+  const dados = dadosDaRegiao(regiao, 1);
   it.each(SEMENTES)('semente %i: no chão, fora de enfeite e ao alcance', (semente) => {
-    const manchas = manchasDe(criarLugar(regiao, semente, SALVAMENTO.versaoDoMapa).alvos);
+    const manchas = manchasDe(criarLugar(regiao, semente, 1).alvos);
     expect(manchas.length).toBeGreaterThan(0);
     for (const mancha of manchas) {
       const chao = dados.terreno.alturaEm(mancha.x, mancha.z) ?? Number.NaN;
@@ -34,7 +33,7 @@ describe.each(REGIOES)('%s', (regiao) => {
 });
 
 it('toda mancha da praça sai com a ferramenta em cima', () => {
-  const estado = criarEstadoInicial(7);
+  const estado = criarEstadoInicial(7, 1);
   estado.travaErguida = true;
   const eventos: EventoDoJogo[] = [];
   for (const mancha of manchasDe(estado.alvos)) {
@@ -45,7 +44,7 @@ it('toda mancha da praça sai com a ferramenta em cima', () => {
 });
 
 it('jogo salvo com a mancha pela metade continua de onde parou', () => {
-  const estado = criarEstadoInicial(7);
+  const estado = criarEstadoInicial(7, 1);
   const mancha = manchasDe(estado.alvos)[0];
   if (!mancha) throw new Error('A praça não tem mancha');
   mancha.dano = danoDaLavagem(estado, mancha, 0, 1);

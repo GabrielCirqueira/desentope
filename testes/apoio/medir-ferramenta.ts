@@ -27,7 +27,9 @@ export function prepararMedida(
   areas: number,
   forca: number,
 ): EstadoDoJogo {
+  // No mapa antigo a praça tem todo material, e cada ferramenta acha o que medir.
   const estado = montarEstado({
+    versaoDoMapa: 1,
     areas,
     niveis: { size: 8, strength: forca, speed: 5, backpack: 12 },
     ferramentas: { scrubber: 1, [ferramenta]: nivel },

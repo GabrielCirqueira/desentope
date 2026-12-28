@@ -28,11 +28,11 @@ function textoDaPrisao(prisao: PrisaoDaMissao | null): string {
     : t('mission.lockedAreas', { faltando: prisao.faltando });
 }
 
-export function nomeDaMissao(missao: Missao): string {
+export function nomeDaMissao(missao: Missao, versaoDoMapa: number): string {
   if (missao.tipo === 'chapter')
     return t('mission.chapter', {
       numero: missao.indice + 1,
-      nome: nomeDaArea(missao.regiao, missao.indice),
+      nome: nomeDaArea(versaoDoMapa, missao.regiao, missao.indice),
     });
   if (missao.tipo === 'plug') return t('mission.plug');
   return t(`mission.${missao.chaveDoNome}` as ChaveDoTexto);

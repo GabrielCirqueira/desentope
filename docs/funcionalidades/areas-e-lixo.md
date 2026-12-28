@@ -4,20 +4,22 @@ Como a praça se divide e como o lixo se espalha por ela.
 ## O que é
 A praça tem **8 áreas**, cada uma com um material. Quanto mais adiante, mais duro de tirar e mais valioso.
 
-| Área | Peças | Vale por peça |
-|---|---|---|
-| Folhas | 150 | $1 |
-| Sacos | 350 | $2 |
-| Garrafas | 700 | $6 |
-| Lama | 1.100 | $14 |
-| Madeira | 1.500 | $31 |
-| Pneus | 1.900 | $77 |
-| Metal | 2.100 | $181 |
-| Concreto | 2.200 | $432 |
+| Área | Material | Peças | Vale por peça | Objetos grandes |
+|---|---|---|---|---|
+| 1 | Folhas | 150 | $1 | não |
+| 2 | Sacos | 350 | $2 | não |
+| 3 | Garrafas | 700 | $6 | não |
+| 4 | Lama | 1.100 | $14 | não |
+| 5 | Lama e garrafas | 1.500 | $31 | não |
+| 6 | Pneus | 1.900 | $77 | sim |
+| 7 | Metal | 2.100 | $181 | sim |
+| 8 | Pneus e metal | 2.200 | $432 | sim |
 
-São 10.000 peças ao todo, divididas em soltos no chão, montes, objetos grandes, manchas e um ralo por área. A feira e o parque têm 6 áreas cada, com dois materiais misturados.
+São 10.000 peças ao todo, divididas em soltos no chão, montes, objetos grandes e um ralo por área. A praça não tem madeira, concreto nem mancha. A feira e o parque têm 6 áreas cada, com dois materiais misturados: a feira não tem concreto, e no parque ele aparece nas áreas 1, 4 e 5.
 
-O concreto rende tanto que os montes e os objetos grandes dele só saem com 4 áreas limpas.
+**Cada lixo na fase da ferramenta dele.** Partida salva antes do lote 21 continua no mapa antigo (praça com Madeira e Concreto nas áreas 5 e 8, e manchas). A escolha é feita num lugar só, `src/configuracao/regioes/areas-por-mapa.ts`, pela versão do mapa guardada na partida.
+
+A última área rende tanto que os montes e os objetos grandes dela só saem com 4 áreas limpas.
 
 Quando faltam 10 peças ou menos, um feixe de luz mostra onde elas estão. Uma área fica pronta sem peça, sem raro esperando e com o chão limpo.
 
@@ -48,7 +50,7 @@ Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no co
 ## Onde mexer
 | Quero mudar | Arquivo |
 |---|---|
-| quantas peças, montes e manchas há em cada área | `src/configuracao/lixo/areas-da-praca.ts` |
+| quantas peças, montes e manchas há em cada área | `src/configuracao/lixo/areas-da-praca.ts` e `src/configuracao/regioes/areas-por-mapa.ts` |
 | quanto vale e quanto resiste cada material | `src/configuracao/lixo/areas-da-praca.ts` |
 | onde fica o centro de cada área e o caminho livre do começo | `src/configuracao/lixo/espalhamento.ts` |
 | a seta e o contorno do resto | `src/configuracao/lixo/resto-da-area.ts` |
@@ -56,5 +58,5 @@ Um lixo aonde ninguém chega conta como limpo, é pago, e o lugar dele sai no co
 
 ## Cuidados
 - **A ordem do sorteio não pode mudar.** Uma chamada a mais ao sorteio muda o lugar de tudo que vem depois, e as partidas salvas deixam de combinar com o mapa.
-- Se mudar as quantidades de propósito, aumente `versaoDoMapa` em `src/configuracao/partida/salvamento.ts`. É ela que avisa que a partida antiga é de outro mapa.
+- Se mudar as quantidades de propósito, aumente `versaoDoMapa` em `src/configuracao/partida/salvamento.ts` e acrescente a tabela em `areas-por-mapa.ts`; as versões antigas continuam lá para as partidas salvas abrirem.
 - `indiceDaArea` conta de 0 a 7 na ordem da tabela. Em alguns lugares o número mostrado para a pessoa começa em 1.

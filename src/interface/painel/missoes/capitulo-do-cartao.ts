@@ -118,7 +118,7 @@ export function criarCapituloDoCartao(pai: HTMLElement) {
     const { principal: missao } = estado.missoes;
     vaga.hidden = missao === null;
     if (!missao) return;
-    titulo.set(nomeDaMissao(missao));
+    titulo.set(nomeDaMissao(missao, estado.versaoDoMapa));
     lugar.set(missao.regiao === estado.regiao ? '' : t(`region.in.${missao.regiao}`));
     if (volta >= 0 || missao.passos.length === 0) escreverLinhaSo(linhas, missao, estado, volta);
     else escreverPassos(linhas, missao, estado, passosAMostra(missao, riscado, cabem));

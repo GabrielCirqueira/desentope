@@ -44,8 +44,11 @@ function desenhoDe(
   tipos: Alvo['tipo'][],
   area: number,
   salt: number,
+  fora?: Alvo,
 ): Alvo | undefined {
-  const reserva = estado.alvos.filter((t) => t.area === area && tipos.includes(t.tipo));
+  const reserva = estado.alvos.filter(
+    (t) => t.area === area && tipos.includes(t.tipo) && t !== fora,
+  );
   return reserva[Math.floor(sorteioEm(estado.semente, salt) * reserva.length)];
 }
 
@@ -59,14 +62,13 @@ function esconderijosDe(estado: EstadoDoJogo): Map<IdDoRaro, Esconderijo> {
   const mapa = new Map<IdDoRaro, Esconderijo>();
   for (const [area, regras] of dadosDe(estado).areas.entries()) {
     const ids = pegarRarosDaArea(area);
+    const monte = desenhoDe(estado, ['pile'], area, area * RARO.porArea);
+    const tipo = regras.quantidadeDeGrandes > 0 ? 'big' : 'dirt';
     const lugares: Array<Alvo | undefined> = [
-      desenhoDe(estado, ['pile'], area, area * RARO.porArea),
-      desenhoDe(
-        estado,
-        regras.quantidadeDeGrandes > 0 ? ['big'] : ['dirt'],
-        area,
-        area * RARO.porArea + 1,
-      ),
+      monte,
+      // Sem objeto grande nem sujeira, o segundo raro vai para outro monte.
+      desenhoDe(estado, [tipo], area, area * RARO.porArea + 1) ??
+        desenhoDe(estado, ['pile'], area, area * RARO.porArea + 1, monte),
       desenhoDe(estado, ['drain'], area, area * RARO.porArea + 2),
     ];
     for (const [lugar, alvo] of lugares.entries()) {

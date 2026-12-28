@@ -52,7 +52,7 @@ export function criarFimDoCapitulo() {
     const segundos = estado.numeros.areaEmSegundos[area] ?? 0;
     const faixas: Faixa[] = [
       {
-        titulo: t('mission.chapterDone', { nome: nomeDaMissao(pronto) }),
+        titulo: t('mission.chapterDone', { nome: nomeDaMissao(pronto, estado.versaoDoMapa) }),
         detalhe: t(estado.regiao === 'plaza' ? 'mission.chapterDetail' : 'mission.chapterPrize', {
           dinheiro: `$${dinheiro.toLocaleString('pt-BR')}`,
           tempo: formatarTempo(segundos),
@@ -69,7 +69,7 @@ export function criarFimDoCapitulo() {
     ) {
       apresentado = principal.id;
       faixas.push({
-        titulo: nomeDaMissao(principal),
+        titulo: nomeDaMissao(principal, estado.versaoDoMapa),
         detalhe: oQueLibera(estado, principal),
         segundos: PAINEL.faixaDoCapituloEmSegundos,
       });

@@ -123,7 +123,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 
 **Bloco 1: ferramentas por fase**
 - [x] **377. Partida nova com mapa novo, partida antiga intacta**
-- [ ] **378. Cada lixo no seu lugar**
+- [x] **378. Cada lixo no seu lugar**
 - [ ] **379. Ferramentas que liberam por fase**
 - [ ] **380. Níveis por lugar**
 - [ ] **381. A barraca mostra o que vem depois** 📷

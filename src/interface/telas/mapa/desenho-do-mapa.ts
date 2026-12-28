@@ -62,7 +62,8 @@ function pintarTerreno(canvas: HTMLCanvasElement, estado: EstadoDoJogo): void {
 
 function textoDaLoja(estado: EstadoDoJogo, indice: number, etapa: EtapaDaLoja): string {
   if (etapa === 'open') return t('map.shopOpen');
-  if (etapa === 'closed') return t('map.shopClosed', { area: nomeDaArea(estado.regiao, indice) });
+  if (etapa === 'closed')
+    return t('map.shopClosed', { area: nomeDaArea(estado.versaoDoMapa, estado.regiao, indice) });
   if (estado.reabertura.lojaPaga[indice]) return t('map.shopPaid');
   const preco = dadosDe(estado).lojas[indice]?.precoEmDinheiro ?? 0;
   return t('map.shopFreed', { preco: dinheiro(preco) });

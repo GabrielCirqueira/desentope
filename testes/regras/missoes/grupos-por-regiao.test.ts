@@ -7,13 +7,13 @@ import { limpoDaRegiao } from '#regras/missoes/ver-da-regiao';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 it.each(IDS_DA_REGIAO)('%s: nenhuma área repete o nome de outra', (regiao) => {
-  const nomes = dadosDaRegiao(regiao).areas.map((_, indice) => nomeDaArea(regiao, indice));
+  const nomes = dadosDaRegiao(regiao).areas.map((_, indice) => nomeDaArea(2, regiao, indice));
   expect(new Set(nomes).size).toBe(nomes.length);
   expect(nomes).not.toContain('');
 });
 
 it('a feira diz os dois materiais', () => {
-  expect(nomeDaArea('market', 4)).toBe('Madeira e metal');
+  expect(nomeDaArea(2, 'market', 4)).toBe('Madeira e metal');
 });
 
 it('região que ninguém visitou está em 0%, mesmo com a praça limpa', () => {

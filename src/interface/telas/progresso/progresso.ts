@@ -52,7 +52,11 @@ function desenharAreas(corpo: HTMLElement, estado: EstadoDoJogo): void {
     imagem(cartao, `/icons/3d/areas/${id}.webp`);
     const coluna = criarElemento(cartao, 'progresso-area-texto');
     const cabeca = criarElemento(coluna, 'progresso-area-nome');
-    criarElemento(cabeca, '', 'span').textContent = nomeDaArea(estado.regiao, indice);
+    criarElemento(cabeca, '', 'span').textContent = nomeDaArea(
+      estado.versaoDoMapa,
+      estado.regiao,
+      indice,
+    );
     criarElemento(cabeca, '', 'span').textContent = t('hud.percent', { porcentagem });
     barra(coluna, porcentagem);
     const raros = pegarRarosDaArea(indice);

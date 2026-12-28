@@ -1,12 +1,12 @@
 // Praça limpa: o antes e o depois grandes, os números dela e o caminho da Feira.
-import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
+
 import { RAROS } from '#configuracao/raros/raros';
 import { criarElemento } from '#interface/pecas/escrever-no-html';
 import { formatarDinheiro, formatarDuracao, formatarQuantidade } from '#interface/pecas/formatar';
+import { nomeDaArea } from '#interface/pecas/nome-da-area';
 import { criarComparar, escreverNumeros, type Numero } from '#interface/telas/progresso/resultado';
 import { pegarResumoDaPraca } from '#regras/final/resumo-da-praca';
 import type { EstadoDoJogo } from '#regras/partida/estado';
-import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import { type ChaveDoTexto, t } from '#textos/textos';
 
 export interface TratadoresDaPraca {
@@ -22,8 +22,7 @@ function pegarNumeros(estado: EstadoDoJogo): readonly Numero[] {
     [t('find.count', { done: resumo.raros, total: RAROS.length }), 'result.rares'],
     [t('hud.money', { valor: formatarDinheiro(resumo.ganhoEmDinheiro) }), 'result.earned'],
   ];
-  const area = dadosDaRegiao('plaza').areas[resumo.melhorArea];
-  if (area) numeros.push([t(`layer.${area.id as IdDoMaterial}`), 'result.bestArea']);
+  numeros.push([nomeDaArea(estado.versaoDoMapa, 'plaza', resumo.melhorArea), 'result.bestArea']);
   return numeros;
 }
 

@@ -37,7 +37,7 @@ function limpoDaqui(estado: EstadoDoJogo, area: number): { nome: string; porcent
   const regras = dadosDe(estado).areas[area];
   return regras
     ? {
-        nome: nomeDaArea(estado.regiao, area),
+        nome: nomeDaArea(estado.versaoDoMapa, estado.regiao, area),
         porcentagem: pegarAreaEmPorcentagem(estado, area),
       }
     : { nome: t(`region.${estado.regiao}`), porcentagem: pegarLimpoEmPorcentagem(estado) };
