@@ -1,107 +1,108 @@
 # Contexto para a próxima sessão
 
-> **25/12/2026, fim do dia:** o código está terminado (tag `pronto-para-jogar`). 51 dos 53 itens de `FALTA.md` estão prontos; o F45 (horas seguidas) e o F52 (partida inteira olhada) ficaram com o dono, que vai jogar. O roteiro dele é `progresso/relatorios/TESTE-FINAL.md`. O próximo trabalho é o que ele anotar lá. O que vem abaixo é histórico.
+Atualizado em **28/12/2026**, no commit `b68a1fc0`. Leia isto depois do `CLAUDE.md`. Se houver commit mais novo no `git log`, ele vale mais que este texto.
 
-Leia isto primeiro, depois o `CLAUDE.md` e o `docs/o-que-falta.md`. Aqui está como o dono quer que se trabalhe neste projeto e o que já deu errado.
+## 1. Onde o projeto está
 
-## 1. O projeto em uma frase
+"Simulador de Gari": jogo 3D em primeira pessoa, em TypeScript e Three.js. Limpa-se a Praça, depois a Feira e o Parque. Lotes 1 a 21 no código, tudo na `main` e enviado.
 
-"Simulador de Gari": jogo casual 3D em primeira pessoa, TypeScript + Three.js, sem engine, para navegador, Steam (Electron) e Android (Capacitor). Texto em pt-BR. O jogo é uma praça alagada de lodo que se limpa, vende o lixo e se compra melhorias. Depois da praça há a feira e o parque. Regras em `docs/jogo.md`, técnico em `docs/tecnico.md`.
+- **Lotes 17 a 20:** terminados. Sobrou o 350 (parcial): na Feira, os caixotes de garrafa se destacam pouco do chão.
+- **Lote 21 (377 a 391), "cada lugar com as suas ferramentas":** 377 a 390 prontos. O **391 está aberto** e espera uma decisão do dono (seção 2). As caixinhas de `roadmaps/lote-21.md` não foram marcadas; vale o `PROGRESSO_ROADMAP_21.md`.
+- **Fora dos lotes:** a última melhoria é a M46.
+- **O dono já joga e grava vídeos.** Os lotes 19 a 21 nasceram dessas gravações. O `TESTE-FINAL.md` ainda diz que ninguém jogou e não tem roteiro do lote 21.
 
-## 2. O que o dono quer (e já reclamou)
+## 2. O que espera o dono
 
-- **Não pare no meio.** Ele reclamou várias vezes de eu encerrar a rodada com um relatório e perguntar "quer que eu continue?". Se o pedido é "faça tudo", faça um item atrás do outro, em chamadas de ferramenta seguidas, sem pedir permissão, até acabar ou até bater num bloqueio real. Relatório só no fim, curto.
-- **Não deixe pela metade.** Ele não quer "feito em parte" empilhado. Prefira terminar um tópico (regra, desenho, som, conferência) antes de ir ao próximo. Se algo ficar pendente, diga o motivo real.
-- **Seja rápido.** Ele pediu para não testar demais, não fazer teste longo e deixar o teste para o final. Verifique o suficiente: `make check`, uma foto, o robô da praça.
-- **Não invente coisa.** Ele não quer mudanças aleatórias: faça só o que o tópico pede, nos arquivos que o tópico lista (mais registro, `locales/` e `docs/`). Se precisar de outro arquivo, o `CLAUDE.md` manda parar e explicar.
-- **Ele só joga no fim.** Ele disse que só testa quando o roadmap estiver todo pronto, para não pedir alteração e tirar o roadmap do objetivo. Então não o espere para seguir.
-- **Fale claro e sem enfeite.** Português simples, curto, sem jargão. Diga o que foi feito, o que foi visto e o que não foi.
+1. **Ritmo do lote 21.** `make balance` reprova 14 de 30, e os ajustes que o roteiro permite só encurtam mais. Não mude meta, preço nem resistência sem resposta.
 
-## 3. Regras que valem sempre
+   | Medida do robô | Hoje | Meta |
+   |---|---|---|
+   | Praça | 54 min | 75 a 110 min |
+   | Cidade | 1h44 | 2h05 a 3h |
+   | Maior espera por algo novo | até 10 min | até 8 min |
+   | Pegador liberado, em duas ordens | 15 a 24 min | até 12 min |
+   | Tempo vendendo | até 33% | até 13% |
 
-- **Só a branch `main`.** Nunca crie branch. Commit e `git push origin main` ao fechar cada passo.
-- **Commit** curto no formato `feat:`, `fix:`, `docs:`, `balance:`, `refactor:`, `test:`, `perf:`, com o número do tópico no texto. Termine com `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
-- **Nunca apague** modelos 3D, sons ou arquivos antigos, mesmo sem uso. Ele pediu isso mais de uma vez.
-- **Nunca mude preço, resistência ou ritmo** sem ele decidir. O `make balance` falha desde o lote 8 e isso é decisão dele.
-- **Sem testes unitários** e sem testes novos. Ficam só o robô (`tests/bot/`), a partida longa (`tests/soak/`) e o auxiliar `testes/apoio/parar-diante.ts`. Os scripts de conferência soltos (`scripts/conferir/regras-de-regiao.ts`, `scripts/conferir/sons-dos-eventos.ts`) foram pedidos e podem ficar.
-- **Sem biblioteca nova** sem aprovação. Hoje isso trava a versão instalável do Linux.
-- **Não mexa em `settings.json`** nem em permissões, driver ou sistema. Não abra janela na tela dele. Pare só processo que você mesmo iniciou, pelo PID.
-- **Não use flags do Electron.**
-- **Privacidade:** não ponha nome, e-mail ou dados dele em serviço externo.
-- **`arquivo/pacotes/lote-10.zip`** está no `.gitignore`: não apague e não commite. Outros zips importados saem da raiz depois de extraídos.
-- Um `rm` de `scripts/arquivo/tmp-barraca.ts` foi bloqueado pelo sistema. Não repita nem contorne: avise o dono. Arquivos temporários novos vão para o scratchpad.
+   Causa anotada no 382: sem ferramenta cara para juntar dinheiro, ele vira melhoria (379 e 380).
+2. **Lama no Leve.** Ela ainda é uma folha na linha da água e parece flutuar. Foi oferecido dar altura a ela, com algum custo de velocidade. Sem resposta.
+3. **Pacote do Linux.** O de `dist-linux/` é de 27/12, anterior à M46 e ao lote 21, e nunca foi aberto. Refaça com `make pacote-linux`.
+4. **Partida inteira e horas seguidas** (tópicos 245 e 252): são do dono.
 
-## 4. Regras do `CLAUDE.md` que mais importam
+## 3. O que falta ver no jogo
 
-- Se o código e os documentos discordarem, pare e pergunte.
-- `sim/` nunca importa Three, HTML, `window`, `Date.now` nem `Math.random`.
-- Nenhum número solto no código (vai em `config/`, com a unidade no nome) e nenhum texto visível no código (vai em `locales/`).
-- `any`, `@ts-ignore` e `!` para calar erro são proibidos. Arquivo até 300 linhas. O Biome barra função com mais de 80 linhas e complexidade acima de 15: **divida a função, não desligue a regra.**
-- Peças repetidas em `InstancedMesh`; nada de criar `Vector3` no ciclo principal.
-- Modelo 3D só se mexe pelo original em `art/`, nunca pelo `.glb`. O leve sai de `make art-light`. Modelo novo: original, `make art-light`, cadastro em `config/models.ts`, `make models`.
+Feito, com tipos e testes, mas não visto na tela:
 
-## 5. O fluxo que funciona
+- **386:** altura do lixo acima da lama, aviso de recusa e cinza do mirado.
+- **387:** lixo voando para o carrinho, "Segure E: chamar o carrinho" e a seta da caçamba.
+- **389 e 390:** nada foi visto; os dois tópicos eram sem foto.
+- **383 e 384:** portão do Parque por dentro, cena final do Parque e botão que leva ao portão.
+- **385:** as sobras de lama ainda têm dentes finos nas laterais. A beirada grande foi vista de um ângulo só.
+- **388:** copas pardas no Parque limpo; o monte de lama é o que menos se destaca.
+- **Lote 20:** cores de roupa (pegam também nas mãos), Escovão sumindo com o carrinho e aba dobrando perto da barraca.
 
-1. **Ler antes de mexer.** Leia o tópico no `ROADMAP.md` (o lote atual) e o código que ele toca. Procure se já existe antes de criar. Boa parte do que eu achava que faltava já existia: confira com `grep` antes de implementar.
-2. **Fazer a regra em `sim/`, o desenho em `render/`, o texto em `locales/` e os números em `config/`.** Evento novo vai em `sim/events.ts` e precisa de som no `audio/reaction-map.ts`.
-3. **`make fix`, depois `make check`** antes de cada commit. Conserte o que o Biome apontar.
-4. **Conferir:**
-   - Robô da praça: `npx vite-node <scratchpad>/bot9.ts easy sem` deve dar **2h02m57**, e `easy tudo` **2h15m10**. Se mudou, algo quebrou a regra.
-   - `npx vite-node scripts/conferir/regras-de-regiao.ts` deve dar TUDO OK.
-   - `scripts/conferir/sons-dos-eventos.ts` confere a ligação de cada evento a um som.
-   - Foto no Chrome sem janela (ver abaixo). Olhe a foto de verdade (ferramenta Read) antes de dizer que viu.
-5. **Registrar** no mesmo passo: linha no tópico em `docs/progresso/PROGRESSO_ROADMAP_N.md`, `python3 docs/progresso/update_roadmap.py`, `npm run progresso:check`. Correção fora do roadmap vai em `make melhoria T="título"`. Medição vai em `docs/progresso/relatorios/`.
-6. **Commit e push.**
+Os sons novos dos lotes 17 a 19 foram ligados sem ninguém ouvir.
 
-### Fotos e medições (RX 7600, sem abrir janela)
+## 4. Como o dono quer que se trabalhe
 
-O servidor Vite sobe com `npm run dev` em segundo plano (guarde o PID para parar). Os scripts importam `testes/horas/chrome-sem-janela.ts` (`openBrowser(url)`). A página `?nolock&soak` expõe `window.__game`, `__view`, `__enterRegion`. `?tela=PartidaPraca|PartidaFeira|PartidaParque|PartidaComeco|Ajuda` abre telas prontas. Comando:
+- **Não pare no meio.** "Faça tudo" é um item atrás do outro, sem perguntar "quer que eu continue?". Relatório só no fim, curto.
+- **Seja rápido.** A maior reclamação é a demora. O dono confere jogando: nada de partida longa nem medição repetida.
+- **O jeito rápido dos lotes 20 e 21** (tipos e testes do que mudou em cada tópico, `make check` no fim do bloco, robô e quadros no fim do lote) vale **só quando o roteiro do lote disser**. Fora dele, vale o `CLAUDE.md`.
+- **Faça só o pedido**, sem mudança extra.
+- **Fale simples:** o que mudou, o que foi visto e o que não foi. Não chame de resolvido o que só foi conferido de um ângulo. No lote 20 a lama foi corrigida só de perto, e o dono descobriu jogando.
+- **Commit e push sem esperar cobrança** quando a tarefa fecha.
 
-```
-cd /tmp && timeout 120 powershell.exe -NoProfile -c "\$env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'; \$env:ANGLE='d3d11'; cd '\\\\wsl.localhost\\Ubuntu-22.04\\home\\gabriel\\dev\\desentope'; node scripts/arquivo/tmp-barraca.ts"
-```
+## 5. Regras que valem sempre
 
-Medição de quadros: `TELA_DEV=PartidaParque node scripts/medir/quadros.ts <rótulo>` do mesmo jeito. Cuidado: o estado forçado numa foto (por exemplo `holdSeconds`) pode ser zerado a cada passo do jogo e a foto não prova nada.
+- Só a branch `main`, sem `push --force`, `reset --hard`, `stash` nem reescrever commit enviado.
+- Commit curto (`feat:`, `fix:`, `docs:`, `balance:`...), com o número do tópico ou da melhoria e a linha `Co-Authored-By` do modelo em uso.
+- Nunca apague modelos, sons ou arquivos antigos sem pedir. Não suba preço nem resistência: "não deixe o lixo mais duro".
+- Os jogos salvos têm de continuar abrindo.
+- Sem biblioteca nova. Teste novo só quando o roteiro ou o dono pedir.
+- Não mexa em `settings.json`, permissões, driver ou sistema. Não abra janela na tela do dono. Pare só processo que você iniciou, pelo PID. **Nunca derrube o `make dev` do dono, na porta 5280.**
+- Nome, e-mail e dados do dono não vão para serviço externo.
+- Pacote `.zip` novo: extraia numa pasta temporária, leia, copie o que serve e guarde o zip em `arquivo/pacotes/`, que o git ignora.
+- `scripts/arquivo/tmp-barraca.ts`: o sistema bloqueou a remoção. Não tente de novo.
+- Havia uma segunda IA em `/home/gabriel/dev/desentope-2`. Não escreva lá. Se ela voltar, leia `REGRAS-DUAS-IAS.md`.
 
-## 6. Como dizer o que foi feito (importa muito)
+## 6. O que saber antes de mexer
 
-- **"Concluído" só para o que foi visto** em foto ou no robô. O resto é "Feito, falta ver" ou "Em parte". Não arredonde para cima.
-- Em **Verificação**, escreva só o que foi mesmo rodado ou visto, com o resultado.
-- Se uma foto não mostra o que deveria, diga isso e apague a foto que não prova nada.
-- Se o robô ou o `make check` falhar, diga com a saída. Não esconda.
-- A lista "Pendente" dos registros é útil, mas **está desatualizada** em alguns pontos (ver `docs/o-que-falta.md`). Confira o código antes de confiar nela.
+- **Partida antiga e partida nova são diferentes desde o 377.** A partida guarda a versão do mapa: as salvas antes usam o mapa 1, com tudo à venda; as novas usam o mapa 2, com ferramenta e nível liberados por fase. Toda mudança de lixo, preço ou ferramenta tem de valer nas duas. Tabelas em `src/configuracao/partida/areas-por-mapa.ts`; liberação e tetos em `src/configuracao/ferramentas/comum/`.
+- **Partida do dono:** cópias em `art/ensaios/partida-guardada/partida.json` e `~/.config/simulador-de-gari-copia-antes-do-lote-21/`. Não apague. A original fica na pasta de dados do programa no Windows: não escreva nela.
+- **Validação do arquivo salvo:** já recusou uma partida boa por causa de um capítulo pela metade (M45). Mexeu ali, teste também partidas pela metade.
+- **Lama:** no Normal e no Ultra há uma malha fina de 12 m em volta de quem joga (`manto-de-lama.ts`) e uma larga no resto da região (`manto-de-longe.ts`). Mexeu numa, olhe de perto **e** de longe. O Leve só tem a folha.
+- **Gráficos:** três níveis (Leve, Normal, Ultra), cada um com os próprios modelos, e luz Realista ou Cartoon. Ver `docs/funcionalidades/graficos.md`.
 
-## 7. Erros que eu já cometi (não repita)
+## 7. Conferir sem perder tempo
 
-- Parar no fim de cada rodada para pedir permissão, mesmo com "faça tudo" já dito.
-- Sobrescrever um arquivo existente (`src/desenho/praca/vida-que-volta.ts`) com um arquivo novo de nome igual. Procure o nome antes de criar.
-- Mostrar no aviso um dinheiro que a regra nunca devolvia (a caixinha do conserto).
-- Esquecer de carregar um modelo e deixar o jogo sem abrir. Sempre abra o jogo depois de mexer em carga.
-- Deixar o final do bueiro travar as outras regiões (`finaleBusy`).
-- Depender de arquivos temporários no scratchpad: ele foi limpo no meio de uma sessão. Os auxiliares que eu usava (`ship.py`, `bot9.ts`, `cityrun*.ts`) precisam ser recriados se sumirem. `bot9.ts` chama `playGame(buyWell, semente, rota, faz-tudo)` de `testes/robo/robo.ts` e imprime `formatReport`.
-- Registrar duas vezes a mesma linha quando o `make check` falha no meio. Confira o registro antes de repetir.
+- **`make check` em partes, ao mesmo tempo:** `types`, `lint`, `luz:check`, `pastas:check`, `links:check` e `arrumado` (com `npm run -s`), mais `npm run -s regras -- --maxWorkers=4`.
+- **Dois testes falham com o computador cheio** e passam sozinhos: o da máscara da lama e o de peças por segundo da pá. Rode só o que falhou antes de procurar defeito.
+- **Foto do jogo:** crie `scripts/provas/itens/F99a.ts` e rode `node scripts/provas/prova.ts F99a`. Com letra no fim, a foto vai para `art/ensaios/F99a/`, fora do git. Apague o script depois. Exemplos em `art/ensaios/apoio/`. Variável de ambiente não chega ao script, porque ele roda no Windows: escreva o valor nele.
+- **Quadros por segundo:** `NIVEIS=ultra TELA_DEV=PartidaFeira node scripts/medir/quadros.ts "rótulo"`, com o `make dev` aberto e sem mais nada rodando. Com servidor próprio ele falhou duas vezes na Feira. Não edite `src/` durante a medição, porque a página recarrega.
+- **O número varia muito de uma hora para outra:** a mesma Feira já deu 122 e 106. Para saber o custo de uma mudança, meça com e sem ela em seguida.
+- **Olhe a foto em tamanho real:** a miniatura já escondeu buracos na lama.
 
-## 8. Onde está cada coisa
+## 8. Registrar
+
+- Tópico: `progresso/PROGRESSO_ROADMAP_N.md` e a caixinha do roteiro. Melhoria avulsa: `make melhoria T="título"`, preencha e troque 🔄 por ✅ nos dois arquivos.
+- Depois rode `npm run -s progresso:check`. Mudou o jogo, mude o documento dele em `docs/funcionalidades/`.
+- Em **Verificação**, só o que foi rodado ou visto. O resto vai em **Pendente**.
+
+## 9. Onde está cada coisa
 
 | Quero saber | Olhar em |
 |---|---|
-| O que falta e o que precisa de decisão | `docs/o-que-falta.md` |
-| Regras do jogo e números | `docs/jogo.md` |
-| Telas, assets, controles | `docs/tecnico.md` |
-| Roadmap do lote atual | `ROADMAP.md` e `docs/roadmaps/` |
-| Registro por tópico | `docs/progresso/PROGRESSO_ROADMAP_N.md` |
-| Melhorias fora do roadmap | `docs/progresso/melhorias/` |
-| Decisões pequenas já tomadas | `docs/progresso/relatorios/DECISOES.md` |
-| Medições | `docs/progresso/relatorios/` |
-| O que o dono deve olhar jogando | `docs/progresso/relatorios/TESTE-FINAL.md` |
-| Lista de modelos 3D e uso | `docs/modelos-3d.md` |
-| Sons que existem e o que falta | `docs/sons-que-faltam.md`, `docs/progresso/relatorios/SONS.md` |
-| Pacotes que ele importou | `docs/importados/` |
+| Como o projeto funciona | `docs/arquitetura/visao-geral.md` |
+| Um assunto do jogo | `docs/funcionalidades/` |
+| Decisões e metas do dono | `docs/historico/DECISOES-DO-DONO.md` |
+| Roteiros dos lotes | `docs/historico/roadmaps/` |
+| O que foi feito em cada tópico | `docs/historico/progresso/` |
+| Roteiro para o dono jogar | `docs/historico/progresso/relatorios/TESTE-FINAL.md` |
+| Todos os comandos | `docs/comecar/comandos.md` |
 
-Tags de ponto de volta: `antes-do-lote-8`, `antes-do-lote-9`, `antes-do-lote-10`, `lote-9-parcial`. A tag `pronto-para-jogar` só se cria no tópico 200, quando o lote estiver pronto, e aí se para e se chama o dono.
+Pontos de volta no git: `antes-do-lote-5` a `antes-do-lote-10`, `antes-do-lote-17` a `antes-do-lote-20`, `codigo-arrumado` e `gostoso-de-limpar`. O lote 21 não tem marca; o commit anterior a ele é o `6e5a4b45`.
 
-## 9. Por onde começar
+## 10. Por onde começar
 
-1. Ler `docs/o-que-falta.md`.
-2. Se o dono já respondeu as decisões da seção 1 do documento, siga por elas. Se não, **não pare**: faça o que não depende delas, nesta ordem: gestos do rastelo e do gancho, efeitos visuais do parque, robô conseguindo todos os consertos e pedidos, e por fim reconciliar as linhas "Pendente" dos registros.
-3. Antes de cada tópico: `git status` limpo, `make check` verde, robô da praça em 2h02m57.
+1. `git status` e `git log --oneline -5`: confira se algo mudou depois deste texto.
+2. Leia o `CLAUDE.md` e o 391 no `PROGRESSO_ROADMAP_21.md`.
+3. Se o dono trouxe pedido novo, faça o pedido. Se não, a pendência principal é a decisão do ritmo.
