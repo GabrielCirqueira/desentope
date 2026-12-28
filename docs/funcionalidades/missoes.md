@@ -31,7 +31,7 @@ Cada uma tem uma situação: pronta, falta limpar, falta dinheiro (ou adubo), pr
 O cartão tem três linhas, sempre nesta ordem, e o mesmo objetivo aparece uma vez só:
 
 - **Aqui:** a área em que a pessoa está e o que falta nela. Troca depois de 3 segundos dentro da outra, para não piscar na divisa.
-- **Capítulo:** o que a pessoa marcou. Sem marca, o tampão quando está solto, ou o primeiro capítulo da região com mais de 5% por limpar. Uma área com 95% ou mais continua no cartão até fechar. Se só falta o conserto dela, o capítulo seguinte entra, e o conserto vira **Pendência** no caderno. Capítulo pago nunca volta.
+- **Capítulo:** o que a pessoa marcou. Sem marca, o tampão quando está solto, depois abrir a próxima região quando esta acabou, ou o primeiro capítulo da região com mais de 5% por limpar. Uma área com 95% ou mais continua no cartão até fechar. Se só falta o conserto dela, o capítulo seguinte entra, e o conserto vira **Pendência** no caderno. Capítulo pago nunca volta.
 - **Chamado:** o morador que chama ou o pedido aceito. Sem pedido, o conserto ou a loja mais perto que já dá para fazer, até 25 m.
 
 A lista é refeita quando algo muda e, no mínimo, uma vez por segundo.

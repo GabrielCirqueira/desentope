@@ -21,11 +21,15 @@ export function ehRegiaoAberta(estado: EstadoDoJogo, id: IdDaRegiao): boolean {
 const ehPremio = ({ finale: final }: EstadoDoJogo, id: IdDaRegiao): boolean =>
   id === 'market' && final.etapa === 'done';
 
-/** Praça pronta e Feira nunca visitada: é para lá que se vai agora. */
-export const ehHoraDaFeira = (estado: EstadoDoJogo): boolean =>
-  estado.regiao === 'plaza' &&
-  ehPremio(estado, 'market') &&
-  estado.lugaresDaRegiao.market === undefined;
+const ninguemFoi = (estado: EstadoDoJogo, id: IdDaRegiao): boolean =>
+  estado.regiao !== id && estado.lugaresDaRegiao[id] === undefined;
+
+/** A região a que se vai agora: a seguinte à que já está toda limpa e ninguém visitou. */
+export function regiaoDaVez(estado: EstadoDoJogo): IdDaRegiao | null {
+  if (ninguemFoi(estado, 'market')) return ehPremio(estado, 'market') ? 'market' : null;
+  const feiraPronta = areasProntas(estado, 'market') >= pegarRegiao('market').quantidadeDeAreas;
+  return feiraPronta && ninguemFoi(estado, 'park') ? 'park' : null;
+}
 
 export type EtapaDoPortao = 'locked' | 'need' | 'ready' | 'enter';
 

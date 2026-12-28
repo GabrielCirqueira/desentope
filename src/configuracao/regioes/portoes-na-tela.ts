@@ -7,6 +7,18 @@ export const DESENHO_DO_PORTAL = {
   anguloAberto: -Math.PI / 2,
   puloDoConeEmSegundos: 0.6,
   puloDoConeEmMetros: 0.8,
+  /** A placa com o destino, acima da grade. */
+  placa: {
+    nomes: { plaza: 'Praça', market: 'Feira', park: 'Parque' },
+    larguraEmMetros: 2.6,
+    alturaEmMetros: 0.7,
+    centroEmMetros: 3,
+    larguraEmPixels: 416,
+    alturaEmPixels: 112,
+    letra: '900 70px sans-serif',
+    fundo: '#1f6b43',
+    cor: '#fff4d6',
+  },
   /** A luz em volta do vão quando é hora de ir para lá. */
   chamado: {
     larguraEmMetros: 4.4,

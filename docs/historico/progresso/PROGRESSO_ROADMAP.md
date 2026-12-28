@@ -407,7 +407,7 @@
 | 380 | Níveis por lugar | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 381 | A barraca mostra o que vem depois | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 382 | Missões, pedidos e dicas combinando | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
-| 383 | A saída da Feira se acha | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
+| 383 | A saída da Feira se acha | ✅ Concluído | [ver](PROGRESSO_ROADMAP_21.md) |
 | 384 | O final que a Feira merece | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 385 | Lama sem barranco preto nem pontas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |
 | 386 | Lixo nunca escondido | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_21.md) |

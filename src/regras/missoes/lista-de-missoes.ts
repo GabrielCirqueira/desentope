@@ -74,6 +74,12 @@ function prisaoDoPortao(estado: EstadoDoJogo, id: IdDaRegiao): PrisaoDaMissao | 
   return { tipo: 'areas', faltando: areasFaltando(estado, id) };
 }
 
+/** Paga e nunca visitada ainda está por fazer: falta entrar. */
+function situacaoDoPortao(estado: EstadoDoJogo, id: IdDaRegiao): SituacaoDaMissao {
+  const situacao = SITUACAO_DO_PORTAO[etapaDoPortao(estado, id)];
+  return situacao === 'feita' && !foiVisitada(estado, id) ? 'pronta' : situacao;
+}
+
 function criarPortao(estado: EstadoDoJogo, id: IdDaRegiao): Missao | null {
   const portal = PORTAIS_DA_PRACA.find((lugar) => lugar.to === id);
   if (!portal || !pegarRegiao(id).aberto) return null;
@@ -85,7 +91,7 @@ function criarPortao(estado: EstadoDoJogo, id: IdDaRegiao): Missao | null {
     chaveDoNome: pegarRegiao(id).chaveDoNome,
     passos: [],
     passoAtual: -1,
-    situacao: SITUACAO_DO_PORTAO[etapaDoPortao(estado, id)],
+    situacao: situacaoDoPortao(estado, id),
     preco: { valor: precoDoPortao(estado, id), emAdubo: false },
     prisao: prisaoDoPortao(estado, id),
     x: portal.x,

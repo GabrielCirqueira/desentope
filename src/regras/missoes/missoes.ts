@@ -1,13 +1,14 @@
 // As missões a cada passo: refaz a lista, escolhe o que vai para o cartão e paga o fim do capítulo.
 import { MISSOES } from '#configuracao/missoes/capitulos';
 import { atualizarAqui, ehPendencia } from '#regras/missoes/area-da-vez';
-import type { Missao } from '#regras/missoes/estado-das-missoes';
+import { idDaMissao, type Missao } from '#regras/missoes/estado-das-missoes';
 import { listarMissoes } from '#regras/missoes/lista-de-missoes';
 import { pontoDaMarcada } from '#regras/missoes/ponto-da-missao';
 import { pagarCapitulos } from '#regras/missoes/premio-do-capitulo';
 import type { Acao } from '#regras/partida/acoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { regiaoDaVez } from '#regras/regioes/portoes';
 
 /** O que muda uma missão na hora, sem esperar o próximo segundo. */
 const MUDAM_A_LISTA: ReadonlySet<EventoDoJogo['type']> = new Set([
@@ -45,8 +46,12 @@ function escolherPrincipal(estado: EstadoDoJogo): Missao | null {
       !capitulosPagos.includes(missao.id),
   );
   const tampao = roteiro.find(({ tipo, situacao }) => tipo === 'plug' && situacao === 'pronta');
+  // Região pronta: o capítulo seguinte é abrir a próxima, sem passar pelo caderno.
+  const daVez = regiaoDaVez(estado);
+  const portao = daVez && lista.find(({ id }) => id === idDaMissao('gate', daVez, 0));
   return (
     tampao ??
+    portao ??
     roteiro.find(
       (missao) => ehCapituloDaqui(estado, missao) && missao.indice === estado.resto.area,
     ) ??

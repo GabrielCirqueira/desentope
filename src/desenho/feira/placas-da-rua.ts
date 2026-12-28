@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
 } from 'three';
 import { ARCO_DA_FEIRA as ARCO, PLACAS_DA_FEIRA as PLACAS } from '#configuracao/feira/rua-da-feira';
+import { coordenadaDaParede } from '#desenho/regioes/portoes';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
 const LINHAS = [...PLACAS.lojas, { nome: ARCO.nome, fundo: ARCO.placa.fundo, cor: ARCO.placa.cor }];
@@ -79,9 +80,26 @@ function juntarPlacas(placas: readonly Placa[]): BufferGeometry {
   return geometria;
 }
 
+/** A loja que deu lugar à passagem não tem placa. */
+function ehNaPassagem(x: number, z: number): boolean {
+  const { gate: portao } = dadosDaRegiao('market');
+  if (portao === null) return false;
+  const [emX, , emZ] = portao.position;
+  const parede = coordenadaDaParede({
+    to: portao.to,
+    x: emX,
+    z: emZ,
+    rotationY: portao.rotationY + Math.PI,
+  });
+  return x === parede.x && z === parede.z;
+}
+
 function placasDasLojas(): Placa[] {
-  return dadosDaRegiao('market')
-    .mapa.items.filter((item) => item.model.startsWith('building-shop'))
+  const lojas = dadosDaRegiao('market').mapa.items.filter((item) =>
+    item.model.startsWith('building-shop'),
+  );
+  const naPassagem = lojas.map(({ position: [x, , z] }) => ehNaPassagem(x, z));
+  return lojas
     .map(({ position: [x, y, z], rotationY: giro }, i) => ({
       x: x + Math.sin(giro) * PLACAS.frenteEmMetros,
       y: y + PLACAS.meioEmMetros,
@@ -90,7 +108,8 @@ function placasDasLojas(): Placa[] {
       largura: PLACAS.larguraEmMetros,
       altura: PLACAS.alturaEmMetros,
       linha: i % PLACAS.lojas.length,
-    }));
+    }))
+    .filter((_, i) => !naPassagem[i]);
 }
 
 /** As duas faces da placa do arco, uma para quem chega e outra para quem sai. */

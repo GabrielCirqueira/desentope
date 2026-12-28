@@ -41,6 +41,22 @@ export const CENA_DO_PORTAL = {
     { x: -1.975, z: 4, rotationY: Math.PI / 2, alturas: [0, 3, 6, 9.5] },
   ],
   regioes: {
+    plaza: {
+      chaos: [
+        { model: 'sidewalk-plain', x: 0, y: 0, z: 2, rotationY: 0 },
+        { model: 'sidewalk-plain', x: 0, y: -0.002, z: 4, rotationY: 0 },
+      ],
+      fachadaDoFundo: [
+        { model: 'building-door', x: 0, y: 0, z: 6, rotationY: Math.PI },
+        { model: 'building-a-windows', x: 0, y: 3.5, z: 6, rotationY: Math.PI },
+        { model: 'building-a-balcony', x: 0, y: 6.5, z: 6, rotationY: Math.PI },
+        { model: 'building-roof', x: 0, y: 9.5, z: 6, rotationY: Math.PI },
+      ],
+      pecas: [
+        { model: 'bench', x: 1.3, y: 0, z: 3.4, rotationY: -Math.PI / 2 },
+        { model: 'tree', x: -1, y: 0, z: 4.6, rotationY: 0 },
+      ],
+    },
     market: {
       chaos: [
         { model: 'sidewalk-plain', x: 0, y: 0, z: 2, rotationY: 0 },

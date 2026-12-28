@@ -52,8 +52,13 @@
 - **Pendente**: O ritmo. A queda vem do 379 e do 380 (sem ferramenta cara para juntar, o dinheiro vira melhoria), e os ajustes permitidos no 391 só aceleram. Decisão do dono.
 - **Arquivos**: `scripts/robo/primeiros-minutos.ts`, `src/configuracao/regioes/areas-por-mapa.ts -> src/configuracao/partida/areas-por-mapa.ts`, `src/configuracao/pedidos/novidades.ts`, `src/configuracao/pedidos/pedidos.ts`, `src/desenho/pedidos/contorno-do-que-falta.ts`, `src/desenho/pedidos/marcas-no-mundo.ts`, `src/interface/painel/avisos/dicas.ts`, `src/interface/painel/pedidos/cartao-do-pedido.ts`, `src/interface/telas/barraca/artigo-escolhido.ts`, `src/interface/telas/barraca/artigos.ts`, `src/interface/telas/barraca/estado-do-artigo.ts`, `src/interface/telas/missoes/linhas-do-caderno.ts`, `src/regras/comercio/melhorias.ts`, `src/regras/objetos-grandes/troca-de-repetidos.ts`, `src/regras/pedidos/andamento-do-pedido.ts`, `src/regras/pedidos/com-que-ferramenta.ts`, `src/regras/pedidos/dicas.ts`, `src/regras/pedidos/novidades.ts`, `src/regras/pedidos/pedidos.ts`, `src/regras/regioes/dados-da-regiao.ts`, `src/textos/pt-BR/ajuda.ts`, `src/textos/pt-BR/barraca.ts`, `src/textos/pt-BR/moradores-e-pedidos.ts`, `src/textos/pt-BR/painel.ts`, `src/textos/pt-BR/progresso.ts`, `testes/regras/pedidos/pedido-que-se-entende.test.ts`, `testes/robo/atender/pedidos.ts`
 
-### ⏳ Tópico 383 — A saída da Feira se acha
-- **Status**: Pendente
+### ✅ Tópico 383 — A saída da Feira se acha
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Toda passagem ganhou placa com o destino e luz; na Feira e no Parque a fachada atrás do portão virou grade aberta com entrada, e "Entrar: Praça" aparece a 5 m. Região pronta, o capítulo vira "Abra o Parque" (ou "a Feira") e a seta leva aos dois portões.
+- **Verificação**: Tipos, testes de regras, um teste novo do capítulo e da seta; fotos a 12 m e a 4 m, em `docs/historico/progresso/fotos/lote-21/383/`.
+- **Pendente**: O tempo de menos de 90 s seguindo a seta não foi medido com o robô (são cerca de 70 m, a 4,2 m/s). O portão do Parque por dentro não foi fotografado.
+- **Arquivos**: `src/configuracao/regioes/cenario-do-portao.ts`, `src/configuracao/regioes/portoes-na-tela.ts`, `src/configuracao/regioes/portoes.ts`, `src/desenho/feira/placas-da-rua.ts`, `src/desenho/regioes/brilho-do-portao.ts`, `src/desenho/regioes/portoes.ts`, `src/desenho/regioes/regiao.ts`, `src/regras/missoes/lista-de-missoes.ts`, `src/regras/missoes/missoes.ts`, `src/regras/missoes/ponto-da-missao.ts`, `src/regras/regioes/portoes.ts`, `src/textos/pt-BR/missoes.ts`, `src/desenho/regioes/placa-do-portao.ts`, `src/desenho/regioes/portao-de-volta.ts`, `testes/regras/missoes/proxima-regiao.test.ts`
 
 ### ⏳ Tópico 384 — O final que a Feira merece
 - **Status**: Pendente

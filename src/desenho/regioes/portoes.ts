@@ -9,12 +9,13 @@ import {
   FIM_DA_RUA,
   type PecaDoPortal,
 } from '#configuracao/regioes/cenario-do-portao';
-import { BASE_DA_PRACA } from '#configuracao/regioes/mapa';
+import { BASE_DA_PRACA, type Mapa } from '#configuracao/regioes/mapa';
 import { PORTAIS_DA_PRACA, type Portal } from '#configuracao/regioes/portoes';
 import { DESENHO_DO_PORTAL as VIEW } from '#configuracao/regioes/portoes-na-tela';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarBrilhoDoPortao } from '#desenho/regioes/brilho-do-portao';
 import { acrescentarJuntado } from '#desenho/regioes/juntar-pecas';
+import { criarPlacaDoPortao } from '#desenho/regioes/placa-do-portao';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 import { etapaDoPortao } from '#regras/regioes/portoes';
@@ -36,24 +37,31 @@ const copiar = (modelos: AcervoDeModelos, nome: NomeDoModelo): Object3D =>
 const aproximar = (valor: number, alvo: number, passo: number): number =>
   valor + Math.sign(alvo - valor) * Math.min(Math.abs(alvo - valor), passo);
 
-function coordenadaDaParede(portal: Portal): { x: number; z: number } {
+export function coordenadaDaParede(portal: Portal): { x: number; z: number } {
   return {
     x: Math.round(portal.x + Math.sin(portal.rotationY) * CENA_DO_PORTAL.desvioDaParedeEmMetros),
     z: Math.round(portal.z + Math.cos(portal.rotationY) * CENA_DO_PORTAL.desvioDaParedeEmMetros),
   };
 }
 
-/** Os módulos de fachada comum atrás de cada portão que saem do desenho para abrir o vão. */
-export function itensEscondidosDoPortal(): typeof BASE_DA_PRACA.items {
+type Parede = { x: number; z: number };
+
+/** A coluna de prédio comum (nunca uma loja) que sai do desenho para abrir o vão. */
+export function itensNaParede(mapa: Mapa, parede: Parede): Mapa['items'] {
+  return mapa.items.filter(
+    (item) =>
+      item.model.startsWith('building-') &&
+      item.position[0] === parede.x &&
+      item.position[2] === parede.z,
+  );
+}
+
+/** Os módulos de fachada comum atrás de cada portão da praça. */
+export function itensEscondidosDoPortal(): Mapa['items'] {
   return PORTAIS_DA_PRACA.flatMap((portal) => {
     const parede = coordenadaDaParede(portal);
-    return BASE_DA_PRACA.items.filter(
-      (item) =>
-        item.model.startsWith('building-') &&
-        item.position[0] === parede.x &&
-        item.position[2] === parede.z &&
-        !LOJAS.some((loja) => loja.x === item.position[0] && loja.z === item.position[2]),
-    );
+    const ehLoja = LOJAS.some((loja) => loja.x === parede.x && loja.z === parede.z);
+    return ehLoja ? [] : itensNaParede(BASE_DA_PRACA, parede);
   });
 }
 
@@ -76,8 +84,13 @@ function acrescentarPeca(pai: Object3D, modelos: AcervoDeModelos, peca: PecaDoPo
   pai.add(objeto);
 }
 
-/** Monta a entrada de 6 m atrás do portão: chão, paredes dos dois lados, fachada e 3 peças. */
-function montarFundo(cena: Scene, modelos: AcervoDeModelos, portal: Portal, y: number): void {
+/** Monta a entrada de 6 m atrás do portão: chão, paredes dos dois lados, fachada e peças. */
+export function montarFundo(
+  cena: Object3D,
+  modelos: AcervoDeModelos,
+  portal: Portal,
+  y: number,
+): void {
   const regiao = CENA_DO_PORTAL.regioes[portal.to as keyof typeof CENA_DO_PORTAL.regioes];
   if (!regiao) return;
   const parede = coordenadaDaParede(portal);
@@ -138,6 +151,7 @@ export function criarPortais(cena: Scene, modelos: AcervoDeModelos) {
   const portais = PORTAIS_DA_PRACA.map((portal) => {
     const y = TERRENO.alturaEm(portal.x, portal.z) ?? 0;
     montarFundo(cena, modelos, portal, y);
+    criarPlacaDoPortao(cena, portal, y);
     const dobradica = new Group();
     const xDaDobradica = Math.cos(portal.rotationY) * -CENA_DO_PORTAL.dobradicaEmMetros;
     const zDaDobradica = -Math.sin(portal.rotationY) * -CENA_DO_PORTAL.dobradicaEmMetros;

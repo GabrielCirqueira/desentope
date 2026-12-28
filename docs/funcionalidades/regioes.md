@@ -8,9 +8,9 @@ A praça, a feira e o parque, e como se passa de uma para outra.
 | Feira | 6 | 6 áreas da praça prontas e $15.000 |
 | Parque | 6 | 5 áreas da feira prontas e $60.000 |
 
-Os portões ficam na praça: a feira a leste, o parque a oeste. Segurar E por 1,2 segundo paga e abre. Terminada a praça, a Feira é o prêmio: abre de graça para quem ainda não pagou. O portão dela ganha uma moldura de luz e a seta aponta para lá até a primeira visita. "Ir para a Feira", na tela do fim, põe a pessoa diante da grade e ela abre. Quem pagou antes não recebe de volta, e o Parque não muda.
+Os portões ficam na praça: a feira a leste, o parque a oeste. Segurar E por 1,2 segundo paga e abre. Terminada a praça, a Feira é o prêmio: abre de graça para quem ainda não pagou. Terminada uma região, o capítulo seguinte vira "Abra a Feira" ou "Abra o Parque" sozinho; o portão da vez ganha uma moldura de luz e a seta aponta para lá até a primeira visita (`regiaoDaVez`). "Ir para a Feira", na tela do fim, põe a pessoa diante da grade e ela abre. Quem pagou antes não recebe de volta, e o Parque não muda.
 
-Dentro da feira e do parque, "Entrar: Praça" só aparece a menos de 2 metros do portão e olhando para ele. Uma cortina azul cobre a tela durante a troca. Cada região guarda o que foi feito nela enquanto a pessoa está em outra.
+Dentro da feira e do parque, "Entrar: Praça" aparece a até 5 metros do portão, olhando para ele. Toda passagem tem a mesma grade, uma placa com o destino e luz; atrás da grade, a fachada sai e há uma entrada de 6 m. Uma cortina azul cobre a tela durante a troca. Cada região guarda o que foi feito nela enquanto a pessoa está em outra.
 
 ## Como funciona
 1. O mapa de cada região é um arquivo em `src/configuracao/regioes/mapas/`, com as peças, as áreas e os pontos de uso.

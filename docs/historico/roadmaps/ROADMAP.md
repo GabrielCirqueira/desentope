@@ -130,7 +130,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 - [x] **382. Missões, pedidos e dicas combinando**
 
 **Bloco 2: Feira, lama e viagens**
-- [ ] **383. A saída da Feira se acha** 📷
+- [x] **383. A saída da Feira se acha** 📷
 - [ ] **384. O final que a Feira merece** 📷
 - [ ] **385. Lama sem barranco preto nem pontas** 📷
 - [ ] **386. Lixo nunca escondido**

@@ -4,7 +4,7 @@ import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { Missao, PontoDaMissao } from '#regras/missoes/estado-das-missoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDe } from '#regras/regioes/dados-da-regiao';
-import { ehHoraDaFeira } from '#regras/regioes/portoes';
+import { regiaoDaVez } from '#regras/regioes/portoes';
 
 /** O passo da vez, no capítulo; nas outras, a própria missão. */
 function lugarDela(missao: Missao): PontoDaMissao {
@@ -17,15 +17,20 @@ function pontoDoPortao(regiao: IdDaRegiao): PontoDaMissao | null {
   return portal ? { x: portal.x, z: portal.z } : null;
 }
 
-/** O lugar da missão marcada. Sem nenhuma, a praça pronta aponta para a Feira. */
+/** Na praça, o portão de lá; fora dela, o que leva de volta à praça. */
+function caminhoAte(estado: EstadoDoJogo, regiao: IdDaRegiao): PontoDaMissao | null {
+  if (estado.regiao === 'plaza') return pontoDoPortao(regiao);
+  const { gate: portao } = dadosDe(estado);
+  return portao ? { x: portao.position[0], z: portao.position[2] } : null;
+}
+
+/** O lugar da missão marcada. Sem nenhuma, a região pronta aponta para a seguinte. */
 export function pontoDaMarcada(estado: EstadoDoJogo): PontoDaMissao | null {
   const { lista, marcada } = estado.missoes;
   const missao = lista.find(({ id }) => id === marcada);
-  if (!missao) return ehHoraDaFeira(estado) ? pontoDoPortao('market') : null;
-  if (missao.regiao === estado.regiao) return lugarDela(missao);
-  if (estado.regiao === 'plaza') {
-    return pontoDoPortao(missao.regiao);
+  if (!missao) {
+    const daVez = regiaoDaVez(estado);
+    return daVez && caminhoAte(estado, daVez);
   }
-  const { gate: portao } = dadosDe(estado);
-  return portao ? { x: portao.position[0], z: portao.position[2] } : null;
+  return missao.regiao === estado.regiao ? lugarDela(missao) : caminhoAte(estado, missao.regiao);
 }

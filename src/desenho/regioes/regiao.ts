@@ -15,6 +15,8 @@ import { criarVidaDaFeira } from '#desenho/feira/vida-da-feira';
 import { criarMoradores } from '#desenho/moradores/moradores';
 import { criarVidaDoParque } from '#desenho/parque/vida-do-parque';
 import { acrescentarMapa } from '#desenho/regioes/mapa';
+import { criarPortaoDeVolta } from '#desenho/regioes/portao-de-volta';
+import { pegarModelosDoPortal } from '#desenho/regioes/portoes';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
 
@@ -29,6 +31,7 @@ export function pegarModelosDaRegiao(regiao: IdDaRegiao): NomeDoModelo[] {
   return [
     ...new Set([
       ...pegarModelosDoMapa(dados.mapa),
+      ...pegarModelosDoPortal(),
       ...dados.consertos.map((conserto) => conserto.inteiro),
       ...(regiao === 'market'
         ? ([ENFEITES_DA_BARRACA.caixote, ENFEITES_DA_BARRACA.escala] as NomeDoModelo[])
@@ -44,7 +47,8 @@ export function criarDesenhoDaRegiao(
 ): DesenhoDaRegiao {
   const grupo = new Group();
   grupo.name = `regiao-${regiao}`;
-  acrescentarMapa(grupo, modelos, dadosDaRegiao(regiao).mapa, new Set(), regiao);
+  const volta = criarPortaoDeVolta(grupo, modelos, regiao);
+  acrescentarMapa(grupo, modelos, dadosDaRegiao(regiao).mapa, volta.escondidos, regiao);
   const barracas = criarDesenhoDasBarracas(grupo, modelos, regiao);
   const moradores = criarMoradores(grupo, modelos);
   const vida =
@@ -70,6 +74,7 @@ export function criarDesenhoDaRegiao(
       vida?.dispose();
       rua?.dispose();
       barracas.dispose();
+      volta.dispose();
       cena.remove(grupo);
       grupo.traverse((objeto) => {
         if (objeto instanceof Mesh) objeto.geometry.dispose();
