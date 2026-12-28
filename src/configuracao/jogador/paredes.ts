@@ -20,6 +20,8 @@ const LOJA = fachada(0.15);
 export const PAREDES: Partial<Record<NomeDoModelo, Rastro>> = {
   // Os 65 cm são os vasos ao lado da porta; o batente fica no plano da parede.
   'building-door': fachada(0.65),
+  // No Parque a fachada é cega, com a sebe e o muro baixo na frente.
+  'building-a-blank': fachada(1.1),
   'building-shop-blue': LOJA,
   'building-shop-green': LOJA,
   'building-shop-red': LOJA,

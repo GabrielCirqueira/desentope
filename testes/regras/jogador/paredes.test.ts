@@ -64,7 +64,7 @@ describe.each(idsDaRegiao)('fachadas: %s', (regiao) => {
     const estado = preparar(regiao, aberto);
     const furos: string[] = [];
     const fachadas = dadosDe(estado).mapa.items.filter((i) =>
-      /^building-(door|shop)/.test(i.model),
+      /^building-(door|shop|a-blank)/.test(i.model),
     );
     const provas = fachadas.reduce((soma, item) => soma + provarFachada(estado, item, furos), 0);
     expect(provas).toBeGreaterThan(500);

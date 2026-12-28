@@ -48,7 +48,7 @@ function acharFuros(predios: readonly ItemDoMapa[], x: number, z: number): strin
 describe.each(idsDaRegiao)('mapa fechado: %s', (regiao) => {
   it('200 pontos, 16 direções: sempre há um prédio antes de 80 m', () => {
     const { mapa } = dadosDaRegiao(regiao);
-    const predios = mapa.items.filter((item) => /^building-(door|shop)/.test(item.model));
+    const predios = mapa.items.filter((item) => /^building-(door|shop|a-blank)/.test(item.model));
     expect(escolherPontos(regiao).flatMap(([x, z]) => acharFuros(predios, x, z))).toEqual([]);
   });
 });

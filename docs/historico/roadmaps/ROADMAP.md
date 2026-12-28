@@ -137,7 +137,7 @@ O limite só sobe. Voltar a um lugar anterior não o diminui.
 - [x] **387. Menos viagens até a caçamba**
 
 **Bloco 3: Parque e entrega**
-- [ ] **388. Parque claro e com cara própria** 📷
+- [x] **388. Parque claro e com cara própria** 📷
 - [ ] **389. O que ainda atravessa ou tampa a tela**
 - [ ] **390. Textos e números**
 - [ ] **391. Ritmo, partidas prontas e entrega**

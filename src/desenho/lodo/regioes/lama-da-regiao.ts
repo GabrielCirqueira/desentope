@@ -2,6 +2,7 @@
 import {
   CAPA_MAXIMA,
   DESTAQUE_DOS_MONTES,
+  TEM_RESTOS_NA_LAMA,
   TOM_DO_LODO,
 } from '#configuracao/regioes/aparencia-das-regioes';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
@@ -12,6 +13,6 @@ export function mostrarLamaDaRegiao(regiao: IdDaRegiao): void {
   LODO.uSludgeTint.value.set(r, g, b);
   LODO.uCapaMaxima.value = CAPA_MAXIMA[regiao];
   LODO.uDestaque.value = DESTAQUE_DOS_MONTES[regiao];
-  LODO.uRestos.value = regiao === 'market' ? 1 : 0;
+  LODO.uRestos.value = TEM_RESTOS_NA_LAMA[regiao] ? 1 : 0;
   LODO.uGrass.value = regiao === 'park' ? 1 : 0;
 }

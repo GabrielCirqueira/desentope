@@ -92,8 +92,13 @@
 - **Pendente**: Não visto no jogo: o voo para o carrinho, o aviso de chamar e a seta.
 - **Arquivos**: `src/configuracao/jogador/pontos-de-uso.ts`, `src/configuracao/lixo/sensacao-da-puxada.ts`, `src/desenho/lixo/pecas/efeitos-da-puxada.ts`, `src/desenho/lixo/pecas/pecas-a-caminho.ts`, `src/interface/painel/mira/acoes-da-mira.ts`, `src/interface/painel/mira/seta-da-cacamba.ts`, `src/regras/feira/carga-do-carrinho.ts`, `src/regras/feira/carrinho.ts`, `src/regras/partida/eventos.ts`, `src/regras/partida/passo.ts`, `src/som/reacoes/som-de-cada-evento.ts`, `src/textos/pt-BR/moradores-e-pedidos.ts`, `testes/regras/feira/despejo-no-carrinho.test.ts`
 
-### ⏳ Tópico 388 — Parque claro e com cara própria
-- **Status**: Pendente
+### ✅ Tópico 388 — Parque claro e com cara própria
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: Lama oliva clara com folhas por cima, montes clareados e quase sem capa de sujeira. O térreo virou parede cega com sebe, muro baixo, grade e árvores; luz gravada de novo.
+- **Verificação**: Tipos e testes; o mapa continua fechado (as contas de fachada dos dois testes passaram a incluir a parede cega). Fotos em `docs/historico/progresso/fotos/lote-21/388/`.
+- **Pendente**: As árvores do modelo têm copa pardacenta mesmo no Parque limpo; o contraste foi julgado no olho, sem medir os 25%, e o monte de lama é o que menos se destaca.
+- **Arquivos**: `public/baked/light.bin`, `public/baked/light.json`, `src/configuracao/jogador/paredes.ts`, `src/configuracao/regioes/aparencia-das-regioes.ts`, `src/configuracao/regioes/mapas/region-park.json`, `src/desenho/lodo/regioes/lama-da-regiao.ts`, `testes/configuracao/regioes/mapa-fechado.test.ts`, `testes/regras/jogador/paredes.test.ts`
 
 ### ⏳ Tópico 389 — O que ainda atravessa ou tampa a tela
 - **Status**: Pendente

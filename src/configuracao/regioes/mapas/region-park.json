@@ -2032,10 +2032,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -24.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2068,10 +2068,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -20.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2104,19 +2104,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -16.0,
-    0.6,
-    -22.0
-   ],
-   "rotationY": 0
-  },
-  {
-   "model": "kit/building-c-balcony",
-   "position": [
-    -16.0,
-    4.1,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2125,6 +2116,15 @@
    "model": "kit/building-c-balcony",
    "position": [
     -16.0,
+    4.1,
+    -22.0
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/building-c-balcony",
+   "position": [
+    -16.0,
     7.1,
     -22.0
    ],
@@ -2140,10 +2140,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -12.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2176,10 +2176,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -8.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2221,10 +2221,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     -4.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2266,10 +2266,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     0.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2311,10 +2311,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     4.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2356,10 +2356,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     8.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2401,10 +2401,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     12.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2446,10 +2446,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     16.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2491,10 +2491,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     20.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2536,10 +2536,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     24.0,
-    0.6,
+    1.1,
     -22.0
    ],
    "rotationY": 0
@@ -2581,10 +2581,10 @@
    "rotationY": 0
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     -20.0
    ],
    "rotationY": 1.5708
@@ -2617,10 +2617,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     -16.0
    ],
    "rotationY": 1.5708
@@ -2653,10 +2653,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     -12.0
    ],
    "rotationY": 1.5708
@@ -2698,10 +2698,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     -8.0
    ],
    "rotationY": 1.5708
@@ -2743,10 +2743,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     -4.0
    ],
    "rotationY": 1.5708
@@ -2779,10 +2779,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     0.0
    ],
    "rotationY": 1.5708
@@ -2815,10 +2815,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     4.0
    ],
    "rotationY": 1.5708
@@ -2851,10 +2851,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     8.0
    ],
    "rotationY": 1.5708
@@ -2896,10 +2896,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     12.0
    ],
    "rotationY": 1.5708
@@ -2941,10 +2941,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     16.0
    ],
    "rotationY": 1.5708
@@ -2986,10 +2986,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     -26.0,
-    0.6,
+    1.1,
     20.0
    ],
    "rotationY": 1.5708
@@ -3022,10 +3022,10 @@
    "rotationY": 1.5708
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     -20.0
    ],
    "rotationY": -1.5708
@@ -3067,10 +3067,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     -16.0
    ],
    "rotationY": -1.5708
@@ -3112,10 +3112,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     -12.0
    ],
    "rotationY": -1.5708
@@ -3157,10 +3157,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     -8.0
    ],
    "rotationY": -1.5708
@@ -3202,10 +3202,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     -4.0
    ],
    "rotationY": -1.5708
@@ -3238,10 +3238,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     0.0
    ],
    "rotationY": -1.5708
@@ -3274,10 +3274,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     4.0
    ],
    "rotationY": -1.5708
@@ -3310,10 +3310,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     8.0
    ],
    "rotationY": -1.5708
@@ -3355,10 +3355,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     12.0
    ],
    "rotationY": -1.5708
@@ -3400,10 +3400,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     16.0
    ],
    "rotationY": -1.5708
@@ -3445,10 +3445,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     26.0,
-    0.6,
+    1.1,
     20.0
    ],
    "rotationY": -1.5708
@@ -3490,10 +3490,10 @@
    "rotationY": -1.5708
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -24.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3526,10 +3526,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -20.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3562,10 +3562,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     -16.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3598,10 +3598,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -12.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3634,10 +3634,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     -8.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3670,10 +3670,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     -4.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3706,10 +3706,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     0.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3742,10 +3742,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     4.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3778,10 +3778,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-green",
+   "model": "kit/building-a-blank",
    "position": [
     8.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3823,10 +3823,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-red",
+   "model": "kit/building-a-blank",
    "position": [
     12.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3868,10 +3868,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     16.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3913,10 +3913,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-shop-blue",
+   "model": "kit/building-a-blank",
    "position": [
     20.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -3958,10 +3958,10 @@
    "rotationY": 3.1416
   },
   {
-   "model": "kit/building-door",
+   "model": "kit/building-a-blank",
    "position": [
     24.0,
-    0.6,
+    1.1,
     22.0
    ],
    "rotationY": 3.1416
@@ -4001,6 +4001,1059 @@
     22.0
    ],
    "rotationY": 3.1416
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -24.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -22.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 0.0
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -20.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -20.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -18.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 2.4
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -16.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -14.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 4.8
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -12.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -12.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -10.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 0.92
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -8.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -6.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 3.32
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -4.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -4.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -2.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 5.72
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    0.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    2.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 1.84
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    4.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    4.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    6.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 4.24
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    8.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    10.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 0.36
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    12.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    12.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    14.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 2.76
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    16.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    18.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 5.16
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    20.0,
+    0.6,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    20.0,
+    1.5,
+    -21.55
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    22.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 1.28
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    24.0,
+    0.6,
+    -21.4
+   ],
+   "rotationY": 0
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    26.0,
+    0.68,
+    -21.45
+   ],
+   "rotationY": 3.68
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -25.55,
+    0.6,
+    -20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -25.55,
+    1.5,
+    -20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    -22.0
+   ],
+   "rotationY": 6.08
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -25.4,
+    0.6,
+    -16.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    -18.0
+   ],
+   "rotationY": 2.2
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -25.55,
+    0.6,
+    -12.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -25.55,
+    1.5,
+    -12.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    -14.0
+   ],
+   "rotationY": 4.6
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -25.4,
+    0.6,
+    -8.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    -10.0
+   ],
+   "rotationY": 0.72
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -25.55,
+    0.6,
+    -4.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -25.55,
+    1.5,
+    -4.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    -6.0
+   ],
+   "rotationY": 3.12
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -25.4,
+    0.6,
+    4.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    2.0
+   ],
+   "rotationY": 5.52
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -25.55,
+    0.6,
+    8.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -25.55,
+    1.5,
+    8.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    6.0
+   ],
+   "rotationY": 1.64
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -25.4,
+    0.6,
+    12.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    10.0
+   ],
+   "rotationY": 4.04
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -25.55,
+    0.6,
+    16.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -25.55,
+    1.5,
+    16.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    14.0
+   ],
+   "rotationY": 0.16
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -25.4,
+    0.6,
+    20.0
+   ],
+   "rotationY": 1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -25.45,
+    0.68,
+    18.0
+   ],
+   "rotationY": 2.56
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    -20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    -20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    -18.0
+   ],
+   "rotationY": 4.96
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    25.4,
+    0.6,
+    -16.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    -14.0
+   ],
+   "rotationY": 1.08
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    -12.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    -12.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    -10.0
+   ],
+   "rotationY": 3.48
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    25.4,
+    0.6,
+    -8.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    -6.0
+   ],
+   "rotationY": 5.88
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    -4.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    -4.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    -2.0
+   ],
+   "rotationY": 2.0
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    25.4,
+    0.6,
+    -0.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    2.0
+   ],
+   "rotationY": 4.4
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    4.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    4.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    6.0
+   ],
+   "rotationY": 0.52
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    25.4,
+    0.6,
+    8.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    10.0
+   ],
+   "rotationY": 2.92
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    12.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    12.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    14.0
+   ],
+   "rotationY": 5.32
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    25.4,
+    0.6,
+    16.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    18.0
+   ],
+   "rotationY": 1.44
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    25.55,
+    0.6,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    25.55,
+    1.5,
+    20.0
+   ],
+   "rotationY": -1.5708
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    25.45,
+    0.68,
+    22.0
+   ],
+   "rotationY": 3.84
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -24.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -26.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 6.24
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -20.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -20.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -22.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 2.36
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -16.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -18.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 4.76
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -12.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -12.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -14.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 0.88
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -8.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -10.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 3.28
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    -4.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    -4.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -6.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 5.68
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    -0.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    -2.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 1.8
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    4.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    4.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    2.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 4.2
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    8.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    6.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 0.32
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    12.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    12.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    10.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 2.72
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    16.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    14.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 5.12
+  },
+  {
+   "model": "kit/wall-low",
+   "position": [
+    20.0,
+    0.6,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "kit/fence-rail",
+   "position": [
+    20.0,
+    1.5,
+    21.55
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    18.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 1.24
+  },
+  {
+   "model": "kit/hedge",
+   "position": [
+    24.0,
+    0.6,
+    21.4
+   ],
+   "rotationY": 3.1416
+  },
+  {
+   "model": "scenery/tree",
+   "position": [
+    22.0,
+    0.68,
+    21.45
+   ],
+   "rotationY": 3.64
   }
  ],
  "gate": {

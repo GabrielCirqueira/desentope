@@ -1,6 +1,8 @@
 # Parque
 A terceira região: plantar, regar, montar os brinquedos e sentar.
 
+**Cara própria.** Em volta não há vitrine: o térreo é parede cega com sebe, muro baixo com grade e árvores (`region-park.json`). A lama é um oliva claro com folhas por cima, e a sujeira cobre pouco as peças dos montes (`aparencia-das-regioes.ts`).
+
 ## O que é
 O parque tem 6 áreas e 21 lugares vazios: 10 árvores, 8 canteiros e 3 brinquedos.
 
