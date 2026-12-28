@@ -22,9 +22,14 @@ export const LAMA = {
   sombraDaBeirada: 0.55,
   alcanceDaSombraEmMetros: 0.09,
   /** Em volta de lixo solto e ralo a lama é fina, para nada ficar enterrado; na mancha não há. */
-  finaEmbaixo: { parte: 0.2, folgaEmMetros: 0.1, passagemEmMetros: 0.35 },
-  /** Embaixo de um monte ela tem esta parte: quando ele sai, o que fica não passa de 12 cm. */
-  parteEmbaixoDoMonte: 0.54,
+  finaEmbaixo: {
+    parte: 0.1,
+    folgaEmMetros: 0.1,
+    folgaDoSoltoEmMetros: 0.2,
+    passagemEmMetros: 0.35,
+  },
+  /** Embaixo de um monte também é fina: até o monte quase no fim aparece mais da metade. */
+  parteEmbaixoDoMonte: 0.2,
 } as const;
 
 /** Folhas, cascas e bagaço por cima da lama da feira. É só pintura: não se recolhe. */

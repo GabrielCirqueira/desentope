@@ -51,6 +51,7 @@ function trocarDono(
 /** O realce de um dono por vez: acende o novo e devolve o anterior à cor de sempre. */
 function criarRealce(lugarDe: Int32Array, pintar: (lugar: number, brilho: number) => void) {
   let aceso = -1;
+  let brilhoAceso = 1;
   const lugarDoDono = (dono: number): number => (dono >= 0 ? (lugarDe[dono] ?? -1) : -1);
   const apagar = (): void => {
     const lugar = lugarDoDono(aceso);
@@ -62,7 +63,8 @@ function criarRealce(lugarDe: Int32Array, pintar: (lugar: number, brilho: number
     definir(dono: number, brilho: number): void {
       const lugar = lugarDoDono(dono);
       const desejado = lugar >= 0 ? dono : -1;
-      if (desejado === aceso) return;
+      if (desejado === aceso && brilho === brilhoAceso) return;
+      brilhoAceso = brilho;
       apagar();
       aceso = desejado;
       if (lugar >= 0) pintar(lugar, brilho);

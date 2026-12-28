@@ -40,6 +40,8 @@ export const MIRA = {
   pesoDaDistancia: 0.5,
   /** Quanto a cor da instância mirada é multiplicada. Contorno em tela cheia custaria caro sem placa. */
   brilhoDoDestaque: 1.7,
+  /** Com a mochila cheia, o mirado escurece em vez de acender: fica acinzentado. */
+  brilhoComMochilaCheia: 0.55,
   /** Altura do ponto mirado sobre o chão do alvo, por tipo. */
   alturaDoCentroEmMetros: { loose: 0.1, pile: 0.6, big: 0.6, dirt: 0.05, drain: 0.05 },
 } as const;

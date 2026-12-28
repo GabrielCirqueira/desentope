@@ -22,6 +22,8 @@ export const PAINEL = {
   vendaCheiaEmSegundos: 2.6,
   /** O objetivo pronto fica riscado no cartão das missões por este tempo. */
   riscadoEmSegundos: 5,
+  /** Quanto o motivo de a ferramenta não tirar nada fica depois de soltar o botão. */
+  recusaEmSegundos: 0.9,
   /** Com a caçamba além deste ângulo (quase atrás), a seta não troca de lado. */
   setaAtrasEmGraus: 150,
   /** O texto de ação só entra depois deste tempo no mesmo alvo. */

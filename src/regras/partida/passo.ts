@@ -16,6 +16,7 @@ import { atualizarRastelo } from '#regras/ferramentas/rastelo/rastelo';
 import { assentarCidade, atualizarFinal, ehTampaoPerto } from '#regras/final/final';
 import { atualizarJogador } from '#regras/jogador/passo-do-jogador';
 import { ehMiraFirme, mirar } from '#regras/lixo/alvos/mirar';
+import { motivoDaRecusa } from '#regras/lixo/alvos/recusa-do-uso';
 import { assentarAreas } from '#regras/lixo/areas/area-pronta';
 import { atualizarResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import { atualizarUso } from '#regras/lixo/usar/usar';
@@ -53,13 +54,14 @@ function atualizarSegurarE(
   atualizarReabertura(estado, segurarE && !estado.carrinho.toqueUsado, dt, eventos);
 }
 
-/** Só olha o que os outros passos deixaram: o conselho da ferramenta e as novidades da barraca. */
+/** Só olha o que os outros passos deixaram: a recusa do uso, o conselho da ferramenta e as novidades da barraca. */
 function fecharPasso(
   estado: EstadoDoJogo,
   segurado: boolean,
   dt: number,
   eventos: EventoDoJogo[],
 ): void {
+  estado.recusaDoUso = segurado ? motivoDaRecusa(estado) : null;
   atualizarSugestao(estado, segurado, dt);
   avisarLiberacoes(estado, eventos);
 }

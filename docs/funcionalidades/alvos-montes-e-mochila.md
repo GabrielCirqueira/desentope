@@ -1,6 +1,8 @@
 # Alvos, montes e mochila
 O que se mira, o que sai quando se puxa e onde vai parar.
 
+**Nada escondido.** Embaixo de monte a lama tem 20% da altura e em volta de lixo solto, 10%, com 20 cm de folga. Usar uma ferramenta e não tirar nada diz o motivo no meio da tela, um só, nesta ordem: "Mochila cheia", "Precisa do …" (a ferramenta certa) ou "Limpe a lama em volta" (`src/regras/lixo/alvos/recusa-do-uso.ts`). Com a mochila cheia o lixo mirado fica acinzentado.
+
 ## O que é
 Tudo que se tira do chão é um **alvo**. Há cinco tipos.
 

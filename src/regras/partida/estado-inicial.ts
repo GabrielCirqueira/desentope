@@ -17,6 +17,7 @@ import { criarMovimento } from '#regras/jogador/estado-do-movimento';
 import { criarPoseDoJogador } from '#regras/jogador/jogador';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import { criarAlvos } from '#regras/lixo/alvos/criar-alvos';
+import { semMira } from '#regras/lixo/alvos/mirar';
 import { criarAreas } from '#regras/lixo/areas/areas';
 import { criarResto } from '#regras/lixo/areas/onde-esta-o-resto';
 import { colocarAlvos } from '#regras/lixo/espalhamento/espalhar';
@@ -117,9 +118,7 @@ export function criarEstadoInicial(
     rega: criarRega(),
     regioesAbertas: [],
     lugaresDaRegiao: {},
-    miraEmSegundos: 0,
-    alvoDaMira: -1,
-    alvoLonge: -1,
+    ...semMira(),
     travaErguida: false,
     jogador: criarPoseDoJogador(),
     correndo: false,

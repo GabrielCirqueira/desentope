@@ -6,6 +6,7 @@ import type { AjusteDaQualidade } from '#configuracao/qualidade/niveis';
 import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { AcervoDeModelos } from '#desenho/cena/modelos/carregador';
 import { criarDesenhoDosAlvos, type DesenhoDosAlvos } from '#desenho/lixo/alvos/alvos';
+import { pegarDicaDoAlvo } from '#regras/lixo/alvos/alvo-na-mira';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
 import { dadosDaRegiao } from '#regras/regioes/dados-da-regiao';
@@ -31,7 +32,8 @@ export function criarAnfitriaoDosAlvos(
         regiao = estado.regiao;
         desenho = fazer(Math.max(QUANTIDADE_DE_ALVOS, estado.alvos.length));
       }
-      desenho.atualizar(estado.alvos, camera, agua, estado.alvoDaMira, segundos);
+      const cheia = pegarDicaDoAlvo(estado).tipo === 'full';
+      desenho.atualizar(estado.alvos, camera, agua, estado.alvoDaMira, segundos, cheia);
     },
     reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void {
       desenho.reagir(evento, estado);

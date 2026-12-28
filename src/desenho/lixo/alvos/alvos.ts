@@ -37,6 +37,8 @@ export interface DesenhoDosAlvos {
     aguaEmMetros: number,
     indiceMirado: number,
     quadroEmSegundos: number,
+    /** O mirado fica cinza: não cabe mais nada. */
+    mochilaCheia: boolean,
   ): void;
   /** Uma puxada num monte: ele balança e murcha. */
   reagir(evento: EventoDoJogo, estado: EstadoDoJogo): void;
@@ -70,7 +72,8 @@ function criarDestaque(reservas: ReturnType<typeof criarReservas>) {
   let parAceso: Reservas | null = null;
 
   /** Só o alvo mirado é clareado; o anterior volta ao normal. */
-  function destaque(alvos: readonly Alvo[], indice: number): void {
+  function destaque(alvos: readonly Alvo[], indice: number, mochilaCheia: boolean): void {
+    const brilho = mochilaCheia ? MIRA.brilhoComMochilaCheia : MIRA.brilhoDoDestaque;
     const alvo = alvos[indice];
     const par = alvo ? (reservas.get(`${alvo.tipo}:${alvo.model ?? ''}`) ?? null) : null;
     if (parAceso && parAceso !== par) {
@@ -78,8 +81,8 @@ function criarDestaque(reservas: ReturnType<typeof criarReservas>) {
       parAceso.perto?.definirAceso(-1, 1);
     }
     parAceso = par;
-    par?.longe.definirAceso(indice, MIRA.brilhoDoDestaque);
-    par?.perto?.definirAceso(indice, MIRA.brilhoDoDestaque);
+    par?.longe.definirAceso(indice, brilho);
+    par?.perto?.definirAceso(indice, brilho);
   }
   return destaque;
 }
@@ -140,7 +143,7 @@ export function criarDesenhoDosAlvos(
   const destaque = criarDestaque(reservas);
 
   return {
-    atualizar(alvos, camera, agua, indiceMirado, quadroEmSegundos) {
+    atualizar(alvos, camera, agua, indiceMirado, quadroEmSegundos, mochilaCheia) {
       if (estado?.alvos !== alvos) estado = ligar(alvos);
       matrizDoDesenho.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(matrizDoDesenho);
@@ -160,7 +163,7 @@ export function criarDesenhoDosAlvos(
         mirado &&
         Math.hypot(mirado.x - camera.position.x, mirado.z - camera.position.z) <
           MIRA.contornoEmMetros;
-      destaque(alvos, perto ? indiceMirado : -1);
+      destaque(alvos, perto ? indiceMirado : -1, mochilaCheia);
     },
     reagir(evento, jogo) {
       if (estado) mexerMonte(estado, sensacao, evento, jogo);

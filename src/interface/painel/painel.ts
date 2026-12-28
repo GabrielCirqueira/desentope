@@ -15,6 +15,7 @@ import { criarMedidorDaPa } from '#interface/painel/mira/barrinha-da-pa';
 import { criarGanhoDoChao } from '#interface/painel/mira/ganho-do-chao';
 import { criarMira } from '#interface/painel/mira/mira';
 import { criarRotuloDoAlvo } from '#interface/painel/mira/nome-do-alvo';
+import { criarAvisoDaRecusa } from '#interface/painel/mira/recusa';
 import { criarSetaDaBussola } from '#interface/painel/mira/seta-da-cacamba';
 import { criarCartaoDasMissoes } from '#interface/painel/missoes/cartao-das-missoes';
 import { criarSetaDoPedido } from '#interface/painel/pedidos/seta-do-pedido';
@@ -63,6 +64,7 @@ function montarPartes(raiz: HTMLElement) {
     criarMochila(raiz),
     criarRotuloDoAlvo(raiz),
     criarMira(raiz),
+    criarAvisoDaRecusa(raiz),
     criarGanhoDoChao(raiz),
     barraDeFerramentas,
   ];

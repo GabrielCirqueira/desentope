@@ -16,7 +16,7 @@ const TETO: Record<Alvo['tipo'], number> = {
   pile: 255 * (1 - LAMA.parteEmbaixoDoMonte),
   big: 0,
 };
-const { folgaEmMetros, passagemEmMetros } = LAMA.finaEmbaixo;
+const { folgaEmMetros, folgaDoSoltoEmMetros, passagemEmMetros } = LAMA.finaEmbaixo;
 /** O monte deixa a lama fina para sempre: o que sobra quando ele sai não é um morro. */
 const pedeLamaFina = (alvo: Alvo): boolean => alvo.tipo === 'pile' || ehBaixo(alvo);
 const ehBaixo = (alvo: Alvo): boolean =>
@@ -37,7 +37,8 @@ export function criarAfinador(mascara: MascaraDaLama) {
 
   /** Escreve o círculo de um alvo. `apagando` zera antes de os vizinhos se escreverem de novo. */
   function carimbar(alvo: Alvo, apagando: boolean): void {
-    const raio = RAIO_DO_ALVO_EM_METROS[alvo.tipo] + folgaEmMetros;
+    const folga = alvo.tipo === 'loose' ? folgaDoSoltoEmMetros : folgaEmMetros;
+    const raio = RAIO_DO_ALVO_EM_METROS[alvo.tipo] + folga;
     const teto = TETO[alvo.tipo];
     const alcance = ((raio + passagemEmMetros) / 0.83) * porMetro;
     const cx = (alvo.x - LODO.xDaOrigem) * porMetro;

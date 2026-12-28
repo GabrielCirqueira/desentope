@@ -76,8 +76,13 @@
 - **Pendente**: As sobras ainda têm dentes finos nas laterais; arredondar o corte da malha não mudou nada na foto, e o dente parece vir da grade da lama. A beirada grande foi vista de um ângulo só.
 - **Arquivos**: `src/configuracao/lodo/aparencia-da-lama.ts`, `src/desenho/lodo/lama/leitura-da-lama.ts`, `src/desenho/lodo/lama/sombreador-do-manto.ts`, `src/desenho/lodo/mascara/borrar-mascara.ts`
 
-### ⏳ Tópico 386 — Lixo nunca escondido
-- **Status**: Pendente
+### ✅ Tópico 386 — Lixo nunca escondido
+- **Status**: Concluído
+- **Data**: 28/12/2026
+- **Implementação**: A lama ficou rasa embaixo dos montes e do lixo solto (folga de 20 cm no solto). Usar sem tirar nada mostra "Mochila cheia", "Precisa do …" ou "Limpe a lama em volta" acima da mira; com a mochila cheia o mirado escurece.
+- **Verificação**: Tipos; testes de regras, desenho, configuração e som, com um novo (2 casos) das mensagens e da ordem. O teste de memória da máscara falhou uma vez junto com os outros.
+- **Pendente**: Não visto no jogo (o tópico não pede foto): a altura do lixo acima da lama, o aviso na tela e o cinza do mirado.
+- **Arquivos**: `src/configuracao/jogador/pontos-de-uso.ts`, `src/configuracao/lodo/aparencia-da-lama.ts`, `src/configuracao/painel/painel.ts`, `src/desenho/cena/instancias/reserva-de-instancias.ts`, `src/desenho/lixo/alvos/alvos-da-regiao.ts`, `src/desenho/lixo/alvos/alvos.ts`, `src/desenho/lodo/lama/afinar-embaixo.ts`, `src/interface/estilos/painel/mira.css`, `src/interface/painel/painel.ts`, `src/regras/lixo/alvos/mirar.ts`, `src/regras/partida/estado-inicial.ts`, `src/regras/partida/passo.ts`, `src/textos/pt-BR/mira.ts`, `src/interface/painel/mira/recusa.ts`, `src/regras/lixo/alvos/recusa-do-uso.ts`, `testes/regras/lixo/recusa-do-uso.test.ts`
 
 ### ⏳ Tópico 387 — Menos viagens até a caçamba
 - **Status**: Pendente
