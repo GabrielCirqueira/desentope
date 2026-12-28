@@ -1,11 +1,10 @@
 // O robô limpa um alvo ou um círculo do chão, só com as ferramentas que a pessoa tem.
 
-import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
 import { CAMERA } from '#configuracao/jogador/camera';
 import { RAIO_DO_ALVO_EM_METROS } from '#configuracao/lixo/espalhamento';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import { estacionarCarrinhoNaPessoa, quantidadeDeCarrinhos } from '#regras/feira/carga-do-carrinho';
-import { materialDe, possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { possuiFerramenta, quemTira } from '#regras/ferramentas/comum/posse-e-troca';
 import {
   espacoDoRastelo,
   quantidadeDeRastelos,
@@ -58,7 +57,7 @@ export const ehCheio = (estado: EstadoDoJogo): boolean =>
 
 /** Pega uma ferramenta que a pessoa tem e que tira o alvo; o solto sai com o Escovão. */
 function equipar(estado: EstadoDoJogo, alvo: Alvo): boolean {
-  const opcoes = alvo.tipo === 'loose' ? (['scrubber'] as const) : TIRADO_POR[materialDe(alvo)];
+  const opcoes = alvo.tipo === 'loose' ? (['scrubber'] as const) : quemTira(estado, alvo);
   const ferramenta = opcoes.find((opcao) => possuiFerramenta(estado.ferramentas, opcao));
   if (!ferramenta) return false;
   passo(estado, [{ type: 'escolherFerramenta', ferramenta }], 0);

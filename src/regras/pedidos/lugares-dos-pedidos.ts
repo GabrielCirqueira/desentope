@@ -22,7 +22,7 @@ import { dadosDe } from '#regras/regioes/dados-da-regiao';
 const pegavel = (estado: EstadoDoJogo, alvo: Alvo): boolean =>
   // Solto se cata com as mãos ou passando a ferramenta de chão, seja qual for o material.
   alvo.tipo === 'loose' ||
-  (possuiFerramenta(estado.ferramentas, ferramentaNecessaria(alvo, estado.ferramentas)) &&
+  (possuiFerramenta(estado.ferramentas, ferramentaNecessaria(estado, alvo)) &&
     areasParaLiberar(estado, alvo) === 0);
 
 const vivo = (alvo: Alvo): boolean => alvo.pecasRestantes > 0;

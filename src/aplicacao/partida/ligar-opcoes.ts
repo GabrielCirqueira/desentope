@@ -21,7 +21,7 @@ export function criarFerramentaAutomatica(jogo: Jogo, guardador: GuardadorDeOpco
     if (
       !alvo ||
       estado.miraEmSegundos < MIRA.permanenciaEmSegundos ||
-      tiraDaFerramenta(estado.ferramentas.segurado, alvo)
+      tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)
     )
       return;
     // Lavando um monte, a mangueira fica na mão.

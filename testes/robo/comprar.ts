@@ -4,6 +4,7 @@ import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferra
 import { pegarCustoDaMelhoria } from '#regras/comercio/melhorias';
 import { pegarNumeros } from '#regras/comercio/numeros-das-melhorias';
 import {
+  estaLiberada,
   ferramentaNecessaria,
   pegarCustoDaFerramenta,
   possuiFerramenta,
@@ -70,13 +71,15 @@ const proximaFerramenta = ({
   reabre,
   area,
 }: Sessao): IdDaFerramentaDeGari | undefined => {
-  const faltam = ordemDaFerramenta?.filter((id) => !possuiFerramenta(estado.ferramentas, id));
+  const faltam = ordemDaFerramenta?.filter(
+    (id) => !possuiFerramenta(estado.ferramentas, id) && estaLiberada(estado, id),
+  );
   if (!reabre || !faltam) return faltam?.[0];
   // Quem segue o cartão compra primeiro o que o capítulo desta área pede.
   const pedidas = new Set(
     estado.alvos
       .filter((alvo) => alvo.area === area && alvo.pecasRestantes > 0 && alvo.tipo !== 'loose')
-      .map((alvo) => ferramentaNecessaria(alvo, estado.ferramentas)),
+      .map((alvo) => ferramentaNecessaria(estado, alvo)),
   );
   return faltam.find((id) => pedidas.has(id)) ?? faltam[0];
 };
@@ -95,7 +98,9 @@ function nivelDaFerramenta({
   if (!ordemDaFerramenta) return undefined;
   const custo = (ferramenta: IdDaFerramentaDeGari) =>
     pegarCustoDaFerramenta(estado, ferramenta) ?? Number.POSITIVE_INFINITY;
-  const [maisBarata] = [...ordemDaFerramenta].sort((a, b) => custo(a) - custo(b));
+  const [maisBarata] = ordemDaFerramenta
+    .filter((id) => estaLiberada(estado, id))
+    .sort((a, b) => custo(a) - custo(b));
   const melhoria = escolher(estado);
   const limite = melhoria
     ? pegarCustoDaMelhoria(melhoria, estado.niveis[melhoria]) * PARTE_BARATA

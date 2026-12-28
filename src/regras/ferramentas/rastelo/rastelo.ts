@@ -119,7 +119,7 @@ function tirarMonteMirado(estado: EstadoDoJogo, eventos: EventoDoJogo[]): number
     nivelDe(estado, 'rake') < NIVEIS_DO_RASTELO.inteiroEm
   )
     return 0;
-  if (alvo?.tipo !== 'pile' || !area || !tiraDaFerramenta('rake', alvo)) return 0;
+  if (alvo?.tipo !== 'pile' || !area || !tiraDaFerramenta(estado, 'rake', alvo)) return 0;
   if (areasParaLiberar(estado, alvo) > 0) return 0;
   const { capacidade, alcanceEmMetros } = pegarNumerosDe(estado);
   const forca = alvo.pecasRestantes * area.resistencia * REGRAS_DO_ALVO.pile.fatorDaResistencia;

@@ -87,7 +87,7 @@ function criarMao(jogo: Jogo) {
     ultimo = alvo?.indice ?? -1;
     if (alvo && tentativas > PASSOS_ATE_DESISTIR) pular.add(alvo.indice);
     if (alvo) {
-      estado.ferramentas.segurado = ferramentaNecessaria(alvo, estado.ferramentas);
+      estado.ferramentas.segurado = ferramentaNecessaria(estado, alvo);
       ficarNoAlvo(estado, alvo);
     } else esfregar(estado);
     // Solta de vez em quando: o gancho e a pá só valem ao soltar.

@@ -85,7 +85,7 @@ export function virado(ferramenta: 'rake' | 'shovel' | 'hook'): EstadoDoJogo {
     (item) =>
       item.pecasRestantes > 5 &&
       item.tipo === 'pile' &&
-      ferramentaNecessaria(item, estado.ferramentas) === ferramenta,
+      ferramentaNecessaria(estado, item) === ferramenta,
   );
   estado.ferramentas.segurado = ferramenta;
   if (alvo) ficarNoAlvo(estado, alvo);

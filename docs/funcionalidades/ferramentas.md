@@ -2,17 +2,19 @@
 As oito ferramentas da barra, as mãos vazias e os níveis que mudam o jeito de usar.
 
 ## O que é
-| Tecla | Ferramenta | Tira | Preço |
-|---|---|---|---|
-| 1 | Escovão | lodo | começa com a pessoa |
-| 2 | Rastelo | folhas | $60 |
-| 3 | Pegador | garrafas | $120 |
-| 4 | Pá | lama e concreto | $300 |
-| 5 | Gancho | madeira, pneus, metal e objetos grandes | $700 |
-| 6 | Mangueira | manchas | $1.500 |
-| 7 | Machado | madeira, mais depressa | $3.000 |
-| 8 | Marreta | concreto, mais depressa | $6.000 |
-| X | Mãos | sacos | de graça |
+| Tecla | Ferramenta | Tira | Preço | Aparece |
+|---|---|---|---|---|
+| 1 | Escovão | lodo | começa com a pessoa | no começo |
+| 2 | Rastelo | folhas | $60 | no começo |
+| 3 | Pegador | garrafas | $120 | 1 área limpa na Praça |
+| 4 | Pá | lama | $300 | 2 áreas limpas na Praça |
+| 5 | Gancho | pneus, metal e objetos grandes | $700 | 4 áreas limpas na Praça |
+| 6 | Mangueira | manchas | $1.500 | ao chegar na Feira |
+| 7 | Machado | madeira (só ele) | $3.000 | 1 área limpa na Feira |
+| 8 | Marreta | concreto (só ela) | $6.000 | ao chegar no Parque |
+| X | Mãos | sacos e qualquer coisa solta | de graça | no começo |
+
+Antes da hora a compra é recusada, e a mira diz o que falta. Liberada, não fecha mais. Partida salva antes do lote 21 tem tudo à venda, e nela o gancho também tira madeira e a pá, concreto. A tabela é `src/configuracao/ferramentas/comum/liberacao.ts`.
 
 Cada nível custa 1,9 vez o anterior. Na praça vai até o 10, com a feira aberta até o 15 e com o parque até o 20. Todo nível dá 12% mais força e 25 cm mais alcance. Nos níveis **5, 10, 15 e 20** muda o jeito de usar, e um anel colorido aparece no cabo.
 

@@ -126,7 +126,7 @@ function sobreGarrafas(estado: EstadoDoJogo): Alvo | null {
   const alvo = estado.alvos[estado.alvoDaMira];
   if (estado.ferramentas.segurado !== 'grabber' || alvo?.tipo !== 'pile') return null;
   if (nivelDe(estado, 'grabber') < NIVEIS_DO_PEGADOR.vazioEm) return null;
-  if (materialDe(alvo) !== 'bottles' || !tiraDaFerramenta('grabber', alvo)) return null;
+  if (materialDe(alvo) !== 'bottles' || !tiraDaFerramenta(estado, 'grabber', alvo)) return null;
   return alvo.pecasRestantes > 0 && areasParaLiberar(estado, alvo) === 0 ? alvo : null;
 }
 

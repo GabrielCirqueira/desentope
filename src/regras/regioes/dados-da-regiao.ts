@@ -3,6 +3,8 @@
 // recebem o mapa próprio e ficam sem alvos, consertos e lojas até os tópicos 186 e 191.
 
 import { AREAS_DA_FEIRA, TOTAIS_DA_AREA_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
+import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
+import type { Liberacoes } from '#configuracao/ferramentas/comum/liberacao';
 import { PAREDES } from '#configuracao/jogador/paredes';
 import { INTERACOES } from '#configuracao/jogador/pontos-de-uso';
 import {
@@ -17,7 +19,7 @@ import { AREAS_DO_PARQUE, TOTAIS_DA_AREA_DO_PARQUE } from '#configuracao/parque/
 import { SALVAMENTO } from '#configuracao/partida/salvamento';
 import { CONSERTOS, type RegrasDoConserto } from '#configuracao/reabertura/consertos';
 import { LOJAS, type RegrasDaLoja } from '#configuracao/reabertura/lojas';
-import { AREAS_POR_MAPA } from '#configuracao/regioes/areas-por-mapa';
+import { AREAS_POR_MAPA, FERRAMENTAS_POR_MAPA } from '#configuracao/regioes/areas-por-mapa';
 import { BASE_DA_PRACA, type Mapa, pegarAreaBaixa } from '#configuracao/regioes/mapa';
 import type { MapaDaRegiao, Portao } from '#configuracao/regioes/mapa-da-regiao';
 import { MAPA_DA_FEIRA, MAPA_DO_PARQUE } from '#configuracao/regioes/mapas-das-regioes';
@@ -37,6 +39,9 @@ export interface DadosDaRegiao {
   paredes: Obstaculos;
   /** O que cada área rende e quanto tem de cada alvo. */
   areas: readonly RegrasDaArea[];
+  /** Quem tira cada material e quando cada ferramenta libera, neste mapa. */
+  tiradoPor: typeof TIRADO_POR;
+  liberacao: Liberacoes;
   /** Centro de cada área e meia-largura do quadrado dela. */
   centrosDaArea: readonly (readonly [number, number])[];
   meiaAreaEmMetros: number;
@@ -71,6 +76,8 @@ function praca(): DadosDaRegiao {
     obstaculos: criarObstaculos(BASE_DA_PRACA),
     paredes: criarObstaculos(BASE_DA_PRACA, PAREDES),
     areas: AREAS,
+    tiradoPor: TIRADO_POR,
+    liberacao: {},
     centrosDaArea: CENTROS_DA_AREA,
     meiaAreaEmMetros: MEIA_AREA_EM_METROS,
     totaisDaArea: TOTAIS_DA_AREA,
@@ -106,6 +113,8 @@ function fora(
     obstaculos: criarObstaculos(mapa),
     paredes: criarObstaculos(mapa, PAREDES),
     areas: conteudo.areas,
+    tiradoPor: TIRADO_POR,
+    liberacao: {},
     centrosDaArea: grade.map((area) => area.center),
     meiaAreaEmMetros: (grade[0]?.sizeMeters ?? 0) / 2,
     totaisDaArea: conteudo.totais,
@@ -135,20 +144,28 @@ const BASE: Readonly<Record<IdDaRegiao, DadosDaRegiao>> = {
   }),
 };
 
-/** A mesma região com as áreas de uma versão do mapa; chão, paredes e lama não mudam. */
-function comAreas(dados: DadosDaRegiao, areas: readonly RegrasDaArea[]): DadosDaRegiao {
-  return { ...dados, areas, totaisDaArea: areas.map(contarPecas) };
+/** A mesma região numa versão do mapa; chão, paredes e lama não mudam. */
+function noMapa(versao: number, dados: DadosDaRegiao): DadosDaRegiao {
+  const areas = AREAS_POR_MAPA[versao]?.[dados.id] ?? dados.areas;
+  return {
+    ...dados,
+    ...FERRAMENTAS_POR_MAPA[versao],
+    areas,
+    totaisDaArea: areas.map(contarPecas),
+  };
 }
 
 const DADOS = new Map(
-  Object.entries(AREAS_POR_MAPA).map(([versao, areas]) => [
-    Number(versao),
-    {
-      plaza: comAreas(BASE.plaza, areas.plaza),
-      market: comAreas(BASE.market, areas.market),
-      park: comAreas(BASE.park, areas.park),
-    },
-  ]),
+  Object.keys(AREAS_POR_MAPA)
+    .map(Number)
+    .map((versao) => [
+      versao,
+      {
+        plaza: noMapa(versao, BASE.plaza),
+        market: noMapa(versao, BASE.market),
+        park: noMapa(versao, BASE.park),
+      },
+    ]),
 );
 
 export const dadosDaRegiao = (

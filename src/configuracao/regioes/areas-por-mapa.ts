@@ -1,5 +1,12 @@
-// Que tabela de áreas vale em cada versão do mapa: o único lugar onde partida antiga e nova diferem.
+// As áreas e as ferramentas de cada versão do mapa: o único lugar onde partida antiga e nova diferem.
+
 import { AREAS_DA_FEIRA } from '#configuracao/feira/areas-da-feira';
+import { TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
+import {
+  LIBERACAO_POR_FASE,
+  type Liberacoes,
+  TIRADO_POR_NA_FASE,
+} from '#configuracao/ferramentas/comum/liberacao';
 import { AREAS, type RegrasDaArea } from '#configuracao/lixo/areas-da-praca';
 import type { IdDoMaterial } from '#configuracao/lixo/resistencia';
 import { AREAS_DO_PARQUE } from '#configuracao/parque/areas-do-parque';
@@ -70,4 +77,15 @@ export const AREAS_POR_MAPA: Readonly<Record<number, AreasDasRegioes>> = {
 /** Materiais cujo objeto grande não entra na praça, nem para variar um repetido. */
 export const MATERIAIS_FORA_DOS_GRANDES: Readonly<Record<number, readonly IdDoMaterial[]>> = {
   2: ['wood'],
+};
+
+interface RegrasDasFerramentas {
+  tiradoPor: typeof TIRADO_POR;
+  /** Vazia na partida antiga: tudo à venda desde o começo. */
+  liberacao: Liberacoes;
+}
+
+export const FERRAMENTAS_POR_MAPA: Readonly<Record<number, RegrasDasFerramentas>> = {
+  1: { tiradoPor: TIRADO_POR, liberacao: {} },
+  2: { tiradoPor: TIRADO_POR_NA_FASE, liberacao: LIBERACAO_POR_FASE },
 };

@@ -1,11 +1,11 @@
 // A ferramenta que o jogo aconselha para o alvo da mira: a que tira mais por segundo na prática.
 import { SUGESTAO } from '#configuracao/ferramentas/comum/barra';
-import { type IdDaFerramentaDeGari, TIRADO_POR } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { pecasPorSegundo } from '#regras/comercio/rendimento-das-ferramentas';
 import {
   ferramentaNecessaria,
-  materialDe,
   possuiFerramenta,
+  quemTira,
   tiraDaFerramenta,
 } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
@@ -31,10 +31,10 @@ const rendimentoDe = (estado: EstadoDoJogo, alvo: Alvo, ferramenta: IdDaFerramen
 
 /** A melhor das que a pessoa tem; sem nenhuma, a que ela precisa comprar. */
 export function melhorFerramenta(estado: EstadoDoJogo, alvo: Alvo): IdDaFerramentaDeGari {
-  let melhor = ferramentaNecessaria(alvo, estado.ferramentas);
+  let melhor = ferramentaNecessaria(estado, alvo);
   // Só nos montes há duas que servem: nos outros alvos a certa é uma só.
   if (alvo.tipo !== 'pile' || !possuiFerramenta(estado.ferramentas, melhor)) return melhor;
-  for (const outra of TIRADO_POR[materialDe(alvo)]) {
+  for (const outra of quemTira(estado, alvo)) {
     if (!possuiFerramenta(estado.ferramentas, outra)) continue;
     if (rendimentoDe(estado, alvo, outra) > rendimentoDe(estado, alvo, melhor)) melhor = outra;
   }
@@ -48,7 +48,7 @@ export function acharSugestao(estado: EstadoDoJogo): IdDaFerramentaDeGari | null
   const melhor = melhorFerramenta(estado, alvo);
   const { segurado } = estado.ferramentas;
   if (melhor === segurado || !possuiFerramenta(estado.ferramentas, melhor)) return null;
-  if (!segurado || !tiraDaFerramenta(segurado, alvo)) return melhor;
+  if (!segurado || !tiraDaFerramenta(estado, segurado, alvo)) return melhor;
   if (alvo.tipo !== 'pile') return null;
   const vantagem = rendimentoDe(estado, alvo, melhor) / rendimentoDe(estado, alvo, segurado);
   return vantagem >= SUGESTAO.vantagemMinima ? melhor : null;

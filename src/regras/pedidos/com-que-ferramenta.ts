@@ -15,13 +15,13 @@ export function comQueFerramenta(estado: EstadoDoJogo): JeitoDoPedido {
   if (!regras || temPegadas(estado)) return 'scrubber';
   if (ehDeLimparLugar(regras)) {
     const alvo = alvoDoCirculo(estado, pedido.xDoPonto, pedido.zDoPonto, regras.quantia);
-    return alvo ? ferramentaNecessaria(alvo, estado.ferramentas) : 'scrubber';
+    return alvo ? ferramentaNecessaria(estado, alvo) : 'scrubber';
   }
   switch (regras.meta) {
     case 'bigPull':
     case 'pileClear': {
       const alvo = estado.alvos[pedido.indiceDoAlvo];
-      return alvo ? ferramentaNecessaria(alvo, estado.ferramentas) : 'scrubber';
+      return alvo ? ferramentaNecessaria(estado, alvo) : 'scrubber';
     }
     case 'washStains':
       return 'hose';

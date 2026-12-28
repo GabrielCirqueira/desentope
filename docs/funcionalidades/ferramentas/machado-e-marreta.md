@@ -46,4 +46,4 @@ Exemplo: soltar a marreta na metade da subida ainda bate, com metade da força.
 ## Cuidados
 - O desenho e o som esperam o acontecimento `golpeAcertou`. Não toque o som no clique.
 - O fio do machado precisa ficar virado para o alvo. Trocou o modelo, olhe o golpe na tela.
-- Madeira e concreto também saem com gancho e pá. Quem não comprar estas duas precisa conseguir terminar.
+- Na partida nova só o machado tira madeira e só a marreta tira concreto; na antiga, o gancho e a pá também tiram. Toda área precisa dar para terminar com o que já está liberado (`testes/regras/ferramentas/liberacao.test.ts`).

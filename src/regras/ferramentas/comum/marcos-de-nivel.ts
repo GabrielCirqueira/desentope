@@ -5,7 +5,7 @@ import type { PorNivel } from '#configuracao/ferramentas/comum/marcos-de-nivel';
 import { NIVEIS_DO_GANCHO } from '#configuracao/ferramentas/gancho/niveis-do-gancho';
 import { NIVEIS_DA_PA } from '#configuracao/ferramentas/pa/niveis-da-pa';
 import { NIVEIS_DO_RASTELO } from '#configuracao/ferramentas/rastelo/niveis-do-rastelo';
-import { tiraDaFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 
@@ -22,7 +22,7 @@ export const nivelDe = (estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari):
 /** Os soltos que o rastelo varre: folhas e, do nível 5 em diante, garrafa e papel. */
 export function varridasDoRastelo(nivel: number, alvo: Alvo): boolean {
   if (alvo.tipo !== 'loose') return false;
-  if (tiraDaFerramenta('rake', alvo)) return true;
+  if (materialDe(alvo) === 'leaves') return true;
   return nivel >= NIVEIS_DO_RASTELO.misturaEm && NIVEIS_DO_RASTELO.mistura.includes(alvo.material);
 }
 

@@ -48,7 +48,7 @@ function maisPertoSolto(estado: EstadoDoJogo, busca: Busca): number {
         : (dx * -Math.sin(giro) + dz * -Math.cos(giro)) / distancia;
     if (distancia > melhorDistancia || produto < busca.deProduto || produto > busca.paraProduto)
       continue;
-    if (!tiraDaFerramenta(estado.ferramentas.segurado, alvo)) continue;
+    if (!tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)) continue;
     melhor = indice;
     melhorDistancia = distancia;
   }

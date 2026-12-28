@@ -42,10 +42,10 @@ function darTodasAsFerramentas(estado: EstadoDoJogo): void {
 export function equiparPara(sessao: Sessao, alvo: Alvo): void {
   const { estado } = sessao;
   if (!sessao.ordemDaFerramenta) darTodasAsFerramentas(estado);
-  if (tiraDaFerramenta(estado.ferramentas.segurado, alvo)) return;
+  if (tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)) return;
   passo(
     estado,
-    [{ type: 'escolherFerramenta', ferramenta: ferramentaNecessaria(alvo, estado.ferramentas) }],
+    [{ type: 'escolherFerramenta', ferramenta: ferramentaNecessaria(estado, alvo) }],
     0,
   );
   passoAnotado(sessao, [], TROCA_DA_FERRAMENTA_EM_SEGUNDOS);

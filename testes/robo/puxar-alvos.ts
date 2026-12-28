@@ -46,10 +46,7 @@ const podeTirar = (sessao: Sessao, alvo: Alvo): boolean =>
     (alvo.tipo === 'loose' ||
       // Sem a mangueira, a mancha sai com o Escovão, mais devagar.
       (sessao.reabre && alvo.tipo === 'dirt') ||
-      (possuiFerramenta(
-        sessao.estado.ferramentas,
-        ferramentaNecessaria(alvo, sessao.estado.ferramentas),
-      ) &&
+      (possuiFerramenta(sessao.estado.ferramentas, ferramentaNecessaria(sessao.estado, alvo)) &&
         !duroDemais(sessao.estado, alvo))));
 
 /** Rastelo cheio, ou com o que a mochila ainda aguenta: solta o botão um instante. */

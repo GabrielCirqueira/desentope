@@ -26,7 +26,7 @@ function pecaDe(estado: EstadoDoJogo, alvo: Alvo | undefined): IdDaPeca | null {
   if (alvo?.tipo !== 'pile' || alvo.pecasRestantes === 0 || ehDesabou(alvo)) return null;
   if (
     !ehFerramentaDoGolpe(estado.ferramentas.segurado) ||
-    !tiraDaFerramenta(estado.ferramentas.segurado, alvo)
+    !tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)
   )
     return null;
   const material = materialDe(alvo);

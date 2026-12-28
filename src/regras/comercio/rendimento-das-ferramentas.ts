@@ -6,7 +6,6 @@ import {
   GESTOS,
   type IdDaFerramentaDeGari,
   NIVEIS_DA_FERRAMENTA,
-  TIRADO_POR,
 } from '#configuracao/ferramentas/comum/ferramentas';
 import { NIVEIS_DA_MARRETA } from '#configuracao/ferramentas/golpe/niveis-da-marreta';
 import { NIVEIS_DO_MACHADO } from '#configuracao/ferramentas/golpe/niveis-do-machado';
@@ -15,7 +14,7 @@ import { TEMPOS } from '#configuracao/partida/passo-fixo';
 import { pegarNumerosDe } from '#regras/comercio/numeros-das-melhorias';
 import { potenciaDoNivel } from '#regras/ferramentas/comum/gestos';
 import { noNivel } from '#regras/ferramentas/comum/marcos-de-nivel';
-import { materialDe } from '#regras/ferramentas/comum/posse-e-troca';
+import { quemTira } from '#regras/ferramentas/comum/posse-e-troca';
 import { lavarTotal } from '#regras/ferramentas/mangueira/lavar';
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
@@ -33,10 +32,7 @@ export const monteDeExemplo = (
   estado: EstadoDoJogo,
   ferramenta: IdDaFerramentaDeGari,
 ): Alvo | undefined =>
-  exemploDe(
-    estado,
-    (alvo) => alvo.tipo === 'pile' && TIRADO_POR[materialDe(alvo)].includes(ferramenta),
-  );
+  exemploDe(estado, (alvo) => alvo.tipo === 'pile' && quemTira(estado, alvo).includes(ferramenta));
 
 /** Uma batida: quanto demora, quantas puxadas vale e que parte do monte leva no mínimo. */
 interface Batida {

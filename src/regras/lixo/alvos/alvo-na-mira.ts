@@ -131,7 +131,8 @@ export function escolherAlvoLonge(estado: EstadoDoJogo): number {
     if (!alvo || alvo.pecasRestantes === 0 || ehDesabou(alvo)) continue;
     if (alvo.tipo !== 'pile' && alvo.tipo !== 'big') continue;
     const angulo = anguloPara(alvo, alcance);
-    if (angulo > melhorAngulo || !tiraDaFerramenta(estado.ferramentas.segurado, alvo)) continue;
+    if (angulo > melhorAngulo || !tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo))
+      continue;
     melhorAngulo = angulo;
     melhor = indice;
   }
@@ -175,7 +176,7 @@ export function pegarDicaDoAlvo(estado: EstadoDoJogo): DicaDoAlvo {
   const rastelando = estado.ferramentas.segurado === 'rake' && quantidadeDeRastelos(estado) > 0;
   if (regras.mochilaDosUsos && !rastelando && pegarEspacoLivre(estado, numeros.capacidade) === 0)
     return { tipo: 'full' };
-  if (!tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
+  if (!tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)) {
     const precisar = melhorFerramenta(estado, alvo);
     return { tipo: 'wrong', precisar, possuido: possuiFerramenta(estado.ferramentas, precisar) };
   }

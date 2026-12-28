@@ -53,7 +53,7 @@ function entrar(gancho: EstadoDoGancho, etapa: EtapaDoGancho): void {
 
 function podeLancar(estado: EstadoDoJogo): boolean {
   const mirado = estado.alvos[estado.alvoDaMira];
-  return !estado.hook.gasto || (mirado !== undefined && tiraDaFerramenta('hook', mirado));
+  return !estado.hook.gasto || (mirado !== undefined && tiraDaFerramenta(estado, 'hook', mirado));
 }
 
 function lancar(estado: EstadoDoJogo, eventos: EventoDoJogo[]): void {
@@ -71,7 +71,7 @@ function pousar(estado: EstadoDoJogo, segurado: boolean, eventos: EventoDoJogo[]
   const alvo = estado.alvos[gancho.alvo];
   const ali = alvo !== undefined && alvo.pecasRestantes > 0;
   const preso = ali && areasParaLiberar(estado, alvo) > 0;
-  const batidas = ali && !preso && tiraDaFerramenta('hook', alvo);
+  const batidas = ali && !preso && tiraDaFerramenta(estado, 'hook', alvo);
   // Bateu no que ele não tira: a batida seca de sempre, e a mira ensina qual pegar.
   if (preso) eventos.push({ type: 'alvoPreso', alvo: gancho.alvo });
   else if (ali && !batidas)

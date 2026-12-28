@@ -45,7 +45,8 @@ export function atualizarUsoDoGolpe(
   const alvo = estado.alvos[estado.alvoDaMira];
   const antes = alvo?.pecasRestantes ?? 0;
   usarUmaVez(estado, alvo, eventos, { fator: puxadas, menos: menosForca(estado, alvo) });
-  if (!alvo || !tiraDaFerramenta(ferramenta, alvo) || areasParaLiberar(estado, alvo) > 0) return;
+  if (!alvo || !tiraDaFerramenta(estado, ferramenta, alvo) || areasParaLiberar(estado, alvo) > 0)
+    return;
   const from = eventos.length;
   abalarVizinho(estado, alvo, eventos);
   rodarRachadura(estado, alvo, eventos);

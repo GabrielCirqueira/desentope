@@ -77,7 +77,7 @@ export function usarUmaVez(
     return;
   }
   // Ferramenta errada não tira nada: o jogo avisa, e a mira ensina qual pegar.
-  if (alvo && !tiraDaFerramenta(estado.ferramentas.segurado, alvo)) {
+  if (alvo && !tiraDaFerramenta(estado, estado.ferramentas.segurado, alvo)) {
     eventos.push({
       type: 'ferramentaErrada',
       precisar: melhorFerramenta(estado, alvo),

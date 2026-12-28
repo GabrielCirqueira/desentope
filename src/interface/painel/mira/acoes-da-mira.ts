@@ -7,8 +7,13 @@ import {
 import type { IdDaFerramentaDeGari } from '#configuracao/ferramentas/comum/ferramentas';
 import { type Acao, acaoDaReabertura } from '#interface/painel/mira/acao-da-reabertura';
 import { verboDoAlvo } from '#interface/painel/mira/verbo-da-ferramenta';
+import { formatarDinheiro } from '#interface/pecas/formatar';
 import { conviteDoCarrinho } from '#regras/feira/carrinho';
-import { possuiFerramenta } from '#regras/ferramentas/comum/posse-e-troca';
+import {
+  faltaParaLiberar,
+  pegarCustoDaFerramenta,
+  possuiFerramenta,
+} from '#regras/ferramentas/comum/posse-e-troca';
 import {
   espacoDoRastelo,
   quantidadeDeRastelos,
@@ -37,11 +42,31 @@ function acaoDoRastelo(estado: EstadoDoJogo): Acao | null {
   return { chave: null, texto: t(chave, { quantidade }), vivo: true };
 }
 
+/** O que falta para ter a ferramenta: liberar ou comprar. */
+function ondeArranjar(estado: EstadoDoJogo, precisar: IdDaFerramentaDeGari): string {
+  const ferramenta = t(`tool.${precisar}` as ChaveDoTexto);
+  const falta = faltaParaLiberar(estado, precisar);
+  if (!falta) {
+    const custo = pegarCustoDaFerramenta(estado, precisar);
+    return custo === null
+      ? t('target.atShop')
+      : t('target.buyTool', { ferramenta, preco: formatarDinheiro(custo) });
+  }
+  if (falta.semRegiao)
+    return t('target.lockedRegion', { ferramenta, regiao: t(`region.${falta.regiao}`) });
+  const chave = falta.faltam === 1 ? 'target.lockedToolOne' : 'target.lockedTool';
+  return t(chave, { ferramenta, areas: falta.areas, faltam: falta.faltam });
+}
+
 /** Qual ferramenta tira o alvo: a tecla dela, se já é da pessoa, ou onde se compra. */
-function acaoDaFerramenta(precisar: IdDaFerramentaDeGari, possuido: boolean): Acao {
+function acaoDaFerramenta(
+  estado: EstadoDoJogo,
+  precisar: IdDaFerramentaDeGari,
+  possuido: boolean,
+): Acao {
   const lugar = LUGARES_DA_BARRA_DE_FERRAMENTAS.find(({ ferramenta }) => ferramenta === precisar);
   const icone = precisar === 'hands' ? BARRA_DE_FERRAMENTAS.iconeDasMaos : (lugar?.icone ?? null);
-  if (!possuido) return { chave: null, texto: t('target.atShop'), icone, preso: true };
+  if (!possuido) return { chave: null, texto: ondeArranjar(estado, precisar), icone, preso: true };
   const chaveDoLugar =
     precisar === 'hands' ? BARRA_DE_FERRAMENTAS.chaveDasMaos : (lugar?.chave ?? '');
   return { chave: null, chaveDoLugar, texto: t(`tool.${precisar}` as ChaveDoTexto), icone };
@@ -60,7 +85,7 @@ function acaoDoAlvo(estado: EstadoDoJogo): Acao | null | undefined {
       ? { chave: null, texto: t('target.washed') }
       : { chave: 'key.hold', texto: t('target.wash') };
   if (dica.tipo === 'wrong') {
-    return acaoDaFerramenta(dica.precisar, dica.possuido);
+    return acaoDaFerramenta(estado, dica.precisar, dica.possuido);
   }
   if (dica.tipo === 'far') return { chave: null, texto: t('target.far') };
   if (dica.tipo === 'areaLocked') {
@@ -81,7 +106,7 @@ function acaoDaMancha(estado: EstadoDoJogo): Acao | null {
   const { segurado } = estado.ferramentas;
   if (segurado === 'hose' || segurado === 'scrubber' || !pegarManchaNaMira(estado)) return null;
   const precisar = possuiFerramenta(estado.ferramentas, 'hose') ? 'hose' : 'scrubber';
-  const acao = acaoDaFerramenta(precisar, true);
+  const acao = acaoDaFerramenta(estado, precisar, true);
   return { ...acao, texto: t('target.stain', { ferramenta: acao.texto }) };
 }
 

@@ -5,8 +5,8 @@ import {
   type IdDaFerramentaDeGari,
   LIMITES_DO_NIVEL_DA_FERRAMENTA,
   type Material,
-  TIRADO_POR,
 } from '#configuracao/ferramentas/comum/ferramentas';
+import type { IdDaRegiao } from '#configuracao/regioes/regioes';
 import type { EstadoDoGesto } from '#regras/ferramentas/comum/gestos';
 import type { EstadoDoGancho } from '#regras/ferramentas/gancho/gancho';
 import type { EstadoDoJato } from '#regras/ferramentas/mangueira/jato';
@@ -14,6 +14,8 @@ import type { CargaDoRastelo } from '#regras/ferramentas/rastelo/carga-do-rastel
 import type { Alvo } from '#regras/lixo/alvos/alvo';
 import type { EstadoDoJogo } from '#regras/partida/estado';
 import type { EventoDoJogo } from '#regras/partida/eventos';
+import { dadosDe } from '#regras/regioes/dados-da-regiao';
+import { areasProntas } from '#regras/regioes/portoes';
 
 /** As ferramentas da pessoa e o que cada gesto guarda. Parte do estado do jogo. */
 export interface ParteDasFerramentas {
@@ -58,14 +60,48 @@ export function materialDe(alvo: Alvo): Material {
 export const podeBeLavado = (alvo: Alvo): boolean =>
   alvo.tipo === 'pile' && alvo.pecasRestantes > 0 && materialDe(alvo) !== 'mud';
 
+/** As ferramentas que tiram este alvo, no mapa desta partida. */
+export const quemTira = (estado: EstadoDoJogo, alvo: Alvo): readonly IdDaFerramentaDeGari[] =>
+  dadosDe(estado).tiradoPor[materialDe(alvo)];
+
+/** O que falta para a ferramenta liberar. */
+export interface Falta {
+  regiao: IdDaRegiao;
+  /** A região ainda não foi alcançada. */
+  semRegiao: boolean;
+  areas: number;
+  faltam: number;
+}
+
+/** Nulo quando já dá para comprar; liberada, não fecha mais. */
+export function faltaParaLiberar(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari,
+): Falta | null {
+  const pede = dadosDe(estado).liberacao[ferramenta];
+  if (!pede || possuiFerramenta(estado.ferramentas, ferramenta)) return null;
+  const { regiao, areas } = pede;
+  const semRegiao =
+    regiao !== 'plaza' && regiao !== estado.regiao && !estado.lugaresDaRegiao[regiao];
+  const faltam = Math.max(0, areas - areasProntas(estado, regiao));
+  return semRegiao || faltam > 0 ? { regiao, semRegiao, areas, faltam } : null;
+}
+
+export const estaLiberada = (estado: EstadoDoJogo, ferramenta: IdDaFerramentaDeGari): boolean =>
+  faltaParaLiberar(estado, ferramenta) === null;
+
 /**
  * Esta ferramenta tira este alvo? As mãos catam qualquer solto e nada além. Os outros alvos pedem
  * a ferramenta do material.
  */
-export function tiraDaFerramenta(ferramenta: IdDaFerramentaDeGari | null, alvo: Alvo): boolean {
+export function tiraDaFerramenta(
+  estado: EstadoDoJogo,
+  ferramenta: IdDaFerramentaDeGari | null,
+  alvo: Alvo,
+): boolean {
   if (!ferramenta) return false;
   if (alvo.tipo === 'loose' && ferramenta === 'hands') return true;
-  return TIRADO_POR[materialDe(alvo)].includes(ferramenta);
+  return quemTira(estado, alvo).includes(ferramenta);
 }
 
 /** Passa a ferramenta para a mão, se a pessoa a tem. As mãos são sempre dela. */
@@ -77,14 +113,11 @@ export function escolherFerramenta(
     ferramentas.segurado = ferramenta;
 }
 
-/** A ferramenta que a mira manda pegar: a primeira que a pessoa já tem, ou a primeira de todas. */
-export function ferramentaNecessaria(
-  alvo: Alvo,
-  ferramentas?: EstadoDasFerramentas,
-): IdDaFerramentaDeGari {
-  const opcoes = TIRADO_POR[materialDe(alvo)];
-  const possuido = opcoes.find((ferramenta) => possuiFerramenta(ferramentas, ferramenta));
-  return possuido ?? opcoes[0] ?? 'hands';
+/** A ferramenta que a mira manda pegar: a que a pessoa já tem, a que já dá para comprar ou a primeira. */
+export function ferramentaNecessaria(estado: EstadoDoJogo, alvo: Alvo): IdDaFerramentaDeGari {
+  const opcoes = quemTira(estado, alvo);
+  const possuido = opcoes.find((ferramenta) => possuiFerramenta(estado.ferramentas, ferramenta));
+  return possuido ?? opcoes.find((f) => estaLiberada(estado, f)) ?? opcoes[0] ?? 'hands';
 }
 
 /** O nível mais alto que a pessoa pode comprar agora: abrir a feira e o parque libera mais. */
@@ -113,7 +146,7 @@ export function comprarFerramenta(
   eventos: EventoDoJogo[],
 ): void {
   const custo = pegarCustoDaFerramenta(estado, ferramenta);
-  if (custo === null || estado.dinheiro < custo) return;
+  if (custo === null || estado.dinheiro < custo || !estaLiberada(estado, ferramenta)) return;
   estado.dinheiro -= custo;
   const nivel = (estado.ferramentas.niveis[ferramenta] ?? 0) + 1;
   estado.ferramentas.niveis[ferramenta] = nivel;
